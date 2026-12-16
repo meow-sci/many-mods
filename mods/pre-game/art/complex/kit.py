@@ -1,0 +1,430 @@
+"""Module API of the launch complex models. One file m_<module>.py per module builds everything of that module through
+this API and nothing else; modules never import or edit each other, so they can be replaced in parallel.
+
+    blender --background --factory-startup --python kit.py -- --module vab        -> out/vab.blend
+
+Site frame throughout: metres, x east, y north, z up (layout.py). Every size comes from layout.json via `layout`.
+
+    # m_science.py
+    from kit import Module, layout as lay, L
+    M = Module('science')                         # zone and building default to the module's name
+    B = lay.BUBBLES['science']
+
+    # Pieces: one static object each, one material, drawn and culled as one. Same name again adds to it.
+    with M.piece('Benches', 'GreySteel', interior=True) as s:     # s: geo.Shape in site metres (box, obox, cylinder,
+        s.box((x0, y0, z0), (x1, y1, z1))                         #    lathe, sweep, hull, prism, tube_path, beam ...)
+        s.prism_z(outline, z0, z1)                                #    plus prism_z, ring, cyl_z, plate (kit.Mesh)
+    M.slab('Floor', lay.floor_outline('science'), top=lay.FLOOR, thickness=.6, material='FloorConcrete')
+    # -> floor tiles of at most 36 m (interior pieces stay under 40 m across) and one hull collider per tile
+
+    # Props: small repeated things, built once by their owner (PROPS below), placed by anyone.
+    with M.prop('Rack', 'Props') as s:            # local frame: origin on the floor, front facing +x
+        s.box((-.25, -.4, 0), (.25, .4, 1.3))
+    M.place('Rack', (x, y, z), yaw=90)            # yaw in degrees counter-clockwise from east; scale optional
+    M.desk((x, y, z_top), yaw=0)                  # one of the four desk clusters (mug, pad, pens, notes, frame)
+
+    # Colliders (boxes, cylinders, convex hulls only), grouped per building into collider-only static objects.
+    M.collider_box(centre, (sx, sy, sz), yaw=0)   # or rot=((ax), (ay), (az)) for tilted boxes
+    M.collider_cylinder(p0, p1, r)
+    M.collider_hull(points)
+    M.stair('NorthStair', [(x, y, z), ...], width=3, material='GreySteel')   # steps of 0.12 m + one ramp per flight
+    M.ramp(bottom, top, width)                    # a ramp collider alone
+
+    M.light('point', (x, y, z), range=14, intensity=400, when='always')     # 'always' indoors, 'night' outdoors
+    M.interactable('design-station', 'box', centre, (sx, sy, sz), yaw=0)    # or 'cylinder', size (radius, height)
+    M.visit('science', 'Science Center', (x, y, z), yaw=180)                # where a visiting kitten appears
+
+    # Moving pieces: built at rest in site metres; the game turns them about `pivot` (axis optional, default up).
+    with M.piece('Arm', 'GreySteel', moves='centrifuge', pivot=(x, y, z)) as s: ...
+    M.collider_box(..., moves='platform')         # colliders that ride along
+
+Pieces become PreGameComplex_<Module>_<Piece> (static object and mesh), props PreGameComplex_Prop_<Prop>. Colliders of
+module M for building b become PreGameComplex_<M>_<b>_Colliders. export.py writes the glb, the xml and the module's
+part of scene.json; check.py holds budgets, shells, clearances and walks.
+
+Prop ownership and budgets (triangles): PROPS. Module budgets: BUDGETS. A module builds only the props it owns; parked
+carts are props of `cart` placed by `grounds` at every bay that holds one.
+"""
+import contextlib
+import importlib
+import json
+import math
+import random
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent))           # art/geo.py
+
+import layout  # noqa: E402
+import materials  # noqa: E402
+
+L = layout.L
+
+BUDGETS = {'shells': 170000, 'vab': 90000, 'railway': 70000, 'pad': 120000, 'admin': 90000, 'science': 80000,
+           'crew': 70000, 'grounds': 60000, 'dish': 60000, 'cart': 12000}
+MODULES = list(BUDGETS)
+
+PROPS = {   # name: (owner module, triangles)
+    'Mug': ('admin', 60), 'PaperPad': ('admin', 12), 'Pen': ('admin', 12), 'Keyboard': ('admin', 12),
+    'Mouse': ('admin', 20), 'Monitor': ('admin', 40), 'DeskPhone': ('admin', 40), 'Lamp': ('admin', 60),
+    'Bin': ('admin', 30), 'Chair': ('admin', 220), 'Cubicle': ('admin', 120), 'Console': ('admin', 260),
+    'TheatreSeat': ('admin', 160), 'Sofa': ('admin', 200), 'Table': ('admin', 60),
+    'DeskClusterA': ('admin', 160), 'DeskClusterB': ('admin', 160), 'DeskClusterC': ('admin', 160),
+    'DeskClusterD': ('admin', 160),
+    'Locker': ('crew', 24), 'Bunk': ('crew', 120), 'Suit': ('crew', 900),
+    'ToolChest': ('vab', 60), 'Cone': ('vab', 40), 'Barrel': ('vab', 50), 'Crate': ('vab', 12),
+    'Extinguisher': ('vab', 60),
+    'Rack': ('science', 40),
+    'Plant': ('grounds', 150), 'Bollard': ('grounds', 40), 'PathLamp': ('grounds', 80), 'Tree': ('grounds', 600),
+    'Shrub': ('grounds', 200),
+    'Cart': ('cart', 12000),
+}
+SMALL_PROP = .5          # props lower than this (m) are drawn within 45 m and cast no shadow; others within 120 m
+STEP_RISE = L['steps']['rise']
+DIST_INTERIOR, DIST_EXTERIOR = 900, 20000
+
+
+def mesh_id(module, piece):
+    return f'PreGameComplex_{module.capitalize()}_{piece}'
+
+
+def prop_id(prop):
+    return f'PreGameComplex_Prop_{prop}'
+
+
+def collider_id(module, building):
+    return f'PreGameComplex_{module.capitalize()}_{building.capitalize()}_Colliders'
+
+
+# -- geometry ----------------------------------------------------------------------------------------------------------------
+def _shape_base():
+    import geo
+    return geo.Shape
+
+
+class _Lazy:
+    cls = None
+
+
+def Mesh(pivot=(0, 0, 0)):
+    """A geo.Shape that works in site metres as given (no part-axis swap)."""
+    if _Lazy.cls is None:
+        import bmesh
+        from mathutils import Vector
+        base = _shape_base()
+
+        class SiteMesh(base):
+            def vert(self, p):
+                return self.bm.verts.new(Vector(p) - self.pivot)
+
+            def merge(self, other, matrix=None):
+                if matrix is not None:
+                    bmesh.ops.transform(other, matrix=matrix, verts=other.verts[:])
+                vmap = {v: self.bm.verts.new(v.co) for v in other.verts}
+                for f in other.faces:
+                    self.bm.faces.new([vmap[v] for v in f.verts]).smooth = f.smooth
+                other.free()
+
+            def prism_z(self, outline, z0, z1):
+                """Vertical prism of a plan polygon [(x, y)] from z0 to z1."""
+                loops = [[(x, y, z) for x, y in outline] for z in (z0, z1)]
+                return self.rings(loops)
+
+            def cyl_z(self, c, r, z0, z1, n=16):
+                return self.cylinder((c[0], c[1], z0), (c[0], c[1], z1), r, n)
+
+            def ring(self, c, r0, r1, z0, z1, a0=None, a1=None, n=48):
+                """Annular solid (or sector a0..a1 radians) about a vertical axis through c."""
+                if a0 is None:
+                    return self.revolve([(r0, z0), (r1, z0), (r1, z1), (r0, z1)], (c[0], c[1], 0), 'Z', n)
+                steps = max(2, int(math.ceil(abs(a1 - a0) / (math.tau / n))))
+                loops = [[(c[0] + r * math.cos(a), c[1] + r * math.sin(a), z) for r, z in ((r0, z0), (r1, z0), (r1, z1), (r0, z1))]
+                         for a in (a0 + (a1 - a0) * i / steps for i in range(steps + 1))]
+                return self.rings(loops)
+
+            def plate(self, outline, z, t=.05):
+                return self.prism_z(outline, z - t, z)
+
+        _Lazy.cls = SiteMesh
+    return _Lazy.cls(pivot)
+
+
+def rot_z(deg):
+    a = math.radians(deg)
+    c, s = math.cos(a), math.sin(a)
+    return ((c, -s, 0), (s, c, 0), (0, 0, 1))
+
+
+def mat_vec(m, v):
+    return tuple(sum(m[i][j] * v[j] for j in range(3)) for i in range(3))
+
+
+# -- the module ----------------------------------------------------------------------------------------------------------------
+class Module:
+    def __init__(self, name, zone=None):
+        assert name in BUDGETS, f'unknown module {name}'
+        self.name, self.zone = name, zone or name
+        self.pieces, self.props = {}, {}
+        self.placements, self.colliders, self.lights = [], [], []
+        self.interactables, self.visits = [], []
+        self.rng = random.Random(hash(name) & 0xffff)
+        REGISTRY.append(self)
+
+    # pieces
+    @contextlib.contextmanager
+    def piece(self, name, material, zone=None, interior=False, distance=None, shadow=None, moves=None, pivot=None,
+              axis=(0, 0, 1), smooth=35, building=None):
+        assert material in materials.TABLE, f'{name}: unknown material {material}'
+        p = self.pieces.get(name)
+        if p is None:
+            p = self.pieces[name] = dict(name=name, mesh=Mesh(), material=material, zone=zone or self.zone,
+                                         interior=interior, distance=distance or (DIST_INTERIOR if interior else DIST_EXTERIOR),
+                                         shadow=(not materials.blended(material)) if shadow is None else shadow,
+                                         moves=moves, pivot=pivot, axis=axis, smooth=smooth)
+        assert p['material'] == material, f'{name}: one material per piece ({p["material"]} and {material})'
+        yield p['mesh']
+
+    @contextlib.contextmanager
+    def prop(self, name, material, distance=None):
+        assert name in PROPS, f'{name}: not in kit.PROPS'
+        assert PROPS[name][0] == self.name, f'{name} belongs to module {PROPS[name][0]}'
+        p = self.props.get(name)
+        if p is None:
+            p = self.props[name] = dict(name=name, mesh=Mesh(), material=material, distance=distance)
+        yield p['mesh']
+
+    def place(self, prop, pos, yaw=0.0, scale=1.0, zone=None):
+        assert prop in PROPS, f'{prop}: not in kit.PROPS'
+        self.placements.append(dict(prop=prop, zone=zone or self.zone, pos=list(map(float, pos)), yaw=float(yaw), scale=float(scale)))
+
+    def desk(self, pos, yaw=0.0, zone=None):
+        """Dress a desk top: one of the four clusters, turned and moved a little."""
+        r = self.rng
+        c = r.choice('ABCD')
+        j = (r.uniform(-.06, .06), r.uniform(-.06, .06))
+        self.place(f'DeskCluster{c}', (pos[0] + j[0], pos[1] + j[1], pos[2]), yaw + r.uniform(-12, 12), zone=zone)
+
+    # floors
+    def slab(self, name, outline, top, thickness, material, tile=36.0, zone=None, interior=True, collider=True,
+             building=None):
+        """A floor of any convex plan outline, cut into tiles of at most `tile` metres (each its own piece), with one
+        convex hull collider per tile (at least 0.3 m thick)."""
+        xs, ys = [p[0] for p in outline], [p[1] for p in outline]
+        x0, y0 = min(xs), min(ys)
+        nx, ny = max(1, math.ceil((max(xs) - x0) / tile)), max(1, math.ceil((max(ys) - y0) / tile))
+        wx, wy = (max(xs) - x0) / nx, (max(ys) - y0) / ny
+        k = 0
+        for i in range(nx):
+            for j in range(ny):
+                part = layout.clip_box(list(outline), x0 + i * wx, y0 + j * wy, x0 + (i + 1) * wx, y0 + (j + 1) * wy)
+                if len(part) < 3 or abs(layout.poly_area(part)) < .01:
+                    continue
+                if layout.poly_area(part) < 0:
+                    part = part[::-1]
+                with self.piece(f'{name}{k}' if nx * ny > 1 else name, material, zone=zone, interior=interior) as s:
+                    s.prism_z(part, top - thickness, top)
+                if collider:
+                    self.collider_hull([(x, y, z) for x, y in part for z in (top - max(thickness, .3), top)], building=building)
+                k += 1
+
+    # colliders
+    def _collider(self, c, building, moves):
+        c['building'] = building or (moves if moves else self.zone)
+        c['moves'] = moves
+        self.colliders.append(c)
+
+    def collider_box(self, centre, size, yaw=0.0, rot=None, building=None, moves=None):
+        """Box of full lengths `size` along its axes: rot rows are the box's x, y, z axes in site metres."""
+        if rot is None:
+            r = rot_z(yaw)
+            rot = tuple(tuple(r[i][j] for i in range(3)) for j in range(3))      # columns of R as rows
+        self._collider(dict(type='box', centre=list(centre), size=list(size), axes=[list(a) for a in rot]), building, moves)
+
+    def collider_cylinder(self, p0, p1, radius, building=None, moves=None):
+        self._collider(dict(type='cylinder', p0=list(p0), p1=list(p1), radius=radius), building, moves)
+
+    def collider_hull(self, points, building=None, moves=None):
+        self._collider(dict(type='hull', points=[list(p) for p in points]), building, moves)
+
+    def ramp(self, bottom, top, width, thickness=.4, building=None, moves=None):
+        """Wedge collider from bottom to top (centre line points on the walking surface)."""
+        d = layout.norm((top[0] - bottom[0], top[1] - bottom[1], 0))
+        side = (-d[1] * width / 2, d[0] * width / 2, 0)
+        pts = []
+        for p in (bottom, top):
+            for s in (-1, 1):
+                q = (p[0] + side[0] * s, p[1] + side[1] * s, p[2])
+                pts += [q, (q[0], q[1], min(bottom[2], top[2]) - thickness)]
+        self.collider_hull(pts, building=building, moves=moves)
+
+    def stair(self, name, path, width, material='GreySteel', rail=True, building=None, zone=None, interior=True,
+              chunk=3.0):
+        """A stair along a centre line of (x, y, z) points on its walking surface (flat runs are landings): solid
+        steps of about 0.12 m, hand rails on both sides, and ramp colliders (one per straight run, curves in chunks)."""
+        with self.piece(name, material, zone=zone, interior=interior) as s:
+            for a, b in zip(path, path[1:]):
+                run = math.dist(a[:2], b[:2])
+                rise = b[2] - a[2]
+                d = layout.norm((b[0] - a[0], b[1] - a[1], 0))
+                side = (-d[1], d[0], 0)
+                n = max(1, round(abs(rise) / STEP_RISE)) if abs(rise) > .01 else 1
+                for i in range(n):
+                    t0, t1 = i / n, (i + 1) / n
+                    z = a[2] + rise * (t1 if rise > 0 else t0)
+                    c0 = layout.lerp(a, b, t0)
+                    c1 = layout.lerp(a, b, t1)
+                    zb = min(a[2], b[2]) - .35 if abs(rise) > .01 else z - .35
+                    corners = [(c[0] + side[0] * w, c[1] + side[1] * w) for c, w in ((c0, -width / 2), (c1, -width / 2), (c1, width / 2), (c0, width / 2))]
+                    s.prism_z(corners, zb, z)
+                if rail:
+                    for w in (-width / 2 + .05, width / 2 - .05):
+                        p0 = (a[0] + side[0] * w, a[1] + side[1] * w, a[2] + .75)
+                        p1 = (b[0] + side[0] * w, b[1] + side[1] * w, b[2] + .75)
+                        s.beam(p0, p1, .05, .08, up=(0, 0, 1))
+                        for t in (0.0, 1.0) if run < 2.5 else (0.0, .5, 1.0):
+                            q = layout.lerp(p0, p1, t)
+                            s.box((q[0] - .025, q[1] - .025, q[2] - .75), (q[0] + .025, q[1] + .025, q[2]))
+        for a, b in zip(path, path[1:]):
+            n = max(1, math.ceil(math.dist(a[:2], b[:2]) / chunk)) if len(path) > 3 else 1
+            for i in range(n):
+                self.ramp(layout.lerp(a, b, i / n), layout.lerp(a, b, (i + 1) / n), width, building=building)
+
+    # lights, interactables, visit places
+    def light(self, kind, pos, dir=(0, 0, -1), range=12.0, outer=60.0, inner=40.0, color=(1, .95, .85), intensity=300.0,
+              when='always'):
+        assert kind in ('point', 'spot') and when in ('always', 'night')
+        self.lights.append(dict(kind=kind, pos=list(pos), dir=list(layout.norm(dir)), range=range, outer=outer, inner=inner,
+                                color=list(color), intensity=intensity, when=when))
+
+    def interactable(self, id, shape, pos, size, yaw=0.0):
+        assert shape in ('box', 'cylinder')
+        self.interactables.append(dict(id=id, shape=shape, pos=list(pos), size=list(size), yaw=float(yaw)))
+
+    def visit(self, id, title, pos, yaw=0.0):
+        self.visits.append(dict(id=id, title=title, pos=list(pos), yaw=float(yaw)))
+
+
+REGISTRY = []
+
+
+# -- into Blender ----------------------------------------------------------------------------------------------------------------
+def blender_material(name):
+    import bpy
+    mid = materials.mat_id(name)
+    m = bpy.data.materials.get(mid)
+    if m is None:
+        kind, size, t, colour, rough, metal, extra = materials.TABLE[name]
+        m = bpy.data.materials.new(mid)
+        m.use_nodes = True
+        b = m.node_tree.nodes['Principled BSDF']
+        b.inputs['Base Color'].default_value = (*materials.linear(colour), 1)
+        b.inputs['Roughness'].default_value = rough
+        b.inputs['Metallic'].default_value = metal
+        if 'alpha' in extra:
+            b.inputs['Alpha'].default_value = .3 if name == 'Glass' else 1
+            try:
+                m.surface_render_method = 'BLENDED'
+            except AttributeError:
+                m.blend_method = 'BLEND'
+        m.use_backface_culling = True
+    return m
+
+
+def finish(bm, material, smooth):
+    """Normals out, smoothing, UVs: tiling materials in site metres, atlases on one texel."""
+    import bmesh
+    import geo
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if smooth == 'all':
+        for f in bm.faces:
+            f.smooth = True
+    elif isinstance(smooth, (int, float)):
+        geo.smooth_by_angle(bm, smooth)
+    uv = bm.loops.layers.uv.verify()
+    t = materials.tile(material) if materials.is_tiling(material) else None
+    for f in bm.faces:
+        k = max(range(3), key=lambda i: abs(f.normal[i]))
+        a, b = [(1, 2), (0, 2), (0, 1)][k]
+        for lp in f.loops:
+            lp[uv].uv = (lp.vert.co[a] / t, lp.vert.co[b] / t) if t else (.5, .5)
+
+
+def build(module):
+    """Run m_<module>.py and turn its pieces and props into Blender objects; the rest goes into the text block
+    'complex_meta'. Returns the Module."""
+    import bpy
+    REGISTRY.clear()
+    importlib.import_module(f'm_{module}')
+    mods = [m for m in REGISTRY if m.name == module]
+    assert len(mods) == 1, f'm_{module}.py must make exactly one Module("{module}")'
+    M = mods[0]
+    for c in list(bpy.data.collections):
+        bpy.data.collections.remove(c)
+    for o in list(bpy.data.objects):
+        bpy.data.objects.remove(o)
+    top = bpy.data.collections.new(module)
+    bpy.context.scene.collection.children.link(top)
+    cp, cr, cl = (bpy.data.collections.new(n) for n in ('Pieces', 'Props', 'Placed'))
+    for c in (cp, cr, cl):
+        top.children.link(c)
+    meta = dict(module=module, pieces=[], props=[], placements=M.placements, colliders=M.colliders, lights=M.lights,
+                interactables=M.interactables, places=M.visits)
+
+    for p in M.pieces.values():
+        bm = p['mesh'].bm
+        if not bm.faces:
+            continue
+        name = mesh_id(module, p['name'])
+        finish(bm, p['material'], p['smooth'])
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        me.materials.append(blender_material(p['material']))
+        ob = bpy.data.objects.new(name, me)
+        cp.objects.link(ob)
+        meta['pieces'].append({k: v for k, v in p.items() if k != 'mesh'} | dict(object=name))
+    for p in M.props.values():
+        bm = p['mesh'].bm
+        name = prop_id(p['name'])
+        finish(bm, p['material'], 35)
+        me = bpy.data.meshes.new(name)
+        bm.to_mesh(me)
+        me.materials.append(blender_material(p['material']))
+        ob = bpy.data.objects.new(name, me)
+        cr.objects.link(ob)
+        h = max((v.co.z for v in me.vertices), default=0)
+        meta['props'].append(dict(name=p['name'], object=name, material=p['material'], height=h,
+                                  distance=p['distance'] or (45 if h < SMALL_PROP else 120)))
+    # Placed props of this module's own props, linked, so the .blend shows them in place.
+    for pl in M.placements:
+        src = bpy.data.objects.get(prop_id(pl['prop']))
+        if src is None:
+            continue
+        ob = bpy.data.objects.new(f'{pl["prop"]}.placed', src.data)
+        ob.location = pl['pos']
+        ob.rotation_euler = (0, 0, math.radians(pl['yaw']))
+        ob.scale = (pl['scale'],) * 3
+        cl.objects.link(ob)
+    txt = bpy.data.texts.get('complex_meta') or bpy.data.texts.new('complex_meta')
+    txt.from_string(json.dumps(meta))
+    return M
+
+
+def main():
+    import bpy
+    argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    module = argv[argv.index('--module') + 1]
+    out = Path(argv[argv.index('--out') + 1]) if '--out' in argv else layout.OUT / f'{module}.blend'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    M = build(module)
+    tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.collections['Pieces'].objects)
+    print(f'BUILT {module}: {len(M.pieces)} pieces, {tris} triangles, {len(M.props)} props, {len(M.placements)} placed, '
+          f'{len(M.colliders)} colliders', flush=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(out), compress=True)
+    print('SAVED', out, flush=True)
+
+
+if __name__ == '__main__':
+    import kit
+    kit.main()
