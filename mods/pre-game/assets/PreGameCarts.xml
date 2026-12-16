@@ -76,6 +76,8 @@
       </CustomMass>
     </InertMasses>
     <Components>
+      <!-- Open to space (PreGameSeat): the kittens are drawn from outside, in helmets. -->
+      <PreGameSeat Key="OpenSeat" />
       <IVASeat Key="PreGame_Cart_SeatDriver">
         <Position X="0.62" Y="-0.22" Z="-0.38" />
         <ForwardAxis Z="1" /><UpAxis X="1" />
@@ -145,6 +147,8 @@
       </CustomMass>
     </InertMasses>
     <Components>
+      <!-- Open to space (PreGameSeat): the kittens are drawn from outside, in helmets. -->
+      <PreGameSeat Key="OpenSeat" />
       <IVASeat Key="PreGame_Cart_SeatDriver">
         <Position X="0.62" Y="-0.22" Z="-0.38" />
         <ForwardAxis Z="1" /><UpAxis X="1" />
