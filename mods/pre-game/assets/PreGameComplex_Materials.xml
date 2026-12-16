@@ -278,4 +278,24 @@
     <AoRoughMetal Ref="PreGameComplex_PadDecals_ORM" />
     <Alpha Ref="PreGameComplex_PadDecals_Alpha" />
   </PbrMaterial>
+  <Texture Id="PreGameComplex_Platform_Diffuse" Path="Textures/Complex_Platform_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Platform_Normal" Path="Textures/Complex_Platform_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Platform_ORM" Path="Textures/Complex_Platform_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Platform_Emissive" Path="Textures/Complex_Platform_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Platform">
+    <Diffuse Ref="PreGameComplex_Platform_Diffuse" />
+    <Normal Ref="PreGameComplex_Platform_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Platform_ORM" />
+    <Emissive Ref="PreGameComplex_Platform_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Railway_Diffuse" Path="Textures/Complex_Railway_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Railway_Normal" Path="Textures/Complex_Railway_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Railway_ORM" Path="Textures/Complex_Railway_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Railway_Emissive" Path="Textures/Complex_Railway_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Railway">
+    <Diffuse Ref="PreGameComplex_Railway_Diffuse" />
+    <Normal Ref="PreGameComplex_Railway_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Railway_ORM" />
+    <Emissive Ref="PreGameComplex_Railway_Emissive" />
+  </PbrMaterial>
 </Assets>
