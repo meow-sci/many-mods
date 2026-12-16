@@ -210,6 +210,9 @@ No scenario covers the editor yet; the 2026-12-15 check was by hand through the 
 family attaching to our chassis and to a stock tank, panel and strut (`editor.parts` gives each the body as parent).
 Things to know for the next one:
 
+* The game can stop with `Collection was modified` in `SequencePerformanceList.Compute` (seen twice on 2026-12-16, opening the
+  editor on a craft just after `vehicle.spawn`). It is the game's own: a worker walks the craft's parts while the main thread
+  opens the editor (`Program.cs`, `_sequencePerformanceJob`); none of our code is in the stack. Launch again and run the rest.
 * The VAB in the editor (`complex-editor`) is pictured the same way; `ksa-agent` shots are refused there. Its pictures need the
   sun up at the site (`complex.sun`) before the editor opens: the editor's sun is placed when it opens.
 * A crash in the game itself, seen once (2026-12-16): `SequencePerformanceList.Compute` on a worker thread, "Collection was modified",
