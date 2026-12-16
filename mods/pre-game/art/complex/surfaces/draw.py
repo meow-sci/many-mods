@@ -131,17 +131,37 @@ class Canvas:
             self.paint(cov[i:i + 1], block[i, 0], int(x), int(y) + i, opacity)
 
     # -- text --------------------------------------------------------------------------------------------------------------------
-    def text(self, s, x, y, size, colour, font='sans', align='left', opacity=1.0, spacing=0.0, max_width=None):
-        """Text with its baseline at y; size = cap-to-descender em in px. Returns (width, height) in px."""
+    def text(self, s, x, y, size, colour, font='sans', align='left', opacity=1.0, spacing=0.0, max_width=None, angle=0.0):
+        """Text with its baseline at y; size = em in px; angle in degrees counter-clockwise about (x, y). Returns (width, size)."""
         tris, w = glyph_tris(s, font, spacing)
         k = size
         if max_width and w * k > max_width:
             k = max_width / w
         dx = {'left': 0, 'center': -w * k / 2, 'right': -w * k}[align]
-        pts = tris * np.array([k, -k], np.float32) + np.array([x + dx, y], np.float32)
+        p = tris * k + np.array([dx, 0], np.float32)                   # y up, origin on the baseline
+        a = math.radians(angle)
+        c, sn = math.cos(a), math.sin(a)
+        xr = p[..., 0] * c - p[..., 1] * sn
+        yr = p[..., 0] * sn + p[..., 1] * c
+        pts = np.stack([x + xr, y - yr], -1)
         if len(pts):
             self.triangles(pts, colour, opacity)
         return w * k, k
+
+    def text_arc(self, s, cx, cy, r, mid_deg, size, colour, font='bold', spacing=0.0, inside=False):
+        """Text along a circle of radius r (baseline), centred on angle mid_deg (counter-clockwise from +x, y up);
+        read from outside (top arc) or from inside (inside=True, bottom arc)."""
+        widths = [glyph_tris(ch, font)[1] * size if ch != ' ' else .3 * size for ch in s]
+        total = sum(widths) + spacing * size * (len(s) - 1)
+        ang = math.radians(mid_deg) + (total / 2 / r if not inside else -total / 2 / r)
+        for ch, w in zip(s, widths):
+            step = (w / 2) / r
+            ang += -step if not inside else step
+            px, py = cx + r * math.cos(ang), cy - r * math.sin(ang)
+            rot = math.degrees(ang) - 90 if not inside else math.degrees(ang) + 90
+            if ch != ' ':
+                self.text(ch, px, py, size, colour, font=font, align='center', angle=rot)
+            ang += -(step + spacing * size / r) if not inside else (step + spacing * size / r)
 
     def text_width(self, s, size, font='sans', spacing=0.0):
         return glyph_tris(s, font, spacing)[1] * size

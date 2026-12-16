@@ -85,10 +85,10 @@ TABLE = {
     'Grating':       ('tile', 2048, 1, '#9a9c98', .6, .8, ()),          # galvanised bar grating 30 x 100 mm
     'HazardStripe':  ('tile', 2048, 1, '#e0b020', .6, 0, ()),           # yellow and black 45 degree bands, 0.25 m pitch
     'OakSlats':      ('tile', 2048, 2, '#a97a4c', .6, 0, ()),           # reception desk, benches, wall cladding
-    'CeilingPanel':  ('tile', 2048, 2, '#e9e9e6', .8, 0, ()),           # 0.6 m mineral tiles in a white grid
+    'CeilingPanel':  ('tile', 2048, 2.4, '#e9e9e6', .8, 0, ()),         # 0.6 m mineral tiles in a white grid
     'RedSand':       ('tile', 2048, 4, '#a5583a', .95, 0, ()),          # test yard: Mars-like sand, pebbles, tracks
     'Ballast':       ('tile', 2048, 3, '#77736d', .95, 0, ()),          # crushed granite 30 to 60 mm
-    'RailSteel':     ('tile', 2048, 2, '#6c625a', .4, .9, ()),          # rusty web, bright running band along u
+    'RailSteel':     ('tile', 2048, 2, '#6c625a', .4, .9, ()),          # rusty web and mill scale; no running band (UV direction is free)
     'Glass':         ('tile', 2048, 4, '#b8d4dc', .05, 0, ('alpha', 'glass')),   # plain glass: tint, smudges
     'NetGlass':      ('atlas', 2048, None, '#b8d4dc', .05, 0, ('alpha', 'glass')),   # one pane with its bars (NET_UV)
     'Lawn':          ('tile', 2048, 4, '#5f7d3e', .95, 0, ('terrain',)),

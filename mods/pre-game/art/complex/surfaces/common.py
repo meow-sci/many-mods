@@ -101,12 +101,13 @@ def value(x, y, period, seed=0):
 
 def fbm(u, v, cells, octaves=5, seed=0, gain=.5, lac=2):
     """Fractal value noise 0..1 over u, v in 0..1 with `cells` lattice cells across the tile; wraps at 1."""
-    total, weight, amp, k = 0., 0., 1., cells
+    kx, ky = (cells, cells) if np.isscalar(cells) else cells
+    total, weight, amp = 0., 0., 1.
     for o in range(octaves):
-        total = total + amp * value(u * k, v * k, int(k), seed + 31 * o)
+        total = total + amp * value(u * kx, v * ky, (int(kx), int(ky)), seed + 31 * o)
         weight += amp
         amp *= gain
-        k *= lac
+        kx, ky = kx * lac, ky * lac
     return total / weight
 
 
