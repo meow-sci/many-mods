@@ -1,33 +1,95 @@
-# Golf cart: meshes for the drivable cart
+# Golf cart meshes and pivots
 
-The parked carts are props (`Cart`, `CartBlue`, `CartOrange`, each with `CartScreen`). The drivable cart (plan Task 11, a
-rovers-system vehicle) is built from the part meshes below. All are in `assets/Meshes/Complex/Cart.glb` as static objects
-`PreGameComplex_Prop_<Name>` (`assets/PreGameComplex_Cart.xml`), drawn with material `PreGameComplex_Cart` (baked atlas
-`Complex_Cart_*`, from `art/complex/cart_model.py` through `bake.py`), the windscreen with `PreGameComplex_Glass`.
+The three carts use the same lifted single-seat chassis and running gear. Hunter uses powder blue and orange, Polaris
+uses pearl white with navy, light blue and red, and Banjo uses muted pink and burgundy. The driver name is on the left.
+`cart_model.py` builds the shared geometry and `cart_liveries.py` supplies the paint. The ready craft folders are
+`Golf Cart Blue` (Hunter), `Golf Cart` (Polaris) and `Golf Cart Pink` (Banjo).
 
-Frames as modelled (Blender, site axes): metres, **x forward, y left, z up**. The exporter writes every prop in the asset
-frame **+X up, +Y forward, +Z left** (site (x, y, z) to asset (z, x, y)). Rover parts (`docs/rovers/parts.md`) use +X up,
-+Z forward: turn these meshes 90 degrees about +X (asset +Y forward to +Z forward) when making game parts of them.
+`m_cart.py` exports the parked props and drivable part meshes to `assets/Meshes/Complex/Cart.glb` as
+`PreGameComplex_Prop_<Name>`. All use the shared `PreGameComplex_Cart` atlas. Parked prop meshes are the fallback when the
+fleet cannot be created. In normal play the fleet is spawned as real landed vehicles and its bay props are hidden.
+`scene-actions.json` assigns Hunter, Polaris and Banjo in that order within each parking area.
 
-| Mesh | Origin | Axes and moving joint | Size | Triangles |
-|---|---|---|---|---|
-| `CartBody` | on the ground under the middle of the cart, halfway between the axles | fixed; front +x | 1.80 m nose to footrest (x -1.04 to 0.84), 1.10 m wide over the fender trims, roof top 1.39 m | 1 220 |
-| `CartWheel` | the hub centre | spins about **+y** (the axle) through the origin; symmetric, so it looks right turned by 180 degrees | diameter 0.36 m, width 0.14 m | 336 |
-| `CartAxle` | the middle of the rear axle | fixed to the body (or a suspension sub-part); the rear transaxle with differential, motor housing (ahead of the axle, left) and the two leaf springs | 0.72 m between the axle ends | 124 |
-| `CartScreen` | as `CartBody` | fixed, acrylic windscreen between the front struts (Glass, blended) | 0.9 x 0.55 m | 12 |
+The authored frame is in metres with **+X forward, +Y left, +Z up**. The exporter writes **+X up, +Y forward, +Z left**.
+The XML turns the part meshes 90 degrees about +X, giving **+X up, +Y right, +Z forward** in the rover part frame.
 
-Where the wheels and the axle go on the body (body frame):
+| Mesh | Model origin and motion |
+|---|---|
+| `Cart`, `CartBlue`, `CartOrange` | Polaris, Hunter and Banjo parked props. Origin at ground level below the body. |
+| `CartBody`, `CartBodyBlue`, `CartBodyPink` | Frame, single bench, dash, open canopy and body paint. Origin under the centre in the original assembly frame. Hardware from front to rear is 1.95 m long and the canopy is 1.17 m wide. |
+| `CartWheel` | Hub centre. Spins about the model's Y axis. The 0.60 m diameter by 0.19 m tyre has 40 radial stations, 40 staggered tread blocks and five raised alloy spokes on each face. Parked and drivable tyres share this geometry. |
+| `CartAxle` | Rear transaxle centre. The housing stays fixed to the body. |
+| `CartArm`, `CartUpright`, `CartSpringUpper`, `CartSpringLower`, `CartCoil` | Each mesh is local to its own pivot, with the right-hand corner as the master. The rover pose system moves the upright, lower arm and coilover endpoints from travel and steering. The left-side corners are turned 180 degrees about the part's up axis. |
 
-| What | x | y | z |
-|---|---|---|---|
-| front wheels (hubs) | 0.56 | +-0.43 | 0.18 |
-| rear wheels (hubs) and `CartAxle` origin | -0.58 | +-0.43 (axle 0) | 0.18 |
-| driver's seat (left), passenger (right), eye height seated | -0.38 | +0.22, -0.22 | about 1.1 |
-| rear-facing bench, two kittens facing -x | -0.85 | +-0.22 | seat top 0.63 |
-| steering wheel centre (the column leans back 22 degrees from vertical toward -x) | 0.25 | 0.22 | 0.845 |
-| headlamps (glow after dusk: surface LampLens) | 0.79 | +-0.27 | 0.47 |
+The front hubs are at (0.56, ±0.43, 0.18) and the rear hubs at (-0.58, ±0.43, 0.18) in the authored body frame. The axle
+centre is at (-0.58, 0, 0.18). The 0.30 m tyre radius raises the original assembly frame by about 0.12 m above the contact
+surface at rest. The parked props carry that lift in their mesh. Rover suspension allows 0.12 m bump and 0.13 m droop.
+The driver's seat reference is at (-0.42, 0, 1.08), 0.523 m above the recessed bench cushion. The centre of the pan
+is at z = 0.557 and the steering wheel is at (-0.030, 0, 0.843). Both door subparts address the same seat.
+The native seated kitten rests its boots on the cushion and holds its paws at its sides.
 
-Ground clearance under the frame rails 0.15 m; floor at 0.255 m. The front axle and its leaf springs are part of
-`CartBody` (the front wheels steer about vertical axes through the front hubs). The parked props hold body, axle and four
-wheels in one mesh (2 688 triangles) and need no collider of their own (a parked cart turns into a vehicle when a kitten
-boards it).
+| Corner mesh key | Model pivot relative to the right-hand corner mount (forward, left, up) |
+|---|---|
+| `LowerArm` | (0, 0.18, -0.05) |
+| `Upright` | (0, -0.05, 0) |
+| `SpringUpper`, `Coil` | (0, 0.125, 0.38) |
+| `SpringLower` | (0, -0.01, -0.05) |
+
+The deployed mounts, connector order and legacy body and door ids stay the same. The old `Screen` subpart slot has no
+render component, which preserves the door indices in existing designs and saves. The receiver keeps the driver's
+existing seat key. On loading an old world, a former passenger takes the centre seat if it is free. If a driver already
+has it, the game returns the passenger to the available roster through its normal crew removal method.
+
+## Rebuild and check
+
+Run the following in `art/complex` with Blender 5.3. The model step draws the three PNG masters, the export
+step writes the shared geometry and the texture step builds mipmapped KTX2 files. Save the tracked source from
+Blender so its relative texture links follow the change from `out/` to `art/complex/`.
+
+```powershell
+./make.ps1 -Module cart -Stage model,export,textures,check
+& $env:BLENDER --background --factory-startup out/cart.blend --python-exit-code 1 --python-expr "import bpy, pathlib; bpy.ops.wm.save_as_mainfile(filepath=str(pathlib.Path('cart.blend').resolve()), relative_remap=True, compress=True)"
+```
+
+Set `BLENDER` to the executable for the second command. The walk checks use every module's ignored
+`out/*.check.json`, even with `-Module cart`. A partial set can report falls on intact paths. Populate all the
+caches through the export stage before evaluating those walks. Regenerate the craft with `tools/make-cart-craft.py`
+when changing the part assembly. A change to paint or geometry alone leaves craft XML intact.
+
+The site helper's 25 mm silhouette tolerance would collapse a tyre to eight sides. Build the ten profile
+rings directly. At 40 stations the deviation from a 300 mm circle stays below 1 mm. Each wheel costs 1,396
+triangles and each body 2,480. Including the axle and four moving corners gives 11,036 triangles per live cart.
+The parked prop uses simpler static struts and totals 8,868 triangles. Check each prop against `kit.PROPS`.
+
+`cart_liveries.py` draws one 2048-square sheet. Its upper three rows hold the paint, lights and names.
+The lower strip supplies the reusable sidewall, tread, upholstery, mat, dash and solid finishes. Place the bonnet
+art by crown arc length. Map the tread around the circumference in five repeats and each sidewall radially.
+The three bodies and the equivalent parked props reuse their UVs. A generic atlas bake would repack duplicates.
+
+## Fast Blender reviews
+
+With Blender Lab MCP enabled in Blender 5.3, start a separate scratch instance on loopback, for example
+`blender --background --online-mode cart.blend --command blender_mcp --host 127.0.0.1 --port 19876`.
+Use the extension's Python execution tool in that instance. `kit.build` replaces the current scene. In a fresh
+session add the absolute `art/complex` and `art` directories to `sys.path` and run the following for each revision.
+
+```python
+import bpy, kit, layout, sys
+layout.TEXTURES = layout.OUT / 'cart-review'
+for module in ('m_cart', 'cart_model', 'cart_liveries'):
+    sys.modules.pop(module, None)
+for material in list(bpy.data.materials):
+    if material.name == 'PreGameComplex_Cart':
+        bpy.data.materials.remove(material)
+for image in list(bpy.data.images):
+    if image.name.startswith('Complex_Cart_'):
+        bpy.data.images.remove(image)
+kit.build('cart')
+result = {ob.name: sum(len(f.vertices) - 2 for f in ob.data.polygons) for ob in bpy.data.objects}
+```
+
+Isolate `PreGameComplex_Prop_CartBlue`, `PreGameComplex_Prop_Cart` and `PreGameComplex_Prop_CartOrange` for the
+fleet preview. Move them along X to 2.41, 0 and -2.41 m. Check a side view from +Y, the front quarter from
+(3.4, 8.8, 4.3) and a low front close-up of the springs. In the background MCP context, get the active object
+through `bpy.context.view_layer.objects.active`. Stop the scratch instance after review. Verify the fitted seat
+and compressed textures in the game's `complex-cart-liveries` shot list.

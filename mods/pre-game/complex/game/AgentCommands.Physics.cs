@@ -8,6 +8,7 @@ using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
 using MeowSci.PreGame.Complex.Core;
+using MeowSci.PreGame.Complex.Platform;
 using Carrier = MeowSci.PreGame.Complex.Platform.PlatformCarrier;
 using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Complex.Physics;
@@ -64,7 +65,7 @@ internal static class PhysicsAgentCommands
     [AgentCommand("complex.where",
         Summary = "Where a vehicle (default the controlled one) is on the site: position in site metres (x east, y north, z up; for a kitten "
             + "also feet, z minus the standing height of its centre), speed over the ground, situation, on rails, each body axis dotted "
-            + "with up, the kitten's locomotion mode, and every EVA kitten and how many vehicles there are.",
+            + "with up, the craft's spawn bounds bottom above the site origin, the kitten's locomotion mode, and how many vehicles there are.",
         Params = ["vehicle:string - vehicle id"])]
     internal static string Where(string parameters)
     {
@@ -83,6 +84,12 @@ internal static class PhysicsAgentCommands
             if (item is Vehicle { IsDisposed: false }) vehicles++;
         }
         var result = Describe(vehicle, site);
+        if (vehicle is not KittenEva && ReferenceEquals(vehicle.Parent, site.Body))
+        {
+            var body2Ccf = vehicle.GetBody2Cci().Concatenate(site.Body.GetCci2Ccf());
+            double bottom = SiteProbe.Position(vehicle, site).Z + PlatformEdits.BottomFromMass(vehicle, body2Ccf, site.UpCcf);
+            if (double.IsFinite(bottom)) result["spawnBottom"] = Math.Round(bottom, 3);
+        }
         result["evaKittens"] = kittens;
         result["vehicles"] = vehicles;
         return result.ToJsonString();

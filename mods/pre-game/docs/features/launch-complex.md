@@ -46,6 +46,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | R7 | Astronaut barracks and training: crew quarters and training hall in a bubble of their own | asked (own bubble: ours) | built | design "Astronaut Hall" |
 | R8 | Kittens can walk on and in everything | asked | works | `complex-visit`, `complex-walk` |
 | R9 | Kittens can also stand and walk on landed craft | asked | works | integration "Collision" |
+| R10 | The bottom landing of the grand staircase and the atrium couches render without flickering as the camera moves | asked | works in matched day and night views after removing the overlapping faces | `complex-admin-polish`, [art](../complex/art.md) |
 
 # Railway, platform, launching
 
@@ -60,6 +61,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | L7 | The platform refuses or brakes while engines run or something blocks the rail, and says why | ours | works (engines lit while rolling: brakes and lets the craft go) | `complex-rollout` |
 | L8 | Launching straight from the pad stays possible (location LC-1) | ours | works | `complex-launch` |
 | L9 | Kittens ride and walk on the rolling platform | ours | works | `complex-rollout` |
+| L10 | Editing a landed craft on the platform can add an engine below the original assembly without leaving the engine through the deck on return to flight | asked | works: stock editor fit an engine after rollout. The underside cleared the deck by 2 cm and the craft climbed past 30 m under thrust | `complex-platform-edit`, [integration](../complex/integration.md) |
 
 # Building craft
 
@@ -68,16 +70,20 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | E1 | Going to the VAB opens the game's own vehicle editor seamlessly; leaving it returns to the kitten | asked (return: ours) | works | `complex-launch` |
 | E2 | The editor's camera and craft are inside our VAB instead of the stock box in space | asked | works: the hall stands round the craft, lit by its own lamps and a steady light at every hour, the camera stays inside (the colour pass the game skips without a planet is asked for, integration) | `complex-editor`, integration "Launch and editor" |
 | E3 | A toggle button in the editor switches between building upright and building lying down, for rovers | asked | works (kept for the session and the save, not per design) | `complex-editor` |
+| E4 | A craft floats in the VAB editor and stays at its build position when parts are attached or removed | asked | works: parts moved on two axes and changed the assembly bounds while the room and its deck stayed fixed | `complex-editor` |
 
 # Things to use
 
 | No. | Feature | By | State | Where, proof |
 |---|---|---|---|---|
-| U1 | Golf carts parked round the site that kittens get in and drive like rovers, and that just work | asked | works: `complex-carts` 2026-12-16 (11 carts made once, board key, 24.8 km/h top, pad ramp to 8.3 m, full-lock turn tilt 8.4 deg, out standing, save and load, 1000x with none thrown over, Return and charge); the blue cart is blue (own body part and craft) | integration "Carts" |
+| U1 | Golf carts parked round the site that kittens get in and drive like rovers, and that just work | asked | works: 11 carts, native boarding and exit, pad ramp, full-speed turn with 7.8° peak tilt, save and load, 1000x parked, return and charge | `complex-carts`, integration "Carts" |
 | U2 | The Parkes telescope as a ground station: scenery, not a part; right click turns its two axes, no power needed | asked | works (no daylight picture yet) | design "Ground station", `complex-dish` |
 | U3 | A window that puts a kitten at any place on the site | ours | works | `complex-visit` |
 | U4 | Rover proving grounds: little hills, boulders, banked turns, whoops, skills lane | asked | works: hills from our height map within 2.6 cm at 40 points | `complex-proving` |
 | U5 | Engine testing site: bunkers and stands to look at; real engine testing comes later | asked | built | design "Engine testing site" |
+| U6 | Lifted golf carts have one centred seat with the kitten sitting on the bench, an open front, working rover suspension, large round rubber tires with their own tread, 20% higher top speed, and can cross the railway and drive up the grand staircase | asked | works: rail and stair courses passed with zero fallbacks, the commanded speed cap rose from 6.197 to 7.436 m/s, and KSA close-ups show the kitten on the center bench | `complex-cart-obstacles`, `complex-cart-liveries` |
+| U7 | All carts use one of three liveries with the kittenaut's name on the left. Each parking area repeats Hunter in Gulf-inspired blue and orange, Polaris in Martini-inspired stripes, then Banjo in Pink Pig-inspired pink with dashed markings. | asked | works: all 11 spawned body templates match the parking order, and the three left-side names are visible in game | `complex-cart-obstacles`, `complex-cart-liveries`, [art](../complex/art.md) |
+| U8 | The carts have a clean low-poly model with rounded fenders and tire silhouettes, normal-map relief and consistent, unstretched textures across parked and drivable assemblies | asked | works in Blender and KSA profile and three-quarter views. All cart meshes passed the art checks. | `complex-cart-liveries`, [art](../complex/art.md) |
 
 # Light
 
@@ -88,6 +94,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | N3 | No lamp costs CPU or GPU time by day when it is not needed: outdoor lamps off, indoor lamps only where the camera is | asked | works: 0 lamps outdoors at noon, no measurable cost | `complex-night`; `complex-site` at noon not run yet |
 | N4 | Rooms are lit and screens glow at night | ours | built; some rooms harsh, some dark ([known issues](../complex/known-issues.md)) | `complex-night` |
 | N5 | The inside of the VAB is lit at night: floor lights shine up its walls, fading toward the top, so the rocket does not stand in a black hole | asked | works: 17 floor floods, 8 frame lamps at 62 m, 4 fills (art.md "Night lighting") | shot list `complex-vab-night` |
+| N6 | The Mission Control atrium, offices and upper gallery have soft lighting without washed-out pools or distracting changes as the camera moves | asked | works in matched views and the moving-camera harness. At night, office pixels above luma 200 fell from 15.41% to 0.02% | `complex-admin-lights`, `complex-admin-polish`, [art](../complex/art.md) |
 
 # Rules for all of it
 

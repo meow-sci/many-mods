@@ -2,8 +2,8 @@
   <!-- pre-game launch complex: the golf cart as ordinary rover parts (docs/rovers/making-parts.md, docs/complex/integration.md
        "Carts"). Meshes are the cart's own in Meshes/Complex/Cart.glb (art/complex/cart_parts.md), modelled in the asset frame
        +X up, +Y forward, +Z left and turned here by 90 degrees about +X into the part frame +X up, +Y right, +Z forward.
-       Body: the core, battery, two seats with their doors, the frame, front axle, rear transaxle and windscreen. Each wheel
-       hangs on a hidden hub motor on a hidden corner (front corners steer). The ready craft is Vehicles/Golf Cart. -->
+       Body: core, battery, one centred seat with access from both sides, and open canopy. Each wheel has
+       its own hub motor and articulated coilover corner. The ready craft folders are Golf Cart, Golf Cart Blue and Golf Cart Pink. -->
 
   <SubPart Id="PreGame_Cart_Body_Frame">
     <Components>
@@ -29,24 +29,27 @@
       </PartModel>
     </Components>
   </SubPart>
-  <SubPart Id="PreGame_Cart_Body_Screen">
+  <SubPart Id="PreGame_Cart_Body_FramePink">
     <Components>
-      <PartModel Key="PreGame_Cart_Body_Screen_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartScreen" />
-        <Material Ref="PreGameComplex_Glass" />
-        <ShadowCaster>false</ShadowCaster>
+      <PartModel Key="PreGame_Cart_Body_FramePink_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartBodyPink" />
+        <Material Ref="PreGameComplex_Cart" />
       </PartModel>
     </Components>
   </SubPart>
-  <!-- The doors: where a kitten gets in (the game's board key within 1 m) and gets out. -->
+  <!-- Empty slot retained so the door subpart indices still match old cart designs and saves. -->
+  <SubPart Id="PreGame_Cart_Body_Screen">
+    <Components />
+  </SubPart>
+  <!-- Keep both published subpart keys. Either side boards the same single seat. -->
   <SubPart Id="PreGame_Cart_DoorDriver">
     <Components><EVADoor Key="Door" SeatId="PreGame_Cart_SeatDriver" /></Components>
   </SubPart>
   <SubPart Id="PreGame_Cart_DoorPassenger">
-    <Components><EVADoor Key="Door" SeatId="PreGame_Cart_SeatPassenger" /></Components>
+    <Components><EVADoor Key="Door" SeatId="PreGame_Cart_SeatDriver" /></Components>
   </SubPart>
 
-  <Part Id="PreGame_Cart_Body" DisplayName="Golf Cart Body">
+  <Part Id="PreGame_Cart_Body" DisplayName="Golf Cart Body (Polaris)">
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
@@ -54,9 +57,9 @@
     <SubParts>
       <SubPart Key="Frame" Ref="PreGame_Cart_Body_Frame"><Transform><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Axle" Ref="PreGame_Cart_Body_Axle"><Transform><Position X="0.18" Y="0" Z="-0.58" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Screen" Ref="PreGame_Cart_Body_Screen"><Transform><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="DoorDriver" Ref="PreGame_Cart_DoorDriver"><Transform><Position X="0.55" Y="-0.62" Z="-0.38" /></Transform></SubPart>
-      <SubPart Key="DoorPassenger" Ref="PreGame_Cart_DoorPassenger"><Transform><Position X="0.55" Y="0.62" Z="-0.38" /></Transform></SubPart>
+      <SubPart Key="Screen" Ref="PreGame_Cart_Body_Screen" />
+      <SubPart Key="DoorDriver" Ref="PreGame_Cart_DoorDriver"><Transform><Position X="0.64" Y="-0.65" Z="-0.10" /></Transform></SubPart>
+      <SubPart Key="DoorPassenger" Ref="PreGame_Cart_DoorPassenger"><Transform><Position X="0.64" Y="0.65" Z="-0.10" /></Transform></SubPart>
     </SubParts>
     <Connectors>
       <Connector Key="Node">
@@ -68,22 +71,18 @@
       </Connector>
     </Connectors>
     <InertMasses>
-      <!-- frame, body, seats and the battery pack under the seats: low and a little behind the middle -->
+      <!-- The battery sled and steel rails carry most of the mass under the footwell. -->
       <CustomMass>
-        <LocationAsmb X="0.38" Y="0" Z="-0.12" />
+        <LocationAsmb X="0.25" Y="0" Z="-0.10" />
         <Mass Kg="300" />
-        <MassSpecificInertia Ixx="0.37" Iyy="0.32" Izz="0.15" />
+        <MassSpecificInertia Ixx="0.37" Iyy="0.32" Izz="0.19" />
       </CustomMass>
     </InertMasses>
     <Components>
       <!-- Open to space (PreGameSeat): the kittens are drawn from outside, in helmets. -->
       <PreGameSeat Key="OpenSeat" />
       <IVASeat Key="PreGame_Cart_SeatDriver">
-        <Position X="0.62" Y="-0.22" Z="-0.38" />
-        <ForwardAxis Z="1" /><UpAxis X="1" />
-      </IVASeat>
-      <IVASeat Key="PreGame_Cart_SeatPassenger">
-        <Position X="0.62" Y="0.22" Z="-0.38" />
+        <Position X="1.08" Y="0" Z="-0.42" />
         <ForwardAxis Z="1" /><UpAxis X="1" />
       </IVASeat>
       <!-- An able kitten controls a vessel only from a Control part's own habitat zone. -->
@@ -99,25 +98,33 @@
         <Consumed W="10" />
       </PowerConsumer>
       <PreGameCore Battery="40000000" Draw="10">
-        <Size X="1.39" Y="1.1" Z="1.9" />
+        <Size X="1.69" Y="1.17" Z="1.95" />
       </PreGameCore>
       <Collider Key="PreGame_Cart_Body_Collider">
         <Colliders>
           <Box Key="Floor">
-            <LocationAsmb X="0.42" Y="0" Z="-0.1" />
-            <LengthX M="0.5" /><LengthY M="1.0" /><LengthZ M="1.8" />
+            <LocationAsmb X="0.33" Y="0" Z="0.03" />
+            <LengthX M="0.13" /><LengthY M="0.79" /><LengthZ M="0.62" />
+          </Box>
+          <Box Key="Nose">
+            <LocationAsmb X="0.515" Y="0" Z="0.66" />
+            <LengthX M="0.36" /><LengthY M="0.38" /><LengthZ M="0.52" />
+          </Box>
+          <Box Key="Pedestal">
+            <LocationAsmb X="0.49" Y="0" Z="-0.54" />
+            <LengthX M="0.36" /><LengthY M="0.55" /><LengthZ M="0.68" />
           </Box>
           <Box Key="Roof">
-            <LocationAsmb X="1.34" Y="0" Z="-0.2" />
-            <LengthX M="0.1" /><LengthY M="1.1" /><LengthZ M="1.6" />
+            <LocationAsmb X="1.64" Y="0" Z="-0.215" />
+            <LengthX M="0.10" /><LengthY M="1.17" /><LengthZ M="1.51" />
           </Box>
         </Colliders>
       </Collider>
     </Components>
   </Part>
 
-  <!-- The same body painted blue: a colour is a mesh of its own (the bake paints it), everything else as above. -->
-    <Part Id="PreGame_Cart_BodyBlue" DisplayName="Golf Cart Body (blue)">
+  <!-- The bake gives each livery its own mesh. The three body templates share all ride and seating dimensions. -->
+  <Part Id="PreGame_Cart_BodyBlue" DisplayName="Golf Cart Body (Hunter)">
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
@@ -125,9 +132,9 @@
     <SubParts>
       <SubPart Key="Frame" Ref="PreGame_Cart_Body_FrameBlue"><Transform><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Axle" Ref="PreGame_Cart_Body_Axle"><Transform><Position X="0.18" Y="0" Z="-0.58" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Screen" Ref="PreGame_Cart_Body_Screen"><Transform><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="DoorDriver" Ref="PreGame_Cart_DoorDriver"><Transform><Position X="0.55" Y="-0.62" Z="-0.38" /></Transform></SubPart>
-      <SubPart Key="DoorPassenger" Ref="PreGame_Cart_DoorPassenger"><Transform><Position X="0.55" Y="0.62" Z="-0.38" /></Transform></SubPart>
+      <SubPart Key="Screen" Ref="PreGame_Cart_Body_Screen" />
+      <SubPart Key="DoorDriver" Ref="PreGame_Cart_DoorDriver"><Transform><Position X="0.64" Y="-0.65" Z="-0.10" /></Transform></SubPart>
+      <SubPart Key="DoorPassenger" Ref="PreGame_Cart_DoorPassenger"><Transform><Position X="0.64" Y="0.65" Z="-0.10" /></Transform></SubPart>
     </SubParts>
     <Connectors>
       <Connector Key="Node">
@@ -139,22 +146,18 @@
       </Connector>
     </Connectors>
     <InertMasses>
-      <!-- frame, body, seats and the battery pack under the seats: low and a little behind the middle -->
+      <!-- The battery sled and steel rails carry most of the mass under the footwell. -->
       <CustomMass>
-        <LocationAsmb X="0.38" Y="0" Z="-0.12" />
+        <LocationAsmb X="0.25" Y="0" Z="-0.10" />
         <Mass Kg="300" />
-        <MassSpecificInertia Ixx="0.37" Iyy="0.32" Izz="0.15" />
+        <MassSpecificInertia Ixx="0.37" Iyy="0.32" Izz="0.19" />
       </CustomMass>
     </InertMasses>
     <Components>
       <!-- Open to space (PreGameSeat): the kittens are drawn from outside, in helmets. -->
       <PreGameSeat Key="OpenSeat" />
       <IVASeat Key="PreGame_Cart_SeatDriver">
-        <Position X="0.62" Y="-0.22" Z="-0.38" />
-        <ForwardAxis Z="1" /><UpAxis X="1" />
-      </IVASeat>
-      <IVASeat Key="PreGame_Cart_SeatPassenger">
-        <Position X="0.62" Y="0.22" Z="-0.38" />
+        <Position X="1.08" Y="0" Z="-0.42" />
         <ForwardAxis Z="1" /><UpAxis X="1" />
       </IVASeat>
       <!-- An able kitten controls a vessel only from a Control part's own habitat zone. -->
@@ -170,29 +173,158 @@
         <Consumed W="10" />
       </PowerConsumer>
       <PreGameCore Battery="40000000" Draw="10">
-        <Size X="1.39" Y="1.1" Z="1.9" />
+        <Size X="1.69" Y="1.17" Z="1.95" />
       </PreGameCore>
       <Collider Key="PreGame_Cart_BodyBlue_Collider">
         <Colliders>
           <Box Key="Floor">
-            <LocationAsmb X="0.42" Y="0" Z="-0.1" />
-            <LengthX M="0.5" /><LengthY M="1.0" /><LengthZ M="1.8" />
+            <LocationAsmb X="0.33" Y="0" Z="0.03" />
+            <LengthX M="0.13" /><LengthY M="0.79" /><LengthZ M="0.62" />
+          </Box>
+          <Box Key="Nose">
+            <LocationAsmb X="0.515" Y="0" Z="0.66" />
+            <LengthX M="0.36" /><LengthY M="0.38" /><LengthZ M="0.52" />
+          </Box>
+          <Box Key="Pedestal">
+            <LocationAsmb X="0.49" Y="0" Z="-0.54" />
+            <LengthX M="0.36" /><LengthY M="0.55" /><LengthZ M="0.68" />
           </Box>
           <Box Key="Roof">
-            <LocationAsmb X="1.34" Y="0" Z="-0.2" />
-            <LengthX M="0.1" /><LengthY M="1.1" /><LengthZ M="1.6" />
+            <LocationAsmb X="1.64" Y="0" Z="-0.215" />
+            <LengthX M="0.10" /><LengthY M="1.17" /><LengthZ M="1.51" />
           </Box>
         </Colliders>
       </Collider>
     </Components>
   </Part>
 
-  <!-- Hidden corners: a short swing arm under the body (the leaf springs are drawn on the body); the front pair steers. -->
+  <Part Id="PreGame_Cart_BodyPink" DisplayName="Golf Cart Body (Banjo)">
+    <EditorTags>
+      <EditorTag Ref="Rovers" />
+    </EditorTags>
+    <ThumbnailRotation X="-0.96" Y="0" Z="0.6" />
+    <SubParts>
+      <SubPart Key="Frame" Ref="PreGame_Cart_Body_FramePink"><Transform><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Axle" Ref="PreGame_Cart_Body_Axle"><Transform><Position X="0.18" Y="0" Z="-0.58" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Screen" Ref="PreGame_Cart_Body_Screen" />
+      <SubPart Key="DoorDriver" Ref="PreGame_Cart_DoorDriver"><Transform><Position X="0.64" Y="-0.65" Z="-0.10" /></Transform></SubPart>
+      <SubPart Key="DoorPassenger" Ref="PreGame_Cart_DoorPassenger"><Transform><Position X="0.64" Y="0.65" Z="-0.10" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0.15" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.3" Y="0.3" Z="0.3" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <!-- The battery sled and steel rails carry most of the mass under the footwell. -->
+      <CustomMass>
+        <LocationAsmb X="0.25" Y="0" Z="-0.10" />
+        <Mass Kg="300" />
+        <MassSpecificInertia Ixx="0.37" Iyy="0.32" Izz="0.19" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <!-- Open to space (PreGameSeat): the kittens are drawn from outside, in helmets. -->
+      <PreGameSeat Key="OpenSeat" />
+      <IVASeat Key="PreGame_Cart_SeatDriver">
+        <Position X="1.08" Y="0" Z="-0.42" />
+        <ForwardAxis Z="1" /><UpAxis X="1" />
+      </IVASeat>
+      <!-- An able kitten controls a vessel only from a Control part's own habitat zone. -->
+      <Habitat Key="CartSeats" MaxMeals="0">
+        <HabitableVolume M3="0.4" /><StorageVolume M3="0.01" />
+      </Habitat>
+      <Control />
+      <!-- A day of driving at a golf cart's pace (about 400 W on the level), charged again in its bay. -->
+      <Battery Key="Pack">
+        <MaximumCapacity J="40000000" />
+      </Battery>
+      <PowerConsumer Key="Housekeeping" PowerSwitch="true" HasStatusLight="true">
+        <Consumed W="10" />
+      </PowerConsumer>
+      <PreGameCore Battery="40000000" Draw="10">
+        <Size X="1.69" Y="1.17" Z="1.95" />
+      </PreGameCore>
+      <Collider Key="PreGame_Cart_BodyPink_Collider">
+        <Colliders>
+          <Box Key="Floor">
+            <LocationAsmb X="0.33" Y="0" Z="0.03" />
+            <LengthX M="0.13" /><LengthY M="0.79" /><LengthZ M="0.62" />
+          </Box>
+          <Box Key="Nose">
+            <LocationAsmb X="0.515" Y="0" Z="0.66" />
+            <LengthX M="0.36" /><LengthY M="0.38" /><LengthZ M="0.52" />
+          </Box>
+          <Box Key="Pedestal">
+            <LocationAsmb X="0.49" Y="0" Z="-0.54" />
+            <LengthX M="0.36" /><LengthY M="0.55" /><LengthZ M="0.68" />
+          </Box>
+          <Box Key="Roof">
+            <LocationAsmb X="1.64" Y="0" Z="-0.215" />
+            <LengthX M="0.10" /><LengthY M="1.17" /><LengthZ M="1.51" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+
+  <SubPart Id="PreGame_Cart_LowerArm">
+    <Components>
+      <PartModel Key="PreGame_Cart_LowerArm_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartArm" />
+        <Material Ref="PreGameComplex_Cart" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="PreGame_Cart_Upright">
+    <Components>
+      <PartModel Key="PreGame_Cart_Upright_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartUpright" />
+        <Material Ref="PreGameComplex_Cart" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="PreGame_Cart_SpringUpper">
+    <Components>
+      <PartModel Key="PreGame_Cart_SpringUpper_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartSpringUpper" />
+        <Material Ref="PreGameComplex_Cart" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="PreGame_Cart_SpringLower">
+    <Components>
+      <PartModel Key="PreGame_Cart_SpringLower_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartSpringLower" />
+        <Material Ref="PreGameComplex_Cart" />
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="PreGame_Cart_Coil">
+    <Components>
+      <PartModel Key="PreGame_Cart_Coil_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartCoil" />
+        <Material Ref="PreGameComplex_Cart" />
+      </PartModel>
+    </Components>
+  </SubPart>
+
+  <!-- Same Mount and Hub transforms as the original carts. The animation keys match the rover corner pose system. -->
   <Part Id="PreGame_Cart_CornerFront" DisplayName="Golf Cart Front Corner">
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <SubParts />
+    <SubParts>
+      <SubPart Key="LowerArm" Ref="PreGame_Cart_LowerArm"><Transform><Position X="-0.05" Y="-0.18" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Upright" Ref="PreGame_Cart_Upright"><Transform><Position X="0" Y="0.05" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="SpringUpper" Ref="PreGame_Cart_SpringUpper"><Transform><Position X="0.38" Y="-0.125" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="SpringLower" Ref="PreGame_Cart_SpringLower"><Transform><Position X="-0.05" Y="0.01" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Coil" Ref="PreGame_Cart_Coil"><Transform><Position X="0.38" Y="-0.125" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
     <Connectors>
       <Connector Key="Mount">
         <Transform>
@@ -218,7 +350,7 @@
       </CustomMass>
     </InertMasses>
     <Components>
-      <PreGameCorner TravelUp="0.06" TravelDown="0.06" WheelRateMin="8000" WheelRateMax="40000" DampingBump="0.35" DampingRebound="0.55" SteerMax="0.55" SteerRate="1.2" HubConnector="Hub" MassMoving="2">
+      <PreGameCorner TravelUp="0.12" TravelDown="0.13" WheelRateMin="16000" WheelRateMax="44000" DampingBump="0.55" DampingRebound="0.75" SteerMax="0.55" SteerRate="1.2" HubConnector="Hub" MassMoving="2">
         <Hub X="0" Y="0.05" Z="0" />
         <Pivot X="0" Y="-0.35" Z="0" />
         <PivotAxis X="0" Y="0" Z="1" />
@@ -231,7 +363,13 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <SubParts />
+    <SubParts>
+      <SubPart Key="LowerArm" Ref="PreGame_Cart_LowerArm"><Transform><Position X="-0.05" Y="-0.18" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Upright" Ref="PreGame_Cart_Upright"><Transform><Position X="0" Y="0.05" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="SpringUpper" Ref="PreGame_Cart_SpringUpper"><Transform><Position X="0.38" Y="-0.125" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="SpringLower" Ref="PreGame_Cart_SpringLower"><Transform><Position X="-0.05" Y="0.01" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Coil" Ref="PreGame_Cart_Coil"><Transform><Position X="0.38" Y="-0.125" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
     <Connectors>
       <Connector Key="Mount">
         <Transform>
@@ -257,15 +395,16 @@
       </CustomMass>
     </InertMasses>
     <Components>
-      <PreGameCorner TravelUp="0.06" TravelDown="0.06" WheelRateMin="8000" WheelRateMax="40000" DampingBump="0.35" DampingRebound="0.55" HubConnector="Hub" MassMoving="2">
+      <PreGameCorner TravelUp="0.12" TravelDown="0.13" WheelRateMin="16000" WheelRateMax="44000" DampingBump="0.55" DampingRebound="0.75" HubConnector="Hub" MassMoving="2">
         <Hub X="0" Y="0.05" Z="0" />
         <Pivot X="0" Y="-0.35" Z="0" />
         <PivotAxis X="0" Y="0" Z="1" />
+        <SteerPivot X="0" Y="0.05" Z="0" />
       </PreGameCorner>
     </Components>
   </Part>
 
-  <!-- A hidden hub motor inside each wheel: 25 km/h flat out on the cart's wheels, 12 % ramps at walking pace and up. -->
+  <!-- The 0.30 m tyre and 29.16 rad/s motor raise the original wheel speed by 20%. -->
   <Part Id="PreGame_Cart_Motor" DisplayName="Golf Cart Hub Motor">
     <EditorTags>
       <EditorTag Ref="Rovers" />
@@ -304,9 +443,9 @@
     </InertMasses>
     <Components>
       <PowerConsumer Key="Drive">
-        <Consumed W="1500" />
+        <Consumed W="2800" />
       </PowerConsumer>
-      <PreGameMotor StallTorque="60" PeakPower="1500" NoLoadSpeed="40.5" Efficiency="0.85" BrakeTorque="150" CopperLoss="0.01" Diameter="0.16" Length="0.02" SpeedChange="2" />
+      <PreGameMotor StallTorque="215" PeakPower="2800" NoLoadSpeed="29.16" Efficiency="0.85" BrakeTorque="210" CopperLoss="0.01" Diameter="0.16" Length="0.02" SpeedChange="2" />
     </Components>
   </Part>
 
@@ -318,7 +457,7 @@
       </PartModel>
     </Components>
   </SubPart>
-  <Part Id="PreGame_Cart_Wheel" DisplayName="Golf Cart Wheel (0.36 m)">
+  <Part Id="PreGame_Cart_Wheel" DisplayName="Golf Cart Wheel (0.60 m)">
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
@@ -346,12 +485,12 @@
     <InertMasses>
       <CustomMass>
         <LocationAsmb X="0" Y="0" Z="0" />
-        <Mass Kg="6" />
-        <MassSpecificInertia Ixx="0.0095" Iyy="0.0162" Izz="0.0095" />
+        <Mass Kg="9" />
+        <MassSpecificInertia Ixx="0.025" Iyy="0.045" Izz="0.025" />
       </CustomMass>
     </InertMasses>
     <Components>
-      <PreGameWheel Radius="0.18" Width="0.14" RadialStiffness="120000" CrownDrop="0.02" RockGrip="0.9" RollingResistance="0.015" />
+      <PreGameWheel Radius="0.30" Width="0.19" RadialStiffness="135000" CrownDrop="0.024" RockGrip="1.0" RollingResistance="0.017" />
     </Components>
   </Part>
 </Assets>

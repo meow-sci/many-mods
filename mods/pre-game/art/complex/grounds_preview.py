@@ -18,9 +18,9 @@ sys.path.insert(0, str(HERE))
 import layout as lay  # noqa: E402
 import materials  # noqa: E402
 import preview  # noqa: E402
+from cart_model import R_WHEEL  # noqa: E402
 
 E = .9
-R_HUB = .18
 DC = lay.L['dish']['centre']
 VIEWS = {
     'plaza-kitten': ((-262.0, -118.0, E), (-300.0, -80.0, 4.0), 18),
@@ -118,16 +118,11 @@ def lineup():
             dst.objects = [n for n in src.objects if n.startswith('PreGameComplex_Prop_')]
         for ob in dst.objects:
             tris = sum(len(f.vertices) - 2 for f in ob.data.polygons)
-            fixed = {'_Cart': (6.0, 0.0), '_CartScreen': (6.0, 0.0), '_CartBlue': (6.0, 2.6), '_CartOrange': (6.0, -2.6),
+            fixed = {'_Cart': (6.0, 0.0), '_CartBlue': (6.0, 2.6), '_CartOrange': (6.0, -2.6),
                      '_CartBody': (9.5, 2.6), '_CartWheel': (9.5, -1.0), '_CartAxle': (9.5, -2.6)}
             key = '_' + ob.name.split('_')[-1]
             if key in fixed:
-                ob.location = (*fixed[key], R_HUB if key == '_CartWheel' else 0.0)
-                if key == '_CartScreen':
-                    for xy in ((6.0, 2.6), (6.0, -2.6)):
-                        o2 = bpy.data.objects.new(ob.name + '.copy', ob.data)
-                        o2.location = (*xy, 0)
-                        site.objects.link(o2)
+                ob.location = (*fixed[key], R_WHEEL if key == '_CartWheel' else 0.0)
             elif ob.name.endswith(('_Tree', '_TreePalm', '_TreeFar', '_TreePalmFar')):
                 ob.location = {'_Tree': (-9.0, 14.0), '_TreePalm': (9.0, 14.0), '_TreeFar': (-26.0, 34.0),
                                '_TreePalmFar': (24.0, 34.0)}[key] + (0,)

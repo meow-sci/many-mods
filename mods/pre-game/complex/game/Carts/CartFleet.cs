@@ -34,8 +34,8 @@ internal static class CartFleet
     /// <summary>How far a kitten may stand from a cart for "Drive" (metres, centre to centre).</summary>
     public const double DriveReach = 4;
 
-    /// <summary>Height over the ground a cart is set down from (metres): it settles on its wheels.</summary>
-    public const double DropClearance = 0.08;
+    /// <summary>Assembly origin over the ground when set down (metres), above the tyres' reach below it.</summary>
+    public const double DropClearance = 0.17;
 
     private static readonly HashSet<string> Placed = new(StringComparer.Ordinal);
     private static readonly HashSet<string> Made = new(StringComparer.Ordinal);
@@ -62,6 +62,34 @@ internal static class CartFleet
     /// <summary>The vehicle id of a cart of the data.</summary>
     private const string VehiclePrefix = "Golf Cart ";
     public static string VehicleId(SceneCart cart) => VehiclePrefix + cart.Id;
+
+    /// <summary>
+    /// Old carts had a second seat. Only an explicit passenger record on one of those bodies can recover crew.
+    /// The native loader already restored whichever kitten owned the driver's seat.
+    /// </summary>
+    internal static void RestoreLegacyPassengers(UniverseData saved)
+    {
+        if (Universe.CurrentSystem is not { } world || saved.CelestialSystems.Count == 0) return;
+        foreach (VehicleData entry in saved.CelestialSystems[0].Vehicles)
+        {
+            if (entry.RootPartInstance is not { InstanceOf: "PreGame_Cart_Body" or "PreGame_Cart_BodyBlue" } root) continue;
+            foreach (ModuleBase.SaveDataBase component in root.Components)
+            {
+                if (component is not IVASeat.SaveData { InstanceOf: "PreGame_Cart_SeatPassenger" } passenger) continue;
+                if (!world.All.TryGet(entry.Id, out Vehicle? vehicle) || vehicle is not { IsDisposed: false }
+                    || vehicle.Parts.Root is not { } body || body.Template.Id != root.InstanceOf) continue;
+                if (Universe.KittenRoster.Find(KeyHash.Make(passenger.AssignedKittenName)) is not { } kitten
+                    || kitten.AssignedVehicleId != entry.Id || Vehicle.FindCrewSeat(vehicle.Parts, kitten.NameHash) != null) continue;
+
+                var driver = body.Modules.Get<IVASeat>();
+                if (driver.Length == 1 && driver[0].TemplateId == "PreGame_Cart_SeatDriver"
+                    && vehicle.AddCrew(kitten.NameHash, driver[0]) == CrewSeatResult.Seated)
+                    vehicle.UpdateAfterPartTreeModification();
+                else
+                    kitten.LeaveVehicle(vehicle.HasLaunched);
+            }
+        }
+    }
 
     public static void Install(Harmony harmony)
     {
@@ -297,7 +325,7 @@ internal static class CartFleet
     }
 
     /// <summary>
-    /// A rover-like craft (part axes +X up, +Y right, +Z forward, origin on the ground) standing at a site point facing
+    /// A rover-like craft (part axes +X up, +Y right, +Z forward) standing at a site point facing
     /// yaw: its orbit at the centre of mass, its body turn and the ground's spin.
     /// </summary>
     private static void Pose(SiteFrame site, double3 at, double yaw, double3 comAsmb, byte4 colour,
@@ -398,7 +426,7 @@ internal static class CartFleet
         forward = new double3(forward.X, forward.Y, 0).NormalizeOrZero();
         right = new double3(right.X, right.Y, 0).NormalizeOrZero();
         double3 centre = SiteProbe.Position(cart, site);
-        double floor = centre.Z - cart.CenterOfMassAsmb.X; // the cart's origin is on the ground under its middle
+        double floor = centre.Z - cart.CenterOfMassAsmb.X; // the assembly datum under the cart's middle
         double3 at = centre - right * 1.1;
         var place = new ScenePlace("cart-door", "beside the cart", new System.Numerics.Vector3((float)at.X, (float)at.Y, (float)floor),
             (float)Math.Atan2(forward.Y, forward.X));
@@ -488,8 +516,9 @@ internal static class CartFleet
         {
             if (__result || vehicle == null || controlledVehicle is not KittenEva kitten || vehicle is KittenEva) return;
             if (LaunchComplexSystem.Current is not { } system || system.Contracts.Find<IRoverService>() is not { } rovers) return;
-            if (vehicle.Id is not { } id || !rovers.IsRover(id) || DoorFor(vehicle) is not { } door) return;
+            if (vehicle.Id is not { } id || !rovers.IsRover(id)) return;
             if ((vehicle.GetPositionCci() - kitten.GetPositionCci()).Length() > DriveReach) return;
+            if (DoorFor(vehicle, kitten) is not { } door) return;
             if (ImGui.MenuItem("Drive"))
             {
                 Board(kitten, vehicle, door);
@@ -502,12 +531,12 @@ internal static class CartFleet
         }
     }
 
-    /// <summary>The door to the first free seat (the driver's comes first), or null when every seat is taken.</summary>
-    public static EVADoor? DoorFor(Vehicle vehicle)
+    /// <summary>A reachable door to a free seat, using the game's boarding check on both sides.</summary>
+    public static EVADoor? DoorFor(Vehicle vehicle, KittenEva kitten)
     {
         vehicle.Parts.EnsureDerived(DerivedData.EvaSeats);
         foreach (EVADoor door in vehicle.Parts.EVADoors.Modules)
-            if (door.AlignedSeat is { } seat && seat.AssignedKittenHash == KeyHash.Zero) return door;
+            if (door.AlignedSeat != null && kitten.CheckBoarding(vehicle, door) == BoardingCheck.Ready) return door;
         return null;
     }
 

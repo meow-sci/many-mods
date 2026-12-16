@@ -52,7 +52,7 @@ def functions():
               "joints ${ride0.rovers.0.drive.joints} -> ${rideUp.rovers.0.drive.joints} -> ${rideDown.rovers.0.drive.joints}"),
           expect("rideUp.rovers.0.drive.rideHeight", min=0.1), expect("rideDown.rovers.0.drive.rideHeight", max=-0.1)]
 
-    # The wait at zero: W to about 0.5 m/s, then S through zero; then W back through zero (DriveKeys, SetSpeed.ZeroWait 0.25 s).
+    # The wait at zero: W to about 0.5 m/s, then S through zero; then W back through zero (DriveKeys, SetSpeed.ZeroWait 0.5 s).
     s += [log("wait at zero, forward to back and back to forward"), key(v, "Forward", "press", 3), wait(seconds=1.0),
           key(v, "Forward", "release", 3), state(v, "z0"), key(v, "Backward", "press", 3), wait(seconds=2.2),
           key(v, "Backward", "release", 3), state(v, "z1"), key(v, "Forward", "press", 3), wait(seconds=1.6),
@@ -60,8 +60,8 @@ def functions():
           log("set speed ${z0.rovers.0.drive.setSpeed} -> ${z1.rovers.0.drive.setSpeed} (wait ${z1.rovers.0.drive.lastZeroWait} s) "
               "-> ${z2.rovers.0.drive.setSpeed} (wait ${z2.rovers.0.drive.lastZeroWait} s)"),
           expect("z0.rovers.0.drive.setSpeed", min=0.2), expect("z1.rovers.0.drive.setSpeed", max=-0.1),
-          expect("z1.rovers.0.drive.lastZeroWait", min=0.2, max=0.35), expect("z2.rovers.0.drive.setSpeed", min=0.05),
-          expect("z2.rovers.0.drive.lastZeroWait", min=0.2, max=0.35),
+          expect("z1.rovers.0.drive.lastZeroWait", min=0.45, max=0.6), expect("z2.rovers.0.drive.setSpeed", min=0.05),
+          expect("z2.rovers.0.drive.lastZeroWait", min=0.45, max=0.6),
           call("rover.course", {"id": v, "legs": [{"brake": 1, "seconds": 2}]}, timeout=60000)]
 
     # HUD drag: grab the HUD away from its bar, move 300 px left and 200 px up, let go.
@@ -124,7 +124,7 @@ def functions():
           expect("bn1.boulderNotices", min=1), expect("bnw.collisions", equals=True)]
     s += [call("vehicle.destroy", {"id": v})] + finish()
     write("functions", "Batch C functions on the Moon with the ready-made Hauler (features T1, K2-K5, H3, P8, W5, D3, B6): how long "
-          "parking takes, J/L turn on the spot, I/K ride height, the 250 ms wait at zero both ways, dragging the HUD, a "
+          "parking takes, J/L turn on the spot, I/K ride height, the 500 ms wait at zero both ways, dragging the HUD, a "
           "switched-off rover stays off when it loses a motor, losing a motor and a suspension, out of power and charged "
           "again, the boulder notice with clutter collisions off. Debug views off.", s)
 

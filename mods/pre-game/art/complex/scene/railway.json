@@ -12470,120 +12470,137 @@
    "object": "PreGameComplex_Railway_Railway0_Colliders",
    "zone": "railway",
    "pos": [
-    -273.25,
-    -10.66,
+    -272.47,
+    -10.96,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -273.2494,
-    -10.6644,
+    -272.4718,
+    -10.9622,
     5.45,
-    34.674
+    35.1544
    ],
-   "count": 16
+   "count": 120
   },
   {
    "object": "PreGameComplex_Railway_Railway1_Colliders",
    "zone": "railway",
    "pos": [
-    -178.25,
-    -3.11,
+    -257.55,
+    2.36,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -178.2534,
-    -3.1071,
-    5.45,
-    65.3121
+    -257.5472,
+    2.3562,
+    0.075,
+    17.2881
    ],
-   "count": 17
+   "count": 8
   },
   {
    "object": "PreGameComplex_Railway_Railway2_Colliders",
    "zone": "railway",
    "pos": [
-    -178.15,
-    0.0,
+    -177.79,
+    -6.91,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -178.1476,
-    0.0,
+    -177.7939,
+    -6.9071,
     5.45,
-    65.6856
+    64.5144
    ],
-   "count": 12
+   "count": 121
   },
   {
    "object": "PreGameComplex_Railway_Railway3_Colliders",
    "zone": "railway",
    "pos": [
-    -57.7,
-    -8.4,
+    -178.25,
+    3.8,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -57.7035,
-    -8.4,
-    2.4,
-    56.1918
+    -178.2534,
+    3.8,
+    5.45,
+    65.25
    ],
-   "count": 9
+   "count": 116
   },
   {
    "object": "PreGameComplex_Railway_Railway4_Colliders",
    "zone": "railway",
    "pos": [
-    -57.7,
-    0.95,
+    -59.7,
+    -7.92,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -57.7035,
-    0.95,
-    5.45,
-    57.6158
+    -59.7035,
+    -7.925,
+    2.225,
+    60.06
    ],
-   "count": 15
+   "count": 110
   },
   {
    "object": "PreGameComplex_Railway_Railway5_Colliders",
    "zone": "railway",
    "pos": [
-    5.07,
-    -7.0,
+    -59.7,
+    4.75,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    5.0732,
-    -7.0,
-    0.21,
-    7.218
+    -59.7035,
+    4.75,
+    5.45,
+    60.2934
    ],
-   "count": 1
+   "count": 116
   },
   {
    "object": "PreGameComplex_Railway_Railway6_Colliders",
    "zone": "railway",
    "pos": [
     5.07,
-    0.0,
+    -7.4,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
     5.0732,
-    0.0,
-    -0.035,
-    13.1072
+    -7.4,
+    0.075,
+    7.7972
    ],
-   "count": 2
+   "count": 12
+  },
+  {
+   "object": "PreGameComplex_Railway_Railway7_Colliders",
+   "zone": "railway",
+   "pos": [
+    5.07,
+    3.8,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    5.0732,
+    3.8,
+    0.075,
+    10.0579
+   ],
+   "count": 13
   },
   {
    "object": "PreGameComplex_Railway_Platform_Colliders",

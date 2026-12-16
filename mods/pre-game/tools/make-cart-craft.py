@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the ready golf cart crafts, assets/Vehicles/Golf Cart/ and Golf Cart Blue/ (the blue body), from the cart parts in assets/PreGameCarts.xml
+"""Writes the ready golf cart crafts from the cart parts in assets/PreGameCarts.xml
 (docs/complex/integration.md, "Carts"): the body as the root, and on each side two hidden corners (the front pair steers),
 a hidden hub motor on each and a cart wheel on each motor, the hubs where art/complex/cart_parts.md puts them.
 
@@ -35,6 +35,6 @@ def build(name='Golf Cart', body='Body'):
 
 
 if __name__ == '__main__':
-    for name, body in (('Golf Cart', 'Body'), ('Golf Cart Blue', 'BodyBlue')):
+    for name, body in (('Golf Cart', 'Body'), ('Golf Cart Blue', 'BodyBlue'), ('Golf Cart Pink', 'BodyPink')):
         out = build(name, body).write(MOD / 'assets/Vehicles')
         print('wrote', MOD / 'assets/Vehicles' / out.name)

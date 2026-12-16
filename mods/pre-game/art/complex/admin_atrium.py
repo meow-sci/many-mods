@@ -171,7 +171,7 @@ def lounge(M):
         with s.cell('LampGlow', axis=(1, 0, 0)):
             s.cylinder((c[0], c[1], F0 + 1.2), (c[0], c[1], F0 + 1.55), .22, 10, r1=.18)
         M.collider_cylinder((c[0], c[1], F0), (c[0], c[1], F0 + 1.5), .22)
-        M.light('point', (c[0], c[1], F0 + 1.3), range=7, intensity=300, color=(1, .85, .65))
+        M.light('spot', (c[0], c[1], F0 + 1.2), range=4.5, outer=145, inner=52, intensity=25, color=(1, .88, .73))
 
 
 def coffee(M):
@@ -206,7 +206,7 @@ def coffee(M):
             with s.cell('BlackPlastic'):
                 s.cylinder((c[0], c[1], F0 + 2.45), (c[0], c[1], 13.5), .012, 4)
             pend.append(c)
-        M.light('point', site(2.4, 24.5, F0 + 2.0), range=10, intensity=600, color=(1, .82, .6))
+            M.light('spot', (c[0], c[1], F0 + 2.18), range=5.5, outer=142, inner=55, intensity=35, color=(1, .86, .7))
     with M.piece('PastryCase', 'Glass', interior=True, smooth=None) as s:
         ybox(s, site(3.05, 25.9, F0 + .82), (.5, 1.0, .26), 0)
     for dv in (-1.8, -.9, .2, 1.1):
@@ -282,7 +282,7 @@ def beds(M):
         for u, v, r in BEDS[:3]:
             c = site(u - (r - .6), v)
             ybox(s, (c[0], c[1], F0 + .5), (.18, .18, .2), 0)
-            M.light('spot', (c[0], c[1], F0 + .65), dir=(0, 0, 1), range=24, outer=50, inner=30, intensity=900, color=(1, .9, .75))
+            M.light('spot', (c[0], c[1], F0 + .65), dir=(0, 0, 1), range=7, outer=75, inner=25, intensity=30, color=(1, .9, .77))
 
 
 def satellite(M):
@@ -403,7 +403,8 @@ def lights(M):
             for k in range(3):
                 p = pts[k * 10 + 2]
                 s.cylinder(p, (c[0], c[1], 40.0), .012, 4)
-    M.light('point', (c[0], c[1], z - .4), range=18, intensity=3000, color=(1, .88, .7))
+    for p in pts[::8]:
+        M.light('spot', (p[0], p[1], z - .1), range=15, outer=145, inner=65, intensity=150, color=(1, .91, .79))
 
 
 def visitors(M):

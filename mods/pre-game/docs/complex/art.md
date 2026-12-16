@@ -122,6 +122,19 @@ wall between the ribs, clear of the door, the masts and the admin portal, each a
 cone 18 to 52 degrees, 3000 K); 8 cooler lamps (`VabFrameLamps`) clamped to the frame at 62 m between the work decks, aimed
 up the wall to the crown; four broad fills 18 m over the floor.
 
+The Admin atrium, office strips and Mission Control galleries use broad, lower-powered light from above the occupied space.
+Honed terrazzo roughness spreads reflections from spill light. The wooden grand staircase landings meet the surrounding floor
+at a seam, and the sofa arms and bases have separate exposed surfaces. The Admin collision meshes are shared with the previous
+layout. `complex-admin-polish` captures the stairs, sofas, atrium, offices and gallery in the game's lighting.
+
+The cart's 2048-pixel atlas uses hand-laid UVs shared by the parked and drivable meshes, with dedicated texel density for the
+tires, alloy rims, stitched upholstery and floor. Each wheel has an explicit 40-section rounded carcass, raised tread and spokes.
+The normal map carries tread cuts and other shallow relief. `cart_liveries.py` draws Hunter's orange bands, Polaris's layered
+red and blue stripes, and Banjo's burgundy dashes, including all three names on the left roof trim. The cart model
+stage draws the three masters automatically. The [cart model guide](../../art/complex/cart_parts.md) covers the
+UVs, model axes, rebuild, budget and Blender Lab MCP preview loop. The `complex-cart-liveries` shot list checks
+all three designs, the suspension and the seated kitten in KSA.
+
 Hero things get a **baked atlas of their module** (2048 at most, two at most; Builds and VabMachines were 4096 until the art pass): `bake.py` turns the named surface of each face
 (`with mesh.surface('YellowPaint'):`, the names in `surfaces/library.py`) into maps, with occlusion in crevices, worn
 edges, grime, streaks and stencils, as The Dish does, and light everyday wear (key `wear`, default 1: smudges, fine

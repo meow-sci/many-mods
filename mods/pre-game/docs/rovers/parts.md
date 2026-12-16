@@ -249,6 +249,13 @@ surface ([art.md](art.md)). Icon turn as Wing Walker's (-1.5708, -0.9599, 1.5708
 |---|---|---|---|---|
 | `Seat` | Rover Seat | 0.60 x 0.50, 0.47 high | 7 | after the Lunar Roving Vehicle's: folding frame of bare aluminium tube, crossed nylon webbing, four small bolted brackets, lap belt |
 | `SeatBucket` | Rover Bucket Seat | 0.57 x 0.56, 0.59 high | 14 | after off-road suspension seats: dark tube hoop, black mesh cloth laced to it with bolsters, head pad, orange five-point harness, two flat rails bolted down |
+# Launch complex carts
+
+`PreGameCarts.xml` uses the same wheel, corner and motor modules on all three livery bodies. Each body is 300 kg and
+has one IVA driver's seat at assembly (1.08, 0, −0.42) with an EVA door on each side. The front and rear corners are
+4 kg each with 0.12 m bump and 0.13 m rebound travel. A cart wheel is 9 kg, with 0.30 m radius and 0.19 m width.
+The four hub motors are 8 kg each. The models and joint pivots are in [cart_parts.md](../../art/complex/cart_parts.md).
+
 # Ready-made rovers
 
 Examples built from the parts above, loadable from the rover window in the editor, and the test vehicles of the scenarios. Each can be

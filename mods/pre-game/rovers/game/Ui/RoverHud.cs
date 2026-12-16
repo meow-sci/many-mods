@@ -13,11 +13,14 @@ namespace MeowSci.PreGame.Rovers;
 /// </summary>
 internal static class RoverHud
 {
-    /// <summary>The set speed the bar was clicked to this frame, for <see cref="RoverControl"/>; null when not clicked.</summary>
+    /// <summary>The set speed requested by the bar or brake button this frame, for <see cref="RoverControl"/>.</summary>
     public static float? Clicked;
 
     /// <summary>Where the bar was last drawn (from the main window's corner: top and bottom row and its x middle) and its range, for tests; NaN before.</summary>
     public static float BarTop = float.NaN, BarBottom = float.NaN, BarX = float.NaN, BarRange = float.NaN;
+
+    /// <summary>The brake button's centre relative to the main window, for pointer tests.</summary>
+    public static float2 BrakeCentre;
 
     /// <summary>Times the HUD was drawn, for tests.</summary>
     public static long Drawn;
@@ -85,7 +88,7 @@ internal static class RoverHud
         {
             Drawn++;
             LastSize = ImGui.GetWindowSize();
-            // Dragged anywhere but the bar: the place follows, clamped fully on screen, saved once the mouse lets go.
+            // Dragged away from the controls: the place follows, clamped fully on screen, saved once the mouse lets go.
             float2 corner = ImGui.GetWindowPos();
             var (cx, cy) = place.Corner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y, byDefault);
             // Only a real move (more than the window's pixel snapping) changes the kept place.
@@ -146,12 +149,15 @@ internal static class RoverHud
             SteeringArc(draw, at, em, steer);
 
             // Lamps in fixed slots under everything.
-            ImGui.SetCursorScreenPos(new float2(min.X, max.Y + style.ItemSpacing.Y));
-            float2 lamps = ImGui.GetCursorScreenPos();
+            var lamps = new float2(min.X, max.Y + style.ItemSpacing.Y);
+            ImGui.SetCursorScreenPos(lamps);
+            bool brake = (KeyHooks.Held & DriveKey.Brake) != 0 || (set == 0 && snap?.Park != ParkState.Moving);
+            BrakeButton(draw, lamps, viewport.Pos, layout, brake);
             Lamps(draw, lamps, layout, rover, snap);
             // Why it does not drive, on its own line under the lamps, kept free when it does.
             if (why != HudText.Blocked.None) draw.AddText(new float2(lamps.X, lamps.Y + line), Bad, HudText.Reason(why));
             LastReason = why;
+            ImGui.SetCursorScreenPos(lamps);
             ImGui.Dummy(new float2(content, 2 * line));
         }
         finally
@@ -244,9 +250,22 @@ internal static class RoverHud
     private const float SlipOn = 0.3f, SlipOff = 0.2f, SlipMinSpeed = 0.1f;
     private static bool _slipLit;
 
+    private static void BrakeButton(ImDrawListPtr draw, float2 at, float2 viewportPos, HudText.Layout layout, bool lit)
+    {
+        float pad = layout.Gap * 0.2f;
+        var size = new float2(layout.LampWidths[0] + 2 * pad, ImGui.GetTextLineHeight());
+        BrakeCentre = at + size * 0.5f - viewportPos;
+        if (ImGui.InvisibleButton("##pregame_rover_brake"u8, size)) Clicked = 0;
+        bool hovered = ImGui.IsItemHovered();
+        if (hovered) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+        ImGui.SetItemTooltip("Set speed to zero"u8);
+        draw.AddRectFilled(at, at + size, Back, 3);
+        draw.AddRect(at, at + size, hovered ? Notch : Rim, 3);
+        draw.AddText(at + new float2(pad, 0), lit ? Lit : Notch, "BRAKE"u8);
+    }
+
     private static void Lamps(ImDrawListPtr draw, float2 at, HudText.Layout layout, RoverInstance rover, RoverSnapshot? snap)
     {
-        bool brake = (KeyHooks.Held & DriveKey.Brake) != 0 || (rover.Keys.SetSpeed == 0 && snap?.Park != ParkState.Moving);
         float slip = 0, tread = 0;
         int touching = snap?.WheelsTouching ?? 0, wheels = snap?.Wheels.Length ?? 0;
         if (snap != null)
@@ -264,8 +283,7 @@ internal static class RoverHud
         // The clock lamp only while our hold really slows the speed the player chose.
         double pace = RoverControl.Pace;
         bool limiting = double.IsFinite(pace) && Universe.SimulationSpeed > pace;
-        float x = at.X;
-        Lamp(draw, ref x, at.Y, layout, 0, "BRAKE", brake ? Lit : Dim);
+        float x = at.X + layout.LampWidths[0] + layout.Gap;
         Lamp(draw, ref x, at.Y, layout, 1, "SLIP", _slipLit ? Lit : Dim);
         Lamp(draw, ref x, at.Y, layout, 2, HudText.Air(wheels - touching), touching < wheels ? Lit : Dim);
         Lamp(draw, ref x, at.Y, layout, 3, HudText.Power(power?.Charge ?? float.NaN), power is { Out: true } ? Bad : power != null && power.Charge < 0.1f ? Lit : Dim);

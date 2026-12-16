@@ -946,6 +946,8 @@ internal static partial class AgentCommands
             ["hudCorner"] = new JsonArray(Round(RoverHud.Corner.X, 1), Round(RoverHud.Corner.Y, 1)),
             ["hudMeasures"] = new JsonArray(Round(RoverHud.Measures.X, 2), Round(RoverHud.Measures.Y, 3), Round(RoverHud.Measures.Z, 2)),
             ["hudBar"] = float.IsFinite(RoverHud.BarTop) ? new JsonArray(Round(RoverHud.BarX, 1), Round(RoverHud.BarTop, 1), Round(RoverHud.BarBottom, 1)) : null,
+            ["hudBrake"] = RoverControl.Showing?.Rover == rover && RoverHud.Drawn > 0
+                ? new JsonArray(Round(RoverHud.BrakeCentre.X, 1), Round(RoverHud.BrakeCentre.Y, 1)) : null,
         };
     }
 

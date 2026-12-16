@@ -436,7 +436,7 @@ a corner that can steer steers with or without a motor (`Steering.Steers`, used 
   droop travel (raise) or half the bump travel (lower), moved at a quarter of the travel per second; locked or springless
   coordinates keep theirs. On the Hauler on `luna` -1, 0, 1 give 0.44, 0.50 and 0.58 m.
 * Set speed (`DriveCommand.TargetSpeed`, m/s along the rover, NaN for none; the keys W and S of [integration](integration.md)
-  ramp it with `SetSpeed.Step` at the rover's speed change (the slowest driven motor's `SpeedChange`, or the player's setting), three times with Shift, 0.25 s at zero before changing direction;
+  ramp it with `SetSpeed.Step` at the rover's speed change (the slowest driven motor's `SpeedChange`, or the player's setting), three times with Shift, 0.5 s at zero before changing direction;
   `SetSpeed.Top` is the slowest driven wheel's no-load speed less the 15 % fall, times its radius). Each driven wheel is
   held to the spin its place in the turn needs, `v r_i / R`, `r_i` its distance from the turning centre times the
   curvature (Ackermann and skid steer alike; crab 1; turning on the spot ignores it). The curvature is the steered one,
@@ -682,7 +682,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Same, 10 degrees down on its own body | within 10 % (measured 0.9 to 4.7 % over) |
 | 10 m climb of 15 degrees at 30 % power (Hauler, Scout, Dune Runner) | slowed below 95 % on it; on the level after it never more than 5 % over the set speed |
 | Moon Buggy at a set speed, full steer for 6 s | curves no tighter than the steering limit allows at its speed; keeps at least 95 % of the speed full throttle limited to the set speed keeps in the same turn (7.08 against 7.30 m/s); set to 0 it stops (under 0.02 m/s) and the hold parks it |
-| `SetSpeed.Step` | 2 s of W reach half of an 8 m/s top; released it stays; never past top; 1 m/s top with Shift falls at 1.5 m/s2, waits 0.25 s at zero, then reverses; from rest it starts at once |
+| `SetSpeed.Step` | 2 s of W reach half of an 8 m/s top; released it stays; never past top; 1 m/s top with Shift falls at 1.5 m/s2, waits 0.5 s at zero, then reverses; from rest it starts at once |
 | Top speed on level at full throttle, every ready-made rover with aids off, mean of 9 to 12 s | the motors' torque at the measured spin, as a share of the weight, between the wheel's rolling resistance and 0.25; slip -0.02 to 0.15 (measured 0.02 to 0.17 of the weight, slip -0.008 to 0.13) |
 | Ballistic flight over `ridge-jump`'s crest at 15 m/s (Hauler, Moon Buggy, Tank Crawler on `luna`) | in the air the centre of mass falls at g within 1e-3 g and keeps its speed along; the longest flight lasts within 15 % of the time ballistics give for the lowest wheel to come back to its take-off height, with the rover's turning as recorded (1.85 against 1.87 s, 1.00 against 1.07, 1.77 against 1.78) |
 | Sliding sideways into a kerb 0.2 m high (Dune Runner on `earth`, Moon Buggy and Hauler on `luna`) | at 0.6 of the rigid tipping speed `v^2 = 2 g (r - a) I / (m a^2)` it stays under 45 degrees, at 1.6 of it it rolls past 75 (measured: tips from about 0.9 to 1.0 of it) |

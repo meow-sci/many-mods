@@ -160,9 +160,10 @@ def build(M):
     with M.prop('Sofa', 'Props', cell='FabricGreen') as s:               # 0.9 x 2.0, seat .3, back .6
         with s.cell('DarkWood'):
             for x in (-.38, .38):
-                for y in (-.9, .9):
-                    s.box((x - .03, y - .03, 0), (x + .03, y + .03, .08))
-        s.box((-.45, -.92, .08), (.45, .92, .2))
+                for y in (-.88, .88):
+                    s.box((x - .03, y - .03, 0), (x + .03, y + .03, .09))
+        # The inset frame meets the inside of the arms and the undersides of the cushions.
+        s.box((-.435, -.852, .085), (.435, .852, .207))
         for y0, y1 in ((-.84, 0), (0, .84)):                                    # cushions, soft by their normals
             ym = (y0 + y1) / 2
             with s.bent((.08, ym, .2), .6):

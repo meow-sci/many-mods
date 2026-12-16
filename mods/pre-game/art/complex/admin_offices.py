@@ -166,11 +166,11 @@ def extras(M):
             ybox(s, site(nu + .3, nv + .1, F0 + .03), (.8, .6, .03), 25)
     place(M, 'Lamp', nu - 1.4, nv + .2, F0, 0, scale=1.3, collider=False)
     place(M, 'CatToy', nu + .1, nv - .2, F0 + .012, 40)
-    M.light('point', site(nu - 1.2, nv + .2, F0 + .9), range=6, intensity=150, color=(1, .78, .55))
+    M.light('spot', site(nu - 1.2, nv + .2, F0 + .9), outer=130, inner=42, range=3.5, intensity=12, color=(1, .86, .7))
 
 
 def lights(M):
-    """Linear pendants over each cluster on cables to the oak ceiling; four lights."""
+    """Linear pendants over each cluster with a broad pool from each end of the diffuser."""
     with M.piece('OfficePendants', 'Props', interior=True, cell='BrushedAluminium') as s:
         for cu, cv in CLUSTERS:
             c = site(cu, cv, F0 + 3.0)
@@ -182,8 +182,8 @@ def lights(M):
                 for d in (-1.1, 1.1):
                     p = lay.add(c, lay.mul(ex, d))
                     s.cylinder((p[0], p[1], c[2] + .035), (p[0], p[1], 13.95), .01, 4)
-    for u, v in ((-12.0, 9.0), (-12.0, -9.0), (-26.4, 9.0), (-26.4, -9.0), (-19.2, 27.0), (-12.0, -27.0)):
-        M.light('spot', site(u, v, F0 + 2.75), dir=(0, 0, -1), outer=150, inner=90, range=14, intensity=1300, color=(1, .92, .8))
+            for d in (-.95, .95):
+                M.light('spot', site(cu + d, cv, c[2] - .075), outer=150, inner=50, range=6.5, intensity=45, color=(1, .94, .85))
 
 
 def glass_room(M, name, u0, u1, v0, v1, door_u, wall_side, tables):

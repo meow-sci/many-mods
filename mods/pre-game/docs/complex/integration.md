@@ -204,8 +204,9 @@ lamps of `grounds_lights.py` and `m_pad.py`, room lights of every module), hande
 frame from the renderer's postfix (as `LightModule.UpdateRenderData` does for a part; the game keeps at most 256 per viewport in its forward
 list, `ClusteredLightSystem.MaxLights` 1024 a frame clustered for everything, and each cluster walks only its own lights). The **160** most
 important at the camera are sent (intensity x range² over distance², as the game ranks its forward lights; a min-heap, no allocation), a
-light already shining counting 1.3 times (hysteresis), and every light fades in and out over 0.6 s instead of popping (at most 32 fading
-out besides). **By day nothing outdoors is even looked at**: one sun height check skips the whole night list. Each outdoor lamp has its own
+light selected in the previous frame counting 1.3 times (hysteresis). A light that loses its slot fades over 0.6 s using its
+last submitted intensity factor, with up to 32 fading lights alongside the selected set. Distant floods rank lower as
+the camera moves into a building so local fixtures keep their light slots. **By day** one sun height check skips the whole night list. Each outdoor lamp has its own
 switch-on height (2 to 6 degrees, fixed per lamp from its place, like photocells) and comes up over the next 3 degrees. `indoor` lights
 by day: only those of the building the camera is in or within 12 m of (the VAB and the domes from `layout.json`; room lights outside any
 bubble within 25 m), at 60 %; at dusk and night all compete, those of other buildings at 0.3 of their weight. Daylight reach inside a room
@@ -221,8 +222,9 @@ off need some 300 frames after a switch: the game's exposure follows the light.
 
 **Editor.** The game edits at a point ten solar radii from the sun inside a box mesh (`VehicleEditor.Build`, `_enclosureMesh`, six spot lights). Ours:
 
-* `EditingSpace.PositionEcl` and `Asmb2Ecl` follow the platform's middle in the VAB (craft +X up, +Z along the rail), moved with the planet before each editor frame. The lowest point of the craft
-  stays above the deck; the camera keeps out of walls (distance limit by direction). Only for new craft; an existing craft is edited where it is.
+* The VAB's deck sits 28 m below the stock assembly origin in the editor (craft +X up, +Z along the rail). The room
+  stays in the same place as parts are attached or removed. The orbit camera is kept inside the hall. Existing craft
+  use the game's in-flight editor frame.
 * The box and its lights are left out; site statics, lights, shadows and sun light the craft instead, with a soft fill so that it is never dark at night.
 * Beyond the glass the editor draws no planet. Order of preference: let the game's own sky and terrain passes run in the editor frame; else a picture of the surroundings taken from the game's own renderer
   at run time when the editor opens, on a dome around the site; else a plain sky gradient by time of day with the site's lawn.
@@ -342,11 +344,15 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
   A postfix on `VehicleEditor.Dispose` (every way out ends there) gives control and both cameras back to that kitten if it still lives, and
   remembers the launched craft for the window's Switch button. Only sessions we opened are touched.
 * Both locations are offered only on Earth, by the game's own lists.
+* **Editing an existing craft on the platform** (`Platform/PlatformEdits.cs`). The editor's Build prefix remembers the
+  oriented spawn bounds for an eligible parked craft at the pad or VAB. After Dispose updates its configuration, the
+  first carrier prepare checks the newly extended underside against deck height and lifts it to 2 cm clear if needed.
+  The correction preserves the vehicle's horizontal position and orientation. It also covers the game's debug-menu entry.
 * **The VAB round the editor** (Task 8b, `Editor/VabRoom.cs`): for a new craft's editor opened from our window or design station, for our
   locations, and (option *VAB at every site*, on by default) for every other location too. `VehicleEditor.Build` postfix: the editing
   space (which the game puts 10 solar radii from the sun, where its glare covers the whole picture) is moved to 130 radii with the sun
-  under the hall's floor. `SiteRenderer` then draws the whole site in a *virtual frame* whose deck is the craft's lowest point (asmb +X up,
-  +Y east, +Z north, so a launch stands the same), with the platform at the VAB; the site's lights and shadows come with it.
+  under the hall's floor. `SiteRenderer` then draws the site in a virtual frame with the deck fixed at assembly X = −28 m.
+  Assembly +X is up, +Y east and +Z north. The platform sits at the VAB and the site's lights and shadows come with it.
   `StaticObjectRenderer.WriteCommandsColor` returns at once for a camera without a nearby celestial, while its depth pass still draws:
   black shapes. Our prefix gives the camera a body without air for that call and a finalizer takes it away. The game draws no sun while
   the editor is open (`SHOW_SUN` 0), so our shader variant knows the hall by `SHOW_SUN` 0 and `ATMOS_LIGHTING` 0: lamps glow as at night
@@ -393,15 +399,18 @@ pivot, zenith held at 60. Colliders only for the tower.
 
 # Carts
 
-Carts are **real landed vehicles from the start**, never props that turn into vehicles. `PreGameCarts.xml` holds six
-ordinary parts with rover data ([parts](../rovers/parts.md)): `PreGame_Cart_Body` (the cart body mesh, two IVA seats with
-an EVA door each, Habitat and Control so a kitten drives it, a 40 MJ battery, the rover core), meshless front and rear
-corners (the front ones steer), a meshless motor (1.5 kW, no-load speed 40.5 rad/s: about 25 km/h on 0.18 m wheels) and
-the cart wheel. `assets/Vehicles/Golf Cart/` and `Golf Cart Blue/` are the ready craft, written by `tools/make-cart-craft.py`.
+Carts are **real landed vehicles from the start**. `PreGameCarts.xml` holds the ordinary parts with rover data
+([parts](../rovers/parts.md)). Each of the three bodies has one centered IVA seat accessible through an EVA door on either
+side, Habitat and Control so a kitten drives it, a 40 MJ battery and the rover core. The front corners steer, and both axles
+use the rover's spring and damper animation. Four 2.8 kW motors on 0.30 m tires give a commanded speed cap of 7.436 m/s.
+The battery mass sits low under the footwell, and the increased suspension damping limits roll. `tools/make-cart-craft.py`
+writes the three ready craft. The existing body IDs
+and craft paths `Golf Cart Blue` and `Golf Cart` now carry Hunter and Polaris respectively. `Golf Cart Pink` carries Banjo.
 
 The scene's `carts` list (`scene-actions.json`, merged like every scene list) names each cart: `id`, `craft`, a `bay`
 (`row-index` of `layout.json`'s parking rows) or `pos`, `yaw`, `colour` and `replaces` (prop objects within 1 m of its
-place that stop being drawn once it stands there). `Carts/CartFleet.cs`, at the input stage (`SiteCamera`'s postfix on
+place that stop being drawn once it stands there). The parked props use those same craft assignments and bay headings.
+`Carts/CartFleet.cs`, at the input stage (`SiteCamera`'s postfix on
 `InputEvents.ApplyInputEvents`):
 
 * the first time the controlled vehicle is on the site's body within 3 km, makes the carts one per frame
@@ -415,13 +424,12 @@ place that stop being drawn once it stands there). `Carts/CartFleet.cs`, at the 
 * every 2 s fills the battery of an empty cart standing in its bay;
 * "Return carts to their bays" (window) teleports every unused cart home and makes a missing one again.
 
-Boarding is the game's own: the board key at the door, or "Drive" added to the part's right-click menu
-(`Part.ShowContextMenu` postfix, for any rover with a free seat within 4 m of the kitten, through
-`InputEvents.KittenBoardBuffer`). Without the rovers system (`IContractRegistry.Find<IRoverService>()` is null) no cart is
-made, the props stay and the window says why. A body colour is a mesh of its own: the blue cart is the craft `Golf Cart Blue`, whose
-root part `PreGame_Cart_BodyBlue` is the same body with the blue mesh (`CartBodyBlue`). Open: a
-cart's parked physics still costs about 25 us a frame at 1x (the rovers' parking puts it on rails only after a still
-spell).
+Use the game's board key at either door or "Drive" on the part's right-click menu. The `Part.ShowContextMenu` postfix
+uses `KittenEva.CheckBoarding` to select a reachable door and `InputEvents.KittenBoardBuffer` to board the seat.
+Without the rovers system (`IContractRegistry.Find<IRoverService>()` is null), the props stay and the window says why.
+Parked cart physics previously measured about 25 µs per frame at 1x before the rover's parking logic puts it on rails.
+On load of an older two-seat cart, a saved passenger moves into the center seat if it is free. If the driver is already
+seated, the previous passenger returns to the roster through KSA's usual crew release and keeps accrued mission time.
 
 # Contract
 

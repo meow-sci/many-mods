@@ -1,6 +1,6 @@
 {
  "name": "drive",
- "description": "Driving a rover in the game (docs/rovers/integration.md, Keys, HUD, Parking and time compression, Power, Looks): the Surveyor stand-in on the Moon is driven with the game's own key actions and the HUD's set speed bar; it parks on rails when left alone, holds the clock at 10x with keys and 50x cruising, leaves 100x alone when parked, draws power through its motors, and its wheels and rockers are posed every step. Debug views off (the HUD is judged by eye).",
+ "description": "Driving a rover in the game (docs/rovers/integration.md, Keys, HUD, Parking and time compression, Power, Looks): the Surveyor stand-in on the Moon is driven with the game's own key actions and the HUD's set speed bar and brake button; it parks on rails when left alone, holds the clock at 10x with keys and 50x cruising, leaves 100x alone when parked, draws power through its motors, and its wheels and rockers are posed every step. Debug views off (the HUD is judged by eye).",
  "steps": [
   {
    "call": "bridge.rescan"
@@ -678,6 +678,98 @@
    "expect": {
     "path": "hudright.rovers.0.drive.setSpeed",
     "equals": 0
+   }
+  },
+  {
+   "log": "HUD BRAKE: click to clear the set speed; W can drive again immediately after the click"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "KeyRover",
+    "action": "TranslateForward",
+    "state": "tap",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "save": "beforeBrake"
+  },
+  {
+   "expect": {
+    "path": "beforeBrake.rovers.0.drive.setSpeed",
+    "equals": 0.5
+   }
+  },
+  {
+   "call": "ui.pointer",
+   "params": {
+    "x": "${beforeBrake.rovers.0.drive.hudBrake.0}",
+    "y": "${beforeBrake.rovers.0.drive.hudBrake.1}"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "ui.pointer",
+   "params": {
+    "x": "${beforeBrake.rovers.0.drive.hudBrake.0}",
+    "y": "${beforeBrake.rovers.0.drive.hudBrake.1}",
+    "click": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "save": "afterBrake"
+  },
+  {
+   "expect": {
+    "path": "afterBrake.rovers.0.drive.setSpeed",
+    "equals": 0
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "KeyRover",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "sleep": 1
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "KeyRover",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "save": "afterBrakeDrive"
+  },
+  {
+   "expect": {
+    "path": "afterBrakeDrive.rovers.0.drive.setSpeed",
+    "min": 0.2
    }
   },
   {

@@ -3,11 +3,11 @@ namespace MeowSci.PreGame.Rovers.Physics;
 /// <summary>
 /// The set speed the keys ramp (docs/rovers/integration.md, "Keys"; docs/rovers/physics.md, "Drivetrain"): up and down
 /// at the motors' speed change (m/s per second, the slowest driven motor's), three times as fast with Shift; through zero
-/// it waits 0.25 s at zero before going on into reverse (or forward). Released, it stays.
+/// it waits 0.5 s at zero before going on into reverse (or forward). Released, it stays.
 /// </summary>
 public static class SetSpeed
 {
-    public const float DefaultRate = 1, FastFactor = 3, ZeroWait = 0.25f;
+    public const float DefaultRate = 1, FastFactor = 3, ZeroWait = 0.5f;
 
     /// <summary>
     /// The set speed after <paramref name="dt"/> with W (<paramref name="up"/>) and S (<paramref name="down"/>) held,

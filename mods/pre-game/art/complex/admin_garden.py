@@ -150,7 +150,7 @@ def islands(M):
             ybox(s, (p[0], p[1], F0 + KERB), (.16, .16, .14), 0)
             with s.cell('LampGlow', axis=(0, 0, 1)):
                 ybox(s, (p[0], p[1], F0 + KERB + .075), (.12, .12, .01), 0)
-            M.light('spot', (p[0], p[1], F0 + KERB + .2), dir=(0, 0, 1), range=24, outer=50, inner=30, intensity=900, color=(1, .9, .75))
+            M.light('spot', (p[0], p[1], F0 + KERB + .125), dir=(0, 0, 1), range=7, outer=75, inner=25, intensity=30, color=(1, .9, .77))
 
 
 def basin(M):
@@ -227,8 +227,9 @@ def living_wall(M):
             ybox(s, site((u0 + u1) / 2, V - .5, F0 + H + .055), (u1 - u0 - .1, .08, .01), 0)
         for du in (-4.0, 4.0):
             ybox(s, site((u0 + u1) / 2 + du, V - .25, F0 + H + .12), (.05, .5, .05), 0)
-    M.light('spot', site((u0 + u1) / 2, V - 2.5, F0 + H + .1), dir=lay.norm((nv[0] * -.4, nv[1] * -.4, -1)), range=10,
-            outer=70, inner=50, intensity=500, color=(1, .92, .8))
+    for du in (-3, 3):
+        M.light('spot', site((u0 + u1) / 2 + du, V - 2.5, F0 + H + .1), dir=lay.norm((nv[0] * -.4, nv[1] * -.4, -1)),
+                range=7, outer=108, inner=45, intensity=55, color=(1, .92, .8))
 
 
 def climbers(M):

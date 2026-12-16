@@ -383,7 +383,7 @@ def pendants(M):
                 rr = math.hypot(u, v)
                 zt = 14 + math.sqrt(max(0, 50 ** 2 - rr ** 2)) - 2.5
                 s.cylinder((c[0], c[1], z + .5), (c[0], c[1], zt), .015, 4)
-            M.light('spot', (c[0], c[1], z - .15), dir=(0, 0, -1), outer=150, inner=90, range=22, intensity=2600, color=(1, .82, .6))
+            M.light('spot', (c[0], c[1], z - .07), outer=142, inner=60, range=13, intensity=360, color=(1, .88, .75))
 
 
 def ends(M):
@@ -499,7 +499,7 @@ def tier_lamps(M):
             M.collider_cylinder(p, (p[0], p[1], p[2] + .75), .1)
     for k in (0, 1, 4, 5):
         p = spots[k]
-        M.light('point', (p[0], p[1], p[2] + .5), range=10, intensity=400, color=(1, .8, .55))
+        M.light('spot', (p[0], p[1], p[2] + .63), outer=145, inner=48, range=3.5, intensity=8, color=(1, .87, .71))
 
 
 def build(M):

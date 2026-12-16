@@ -9,11 +9,11 @@ a camera mast) and go on any body, a fuel tank, a panel or a strut as well as ou
 
 ## Driving
 
-- **W / S** set the speed up and down; let go and the rover keeps it. **Shift** changes it three times as fast, **X** brakes
+- **W / S** set the speed up and down with a half-second pause at zero before reversing. Let go and the rover keeps its set speed. **Shift** changes it three times as fast, **X** brakes
   to zero, **A / D** steer, **Q / E** crab, **J / L** turn on the spot, **I / K** ride lower or higher, **Space** brakes,
   **T** switches the rover on and off. On a rocket the rover leaves the rocket its keys until it stands on its own wheels.
 - The HUD beside the navball shows speed, set speed, turn and lamps for brake, slip, wheels in the air, power and the clock.
-  Click or drag its bar to set a speed.
+  Click or drag its bar to set a speed. Click **Brake** on the gauge to set it to zero.
 - Wheels sink and slip in soft soil and climb what they can. A rover that loses wheels drives on with the rest.
 - **Mods > Pre-game: Rovers** opens the rover window: drive, motor settings, wheels and power while driving; in the editor
   what the craft has and lacks as a rover, its forward arrow, and seven ready-made rovers to load (the Moon Buggy and the
@@ -31,10 +31,10 @@ Not finished yet: dust, wheel tracks and the final art of the parts. Faults we k
 
 ## Launch complex
 
-- The Meow Space Center stands near Cape Canaveral: Mission Control, Astronaut Hall, Science Center, VAB, launch pad LC-1, a ground
-  station, rover proving grounds and an engine test site. Kittens walk through it, golf carts wait in their bays; lamps light it at night.
-- The vehicle editor can stand inside the VAB. A craft launched there stands on a rolling platform that carries it to the pad, at any time
-  compression.
+- The Meow Space Center stands near Cape Canaveral. It has Mission Control, Astronaut Hall, Science Center, a VAB, launch pad LC-1,
+  a ground station, rover proving grounds and an engine test site. Kittens can walk the grounds and drive the lifted golf carts
+  parked at each facility in Hunter, Polaris and Banjo liveries.
+- Build a craft floating inside the VAB. Launch it onto the crawler platform to roll it to the pad, at any time compression.
 - **Mods > Launch Complex** opens its window: visit its places, roll the platform, turn the dish, or switch the whole complex off.
 
 ## Time compression
@@ -42,6 +42,11 @@ Not finished yet: dust, wheel tracks and the final art of the parts. Faults we k
 Time compression always works at the speed you choose. Only while a rover really drives does the clock run slower,
 and it speeds up again by itself as soon as the rover stands. A rover that is off, parked, or not on the ground costs
 nothing, so orbits run as fast as ever.
+
+## Quick Vessel Switch
+
+Open **Mods > Quick Vessel Switch** and add the vessels you want to cycle through. With the window's toggle enabled,
+the bracket keys cycle through the checked vessels. Disable the toggle to use the game's normal vessel cycling.
 
 ## When the game catches up
 

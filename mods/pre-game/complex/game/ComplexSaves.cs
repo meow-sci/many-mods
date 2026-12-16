@@ -27,7 +27,7 @@ internal static class ComplexSaves
     {
         Patch(harmony, AccessTools.Method(typeof(UncompressedSave), nameof(UncompressedSave.Write), Type.EmptyTypes), nameof(AfterWrite));
         Patch(harmony, AccessTools.Method(typeof(Universe), nameof(Universe.CreateSystem), [typeof(string)]), nameof(AfterWorldReplaced));
-        Patch(harmony, AccessTools.Method(typeof(Universe), nameof(Universe.DeserializeSave), [typeof(UniverseData)]), nameof(AfterWorldReplaced));
+        Patch(harmony, AccessTools.Method(typeof(Universe), nameof(Universe.DeserializeSave), [typeof(UniverseData)]), nameof(AfterWorldLoaded));
         Patch(harmony, AccessTools.Method(typeof(UncompressedSave), "ApplyLoaded", Type.EmptyTypes), nameof(AfterApplyLoaded));
         Installed = true;
     }
@@ -45,6 +45,12 @@ internal static class ComplexSaves
     }
 
     private static void AfterWorldReplaced() => Guard("new world", Reset);
+
+    private static void AfterWorldLoaded(UniverseData __0)
+    {
+        AfterWorldReplaced();
+        Guard("restore cart crew", () => Carts.CartFleet.RestoreLegacyPassengers(__0));
+    }
 
     private static void AfterApplyLoaded(UncompressedSave __instance) => Guard("load", () => Load(__instance.Directory.FullName));
 

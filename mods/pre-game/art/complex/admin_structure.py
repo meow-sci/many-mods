@@ -260,9 +260,9 @@ def ribs(M):
 
 # -- stair --------------------------------------------------------------------------------------------------------------------------
 def thirds(segs):
-    """A list of segments in three overlapping runs, so the pieces along the long stair stay under 40 m."""
+    """Divide the stair into short runs that meet at endpoints."""
     h = max(1, len(segs) // 3)
-    return [segs[:h + 1], segs[h:2 * h + 1], segs[2 * h:]]
+    return [segs[:h], segs[h:2 * h], segs[2 * h:]]
 
 
 def stair_path():
@@ -287,10 +287,13 @@ def stair(M):
             rise = b[2] - a[2]
             d = lay.norm((b[0] - a[0], b[1] - a[1], 0))
             side = (-d[1], d[0], 0)
-            if abs(rise) < .01:                                     # landing: oak on a steel pan
-                corners = [(c[0] + side[0] * w, c[1] + side[1] * w) for c, w in ((a, -SW / 2), (b, -SW / 2), (b, SW / 2), (a, SW / 2))]
-                tr.prism_z(corners, a[2] - .05, a[2])
-                st.prism_z(corners, a[2] - .3, a[2] - .05)
+            if abs(rise) < .01:
+                # The atrium slab is the lower landing. At the other landings, the oak nosing
+                # rides just above the adjoining tread and deck where the curved edges meet.
+                if a[2] > F0:
+                    corners = [(c[0] + side[0] * w, c[1] + side[1] * w) for c, w in ((a, -SW / 2), (b, -SW / 2), (b, SW / 2), (a, SW / 2))]
+                    tr.prism_z(corners, a[2] - .05, a[2] + .008)
+                    st.prism_z(corners, a[2] - .3, a[2] - .05)
             else:
                 n = max(1, round(abs(rise) / rise_))
                 for i in range(n):
@@ -303,9 +306,8 @@ def stair(M):
                 p = (a[0] + side[0] * w, a[1] + side[1] * w, a[2])
                 q = (b[0] + side[0] * w, b[1] + side[1] * w, b[2])
                 rails[k].append((p, q))
-        h = len(rails[0]) // 2                                     # stringers: one sweep per side and flight
-        for k in range(2):
-            for segs in thirds(rails[k]):
+        for side_rails in rails:
+            for segs in thirds(side_rails[1:]):                     # the lower landing is supported by the slab
                 pts = [segs[0][0]] + [q for _, q in segs]
                 st.sweep(pts, [(-.05, -.42), (.05, -.42), (.05, .03), (-.05, .03)], (0, 0, 1))
         mid = path[len(path) // 2]

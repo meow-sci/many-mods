@@ -712,6 +712,10 @@
 
 ## Golf cart
 
+The lifted-cart proportions, tire tread and the Hunter, Polaris and Banjo paint schemes also use the photographs
+provided by the owner during review. The photos guided the shapes, colors and stripe layouts. Paint and tread are drawn
+for the mod. The existing reference collection below gives source information for the archived photographs.
+
 ### `golf-cart/carts-parked-in-marked-bays.jpg`
 
 - Title: Golf buggies at Victoria Park Golf Course, Herston, Queensland 01

@@ -116,6 +116,9 @@ with sliders, stow, and "track the craft on the platform". It turns at the real 
 
 Asphalt paths 6 m wide after the mockup, kerbs level with the lawn where carts cross, 6 m street lamps on alternating sides with warm pools that just touch, bollards at steps and ramps, the bubbles uplit from their rib feet, the far fields dark. Marked bays with carts at the plaza, the Science
 Center, the pad, the dish, the Astronaut Hall, the proving grounds and the engine test site; eleven carts for twenty-six bays.
+Each parking area starts with Hunter (Gulf-inspired blue and orange), followed by Polaris (Martini-inspired stripes) and
+Banjo (Pink Pig-inspired pink with dark dashed markings), and repeats that order. Each cart has one centered seat on a
+bench, an open front under the roof, lifted suspension, and round off-road tires. The kittenaut's name is on the left side.
 
 # Rover proving grounds
 
@@ -140,9 +143,9 @@ South, 230 by 170 m, at the end of its own spur. **Scenery only**; firing engine
 
 # Building in the VAB
 
-The vehicle editor's own room (a plain box far out in space) is gone: the craft being built hangs or stands over the platform in the VAB, drawn with
-its real surroundings, in daylight or lamp light, whether the editor was opened at the design station or from the game's menu.
-On a system without the complex the game's room remains, and a switch brings it back.
+When building a new craft, the VAB surrounds the game's editor and the craft floats above a fixed virtual deck. Attaching or
+removing parts leaves the room where it is. The VAB uses steady lamp light and opens from either the design station or the
+game's menu. A switch brings back the stock room, which is also used for in-place edits of existing craft.
 
 A toggle in the editor's toolbar, **VERTICAL / HORIZONTAL**, sets how a new part lies in the hand: upright as the game does it, or lying along the craft's forward direction (+Z), for
 rovers. Up stays up, so a rover launches the right way round; parts made for rovers already lie right and are left alone. Snapping to a connector still decides when there is one.
@@ -163,3 +166,4 @@ rovers. Up stays up, so a rover launches the right way round; parts made for rov
 Platform rules: one craft at a time. It does not move while engines run or a craft overhangs the opening's clearance: the window
 says why and offers the pad directly. When a second craft is launched to an occupied platform the player
 chooses: recover the one standing there, or cancel.
+When an in-place edit adds a part below the parked craft's previous underside, the craft lifts enough to clear the platform deck.

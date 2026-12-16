@@ -716,7 +716,7 @@ internal static class DriveTests
         Check.True(solver.Drive.Brake[0] == 1, "parked by the hold");
     }
 
-    /// <summary>The ramp of the keys: at the motors' speed change, three times with Shift, 0.25 s at zero either way, stays when released.</summary>
+    /// <summary>The ramp of the keys: at the motors' speed change, three times with Shift, 0.5 s at zero either way, stays when released.</summary>
     private static void Set_speed_ramp_follows_the_keys()
     {
         float pause = 0, v = 0, dt = 1 / 60f;
@@ -734,7 +734,7 @@ internal static class DriveTests
         int waited = 0;
         while (v == 0 && waited < 200) { v = SetSpeed.Step(v, false, true, false, 1, 0.5f, dt, ref pause); waited++; }
         Console.WriteLine($"     waited {waited} steps at zero, then {v:F4} m/s");
-        Check.Near("waits 0.25 s at zero", waited * dt, 0.25 + dt, dt);
+        Check.Near("waits 0.5 s at zero", waited * dt, 0.5 + dt, dt);
         Check.True(v < 0, "then reverse");
         float p2 = 0, w = 0;
         w = SetSpeed.Step(w, true, false, false, 8, 0.5f, dt, ref p2);

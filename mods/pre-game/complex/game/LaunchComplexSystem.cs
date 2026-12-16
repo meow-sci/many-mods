@@ -314,6 +314,14 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         }
         try
         {
+            Platform.PlatformEdits.Install(_harmony!);
+        }
+        catch (Exception ex)
+        {
+            log("launch-complex: could not enable deck clearance after vehicle editing: " + ex.Message);
+        }
+        try
+        {
             Launch.LaunchLocations.Install(_harmony!);
             Launch.EditorVisit.Install(_harmony!);
         }

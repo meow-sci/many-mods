@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16 — [Quick Vessel Switch](quick-vessel-switch.md) documents the vessel shortlist, stock keyboard routing and the in-game scenario.
+* 2026-12-16 — The launch complex feature set and test guide cover the floating VAB editor, deck clearance after live edits, Mission Control lighting and art fixes, and the three lifted golf carts. The rover feature set adds the clickable brake and half-second pause at zero.
 * 2026-12-16 — The rover physics guide now records the parked sinkage and pressure-continuity regressions and the contact verification results. The game guide documents wheel-footprint marks and body-fixed course telemetry.
 * 2026-12-16 — The [test guide](game-tests.md) now includes the Release and headless commands, the isolated KSA setup, and the local validation record. The overview lists implemented features and open work for each system.
 * 2026-12-16: known issues: `known-issues.md` (the lists, how to keep them, limits of the game), `rovers/known-issues.md` and `complex/known-issues.md`; the index now goes from what the mod is and must do, over what is open, to how it works; both plans are marked as history and their open points moved to the known issues.

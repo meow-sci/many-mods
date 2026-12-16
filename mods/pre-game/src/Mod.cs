@@ -22,7 +22,7 @@ public sealed class Mod
 
     private readonly IModMenuService? _menu;
     private Harmony? _harmony;
-    private IDisposable? _menuItem, _resetItem, _stopItem, _windowItem;
+    private IDisposable? _menuItem, _resetItem, _stopItem, _windowItem, _quickSwitchItem;
 
     public Mod(IModMenuService menu) => _menu = menu;
 
@@ -84,6 +84,12 @@ public sealed class Mod
             catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
             try { _windowItem = _menu?.AddModMenuItem("Pre-game: Rovers", RoverSystem.ToggleWindow); }
             catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
+            try
+            {
+                QuickVesselSwitch.Apply(_harmony);
+                _quickSwitchItem = _menu?.AddModMenuItem(QuickVesselSwitch.Title, QuickVesselSwitch.ToggleWindow);
+            }
+            catch (Exception ex) { Log($"Quick Vessel Switch: {ex.Message}"); }
         }
         catch (Exception ex)
         {
@@ -97,6 +103,8 @@ public sealed class Mod
     {
         try { LaunchComplexSystem.DrawWindow(); }
         catch (Exception ex) { LogOnce("window", ex); }
+        try { QuickVesselSwitch.Draw(); }
+        catch (Exception ex) { LogOnce(QuickVesselSwitch.Title, ex); }
     }
 
     private static bool _windowFailed;
@@ -112,15 +120,17 @@ public sealed class Mod
     public void Unload()
     {
         AgentCommands.Reset();
-        try { _menuItem?.Dispose(); _resetItem?.Dispose(); _stopItem?.Dispose(); _windowItem?.Dispose(); }
+        try { _menuItem?.Dispose(); _resetItem?.Dispose(); _stopItem?.Dispose(); _windowItem?.Dispose(); _quickSwitchItem?.Dispose(); }
         catch (Exception ex) { Log($"Mods menu cleanup: {ex.Message}"); }
-        _menuItem = _resetItem = _stopItem = _windowItem = null;
+        _menuItem = _resetItem = _stopItem = _windowItem = _quickSwitchItem = null;
         try { OpenSeats.Remove(); }
         catch (Exception ex) { Log($"unpatch open seats: {ex}"); }
         try { Host?.StopAll(); }
         catch (Exception ex) { Log($"stop: {ex}"); }
         if (_harmony != null)
         {
+            try { QuickVesselSwitch.Remove(_harmony); }
+            catch (Exception ex) { Log($"unpatch Quick Vessel Switch: {ex}"); }
             try { ClockPacer.Remove(_harmony); }
             catch (Exception ex) { Log($"unpatch: {ex}"); }
         }

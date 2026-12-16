@@ -102,7 +102,7 @@ internal sealed class DriveKeys
         _pause = 0;
     }
 
-    /// <summary>The HUD's bar: the speed clicked, at once and without the wait at zero.</summary>
+    /// <summary>The HUD's bar or brake button: apply the requested speed immediately.</summary>
     public void SetFromMouse(float speed, float motorTop)
     {
         float top = Top(motorTop);

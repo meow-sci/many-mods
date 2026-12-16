@@ -26,7 +26,7 @@
     <ProjectReference Include="contracts/PreGame.Contracts.csproj" />
     <ProjectReference Include="rovers/game/PreGame.Rovers.csproj" />
     <ProjectReference Include="complex/game/PreGame.Complex.csproj" />
-    <HostAssembly Include="KSA" />
+    <HostAssembly Include="KSA;Brutal.Glfw" />
   </ItemGroup>
   <ItemGroup>
     <!-- Rover parts (mod.toml `assets`), their art (the physics numbers are in the XML). -->
@@ -51,4 +51,5 @@
     <!-- Ready-made rovers, loaded into the editor from the rover window. -->
     <ModContent Include="assets/Vehicles/**/*" ModPath="Vehicles/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
 </Project>

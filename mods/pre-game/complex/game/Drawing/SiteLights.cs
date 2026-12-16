@@ -13,14 +13,15 @@ namespace MeowSci.PreGame.Complex.Drawing;
 /// <c>LightModule.UpdateRenderData</c> does for a part. Called from the renderer's postfix; allocates nothing per frame.
 /// <list type="bullet">
 /// <item>By day nothing outdoors is even looked at: one sun height check, and the night list is skipped whole. Each
-/// outdoor lamp has its own switch-on height (a photocell, 0.5 to 4 degrees) and comes up over the next 3 degrees.</item>
+/// outdoor lamp has its own switch-on height (a photocell, 2 to 6 degrees) and comes up over the next 3 degrees.</item>
 /// <item>Indoor lights by day: only those of the building the camera is in or right beside (and room lights outside any
 /// bubble within <see cref="NearRoom"/>), at <see cref="IndoorByDay"/>. At dusk and night all compete, those of other
 /// buildings at <see cref="OtherBuilding"/> of their weight.</item>
 /// <item>The <see cref="MostLights"/> most important at the camera are sent: intensity x range² over distance², as the
-/// game ranks its own forward lights; a light already shining counts <see cref="Hold"/> times (hysteresis), and every light
-/// fades in and out over <see cref="FadeSeconds"/> instead of popping. All fade out between <see cref="FadeStart"/> and
-/// <see cref="FadeEnd"/> from the camera.</item>
+/// game ranks its own forward lights. Inside a building, lights whose range ends far from the camera rank lower.
+/// A light chosen last frame counts <see cref="Hold"/> times (hysteresis), and every light fades in and out over
+/// <see cref="FadeSeconds"/> instead of popping. All fade out between <see cref="FadeStart"/> and <see cref="FadeEnd"/>
+/// from the camera.</item>
 /// <item><see cref="ComplexOptions.OutdoorGain"/> and <see cref="ComplexOptions.IndoorGain"/> scale every light live.</item>
 /// </list>
 /// </summary>
@@ -45,9 +46,8 @@ internal sealed class SiteLights
     private readonly double[] _switch;
     private int[] _building;
     private readonly int[] _night, _indoor, _always;
-    // Per light: fade (0..1), the factor and distance it was last scored with, the frame it was last chosen in.
-    private readonly float[] _shown, _factor;
-    private readonly double[] _distance;
+    // Per light: fade, the factor when scored, the factor last used for submission, and the last chosen frame.
+    private readonly float[] _shown, _scoredFactor, _submittedFactor;
     private readonly int[] _chosenIn;
     private int[] _active, _nextActive;
     private int _activeCount;
@@ -75,8 +75,8 @@ internal sealed class SiteLights
         _switch = new double[n];
         _building = new int[n];
         _shown = new float[n];
-        _factor = new float[n];
-        _distance = new double[n];
+        _scoredFactor = new float[n];
+        _submittedFactor = new float[n];
         _chosenIn = new int[n];
         _active = new int[n];
         _nextActive = new int[n];
@@ -216,15 +216,20 @@ internal sealed class SiteLights
         _heap[j] = i; _heapScore[j] = score;
     }
 
-    private void Score(int i, double3 cameraSite, float factor, double weight)
+    private void Score(int i, double3 cameraSite, float factor, double weight, double roomPriority)
     {
         double d = (_pos[i] - cameraSite).Length();
-        _distance[i] = d;
         factor *= (float)Math.Clamp((FadeEnd - d) / (FadeEnd - FadeStart), 0.0, 1.0);
-        _factor[i] = factor;
         if (factor <= 0.001f) return;
+        _scoredFactor[i] = factor;
         double score = _weight[i] * factor * weight / Math.Max(d * d, 1.0);
-        if (_shown[i] > 0) score *= Hold;
+        if (roomPriority > 0)
+        {
+            // Local pools can light the room in view. Distant floods chiefly matter in outdoor views.
+            double outsideReach = Math.Clamp((d - _lights[i].Range - 18) / 45, 0.0, 1.0);
+            score *= 1 - 0.95 * roomPriority * outsideReach;
+        }
+        if (_chosenIn[i] == _frame - 1 && _shown[i] > 0) score *= Hold;
         Offer(i, score);
     }
 
@@ -260,22 +265,23 @@ internal sealed class SiteLights
         }
         CameraBuilding = inside;
 
+        double roomPriority = Math.Clamp(-nearest / Beside, 0.0, 1.0);
         _heapCount = 0;
-        foreach (int i in _always) Score(i, cameraSite, 1f, outdoorGain);
+        foreach (int i in _always) Score(i, cameraSite, 1f, outdoorGain, roomPriority);
         float indoorFactor = IndoorByDay + (1 - IndoorByDay) * night;
         foreach (int i in _indoor)
         {
             int b = _building[i];
             bool own = b >= 0 ? b == inside : (_pos[i] - cameraSite).Length() < NearRoom;
-            if (!own && night <= 0) { _factor[i] = 0; continue; }       // by day: only the rooms the camera is at
-            Score(i, cameraSite, indoorFactor, own ? indoorGain : indoorGain * OtherBuilding);
+            if (!own && night <= 0) continue;                          // by day: only the rooms the camera is at
+            Score(i, cameraSite, indoorFactor, own ? indoorGain : indoorGain * OtherBuilding, roomPriority);
         }
         if (elevation < SwitchHigh)                                    // by day the lamps are not even looked at
             foreach (int i in _night)
             {
                 float f = (float)Math.Clamp((_switch[i] - elevation) / SwitchRamp, 0.0, 1.0);
-                if (f <= 0) { _factor[i] = 0; continue; }
-                Score(i, cameraSite, f, outdoorGain);
+                if (f <= 0) continue;
+                Score(i, cameraSite, f, outdoorGain, roomPriority);
             }
         Ranked = _heapCount;
 
@@ -285,6 +291,8 @@ internal sealed class SiteLights
         {
             int i = _heap[k];
             _chosenIn[i] = _frame;
+            // Keep this factor while fading out, even when this light stops being eligible for scoring.
+            _submittedFactor[i] = _scoredFactor[i];
             if (_shown[i] <= 0) _nextActive[next++] = i;
             _shown[i] = Math.Min(1f, _shown[i] + step);
         }
@@ -303,11 +311,10 @@ internal sealed class SiteLights
         {
             int i = _active[k];
             var l = _lights[i];
-            bool chosen = _chosenIn[i] == _frame;
-            if (!chosen && ++fading > Fading) continue;
             float gain = l.When == SceneLightWhen.Indoor ? indoorGain : outdoorGain;
-            float intensity = l.Intensity * _factor[i] * _shown[i] * gain;
+            float intensity = l.Intensity * _submittedFactor[i] * _shown[i] * gain;
             if (intensity <= 0.001f) continue;
+            if (_chosenIn[i] != _frame && ++fading > Fading) continue;
             double3 p = origin + east * _pos[i].X + north * _pos[i].Y + up * _pos[i].Z;
             var color = new float3(l.Color.X, l.Color.Y, l.Color.Z);
             Light light;

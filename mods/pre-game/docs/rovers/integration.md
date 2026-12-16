@@ -153,7 +153,7 @@ ramp it up and down, and with no key held the rover keeps driving at it.
 
 | Key | Does |
 |---|---|
-| W / S | raise / lower the set speed while held; released, it stays. Going through zero, either way, it waits there for 250 ms before it changes direction |
+| W / S | Raise or lower the set speed while held. Release to keep that speed. Holding through zero pauses there for 500 ms before reversing. |
 | H / N | set speed up / down in steps of 0.5 m/s |
 | X | set speed to zero: the motors bring the rover to a stop and hold it |
 | Space | brakes on all wheels while held, and the set speed goes to zero (does not stage) |
@@ -237,7 +237,7 @@ interface. It reads the snapshot and the set speed only, and costs nothing when 
 * **Set speed bar**: vertical, zero in the middle (a wider notch there), filling up for forward and down for reverse, to the rover's
   top speed or its limit at the ends. A second mark shows the motors' true speed, so falling behind on a hill is visible.
   Click or drag anywhere on it to set the speed; it snaps to zero within 4 % of the notch, the mouse wheel steps 0.5 m/s, a
-  right click sets zero. The mouse has no 250 ms wait: where you click is where it goes. Clicks on it never reach the game.
+  right click sets zero. Pointer controls set speed immediately. The **Brake** button sets the target to zero and shows brake status.
 * **Numbers**: true speed and set speed (m/s), motor rpm.
 * **Steering**: an arc with the steering angle, what the steering limit allows now, and the turn radius in metres ("straight" beyond
   500 m, "spot" when turning on the spot), the side it turns to.
@@ -248,7 +248,7 @@ interface. It reads the snapshot and the set speed only, and costs nothing when 
   flat), no signal (out of comms range, attitude only), no crew able to drive (no able kitten, no powered core), switched off (T),
   wheels off the ground. The rover window's "Drives" row says the same. `rover.state` gives it as `blocked` and the HUD's last as `hudReason`.
 * **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
-  around the window). Dragged anywhere but the bar; clamped fully visible; "Pre-game: reset rover HUD position" in the Mods menu.
+  around the window). Drag by an area outside the controls. The Mods menu has a reset for the HUD position.
 
 # Open seats
 

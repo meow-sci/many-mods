@@ -11,7 +11,7 @@ internal static class ControlTests
     [
         ("W drives with the traction limit on, Left Shift turns it off", Shift_turns_traction_limit_off),
         ("W ramps the set speed at the default speed change (1 m/s2, no 4 s rule) and it stays when W is let go", Ramps_and_stays),
-        ("Through zero the set speed waits 250 ms both ways, then changes direction", Waits_at_zero_both_ways),
+        ("Through zero the set speed waits 500 ms both ways, then changes direction", Waits_at_zero_both_ways),
         ("Shift ramps three times as fast and gives full power", Shift_fast_and_full_power),
         ("X, Space, turning on the spot and Reset set the speed to zero", Zero_on_keys),
         ("H and N step 0.5 m/s and stop at zero on the way through", Steps),
@@ -59,7 +59,7 @@ internal static class ControlTests
                 if (float.IsNaN(otherAt) && MathF.Sign(keys.SetSpeed) == -sign) otherAt = i * Dt;
             }
             Check.True(!float.IsNaN(otherAt), $"{key} reaches the other direction");
-            Check.InRange($"{key}: wait at zero, s", otherAt - zeroAt, 0.25 - 1e-3, 0.25 + Dt + 1e-3);
+            Check.InRange($"{key}: wait at zero, s", otherAt - zeroAt, 0.5 - 1e-3, 0.5 + Dt + 1e-3);
         }
     }
 

@@ -119,7 +119,7 @@
       "The first of them is **rovers**: wheels, soil, suspension and motors to drive on other worlds.",
       "",
       "- Wheels, hub motors, suspensions, rover cores, batteries, bodies and open seats in a Rovers category of the editor",
-      "- Drive with W and S (the rover keeps its speed), steer with A and D, brake with X; a HUD shows speed, steering and lamps",
+      "- Drive with W and S (the rover keeps its speed), steer with A and D, and brake with X or the rover gauge",
       "- Wheels sink and slip in soft soil and climb boulders; a rover that loses wheels drives on with the rest",
       "- Set each motor's top speed and how fast it speeds up; settings are kept in designs and saves",
       "- A rover window (Mods > Pre-game: Rovers) with seven ready-made rovers to load in the editor; two seat kittens",
@@ -131,10 +131,11 @@
         "The second is a **launch complex** at Cape Canaveral: a space center to walk, drive and launch from.",
         "",
         "- A VAB, a launch pad with its flame trench and service tower, a dish, offices, a crew building and proving grounds",
-        "- Rockets roll out from the VAB to the pad on a crawler platform; the editor opens inside the VAB",
-        "- Kittens walk the site, climb stairs and ramps, and drive golf carts parked in its bays",
+        "- Build a floating craft inside the VAB, then roll it out to the pad on a crawler platform",
+        "- Kittens walk the site and drive lifted golf carts with off-road suspension in Hunter, Polaris and Banjo liveries",
         "- Lit at night, saved with the game, and other mods can add pieces of site with data alone",
-        "- Mods > Launch Complex window for the platform, the dish and the carts"
+        "- Mods > Launch Complex window for the platform, the dish and the carts",
+        "- Mods > Quick Vessel Switch lets the bracket keys cycle through the vessels you choose"
     ],
       "tags": ["parts", "rovers", "gameplay", "kittens"],
       "screenshot_count": 0,

@@ -9,7 +9,7 @@ status: stable
 
 # Launch complex: open issues
 
-State of 2026-12-16 (after the art pass, commit 56b3cdb). Take one, fix it, prove it, and delete its entry in the same commit ([how the lists are kept](../known-issues.md)).
+State of 2026-12-16. Take one, fix it, prove it, and delete its entry in the same commit ([how the lists are kept](../known-issues.md)).
 Pictures: `ksa-agent shots complex-art --sheet` (names in brackets below are its shots). Art sources are in `art/complex`,
 built by `make.ps1`; after a texture change run `make.ps1 -Stage textures`.
 
@@ -53,8 +53,6 @@ built by `make.ps1`; after a texture change run `make.ps1 -Stage textures`.
 
 * **No walk route is tested** through the Science Center's airlock and labs, up to the deck of engine stand 1 or into its bunker. Next: add routes to
   `check.py` and `complex-walk-full`, run `tests/game/walk-joints.py`.
-* **Horizontal building**: in `complex-editor` a tank held near the first tank's end did not snap to it (`h3.parts.1.x.2` is -0, optional step 64). Turning
-  and placing work. Not known whether the scenario's pointer misses the node or the snap fails; try by hand first (`complex/game/Editor/BuildDirection.cs`).
 * **Frame cost after the art pass was not measured.** Next: `complex-night` and `complex-vab-night` record frame times; write them into the art page.
 * **No engine smoke in the flame trench**, accepted by the owner for now. **Engine testing** is scenery; stands have the places `engine-stand-1` to `-3`.
 * **A system without Earth is untested**: KSA 2026.12.7.6067 itself stops at the start when no body has an ocean (`OceanRenderer.CreateCullingIndexBuffers`).

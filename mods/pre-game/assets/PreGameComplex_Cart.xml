@@ -10,10 +10,26 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartBody">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartBody_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartBody" />
+        <Material Ref="PreGameComplex_Cart" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Prop_CartBlue">
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_CartBlue_Model">
         <Mesh Ref="PreGameComplex_Prop_CartBlue" />
+        <Material Ref="PreGameComplex_Cart" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartBodyBlue">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartBodyBlue_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartBodyBlue" />
         <Material Ref="PreGameComplex_Cart" />
       </PartModel>
     </PartModels>
@@ -26,27 +42,10 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Prop_CartScreen">
+  <StaticObject Id="PreGameComplex_Prop_CartBodyPink">
     <PartModels>
-      <PartModel Key="PreGameComplex_Prop_CartScreen_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartScreen" />
-        <Material Ref="PreGameComplex_Glass" />
-        <ShadowCaster>false</ShadowCaster>
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Prop_CartBody">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Prop_CartBody_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartBody" />
-        <Material Ref="PreGameComplex_Cart" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Prop_CartBodyBlue">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Prop_CartBodyBlue_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartBodyBlue" />
+      <PartModel Key="PreGameComplex_Prop_CartBodyPink_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartBodyPink" />
         <Material Ref="PreGameComplex_Cart" />
       </PartModel>
     </PartModels>
@@ -64,6 +63,51 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_CartAxle_Model">
         <Mesh Ref="PreGameComplex_Prop_CartAxle" />
+        <Material Ref="PreGameComplex_Cart" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartArm">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartArm_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartArm" />
+        <Material Ref="PreGameComplex_Cart" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartUpright">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartUpright_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartUpright" />
+        <Material Ref="PreGameComplex_Cart" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartSpringUpper">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartSpringUpper_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartSpringUpper" />
+        <Material Ref="PreGameComplex_Cart" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartSpringLower">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartSpringLower_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartSpringLower" />
+        <Material Ref="PreGameComplex_Cart" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartCoil">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartCoil_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartCoil" />
         <Material Ref="PreGameComplex_Cart" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>

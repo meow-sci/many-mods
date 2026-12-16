@@ -15,9 +15,9 @@ internal static class EditorAgentCommands
         Summary = "The vehicle editor in the VAB: room and everywhere switch the room and its stock-site option; horizontal sets the "
             + "build direction as the toolbar does; spawn takes a part by id as the parts list does (the first part of an empty craft "
             + "is placed, later ones are held at the pointer); distance sets the orbit camera's wanted distance (metres). Returns whether "
-            + "the room is drawn, the craft's anchor (asmb) and the deck point (site), the camera's place in the site frame and whether "
+            + "the room is drawn, the deck origin in assembly and site coordinates, the camera's place in the site frame and whether "
             + "it is inside the hall, camera clamps, the direction, parts turned, every part's +X axis in asmb, the held part's, and "
-            + "screen points of the craft's bounding box ends along asmb +Z and +X for ui.pointer.",
+            + "screen points of the craft's bounding box ends along asmb +Z and +X and its lowest open connector for ui.pointer.",
         Params = ["room:boolean", "everywhere:boolean", "horizontal:boolean", "spawn:string - a part id", "distance:number"])]
     internal static string Vab(string parameters)
     {
@@ -79,6 +79,12 @@ internal static class EditorAgentCommands
             result["bounds"] = new JsonArray(Vec(min), Vec(max));
             result["endZ"] = Screen(new double3(c.X, c.Y, max.Z));
             result["endX"] = Screen(new double3(max.X, c.Y, c.Z));
+            Part.Connector? lowest = null;
+            foreach (var part in tree.Parts)
+                foreach (var connector in part.Connectors)
+                    if (connector.Connection == null && double3.UnitX.Transform(connector.Asmb2VehicleAsmb).X < -0.9
+                        && (lowest == null || connector.PositionVehicleAsmb.X < lowest.PositionVehicleAsmb.X)) lowest = connector;
+            if (lowest != null) result["bottomConnector"] = Screen(lowest.PositionVehicleAsmb);
         }
         return result.ToJsonString();
     }

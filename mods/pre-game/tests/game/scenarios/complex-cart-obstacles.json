@@ -1,0 +1,611 @@
+{
+ "name": "complex-cart-obstacles",
+ "description": "The parking order, centered seats, tire radius and speed limit of all three liveries, the Hunter cart crossing both exposed tracks, and the Polaris cart climbing Mission Control's grand stair to the upper landing.",
+ "steps": [
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "reset"
+   }
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "place": "plaza"
+   }
+  },
+  {
+   "sleep": 2
+  },
+  {
+   "call": "complex.carts",
+   "save": "fleet"
+  },
+  {
+   "expect": {
+    "path": "fleet.vehicles",
+    "equals": 11
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.0.colour",
+    "equals": "blue"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.0.body",
+    "equals": "PreGame_Cart_BodyBlue"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.0.seats",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.0.seatOffsets.0.1",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.0.seatOffsets.0.0",
+    "min": 1.07,
+    "max": 1.09
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.1.colour",
+    "equals": "white"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.1.body",
+    "equals": "PreGame_Cart_Body"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.1.seats",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.1.seatOffsets.0.1",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.1.seatOffsets.0.0",
+    "min": 1.07,
+    "max": 1.09
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.2.colour",
+    "equals": "pink"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.2.body",
+    "equals": "PreGame_Cart_BodyPink"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.2.seats",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.2.seatOffsets.0.1",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.2.seatOffsets.0.0",
+    "min": 1.07,
+    "max": 1.09
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.3.colour",
+    "equals": "blue"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.3.body",
+    "equals": "PreGame_Cart_BodyBlue"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.4.colour",
+    "equals": "white"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.4.body",
+    "equals": "PreGame_Cart_Body"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.5.colour",
+    "equals": "blue"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.5.body",
+    "equals": "PreGame_Cart_BodyBlue"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.6.colour",
+    "equals": "white"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.6.body",
+    "equals": "PreGame_Cart_Body"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.7.colour",
+    "equals": "blue"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.7.body",
+    "equals": "PreGame_Cart_BodyBlue"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.8.colour",
+    "equals": "blue"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.8.body",
+    "equals": "PreGame_Cart_BodyBlue"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.9.colour",
+    "equals": "blue"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.9.body",
+    "equals": "PreGame_Cart_BodyBlue"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.10.colour",
+    "equals": "blue"
+   }
+  },
+  {
+   "expect": {
+    "path": "fleet.carts.10.body",
+    "equals": "PreGame_Cart_BodyBlue"
+   }
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -262,
+     -55.8,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "sleep": 1
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "board",
+    "cart": "admin-0"
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "complex.carts",
+   "save": "hunterBoarded"
+  },
+  {
+   "expect": {
+    "path": "hunterBoarded.carts.0.seated",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "hunterBoarded.carts.0.controlled",
+    "equals": true
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Golf Cart admin-0",
+    "parts": true
+   },
+   "save": "hunterRig"
+  },
+  {
+   "expect": {
+    "path": "hunterRig.rovers.0.wheels",
+    "equals": 4
+   }
+  },
+  {
+   "expect": {
+    "path": "hunterRig.rovers.0.wheelList.0.radius",
+    "equals": 0.3
+   }
+  },
+  {
+   "expect": {
+    "path": "hunterRig.rovers.0.drive.topSpeed",
+    "min": 7.43,
+    "max": 7.45
+   }
+  },
+  {
+   "log": "Cross both exterior ballast beds and their four exposed rails perpendicular to the track at kilometre 0.190."
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "move",
+    "cart": "admin-0",
+    "at": [
+     -150.951,
+     -16.104,
+     -0.15
+    ],
+    "yaw": 90.902
+   }
+  },
+  {
+   "sleep": 2
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Golf Cart admin-0",
+    "legs": [
+     {
+      "throttle": 1,
+      "metres": 31
+     },
+     {
+      "brake": 1,
+      "seconds": 1.5
+     }
+    ],
+    "maxSeconds": 30
+   },
+   "timeoutMs": 75000
+  },
+  {
+   "call": "rover.trace",
+   "save": "railTrace"
+  },
+  {
+   "call": "complex.carts",
+   "save": "railOut"
+  },
+  {
+   "log": "Rail exit ${railOut.carts.0.pos}, driven ${railTrace.distance} m, max tilt ${railTrace.maxTilt}°, solid-contact steps ${railTrace.wheelOnRockSteps}, fallbacks ${railTrace.fallbacks}"
+  },
+  {
+   "expect": {
+    "path": "railOut.carts.0.pos.1",
+    "min": 12
+   }
+  },
+  {
+   "expect": {
+    "path": "railOut.carts.0.tiltDeg",
+    "max": 8
+   }
+  },
+  {
+   "expect": {
+    "path": "railTrace.wheelOnRockSteps",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "railTrace.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "leave",
+    "cart": "admin-0"
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -260.1,
+     -55.8,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "sleep": 1
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "board",
+    "cart": "admin-1"
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "complex.carts",
+   "save": "polarisBoarded"
+  },
+  {
+   "expect": {
+    "path": "polarisBoarded.carts.1.seated",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "polarisBoarded.carts.1.controlled",
+    "equals": true
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Golf Cart admin-1",
+    "parts": true
+   },
+   "save": "polarisRig"
+  },
+  {
+   "expect": {
+    "path": "polarisRig.rovers.0.wheels",
+    "equals": 4
+   }
+  },
+  {
+   "expect": {
+    "path": "polarisRig.rovers.0.wheelList.0.radius",
+    "equals": 0.3
+   }
+  },
+  {
+   "expect": {
+    "path": "polarisRig.rovers.0.drive.topSpeed",
+    "min": 7.43,
+    "max": 7.45
+   }
+  },
+  {
+   "log": "Approach Mission Control's grand stair from its lower landing, follow its clockwise arc over the intermediate landing and reach the gallery."
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "move",
+    "cart": "admin-1",
+    "at": [
+     -341.9,
+     -128.954,
+     0.6
+    ],
+    "yaw": -160.25
+   }
+  },
+  {
+   "sleep": 2
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Golf Cart admin-1",
+    "legs": [
+     {
+      "throttle": 1,
+      "steer": 0.061,
+      "metres": 41.5
+     },
+     {
+      "brake": 1,
+      "seconds": 1.5
+     }
+    ],
+    "maxSeconds": 45
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.trace",
+   "save": "stairTrace"
+  },
+  {
+   "call": "complex.carts",
+   "save": "stairOut"
+  },
+  {
+   "log": "Grand stair exit ${stairOut.carts.1.pos}, driven ${stairTrace.distance} m, max tilt ${stairTrace.maxTilt}°, fallbacks ${stairTrace.fallbacks}"
+  },
+  {
+   "expect": {
+    "path": "stairOut.carts.1.pos.0",
+    "max": -377
+   }
+  },
+  {
+   "expect": {
+    "path": "stairOut.carts.1.pos.2",
+    "min": 14.7
+   }
+  },
+  {
+   "expect": {
+    "path": "stairOut.carts.1.tiltDeg",
+    "max": 8
+   }
+  },
+  {
+   "expect": {
+    "path": "stairTrace.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "leave",
+    "cart": "admin-1"
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -258.2,
+     -55.8,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "sleep": 1
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "board",
+    "cart": "admin-2"
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "complex.carts",
+   "save": "banjoBoarded"
+  },
+  {
+   "expect": {
+    "path": "banjoBoarded.carts.2.seated",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "banjoBoarded.carts.2.controlled",
+    "equals": true
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Golf Cart admin-2",
+    "parts": true
+   },
+   "save": "banjoRig"
+  },
+  {
+   "expect": {
+    "path": "banjoRig.rovers.0.wheels",
+    "equals": 4
+   }
+  },
+  {
+   "expect": {
+    "path": "banjoRig.rovers.0.wheelList.0.radius",
+    "equals": 0.3
+   }
+  },
+  {
+   "expect": {
+    "path": "banjoRig.rovers.0.drive.topSpeed",
+    "min": 7.43,
+    "max": 7.45
+   }
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "leave",
+    "cart": "admin-2"
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "return"
+   }
+  }
+ ]
+}

@@ -109,7 +109,7 @@ TABLE = {
     # Module atlases, baked by bake.py from named surfaces (or brought by the module).
     'Builds':        ('atlas', 2048, None, '#c9c2b4', .5, .3, ('emissive',)),     # science: rovers, probe, lander, chamber, lab machines
     'Machines':      ('atlas', 2048, None, '#d6a23a', .5, .3, ('emissive',)),
-    'Cart':          ('atlas', 1024, None, '#e8e6e0', .4, .1, ()),
+    'Cart':          ('atlas', 2048, None, '#e8e6e0', .4, .1, ()),
     'Grounds':       ('atlas', 2048, None, '#e4e2da', .6, 0, ()),                # grounds: road paint, landmark rocket, flags, sign posts (baked)
     'Dish':          ('atlas', 2048, None, '#d9d9d4', .5, .2, ()),                # dish: fence, hut, cabinets (baked)
     'Proving':       ('atlas', 2048, None, '#b59c72', .7, .1, ('emissive',)),     # proving: boulders, tyres, posts, tent, gantry (baked)

@@ -20,6 +20,7 @@ What the owner asked for and what must stay true, with state and proof. Read bef
 
 * [Rover features](features/rovers.md) - everything rovers must do, one numbered row each.
 * [Launch complex features](features/launch-complex.md) - the same for the launch complex.
+* [Quick Vessel Switch](quick-vessel-switch.md) - a player-selected list for KSA's vessel cycling shortcuts.
 
 ## Rules between systems
 
