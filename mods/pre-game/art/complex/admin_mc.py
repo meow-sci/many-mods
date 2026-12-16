@@ -194,11 +194,13 @@ def viewing(M):
 
 
 def banks(M):
-    """Screen banks high on both sides, hung from the dome steel by cables; clocks and tickers; the middle stays open."""
+    """Screen banks high on both sides, hung from the dome steel by cables out over the atrium, ahead of the room's
+    ends: the middle stays open to the pad and the left half's view to the VAB passes behind the left bank (admin_rays).
+    Clocks of several places above, tickers below."""
     with M.piece('BankScreens', 'Screens', interior=True) as scr, \
             M.piece('BankFrames', 'Props', interior=True, cell='BlackPlastic') as fr:
         for sg in (-1, 1):
-            cu, cv = -1.8, sg * 24.5
+            cu, cv = 11.0, sg * 18.0
             yaw = math.degrees(math.atan2(0 - cv, -14 - cu))
             ex, ey = axes(yaw)
             c0 = site(cu, cv)
@@ -206,24 +208,24 @@ def banks(M):
                      ['LaunchTelemetry', 'GroundTrack', 'VabCamera', 'Propellant', 'CommsLink', 'KittenMedical'])
             W, H = 3.6, 2.25
             for row, z in enumerate((18.5, 18.5 + H + .1)):
-                for j in (-1, 0, 1):
+                for j in (-.5, .5):
                     c = lay.add((*c0, z + H / 2), lay.mul(ey, j * (W + .1)))
-                    screen_box(scr, cells[row * 3 + j + 1], lay.add(c, lay.mul(ex, .03)), W, H, yaw, t=.02)
+                    screen_box(scr, cells[row * 3 + int(j + 1.5)], lay.add(c, lay.mul(ex, .03)), W, H, yaw, t=.02)
             back = (*c0, 18.5 + H + .05)
-            fr.obox(lay.add(back, lay.mul(ex, -.1)), lay.mul(ex, .1), lay.mul(ey, 1.5 * W + .25), (0, 0, H + .2))
+            fr.obox(lay.add(back, lay.mul(ex, -.1)), lay.mul(ex, .1), lay.mul(ey, W + .25), (0, 0, H + .2))
             # a row of clocks (several places) above, tickers below
-            for j in range(4):
-                c = lay.add((*c0, 18.5 + 2 * H + .55), lay.mul(ey, (j - 1.5) * 2.6))
-                screen_box(scr, 'Clocks' if sg < 0 else ('Countdown' if j in (1, 2) else 'Clocks'),
+            for j in range(3):
+                c = lay.add((*c0, 18.5 + 2 * H + .55), lay.mul(ey, (j - 1) * 2.5))
+                screen_box(scr, 'Clocks' if sg < 0 or j != 1 else 'Countdown',
                            lay.add(c, lay.mul(ex, .03)), 2.4, .62, yaw, t=.02, rect=(0, .25 * (j % 2), 1, .75 + .25 * (j % 2)))
-                fr.obox(lay.add(c, lay.mul(ex, -.06)), lay.mul(ex, .06), lay.mul(ey, 1.28), (0, 0, .36))
-                ct = lay.add((*c0, 18.2), lay.mul(ey, (j - 1.5) * 2.8))
-                screen_box(scr, ['TickerGo', 'TickerWeather', 'TickerStatus', 'TickerWelcome'][j], lay.add(ct, lay.mul(ex, .03)), 2.7, .55, yaw, t=.02)
-                fr.obox(lay.add(ct, lay.mul(ex, -.06)), lay.mul(ex, .06), lay.mul(ey, 1.38), (0, 0, .3))
+                fr.obox(lay.add(c, lay.mul(ex, -.06)), lay.mul(ex, .06), lay.mul(ey, 1.23), (0, 0, .36))
+                ct = lay.add((*c0, 18.2), lay.mul(ey, (j - 1) * 2.5))
+                screen_box(scr, ['TickerGo', 'TickerWeather', 'TickerStatus'][j] if sg > 0 else ['TickerStatus', 'TickerWelcome', 'TickerGo'][j],
+                           lay.add(ct, lay.mul(ex, .03)), 2.4, .55, yaw, t=.02)
+                fr.obox(lay.add(ct, lay.mul(ex, -.06)), lay.mul(ex, .06), lay.mul(ey, 1.23), (0, 0, .3))
             with fr.cell('Chrome'):                                   # cables to the steel above
                 for j in (-1, 1):
-                    p = lay.add((*c0, 18.5 + 2 * H + .9), lay.mul(ey, j * 5.0))
-                    top = lay.BUBBLES['admin'].r_at(0)
+                    p = lay.add((*c0, 18.5 + 2 * H + .9), lay.mul(ey, j * 3.4))
                     rr = math.dist(p[:2], A.o)
                     zt = 14 + math.sqrt(max(0, 50 ** 2 - rr ** 2)) - 2.5
                     fr.cylinder(p, (p[0], p[1], zt), .02, 4)
@@ -347,7 +349,7 @@ def gallery(M):
 
 def pendants(M):
     """Warm drum pendants over the tiers and the back, hung from the steel; their lights."""
-    spots = [(-24.0, -10.0, 20.5), (-24.0, 10.0, 20.5), (-9.0, -20.6, 19.8), (-9.0, 20.6, 19.8)]
+    spots = [(-24.0, -10.0, 20.5), (-24.0, 10.0, 20.5), (-14.0, -25.0, 19.8), (-14.0, 25.0, 19.8)]
     with M.piece('Pendants', 'Props', interior=True, cell='FabricMustard') as s:
         for u, v, z in spots:
             c = site(u, v)

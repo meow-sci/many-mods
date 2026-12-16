@@ -1190,6 +1190,22 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_BankScreens_7">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_BankScreens_7_Model">
+        <Mesh Ref="PreGameComplex_Admin_BankScreens_7" />
+        <Material Ref="PreGameComplex_Screens" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_BankScreens_8">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_BankScreens_8_Model">
+        <Mesh Ref="PreGameComplex_Admin_BankScreens_8" />
+        <Material Ref="PreGameComplex_Screens" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Admin_BankFrames">
     <PartModels>
       <PartModel Key="PreGameComplex_Admin_BankFrames_Model">
@@ -1234,6 +1250,22 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Admin_BankFrames_6_Model">
         <Mesh Ref="PreGameComplex_Admin_BankFrames_6" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_BankFrames_7">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_BankFrames_7_Model">
+        <Mesh Ref="PreGameComplex_Admin_BankFrames_7" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_BankFrames_8">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_BankFrames_8_Model">
+        <Mesh Ref="PreGameComplex_Admin_BankFrames_8" />
         <Material Ref="PreGameComplex_Props" />
       </PartModel>
     </PartModels>
