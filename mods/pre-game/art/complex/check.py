@@ -311,7 +311,7 @@ def routes():
              + arc(SA0 - (half + land / 2), SA1, (F0 + Z) / 2, Z, 8) + [A.polar(SR, SA1 - math.radians(12), Z)])
     ent = math.radians(sum(L['domes']['admin']['steps']) / 2)              # the middle of the entrance (between posts)
     reception = A.site(L['admin']['reception']['u'] + L['admin']['reception']['radius'] + 2.0, 0, F0)
-    mc = A.site(MZ['frontU'] - 4.6, 3.0, Z)
+    mc = A.site(MZ['frontU'] - 1.0, 0.0, Z)                              # at the front balustrade, in the middle
     # the gallery's end: 1.5 m short of the cut at the VAB wall, on the arc through its middle
     WO, _, WN = lay.wall_frame(lay.BUBBLES['vab'], lay.BUBBLES['admin'])
     rg = (GA['inner'] + GA['outer']) / 2
@@ -342,8 +342,8 @@ def routes():
     return {
         'plaza to reception': [(-280.0, -75.0, 0.0), A.polar(70, ent, 0.0), A.polar(44, ent, F0), reception],
         'reception, stair, Mission Control': [reception, A.site(16, -12, F0)] + stair
-        + [A.site(-20, -23, Z), A.site(MZ['frontU'] - .9, -23, Z), A.site(MZ['frontU'] - .9, 15, Z), A.site(MZ['frontU'] - 4.6, 15, Z), mc],
-        'Mission Control to the VAB gallery': [mc, A.site(MZ['frontU'] - 4.6, 15, Z), A.site(MZ['frontU'] - .9, 16, Z),
+        + [A.site(-20, -23, Z), A.site(MZ['frontU'] - .9, -23, Z), mc],
+        'Mission Control to the VAB gallery': [mc, A.site(MZ['frontU'] - .9, 16, Z),
                                                A.site(MZ['frontU'] - .9, rg, Z), A.polar(rg, math.radians(85), Z), gallery_end],
         'atrium to the VAB floor': [stair[0], A.site(25, -12, F0), A.site(28, 12, F0), A.site(24, 30, F0)] + vab_door
         + [V.site(-6, -24, F0)],
