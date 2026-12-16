@@ -45,6 +45,9 @@ public sealed class Course
     /// </summary>
     public bool HoldLine { get; set; } = true;
 
+    /// <summary>Drive at a set speed (the course speed, or its pace from rest) instead of by throttle.</summary>
+    public bool SetSpeed { get; set; }
+
     /// <summary>Rover name, expected verdict: pass, stuck, off course, rolled.</summary>
     public Dictionary<string, string> Expect { get; set; } = [];
 
@@ -289,7 +292,9 @@ public static class CourseRunner
                 if (input.Aids is string a) aids = ParseAids(a);
             }
             float held = course.HoldLine && spin == 0 ? HoldLine(host.Position.Y, host.Heading) : 0;
-            var command = new DriveCommand(throttle, brake, Math.Clamp(steer + held, -1, 1), 0, spin, 0, speedLimit, 1, aids);
+            var command = course.SetSpeed
+                ? new DriveCommand(0, brake, Math.Clamp(steer + held, -1, 1), 0, spin, 0, 0, 1, aids, throttle == 0 ? 0 : MathF.Sign(throttle) * (speedLimit > 0 ? speedLimit : pace))
+                : new DriveCommand(throttle, brake, Math.Clamp(steer + held, -1, 1), 0, spin, 0, speedLimit, 1, aids);
             host.Step(command);
             result.Steps++;
 

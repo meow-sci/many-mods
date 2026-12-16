@@ -12,8 +12,20 @@ public sealed class DriveControl
     private readonly RoverRig _rig;
     private readonly float[] _targets, _drive, _traction;
 
-    /// <summary>Per wheel, this step: throttle in [-1, 1] in the wheel's own spin sense, brake share in [0, 1].</summary>
+    /// <summary>
+    /// Per wheel, this step: throttle in [-1, 1] in the wheel's own spin sense (with a set speed, the share of the
+    /// motor's torque the traction limit allows, in [0, 1]), brake share in [0, 1].
+    /// </summary>
     public readonly float[] Throttle, Brake;
+
+    /// <summary>Per wheel, with a set speed, the spin the motor holds the wheel to, rad/s in its own sense; NaN otherwise.</summary>
+    public readonly float[] SpinTarget;
+
+    /// <summary>With a set speed, whether the rover is short of it this step (then no motor holds back).</summary>
+    public bool Behind { get; private set; }
+
+    /// <summary>Set speed: how much of the rover's own speed error is added to the wheels' target.</summary>
+    public const float SpeedFeedback = 2;
 
     public Steering Geometry { get; }
 
@@ -39,6 +51,8 @@ public sealed class DriveControl
         _traction = new float[n];
         Throttle = new float[n];
         Brake = new float[n];
+        SpinTarget = new float[n];
+        Array.Fill(SpinTarget, float.NaN);
         Array.Fill(_traction, 1f);
         RideOffset = new float[rig.CoordCount];
         Geometry = new Steering(rig.Wheels);
@@ -69,9 +83,10 @@ public sealed class DriveControl
     /// <summary>
     /// Plans one step: steering targets, angles moved toward them by <paramref name="dt"/> at each wheel's rate into
     /// <paramref name="steer"/>, and <see cref="Throttle"/> and <see cref="Brake"/>. <paramref name="velocity"/> is the
-    /// craft's velocity in the rover frame.
+    /// craft's velocity in the rover frame, <paramref name="yawRate"/> its turn about the rover's up axis (rad/s, left
+    /// positive), for the wheels' speeds at a set speed.
     /// </summary>
-    public void Plan(in DriveCommand command, Vector3 velocity, float gravity, float dt, Span<float> steer)
+    public void Plan(in DriveCommand command, Vector3 velocity, float gravity, float dt, Span<float> steer, float yawRate = float.NaN)
     {
         var wheels = _rig.Wheels;
         int n = wheels.Length;
@@ -107,6 +122,36 @@ public sealed class DriveControl
         }
         Geometry.Targets(mode, Curvature, crab, way, _targets, _drive);
 
+        // Set speed (not while turning on the spot): each wheel the speed its place in the turn needs.
+        bool setSpeed = command.HasTargetSpeed && mode != SteerMode.Spin;
+        float pathCurvature = mode == SteerMode.Ackermann ? Curvature : 0;
+        if (setSpeed && mode == SteerMode.Skid)
+        {
+            pathCurvature = steerAmount * Geometry.SkidCurvature;
+            if ((command.Aids & DriveAids.SteeringLimit) != 0)
+            {
+                float limit = DriverAids.CurvatureLimit(speed, DriverAids.TipAcceleration(gravity, HalfTrack, Height));
+                pathCurvature = Math.Clamp(pathCurvature, -limit, limit);
+            }
+        }
+        // The path the rover really takes curves no tighter than it steers: on soil it slides wider, and wheels set to
+        // the steered path would hold the rover back on the inside.
+        if (setSpeed && float.IsFinite(yawRate) && MathF.Abs(speed) > 0.3f)
+        {
+            float real = -yawRate / speed;
+            pathCurvature = MathF.Sign(pathCurvature) * MathF.Min(MathF.Abs(pathCurvature), MathF.Max(real * MathF.Sign(pathCurvature), 0));
+        }
+        float setTarget = setSpeed ? command.TargetSpeed : 0;
+        if (setSpeed && command.SpeedLimit > 0) setTarget = Math.Clamp(setTarget, -command.SpeedLimit, command.SpeedLimit);
+        // The wheels' speed is set a little past the rover's for the slip a load takes: proportional to how far the
+        // rover's own speed is off (no sum kept), at most half the set speed and 0.2 m/s more.
+        Behind = setSpeed && MathF.Abs(setTarget) > 0.01f && speed * MathF.Sign(setTarget) < MathF.Abs(setTarget);
+        if (setSpeed)
+        {
+            float reach = 0.5f * MathF.Abs(setTarget) + 0.2f;
+            setTarget += Math.Clamp(SpeedFeedback * (setTarget - speed), -reach, reach);
+        }
+
         // Ride height: +1 lifts the body by half the corners' droop travel, -1 lowers it by half their bump travel.
         float ride = Math.Clamp(command.RideHeight, -1, 1);
         var coords = _rig.Coords;
@@ -137,6 +182,16 @@ public sealed class DriveControl
                 SteerMode.Skid => Math.Clamp(throttle + _drive[i], -1, 1),
                 _ => throttle,
             };
+            if (setSpeed)
+            {
+                float top = w.Motor is null ? 0 : w.Motor.NoLoadSpeed * (1 - MotorModel.NoLoadFall);
+                float wheelSpeed = setTarget * Geometry.PathRatio(i, pathCurvature) / w.Wheel.Radius;
+                SpinTarget[i] = w.Motor is null ? float.NaN : Math.Clamp(wheelSpeed, -top, top) * _rig.ForwardSpin[i];
+                Throttle[i] = w.Motor is null ? 0 : traction ? _traction[i] : 1;
+                Brake[i] = w.Motor is null ? 0 : brake;
+                continue;
+            }
+            SpinTarget[i] = float.NaN;
             if (traction) t *= _traction[i];
             Throttle[i] = w.Motor is null ? 0 : t * _rig.ForwardSpin[i];
             Brake[i] = w.Motor is null ? 0 : brake;

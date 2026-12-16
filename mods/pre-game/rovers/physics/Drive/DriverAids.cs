@@ -113,12 +113,12 @@ public static class DriverAids
     private static float Cross(Vector2 o, Vector2 a, Vector2 b) => (a.X - o.X) * (b.Y - o.Y) - (a.Y - o.Y) * (b.X - o.X);
 
     /// <summary>
-    /// Downhill hold: full brake while the driver asks for nothing (no throttle, brake, steer, crab or spin: on a
+    /// Downhill hold: full brake while the driver asks for nothing (no throttle, set speed, brake, steer, crab or spin: on a
     /// skid-steer rig steering drives) and the rover is all but stopped; once on (<paramref name="holding"/>) it stays
     /// on until the driver asks for something, so a rover that lurches while it settles stays parked.
     /// </summary>
     public static bool Hold(in DriveCommand command, float speed, bool holding) =>
         (command.Aids & DriveAids.DownhillHold) != 0 && MathF.Abs(command.Throttle) < 0.02f && MathF.Abs(command.Spin) < 0.02f
         && MathF.Abs(command.Crab) < 0.02f && MathF.Abs(command.Steer) < 0.02f && command.Brake < 0.02f
-        && (holding || speed < HoldSpeed);
+        && !(MathF.Abs(command.TargetSpeed) > 0.01f) && (holding || speed < HoldSpeed);
 }

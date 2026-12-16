@@ -30,7 +30,8 @@ The lab reads the shipped `rover-parts.json`, so what is tuned is what ships.
 Courses are short JSON files in `rovers/lab/Courses` (terrain `flat`, `slope`, `ridge`, `bumps` or `crater`, seeded
 rocks, entry speed, run-up and finish distances, inputs by distance, `expect`: the verdict for each ready-made rover, and
 `why`: the physical reason for each verdict other than `pass`, with the numbers, which the checks require; `holdLine`:
-false to drive without the driver's steering).
+false to drive without the driver's steering; `setSpeed`: true to drive at a set speed, the course speed, instead of by
+throttle).
 `level`, `slope15`, `slope25`, `slope45` (past what any soil holds: every rover stuck), `rocks-small`, `rocks-big`,
 `ridge-jump`, `bumps-fast`, `crater-rim` and `ridge-sharp` (driven stupidly) are the suite. The rover enters at the course speed, capped at 0.9 of its top speed, with every aid on.
 The driver holds the course line (north 0, heading east) as a person would: it steers toward a point 3 m down the line,

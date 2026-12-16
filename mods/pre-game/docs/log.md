@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: rovers/physics.md Drivetrain: set speed (speed law toward each wheel's spin in the turn, `SetSpeed` ramp and top) and its checks; testing.md: `setSpeed` in course files.
 * 2026-12-16: rovers/physics.md Obstacles: overlapping cores take a converged EPA on a grown inner cylinder, sharpened by a lifted closest-point search, with a 20 um band and a kept way out against chatter; Checks: rocks near first overlap, cost near first overlap, warm start skips only thin plates, benchmark without target.
 * 2026-12-16: rovers/testing.md: the course driver holds the line, `off course` verdict, `holdLine`; rovers/physics.md: stair steps of 0.45 m and the Scout's 0.6 m stall with its reason, steering-limit check by curvature, ballistic row names `ridge-jump`.
 * 2026-12-16: rovers/physics.md: motor torque bounded by power and power share both ways, ride height, support-polygon tipping reach, steering belongs to the suspension, one row per motor check and new checks (top speed, ballistic flight, kerb trip, braking against the soil, slope45); parts.md: part file format and the ranges each number must lie in; testing.md: `why` in course files, slope45, bench reports allocation.

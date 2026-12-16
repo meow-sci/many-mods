@@ -135,6 +135,29 @@ public sealed class Steering
         }
     }
 
+    /// <summary>
+    /// How fast wheel <paramref name="i"/> rolls against the rover's speed in a turn of <paramref name="curvature"/>
+    /// (1/m, positive right) about the line across through <see cref="CentreZ"/>: its distance from the turning centre
+    /// times the curvature, 1 going straight. Used for Ackermann and for skid steer alike.
+    /// </summary>
+    public float PathRatio(int i, float curvature)
+    {
+        float dy = _place[i].X - CentreY, dz = _place[i].Y - CentreZ;
+        float across = 1 - curvature * dy, along = curvature * dz;
+        return MathF.Sqrt(across * across + along * along);
+    }
+
+    /// <summary>Curvature of a full skid-steer turn at a set speed: the inner wheels at half the rover's speed, 1/m.</summary>
+    public float SkidCurvature
+    {
+        get
+        {
+            float reach = 0;
+            for (int i = 0; i < _place.Length; i++) reach = MathF.Max(reach, MathF.Abs(_place[i].X - CentreY));
+            return reach > 1e-3f ? 0.5f / reach : 0;
+        }
+    }
+
     /// <summary>Which side of the middle wheel <paramref name="i"/> is on: +1 right, -1 left.</summary>
     public float Side(int i) => _side[i];
 }

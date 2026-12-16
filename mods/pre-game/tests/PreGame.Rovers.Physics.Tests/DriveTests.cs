@@ -25,6 +25,10 @@ internal static class DriveTests
         ("Tipping_line_from_the_support_polygon", Tipping_line_from_the_support_polygon),
         ("Hold_lets_go_for_any_input", Hold_lets_go_for_any_input),
         ("A_steerable_corner_steers_without_a_motor", A_steerable_corner_steers_without_a_motor),
+        ("Set_speed_is_held_on_level_and_downhill", Set_speed_is_held_on_level_and_downhill),
+        ("Set_speed_after_a_climb_does_not_overshoot", Set_speed_after_a_climb_does_not_overshoot),
+        ("Set_speed_in_a_turn_and_to_a_stop", Set_speed_in_a_turn_and_to_a_stop),
+        ("Set_speed_ramp_follows_the_keys", Set_speed_ramp_follows_the_keys),
     ];
 
     private const float Deg = MathF.PI / 180;
@@ -612,5 +616,130 @@ internal static class DriveTests
         var noCore = hauler with { Parts = [.. hauler.Parts.Select(p => LabParts.Catalogue.IsCore(p.PartId) ? p with { PartId = "" } : p)] };
         var loose = noCore.Build(1.62f, []);
         Check.True(loose.Wheels.ToArray().All(w => !Steering.Steers(w)), "without a core nothing steers");
+    }
+
+    private static DriveCommand AtSpeed(float target, float steer = 0, float share = 1) =>
+        new(0, 0, steer, 0, 0, 0, 0, share, DriveAids.All, target);
+
+    /// <summary>
+    /// Every ready-made rover at half its top set speed: on level `earth` and `luna` the mean speed from 7 to 10 s is
+    /// within 5 % of it, down 10 degrees (on its own body) within 10 %; the solver still allocates nothing.
+    /// </summary>
+    private static void Set_speed_is_held_on_level_and_downhill()
+    {
+        float down = MathF.Tan(10 * Deg);
+        foreach (var design in ReadyMade.All)
+        foreach (var (body, slope) in new[] { ("earth", 0f), ("luna", 0f), (design.Body, down) })
+        {
+            var (solver, host) = Make(design, body, slope > 0 ? (e, _) => -slope * e : null);
+            float target = 0.5f * SetSpeed.Top(solver.Rig);
+            host.Place(0, 0, target);
+            double sum = 0;
+            int count = 0;
+            for (int s = 0; s < 10 * 60; s++)
+            {
+                host.Step(AtSpeed(target));
+                if (host.Time < 7) continue;
+                sum += host.Speed;
+                count++;
+            }
+            float mean = (float)(sum / count), off = MathF.Abs(mean / target - 1);
+            Console.WriteLine($"     {design.Name} on {body}{(slope > 0 ? ", 10 deg down" : "")}: set {target:F2} m/s, held {mean:F2} m/s ({off * 100:F1} % off)");
+            Check.True(host.Failures == 0 && host.AllFinite, $"{design.Name} on {body}: finite");
+            Check.Below($"{design.Name} on {body}{(slope > 0 ? " downhill" : "")}: off the set speed", off, slope > 0 ? 0.10 : 0.05);
+            Check.True(host.SolverBytes == 0, $"{design.Name}: the solver allocates nothing ({host.SolverBytes} bytes)");
+        }
+    }
+
+    /// <summary>
+    /// A 15 degree climb of 10 m with 30 % power slows the rover below its set speed; on the level after it, it comes
+    /// back to the set speed and never goes more than 5 % past it.
+    /// </summary>
+    private static void Set_speed_after_a_climb_does_not_overshoot()
+    {
+        float rise = MathF.Tan(15 * Deg), length = 10;
+        foreach (var design in new[] { ReadyMade.Hauler(), ReadyMade.Scout(), ReadyMade.DuneRunner() })
+        {
+            var (solver, host) = Make(design, design.Body, (e, _) => Math.Clamp(e, 0, length) * rise);
+            float target = 0.5f * SetSpeed.Top(solver.Rig);
+            host.Place(-2, 0, target);
+            float slowest = float.MaxValue, fastest = 0, after = float.NaN;
+            for (int s = 0; s < 30 * 60 && host.Position.Z < length + 4 * target + 3; s++)
+            {
+                host.Step(AtSpeed(target, share: 0.3f));
+                if (host.Position.Z > 0.5f && host.Position.Z < length) slowest = MathF.Min(slowest, host.Speed);
+                if (host.Position.Z > length + 1)
+                {
+                    fastest = MathF.Max(fastest, host.Speed);
+                    after = host.Speed;
+                }
+            }
+            Console.WriteLine($"     {design.Name}: set {target:F2} m/s, slowest on the climb {slowest:F2}, fastest after it {fastest:F2}, last {after:F2}");
+            Check.Below($"{design.Name}: slowed by the climb (share of the set speed)", slowest / target, 0.95);
+            Check.Below($"{design.Name}: fastest after the climb (share of the set speed)", fastest / target, 1.05);
+        }
+    }
+
+    /// <summary>
+    /// Moon Buggy at half its top set speed, full steer for 6 s: its path curves no tighter than the steering limit
+    /// allows and it keeps at least the speed full throttle keeps in the same turn; then set speed 0 stops it with the motors and the hold parks it.
+    /// </summary>
+    private static void Set_speed_in_a_turn_and_to_a_stop()
+    {
+        var (solver, host) = Make(ReadyMade.MoonBuggy(), "luna");
+        float target = 0.5f * SetSpeed.Top(solver.Rig);
+        host.Place(0, 0, target);
+        double curvature = 0;
+        int count = 0;
+        for (int s = 0; s < 6 * 60; s++)
+        {
+            host.Step(AtSpeed(target, steer: 1));
+            if (host.Time < 3) continue;
+            curvature += MathF.Abs(host.AngularVelocity.X) / MathF.Max(host.Speed, 0.1f);
+            count++;
+        }
+        float turn = (float)(curvature / count), speed = host.Speed;
+        float allowed = MathF.Min(solver.Drive.Geometry.MaxCurvature,
+            DriverAids.CurvatureLimit(speed, DriverAids.TipAcceleration(1.62f, solver.Drive.HalfTrack, solver.Drive.Height)));
+        for (int s = 0; s < 10 * 60; s++) host.Step(AtSpeed(0));
+        Console.WriteLine($"     Moon Buggy at a set {target:F2} m/s, full steer: {speed:F2} m/s, radius {1 / turn:F0} m (allowed {1 / allowed:F0} m); " +
+            $"set to 0: {host.Speed * 1000:F1} mm/s after 10 s, brakes {solver.Drive.Brake[0]:F1}");
+        Check.Below("curvature over the allowed", turn / allowed, 1.1);
+        // The same turn driven the old way, full throttle with the set speed as a speed limit: a set speed must cost
+        // the turn no more speed than that.
+        var (_, plain) = Make(ReadyMade.MoonBuggy(), "luna");
+        plain.Place(0, 0, target);
+        for (int s = 0; s < 6 * 60; s++) plain.Step(Command(throttle: 1, steer: 1, speed: target));
+        Console.WriteLine($"     the same turn at full throttle limited to {target:F2} m/s: {plain.Speed:F2} m/s");
+        Check.Above("speed in the turn against full throttle's", speed / plain.Speed, 0.95);
+        Check.Below("stopped (m/s)", MathF.Abs(host.Speed), 0.02);
+        Check.True(solver.Drive.Brake[0] == 1, "parked by the hold");
+    }
+
+    /// <summary>The ramp of the keys: 4 s to top, at least 0.5 m/s2, three times with Shift, 0.25 s at zero either way, stays when released.</summary>
+    private static void Set_speed_ramp_follows_the_keys()
+    {
+        float pause = 0, v = 0, dt = 1 / 60f;
+        for (int s = 0; s < 120; s++) v = SetSpeed.Step(v, true, false, false, 8, dt, ref pause);
+        Check.Near("8 m/s top: after 2 s", v, 4, 1e-3);
+        for (int s = 0; s < 60; s++) v = SetSpeed.Step(v, false, false, false, 8, dt, ref pause);
+        Check.Near("released, it stays", v, 4, 1e-3);
+        for (int s = 0; s < 600; s++) v = SetSpeed.Step(v, true, false, false, 8, dt, ref pause);
+        Check.Near("never past top", v, 8, 1e-6);
+        v = 1; pause = 0;
+        int down = 0;
+        while (v > 0 && down < 200) { v = SetSpeed.Step(v, false, true, true, 1, dt, ref pause); down++; }
+        Check.Near("slow rover, Shift: 1.5 m/s2 brings 1 m/s to zero (s)", down * dt, 1 / 1.5f, 1.5 * dt);
+        Check.Near("and stops there", v, 0, 0);
+        int waited = 0;
+        while (v == 0 && waited < 200) { v = SetSpeed.Step(v, false, true, false, 1, dt, ref pause); waited++; }
+        Console.WriteLine($"     waited {waited} steps at zero, then {v:F4} m/s");
+        Check.Near("waits 0.25 s at zero", waited * dt, 0.25 + dt, dt);
+        Check.True(v < 0, "then reverse");
+        float p2 = 0, w = 0;
+        w = SetSpeed.Step(w, true, false, false, 8, dt, ref p2);
+        Check.Above("from rest it starts at once", w, 0);
+        Check.Near("Hauler top set speed (m/s)", SetSpeed.Top(ReadyMade.Hauler().Build(1.62f, [])),
+            45 * 0.85f * ReadyMade.Hauler().Build(1.62f, []).Wheels[0].Wheel.Radius, 1e-3);
     }
 }

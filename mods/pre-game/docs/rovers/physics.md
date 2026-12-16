@@ -393,6 +393,19 @@ a corner that can steer steers with or without a motor (`Steering.Steers`, used 
 * Ride height (`DriveCommand.RideHeight`, -1 to 1): an offset on every sprung corner's spring rest angle, up to half the
   droop travel (raise) or half the bump travel (lower), moved at a quarter of the travel per second; locked or springless
   coordinates keep theirs. On the Hauler on `luna` -1, 0, 1 give 0.44, 0.50 and 0.58 m.
+* Set speed (`DriveCommand.TargetSpeed`, m/s along the rover, NaN for none; the keys W and S of [integration](integration.md)
+  ramp it with `SetSpeed.Step`: top in 4 s, at least 0.5 m/s2, three times with Shift, 0.25 s at zero before changing direction;
+  `SetSpeed.Top` is the slowest driven wheel's no-load speed less the 15 % fall, times its radius). Each driven wheel is
+  held to the spin its place in the turn needs, `v r_i / R`, `r_i` its distance from the turning centre times the
+  curvature (Ackermann and skid steer alike; crab 1; turning on the spot ignores it). The curvature is the steered one,
+  or the rover's measured yaw rate over speed when that is wider (on soil it slides wide, and wheels set to the steered
+  path would brake on the inside). `v` is the set speed plus twice the rover's own speed error (at most half the set
+  speed and 0.2 m/s more), so the slip a load takes is made up without any sum kept. Motor torque follows a speed law,
+  `T = K (s_target - s)` with `K` = stall torque over 2 % of the no-load speed, solved implicitly as a damper toward the
+  target spin; past the motor's torque, power (both ways), power share and traction-limit share that way, the limit's
+  torque. While the rover is short of its set speed no wheel holds back. Downhill the motors hold it, regenerating as
+  above; wheels in the air turn at their target. Set speed 0 stops the rover with the motors and the downhill hold
+  parks it; any other set speed lets the hold go.
 
 As built (`Drive/`): `DriveControl` plans each step before the substeps: steering targets from `Steering` (the turning
 centre lies across the rover through the mean place of the wheels that do not steer, or the middle of the steered ones'
@@ -592,6 +605,11 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Support polygon: box, narrower at the back, tricycle, six wheels, all on one line, centre of mass outside, two wheels | tipping reach 0.6, 0.6, 0.3, 0.7, 0, 0, 0 m; the Hauler's is half its track |
 | Downhill hold | holds with nothing asked and keeps holding; lets go for throttle, brake, steer, spin, crab, or the aid switched off |
 | Ride height -1, 0, 1 (Hauler on `luna`) | body lower, at rest, higher |
+| Set speed of half the top, every ready-made rover on level `earth` and `luna`, mean of 7 to 10 s | within 5 % (measured 0.1 to 3.1 %); the solver allocates nothing |
+| Same, 10 degrees down on its own body | within 10 % (measured 0.9 to 4.7 % over) |
+| 10 m climb of 15 degrees at 30 % power (Hauler, Scout, Dune Runner) | slowed below 95 % on it; on the level after it never more than 5 % over the set speed |
+| Moon Buggy at a set speed, full steer for 6 s | curves no tighter than the steering limit allows at its speed; keeps at least 95 % of the speed full throttle limited to the set speed keeps in the same turn (7.08 against 7.30 m/s); set to 0 it stops (under 0.02 m/s) and the hold parks it |
+| `SetSpeed.Step` | 2 s of W reach half of an 8 m/s top; released it stays; never past top; 1 m/s top with Shift falls at 1.5 m/s2, waits 0.25 s at zero, then reverses; from rest it starts at once |
 | Top speed on level at full throttle, every ready-made rover with aids off, mean of 9 to 12 s | the motors' torque at the measured spin, as a share of the weight, between the wheel's rolling resistance and 0.25; slip -0.02 to 0.15 (measured 0.02 to 0.17 of the weight, slip -0.008 to 0.13) |
 | Ballistic flight over `ridge-jump`'s crest at 15 m/s (Hauler, Moon Buggy, Tank Crawler on `luna`) | in the air the centre of mass falls at g within 1e-3 g and keeps its speed along; the longest flight lasts within 15 % of the time ballistics give for the lowest wheel to come back to its take-off height, with the rover's turning as recorded (1.85 against 1.87 s, 1.00 against 1.07, 1.77 against 1.78) |
 | Sliding sideways into a kerb 0.2 m high (Dune Runner on `earth`, Moon Buggy and Hauler on `luna`) | at 0.6 of the rigid tipping speed `v^2 = 2 g (r - a) I / (m a^2)` it stays under 45 degrees, at 1.6 of it it rolls past 75 (measured: tips from about 0.9 to 1.0 of it) |
@@ -603,7 +621,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Dune Runner in the air | throttle pitches the nose up, brakes take it back, wheels stop, angular momentum kept |
 | Dune Runner landing at 15 m/s yawed 10 and rolled 5 degrees | worst tilt under 45 degrees, upright within 5 after 4 s, still over 5 m/s |
 | Driven stupidly (Moon Buggy) | full steer at 12 m/s without aids spins it out (heading past 90 degrees), with the steering limit it turns under 60; flat out over `ridge-sharp` it rolls, at 4 m/s it crosses |
-| Courses: every ready-made rover over every course, the driver steering to hold the course line | the verdict written in the course file (`pass`, `stuck`, `off course`, `rolled`), with a physical reason written for every verdict but `pass`; `slope45` stops every rover (best drawbar pull over load 0.84, on `earth`, against the 1.0 it needs); the whole suite in about a minute at most (fails at four times that) |
+| Courses: every ready-made rover over every course (`rocks-small-setspeed` at a set speed), the driver steering to hold the course line | the verdict written in the course file (`pass`, `stuck`, `off course`, `rolled`), with a physical reason written for every verdict but `pass`; `slope45` stops every rover (best drawbar pull over load 0.84, on `earth`, against the 1.0 it needs); the whole suite in about a minute at most (fails at four times that) |
 | Motor at stall, at no load, at power limit | torque and electrical power as defined |
 | 2, 4, 8, 12 substeps | same end position within 5 % over a 10 s drive over bumps |
 | Same input twice | bit-identical |
