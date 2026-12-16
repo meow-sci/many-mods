@@ -462,6 +462,7 @@ colliders, a lamp, a sign and a door that visits a place inside) and `complex-te
 
 | What fails | What happens |
 |---|---|
+| switched off in the window ("Launch complex"), or a system without Earth | `TryGetSite` answers no: nothing drawn, solid or offered, unused carts go. Off and on is tested (`complex-switch`). Without Earth is not: in build 6067 the game itself does not start with a system that has no ocean (`OceanRenderer.CreateCullingIndexBuffers`, "Vma Failed to create buffer"), and only Earth has one |
 | clutter prefix | system unavailable, with the advice to switch ground clutter off |
 | collision patches, or the ground clutter list's field | system unavailable: a complex one falls through is worse than none |
 | shader, shadows, lights, backdrop, kittens on vehicles | that feature off, a line in the window |

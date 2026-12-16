@@ -12,9 +12,6 @@
       "build": ["python", "mods/pre-game/tests/game/mods/complex-testmod/make_hut.py"] },
     { "id": "complex-testmod-broken", "stage": "tests/game/mods/complex-testmod-broken",
       "build": ["python", "-c", "pass"] },
-    // A system of Sun and Mars only (settings.toml system.lastSystemId = "PreGameTest_NoEarth" starts it).
-    { "id": "complex-noearth", "stage": "tests/game/mods/complex-noearth",
-      "build": ["python", "-c", "pass"] },
     // An asset-only rover wheel made from docs/rovers/making-parts.md alone (the sample-wheel scenario), never shipped.
     { "id": "pre-game-sample-wheel", "stage": "tests/game/mods/pre-game-sample-wheel" }
   ],
@@ -28,12 +25,6 @@
   // Frame times for the perf scenario (Task 11): the low profile's graphics with vsync off, so frames are not locked to the
   // display (harness/docs/BRIDGE.md, bridge.frameTimes). ksa-agent --mod pre-game,wing-walker --profile perf ...
   "profiles": {
-    // The test system without Earth (fixture complex-noearth): the launch complex must stay away quietly.
-    // ksa-agent --mod pre-game launch --profile noearth, then scenario complex-noearth.
-    "noearth": {
-      "description": "small window, a solar system with only the Sun and Mars",
-      "settings": { "display.width": 960, "display.height": 540, "system.lastSystemId": "PreGameTest_NoEarth" }
-    },
     "perf": {
       "description": "pre-game frame times: low graphics, vsync off, 1920x1080",
       "settings": {
