@@ -187,6 +187,8 @@ rut field as projected decals. Both can be switched off, and both are last in th
 
 # HUD (while a rover is controlled and switched on)
 
+Its size is fixed: each text has a column as wide as its longest value, each lamp its own place, so nothing shifts when values change.
+
 A small overlay of our own, low on the screen, movable, its place and visibility kept in the mod's settings; hidden with the
 interface. It reads the snapshot and the set speed only, and costs nothing when no rover is controlled.
 

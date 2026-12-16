@@ -52,6 +52,7 @@ This page is the defined feature set. Code, tests and other pages may change; wh
 | D3 | Passing zero, either way, waits there 250 ms before the direction changes, so stopping is easy | partly: headless | [integration](../rovers/integration.md) "Keys" | headless suite |
 | D4 | A HUD while driving: motor speed, turn radius and steering, lamps for brake, slip, wheels off the ground and charge | planned | [integration](../rovers/integration.md) "HUD" | HUD scenario |
 | D5 | The speed is a vertical bar that fills, and can be clicked and dragged | planned | [integration](../rovers/integration.md) "HUD" | HUD scenario |
+| D7 | The HUD has a fixed size and fixed places for every text and lamp: nothing moves or flickers when values change | planned | [integration](../rovers/integration.md) "HUD" | size test; HUD scenario |
 | D6 | Wheels, arms, springs and steering are seen moving | planned | [integration](../rovers/integration.md) "Looks" | `rovers` shot list |
 
 # Time compression
