@@ -1548,7 +1548,7 @@ with M.piece('VabWallFloods', 'Props', interior=True, cell='PaintedGreyMetal') a
         rr = vab_unit(a)
         tt = V.vec(-math.sin(a), math.cos(a))
         p = site(WALL_R * math.cos(a), WALL_R * math.sin(a), F0)
-        w = site(B.r_at(30.0) * math.cos(a), B.r_at(30.0) * math.sin(a), 30.0)
+        w = site(B.r_at(46.0) * math.cos(a), B.r_at(46.0) * math.sin(a), 46.0)   # aimed high: the frame keeps its shading at the foot
         n = lay.norm(lay.sub(w, (p[0], p[1], F0 + .35)))
         side = lay.norm(lay.cross(n, (tt[0], tt[1], 0.0)))
         s.obox((p[0], p[1], F0 + .04), (tt[0] * .32, tt[1] * .32, 0), (rr[0] * .26, rr[1] * .26, 0), (0, 0, .04))
@@ -1558,7 +1558,8 @@ with M.piece('VabWallFloods', 'Props', interior=True, cell='PaintedGreyMetal') a
         s.obox(c, (tt[0] * .27, tt[1] * .27, 0), lay.mul(side, .2), lay.mul(n, .13))
         with s.cell('LampGlow'):
             s.obox(lay.add(c, lay.mul(n, .135)), (tt[0] * .23, tt[1] * .23, 0), lay.mul(side, .16), lay.mul(n, .006))
-        M.light('spot', lay.add(c, lay.mul(n, .2)), dir=n, range=95, outer=52, inner=18, color=WARM, intensity=12000, when='night')
+        src = (c[0] - rr[0] * 3.0, c[1] - rr[1] * 3.0, c[2] + 1.2)          # light from 3 m inside, so the wall foot is not at point blank
+        M.light('spot', src, dir=lay.norm(lay.sub(w, src)), range=100, outer=56, inner=26, color=WARM, intensity=6500, when='night')
         cbox(WALL_R * math.cos(a), WALL_R * math.sin(a), F0, .7, .7, .5, yaw=deg)
 UPPER_Z = 62.0
 with M.piece('VabFrameLamps', 'Props', interior=True, cell='PaintedWhiteMetal') as s:
