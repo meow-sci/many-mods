@@ -1,0 +1,531 @@
+"""The tiling materials of the launch complex (art.md "Materials"), procedural and seamless, at materials.TABLE's size.
+
+    "<Blender>/5.3/python/bin/python.exe" surfaces/tiles.py [Name ...] [--size 1024] [--out DIR]
+
+Each material is one function of a Tile (u, v in 0..1 over one tile of `metres`, metres per pixel) that returns its
+colour (sRGB), height (m), roughness, metal and optionally occlusion and alpha; normals come from the height, occlusion
+adds a cavity term from the height. Three scales everywhere: the tile's own large variation (blotches, scorch, wear over
+metres), the middle (joints, slabs, bricks, stones, slats with their own tone), the fine (grain, pores, fibres, chips).
+Every noise wraps at the tile edge (common.py), so the maps are seamless; random choices are per element (slab, brick,
+stone), so a repeat of the tile is hard to see within a few tiles.
+
+Albedo: linear mean of every diffuse between 0.04 and 0.75, whites at most 0.7 (common.albedo_report prints them).
+"""
+import argparse
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import common as C  # noqa: E402
+from common import materials  # noqa: E402
+
+
+class Tile:
+    def __init__(self, name, size):
+        self.name, self.n = name, size
+        self.metres = materials.tile(name)
+        self.mpp = self.metres / size
+        self.u, self.v = C.grid(size)
+
+    def cells(self, size_m):
+        """Lattice cells across the tile for features of about size_m metres (an integer, so it wraps)."""
+        return max(1, int(round(self.metres / size_m)))
+
+    def fbm(self, size_m, octaves=5, seed=0, gain=.5):
+        """Fractal noise of features about size_m; never fewer than 3 cells a tile, so no blob repeats once per tile."""
+        return C.fbm(self.u, self.v, max(3, self.cells(size_m)), octaves, seed, gain)
+
+    def white(self, seed=0, blur=0):
+        r = np.random.default_rng(seed).random((self.n, self.n)).astype(np.float32)
+        return C.blur(r, blur) if blur else r
+
+    def stones(self, size_m, seed=0, jitter=1.0, warp=0.0):
+        """Worley stones of about size_m: (edge distance 0..1-ish, stone id, F1) on the tile, optionally warped."""
+        u, v = (C.warp(self.u, self.v, self.cells(size_m * 3), warp, seed + 5) if warp else (self.u, self.v))
+        f1, f2, ident = C.worley(u, v, self.cells(size_m), seed, jitter)
+        return f2 - f1, ident, f1
+
+
+def base(t, hexcode):
+    return np.broadcast_to(C.hexc(hexcode), (t.n, t.n, 3)).astype(np.float32).copy()
+
+
+def joints(coord, pitch, width_m, metres):
+    """0..1 mask of lines every `pitch` (in tile fraction) of width width_m; coord in 0..1."""
+    d = np.abs((coord / pitch + .5) % 1 - .5) * pitch * metres
+    return C.smooth(width_m * .5 + metres / 4096, width_m * .5 - metres / 4096, d)
+
+
+# -- concrete family ------------------------------------------------------------------------------------------------------------------
+def concrete(t, colour, seed, pores=1.0, aggregate=.5, large=.10, mid=.06, polish=0.0):
+    """Shared concrete: broad blotches, a middle mottle, fine sand grain, aggregate specks and air pores."""
+    col = base(t, colour)
+    big = t.fbm(1.6, 4, seed)
+    mot = t.fbm(.3, 5, seed + 1)
+    grain = t.white(seed + 2, 1)
+    col = C.tint(col, big, large)
+    col = C.tint(col, mot, mid)
+    col = C.tint(col, grain, .05)
+    e, ident, f1 = t.stones(.012, seed + 3, warp=.002)
+    speck = (C.smooth(.18, .30, e) * (ident > 1 - aggregate * .4))
+    col = C.mix(col, C.to_srgb(C.to_linear(col) * 1.25), speck * .6)
+    dark = speck * (ident < .15)
+    col = C.mix(col, '#5d5a55', dark * .5)
+    pore_m = C.smooth(.10, .06, t.stones(.006, seed + 4)[2]) * (t.fbm(.4, 3, seed + 5) > .55) * pores
+    col = C.mix(col, '#3c3a37', pore_m * .7)
+    h = (big - .5) * .002 + (mot - .5) * .0008 + (grain - .5) * .0003 + speck * .0002 - pore_m * .0012
+    rough = .86 - polish * .3 + (mot - .5) * .08 + pore_m * .1
+    return col, h, rough
+
+
+def CastConcrete(t):
+    col, h, rough = concrete(t, '#a7a299', 11, pores=1.0)
+    # formwork: plywood panel joints every 2 m (fins), tie holes on a 0.6 x 0.5 m grid, faint board grain
+    fin = np.maximum(joints(t.u, .5, .008, t.metres), joints(t.v, .5, .008, t.metres))
+    col = C.mix(col, '#c3beb3', fin * .5)
+    h = h + fin * .002
+    tu = (t.u * t.metres / .6 + .5) % 1 - .5
+    tv = (t.v * t.metres / .5 + .5) % 1 - .5
+    hole = C.smooth(.016, .012, np.hypot(tu * .6, tv * .5)) * ((np.floor(t.v * t.metres / .5) % 2) == 0)
+    col = C.mix(col, '#55524c', hole * .85)
+    h = h - hole * .006
+    board = C.fbm(t.u * 1.0, t.v, (t.cells(.05), 1), 3, 19)
+    col = C.tint(col, board, .03)
+    # rain streaks down from the lift lines
+    streak = C.value(t.u * t.cells(.035), t.v * 2, (t.cells(.035), 2), 21) * C.value(t.u * t.cells(.4), t.v * 3, (t.cells(.4), 3), 22)
+    streak = C.smooth(.35, .8, streak)
+    col = C.mix(col, '#77726a', streak * .28)
+    rough = rough + streak * .05
+    return dict(col=col, h=h, rough=rough, metal=0)
+
+
+def FloorConcrete(t):
+    col, h, rough = concrete(t, '#a19d96', 23, pores=.3, aggregate=.3, large=.12, mid=.05, polish=.9)
+    # saw-cut joints every 3 m, 4 mm, dark and dirty
+    cut = np.maximum(joints(t.u, .5, .005, t.metres), joints(t.v, .5, .005, t.metres))
+    col = C.mix(col, '#3a3835', cut * .9)
+    h = h - cut * .004
+    # trowel swirls: arcs from a cellular field
+    trowel = C.fbm(*C.warp(t.u, t.v, t.cells(.6), .02, 29), t.cells(.15), 4, 30)
+    col = C.tint(col, trowel, .03)
+    rough = .38 + (trowel - .5) * .08 + (t.fbm(.8, 4, 31) - .5) * .16
+    # scuffs (short dark rubs in every direction) and faint stains
+    su, sv = C.warp(t.u, t.v, t.cells(.5), .08, 32)
+    scuff = C.smooth(.68, .8, C.fbm(su, sv, (t.cells(.06), t.cells(.5)), 4, 33)) * C.smooth(.45, .65, t.fbm(1.0, 3, 34))
+    col = C.mix(col, '#5f5b55', scuff * .2)
+    stain = C.smooth(.64, .74, t.fbm(.5, 5, 35))
+    col = C.mix(col, '#857a69', stain * .18)
+    rough = rough + scuff * .15 - stain * .08 + cut * .4
+    return dict(col=col, h=h, rough=rough, metal=0)
+
+
+def PadConcrete(t):
+    col, h, rough = concrete(t, '#96918a', 41, pores=1.3, aggregate=.7, large=.14, mid=.08)
+    slab = np.maximum(joints(t.u, .5, .02, t.metres), joints(t.v, .5, .02, t.metres))
+    col = C.mix(col, '#2e2b28', slab * .85)
+    h = h - slab * .01
+    # scorch: large soft dark clouds with sharp-ish fronts, soot in the low parts
+    sc = C.smooth(.52, .72, t.fbm(2.5, 6, 43, .55))
+    col = C.mix(col, '#2c2926', sc * .2)
+    col = C.mix(col, '#4a3a2c', C.smooth(.6, .75, t.fbm(1.0, 5, 44)) * .15)          # brown heat stain
+    # rust bleed streaks from embedded steel (short, in v)
+    e, ident, f1 = t.stones(.7, 45)
+    rust = C.smooth(.12, .0, f1) * (ident > .7)
+    rust = np.maximum(rust, C.blur(rust, 6) * 1.5)
+    col = C.mix(col, '#7b4a2b', np.clip(rust, 0, 1) * .45)
+    # spall patches
+    spall = C.smooth(.70, .74, t.fbm(.5, 5, 47))
+    col = C.mix(col, '#b0aa9f', spall * .35)
+    h = h - spall * .006
+    rough = rough + sc * .05 + spall * .05
+    return dict(col=col, h=h, rough=np.clip(rough, .6, 1), metal=0)
+
+
+def Kerb(t):
+    col, h, rough = concrete(t, '#b6b1a8', 51, pores=.6, large=.08)
+    joint = joints(t.u, .5, .008, t.metres)
+    col = C.mix(col, '#4b4844', joint * .8)
+    h = h - joint * .006
+    dirt = C.smooth(.55, .85, C.fbm(t.u, t.v * 1, (t.cells(.4), t.cells(.05)), 4, 53))
+    col = C.mix(col, '#6f6a60', dirt * .3)
+    return dict(col=col, h=h, rough=rough + dirt * .05, metal=0)
+
+
+def Paver(t):
+    # 0.6 x 0.3 m slabs, stretcher bond (rows of 0.3 m, every other row shifted 0.3 m), sand joints 5 mm
+    m = t.metres
+    rows = t.v * m / .3
+    ri = np.floor(rows)
+    cols = t.u * m / .6 + (ri % 2) * .5
+    ci = np.floor(cols)
+    fu, fv = (cols - ci) * .6, (rows - ri) * .3
+    edge = np.minimum(np.minimum(fu, .6 - fu), np.minimum(fv, .3 - fv))
+    joint = C.smooth(.004, .002, edge)
+    nr, nc = int(round(m / .3)), int(round(m / .6))
+    cid = C.rand(ci % nc, ri % nr, seed=61)
+    tone = C.rand(ci % nc, ri % nr, seed=62)
+    col, h, rough = concrete(t, '#b5afa4', 63, pores=.4, aggregate=.6, large=.06)
+    lin = C.to_linear(col) * (.86 + .22 * cid[..., None])
+    lin = np.where((tone > .78)[..., None], lin * np.array([1.02, .97, .9], np.float32), lin)
+    col = C.to_srgb(lin)
+    col = C.mix(col, '#8b8478', joint * .9)
+    chamfer = C.smooth(.008, .0, edge)
+    tilt = (C.rand(ci % nc, ri % nr, seed=64) - .5) * .002 * (fu / .6 - .5) + (C.rand(ci % nc, ri % nr, seed=65) - .5) * .002 * (fv / .3 - .5)
+    h = h + tilt - chamfer * .003 - joint * .004
+    gum = C.smooth(.02, .01, t.stones(.5, 66)[2] * .5) * (t.stones(.5, 66)[1] > .8)
+    col = C.mix(col, '#55524d', gum * .7)
+    dirt = C.smooth(.55, .8, t.fbm(1.2, 4, 67))
+    col = C.mix(col, '#7c7568', dirt * .2)
+    return dict(col=col, h=h, rough=rough - .05 + joint * .1, metal=0)
+
+
+def Asphalt(t):
+    """Aged asphalt: a tight mosaic of 6 to 12 mm stones, the light ones worn bare on top, black binder between, fine
+    map cracking in patches, small oil drips; no feature large enough to show the 5 m repeat."""
+    col = base(t, '#4a4b4d')
+    big = t.fbm(1.2, 5, 71)
+    col = C.tint(col, big, .07)
+    e, ident, f1 = t.stones(.009, 72, warp=.003)
+    stone = C.smooth(.08, .25, e)
+    tone = C.rand((ident * 1e6).astype(np.int64), seed=7)
+    stone_col = C.mix(base(t, '#6d6a66'), '#8f8b84', (tone > .55).astype(np.float32))
+    stone_col = C.mix(stone_col, '#5a5753', (tone < .2).astype(np.float32))
+    worn = C.smooth(.35, .65, t.fbm(.4, 4, 74))
+    exposed = stone * (.45 + .45 * worn)
+    col = C.lerp(col, stone_col, exposed)
+    e2, id2, _ = t.stones(.0035, 73)
+    fine = C.smooth(.15, .3, e2) * (id2 > .55)
+    col = C.mix(col, '#77746f', fine * .35)
+    col = C.mix(col, '#2b2c2e', (1 - stone) * .35)
+    # map cracking: cell edges of 0.2 m blocks, in some areas only
+    cu, cv = C.warp(t.u, t.v, t.cells(.5), .01, 75)
+    ce = C.worley(cu, cv, t.cells(.2), 76)
+    crack = C.smooth(.035, .01, ce[1] - ce[0]) * C.smooth(.62, .75, t.fbm(.9, 4, 77))
+    col = C.mix(col, '#1d1e1f', crack * .7)
+    oil = C.smooth(.12, .04, t.stones(.4, 78)[2]) * (t.stones(.4, 78)[1] > .8)
+    col = C.mix(col, '#2e2e2f', oil * .35)
+    h = exposed * .0018 + fine * .0006 - crack * .003 - (1 - stone) * .0008
+    rough = .9 - exposed * .08 - oil * .2
+    return dict(col=col, h=h, rough=rough, metal=0)
+
+
+def Terrazzo(t):
+    m = t.metres
+    col = base(t, '#d2cbbd')
+    col = C.tint(col, t.fbm(1.0, 4, 81), .05)
+    # chips at three sizes
+    layers = ((.02, 82, .55), (.008, 83, .45), (.004, 84, .35))
+    h = np.zeros((t.n, t.n), np.float32)
+    palette = np.array([C.hexc(c) for c in ('#5c5f63', '#2e2f31', '#d9d7d0', '#9a9387', '#7a5a46', '#6f7d72', '#b9b2a6')], np.float32)
+    for size, seed, frac in layers:
+        e, ident, f1 = t.stones(size, seed, jitter=.9, warp=size * .2)
+        chip = C.smooth(.12, .22, e) * (ident < frac)
+        pick = palette[(ident / frac * len(palette)).astype(int) % len(palette)]
+        col = C.lerp(col, pick, chip * .95)
+        h = h + chip * .00005
+    # brass divider strips every 1.5 m, 4 mm
+    strip = np.maximum(joints(t.u, .5, .004, m), joints(t.v, .5, .004, m))
+    col = C.mix(col, '#a8894f', strip)
+    metal = strip * .95
+    wear = t.fbm(.7, 4, 85)
+    rough = .18 + (wear - .5) * .12 + strip * .2
+    col = C.mix(col, '#a69e8f', C.smooth(.6, .8, wear) * .15)
+    return dict(col=col, h=h + (t.white(86, 1) - .5) * .00005, rough=rough, metal=metal)
+
+
+def CarpetTile(t):
+    # 0.5 m tiles, quarter turned: fibre rows along u on even tiles, along v on odd ones; heather of two yarns
+    m = t.metres
+    i, j = np.floor(t.u * m / .5), np.floor(t.v * m / .5)
+    turn = ((i + j) % 2) == 0
+    fu = np.where(turn, t.u, t.v)
+    fv = np.where(turn, t.v, t.u)
+    rows = np.sin(fv * m / .0025 * math.pi) * .5 + .5
+    loop = C.value(fu * m / .002, fv * m / .0025, (int(round(m / .002)), int(round(m / .0025))), 91)
+    yarn = t.white(92, 1)
+    col = base(t, '#5a534d')                                   # charcoal-brown multi-level loop, as in office carpet
+    col = C.mix(col, '#2b2826', C.smooth(.5, .7, yarn))
+    col = C.mix(col, '#7a6a58', C.smooth(.8, .93, yarn) * .7)
+    # striations: wavy bands of darker and lighter yarn along the fibre rows, a few cm apart
+    stri = np.sin((fv * m / .035 + C.fbm(t.u, t.v, t.cells(.12), 3, 95) * 3) * math.tau) * .5 + .5
+    col = C.mix(col, '#262321', C.smooth(.6, .9, stri) * .3)
+    col = C.mix(col, '#6b5d4e', C.smooth(.35, .1, stri) * .25)
+    col = C.tint(col, rows * loop, .18)
+    tid = C.rand(i % 4, j % 4, seed=93)
+    col = C.tint(col, tid, .06)
+    seam = np.maximum(joints(t.u, .25, .002, m), joints(t.v, .25, .002, m))
+    col = C.mix(col, '#1f1d1c', seam * .6)
+    trail = C.smooth(.6, .8, t.fbm(.8, 4, 94))
+    col = C.mix(col, '#5e5750', trail * .15)
+    h = rows * loop * .0012 - seam * .001
+    return dict(col=col, h=h, rough=.95 - trail * .05, metal=0)
+
+
+def PaintedWall(t):
+    col = base(t, '#d5d2ca')
+    col = C.tint(col, t.fbm(1.2, 4, 101), .03)
+    stipple = C.blur(t.white(102), 1)
+    roller = C.fbm(t.u, t.v, (t.cells(.25), t.cells(.02)), 3, 103)
+    col = C.tint(col, roller, .015)
+    marks = C.smooth(.72, .8, C.fbm(t.u, t.v * 1, (t.cells(.6), t.cells(.05)), 4, 104)) * C.smooth(.55, .7, t.fbm(1.5, 3, 105))
+    col = C.mix(col, '#8f8b84', marks * .25)
+    h = (stipple - .5) * .00025 + (roller - .5) * .0002
+    return dict(col=col, h=h, rough=.78 + (stipple - .5) * .06, metal=0)
+
+
+def WhiteSteel(t):
+    col = base(t, '#d6d5d0')
+    col = C.tint(col, t.fbm(1.5, 4, 111), .025)
+    peel = C.fbm(t.u, t.v, t.cells(.004), 3, 112)
+    dust = C.smooth(.5, .8, t.fbm(.6, 5, 113))
+    col = C.mix(col, '#9c978d', dust * .12)
+    chips = C.smooth(.06, .03, t.stones(.4, 114)[2]) * (t.stones(.4, 114)[1] > .93)
+    col = C.mix(col, '#6f6a62', chips * .6)
+    h = (peel - .5) * .00015 - chips * .0002
+    return dict(col=col, h=h, rough=.38 + (peel - .5) * .06 + dust * .1, metal=chips * .6)
+
+
+def GreySteel(t):
+    col = base(t, '#7b8085')
+    big = t.fbm(1.0, 4, 121)
+    col = C.tint(col, big, .06)
+    # wear: patches and scratches down to bare steel
+    wear = C.smooth(.74, .8, t.fbm(.12, 6, 122) + (t.white(123, 2) - .5) * .1)
+    scr = C.smooth(.985, .995, C.value(t.u * t.cells(.002), t.v * t.cells(.25), (t.cells(.002), t.cells(.25)), 124)) * C.smooth(.5, .7, t.fbm(.5, 3, 125))
+    bare = np.clip(wear + scr, 0, 1)
+    col = C.mix(col, '#a2a4a5', bare)
+    rust = C.smooth(.75, .85, t.fbm(.2, 5, 126)) * C.smooth(.4, .7, big)
+    col = C.mix(col, '#6b4128', rust * .6)
+    grime = C.smooth(.5, .8, t.fbm(.7, 5, 127))
+    col = C.mix(col, '#4b4a46', grime * .2)
+    h = -bare * .0002 + rust * .0003 + (C.fbm(t.u, t.v, t.cells(.003), 3, 128) - .5) * .0001
+    rough = .48 + bare * -.12 + rust * .35 + grime * .1
+    return dict(col=col, h=h, rough=rough, metal=np.clip(bare * .95 + .05, 0, 1) * (1 - rust))
+
+
+def Grating(t):
+    # bearing bars every 1/34 m along v (bars run along u), cross bars every 0.1 m; galvanised; gaps dark and deep
+    m = t.metres
+    pv = 1 / 34
+    bar = joints(t.v, pv, .005, m)
+    cross = joints(t.u, .1, .006, m)
+    solid = np.maximum(bar, cross)
+    gal = C.fbm(t.u, t.v, t.cells(.05), 4, 131)
+    col = C.mix(base(t, '#9ea2a1'), '#878c8b', C.smooth(.4, .7, gal))
+    col = C.mix(col, '#c5c8c6', C.smooth(.8, .95, t.white(132, 1)) * .3)          # spangle
+    dirt = C.smooth(.55, .8, t.fbm(.4, 4, 133))
+    col = C.mix(col, '#5c5a54', dirt * .3)
+    col = C.lerp(base(t, '#141414'), col, solid)
+    d_bar = np.abs((t.v / pv + .5) % 1 - .5) * pv * m
+    h = solid * .02 - (1 - solid) * .02 + bar * np.sqrt(np.clip(1 - (d_bar / .0025) ** 2, 0, 1)) * .001
+    ao = np.where(solid > .5, 1.0, .25)
+    return dict(col=col, h=h, rough=.55 + dirt * .15, metal=solid * .85, ao=ao)
+
+
+def HazardStripe(t):
+    m = t.metres
+    band = C.smooth(-.01, .01, np.sin((t.u + t.v) * m / .25 * math.pi))      # 45 degrees, 0.25 m pitch along u
+    col = C.lerp(base(t, '#1d1d1c'), base(t, '#cfa21f'), band)
+    wear = C.smooth(.68, .74, t.fbm(.08, 6, 141)) * C.smooth(.4, .7, t.fbm(.5, 3, 142))
+    col = C.mix(col, '#7a7a76', wear * .7)
+    dirt = C.smooth(.5, .85, t.fbm(.4, 5, 142))
+    col = C.mix(col, '#4c463b', dirt * .3)
+    h = (t.white(143, 1) - .5) * .0002 - wear * .0004
+    return dict(col=col, h=h, rough=.55 + wear * .2 + dirt * .1, metal=0)
+
+
+def OakSlats(t):
+    # vertical slats 0.08 m with 0.02 m dark gaps (20 across 2 m), grain along v, a tone per slat
+    m = t.metres
+    pitch = .1
+    s = t.u * m / pitch
+    si = np.floor(s)
+    fs = (s - si) * pitch
+    gap = C.smooth(.079, .081, fs)
+    tone = C.rand(si % int(round(m / pitch)), seed=151)
+    shift = C.rand(si % int(round(m / pitch)), seed=152)
+    gx = t.u * m * 30 + shift[...] * 10
+    ring = C.fbm(t.u + shift * .37, t.v, (t.cells(.004), t.cells(.4)), 4, 153)
+    grain = np.sin((ring * 6 + gx * .02) * math.tau) * .5 + .5
+    fine = C.fbm(t.u, t.v, (t.cells(.0015), t.cells(.08)), 3, 154)
+    col = base(t, '#a7794b')
+    lin = C.to_linear(col) * (.78 + .42 * tone[..., None])
+    col = C.to_srgb(lin)
+    col = C.mix(col, '#7a5230', C.smooth(.55, .9, grain) * .45)
+    col = C.tint(col, fine, .1)
+    col = C.lerp(col, base(t, '#1f1813'), gap)
+    edge = C.smooth(.004, .0, np.minimum(fs, .08 - fs).clip(0)) * (1 - gap)
+    h = -gap * .01 + (fine - .5) * .0002 + grain * .0001 - edge * .0005
+    return dict(col=col, h=h, rough=.55 + (fine - .5) * .1 + gap * .3, metal=0, ao=1 - gap * .6)
+
+
+def CeilingPanel(t):
+    m = t.metres
+    p = .6 / m
+    grid_ = np.maximum(joints(t.u, p, .024, m), joints(t.v, p, .024, m))
+    fiss = C.smooth(.9, .97, C.ridged(*C.warp(t.u, t.v, t.cells(.05), .01, 161), t.cells(.012), 3, 162))
+    pin = C.smooth(.12, .06, t.stones(.008, 163)[2]) * (t.stones(.008, 163)[1] > .6)
+    col = base(t, '#d3d2cd')
+    col = C.tint(col, t.fbm(.6, 3, 164), .03)
+    col = C.mix(col, '#a9a7a1', np.clip(fiss + pin, 0, 1) * .5)
+    col = C.lerp(col, base(t, '#dddcd8'), grid_)
+    shadow = np.maximum(joints(t.u, p, .034, m), joints(t.v, p, .034, m)) * (1 - grid_)
+    col = C.mix(col, '#8d8b86', shadow * .4)
+    h = -fiss * .0008 - pin * .0006 + grid_ * .004 - shadow * .001
+    return dict(col=col, h=h, rough=.92 - grid_ * .5, metal=grid_ * .3)
+
+
+def RedSand(t):
+    col = base(t, '#a35a3c')
+    big = t.fbm(1.5, 5, 171)
+    col = C.tint(col, big, .12)
+    col = C.mix(col, '#7e4430', C.smooth(.55, .75, t.fbm(.5, 5, 172)) * .4)
+    ripple = np.sin((t.u * 3 + t.v * t.cells(.09) + (t.fbm(.6, 3, 173) - .5) * 4) * math.tau) * .5 + .5
+    grain = t.white(174, 1)
+    col = C.tint(col, grain, .08)
+    e, ident, f1 = t.stones(.03, 175, warp=.01)
+    peb = C.smooth(.15, .35, e) * (ident > .82)
+    pcol = C.mix(base(t, '#5d3f33'), '#8a7a6c', (ident > .93).astype(np.float32))
+    col = C.lerp(col, pcol, peb)
+    e2, id2, _ = t.stones(.1, 176, warp=.03)
+    rock = C.smooth(.1, .4, e2) * (id2 > .93)
+    col = C.lerp(col, base(t, '#4f3a31'), rock * .9)
+    h = (big - .5) * .02 + ripple * .003 * C.smooth(.3, .6, big) + peb * .006 + rock * .03 + (grain - .5) * .0005
+    return dict(col=col, h=h, rough=.95 - rock * .15, metal=0)
+
+
+def Ballast(t):
+    e, ident, f1 = t.stones(.045, 181, jitter=1.0, warp=.012)
+    e2, id2, _ = t.stones(.02, 182, jitter=1.0, warp=.006)
+    stone = C.smooth(.02, .2, e)
+    small = C.smooth(.02, .18, e2) * (1 - stone)
+    shade = np.where(stone > .05, ident, id2)
+    pal = np.array([C.hexc(c) for c in ('#7a7671', '#8e8a84', '#615e5a', '#a19c95', '#6f6a64', '#857a6f')], np.float32)
+    col = pal[(shade * len(pal)).astype(int) % len(pal)]
+    facet = C.value(t.u * t.cells(.015), t.v * t.cells(.015), t.cells(.015), 183)
+    col = C.tint(col, facet, .15)
+    col = C.tint(col, t.white(184, 1), .08)
+    rust = C.smooth(.6, .8, t.fbm(.6, 4, 185))
+    col = C.mix(col, '#6a4a33', rust * .35)
+    gap = np.clip(1 - stone - small, 0, 1)
+    col = C.lerp(col, base(t, '#2a2826'), gap * .8)
+    h = np.sqrt(np.clip(e, 0, .5)) * .05 * (stone > 0) + np.sqrt(np.clip(e2, 0, .5)) * .025 * small + facet * .004
+    ao = .35 + .65 * C.smooth(0, .3, np.maximum(e, e2 * (small > .1)))
+    return dict(col=col, h=h, rough=.9, metal=0, ao=ao)
+
+
+def RailSteel(t):
+    col = base(t, '#6b4630')
+    big = t.fbm(.8, 5, 191)
+    col = C.tint(col, big, .15)
+    scale_ = C.smooth(.5, .75, t.fbm(.15, 6, 192))
+    col = C.mix(col, '#3f3a36', scale_ * .55)                          # mill scale
+    bloom = C.smooth(.6, .8, t.fbm(.05, 4, 193))
+    col = C.mix(col, '#8a5532', bloom * .5)
+    streak = C.smooth(.55, .8, C.fbm(t.u, t.v, (t.cells(.5), t.cells(.01)), 4, 194))
+    col = C.mix(col, '#5a3a28', streak * .3)
+    h = bloom * .0005 + (C.fbm(t.u, t.v, t.cells(.003), 3, 195) - .5) * .0003
+    return dict(col=col, h=h, rough=.75 + bloom * .15 - scale_ * .2, metal=.35 + scale_ * .4 - bloom * .3)
+
+
+def Glass(t):
+    col = base(t, '#b3c8cb')
+    smudge = t.fbm(.3, 5, 201)
+    rain = C.smooth(.6, .85, C.fbm(t.u, t.v, (t.cells(.03), t.cells(.6)), 4, 202)) * C.smooth(.5, .7, t.fbm(1.5, 3, 203))
+    spot = C.smooth(.03, .01, t.stones(.15, 204)[2]) * (t.stones(.15, 204)[1] > .7)
+    alpha = .08 + .05 * smudge + .08 * rain + .1 * spot
+    col = C.mix(col, '#9aa39a', np.clip(rain + spot, 0, 1) * .5)
+    return dict(col=col, h=(smudge - .5) * .00002, rough=.03 + rain * .12 + spot * .2 + smudge * .03, metal=0, alpha=alpha)
+
+
+def Lawn(t):
+    col = base(t, '#5d7a3c')
+    big = t.fbm(1.5, 5, 211)
+    col = C.tint(col, big, .18)
+    col = C.mix(col, '#8a8a4a', C.smooth(.6, .8, t.fbm(.6, 5, 212)) * .35)          # dry patches
+    blades = C.fbm(t.u, t.v, (t.cells(.004), t.cells(.012)), 3, 213)
+    blades2 = C.fbm(t.u, t.v, (t.cells(.012), t.cells(.004)), 3, 214)
+    b = np.maximum(blades, blades2)
+    col = C.tint(col, b, .3)
+    col = C.mix(col, '#3c5228', C.smooth(.25, .1, b) * .5)
+    clover = C.smooth(.08, .04, t.stones(.03, 215)[2]) * (t.stones(.03, 215)[1] > .85)
+    col = C.mix(col, '#4e7a34', clover * .5)
+    h = b * .006 + clover * .002
+    return dict(col=col, h=h, rough=.92, metal=0)
+
+
+def Firebrick(t):
+    # courses of 0.125 m (brick 0.115 + 10 mm joint), bricks 0.25 m long, stretcher bond
+    m = t.metres
+    rows = t.v * m / .125
+    ri = np.floor(rows)
+    cols = t.u * m / .25 + (ri % 2) * .5
+    ci = np.floor(cols)
+    fu, fv = (cols - ci) * .25, (rows - ri) * .125
+    edge = np.minimum(np.minimum(fu, .25 - fu), np.minimum(fv, .125 - fv))
+    joint = C.smooth(.006, .004, edge)
+    nr, nc = int(round(m / .125)), int(round(m / .25))
+    tone = C.rand(ci % nc, ri % nr, seed=221)
+    hue = C.rand(ci % nc, ri % nr, seed=222)
+    col = base(t, '#a9865f')
+    lin = C.to_linear(col) * (.7 + .5 * tone[..., None])
+    lin = C.lerp(lin, lin * np.array([1.15, .85, .7], np.float32), hue * .6)
+    col = C.to_srgb(lin)
+    sand = t.white(223, 1)
+    col = C.tint(col, sand, .1)
+    chip = C.smooth(.012, .0, edge) * C.smooth(.6, .8, t.fbm(.05, 3, 224))
+    col = C.mix(col, '#c2ab8a', chip * .4)
+    col = C.lerp(col, base(t, '#8e877c'), joint)
+    soot = C.smooth(.45, .75, t.fbm(1.2, 6, 225, .55))
+    col = C.mix(col, '#262321', soot * .3)
+    glaze = C.smooth(.7, .8, t.fbm(.3, 4, 226)) * soot
+    h = -joint * .006 - chip * .003 + (sand - .5) * .0004 + (tone - .5) * .0008
+    rough = .85 - glaze * .35 + joint * .05
+    return dict(col=col, h=h, rough=rough, metal=0)
+
+
+MATERIALS = {k: v for k, v in list(globals().items()) if k in materials.TABLE and materials.is_tiling(k)}
+
+
+def make(name, size):
+    t = Tile(name, size)
+    r = MATERIALS[name](t)
+    # albedo kept inside 0.035..0.72 linear: darker cracks and gaps come from the AO channel and the normal, not from
+    # black paint; nothing is whiter than fresh paint
+    col = C.to_srgb(np.clip(C.to_linear(np.clip(r['col'], 0, 1)), .035, .72))
+    h = r['h'] if np.ndim(r['h']) else np.zeros((size, size), np.float32)
+    normal = C.normal_from_height(h, t.mpp)
+    ao = C.cavity(h, max(2, size // 256)) if np.ptp(h) > 0 else np.ones((size, size), np.float32)
+    if 'ao' in r:
+        ao = ao * r['ao']
+    rough = np.broadcast_to(np.asarray(r['rough'], np.float32), (size, size))
+    metal = np.broadcast_to(np.asarray(r['metal'], np.float32), (size, size))
+    maps = dict(Diffuse=col, Normal=normal, ORM=C.orm(ao, rough, metal))
+    if materials.blended(name):
+        maps['Alpha'] = np.clip(np.broadcast_to(np.asarray(r.get('alpha', 1.0), np.float32), (size, size)), 0, 1)
+    return maps
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument('names', nargs='*')
+    a.add_argument('--size', type=int, default=0)
+    a.add_argument('--out', default='')
+    a = a.parse_args()
+    for name in a.names or MATERIALS:
+        size = a.size or materials.TABLE[name][1]
+        maps = make(name, size)
+        rep = C.albedo_report(name, maps['Diffuse'])
+        print(f"ALBEDO {name}: mean {rep['mean']:.3f} p2 {rep['p2']:.3f} p98 {rep['p98']:.3f}", flush=True)
+        if a.out:
+            for which, img in maps.items():
+                C.write_png(Path(a.out) / f'{materials.tex_name(name, which)}.png', img)
+        else:
+            C.install(name, maps)
+
+
+if __name__ == '__main__':
+    main()
