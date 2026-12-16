@@ -108,60 +108,61 @@ integration point:
 
 1. Point `p = hub + r_s * dir + y_s * axle`; ground height `h` and normal `g` at that place (see Ground).
 2. Overlap along the normal `d = (h - height(p)) * dot(g, Up)`; skip if `d <= 0`.
-3. Leading or trailing: sign of the angle times `RollSide` (state in [-1, 1], moved toward the direction the hub travels
-   along the tread by `distance travelled / (0.25 * contact length)`; it follows the hub's travel, not the wheel's spin,
-   so a wheel spinning on the spot keeps it, and it keeps its value at rest). Blend loading and unloading pressure by it.
+3. Leading or trailing: the tread behind the deepest point and the tread ahead of it each have a share on the unloading
+   line (`UnloadBehind`, `UnloadAhead`, 0 to 1), and the pressure is blended from loading to unloading by it. They follow
+   the hub's travel along the tread, not the wheel's spin, so a wheel spinning on the spot keeps them, and they keep
+   their value at rest. The side the hub moves away from rises to 1 within `0.1` contact lengths of travel; the side it
+   moves onto falls to 0 over a whole contact length (soil the tread pressed before). Rolling forward that is behind 1,
+   ahead 0. Only unloading is quick, so turning back never presses soil harder than it was: with one value from -1 to 1
+   moved over a quarter contact, the side turning back to loading pushed a wheel at rest back the way it came, and a
+   wheel rocking in its pit took up to 2.7 J from the turns.
 4. Memory: the soil under this slice may already be pressed (own earlier pass, a wheel in front). With remembered
    overlap `D_mem` from the rut field and `d < D_mem`, use the unloading curve from `D_mem`; beyond it, the loading curve.
    The trailing side unloads from the larger of `D_mem` and the slice's own deepest overlap, rounded over 2 mm where
    they cross so that `Kn` does not jump.
 5. Normal stress acts along `-dir` (toward the hub) in the wheel's plane. Along the axle the rim has no face, so there the
    soil pushes as its own surface does: each element adds `p * dot(g, axle)` along the axle. (Without it a wheel sliding
-   sideways onto rising ground was lifted by a force that took no work from its motion.) Shear stress along the tread
-   and across it:
-   `tau = (c * min(1, p / 100 Pa) + p * tan(phi)) * (1 - exp(-|j| / K))` against the local slip, with
-   `j = (1 + |RollSide| * (2 xi - 1)) * B`, `xi` the fraction of the contact passed (0 at entry, 1 at exit), `B` the
-   wheel's shear state (below). Rolling, that is `2 * xi * B`; standing, `B` everywhere. Cohesion acts only where the
-   soil still presses on the tread, so a lifting edge does not hold the wheel down.
+   sideways onto rising ground was lifted by a force that took no work from its motion.) Shear strength of the element
+   `s = (c * min(1, p / 100 Pa) + p * tan(phi)) * dA`; it carries the wheel's share of its strength (Shear state,
+   below) along its own tangent and along the axle. Cohesion acts only where the soil still presses on the tread, so a
+   lifting edge does not hold the wheel down.
 6. Add force, torque about the hub, and the stiffness `dp/dd * area`.
 
-Elements give one resultant per wheel: force, centre of pressure, torque about the hub, normal stiffness `Kn`, shear
-stiffness `G = |F_shear| / |B|` (the secant; at `B = 0` its limit along the tread), contact length, mean pressure,
-deepest overlap, sinkage (`z` of the deepest element plus the pit's depth under the hub). With `dt = 0` the call
+Elements give one resultant per wheel: force, centre of pressure, torque about the hub, normal stiffness `Kn`, the
+shear's tangent stiffness `G` and damping `D` (along, across: a step of `h` sees `d F_shear / d u = -(G h + D)`),
+contact length, mean pressure, deepest overlap, sinkage (`z` of the deepest element plus the pit's depth under the
+hub). With `dt = 0` the call
 evaluates without moving any state, for the solver's trial evaluations. A non-finite velocity or spin gives a bad answer
 for that call only: the state is reset rather than keeping NaN.
 
 ## Shear state (works at rest and at speed)
 
-`B` is a 2D displacement (along, across) per wheel, the mean shear of the patch. With slip velocity `u` (contact point of
-the tread over ground, along and across) and rolling speed `vr = |s| * R`:
+Soil holds shear as hardening plasticity on Janosi's curve. Per wheel: the held shear force `T` (along, across, N), the
+yield share `Y` (0 to 1) and the elastic stiffness `k` (along, across, N/m). Per call:
 
-`dB/dt = u - B * 2 * vr / L` while the slip adds to `B`, with `L` at least `0.05 R`, solved implicitly, `|B|` limited to
-`10 K`. (At `6 K` the limit was reached from 75 % slip on `luna` and pull stopped rising, against the measured LRV
-curve.) `B` is forgotten when the wheel leaves the ground.
+* Strength now `S`: along, the sum of the elements' `s` plus the grousers; across, the same without grousers plus the
+  bulldozing limit.
+* Slip `u` (along, across): the elements' slip velocities weighted as their force is, so that `-T . u` is exactly the
+  power the wheel and hub lose to shear.
+* `k` follows `2 S / K` at the rate `1 / 0.5 s + 2 vr / L` (`vr = |s| R`, `L` the contact length, at least `0.05 R`),
+  implicitly. When `k` rises `T` stays (new soil is unstressed); when it falls `T` falls with it, so the stored `T^2 / 2k`
+  only falls. On fresh contact nothing is held and `k` starts at its target.
+* Elastic trial `T' = T + k u dt`, share `m = |(T'_along / S_along, T'_across / S_across)|`. Within `Y` it is held.
+  Beyond, `m_new = 1 - (1 - Y) exp(-(m - Y) / 2)`, `T'` is scaled to it and `Y = m_new`. The 2 undoes the doubled
+  stiffness, so fresh soil loads along Janosi's curve with `K`; unloading and small swings are twice as stiff. (With
+  `k = S / K` a wheel knocked sideways on `earth` still swung at 0.2 m/s after 2 s.) A load that shakes hardens `Y` until
+  its largest moment is held, so it does not walk.
+* Rolling renews the soil: `T` and `Y` are divided by `1 + 2 vr dt / L`. Steady rolling gives Janosi's mean over the
+  patch.
+* Damping `D = k * 0.1 s * exp(-(|u|^2 + vr^2) / (0.05 m/s)^2)` adds `D u`, limited so the total stays within `S`; not
+  stored. It acts only at rest: rolling or slipping fades it, so it never shows in pull against slip.
+* The force is `-share * strength`, `share = (T + D u) / S` per axis: each element carries `share * s` along its tangent
+  and along the axle, grousers and bulldozing their own part.
+* Off the ground, or after bad input, `T`, `Y` and `k` are forgotten.
 
-Steady rolling gives `B = slip * L / 2`, the Janosi-Hanamoto mean. Standing still it holds the rover on a slope until the
-soil's strength is reached. Nothing divides by speed.
-
-Soil shears plastically, so `B` is not a lossless spring (a lossless one swung a wheel knocked sideways for over 20 s and,
-with the strength changing under it, gave back more work than it took). In terms of the mobilised share
-`m = 1 - exp(-|B| / K)`, with `s` the slip along `B` in units of `K`, each step solved exactly:
-
-* Loading fresh soil (slip adds to `B`): Janosi's curve, `dm/ds = 1 - m`, as above.
-* Unloading (slip against `B`): `dm/ds = -(1.5 + m)`. This is Dahl's friction law, whose loading curve is Janosi's, with
-  1.5 in place of 1: at 1 a wheel knocked sideways at 1 m/s on firm ground still swung at 23 mm/s after 2 s, at 1.5 it
-  is at rest (1 mm/s). Past zero, `B` loads the other way by only the slip that is left.
-* Reloading after an unloading (Masing's rule): the unloading curve turned end for end, back to where the unloading
-  began (`TurnShare`, from `ReverseShare`), then on along Janosi's curve. The loop closes, so a swing under a steady load
-  does not walk the wheel downhill; its area is the work the soil takes. Small loops take little (about the swing
-  cubed), so a small swing left over from settling dies slowly.
-* Strength the soil was sheared at (`ShearState.Strength`): slip that loads `B` adds its share of force at the present
-  strength (tread, plus grousers along, plus bulldozing across, weighted by `B`'s direction), rolling brings in fresh
-  soil at the rate `B` relaxes, and the force never uses more strength than that. So strength gained while `B` stands
-  (pressed harder, sunk deeper, more soil to bulldoze) carries no shear until the soil is sheared again; strength lost
-  acts at once. Cutting `B` back whenever the strength grew, the first way tried, walked a braked wheel down a 15
-  degree slope by 4 to 6 mm/s: every bounce of the hub raised the strength, cut `B`, and the wheel slid to load it
-  again.
+The slip `T` does not take (`|T' - T| / k` per axis, metres) digs (below). Nothing divides by speed. (Before: a shear
+displacement `B` with Dahl unloading, Masing reloading and a remembered strength; it ratcheted under a steady load or
+pumped a swing, and cost an `exp` per integration point.)
 
 ## Grousers, sides, digging
 
@@ -169,15 +170,13 @@ with the strength changing under it, gave back more work than it took). In terms
   `n_g * b * (0.5 * rho * g * h_g^2 * N_phi + 2 * c * h_g * sqrt(N_phi)) `, `N_phi = tan^2(45deg + phi/2)`, with
   `n_g = contact length / grouser spacing`, times 0.6 when spacing is below `2 h_g` (they share soil); shear radius is
   `R + 0.5 h_g`.
-* Sideways bulldozing: the sunk side of the wheel pushes soil:
-  `F = L * (0.5 * rho * g * z^2 * N_phi + 2 * c * z * sqrt(N_phi)) * (1 - exp(-|B_across| / K))`, against the side motion.
-* Slip sinkage: pressure is multiplied by `1 - SlipSinkage * min(1, |B_turn| / (4K))`, `B_turn` the largest shear of the
-  present loop (`B` itself on fresh soil): soil pushed aside does not come back when `B` eases, and a pressure that
-  followed every swing of `B` fed the swing.
+* Sideways bulldozing: the sunk side of the wheel adds to the strength across
+  `L * (0.5 * rho * g * z^2 * N_phi + 2 * c * z * sqrt(N_phi))`, carried at the shear's share across.
 * Digging: a pit in the ground, deepest (`Dig`, metres) at `PitCentre` on the rut map and `Dig * (1 - q)^2` around it,
-  `q` the squared distance over `R^2`, so it has a smooth wall and no rim. `Dig` grows by
-  `0.01 * (|u| - 0.2 * max(vr, ground speed))` per second, scaled by `p / (p + 20 kPa)`, up to `0.3 R`. (At `0.04` pull
-  fell above 75 % slip, against the measured LRV curve.) A new pit starts under the hub; digging deepens it where it
+  `q` the squared distance over `R^2`, so it has a smooth wall and no rim. `Dig` grows by `DigRate` times the slip the
+  soil did not hold (metres, from the shear step), scaled by `p / (p + 20 kPa)`, up to `0.3 R`; held slip digs nothing,
+  so there is no dead band. Pressure does not depend on slip: soil thrown out lowers the ground instead. A new pit
+  starts under the hub; digging deepens it where it
   is. The pit stays put, its walls slope the ground normal, so leaving it means climbing out like out of any hollow, in
   every direction, and it is forgotten only once no element can reach it (hub farther than `2 R + 0.36 b` from its
   centre), which costs and gains nothing. Deepening only lowers the ground. (A pit that moved with the wheel and faded
@@ -201,17 +200,19 @@ tracks.
 Constants, one per body, invented where no measurement fits; measured sets and targets are in the
 [research page](../research/real-world-rovers.md), sections 5 and 6. Tune to the measured pull curves, not to a table. Angles in degrees here.
 `luna` stands for the lunar soil simulant the LRV wheel and VIPER's wheel were measured in, not for undisturbed lunar
-regolith (whose `phi` is higher, 35 to 50 degrees): the pull curves are what a rover feels, so do not raise `phi` back
-without measured pull to tune to. It is tuned to the LRV wheel's measured pull against slip and VIPER's slip on slopes (Checks): `phi` 35 to 29,
-`K` 0.018 to 0.035 m and `k_phi` 820 000 to 250 000 brought pull at 10 % slip from 0.48 to 0.23 and VIPER on 15 degrees
-from 11 % to 36 % slip, with LRV sinkage 20 mm and rolling resistance 3.7 %. `earth`'s `K` went from 0.022 to 0.010 m,
+regolith (whose `phi` is 35 to 50 degrees): the pull curves are what a rover feels, so tune `phi` and `K` together to
+measured pull. It is tuned to the LRV wheel's measured pull against slip and VIPER's slip on slopes (Checks). First
+`phi` 35 to 29, `K` 0.018 to 0.035 m and `k_phi` 820 000 to 250 000 brought pull at 10 % slip from 0.48 to 0.23. With
+the plastic shear state, `phi` 29 left VIPER sliding down 20 degrees; `phi` back to 35 with `K` 0.035 to 0.050 m gives
+LRV pull 0.21, 0.32, 0.39, 0.48 at 10, 20, 30, 50 % slip and VIPER 20 %, 37 %, 66 % slip on 10, 15, 20 degrees, with
+LRV sinkage 20 mm and rolling resistance 3.8 %. `earth`'s `K` went from 0.022 to 0.010 m,
 the top of the firm soils' range, so a short contact on firm ground grips (Scout 0.33 to 0.56 at 20 % slip).
 
-| Id | Bodies | n | k_c (N/m^(n+1)) | k_phi (N/m^(n+2)) | c (Pa) | phi | K (m) | rho (kg/m3) | Rebound | SlipSinkage | Source |
+| Id | Bodies | n | k_c (N/m^(n+1)) | k_phi (N/m^(n+2)) | c (Pa) | phi | K (m) | rho (kg/m3) | Rebound | DigRate | Source |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `luna` | Luna and every unlisted airless body | 1.0 | 1 400 | 250 000 | 170 | 29 | 0.035 | 1 600 | 0.05 | 0.35 | LRV soil model, tuned to measured pull |
-| `mars` | Mars | 1.1 | 6 000 | 1 500 000 | 600 | 33 | 0.016 | 1 500 | 0.06 | 0.30 | between simulant and lander estimates |
-| `earth` | Earth and every unlisted body with air | 0.75 | 12 000 | 2 600 000 | 4 000 | 31 | 0.010 | 1 750 | 0.12 | 0.12 | firm dirt |
+| `luna` | Luna and every unlisted airless body | 1.0 | 1 400 | 250 000 | 170 | 35 | 0.050 | 1 600 | 0.05 | 0.01 | LRV soil model, tuned to measured pull |
+| `mars` | Mars | 1.1 | 6 000 | 1 500 000 | 600 | 33 | 0.016 | 1 500 | 0.06 | 0.01 | between simulant and lander estimates |
+| `earth` | Earth and every unlisted body with air | 0.75 | 12 000 | 2 600 000 | 4 000 | 31 | 0.010 | 1 750 | 0.12 | 0.01 | firm dirt |
 | `hard` | launch pads, buildings | rigid contact, see Obstacles | | | | | | | | | concrete, steel |
 
 # Ground
@@ -237,9 +238,17 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
     is as exact in float as a pebble. Shape conventions follow Bepu: box `HalfSize` = half extents, capsule and cylinder
     `X` = radius and `Y` = half length along local Y; hull and triangle vertices are in local axes.
   * GJK stops on a relative gap of 1e-5 or no progress, at most 32 iterations. Its direction is only as good as the
-    square root of that gap, so the closest points are then polished: the inner cylinder's point nearest the shape point,
-    then the shape's exact point nearest that (a hull on the face, edge or vertex the search ended on), a few rounds.
-    On a large face the point is dropped straight onto the face's plane, because barycentric weights lose digits there.
+    square root of that gap, so the closest points are then found exactly on the feature the shape point lies on: a
+    point's nearest cylinder point; along a straight edge (a capsule's core, a box, hull or triangle edge, a cylinder's
+    side), the bisected slope of the distance; on a flat face, the cylinder's farthest point toward it (under the tread
+    the tread's line, bisected over where the shape is; facing a side, the cap's disc); on a cylinder's rim, the slope
+    around the circle. A hull's feature is the one the search ended on. On a large face points are dropped straight
+    onto its plane, because barycentric weights lose digits there.
+  * Each wheel keeps a `WheelContactMemory`: per obstacle id, the direction that separated it from the wheel last time.
+    A shape is first tested with one pair of support points along that direction (or the centre line), which proves
+    most far shapes apart before any search; the search then starts from it and stops as soon as the shape is surely
+    out of reach. The memory only changes time: results agree with a cold search within 0.1 mm (deep overlaps always
+    take the cold search's way out, as that direction is ill-conditioned).
   * If the inner cylinder itself is inside the shape's core (only after a teleport or a missed step), the push-out is
     finite and points out of the shape: a box by separating axes on the whole box, a triangle along its normal on the
     hub's side, others along EPA's direction (the line from the shape's centre if that fails), with the depth measured
@@ -265,9 +274,15 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
     of pressure and `k` times their sum is the force of one contact. A force law that is not linear in depth must use the
     whole `D` and the share, not each part's depth. Hits come ordered along the axle, the end toward `-axle` first;
     shear states can be matched by obstacle id and that order.
-  * Seams between neighbouring floor pieces are not merged yet: two coplanar boxes both touching a wheel each give their
-    own contacts, which double the load where both reach under the tread. The contact forces must merge contacts of
-    one wheel that share a plane (or the adapter must pass one floor) before the seam check below can hold.
+  * Pieces of one floor weigh like one floor. Shape j lies in the plane of shape k's contact when j's contact point is
+    in that plane and nothing of j rises above it (within 2 mm, fading out by 5 mm): true for a tile's face and for its
+    edge buried against the next tile, false for a kerb or a boulder's side. Shapes joined that way (and through each
+    other) share the largest one's total depth, each in proportion to its depth over the part of the width it carries
+    (plus 2 % so the share never divides by nothing), so a piece being left fades out with its depth and width. An edge
+    buried beside a face (k does not lie flush in j's plane, to 0.2 mm, because j's rounding tilts it) takes the face's
+    normal, so seams push nothing sideways. Every weight fades over millimetres, so forces are continuous across seams
+    lengthways, sideways and at corners where four tiles meet. This happens in `Find` over all candidates, before the
+    deepest contacts are kept; a corner of four tiles can give 8 contacts, so pass room for 8.
 * When there are more shapes than places, the nearest to the wheels are kept.
 * Soil and rocks add up: a wheel can press into dirt and against a boulder at once. Elements of the soil contact that lie
   inside an obstacle are not skipped; they carry what they carry.
@@ -300,8 +315,8 @@ contacts by stiffness `K`, dampers, shear states, brakes by damping `C` (all sym
 
 `(M + h C + h^2 K) y' = M y + h (F0 + C y)`
 
-* Contact normal: `Kn`, damping `Cn`. Shear: from the implicit shear state, `C = h G / (1 + h * 2 vr / L)`,
-  `G = |F_shear| / |B|` (secant), constant part `-G B / (1 + h * 2 vr / L)`.
+* Contact normal: `Kn`, damping `Cn`. Shear: along and across, `C = G h + D` from the tread's result (its tangent
+  stiffness and damping), constant part the shear force the call returned.
 * External acceleration (gravity, thrust, drag: what the game will add during its own step) is part of `F0`.
 * Solve by dense Cholesky on stack memory. If a pivot is not positive, add `1e-3 * trace / n` to the diagonal and retry
   once; then fall back to the explicit forces without stiffness and flag it.
@@ -321,7 +336,7 @@ rover is switched off with a message.
 
 # State that persists
 
-`q, qd`, spin speed and angle, steering angles, shear states, `RollSide`, `Dig`, rut field. Saved with the game: `q`,
+`q, qd`, spin speed and angle, steering angles, shear states (with the unloading shares and the pit), rut field. Saved with the game: `q`,
 steering angles, distance driven and settings. The rest settles within a second.
 
 # Checks (headless)
@@ -340,9 +355,11 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Free rolling on level soil | slows down, never gains energy; `luna` LRV loses 1.5 to 12 % of weight as resistance |
 | LRV (700 kg, Moon gravity) on slopes | holds and climbs 15 degrees; does not climb 35 degrees; 20 degrees with slip below 60 % |
 | Parked on a 15 degree slope, 60 s, brakes on | creeps less than 5 mm |
-| One wheel (175 kg) coasting 20 s on every soil, out of an 80 mm pit and on flat ground, forward, backward, slowly and sideways | kinetic + spin + potential + elastic energy (the work the soil gives back lifting the hub) never rises by more than 0.5 J |
-| One wheel knocked sideways at 1 m/s on flat `earth` | at rest within 2 s (sideways speed below 10 mm/s) |
-| One LRV wheel braked on a 15 degree slope of `luna`, 60 s | mean place moves less than 0.1 mm; with the load shaking 5 % at 10 Hz, creep below 1 mm/s |
+| One free wheel (175 kg, free spin) for 20 s on every soil, out of an 80 mm pit and on flat ground: coasting forward, backward, slowly, sideways and diagonally, dropped 0.1 m while sliding, steered +-25 degrees at 1 Hz, driven by +-0.6 W R at 1 Hz, locked | kinetic + spin + potential + the work the soil's pressure gives back lifting the hub + held shear `T^2 / 2k` - drive work never rises more than 0.5 J above its lowest so far; a state step at a fixed place creates less than 0.05 J and moves the vertical pressure force by less than 2 % of the load |
+| One wheel knocked sideways at 1 m/s on flat `earth` | at rest within 2 s (sideways speed below 5 mm/s) |
+| One LRV wheel braked on a 15 degree slope of `luna` for 10 minutes, facing downhill, diagonally and across | creeps less than 0.1 mm over the last 5 minutes; with the load shaking 5 % at 10 Hz, less than 1 mm a minute after the first |
+| Locked LRV wheel sliding on `luna`, load doubled | drag over load within 5 % of a wheel slid at the double load, 0.3 m later |
+| Shear derivative | `G h + D` within 10 % of the force's change with the slip over one step, at rest, slow and fast |
 | Rolling over rut cells | force and `Kn` continuous: a tenth of a 0.5 mm step changes them by about a tenth as much |
 | Wheel with grousers against one without | more pull at the same slip on `luna` |
 | Second pass in the same rut | at least 25 % less resistance than the first |
@@ -368,4 +385,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | 2, 4, 8, 12 substeps | same end position within 5 % over a 10 s drive over bumps |
 | Same input twice | bit-identical |
 | Benchmark | budget above, 0 bytes allocated; `TreadContact.Evaluate` target 1.2 microseconds per call on AlexPC, the test fails above 2.5 (best of 6 rounds) |
-| Obstacle benchmark | `WheelContact.Find` on a hull of 32 vertices, touching: target 1.5 microseconds per call on AlexPC, the test fails above 3 (best of 8 rounds) |
+| Floor of 2 m tiles, two side by side and four at a corner, every wheel steered 0 to 90 degrees across the seams | total depth within 1 % of one floor's at every offset; force and moment continuous |
+| Floor beside a 3 cm kerb or a boulder | not merged: the same contacts as each alone |
+| Warm start, from a pose 2 cm and 5 degrees away and from another shape under the same id | contacts within 0.1 mm of a cold search |
+| Obstacle benchmark | `WheelContact.Find` on a hull of 32 vertices, touching, with the wheel's memory one step old: target 1.5 microseconds per call on AlexPC, the test fails above 3.5 (best of 8 rounds); cold reported |

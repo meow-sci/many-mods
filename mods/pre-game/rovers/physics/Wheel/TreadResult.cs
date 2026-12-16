@@ -23,8 +23,15 @@ public struct TreadResult
     /// <summary>d NormalForce / d (hub moved against <see cref="Normal"/>), N/m.</summary>
     public float NormalStiffness;
 
-    /// <summary>Secant G of the tread's shear force against its shear state, N/m: F_shear = -G B.</summary>
-    public float ShearStiffness;
+    /// <summary>
+    /// How the shear force grows with slip, (along the tread, along the axle): N per metre of slip. With
+    /// <see cref="ShearDamping"/> an implicit step of length h sees d(shear force) / d(slip velocity) =
+    /// -(ShearStiffness h + ShearDamping), the force opposing the slip.
+    /// </summary>
+    public System.Numerics.Vector2 ShearStiffness;
+
+    /// <summary>Damping of the shear against slip velocity, N s/m, (along, across); fades with speed.</summary>
+    public System.Numerics.Vector2 ShearDamping;
 
     /// <summary>Arc of the tread in contact, m.</summary>
     public float ContactLength;

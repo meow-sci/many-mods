@@ -5,23 +5,26 @@ namespace MeowSci.PreGame.Rovers.Physics;
 /// <summary>What a wheel's tread remembers between steps. Starts at zero.</summary>
 public struct ShearState
 {
-    /// <summary>Mean shear displacement of the patch, (along the tread, along the axle), metres.</summary>
+    /// <summary>
+    /// Shear force the soil holds against the tread, N, (along the tread, along the axle), in the direction the tread
+    /// has slipped: the soil pushes the wheel the other way.
+    /// </summary>
     public Vector2 Shear;
 
-    /// <summary>
-    /// Shear strength, N, that the soil under the tread had when it was sheared to B: the force never uses more, so
-    /// strength gained while B stands carries no shear yet.
-    /// </summary>
-    public float Strength;
+    /// <summary>Share of the strength (0 to 1) the soil has yielded to: within it the shear is elastic.</summary>
+    public float Yield;
+
+    /// <summary>Elastic stiffness of the held shear, N/m, (along, across): follows strength / K slowly.</summary>
+    public Vector2 Stiffness;
 
     /// <summary>
-    /// Mobilised share (0 to 1) of B where its last unloading began, and where that unloading turned back: the ends of
-    /// the open shear loop. Equal when B is on fresh soil (no loop).
+    /// Share (0 to 1) of the tread behind the deepest point (against the axle-cross-down direction) that rests on soil
+    /// it pressed deeper before, so presses it along the unloading line. 1 while rolling forward. Kept at rest.
     /// </summary>
-    public float TurnShare, ReverseShare;
+    public float UnloadBehind;
 
-    /// <summary>-1 to 1: which side of the patch leads (+1 toward the axle-cross-down direction). Kept at rest.</summary>
-    public float RollSide;
+    /// <summary>The same for the tread ahead of the deepest point: 1 while rolling backward.</summary>
+    public float UnloadAhead;
 
     /// <summary>Depth of the pit the wheel has dug, metres, at its deepest point <see cref="PitCentre"/>.</summary>
     public float Dig;

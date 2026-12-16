@@ -25,7 +25,7 @@ public sealed class PressureTable
     private readonly float _rebound;
 
     // Derived soil and wheel numbers TreadContact needs every call, kept here so it does no trigonometry.
-    internal readonly float TanPhi, Cohesion, ShearLength, SlipSinkage;
+    internal readonly float TanPhi, Cohesion, ShearLength, DigRate;
     internal readonly float PassiveFactor, CohesiveFactor;  // 0.5 rho N_phi and 2 c sqrt(N_phi), times g or depth later
     internal readonly float GrouserSpacing, GrouserHeight, ShearRadius;
     /// <summary>Overlap at which the tread reaches its inner stop: the pressure curve has a kink there.</summary>
@@ -91,7 +91,7 @@ public sealed class PressureTable
         TanPhi = MathF.Tan(soil.Phi);
         Cohesion = soil.Cohesion;
         ShearLength = soil.ShearLength;
-        SlipSinkage = soil.SlipSinkage;
+        DigRate = soil.DigRate;
         float nPhi = MathF.Tan(MathF.PI / 4 + soil.Phi / 2);
         nPhi *= nPhi;
         PassiveFactor = 0.5f * soil.Density * nPhi;

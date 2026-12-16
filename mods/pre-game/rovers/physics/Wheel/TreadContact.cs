@@ -4,7 +4,8 @@ using System.Runtime.CompilerServices;
 namespace MeowSci.PreGame.Rovers.Physics;
 
 /// <summary>
-/// One wheel pressing into soil: Bekker-Wong pressure, Janosi shear, grousers, side bulldozing and digging
+/// One wheel pressing into soil: Bekker-Wong pressure, shear by hardening plasticity on Janosi's curve, grousers, side
+/// bulldozing and digging
 /// (docs/rovers/physics.md, "Soil"). Allocates nothing, throws nothing, gives the same bits for the same input.
 /// </summary>
 public static class TreadContact
@@ -15,15 +16,19 @@ public static class TreadContact
     private const float AngleStep = 13f * MathF.PI / 180f;   // nodes from -78 to +78 degrees
 
     private const float CohesionRamp = 100f;       // Pa: cohesion only acts where the soil still touches the tread
-    private const float ShearLimit = 10f;          // |B| at most 10 K
-    private const float RollSideLength = 0.25f;    // RollSide turns over in a quarter of the contact length
+    // The side the tread leaves unloads within a tenth of the contact length, the side it rolls onto turns back to fresh
+    // soil over a whole one. At a quarter, a wheel rocking in its pit took up to 2.7 J from the turn.
+    private const float UnloadLength = 0.1f;
+    private const float FreshLength = 1f;
     private const float MinContactShare = 0.05f;   // of the radius, so relaxation never divides by a zero contact
-    private const float DigRate = 0.01f, DigSlip = 0.2f, DigPressure = 20_000f, DigLimit = 0.3f;
+    private const float DigPressure = 20_000f, DigLimit = 0.3f;
+    private const float StiffnessTime = 0.5f;      // s: the shear stiffness follows the strength this slowly at rest
+    // Elastic stiffness over Janosi's initial slope: unloading and small swings are twice as stiff as fresh soil
+    // loads. At 1 a wheel that slid sideways on firm ground sprang back and swung at 0.2 m/s for over 2 s.
+    private const float ElasticRatio = 2f;
+    private const float DampingTime = 0.1f;        // s: damping of swings at rest, k times this
+    private const float DampingSpeed = 0.05f;      // m/s: slip at which that damping has faded to 1/e
     private const float TopBlend = 0.002f;         // m over which the trailing side turns from the rut's top to its own
-    // Unloading: dm/ds = -(Unload + m) / K. Dahl's law is 1 + m; at 1.5 a wheel knocked sideways on firm ground
-    // comes to rest in 2 s instead of swinging on for seconds (the loops of small swings take too little work).
-    private const float Unload = 1.5f;
-    private const float LoopTolerance = 1e-5f;     // of the mobilised share: below it a loop counts as closed
     private const float PitRadius = 1f;            // of the wheel radius: the pit's rim around its deepest point
 
     // Tables as constant data (no static constructor), so optimised code reads them without class-init checks.
@@ -92,21 +97,13 @@ public static class TreadContact
     /// <summary>What every integration point needs besides its slice.</summary>
     private readonly struct PointRules
     {
-        public readonly float Sigma, AbsSigma, SinkFactor, ShearSize, ShearAlong, ShearAcross, InvShearLength;
-        public readonly float Cohesion, TanPhi, GrouserHalf;
+        /// <summary>Share of each side (behind, ahead of the deepest point) on the unloading line.</summary>
+        public readonly float Behind, Ahead, Cohesion, TanPhi, GrouserHalf;
 
-        public PointRules(float sigma, Vector2 shear, float turnShare, PressureTable table)
+        public PointRules(in ShearState state, PressureTable table)
         {
-            Sigma = sigma;
-            AbsSigma = MathF.Abs(sigma);
-            ShearSize = shear.Length();
-            ShearAlong = ShearSize > 0 ? shear.X / ShearSize : 1;
-            ShearAcross = ShearSize > 0 ? shear.Y / ShearSize : 0;
-            InvShearLength = 1 / table.ShearLength;
-            // Slip sinkage follows the largest shear of the present loop, not B inside it: soil pushed aside by slip does
-            // not come back when B eases, and a pressure that followed every swing of B fed the swing.
-            float sheared = MathF.Max(ShearSize, SizeFor(MathF.Min(turnShare, 0.99999f), table.ShearLength));
-            SinkFactor = 1 - table.SlipSinkage * MathF.Min(1, sheared * InvShearLength * 0.25f);
+            Behind = state.UnloadBehind;
+            Ahead = state.UnloadAhead;
             Cohesion = table.Cohesion;
             TanPhi = table.TanPhi;
             GrouserHalf = 0.5f * table.GrouserHeight;
@@ -116,8 +113,10 @@ public static class TreadContact
     /// <summary>Running sums of pass 2. Torques are kept as weighted direction sums and crossed once at the end.</summary>
     private struct Sums
     {
-        public Vector3 Normal, Shear, GainTangent, CentreSum, PressureMoment, ShearMomentDir, ShearMomentTangent, SideMoment, StiffX, StiffY, StiffZ;
-        public float PressureArea, WetArea, Strength, Mobilised, MobilisedPerShear, ShearGain, ShearAxleMoment;
+        public Vector3 Normal, CentreSum, PressureMoment, SideMoment, StiffX, StiffY, StiffZ;
+        // Shear strength s of the elements: sum s, sum s tangent, and the moments sum s rS, sum s y dir, sum s rS tangent.
+        public Vector3 StrengthTangent, StrengthDirMoment, StrengthTangentMoment;
+        public float PressureArea, WetArea, Strength, StrengthAxleMoment;
     }
 
     /// <summary>
@@ -152,7 +151,8 @@ public static class TreadContact
         down /= downLength;
         var fan = new Fan(down, Vector3.Cross(axle, down), axle);
 
-        float sigma = state.RollSide;
+        // Which way the tread rolls, for the ruts: toward the side less of whose soil was pressed already.
+        float sigma = state.UnloadBehind - state.UnloadAhead;
         float dig = state.Dig;
         // The pit lies in the ground, in grid units here: q = (distance / pit radius)^2.
         var pit = new Pit(dig, (state.PitCentre - ground.MapOrigin) / ground.Spacing,
@@ -213,48 +213,22 @@ public static class TreadContact
             memory[s] = 0;
             canPress[s] = false;
             exitMap[s] = default;
-            if (ruts is null || sigma == 0 || slices[s].WetCount == 0) continue;
+            if (ruts is null || state.UnloadBehind + state.UnloadAhead == 0 || slices[s].WetCount == 0) continue;
             float r = SliceRadius(wheel, s);
             Vector3 slicePoint = hub + SliceOffset[s] * wheel.Width * axle;
-            float entry = sigma > 0 ? slices[s].High : slices[s].Low;
-            float exit = sigma > 0 ? slices[s].Low : slices[s].High;
+            float entry = sigma >= 0 ? slices[s].High : slices[s].Low;
+            float exit = sigma >= 0 ? slices[s].Low : slices[s].High;
             Vector2 entryMap = ground.MapPoint(slicePoint + r * DirAt(entry, in fan));
             exitMap[s] = ground.MapPoint(slicePoint + r * DirAt(exit, in fan));
             memory[s] = ruts.Blended(entryMap, exitMap[s]);
             canPress[s] = !RutField.SameCell(entryMap, exitMap[s]);
         }
 
-        // Slip of the tread over the ground under the hub, and the shear state's implicit step.
         Vector3 contactArm = table.ShearRadius * down;
         Vector3 treadVelocity = Vector3.Cross(wheelOmega, contactArm);
-        Vector3 slipVelocity = hubVelocity + treadVelocity;
-        var slip = new Vector2(Vector3.Dot(slipVelocity, fan.Forward), Vector3.Dot(slipVelocity, axle));
         float rollingSpeed = MathF.Abs(Vector3.Dot(wheelOmega, axle)) * table.ShearRadius;
         float relaxLength = MathF.Max(contactLength, MinContactShare * radius);
-        Vector2 shear = state.Shear;
-        float shareBefore = Mobilised(shear.Length(), table.ShearLength), shareStepped = shareBefore, relax = 1;
-        bool flipped = false;
-        if (dt > 0)
-        {
-            Vector2 before = shear;
-            shear = ShearStep(ref state, slip * dt, table.ShearLength);
-            flipped = Vector2.Dot(before, shear) < 0;
-            shareStepped = Mobilised(shear.Length(), table.ShearLength);
-            relax = 1 + dt * 2 * rollingSpeed / relaxLength;
-            // Rolling carries sheared soil out behind the patch and brings in fresh soil.
-            float stepped = shear.Length();
-            shear /= relax;
-            float limit = ShearLimit * table.ShearLength;
-            float size = shear.Length();
-            if (size > limit)
-            {
-                shear *= limit / size;
-                size = limit;
-            }
-            state.Shear = shear;
-            ScaleLoop(ref state, Mobilised(stepped, table.ShearLength), Mobilised(size, table.ShearLength));
-        }
-        var rules = new PointRules(sigma, shear, state.TurnShare, table);
+        var rules = new PointRules(in state, table);
 
         // Pass 2: pressure and shear over every wet run of every slice.
         var sums = new Sums();
@@ -269,72 +243,78 @@ public static class TreadContact
 
         // Normal stress is radial, so its torque about the hub comes only from the side slices' offset along the axle.
         Vector3 torque = Vector3.Cross(sums.PressureMoment, axle) + sums.SideMoment;
-        Vector3 shearTorque = sums.ShearAxleMoment * axle + sums.ShearMomentDir + sums.ShearMomentTangent;
-        Vector3 shearForce = sums.Shear;
-        // Shear force per |B| at B's present direction, as a vector: its length is the secant G = |F_shear| / |B|.
-        Vector3 gain = rules.ShearAlong * sums.GainTangent + (rules.ShearAcross * sums.ShearGain) * axle;
         Vector3 centreArm = sums.PressureArea > 0 ? sums.CentreSum / sums.PressureArea : radius * down;
         float meanPressure = sums.WetArea > 0 ? sums.PressureArea / sums.WetArea : 0;
         float sinkage = table.SoilShare(deepestOverall) + pit.DepthAt(ground.ToGrid(hub));
 
-        // Shear strength along and across the tread, for the rule that soil carries shear only by the strength it had
-        // when it was sheared.
-        float strengthAlong = sums.Strength, strengthAcross = sums.Strength;
-
-        // Grousers raise the shear limit along the tread by the soil wedges they cut.
+        // Grousers raise the shear strength along the tread by the soil wedges they cut.
+        float grouserLimit = 0;
         if (table.GrouserHeight > 0 && sums.WetArea > 0)
         {
             float count = contactLength / table.GrouserSpacing;
             if (table.GrouserSpacing < 2 * table.GrouserHeight) count *= 0.6f;   // close grousers share their soil
             float h = table.GrouserHeight;
-            float grouserLimit = count * wheel.Width * h * (table.PassiveFactor * gravity * h + table.CohesiveFactor);
-            strengthAlong += grouserLimit;
-            gain += (grouserLimit * (sums.MobilisedPerShear / sums.WetArea) * rules.ShearAlong) * fan.Forward;
-            if (rules.ShearSize > 0)
-            {
-                Vector3 fG = -(grouserLimit * (sums.Mobilised / sums.WetArea) * rules.ShearAlong) * fan.Forward;
-                shearForce += fG;
-                shearTorque += Vector3.Cross(contactArm, fG);
-            }
+            grouserLimit = count * wheel.Width * h * (table.PassiveFactor * gravity * h + table.CohesiveFactor);
         }
 
         // The sunk side of the wheel bulldozes soil when it slides sideways.
-        if (sinkage > 0)
-        {
-            float bulldozeLimit = contactLength * sinkage * (table.PassiveFactor * gravity * sinkage + table.CohesiveFactor);
-            strengthAcross += bulldozeLimit;
-            float xa = MathF.Abs(shear.Y) * rules.InvShearLength;
-            float mobilised = xa > 0 ? 1 - MathF.Exp(-xa) : 0;
-            gain += (bulldozeLimit * MobilisedPerShear(xa, mobilised, rules.InvShearLength) * rules.ShearAcross) * axle;
-            if (xa > 0)
-            {
-                Vector3 fB = -(bulldozeLimit * mobilised * MathF.Sign(shear.Y)) * axle;
-                shearForce += fB;
-                shearTorque += Vector3.Cross(centreArm, fB);
-            }
-        }
+        float bulldozeLimit = sinkage > 0
+            ? contactLength * sinkage * (table.PassiveFactor * gravity * sinkage + table.CohesiveFactor)
+            : 0;
 
-        // The strength the sheared soil was loaded at: slip that loads B adds its share at today's strength, rolling
-        // brings in fresh soil, and the force never uses more strength than that. So strength gained while B stands
-        // (pressed harder, sunk deeper, more soil to bulldoze) carries no shear until the soil is sheared again, and
-        // the shear spring cannot give back more work than it took; strength lost acts at once.
-        float strengthNow = rules.ShearAlong * rules.ShearAlong * strengthAlong + rules.ShearAcross * rules.ShearAcross * strengthAcross;
-        float loaded = state.Strength;
-        if (dt > 0)
+        // Strength along the tread and across it, and the slip each sees: the element slips weighted by the share of
+        // the force they carry, so that force times slip is exactly the power the wheel and hub lose to shear.
+        // An element at arm a = rS dir + y axle slips at v + w x a; with dir x tangent = axle, axle x tangent = -dir and
+        // dir x axle = -tangent, its slip along the tangent is tangent.v + w.(rS axle - y dir), across axle.v - rS w.tangent.
+        var strength = new Vector2(sums.Strength + grouserLimit, sums.Strength + bulldozeLimit);
+        Vector3 grouserSlip = hubVelocity + treadVelocity;
+        Vector3 sideSlip = hubVelocity + Vector3.Cross(wheelOmega, centreArm);
+        var slip = new Vector2(
+            strength.X > 0
+                ? (Vector3.Dot(sums.StrengthTangent, hubVelocity)
+                   + Vector3.Dot(wheelOmega, sums.StrengthAxleMoment * axle - sums.StrengthDirMoment)
+                   + grouserLimit * Vector3.Dot(fan.Forward, grouserSlip)) / strength.X
+                : 0,
+            strength.Y > 0
+                ? (sums.Strength * Vector3.Dot(axle, hubVelocity) - Vector3.Dot(wheelOmega, sums.StrengthTangentMoment)
+                   + bulldozeLimit * Vector3.Dot(axle, sideSlip)) / strength.Y
+                : 0);
+
+        float plasticSlip = 0;
+        if (dt > 0) plasticSlip = ShearStep(ref state, strength, slip, table.ShearLength, rollingSpeed, relaxLength, dt);
+
+        // The force the soil holds, plus a little damping of swings at rest, never beyond the strength. Each element
+        // carries the same share of its own strength, along its tangent and the axle, so the resultant is that force.
+        Vector2 stiffness = state.Stiffness;
+        // Only at rest: rolling (spin or slip) fades it, so it never shows in pull against slip.
+        Vector2 damping = stiffness * (DampingTime
+            * MathF.Exp(-(slip.LengthSquared() + rollingSpeed * rollingSpeed) * (1 / (DampingSpeed * DampingSpeed))));
+        Vector2 held = state.Shear + damping * slip;
+        var share = new Vector2(strength.X > 0 ? held.X / strength.X : 0, strength.Y > 0 ? held.Y / strength.Y : 0);
+        float shareSize = share.Length();
+        if (shareSize > 1)
         {
-            float shareNow = Mobilised(shear.Length(), table.ShearLength);
-            if (flipped || !(loaded > 0) || !(shareBefore > 0)) loaded = strengthNow;
-            else if (shareStepped > shareBefore)
-                loaded = (loaded * shareBefore + strengthNow * (shareStepped - shareBefore)) / shareStepped;
-            loaded += (strengthNow - loaded) * (1 - 1 / relax);
-            if (!(shareNow > 0)) loaded = strengthNow;
-            state.Strength = loaded;
+            share /= shareSize;
+            damping /= shareSize;
         }
-        float held = loaded > 0 && strengthNow > loaded ? loaded / strengthNow : 1;
-        shearForce *= held;
-        shearTorque *= held;
-        gain *= held;
-        torque += shearTorque;
+        Vector3 shearForce = -(share.X * (sums.StrengthTangent + grouserLimit * fan.Forward)
+            + share.Y * (sums.Strength + bulldozeLimit) * axle);
+        torque += share.Y * sums.StrengthTangentMoment - share.X * (sums.StrengthAxleMoment * axle - sums.StrengthDirMoment)
+            - (share.X * grouserLimit) * Vector3.Cross(contactArm, fan.Forward)
+            - (share.Y * bulldozeLimit) * Vector3.Cross(centreArm, axle);
+
+        // Tangent of the held force against slip distance: the elastic stiffness, and on the yield curve, along the
+        // direction n the force points (in shares of the strength), only the Janosi slope: k (1 - (1 - t) n n^T),
+        // t = (1 - Y) / ElasticRatio, of which the solver takes the diagonal.
+        Vector2 tangentStiffness = stiffness;
+        var heldShare = new Vector2(strength.X > 0 ? state.Shear.X / strength.X : 0, strength.Y > 0 ? state.Shear.Y / strength.Y : 0);
+        float heldSize = heldShare.Length();
+        if (state.Yield > 0 && heldSize >= state.Yield * (1 - 1e-4f))
+        {
+            float soften = 1 - (1 - state.Yield) / ElasticRatio;
+            Vector2 along = heldShare / heldSize;
+            tangentStiffness = stiffness * (Vector2.One - soften * along * along);
+        }
 
         float normalSize = sums.Normal.Length();
         Vector3 n = normalSize > 0 ? sums.Normal / normalSize : groundNormal;
@@ -348,7 +328,11 @@ public static class TreadContact
         result.Normal = n;
         result.NormalForce = normalSize;
         result.NormalStiffness = n.X * Vector3.Dot(sums.StiffX, n) + n.Y * Vector3.Dot(sums.StiffY, n) + n.Z * Vector3.Dot(sums.StiffZ, n);
-        result.ShearStiffness = gain.Length();
+        result.ShearStiffness = tangentStiffness;
+        // d(c(u) u)/du along each axis; where it would turn negative (fast slip, where c has faded) it is left at 0.
+        float invSpeed2 = 2 / (DampingSpeed * DampingSpeed);
+        result.ShearDamping = new Vector2(damping.X * MathF.Max(0, 1 - slip.X * slip.X * invSpeed2),
+            damping.Y * MathF.Max(0, 1 - slip.Y * slip.Y * invSpeed2));
         result.ContactLength = contactLength;
         result.MeanPressure = meanPressure;
         result.Sinkage = sinkage;
@@ -357,14 +341,24 @@ public static class TreadContact
 
         if (dt > 0)
         {
-            state.RollSide = Math.Clamp(sigma + vAlong * dt / (RollSideLength * relaxLength), -1, 1);
+            // Only unloading is quick, so turning back never presses soil harder than it was: at rest after rolling,
+            // the wheel rocks back a little and stops instead of rolling back on the push of its own bow wave.
+            float rolled = vAlong * dt / relaxLength;
+            if (rolled > 0)
+            {
+                state.UnloadBehind = MathF.Min(1, state.UnloadBehind + rolled / UnloadLength);
+                state.UnloadAhead = MathF.Max(0, state.UnloadAhead - rolled / FreshLength);
+            }
+            else if (rolled < 0)
+            {
+                state.UnloadAhead = MathF.Min(1, state.UnloadAhead - rolled / UnloadLength);
+                state.UnloadBehind = MathF.Max(0, state.UnloadBehind + rolled / FreshLength);
+            }
 
-            // Digging: slip beyond 20 % throws soil out from under the wheel. The pit stays where it was dug; a new one
-            // starts under the hub once the old one is out of reach. Deepening only lowers the ground, so it never
-            // lifts the wheel, and leaving the pit means climbing its wall.
-            float groundSpeed = (hubVelocity - Vector3.Dot(hubVelocity, groundNormal) * groundNormal).Length();
-            float excess = MathF.Max(0, slip.Length() - DigSlip * MathF.Max(rollingSpeed, groundSpeed));
-            float deeper = DigRate * excess * meanPressure / (meanPressure + DigPressure) * dt;
+            // Digging: slip the soil could not hold throws soil out from under the wheel. The pit stays where it was
+            // dug; a new one starts under the hub once the old one is out of reach. Deepening only lowers the ground,
+            // so it never lifts the wheel, and leaving the pit means climbing its wall.
+            float deeper = table.DigRate * plasticSlip * meanPressure / (meanPressure + DigPressure);
             if (!(deeper > 0)) deeper = 0;   // a NaN slip from a broken step keeps the pit as it was
             ForgetPitOutOfReach(ref state, ground, wheel, hub);
             if (deeper > 0 && state.Dig == 0) state.PitCentre = ground.MapPoint(hub);
@@ -475,9 +469,8 @@ public static class TreadContact
         ReadOnlySpan<float> overlap, ReadOnlySpan<Vector3> normals,
         ReadOnlySpan<float> wetStart, ReadOnlySpan<float> wetEnd, ReadOnlySpan<float> bulge, ref Sums sums)
     {
-        float sigma = rules.Sigma, absSigma = rules.AbsSigma;
+        float behind = rules.Behind, ahead = rules.Ahead;
         float deep = contact.Deepest, deepAt = contact.DeepestAt;
-        float invSpan = contact.High > contact.Low ? 1 / (contact.High - contact.Low) : 0;
         float rShear = r + rules.GrouserHalf;
 
         // The unloading line of the trailing side starts at this slice's own deepest overlap (and moves with it) or
@@ -498,8 +491,9 @@ public static class TreadContact
         float memReach = memCurve.Reach;
         float leaveAt = trailTop - trail.Reach;   // overlap where the trailing tread leaves the soil
 
-        Vector3 sideTangent = default, gainTangent = default, loadDir = default, stiffX = default, stiffY = default, stiffZ = default, shearDir = default, shearTangent = default;
-        float sideLoad = 0, loadSum = 0, wetArea = 0, strengthSum = 0, gain = 0, mobilisedArea = 0, perShearArea = 0, shearSum = 0;
+        Vector3 sideTangent = default, loadDir = default, stiffX = default, stiffY = default, stiffZ = default;
+        Vector3 strengthDir = default, strengthTangent = default;
+        float sideLoad = 0, loadSum = 0, wetArea = 0, strengthSum = 0;
         float stopAt = table.StopOverlap;        // overlap where the tread meets its inner stop
         Unsafe.SkipInit(out Cuts cutBuffer);
         Span<float> cuts = cutBuffer;
@@ -518,23 +512,28 @@ public static class TreadContact
             // Every cut appears where a piece already ends (the deepest point or a run edge), and each piece gets the
             // same rule, so a new cut changes the sum continuously.
             int cutCount = 0;
-            float leave = float.NaN;
+            float leaveBehind = float.NaN, leaveAhead = float.NaN;
             AddCut(cuts, ref cutCount, runStart, runEnd, deepAt);
-            if (sigma != 0)
+            for (int side = 0; side < 2; side++)
             {
-                bool leadHigher = sigma > 0;
-                leave = FindLevel(overlap, bulge, runStart, runEnd, deepAt, !leadHigher, leaveAt);
-                AddCut(cuts, ref cutCount, runStart, runEnd, leave);
+                bool higher = side == 1;
+                if ((higher ? ahead : behind) > 0)
+                {
+                    float leave = FindLevel(overlap, bulge, runStart, runEnd, deepAt, higher, leaveAt);
+                    if (higher) leaveAhead = leave;
+                    else leaveBehind = leave;
+                    AddCut(cuts, ref cutCount, runStart, runEnd, leave);
+                    AddCut(cuts, ref cutCount, runStart, runEnd,
+                        FindLevel(overlap, bulge, runStart, runEnd, deepAt, higher, table.UnloadStopAt(trail)));
+                }
                 if (mem > 0)
                 {
-                    AddCut(cuts, ref cutCount, runStart, runEnd, FindLevel(overlap, bulge, runStart, runEnd, deepAt, leadHigher, mem));
+                    AddCut(cuts, ref cutCount, runStart, runEnd, FindLevel(overlap, bulge, runStart, runEnd, deepAt, higher, mem));
                     AddCut(cuts, ref cutCount, runStart, runEnd,
-                        FindLevel(overlap, bulge, runStart, runEnd, deepAt, leadHigher, mem - memReach));
+                        FindLevel(overlap, bulge, runStart, runEnd, deepAt, higher, mem - memReach));
                     AddCut(cuts, ref cutCount, runStart, runEnd,
-                        FindLevel(overlap, bulge, runStart, runEnd, deepAt, leadHigher, table.UnloadStopAt(memCurve)));
+                        FindLevel(overlap, bulge, runStart, runEnd, deepAt, higher, table.UnloadStopAt(memCurve)));
                 }
-                AddCut(cuts, ref cutCount, runStart, runEnd,
-                    FindLevel(overlap, bulge, runStart, runEnd, deepAt, !leadHigher, table.UnloadStopAt(trail)));
             }
             if (deep > stopAt)
             {
@@ -547,8 +546,9 @@ public static class TreadContact
                 float from = piece == 0 ? runStart : cuts[piece - 1];
                 float to = piece == cutCount ? runEnd : cuts[piece];
                 if (!(to > from)) continue;
-                // Fully rolling, the tread behind the point where it left the soil carries nothing.
-                if (absSigma >= 1 && mem <= 0 && !float.IsNaN(leave) && (0.5f * (from + to) - leave) * sigma < 0) continue;
+                // Fully unloaded, the tread past the point where it left the soil carries nothing.
+                float middle = 0.5f * (from + to);
+                if (mem <= 0 && ((behind >= 1 && middle < leaveBehind) || (ahead >= 1 && middle > leaveAhead))) continue;
                 float pieceArea = sliceWidth * r * AngleStep * (to - from);
 
                 for (int gi = 0; gi < 2; gi++)
@@ -564,14 +564,13 @@ public static class TreadContact
                     float slope, p;
                     if (d >= mem) p = table.Pressure(d, out slope);
                     else p = table.UnloadPressure(memCurve, d, 0, out slope);
-                    if ((at - deepAt) * sigma < 0 && d < trailTop)
+                    float unload = at < deepAt ? behind : ahead;
+                    if (unload > 0 && d < trailTop)
                     {
                         float pTrail = table.UnloadPressure(trail, d, trailMoves, out float slopeTrail);
-                        p += (pTrail - p) * absSigma;
-                        slope += (slopeTrail - slope) * absSigma;
+                        p += (pTrail - p) * unload;
+                        slope += (slopeTrail - slope) * unload;
                     }
-                    p *= rules.SinkFactor;
-                    slope *= rules.SinkFactor;
 
                     // Between two unit nodes the chord is short of unit length by sp (1 - sp) (1 - cos 13 deg) to first
                     // order; the remainder is below 5e-5.
@@ -601,29 +600,15 @@ public static class TreadContact
 
                     if (!(p > 0)) continue;
                     wetArea += dA;
-                    // Shear displacement grows from entry to exit when rolling (j = 2 xi B), is uniform at rest (j = B).
-                    float xi = invSpan > 0 ? (sigma >= 0 ? contact.High - at : at - contact.Low) * invSpan : 0.5f;
-                    float lambda = 1 + absSigma * (2 * xi - 1);
-                    float x = lambda * rules.ShearSize * rules.InvShearLength;
-                    float mobilised = x > 0 ? 1 - MathF.Exp(-x) : 0;
-                    float perShear = lambda * MobilisedPerShear(x, mobilised, rules.InvShearLength);
                     float strength = (rules.Cohesion * MathF.Min(1, p * (1 / CohesionRamp)) + p * rules.TanPhi) * dA;
-                    gain += strength * perShear;
                     strengthSum += strength;
-                    mobilisedArea += mobilised * dA;
-                    perShearArea += perShear * dA;
-                    float m = strength * mobilised;
-                    shearDir += m * dir;
-                    shearTangent += m * tangent;
-                    gainTangent += (strength * perShear) * tangent;
-                    shearSum += m;
+                    strengthDir += strength * dir;
+                    strengthTangent += strength * tangent;
                 }
             }
         }
 
-        // Per slice y, r and the shear direction are fixed, so forces and torques follow from these sums. The shear
-        // force -m (along tangent + across axle) acts at y axle + rS dir; with dir x tangent = axle, axle x tangent =
-        // -dir and dir x axle = -tangent its torque is m (-along rS axle + along y dir + across rS tangent).
+        // Per slice y and rS are fixed, so the shear's forces, torques and slips follow from these sums.
         // The side push acts at y axle + r dir along the axle: its torque is r (dir x axle) = -r tangent per unit.
         sums.Normal += sideLoad * fan.Axle - loadDir;
         sums.SideMoment -= r * sideTangent;
@@ -635,22 +620,11 @@ public static class TreadContact
         sums.StiffZ += stiffZ;
         sums.WetArea += wetArea;
         sums.Strength += strengthSum;
-        sums.ShearGain += gain;
-        sums.GainTangent += gainTangent;
-        sums.Mobilised += mobilisedArea;
-        sums.MobilisedPerShear += perShearArea;
-        if (rules.ShearSize > 0)
-        {
-            sums.Shear -= rules.ShearAlong * shearTangent + (rules.ShearAcross * shearSum) * fan.Axle;
-            sums.ShearAxleMoment -= rules.ShearAlong * rShear * shearSum;
-            sums.ShearMomentDir += (rules.ShearAlong * y) * shearDir;
-            sums.ShearMomentTangent += (rules.ShearAcross * rShear) * shearTangent;
-        }
+        sums.StrengthTangent += strengthTangent;
+        sums.StrengthAxleMoment += rShear * strengthSum;
+        sums.StrengthDirMoment += y * strengthDir;
+        sums.StrengthTangentMoment += rShear * strengthTangent;
     }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static float MobilisedPerShear(float x, float mobilised, float invShearLength) =>
-        invShearLength * (x > 1e-4f ? mobilised / x : 1 - 0.5f * x);
 
     /// <summary>Puts a cut inside the run into the sorted list, once.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -785,115 +759,86 @@ public static class TreadContact
         if (Vector2.DistanceSquared(ground.MapPoint(hub), state.PitCentre) > reach * reach) state.Dig = 0;
     }
 
+    /// <summary>Share of the strength a held force uses, along and across together.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static float Mobilised(float size, float shearLength) => 1 - MathF.Exp(-size / shearLength);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static float SizeFor(float mobilised, float shearLength) => -shearLength * MathF.Log(1 - mobilised);
+    private static float ShareOf(Vector2 force, Vector2 strength) => new Vector2(
+        strength.X > 0 ? force.X / strength.X : 0, strength.Y > 0 ? force.Y / strength.Y : 0).Length();
 
     /// <summary>
-    /// Moves the shear state by a slip, in terms of the mobilised share m = 1 - exp(-|B| / K) along B.
-    /// <list type="bullet">
-    /// <item>Slip that adds to B on fresh soil loads it along Janosi's curve, dm/ds = (1 - m) / K, as before.</item>
-    /// <item>Slip against B unloads it plastically, by Dahl's law dm/ds = -(1 + m) / K: B shrinks (1 + m) / (1 - m)
-    /// times faster. Solved exactly; past zero B loads the other way by only the slip that is left.</item>
-    /// <item>Slip that adds to B again after an unloading reloads along the unloading curve turned end for end (Masing),
-    /// back to where the unloading began and on along Janosi's curve from there.</item>
+    /// Advances the shear the soil holds by one step: hardening plasticity on Janosi's curve, sound in two dimensions.
+    /// Returns the slip the soil did not hold, m, which digs.
+    /// <list type="number">
+    /// <item>The stiffness follows 2 strength / K, at 1 / 0.5 s at rest and as fast as rolling brings in new soil. When
+    /// it rises the held force stays (new soil is unstressed); when it falls the force falls with it. Either way the
+    /// stored energy F^2 / 2k only falls. On fresh contact nothing is held, so it starts at its target.</item>
+    /// <item>Elastic trial F + k u dt. Within the yield share Y of the strength it is held as it is.</item>
+    /// <item>Beyond it, the share goes on along Janosi's curve from Y, m = 1 - (1 - Y) exp(-(trial - Y) / 2), and Y
+    /// hardens to it (the 2 undoes the doubled stiffness, so fresh soil loads as Janosi's curve with K). A load that shakes hardens Y until the weakest moment holds, so it does not walk.</item>
+    /// <item>Rolling carries sheared soil out behind the patch: force and Y shrink as 1 / (1 + 2 vr dt / L).</item>
     /// </list>
-    /// The loop closes, so shaking under a steady load does not walk the wheel downhill, and its area is the work the
-    /// soil takes, which damps the shear spring.
     /// </summary>
-    private static Vector2 ShearStep(ref ShearState state, Vector2 slip, float shearLength)
+    private static float ShearStep(ref ShearState state, Vector2 strength, Vector2 slip, float shearLength,
+        float rollingSpeed, float relaxLength, float dt)
     {
-        Vector2 shear = state.Shear;
-        float size = shear.Length();
-        Vector2 dir = size > 0 ? shear / size : Vector2.Zero;
-        float along = Vector2.Dot(slip, dir) / shearLength;
-        Vector2 aside = slip - along * shearLength * dir;
-        float m = Mobilised(size, shearLength);
-        float turn = state.TurnShare, reverse = state.ReverseShare;
-        bool inLoop = reverse < turn - LoopTolerance;
-        float newSize;
-        if (!(size > 0))
-        {
-            newSize = 0;
-            aside = slip;
-            inLoop = false;
-        }
-        else if (along < 0)
-        {
-            // Unloading: from fresh soil, or turning back inside a loop, this is where the new loop begins.
-            if (!inLoop || m > reverse + LoopTolerance) turn = m;
-            float next = (Unload + m) * MathF.Exp(along) - Unload;
-            if (next >= 0)
-            {
-                newSize = SizeFor(next, shearLength);
-                reverse = next;
-                inLoop = true;
-            }
-            else
-            {
-                newSize = -(-along - MathF.Log((Unload + m) / Unload)) * shearLength;   // the slip left after B reached zero
-                inLoop = false;
-            }
-        }
-        else if (inLoop && m < turn)
-        {
-            // Reloading inside the loop: the unloading curve from the turn, point-mirrored through the loop's middle.
-            float travelled = -MathF.Log((Unload + reverse + turn - m) / (Unload + turn)) + along;
-            float width = MathF.Log((Unload + turn) / (Unload + reverse));
-            if (travelled <= width)
-            {
-                newSize = SizeFor(reverse + turn + Unload - (Unload + turn) * MathF.Exp(-travelled), shearLength);
-            }
-            else
-            {
-                newSize = SizeFor(turn, shearLength) + (travelled - width) * shearLength;
-                inLoop = false;
-            }
-        }
-        else
-        {
-            newSize = size + along * shearLength;
-            inLoop = false;
-        }
+        Vector2 force = state.Shear, stiffness = state.Stiffness;
+        float renewal = dt * 2 * rollingSpeed / relaxLength;
+        float rate = dt / StiffnessTime + renewal;
+        Vector2 target = strength * (ElasticRatio / shearLength);
+        stiffness = new Vector2(
+            FollowStiffness(stiffness.X, target.X, rate, ref force.X),
+            FollowStiffness(stiffness.Y, target.Y, rate, ref force.Y));
 
-        Vector2 next2 = newSize * dir + aside;
-        if (!inLoop)
+        Vector2 trial = force + stiffness * slip * dt;
+        float share = ShareOf(trial, strength);
+        float yield = state.Yield;
+        float plastic = 0;
+        if (share > yield)
         {
-            float fresh = Mobilised(next2.Length(), shearLength);
-            turn = reverse = fresh;
+            float next = 1 - (1 - yield) * MathF.Exp((yield - share) * (1 / ElasticRatio));
+            force = trial * (next / share);
+            yield = next;
+            Vector2 unheld = trial - force;
+            plastic = new Vector2(stiffness.X > 0 ? unheld.X / stiffness.X : 0, stiffness.Y > 0 ? unheld.Y / stiffness.Y : 0).Length();
         }
-        state.TurnShare = turn;
-        state.ReverseShare = reverse;
-        return next2;
+        else force = trial;
+        if (strength.X <= 0) force.X = 0;
+        if (strength.Y <= 0) force.Y = 0;
+
+        float keep = 1 / (1 + renewal);
+        state.Shear = force * keep;
+        state.Yield = yield * keep;
+        state.Stiffness = stiffness;
+        return plastic;
     }
 
-    /// <summary>Keeps the loop's ends in step when B's share changes by something other than slip.</summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static void ScaleLoop(ref ShearState state, float before, float after)
+    private static float FollowStiffness(float stiffness, float target, float rate, ref float force)
     {
-        if (after == before) return;
-        if (!(before > 0) || !(after > 0))
-        {
-            state.TurnShare = state.ReverseShare = after > 0 ? after : 0;
-            return;
-        }
-        float ratio = after / before;
-        state.TurnShare = MathF.Min(state.TurnShare * ratio, 0.99999f);
-        state.ReverseShare = MathF.Min(state.ReverseShare * ratio, state.TurnShare);
+        if (!(stiffness > 0)) return target;   // fresh contact: nothing is held yet
+        float next = (stiffness + rate * target) / (1 + rate);
+        if (next < stiffness) force *= next / stiffness;
+        return next;
+    }
+
+    /// <summary>Off the ground, or after bad input, the tread holds nothing and meets fresh soil next.</summary>
+    private static void ForgetShear(ref ShearState state)
+    {
+        state.Shear = default;
+        state.Yield = 0;
+        state.Stiffness = default;
     }
 
     /// <summary>Bad input (NaN or infinite velocity or spin) must not stay in the state and spoil every later step.</summary>
     private static void KeepFinite(ref ShearState state)
     {
-        if (!float.IsFinite(state.Shear.X) || !float.IsFinite(state.Shear.Y) || !float.IsFinite(state.Strength) || !float.IsFinite(state.TurnShare) || !float.IsFinite(state.ReverseShare))
+        if (!float.IsFinite(state.Shear.X) || !float.IsFinite(state.Shear.Y) || !float.IsFinite(state.Yield)
+            || !float.IsFinite(state.Stiffness.X) || !float.IsFinite(state.Stiffness.Y))
+            ForgetShear(ref state);
+        if (!float.IsFinite(state.UnloadBehind) || !float.IsFinite(state.UnloadAhead))
         {
-            state.Shear = default;
-            state.Strength = default;
-            state.TurnShare = state.ReverseShare = 0;
+            state.UnloadBehind = 0;
+            state.UnloadAhead = 0;
         }
-        if (!float.IsFinite(state.RollSide)) state.RollSide = 0;
         if (!float.IsFinite(state.Dig) || !float.IsFinite(state.PitCentre.X) || !float.IsFinite(state.PitCentre.Y))
         {
             state.Dig = 0;
@@ -919,9 +864,7 @@ public static class TreadContact
         result.Centre = hub - wheel.Radius * groundNormal;
         if (dt > 0)
         {
-            state.Shear = default;
-            state.Strength = default;
-            state.TurnShare = state.ReverseShare = 0;
+            ForgetShear(ref state);
             ForgetPitOutOfReach(ref state, ground, wheel, hub);
             KeepFinite(ref state);
         }
