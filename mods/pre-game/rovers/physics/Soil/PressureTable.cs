@@ -145,6 +145,9 @@ public sealed class PressureTable
     internal readonly struct UnloadCurve(float top, float treadTop, float reach, float treadSlope, float reachSlope)
     {
         public readonly float Top = top, TreadTop = treadTop, Reach = reach, TreadSlope = treadSlope, ReachSlope = reachSlope;
+        // Divided once here rather than at every point the curve is read at.
+        public readonly float InvReach = reach > 0 ? 1 / reach : 0;
+        public float TreadPerReach => TreadTop * InvReach;
     }
 
     internal UnloadCurve UnloadFrom(float deepest)
@@ -166,13 +169,14 @@ public sealed class PressureTable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     internal float UnloadPressure(in UnloadCurve curve, float overlap, float topMoves, out float slope)
     {
-        float share = curve.Reach > 0 ? 1 - (curve.Top - overlap) / curve.Reach : 0;
+        float back = (curve.Top - overlap) * curve.InvReach;   // share of the reach come back from the top
+        float share = curve.Reach > 0 ? 1 - back : 0;
         if (!(share > 0)) { slope = 0; return 0; }
         float tread = curve.TreadTop * share;
         float rate = tread < _stopTravel ? _carcassRate : _stopRate;
         // d/d(overlap) at a fixed top, plus d/d(top) for the share of the top that moves along.
-        slope = rate * (curve.TreadTop / curve.Reach + topMoves * (curve.TreadSlope * share
-            - curve.TreadTop / curve.Reach + curve.TreadTop * (curve.Top - overlap) * curve.ReachSlope / (curve.Reach * curve.Reach)));
+        slope = rate * (curve.TreadPerReach + topMoves * (curve.TreadSlope * share
+            - curve.TreadPerReach + curve.TreadPerReach * back * curve.ReachSlope));
         return tread <= _stopTravel ? _carcassRate * tread : _stopPressure + _stopRate * (tread - _stopTravel);
     }
 

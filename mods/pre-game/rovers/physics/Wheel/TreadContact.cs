@@ -1,5 +1,6 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 
 namespace MeowSci.PreGame.Rovers.Physics;
 
@@ -76,7 +77,7 @@ public static class TreadContact
     /// <summary>Scratch of one call, on the stack.</summary>
     private struct Buffers
     {
-        public VectorsOfAngles Dirs, Tangents, GridDirs;
+        public VectorsOfAngles Dirs, GridDirs;
         public FloatsOfNodes Overlap;
         public VectorsOfNodes Normals;
         public FloatsOfIntervals WetStart, WetEnd, Bulge;
@@ -159,18 +160,26 @@ public static class TreadContact
             ground.Spacing * ground.Spacing / (PitRadius * PitRadius * radius * radius), 1 / ground.Spacing);
         // The side slices reach 0.36 of the width out along the axle.
         float highest = ground.HighestNear(hub, radius + SliceOffset[2] * wheel.Width);
+        // Clear of the highest ground by more than the lowest slice's reach (with 0.1 mm to spare for rounding): no node
+        // could be near it, so the fan below would find nothing. Wheels in the air stop here.
+        float lowestSlice = ground.HeightOf(hub) - MathF.Abs(SliceOffset[2] * wheel.Width * Vector3.Dot(axle, up));
+        if (lowestSlice > highest + radius * (1 + BulgePerRadius) + 1e-4f)
+        {
+            NoContact(ref state, ground, wheel, groundNormal, dt, hub, ref result);
+            return;
+        }
 
         // Fixed buffers rather than stackalloc: a method with stackalloc is compiled once without profile-guided
         // inlining, which made this step several times slower.
         Unsafe.SkipInit(out Buffers buffers);   // every element is written before it is read
         Span<Vector3> dirs = buffers.Dirs;
-        Span<Vector3> tangents = buffers.Tangents;
         Span<Vector3> gridDirs = buffers.GridDirs;
+        // Directions to grid units are linear, so down and forward are turned once and every node is mixed from them.
+        Vector3 gridDown = ground.DirectionToGrid(fan.Down), gridForward = ground.DirectionToGrid(fan.Forward);
         for (int k = 0; k < Angles; k++)
         {
             dirs[k] = fan.Dir(NodeCos[k], NodeSin[k]);
-            gridDirs[k] = ground.DirectionToGrid(dirs[k]);
-            tangents[k] = NodeCos[k] * fan.Forward - NodeSin[k] * fan.Down;
+            gridDirs[k] = NodeCos[k] * gridDown + NodeSin[k] * gridForward;
         }
         Span<float> overlap = buffers.Overlap;
         Span<Vector3> normals = buffers.Normals;
@@ -220,8 +229,8 @@ public static class TreadContact
             float exit = sigma >= 0 ? slices[s].Low : slices[s].High;
             Vector2 entryMap = ground.MapPoint(slicePoint + r * DirAt(entry, in fan));
             exitMap[s] = ground.MapPoint(slicePoint + r * DirAt(exit, in fan));
-            memory[s] = ruts.Blended(entryMap, exitMap[s]);
-            canPress[s] = !RutField.SameCell(entryMap, exitMap[s]);
+            memory[s] = ruts.Blended(entryMap, exitMap[s], out bool sameCell);
+            canPress[s] = !sameCell;
         }
 
         Vector3 contactArm = table.ShearRadius * down;
@@ -235,7 +244,7 @@ public static class TreadContact
         for (int s = 0; s < Slices; s++)
         {
             if (slices[s].WetCount == 0) continue;
-            IntegrateSlice(table, in fan, dirs, tangents, in rules, in slices[s], SliceRadius(wheel, s), SliceOffset[s] * wheel.Width,
+            IntegrateSlice(table, in fan, in rules, in slices[s], SliceRadius(wheel, s), SliceOffset[s] * wheel.Width,
                 SliceWeight[s] * wheel.Width, memory[s], overlap.Slice(s * Angles, Angles), normals.Slice(s * Angles, Angles),
                 wetStart.Slice(s * Intervals, Intervals), wetEnd.Slice(s * Intervals, Intervals),
                 bulge.Slice(s * Intervals, Intervals), ref sums);
@@ -287,8 +296,9 @@ public static class TreadContact
         // carries the same share of its own strength, along its tangent and the axle, so the resultant is that force.
         Vector2 stiffness = state.Stiffness;
         // Only at rest: rolling (spin or slip) fades it, so it never shows in pull against slip.
-        Vector2 damping = stiffness * (DampingTime
-            * MathF.Exp(-(slip.LengthSquared() + rollingSpeed * rollingSpeed) * (1 / (DampingSpeed * DampingSpeed))));
+        // Below -104 the float exponential is exactly 0, so rolling skips it.
+        float fade = -(slip.LengthSquared() + rollingSpeed * rollingSpeed) * (1 / (DampingSpeed * DampingSpeed));
+        Vector2 damping = fade > -104 ? stiffness * (DampingTime * MathF.Exp(fade)) : Vector2.Zero;
         Vector2 held = state.Shear + damping * slip;
         var share = new Vector2(strength.X > 0 ? held.X / strength.X : 0, strength.Y > 0 ? held.Y / strength.Y : 0);
         float shareSize = share.Length();
@@ -375,11 +385,16 @@ public static class TreadContact
     /// Overlap at the 13 nodes of one slice. Nodes certainly clear of the highest ground nearby, with neighbours that
     /// are too, are not looked up: their bound is all the edge search needs, and the arc between two of them is dry.
     /// </summary>
+    // Kept out of Evaluate so that the ground lookups inline here and Evaluate stays within the JIT's inlining budget.
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private static void SampleSlice(GroundPatch ground, ReadOnlySpan<Vector3> gridDirs, Vector3 slicePoint, float r,
         float highest, in Pit pit, Span<float> overlap, Span<Vector3> normals, Span<bool> sampled)
     {
-        Vector3 up = ground.Up;
+        Vector3 up = ground.Up, east = ground.East, north = ground.North;
         Vector3 local = ground.ToGrid(slicePoint);
+        ref float heights = ref MemoryMarshal.GetReference(ground.Heights);
+        int columns = ground.Columns;
+        float maxColumn = columns - 1, maxRow = ground.Rows - 1, invSpacing = 1 / ground.Spacing;
         float clear = highest - local.Z;
         float clearance = -r * BulgePerRadius;
         Unsafe.SkipInit(out BoolsOfAngles nearBuffer);
@@ -399,14 +414,31 @@ public static class TreadContact
                 continue;
             }
             Vector3 at = local + r * gridDirs[k];
-            float height = ground.SampleGrid(at.X, at.Y, out float slopeX, out float slopeY)
-                - pit.DepthAt(at, out float pitSlopeX, out float pitSlopeY);
+            float height, slopeX, slopeY;
+            if (at.X > 0 && at.X < maxColumn && at.Y > 0 && at.Y < maxRow)
+            {
+                // GroundPatch.SampleGrid inside the grid, where its clamps change nothing: the same arithmetic, so the
+                // same bits, without its edge cases (most of a node's cost).
+                int column = (int)at.X, row = (int)at.Y;
+                float fx = at.X - column, fy = at.Y - row;
+                ref float cell = ref Unsafe.Add(ref heights, column + row * columns);
+                float h00 = cell, h10 = Unsafe.Add(ref cell, 1);
+                float h01 = Unsafe.Add(ref cell, columns), h11 = Unsafe.Add(ref cell, columns + 1);
+                float lower = h00 + (h10 - h00) * fx;
+                float upper = h01 + (h11 - h01) * fx;
+                slopeX = ((h10 - h00) * (1 - fy) + (h11 - h01) * fy) * invSpacing;
+                slopeY = (upper - lower) * invSpacing;
+                height = lower + (upper - lower) * fy;
+            }
+            else height = ground.SampleGrid(at.X, at.Y, out slopeX, out slopeY);
+            height -= pit.DepthAt(at, out float pitSlopeX, out float pitSlopeY);
             slopeX -= pitSlopeX;
             slopeY -= pitSlopeY;
-            // Depth below the ground along its normal: vertical depth times cos of the slope.
-            float d = (height - at.Z) / MathF.Sqrt(1 + slopeX * slopeX + slopeY * slopeY);
-            overlap[k] = d;
-            normals[k] = ground.NormalFromSlopes(slopeX, slopeY);
+            // Depth below the ground along its normal: vertical depth times cos of the slope, which also scales the
+            // normal (GroundPatch.NormalFromSlopes, with the root taken once).
+            float cosSlope = 1 / MathF.Sqrt(1 + slopeX * slopeX + slopeY * slopeY);
+            overlap[k] = (height - at.Z) * cosSlope;
+            normals[k] = (up - slopeX * east - slopeY * north) * cosSlope;
         }
     }
 
@@ -443,9 +475,9 @@ public static class TreadContact
             // Deepest of this interval: an end, or the parabola's top inside it.
             float top = d1, topAt = k;
             if (d2 > top) { top = d2; topAt = k + 1; }
-            if (sag > 0)
+            float slopeAtStart = d2 - d1 + 4 * sag;
+            if (sag > 0 && slopeAtStart > 0 && slopeAtStart < 8 * sag)   // the top lies inside: divide only then
             {
-                float slopeAtStart = d2 - d1 + 4 * sag;
                 float vertex = slopeAtStart / (8 * sag);
                 if (vertex > 0 && vertex < 1)
                 {
@@ -469,7 +501,7 @@ public static class TreadContact
     /// point, where leading turns to trailing, and where the trailing tread leaves the soil), so the integral is
     /// smooth in the hub's position and the stiffness is its true derivative.
     /// </summary>
-    private static void IntegrateSlice(PressureTable table, in Fan fan, ReadOnlySpan<Vector3> dirs, ReadOnlySpan<Vector3> tangents,
+    private static void IntegrateSlice(PressureTable table, in Fan fan,
         in PointRules rules, in SliceContact contact, float r, float y, float sliceWidth, float mem,
         ReadOnlySpan<float> overlap, ReadOnlySpan<Vector3> normals,
         ReadOnlySpan<float> wetStart, ReadOnlySpan<float> wetEnd, ReadOnlySpan<float> bulge, ref Sums sums)
@@ -496,9 +528,12 @@ public static class TreadContact
         float memReach = memCurve.Reach;
         float leaveAt = trailTop - trail.Reach;   // overlap where the trailing tread leaves the soil
 
-        Vector3 sideTangent = default, loadDir = default, stiffX = default, stiffY = default, stiffZ = default;
-        Vector3 strengthDir = default, strengthTangent = default;
+        // Every direction of the fan is c down + s forward (its tangent c forward - s down), so the sums keep c and s
+        // and become vectors once per slice; the stiffness rows likewise keep sum w g weighted by side, c and s.
+        float loadC = 0, loadS = 0, sideC = 0, sideS = 0, strengthC = 0, strengthS = 0;
+        Vector3 stiffSide = default, stiffC = default, stiffS = default;
         float sideLoad = 0, loadSum = 0, wetArea = 0, strengthSum = 0;
+        ReadOnlySpan<float> nodeCos = NodeCos, nodeSin = NodeSin;
         float stopAt = table.StopOverlap;        // overlap where the tread meets its inner stop
         Unsafe.SkipInit(out Cuts cutBuffer);
         Span<float> cuts = cutBuffer;
@@ -580,10 +615,12 @@ public static class TreadContact
                     // Between two unit nodes the chord is short of unit length by sp (1 - sp) (1 - cos 13 deg) to first
                     // order; the remainder is below 5e-5.
                     float inv = 1 + sp * (1 - sp) * OneMinusCosStep;
-                    Vector3 dir = (dirs[j] + (dirs[j + 1] - dirs[j]) * sp) * inv;
+                    float c = (nodeCos[j] + (nodeCos[j + 1] - nodeCos[j]) * sp) * inv;
+                    float sn = (nodeSin[j] + (nodeSin[j + 1] - nodeSin[j]) * sp) * inv;
 
                     float load = p * dA;
-                    loadDir += load * dir;
+                    loadC += load * c;
+                    loadS += load * sn;
                     loadSum += load;
 
                     // In the wheel's plane the rim is pressed radially (Bekker). Along the axle the rim has no face, so
@@ -591,27 +628,35 @@ public static class TreadContact
                     // wheel sliding sideways onto rising ground was lifted by a force that took no work from its motion.
                     Vector3 g = normals[j] + (normals[j + 1] - normals[j]) * sp;
                     float side = Vector3.Dot(g, fan.Axle);
-                    Vector3 tangent = (tangents[j] + (tangents[j + 1] - tangents[j]) * sp) * inv;
-                    sideLoad += load * side;
-                    sideTangent += (load * side) * tangent;
+                    float sideLoadHere = load * side;
+                    sideLoad += sideLoadHere;
+                    sideC += sideLoadHere * c;
+                    sideS += sideLoadHere * sn;
 
-                    // Stiffness -dF/d(hub) = sum of slope dA e g^T, e = -dir + side axle the force's direction, kept as
-                    // rows to project on the final normal.
-                    Vector3 e = side * fan.Axle - dir;
+                    // Stiffness -dF/d(hub) = sum of slope dA e g^T, e = side axle - dir the force's direction.
                     float w = slope * dA;
-                    stiffX += (w * e.X) * g;
-                    stiffY += (w * e.Y) * g;
-                    stiffZ += (w * e.Z) * g;
+                    stiffSide += (w * side) * g;
+                    stiffC += (w * c) * g;
+                    stiffS += (w * sn) * g;
 
                     if (!(p > 0)) continue;
                     wetArea += dA;
                     float strength = (rules.Cohesion * MathF.Min(1, p * (1 / CohesionRamp)) + p * rules.TanPhi) * dA;
                     strengthSum += strength;
-                    strengthDir += strength * dir;
-                    strengthTangent += strength * tangent;
+                    strengthC += strength * c;
+                    strengthS += strength * sn;
                 }
             }
         }
+
+        Vector3 loadDir = loadC * fan.Down + loadS * fan.Forward;
+        Vector3 sideTangent = sideC * fan.Forward - sideS * fan.Down;
+        Vector3 strengthDir = strengthC * fan.Down + strengthS * fan.Forward;
+        Vector3 strengthTangent = strengthC * fan.Forward - strengthS * fan.Down;
+        // Rows of sum w e g^T with e = side axle - c down - s forward, kept as rows to project on the final normal.
+        Vector3 stiffX = fan.Axle.X * stiffSide - fan.Down.X * stiffC - fan.Forward.X * stiffS;
+        Vector3 stiffY = fan.Axle.Y * stiffSide - fan.Down.Y * stiffC - fan.Forward.Y * stiffS;
+        Vector3 stiffZ = fan.Axle.Z * stiffSide - fan.Down.Z * stiffC - fan.Forward.Z * stiffS;
 
         // Per slice y and rS are fixed, so the shear's forces, torques and slips follow from these sums.
         // The side push acts at y axle + r dir along the axle: its torque is r (dir x axle) = -r tangent per unit.

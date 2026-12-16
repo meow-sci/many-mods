@@ -37,11 +37,15 @@ public sealed class RutField
     /// feels no step. The cell holding <paramref name="skip"/> (where the reader's own tread leaves the soil) counts as
     /// unpressed, so a wheel never reads what it pressed itself.
     /// </summary>
-    public float Blended(Vector2 point, Vector2 skip)
+    public float Blended(Vector2 point, Vector2 skip) => Blended(point, skip, out _);
+
+    /// <summary><see cref="Blended(Vector2, Vector2)"/>, and whether both points fall into the same cell (<see cref="SameCell"/>).</summary>
+    internal float Blended(Vector2 point, Vector2 skip, out bool sameCell)
     {
         long skipKey = CellKey(skip);
         float fx = point.X / CellSize, fy = point.Y / CellSize;
         int x = (int)MathF.Floor(fx), y = (int)MathF.Floor(fy);
+        sameCell = (((long)x << 32) | (uint)y) == skipKey;
         Weights(fx - x, out int nx, out float wx);
         Weights(fy - y, out int ny, out float wy);
         float value = (1 - wx) * (1 - wy) * Read(x, y, skipKey);

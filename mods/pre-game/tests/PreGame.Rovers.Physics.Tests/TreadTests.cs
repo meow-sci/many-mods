@@ -363,10 +363,19 @@ internal static class TreadTests
     /// <summary>
     /// A free wheel (175 kg, hub free in three directions, free spin) for 20 s on every soil, out of an 80 mm pit and on
     /// flat ground, coasting four ways, diagonally, dropped 0.1 m while sliding, steered +-25 degrees at 1 Hz, driven by
-    /// a torque of 0.6 W R alternating at 1 Hz, and locked. Its energy (kinetic, spin, potential, the soil's elastic
-    /// energy under the hub, and the shear the soil holds, less the work of the drive) never rises more than 0.5 J above
-    /// its lowest so far; a state step at a fixed place creates less than 0.05 J and never moves the vertical force by
-    /// more than 2 % of the load.
+    /// a torque of 0.6 W R alternating at 1 Hz, and locked. Its energy E: kinetic, spin, potential, the work the soil's
+    /// pressure gives back lifting the hub, and the shear the soil holds, less the work of the drive.
+    /// <list type="bullet">
+    /// <item>On flat ground E never rises more than 0.5 J above its lowest so far.</item>
+    /// <item>In the pit the trailing side's unloading line follows the deepest point, so the pressure is not quite a
+    /// gradient there (physics.md, Known simplifications): E may bump above its lowest so far by at most 3 J or 3 % of
+    /// the energy the swing exchanges, whichever is smaller. The swing exchanges the variation of kinetic and spin
+    /// energy over the last 4 s (the longest swing period here), counted once each way, so half its total.</item>
+    /// <item>Everywhere the lowest E in each 4 s window is at most 0.1 J above the one before, and E at 20 s is below E at
+    /// the start: a bump the next half swing takes back is allowed, a gain is not.</item>
+    /// <item>A state step at a fixed place creates less than 0.05 J and moves the vertical pressure force by less than 2 %
+    /// of the load.</item>
+    /// </list>
     /// </summary>
     private static void Energy_never_rises()
     {
@@ -388,7 +397,7 @@ internal static class TreadTests
             foreach (var motion in motions)
                 foreach (float depth in new[] { 0.08f, 0f })
                     runs.Add((soil, g, motion, depth));
-        var results = new (float Rise, float Created, float Jump)[runs.Count];
+        var results = new EnergyResult[runs.Count];
         Parallel.For(0, runs.Count, n =>
         {
             var (soil, g, motion, depth) = runs[n];
@@ -397,73 +406,108 @@ internal static class TreadTests
         var found = new List<string>();
         for (int n = 0; n < runs.Count; n++)
         {
-            var (soil, g, motion, depth) = runs[n];
-            var (rise, created, jump) = results[n];
-            found.Add($"{soil.Id} {motion.Name} {depth * 1000:F0} mm: {rise:F2} J, {created:F3} J, {jump:P1}");
+            var (soil, _, motion, depth) = runs[n];
+            var e = results[n];
+            found.Add($"{soil.Id} {motion.Name} {depth * 1000:F0} mm: {e.Rise:F2} J (limit {e.RiseLimit:F2}), " +
+                      $"floor {e.FloorGain:+0.000;-0.000} J, 20 s {e.Change:+0.0;-0.0} J, {e.Created:F3} J, {e.Jump:P1}");
         }
-        Report("rise above the lowest energy so far, energy created by state steps, largest vertical force change by a " +
-               "state step / load, over 20 s: " + string.Join("; ", found));
+        Report("rise above the lowest energy so far (limit), largest rise of the lowest energy from one 4 s window to the " +
+               "next, change over 20 s, energy created by state steps, largest vertical force change by a state step / " +
+               "load: " + string.Join("; ", found));
         for (int n = 0; n < runs.Count; n++)
         {
             var (soil, _, motion, depth) = runs[n];
+            var e = results[n];
             string name = $"{soil.Id} {motion.Name}, pit {depth * 1000:F0} mm";
-            Check.Below($"{name}: energy rise (J)", results[n].Rise, 0.5);
-            Check.Below($"{name}: energy created by state steps (J)", results[n].Created, 0.05);
-            Check.Below($"{name}: vertical force change by a state step / load", results[n].Jump, 0.02);
+            Check.Below($"{name}: energy rise above its lowest so far (J)", e.Rise, e.RiseLimit);
+            Check.Below($"{name}: rise of the lowest energy from one 4 s window to the next (J)", e.FloorGain, 0.1);
+            Check.Below($"{name}: energy change over 20 s (J)", e.Change, 0);
+            Check.Below($"{name}: energy created by state steps (J)", e.Created, 0.05);
+            Check.Below($"{name}: vertical force change by a state step / load", e.Jump, 0.02);
         }
     }
 
-    private static (float Rise, float Created, float Jump) EnergyRun(SoilDef soil, float g, float mass, Motion motion, float depth)
+    private readonly record struct EnergyResult(float Rise, float RiseLimit, float FloorGain, float Change, float Created, float Jump);
+
+    private static EnergyResult EnergyRun(SoilDef soil, float g, float mass, Motion motion, float depth)
     {
-        // 0.125 ms: the explicit steps of this bench, not the soil, would otherwise add up to 1.5 J in a 0.1 m drop on earth.
-        const float dt = 0.000125f;
+        const float dt = 0.000125f, window = 4;
+        const int every = 160, samples = 160_000 / every, perWindow = (int)(window / (every * dt));
         float weight = mass * g;
         var rig = new WheelRig(Lrv, soil, g, weight);
         rig.State = new ShearState { Dig = depth, PitCentre = rig.Ground.MapPoint(rig.Hub) };
         rig.Settle();
         var state = rig.State;
         Vector3 hub = rig.Hub + motion.Lift * WheelRig.Up, v = motion.Velocity;
-        float spin = motion.Spin, t = 0, input = 0;
+        float spin = motion.Spin, t = 0, input = 0, created = 0, jump = 0;
         Vector3 AxleAt(float time)
         {
             float a = motion.Steer(time);
             return new Vector3(0, MathF.Cos(a), -MathF.Sin(a));
         }
-        float Lift(ShearState at)
-        {
-            var axle = AxleAt(t);
-            return Elastic(rig, soil, g, hub, axle, at);
-        }
-        float Energy() => 0.5f * mass * v.LengthSquared() + 0.5f * Lrv.SpinInertia * spin * spin + weight * hub.X
-            + Lift(state) + ShearEnergy(state) - input;
-        float lowest = Energy(), rise = 0, created = 0, jump = 0;
-        for (int i = 1; i <= 160_000; i++)
+        var energy = new float[samples + 1];
+        var kinetic = new float[samples + 1];
+        for (int i = 0; i <= 160_000; i++)
         {
             Vector3 axle = AxleAt(t), omega = -spin * axle;
             var before = state;
             float pressed = Pressing(rig, soil, g, hub, axle, state);
-            TreadContact.Evaluate(Lrv, soil, rig.Table, rig.Ground, null, hub, axle, v, omega, g, dt, ref state, out var r);
+            TreadContact.Evaluate(Lrv, soil, rig.Table, rig.Ground, null, hub, axle, v, omega, g, i == 0 ? 0 : dt, ref state, out var r);
             float change = MathF.Abs(Pressing(rig, soil, g, hub, axle, state) - pressed);
             jump = MathF.Max(jump, change / weight);
-            if (change > 0.002f * weight) created += MathF.Max(0, Lift(state) - Lift(before));
+            if (change > 0.002f * weight)
+                created += MathF.Max(0, Elastic(rig, soil, g, hub, axle, state) - Elastic(rig, soil, g, hub, axle, before));
 
             float drive = motion.Drive(t, weight);
-            v += (r.Force / mass - g * WheelRig.Up) * dt;
-            if (!motion.Locked)
+            Vector3 acceleration = r.Force / mass - g * WheelRig.Up;
+            float spinAcceleration = motion.Locked ? 0 : (drive - Vector3.Dot(r.TorqueAtHub, axle)) / Lrv.SpinInertia;
+            if (i % every == 0)
             {
-                spin += (drive - Vector3.Dot(r.TorqueAtHub, axle)) / Lrv.SpinInertia * dt;
-                input += drive * spin * dt;
+                // The velocities here are half a step old (the bench steps velocity, then position); taken to now, the
+                // bench's own error is second order in the step. (Without, a 0.1 m drop on earth gained 0.5 J.)
+                Vector3 vNow = v + 0.5f * dt * acceleration;
+                float spinNow = spin + 0.5f * dt * spinAcceleration;
+                float moving = 0.5f * mass * vNow.LengthSquared() + 0.5f * Lrv.SpinInertia * spinNow * spinNow;
+                kinetic[i / every] = moving;
+                energy[i / every] = moving + weight * hub.X + Elastic(rig, soil, g, hub, axle, state) + ShearEnergy(state)
+                    - (input + 0.5f * dt * drive * spinNow);
             }
+            v += acceleration * dt;
+            spin += spinAcceleration * dt;
+            input += drive * spin * dt;
             hub += v * dt;
             t += dt;
-            if (i % 160 == 0)
+        }
+
+        float lowest = energy[0], rise = 0, limit = depth > 0 ? 3 : 0.5f;
+        float worstShare = 0;   // rise over its limit
+        for (int k = 0; k <= samples; k++)
+        {
+            lowest = MathF.Min(lowest, energy[k]);
+            float bump = energy[k] - lowest;
+            float allowed = 0.5f;
+            if (depth > 0)
             {
-                float e = Energy();
-                lowest = MathF.Min(lowest, e);
-                rise = MathF.Max(rise, e - lowest);
+                float exchanged = 0;
+                for (int j = Math.Max(1, k - perWindow + 1); j <= k; j++) exchanged += MathF.Abs(kinetic[j] - kinetic[j - 1]);
+                allowed = MathF.Max(0.5f, MathF.Min(3, 0.03f * 0.5f * exchanged));
+            }
+            if (bump / allowed > worstShare)
+            {
+                worstShare = bump / allowed;
+                rise = bump;
+                limit = allowed;
             }
         }
-        return (rise, created, jump);
+        float floorGain = float.NegativeInfinity, floor = float.NaN;
+        for (int start = 0; start + perWindow <= samples + 1; start += perWindow)
+        {
+            float m = float.PositiveInfinity;
+            for (int k = start; k < start + perWindow; k++) m = MathF.Min(m, energy[k]);
+            if (!float.IsNaN(floor)) floorGain = MathF.Max(floorGain, m - floor);
+            floor = m;
+        }
+        return new EnergyResult(rise, limit, floorGain, energy[samples] - energy[0], created, jump);
     }
 
     /// <summary>
@@ -863,9 +907,9 @@ internal static class TreadTests
         {
             Thread.CurrentThread.Priority = priority;
         }
-        // Target 1.2 us per call on AlexPC (physics.md); the gate is the whole rover step in the solver's benchmark, so this
-        // only catches a large slowdown.
-        Report("benchmark TreadContact.Evaluate: " + string.Join(", ", found) + " (target 1.2 us)");
+        // Target 1.0 us per call on an idle AlexPC performance core (physics.md); the gate is the whole rover step in the
+        // solver's benchmark, so this only catches a large slowdown.
+        Report("benchmark TreadContact.Evaluate: " + string.Join(", ", found) + " (target 1.0 us)");
         if (Environment.GetEnvironmentVariable("CI") == "true") return;
         Check.Below("microseconds per call", worst, 2.5);
     }
