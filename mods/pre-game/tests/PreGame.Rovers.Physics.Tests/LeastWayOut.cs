@@ -98,7 +98,7 @@ internal sealed class LeastWayOut
         foreach (var n in _wide) least = Math.Min(least, Depth(n));
         _fixed = _wide.FindAll(n => Depth(n) <= least + 2 * travel + 1e-6);
         _follow = true;
-        _ridgeT[0] = _ridgeT[1] = double.NaN;
+        Array.Fill(_ridgeT, double.NaN);
     }
 
     /// <summary>The true least depth at this hub (positive: overlapping) and its direction.</summary>
@@ -171,6 +171,15 @@ internal sealed class LeastWayOut
             (rn, rd) = Ridge(_ey, 1);
             if (rd < best) { best = rd; bestN = rn; }
         }
+        // And square to a box's or a triangle's edges: there two corners stand equally high, and a rim sweeping over
+        // the edge puts the least on that ridge, which the search on the sphere stalls against.
+        if (_kind is ShapeKind.Box or ShapeKind.Triangle)
+            for (int e = 0; e < 3; e++)
+            {
+                var edge = _kind == ShapeKind.Box ? (e == 0 ? _ex : e == 1 ? _ey : _ez) : Sub(_vertices[(e + 1) % 3], _vertices[e]);
+                (rn, rd) = Ridge(edge, 2 + e);
+                if (rd < best) { best = rd; bestN = rn; }
+            }
         return (best, new Vector3((float)bestN.Item1, (float)bestN.Item2, (float)bestN.Item3));
     }
 
@@ -179,7 +188,7 @@ internal sealed class LeastWayOut
     /// rim, a capsule's or cylinder's side) sweeps along a straight one, the least lies on such a ridge, which a search
     /// over the sphere cannot follow. Dense in angle, then a shrinking search along the circle.
     /// </summary>
-    private readonly double[] _ridgeT = [double.NaN, double.NaN];
+    private readonly double[] _ridgeT = [double.NaN, double.NaN, double.NaN, double.NaN, double.NaN];
 
     private ((double, double, double), double) Ridge((double X, double Y, double Z) axis, int which)
     {
