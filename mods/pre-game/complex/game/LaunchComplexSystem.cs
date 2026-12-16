@@ -1,0 +1,176 @@
+using System;
+using System.IO;
+using KSA;
+using MeowSci.PreGame.Complex.Core;
+using MeowSci.PreGame.Contracts;
+
+namespace MeowSci.PreGame.Complex;
+
+/// <summary>
+/// The launch complex system (docs/systems/launch-complex.md). Reads the layout and, when there is one, the scene;
+/// finds its site on Earth by the LC-1 landmark when a world is loaded; offers <see cref="ILaunchComplexService"/>.
+/// Without a scene, a landmark or Earth it idles: nothing drawn, nothing patched, nothing logged per frame.
+/// Drawing, collision, the platform and the rest join it in later steps, each undone by <see cref="Stop"/>.
+/// </summary>
+public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace clock, Action<string> log, string? contentFolder = null) : ISystem
+{
+    public const string EarthId = "Earth";
+    public const string PadLandmark = "Meow Space Center LC-1";
+    public const string VabLandmark = "Meow Space Center VAB";
+    private const string LandmarkPrefix = "Meow Space Center";
+
+    private ComplexService? _service;
+    private CelestialSystem? _siteSystem;
+    private SiteFrame? _site;
+    private string _siteReason = "no world loaded";
+
+    public string Id => "launch-complex";
+
+    public string Title => "Launch complex";
+
+    public SystemState State { get; private set; } = SystemState.Stopped;
+
+    public string? Problem { get; private set; }
+
+    /// <summary>The running system, for the harness commands; null while stopped.</summary>
+    internal static LaunchComplexSystem? Current { get; private set; }
+
+    internal IClockPace Clock => clock;
+
+    internal IContractRegistry Contracts => contracts;
+
+    internal SiteLayout? Layout { get; private set; }
+
+    internal RailPath? Rail { get; private set; }
+
+    internal PlatformRun? Run { get; private set; }
+
+    internal ParkingBays? Bays { get; private set; }
+
+    /// <summary>The site's models and places; null without scene.json, and then nothing is drawn.</summary>
+    internal SceneFile? Scene { get; private set; }
+
+    /// <summary>Why there is no scene, or null.</summary>
+    internal string? SceneProblem { get; private set; }
+
+    internal ZoneCuller? Culler { get; private set; }
+
+    internal string ContentFolder { get; } = contentFolder
+        ?? Path.Combine(Path.GetDirectoryName(typeof(LaunchComplexSystem).Assembly.Location) ?? ".", "Content");
+
+    /// <summary>Landmarks of ours, which are no stock pads.</summary>
+    internal static bool IsOurs(string key) => key.StartsWith(LandmarkPrefix, StringComparison.Ordinal);
+
+    public void Start()
+    {
+        Problem = null;
+        try
+        {
+            string layoutPath = Path.Combine(ContentFolder, "layout.json");
+            if (!File.Exists(layoutPath)) throw new FileNotFoundException("the launch complex layout is missing: " + layoutPath);
+            Layout = SiteLayout.Load(File.ReadAllText(layoutPath));
+            Rail = new RailPath(Layout);
+            Run = new PlatformRun(Rail.Length, Layout.Platform.Speed, Layout.Platform.Acceleration);
+            Bays = new ParkingBays(Layout);
+        }
+        catch (Exception ex)
+        {
+            Problem = "Launch complex switched off: " + ex.Message;
+            State = SystemState.Unavailable;
+            throw;
+        }
+
+        LoadScene();
+        _service = new ComplexService(this);
+        contracts.Offer<ILaunchComplexService>(_service);
+        Current = this;
+        State = SystemState.Running;
+        log($"launch-complex: rail {Rail.Length:F1} m, {(Scene == null ? SceneProblem : $"{Scene.Pieces.Count} pieces, {Scene.Places.Count} places")}");
+    }
+
+    public void Stop()
+    {
+        if (_service != null)
+        {
+            contracts.Withdraw<ILaunchComplexService>(_service);
+            _service = null;
+        }
+        if (ReferenceEquals(Current, this)) Current = null;
+        _site = null;
+        _siteSystem = null;
+        // A failed start stays Unavailable so the player sees why; only a running system goes back to Stopped.
+        if (State == SystemState.Running)
+        {
+            State = SystemState.Stopped;
+            log("launch-complex: stopped");
+        }
+    }
+
+    /// <summary>
+    /// The site on the loaded world: Earth and our LC-1 landmark. Looked up again only when another world is loaded;
+    /// a missing piece is logged once per world, never per frame.
+    /// </summary>
+    internal bool TryGetSite(out SiteFrame site)
+    {
+        var system = Universe.CurrentSystem;
+        if (!ReferenceEquals(system, _siteSystem))
+        {
+            _siteSystem = system;
+            _site = null;
+            string before = _siteReason;
+            _siteReason = FindSite(system, out _site);
+            SiteObstacle = "No launch complex here: " + _siteReason;
+            if (_site != null) log($"launch-complex: site at {_site.Latitude:F5}, {_site.Longitude:F5}, paths {_site.OriginHeight:F2} m over the mean radius");
+            else if (_siteReason != before) log($"launch-complex: idle, {_siteReason}");
+        }
+        site = _site!;
+        return _site != null;
+    }
+
+    /// <summary>One line for the player while there is no site.</summary>
+    internal string SiteObstacle { get; private set; } = "No launch complex here: no world loaded";
+
+    /// <summary>Why there is no site, or null when there is one.</summary>
+    internal string? SiteReason => _site == null ? _siteReason : null;
+
+    private string FindSite(CelestialSystem? system, out SiteFrame? site)
+    {
+        site = null;
+        if (system == null) return "no world loaded";
+        if (system.Get(EarthId) is not Celestial earth) return "no Earth in this solar system";
+        if (earth.GetLocation(PadLandmark) is not { } landmark) return $"no landmark \"{PadLandmark}\" on Earth";
+        try
+        {
+            site = SiteFrame.AtLandmark(earth, landmark, Layout!.TerrainZ);
+            return "";
+        }
+        catch (Exception ex)
+        {
+            return "the site could not be placed: " + ex.Message;
+        }
+    }
+
+    private void LoadScene()
+    {
+        Scene = null;
+        Culler = null;
+        string path = Path.Combine(ContentFolder, "scene.json");
+        if (!File.Exists(path))
+        {
+            SceneProblem = "no scene.json: nothing to draw";
+            return;
+        }
+        try
+        {
+            Scene = SceneFile.Load(File.ReadAllText(path));
+            Culler = new ZoneCuller(Scene);
+            SceneProblem = null;
+        }
+        catch (Exception ex)
+        {
+            // A bad scene costs the drawing, not the system: the layout, the platform and the contract still work.
+            SceneProblem = ex.Message;
+            log("launch-complex: " + ex.Message);
+        }
+    }
+}

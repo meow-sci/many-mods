@@ -30,6 +30,29 @@ and collision is ours and can be switched off.
 `SiteFrame` gives site to Ccf, Cce, Ecl and Ego, and back. Place, height and slope are chosen with the `complex.survey` bridge
 command: flat within 2 m over 350 m before the decal, on grass, at least 3 km from a stock pad, over 3 m above the sea.
 
+## The site (surveyed in build 2026.12.7.6067)
+
+**LC-1, the site origin: 28.67429 N, 80.72030 W** (longitude -80.72030). Terrain there 79.88 m over Earth's mean radius
+(KSA's Florida lies some 70 to 130 m up; the sea is below 0). The flat disc, 350 m around `flatten.centre` (-170, -95) from the
+pad, at 28.673436 N, 80.722043 W:
+
+| Measure (5 m samples, 15 373 of them) | Value |
+|---|---|
+| lowest, highest, mean | 79.33, 81.18, 80.10 m |
+| range | 1.85 m (rule: 2 m) |
+| best-fit plane | 0.063 degrees, 1.1 m per km, falling toward bearing 125 |
+| off the plane | 0.35 m rms, 1.25 m at worst: gentle bumps of the game's hills modifier |
+| decal disc (520 m, 50 m samples) | range 4.04 m, 0.074 degrees |
+| biome | Grass at every sample; the ground cover is pine forest (clutter), which the site must clear |
+| sea | 12.3 km to the north-east (bearing 56) |
+| nearest stock pad | CCSFS LC-39A, 13.5 km |
+
+Chosen by `complex.survey` over 28.4 to 28.75 N, 80.75 to 80.5 W: a 25 m height grid (1604 x 1024), candidate pads every 100 m
+(95 550), of which 4 met the rule. This one has the smallest range at 5 m sampling. **Second: 28.74444 N, 80.70289 W**: range
+1.94 m (5 m samples), 0.043 degrees, decal range 4.09 m, Grass, sea 6.5 km, LC-39A 17.9 km. Third: 28.61674 N, 80.73362 W, range
+1.99 m. All are knife-edge: a candidate 100 m away already exceeds 2 m, so do not move the site without surveying again.
+Pictures: shot list `complex-survey`. The landmark's `SurfaceHeight` and the decal's height come from these numbers (Task 3).
+
 Asset axes of static objects: +X up, +Y east, +Z north; site (x, y, z) is asset (z, x, y).
 
 **Trap**: `GroundClutterPlacementData.PopulateLaunchPadExclusionZones` throws from the seventh location after six pads on, when ground

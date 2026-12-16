@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/complex/">
     <Project Path="complex/core/PreGame.Complex.Core.csproj" />
+    <Project Path="complex/game/PreGame.Complex.csproj" />
   </Folder>
   <Folder Name="/contracts/">
     <Project Path="contracts/PreGame.Contracts.csproj" />

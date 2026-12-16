@@ -40,6 +40,7 @@
   </Folder>
   <Folder Name="/pre-game/complex/">
     <Project Path="mods/pre-game/complex/core/PreGame.Complex.Core.csproj" />
+    <Project Path="mods/pre-game/complex/game/PreGame.Complex.csproj" />
   </Folder>
   <Folder Name="/pre-game/rovers/">
     <Project Path="mods/pre-game/rovers/game/PreGame.Rovers.csproj" />

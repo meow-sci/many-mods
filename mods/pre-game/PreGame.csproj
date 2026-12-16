@@ -25,6 +25,7 @@
     <!-- Each system's assemblies and the contracts ship beside this one (owned ProjectReferences, docs/overview.md). -->
     <ProjectReference Include="contracts/PreGame.Contracts.csproj" />
     <ProjectReference Include="rovers/game/PreGame.Rovers.csproj" />
+    <ProjectReference Include="complex/game/PreGame.Complex.csproj" />
     <HostAssembly Include="KSA" />
   </ItemGroup>
   <ItemGroup>
@@ -33,5 +34,8 @@
     <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
     <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
     <ModContent Include="rovers/game/Content/rover-parts.json" ModPath="Content/rover-parts.json" />
+    <!-- The launch complex's sizes, and its scene once the art export has written one (the system idles without it). -->
+    <ModContent Include="complex/game/Content/layout.json" ModPath="Content/layout.json" />
+    <ModContent Include="complex/game/Content/scene.json" ModPath="Content/scene.json" Condition="Exists('complex/game/Content/scene.json')" />
   </ItemGroup>
 </Project>

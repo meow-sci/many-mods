@@ -76,6 +76,15 @@ Paths in *Mod code* are relative to `mods/pre-game/`; *Look in* is under `ksa-ga
 | `assets/PreGameRovers.xml` (chassis) | Core's `FaceSnapTarget` editor tag | content-id | `Content/Core/CoreEditorTagsGameData.xml` (`FaceSnapTarget`) | nothing sits on a chassis face | medium |
 | `tests/game/make-part-vehicles.py`, `tests/game/vehicles/pg-on-*` | `CoreFuelTankA_Prefab_LF1W1HA`, `CoreStructuralA_Prefab_PanelAA`, `CoreStructuralA_Prefab_StrutCubeHalfW1HalfHA` (ids, sub-parts, connector order and places); the saved-vehicle format (`RootPartRef`, `PartRef`, `SubPartRef`, `PartConnectorRef Index`); tests only | content-id, save-format | `Content/Core/CoreFuelTankAAssets.xml`, `CoreStructuralAAssets.xml`, `decomp/KSA/VehicleSaveData.cs` | the `parts` scenario loses parts | low |
 
+## Launch complex: site and terrain
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `complex/game/LaunchComplexSystem.cs` | `Universe.CurrentSystem`, `CelestialSystem.Get("Earth")`, `Celestial.GetLocation("Meow Space Center LC-1")` (our landmark, Task 3); looked up again only when `CurrentSystem` changes | typed-call, content-id | `decomp/KSA/Universe.cs`, `CelestialSystem.cs`, `Celestial.cs`, `CelestialTemplate.cs` | compile; the system idles with "no landmark" | low |
+| `complex/game/SiteFrame.cs` | `LocationReference.GetAxesCcf` (up, east, north of a landmark), `Latitude/Longitude.ToDegrees()`, `Celestial.GetDirCcfFromLatLon` (degrees), `GetTerrainHeightFromDirCcf(dir, accurate: true)` (metres over `MeanRadius`, decals included), `GetCcf2Cce`/`GetCce2Ccf`, `GetPositionEcl`, `Camera.GetPositionEgo(body)`; static objects drawn with rows (up, east, north, position), so asset +X up, +Y east, +Z north | typed-call, frame | `decomp/KSA/LocationReference.cs`, `Celestial.cs`, `CelestialTerrain.cs` | compile; site drawn turned or at the wrong height if the axes or the height's meaning change | medium |
+| `complex/game/SiteSurvey.cs` (harness tool) | `CelestialTerrain.FindDominantBiome(dirCcf)` (`BiomeReference.Key`: Earth has Beach, Desert, Snow, AlpineMountains, Grass, GrassMountains, DesertMountains), `BodyTemplate.Locations` (`LandmarkReference.IsLaunchPad`, `ForwardCcf`), `MeanRadius` | typed-call, content-id | `decomp/KSA/CelestialTerrain.cs`, `LandmarkReference.cs`, `Content/Core/Astronomicals.xml` | compile; survey reports "none" for the biome | low |
+| `complex/game/AgentCommands.cs` | harness `[AgentCommand]` `complex.state`, `complex.survey`; the system assembly loads after the bridge's first scan, so `bridge.rescan` once before calling them | harness | `harness/docs/BRIDGE.md` | unknown_method until rescanned | low |
+
 ## Game windows and menus, profiler, lifecycle
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
@@ -100,5 +109,6 @@ root part, connector, editor category, thumbnail, part XML. Files: `Universe.cs`
 
 # Upgrade history
 
+* **2026.12.7.6067**: launch complex system (site frame, survey) added and run in the game (`complex.state`, `complex.survey`, shot list `complex-survey`).
 * **2026.12.7.6067**: written for this build; `smoke` run in game. Rover parts added and checked in the game (`parts`
   scenario and shot list, editor by hand).

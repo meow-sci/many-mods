@@ -1,5 +1,6 @@
 using System;
 using HarmonyLib;
+using MeowSci.PreGame.Complex;
 using MeowSci.PreGame.Contracts;
 using MeowSci.PreGame.Rovers;
 using StarMap.API;
@@ -49,7 +50,7 @@ public sealed class Mod
                 Log($"clock pace not installed, the clock runs free: {ex.Message}");
             }
 
-            Host = new SystemHost([new RoverSystem(contracts, pace, Log)], Log);
+            Host = new SystemHost([new RoverSystem(contracts, pace, Log), new LaunchComplexSystem(contracts, pace, Log)], Log);
             Host.StartAll();
         }
         catch (Exception ex)
