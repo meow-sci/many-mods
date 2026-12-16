@@ -17,10 +17,11 @@
     "Hauler": "pass",
     "Moon Buggy": "rolled",
     "Dune Runner": "pass",
-    "Tank Crawler": "pass",
+    "Tank Crawler": "rolled",
     "Plank": "pass"
   },
   "why": {
-    "Moon Buggy": "Flat out at 12 m/s over a sharp crest its front wheels drop away while the rear ones are still pushed up the 18 degree face; it leaves pitching nose down at about 75 deg/s and on the Moon flies over a second and a half, enough to turn past 75 degrees. The six-wheel and heavier rovers leave flatter."
+    "Moon Buggy": "Flat out at 12 m/s over a sharp crest its front wheels drop away while the rear ones are still pushed up the 18 degree face; it leaves pitching nose down at about 75 deg/s and on the Moon flies over a second and a half, enough to turn past 75 degrees. The six-wheel and heavier rovers leave flatter.",
+    "Tank Crawler": "As the Moon Buggy: short and light (a 1 m tank, 97 kg), it leaves the crest pitching nose down at about 60 deg/s and turns past 75 degrees before it lands, the same at steps of 1/60, 1/120 and 1/240 s. With a 2 m body it just passes."
   }
 }
