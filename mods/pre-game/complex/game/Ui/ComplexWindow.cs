@@ -10,8 +10,8 @@ namespace MeowSci.PreGame.Complex.Ui;
 
 /// <summary>
 /// The launch complex's window (Mods > Launch Complex), in the console look of every meow sci window: the places a
-/// kitten can visit, each with a Visit button (<see cref="KittenVisits"/>), the platform's place and the system's
-/// switches. Drawn after the game's interface each frame while open; the harness opens it with <c>complex.window</c>.
+/// kitten can visit, each with a Visit button (<see cref="KittenVisits"/>), the platform (roll, the vehicle editor), the
+/// dish, and the system's switches. Drawn after the game's interface each frame while open; the harness opens it with <c>complex.window</c>.
 /// </summary>
 internal static class ComplexWindow
 {
@@ -58,7 +58,7 @@ internal static class ComplexWindow
     {
         if (!_open || LaunchComplexSystem.Current is not { } system) return;
         bool open = true;
-        var (size, condition) = Fit.Next(ConsoleUi.InitialSize(30, 26));
+        var (size, condition) = Fit.Next(ConsoleUi.InitialSize(30, 40));
         if (!ConsoleStyle.BeginWindow("pre-game-complex", "LAUNCH COMPLEX", Signature, ref open, size,
                 ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse, condition))
         {
@@ -81,7 +81,8 @@ internal static class ComplexWindow
                 ConsoleStyle.EndBody();
             }
             ConsoleStyle.BeginFooter();
-            if (_message != null) ConsoleStyle.FooterStatus(_message, pending: _messageIsError);
+            if (ComplexPanels.Message != null) ConsoleStyle.FooterStatus(ComplexPanels.Message, pending: ComplexPanels.MessageIsError);
+            else if (_message != null) ConsoleStyle.FooterStatus(_message, pending: _messageIsError);
             ConsoleStyle.EndFooter();
         }
         finally
@@ -109,8 +110,17 @@ internal static class ComplexWindow
                 }
         }
 
-        ConsoleUi.Section("Site");
-        ConsoleUi.Readout("Platform", system.PlatformAtPad ? "on the pad (LC-1)" : "in the VAB");
+        ConsoleUi.Section("Platform");
+        if (site)
+        {
+            ComplexPanels.Platform(system);
+            ComplexPanels.Editor(system);
+        }
+
+        ConsoleUi.Section("Dish");
+        if (site) ComplexPanels.Dish(system);
+
+        ConsoleUi.Section("Options");
         ConsoleUi.CheckboxRow("Solid", "complex-collide", ref ComplexOptions.Collide,
             "The buildings, pad and paths can be stood on. Off, everything falls through them.");
         if (ConsoleUi.LastReleased && !ComplexOptions.Collide) SiteColliders.Withdraw();

@@ -56,6 +56,17 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
 
     internal ParkingBays? Bays { get; private set; }
 
+    /// <summary>The ground station's dish.</summary>
+    internal DishControl Dish { get; } = new();
+
+    /// <summary>The contract offered to missions, for the platform's events; null while stopped.</summary>
+    internal ComplexService? Service => _service;
+
+    /// <summary>Why the platform cannot roll, the launch locations or the editor visit are off, when a patch failed; null otherwise.</summary>
+    internal string? PlatformProblem { get; private set; }
+
+    internal string? LaunchProblem { get; private set; }
+
     /// <summary>The site's models and places; null without scene.json, and then nothing is drawn.</summary>
     internal SceneFile? Scene { get; private set; }
 
@@ -114,6 +125,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         LoadScene();
         StartDrawing();
         StartPhysics();
+        StartPlatform();
         _service = new ComplexService(this);
         contracts.Offer<ILaunchComplexService>(_service);
         Current = this;
@@ -126,6 +138,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         SiteRenderer.Current = null;
         SiteCamera.Release();
         SiteColliders.Withdraw();
+        Platform.PlatformCarrier.Reset();
         _harmony?.UnpatchAll(HarmonyId);
         _harmony = null;
         if (_service != null)
@@ -224,7 +237,9 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
     /// <summary>The window, when open and the system runs; called after the game's interface every frame.</summary>
     public static void DrawWindow()
     {
-        if (Current is { State: SystemState.Running }) Ui.ComplexWindow.Draw();
+        if (Current is not { State: SystemState.Running } system) return;
+        Ui.SiteMenus.Draw(system);
+        Ui.ComplexWindow.Draw();
     }
 
     /// <summary>Why kittens do not stand on vehicles, when that patch failed; null otherwise.</summary>
@@ -261,7 +276,41 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         }
     }
 
-    /// <summary>The platform's place while it does not move (Task 7 makes it roll): in the VAB (rail distance 0) or on the pad.</summary>
+    /// <summary>
+    /// The platform, the launch locations and the editor visit, each alone: one whose patch fails is off with a line in
+    /// the window and the log (integration.md, "Failure"); the site still stands.
+    /// </summary>
+    private void StartPlatform()
+    {
+        if (Scene != null)
+            foreach (var piece in Scene.Pieces)
+                if (piece.Moves == "dish-bowl")
+                {
+                    Dish.BowlPivot = new Brutal.Numerics.double3(piece.Pivot.X, piece.Pivot.Y, piece.Pivot.Z);
+                    break;
+                }
+        try
+        {
+            Platform.PlatformCarrier.Install(_harmony!);
+        }
+        catch (Exception ex)
+        {
+            PlatformProblem = "the platform cannot roll: " + ex.Message;
+            log("launch-complex: " + PlatformProblem);
+        }
+        try
+        {
+            Launch.LaunchLocations.Install(_harmony!);
+            Launch.EditorVisit.Install(_harmony!);
+        }
+        catch (Exception ex)
+        {
+            LaunchProblem = "launching at the complex is not looked after: " + ex.Message;
+            log("launch-complex: " + LaunchProblem);
+        }
+    }
+
+    /// <summary>The platform at the pad (rail distance at its end).</summary>
     internal bool PlatformAtPad => Run != null && Rail != null && Run.Distance >= Rail.Length;
 
     private void LoadScene()

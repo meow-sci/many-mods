@@ -245,7 +245,7 @@ it gives each body only the nearest pad's within 300 m.
   against 0.05 ms without, 0.044 against 0.038 on the plaza, 0.03 against 0.05 at the pad; the sync 0.001 ms. Rockets stand on the LC-1
   deck and on the platform in the VAB at the same height; a kitten stays on Mission Control's floor and the VAB gallery through save,
   load and 1000x warp (it goes on rails `Landed`). With the platform in the VAB a rocket launched at LC-1 falls into the open bay, and with
-  it at the pad one launched at the VAB drops 7.4 m to the floor: until Task 7 the platform's place is a setting (`complex.platform`).
+  it at the pad one launched at the VAB drops 7.4 m to the floor; since Task 8 a launch at either landmark first puts the platform there (Launch and editor).
 * `complex.ray` casts a ray down through the simulations and names every hit (ours, the game's ground, a body); `complex.physics` gives
   the counts and, with `measure`, the time of the contact passes.
 
@@ -274,27 +274,58 @@ give the same end, so it works under time compression.
 * The craft on the platform: the vehicle whose lowest point is within 1 m of the deck and centre within the deck's outline, heaviest first;
   its connected debris does not count. Engines running or thrust: no start, and a moving platform brakes.
 
-**State after Task 6 (2026-12-16), for Task 7.** Until the platform rolls, its place is a setting (`complex.platform {at: vab|pad}`,
-refused while something stands on it), read by drawing and colliders alike. With it at the VAB a rocket launched at LC-1 falls into
-the open bay; with it at the pad one launched at the VAB drops 7.4 m to the floor. The platform's colliders go through
-`MovingPose` (core, tested), but `SiteColliders` re-poses them by publishing a new immutable set, which allocates: rolling needs a
-pose updated every frame without allocation, applied in the `DetectCollisions`/`Simulate` prefixes (Collision). Riders are not yet
-carried. Never patch the small contact callbacks (Collision: they get inlined).
+**As built (Task 7, `Platform/PlatformCarrier.cs`, 2026-12-16).** One prefix on `Vehicle.PrepareWorker` (virtual and large, so never
+inlined; the call made for each vehicle on the main thread before its worker copy is taken, when no physics worker runs):
+
+* The first call of a simulation step advances `PlatformRun` by `SimStep.DeltaTime` (any length), checks engines and the rail ahead, and
+  moves the platform's colliders in place (`SiteColliders.MovePlatform`: the set stays published, only the platform's poses are rewritten
+  and a stamp bumped; each simulation's contact pass re-poses those statics, no allocation). Drawing, colliders and riders use the same
+  rail distance, the end of the step.
+* The craft is chosen when a roll is asked for: not a kitten, centre within the deck's outline, centre of mass no higher over the deck
+  than its bounding radius plus 1 m (the stand-in for "lowest point within 1 m"), the heaviest. Its centre of mass in the platform's axes and
+  its attitude are taken at the first step of the roll; every step after, `UpdateFromSurface(..., Situation.Landed)` puts it there for the
+  platform's pose at the end of the step, turned by the platform's change of heading. So it cannot drift: measured 0.0000 m and 0.000
+  degrees off its place at the pad after 341 m at 1x and 1000x (`complex-rollout`).
+* Everything else over the deck (outline plus 0.4 m, from 1.5 m under it to 130 m over it) is carried by the deck's step: its position (and,
+  on rails, its attitude) is moved with `MovingPose.Carry`. A kitten walks about the rolling deck by its own legs (feet at 8.00 throughout).
+* Refused, with one line for the player: engines running (`Vehicle.ComputeLiveThrust` above 0), a craft wider or taller than the VAB's door
+  allows (`vab.craftMaxWidth`, `craftMaxHeight`, judged from its bounding box), a vehicle under deck height in the outline swept between
+  here and the target. Rolling, the rail is watched every step for the braking distance plus 3 m: a vehicle there stops it (measured:
+  stopped with its edge 8 m short of a kitten put 50 m from the pad). Engines lit while it rolls: the craft is let go and it brakes.
+* The craft lost (destroyed, recovered) while it rolls: it rolls on empty. A craft more than its radius plus 5 m over the deck has lifted off.
+  Each raises the contract's events.
+* A launch or `complex.platform {at}` that puts the platform somewhere at once is a jump: nothing rides it.
+* Drawn at `PlatformCarrier.DrawnDistance`: under the held craft as the game draws it (Sled's projection); measured equal to the
+  run's distance, so what is drawn this frame is the state at the end of the step.
 
 # Launch and editor
 
-* A vehicle created at the VAB landmark: the platform must be in the VAB, so an empty platform is put there at once, before the first contact step. Same for LC-1.
-* Occupied: a prefix on `LaunchCheck.Run` asks first (design page) when the chosen location is ours.
-* From a kitten: `Program.Editor = new VehicleEditor(Program.ControlledVehicle, newVehicle: true)` as the game's menu does, with our location
-  chosen. After `VehicleEditor.Dispose` control and camera go back to the kitten if it opened the session and still lives. Closed without a launch: the same.
+As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
+
+* `Vehicle.GetInitialKinematicStateForLocation` (called by the launch menu, the editor's launch and the harness's `vehicle.spawn`),
+  prefix: at our VAB or LC-1 landmark (latitude and longitude equal to 1e-7 degrees) the platform is put there at once, empty, before the
+  craft is made; a craft still on it then (the question was not asked: a launch by another way) is recovered with a line in the log. Also
+  when the platform rolls at that moment.
+* `LaunchCheck.Run(PartTree, Action, LaunchFixes)` (the three-argument one; the two-argument one is a one-line forward that the JIT may
+  copy into its caller), prefix: when the location chosen in the open editor (`VehicleEditor._selectedLocation`) or the launch menu
+  (`VehicleLaunchMenu._selectedLocation`) is ours and a craft stands on the platform, the game's own confirm popup asks "PLATFORM OCCUPIED";
+  confirmed, that craft is recovered through `InputEvents.VehicleDestroyBuffer` and the game's launch check runs three frames later (the
+  recovery is done at the start of the next frame, so the two never overlap); cancelled, nothing happens.
+* From a kitten (window or design station): `VehicleEditor.StartingLocation` set to our VAB landmark for the constructor only,
+  `Program.Editor = new VehicleEditor(kitten, newVehicle: true)`, `ControlledVehicle = null`, `EditorFlag = true`, as the game's menu does.
+  A postfix on `VehicleEditor.Dispose` (every way out ends there) gives control and both cameras back to that kitten if it still lives, and
+  remembers the launched craft for the window's Switch button. Only sessions we opened are touched.
 * Both locations are offered only on Earth, by the game's own lists.
+* Not yet (Task 8b): the editor's own room is still the game's; the craft is not drawn behind the VAB's glass while the editor is open.
 
 # Pointing and menus
 
-Right click without a drag: a ray from the camera in the site frame against named boxes and cylinders (`Interactables`: dish, platform, design station,
-rail console, parked carts), nearest first, stopped by the collider shapes. Runs after the game's own part picking found nothing, not over windows. Opens a small
-console-style menu at the pointer. Kittens within 3 m of one get a one-line hint with a key (the player's binding of the game's `Board`
-action only where no seat is in reach; otherwise F).
+Right click without a drag (6 pixels), not over a window and not on something the game picks (`CursorTarget.Current` other than a
+celestial): `Camera.ScreenToEgoRay` from the pointer, into the site frame, against scene.json's `interactables` (`SiteRay.Nearest`;
+the platform's box rides the platform), within 400 m. Not yet stopped by the buildings' collider shapes (they are convex hulls in the
+physics, not boxes in the core). A hit opens a small console-style menu at the pointer (`Ui/SiteMenus.cs`): platform and rail console roll
+it, the design station opens the editor, the dish has its sliders, carts and test stands say what is to come. A kitten within 3 m of one
+sees a one-line hint at the bottom of the screen; F opens the same menu (the game's `Board` binding near seats is for Task 11).
 
 **Visiting** (`Launch/KittenVisits.cs`): the window's Visit list puts one kitten at each place of `scene.json`, upright, facing the place's
 yaw, controlled and followed by the camera. The kitten is the controlled EVA kitten at the site, else the last visitor, else any EVA kitten
@@ -302,12 +333,16 @@ at the site; only when there is none does a free roster kitten (not aboard, not 
 the game's EVA door makes one. A later visit moves it (`Vehicle.Teleport`), never makes a second; a kitten flying elsewhere is never taken.
 No free kitten: one line saying so.
 
-Window: `shared/ConsoleUi`, signature `MSC-LCX`, sections Visit, Platform, Dish, Options (shadows, lights, props, editor backdrop). Mods menu entry.
+Window: `shared/ConsoleUi`, signature `MSC-LCX`, sections Visit, Platform (state, roll to pad or VAB, stop, the vehicle editor, switch to the launched craft), Dish (azimuth and zenith sliders, Stow, Track), Options (solid, kittens on craft). Mods menu entry.
 
 # Dish
 
-Meshes of *The Dish* are copied into this mod (our own work; mods stay independent), tower, turret, and tipping part as three pieces; their matrices come
-from `DishMotion` (core): azimuth short way round, zenith 0 to 60, eased speed. Colliders only for the tower.
+Meshes of *The Dish* are copied into this mod (our own work; mods stay independent), tower, turret, and tipping part as pieces with
+`moves` `dish-turret` and `dish-bowl`; `DishControl` turns them about their pivots from `DishMotion` (core): azimuth the short way round,
+zenith 0 to 60, eased speed. At rest it points at the zenith with the turret facing north; the turret turns by -azimuth about up, the bowl
+first tips north by the zenith angle (about east), then turns with the turret. Stepped with the simulation (from the platform's step), so
+a jump of time compression ends where the dish would be and it stays there. Stow: zenith 0. Track: the controlled vehicle from the bowl's
+pivot, zenith held at 60. Colliders only for the tower.
 
 # Carts
 
@@ -350,3 +385,6 @@ The platform, the dish and the buildings are fixtures of the site, not parts: th
 | collision patches, or the ground clutter list's field | system unavailable: a complex one falls through is worse than none |
 | shader, shadows, lights, backdrop, kittens on vehicles | that feature off, a line in the window |
 | a drawn or stepped piece throws | counted, the feature goes off after three, the game carries on |
+| platform patch (`Vehicle.PrepareWorker`) | the platform does not roll (a line in the window); it still stands and is put at a launch's landmark |
+| a step of the platform throws | counted (`complex.platform` `failures`), the craft let go for that step, the game carries on |
+| launch location or editor patches | launching at our landmarks works as the game's own, without the question, the platform's move or the kitten's return; a line in the window |
