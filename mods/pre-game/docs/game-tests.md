@@ -112,6 +112,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `planets` | Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth |
 | `perf` | Task 11: frame times over 600 uncapped frames with no rover and with five rovers driving, step and solver time per rover, managed allocations; frame caps and vsync logged |
 | `warp` | Task 11: an orbiting craft at 100 000x with a parked rover on the Moon runs as fast as without it |
+| `parking` | The parking fix: a Hauler goes on rails within 1.5 s of standing still (`rover.trace` `standToRails`) on the Moon, Mars and Earth, flat and on a slope; parked on Earth it leaves 100 000x alone; a push from a second rover and W wake it |
 
 Batch C scenarios are written by `python3 tests/game/make-batch-c.py` (pass limits at its top, written before the runs); `functions`, `crew`, `moon7`, `ridge` and `planets` need `--mod pre-game,wing-walker`.
 
