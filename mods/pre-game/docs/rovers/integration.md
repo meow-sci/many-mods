@@ -322,5 +322,7 @@ displacementScale` along its normal. `CelestialTerrain.GetTerrainHeight`, which 
 both use, has no such term. Luna's scale is 0.284 for ground and 1.0 for slope materials, so by that formula the two differ
 by up to 0.14 m on level ground and 0.5 m on slopes. Seen in the game with stock plates only (2026-12-16, latitude 0.055 to
 0.058, longitude 26.126): drawn ground covers parts of a plate at rest and most of it on a steep slope; with tessellation off
-the plates lie on it. Wheels that look buried or floating on slopes are this. It is separate from the sinkage that is too
+the plates lie on it. Wheels that look buried or floating on slopes are this.
+The KSA developers confirmed it to the owner (2026-12-16): it comes from tessellation, is expected and cannot be fixed. Do not
+look for it in the wheel code; wheels stay on the collision ground, as every other craft does. It is separate from the sinkage that is too
 deep on slopes ([physics](physics.md)), which the headless checks measure without the game's terrain.
