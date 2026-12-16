@@ -14,6 +14,7 @@ internal static class SoilTests
         ("Unloading_springs_back_by_the_tread_and_a_little_soil", Unloading_springs_back_by_the_tread_and_a_little_soil),
         ("Dense_layer_leaves_driving_alone", Dense_layer_leaves_driving_alone),
         ("Dense_layer_stops_hard_landings", Dense_layer_stops_hard_landings),
+        ("Tread_give_stiffens_toward_the_rim", Tread_give_stiffens_toward_the_rim),
     ];
 
     private static void Soils_for_bodies()
@@ -33,14 +34,13 @@ internal static class SoilTests
         {
             var table = new PressureTable(wheel, soil);
             double soilModulus = soil.Kc / wheel.Width + soil.Kphi;
-            double carcass = wheel.RadialStiffness / (wheel.Width * 0.5 * wheel.Radius);
             for (float d = 0.0005f; d < MathF.Max(0.1f * wheel.Radius, 3 * soil.DenseDepth); d *= 1.7f)
             {
                 float p = table.Pressure(d, out _);
                 float z = table.SoilShare(d);
                 double dense = (z - soil.DenseDepth) / (0.5 * soil.DenseDepth);
                 double soilPressure = soilModulus * Math.Pow(z, soil.N) * (z > soil.DenseDepth ? Math.Exp(dense * dense) : 1);
-                double treadPressure = carcass * (d - z);
+                double treadPressure = WheelGive.Force(wheel, d - z, out _) / (wheel.Width * 0.5 * wheel.Radius);
                 string at = $"{wheel.Id} on {soil.Id} at {d * 1000:F2} mm";
                 Check.Near($"{at}: soil pressure / table", soilPressure / p, 1, 0.01);
                 if (wheel.StopTravel <= 0 || d - z < wheel.StopTravel)
@@ -161,4 +161,45 @@ internal static class SoilTests
     }
 
     private static void Report(string line) => Console.WriteLine($"     {line}");
+
+    /// <summary>
+    /// WheelGive: the plain springs bit for bit before the stiffening starts; past it force and stiffness are continuous,
+    /// the stiffness is the derivative, reaches RimStiffening times at the rim, and Energy is the integral of Force.
+    /// </summary>
+    private static void Tread_give_stiffens_toward_the_rim()
+    {
+        foreach (var wheel in LabWheels.All)
+        {
+            float k = wheel.RadialStiffness, stop = wheel.StopTravel, stopK = MathF.Max(wheel.StopStiffness, k), rim = WheelGive.Rim(wheel);
+            float start = stop > 0 ? stop : 0, onset = start + 0.6f * (rim - start);
+            for (float t = 1e-4f; t < onset; t *= 1.05f)
+            {
+                float plain = stop > 0 && t > stop ? k * stop + stopK * (t - stop) : k * t;
+                if (WheelGive.Force(wheel, t, out _) != plain) Check.True(false, $"{wheel.Id} at {t * 1000:F2} mm: plain spring");
+            }
+            float last = 0, lastSlope = 0;
+            for (float t = onset - 0.01f * rim; t < rim * 1.3f; t += 0.002f * rim)
+            {
+                float f = WheelGive.Force(wheel, t, out float slope);
+                float h = 1e-4f * rim;
+                float numeric = (WheelGive.Force(wheel, t + h, out _) - WheelGive.Force(wheel, t - h, out _)) / (2 * h);
+                Check.Near($"{wheel.Id} at {t * 1000:F2} mm: stiffness / numeric", slope / numeric, 1, 0.01);
+                if (last > 0) Check.Below($"{wheel.Id} at {t * 1000:F2} mm: stiffness step", MathF.Abs(slope - lastSlope) / slope, 0.2);
+                last = f;
+                lastSlope = slope;
+            }
+            WheelGive.Force(wheel, rim * 1.01f, out float atRim);
+            Check.Near($"{wheel.Id}: stiffness past the rim / last spring", atRim / (stop > 0 ? stopK : k), WheelGive.RimStiffening, 0.01);
+            double integral = 0;
+            float end = rim * 1.2f;
+            for (int i = 0; i < 20000; i++)
+            {
+                float t = (i + 0.5f) * end / 20000;
+                integral += WheelGive.Force(wheel, t, out _) * end / 20000;
+            }
+            Check.Near($"{wheel.Id}: energy / integral of force", WheelGive.Energy(wheel, end) / integral, 1, 0.002);
+        }
+        Report($"tread give: plain springs before the stiffening, continuous after, {WheelGive.RimStiffening} times stiffer at the rim " +
+               $"({WheelGive.RimPastStop} R past the stop, {WheelGive.RimSolid} R without one)");
+    }
 }

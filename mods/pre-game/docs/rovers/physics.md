@@ -92,7 +92,18 @@ value and slope at `D_dense`, 55 times at `2 D_dense`, thousands at `2.5 D_dense
 one it was without it, to the bit (the last cubic below `D_dense` reaches a point past it). Plain Bekker let a hard landing sink the hubs up to 1.4 m into `luna`; with the layer the
 soil takes a 30 m/s landing within 25 cm on every soil (Checks). What is left of a hard landing's depth is the tread's
 own give: the carcass and its inner stop are springs without end, so on rigid ground a quarter of a rover at 30 m/s
-drives the hub 0.8 to 1.5 radii down (0.4 to 0.6 at 10 m/s). Only a bottoming rim in the wheel's spec could stop that.
+drove the hub 0.8 to 1.5 radii down (0.4 to 0.6 at 10 m/s) until the rim below.
+
+Tread give (`WheelGive`, shared with the solver's rock contacts through `WheelGive.Force` and `WheelGive.Energy`): the
+radial spring, past `StopTravel` the stop's (at least the radial one), then a rim derived from the wheel, not a part value:
+`StopTravel + 0.3 R` with a stop (`RimPastStop`), `0.2 R` without (`RimSolid`; 0.12 R touched the Scout's give on firm
+earth, where its element pressure reaches 0.1 R). From 0.6 of the way from the stop (or nothing) to the rim the
+stiffness rises as `exp(u^2)` to 30 times the last spring at the rim (`RimStiffening`) and stays there; the force is its
+integral. Before that the plain springs bit for bit; unloading runs along the same curve. 100 times cost failed steps
+and a 50 t craft blew up at 1/60 s; 30 is the stiffest that stayed sane in all but one check (below). On rigid ground
+the lab wheels' landings at 30 m/s now stop 0.3 to 0.6 R down. Rovers landing at 30 m/s still put a hub below the
+surface by up to 0.23 m (Dune Runner on `luna`): the soil under it, 25 cm sunk into the dense layer, is that depth.
+Known gap: a 50 t craft on Hauler parts at 1/60 s reaches 21 m/s against the check's 20 (3.4 before the rim).
 
 Unloading: after the largest overlap `D` an element on the trailing side falls to zero over `e = t(D) + Rebound * z(D)`.
 Soil does not spring back, the wheel does: the tread gives back its deflection `t(D) * share`, `share = 1 - (D - d) / e`,
@@ -558,6 +569,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Rolling over rut cells | force and `Kn` continuous: a tenth of a 0.5 mm step changes them by about a tenth as much |
 | Wheel at rest in ruts deep ahead and shallow behind (LRV and Scout on `luna`, Curiosity on `mars`) | unload shares leaning the other way by 1e-4, or a rut starting to count, change the force by less than 1 % of the load |
 | Rut journal: 3000 presses after `Mark` | `Undo` restores every cell, 0 bytes allocated |
+| Tread give, every lab wheel | plain springs bit for bit before the stiffening; past it stiffness the derivative of force within 1 %, no jump over 20 % per 0.2 % of the rim travel, 30 times the last spring past the rim; `Energy` the integral of `Force` within 0.2 % |
 | Dense layer, every lab wheel on every soil | pressure, slope and sinkage bit for bit as without it while the soil sinks up to 0.9 `DenseDepth` (overlap up to 0.6 R); a quarter of the wheel's typical rover landing at 10 and 30 m/s sinks the soil less than 2.5 `DenseDepth` (worst 25 cm, WheelMesh on `luna`) |
 | Wheel with grousers against one without | more pull at the same slip on `luna` |
 | Second pass in the same rut | at least 25 % less resistance than the first |

@@ -24,6 +24,8 @@ public sealed class PressureTable
     private readonly float _endPressure, _endSlope;
     private readonly float _headEnd, _invHeadEnd, _invTailStep, _maxOverlap;
     private readonly float _carcassRate, _stopTravel, _stopRate, _stopPressure;
+    private readonly WheelGive.RimCurve _rim;   // the tread stiffening toward its rim, in pressure (WheelGive)
+    private readonly float _rimOnset, _onsetPressure;
     private readonly float _rebound;
 
     // Derived soil and wheel numbers TreadContact needs every call, kept here so it does no trigonometry.
@@ -48,14 +50,18 @@ public sealed class PressureTable
         _stopTravel = (float)stopTravel;
         _stopRate = (float)stopRate;
         _stopPressure = hasStop ? (float)(carcassRate * stopTravel) : float.PositiveInfinity;
+        _rim = WheelGive.Curve(wheel, width * lRef);
+        _rimOnset = (float)_rim.Onset;
+        _onsetPressure = (float)_rim.AtOnset;
         _rebound = soil.Rebound;
         _headEnd = 0.6f * wheel.Radius;
         _invHeadEnd = 1f / _headEnd;
-        // The tail reaches past where the dense layer has gone rigid, so beyond it only the tread gives; its spacing is
-        // the head's last one.
-        _maxOverlap = MathF.Max(_headEnd, soil.DenseDepth > 0 ? 3 * soil.DenseDepth : 0);
+        // The tail reaches past where the dense layer and the tread's rim have both gone rigid, so beyond it nothing
+        // gives; its spacing is the head's last one, or a quarter of the rim's hardening width if finer.
+        _maxOverlap = MathF.Max(_headEnd, soil.DenseDepth > 0 ? 3 * soil.DenseDepth : 0) + (float)(_rim.Rim + 0.5 * (_rim.Rim - _rim.Onset));
         double headLast = _headEnd * (1 - Math.Pow((Count - 2.0) / (Count - 1), 2));
-        int tail = _maxOverlap > _headEnd ? (int)Math.Ceiling((_maxOverlap - _headEnd) / headLast) : 0;
+        double tailStep = Math.Min(headLast, 0.25 * _rim.Width);
+        int tail = _maxOverlap > _headEnd ? (int)Math.Ceiling((_maxOverlap - _headEnd) / tailStep) : 0;
         _invTailStep = tail > 0 ? (float)(tail / ((double)_maxOverlap - _headEnd)) : 0;
         int points = Count + tail;
         _segments = new Segment[points - 1];
@@ -79,8 +85,17 @@ public sealed class PressureTable
             return bekker * f + soilModulus * Math.Pow(z, n) * f * 2 * x / (0.5 * dense);
         }
 
-        double Carcass(double t) => t <= stopTravel ? carcassRate * t : carcassRate * stopTravel + stopRate * (t - stopTravel);
-        double CarcassSlope(double t) => t < stopTravel ? carcassRate : stopRate;
+        // The tread's give, stiffening toward its rim as WheelGive does (in pressure: force over width and L_ref).
+        var rimCurve = _rim;
+        double Carcass(double t) => t > rimCurve.Onset ? rimCurve.ValueD(t)
+            : t <= stopTravel ? carcassRate * t : carcassRate * stopTravel + stopRate * (t - stopTravel);
+        double CarcassSlope(double t)
+        {
+            if (!(t > rimCurve.Onset)) return t < stopTravel ? carcassRate : stopRate;
+            if (t >= rimCurve.Rim) return rimCurve.Rate * WheelGive.RimStiffening;
+            double u = (t - rimCurve.Onset) / rimCurve.Width;
+            return rimCurve.Rate * Math.Exp(u * u);
+        }
 
         var overlaps = new double[points];
         var pressures = new double[points];
@@ -209,7 +224,8 @@ public sealed class PressureTable
         float tread = CarcassDeflection(pressure);
         float reach = tread + _rebound * MathF.Max(0, deepest - tread);
         // reach = t + Rebound (D - t); d reach / dD = t' (1 - Rebound) + Rebound, t' = p'(D) / carcass rate there.
-        float treadSlope = pressureSlope / (pressure < _stopPressure ? _carcassRate : _stopRate);
+        CarcassPressure(tread, out float carcassSlope);
+        float treadSlope = pressureSlope / carcassSlope;
         return new UnloadCurve(deepest, tread, reach, treadSlope, treadSlope * (1 - _rebound) + _rebound);
     }
 
@@ -226,11 +242,11 @@ public sealed class PressureTable
         float share = curve.Reach > 0 ? 1 - back : 0;
         if (!(share > 0)) { slope = 0; return 0; }
         float tread = curve.TreadTop * share;
-        float rate = tread < _stopTravel ? _carcassRate : _stopRate;
+        float pressure = CarcassPressure(tread, out float rate);
         // d/d(overlap) at a fixed top, plus d/d(top) for the share of the top that moves along.
         slope = rate * (curve.TreadPerReach + topMoves * (curve.TreadSlope * share
             - curve.TreadPerReach + curve.TreadPerReach * back * curve.ReachSlope));
-        return tread <= _stopTravel ? _carcassRate * tread : _stopPressure + _stopRate * (tread - _stopTravel);
+        return pressure;
     }
 
     /// <summary>Overlap at which the unloading tread leaves its inner stop, where the curve has a kink; NaN if it never touched it.</summary>
@@ -238,6 +254,31 @@ public sealed class PressureTable
         curve.TreadTop > _stopTravel ? curve.Top - curve.Reach * (1 - _stopTravel / curve.TreadTop) : float.NaN;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private float CarcassDeflection(float pressure) =>
-        pressure <= _stopPressure ? pressure / _carcassRate : _stopTravel + (pressure - _stopPressure) / _stopRate;
+    private float PlainCarcass(float tread, out float rate)
+    {
+        rate = tread < _stopTravel ? _carcassRate : _stopRate;
+        return tread <= _stopTravel ? _carcassRate * tread : _stopPressure + _stopRate * (tread - _stopTravel);
+    }
+
+    /// <summary>The tread's pressure at a give, hardened toward the rim, and its derivative.</summary>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private float CarcassPressure(float tread, out float rate)
+    {
+        if (tread > _rimOnset) return RimPressure(tread, out rate);
+        return PlainCarcass(tread, out rate);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private float RimPressure(float tread, out float rate) => _rim.Value(tread, out rate);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private float CarcassDeflection(float pressure)
+    {
+        if (!(pressure > _onsetPressure))
+            return pressure <= _stopPressure ? pressure / _carcassRate : _stopTravel + (pressure - _stopPressure) / _stopRate;
+        return HardenedDeflection(pressure);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private float HardenedDeflection(float pressure) => _rim.Inverse(pressure);
 }
