@@ -23,11 +23,49 @@ internal static class RoverWindow
     /// <summary>The last action's outcome, in the footer.</summary>
     public static string Message { get; private set; } = "";
 
-    /// <summary>The ready-made rovers shipped in the mod's Vehicles folder.</summary>
-    public static string[] ReadyMade()
+    /// <summary>The ready-made rovers shipped in the mod's Vehicles folder whose parts the game has.</summary>
+    public static string[] ReadyMade() => [.. Shipped().Where(n => Missing(n).Count == 0)];
+
+    /// <summary>The ready-made rovers the game cannot build, with why (Moon Buggy and Dune Runner need Wing Walker's seats).</summary>
+    public static List<(string Name, string Why)> NotOffered()
+    {
+        var list = new List<(string, string)>();
+        foreach (string n in Shipped())
+            if (Missing(n) is { Count: > 0 } missing)
+                list.Add((n, missing.Any(id => id.StartsWith("Unscience_WingWalker", StringComparison.Ordinal))
+                    ? "needs the Wing Walker mod for its seats" : "needs parts the game lacks: " + string.Join(", ", missing)));
+        return list;
+    }
+
+    private static string[] Shipped()
     {
         string folder = VehiclesFolder();
         return Directory.Exists(folder) ? [.. Directory.EnumerateDirectories(folder).Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal)] : [];
+    }
+
+    private static readonly Dictionary<string, List<string>> _missing = [];
+
+    // ModLibrary.AllParts is internal; the game's own missing-part check (PartInstance.CollectMissingParts) reads it.
+    private static SerializedCollection<PartTemplate>? AllParts =>
+        HarmonyLib.AccessTools.Field(typeof(ModLibrary), "AllParts")?.GetValue(null) as SerializedCollection<PartTemplate>;
+
+    /// <summary>The part ids a design names that the game has not loaded (as UncompressedVehicleSave checks before loading).</summary>
+    private static List<string> Missing(string name)
+    {
+        if (_missing.TryGetValue(name, out var known)) return known;
+        var missing = new List<string>();
+        try
+        {
+            string xml = File.ReadAllText(Path.Combine(VehiclesFolder(), name, "vehicle.xml"));
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(xml, "<(?:RootPartRef|PartRef) InstanceOf=\"([^\"]+)\""))
+            {
+                string id = m.Groups[1].Value;
+                PartTemplate? t = AllParts?.Find(KeyHash.Make(id));
+                if ((t == null || t.LoadFailed) && !missing.Contains(id)) missing.Add(id);
+            }
+        }
+        catch (Exception ex) { missing.Add("(unreadable: " + ex.Message + ")"); }
+        return _missing[name] = missing;
     }
 
     private static string VehiclesFolder() =>
@@ -198,6 +236,7 @@ internal static class RoverWindow
         ConsoleUi.Section("Ready-made rovers");
         foreach (string name in ReadyMade())
             if (ConsoleUi.ActionRow(name, "", "pregame-rovers-load-" + name, ["Load"]) == 0) LoadReadyMade(name);
+        foreach (var (name, why) in NotOffered()) ConsoleUi.Hint($"{name}: {why}.");
     }
 
     /// <summary>The settings on every driven motor of the editor's craft. Main thread.</summary>

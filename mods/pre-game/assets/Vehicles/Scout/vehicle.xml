@@ -25,155 +25,219 @@
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
       <SubPartRef InstanceOf="PreGame_Rover_BatteryS_Body" LocalInstanceId="6" Stage="0" />
     </PartRef>
-    <PartRef InstanceOf="PreGame_Rover_RockerBogieSRight" LocalInstanceId="7" Stage="0">
+    <PartRef InstanceOf="CoreElectricalA_Prefab_SolarPanelFixedSmallV1A" LocalInstanceId="7" Stage="0">
+      <Transform>
+        <Position X="0.2588" Y="0.16" Z="-0.12" />
+        <Rotation X="0" Y="-1.5708" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_SolarPanelA_CellA" LocalInstanceId="8" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussA" LocalInstanceId="9" Stage="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_RadialBatterySmallV1A" LocalInstanceId="10" Stage="0">
+      <Transform>
+        <Position X="0" Y="0.12" Z="0.4817" />
+        <Rotation X="3.14159" Y="0" Z="3.14159" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryA" LocalInstanceId="11" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryACaseA" LocalInstanceId="12" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryAStrapA" LocalInstanceId="13" Stage="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_RadialBatterySmallV1A" LocalInstanceId="14" Stage="0">
+      <Transform>
+        <Position X="0" Y="0.12" Z="-0.4817" />
+        <Rotation X="0" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryA" LocalInstanceId="15" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryACaseA" LocalInstanceId="16" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryAStrapA" LocalInstanceId="17" Stage="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_SolarPanelFixedSmallV1A" LocalInstanceId="18" Stage="0">
+      <Transform>
+        <Position X="0.2588" Y="-0.16" Z="-0.12" />
+        <Rotation X="0" Y="-1.5708" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_SolarPanelA_CellA" LocalInstanceId="19" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussA" LocalInstanceId="20" Stage="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_RadialBatterySmallV1A" LocalInstanceId="21" Stage="0">
+      <Transform>
+        <Position X="0" Y="-0.12" Z="0.4817" />
+        <Rotation X="3.14159" Y="0" Z="3.14159" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryA" LocalInstanceId="22" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryACaseA" LocalInstanceId="23" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryAStrapA" LocalInstanceId="24" Stage="0" />
+    </PartRef>
+    <PartRef InstanceOf="CoreElectricalA_Prefab_RadialBatterySmallV1A" LocalInstanceId="25" Stage="0">
+      <Transform>
+        <Position X="0" Y="-0.12" Z="-0.4817" />
+        <Rotation X="0" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryA" LocalInstanceId="26" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryACaseA" LocalInstanceId="27" Stage="0" />
+      <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryAStrapA" LocalInstanceId="28" Stage="0" />
+    </PartRef>
+    <PartRef InstanceOf="PreGame_Rover_RockerBogieSRight" LocalInstanceId="29" Stage="0">
       <Transform>
         <Position X="0" Y="0.23" Z="0.12" />
         <Rotation X="0" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
-      <PartConnectorRef Index="1" ConnectedLocalInstanceId="13" />
-      <PartConnectorRef Index="2" ConnectedLocalInstanceId="18" />
-      <PartConnectorRef Index="3" ConnectedLocalInstanceId="23" />
-      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSRight_Base" LocalInstanceId="8" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSRight_Rocker" LocalInstanceId="9" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSRight_Bogie" LocalInstanceId="10" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSRight_SteerFront" LocalInstanceId="11" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSRight_SteerRear" LocalInstanceId="12" Stage="0" />
-      <PartRef InstanceOf="PreGame_Rover_MotorS" LocalInstanceId="13" Stage="0">
+      <PartConnectorRef Index="1" ConnectedLocalInstanceId="35" />
+      <PartConnectorRef Index="2" ConnectedLocalInstanceId="40" />
+      <PartConnectorRef Index="3" ConnectedLocalInstanceId="45" />
+      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSRight_Base" LocalInstanceId="30" Stage="0" />
+      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSRight_Rocker" LocalInstanceId="31" Stage="0" />
+      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSRight_Bogie" LocalInstanceId="32" Stage="0" />
+      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSRight_SteerFront" LocalInstanceId="33" Stage="0" />
+      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSRight_SteerRear" LocalInstanceId="34" Stage="0" />
+      <PartRef InstanceOf="PreGame_Rover_MotorS" LocalInstanceId="35" Stage="0">
         <Transform>
           <Position X="-0.355" Y="0.4" Z="0.606" />
           <Rotation X="0" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
-        <PartConnectorRef Index="0" ConnectedLocalInstanceId="7" />
-        <PartConnectorRef Index="1" ConnectedLocalInstanceId="16" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Stator" LocalInstanceId="14" Stage="0" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Rotor" LocalInstanceId="15" Stage="0" />
-        <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="16" Stage="0">
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="29" />
+        <PartConnectorRef Index="1" ConnectedLocalInstanceId="38" />
+        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Stator" LocalInstanceId="36" Stage="0" />
+        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Rotor" LocalInstanceId="37" Stage="0" />
+        <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="38" Stage="0">
           <Transform>
             <Position X="-0.355" Y="0.52" Z="0.606" />
             <Rotation X="0" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
-          <PartConnectorRef Index="0" ConnectedLocalInstanceId="13" />
-          <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="17" Stage="0" />
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="35" />
+          <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="39" Stage="0" />
         </PartRef>
       </PartRef>
-      <PartRef InstanceOf="PreGame_Rover_MotorS" LocalInstanceId="18" Stage="0">
+      <PartRef InstanceOf="PreGame_Rover_MotorS" LocalInstanceId="40" Stage="0">
         <Transform>
           <Position X="-0.355" Y="0.44" Z="-0.049" />
           <Rotation X="0" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
-        <PartConnectorRef Index="0" ConnectedLocalInstanceId="7" />
-        <PartConnectorRef Index="1" ConnectedLocalInstanceId="21" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Stator" LocalInstanceId="19" Stage="0" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Rotor" LocalInstanceId="20" Stage="0" />
-        <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="21" Stage="0">
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="29" />
+        <PartConnectorRef Index="1" ConnectedLocalInstanceId="43" />
+        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Stator" LocalInstanceId="41" Stage="0" />
+        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Rotor" LocalInstanceId="42" Stage="0" />
+        <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="43" Stage="0">
           <Transform>
             <Position X="-0.355" Y="0.56" Z="-0.049" />
             <Rotation X="0" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
-          <PartConnectorRef Index="0" ConnectedLocalInstanceId="18" />
-          <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="22" Stage="0" />
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="40" />
+          <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="44" Stage="0" />
         </PartRef>
       </PartRef>
-      <PartRef InstanceOf="PreGame_Rover_MotorS" LocalInstanceId="23" Stage="0">
+      <PartRef InstanceOf="PreGame_Rover_MotorS" LocalInstanceId="45" Stage="0">
         <Transform>
           <Position X="-0.355" Y="0.4" Z="-0.644" />
           <Rotation X="0" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
-        <PartConnectorRef Index="0" ConnectedLocalInstanceId="7" />
-        <PartConnectorRef Index="1" ConnectedLocalInstanceId="26" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Stator" LocalInstanceId="24" Stage="0" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Rotor" LocalInstanceId="25" Stage="0" />
-        <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="26" Stage="0">
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="29" />
+        <PartConnectorRef Index="1" ConnectedLocalInstanceId="48" />
+        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Stator" LocalInstanceId="46" Stage="0" />
+        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Rotor" LocalInstanceId="47" Stage="0" />
+        <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="48" Stage="0">
           <Transform>
             <Position X="-0.355" Y="0.52" Z="-0.644" />
             <Rotation X="0" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
-          <PartConnectorRef Index="0" ConnectedLocalInstanceId="23" />
-          <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="27" Stage="0" />
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="45" />
+          <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="49" Stage="0" />
         </PartRef>
       </PartRef>
     </PartRef>
-    <PartRef InstanceOf="PreGame_Rover_RockerBogieSLeft" LocalInstanceId="28" Stage="0">
+    <PartRef InstanceOf="PreGame_Rover_RockerBogieSLeft" LocalInstanceId="50" Stage="0">
       <Transform>
         <Position X="0" Y="-0.23" Z="0.12" />
         <Rotation X="0" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
-      <PartConnectorRef Index="1" ConnectedLocalInstanceId="34" />
-      <PartConnectorRef Index="2" ConnectedLocalInstanceId="39" />
-      <PartConnectorRef Index="3" ConnectedLocalInstanceId="44" />
-      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_Base" LocalInstanceId="29" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_Rocker" LocalInstanceId="30" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_Bogie" LocalInstanceId="31" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_SteerFront" LocalInstanceId="32" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_SteerRear" LocalInstanceId="33" Stage="0" />
-      <PartRef InstanceOf="PreGame_Rover_MotorS" LocalInstanceId="34" Stage="0">
+      <PartConnectorRef Index="1" ConnectedLocalInstanceId="56" />
+      <PartConnectorRef Index="2" ConnectedLocalInstanceId="61" />
+      <PartConnectorRef Index="3" ConnectedLocalInstanceId="66" />
+      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_Base" LocalInstanceId="51" Stage="0" />
+      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_Rocker" LocalInstanceId="52" Stage="0" />
+      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_Bogie" LocalInstanceId="53" Stage="0" />
+      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_SteerFront" LocalInstanceId="54" Stage="0" />
+      <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_SteerRear" LocalInstanceId="55" Stage="0" />
+      <PartRef InstanceOf="PreGame_Rover_MotorS" LocalInstanceId="56" Stage="0">
         <Transform>
           <Position X="-0.355" Y="-0.4" Z="0.606" />
           <Rotation X="3.14159" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
-        <PartConnectorRef Index="0" ConnectedLocalInstanceId="28" />
-        <PartConnectorRef Index="1" ConnectedLocalInstanceId="37" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Stator" LocalInstanceId="35" Stage="0" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Rotor" LocalInstanceId="36" Stage="0" />
-        <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="37" Stage="0">
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="50" />
+        <PartConnectorRef Index="1" ConnectedLocalInstanceId="59" />
+        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Stator" LocalInstanceId="57" Stage="0" />
+        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Rotor" LocalInstanceId="58" Stage="0" />
+        <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="59" Stage="0">
           <Transform>
             <Position X="-0.355" Y="-0.52" Z="0.606" />
             <Rotation X="3.14159" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
-          <PartConnectorRef Index="0" ConnectedLocalInstanceId="34" />
-          <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="38" Stage="0" />
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="56" />
+          <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="60" Stage="0" />
         </PartRef>
       </PartRef>
-      <PartRef InstanceOf="PreGame_Rover_MotorS" LocalInstanceId="39" Stage="0">
+      <PartRef InstanceOf="PreGame_Rover_MotorS" LocalInstanceId="61" Stage="0">
         <Transform>
           <Position X="-0.355" Y="-0.44" Z="-0.049" />
           <Rotation X="3.14159" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
-        <PartConnectorRef Index="0" ConnectedLocalInstanceId="28" />
-        <PartConnectorRef Index="1" ConnectedLocalInstanceId="42" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Stator" LocalInstanceId="40" Stage="0" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Rotor" LocalInstanceId="41" Stage="0" />
-        <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="42" Stage="0">
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="50" />
+        <PartConnectorRef Index="1" ConnectedLocalInstanceId="64" />
+        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Stator" LocalInstanceId="62" Stage="0" />
+        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Rotor" LocalInstanceId="63" Stage="0" />
+        <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="64" Stage="0">
           <Transform>
             <Position X="-0.355" Y="-0.56" Z="-0.049" />
             <Rotation X="3.14159" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
-          <PartConnectorRef Index="0" ConnectedLocalInstanceId="39" />
-          <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="43" Stage="0" />
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="61" />
+          <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="65" Stage="0" />
         </PartRef>
       </PartRef>
-      <PartRef InstanceOf="PreGame_Rover_MotorS" LocalInstanceId="44" Stage="0">
+      <PartRef InstanceOf="PreGame_Rover_MotorS" LocalInstanceId="66" Stage="0">
         <Transform>
           <Position X="-0.355" Y="-0.4" Z="-0.644" />
           <Rotation X="3.14159" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
-        <PartConnectorRef Index="0" ConnectedLocalInstanceId="28" />
-        <PartConnectorRef Index="1" ConnectedLocalInstanceId="47" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Stator" LocalInstanceId="45" Stage="0" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Rotor" LocalInstanceId="46" Stage="0" />
-        <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="47" Stage="0">
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="50" />
+        <PartConnectorRef Index="1" ConnectedLocalInstanceId="69" />
+        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Stator" LocalInstanceId="67" Stage="0" />
+        <SubPartRef InstanceOf="PreGame_Rover_MotorS_Rotor" LocalInstanceId="68" Stage="0" />
+        <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="69" Stage="0">
           <Transform>
             <Position X="-0.355" Y="-0.52" Z="-0.644" />
             <Rotation X="3.14159" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
-          <PartConnectorRef Index="0" ConnectedLocalInstanceId="44" />
-          <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="48" Stage="0" />
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="66" />
+          <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="70" Stage="0" />
         </PartRef>
       </PartRef>
     </PartRef>

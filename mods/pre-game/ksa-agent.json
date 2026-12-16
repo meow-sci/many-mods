@@ -9,7 +9,8 @@
     // An asset-only rover wheel made from docs/rovers/making-parts.md alone (the sample-wheel scenario), never shipped.
     { "id": "pre-game-sample-wheel", "stage": "tests/game/mods/pre-game-sample-wheel" }
   ],
-  "vehicles": ["tests/game/vehicles"],
+  // The ready-made rovers too (the Moon Buggy and Dune Runner load only with Wing Walker: --mod pre-game,wing-walker).
+  "vehicles": ["tests/game/vehicles", "assets/Vehicles"],
   // Boulders are solid (and so obstacles for rover wheels, the probe scenario) only with the game's ground clutter
   // collisions, which are off by default.
   "settings": {

@@ -119,22 +119,22 @@ public static class ReadyMade
     }
 
     /// <summary>
-    /// Tank Crawler: a stock fuel tank lying along the rover with struts out to the sides, Core, Battery M, four
-    /// corners L, Motor L, Mesh wheels: nothing else of ours. The core sits on the tank's top.
+    /// Tank Crawler as assets/Vehicles builds it (tools/make-ready-made.py): a stock 1 m tank lying along the rover
+    /// (96.6 kg dry), a stock 1 m strut node cube stacked on each end (0 kg in the game), a Wishbone Corner L low on each side of each cube,
+    /// Motor L, Mesh wheels; Core and Battery M on the tank. Nothing else of ours.
     /// </summary>
     public static Design TankCrawler()
     {
         var c = new Craft("Tank Crawler", "luna");
         // The stack axis of a tank lying down points forward: the tank is turned 90 degrees, which the rig never sees.
-        int tank = c.Stock(-1, default, 160, new(1.25f, 1.25f, 2.6f), Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2));
-        c.Body("CoreM", tank, new(0.62f, 0, 0.4f));
-        c.Body("BatteryM", tank, new(0.62f, 0, -0.6f));
-        foreach (float z in new[] { 1.0f, -1.0f })
-        foreach (int side in new[] { 1, -1 })
+        int tank = c.Stock(-1, default, 96.6f, new(1f, 1f, 1f), Quaternion.CreateFromAxisAngle(Vector3.UnitY, MathF.PI / 2));
+        c.Body("CoreM", tank, new(0.5f, 0, 0.2f));
+        c.Body("BatteryM", tank, new(0.5f, 0, -0.25f));
+        foreach (float z in new[] { 1.0344f, -1.0344f })
         {
-            // A strut out to the side, the corner on its end.
-            int strut = c.Stock(tank, new(-0.4f, side * 0.75f, z), 6, new(0.12f, 0.5f, 0.12f));
-            c.Corner(strut, "CornerL", "MotorL", "WheelMesh", new(-0.4f, side * 1.0f, z), side);
+            int strut = c.Stock(tank, new(0, 0, z), 0, new(1f, 1f, 1f));
+            foreach (int side in new[] { 1, -1 })
+                c.Corner(strut, "CornerL", "MotorL", "WheelMesh", new(-0.25f, side * 0.53f, z), side);
         }
         return c.Finish(c.PartsMass);
     }

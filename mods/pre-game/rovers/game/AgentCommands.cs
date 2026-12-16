@@ -345,9 +345,11 @@ internal static partial class AgentCommands
         if (Program.EditorFlag) foreach (string line in RoverWindow.EditorSetup(out wheels, out driven)) setup.Add(line);
         var ready = new JsonArray();
         foreach (string n in RoverWindow.ReadyMade()) ready.Add(n);
+        var notOffered = new JsonObject();
+        foreach (var (n, why) in RoverWindow.NotOffered()) notOffered[n] = why;
         return new JsonObject
         {
-            ["open"] = RoverWindow.Visible, ["readyMade"] = ready, ["setup"] = setup, ["wheels"] = wheels, ["driven"] = driven,
+            ["open"] = RoverWindow.Visible, ["readyMade"] = ready, ["notOffered"] = notOffered, ["setup"] = setup, ["wheels"] = wheels, ["driven"] = driven,
             ["collisions"] = GameSettings.Current.Simulation.GroundClutterCollisions, ["message"] = RoverWindow.Message,
             ["saves"] = RoverSaves.Status,
         }.ToJsonString();
