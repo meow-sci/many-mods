@@ -314,3 +314,13 @@ joints), all by the game's `Part.InstanceId` (`HandOver.Map`, `RoverLayout.Ids`)
 steering keys and the switched-off state belong to the rover's control and are kept: a switched-off rover that loses a part stays
 off (`functions`). The rig is also rebuilt in place when the mass changes by more than 0.5 % near ground (crew, cargo, fuel). A piece that breaks off as a vehicle of its
 own starts fresh.
+
+# The ground you see is not the ground you touch (game, build 6067)
+
+With Terrain Tessellation on, `PlanetTessEvaluation.tese` moves the drawn ground by `(displacement texture - 0.5) *
+displacementScale` along its normal. `CelestialTerrain.GetTerrainHeight`, which the game's collision ground and our wheels
+both use, has no such term. Luna's scale is 0.284 for ground and 1.0 for slope materials, so by that formula the two differ
+by up to 0.14 m on level ground and 0.5 m on slopes. Seen in the game with stock plates only (2026-12-16, latitude 0.055 to
+0.058, longitude 26.126): drawn ground covers parts of a plate at rest and most of it on a steep slope; with tessellation off
+the plates lie on it. Wheels that look buried or floating on slopes are this. It is separate from the sinkage that is too
+deep on slopes ([physics](physics.md)), which the headless checks measure without the game's terrain.
