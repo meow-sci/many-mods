@@ -4,9 +4,8 @@ player would, on our chassis and on a stock tank, panel and strut.
 
     python3 mods/pre-game/tests/game/make-part-vehicles.py
 
-The craft that also carry Wing Walker seats go to tests/game/vehicles-wing-walker/, not into the pre-game layer's
-vehicles: the game refuses to load a design that names a part it lacks, so they are installed only in an instance that
-loads both mods (docs/game-tests.md, "Seats").
+The pg-seats-* craft carry two of our seats each (Rover Seats on Rover Frame L, Rover Bucket Seats on the Dune Frame),
+for the seat pictures of shots/seats.json (docs/game-tests.md, "Seats").
 
 Part axes are those of docs/rovers/parts.md (+X up, +Y outboard, +Z forward). A craft's parts are saved with their place
 and turn in the craft's frame; a stack joint is listed on both parts, a joint to a surface only on the part that sits
@@ -19,9 +18,7 @@ from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[2]
 OUT = MOD / 'tests/game/vehicles'
-OUT_SEATS = MOD / 'tests/game/vehicles-wing-walker'
-WING_WALKER = MOD.parent / 'wing-walker/assets/WingWalker.xml'
-SEAT = 'Unscience_WingWalker_Seated'
+SEAT, BUCKET = 'PreGame_Rover_Seat', 'PreGame_Rover_SeatBucket'
 VERSION = 'v2026.12.7.6067'
 
 # Stock parts used as bodies: their sub-parts (template order) and connectors, from Content/Core.
@@ -205,10 +202,11 @@ def rockers(craft, body, size, at_right, at_left, motor, wheels):
             wheel_on(craft, rb, key, add(at, [hub[0], sign * hub[1], hub[2]]), motor, wheel, I if sign > 0 else FLIP)
 
 
-def seat(craft, body, floor):
-    """A Wing Walker seat (+X forward, -Z up in its own axes) upright and facing ahead, its feet on the floor point."""
-    # LYING turns the seat's -Z onto +X (up) and its +X onto +Z (ahead); its SurfaceMount is 0.382 m below its origin.
-    return craft.surface(body, SEAT, 'SurfaceMount', add(floor, [0.3821768, 0, 0]), LYING)
+def seat(craft, body, floor, pid=SEAT):
+    """One of our seats (Wing Walker's External Seat axes: +X forward, -Z up) upright and facing ahead, its feet on the
+    floor point."""
+    # LYING turns the seat's -Z onto +X (up) and its +X onto +Z (ahead); its Mount is 0.142 m below its origin.
+    return craft.surface(body, pid, 'Mount', add(floor, [0.1421768, 0, 0]), LYING)
 
 
 def chassis_l(name, seats):
@@ -228,11 +226,11 @@ ACROSS = [[0, 0, 1], [1, 0, 0], [0, 1, 0]]    # a stock plate's long side (its X
 SEAT_APART = 0.46    # half the way between two seats: a kitten's helmet is the widest thing in one
 
 
-def two_seats(craft, body, top, z):
+def two_seats(craft, body, top, z, pid=SEAT):
     """Two seats far enough apart for two helmets, on a stock plate laid across the craft on a surface at height top."""
     plate = craft.surface(body, PLATE, bottom_connector(), [top + 0.0185, 0, z], ACROSS)
     for y in (SEAT_APART, -SEAT_APART):
-        seat(craft, plate, [top + 0.037, y, z])
+        seat(craft, plate, [top + 0.037, y, z], pid)
 
 
 def bottom_connector():
@@ -258,7 +256,7 @@ def chassis_dune(name, seats):
         corner(c, c.root, 'CornerXL', [0, 0.60, z], True, 'MotorXL', 'WheelSpring', [-0.28, 0.62, 0])
         corner(c, c.root, 'CornerXL', [0, -0.60, z], False, 'MotorXL', 'WheelSpring', [-0.28, 0.62, 0])
     if seats:
-        two_seats(c, c.root, 0.175, 0.05)   # on the upper side rails: the floor pan between them is too narrow for two
+        two_seats(c, c.root, 0.175, 0.05, BUCKET)   # on the upper side rails: the floor pan between them is too narrow for two
     return c
 
 
@@ -268,7 +266,6 @@ def build_show():
 
 
 def build_seats():
-    PARTS[SEAT] = our_parts(WING_WALKER)[SEAT]  # only here: the other craft must build without Wing Walker
     return [chassis_l('pg-seats-chassis-l', True), chassis_dune('pg-seats-chassis-dune', True)]
 
 
@@ -340,5 +337,5 @@ if __name__ == '__main__':
         craft.write()
     print(f'pg-show-*: {len(build_show())} craft of one part each')
     for craft in build_seats():
-        craft.write(OUT_SEATS)
-        print(f'{craft.name}: {craft.next - 1} ids (needs Wing Walker)')
+        craft.write()
+        print(f'{craft.name}: {craft.next - 1} ids')

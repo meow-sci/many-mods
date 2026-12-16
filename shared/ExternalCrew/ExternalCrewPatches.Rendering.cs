@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using Brutal.Numerics;
 using KSA;
 
-namespace MeowSci.WingWalkerLib;
+namespace MeowSci.ExternalCrew;
 
-public static partial class WingWalkerPatches
+internal static partial class ExternalCrewPatches
 {
     // ClearBuckets is shared by main, secondary and editor render passes. Submitting here
     // keeps native character resources in the correct viewport's current immediate buckets.
@@ -40,7 +40,7 @@ public static partial class WingWalkerPatches
                     || vehicle.Parts.IsDisposed) continue;
                 if (ExcludedFromReflectionProbe(__0, vehicle))
                 {
-                    WingWalkerStats.Add(ref WingWalkerStats.ProbeFaceSkips);
+                    Count(ExternalCrewEvent.ProbeFaceSkip);
                     continue;
                 }
                 if (!vehicle.IsLargeEnoughToRender(__0.GetCamera())) continue;
@@ -75,11 +75,11 @@ public static partial class WingWalkerPatches
         for (int i = 0; i < seats.Length; i++)
         {
             IVASeat seat = seats[i];
-            if (!ExternalCrewParts.IsExternal(seat)) continue;
+            if (!IsOwn(seat)) continue;
             // Unassigned seats must also run: native code releases their former occupant's avatar.
-            if (Program.Editor != null) WingWalkerStats.Add(ref WingWalkerStats.EditorSeatSubmits);
-            else WingWalkerStats.Add(ref WingWalkerStats.FlightSeatSubmits);
-            if (receivesProbe) WingWalkerStats.Add(ref WingWalkerStats.ProbeSeatSubmits);
+            if (Program.Editor != null) Count(ExternalCrewEvent.EditorSeatSubmit);
+            else Count(ExternalCrewEvent.FlightSeatSubmit);
+            if (receivesProbe) Count(ExternalCrewEvent.ProbeSeatSubmit);
             try { seat.UpdateSeatedRenderable(viewport, frame, dt, in matrix, receivesProbe); }
             catch (Exception ex) { LogRenderError(ex); }
         }
@@ -90,6 +90,6 @@ public static partial class WingWalkerPatches
         if (_renderErrorLogged) return;
         _renderErrorLogged = true;
         LastError = error.Message;
-        Console.WriteLine($"wing-walker: crew rendering failed: {error}");
+        Console.WriteLine($"{_hooks?.LogName ?? "external-crew"}: crew rendering failed: {error}");
     }
 }

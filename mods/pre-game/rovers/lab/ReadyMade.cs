@@ -41,7 +41,8 @@ public static class LabParts
 public static class ReadyMade
 {
     public const float KittenMass = 100;   // a kitten in its suit with what it carries
-    public const float SeatMass = 15;
+    public const float RoverSeatMass = 7;      // PreGame_Rover_Seat (Moon Buggy)
+    public const float BucketSeatMass = 14;    // PreGame_Rover_SeatBucket (Dune Runner)
 
     public static IReadOnlyList<Design> All { get; } =
         [Scout(), Surveyor(), Hauler(), MoonBuggy(), DuneRunner(), TankCrawler(), Plank()];
@@ -85,7 +86,7 @@ public static class ReadyMade
         return c.Finish(330);
     }
 
-    /// <summary>Moon Buggy: Rover Frame L, Core, Battery L, two seats with kittens, four corners L, Motor L, Mesh wheels.</summary>
+    /// <summary>Moon Buggy: Rover Frame L, Core, Battery L, two Rover Seats with kittens, four corners L, Motor L, Mesh wheels.</summary>
     public static Design MoonBuggy()
     {
         var c = new Craft("Moon Buggy", "luna");
@@ -94,14 +95,14 @@ public static class ReadyMade
         c.Body("BatteryL", body, new(-0.068f, 0, 1.17f));
         foreach (float y in new[] { 0.46f, -0.46f })   // on a stock plate across the frame
         {
-            c.Stock(body, new(0.34f, y, -0.13f), SeatMass, new(0.5f, 0.45f, 0.45f));
-            c.Stock(body, new(0.69f, y, -0.08f), KittenMass, new(0.9f, 0.4f, 0.35f));
+            c.Stock(body, new(0.2f, y, -0.13f), RoverSeatMass, new(0.5f, 0.45f, 0.45f));
+            c.Stock(body, new(0.45f, y, -0.08f), KittenMass, new(0.9f, 0.4f, 0.35f));
         }
         foreach (float z in new[] { 1.15f, -1.15f }) c.Corners(body, "CornerL", "MotorL", "WheelMesh", 0.5f, 0, z);
-        return c.Finish(260 + 2 * KittenMass);
+        return c.Finish(250 + 2 * KittenMass);
     }
 
-    /// <summary>Dune Runner: Dune Frame, Core, two Battery L, two seats with kittens, four Long-Travel Corners XL, Motor XL, Spring wheels.</summary>
+    /// <summary>Dune Runner: Dune Frame, Core, two Battery L, two Rover Bucket Seats with kittens, four Long-Travel Corners XL, Motor XL, Spring wheels.</summary>
     public static Design DuneRunner()
     {
         var c = new Craft("Dune Runner", "earth");
@@ -111,8 +112,8 @@ public static class ReadyMade
         c.Body("BatteryL", body, new(-0.175f, -0.3f, 0.6f), down: true);
         foreach (float y in new[] { 0.46f, -0.46f })   // on a stock plate across the upper side rails
         {
-            c.Stock(body, new(0.56f, y, 0.05f), SeatMass, new(0.5f, 0.45f, 0.45f));
-            c.Stock(body, new(0.91f, y, 0.1f), KittenMass, new(0.9f, 0.4f, 0.35f));
+            c.Stock(body, new(0.36f, y, 0.05f), BucketSeatMass, new(0.5f, 0.45f, 0.45f));
+            c.Stock(body, new(0.67f, y, 0.1f), KittenMass, new(0.9f, 0.4f, 0.35f));
         }
         foreach (float z in new[] { 1.3f, -1.3f }) c.Corners(body, "CornerXL", "MotorXL", "WheelSpring", 0.6f, 0, z);
         return c.Finish(570 + 2 * KittenMass);

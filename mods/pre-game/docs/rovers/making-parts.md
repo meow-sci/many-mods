@@ -105,6 +105,16 @@ a side) is the outer box for the build checks; `PreGameCore` `Battery` (J) and `
 what the part is for the catalogue, while the energy itself is the part's own game `Battery` module. Mass from the part
 (0.01 to 1e5 kg).
 
+### PreGameSeat (a crew seat open to space)
+
+`<PreGameSeat Key="OpenSeat" />`, no attributes. Every game `IVASeat` on the part shows its kitten in a helmet with helmet ears,
+on every craft and in the editor, also when the craft is not the one the player controls (the game draws crew only inside the
+controlled craft's cabin); in the kitten's own view the helmet is hidden. Picking the part up or copying it in the editor
+lets its kitten go, so no kitten sits in two places. Nothing else changes: the seat, its eye point, `Control`, `Habitat`, tanks,
+`EVADoor` and colliders are the game's own XML. Wing Walker's External Seat is the model: `IVASeat Key="CrewSeat"`, +X
+forward, -Z up. The key may repeat another component's (the game refuses only two components of one type with one key). It is
+not a rover part: the catalogue and the rover checks never see it.
+
 ## Without pre-game
 
 The game does not know our elements: it logs one content error per part, `<PreGameWheel> is not bound by the type being read`,

@@ -34,7 +34,13 @@ visual references, surface connector and collider. All five legacy subpart keys 
 original order: the Chair slot holds the straps, Headrest/Runners/Base use empty templates, and
 EvaDoor retains its native module. This preserves the positional layout used for saved modules.
 
-`WingWalkerPatches.Editor.cs` watches actual selection/grab/gizmo transitions in
+Since 2026-12-16 the drawing, helmet and editor release below live in the repository's
+`shared/ExternalCrew/` (compiled in through `ExternalCrew.props`; pre-game's rover seats use the same
+code). `WingWalkerPatches` passes its two part ids as its own seats, keeps the standing posture
+(`AdjustStandingOrigin` and the ground idle in `WingWalkerPatches.Appearance.cs`, through the shared
+hooks) and turns the shared counters into `WingWalkerStats`.
+
+`ExternalCrewPatches.Editor.cs` (shared) watches actual selection/grab/gizmo transitions in
 `VehicleEditor.OnMouseButton` and guards the private `PartCloner.Gather(Part,uint)` before module
 save data is captured. It uses exact subtree references, active focused/unattached editor trees,
 `Vehicle.SetSeatCrew(..., KeyHash.Zero, ...)` and native history APIs. No per-frame unassignment,
@@ -47,7 +53,7 @@ patched `KittenEva.BoardVehicle`/`Vehicle.AddCrew` to keep the exact door's seat
 in the game (`Vehicle.AddCrew(KeyHash, IVASeat)` on the door's aligned seat), so that patch was
 removed for 6067.
 
-`WingWalkerPatches` submits external-seat occupants for noncontrolled vehicles and editor focused
+The shared `ExternalCrewPatches` submits external-seat occupants for noncontrolled vehicles and editor focused
 and unattached trees after `SuperMeshRenderSystem.ClearBuckets`; native code continues to render
 the controlled vehicle and character portraits. Since KSA 6016 each rider takes the same vessel
 reflection-probe flag as its host's parts (`Program.ReceivesVesselReflectionProbe`), and the probe's

@@ -9,7 +9,7 @@ status: draft
 
 # Rules
 
-* Metres, kilograms, radians. Part axes: **+X up, +Y away from the rover's middle (outboard), +Z forward.** Left-hand
+* Metres, kilograms, radians. Part axes: **+X up, +Y away from the rover's middle (outboard), +Z forward** (seats excepted: see "Seats"). Left-hand
   parts are mirrored: outboard is -Y. Chassis: +Y right.
 * A craft is built with +X up, as the game stands craft on the ground and pads.
 * **A rover is built from parts, on any body.** Suspensions, motors, wheels, batteries and the core attach to anything: our
@@ -232,6 +232,23 @@ Optional bodies: structure only, no battery, no control. Origin at the middle of
 |---|---|---|---|---|
 | `Mast` | Camera Mast | 1.05 high | 8 | sub-parts `Base` (the tube) and `Head` (stereo camera head, turns about X); connector `Bottom` (facing -X, `ToSurface`), surface mount, and `Node` as `Bottom` for nodes |
 
+# Seats
+
+Open seats for kittens, so crewed rovers need no other mod. Both are in **Wing Walker's External Seat axes** (`Unscience_WingWalker_Seated`:
++X forward, -Z up, the exception to the axes above) with its eye point (`IVASeat` `CrewSeat` at 0.01404, 0.00495, -0.44326), and they
+stay inside its chair (0.66 m wide at most, X -0.30 to 0.33, nothing above Z -0.455). They have no legs: a kitten sits on the pan with
+its short legs out in front, so the pan is on brackets 6 cm above the deck and the surface mount is 0.142 m below the origin, 0.24 m
+higher than Wing Walker's. Sub-parts `Seat` (the model) and `Door` (no model: an `EVADoor` for `CrewSeat` at 0.40, 0, -0.49, where
+kittens leave and board, 0.63 m above the deck as Wing Walker's). Connector `Mount` (facing
++Z, down, `ToSurface`) and `Node` as `Mount`. Each carries `<PreGameSeat Key="OpenSeat" />`, so its kittens sit in helmets on every
+craft and in the editor ([making-parts.md](making-parts.md)), and, as Wing Walker's, `Control`, a `Habitat` of four meals and small
+oxygen and water tanks. Colliders are three boxes (pan, back, brackets or rails), which are also the picking mesh. Mass from the model's
+surface ([art.md](art.md)). Icon turn as Wing Walker's (-1.5708, -0.9599, 1.5708): upright, three-quarters on.
+
+| Name | Shown as | Size | Mass | Notes |
+|---|---|---|---|---|
+| `Seat` | Rover Seat | 0.60 x 0.50, 0.47 high | 7 | after the Lunar Roving Vehicle's: folding frame of bare aluminium tube, crossed nylon webbing, four small bolted brackets, lap belt |
+| `SeatBucket` | Rover Bucket Seat | 0.57 x 0.56, 0.59 high | 14 | after off-road suspension seats: dark tube hoop, black mesh cloth laced to it with bolsters, head pad, orange five-point harness, two flat rails bolted down |
 # Ready-made rovers
 
 Examples built from the parts above, loadable from the rover window in the editor, and the test vehicles of the scenarios. Each can be
@@ -242,19 +259,19 @@ taken apart and changed like any craft.
 | `Scout` (small, robotic) | `ChassisS`, `CoreS`, `BatteryS`, 2 rocker-bogies S, 6 `MotorS`, 6 `WheelScout`, 2 small solar panels, 4 small stock radial batteries | 90 kg |
 | `Surveyor` (medium, robotic) | `ChassisM`, `CoreM`, `BatteryM`, 2 rocker-bogies M, 6 `MotorM`, 6 `WheelFineTread`, mast, 4 small solar panels, a medium stock radial battery | 430 kg |
 | `Hauler` (large, robotic) | `ChassisL`, `CoreM`, `BatteryL`, 6 `CornerL`, 6 `MotorL`, 6 `WheelMesh` | 330 kg |
-| `Moon Buggy` (large, two kittens) | `ChassisL`, `CoreM`, `BatteryL`, a stock 2 x 0.5 m plate, 2 External Seats on it, 4 `CornerL`, 4 `MotorL`, 4 `WheelMesh` | 260 kg and crew |
-| `Dune Runner` (large, fast, two kittens) | `ChassisDune`, `CoreM`, 2 `BatteryL`, a stock 2 x 0.5 m plate across the upper side rails, 2 External Seats on it, 4 `CornerXL`, 4 `MotorXL`, 4 `WheelSpring` | 570 kg and crew |
+| `Moon Buggy` (large, two kittens) | `ChassisL`, `CoreM`, `BatteryL`, a stock 2 x 0.5 m plate, 2 `Seat`s on it, 4 `CornerL`, 4 `MotorL`, 4 `WheelMesh` | 250 kg and crew |
+| `Dune Runner` (large, fast, two kittens) | `ChassisDune`, `CoreM`, 2 `BatteryL`, a stock 2 x 0.5 m plate across the upper side rails, 2 `SeatBucket`s on it, 4 `CornerXL`, 4 `MotorXL`, 4 `WheelSpring` | 570 kg and crew |
 | `Tank Crawler` (custom body) | a stock 1 m fuel tank lying down, a stock 1 m strut node cube stacked on each end, `CoreM`, `BatteryM`, 4 `CornerL` low on the cubes' sides, 4 `MotorL`, 4 `WheelMesh`; nothing else of ours (stock panels attach by their edges only, so none) | as built |
 | `Plank` (custom body) | one stock panel, `CoreS`, `BatteryS`, 4 `MotorS` and 4 `WheelScout` straight on the panel | as built |
 
-The crewed ones need the Wing Walker mod for its seats; without it the window says so and they are not offered.
+The crewed ones carry our own seats and need no other mod.
 
 `tools/make-ready-made.py` writes them into `assets/Vehicles/`. The stock radial batteries and panels of the Scout and
 Surveyor are the payload that brings them to the table's mass (the lab's payload box). The test craft `pg-on-tank`
 drives three of its four wheels by design: its fourth is a bare `WheelScout` on the tank's skin with no motor, to test
 an undriven wheel; the scan is right.
 
-The lab builds each of them from these parts (`rovers/lab/ReadyMade.cs`, kittens 100 kg and seats 15 kg each; mass the
+The lab builds each of them from these parts (`rovers/lab/ReadyMade.cs`, kittens 100 kg each, seats as their parts (7 and 14 kg); mass the
 parts do not reach is one stock payload box) and drives them over every course in `rovers/lab/Courses`; each course file
 holds the verdict each rover gets ([testing](testing.md)). All pass all courses except: the Scout and the Plank stop at
 the boulders of `rocks-big` (their 0.13 m wheels cannot climb a 0.5 m boulder), the Plank stops on `slope25`, the Moon

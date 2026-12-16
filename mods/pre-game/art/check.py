@@ -185,7 +185,17 @@ def expect_rocker(p, box):
         fail(f"{p['name']}: Rocker lies on the wrong side for a {'right' if s > 0 else 'left'}-hand part")
 
 
-EXPECT = {'wheel': expect_wheel, 'motor': expect_motor, 'chassis': expect_chassis, 'core': expect_mounted,
+def expect_seat(p, box):
+    """Inside Wing Walker's chair (parts.md, "Seats"), feet on the surface mount."""
+    lo, hi = box['Seat']
+    mount = p['connectors']['Mount']['at'][2]
+    if not near(hi[2], mount):
+        fail(f"{p['name']}: reaches down to Z {hi[2]:.4f}, want the mount at {mount}")
+    if max(-lo[1], hi[1]) > .33 or lo[0] < -.30 or hi[0] > .33 or lo[2] < -.455:
+        fail(f"{p['name']}: {lo.round(3)}..{hi.round(3)} leaves Wing Walker's chair (0.66 wide, X -0.30..0.33, Z above -0.455)")
+
+
+EXPECT = {'seat': expect_seat, 'wheel': expect_wheel, 'motor': expect_motor, 'chassis': expect_chassis, 'core': expect_mounted,
           'battery': expect_mounted, 'mast': expect_mast, 'corner': expect_corner, 'rocker': expect_rocker}
 
 

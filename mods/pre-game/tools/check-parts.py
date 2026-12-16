@@ -40,17 +40,19 @@ FAMILY_SECTION = {
     "rocker": "Rocker-bogies (no springs; a left and a right one on the same craft share a differential)",
     "chassis": "Chassis",
     "mast": "Extras",
+    "seat": "Seats",
 }
 
 # Connectors the XML adds to those the models are drawn with (parts.md, "Rules"): the same place and facing as the
 # named connector, so that the part can go both on nodes and on surfaces.
 EXTRA_CONNECTORS = {"wheel": ("Surface", "Hub"), "motor": ("Surface", "Inner"), "corner": ("Node", "Mount"),
                     "rocker": ("Node", "Mount"), "core": ("Node", "Mount"), "battery": ("Node", "Mount"),
-                    "mast": ("Node", "Bottom")}
+                    "mast": ("Node", "Bottom"), "seat": ("Node", "Mount")}
 
 # Connectors that sit on surfaces (Flags ToSurface); every other connector joins nodes.
 SURFACE_CONNECTORS = {"wheel": {"Surface"}, "motor": {"Surface"}, "corner": {"Mount"}, "rocker": {"Mount"},
-                      "core": {"Mount"}, "battery": {"Mount"}, "chassis": set(), "mast": {"Bottom"}}
+                      "core": {"Mount"}, "battery": {"Mount"}, "chassis": set(), "mast": {"Bottom"},
+                      "seat": {"Mount"}}
 
 JSON_SECTION = {"wheel": "wheels", "motor": "motors", "core": "cores", "battery": "batteries", "chassis": "chassis",
                 "corner": "suspensions", "rocker": "suspensions"}
@@ -380,6 +382,8 @@ def check(root_dir, write=False):
         xs = part.find("SubParts")
         xsub = [(s.get("Key"), s.get("Ref"), floats(s.find("Transform/Position"))) for s in xs] if xs is not None else []
         dsub = d["subparts"]
+        if family == "seat":                  # the door has no model: only the place kittens leave and board
+            dsub = dsub + [{"name": "Door", "pivot": d["door"]}]
         c.same(pid, "sub-parts", [k for k, _, _ in xsub], [s["name"] for s in dsub])
         page_names = names_in(prose) + names_in(row.get("Notes", "")) + names_in(row.get("Inner", ""))
         order = [n for n in page_names if n in {s["name"] for s in dsub}]
@@ -437,6 +441,11 @@ def check(root_dir, write=False):
             sp = xsubs.get(ref)
             if sp is None:
                 c.fail(pid, f"SubPart {ref} missing")
+                continue
+            if family == "seat" and key == "Door":
+                door = sp.find("Components/EVADoor")
+                if door is None or door.get("SeatId") != "CrewSeat" or list(sp.iter("PartModel")):
+                    c.fail(pid, "sub-part Door: want only an EVADoor for CrewSeat")
                 continue
             models = list(sp.iter("PartModel"))
             if len(models) != 1:
@@ -589,6 +598,17 @@ def check_family(c, pid, family, row, d, j, part, mirrored, page_text):
             c.fail(pid, f"FaceSnapMode {part.get('FaceSnapMode')!r}, want PhysicsCollider")
         if "FaceSnapTarget" not in [t.get("Ref") for t in part.iter("EditorTag")]:
             c.fail(pid, "not a FaceSnapTarget")
+    elif family == "seat":
+        comps = part.find("Components")
+        tags = [el.tag for el in comps] if comps is not None else []
+        for tag in ("PreGameSeat", "IVASeat", "Habitat", "Control"):
+            if tag not in tags:
+                c.fail(pid, f"no {tag}")
+        seat = component(part, "IVASeat", "CrewSeat")
+        if seat is None:
+            c.fail(pid, "no IVASeat CrewSeat")
+        else:
+            c.same(pid, "seat position (Wing Walker's)", floats(seat.find("Position")), [0.01404, 0.00495, -0.44326])
     elif family == "mast":
         c.same(pid, "dims height", d["height"], num(row["Size"]))
     elif family == "corner":

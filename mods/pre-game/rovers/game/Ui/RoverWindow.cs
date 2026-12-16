@@ -26,14 +26,13 @@ internal static class RoverWindow
     /// <summary>The ready-made rovers shipped in the mod's Vehicles folder whose parts the game has.</summary>
     public static string[] ReadyMade() => [.. Shipped().Where(n => Missing(n).Count == 0)];
 
-    /// <summary>The ready-made rovers the game cannot build, with why (Moon Buggy and Dune Runner need Wing Walker's seats).</summary>
+    /// <summary>The ready-made rovers the game cannot build, with the parts it lacks.</summary>
     public static List<(string Name, string Why)> NotOffered()
     {
         var list = new List<(string, string)>();
         foreach (string n in Shipped())
             if (Missing(n) is { Count: > 0 } missing)
-                list.Add((n, missing.Any(id => id.StartsWith("Unscience_WingWalker", StringComparison.Ordinal))
-                    ? "needs the Wing Walker mod for its seats" : "needs parts the game lacks: " + string.Join(", ", missing)));
+                list.Add((n, "needs parts the game lacks: " + string.Join(", ", missing)));
         return list;
     }
 

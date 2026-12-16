@@ -24,8 +24,8 @@ followed on 2026-12-11 the same way (`Unscience_Cooler_*`).
 | Project | Role |
 |---|---|
 | `WingWalker.csproj` | Entry assembly `MeowSci.WingWalker` (`src/Mod.cs`, `src/Patcher.cs`, `src/Ui/InfoWindow.cs`, and `src/Game/AgentCommands.cs`: the `wingwalker.*` harness commands, compiled in through `harness/sdk/AgentHooks.props`); owns the payload (`IsKsaMod`) |
-| `lib/WingWalker.Lib.csproj` | `MeowSci.WingWalkerLib.dll`: the Harmony patches (`WingWalkerPatches*.cs`), `ExternalCrewParts`, the info window's content and footer (`WingWalkerSubmod`, drawn with the game's `ConsoleStyle`/`ConsoleWidgets`), the counters the harness reads (`WingWalkerStats`); also compiles `ISubmod` and `HotkeyGuard` from the repository's `shared/KsaAbstractions/` |
-| `tests/WingWalker.Tests` | Game-free Harmony fixture against KSA stubs (links the lib sources); runs in CI |
+| `lib/WingWalker.Lib.csproj` | `MeowSci.WingWalkerLib.dll`: the Harmony patches (`WingWalkerPatches*.cs`: the standing posture and stats over the repository's `shared/ExternalCrew/`, which draws and helmets the crew and releases them in the editor, and which pre-game's rover seats use too), `ExternalCrewParts`, the info window's content and footer (`WingWalkerSubmod`, drawn with the game's `ConsoleStyle`/`ConsoleWidgets`), the counters the harness reads (`WingWalkerStats`); also compiles `ISubmod` and `HotkeyGuard` from the repository's `shared/KsaAbstractions/` |
+| `tests/WingWalker.Tests` | Game-free Harmony fixture against KSA stubs (links the lib sources and `shared/ExternalCrew/`); runs in CI |
 | `tests/WingWalker.NativeTests` | Loads the real `KSA.dll` and checks `WingWalker.xml` and `BeverageCooler.xml` with the native content pipeline; local only (needs game-shipped dependencies, see its README) |
 | `assets/` | `WingWalker.xml`, `BeverageCooler.xml`, `Meshes/`, `Animations/`, `Textures/` (shipped) and `Art/` (Blender sources and scripts, not shipped) |
 | `tools/` | `check-stage.py` (payload inventory), `check-chair-assets.py`, `check-cooler-assets.py` + `check-cooler-surfaces.py` (art budgets), `glb_helpers.py` |

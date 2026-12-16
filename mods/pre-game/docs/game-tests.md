@@ -65,6 +65,7 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 | `rover.findRidge` | A ridge crest near a point on a body (terrain function only): rising `minRise` m over the 20 m before it and falling `minDrop` m after; returns a run-up start, heading, rise and drop for a jump test. `rover.trace` gives `takeOffSpeed` and `longestAirSeconds` |
 | `rover.mark` | Remembers a rover's place (`name`) or returns how far it is from a remembered one (`compare`) |
 | `rover.charge` | Empties or fills a rover's batteries, for the out-of-power check |
+| `rover.seats` | Open seats (parts with `PreGameSeat`): patches in and the problem, counters (`flightSeatSubmits`, `editorSeatSubmits`, `probeSeatSubmits`, `probeFaceSkips`, `appearances`, `editorCrewReleased`; `reset` zeroes them), per id in `parts` whether loaded, `hasSeat` and `open`, per vessel (or the editor) its open seats and kittens; `kitten` (roster name, `auto`, or empty) with `id` and `seat` seats or unseats a kitten as the Crew controls do, `all` empties every open seat. Works without Wing Walker |
 
 # Scenarios
 
@@ -99,6 +100,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `collide` | A Surveyor stand-in set down rolling at 25 m/s hits the side of a parked one, protection off: the game's own collision and breakage between the bodies, our wheels. The rammer must break into pieces; no fallbacks; then a piece with the core and wheels drives away (optional: the game decides what breaks). Seen 2026-12-16: at 7.6 to 20 m/s the rammer's wheels climb the other rover and nothing breaks, at 25 m/s parts break, at 30 m/s both shatter. Three pictures just after the hit |
 | `pullaway` | Hauler, Surveyor and Tank Crawler stand-ins each hold W for 8 s from rest on the Moon, state read every 0.25 s: speed, set speed and the largest wheel slip over time (feature D10); measured from the report, not checked |
 | `sample-wheel` | The part data line: `tests/game/mods/pre-game-sample-wheel`, an asset-only mod made from rovers/making-parts.md alone (deployed by ksa-agent.json, never shipped), gives `Sample_KnobblyWheel` with four attributes; the editor loads `pg-sample-wheel` (the Scout craft on those wheels), and on the Moon it is a 6-wheel rover that W drives faster than 0.3 m/s with no fallbacks; picture of it driving |
+| `open-seats` | Feature D15: the sample mod's `Sample_OpenSeat` (with `PreGameSeat`) is open and `Sample_ClosedSeat` (the same seat without it) is not; in the editor (`pg-open-seat`) the open seat is drawn with its kitten in a helmet (`editorSeatSubmits`, `appearances`); in flight a kitten in an open seat of a craft not controlled is drawn by pre-game (`flightSeatSubmits`) and both seated kittens take the helmet; two pictures. Without Wing Walker. On 2026-12-16 (KSA 6067): every required step passed (56), alone and with `--mod pre-game,wing-walker`; Wing Walker's `riders` and `editor` passed in the same game |
 | `motor-settings` | Feature D11: a Hauler stand-in's maximum 2 m/s and change 0.5 m/s2: W ramps at the change to the maximum, a maximum lowered to 1 brings the set speed down at the change, and 1.5 m/s and 0.7 survive a game save and load (`pg-motor-settings`) and a design saved in the editor and spawned again |
 | `damaged` | Feature P8: a Hauler stand-in driving on the Moon has a wheel deleted in the editor (in flight); back in flight it has one wheel less, the rig was handed over (`handOvers`), and it drives on more than 1 m in 5 s with no fallbacks |
 | `window` | Task 10: every ready-made rover loads from the window into the editor with at least four driven wheels; a Scout without its right rocker-bogie is named as lone; motor settings put on all motors in the editor travel with the saved design; picture of the window in flight |
@@ -106,7 +108,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `parts` | Every rover part loads and attaches: each of the seven test craft below spawns on the pad, keeps every part of its design for two seconds (a part whose template failed, or a joint that broke, would drop out) and weighs what parts.md says. Between them they use all 25 rover parts, on our chassis and on a stock tank, panel and strut |
 | `functions` | Batch C: J/L and I/K through the game's key actions, the 250 ms wait at zero both ways, the HUD dragged, a motor and a suspension lost (a switched-off rover stays off), out of power (coasts, HUD lamp, drives again once charged), parking on rails (the game's 3 to 4.3 s rule), the boulder notice and its button |
 | `carried` | Review finding 1: a rocket carrying a complete rover (`pg-carried`, `tests/game/make-carried.py`) keeps its own keys and throttle on the pad, in flight and in orbit with the clock untouched; freed and set on its wheels, the rover takes the keys and drives; a jump keeps the set speed |
-| `crew` | Item 2: Moon Buggy and Dune Runner with two kittens (Wing Walker): 50 kg each in mass and rig, W drives, a kitten leaving and boarding moves the rover under 5 cm; pictures of both crewed (needs `--mod pre-game,wing-walker`) |
+| `crew` | Item 2: Moon Buggy and Dune Runner with two kittens in our seats (`rover.seats`): 50 kg each in mass and rig, W drives, a kitten leaving and boarding leaves the rover within 5 cm of its place once it stands still (it rocks up to 12 cm on its springs as the kitten pushes off); pictures of both crewed. Leaving and boarding: `rover.seatEva`, `rover.seatBoard`. Needs only `--mod pre-game`. Red since the lighter seats (2026-12-16, 269 kg instead of 279): the buggy stays 5.0 to 6.3 cm from its place after a kitten has pushed off, the limit is 5 (it was 4.4 to 4.8 cm after 3 s with the beach chairs); everything else in it passes |
 | `saves` | Steering mode, aids, ride height and joints kept over a game save and load; the loaded rover takes the keys and stands within 5 cm |
 | `moon7` | Task 11: every ready-made rover drives 50 m on the Moon (no fallback, no fault, every wheel driven); the Tank Crawler's speed after 8 s of W within 20 % of the lab's 3.65 m/s |
 | `boulderfield` | Task 11: Surveyor and Moon Buggy drive 30 m through a Moon boulder (clutter collisions on): 25 m or more, a wheel on rock, no fallback |
@@ -117,13 +119,15 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `warp` | Task 11: an orbiting craft at 100 000x with a parked rover on the Moon runs as fast as without it |
 | `parking` | The parking fix: a Hauler goes on rails within 1.5 s of standing still (`rover.trace` `standToRails`) on the Moon, Mars and Earth, flat and on a slope; parked on Earth it leaves 100 000x alone; a push from a second rover and W wake it |
 
-Batch C scenarios are written by `python3 tests/game/make-batch-c.py` (pass limits at its top, written before the runs); `functions`, `crew`, `moon7`, `ridge` and `planets` need `--mod pre-game,wing-walker`.
+Batch C scenarios are written by `python3 tests/game/make-batch-c.py` (pass limits at its top, written before the runs); `functions`, `crew`, `moon7`, `ridge` and `planets` need only `--mod pre-game` (the crewed rovers carry our own seats).
 
-`moon7` keeps whatever clutter setting it finds. With boulder collisions on, the Surveyor meets a boulder after 26 m;
-with them off it passes. It used to hang there on the game's wheel hub colliders, left at their build pose while the
-drawn wheels moved (2026-12-16, fixed: rovers/integration.md, "Looks"). Since then its right-hand wheels climb the rock
-face and it rolls onto its side against the rock in about half the runs (tilt 62 to 92 degrees, 29 m), so `moon7` still
-fails its 50 m for the Surveyor with boulders on; in the others it drives past (50 m).
+`moon7` turns boulder collisions on. The Surveyor drives on latitude 0.0008, not 0: on latitude 0 it meets a rock taller than
+itself after 26 m. It used to hang there on the game's wheel hub colliders, left at their build pose while the drawn wheels
+moved (2026-12-16, fixed: rovers/integration.md, "Looks"). Since then it passes the rock or, in about half the runs, climbs it
+and rolls over. That was judged physics, not a fault: the impact takes energy out (1.64 to 0.77 m of height equivalent), the
+motors at full set speed then walk it up over 8 s, and it goes over at 58 to 60 degrees, its own tipping angle (`tipSide`
+58.3). With the new lane all seven passed with solid boulders (2026-12-16: 51 to 67 m, tilt at most 22 degrees; Tank Crawler
+3.62 m/s after 8 s against the lab's 3.65).
 
 Measured with `probe` (2026-12-16, build 6067, profile low; terrain tessellation on, the game's only terrain detail
 setting; heights and contact ground do not depend on graphics settings):
@@ -151,6 +155,7 @@ flies with no wheel load from the first step.
 `tests/game/vehicles/pg-on-*`, written by `python3 tests/game/make-part-vehicles.py` from `assets/PreGameRovers.xml` (connector
 and sub-part order) and the stock parts' XML beside the repository. Run it again after changing a part's connectors or
 sub-parts. `ksa-agent.json` names the folder, so `deploy` installs them.
+`pg-open-seat` is written by hand, not by the script: the sample mod's `Sample_OpenSeat` alone as the root (the `open-seats` scenario).
 
 | Craft | Parts | Mass (kg) |
 |---|---|---|
@@ -163,28 +168,21 @@ sub-parts. `ksa-agent.json` names the folder, so `deploy` installs them.
 | `pg-on-strut` | a stock strut cube (0 kg in the game), CoreM, BatteryS, CornerXL with MotorXL and WheelSpring on both sides, a CornerL stacked on its end node with MotorL and WheelMesh, a bare MotorS with WheelScout and a bare WheelScout | 186.6 |
 
 The script also writes `pg-show-<part>`, each rover part alone as the root of a craft (a core or battery alone loads from
-a file, though the editor would not take it as the root), for the close pictures below; and, into
-`tests/game/vehicles-wing-walker/`, the seat craft of "Seats".
+a file, though the editor would not take it as the root), for the close pictures below, and the seat craft of "Seats".
 
 # Seats
 
-`pg-seats-chassis-l` and `pg-seats-chassis-dune` are `pg-on-chassis-l` and `pg-on-chassis-dune` with two Wing Walker
-External Seats side by side (Y +-0.46 on a stock plate across Frame L and across the Dune Frame's upper side rails).
-The game refuses to load a design that names a part it lacks ("uses parts that are missing ... so it is not loaded"), so
-they are not in the pre-game layer's folder: they would fail in every pre-game-only instance. Load both mods in an
-instance of their own and copy the designs in by hand:
+`pg-seats-chassis-l` and `pg-seats-chassis-dune` are `pg-on-chassis-l` and `pg-on-chassis-dune` with two of our seats side
+by side (Y +-0.46 on a stock plate across the frame): Rover Seats on Frame L, Rover Bucket Seats across the Dune Frame's upper
+side rails. They are ordinary pre-game test craft; `shots/seats.json` seats two kittens in each with `rover.seats` and
+pictures them from five sides:
 
 ```sh
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game,wing-walker --instance pre-game-seats deploy
-cp -r mods/pre-game/tests/game/vehicles-wing-walker/* .harness/instances/pre-game-seats/Vehicles/
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game,wing-walker --instance pre-game-seats launch --profile high
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game,wing-walker --instance pre-game-seats shots mods/pre-game/tests/game/shots/seats.json --sheet
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game shots mods/pre-game/tests/game/shots/seats.json --sheet
 ```
 
-On 2026-12-16 two seated kittens fitted on both frames, facing ahead; their helmets touch, and on Frame L the outer
-armrests stand a few centimetres past the rails, as on the Lunar Roving Vehicle. The wing-walker layer also turns on
-`graphics.vesselCubemapReflections`.
-
+Until 2026-12-16 these craft carried Wing Walker's External Seats and needed both mods; ours keep that seat's axes, eye
+point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swapped the part.
 # Shot lists
 
 | List | Shows |

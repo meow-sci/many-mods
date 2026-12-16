@@ -131,7 +131,8 @@ textures. Once a system's code is installed, new parts for it load the same way 
 
 The rovers meet it since 2026-12-16 (Task 9b of [the rover plan](plans/rovers.md)): the guide is
 [rovers/making-parts.md](rovers/making-parts.md), the sample `tests/game/mods/pre-game-sample-wheel/` and its scenario `sample-wheel`,
-the architecture test in `tests/PreGame.Rovers.Game.Tests/ArchitectureTests.cs`. `rovers/game/Content/rover-parts.json` is still
+the architecture test in `tests/PreGame.Rovers.Game.Tests/ArchitectureTests.cs`. Open seats (`PreGameSeat`, 2026-12-16) follow
+the same line: the sample mod's `Sample_OpenSeat` and `Sample_ClosedSeat` and the `open-seats` scenario. `rovers/game/Content/rover-parts.json` is still
 written from the XML (`tools/check-parts.py --write-json`) for the lab and the physics tests, which read no XML yet; the game
 never reads it and it does not ship.
 

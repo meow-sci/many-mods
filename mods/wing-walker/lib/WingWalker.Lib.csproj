@@ -17,4 +17,7 @@
     <!-- Brutal.Localization: compile-only, for the native history label's optional LString parameter. -->
     <HostAssembly Include="BepuUtilities;Brutal.Core;Brutal.Numerics;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Strings;Brutal.Localization;KSA;Brutal.Glfw;Brutal.Render.Common;Planet.Render.Core;Brutal.Concurrency;Brutal.Collections;Brutal.Vulkan" />
   </ItemGroup>
+
+  <!-- The open-seat crew drawing (helmets, editor and other vessels' crew), shared with pre-game's rover seats. -->
+  <Import Project="$(RepoRoot)shared/ExternalCrew/ExternalCrew.props" />
 </Project>

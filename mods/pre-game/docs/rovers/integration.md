@@ -250,6 +250,24 @@ interface. It reads the snapshot and the set speed only, and costs nothing when 
 * **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
   around the window). Dragged anywhere but the bar; clamped fully visible; "Pre-game: reset rover HUD position" in the Mods menu.
 
+# Open seats
+
+A part with `<PreGameSeat Key="OpenSeat" />` (making-parts.md) has crew seats open to space. The game draws seated crew only in
+the controlled craft's cabin pass and never in the editor, and seats them bareheaded. `Looks/OpenSeats.cs` applies the shared
+open-seat drawing (`shared/ExternalCrew`, the code Wing Walker's mounts use) for every `IVASeat` on such a part, whichever mod
+brought it: a postfix on `SuperMeshRenderSystem.ClearBuckets` submits those seats of every vessel but the controlled one (the
+game submits that one) and of the editor's part trees, a prefix and finalizer on the kitten's draw put on the helmet and helmet
+ears and hide them in the kitten's own view, and the editor's mouse handler and `PartCloner.Gather` let a seat's kitten go when
+the seat is picked up or copied. Whether a part is open is read once per part template from its `Components`.
+
+It stands apart from the systems, under its own Harmony id `MeowSci.PreGame.Seats`, put in at `AllModsLoaded` and taken out at
+unload. If the game changed and a patch cannot go in, every patch of it comes out again, one log line `open seats: ...` says why
+(`rover.seats` shows it), and the rovers and everything else run on; the kittens are then drawn only in the controlled craft.
+
+Wing Walker can be loaded too: each mod has its own copy of the module, its own Harmony id and claims only its own seats
+(Wing Walker its two part ids, pre-game parts with `PreGameSeat`), so no seat is drawn twice, and unloading one leaves the
+other working.
+
 # Window
 
 Console style (`shared/ConsoleUi`), signature `MSC-PGR`, Mods menu "Pre-game: Rovers" (`Ui/RoverWindow.cs`, drawn by the
@@ -258,8 +276,8 @@ Motor settings (maximum and speed change for all its motors, back to the parts' 
 as text), Power (draw, charge, no charge reaching the motors, the solver having given up). In the editor: Setup (wheels found, in the
 rig and driven, cores, batteries, motors, suspensions; no core, no battery, one wheel, no motor, a lone rocker-bogie and the rig
 builder's warnings), motor settings for all motors of the craft, and the ready-made rovers (`Vehicles/` of the mod, loaded with
-`UncompressedVehicleSave.FromDirectory` in place of the craft). The Moon Buggy and the Dune Runner carry Wing Walker seats; without
-Wing Walker they are not offered and the window says so. In flight also: what A and D do (steer, crab or turn on the spot),
+`UncompressedVehicleSave.FromDirectory` in place of the craft). A ready-made rover whose parts the game lacks is not offered, and the
+window names the parts. In flight also: what A and D do (steer, crab or turn on the spot),
 driving aids (traction limit, steering limit, downhill hold, each on or off), range at the present draw, and the tipping angles forward, back and sideways from track, wheelbase and centre of mass
 height (`Stability.cs`). In the editor the core's forward arrow is drawn over the craft. Always: whether boulders are solid (the
 game's [Experimental] Enable Collisions) and, when off, a button that turns it on and saves the settings; the mod never changes it by
@@ -304,6 +322,7 @@ travel in the part saves instead ("Motor settings"). Steering angles start fresh
 # Failure
 
 Patch missing at startup: rovers `Unavailable`, parts stay usable as dead weight, one log line and a line in the window.
+Open seats failing to patch is separate ("Open seats"): one log line, crew shown only in the controlled craft, rovers unaffected.
 
 # Parts lost
 

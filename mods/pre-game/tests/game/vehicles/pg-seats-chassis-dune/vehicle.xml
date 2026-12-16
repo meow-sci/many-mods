@@ -194,33 +194,25 @@
       </Transform>
       <PartConnectorRef Index="16" ConnectedLocalInstanceId="1" />
       <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelCA" LocalInstanceId="70" Stage="0" />
-      <PartRef InstanceOf="Unscience_WingWalker_Seated" LocalInstanceId="71" Stage="0">
+      <PartRef InstanceOf="PreGame_Rover_SeatBucket" LocalInstanceId="71" Stage="0">
         <Transform>
-          <Position X="0.59418" Y="0.46" Z="0.05" />
+          <Position X="0.35418" Y="0.46" Z="0.05" />
           <Rotation X="0" Y="-1.5708" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
         <PartConnectorRef Index="0" ConnectedLocalInstanceId="69" />
-        <SubPartRef InstanceOf="Unscience_WingWalker_Chair" LocalInstanceId="72" Stage="0" />
-        <SubPartRef InstanceOf="Unscience_WingWalker_Headrest" LocalInstanceId="73" Stage="0" />
-        <SubPartRef InstanceOf="Unscience_WingWalker_Runners" LocalInstanceId="74" Stage="0" />
-        <SubPartRef InstanceOf="Unscience_WingWalker_Base" LocalInstanceId="75" Stage="0" />
-        <SubPartRef InstanceOf="Unscience_WingWalker_Door" LocalInstanceId="76" Stage="0" />
-        <SubPartRef InstanceOf="Unscience_WingWalker_ChairFrame" LocalInstanceId="77" Stage="0" />
+        <SubPartRef InstanceOf="PreGame_Rover_SeatBucket_Seat" LocalInstanceId="72" Stage="0" />
+        <SubPartRef InstanceOf="PreGame_Rover_SeatBucket_Door" LocalInstanceId="73" Stage="0" />
       </PartRef>
-      <PartRef InstanceOf="Unscience_WingWalker_Seated" LocalInstanceId="78" Stage="0">
+      <PartRef InstanceOf="PreGame_Rover_SeatBucket" LocalInstanceId="74" Stage="0">
         <Transform>
-          <Position X="0.59418" Y="-0.46" Z="0.05" />
+          <Position X="0.35418" Y="-0.46" Z="0.05" />
           <Rotation X="0" Y="-1.5708" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
         <PartConnectorRef Index="0" ConnectedLocalInstanceId="69" />
-        <SubPartRef InstanceOf="Unscience_WingWalker_Chair" LocalInstanceId="79" Stage="0" />
-        <SubPartRef InstanceOf="Unscience_WingWalker_Headrest" LocalInstanceId="80" Stage="0" />
-        <SubPartRef InstanceOf="Unscience_WingWalker_Runners" LocalInstanceId="81" Stage="0" />
-        <SubPartRef InstanceOf="Unscience_WingWalker_Base" LocalInstanceId="82" Stage="0" />
-        <SubPartRef InstanceOf="Unscience_WingWalker_Door" LocalInstanceId="83" Stage="0" />
-        <SubPartRef InstanceOf="Unscience_WingWalker_ChairFrame" LocalInstanceId="84" Stage="0" />
+        <SubPartRef InstanceOf="PreGame_Rover_SeatBucket_Seat" LocalInstanceId="75" Stage="0" />
+        <SubPartRef InstanceOf="PreGame_Rover_SeatBucket_Door" LocalInstanceId="76" Stage="0" />
       </PartRef>
     </PartRef>
   </RootPartRef>

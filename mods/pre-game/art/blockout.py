@@ -154,8 +154,16 @@ def mast(p, n):
     return {'Base': base, 'Head': head}
 
 
+def seat(p, n):
+    """The seats: their hull boxes (pan, back, brackets or rails), which also serve as the picking mesh."""
+    s = Shape()
+    for h in p['hulls']:
+        s.box(h['box']['min'], h['box']['max'])
+    return {'Seat': s}
+
+
 FAMILIES = {'wheel': wheel, 'motor': motor, 'corner': corner, 'rocker': rocker, 'chassis': chassis, 'core': boxed,
-            'battery': boxed, 'mast': mast}
+            'battery': boxed, 'mast': mast, 'seat': seat}
 
 
 def shapes(p, n, parts):

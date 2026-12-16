@@ -1,6 +1,6 @@
 {
  "name": "ridge",
- "description": "Task 11, Moon: the Dune Runner, set rolling at 25 m/s (motors without power: it coasts) on a ridge's run-up found by rover.findRidge, leaves the crest at 20 m/s or more, flies at least 0.5 s with no wheel touching, and lands or tumbles by physics with no fallback and no fault. Needs --mod pre-game,wing-walker. Debug views off.",
+ "description": "Task 11, Moon: the Dune Runner, set rolling at 25 m/s (motors without power: it coasts) on a ridge's run-up found by rover.findRidge, leaves the crest at 20 m/s or more, flies at least 0.5 s with no wheel touching, and lands or tumbles by physics with no fallback and no fault. Debug views off.",
  "steps": [
   {
    "call": "editor.exit",

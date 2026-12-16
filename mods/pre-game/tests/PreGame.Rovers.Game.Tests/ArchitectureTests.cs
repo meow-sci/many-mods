@@ -52,9 +52,11 @@ internal static class ArchitectureTests
             string body = code[start..(end < 0 ? code.Length : end)];
             var set = new HashSet<string>(Regex.Matches(body, @"public (?:float|int|string\??|PreGameVector\?) (\w+)").Select(m => m.Groups[1].Value));
             if (c.Groups[2].Value == "PreGameBody") set.UnionWith(["Size"]);
+            // Every element is a game TemplateDataBase and so also takes the game's Key attribute (PreGameSeat Key="OpenSeat").
+            set.Add("Key");
             fields[c.Groups[1].Value] = set;
         }
-        Check.True(fields.Count == 9, $"element types found ({fields.Count})");
+        Check.True(fields.Count == 10, $"element types found ({fields.Count})");
         int seen = 0;
         var unknown = new List<string>();
         foreach (string xml in Directory.EnumerateFiles(Path.Combine(mod.FullName, "assets"), "*.xml"))

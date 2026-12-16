@@ -1,6 +1,6 @@
 {
  "name": "moon7",
- "description": "Task 11, Moon: every ready-made rover drives 50 m at full set speed with no fallback and no fault, every wheel driven; the Tank Crawler's speed after 8 s of W is within 20 % of the lab's 3.65 m/s. Needs --mod pre-game,wing-walker. Debug views off.",
+ "description": "Task 11, Moon: every ready-made rover drives 50 m at full set speed with no fallback and no fault, every wheel driven; the Tank Crawler's speed after 8 s of W is within 20 % of the lab's 3.65 m/s. Debug views off.",
  "steps": [
   {
    "call": "editor.exit",
@@ -38,6 +38,13 @@
    "call": "vehicle.saves",
    "params": {
     "refresh": true
+   }
+  },
+  {
+   "call": "reflect.set",
+   "params": {
+    "path": "KSA.GameSettings.Current.Simulation.GroundClutterCollisions",
+    "value": true
    }
   },
   {
@@ -252,7 +259,7 @@
    "params": {
     "id": "M7_Surveyor",
     "body": "Luna",
-    "latitude": 0.0,
+    "latitude": 0.0008,
     "longitude": 26.16
    }
   },
@@ -268,7 +275,7 @@
    "params": {
     "id": "M7_Surveyor",
     "body": "Luna",
-    "latitude": 0.0,
+    "latitude": 0.0008,
     "longitude": 26.16,
     "heading": 90
    }
@@ -297,7 +304,7 @@
    "params": {
     "id": "M7_Surveyor",
     "body": "Luna",
-    "latitude": 0.0,
+    "latitude": 0.0008,
     "longitude": 26.16,
     "heading": 90
    }

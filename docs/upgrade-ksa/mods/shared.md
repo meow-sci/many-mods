@@ -14,10 +14,10 @@ status: stable
 
 `shared/` holds code compiled into several mods as source (`<Module>.props` imports, never a shared DLL). A
 shared module has no release of its own: a break here is a break in every consumer, and a fix here must be
-rebuilt and released by every consumer. Ten modules, from riskiest to safest: **ProjectedDecals** (a Vulkan
+rebuilt and released by every consumer. Eleven modules, from riskiest to safest: **ProjectedDecals** (a Vulkan
 pass after the scene resolve, runtime-compiled GLSL against `Content/Core/Shaders/Common/*`, g-buffer normals,
 scene depth; fails loudly at shader compile, silently when the frame order, a target or a layout moves),
-**ThugLife** (its own pipeline in `RenderMainPass`, baked sample count and depth format, stock `UnlitMesh`
+**ExternalCrew** (helmeted crew in open seats: Harmony on `ClearBuckets`, `IVASeat.UpdateSeatedRenderable`, `KittenRenderable.UpdateRenderData` with five private fields, the editor's mouse handler and private `PartCloner.Gather`; fails loudly at install, silently when the draw order or the kitten's animation fields move), **ThugLife** (its own pipeline in `RenderMainPass`, baked sample count and depth format, stock `UnlitMesh`
 shaders), **IvaRendering** (clears `PartModelModule.Template.Internal`; goes inert or over-reveals silently),
 **IvaCamera** (replaces the IVA controller through a protected setter and patches a private seat test),
 **KsaAbstractions** (`HotkeyGuard` on `GameSettings.OnKeyAll`), **ModsMenu** (every multi-entry mod menu, a
@@ -29,6 +29,7 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 | Module | Compiled into (`.props` importers) | Also linked by tests |
 |---|---|---|
 | ProjectedDecals | `mods/influenced`, `mods/unscience/graffiti.lib` | `mods/influenced/tests/Influenced.Tests` (`DecalAtlas.cs`) |
+| ExternalCrew | `mods/wing-walker/lib`, `mods/pre-game/rovers/game` | `mods/wing-walker/tests/WingWalker.Tests` (all of it, against KSA stubs) |
 | ThugLife | `mods/unscience/thug-life.lib` (also built into the `thug-life/` development host through it), `mods/spacecat-spiff` | - |
 | IvaRendering | `mods/floaty-mcfloatface`, `mods/unscience/ksa-abstractions.lib` | `mods/unscience/ksa-upgrade.tests` (`IvaForceRender.cs`) |
 | IvaCamera | `mods/floaty-mcfloatface`, `mods/unscience/kitchen-sink.lib` | `mods/unscience/kitchen-sink.tests` |
@@ -114,6 +115,19 @@ and draws only its own entries.
 | `ThugLife/ThugLifeQuadRenderer.cs:RecordDraw` | `Program.GetRenderCamera()`, `Camera.MVP.viewProjection`, `Program.SetViewport(cmd)`; skips `ViewportType.ReflectionProbe` when `camera.Following` is the wearer (6016); `Vehicle.GetMatrixAsmb2Ego(Camera)`, `Part.PositionEgo`, `Part.Asmb2Ego` | typed-call | `KSA/Program.cs`, `KSA/Camera.cs`, `KSA/Vehicle.cs`, `KSA/Part.cs` | wrong-draw | medium |
 | `ThugLife/ThugLifeQuadRenderer.cs:BuildPipeline` | `UnlitMeshVert` / `UnlitMeshFrag` via `ModLibrary.Get<ShaderReference>` (fragment writes alpha 1: transparency is geometry); vertex layout position + UV, push constant one `float4x4` | content-id | `Content/Core/DefaultAssets.xml`, `Content/Core/Shaders/Mesh/UnlitMesh.*` | crash | medium |
 | `ThugLife/KittenGlassesPreset.cs` | `KittenEva` (`IsKitten`), `PartTree.Root` as the anchor (the MMU backpack the pose is tuned in); `OffscreenPoint`: `Program.GetMainCamera()`, `Camera.EgoToClip(float3)` (clip space, row vectors) | typed-call | `KSA/KittenEva.cs`, `KSA/PartTree.cs`, `KSA/Camera.cs` | wrong-draw | low |
+
+## IVA and crew (ExternalCrew)
+
+The full rows, with the history of each target, are Wing Walker's ([wing-walker](wing-walker.md), "Renderer" and "IVA and crew");
+the module was lifted out of it on 2026-12-16. A break shows in both consumers: Wing Walker's `riders`, `editor`, `probe`
+scenarios and pre-game's `open-seats`.
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `ExternalCrew/ExternalCrewPatches.Rendering.cs:AfterClearBuckets` | `SuperMeshRenderSystem.ClearBuckets(IViewport)` postfix; `Program.VehiclesInFrame`, `ControlledVehicle`, `Editor`, `RenderedViewport`, `ReceivesVesselReflectionProbe`; `IVASeat.UpdateSeatedRenderable(IViewport, int, double, in double4x4, bool)`; `ViewportType.ReflectionProbe` faces skip the camera's followed vessel | harmony-postfix, typed-call | `KSA/SuperMeshRenderSystem.cs`, `KSA/Program.cs`, `KSA/IVASeat.cs`, `KSA.Rendering/VesselReflectionProbe.cs` | patch-install / silent-inert (no crew outside the controlled craft) / double draw if stock starts drawing them | high |
+| `ExternalCrew/ExternalCrewPatches.cs:Apply` (`BeginSeat` / `FinishSeat`) | `IVASeat.UpdateSeatedRenderable` prefix + finalizer by exact `Type[]` incl. `bool` | harmony-prefix | `KSA/IVASeat.cs` | patch-install | high |
+| `ExternalCrew/ExternalCrewPatches.Appearance.cs` | `KittenRenderable.UpdateRenderData(IViewport, int, double, float4x4, double3, double3, in LocomotionState, in KittenAnimInputs)` prefix + finalizer; private `_characterAvatar`, `_catEarAnim`, `_catConditionAnim`, `_seatedIdleAnim`, `_groundIdleAnim` (checked by name and type); `CharacterAvatar.Attachments.Helmet`, `StaticMeshRenderable.Visible`, `CatEarAnim.ExpressionWeight`, `CatConditionAnim.PoseEars`, `KittenRenderable.HideHead` | harmony-prefix, field-injector, typed-call | `KSA/KittenRenderable.cs`, `KSA/CharacterAvatar.cs`, `KSA/CatEarAnim.cs` | patch-install / silent (bare head in space, helmet in own view) | high |
+| `ExternalCrew/ExternalCrewPatches.Editor.cs` | `VehicleEditor.OnMouseButton(GlfwWindow, GlfwMouseButton, GlfwButtonAction, GlfwModifier)` prefix + postfix, private static `PartCloner.Gather(Part, uint)` prefix by name; `Vehicle.SetSeatCrew`, `VehicleEditor.SyncHistoryBeforeEditFor` / `MarkHistoryStepFor` | harmony-prefix, harmony-postfix, reflection | `KSA/VehicleEditor.cs`, `KSA/PartCloner.cs`, `KSA/Vehicle.cs` | patch-install / silent (a kitten in two seats after a copy) | medium |
 
 ## Parts and IVA (IvaRendering)
 
