@@ -1,105 +1,561 @@
 {
-  "name": "complex-carts",
-  "description": "The launch complex's golf carts (integration.md, \"Carts\"; features U1): from a world without carts, a kitten at the plaza makes the eleven carts of the scene's data as landed vehicles in their bays, upright and still, never twice; a kitten boards one with the game's own board key, the cart is switched on, backs out of its bay; set on the road at the pad ramp's foot it drives up the ramp onto the deck; on the loop road it turns at full speed without tipping (top speed about 25 km/h); the kitten gets out standing beside it; saved and loaded, there are still eleven carts, none made again; Return puts it back in its bay, where it is charged. About 2 minutes.",
-  "steps": [
-    {"call": "bridge.rescan"},
-    {"call": "time.set", "params": {"speed": 1}},
-    {"call": "ui.set", "params": {"visible": false}},
-    {"call": "complex.carts", "params": {"do": "reset"}, "save": "r0"},
-    {"call": "bridge.wait", "params": {"frames": 5}},
-    {"log": "reset: ${r0.done}"},
-
-    {"log": "first visit: the carts are made in their bays"},
-    {"call": "complex.visit", "params": {"place": "plaza"}, "save": "v"},
-    {"sleep": 2},
-    {"call": "complex.carts", "save": "c0"},
-    {"log": "${c0.vehicles} cart vehicles, ${c0.placed} placed; admin-0 at ${c0.carts.0.pos}, tilt ${c0.carts.0.tiltDeg}, ${c0.carts.0.situation}; pad-1 at ${c0.carts.6.pos}"},
-    {"expect": {"path": "c0.vehicles", "equals": 11}},
-    {"expect": {"path": "c0.placed", "equals": 11}},
-    {"expect": {"path": "c0.problem", "equals": null}},
-    {"expect": {"path": "c0.carts.0.offBay", "max": 0.3}},
-    {"expect": {"path": "c0.carts.0.tiltDeg", "max": 3}},
-    {"expect": {"path": "c0.carts.6.tiltDeg", "max": 3}},
-    {"call": "rover.state", "save": "rs0"},
-    {"log": "at rest: ${rs0.count} rovers, hook ${rs0.hook.meanMicros} us mean per frame for all of them"},
-
-    {"log": "board with the game's own board key, standing at the driver's door"},
-    {"call": "complex.visit", "params": {"at": [-262.0, -55.8, 0], "yaw": 90}},
-    {"sleep": 1},
-    {"call": "vehicle.input", "params": {"id": "${v.visitor}", "action": "Board", "state": "press", "frames": 3}},
-    {"sleep": 1.5},
-    {"call": "complex.carts", "save": "b"},
-    {"log": "controlled ${b.controlled}, seated ${b.carts.0.seated}, switched on ${b.switchedOn} times"},
-    {"expect": {"path": "b.controlled", "equals": "Golf Cart admin-0"}},
-    {"expect": {"path": "b.carts.0.seated", "equals": 1}},
-    {"expect": {"path": "b.switchedOn", "min": 1}},
-    {"call": "rover.state", "params": {"id": "Golf Cart admin-0"}, "save": "rs1"},
-    {"log": "rover: ${rs1.rovers.0.wheels} wheels, ${rs1.rovers.0.motors} motors, power on ${rs1.rovers.0.drive.powerOn}, top speed ${rs1.rovers.0.drive.topSpeed} m/s, mass ${rs1.rovers.0.rig.mass} kg"},
-    {"expect": {"path": "rs1.rovers.0.drive.powerOn", "equals": true}},
-    {"expect": {"path": "rs1.rovers.0.wheels", "equals": 4}},
-
-    {"log": "out of the bay backwards (the bay's wheel stop is ahead)"},
-    {"call": "rover.course", "params": {"id": "Golf Cart admin-0", "legs": [{"throttle": -1, "metres": 5}, {"brake": 1, "seconds": 1}], "maxSeconds": 30}, "timeoutMs": 60000},
-    {"call": "complex.carts", "save": "o"},
-    {"log": "backed out to ${o.carts.0.pos}, ${o.carts.0.offBay} m from its bay"},
-    {"expect": {"path": "o.carts.0.offBay", "min": 3}},
-
-    {"log": "the road at the pad ramp's foot (a jump, logged), then up the 12 % ramp onto the deck"},
-    {"call": "complex.carts", "params": {"do": "move", "cart": "admin-0", "at": [12, -119, 0], "yaw": 90}},
-    {"sleep": 2},
-    {"call": "rover.course", "params": {"id": "Golf Cart admin-0", "legs": [{"throttle": 1, "metres": 78}, {"brake": 1, "seconds": 2}], "maxSeconds": 40}, "timeoutMs": 90000},
-    {"call": "rover.trace", "save": "t1"},
-    {"call": "complex.carts", "save": "up"},
-    {"log": "ramp: ${t1.distance} m in ${t1.seconds} s, top ${t1.maxSpeed} m/s, largest tilt ${t1.maxTilt} deg, fallbacks ${t1.fallbacks}; ends at ${up.carts.0.pos}, tilt ${up.carts.0.tiltDeg}"},
-    {"expect": {"path": "up.carts.0.pos.1", "min": -50}},
-    {"expect": {"path": "up.carts.0.pos.2", "min": 7.9}},
-    {"expect": {"path": "up.carts.0.tiltDeg", "max": 4}},
-    {"expect": {"path": "t1.fallbacks", "equals": 0}},
-
-    {"log": "a full speed turn on the loop road"},
-    {"call": "complex.carts", "params": {"do": "move", "cart": "admin-0", "at": [-45, -112.5, 0], "yaw": -7}},
-    {"sleep": 2},
-    {"call": "rover.course", "params": {"id": "Golf Cart admin-0", "legs": [{"throttle": 1, "metres": 30}, {"throttle": 1, "steer": 1, "seconds": 4}, {"brake": 1, "seconds": 3}], "maxSeconds": 40}, "timeoutMs": 90000},
-    {"call": "rover.trace", "save": "t2"},
-    {"call": "complex.carts", "save": "turn"},
-    {"log": "turn: top ${t2.maxSpeed} m/s (km/h x 3.6), largest tilt ${t2.maxTilt} deg, ${t2.distance} m, ends upright ${turn.carts.0.axesUp}, charge ${turn.carts.0.charge}"},
-    {"expect": {"path": "t2.maxSpeed", "min": 6.2, "max": 7.8}},
-    {"expect": {"path": "t2.maxTilt", "max": 20}},
-    {"expect": {"path": "turn.carts.0.tiltDeg", "max": 4}},
-    {"expect": {"path": "t2.fallbacks", "equals": 0}},
-
-    {"log": "get out: the kitten stands beside the driver's door"},
-    {"call": "complex.carts", "params": {"do": "leave", "cart": "admin-0"}, "save": "lv"},
-    {"sleep": 2},
-    {"call": "complex.where", "save": "k"},
-    {"call": "complex.carts", "save": "l"},
-    {"log": "left (${lv.done}): ${k.id} at ${k.pos}, axesUp ${k.axesUp}, cart at ${l.carts.0.pos}; stood up ${l.stoodUp}"},
-    {"expect": {"path": "k.axesUp.2", "max": -0.95}},
-    {"expect": {"path": "l.stoodUp", "min": 1}},
-    {"expect": {"path": "l.carts.0.seated", "equals": 0}},
-
-    {"log": "save and load: the same eleven carts"},
-    {"call": "game.save", "params": {"name": "pg-complex-carts"}},
-    {"call": "complex.carts", "params": {"do": "move", "cart": "admin-1", "at": [-250, -70, 0], "yaw": 0}},
-    {"sleep": 1},
-    {"call": "game.load", "params": {"name": "pg-complex-carts"}},
-    {"call": "bridge.wait", "params": {"frames": 30}},
-    {"call": "complex.carts", "save": "ld"},
-    {"call": "complex.saved", "save": "sv"},
-    {"log": "loaded: ${ld.vehicles} cart vehicles, ${ld.placed} placed; admin-0 at ${ld.carts.0.pos}, admin-1 offBay ${ld.carts.1.offBay}; ${sv.last}"},
-    {"expect": {"path": "ld.vehicles", "equals": 11}},
-    {"expect": {"path": "ld.placed", "equals": 11}},
-    {"expect": {"path": "ld.carts.1.offBay", "max": 0.3}},
-    {"expect": {"path": "ld.carts.0.offBay", "min": 3}},
-
-    {"log": "Return carts to their bays, then it is charged there"},
-    {"call": "complex.carts", "params": {"do": "return"}},
-    {"sleep": 4},
-    {"call": "complex.carts", "save": "rt"},
-    {"log": "${rt.message}; admin-0 ${rt.carts.0.offBay} m from its bay, tilt ${rt.carts.0.tiltDeg}, charge ${rt.carts.0.charge}, charged ${rt.charged}"},
-    {"expect": {"path": "rt.carts.0.offBay", "max": 0.3}},
-    {"expect": {"path": "rt.carts.0.tiltDeg", "max": 3}},
-    {"expect": {"path": "rt.carts.0.charge", "min": 0.999}},
-    {"expect": {"path": "rt.vehicles", "equals": 11}}
-  ]
+ "name": "complex-carts",
+ "description": "The launch complex's golf carts (integration.md, \"Carts\"; features U1): from a world without carts, a kitten at the plaza makes the eleven carts of the scene's data as landed vehicles in their bays, upright and still, never twice; a kitten boards one with the game's own board key, the cart is switched on, backs out of its bay; set on the road at the pad ramp's foot it drives up the ramp onto the deck; on the loop road it turns at full speed without tipping (top speed about 25 km/h); the kitten gets out standing beside it; saved and loaded, there are still eleven carts, none made again; time compression at 1000x throws no parked cart over; Return puts it back in its bay, where it is charged. About 2 minutes.",
+ "steps": [
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "ui.set",
+   "params": {
+    "visible": false
+   }
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "reset"
+   },
+   "save": "r0"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   }
+  },
+  {
+   "log": "reset: ${r0.done}"
+  },
+  {
+   "log": "first visit: the carts are made in their bays"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "place": "plaza"
+   },
+   "save": "v"
+  },
+  {
+   "sleep": 2
+  },
+  {
+   "call": "complex.carts",
+   "save": "c0"
+  },
+  {
+   "log": "${c0.vehicles} cart vehicles, ${c0.placed} placed; admin-0 at ${c0.carts.0.pos}, tilt ${c0.carts.0.tiltDeg}, ${c0.carts.0.situation}; pad-1 at ${c0.carts.6.pos}"
+  },
+  {
+   "expect": {
+    "path": "c0.vehicles",
+    "equals": 11
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.placed",
+    "equals": 11
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.problem",
+    "equals": null
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.carts.0.offBay",
+    "max": 0.3
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.carts.0.tiltDeg",
+    "max": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.carts.6.tiltDeg",
+    "max": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "save": "rs0"
+  },
+  {
+   "log": "at rest: ${rs0.count} rovers, hook ${rs0.hook.meanMicros} us mean per frame for all of them"
+  },
+  {
+   "log": "board with the game's own board key, standing at the driver's door"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -262.0,
+     -55.8,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "sleep": 1
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "${v.visitor}",
+    "action": "Board",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "complex.carts",
+   "save": "b"
+  },
+  {
+   "log": "controlled ${b.controlled}, seated ${b.carts.0.seated}, switched on ${b.switchedOn} times"
+  },
+  {
+   "expect": {
+    "path": "b.controlled",
+    "equals": "Golf Cart admin-0"
+   }
+  },
+  {
+   "expect": {
+    "path": "b.carts.0.seated",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "b.switchedOn",
+    "min": 1
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Golf Cart admin-0"
+   },
+   "save": "rs1"
+  },
+  {
+   "log": "rover: ${rs1.rovers.0.wheels} wheels, ${rs1.rovers.0.motors} motors, power on ${rs1.rovers.0.drive.powerOn}, top speed ${rs1.rovers.0.drive.topSpeed} m/s, mass ${rs1.rovers.0.rig.mass} kg"
+  },
+  {
+   "expect": {
+    "path": "rs1.rovers.0.drive.powerOn",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "rs1.rovers.0.wheels",
+    "equals": 4
+   }
+  },
+  {
+   "log": "out of the bay backwards (the bay's wheel stop is ahead)"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Golf Cart admin-0",
+    "legs": [
+     {
+      "throttle": -1,
+      "metres": 5
+     },
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ],
+    "maxSeconds": 30
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "complex.carts",
+   "save": "o"
+  },
+  {
+   "log": "backed out to ${o.carts.0.pos}, ${o.carts.0.offBay} m from its bay"
+  },
+  {
+   "expect": {
+    "path": "o.carts.0.offBay",
+    "min": 3
+   }
+  },
+  {
+   "log": "the road at the pad ramp's foot (a jump, logged), then up the 12 % ramp onto the deck"
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "move",
+    "cart": "admin-0",
+    "at": [
+     12,
+     -119,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "sleep": 2
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Golf Cart admin-0",
+    "legs": [
+     {
+      "throttle": 1,
+      "metres": 78
+     },
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ],
+    "maxSeconds": 40
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.trace",
+   "save": "t1"
+  },
+  {
+   "call": "complex.carts",
+   "save": "up"
+  },
+  {
+   "log": "ramp: ${t1.distance} m in ${t1.seconds} s, top ${t1.maxSpeed} m/s, largest tilt ${t1.maxTilt} deg, fallbacks ${t1.fallbacks}; ends at ${up.carts.0.pos}, tilt ${up.carts.0.tiltDeg}"
+  },
+  {
+   "expect": {
+    "path": "up.carts.0.pos.1",
+    "min": -50
+   }
+  },
+  {
+   "expect": {
+    "path": "up.carts.0.pos.2",
+    "min": 7.9
+   }
+  },
+  {
+   "expect": {
+    "path": "up.carts.0.tiltDeg",
+    "max": 4
+   }
+  },
+  {
+   "expect": {
+    "path": "t1.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "log": "a full speed turn on the loop road"
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "move",
+    "cart": "admin-0",
+    "at": [
+     -45,
+     -112.5,
+     0
+    ],
+    "yaw": -7
+   }
+  },
+  {
+   "sleep": 2
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Golf Cart admin-0",
+    "legs": [
+     {
+      "throttle": 1,
+      "metres": 30
+     },
+     {
+      "throttle": 1,
+      "steer": 1,
+      "seconds": 4
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "maxSeconds": 40
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.trace",
+   "save": "t2"
+  },
+  {
+   "call": "complex.carts",
+   "save": "turn"
+  },
+  {
+   "log": "turn: top ${t2.maxSpeed} m/s (km/h x 3.6), largest tilt ${t2.maxTilt} deg, ${t2.distance} m, ends upright ${turn.carts.0.axesUp}, charge ${turn.carts.0.charge}"
+  },
+  {
+   "expect": {
+    "path": "t2.maxSpeed",
+    "min": 6.2,
+    "max": 7.8
+   }
+  },
+  {
+   "expect": {
+    "path": "t2.maxTilt",
+    "max": 20
+   }
+  },
+  {
+   "expect": {
+    "path": "turn.carts.0.tiltDeg",
+    "max": 4
+   }
+  },
+  {
+   "expect": {
+    "path": "t2.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "log": "get out: the kitten stands beside the driver's door"
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "leave",
+    "cart": "admin-0"
+   },
+   "save": "lv"
+  },
+  {
+   "sleep": 2
+  },
+  {
+   "call": "complex.where",
+   "save": "k"
+  },
+  {
+   "call": "complex.carts",
+   "save": "l"
+  },
+  {
+   "log": "left (${lv.done}): ${k.id} at ${k.pos}, axesUp ${k.axesUp}, cart at ${l.carts.0.pos}; stood up ${l.stoodUp}"
+  },
+  {
+   "expect": {
+    "path": "k.axesUp.2",
+    "max": -0.95
+   }
+  },
+  {
+   "expect": {
+    "path": "l.stoodUp",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "l.carts.0.seated",
+    "equals": 0
+   }
+  },
+  {
+   "log": "save and load: the same eleven carts"
+  },
+  {
+   "call": "game.save",
+   "params": {
+    "name": "pg-complex-carts"
+   }
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "move",
+    "cart": "admin-1",
+    "at": [
+     -250,
+     -70,
+     0
+    ],
+    "yaw": 0
+   }
+  },
+  {
+   "sleep": 1
+  },
+  {
+   "call": "game.load",
+   "params": {
+    "name": "pg-complex-carts"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 30
+   }
+  },
+  {
+   "call": "complex.carts",
+   "save": "ld"
+  },
+  {
+   "call": "complex.saved",
+   "save": "sv"
+  },
+  {
+   "log": "loaded: ${ld.vehicles} cart vehicles, ${ld.placed} placed; admin-0 at ${ld.carts.0.pos}, admin-1 offBay ${ld.carts.1.offBay}; ${sv.last}"
+  },
+  {
+   "expect": {
+    "path": "ld.vehicles",
+    "equals": 11
+   }
+  },
+  {
+   "expect": {
+    "path": "ld.placed",
+    "equals": 11
+   }
+  },
+  {
+   "expect": {
+    "path": "ld.carts.1.offBay",
+    "max": 0.3
+   }
+  },
+  {
+   "expect": {
+    "path": "ld.carts.0.offBay",
+    "min": 3
+   }
+  },
+  {
+   "log": "time compression with every cart parked: none thrown over, none made twice"
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1000
+   }
+  },
+  {
+   "sleep": 4
+  },
+  {
+   "call": "complex.carts",
+   "save": "w"
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "log": "at 1000x: ${w.vehicles} cart vehicles, ${w.held} holds, admin-1 tilt ${w.carts.1.tiltDeg}, pad-1 tilt ${w.carts.6.tiltDeg}, doubles removed ${w.doublesRemoved}"
+  },
+  {
+   "expect": {
+    "path": "w.vehicles",
+    "equals": 11
+   }
+  },
+  {
+   "expect": {
+    "path": "w.carts.1.tiltDeg",
+    "max": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "w.carts.6.tiltDeg",
+    "max": 3
+   }
+  },
+  {
+   "log": "Return carts to their bays, then it is charged there"
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "return"
+   }
+  },
+  {
+   "sleep": 4
+  },
+  {
+   "call": "complex.carts",
+   "save": "rt"
+  },
+  {
+   "log": "${rt.message}; admin-0 ${rt.carts.0.offBay} m from its bay, tilt ${rt.carts.0.tiltDeg}, charge ${rt.carts.0.charge}, charged ${rt.charged}"
+  },
+  {
+   "expect": {
+    "path": "rt.carts.0.offBay",
+    "max": 0.3
+   }
+  },
+  {
+   "expect": {
+    "path": "rt.carts.0.tiltDeg",
+    "max": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "rt.carts.0.charge",
+    "min": 0.999
+   }
+  },
+  {
+   "expect": {
+    "path": "rt.vehicles",
+    "equals": 11
+   }
+  }
+ ]
 }

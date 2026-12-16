@@ -83,11 +83,13 @@ internal static class CartAgentCommands
         }
         int vehicles = 0;
         foreach (var item in Universe.CurrentSystem!.All.AsSpan())
-            if (item is Vehicle { IsDisposed: false } v && v.Id != null && v.Id.StartsWith("Golf Cart ", StringComparison.Ordinal)) vehicles++;
+            if (item is Vehicle { IsDisposed: false } v && CartFleet.CartIdOf(v.Id) != null) vehicles++;
         return new JsonObject
         {
             ["done"] = done,
             ["vehicles"] = vehicles,
+            ["doublesRemoved"] = CartFleet.DoublesRemoved,
+            ["held"] = CartFleet.Held,
             ["problem"] = CartFleet.Problem,
             ["message"] = CartFleet.Message,
             ["placed"] = CartFleet.PlacedIds.Count,

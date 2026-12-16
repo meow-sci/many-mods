@@ -60,7 +60,8 @@ internal static class CartFleet
     public static IReadOnlyCollection<string> PlacedIds => Placed;
 
     /// <summary>The vehicle id of a cart of the data.</summary>
-    public static string VehicleId(SceneCart cart) => "Golf Cart " + cart.Id;
+    private const string VehiclePrefix = "Golf Cart ";
+    public static string VehicleId(SceneCart cart) => VehiclePrefix + cart.Id;
 
     public static void Install(Harmony harmony)
     {
@@ -81,6 +82,7 @@ internal static class CartFleet
     /// <summary>A new world: nothing placed yet.</summary>
     public static void Reset()
     {
+        Console.WriteLine($"pre-game: launch-complex: carts reset (placed {Placed.Count})");
         Placed.Clear();
         Made.Clear();
         _lastControlled = null;
@@ -103,8 +105,55 @@ internal static class CartFleet
     {
         var universe = Universe.CurrentSystem;
         if (universe == null) return null;
-        return universe.All.TryGet(VehicleId(cart), out Vehicle? v) && v is { IsDisposed: false } && v is not KittenEva ? v : null;
+        if (universe.All.TryGet(VehicleId(cart), out Vehicle? v) && v is { IsDisposed: false } && v is not KittenEva) return v;
+        // the game renames a vehicle whose id is taken (admin-0_1): such a cart is still this cart
+        foreach (var item in universe.All.AsSpan())
+            if (item is Vehicle { IsDisposed: false } other && other is not KittenEva && CartIdOf(other.Id) == cart.Id) return other;
+        return null;
     }
+
+    /// <summary>The cart id of a cart vehicle's id, without the suffixes the game adds to a taken id; null for other vehicles.</summary>
+    internal static string? CartIdOf(string? vehicleId)
+    {
+        if (vehicleId == null || !vehicleId.StartsWith(VehiclePrefix, StringComparison.Ordinal)) return null;
+        string id = vehicleId.Substring(VehiclePrefix.Length);
+        while (true)
+        {
+            int at = id.LastIndexOf('_');
+            if (at <= 0 || at == id.Length - 1) return id;
+            for (int i = at + 1; i < id.Length; i++) if (!char.IsDigit(id[i])) return id;
+            id = id.Substring(0, at);
+        }
+    }
+
+    /// <summary>Extra vehicles of one cart (a save loaded over carts already made): all but one go, never one in use.</summary>
+    private static void RemoveDoubles(LaunchComplexSystem system)
+    {
+        var universe = Universe.CurrentSystem;
+        if (universe == null || system.Scene == null) return;
+        var mine = new List<Vehicle>();
+        foreach (var cart in system.Scene.Carts)
+        {
+            mine.Clear();
+            foreach (var item in universe.All.AsSpan())
+                if (item is Vehicle { IsDisposed: false } v && v is not KittenEva && CartIdOf(v.Id) == cart.Id) mine.Add(v);
+            if (mine.Count < 2) continue;
+            Vehicle keep = mine.Find(InUse) ?? mine.Find(v => v.Id == VehicleId(cart)) ?? mine[0];
+            foreach (var v in mine)
+                if (!ReferenceEquals(v, keep) && !InUse(v))
+                {
+                    InputEvents.VehicleDestroyBuffer.Add(new InputEvents.VehicleDestroyData { Vehicle = v, Recovered = false });
+                    DoublesRemoved++;
+                }
+        }
+    }
+
+    private static bool InUse(Vehicle v) => ReferenceEquals(v, Program.ControlledVehicle) || v.GetFirstOccupiedSeat() != null;
+
+    /// <summary>Extra vehicles of a cart removed (count, for tests).</summary>
+    public static int DoublesRemoved { get; private set; }
+
+    private static int _doubleCheck;
 
     /// <summary>Whether a vehicle is one of the site's carts.</summary>
     public static bool IsCart(Vehicle? vehicle, LaunchComplexSystem system)
@@ -148,6 +197,7 @@ internal static class CartFleet
             return;
         }
         Problem = null;
+        HoldParked(system, site);
         if (Program.IsEditorOpen) return;
 
         Vehicle? controlled = Program.ControlledVehicle;
@@ -160,7 +210,8 @@ internal static class CartFleet
         }
 
         if (_settleFrames > 0) _settleFrames--;
-        else if (controlled != null && ReferenceEquals(controlled.Parent, site.Body)
+        // never made under time compression: a vehicle made then can come apart in its first step (NaN orbit)
+        else if (Universe.SimulationSpeed <= 1.5 && controlled != null && ReferenceEquals(controlled.Parent, site.Body)
             && SiteProbe.Position(controlled, site).Length() < PlaceReach)
             foreach (var cart in scene.Carts)
             {
@@ -183,6 +234,11 @@ internal static class CartFleet
 
         if (_hiddenDirty || !ReferenceEquals(_hiddenFor, SiteRenderer.Current)) HideProps(system);
         Charge(system, site, universe);
+        if (++_doubleCheck >= 120 && _settleFrames == 0)
+        {
+            _doubleCheck = 0;
+            RemoveDoubles(system);
+        }
     }
 
     /// <summary>Makes the cart's craft as a landed vehicle at its place.</summary>
@@ -203,6 +259,7 @@ internal static class CartFleet
         site.Body.Children.Add(vehicle);
         vehicle.UpdatePerFrameData();
         Message = $"{vehicle.Id} parked at {(cart.Bay ?? "its place")}";
+        Console.WriteLine($"pre-game: launch-complex: made {vehicle.Id} (placed {Placed.Count})");
         return vehicle;
     }
 
@@ -327,6 +384,26 @@ internal static class CartFleet
     }
 
     /// <summary>A parked cart standing in its bay is charged full, every few seconds.</summary>
+    /// <summary>
+    /// Under time compression a cart nobody uses and that stands still goes on rails at once, as the rovers' parking does
+    /// after a still second: at 3000x a cart left to its physics would be thrown over.
+    /// </summary>
+    private static void HoldParked(LaunchComplexSystem system, SiteFrame site)
+    {
+        if (Universe.SimulationSpeed <= 1.5) return;
+        foreach (var cart in system.Scene!.Carts)
+        {
+            if (Find(cart) is not { } vehicle || InUse(vehicle) || vehicle.Situation.IsOnRails()) continue;
+            if (SiteProbe.GroundVelocity(vehicle, site).Length() > 0.3) continue;
+            var states = vehicle.GetPhysicsStatesMutable();
+            states.Props.Situation = states.Props.Situation.WithOnRails(isOnRails: true);
+            Held++;
+        }
+    }
+
+    /// <summary>Carts put on rails under time compression (count, for tests).</summary>
+    public static int Held { get; private set; }
+
     private static void Charge(LaunchComplexSystem system, SiteFrame site, CelestialSystem universe)
     {
         double now = Universe.GetElapsedSeconds();
