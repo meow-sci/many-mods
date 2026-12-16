@@ -184,6 +184,16 @@ def planar(n, obj, nrm):
     return a, b
 
 
+def reading_sign(n, nrm):
+    """+1 or -1 per face: multiplies planar()'s `a` so that text reads left to right seen from outside the face."""
+    nx, ny, nz = n.xyz(nrm)
+    ax, ay, az = (n.math('ABSOLUTE', c) for c in (nx, ny, nz))
+    wz = n.mul(n.math('GREATER_THAN', az, ax), n.math('GREATER_THAN', az, ay))
+    wx = n.mul(n.sub(1., wz), n.math('GREATER_THAN', ax, ay))
+    wy = n.sub(n.sub(1., wz), wx)
+    return n.add(wz, n.mul(wx, n.math('SIGN', nx)), n.mul(wy, n.mul(n.math('SIGN', ny), -1.)))
+
+
 _STENCILS = {}
 
 
@@ -198,8 +208,9 @@ def stencil_image(text):
     c = draw.Canvas(W, H, (0, 0, 0, 1))
     c.text(text, W / 2, H * .62, h, (1, 1, 1, 1), font='bold', align='center')
     img = bpy.data.images.new(f'stencil_{text}', W, H, alpha=False, float_buffer=False)
+    img.colorspace_settings.name = 'Non-Color'          # before the pixels: changing it regenerates a new image's buffer
     img.pixels.foreach_set(np.ascontiguousarray(c.img[::-1]).ravel())
-    img.colorspace_settings.name = 'Non-Color'
+    img.pack()
     _STENCILS[text] = (img, W / H)
     return _STENCILS[text]
 
@@ -303,10 +314,10 @@ def build(mat, p):
     if p['stencil']:
         img, aspect = stencil_image(p['stencil'])
         th = p['stencil_size'] * 4
-        tu, tv = n.math('DIVIDE', a, th * aspect), n.math('DIVIDE', b, th)
+        tu, tv = n.math('DIVIDE', n.mul(a, reading_sign(n, nrm)), th * aspect), n.math('DIVIDE', b, th)
         tex = n.new('TexImage', {'Vector': n.vec(n.math('FRACT', tu), n.math('FRACT', tv))}, image=img, interpolation='Cubic')
         tile = n.new('TexWhiteNoise', {'Vector': n.vec(n.math('FLOOR', tu), n.math('FLOOR', tv))}, noise_dimensions='3D').outputs['Value']
-        mark = n.mul(n.mul(tex.outputs['Color'], n.math('GREATER_THAN', tile, .62)), n.ramp(n.noise(obj, 25., 3.), .2, .45))
+        mark = n.mul(n.mul(tex.outputs['Color'], n.math('GREATER_THAN', tile, .45)), n.ramp(n.noise(obj, 25., 3.), .08, .3))
         col = n.mix(mark, col, lin(p['stencil_colour']))
         rough = n.add(rough, n.mul(mark, .05))
 

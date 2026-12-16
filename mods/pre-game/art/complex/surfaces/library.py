@@ -56,8 +56,8 @@ SURFACES = {
     'Grille':         dict(base='#3a3c3e', alt='#323436', rough=.5, metal=.5, pattern='slots', pattern_size=.03),
     'PanelPlates':    dict(base='#cfcfca', alt='#c1c0ba', rough=.45, edge=.15, edge_colour=BARE, pattern='plates', pattern_size=1.2),
     # non-metals
-    'RubberBlack':    dict(base='#202022', alt='#29292b', grime='#6a645b', rough=.85, mottle=.4, crevice=.2, streak=.1),
-    'RubberHose':     dict(base='#1d1d1f', alt='#252527', rough=.8, pattern='ribs', pattern_size=.015),
+    'RubberBlack':    dict(base='#202022', alt='#29292b', grime='#33312f', rough=.85, mottle=.25, crevice=.25, streak=.05),   # grey dust, not mud
+    'RubberHose':     dict(base='#1d1d1f', alt='#252527', grime='#2e2d2b', rough=.8, crevice=.2, streak=.04, mottle=.15, pattern='ribs', pattern_size=.015),
     'PlasticWhite':   dict(base='#d4d3cf', alt='#cbcac5', rough=.4, mottle=.15, crevice=.3, streak=.05),
     'PlasticBlack':   dict(base='#1f2022', alt='#25262a', rough=.45, mottle=.2, crevice=.25, streak=.05),
     'PlasticGrey':    dict(base='#8b8e91', alt='#808386', rough=.45, mottle=.2, crevice=.3, streak=.05),
