@@ -34,6 +34,20 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 | `probe` | Rover wheels read the ground and obstacles: the Scout rover on the Earth pad beside a second craft (the pad counts once), on open ground on Earth, the Moon and Mars at 0.5 m and 0.25 m (no bad samples; heights between grid points within 0.15 m and 0.05 m of the terrain function), beside a Moon boulder (the game's boulder is in the obstacle list, same place and size to 1 cm), then eleven rovers in orbit (the physics hook never steps a rover) |
 | `parts` | Every rover part loads and attaches: each of the seven test craft below spawns on the pad, keeps every part of its design for two seconds (a part whose template failed, or a joint that broke, would drop out) and weighs what parts.md says. Between them they use all 25 rover parts, on our chassis and on a stock tank, panel and strut |
 
+Measured with `probe` (2026-12-16, build 6067, profile low; terrain tessellation on, the game's only terrain detail
+setting; heights and contact ground do not depend on graphics settings):
+
+| Place | Grid points vs terrain function, max (0.5 m / 0.25 m) | Contact ground vs function, max | Hook per rover step after landing: ground, obstacles (mean) |
+|---|---|---|---|
+| Earth | 0.7 mm / 0.7 mm | 12 mm | 2.9 us, 0.9 us |
+| Moon | 0.6 mm / 0.3 mm | 1.7 mm | 6.0 us, 1.0 us |
+| Moon, beside a boulder | 0.7 mm | 2.3 mm | 4.0 us, 1.0 us |
+| Mars | 0.3 mm / 0.2 mm | 0.3 mm | 2.3 us, 1.0 us |
+
+The first step on new ground fills the whole patch at once (up to 0.7 ms; 0.25 m spacing costs 120 to 260 us per fresh
+patch against 3 to 90 us). With twelve rovers in orbit the physics hook is never called. Boulders are solid only with
+the game's experimental clutter collisions, which pre-game's `ksa-agent.json` turns on for the test instance.
+
 # Test craft
 
 `tests/game/vehicles/pg-on-*`, written by `python3 tests/game/make-part-vehicles.py` from `assets/PreGameRovers.xml` (connector
@@ -79,6 +93,7 @@ armrests stand a few centimetres past the rails, as on the Lunar Roving Vehicle.
 |---|---|
 | `parts` | The seven test craft held 250 km over Earth by day, each from ahead and from behind (14 pictures). Look for parts off their mounts, wheels not on their hubs, parts inside one another |
 | `parts-close` | Written by `tests/game/make-close-shots.py`. Every part alone (`pg-show-*`) from 1.6 to 5 m by day, from ahead, side and behind; bodies also from above; cores also on the night side; both hands of each rocker-bogie also from 1.6 m on either side. Then six test craft from 1.8 to 4 m, five views each (119 pictures, about a minute). Use `--profile high` on `launch`. A part alone shows its bare metal far darker than the same part on a craft (seen 2026-12-16, with and without vessel cubemap reflections): judge metal on the `on-*` pictures, shapes and paint on the single ones |
+| `parts-ground` | Written by `tests/game/make-close-shots.py --luna-noon <longitude>`. The four rover test craft standing on the Moon, sun 55 degrees up in the east, from four sides and from low down (20 pictures). The game starts every launch at the same moment, when Luna's noon (`call game.bodies`, Luna's `subsolar`) is at longitude 61.15. Nothing lights a shadow on airless ground, so these show how paint and metal read in sun alone |
 | `seats` | The seat craft of "Seats", kittens in both seats, from 5 m (10 pictures) |
 
 ```sh

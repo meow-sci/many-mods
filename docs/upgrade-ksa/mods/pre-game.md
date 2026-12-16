@@ -1,7 +1,7 @@
 ---
 type: Touchpoint Map
 title: pre-game game touchpoints
-description: pre-game holds the game's clock below the chosen time compression through one postfix on Universe.ApplyVehicleSolvers and Universe.LimitNextStep, starts its systems from StarMap, and adds 25 rover parts in XML; the riskiest seams are the step limit, which fails silently if the game stops honouring it, and the editor's rules for surface and root parts, which the rover parts are built around.
+description: pre-game holds the game's clock below the chosen time compression through one postfix on Universe.ApplyVehicleSolvers and Universe.LimitNextStep, starts its systems from StarMap, adds 25 rover parts in XML, and reads the ground and obstacles around rover wheels in a prefix on ConstraintSim.Simulate; the riskiest seams are the step limit, which fails silently if the game stops honouring it, and the editor's rules for surface and root parts, which the rover parts are built around.
 tags: [ksa, upgrade, pre-game, vehicles, physics, lifecycle, parts, xml]
 resource: ../../../mods/pre-game/
 verified_build: 2026.12.7.6067
@@ -50,6 +50,7 @@ rg -ln 'class (Wheel|Suspension|RoverController)' $N; rg -n '<Wheel' ../ksa-game
 dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game launch --build
 dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run smoke
 dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run parts
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run probe
 dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game shots parts --sheet
 ```
 
@@ -92,6 +93,7 @@ All in `rovers/game/` (assembly `MeowSci.PreGame.Rovers`, Harmony id `MeowSci.Pr
 | `assets/PreGameRovers.xml` (connectors), parts.md "Rules" | the editor's seating rules: a part with any `ToSurface` connector cannot be the root (`IsAllowedAsRootPart`); a `ToSurface` connector never joins a node and a node never sits on a face (`ResolveStack`, `CanConnectIgnoringAligned`); surface targets are parts tagged `Structural`, `Panels`, `Fuel Tanks`, `Capsules`, `Booster` or `FaceSnapTarget`; `FaceSnapMode="PhysicsCollider"` seats on hull faces | behaviour | `decomp/KSA/VehicleEditor.cs`, `PartTemplate.cs`, `EditorTagDefinition.cs`, `Content/Core/CoreEditorTagsGameData.xml` | parts load but attach elsewhere or not at all; chassis no longer a root | high |
 | `assets/PreGameRovers.xml` (chassis) | Core's `FaceSnapTarget` editor tag | content-id | `Content/Core/CoreEditorTagsGameData.xml` (`FaceSnapTarget`) | nothing sits on a chassis face | medium |
 | `tests/game/make-part-vehicles.py`, `tests/game/vehicles/pg-on-*`, `pg-show-*`, `tests/game/vehicles-wing-walker/pg-seats-*` | `CoreFuelTankA_Prefab_LF1W1HA`, `CoreStructuralA_Prefab_PanelAA`, `CoreStructuralA_Prefab_StrutCubeHalfW1HalfHA` (ids, sub-parts, connector order and places); Wing Walker's `Unscience_WingWalker_Seated` (read from `mods/wing-walker/assets/WingWalker.xml`), seated on its `SurfaceMount` connector, its origin 0.3821768 m above the floor point and turned `ry(-pi/2)` (its -Z up, +X ahead); a design naming a missing part is refused whole (`UncompressedVehicleSave.cs`, `PartInstance.FindMissingParts`); the saved-vehicle format (`RootPartRef`, `PartRef`, `SubPartRef`, `PartConnectorRef Index`); tests only | content-id, save-format | `Content/Core/CoreFuelTankAAssets.xml`, `CoreStructuralAAssets.xml`, `decomp/KSA/VehicleSaveData.cs`, `UncompressedVehicleSave.cs`, `PartInstance.cs` | the `parts` scenario loses parts | low |
+| `art/surfaces.py` (`for_game`, `GAME_*`), every baked texture in `assets/Textures/` | how the mesh shader lights a part: GGX sun with diffuse `(1 - F)(1 - metal)`, a planet light only near a world with air (`Program.UpdatePlanetShaderData`), sky ambient only inside the air, stars 0.004, no reflections in space; the textures give bare metal 0.45 metal and whites at most 0.75 for it (docs/rovers/art.md, "Metal in the game's light") | shader-behaviour | `Content/Core/Shaders/Mesh/MeshIndirect.frag`, `Common/Lighting.glsl` (`getPBRLightingDirect`, `getPBRLightingAmbient`), `decomp/KSA/Program.cs` (`UpdatePlanetShaderData`) | silent: metal turns black or paint blows out to white (`parts-close` and `parts-ground` pictures) | medium |
 
 ## Game windows and menus, profiler, lifecycle
 
@@ -111,6 +113,10 @@ root part, connector, editor category, thumbnail, part XML. Files: `Universe.cs`
 * `smoke`: every system `Running`; the chosen 100x runs at about 100x with no hold, about 5x with a 5x hold while the
   chosen speed stays 100x, and back at about 100x after letting go.
 * `parts`: each of the seven test craft keeps all its parts and weighs what parts.md says (55 steps).
+* `probe`: the rover's ground grid within 0.15 m (0.5 m spacing; measured 0.7 mm) of the terrain function on Earth, the
+  Moon and Mars, the pad counted once beside another craft, a Moon boulder in the obstacle list piece by piece at the
+  game's place and size (needs `simulation.groundClutterCollisions`, set in `mods/pre-game/ksa-agent.json`), and no rover
+  step from the physics hook with eleven rovers in orbit. Its four pictures: markers on the visible ground.
 * Shot list `parts`: look at the 14 pictures; every part on its mount.
 * Editor (by hand, `mods/pre-game/docs/game-tests.md`, "In the editor"): all 25 icons in Rovers; parts of every family
   attach to a stock tank, panel and strut and to our chassis.

@@ -47,7 +47,8 @@
       "call": "bridge.wait",
       "params": {
         "frames": 120
-      }
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "rover.state",
@@ -123,7 +124,8 @@
       "call": "bridge.wait",
       "params": {
         "frames": 120
-      }
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "rover.probe",
@@ -178,7 +180,8 @@
       "call": "bridge.wait",
       "params": {
         "frames": 30
-      }
+      },
+      "timeoutMs": 90000
     },
     {
       "shot": "earth-pad"
@@ -213,7 +216,8 @@
       "call": "bridge.wait",
       "params": {
         "frames": 180
-      }
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "rover.state",
@@ -291,7 +295,8 @@
       "call": "bridge.wait",
       "params": {
         "frames": 180
-      }
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "rover.state",
@@ -362,7 +367,8 @@
       "call": "bridge.wait",
       "params": {
         "frames": 30
-      }
+      },
+      "timeoutMs": 90000
     },
     {
       "shot": "moon-open-markers"
@@ -402,7 +408,8 @@
       "call": "bridge.wait",
       "params": {
         "frames": 180
-      }
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "rover.state",
@@ -472,7 +479,8 @@
       "call": "bridge.wait",
       "params": {
         "frames": 30
-      }
+      },
+      "timeoutMs": 90000
     },
     {
       "shot": "moon-boulder"
@@ -506,7 +514,8 @@
       "call": "bridge.wait",
       "params": {
         "frames": 180
-      }
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "rover.state",
@@ -577,7 +586,8 @@
       "call": "bridge.wait",
       "params": {
         "frames": 30
-      }
+      },
+      "timeoutMs": 90000
     },
     {
       "shot": "mars-markers"
@@ -764,7 +774,8 @@
       "call": "bridge.wait",
       "params": {
         "frames": 30
-      }
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "rover.state",
@@ -777,7 +788,8 @@
       "call": "bridge.wait",
       "params": {
         "frames": 300
-      }
+      },
+      "timeoutMs": 90000
     },
     {
       "call": "rover.state",
