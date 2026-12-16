@@ -47,8 +47,9 @@ def on_rear(c, body, pid, at):
     return c.surface(body, pid, pv.PARTS[pid]['connectors'][0], pv.add(at, [0, 0, -RADIAL_REACH[pid]]), I)
 
 
-def scout():
-    c = pv.Craft('Scout', R + 'ChassisS')
+def scout(c=None):
+    """The Scout; given a craft whose root is (for now) a Scout chassis, builds it there (tests/game/make-carried.py)."""
+    c = c or pv.Craft('Scout', R + 'ChassisS')
     c.surface(c.root, R + 'CoreS', 'Mount', [0.10, 0, 0.18])
     c.surface(c.root, R + 'BatteryS', 'Mount', [0.10, 0, -0.15])
     for y in (0.16, -0.16):

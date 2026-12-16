@@ -314,7 +314,9 @@ internal sealed partial class RoverInstance
         Rigged? rigged = _rigged;
         // A moved centre of mass alone waits until the rover is near ground: away from it the rig is not used, and a craft
         // burning fuel would rebuild it every frame (review 8). Parts and body changes rebuild at once.
-        bool comMoved = rigged != null && Vector3.Distance(com, rigged.CentreOfMass) > 0.01f && NearGround;
+        // Crew boarding or leaving changes the mass even where the centre of mass hardly moves: 0.5 % rebuilds too.
+        bool comMoved = rigged != null && NearGround && (Vector3.Distance(com, rigged.CentreOfMass) > 0.01f
+            || MathF.Abs(props.TotalMass - rigged.Rig.TotalMass) > 0.005f * rigged.Rig.TotalMass);
         bool rebuild = _rigWanted || (rigged != null && (comMoved || rigged.Body != body));
         if (rebuild)
         {

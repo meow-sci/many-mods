@@ -510,6 +510,7 @@ internal static partial class AgentCommands
             ["vehicle"] = vehicle.Id,
             ["parts"] = layout.Parts.Length,
             ["mass"] = Round(vehicle.TotalMass, 1),
+            ["rigMass"] = rover.Rig is { } massRig ? Round(massRig.TotalMass, 1) : null,
             ["driven"] = rover.Rig is { } drivenRig ? CountDriven(drivenRig) : 0,
             ["wheels"] = layout.Wheels.Length,
             ["core"] = layout.Core >= 0 ? layout.Parts[layout.Core].PartId : null,

@@ -129,5 +129,73 @@ def functions():
           "again, the boulder notice with clutter collisions off. Debug views off.", s)
 
 
+def clock_free(save, tag):
+    """At 100x for 2 s: nobody holds the clock and it runs near 100x."""
+    return [call("time.set", {"speed": 100}), call("pregame.state"), wait(seconds=2), call("pregame.state", save=save), call("time.set", {"speed": 1}),
+            log(f"{tag}: clock held ${{{save}.clock.held}}, measured ${{{save}.clock.measuredPace}}x"),
+            expect(f"{save}.clock.held", equals=None), expect(f"{save}.clock.measuredPace", min=60)]
+
+
+def craft_keys(v, save, tag):
+    """The craft's own keys: W does not set a rover speed, the throttle key moves the throttle."""
+    return [state(v, save + "R"), key(v, "Forward", "press", 3), wait(seconds=1), key(v, "Forward", "release", 3),
+            key(v, "MainEngineThrottleUp", "press", 3), wait(seconds=1), key(v, "MainEngineThrottleUp", "release", 3),
+            state(v, save + "W"), call("vehicle.controls", {"id": v}, save=save + "C"),
+            call("vehicle.controls", {"id": v, "throttle": 0}, optional=True),
+            log(f"{tag}: takes keys ${{{save}R.rovers.0.takesKeys}}, on wheels ${{{save}R.rovers.0.onWheels}}, set speed after W "
+                f"${{{save}W.rovers.0.drive.setSpeed}}, throttle after the throttle key ${{{save}C.throttle}}"),
+            expect(f"{save}R.rovers.0.takesKeys", equals=False), expect(f"{save}W.rovers.0.drive.setSpeed", equals=0),
+            expect(f"{save}C.throttle", min=0.05)]
+
+
+def carried():
+    v = "Carried"
+    s = clean() + [log("a small rocket with a complete Scout on top (review 1, 2): its own keys on the ground, in flight, in orbit")]
+    s += [call("vehicle.spawn", {"save": "pg-carried", "id": v, "replace": True, "clearSite": True}), wait(frames=10),
+          call("vehicle.land", {"id": v, "body": "Luna", "latitude": 0, "longitude": 26.15}), wait(seconds=2),
+          call("vehicle.control", {"id": v}), wait(seconds=1), state(v, "pad"),
+          log("standing: ${pad.rovers.0.wheels} wheels, touching ${pad.rovers.0.drive.wheelsTouching}, situation ${pad.rovers.0.drive.situation}"),
+          shot("carried-on-the-ground")]
+    s += craft_keys(v, "g", "on the ground") + clock_free("gClock", "on the ground")
+    s += [call("vehicle.place", {"id": v, "altitude": 8000, "speed": 60}), wait(seconds=1)]
+    s += craft_keys(v, "f", "in flight, 8 km above the mean radius") + clock_free("fClock", "in flight")
+    s += [call("vehicle.setOrbit", {"id": v, "body": "Luna", "periapsisAltitude": 60000}), wait(seconds=1)]
+    s += craft_keys(v, "o", "in orbit") + clock_free("oClock", "in orbit")
+    s += [call("vehicle.destroy", {"id": v}), log("set free on the ground: the tank breaks, the Scout drops off and drives")]
+    s += [call("vehicle.spawn", {"save": "pg-carried", "id": v, "replace": True, "clearSite": True}), wait(frames=10),
+          call("vehicle.land", {"id": v, "body": "Luna", "latitude": 0, "longitude": 26.15}), wait(seconds=2),
+          call("vehicle.protect", {"enabled": False}),
+          call("rover.dropWheel", {"id": v, "partId": "CoreFuelTankA_Prefab_LF1W1HA"}, save="broke"),
+          wait(seconds=0.5), call("vehicle.protect", {"enabled": True}), wait(seconds=4), call("rover.state", save="freed"),
+          call("vehicle.control", {"id": "${freed.rovers.0.vehicle}"}),
+          log("the freed Scout lands as it falls (it may lie on its back): set it on its wheels beside the wreck"),
+          call("rover.place", {"id": "${freed.rovers.0.vehicle}", "body": "Luna", "latitude": 0, "longitude": 26.1503, "heading": 90}),
+          wait(seconds=3),
+          call("rover.state", {"id": "${freed.rovers.0.vehicle}"}, save="free"),
+          log("freed rover ${free.rovers.0.vehicle}: on wheels ${free.rovers.0.onWheels}, takes keys ${free.rovers.0.takesKeys}, "
+              "touching ${free.rovers.0.drive.wheelsTouching}"),
+          expect("free.rovers.0.onWheels", equals=True), expect("free.rovers.0.takesKeys", equals=True),
+          call("rover.mark", {"id": "${free.rovers.0.vehicle}", "name": "free"}),
+          key("${free.rovers.0.vehicle}", "Forward", "press", 3), wait(seconds=3), key("${free.rovers.0.vehicle}", "Forward", "release", 3),
+          call("rover.state", {"id": "${free.rovers.0.vehicle}"}, save="j0"),
+          call("rover.mark", {"id": "${free.rovers.0.vehicle}", "compare": "free"}, save="freeDist"),
+          log("drove ${freeDist.distance} m in 3 s, set speed ${j0.rovers.0.drive.setSpeed}"), expect("freeDist.distance", min=0.5),
+          log("a jump: set down 2 m up while driving; the set speed is kept"),
+          call("rover.place", {"id": "${free.rovers.0.vehicle}", "clearance": 2, "heading": 90}), wait(seconds=0.3),
+          call("rover.state", {"id": "${free.rovers.0.vehicle}"}, save="j1"), wait(seconds=3),
+          call("rover.state", {"id": "${free.rovers.0.vehicle}"}, save="j2"),
+          log("set speed ${j0.rovers.0.drive.setSpeed} before, ${j1.rovers.0.drive.setSpeed} in the air (in air ${j1.rovers.0.drive.inAir}), "
+              "${j2.rovers.0.drive.setSpeed} landed; on wheels ${j2.rovers.0.onWheels}"),
+          expect("j1.rovers.0.drive.inAir", equals=True),
+          expect("j2.rovers.0.drive.setSpeed", min="${j0.rovers.0.drive.setSpeed}", max="${j0.rovers.0.drive.setSpeed}"),
+          expect("j2.rovers.0.onWheels", equals=True)]
+    s += finish()
+    write("carried", "Review findings 1 and 2 (features T1, P3, B8, L1): a small rocket carrying a complete Scout keeps its own keys "
+          "(W sets no rover speed, the throttle key works, the rover takes no keys) standing on the ground, in flight and in "
+          "orbit, and leaves 100x time compression alone; set free on the ground the Scout drives; a rover that jumps keeps "
+          "its set speed. Debug views off.", s)
+
+
 if __name__ == "__main__":
     functions()
+    carried()

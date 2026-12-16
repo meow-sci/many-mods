@@ -76,11 +76,23 @@ internal static partial class AgentCommands
         Summary = "Breaks one wheel part off a rover the way the game breaks parts (a test of a rover losing a wheel while it drives); "
             + "with part motor or suspension, that wheel's motor or the first joint part it hangs on (what hangs below goes with it).",
         Params = ["id:string - vehicle id (default: the controlled one)", "wheel:number - index into the rover's wheel list (default 0)",
-            "part:string - wheel (default), motor or suspension"])]
+            "part:string - wheel (default), motor or suspension",
+            "partId:string - instead: the first part of the vehicle with this template id (a craft breaking up, the rover set free)"])]
     internal static string DropWheel(string parameters)
     {
         using JsonDocument p = Parse(parameters);
         Vehicle vehicle = FindVehicle(p);
+        if (p.RootElement.TryGetProperty("partId", out JsonElement pid) && pid.GetString() is { } templateId)
+        {
+            foreach (Part any in vehicle.Parts.Parts)
+                if (any.Template.Id == templateId)
+                {
+                    new PartFailureEvent { FailedParts = [any], DestroyWholeVehicle = false }.Apply(vehicle);
+                    return new JsonObject { ["vehicle"] = vehicle.Id, ["dropped"] = templateId, ["partsLeft"] = vehicle.IsDisposed ? 0 : vehicle.Parts.Parts.Length }
+                        .ToJsonString();
+                }
+            throw new ArgumentException($"{vehicle.Id} has no part {templateId}");
+        }
         RoverInstance rover = RoverOf(vehicle);
         int index = (int)Number(p, "wheel", 0);
         if ((uint)index >= (uint)rover.Layout.Wheels.Length) throw new ArgumentException($"wheel must be 0 to {rover.Layout.Wheels.Length - 1}");
