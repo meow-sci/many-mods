@@ -1533,7 +1533,7 @@
             <Mesh Ref="_ColMesh_PreGameComplex_Pad_82" />
           </ConvexHull>
           <Box Key="B62">
-            <LocationAsmb X="4" Y="-33.16" Z="12.5921" />
+            <LocationAsmb X="3.85" Y="-33.16" Z="12.5921" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
             <LengthX M="8.3" />
             <LengthY M="7" />

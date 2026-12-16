@@ -979,7 +979,7 @@ with M.piece('Ramp', 'Asphalt') as s:
                  [(rx - rw / 2, yb, T0 - .3), (rx + rw / 2, yb, T0 - .3), (rx + rw / 2, yb, zb), (rx - rw / 2, yb, zb)]])
     s.box((rx - rw / 2, ry1, T0 - .3), (rx + rw / 2, edge + 1.5, TOP))
 M.ramp((rx, ry0, 0.0), (rx, ry1, TOP), rw, thickness=TOP + .3)
-M.collider_box((rx, (ry1 + edge + 1.5) / 2, TOP / 2), (rw, edge + 1.5 - ry1, TOP + .3))
+M.collider_box((rx, (ry1 + edge + 1.5) / 2, (TOP - .3) / 2), (rw, edge + 1.5 - ry1, TOP + .3))   # top flush with the deck
 with M.piece('RampWalls', 'CastConcrete', distance=MID) as s:
     for sg in (-1, 1):
         x0 = rx + sg * (rw / 2 + .15)
