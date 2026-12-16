@@ -122,7 +122,7 @@ internal static class KittenVisits
         orbit = Orbit.CreateFromStateCci(body, time, positionCci, velocityCci, FlightPlan.FirstPatchColor);
     }
 
-    private static void Place(KittenEva kitten, SiteFrame site, ScenePlace place)
+    internal static void Place(KittenEva kitten, SiteFrame site, ScenePlace place)
     {
         State(site, place, out var orbit, out var body2Cce);
         kitten.Teleport(orbit, body2Cce, double3.Zero);

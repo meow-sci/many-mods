@@ -83,7 +83,9 @@ internal static class SiteMenus
                 centre = new Vector3((float)x, (float)y, (float)z);
                 yaw = (float)turned;
             }
-            _shapes[i] = new RayShape(it.Shape, centre, it.Size, yaw);
+            // A cart's box at its bay means nothing once the carts are vehicles: their own parts answer right clicks.
+            var size = it.Action == "cart" && Carts.CartFleet.Problem == null && Carts.CartFleet.PlacedIds.Count > 0 ? System.Numerics.Vector3.Zero : it.Size;
+            _shapes[i] = new RayShape(it.Shape, centre, size, yaw);
         }
         return _shapes;
     }
@@ -256,6 +258,9 @@ internal static class SiteMenus
                             try { ComplexWindow.Visit(system, place); }
                             catch (Exception) { /* the window's message says why */ }
                         }
+                        break;
+                    case "cart":
+                        ConsoleUi.Hint(Carts.CartFleet.Problem ?? item.Text ?? "A golf cart: walk up to it and press the board key, or right click it and Drive.");
                         break;
                     default:
                         ConsoleUi.Hint(item?.Text ?? "Nothing to do here yet.");

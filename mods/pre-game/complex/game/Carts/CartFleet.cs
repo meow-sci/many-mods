@@ -1,0 +1,425 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Brutal.ImGuiApi;
+using Brutal.Numerics;
+using HarmonyLib;
+using KSA;
+using MeowSci.PreGame.Complex.Core;
+using MeowSci.PreGame.Complex.Drawing;
+using MeowSci.PreGame.Complex.Launch;
+using MeowSci.PreGame.Contracts;
+
+namespace MeowSci.PreGame.Complex.Carts;
+
+/// <summary>
+/// The site's golf carts (docs/complex/integration.md, "Carts"). The carts are data: <c>carts</c> of the scene files name
+/// a saved craft, a bay or a position, and a colour. When a vehicle under control first comes within
+/// <see cref="PlaceReach"/> of the site, each cart not placed before in this world is made as a real landed vehicle in
+/// its place, one per frame, and remembered in the save, so it is never made twice; the props it stands in for are no
+/// longer drawn there. The carts are rovers of the rovers system, reached only through <see cref="IRoverService"/>: they
+/// park on rails at rest, the player drives them with the rover keys. A kitten gets in with the game's own board key at a
+/// door, or "Drive" in a cart's right click menu; the cart is switched on when boarded; a kitten getting out is stood
+/// upright beside the driver's door. A parked cart in its bay is charged. Without the rovers system nothing is made and the
+/// props stay. All on the main thread at the input stage (<see cref="Tick"/>), never inside a solver step.
+/// </summary>
+internal static class CartFleet
+{
+    /// <summary>Metres from the site's origin within which a controlled vehicle makes the carts.</summary>
+    public const double PlaceReach = 3000;
+
+    /// <summary>A cart within this many metres of its place counts as in its bay (charged, not "out").</summary>
+    public const double BayReach = 2.5;
+
+    /// <summary>How far a kitten may stand from a cart for "Drive" (metres, centre to centre).</summary>
+    public const double DriveReach = 4;
+
+    /// <summary>Height over the ground a cart is set down from (metres): it settles on its wheels.</summary>
+    public const double DropClearance = 0.08;
+
+    private static readonly HashSet<string> Placed = new(StringComparer.Ordinal);
+    private static readonly HashSet<string> Made = new(StringComparer.Ordinal);
+    private static Vehicle? _lastControlled;
+    private static double _nextCharge;
+    private static bool _hiddenDirty = true;
+    private static SiteRenderer? _hiddenFor;
+    private static bool _returnRequested;
+
+    /// <summary>What the last action did, for the window and the harness.</summary>
+    public static string? Message { get; private set; }
+
+    /// <summary>Why there are no carts as vehicles, or null.</summary>
+    public static string? Problem { get; private set; }
+
+    /// <summary>Kittens stood up beside a cart after getting out, and carts switched on when boarded (counts, for tests).</summary>
+    public static int StoodUp { get; private set; }
+    public static int SwitchedOn { get; private set; }
+    public static int Charged { get; private set; }
+
+    /// <summary>The data ids of the carts placed in this world (saved with the game).</summary>
+    public static IReadOnlyCollection<string> PlacedIds => Placed;
+
+    /// <summary>The vehicle id of a cart of the data.</summary>
+    public static string VehicleId(SceneCart cart) => "Golf Cart " + cart.Id;
+
+    public static void Install(Harmony harmony)
+    {
+        var menu = AccessTools.Method(typeof(Part), nameof(Part.ShowContextMenu), [typeof(Vehicle), typeof(Vehicle)])
+            ?? throw new MissingMethodException("Part.ShowContextMenu(Vehicle, Vehicle) is gone");
+        harmony.Patch(menu, postfix: new HarmonyMethod(typeof(CartFleet), nameof(AfterPartMenu)));
+    }
+
+    private static int _failures;
+
+    /// <summary>A frame of the carts threw: logged, and after three the carts stop being looked after (the game carries on).</summary>
+    public static void Failed(Exception ex)
+    {
+        if (++_failures <= 3) Console.WriteLine("pre-game: launch-complex: carts: " + ex);
+        Message = "carts: " + ex.Message;
+    }
+
+    /// <summary>A new world: nothing placed yet.</summary>
+    public static void Reset()
+    {
+        Placed.Clear();
+        Made.Clear();
+        _lastControlled = null;
+        _hiddenDirty = true;
+        Message = null;
+    }
+
+    /// <summary>From a save: these carts were placed in that world.</summary>
+    public static void Restore(IEnumerable<string> placed)
+    {
+        Reset();
+        foreach (string id in placed) Placed.Add(id);
+    }
+
+    /// <summary>The window's "Return carts to their bays" (done at the next input stage).</summary>
+    public static void RequestReturn() => _returnRequested = true;
+
+    /// <summary>The cart vehicle of a data cart, or null.</summary>
+    public static Vehicle? Find(SceneCart cart)
+    {
+        var universe = Universe.CurrentSystem;
+        if (universe == null) return null;
+        return universe.All.TryGet(VehicleId(cart), out Vehicle? v) && v is { IsDisposed: false } && v is not KittenEva ? v : null;
+    }
+
+    /// <summary>Whether a vehicle is one of the site's carts.</summary>
+    public static bool IsCart(Vehicle? vehicle, LaunchComplexSystem system)
+    {
+        if (vehicle == null || system.Scene == null) return false;
+        foreach (var cart in system.Scene.Carts) if (vehicle.Id == VehicleId(cart)) return true;
+        return false;
+    }
+
+    /// <summary>Where a data cart stands: site metres (ground) and yaw (radians from east, counter-clockwise).</summary>
+    public static bool TryPlaceOf(LaunchComplexSystem system, SceneCart cart, out double3 at, out double yaw)
+    {
+        at = default;
+        yaw = cart.Yaw;
+        if (cart.Position is { } p)
+        {
+            at = new double3(p.X, p.Y, p.Z);
+            return true;
+        }
+        if (system.Bays is not { } bays) return false;
+        foreach (var bay in bays.All)
+            if ($"{bay.Row}-{bay.Index}" == cart.Bay)
+            {
+                at = new double3(bay.Centre.X, bay.Centre.Y, 0);
+                yaw = bay.Heading + Math.PI; // a parked cart faces out of its bay
+                return true;
+            }
+        return false;
+    }
+
+    /// <summary>At the input stage of every frame.</summary>
+    public static void Tick()
+    {
+        if (_failures >= 3) return;
+        if (LaunchComplexSystem.Current is not { State: SystemState.Running } system || system.Scene is not { } scene || scene.Carts.Count == 0) return;
+        if (Universe.CurrentSystem is not { } universe || !system.TryGetSite(out SiteFrame site)) return;
+        var rovers = system.Contracts.Find<IRoverService>();
+        if (rovers == null)
+        {
+            Problem = "The golf carts need pre-game's rovers system, which is off: they stay parked as models.";
+            return;
+        }
+        Problem = null;
+        if (Program.IsEditorOpen) return;
+
+        Vehicle? controlled = Program.ControlledVehicle;
+        WatchControl(system, site, rovers, controlled);
+
+        if (_returnRequested)
+        {
+            _returnRequested = false;
+            Message = ReturnAll(system, site, universe);
+        }
+
+        if (_settleFrames > 0) _settleFrames--;
+        else if (controlled != null && ReferenceEquals(controlled.Parent, site.Body)
+            && SiteProbe.Position(controlled, site).Length() < PlaceReach)
+            foreach (var cart in scene.Carts)
+            {
+                if (Placed.Contains(cart.Id)) continue;
+                Placed.Add(cart.Id);
+                _hiddenDirty = true;
+                if (Find(cart) != null) continue;
+                try
+                {
+                    Make(system, site, universe, cart);
+                    Made.Add(cart.Id);
+                }
+                catch (Exception ex)
+                {
+                    Message = $"cart {cart.Id} not made: {ex.Message}";
+                    Console.WriteLine("pre-game: launch-complex: " + Message);
+                }
+                break; // one per frame
+            }
+
+        if (_hiddenDirty || !ReferenceEquals(_hiddenFor, SiteRenderer.Current)) HideProps(system);
+        Charge(system, site, universe);
+    }
+
+    /// <summary>Makes the cart's craft as a landed vehicle at its place.</summary>
+    private static Vehicle Make(LaunchComplexSystem system, SiteFrame site, CelestialSystem universe, SceneCart cart)
+    {
+        if (!TryPlaceOf(system, cart, out double3 at, out double yaw)) throw new InvalidOperationException($"no bay \"{cart.Bay}\" in layout.json");
+        string folder = CraftFolder(cart.Craft) ?? throw new InvalidOperationException($"no saved craft \"{cart.Craft}\" in any mod's Vehicles folder");
+        var save = UncompressedVehicleSave.FromDirectory(folder) ?? throw new InvalidOperationException($"\"{cart.Craft}\" is not a saved craft");
+        PartTree tree = save.Load(Program.MainViewport) ?? throw new InvalidOperationException($"\"{cart.Craft}\" did not load (missing parts?)");
+        if (tree.Root == null) throw new InvalidOperationException($"\"{cart.Craft}\" has no parts");
+        tree.ApplyTankAssignments();
+        OffsetMassProperties mass = tree.ComputeInertMassPropertiesAsmb() + tree.ComputePropellantMassPropertiesAsmb();
+        double3 com = double3.Unpack(in mass.Offset);
+        double ground = Math.Max(at.Z, site.TerrainHeight(at.X, at.Y) - site.OriginHeight);
+        Pose(site, new double3(at.X, at.Y, ground + DropClearance), yaw, com, new byte4(240, 240, 240, 255),
+            out Orbit orbit, out doubleQuat body2Cce, out double3 rates);
+        var vehicle = Vehicle.CreateVehicle(universe, body2Cce, rates, site.Body, VehicleId(cart), tree.Root, orbit);
+        site.Body.Children.Add(vehicle);
+        vehicle.UpdatePerFrameData();
+        Message = $"{vehicle.Id} parked at {(cart.Bay ?? "its place")}";
+        return vehicle;
+    }
+
+    /// <summary>The craft's folder: Vehicles/&lt;craft&gt; of the enabled mods, in load order.</summary>
+    private static string? CraftFolder(string craft)
+    {
+        foreach (var (_, folder) in ModFolders.Enabled())
+        {
+            string dir = Path.Combine(folder, "Vehicles", craft);
+            if (Directory.Exists(dir)) return dir;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// A rover-like craft (part axes +X up, +Y right, +Z forward, origin on the ground) standing at a site point facing
+    /// yaw: its orbit at the centre of mass, its body turn and the ground's spin.
+    /// </summary>
+    private static void Pose(SiteFrame site, double3 at, double yaw, double3 comAsmb, byte4 colour,
+        out Orbit orbit, out doubleQuat body2Cce, out double3 bodyRates)
+    {
+        var body = site.Body;
+        UniverseTime time = Universe.GetNextSimStep().NextTime;
+        double3 up = site.UpCcf;
+        double3 forward = site.DirectionToCcf(new double3(Math.Cos(yaw), Math.Sin(yaw), 0));
+        double3 right = double3.Cross(forward, up);
+        double3 centreCcf = site.ToCcf(at) + up * comAsmb.X + right * comAsmb.Y + forward * comAsmb.Z;
+        doubleQuat ccf2Cce = body.GetCcf2Cce(time);
+        // The game's body frame: +X the nose (here up), +Z down (here forward), so "up" for ComputeBody2Cce is -forward.
+        body2Cce = Vehicle.ComputeBody2Cce(up.Transform(ccf2Cce), (-forward).Transform(ccf2Cce));
+        doubleQuat ccf2Cci = body.GetCcf2Cci(time);
+        double3 positionCci = centreCcf.Transform(ccf2Cci);
+        double3 spinCci = ((IParentBody)body).GetAngularVelocityCci();
+        bodyRates = spinCci.Transform(body.GetCci2Cce()).Transform(body2Cce.Inverse());
+        orbit = Orbit.CreateFromStateCci(body, time, positionCci, double3.Cross(spinCci, positionCci), colour);
+    }
+
+    /// <summary>For tests: a cart set down at a site point facing yaw (radians), still.</summary>
+    public static void MoveTo(SiteFrame site, Vehicle vehicle, double3 at, double yaw)
+    {
+        double ground = Math.Max(at.Z, site.TerrainHeight(at.X, at.Y) - site.OriginHeight);
+        Pose(site, new double3(at.X, at.Y, ground + DropClearance), yaw, vehicle.CenterOfMassAsmb, vehicle.Orbit.OrbitLineColor,
+            out Orbit orbit, out doubleQuat body2Cce, out double3 rates);
+        InputEvents.TeleportInputBuffer.Add(new InputEvents.TeleportInputData { Vehicle = vehicle, Orbit = orbit, Body2Cce = body2Cce, BodyRates = rates });
+    }
+
+    /// <summary>For tests: every cart vehicle removed and nothing placed, as in a world that never had carts.</summary>
+    public static int RemoveAll(LaunchComplexSystem system)
+    {
+        int n = 0;
+        foreach (var cart in system.Scene?.Carts ?? [])
+            if (Find(cart) is { } v)
+            {
+                InputEvents.VehicleDestroyBuffer.Add(new InputEvents.VehicleDestroyData { Vehicle = v, Recovered = false });
+                n++;
+            }
+        Reset();
+        _settleFrames = 10; // the game destroys them a frame or two later: place nothing until they are gone
+        return n;
+    }
+
+    private static int _settleFrames;
+
+    /// <summary>Every cart that nobody sits in back to its place, and a missing one made again. Returns one line.</summary>
+    private static string ReturnAll(LaunchComplexSystem system, SiteFrame site, CelestialSystem universe)
+    {
+        int moved = 0, made = 0, busy = 0;
+        foreach (var cart in system.Scene!.Carts)
+        {
+            if (!TryPlaceOf(system, cart, out double3 at, out double yaw)) continue;
+            var vehicle = Find(cart);
+            if (vehicle == null)
+            {
+                try { Make(system, site, universe, cart); made++; Placed.Add(cart.Id); }
+                catch (Exception ex) { Console.WriteLine($"pre-game: launch-complex: cart {cart.Id} not made: {ex.Message}"); }
+                continue;
+            }
+            if (ReferenceEquals(vehicle, Program.ControlledVehicle) || vehicle.GetFirstOccupiedSeat() != null)
+            {
+                busy++;
+                continue;
+            }
+            double ground = Math.Max(at.Z, site.TerrainHeight(at.X, at.Y) - site.OriginHeight);
+            Pose(site, new double3(at.X, at.Y, ground + DropClearance), yaw, vehicle.CenterOfMassAsmb, vehicle.Orbit.OrbitLineColor,
+                out Orbit orbit, out doubleQuat body2Cce, out double3 rates);
+            InputEvents.TeleportInputBuffer.Add(new InputEvents.TeleportInputData { Vehicle = vehicle, Orbit = orbit, Body2Cce = body2Cce, BodyRates = rates });
+            moved++;
+        }
+        _hiddenDirty = true;
+        return $"{moved} carts back in their bays" + (made > 0 ? $", {made} made again" : "") + (busy > 0 ? $", {busy} in use left where they are" : "");
+    }
+
+    /// <summary>Boarded: the cart is switched on. Got out: the kitten stands beside the driver's door.</summary>
+    private static void WatchControl(LaunchComplexSystem system, SiteFrame site, IRoverService rovers, Vehicle? controlled)
+    {
+        if (ReferenceEquals(controlled, _lastControlled)) return;
+        var before = _lastControlled;
+        _lastControlled = controlled;
+        if (controlled != null && IsCart(controlled, system) && controlled.Id is { } id && rovers.TrySetPower(id, RoverPower.On)) SwitchedOn++;
+        if (controlled is KittenEva kitten && before is { IsDisposed: false } cart && IsCart(cart, system)
+            && (SiteProbe.Position(kitten, site) - SiteProbe.Position(cart, site)).Length() < 6)
+        {
+            StandBeside(site, kitten, cart);
+            StoodUp++;
+        }
+    }
+
+    /// <summary>Upright on the ground 1.1 m to the left of the cart's middle (the driver's side), facing the way the cart faces.</summary>
+    private static void StandBeside(SiteFrame site, KittenEva kitten, Vehicle cart)
+    {
+        var body2Ccf = cart.GetBody2Cci().Concatenate(site.Body.GetCci2Ccf());
+        double3 forward = site.DirectionFromCcf(double3.UnitZ.Transform(body2Ccf));
+        double3 right = site.DirectionFromCcf(double3.UnitY.Transform(body2Ccf));
+        forward = new double3(forward.X, forward.Y, 0).NormalizeOrZero();
+        right = new double3(right.X, right.Y, 0).NormalizeOrZero();
+        double3 centre = SiteProbe.Position(cart, site);
+        double floor = centre.Z - cart.CenterOfMassAsmb.X; // the cart's origin is on the ground under its middle
+        double3 at = centre - right * 1.1;
+        var place = new ScenePlace("cart-door", "beside the cart", new System.Numerics.Vector3((float)at.X, (float)at.Y, (float)floor),
+            (float)Math.Atan2(forward.Y, forward.X));
+        KittenVisits.Place(kitten, site, place);
+    }
+
+    /// <summary>A parked cart standing in its bay is charged full, every few seconds.</summary>
+    private static void Charge(LaunchComplexSystem system, SiteFrame site, CelestialSystem universe)
+    {
+        double now = Universe.GetElapsedSeconds();
+        if (now < _nextCharge && now > _nextCharge - 10) return;
+        _nextCharge = now + 2;
+        foreach (var cart in system.Scene!.Carts)
+        {
+            if (Find(cart) is not { } vehicle || ReferenceEquals(vehicle, Program.ControlledVehicle)) continue;
+            if (!TryPlaceOf(system, cart, out double3 at, out _)) continue;
+            double3 p = SiteProbe.Position(vehicle, site);
+            if (Math.Sqrt((p.X - at.X) * (p.X - at.X) + (p.Y - at.Y) * (p.Y - at.Y)) > BayReach) continue;
+            if (SiteProbe.GroundVelocity(vehicle, site).Length() > 0.3) continue;
+            var batteries = vehicle.Parts.Batteries;
+            ReadOnlySpan<Battery> modules = batteries.Modules;
+            ReadOnlySpan<BatteryState> states = batteries.States;
+            bool full = true;
+            for (int i = 0; i < modules.Length && i < states.Length; i++)
+                if (states[i].Charge.Value() < modules[i].MaximumCapacity.Value() * 0.999) full = false;
+            if (full) continue;
+            foreach (Battery module in modules)
+            {
+                var r = batteries.GetModuleAndAllMutableStatesForInitialization(module);
+                r.Module.Refill(ref r.State);
+            }
+            Charged++;
+        }
+    }
+
+    /// <summary>Charge of a cart (0 to 1), or NaN.</summary>
+    public static double ChargeOf(Vehicle vehicle)
+    {
+        var batteries = vehicle.Parts.Batteries;
+        ReadOnlySpan<Battery> modules = batteries.Modules;
+        ReadOnlySpan<BatteryState> states = batteries.States;
+        double charge = 0, capacity = 0;
+        for (int i = 0; i < modules.Length && i < states.Length; i++)
+        {
+            charge += states[i].Charge.Value();
+            capacity += modules[i].MaximumCapacity.Value();
+        }
+        return capacity > 0 ? charge / capacity : double.NaN;
+    }
+
+    /// <summary>The props each placed cart stands in for are not drawn at its place.</summary>
+    private static void HideProps(LaunchComplexSystem system)
+    {
+        _hiddenFor = SiteRenderer.Current;
+        _hiddenDirty = false;
+        if (_hiddenFor == null) return;
+        _hiddenFor.ShowAllProps();
+        foreach (var cart in system.Scene!.Carts)
+            if (Placed.Contains(cart.Id) && cart.Replaces.Count > 0 && TryPlaceOf(system, cart, out double3 at, out _))
+                _hiddenFor.HideProps(cart.Replaces, at.X, at.Y);
+    }
+
+    /// <summary>"Drive" in the game's right click menu of a rover with a free seat, for a kitten standing near it.</summary>
+    private static void AfterPartMenu(Vehicle? vehicle, Vehicle? controlledVehicle, ref bool __result)
+    {
+        try
+        {
+            if (__result || vehicle == null || controlledVehicle is not KittenEva kitten || vehicle is KittenEva) return;
+            if (LaunchComplexSystem.Current is not { } system || system.Contracts.Find<IRoverService>() is not { } rovers) return;
+            if (vehicle.Id is not { } id || !rovers.IsRover(id) || DoorFor(vehicle) is not { } door) return;
+            if ((vehicle.GetPositionCci() - kitten.GetPositionCci()).Length() > DriveReach) return;
+            if (ImGui.MenuItem("Drive"))
+            {
+                Board(kitten, vehicle, door);
+                __result = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            Message = "Drive: " + ex.Message;
+        }
+    }
+
+    /// <summary>The door to the first free seat (the driver's comes first), or null when every seat is taken.</summary>
+    public static EVADoor? DoorFor(Vehicle vehicle)
+    {
+        vehicle.Parts.EnsureDerived(DerivedData.EvaSeats);
+        foreach (EVADoor door in vehicle.Parts.EVADoors.Modules)
+            if (door.AlignedSeat is { } seat && seat.AssignedKittenHash == KeyHash.Zero) return door;
+        return null;
+    }
+
+    /// <summary>The kitten gets in, as the game's own "Enter" does (at the next input stage).</summary>
+    public static void Board(KittenEva kitten, Vehicle vehicle, EVADoor door) =>
+        InputEvents.KittenBoardBuffer.Add(new InputEvents.KittenBoardData { Kitten = kitten, Host = vehicle, Door = door });
+
+    /// <summary>The kitten in the driver's seat gets out, as the game's "EVA" button does.</summary>
+    public static string Leave(Vehicle vehicle)
+    {
+        var seat = vehicle.GetFirstOccupiedSeat() ?? throw new InvalidOperationException("nobody sits in " + vehicle.Id);
+        return EVADoor.PerformEvaForSeat(vehicle, seat).ToString();
+    }
+}

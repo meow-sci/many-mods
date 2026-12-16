@@ -74,6 +74,7 @@ internal static class ComplexSaves
         save.Options["editorRoom"] = ComplexOptions.EditorRoom;
         save.Options["editorRoomEverywhere"] = ComplexOptions.EditorRoomEverywhere;
         save.Options["buildHorizontal"] = Editor.BuildDirection.Horizontal;
+        save.CartsPlaced.AddRange(Carts.CartFleet.PlacedIds);
         return save;
     }
 
@@ -124,6 +125,7 @@ internal static class ComplexSaves
                 case "buildHorizontal": Editor.BuildDirection.Horizontal = on; break;
             }
 
+        Carts.CartFleet.Restore(save.CartsPlaced);
         var dish = system.Dish;
         dish.Motion.Azimuth = save.DishAzimuth;
         dish.Motion.Zenith = save.DishZenith;
@@ -146,12 +148,13 @@ internal static class ComplexSaves
                 platform += rolling ? $", rolling on to {save.PlatformTarget:F0} m" : $", not rolling on: {obstacle}";
             }
         }
-        Last = "loaded: " + platform + (save.Craft != null ? $", saved with {save.Craft} on it" : "");
+        Last = $"loaded: {save.CartsPlaced.Count} carts placed before, " + platform + (save.Craft != null ? $", saved with {save.Craft} on it" : "");
     }
 
     private static void Reset()
     {
         if (LaunchComplexSystem.Current is not { } system) return;
+        Carts.CartFleet.Reset();
         if (system.Run != null) PlatformCarrier.Place(system, 0);
         system.Dish.Track(false);
         system.Dish.Motion.Azimuth = 0;

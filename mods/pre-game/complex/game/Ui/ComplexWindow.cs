@@ -92,6 +92,36 @@ internal static class ComplexWindow
         _open = open;
     }
 
+    private static readonly string[] ReturnButton = ["Return"];
+
+    private static void CartPanel(LaunchComplexSystem system)
+    {
+        var carts = system.Scene?.Carts;
+        if (carts == null || carts.Count == 0) { ConsoleUi.Hint("No carts in the scene."); return; }
+        if (Carts.CartFleet.Problem is { } problem) { ConsoleUi.Hint(problem); return; }
+        int out_ = 0, made = 0;
+        if (system.TryGetSite(out SiteFrame site))
+            foreach (var cart in carts)
+                if (Carts.CartFleet.Find(cart) is { } v)
+                {
+                    made++;
+                    if (Carts.CartFleet.TryPlaceOf(system, cart, out var at, out _))
+                    {
+                        var p = SiteProbe.Position(v, site);
+                        if (Math.Sqrt((p.X - at.X) * (p.X - at.X) + (p.Y - at.Y) * (p.Y - at.Y)) > Carts.CartFleet.BayReach) out_++;
+                    }
+                }
+        ConsoleUi.Hint(made == 0 ? $"{carts.Count} carts are parked once a kitten or craft comes near the site."
+            : $"{made} carts, {out_} away from their bays. Get in with the board key or right click > Drive; drive with the rover keys.");
+        if (ConsoleUi.ActionRow("Return carts to their bays", "", "carts-return", ReturnButton) == 0)
+        {
+            Carts.CartFleet.RequestReturn();
+            _message = "Carts return to their bays.";
+            _messageIsError = false;
+        }
+        if (system.CartProblem != null) ConsoleUi.Warning(system.CartProblem);
+    }
+
     private static void Body(LaunchComplexSystem system)
     {
         bool site = system.TryGetSite(out _);
@@ -116,6 +146,9 @@ internal static class ComplexWindow
             ComplexPanels.Platform(system);
             ComplexPanels.Editor(system);
         }
+
+        ConsoleUi.Section("Golf carts");
+        if (site) CartPanel(system);
 
         ConsoleUi.Section("Dish");
         if (site) ComplexPanels.Dish(system);

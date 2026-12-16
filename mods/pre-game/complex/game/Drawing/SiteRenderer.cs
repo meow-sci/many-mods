@@ -31,6 +31,8 @@ internal sealed class SiteRenderer
     private readonly double3[] _pieceEast, _pieceNorth, _pieceUp, _piecePos;
     private readonly double3[] _placeEast, _placeNorth, _placePos;
     private readonly double[] _placeScale;
+    // Prop places not drawn: where a golf cart of the scene stands as a vehicle (Carts.CartFleet).
+    private readonly bool[] _placeHidden;
     private readonly System.Numerics.Plane[] _planes = new System.Numerics.Plane[6];
     private readonly bool[] _drawn;
     // Pieces that ride the platform, put where the platform stands (MovingPose) whenever its rail distance changes.
@@ -78,12 +80,33 @@ internal sealed class SiteRenderer
         _placeNorth = new double3[places.Length];
         _placePos = new double3[places.Length];
         _placeScale = new double[places.Length];
+        _placeHidden = new bool[places.Length];
         for (int i = 0; i < places.Length; i++)
         {
             var place = places[i];
             Axes(place.Yaw, place.Scale, out _placeEast[i], out _placeNorth[i]);
             _placePos[i] = new double3(place.Position.X, place.Position.Y, place.Position.Z);
             _placeScale[i] = place.Scale;
+        }
+    }
+
+    /// <summary>Every prop place is drawn again.</summary>
+    internal void ShowAllProps() => Array.Clear(_placeHidden);
+
+    /// <summary>Places of these static objects within a metre of (x, y) are not drawn.</summary>
+    internal void HideProps(System.Collections.Generic.IReadOnlyList<string> objects, double x, double y)
+    {
+        var cells = _culler.AllCells;
+        foreach (var cell in cells)
+        {
+            bool named = false;
+            foreach (string o in objects) named |= o == _scene.Props[cell.Group].Object;
+            if (!named) continue;
+            for (int k = cell.Start; k < cell.Start + cell.Count; k++)
+            {
+                double dx = _placePos[k].X - x, dy = _placePos[k].Y - y;
+                if (dx * dx + dy * dy < 1) _placeHidden[k] = true;
+            }
         }
     }
 
@@ -229,6 +252,7 @@ internal sealed class SiteRenderer
                 if (_propObjects[cell.Group] is not { } so) continue;
                 for (int k = cell.Start; k < cell.Start + cell.Count; k++)
                 {
+                    if (_placeHidden[k]) continue;
                     var m = Matrix(origin, east, north, up, _placeEast[k], _placeNorth[k], new double3(0, 0, 1), _placeScale[k], _placePos[k]);
                     so.UpdateRenderData(viewport, frameIndex, in m);
                     props++;

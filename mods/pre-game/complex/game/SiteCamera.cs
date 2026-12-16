@@ -34,6 +34,8 @@ internal static class SiteCamera
     {
         try { JointWalk.Tick(); }
         catch (Exception ex) { JointWalk.Fail(ex.Message); }
+        try { Carts.CartFleet.Tick(); }
+        catch (Exception ex) { Carts.CartFleet.Failed(ex); }
     }
 
     internal static void Hold(double3 position, double3 target, float? fov)

@@ -31,6 +31,8 @@
   <ItemGroup>
     <!-- Rover parts (mod.toml `assets`), their art (the physics numbers are in the XML). -->
     <ModContent Include="assets/PreGameRovers.xml" />
+    <!-- The golf cart's rover parts (the launch complex's carts; the ready craft is assets/Vehicles/Golf Cart). -->
+    <ModContent Include="assets/PreGameCarts.xml" />
     <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
     <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
     <!-- Texture manifests beside their pictures (the proving grounds' 16 bit height map, format = 70, R16_UNORM). -->

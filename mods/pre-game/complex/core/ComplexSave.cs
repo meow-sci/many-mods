@@ -33,6 +33,9 @@ public sealed class ComplexSave
     /// <summary>The system's switches by name (draw, shader, shadows, lights, collide, kittensOnVehicles, editorRoom, buildHorizontal, ...).</summary>
     public Dictionary<string, bool> Options { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>The scene's carts already made as vehicles in this world (their data ids): never made again.</summary>
+    public List<string> CartsPlaced { get; } = [];
+
     /// <summary>Writes this section into <paramref name="existing"/> (the file's text, or null) and returns the whole file.</summary>
     public string WriteInto(string? existing)
     {
@@ -60,6 +63,7 @@ public sealed class ComplexSave
                 ["tracking"] = DishTracking,
             },
             ["options"] = options,
+            ["carts"] = new JsonObject { ["placed"] = new JsonArray([.. CartsPlaced.ConvertAll(id => (JsonNode?)JsonValue.Create(id))]) },
         };
         return root.ToJsonString(Indented);
     }
@@ -101,6 +105,9 @@ public sealed class ComplexSave
         if (section["options"] is JsonObject o)
             foreach (var (k, v) in o)
                 if (v is JsonValue jv && jv.TryGetValue(out bool b)) save.Options[k] = b;
+        if (section["carts"] is JsonObject c && c["placed"] is JsonArray placed)
+            foreach (var item in placed)
+                if (item is JsonValue iv && iv.TryGetValue(out string? id) && id != null) save.CartsPlaced.Add(id);
         return save;
     }
 

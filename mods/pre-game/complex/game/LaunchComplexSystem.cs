@@ -333,6 +333,15 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         }
         try
         {
+            Carts.CartFleet.Install(_harmony!);
+        }
+        catch (Exception ex)
+        {
+            CartProblem = "no \"Drive\" in a cart's menu (the board key still works): " + ex.Message;
+            log("launch-complex: " + CartProblem);
+        }
+        try
+        {
             Editor.BuildDirection.Install(_harmony!);
         }
         catch (Exception ex)
@@ -341,6 +350,9 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
             log("launch-complex: " + EditorProblem);
         }
     }
+
+    /// <summary>Why carts lack something, when a patch failed; null otherwise.</summary>
+    internal string? CartProblem { get; private set; }
 
     /// <summary>The platform at the pad (rail distance at its end).</summary>
     internal bool PlatformAtPad => Run != null && Rail != null && Run.Distance >= Rail.Length;
@@ -369,7 +381,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
                     var extra = SceneFile.Load(File.ReadAllText(file), name);
                     scene = scene.Merge(extra, name);
                     string line = $"{name}: {extra.Pieces.Count} pieces, {extra.Props.Count} props, {extra.Lights.Count} lights, "
-                        + $"{extra.Colliders.Count} colliders, {extra.Interactables.Count} interactables, {extra.Places.Count} places";
+                        + $"{extra.Colliders.Count} colliders, {extra.Interactables.Count} interactables, {extra.Places.Count} places, {extra.Carts.Count} carts";
                     Extensions.Add(line);
                     log("launch-complex: added " + line);
                 }

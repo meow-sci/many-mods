@@ -65,6 +65,14 @@ public sealed record SceneAmendment(string Id, string? Action, string? Title, st
 
 public sealed record ScenePlace(string Id, string Title, Vector3 Position, float Yaw);
 
+/// <summary>
+/// A parked golf cart (docs/complex/integration.md, "Carts"): the saved craft it is made from (a folder of the mod's or
+/// any mod's <c>Vehicles</c>), where it stands (a bay of <c>layout.json</c> <c>parking</c> as <c>row-index</c>, or a
+/// position and yaw), its colour (a word for the window and for picking the craft's body), and the props it stands in
+/// for: those static objects are not drawn within a metre of it once the cart is a vehicle.
+/// </summary>
+public sealed record SceneCart(string Id, string Craft, string? Bay, Vector3? Position, float Yaw, string Colour, IReadOnlyList<string> Replaces);
+
 /// <summary>A collider-only static object at one place, with the sphere that holds all its shapes.</summary>
 public sealed record SceneCollider(
     string Object, string Zone, Vector3 Position, float Yaw, Vector3 SphereCentre, float SphereRadius, string? Moves, Vector3 Pivot);
@@ -89,6 +97,7 @@ public sealed class SceneFile
     public IReadOnlyList<ScenePlace> Places { get; private init; } = [];
     public IReadOnlyList<SceneCollider> Colliders { get; private init; } = [];
     public IReadOnlyList<SceneAmendment> Amendments { get; private init; } = [];
+    public IReadOnlyList<SceneCart> Carts { get; private init; } = [];
 
     /// <summary>
     /// This scene with another file's added (docs/complex/integration.md, "Extending with data"): its pieces, props, lights,
@@ -107,6 +116,11 @@ public sealed class SceneFile
         for (int i = 0; i < other.Places.Count; i++)
             if (!places.Add(other.Places[i].Id))
                 throw new SiteDataException(file, $"places[{i}].id", $"\"{other.Places[i].Id}\" is on the site already");
+        var carts = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var c in Carts) carts.Add(c.Id);
+        for (int i = 0; i < other.Carts.Count; i++)
+            if (!carts.Add(other.Carts[i].Id))
+                throw new SiteDataException(file, $"carts[{i}].id", $"\"{other.Carts[i].Id}\" is on the site already");
         var interactables = new List<SceneInteractable>(Interactables);
         interactables.AddRange(other.Interactables);
         return new SceneFile
@@ -118,6 +132,7 @@ public sealed class SceneFile
             Places = [.. Places, .. other.Places],
             Colliders = [.. Colliders, .. other.Colliders],
             Amendments = [.. Amendments, .. other.Amendments],
+            Carts = [.. Carts, .. other.Carts],
         };
     }
 
@@ -145,6 +160,7 @@ public sealed class SceneFile
                 Amendments = Amends(root),
                 Places = Unique(root.Objects("places", optional: true).ConvertAll(ReadPlace), p => p.Id, "places", file),
                 Colliders = root.Objects("colliders", optional: true).ConvertAll(ReadCollider),
+                Carts = Unique(root.Objects("carts", optional: true).ConvertAll(ReadCart), c => c.Id, "carts", file),
             };
         }
     }
@@ -232,6 +248,21 @@ public sealed class SceneFile
             Action = f.OptionalText("action"), Title = f.OptionalText("title"), Text = f.OptionalText("text"),
             Moves = f.OptionalText("moves"), Place = f.OptionalText("place"),
         };
+    }
+
+    private static SceneCart ReadCart(JsonFields f)
+    {
+        string? bay = f.OptionalText("bay");
+        Vector3? position = f.Has("pos") ? f.Vector("pos") : null;
+        if ((bay == null) == (position == null)) throw f.Bad("bay", "a cart stands either in a bay (\"row-index\") or at a position (pos and yaw)");
+        var replaces = new List<string>();
+        if (f.Has("replaces"))
+            foreach (var item in f.Array("replaces").EnumerateArray())
+            {
+                if (item.ValueKind != System.Text.Json.JsonValueKind.String) throw f.Bad("replaces", "a list of static object ids");
+                replaces.Add(item.GetString()!);
+            }
+        return new SceneCart(f.Text("id"), f.Text("craft"), bay, position, position == null ? 0 : Yaw(f), f.OptionalText("colour") ?? "white", replaces);
     }
 
     private static ScenePlace ReadPlace(JsonFields f) => new(f.Text("id"), f.Text("title"), f.Vector("pos"), Yaw(f));
