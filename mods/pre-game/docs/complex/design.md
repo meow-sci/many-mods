@@ -38,9 +38,14 @@ Structures keep real size: the rockets are real size.
 
 # Bubbles
 
-Frame: the Spheres' pentagon pattern. A geodesic icosahedron's edges turned into pentagons (Conway's *gyro*), coarse enough that a
-pentagon is 8 to 11 m across as in Seattle, its secondary bars inside. White painted steel bars that swell at the
-nodes, glass panes set into them, a concrete plinth ring with a bench. Where two bubbles meet, an arched steel rib follows the
+Frame, read off the photographs of Seattle (`amazon-spheres/`), in **two layers**:
+
+* **Structure**, inside: white painted steel that looks like stretched bone. Large cells with round corners, from a geodesic icosahedron's edges
+  turned into pentagons (Conway's *gyro*), 8 to 11 m across. Arms 0.5 m wide swell and fork at every node, with small slots left open in the forks.
+* **Glazing**, 0.4 m outside it: thin light grey bars in a net of triangles, 2 to 3.5 m a side, a steel star at each node. The panes are **flat**,
+  each tilted a little differently from its neighbours, so every one mirrors another piece of sky. This faceting is what people recognise: never smooth its normals.
+
+A concrete plinth ring with a bench and shrubs against it; entrances are low arches cut into the net with a white rim. Where two bubbles meet, an arched steel rib follows the
 true intersection curve. Below 5 m it holds a wall with wide doorways; between VAB and Mission Control clear glass
 above that, up to 49 m; the others stay open above the doorways.
 
