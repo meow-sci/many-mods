@@ -1,8 +1,9 @@
-"""Module grounds (block-out): asphalt paths 6 m wide on their spline centre lines, the plaza, parking bays with the
-parked carts (props of `cart`) and their interactables, low path lamps, trees and shrubs on the lawn, bollards.
+"""Module grounds: the cart roads (grounds_roads.py: asphalt, flush kerbs, junction mouths, paint, drains, sign posts),
+the plaza (grounds_plaza.py), parking rows with their carts (props of `cart`), charging posts and signs, path lamps,
+tree groups and the forest edge, and the props of the grounds (grounds_props.py).
 
-Paths and plaza are 0.3 m slabs with their top at z = 0, so they stand 0.15 m over the terrain (a kerb a kitten
-steps over and a cart drives over)."""
+Roads and plaza are 0.3 m slabs with their top at z = 0, 0.15 m over the terrain. Trees stay off the line of sight from
+Mission Control to the pad and out of the proving grounds and the engine test site."""
 import math
 
 import kit
@@ -13,39 +14,18 @@ W = L['paths']['width']
 T0 = lay.TERRAIN
 TOP, BOT = 0.0, -.3
 
-# -- paths: open sweeps in pieces of about 60 m, a hull collider per segment ------------------------------------------------
-k = 0
+# -- roads: asphalt, flush kerbs, mouths, paint, drains, sign posts (grounds_roads.py) -----------------------------------------
+import grounds_roads  # noqa: E402
+NET = grounds_roads.build(M, kit)
 lamps = []
 for pts, closed in lay.paths():
-    if closed:
-        pts = pts + [pts[0]]
-    seg = 0.0
-    chunk = [pts[0]]
-    for a, b in zip(pts, pts[1:]):
-        chunk.append(b)
-        seg += math.dist(a, b)
-        if seg > 60 or b is pts[-1]:
-            path = [(x, y, TOP) for x, y in chunk]
-            with M.piece(f'Path{k}', 'Asphalt', zone='grounds', interior=False) as s:
-                s.sweep(path, [(-W / 2, BOT), (W / 2, BOT), (W / 2, 0), (-W / 2, 0)], (0, 0, 1), cap=True)
-            k += 1
-            chunk, seg = [b], 0.0
-    for a, b in zip(pts, pts[1:]):
-        d = lay.norm((b[0] - a[0], b[1] - a[1], 0))
-        n = (-d[1] * W / 2, d[0] * W / 2)
-        ext = (d[0] * .3, d[1] * .3)              # a little overlap so segment joints have no seams
-        quad = [(a[0] - ext[0] + n[0], a[1] - ext[1] + n[1]), (a[0] - ext[0] - n[0], a[1] - ext[1] - n[1]),
-                (b[0] + ext[0] - n[0], b[1] + ext[1] - n[1]), (b[0] + ext[0] + n[0], b[1] + ext[1] + n[1])]
-        M.collider_hull([(x, y, z) for x, y in quad for z in (BOT, TOP)])
-    # lamps every 24 m on alternate sides
-    run = 0.0
-    side = 1
+    run, side = 0.0, 1
     for a, b in zip(pts, pts[1:]):
         run += math.dist(a, b)
         if run >= 24:
             run = 0.0
             d = lay.norm((b[0] - a[0], b[1] - a[1], 0))
-            lamps.append((b[0] - d[1] * (W / 2 + .6) * side, b[1] + d[0] * (W / 2 + .6) * side))
+            lamps.append((b[0] - d[1] * (W / 2 + .9) * side, b[1] + d[0] * (W / 2 + .9) * side))
             side = -side
 
 # -- plaza: ear-clipped into triangles, one prism and hull collider each -----------------------------------------------------
@@ -72,24 +52,27 @@ with M.piece('Parking', 'Asphalt', zone='grounds', interior=False) as s:
             quad = quad[::-1]
         s.prism_z(quad, BOT, TOP + .005)
         M.collider_hull([(x, y, z) for x, y in quad for z in (BOT, TOP + .005)])
-with M.piece('BayLines', 'Signs', zone='grounds', interior=False, shadow=False) as s:
-    for row in L['parking']['rows']:
-        a, h = math.radians(row['along']), math.radians(row['heading'])
-        o = row['from']
-        for i in range(row['bays'] + 1):
-            p = (o[0] + math.cos(a) * bw * i, o[1] + math.sin(a) * bw * i)
-            q = (p[0] + math.cos(h) * bl, p[1] + math.sin(h) * bl)
-            d = (math.cos(a) * .05, math.sin(a) * .05)
-            quad = [(p[0] - d[0], p[1] - d[1]), (p[0] + d[0], p[1] + d[1]), (q[0] + d[0], q[1] + d[1]), (q[0] - d[0], q[1] - d[1])]
-            if lay.poly_area(quad) < 0:
-                quad = quad[::-1]
-            s.prism_z(quad, TOP, TOP + .012)
 for b in lay.bays():
     if b['parked']:
         c, h = b['centre'], math.degrees(b['heading'])
         M.place(('Cart', 'Cart', 'CartBlue', 'Cart', 'CartOrange')[b['index'] % 5], (c[0], c[1], TOP + .005), h)
         M.place('CartScreen', (c[0], c[1], TOP + .005), h)
         M.interactable(f"cart-{b['row']}-{b['index']}", 'box', (c[0], c[1], .9), (2.6, 1.4, 1.8), h)
+for b in lay.bays():                      # a charging post at the head of every bay
+    c, h = b['centre'], b['heading']
+    p = (c[0] + math.cos(h) * (bl / 2 + .35), c[1] + math.sin(h) * (bl / 2 + .35))
+    M.place('ChargePost', (p[0], p[1], TOP), math.degrees(h) + 180)
+for row in L['parking']['rows']:          # a P sign at the start of every row
+    a, h = math.radians(row['along']), math.radians(row['heading'])
+    o = row['from']
+    p = (o[0] - math.cos(a) * .8 + math.cos(h) * bl, o[1] - math.sin(a) * .8 + math.sin(h) * bl)
+    with M.piece('SignPosts', 'Grounds', interior=False) as s, s.surface('Galvanised'):
+        s.cylinder((p[0], p[1], T0 - .3), (p[0], p[1], 2.4), .04, 8)
+    for sg in (1, -1):
+        f = (math.cos(h + math.pi) * sg, math.sin(h + math.pi) * sg)
+        with M.piece('SignPlates', 'Signs', interior=False) as s, s.cell('Parking', axis=(f[0], f[1], 0)):
+            q = (p[0] + f[0] * .05, p[1] + f[1] * .05)
+            s.obox((q[0], q[1], 2.1), (f[0] * .01, f[1] * .01, 0), (-f[1] * .25, f[0] * .25, 0), (0, 0, .25))
 
 
 # -- lamps, trees, shrubs, bollards on the lawn, kept off paths, buildings, pad, rail and dish ------------------------------
@@ -115,6 +98,7 @@ def free(p, margin):
 
 
 lamps = [p for p in lamps if not lay.inside_poly(p, plaza) and math.hypot(*p) > L['pad']['radius'] + 2
+         and not grounds_roads.near_mouth(p, NET, W / 2 + grounds_roads.FLARE + 3) and all(math.dist(p, b['centre']) > 3 for b in lay.bays())
          and all(math.dist(p, b.c) > b.floor_r + 6 for b in lay.BUBBLES.values())]
 for p in lamps:
     M.place('PathLamp', (p[0], p[1], T0), 0)
@@ -122,21 +106,66 @@ for p in lamps[::3]:
     M.light('point', (p[0], p[1], 1.2), range=10, intensity=120, when='night')
 
 rng = kit.random.Random(7)
+FL = L['flatten']
+ELLIPSES = [(L[k]['centre'], L[k]['semi']) for k in ('proving', 'engineTest')]
+
+
+def in_ellipse(p, grow=0.0):
+    return any(((p[0] - c[0]) / (a + grow)) ** 2 + ((p[1] - c[1]) / (b + grow)) ** 2 < 1 for c, (a, b) in ELLIPSES)
+
+
+def sight(p):
+    """Distance from the line of sight Mission Control -> pad (kept clear of anything tall)."""
+    a, b = L['domes']['admin']['centre'], (0.0, 0.0)
+    ab = (b[0] - a[0], b[1] - a[1])
+    t = max(0, min(1, ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / (ab[0] ** 2 + ab[1] ** 2)))
+    return math.dist(p, (a[0] + ab[0] * t, a[1] + ab[1] * t))
+
+
+def lawn(p, margin, tall=True):
+    return (free(p, margin) and not in_ellipse(p, 8 + margin) and (not tall or sight(p) > 35)
+            and math.dist(p, FL['centre']) < FL['clearRadius'] - 2)
+
+
 trees = []
+
+
+def plant(p, kind, scale):
+    trees.append(p)
+    M.place(kind, (p[0], p[1], T0), rng.uniform(0, 360), scale)
+    if kind != 'Shrub':
+        M.collider_cylinder((p[0], p[1], T0), (p[0], p[1], 3.0), .3 * scale)
+
+
+# groups of three to seven trees with shrubs at their feet, set back from the roads, framing the views along them
 for pts, _ in lay.paths():
-    for a, b in zip(pts[::6], pts[6::6]):
+    for a, b in zip(pts[::9], pts[9::9]):
+        if rng.random() < .45:
+            continue
         d = lay.norm((b[0] - a[0], b[1] - a[1], 0))
-        for side in (-1, 1):
-            off = W / 2 + 7 + rng.uniform(0, 6)
-            p = (a[0] - d[1] * off * side, a[1] + d[0] * off * side)
-            if free(p, 2.5) and all(math.dist(p, q) > 9 for q in trees):
-                trees.append(p)
-for i, p in enumerate(trees):
-    if i % 3 == 2:
-        M.place('Shrub', (p[0], p[1], T0), rng.uniform(0, 360), rng.uniform(.8, 1.3))
-    else:
-        M.place('Tree', (p[0], p[1], T0), rng.uniform(0, 360), rng.uniform(.85, 1.2))
-        M.collider_cylinder((p[0], p[1], T0), (p[0], p[1], 3.0), .3)
+        side = rng.choice((-1, 1))
+        off = W / 2 + 12 + rng.uniform(0, 14)
+        c = (a[0] - d[1] * off * side, a[1] + d[0] * off * side)
+        kind = 'TreePalm' if rng.random() < .3 else 'Tree'
+        for _ in range(rng.randint(3, 7)):
+            p = (c[0] + rng.uniform(-9, 9), c[1] + rng.uniform(-9, 9))
+            if lawn(p, 3) and all(math.dist(p, q) > (6 if kind == 'TreePalm' else 10) for q in trees):
+                plant(p, kind, rng.uniform(.85, 1.2))
+        for _ in range(rng.randint(2, 4)):
+            p = (c[0] + rng.uniform(-11, 11), c[1] + rng.uniform(-11, 11))
+            if lawn(p, 2, tall=False) and all(math.dist(p, q) > 3.5 for q in trees):
+                plant(p, 'Shrub', rng.uniform(.8, 1.3))
+# the forest edge: where the cleared ground meets the pines, a loose belt of oaks, palms and scrub
+R = FL['clearRadius']
+n = int(math.tau * R / 9)
+for i in range(n):
+    a = math.tau * (i + rng.uniform(-.3, .3)) / n
+    for depth, kind in ((rng.uniform(4, 12), 'Tree' if rng.random() < .65 else 'TreePalm'), (rng.uniform(13, 24), 'Shrub')):
+        p = (FL['centre'][0] + math.cos(a) * (R - depth), FL['centre'][1] + math.sin(a) * (R - depth))
+        if kind == 'Shrub' and rng.random() < .4:
+            continue
+        if free(p, 3) and not in_ellipse(p, 10) and sight(p) > 35 and all(math.dist(p, q) > 5 for q in trees):
+            plant(p, kind, rng.uniform(.9, 1.35) if kind != 'Shrub' else rng.uniform(1.0, 1.6))
 
 # bollards across the plaza's edge where the paths meet it (a row along the plaza's south-east side)
 for t in range(1, 6):
@@ -147,7 +176,5 @@ for t in range(1, 6):
 import grounds_props  # noqa: E402
 grounds_props.build(M)
 
-c = (-280.0, -75.0)
-M.visit('plaza', 'Plaza', (c[0], c[1], TOP), 194)
-for p in ((-280, -75), (-245, -95), (-275, -130), (-235, -150)):
-    M.light('point', (p[0], p[1], 5.0), range=18, intensity=500, when='night')
+import grounds_plaza  # noqa: E402
+grounds_plaza.build(M, NET)
