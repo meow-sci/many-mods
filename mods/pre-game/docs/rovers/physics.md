@@ -69,6 +69,12 @@ clamp to 15 % and scale the rest, and flag it in the report.
 Bias terms: gyroscopic torque of the chassis and of the spinning wheels, and the centripetal and Coriolis acceleration of
 links and wheels.
 
+As built (`Rig/Kinematics.cs`): a coordinate grows in bump (the wheel moves up). Links get a small inertia of their own
+(`0.0005 m` about every axis), wheels their polar spin inertia and half of it across; every coordinate row gets an
+armature of `1e-4` so a massless joint still has a positive pivot. A double wishbone wheel moves without turning with its
+arm: its mount joint gives it only the translation `a x (S - P)` of its kingpin. Up to 16 joints, 12 coordinates,
+12 wheels, chains 4 deep; anything the rig cannot use is dropped or held with a warning, never thrown.
+
 # Soil
 
 ## Pressure against depth
@@ -295,6 +301,11 @@ Per coordinate: spring `-k (q - q_free)` (preload by `q_free`), separate bump an
 over the last 15 % of travel (`k_stop`, damping ratio 0.6), dry friction `F_f * tanh(qd / 0.05)`, optional anti-roll spring
 between two coordinates. Rocker-bogie: friction and stops only.
 
+As built: the stop's force grows as `k_stop p^2 / (2 zone)` over the penetration `p` into the last 15 %, so force and
+stiffness are continuous; `k_stop` puts the stop at 6 Hz against what the coordinate carries, plus the spring, and its
+damper only resists going further in. After a substep `q` is clamped to its limits and the speed outward is dropped. The
+anti-roll spring is not built yet: `CoordSpec` has no partner field.
+
 # Drivetrain
 
 * Motor at wheel `i`: torque demand `T` limited by the stall torque, by power `P_max / |s|`, by no-load speed
@@ -302,6 +313,9 @@ between two coordinates. Rocker-bogie: friction and stops only.
   `P_e = T * s / eff + r_loss * T^2`; braking with the motor returns `0.6` of its power.
 * Brake: torque limit, as an implicit damper that holds at rest (angle spring up to the limit).
 * Rolling loss: `-Crr * N * R * tanh(s / 0.3)`, plus bearing drag.
+* Brake as built: an angle spring of full torque at 0.01 rad of windup and a damper of full torque at 0.05 rad/s; past the
+  windup the anchor slides, so a braked wheel on a slope holds without creeping. Rolling loss and the motor's power limit
+  are linearised like every other force.
 * Steering: angles follow targets at a limited rate. Targets come from one turning centre for all wheels (Ackermann for any
   layout). Modes: front and rear opposite, front only, crab (all the same way), turn on the spot (steering corners
   tangent to the circle, or left against right when nothing steers).
@@ -321,7 +335,19 @@ contacts by stiffness `K`, dampers, shear states, brakes by damping `C` (all sym
 * Solve by dense Cholesky on stack memory. If a pivot is not positive, add `1e-3 * trace / n` to the diagonal and retry
   once; then fall back to the explicit forces without stiffness and flag it.
 * Afterwards: `q += h qd`, clamp to limits, spin angle, chassis pose, shear states, `Dig`.
-* Contact forces are evaluated again with `y'` for the report and the obstacle impulses.
+* Contact forces for the report and the obstacle impulses are the linearised forces at `y'`: the ones the solve used, so
+  rover and boulder get equal and opposite impulses.
+
+As built (`Solve/RoverSolver.cs`): the momentum `p = M y` is carried from substep to substep, its angular part moved with
+the reference point (`p_w -= h v' x P`), and the velocity handed back is that momentum over the mass matrix of the pose
+the step ends in. That keeps a spinning rover's momentum in free flight to 0.01 % over 5 s. The tread is evaluated once
+per wheel per substep, at the substep's start with `dt = h`, and linearised from there; a wheel clear of the ground (its
+hub further than radius + travel + 2 cm above the highest ground around it) is not evaluated at all. Rocks: each
+obstacle within reach of a hub sphere is measured once per step with the exact distance and searched each substep only
+if the step's travel could close the gap. The rock normal force is `k` times the whole depth with its inner stop,
+split over the hits by depth; its damper (ratio 0.25 against the wheel's unsprung mass) never pulls; grip is an
+elastic-plastic held force per hit, stiff at `mu N / 4 mm`, yielding at `mu N`. Loose obstacles move inside the step and
+are put back afterwards. Host acceleration enters as `M [a, alpha, 0]`.
 
 **Substeps** per 1/60 s: `N = clamp(ceil(v_max * dt / (0.12 * R_min)), 4, 12)`, `v_max` the fastest wheel hub or tread speed
 relative to anything it could touch; 2 when every wheel is clear of everything for the whole step. At 12 substeps and
@@ -331,8 +357,9 @@ a shape in one substep is stopped at first touch (conservative advancement with 
 **Handing over:** `body velocity := y' - (what the game adds in its step)`. The pose is left to the game. The difference in
 position from averaging is below `a dt^2 / 2`, 1.4 mm at 1 g.
 
-Non-finite numbers anywhere: discard the step, leave the body alone, reset shear states, count it; after 10 in a row the
-rover is switched off with a message.
+Non-finite numbers anywhere: discard the step, restore the whole state as it was before the step (tread shear states
+and grip included), hand back the body's velocity unchanged, report `Failed` and count it (`RoverState.FailedInRow`);
+after 10 in a row the adapter switches the rover off with a message.
 
 # State that persists
 
@@ -376,6 +403,9 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Wheel flat on a face, rolling, tilting through 10 degrees, crossing an edge | two contacts sharing the depth evenly when level; force and moment continuous (a tenth of a step changes them by at most a third as much) |
 | Inner cylinder deep inside any shape | finite push-out out of the shape; moving by the depth clears it |
 | Wheel at 5 to 60 m/s against a 0.3 m rock | contact found every time, for 1 000 random offsets |
+| Rig Jacobians (hauler, dune, scout, surveyor, one wheel; random states) | body, column, joint and wheel rows within 1e-3 of central differences |
+| Mass matrix, hinge bias | `y^T M y / 2` and `M y` match the bodies' kinetic energy and momentum; the bias is the gradient of the kinetic energy |
+| Rig input that cannot be used, or parts heavier than the craft | dropped or held with a warning each, finite steps; the mass clamp warns |
 | Free flight, all wheels spinning, 5 s | linear momentum within 0.1 %, angular within 1 % |
 | Full throttle in the air | chassis pitches nose up, by the spin momentum gained |
 | Drop from 2 m (Dune, Moon) | lands, settles within 3 s, suspension within limits |
@@ -384,6 +414,10 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Motor at stall, at no load, at power limit | torque and electrical power as defined |
 | 2, 4, 8, 12 substeps | same end position within 5 % over a 10 s drive over bumps |
 | Same input twice | bit-identical |
+| One, three and eight wheels; wheels on the roof and lying flat; no gravity | settle (below 10 mm/s after 5 s) or stay finite, never fail |
+| Step given NaN | `Failed`, state bit-identical to before |
+| Tread torque across the axle, tilted and steered, three wheels on `luna` and `earth` | within 5 % of `-dU/dangle`, `U` the work of pressing the wheel in at that angle |
+| Hauler coasting 40 s through a bumpy hollow, over a boulder and a floor edge | kinetic + potential + spring + tread `N^2 / 2k` never rises above its running minimum by more than 0.5 % of the drop's potential energy + 2 J |
 | Benchmark | budget above, 0 bytes allocated; `TreadContact.Evaluate` target 1.2 microseconds per call on AlexPC, the test fails above 2.5 (best of 6 rounds) |
 | Floor of 2 m tiles, two side by side and four at a corner, every wheel steered 0 to 90 degrees across the seams | total depth within 1 % of one floor's at every offset; force and moment continuous |
 | Floor beside a 3 cm kerb or a boulder | not merged: the same contacts as each alone |

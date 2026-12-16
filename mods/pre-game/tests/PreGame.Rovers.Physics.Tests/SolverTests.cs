@@ -1,0 +1,670 @@
+using System.Diagnostics;
+using System.Numerics;
+using MeowSci.PreGame.Rovers.Lab;
+
+namespace MeowSci.PreGame.Rovers.Physics.Tests;
+
+/// <summary>Whole rovers through the implicit step: the rover rows of docs/rovers/physics.md "Checks".</summary>
+internal static class SolverTests
+{
+    private const float MoonG = 1.62f, MarsG = 3.71f, EarthG = 9.81f;
+    private const float Deg = MathF.PI / 180f;
+
+    public static readonly (string, Action)[] All =
+    [
+        ("Free_flight_keeps_momentum", Free_flight_keeps_momentum),
+        ("Full_throttle_in_the_air_pitches_nose_up", Full_throttle_in_the_air_pitches_nose_up),
+        ("Drop_from_2_m_lands_and_settles", Drop_from_2_m_lands_and_settles),
+        ("Corner_frequency_and_damping", Corner_frequency_and_damping),
+        ("Rocker_bogie_shares_the_load", Rocker_bogie_shares_the_load),
+        ("Parked_on_a_slope", Parked_on_a_slope),
+        ("Substeps_agree", Substeps_agree),
+        ("One_three_and_eight_wheels_settle", One_three_and_eight_wheels_settle),
+        ("Wheel_mounted_upside_down_stays_finite", Wheel_mounted_upside_down_stays_finite),
+        ("Zero_gravity_stays_finite", Zero_gravity_stays_finite),
+        ("Failed_step_restores_everything", Failed_step_restores_everything),
+        ("Tread_torque_is_the_work_of_turning", Tread_torque_is_the_work_of_turning),
+        ("Energy_never_rises_on_a_coasting_rover", Energy_never_rises_on_a_coasting_rover),
+        ("Same_input_same_bits", Same_input_same_bits),
+        ("Step_allocates_nothing", Step_allocates_nothing),
+        ("Benchmark", Benchmark),
+    ];
+
+    private static DriveCommand Drive(float throttle = 0, float brake = 0, float speedLimit = 0, float steer = 0) =>
+        new(throttle, brake, steer, 0, 0, 0, speedLimit, 1, DriveAids.None);
+
+    private static void Free_flight_keeps_momentum()
+    {
+        var rig = TestRovers.Hauler();
+        var solver = new RoverSolver(rig, Soils.Luna);
+        var run = new TestRun(solver, Ground.Flat, gravity: 0) { Position = new Vector3(500, 0, 0) };
+        run.Velocity = new Vector3(1, 2, 3);
+        run.AngularVelocity = new Vector3(0.3f, 0.5f, -0.2f);
+        var random = new Random(3);
+        for (int i = 0; i < rig.WheelCount; i++) solver.State.Spin[i] = 40 * (random.NextSingle() - 0.5f);
+        for (int c = 0; c < rig.CoordCount; c++) solver.State.Qd[c] = 2 * (random.NextSingle() - 0.5f);
+        run.Momentum(out Vector3 p0, out Vector3 l0);
+        for (int s = 0; s < 300; s++) run.Step(default);
+        run.Momentum(out Vector3 p1, out Vector3 l1);
+        double linear = (p1 - p0).Length() / p0.Length(), angular = (l1 - l0).Length() / l0.Length();
+        Console.WriteLine($"     5 s of free flight, wheels spinning: linear momentum off by {linear:P4}, angular by {angular:P4}");
+        Check.True(run.Failures == 0, "no failed steps");
+        Check.Below("linear momentum change", linear, 0.001);
+        Check.Below("angular momentum change", angular, 0.01);
+    }
+
+    private static void Full_throttle_in_the_air_pitches_nose_up()
+    {
+        var rig = TestRovers.Hauler();
+        var solver = new RoverSolver(rig, Soils.Luna);
+        var run = new TestRun(solver, Ground.Flat, gravity: 0) { Position = new Vector3(500, 0, 0) };
+        for (int s = 0; s < 60; s++) run.Step(Drive(throttle: 1));
+        run.Momentum(out _, out Vector3 l);
+        float spinMomentum = 0;
+        for (int i = 0; i < rig.WheelCount; i++) spinMomentum += rig.Wheels[i].Wheel.SpinInertia * solver.State.Spin[i] * rig.Wheels[i].Axle.Y;
+        float pitch = run.AngularVelocity.Y;
+        // Nose up is a turn about +Y (forward toward up). The chassis takes what the wheels gained the other way.
+        float pitchInertia = rig.TotalInertia.M22;
+        Console.WriteLine($"     after 1 s at full throttle: pitch rate {pitch:F4} rad/s, wheels' spin momentum {spinMomentum:F2} N m s, " +
+            $"expected about {-spinMomentum / pitchInertia:F4} rad/s, total angular momentum {l.Length():E2}");
+        Check.Above("pitch rate (nose up)", pitch, 0);
+        Check.Near("pitch rate", pitch, -spinMomentum / pitchInertia, 0.15 * MathF.Abs(spinMomentum / pitchInertia));
+    }
+
+    private static void Drop_from_2_m_lands_and_settles()
+    {
+        var rig = TestRovers.DuneRunner();
+        var solver = new RoverSolver(rig, Soils.Luna);
+        var run = new TestRun(solver, Ground.Flat, gravity: MoonG);
+        run.Settle(2);
+        float landed = -1;
+        float worstOut = 0;
+        for (int s = 0; s < 60 * 12; s++)
+        {
+            run.Step(Drive(brake: 1));
+            if (landed < 0 && run.Report.WheelsTouching > 0) landed = run.Time;
+            for (int c = 0; c < rig.CoordCount; c++)
+                worstOut = MathF.Max(worstOut, MathF.Max(solver.State.Q[c] - rig.Coords[c].Max, rig.Coords[c].Min - solver.State.Q[c]));
+            if (landed >= 0 && run.Time > landed + 3) break;
+        }
+        Console.WriteLine($"     Dune Runner dropped 2 m on the Moon: touched at {landed:F2} s, 3 s later speed {run.Velocity.Length() * 1000:F1} mm/s, " +
+            $"turn {run.AngularVelocity.Length():F4} rad/s");
+        Check.True(landed > 0, "it lands");
+        Check.True(run.Failures == 0, "no failed steps");
+        Check.True(run.Report.WheelsTouching == 4, "on all four wheels");
+        Check.Below("speed 3 s after landing (m/s)", run.Velocity.Length(), 0.02);
+        Check.Below("suspension past its limits (rad)", worstOut, 1e-6);
+    }
+
+    /// <summary>
+    /// A heave of the Dune Runner on firm ground: frequency and damping against the springs, dampers and tread in
+    /// series, from the measured tread stiffness.
+    /// </summary>
+    private static void Corner_frequency_and_damping()
+    {
+        const float frequency = 1.1f, ratio = 0.2f;
+        // The arm's pivot level with the kingpin, so the wheel moves straight up and down: a pivot above it swings the
+        // tread sideways too, and the soil's grip across then stiffens the heave (as it does on a real swing axle).
+        var corner = TestRovers.CornerXL with { Pivot = new Vector2(TestRovers.CornerXL.SteerPivot.X, TestRovers.CornerXL.Pivot.Y) };
+        var rig = TestRovers.Corners(corner, LabWheels.Spring, TestRovers.MotorXL, 0.22f, [1.3f, -1.3f], 0.6f, 0, 650,
+            new Vector3(0.8f, 1.2f, 3.4f), EarthG, frequency, ratio);
+        var solver = new RoverSolver(rig, Soils.Earth);
+        var run = new TestRun(solver, Ground.Flat, gravity: EarthG);
+        run.Settle(0.0f);
+        for (int s = 0; s < 600; s++) run.Step(Drive(brake: 1));
+        float rest = run.Position.X;
+        // Wheel rate, sprung mass and tread stiffness of one corner, as the builder set them.
+        var spec = rig.Coords[0];
+        float lever = corner.SteerPivot.Y - corner.Pivot.Y;
+        float rate = spec.Spring / (lever * lever);
+        float design = TestRovers.SprungShare(corner, LabWheels.Spring, TestRovers.MotorXL, 650, 4);
+        // What really rides on the spring: the arm's pieces swing with the wheel by their lever squared.
+        float swing = (corner.MassCentreMoving.Y - corner.Pivot.Y) / lever;
+        float sprung = design + corner.MassMoving * (1 - swing * swing);
+        float tread = solver.LastTread(0).NormalStiffness;
+        float ride = rate * tread / (rate + tread);
+        double expected = Math.Sqrt(ride / sprung) / (2 * Math.PI);
+        double expectedRatio = ratio * Math.Sqrt(rate * design) / Math.Sqrt(ride * sprung);
+        run.Velocity += new Vector3(0.1f, 0, 0);
+        var heights = new List<(float T, float X)>();
+        float start = run.Time;
+        for (int s = 0; s < 60 * 4; s++)
+        {
+            run.Step(Drive(brake: 1));
+            heights.Add((run.Time - start, run.Position.X - rest));
+        }
+        // Peaks of the swing about rest: their spacing is the period, their ratio the damping.
+        var peaks = new List<(float T, float A)>();
+        for (int k = 1; k + 1 < heights.Count; k++)
+        {
+            float a = MathF.Abs(heights[k].X);
+            if (a > MathF.Abs(heights[k - 1].X) && a >= MathF.Abs(heights[k + 1].X) && a > 1e-4f) peaks.Add((heights[k].T, heights[k].X));
+        }
+        Check.True(peaks.Count >= 3, $"at least three half swings ({peaks.Count})");
+        // Peaks alternate in sign: every second one is a period later.
+        double measured = 1 / (peaks[2].T - peaks[0].T);
+        double decrement = Math.Log(Math.Abs(peaks[0].A / peaks[2].A));
+        double zeta = decrement / Math.Sqrt(4 * Math.PI * Math.PI + decrement * decrement);
+        double damped = expected * Math.Sqrt(1 - expectedRatio * expectedRatio);
+        Console.WriteLine($"     wheel rate {rate:F0} N/m, tread {tread:F0} N/m, sprung {sprung:F0} kg: expected {damped:F3} Hz damped, " +
+            $"ratio {expectedRatio:F3}; measured {measured:F3} Hz, ratio {zeta:F3}");
+        Check.Near("damped frequency (Hz)", measured, damped, 0.1 * damped);
+        Check.Near("damping ratio", zeta, expectedRatio, 0.1 * expectedRatio);
+    }
+
+    private static void Rocker_bogie_shares_the_load()
+    {
+        foreach (bool raised in new[] { false, true })
+        {
+            var rig = TestRovers.Scout();
+            var solver = new RoverSolver(rig, Soils.Mars);
+            Ground ground = raised ? Ground.Plateau(rig.Wheels[0].Hub.Z, rig.Wheels[0].Hub.Y, 0.1f) : Ground.Flat;
+            var run = new TestRun(solver, ground, gravity: MarsG, spacing: 0.1f);
+            run.Settle(raised ? 0.12f : 0.01f);
+            for (int s = 0; s < 60 * 6; s++) run.Step(Drive(brake: 1));
+            float weight = 90 * MarsG;
+            float worst = 0;
+            var loads = new List<string>();
+            for (int i = 0; i < rig.WheelCount; i++)
+            {
+                float share = run.Report.Wheels[i].Load / (weight / 6);
+                worst = MathF.Max(worst, MathF.Abs(share - 1));
+                loads.Add($"{share:F2}");
+            }
+            Console.WriteLine($"     Scout on {(raised ? "level ground, front right wheel 0.1 m up" : "level ground")}: loads over a sixth " +
+                $"{string.Join(" ", loads)}, beta {solver.State.Q[0] / Deg:F1} deg");
+            Check.Below($"largest load off a sixth ({(raised ? "raised" : "level")})", worst, raised ? 0.40 : 0.25);
+        }
+    }
+
+    private static void Parked_on_a_slope()
+    {
+        var rig = TestRovers.MoonBuggy();
+        var solver = new RoverSolver(rig, Soils.Luna);
+        var run = new TestRun(solver, Ground.Slope(15 * Deg), gravity: MoonG);
+        run.Settle(0.01f);
+        for (int s = 0; s < 60 * 8; s++) run.Step(Drive(brake: 1));
+        Vector3 start = run.Position;
+        for (int s = 0; s < 60 * 60; s++) run.Step(Drive(brake: 1));
+        float creep = (run.Position - start).Length();
+        Console.WriteLine($"     Moon Buggy braked on 15 deg of luna: creeps {creep * 1000:F2} mm in 60 s");
+        Check.Below("creep in 60 s (m)", creep, 0.005);
+    }
+
+    /// <summary>A 10 s drive over bumps with 2, 4, 8 and 12 substeps ends in the same place.</summary>
+    private static void Substeps_agree()
+    {
+        var ends = new List<Vector3>();
+        foreach (int substeps in new[] { 12, 8, 4, 2 })
+        {
+            var rig = TestRovers.Hauler();
+            var solver = new RoverSolver(rig, Soils.Luna) { ForcedSubsteps = substeps };
+            var run = new TestRun(solver, Ground.Bumps(0.08f, 2.5f), gravity: MoonG);
+            run.Settle(0.01f);
+            for (int s = 0; s < 600; s++) run.Step(Drive(throttle: 0.5f, speedLimit: 2));
+            ends.Add(run.Position);
+            Console.WriteLine($"     {substeps,2} substeps: end at {run.Position.Z:F3} m forward, {run.Position.Y:F3} m aside, failures {run.Failures}");
+        }
+        float travel = ends[0].Z;
+        Check.Above("distance driven (m)", travel, 5);
+        for (int k = 1; k < ends.Count; k++) Check.Below($"end place against 12 substeps, case {k}", (ends[k] - ends[0]).Length(), 0.05 * travel);
+    }
+
+    private static void One_three_and_eight_wheels_settle()
+    {
+        var wheel = LabWheels.FineTread;
+        var cases = new List<(string, RoverRig)>
+        {
+            ("one wheel", TestRovers.Single(wheel, 40)),
+            ("three wheels", Rigid(wheel, [new(0, 0.5f, 0.6f), new(0, -0.5f, 0.6f), new(0, 0, -0.6f)], 120)),
+            ("eight wheels", TestRovers.Corners(TestRovers.CornerL, wheel, TestRovers.MotorL, 0.16f, [1.5f, 0.5f, -0.5f, -1.5f], 0.5f, 0,
+                600, new Vector3(0.4f, 1, 3.5f), MarsG, 1.2f, 0.4f)),
+        };
+        foreach (var (name, rig) in cases)
+        {
+            var solver = new RoverSolver(rig, Soils.Mars);
+            var run = new TestRun(solver, Ground.Flat, gravity: MarsG);
+            run.Settle(0.05f);
+            for (int s = 0; s < 60 * 5; s++) run.Step(Drive(brake: 1));
+            Console.WriteLine($"     {name}: after 5 s speed {run.Velocity.Length() * 1000:F2} mm/s, wheels touching {run.Report.WheelsTouching}");
+            Check.True(run.AllFinite && run.Failures == 0, $"{name}: finite");
+            Check.Below($"{name}: speed after 5 s (m/s)", run.Velocity.Length(), 0.01);
+            Check.True(run.Report.WheelsTouching == rig.WheelCount, $"{name}: all wheels down");
+        }
+    }
+
+    /// <summary>Wheels straight on a body, no suspension.</summary>
+    private static RoverRig Rigid(WheelSpec wheel, Vector3[] hubs, float mass)
+    {
+        var wheels = new List<WheelMount>();
+        foreach (var hub in hubs)
+            wheels.Add(new WheelMount(-1, hub, hub.Y >= 0 ? Vector3.UnitY : -Vector3.UnitY, false, hub, 0, 0, wheel, TestRovers.MotorM, 7));
+        return TestRovers.Build([], [], wheels, mass, new Vector3(0.3f, 1, 1.4f));
+    }
+
+    private static void Wheel_mounted_upside_down_stays_finite()
+    {
+        var wheel = LabWheels.Chevron;
+        var wheels = new List<WheelMount>
+        {
+            new(-1, new(-0.4f, 0.6f, 0.7f), Vector3.UnitY, false, new(-0.4f, 0.6f, 0.7f), 0, 0, wheel, TestRovers.MotorM, 7),
+            new(-1, new(-0.4f, -0.6f, 0.7f), -Vector3.UnitY, false, new(-0.4f, -0.6f, 0.7f), 0, 0, wheel, TestRovers.MotorM, 7),
+            new(-1, new(-0.4f, 0.6f, -0.7f), Vector3.UnitY, false, new(-0.4f, 0.6f, -0.7f), 0, 0, wheel, TestRovers.MotorM, 7),
+            new(-1, new(-0.4f, -0.6f, -0.7f), -Vector3.UnitY, false, new(-0.4f, -0.6f, -0.7f), 0, 0, wheel, TestRovers.MotorM, 7),
+            new(-1, new(0.5f, 0, 0), Vector3.UnitY, false, new(0.5f, 0, 0), 0, 0, wheel, TestRovers.MotorM, 7),          // on the roof
+            new(-1, new(-0.4f, 0, 0), Vector3.UnitX, false, new(-0.4f, 0, 0), 0, 0, wheel, TestRovers.MotorM, 7),        // lying flat
+        };
+        var rig = TestRovers.Build([], [], wheels, 300, new Vector3(0.4f, 1.2f, 1.6f), allowWarnings: true);
+        var solver = new RoverSolver(rig, Soils.Earth);
+        var run = new TestRun(solver, Ground.Bumps(0.05f, 1.5f), gravity: EarthG);
+        run.Settle(0.3f);
+        for (int s = 0; s < 60 * 4; s++) run.Step(Drive(throttle: 1, steer: 0.5f));
+        // Upside down: the roof wheel and the flat one on the ground.
+        run.Orientation = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, MathF.PI);
+        run.Settle(0.2f);
+        for (int s = 0; s < 60 * 4; s++) run.Step(Drive(throttle: 1));
+        Console.WriteLine($"     odd wheels: finite {run.AllFinite}, failures {run.Failures}, wheels touching upside down {run.Report.WheelsTouching}");
+        Check.True(run.AllFinite && run.Failures == 0, "finite and never failed");
+    }
+
+    private static void Zero_gravity_stays_finite()
+    {
+        var rig = TestRovers.Surveyor();
+        var solver = new RoverSolver(rig, Soils.Mars);
+        var run = new TestRun(solver, Ground.Bumps(0.1f, 2), gravity: MarsG);
+        run.Settle(0.01f);
+        for (int s = 0; s < 120; s++) run.Step(Drive(brake: 1));
+        run.Gravity = 0;
+        for (int s = 0; s < 600; s++) run.Step(Drive(throttle: 1));
+        Console.WriteLine($"     no gravity, driving: speed {run.Velocity.Length():F3} m/s, height {run.Position.X:F2} m, failures {run.Failures}");
+        Check.True(run.AllFinite && run.Failures == 0, "finite");
+    }
+
+    /// <summary>A step given NaN is undone whole: the state after equals the state before, the tread's included.</summary>
+    private static void Failed_step_restores_everything()
+    {
+        var rig = TestRovers.Hauler();
+        var solver = new RoverSolver(rig, Soils.Luna);
+        var run = new TestRun(solver, Ground.Flat, gravity: MoonG);
+        run.Settle(0.01f);
+        for (int s = 0; s < 120; s++) run.Step(Drive(throttle: 0.5f));
+        var before = Snapshot(solver.State);
+        run.Velocity = new Vector3(float.NaN, 0, 0);
+        run.Step(Drive(throttle: 0.5f));
+        Check.True(run.Report.Failed, "reported as failed");
+        Check.True(Snapshot(solver.State) == before, "state unchanged");
+        Check.True(solver.State.FailedInRow == 1, "counted");
+    }
+
+    private static string Snapshot(RoverState s)
+    {
+        var parts = new List<string>();
+        foreach (var v in s.Q) parts.Add(BitConverter.SingleToInt32Bits(v).ToString());
+        foreach (var v in s.Qd) parts.Add(BitConverter.SingleToInt32Bits(v).ToString());
+        foreach (var v in s.Spin) parts.Add(BitConverter.SingleToInt32Bits(v).ToString());
+        foreach (var v in s.Shear) parts.Add($"{v}");
+        foreach (var v in s.Grip) parts.Add(v.Held.ToString());
+        return string.Join(",", parts);
+    }
+
+    /// <summary>
+    /// The tread's torque across the axle was derived by hand: it must be the work of turning the wheel. With the
+    /// pressure on its loading curve the soil is elastic, so the torque about an axis e equals -dU/d(angle) where U is
+    /// the work of pressing the wheel in from above at that angle.
+    /// </summary>
+    private static void Tread_torque_is_the_work_of_turning()
+    {
+        var ground = new GroundPatch();
+        var up = Vector3.UnitX;
+        ground.Reset(new Vector3(0, -6, -6), Vector3.UnitZ, Vector3.UnitY, up, 0.5f, 25, 25);
+        var heights = ground.Heights;
+        for (int r = 0; r < 25; r++)
+        for (int c = 0; c < 25; c++)
+            heights[c + r * 25] = 0.12f * c * 0.5f + 0.05f * r * 0.5f;   // a slope both ways
+        float worst = 0, worstForce = 0;
+        foreach (var wheel in new[] { LabWheels.Mesh, LabWheels.Chevron, LabWheels.Scout })
+        foreach (var soil in new[] { Soils.Luna, Soils.Earth })
+        {
+            var table = new PressureTable(wheel, soil);
+            float groundAt = 0.12f * 6 + 0.05f * 6;
+            Vector3 place = new(0, 0, 0);
+            // Tilted and steered: camber 8 degrees, steer 20 degrees.
+            Quaternion turn = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, 8 * Deg) * Quaternion.CreateFromAxisAngle(up, 20 * Deg);
+            float sink = 0.04f * wheel.Radius;
+            Vector3 hub = place + (groundAt + wheel.Radius - sink) * up;
+            foreach (Vector3 axis in new[] { Vector3.UnitZ, Vector3.UnitX, Vector3.UnitY })
+            {
+                const float delta = 0.01f;
+                Vector3 axle = Vector3.Transform(Vector3.UnitY, turn);
+                Probe(wheel, soil, table, ground, hub, axle, out Vector3 torque);
+                float uPlus = Work(wheel, soil, table, ground, hub, Vector3.Transform(axle, Quaternion.CreateFromAxisAngle(axis, delta)));
+                float uMinus = Work(wheel, soil, table, ground, hub, Vector3.Transform(axle, Quaternion.CreateFromAxisAngle(axis, -delta)));
+                float fromWork = -(uPlus - uMinus) / (2 * delta);
+                float analytic = Vector3.Dot(torque, axis);
+                float scale = MathF.Max(1, torque.Length());
+                worst = MathF.Max(worst, MathF.Abs(analytic - fromWork) / scale);
+                // The same for moving the hub sideways: how far Bekker's radial pressure is from a potential at all.
+                float xPlus = Work(wheel, soil, table, ground, hub + 0.0005f * axis, axle);
+                float xMinus = Work(wheel, soil, table, ground, hub - 0.0005f * axis, axle);
+                float force = Vector3.Dot(Probe(wheel, soil, table, ground, hub, axle, out _).Force, axis);
+                float forceScale = MathF.Max(1, MathF.Abs(force));
+                worstForce = MathF.Max(worstForce, MathF.Abs(force + (xPlus - xMinus) / 0.001f) / forceScale);
+                Check.Near($"{wheel.Id} on {soil.Id}, torque about {axis}", analytic, fromWork, 0.05f * scale);
+            }
+        }
+        Console.WriteLine($"     torque against the work of turning: worst difference {worst:P2} of the torque; the force against the work " +
+            $"of moving: {worstForce:P2} (the radial pressure law is not a potential)");
+    }
+
+    private static TreadResult Probe(WheelSpec wheel, SoilDef soil, PressureTable table, GroundPatch ground, Vector3 hub, Vector3 axle,
+        out Vector3 torque)
+    {
+        var state = new ShearState();
+        TreadContact.Evaluate(wheel, soil, table, ground, null, hub, axle, default, default, 1.62f, 0, ref state, out var r);
+        torque = r.TorqueAtHub;
+        return r;
+    }
+
+    /// <summary>Work done pressing the wheel straight down along the up axis from clear of the ground to the hub given.</summary>
+    private static float Work(WheelSpec wheel, SoilDef soil, PressureTable table, GroundPatch ground, Vector3 hub, Vector3 axle)
+    {
+        const int steps = 400;
+        float from = 0.06f * wheel.Radius + 0.02f;
+        double work = 0;
+        float ds = from / steps;
+        for (int k = 0; k < steps; k++)
+        {
+            Vector3 at = hub + (from - (k + 0.5f) * ds) * Vector3.UnitX;
+            var r = Probe(wheel, soil, table, ground, at, axle, out _);
+            work += r.Force.X * ds;   // the soil pushes up while the hub moves down: energy stored
+        }
+        return (float)work;
+    }
+
+    /// <summary>
+    /// Nothing driven, a Hauler rolls down into a hollow and up its far side over bumps, a half-buried boulder and the
+    /// edge of a floor: kinetic + potential + spring + tread energy never rises above its running minimum by more than
+    /// 0.5 % of the drop's potential energy plus 2 J.
+    /// </summary>
+    private static void Energy_never_rises_on_a_coasting_rover()
+    {
+        var rig = TestRovers.Hauler();
+        var solver = new RoverSolver(rig, Soils.Luna);
+        var run = new TestRun(solver, Ground.Hollow(0.6f, 6, 0.04f, 1.7f), gravity: MoonG);
+        run.AddShape(new ConvexShape { Kind = ShapeKind.Sphere, HalfSize = new Vector3(0.25f, 0, 0), Orientation = Quaternion.Identity,
+            Position = new Vector3(Ground.Hollow(0.6f, 6, 0.04f, 1.7f).Height(4f, 0.5f) + 0.05f, 0.5f, 4f), Grip = 1, Id = 1 });
+        run.AddShape(new ConvexShape { Kind = ShapeKind.Box, HalfSize = new Vector3(0.3f, 3, 1.5f), Orientation = Quaternion.Identity,
+            Position = new Vector3(Ground.Hollow(0.6f, 6, 0.04f, 1.7f).Height(-4.5f, 0) - 0.25f, 0, -4.5f), Grip = 1, Id = 2 });
+        run.Position = new Vector3(0, 0, -7.5f);
+        run.Settle(0.02f);
+        for (int s = 0; s < 120; s++) run.Step(Drive(brake: 1));
+        double drop = 330 * MoonG * 0.6;
+        double minimum = double.MaxValue, worstRise = 0;
+        float worstAt = 0;
+        double first = run.Energy();
+        for (int s = 0; s < 60 * 40; s++)
+        {
+            run.Step(default);
+            double e = run.Energy();
+            minimum = Math.Min(minimum, e);
+            if (e - minimum > worstRise)
+            {
+                worstRise = e - minimum;
+                worstAt = run.Time;
+            }
+        }
+        double tolerance = 0.005 * drop + 2;
+        Console.WriteLine($"     coasting Hauler over 40 s: energy {first:F1} -> {run.Energy():F1} J, worst rise {worstRise:F2} J at {worstAt:F1} s " +
+            $"(allowed {tolerance:F2}), travelled {run.Position.Z + 7.5f:F2} m");
+        Check.True(run.Failures == 0, "no failed steps");
+        Check.Below("energy above its running minimum (J)", worstRise, tolerance);
+    }
+
+    private static void Same_input_same_bits()
+    {
+        var a = RunForBits();
+        var b = RunForBits();
+        Check.True(a == b, "two runs give the same bits");
+    }
+
+    private static string RunForBits()
+    {
+        var solver = new RoverSolver(TestRovers.Hauler(), Soils.Luna);
+        var run = new TestRun(solver, Ground.Bumps(0.08f, 2.5f), gravity: MoonG);
+        run.AddShape(Boulder(1, new Vector3(0, 0.5f, 3), 0.3f));
+        run.Settle(0.01f);
+        var bits = new System.Text.StringBuilder();
+        for (int s = 0; s < 300; s++)
+        {
+            run.Step(Drive(throttle: 1, steer: s > 150 ? 0.5f : 0));
+            bits.Append(BitConverter.SingleToInt32Bits(run.Report.Velocity.Z)).Append(BitConverter.SingleToInt32Bits(run.Report.AngularVelocity.X));
+        }
+        return bits.ToString();
+    }
+
+    public static ConvexShape Boulder(int id, Vector3 groundPlace, float radius) => new()
+    {
+        Kind = ShapeKind.Sphere, HalfSize = new Vector3(radius, 0, 0), Orientation = Quaternion.Identity, Position = groundPlace, Grip = 1,
+        Id = id,
+    };
+
+    private static void Step_allocates_nothing()
+    {
+        var solver = new RoverSolver(TestRovers.Hauler(), Soils.Luna);
+        var run = new TestRun(solver, Ground.Bumps(0.08f, 2.5f), gravity: MoonG);
+        run.AddShape(Boulder(1, new Vector3(0, 0.5f, 2), 0.3f));
+        run.Settle(0.01f);
+        for (int s = 0; s < 60; s++) run.Step(Drive(throttle: 1));
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int s = 0; s < 200; s++) run.StepSolverOnly(Drive(throttle: 1));
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check.True(allocated == 0, $"0 bytes allocated over 200 steps ({allocated})");
+    }
+
+    /// <summary>
+    /// Six wheels on corners, 4 substeps, 2 boulders near, driving on luna: target 60 microseconds per step, the test
+    /// fails above 150 (best of 6 rounds: the machine is shared).
+    /// </summary>
+    private static void Benchmark()
+    {
+        var solver = new RoverSolver(TestRovers.Hauler(), Soils.Luna) { ForcedSubsteps = 4 };
+        var run = new TestRun(solver, Ground.Bumps(0.03f, 3f), gravity: MoonG);
+        // Half-buried boulders in the paths of the right front and left middle wheels, met within each timed round.
+        run.AddShape(Boulder(1, new Vector3(0.05f, 1.06f, 1.75f), 0.15f));
+        run.AddShape(Boulder(2, new Vector3(0.05f, -1.06f, 0.75f), 0.15f));
+        run.Settle(0.01f);
+        for (int s = 0; s < 120; s++) run.Step(Drive(brake: 1));
+        var saved = new RoverState(solver.Rig);
+        solver.State.CopyTo(saved);
+        var (position, velocity, angular, orientation) = (run.Position, run.Velocity, run.AngularVelocity, run.Orientation);
+        // Tiered compilation only optimises code that has run for a while: warm up for a second first.
+        int onRock = 0;
+        var warm = Stopwatch.StartNew();
+        while (warm.ElapsedMilliseconds < 1500) Round(50);
+        double best = double.MaxValue;
+        onRock = 0;
+        for (int round = 0; round < 6; round++) best = Math.Min(best, Round(200));
+
+        double Round(int steps)
+        {
+            saved.CopyTo(solver.State);
+            (run.Position, run.Velocity, run.AngularVelocity, run.Orientation) = (position, velocity, angular, orientation);
+            var clock = new Stopwatch();
+            for (int s = 0; s < steps; s++)
+            {
+                run.Prepare();
+                clock.Start();
+                run.StepSolverOnly(Drive(throttle: 1, speedLimit: 0.5f));
+                clock.Stop();
+                foreach (var w in run.Report.Wheels) if (w.TouchingRock) onRock++;
+            }
+            return clock.Elapsed.TotalMilliseconds * 1000 / steps;
+        }
+        Console.WriteLine($"     six-wheel rover, 4 substeps, 2 boulders: {best:F1} us per step (target 60); wheels on a rock: " +
+            $"{onRock / 6.0 / 200:F2} per step on average");
+        Check.Below("microseconds per step", best, 150);
+    }
+}
+
+/// <summary>Terrain as heights over the world's East (Z) and North (Y), metres up (X).</summary>
+internal sealed class Ground(Func<float, float, float> height)
+{
+    public Func<float, float, float> Height { get; } = height;
+
+    public static Ground Flat { get; } = new((_, _) => 0);
+
+    public static Ground Slope(float angle) => new((e, _) => MathF.Tan(angle) * e);
+
+    /// <summary>Smooth bumps of the given height and spacing.</summary>
+    public static Ground Bumps(float size, float spacing) =>
+        new((e, n) => 0.5f * size * (MathF.Sin(2 * MathF.PI * e / spacing) * MathF.Cos(2 * MathF.PI * n / (1.3f * spacing)) + 1));
+
+    /// <summary>A plateau of the given height over a 0.3 m square around one place, with 0.1 m ramps.</summary>
+    public static Ground Plateau(float e0, float n0, float rise) => new((e, n) =>
+    {
+        float de = MathF.Abs(e - e0), dn = MathF.Abs(n - n0);
+        float s = MathF.Min(Ramp(de), Ramp(dn));
+        return rise * s;
+        static float Ramp(float d) => d <= 0.15f ? 1 : d >= 0.25f ? 0 : (0.25f - d) / 0.1f;
+    });
+
+    /// <summary>A hollow along East, depth at its middle, half width, with bumps on it.</summary>
+    public static Ground Hollow(float depth, float halfWidth, float bump, float bumpSpacing) => new((e, n) =>
+    {
+        float x = Math.Clamp(e / halfWidth, -1.3f, 1.3f);
+        return depth * (x * x - 1) + 0.5f * bump * (MathF.Sin(2 * MathF.PI * e / bumpSpacing + 0.3f * n) + 1);
+    });
+}
+
+/// <summary>
+/// A headless host: keeps the rover's pose in a world frame (+X up, +Y north, +Z east), fills a ground patch and the
+/// obstacles relative to the centre of mass each step as the adapter will, steps the solver and then, as the game
+/// does, adds gravity and integrates the body.
+/// </summary>
+internal sealed class TestRun
+{
+    public readonly RoverSolver Solver;
+    public readonly StepReport Report;
+    public readonly GroundPatch Patch = new();
+    public readonly ObstacleSet Obstacles = new();
+    public readonly Ground Terrain;
+    public readonly List<ConvexShape> Shapes = [];
+    public Vector3 Position, Velocity, AngularVelocity;
+    public Quaternion Orientation = Quaternion.Identity;
+    public float Gravity, Time, Dt = 1 / 60f;
+    public int Failures;
+    public readonly Vector3 Up = Vector3.UnitX;
+    private readonly float _spacing;
+    private const int Cells = 24;
+
+    public TestRun(RoverSolver solver, Ground ground, float gravity, float spacing = 0.5f)
+    {
+        Solver = solver;
+        Report = new StepReport(solver.Rig);
+        Terrain = ground;
+        Gravity = gravity;
+        _spacing = spacing;
+    }
+
+    public void AddShape(ConvexShape shape) => Shapes.Add(shape);
+
+    public bool AllFinite => float.IsFinite(Position.X + Position.Y + Position.Z + Velocity.X + Velocity.Y + Velocity.Z
+        + AngularVelocity.X + AngularVelocity.Y + AngularVelocity.Z);
+
+    /// <summary>Puts the lowest tread <paramref name="gap"/> above the ground under the centre, at rest.</summary>
+    public void Settle(float gap)
+    {
+        Velocity = AngularVelocity = default;
+        Solver.State.Reset();
+        float lowest = float.MaxValue;
+        var rig = Solver.Rig;
+        for (int i = 0; i < rig.WheelCount; i++)
+        {
+            Vector3 hub = Vector3.Transform(rig.Wheels[i].Hub, Orientation);
+            Vector3 axle = Vector3.Transform(rig.Wheels[i].Axle, Orientation);
+            // Lowest point of the tread: the hub less the radius along up with the axle part removed.
+            Vector3 down = Vector3.Dot(Up, axle) * axle - Up;
+            float reach = down.Length() * rig.Wheels[i].Wheel.Radius + MathF.Abs(Vector3.Dot(Up, axle)) * 0.5f * rig.Wheels[i].Wheel.Width;
+            float ground = Terrain.Height(Position.Z + hub.Z, Position.Y + hub.Y);
+            lowest = MathF.Min(lowest, hub.X - reach - ground);
+        }
+        Position.X += gap - lowest;
+    }
+
+    /// <summary>Fills the patch and the obstacles relative to the centre of mass, as the adapter does.</summary>
+    public void Prepare()
+    {
+        float half = (Cells - 1) * _spacing / 2;
+        float e0 = MathF.Floor((Position.Z - half) / _spacing) * _spacing;
+        float n0 = MathF.Floor((Position.Y - half) / _spacing) * _spacing;
+        Patch.Reset(new Vector3(-Position.X, n0 - Position.Y, e0 - Position.Z), Vector3.UnitZ, Vector3.UnitY, Up, _spacing, Cells, Cells);
+        Patch.MapOrigin = new Vector2(e0, n0);
+        var heights = Patch.Heights;
+        for (int r = 0; r < Cells; r++)
+        for (int c = 0; c < Cells; c++)
+            heights[c + r * Cells] = Terrain.Height(e0 + c * _spacing, n0 + r * _spacing);
+        Obstacles.Clear();
+        foreach (var shape in Shapes)
+        {
+            var local = shape;
+            local.Position -= Position;
+            Obstacles.TryAdd(local);
+        }
+    }
+
+    public void Step(in DriveCommand command)
+    {
+        Prepare();
+        StepSolverOnly(command);
+    }
+
+    /// <summary>The solver and the host's integration, after <see cref="Prepare"/>.</summary>
+    public void StepSolverOnly(in DriveCommand command)
+    {
+        var input = new StepInput
+        {
+            Dt = Dt, Velocity = Velocity, AngularVelocity = AngularVelocity, Orientation = Orientation,
+            Acceleration = -Gravity * Up, Up = Up, Gravity = Gravity,
+        };
+        Solver.Step(input, Patch, Obstacles, command, Report);
+        if (Report.Failed) Failures++;
+        Velocity = Report.Velocity + input.Acceleration * Dt;
+        AngularVelocity = Report.AngularVelocity;
+        Position += Velocity * Dt;
+        float angle = AngularVelocity.Length() * Dt;
+        if (angle > 0) Orientation = Quaternion.Normalize(Quaternion.CreateFromAxisAngle(AngularVelocity / AngularVelocity.Length(), angle) * Orientation);
+        for (int o = 0; o < Shapes.Count && o < Obstacles.Count; o++)
+        {
+            var shape = Shapes[o];
+            if (shape.InverseMass > 0)
+            {
+                shape.Velocity += Obstacles.ImpulseOn(o) * shape.InverseMass;
+                shape.Velocity.X = 0;   // a boulder sliding on the ground: its weight and the ground's push cancel
+                shape.Velocity *= MathF.Max(0, 1 - 0.5f * Dt);
+                shape.Position += shape.Velocity * Dt;
+            }
+            Shapes[o] = shape;
+        }
+        Time += Dt;
+    }
+
+    public void Momentum(out Vector3 linear, out Vector3 angular)
+    {
+        Solver.Measure(Velocity, AngularVelocity, Orientation, out linear, out Vector3 aboutCentre, out _, out _);
+        angular = aboutCentre + Vector3.Cross(Position, linear);
+    }
+
+    /// <summary>Kinetic + potential + suspension springs + tread deflection (load^2 / 2 k per wheel), J.</summary>
+    public double Energy()
+    {
+        Solver.Measure(Velocity, AngularVelocity, Orientation, out _, out _, out double kinetic, out Vector3 centre);
+        double potential = Solver.Rig.TotalMass * Gravity * Vector3.Dot(Up, Position + centre);
+        double tread = 0;
+        for (int i = 0; i < Solver.Rig.WheelCount; i++)
+        {
+            float load = Report.Wheels[i].Load;
+            tread += load * load / (2 * Solver.Rig.Wheels[i].Wheel.RadialStiffness);
+        }
+        return kinetic + potential + Solver.SpringEnergy() + tread;
+    }
+}
