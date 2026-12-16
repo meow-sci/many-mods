@@ -10,7 +10,7 @@ namespace MeowSci.PreGame.Rovers.Physics;
 /// </summary>
 internal static class Epa
 {
-    private const int MaxPoints = 64;
+    private const int MaxPoints = 128;
     private const int MaxFaces = 2 * MaxPoints;
     /// <summary>A direction this close puts the depth within 1 um and, on the inner cylinder's curve, the normal within 0.2 degrees.</summary>
     private const float Tolerance = 1e-6f;

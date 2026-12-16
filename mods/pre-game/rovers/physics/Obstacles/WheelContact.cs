@@ -225,8 +225,6 @@ public static class WheelContact
     /// <summary>Times the way out is lifted clear and its direction read from the cores' closest points.</summary>
     private const int Lifts = 1;
 
-    /// <summary>The lifted direction is taken only this close to the polytope's (about 6 degrees).</summary>
-    private const float LiftCosine = 0.995f;
     /// <summary>
     /// Deep in a shape, the way out within this cosine (45 degrees) of the last one is kept while it is at most this
     /// share and this depth (m) deeper than the least.
@@ -561,8 +559,7 @@ public static class WheelContact
         Vector3 pe, qe;
         if (pair.Kind == ShapeKind.Hull)
         {
-            if (!HullExact(pair, g.Normal, out pe, out qe)) return;
-            Set(ref g, pe, qe);
+            if (HullExact(pair, g.Normal, out pe, out qe)) Set(pair, ref g, pe, qe);
             return;
         }
         switch (Feature(pair, simplex, q, p, out Vector3 a, out Vector3 b))
@@ -587,16 +584,20 @@ public static class WheelContact
                 TakeTurns(pair, simplex, ref g);
                 return;
         }
-        Set(ref g, pe, qe);
+        Set(pair, ref g, pe, qe);
     }
 
     /// <summary>
     /// Takes the refined pair unless it is farther apart than the search found (beyond the search's own tolerance),
     /// which means the feature was misread; false then.
     /// </summary>
-    private static bool Set(ref GjkResult g, Vector3 pe, Vector3 qe)
+    private static bool Set(in ShapePair pair, ref GjkResult g, Vector3 pe, Vector3 qe)
     {
         Vector3 v = pe - qe;
+        // Where pe is the wheel's point nearest qe, the gap is taken without subtracting two points a hair apart,
+        // whose rounding turned the normal by up to 1e-4 rad a fraction of a millimetre from touching.
+        Vector3 exact = -WheelGap(pair, qe);
+        if ((v - exact).LengthSquared() < 1e-12f) v = exact;
         float distance = v.Length();
         if (!(distance > 1e-7f) || distance > g.Distance * 1.0001f + 1e-7f) return false;
         g.PointA = pe;
@@ -611,7 +612,7 @@ public static class WheelContact
     /// The hull's vertices standing highest along <paramref name="n"/> that can share the top one's feature (those
     /// whose line to it is level within the search's direction error), at most <see cref="HullTop"/>, in index order.
     /// </summary>
-    private static int TopVertices(in ShapePair pair, Vector3 n, Span<int> top)
+    private static int TopVertices(in ShapePair pair, Vector3 n, Span<int> top, bool level = true)
     {
         ReadOnlySpan<Vector3> v = pair.Vertices.AsSpan(pair.First, pair.Count);
         Span<float> height = stackalloc float[HullTop];
@@ -637,7 +638,7 @@ public static class WheelContact
         float slack = 1e-4f * MathF.Sqrt(spread);
         int kept = 1;
         for (int i = 1; i < k; i++)
-            if (height[0] - height[i] <= HullLevel * (v[top[i]] - v[top[0]]).Length() + slack)
+            if (!level || height[0] - height[i] <= HullLevel * (v[top[i]] - v[top[0]]).Length() + slack)
                 top[kept++] = top[i];
         k = kept;
         // In index order, so each edge is searched the same way whichever end stands higher.
@@ -682,10 +683,12 @@ public static class WheelContact
     }
 
     /// <summary>
-    /// A hull's exact closest pair, independent of where the search ended: the vertices standing highest toward the
-    /// wheel (those whose line to the top one is level within the search's direction error, so the true feature is
-    /// among them) and every point, segment and triangle among them. Each lies inside the hull, so the nearest
-    /// of them is the hull's nearest. False when none is clear of the inner cylinder.
+    /// A hull's exact closest pair, independent of where the search ended. It starts from the vertices standing
+    /// highest toward the wheel (those whose line to the top one is level within the search's direction error) and
+    /// takes the nearest of every point, segment and triangle among them; each lies inside the hull, so that is the
+    /// hull's nearest once no vertex stands above the pair's own plane. Near the cores' touch the search's direction
+    /// can be too rough for the start to hold the feature, so a vertex that stands above is swapped in for one the
+    /// pair does not use and the pair found again. False when none is clear of the inner cylinder.
     /// </summary>
     private static bool HullExact(in ShapePair pair, Vector3 n, out Vector3 pe, out Vector3 qe)
     {
@@ -693,13 +696,58 @@ public static class WheelContact
         Span<int> top = stackalloc int[HullTop];
         int k = TopVertices(pair, n, top);
         pe = qe = default;
+        for (int round = 0; round < HullRounds; round++)
+        {
+            int used = NearestAmong(pair, v, top, k, n, out pe, out qe);
+            if (used == 0) return false;
+            Vector3 m = pe - qe;
+            float length = m.Length();
+            if (!(length > 0)) return false;
+            m /= length;
+            int far = pair.FarthestVertex(m);
+            // Nothing stands above the plane through the pair: it is the hull's nearest (a separating plane proves it).
+            if (Vector3.Dot(m, pair.Centre + v[far] - qe) <= HullCertify) return true;
+            int at = -1;
+            for (int i = 0; i < k && at != -2; i++)
+                if (top[i] == far) at = -2;
+            if (at == -2) return true;
+            if (k < HullTop) at = k++;
+            else
+            {
+                float lowest = float.MaxValue;
+                for (int i = 0; i < k; i++)
+                    if ((used & (1 << i)) == 0 && Vector3.Dot(m, v[top[i]]) < lowest)
+                    {
+                        lowest = Vector3.Dot(m, v[top[i]]);
+                        at = i;
+                    }
+                if (at < 0) return true;
+            }
+            top[at] = far;
+            for (int i = 1; i < k; i++)
+                for (int j = i; j > 0 && top[j - 1] > top[j]; j--)
+                    (top[j - 1], top[j]) = (top[j], top[j - 1]);
+            n = m;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// The nearest pair over every point, segment and triangle of the <paramref name="k"/> vertices in
+    /// <paramref name="top"/>; returns the positions in <paramref name="top"/> the nearest uses, as bits (0: none clear).
+    /// </summary>
+    private static int NearestAmong(in ShapePair pair, ReadOnlySpan<Vector3> v, ReadOnlySpan<int> top, int k, Vector3 n,
+        out Vector3 pe, out Vector3 qe)
+    {
+        pe = qe = default;
         float best = float.MaxValue;
+        int used = 0;
         Vector3 c = pair.Centre;
         if (k == 1)
         {
             Vector3 a = c + v[top[0]];
-            Consider(WheelNearest(pair, a), a, ref best, ref pe, ref qe);
-            return best > 1e-12f;
+            Consider(WheelNearest(pair, a), a, 1, ref best, ref pe, ref qe, ref used);
+            return best > 1e-12f ? used : 0;
         }
         // Triangles first: one whose inside holds its nearest point covers its edges, and any edge covers its ends.
         int covered = 0;
@@ -708,7 +756,7 @@ public static class WheelContact
                 for (int l = j + 1; l < k; l++)
                     if (OnTriangle(pair, c + v[top[i]], c + v[top[j]], c + v[top[l]], n, out Vector3 ps, out Vector3 qs, out bool whole))
                     {
-                        Consider(ps, qs, ref best, ref pe, ref qe);
+                        Consider(ps, qs, (1 << i) | (1 << j) | (1 << l), ref best, ref pe, ref qe, ref used);
                         if (whole) covered |= Edge(i, j) | Edge(j, l) | Edge(i, l);
                     }
         for (int i = 0; i < k; i++)
@@ -716,17 +764,20 @@ public static class WheelContact
                 if ((covered & Edge(i, j)) == 0)
                 {
                     OnSegment(pair, c + v[top[i]], c + v[top[j]], out Vector3 ps, out Vector3 qs);
-                    Consider(ps, qs, ref best, ref pe, ref qe);
+                    Consider(ps, qs, (1 << i) | (1 << j), ref best, ref pe, ref qe, ref used);
                 }
-        return best > 1e-12f && best < float.MaxValue;
+        return best > 1e-12f && best < float.MaxValue ? used : 0;
     }
 
     private static int Edge(int i, int j) => 1 << (i * HullTop + j);
 
     private const int HullTop = 4;
     private const float HullLevel = 1e-2f;
+    /// <summary>Vertices swapped in at most, and how far (m) one may stand above the pair's plane, float rounding.</summary>
+    private const int HullRounds = 4;
+    private const float HullCertify = 2e-7f;
 
-    private static void Consider(Vector3 p, Vector3 q, ref float best, ref Vector3 pe, ref Vector3 qe)
+    private static void Consider(Vector3 p, Vector3 q, int feature, ref float best, ref Vector3 pe, ref Vector3 qe, ref int used)
     {
         float d = Vector3.DistanceSquared(p, q);
         if (d < best)
@@ -734,6 +785,7 @@ public static class WheelContact
             best = d;
             pe = p;
             qe = q;
+            used = feature;
         }
     }
 
@@ -975,7 +1027,7 @@ public static class WheelContact
             Vector3 p = WheelNearest(pair, q);
             if (p == q) return;
             Vector3 next = Near(pair, simplex, p, g.Normal);
-            if (!Set(ref g, p, next)) return;
+            if (!Set(pair, ref g, p, next)) return;
             if (Vector3.DistanceSquared(next, q) < 1e-14f) return;
             q = next;
         }
@@ -1019,6 +1071,17 @@ public static class WheelContact
         return pair.Offset + Math.Clamp(along, -pair.CoreHalfWidth, pair.CoreHalfWidth) * pair.Axle + across;
     }
 
+    /// <summary><paramref name="x"/> less its nearest point of the inner cylinder, computed without cancellation.</summary>
+    private static Vector3 WheelGap(in ShapePair pair, Vector3 x)
+    {
+        Vector3 rel = x - pair.Offset;
+        float along = Vector3.Dot(rel, pair.Axle);
+        Vector3 across = rel - along * pair.Axle;
+        float length = across.Length();
+        Vector3 gap = length > pair.CoreRadius ? across * ((length - pair.CoreRadius) / length) : Vector3.Zero;
+        return gap + (along - Math.Clamp(along, -pair.CoreHalfWidth, pair.CoreHalfWidth)) * pair.Axle;
+    }
+
     private static float SegmentDistance(Vector3 x, Vector3 a, Vector3 b)
     {
         Vector3 ab = b - a;
@@ -1030,6 +1093,7 @@ public static class WheelContact
     private static bool OnSegment(in ShapePair pair, Vector3 a, Vector3 b, out Vector3 pe, out Vector3 qe)
     {
         Vector3 ab = b - a;
+        float abLength = ab.Length();
         float lo = 0, hi = 1, s;
         float flo = Vector3.Dot(ab, a - WheelNearest(pair, a)), fhi = Vector3.Dot(ab, b - WheelNearest(pair, b));
         if (flo >= 0) s = 0;
@@ -1037,17 +1101,27 @@ public static class WheelContact
         else
         {
             // Regula falsi with the Illinois halving: the slope is smooth in pieces, so this takes a few steps
-            // where bisection takes thirty.
+            // where bisection takes thirty. A step that rounds onto an end of the bracket (one end's slope many
+            // orders below the other's, as for an edge lying along the tread close to it) halves the bracket
+            // instead: stopping there left the point up to millimetres short and tilted the normal by degrees.
             int side = 0;
             s = 0.5f;
-            for (int i = 0; i < 40 && hi - lo > 1e-7f; i++)
+            for (int i = 0; i < 60 && hi - lo > 1e-7f; i++)
             {
-                s = Math.Clamp(lo - flo * (hi - lo) / (fhi - flo), lo, hi);
+                s = lo - flo * (hi - lo) / (fhi - flo);
+                if (!(s > lo && s < hi))
+                {
+                    s = 0.5f * (lo + hi);
+                    if (!(s > lo && s < hi)) break;
+                    side = 0;
+                }
                 Vector3 x = a + s * ab;
-                float f = Vector3.Dot(ab, x - WheelNearest(pair, x));
+                Vector3 gap = x - WheelNearest(pair, x);
+                float f = Vector3.Dot(ab, gap);
+                // Level to float noise (an edge along the axle): any point here is as near; moving on only stirs the noise.
+                if (MathF.Abs(f) <= 1e-6f * abLength * gap.Length()) break;
                 if (f > 0)
                 {
-                    if (s == hi) break;
                     hi = s;
                     fhi = f;
                     if (side == 1) flo *= 0.5f;
@@ -1055,7 +1129,6 @@ public static class WheelContact
                 }
                 else if (f < 0)
                 {
-                    if (s == lo) break;
                     lo = s;
                     flo = f;
                     if (side == -1) fhi *= 0.5f;
@@ -1223,24 +1296,24 @@ public static class WheelContact
             if (!hasLocal) return false;
             n = local;
         }
+        // Which directions may be taken: a thin plate is left only on the side the wheel came from, a kept way out
+        // stays within the cone of the last one.
+        Vector3 cone = default;
+        float coneCos = -2;
+        if (thin)
+        {
+            cone = from;
+            coneCos = 0;
+        }
         else if (hasLocal && (pair.Kind == ShapeKind.Hull || pair.Kind == ShapeKind.Box) && reach > CoreGrow && Vector3.Dot(local, from) > KeepCone + 0.02f
             && localReach <= reach * (1 + KeepShare) + KeepDepth)
-            n = local;
-        // The polytope's facets leave the direction rough. Lifted clear along it, the cores' closest points give the
-        // way out exactly for faces and nearly so on curves, the error shrinking with depth over curvature.
-        for (int i = 0; i < Lifts; i++)
         {
-            ShapePair lifted = pair;
-            lifted.Offset = pair.Offset + (Clear(pair, n) + CoreTouch) * n;
-            GjkResult apart = Gjk.Distance(lifted, n, out Simplex near);
-            if (apart.Overlap || !(apart.Distance > 0)) break;
-            Polish(lifted, near, ref apart);
-            if (thin && Vector3.Dot(apart.Normal, from) < 0) break;
-            // Far off, the lift reached another feature's region (a polytope corner), not a sharper reading of this one.
-            if (Vector3.Dot(apart.Normal, n) < LiftCosine) break;
-            n = apart.Normal;
+            n = local;
+            cone = from;
+            coneCos = KeepCone;
         }
-        float best = Clear(pair, n);
+        n = Sharpen(pair, n, cone, coneCos);
+        float best = (float)ClearExact(pair, n);
         if (pair.Kind == ShapeKind.Box && WholeClear(pair, n) > best + 1e-4f)
         {
             // The box was cut down around the wheel; a wheel deep inside a large one must not leave through a cut face.
@@ -1264,6 +1337,173 @@ public static class WheelContact
         // on smoothly as they overlap.
         point = CorePoint(pair, WheelLowest(pair, n), n) + pair.Rounding * n;
         return true;
+    }
+
+    /// <summary>
+    /// The polytope's facets leave the way out rough: its clearance is within <see cref="Epa"/>'s tolerance of the
+    /// least, but on a flat minimum the direction can be off by degrees, and the force with it. The least clearance
+    /// lies along a direction a pair of features makes, so those are measured exactly and the least taken: a face's
+    /// normal, an edge across the axle, a vertex straight away from the axle, the axle itself (a cap), and the closest
+    /// points of the wheel lifted clear along the way out (a curved shape). Every direction's clearance is at least
+    /// the least, so the pick is never deeper than the polytope's own. Only directions within acos
+    /// <paramref name="coneCos"/> of <paramref name="cone"/> count. (Taking the lifted closest points alone, as before,
+    /// put the depth up to millimetres too deep near an edge, and the warm and cold searches apart.)
+    /// </summary>
+    [SkipLocalsInit]
+    private static Vector3 Sharpen(in ShapePair pair, Vector3 n, Vector3 cone, float coneCos)
+    {
+        double best = ClearExact(pair, n);
+        bool rough = true;
+        Vector3 a = pair.Axle, o = pair.Offset;
+        Try(pair, a, cone, coneCos, ref best, ref n, ref rough);
+        Try(pair, -a, cone, coneCos, ref best, ref n, ref rough);
+        Span<Vector3> v = stackalloc Vector3[HullTop];
+        int k = 0;
+        switch (pair.Kind)
+        {
+            case ShapeKind.Hull:
+            {
+                Span<int> top = stackalloc int[HullTop];
+                k = TopVertices(pair, n, top, false);
+                for (int i = 0; i < k; i++) v[i] = pair.Centre + pair.Vertices[pair.First + top[i]];
+                break;
+            }
+            case ShapeKind.Triangle:
+                k = 3;
+                for (int i = 0; i < 3; i++) v[i] = pair.Centre + pair.Vertices[pair.First + i];
+                break;
+            case ShapeKind.Capsule:
+                k = 2;
+                v[0] = pair.Centre - new Vector3(0, pair.Half.Y, 0);
+                v[1] = pair.Centre + new Vector3(0, pair.Half.Y, 0);
+                break;
+            case ShapeKind.Box:
+            {
+                // The four corners standing highest along the way out: the face, edge or corner it leaves.
+                Vector3 h = pair.Half;
+                Vector3 s = new(n.X >= 0 ? h.X : -h.X, n.Y >= 0 ? h.Y : -h.Y, n.Z >= 0 ? h.Z : -h.Z);
+                Vector3 ax = new(MathF.Abs(n.X) * h.X, MathF.Abs(n.Y) * h.Y, MathF.Abs(n.Z) * h.Z);
+                // Flip the two axes along which the box stands least high: their corners are the next highest.
+                int lo = ax.X <= ax.Y && ax.X <= ax.Z ? 0 : ax.Y <= ax.Z ? 1 : 2;
+                int mid = lo == 0 ? (ax.Y <= ax.Z ? 1 : 2) : lo == 1 ? (ax.X <= ax.Z ? 0 : 2) : (ax.X <= ax.Y ? 0 : 1);
+                k = 4;
+                v[0] = pair.Centre + s;
+                v[1] = pair.Centre + Flip(s, lo);
+                v[2] = pair.Centre + Flip(s, mid);
+                v[3] = pair.Centre + Flip(Flip(s, lo), mid);
+                for (int i = 0; i < 3; i++)
+                {
+                    Vector3 axis = Unit(i);
+                    Try(pair, axis, cone, coneCos, ref best, ref n, ref rough);
+                    Try(pair, -axis, cone, coneCos, ref best, ref n, ref rough);
+                }
+                break;
+            }
+            case ShapeKind.Cylinder:
+            {
+                // Caps, and side against side.
+                Try(pair, Vector3.UnitY, cone, coneCos, ref best, ref n, ref rough);
+                Try(pair, -Vector3.UnitY, cone, coneCos, ref best, ref n, ref rough);
+                Vector3 c = Vector3.Cross(Vector3.UnitY, a);
+                Try(pair, c, cone, coneCos, ref best, ref n, ref rough);
+                Try(pair, -c, cone, coneCos, ref best, ref n, ref rough);
+                break;
+            }
+        }
+        for (int i = 0; i < k; i++)
+        {
+            // A vertex against the side: straight away from the axle.
+            Vector3 r = o - v[i];
+            Try(pair, r - Vector3.Dot(r, a) * a, cone, coneCos, ref best, ref n, ref rough);
+            for (int j = i + 1; j < k; j++)
+            {
+                // An edge against the side's straight line.
+                Vector3 c = Vector3.Cross(v[j] - v[i], a);
+                Try(pair, c, cone, coneCos, ref best, ref n, ref rough);
+                Try(pair, -c, cone, coneCos, ref best, ref n, ref rough);
+                for (int l = j + 1; l < k; l++)
+                {
+                    // A face against a rim point or a cap.
+                    Vector3 f = Vector3.Cross(v[j] - v[i], v[l] - v[i]);
+                    Try(pair, f, cone, coneCos, ref best, ref n, ref rough);
+                    Try(pair, -f, cone, coneCos, ref best, ref n, ref rough);
+                }
+            }
+        }
+        // A curved shape or an edge against the rim: the closest points with the wheel lifted clear along the way out.
+        for (int i = 0; i < Lifts; i++)
+        {
+            ShapePair lifted = pair;
+            lifted.Offset = pair.Offset + (Clear(pair, n) + CoreTouch) * n;
+            GjkResult apart = Gjk.Distance(lifted, n, out Simplex near);
+            if (apart.Overlap || !(apart.Distance > 0)) break;
+            Polish(lifted, near, ref apart);
+            Vector3 before = n;
+            Try(pair, apart.Normal, cone, coneCos, ref best, ref n, ref rough);
+            if (n == before) break;
+        }
+        return n;
+    }
+
+    private static Vector3 Flip(Vector3 s, int axis) =>
+        axis == 0 ? new Vector3(-s.X, s.Y, s.Z) : axis == 1 ? new Vector3(s.X, -s.Y, s.Z) : new Vector3(s.X, s.Y, -s.Z);
+
+    /// <summary>Takes <paramref name="d"/> (any length) when it is allowed and clears in less than the best so far.</summary>
+    /// <summary>Clearances this close (m) are a tie to rounding.</summary>
+    private const double RoughTie = 1e-8;
+
+    private static void Try(in ShapePair pair, Vector3 d, Vector3 cone, float coneCos, ref double best, ref Vector3 n, ref bool rough)
+    {
+        float length = d.Length();
+        if (!(length > 1e-12f)) return;
+        d /= length;
+        if (coneCos > -1 && Vector3.Dot(d, cone) < coneCos) return;
+        double clear = ClearExact(pair, d);
+        // The polytope's own direction is only rough: a feature's direction as good to rounding replaces it.
+        if (clear < best || rough && clear <= best + RoughTie)
+        {
+            best = clear;
+            n = d;
+            rough = false;
+        }
+    }
+
+    /// <summary>
+    /// <see cref="Clear"/> summed in double, the wheel's support too. Near a smooth least the clearance changes by the
+    /// square of the angle, so in float two directions a few hundredths of a degree apart read alike and the pick
+    /// between them came down to rounding, turning the force a little from one step to the next.
+    /// </summary>
+    private static double ClearExact(in ShapePair pair, Vector3 n)
+    {
+        // Made unit in double too: a float's 6e-8 off unit outweighs the clearance's own change near its least.
+        double nx = n.X, ny = n.Y, nz = n.Z, unit = 1 / Math.Sqrt(nx * nx + ny * ny + nz * nz);
+        nx *= unit;
+        ny *= unit;
+        nz *= unit;
+        double ax = pair.Axle.X, ay = pair.Axle.Y, az = pair.Axle.Z;
+        // The wheel's support against n: the rim point farthest along -n.
+        double along = -(nx * ax + ny * ay + nz * az);
+        double cx = -nx - along * ax, cy = -ny - along * ay, cz = -nz - along * az;
+        // The axle is unit only to float rounding: what is left along it is taken out once more, as in the support.
+        double rest = cx * ax + cy * ay + cz * az;
+        cx -= rest * ax;
+        cy -= rest * ay;
+        cz -= rest * az;
+        double across = Math.Sqrt(cx * cx + cy * cy + cz * cz);
+        double wx = pair.Offset.X, wy = pair.Offset.Y, wz = pair.Offset.Z;
+        if (across > 1e-7 * Math.Abs(along))
+        {
+            double k = pair.CoreRadius / across;
+            wx += cx * k;
+            wy += cy * k;
+            wz += cz * k;
+        }
+        double side = along > 0 ? pair.CoreHalfWidth : along < 0 ? -pair.CoreHalfWidth : 0;
+        wx += side * ax;
+        wy += side * ay;
+        wz += side * az;
+        Vector3 s = pair.ShapeSupport(n);
+        return nx * (s.X - wx) + ny * (s.Y - wy) + nz * (s.Z - wz) + pair.Rounding;
     }
 
     private static Vector3 Unit(int axis) => axis == 0 ? Vector3.UnitX : axis == 1 ? Vector3.UnitY : Vector3.UnitZ;

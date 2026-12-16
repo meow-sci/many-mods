@@ -292,8 +292,14 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
     the tread's line, bisected over where the shape is; facing a side, the cap's disc); on a cylinder's rim, the slope
     around the circle. A hull's feature is found from its vertices, not from where the search ended: those standing
     highest toward the wheel whose line to the top one is level within 1 % (the search's direction error is far
-    smaller), and the nearest of every point, segment and triangle among them (at most 4). On a large face points are
-    dropped straight onto its plane, because barycentric weights lose digits there.
+    smaller), and the nearest of every point, segment and triangle among them (at most 4). That pair is the hull's
+    nearest only if no vertex stands above the plane through it; near the cores' touch the search's direction can be
+    too rough for the start to hold the feature, so a vertex standing above is swapped in for one the pair does not use
+    and the pair found again (at most 4 times). The edge search falls back to halving where a secant step rounds onto
+    an end of its bracket, and the gap is taken as the point's distance outside the cylinder rather than the difference
+    of two points a hair apart. (Before, the start set or a stalled edge search could miss the feature and the normal
+    turned by up to 3 degrees for one 10 um step.) On a large face points are dropped straight onto its plane, because
+    barycentric weights lose digits there.
   * Each wheel keeps a `WheelContactMemory` (8 slots): per obstacle id, the direction that separated it from the wheel
     last time, kept through an overlap. The search starts from it (or the centre line); its first pair of support points
     proves most far shapes apart, and it stops as soon as the shape is surely out of reach. Otherwise the memory only
@@ -305,9 +311,16 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
     distance when apart and the depth of overlap when not. The inner cylinder is grown by a 5 mm ball, which lowers every
     clearance alike, so the least is in the same direction and the cores surely overlap; EPA, started from the
     remembered direction, expands the cores' difference until its nearest face is within 1 um of the true clearance (a
-    point the polytope cannot take marks that face with its exact clearance instead of ending the search). Its
-    direction is then sharpened once: the wheel is lifted clear along it to a 20 um gap and the polished closest points
-    there give the direction, taken when within 6 degrees. Depth is the clearance measured exactly along it (on a box cut
+    point the polytope cannot take marks that face with its exact clearance instead of ending the search; at most 128
+    points). Its clearance is then within 1 um of the least, but on a flat least its direction can be off by degrees,
+    so it is sharpened: the least clearance lies along a direction a pair of features makes, and those are measured
+    exactly (in double) and the least taken: a face's normal, an edge across the axle, a vertex straight away from the
+    axle, the axle itself, and the closest points with the wheel lifted clear to a 20 um gap along the way out (for
+    curved shapes). Every direction's clearance is at least the least, so the pick is never deeper than the polytope's;
+    a feature's direction as good to 10 nm replaces the polytope's rough one. (Taking the lifted closest points alone,
+    as before, read the direction of the wrong feature near an edge: up to 2.5 mm too deep on rocks and 26 mm in the
+    warm start check, and a warm and a cold search, with different polytopes, disagreed.) Depth is the clearance
+    measured exactly along it (on a box cut
     down to the cube, checked against the whole box so the wheel never leaves through a cut face). Deeper in a thick
     hull or box, the remembered way out is kept while it stays within 45 degrees of the memory and is no more than 5 % and
     2 mm deeper than the least, so a real switch between faces cannot chatter. The force acts at the shape's point
@@ -594,8 +607,8 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Wheel flat on a face, rolling, tilting through 10 degrees, crossing an edge | two contacts sharing the depth evenly when level; force and moment continuous (a tenth of a step changes them by at most a third as much) |
 | Inner cylinder deep inside any shape | finite push-out out of the shape; moving by the depth clears it |
 | Pressing through the moment the inner cylinder first overlaps: a kerb's edge, a box corner (axle along and across) and a triangle's edge, every wheel | depth changes by under 0.05 mm over 12 um; force and moment continuous (a tenth of a step changes them by at most a third as much) ; stated exception: up to 50 um of force change may stay at the 20 um switch (measured 18.5 um, the Scout on a kerb edge) |
-| Rocks near first overlap: 200 seeded hulls of 32 vertices per wheel, each wheel pressed from 3 mm short of core touch to 3 mm past it in 10 um steps, with its memory | the depth-weighted normal sum changes by under 1 mm per step except at a real switch of face deeper than 1 mm of overlap, counted; stated exception: one rock per wheel may change by up to 2 mm (measured 1.78 mm, a Scout rock at the 20 um switch to the way out). **Not met yet**: WheelScout changes by over 1 mm in a step on 35 of the 200 rocks, worst seen 43 % of the depth; cause not found |
-| Cost near first overlap: 50 rocks per wheel, 0.5 mm either side of core touch, with memory | under 3.5 distance searches (stated exception: the way out's own search and its lift come on top of the first) and 150 hull supports per `Find` on average; measured 2.75 to 3.35 searches (most 6) and 30 to 35 supports |
+| Rocks near first overlap: 200 seeded hulls of 32 vertices per wheel, each wheel pressed from 3 mm short of core touch to 3 mm past it in 10 um steps, with its memory | the depth-weighted normal sum changes by under 1 mm per step except at a real switch of face deeper than 1 mm of overlap, counted; stated exception: one rock per wheel may change by up to 2 mm (measured 1.78 mm, a Scout rock at the 20 um switch to the way out). **Not met yet**, and argued as a wrong limit: one rock each for WheelMesh (55 mm at 0.54 mm of overlap) and WheelSpring (82 mm at 0.67 mm) change by more, where the least way out truly passes from the side to a cap (a brute force search of all directions switches at the same step, at equal depth: a rock vertex entering the inner cylinder by its rim, where the cylinder's middle surface meets its edge, so such a switch can come at any overlap); one FineTread rock flickers 1.05 to 1.25 mm on a clearance flat to 10 nm over a degree (the stated exception). Cause of the old 35 of 200 Scout rocks: the lifted closest points read another feature's direction, up to 2.5 mm too deep, and the hull polish missed the feature near touch. Driven over every course, the stair, kerb, ramp, loose rocks and through rocks at any speed, no wheel's inner cylinder ever overlapped a shape (0 of about 290 000 contacts): first touch keeps the cores apart |
+| Cost near first overlap: 50 rocks per wheel, 0.5 mm either side of core touch, with memory | under 3.5 distance searches (stated exception: the way out's own search and its lift come on top of the first) and 150 hull supports per `Find` on average; measured 2.80 to 3.40 searches (most 6) and 38 to 43 supports |
 | Wheel driven down through an 8 mm plate box and a triangle, with its memory | every normal points up, the way it came, also past the plate's middle |
 | Fewer places than contacts: a wheel flat on a floor against a deeper rock | the rock's pair first; the floor's pair kept whole or as one at its centre of pressure (same force and moment), never one of the two alone |
 | Wheel at 5 to 60 m/s against a 0.3 m rock | contact found every time, for 1 000 random offsets |
@@ -652,5 +665,5 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Benchmark | budget above, reported, failing only at four times the target of 60 (240 microseconds), as a busy machine reads high; every wheel on its own boulder and every wheel pressed past its rim, 12 pieces, target 250, failing at 1000, with contact queries per step reported; 0 bytes allocated (the lab's `bench` reports it per step); `TreadContact.Evaluate` target 1.0 microseconds per call on an idle AlexPC performance core (0.92 to 0.98 measured, 1.7 on an efficiency core), the test fails above 2.5 (best of 6 rounds, unpinned, so it reads higher while other work runs) |
 | Floor of 2 m tiles, two side by side and four at a corner, every wheel steered 0 to 90 degrees across the seams | total depth within 1 % of one floor's at every offset; force and moment continuous |
 | Floor beside a 3 cm kerb or a boulder | not merged: the same contacts as each alone |
-| Warm start, from a pose 2 cm and 5 degrees away and from another shape under the same id | contacts within 0.1 mm of a cold search (except a thin plate, as the way-out rule calls it, pressed deep with another shape's memory, whose side the memory decides). **Not met yet** with the inner cylinder overlapping: depths differ by up to 21 mm (box) and 26 mm (cylinder) |
+| Warm start, from a pose 2 cm and 5 degrees away and from another shape under the same id | contacts within 0.1 mm of a cold search (except a thin plate, as the way-out rule calls it, pressed deep with another shape's memory, whose side the memory decides). **Not met yet**, argued as in conflict with the rules above: with the inner cylinder overlapping, every warm depth now equals the cold one and a brute force search of all directions, except where the memory decides by design: the kept way out deep in a thick hull or box (up to 22 mm deeper, 0.37 to 0.68 m elsewhere) and the side of a thin plate with a nearby pose's memory (the near pose's least way out leaves by the other side). Left besides: the contact point differs by up to 3 mm (capsule) and 5 mm (cylinder) with the wheel buried 0.2 to 0.7 m deep, on clearances flat to rounding. Below 5 mm of overlap the largest difference is 1.3 mm of place, none of depth |
 | Obstacle benchmark | `WheelContact.Find` on a hull of 32 vertices, touching, with the wheel's memory one step old: reports cold and warm per call (no target; fails only above 6 microseconds, as a busy machine reads high); skipped on CI |

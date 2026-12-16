@@ -78,6 +78,13 @@ internal struct ShapePair
         }
     }
 
+    /// <summary>Index (from <see cref="First"/>) of the hull vertex farthest along d, counted as a support.</summary>
+    public readonly int FarthestVertex(Vector3 d)
+    {
+        SearchCount.Supports++;
+        return Farthest(d);
+    }
+
     /// <summary>
     /// Index of the hull vertex farthest along d, the first of equals. Several vertices at a time from the x, y, z rows;
     /// every dot is summed in the same order as the scalar rest, so the answer does not depend on the vector width.
