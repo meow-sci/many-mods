@@ -407,6 +407,8 @@ def finish(bm, material, smooth):
             f.smooth = True
     elif isinstance(smooth, (int, float)):
         geo.smooth_by_angle(bm, smooth)
+    if not materials.is_tiling(material) and bm.loops.layers.uv.active is not None:
+        return                                      # an atlas piece that brings its own UVs keeps them
     uv = bm.loops.layers.uv.verify()
     t = materials.tile(material) if materials.is_tiling(material) else None
     for f in bm.faces:

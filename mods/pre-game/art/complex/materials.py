@@ -53,6 +53,8 @@ TABLE = {
     'Machines':      ('atlas', 4096, None, '#d6a23a', .5, .3, ('emissive',)),
     'Cart':          ('atlas', 2048, None, '#e8e6e0', .4, .1, ()),
     'Dish':          ('atlas', 2048, None, '#d9d9d4', .5, .2, ()),
+    'Pad':           ('atlas', 2048, None, '#9c968c', .6, .2, ('emissive',)),
+    'PadDecals':     ('atlas', 2048, None, '#3a3632', .8, 0, ('alpha',)),
 }
 
 PLACEHOLDER = 64

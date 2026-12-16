@@ -245,4 +245,24 @@
     <Normal Ref="PreGameComplex_Dish_Normal" />
     <AoRoughMetal Ref="PreGameComplex_Dish_ORM" />
   </PbrMaterial>
+  <Texture Id="PreGameComplex_Pad_Diffuse" Path="Textures/Complex_Pad_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Pad_Normal" Path="Textures/Complex_Pad_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Pad_ORM" Path="Textures/Complex_Pad_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Pad_Emissive" Path="Textures/Complex_Pad_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Pad">
+    <Diffuse Ref="PreGameComplex_Pad_Diffuse" />
+    <Normal Ref="PreGameComplex_Pad_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Pad_ORM" />
+    <Emissive Ref="PreGameComplex_Pad_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_PadDecals_Diffuse" Path="Textures/Complex_PadDecals_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_PadDecals_Normal" Path="Textures/Complex_PadDecals_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_PadDecals_ORM" Path="Textures/Complex_PadDecals_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_PadDecals_Alpha" Path="Textures/Complex_PadDecals_Alpha.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_PadDecals">
+    <Diffuse Ref="PreGameComplex_PadDecals_Diffuse" />
+    <Normal Ref="PreGameComplex_PadDecals_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_PadDecals_ORM" />
+    <Alpha Ref="PreGameComplex_PadDecals_Alpha" />
+  </PbrMaterial>
 </Assets>
