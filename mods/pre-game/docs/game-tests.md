@@ -196,6 +196,8 @@ Things to know for the next one:
 
 * The VAB in the editor (`complex-editor`) is pictured the same way; `ksa-agent` shots are refused there. Its pictures need the
   sun up at the site (`complex.sun`) before the editor opens: the editor's sun is placed when it opens.
+* A crash in the game itself, seen once (2026-12-16): `SequencePerformanceList.Compute` on a worker thread, "Collection was modified",
+  when `editor.open` with `vessel` followed a spawn after two seconds. No code of ours in the stack; start the run again.
 * Two things that ruined whole runs: a second game on the PC, and `complex.sun` still running its fast time when the next scenario
   begins (now any `time.set` ends it, and `running` says so). `ksa-agent.json` holds the idle rate at 30 frames a second, because a
   sleeping step otherwise drops to 4 and physics with it.
