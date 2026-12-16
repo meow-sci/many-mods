@@ -151,7 +151,8 @@ internal sealed class SiteRenderer
             if (!_resolved) Resolve();
             if (_system.Moving is { } moving && _system.Run != null)
             {
-                double drawn = Platform.PlatformCarrier.DrawnDistance(_system, site);
+                // In the editor's VAB the platform waits at the VAB, where a launch from the editor puts it.
+                double drawn = Editor.VabRoom.Active ? 0 : Platform.PlatformCarrier.DrawnDistance(_system, site);
                 if (drawn != _platformDistance) PlacePlatform(moving, drawn);
             }
             var dish = _system.Dish.Motion;
@@ -160,13 +161,24 @@ internal sealed class SiteRenderer
             var body = site.Body;
             doubleQuat ccf2cce = body.GetCcf2Cce();
             doubleQuat cce2ccf = body.GetCce2Ccf();
-            double3 east = site.EastCcf.Transform(ccf2cce), north = site.NorthCcf.Transform(ccf2cce), up = site.UpCcf.Transform(ccf2cce);
-            double3 origin = site.ToEgo(double3.Zero, camera);
-
-            // The camera in the site frame: the Ego frame's origin is the camera.
-            double3 cameraSite = site.FromEgo(double3.Zero, camera);
-            double3 forward = site.DirectionFromCcf(camera.GetForwardEcl().Transform(cce2ccf));
-            double3 cameraUp = site.DirectionFromCcf(camera.GetUpEcl().Transform(cce2ccf));
+            double3 east, north, up, origin, cameraSite, forward, cameraUp;
+            if (Editor.VabRoom.TryFrame(camera, out origin, out east, out north, out up))
+            {
+                // The vehicle editor's stand-in frame round its craft (axes in Ecl directions, origin in Ego).
+                cameraSite = new double3(-double3.Dot(origin, east), -double3.Dot(origin, north), -double3.Dot(origin, up));
+                double3 f = camera.GetForwardEcl(), u = camera.GetUpEcl();
+                forward = new double3(double3.Dot(f, east), double3.Dot(f, north), double3.Dot(f, up));
+                cameraUp = new double3(double3.Dot(u, east), double3.Dot(u, north), double3.Dot(u, up));
+            }
+            else
+            {
+                east = site.EastCcf.Transform(ccf2cce); north = site.NorthCcf.Transform(ccf2cce); up = site.UpCcf.Transform(ccf2cce);
+                origin = site.ToEgo(double3.Zero, camera);
+                // The camera in the site frame: the Ego frame's origin is the camera.
+                cameraSite = site.FromEgo(double3.Zero, camera);
+                forward = site.DirectionFromCcf(camera.GetForwardEcl().Transform(cce2ccf));
+                cameraUp = site.DirectionFromCcf(camera.GetUpEcl().Transform(cce2ccf));
+            }
             CameraDistance = cameraSite.Length();
             var cameraPos = new Vector3((float)cameraSite.X, (float)cameraSite.Y, (float)cameraSite.Z);
             var forwardF = Vector3.Normalize(new Vector3((float)forward.X, (float)forward.Y, (float)forward.Z));

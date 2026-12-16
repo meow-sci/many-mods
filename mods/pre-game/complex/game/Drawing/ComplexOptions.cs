@@ -30,4 +30,10 @@ internal static class ComplexOptions
 
     /// <summary>Kittens stand on vehicles that stand still (Physics/KittensOnVehicles.cs).</summary>
     public static bool KittensOnVehicles = true;
+
+    /// <summary>The vehicle editor's craft stands in our VAB instead of the game's box (Editor/VabRoom.cs).</summary>
+    public static bool EditorRoom = true;
+
+    /// <summary>The VAB round the editor also when it is opened for a stock launch site (off: only for ours).</summary>
+    public static bool EditorRoomEverywhere = true;
 }

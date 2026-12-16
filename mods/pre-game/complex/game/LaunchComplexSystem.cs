@@ -67,6 +67,8 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
 
     internal string? LaunchProblem { get; private set; }
 
+    internal string? EditorProblem { get; private set; }
+
     /// <summary>The site's models and places; null without scene.json, and then nothing is drawn.</summary>
     internal SceneFile? Scene { get; private set; }
 
@@ -307,6 +309,25 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         {
             LaunchProblem = "launching at the complex is not looked after: " + ex.Message;
             log("launch-complex: " + LaunchProblem);
+        }
+        try
+        {
+            Editor.VabRoom.Install(_harmony!);
+        }
+        catch (Exception ex)
+        {
+            ComplexOptions.EditorRoom = false;
+            EditorProblem = "the vehicle editor keeps the game's own room: " + ex.Message;
+            log("launch-complex: " + EditorProblem);
+        }
+        try
+        {
+            Editor.BuildDirection.Install(_harmony!);
+        }
+        catch (Exception ex)
+        {
+            EditorProblem = (EditorProblem == null ? "" : EditorProblem + "; ") + "no horizontal building: " + ex.Message;
+            log("launch-complex: " + EditorProblem);
         }
     }
 

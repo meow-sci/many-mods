@@ -128,5 +128,11 @@ internal static class ComplexWindow
             "Kittens stand and walk on craft that stand still.");
         if (system.KittensOnVehiclesProblem != null) ConsoleUi.Warning(system.KittensOnVehiclesProblem);
         if (SitePhysicsPatches.Failures > 0) ConsoleUi.Warning($"Collision failed {SitePhysicsPatches.Failures} times.");
+        ConsoleUi.CheckboxRow("VAB in the editor", "complex-editor-room", ref ComplexOptions.EditorRoom,
+            "The vehicle editor shows the craft inside our VAB. Off, the game's own room.");
+        ConsoleUi.CheckboxRow("VAB at every site", "complex-editor-everywhere", ref ComplexOptions.EditorRoomEverywhere,
+            "The VAB also when the editor is opened for the game's own launch sites.");
+        if (system.EditorProblem != null) ConsoleUi.Warning(system.EditorProblem);
+        if (Editor.VabRoom.Problem != null) ConsoleUi.Warning(Editor.VabRoom.Problem);
     }
 }
