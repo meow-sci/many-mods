@@ -128,19 +128,61 @@
    "triangles": 20
   },
   {
+   "object": "PreGameComplex_Pad_Kerb",
+   "zone": "pad",
+   "pos": [
+    0.53,
+    0.0,
+    7.7
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    0.5333,
+    0.0,
+    7.93,
+    48.5234
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 984
+  },
+  {
+   "object": "PreGameComplex_Pad_Railings",
+   "zone": "pad",
+   "pos": [
+    0.53,
+    0.0,
+    8.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    0.5312,
+    0.0,
+    8.6438,
+    48.3356
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 4824
+  },
+  {
    "object": "PreGameComplex_Pad_Banks",
    "zone": "pad",
    "pos": [
-    0.36,
+    0.39,
     0.0,
     -0.45
    ],
    "yaw": 0.0,
    "sphere": [
-    0.3598,
+    0.3864,
     0.0,
     3.775,
-    72.4852
+    72.5112
    ],
    "distance": 20000,
    "shadow": true,
@@ -152,22 +194,64 @@
    "object": "PreGameComplex_Pad_Walls",
    "zone": "pad",
    "pos": [
-    3.45,
+    10.45,
     0.0,
     -0.45
    ],
    "yaw": 0.0,
    "sphere": [
-    3.4461,
+    10.4461,
     0.0,
-    3.875,
-    75.6314
+    3.95,
+    82.5886
    ],
-   "distance": 20000,
+   "distance": 650.0,
    "shadow": true,
    "interior": false,
    "material": "CastConcrete",
-   "triangles": 216
+   "triangles": 408
+  },
+  {
+   "object": "PreGameComplex_Pad_Apron",
+   "zone": "pad",
+   "pos": [
+    84.9,
+    0.0,
+    -0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    84.9,
+    0.0,
+    -0.225,
+    13.7832
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Pad_Formwork",
+   "zone": "pad",
+   "pos": [
+    -28.18,
+    0.0,
+    0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -28.1839,
+    0.0,
+    4.1925,
+    41.9122
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 4176
   },
   {
    "object": "PreGameComplex_Pad_Trench",
@@ -184,32 +268,515 @@
     3.75,
     33.7782
    ],
-   "distance": 20000,
+   "distance": 650.0,
    "shadow": true,
    "interior": false,
    "material": "Firebrick",
-   "triangles": 36
+   "triangles": 240
+  },
+  {
+   "object": "PreGameComplex_Pad_TrenchPipes",
+   "zone": "pad",
+   "pos": [
+    47.45,
+    0.0,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    47.45,
+    0.0,
+    1.4056,
+    35.0837
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 3144
   },
   {
    "object": "PreGameComplex_Pad_Deflector",
    "zone": "pad",
    "pos": [
-    3.65,
+    3.1,
     0.0,
-    0.4
+    0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    3.65,
+    3.1,
     0.0,
-    2.9,
-    10.3495
+    2.9181,
+    10.8394
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 7292
+  },
+  {
+   "object": "PreGameComplex_Pad_Bay",
+   "zone": "pad",
+   "pos": [
+    -16.68,
+    0.0,
+    0.43
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -16.6755,
+    0.0,
+    4.715,
+    31.2751
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 3528
+  },
+  {
+   "object": "PreGameComplex_Pad_Service",
+   "zone": "pad",
+   "pos": [
+    1.3,
+    12.78,
+    7.97
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    1.3,
+    12.775,
+    8.8158,
+    9.2627
+   ],
+   "distance": 220.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 564
+  },
+  {
+   "object": "PreGameComplex_Pad_Rainbirds",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    0.0,
+    8.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    0.0,
+    0.0,
+    11.71,
+    25.7152
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 3040
+  },
+  {
+   "object": "PreGameComplex_Pad_RainbirdDecks",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    0.0,
+    13.42
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    0.0,
+    0.0,
+    13.445,
+    25.579
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Grating",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Pad_DeckGear",
+   "zone": "pad",
+   "pos": [
+    -0.77,
+    3.12,
+    7.99
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -0.775,
+    3.125,
+    8.0225,
+    48.2997
+   ],
+   "distance": 220.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 1848
+  },
+  {
+   "object": "PreGameComplex_Pad_DeckRails",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    -23.57,
+    7.9
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    0.0,
+    -23.5726,
+    7.954,
+    26.3481
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "RailSteel",
+   "triangles": 648
+  },
+  {
+   "object": "PreGameComplex_Pad_Cameras",
+   "zone": "pad",
+   "pos": [
+    1.01,
+    1.78,
+    8.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    1.0133,
+    1.7828,
+    11.799,
+    47.2344
+   ],
+   "distance": 220.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 896
+  },
+  {
+   "object": "PreGameComplex_Pad_Tower",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.31,
+    7.79
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    0.0,
+    24.3071,
+    51.495,
+    44.3447
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
-   "material": "GreySteel",
-   "triangles": 12
+   "material": "Pad",
+   "triangles": 12472
+  },
+  {
+   "object": "PreGameComplex_Pad_TowerFloors",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    14.2
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    0.0,
+    24.0,
+    53.25,
+    39.6098
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Grating",
+   "triangles": 168
+  },
+  {
+   "object": "PreGameComplex_Pad_TowerArms",
+   "zone": "pad",
+   "pos": [
+    -2.01,
+    26.53,
+    35.64
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -2.0069,
+    26.5305,
+    66.3725,
+    34.5334
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 2564
+  },
+  {
+   "object": "PreGameComplex_Pad_Lightning",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    0.0,
+    -0.55
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    0.0,
+    0.0,
+    58.925,
+    122.6628
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 15196
+  },
+  {
+   "object": "PreGameComplex_Pad_Deluge",
+   "zone": "pad",
+   "pos": [
+    62.34,
+    37.28,
+    -0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    62.3378,
+    37.2772,
+    28.525,
+    46.872
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 4296
+  },
+  {
+   "object": "PreGameComplex_Pad_PumpHouse",
+   "zone": "pad",
+   "pos": [
+    67.0,
+    53.0,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    67.0,
+    53.0,
+    2.0,
+    6.3985
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Pad_PumpGear",
+   "zone": "pad",
+   "pos": [
+    66.12,
+    53.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    66.125,
+    53.0,
+    2.55,
+    4.5873
+   ],
+   "distance": 220.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Pad_Tanks",
+   "zone": "pad",
+   "pos": [
+    0.82,
+    124.51,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    0.8163,
+    124.5142,
+    15.575,
+    105.7107
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 8844
+  },
+  {
+   "object": "PreGameComplex_Pad_PipeRack",
+   "zone": "pad",
+   "pos": [
+    -24.1,
+    65.5,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -24.1,
+    65.5,
+    4.625,
+    77.0505
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 1408
+  },
+  {
+   "object": "PreGameComplex_Pad_Floodlights",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    0.0,
+    2.93
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    0.0,
+    0.0,
+    17.8925,
+    63.2703
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 4656
+  },
+  {
+   "object": "PreGameComplex_Pad_Lamps",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    0.0,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    0.0,
+    0.0,
+    3.015,
+    75.1667
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 640
+  },
+  {
+   "object": "PreGameComplex_Pad_BankStair1",
+   "zone": "pad",
+   "pos": [
+    -53.37,
+    28.38,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -53.3742,
+    28.3796,
+    3.825,
+    13.748
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 804
+  },
+  {
+   "object": "PreGameComplex_Pad_BankStair2",
+   "zone": "pad",
+   "pos": [
+    53.37,
+    -28.38,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    53.3742,
+    -28.3796,
+    3.825,
+    13.748
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 804
+  },
+  {
+   "object": "PreGameComplex_Pad_BankStairCheeks",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    0.0,
+    -0.65
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    0.0,
+    0.0,
+    3.85,
+    73.6591
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Pad_BankStairRails",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    0.0,
+    0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    0.0,
+    0.0,
+    4.8131,
+    73.6875
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 576
   },
   {
    "object": "PreGameComplex_Pad_Ramp",
@@ -233,130 +800,172 @@
    "triangles": 108
   },
   {
-   "object": "PreGameComplex_Pad_RampKerbs",
+   "object": "PreGameComplex_Pad_RampWalls",
    "zone": "pad",
    "pos": [
     12.0,
     -79.5,
+    -0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    12.0,
+    -79.5,
+    4.1382,
+    33.0515
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 832
+  },
+  {
+   "object": "PreGameComplex_Pad_Bunker",
+   "zone": "pad",
+   "pos": [
+    -54.0,
+    -80.0,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -54.0,
+    -80.0,
+    1.875,
+    8.9022
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Pad_BunkerMound",
+   "zone": "pad",
+   "pos": [
+    -54.0,
+    -80.61,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -54.0,
+    -80.6061,
+    1.625,
+    12.8294
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Lawn",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Pad_BunkerGear",
+   "zone": "pad",
+   "pos": [
+    -52.1,
+    -78.77,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    12.0,
-    -79.5,
-    4.125,
-    32.9572
+    -52.0964,
+    -78.7691,
+    6.0,
+    8.7689
+   ],
+   "distance": 220.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 168
+  },
+  {
+   "object": "PreGameComplex_Pad_Sign",
+   "zone": "pad",
+   "pos": [
+    -86.0,
+    -27.0,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -86.0,
+    -27.0,
+    0.675,
+    11.1226
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
-   "material": "Kerb",
+   "material": "CastConcrete",
    "triangles": 24
   },
   {
-   "object": "PreGameComplex_Pad_ServiceTower",
+   "object": "PreGameComplex_Pad_SignLetters",
    "zone": "pad",
    "pos": [
-    0.0,
-    21.4,
-    8.0
+    -86.13,
+    -26.48,
+    0.44
    ],
    "yaw": 0.0,
    "sphere": [
-    0.0,
-    21.4,
-    50.0,
-    42.9839
+    -86.1296,
+    -26.4758,
+    4.0324,
+    8.2956
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
-   "material": "Machines",
-   "triangles": 240
+   "material": "Pad",
+   "triangles": 944
   },
   {
-   "object": "PreGameComplex_Pad_Lightning",
+   "object": "PreGameComplex_Pad_SignLamps",
    "zone": "pad",
    "pos": [
-    0.0,
-    0.0,
+    -94.74,
+    -29.16,
     -0.15
    ],
    "yaw": 0.0,
    "sphere": [
-    0.0,
-    0.0,
-    58.925,
-    89.3316
+    -94.7369,
+    -29.1601,
+    0.09,
+    7.3804
    ],
-   "distance": 20000,
+   "distance": 220.0,
    "shadow": true,
    "interior": false,
-   "material": "GreySteel",
-   "triangles": 112
+   "material": "Pad",
+   "triangles": 48
   },
   {
-   "object": "PreGameComplex_Pad_Deluge",
+   "object": "PreGameComplex_Pad_Decals",
    "zone": "pad",
    "pos": [
-    52.0,
-    62.0,
-    -0.15
+    13.07,
+    -33.9,
+    0.02
    ],
    "yaw": 0.0,
    "sphere": [
-    52.0,
-    62.0,
-    27.925,
-    28.9445
+    13.0745,
+    -33.8981,
+    4.023,
+    81.1758
    ],
-   "distance": 20000,
-   "shadow": true,
+   "distance": 650.0,
+   "shadow": false,
    "interior": false,
-   "material": "WhiteSteel",
-   "triangles": 124
-  },
-  {
-   "object": "PreGameComplex_Pad_Tanks",
-   "zone": "pad",
-   "pos": [
-    -24.5,
-    119.5,
-    -0.15
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -24.5,
-    119.5,
-    9.925,
-    73.9167
-   ],
-   "distance": 20000,
-   "shadow": true,
-   "interior": false,
-   "material": "WhiteSteel",
-   "triangles": 1500
-  },
-  {
-   "object": "PreGameComplex_Pad_Floodlights",
-   "zone": "pad",
-   "pos": [
-    0.0,
-    0.0,
-    -0.15
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    0.0,
-    0.0,
-    13.725,
-    63.1508
-   ],
-   "distance": 20000,
-   "shadow": true,
-   "interior": false,
-   "material": "GreySteel",
-   "triangles": 160
+   "material": "PadDecals",
+   "triangles": 804
   }
  ],
  "props": [],
@@ -366,104 +975,380 @@
    "object": "PreGameComplex_Pad_Pad0_Colliders",
    "zone": "pad",
    "pos": [
-    -35.55,
-    -41.65,
+    -44.9,
+    -45.19,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -35.5539,
-    -41.65,
+    -44.9025,
+    -45.1935,
     58.775,
-    75.4607
+    81.4788
    ],
-   "count": 25
+   "count": 57
   },
   {
    "object": "PreGameComplex_Pad_Pad1_Colliders",
    "zone": "pad",
    "pos": [
     -46.0,
-    64.65,
+    56.51,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
     -46.0,
-    64.65,
+    56.5087,
     58.775,
-    91.8489
+    95.7615
    ],
-   "count": 27
+   "count": 66
   },
   {
    "object": "PreGameComplex_Pad_Pad2_Colliders",
    "zone": "pad",
    "pos": [
-    39.0,
-    -58.6,
+    45.16,
+    -58.58,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    39.0,
-    -58.6,
+    45.1624,
+    -58.5812,
     54.85,
-    88.1561
+    90.4845
    ],
-   "count": 24
+   "count": 94
   },
   {
    "object": "PreGameComplex_Pad_Pad3_Colliders",
    "zone": "pad",
    "pos": [
-    36.5,
-    33.4,
+    43.5,
+    49.1,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    36.5,
-    33.4,
+    43.5,
+    49.1,
     58.775,
-    81.9483
+    97.8295
    ],
-   "count": 30
+   "count": 75
   },
   {
    "object": "PreGameComplex_Pad_Pad4_Colliders",
    "zone": "pad",
    "pos": [
-    40.0,
-    124.0,
+    63.0,
+    137.0,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    40.0,
-    124.0,
-    9.925,
-    10.085
+    63.0,
+    137.0,
+    15.675,
+    30.8066
    ],
-   "count": 1
+   "count": 3
   }
  ],
  "lights": [
   {
-   "kind": "spot",
+   "kind": "point",
    "pos": [
-    25.357095704441967,
-    54.378467222199,
-    27
+    -38.0,
+    0,
+    4.4
    ],
    "dir": [
-    -0.3967862766095104,
-    -0.8509109161523151,
-    -0.3442546491584232
+    0.0,
+    0.0,
+    -1.0
    ],
-   "range": 90,
-   "outer": 40,
-   "inner": 25,
+   "range": 16,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.86,
+    0.66
+   ],
+   "intensity": 260,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -15.0,
+    0,
+    4.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 16,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.86,
+    0.66
+   ],
+   "intensity": 260,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    5.0,
+    19.0,
+    92.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 8,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.12,
+    0.05
+   ],
+   "intensity": 60,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -5.0,
+    29.0,
+    92.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 8,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.12,
+    0.05
+   ],
+   "intensity": 60,
+   "when": "night"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    4.7,
+    18.7,
+    42.0
+   ],
+   "dir": [
+    -0.12449526117807316,
+    -0.9461639849533561,
+    -0.2987886268273756
+   ],
+   "range": 60,
+   "outer": 34,
+   "inner": 22,
+   "color": [
+    1,
+    0.93,
+    0.82
+   ],
+   "intensity": 2500,
+   "when": "night"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    4.7,
+    18.7,
+    70.0
+   ],
+   "dir": [
+    -0.14888750009563953,
+    -0.9429541672723837,
+    -0.29777500019127906
+   ],
+   "range": 60,
+   "outer": 34,
+   "inner": 22,
+   "color": [
+    1,
+    0.93,
+    0.82
+   ],
+   "intensity": 2500,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    50.55893324585255,
+    42.42398223931159,
+    118.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 7,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.12,
+    0.05
+   ],
+   "intensity": 50,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -50.55893324585254,
+    42.423982239311606,
+    118.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 7,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.12,
+    0.05
+   ],
+   "intensity": 50,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -50.55893324585255,
+    -42.42398223931159,
+    118.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 7,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.12,
+    0.05
+   ],
+   "intensity": 50,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    50.558933245852536,
+    -42.42398223931161,
+    118.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 7,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.12,
+    0.05
+   ],
+   "intensity": 50,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    52,
+    62,
+    57.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 7,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.12,
+    0.05
+   ],
+   "intensity": 50,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    61.8,
+    53.0,
+    3.0
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 10,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.86,
+    0.66
+   ],
+   "intensity": 120,
+   "when": "night"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    24.93447744270127,
+    53.47215943516235,
+    31.5
+   ],
+   "dir": [
+    -0.3923912051686851,
+    -0.8414856550313312,
+    -0.3713906763541038
+   ],
+   "range": 95,
+   "outer": 42,
+   "inner": 26,
    "color": [
     1,
     0.95,
@@ -475,18 +1360,18 @@
   {
    "kind": "spot",
    "pos": [
-    -25.35709570444196,
-    54.378467222199006,
-    27
+    -24.93447744270126,
+    53.472159435162354,
+    31.5
    ],
    "dir": [
-    0.3967862766095102,
-    -0.8509109161523151,
-    -0.34425464915842313
+    0.39239120516868486,
+    -0.8414856550313311,
+    -0.37139067635410367
    ],
-   "range": 90,
-   "outer": 40,
-   "inner": 25,
+   "range": 95,
+   "outer": 42,
+   "inner": 26,
    "color": [
     1,
     0.95,
@@ -498,18 +1383,18 @@
   {
    "kind": "spot",
    "pos": [
-    -25.35709570444195,
-    -54.378467222199006,
-    27
+    -24.93447744270125,
+    -53.472159435162354,
+    31.5
    ],
    "dir": [
-    0.3967862766095101,
-    0.8509109161523152,
-    -0.3442546491584232
+    0.3923912051686848,
+    0.8414856550313313,
+    -0.3713906763541038
    ],
-   "range": 90,
-   "outer": 40,
-   "inner": 25,
+   "range": 95,
+   "outer": 42,
+   "inner": 26,
    "color": [
     1,
     0.95,
@@ -521,24 +1406,208 @@
   {
    "kind": "spot",
    "pos": [
-    25.357095704441978,
-    -54.37846722219899,
-    27
+    24.93447744270128,
+    -53.47215943516234,
+    31.5
    ],
    "dir": [
-    -0.39678627660951055,
-    0.850910916152315,
-    -0.3442546491584232
+    -0.39239120516868525,
+    0.8414856550313311,
+    -0.3713906763541038
    ],
-   "range": 90,
-   "outer": 40,
-   "inner": 25,
+   "range": 95,
+   "outer": 42,
+   "inner": 26,
    "color": [
     1,
     0.95,
     0.85
    ],
    "intensity": 4000,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    71.38191856276214,
+    19.126727433076283,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 18,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.84,
+    0.62
+   ],
+   "intensity": 300,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    19.126727433076283,
+    71.38191856276214,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 18,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.84,
+    0.62
+   ],
+   "intensity": 300,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -52.255191129685855,
+    52.25519112968586,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 18,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.84,
+    0.62
+   ],
+   "intensity": 300,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -19.126727433076272,
+    -71.38191856276214,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 18,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.84,
+    0.62
+   ],
+   "intensity": 300,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    52.25519112968585,
+    -52.25519112968587,
+    5.7
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 18,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.84,
+    0.62
+   ],
+   "intensity": 300,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -56.57357513300489,
+    -83.81270390074798,
+    2.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 8,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.86,
+    0.66
+   ],
+   "intensity": 120,
+   "when": "night"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -96.41698560613575,
+    -22.364656336196813,
+    0.3
+   ],
+   "dir": [
+    0.905665509822637,
+    -0.1609254193663421,
+    0.3922664830436954
+   ],
+   "range": 22,
+   "outer": 40,
+   "inner": 25,
+   "color": [
+    1,
+    0.93,
+    0.82
+   ],
+   "intensity": 900,
+   "when": "night"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -93.05689877719651,
+    -35.9554553010108,
+    0.3
+   ],
+   "dir": [
+    0.7263390549778147,
+    0.5644099427671924,
+    0.3922664830436953
+   ],
+   "range": 22,
+   "outer": 40,
+   "inner": 25,
+   "color": [
+    1,
+    0.93,
+    0.82
+   ],
+   "intensity": 900,
    "when": "night"
   }
  ],
