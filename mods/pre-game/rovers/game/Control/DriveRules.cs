@@ -34,6 +34,28 @@ internal static class DriveRules
     /// </summary>
     public static bool ResetSetSpeed(bool on, bool lostControl, bool onWheels, bool rigged) => !on || lostControl || (rigged && !onWheels);
 
+    /// <summary>
+    /// Whether the controlled rover takes the keys: it has a core and a rig, the game calls it controllable (power, crew or
+    /// signal), it is switched on with power, and it stands on its wheels. Parked, asleep, on rails or just loaded changes none
+    /// of these (on rails <see cref="OnWheels"/> keeps its answer).
+    /// </summary>
+    public static bool TakesKeys(bool mine, bool hasCore, bool rigged, bool controllable, bool on, bool onWheels) =>
+        mine && hasCore && rigged && controllable && on && onWheels;
+
+    /// <summary>
+    /// Whether a rover on rails in a bubble is taken off rails this frame: keys driving, a kept set speed, or a test command.
+    /// A scripted drive counts too: a rover told to drive that the game put on rails would otherwise never step again.
+    /// </summary>
+    public static bool WakeFromRails(bool onRails, bool inBubble, bool keysDrive, bool cruising, bool driven) =>
+        onRails && inBubble && (keysDrive || cruising || driven);
+
+    /// <summary>Real seconds since the rover's last step; a rover not stepped yet counts from when it was first seen.</summary>
+    public static double SinceStep(ref double seenStepReal, double real)
+    {
+        if (double.IsNegativeInfinity(seenStepReal)) seenStepReal = real;
+        return real - seenStepReal;
+    }
+
     /// <summary>How far above the ground a rover still needs the contact step: 5 m and twice its travel in the step to come.</summary>
     public static float ContactReach(float speed, float stepSeconds) => 5 + 2 * speed * stepSeconds;
 }

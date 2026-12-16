@@ -1079,12 +1079,112 @@
    "save": "kw0"
   },
   {
-   "log": "parked again: on rails ${kw0.rovers.0.drive.onRails}, takes keys ${kw0.rovers.0.takesKeys}, tilt after the push ${kw0.rovers.0.drive.tilt}"
+   "log": "parked again: on rails ${kw0.rovers.0.drive.onRails}, takes keys ${kw0.rovers.0.takesKeys}, authority ${kw0.rovers.0.authority}, signal ${kw0.rovers.0.signal}"
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "Park_Earth_flat"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Hauler",
+    "id": "Park_Keys",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "Park_Keys",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Park_Keys",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "Park_Keys"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Park_Keys",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 2
+     },
+     {
+      "brake": 1,
+      "seconds": 6
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Park_Keys"
+   },
+   "save": "kw0"
+  },
+  {
+   "log": "Moon, parked: on rails ${kw0.rovers.0.drive.onRails}, takes keys ${kw0.rovers.0.takesKeys}, authority ${kw0.rovers.0.authority}"
+  },
+  {
+   "expect": {
+    "path": "kw0.rovers.0.drive.onRails",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "kw0.rovers.0.takesKeys",
+    "equals": true
+   }
   },
   {
    "call": "vehicle.input",
    "params": {
-    "id": "Park_Earth_flat",
+    "id": "Park_Keys",
     "action": "Forward",
     "state": "press",
     "frames": 3
@@ -1100,7 +1200,7 @@
   {
    "call": "rover.state",
    "params": {
-    "id": "Park_Earth_flat"
+    "id": "Park_Keys"
    },
    "save": "kw1"
   },
@@ -1114,14 +1214,14 @@
   {
    "call": "rover.state",
    "params": {
-    "id": "Park_Earth_flat"
+    "id": "Park_Keys"
    },
    "save": "kw2"
   },
   {
    "call": "vehicle.input",
    "params": {
-    "id": "Park_Earth_flat",
+    "id": "Park_Keys",
     "action": "Forward",
     "state": "release",
     "frames": 3
@@ -1139,7 +1239,7 @@
   {
    "call": "vehicle.destroy",
    "params": {
-    "id": "Park_Earth_flat"
+    "id": "Park_Keys"
    }
   },
   {

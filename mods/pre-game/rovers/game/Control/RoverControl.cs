@@ -135,7 +135,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             RoverSnapshot? snap = rover.Latest;
             // A rover seen for the first time (just loaded or built) counts its wait for a step from now, so "not stepped yet"
             // never reads as "off the ground for long" and its saved set speed is kept (save scenario, after a load).
-            if (double.IsNegativeInfinity(rover.SeenStepReal)) rover.SeenStepReal = real;
+            DriveRules.SinceStep(ref rover.SeenStepReal, real);
             bool newStep = snap != null && snap.Step != rover.SeenStep;
             if (newStep)
             {
@@ -157,7 +157,8 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             bool drives = on && canDrive && rover.OnWheels;
 
             bool scripted = rover.IsScripted(now);
-            bool keysHere = mine && canDrive && on && rover.OnWheels;
+            bool keysHere = DriveRules.TakesKeys(mine, rover.Layout.Core >= 0, rover.CanSolve,
+                !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable, on, rover.OnWheels);
             if (mine && canDrive && rover.OnWheels) current = new Controlled(rover, on, inAir);
             if (keysHere)
             {
@@ -178,7 +179,8 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             else rover.Driven = rover.ScriptDrives(now);
 
             // Keys or a set speed on a parked rover take it off rails, where the game simulates it (its bubble).
-            if ((keysDrive || cruising) && rover.Vehicle.HasPhysicsBubble && rover.Vehicle.Situation.IsOnRails())
+            if (DriveRules.WakeFromRails(rover.Vehicle.Situation.IsOnRails(), rover.Vehicle.TryGetClutterStatics(out _, out _),
+                    keysDrive, cruising, rover.Driven))
             {
                 rover.Vehicle.TakeOffRails();
                 rover.Parking.Reset();
