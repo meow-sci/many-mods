@@ -235,19 +235,20 @@ Optional bodies: structure only, no battery, no control. Origin at the middle of
 # Seats
 
 Open seats for kittens, so crewed rovers need no other mod. Both are in **Wing Walker's External Seat axes** (`Unscience_WingWalker_Seated`:
-+X forward, -Z up, the exception to the axes above) with its eye point (`IVASeat` `CrewSeat` at 0.01404, 0.00495, -0.44326), its pan
-and back heights, its surface mount 0.382 m below the origin and its door offset, and they stay inside its chair (0.66 m wide at most,
-X -0.30 to 0.33, nothing above Z -0.455): either takes the place of an External Seat on a craft one for one. Sub-parts `Seat` (the
-model) and `Door` (no model: an `EVADoor` for `CrewSeat` at 0.40, 0, -0.25, where kittens leave and board). Connector `Mount` (facing
++X forward, -Z up, the exception to the axes above) with its eye point (`IVASeat` `CrewSeat` at 0.01404, 0.00495, -0.44326), and they
+stay inside its chair (0.66 m wide at most, X -0.30 to 0.33, nothing above Z -0.455). They have no legs: a kitten sits on the pan with
+its short legs out in front, so the pan is on brackets 6 cm above the deck and the surface mount is 0.142 m below the origin, 0.24 m
+higher than Wing Walker's. Sub-parts `Seat` (the model) and `Door` (no model: an `EVADoor` for `CrewSeat` at 0.40, 0, -0.49, where
+kittens leave and board, 0.63 m above the deck as Wing Walker's). Connector `Mount` (facing
 +Z, down, `ToSurface`) and `Node` as `Mount`. Each carries `<PreGameSeat Key="OpenSeat" />`, so its kittens sit in helmets on every
 craft and in the editor ([making-parts.md](making-parts.md)), and, as Wing Walker's, `Control`, a `Habitat` of four meals and small
-oxygen and water tanks. Colliders are three boxes (pan, back, legs or plinth), which are also the picking mesh. Mass from the model's
+oxygen and water tanks. Colliders are three boxes (pan, back, brackets or rails), which are also the picking mesh. Mass from the model's
 surface ([art.md](art.md)). Icon turn as Wing Walker's (-1.5708, -0.9599, 1.5708): upright, three-quarters on.
 
 | Name | Shown as | Size | Mass | Notes |
 |---|---|---|---|---|
-| `Seat` | Rover Seat | 0.60 x 0.50, 0.71 high | 7 | after the Lunar Roving Vehicle's: folding frame of bare aluminium tube, crossed nylon webbing, tube legs with cross braces, foot plates, lap belt |
-| `SeatBucket` | Rover Bucket Seat | 0.57 x 0.56, 0.83 high | 14 | after off-road suspension seats: dark tube hoop, black mesh cloth laced to it with bolsters, head pad, orange five-point harness, welded plinth |
+| `Seat` | Rover Seat | 0.60 x 0.50, 0.47 high | 7 | after the Lunar Roving Vehicle's: folding frame of bare aluminium tube, crossed nylon webbing, four small bolted brackets, lap belt |
+| `SeatBucket` | Rover Bucket Seat | 0.57 x 0.56, 0.59 high | 14 | after off-road suspension seats: dark tube hoop, black mesh cloth laced to it with bolsters, head pad, orange five-point harness, two flat rails bolted down |
 # Ready-made rovers
 
 Examples built from the parts above, loadable from the rover window in the editor, and the test vehicles of the scenarios. Each can be

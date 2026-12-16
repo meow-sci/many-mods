@@ -1,12 +1,12 @@
-"""The rover seats, both in Wing Walker's External Seat axes (+X forward, -Z up, the surface mount 0.382 m below the
-origin) and inside its chair, so either one takes its place on a craft (parts.md, "Seats").
+"""The rover seats, both in Wing Walker's External Seat axes (+X forward, -Z up) with its eye point, but low: a kitten
+sits on the pan with its short legs out in front, so the pan stands on brackets 6 cm above the surface mount, which is
+0.142 m below the origin (parts.md, "Seats").
 
     Seat        after the Lunar Roving Vehicle's seats: a folding frame of 25 mm bare aluminium tube with rounded
-                corners, pan and low back of crossed nylon webbing sagging a little, tube legs with cross braces, foot
-                plates with bolts, a lap belt with a metal buckle lying across the pan.
+                corners, pan and low back of crossed nylon webbing sagging a little, four small bolted brackets, a lap belt with a metal buckle lying across the pan.
     SeatBucket  after off-road suspension seats: a dark powder-coated tube hoop, black open mesh cloth laced to it
-                with side bolsters, a head pad, a dull orange five-point harness resting on the back and pan, a welded
-                plinth with bolts.
+                with side bolsters, a head pad, a dull orange five-point harness resting on the back and pan, two flat
+                rails bolted down.
 
 The weave and the mesh's holes are texture (surfaces_seats.py), not geometry. Both share the Seats atlas, so every run
 builds both (motors.build_set). Blender shows them upright (object turn only; export.py writes the mesh data, which
@@ -28,7 +28,7 @@ import spec  # noqa: E402
 from geo import Shape, V  # noqa: E402
 from motors import Paint, hex_head  # noqa: E402
 
-MOUNT = 0.3821768          # the surface mount, part Z (Wing Walker's SurfaceMount)
+MOUNT = 0.1421768          # the surface mount, part Z (0.24 m above Wing Walker's SurfaceMount: no legs)
 UP = V(0, 0, -1)
 SIDE = V(0, 1, 0)
 SURFACES = ['Tube', 'Webbing', 'Belt', 'Buckle', 'Foot', 'Bolt', 'Frame', 'Mesh', 'Pad', 'Harness', 'Plinth', 'Lace']
@@ -95,7 +95,7 @@ def orbox(s, c, ex, ey, ez, r, seg=2):
 # == Rover Seat (after the LRV) ========================================================================================
 def rover_seat(p):
     s, P = Shape(), Paint(p['set'], SURFACES)
-    R, up = .0125, .30                         # 25 mm tube; pan tube centre height
+    R, up = .0125, .06                         # 25 mm tube; pan tube centre height
     x0, x1, hy = -.13, .27, .26                # pan frame centre line
     by = .285                                  # back frame sides, outboard of the pan's
     back = lambda y, t: W(-.09 - .11 * t, y, up + .40 * t)        # the back's plane, t 0 (hinge) to 1 (top tube)
@@ -111,31 +111,19 @@ def rover_seat(p):
                     closed=True)
         s.tube_path(fillet([back(-by, 0), back(-by, 1), back(by, 1), back(by, 0)], .05, 4), R, 10)
         s.cylinder(back(-by, .1), back(by, .1), R * .8, 10)              # the back webbing's lower tube
-        # Legs, a little splayed, from the pan frame to the foot plates.
-        legs = [(x, y) for x in (.22, -.08) for y in (-hy, hy)]
-        for x, y in legs:
-            s.cylinder(W(x, y, up - R * .5), W(x + (.02 if x > 0 else -.02), y * 1.04, .008), .011, 10)
-        # Cross braces: an X on each side, and one across front and back.
-        for y in (-hy, hy):
-            yy = y * 1.02
-            s.cylinder(W(-.085, yy, .06), W(.225, yy, .26), .006, 6)
-            s.cylinder(W(.235, yy, .06), W(-.075, yy, .26), .006, 6)
-        for x in (.23, -.09):
-            s.cylinder(W(x, -hy * 1.02, .14), W(x, hy * 1.02, .14), .006, 6)
     with P(s, 'Foot'):
-        # Hinges of the folding back, pins at the X crossings, foot plates.
+        # Hinges of the folding back; four brackets, each a plate on the deck and a saddle round the pan tube.
         for y in (-1, 1):
             s.cylinder(W(-.09, y * (hy - .01), up), W(-.09, y * (by + .014), up), .016, 12)
-            s.cylinder(W(.075, y * hy * .99, .16), W(.075, y * hy * 1.06, .16), .009, 8)
-        for x, y in legs:
-            fx, fy = x + (.02 if x > 0 else -.02), y * 1.04
-            s.rbox(W(fx - .045, fy - .03, .006), W(fx + .045, fy + .03, 0), r=.003, seg=1)
-            s.cylinder(W(fx, fy, .006), W(fx, fy, .03), .014, 10)        # socket the leg sits in
+        feet = [(x, y) for x in (.2, -.045) for y in (-hy, hy)]
+        for x, y in feet:
+            s.rbox(W(x - .045, y - .025, .006), W(x + .045, y + .025, 0), r=.002, seg=1)
+            s.rbox(W(x - .014, y - .009, up), W(x + .014, y + .009, .004), r=.003, seg=1)
+            s.cylinder(W(x - .016, y, up), W(x + .016, y, up), R + .0035, 12)
     with P(s, 'Bolt'):
-        for x, y in legs:
-            fx, fy = x + (.02 if x > 0 else -.02), y * 1.04
+        for x, y in feet:
             for dx in (-.031, .031):
-                hex_head(s, W(fx + dx, fy, .006), UP, .0055)
+                hex_head(s, W(x + dx, y, .006), UP, .0055)
     with P(s, 'Webbing'):
         # Pan: five straps front to back over four across, woven over and under.
         ys, xs = (-.18, -.09, 0, .09, .18), (-.055, .04, .135, .225)
@@ -185,8 +173,8 @@ class Bucket:
 
     def __init__(self, p):
         self.p = p
-        ctrl = [(.285, .335), (.245, .305), (.12, .283), (0, .274), (-.10, .279), (-.15, .305), (-.18, .37), (-.205, .48),
-                (-.228, .60), (-.248, .72), (-.258, .80)]
+        ctrl = [(.285, .095), (.245, .065), (.12, .043), (0, .034), (-.10, .039), (-.15, .065), (-.18, .13), (-.205, .24),
+                (-.228, .36), (-.248, .48), (-.258, .56)]
         pts = geo.smooth_path([W(x, 0, u) for x, u in ctrl], 2)
         self.c = pts
         self.cum = [0.]
@@ -251,11 +239,10 @@ class Bucket:
         loop = fillet(left + right, .035, 3, closed=True)
         with P(s, 'Frame'):
             s.tube_path(loop, .013, 8, closed=True)
-            # Struts from the plinth's rails up to the hoop: two in front, two to the back.
+            # Struts from the floor rails up to the hoop: two in front, two to the back.
             for y in (-1, 1):
-                s.cylinder(W(.2, y * .15, .262), rail(L * .07, y * self.RAIL) + UP * -.005, .011, 8)
-                s.cylinder(W(-.12, y * .15, .252), rail(L * .55, y * self.RAIL), .011, 8)
-                s.cylinder(W(-.12, y * .15, .252), W(.2, y * .15, .262), .012, 8)
+                s.cylinder(W(.2, y * .165, .018), rail(L * .07, y * self.RAIL) + UP * -.005, .011, 8)
+                s.cylinder(W(-.12, y * .165, .018), rail(L * .55, y * self.RAIL), .011, 8)
         # Lacing: cord from the cloth's edge round the hoop.
         with P(s, 'Lace'):
             for k in range(1, 12):
@@ -303,27 +290,21 @@ class Bucket:
         strap(s, path, ups, w, .0032)
 
     def plinth(self, s, P):
+        """Two flat rails under the pan, tied by two cross members, on four bolted foot plates: 3 cm high in all."""
         with P(s, 'Plinth'):
             for y in (-1, 1):
-                s.rbox(W(-.19, y * .18 - .02, .046), W(.25, y * .18 + .02, .006), r=.003, seg=1)       # runners
-                s.rbox(W(.18, y * .15 - .0175, .262), W(.215, y * .15 + .0175, .046), r=.003, seg=1)   # front posts
-                s.rbox(W(-.14, y * .15 - .0175, .252), W(-.105, y * .15 + .0175, .046), r=.003, seg=1)  # rear posts
-                s.beam(W(-.12, y * .15, .07), W(.18, y * .15, .24), .022, .022, up=UP)                 # diagonal brace
-                s.rbox(W(-.15, y * .15 - .02, .27), W(.23, y * .15 + .02, .252), r=.003, seg=1)        # seat rails
-            for x in (-.165, .225):
-                s.rbox(W(x - .018, -.16, .044), W(x + .018, .16, .008), r=.003, seg=1)                # cross members
+                s.rbox(W(-.19, y * .165 - .018, .026), W(.25, y * .165 + .018, .005), r=.003, seg=1)
+            for x in (-.15, .21):
+                s.rbox(W(x - .016, -.16, .022), W(x + .016, .16, .007), r=.003, seg=1)
         with P(s, 'Foot'):
-            for x in (-.165, .225):
+            for x in (-.15, .21):
                 for y in (-1, 1):
-                    s.rbox(W(x - .045, y * .18 - .04, .006), W(x + .045, y * .18 + .04, 0), r=.002, seg=1)
+                    s.rbox(W(x - .045, y * .182 - .042, .006), W(x + .045, y * .182 + .042, 0), r=.002, seg=1)
         with P(s, 'Bolt'):
-            for x in (-.165, .225):
+            for x in (-.15, .21):
                 for y in (-1, 1):
-                    for dy in (-.029, .029):
-                        hex_head(s, W(x + (.028 if x > 0 else -.028), y * .18 + dy, .006), UP, .006)
-            for y in (-1, 1):
-                for x in (-.1, .17):
-                    hex_head(s, W(x, y * .15, .27), UP, .005, washer=False)
+                    for dx in (-.029, .029):
+                        hex_head(s, W(x + dx, y * .204, .006), UP, .006)
 
 
 def build(p):

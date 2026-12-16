@@ -249,30 +249,29 @@ dust on faces that look up and packed in corners.
 ## Seats
 
 `seats.py` builds both seats into the `Seats` set (one 1024 atlas, 2.6 MB: download size wins over texel density here, so
-they have 3 px/cm, under the 8 px/cm rule below; their atlas is 29 % used, the long thin webbing islands pack badly). They are
-**the one exception to the part axes**: Wing Walker's External Seat axes (+X forward, -Z up, mount 0.382 m below the origin;
-[parts.md](parts.md), "Seats"), so that they swap one for one with that seat. `seats.py` gives every point as forward,
+they have 3 px/cm, under the 8 px/cm rule below; their atlas is 30 % used, the long thin webbing islands pack badly). They are
+**the one exception to the part axes**: Wing Walker's External Seat axes (+X forward, -Z up; [parts.md](parts.md), "Seats") with
+its eye point, but the mount only 0.142 m below the origin: kittens' legs are too short to need chair legs. `seats.py` gives every point as forward,
 side and height above the mount (`W(x, y, u)`), and turns the objects upright in Blender only (an object turn, which
 export.py ignores; the bake's dust and the previews need it). The Door sub-part has no model, so `dims.json` lists only
 `Seat` and gives the door's place as `door`; picking meshes and colliders are the three hull boxes (`blockout.seat`).
 `check.py` holds them inside Wing Walker's chair. Mass centre and inertia come from mass spread over the model's surface
 (`seats.py` prints `INERTIA`).
 
-* **Rover Seat** (about 4 100 triangles), after the Lunar Roving Vehicle's seats: a pan frame and a hinged low back of
+* **Rover Seat** (about 4 000 triangles), after the Lunar Roving Vehicle's seats: a pan frame and a hinged low back of
   25 mm bare aluminium tube with rounded corners, five straps by four on the pan and four by three on the back, woven
-  over and under and sagging a little, four tube legs with an X brace on each side and braces front and back, cast foot
-  plates with two bolts each, a lap belt from anchors on the frame to a steel buckle on the pan.
-* **Rover Bucket Seat** (about 5 200 triangles), after off-road suspension seats: one cloth shell (a U section swept along
+  over and under and sagging a little, four brackets (a bolted plate, a web and a saddle round the pan tube), a lap belt from anchors on the frame to a steel buckle on the pan.
+* **Rover Bucket Seat** (about 4 700 triangles), after off-road suspension seats: one cloth shell (a U section swept along
   the side profile, bolsters rising at the sides, lower at the lip and the head) laced with black cord to a dark
   powder-coated tube hoop, a head pad, a dull orange five-point harness lying on the back and pan (shoulder straps out of
-  slots under the pad, lap and crotch straps to a round buckle), on a welded plinth of square tube with diagonal braces,
-  struts up to the hoop and bolted foot plates.
+  slots under the pad, lap and crotch straps to a round buckle), on two flat rails with cross members and
+  bolted foot plates, struts up to the hoop.
 
 The weave is texture: `surfaces_seats.fabric` lays a wave pattern over the motors' builder, its pitch in metres on the
 part (it measures the atlas's scale from the meshes). A bake takes one sample per texel, so the pattern is a smooth wave
 at least four texels long: plain weave bumps 14 mm (webbing, belt, harness), mesh holes 16 mm. Both coarser than the real
-cloth; finer ones turned into blotches. No seat photographs are in `art/reference/` yet: the shapes follow the
-descriptions above.
+cloth; finer ones turned into blotches. The Rover Seat's frame and crossed webbing follow
+`art/reference/lrv-suspension/lrv-whole-vehicle.jpg`; the bucket seat has no photograph yet and follows the description above.
 
 # What the game asks
 

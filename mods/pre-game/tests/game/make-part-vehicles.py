@@ -205,8 +205,8 @@ def rockers(craft, body, size, at_right, at_left, motor, wheels):
 def seat(craft, body, floor, pid=SEAT):
     """One of our seats (Wing Walker's External Seat axes: +X forward, -Z up) upright and facing ahead, its feet on the
     floor point."""
-    # LYING turns the seat's -Z onto +X (up) and its +X onto +Z (ahead); its Mount is 0.382 m below its origin.
-    return craft.surface(body, pid, 'Mount', add(floor, [0.3821768, 0, 0]), LYING)
+    # LYING turns the seat's -Z onto +X (up) and its +X onto +Z (ahead); its Mount is 0.142 m below its origin.
+    return craft.surface(body, pid, 'Mount', add(floor, [0.1421768, 0, 0]), LYING)
 
 
 def chassis_l(name, seats):

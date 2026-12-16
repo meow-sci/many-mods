@@ -155,7 +155,7 @@ def mast(p, n):
 
 
 def seat(p, n):
-    """The seats: their hull boxes (pan, back, legs or plinth), which also serve as the picking mesh."""
+    """The seats: their hull boxes (pan, back, brackets or rails), which also serve as the picking mesh."""
     s = Shape()
     for h in p['hulls']:
         s.box(h['box']['min'], h['box']['max'])
