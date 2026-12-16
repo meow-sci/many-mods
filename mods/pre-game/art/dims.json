@@ -55,7 +55,7 @@
       "hulls": [{"on": "Wheel", "cylinder": {"axis": "Y", "radius": 0.14315, "from": -0.115, "to": 0.115}}]
     },
     "WheelSpring": {
-      "family": "wheel", "set": "WheelSpring", "budget": 60000,
+      "family": "wheel", "set": "WheelSpring", "budget": 60000, "model": "wheels",
       "diameter": 0.90, "width": 0.32, "centreY": -0.03, "grousers": [72, 0.003],
       "subparts": [{"name": "Wheel", "pivot": [0, -0.03, 0], "spins": "Y"},
                    {"name": "Inner", "pivot": [0, -0.03, 0], "spins": "Y"}],

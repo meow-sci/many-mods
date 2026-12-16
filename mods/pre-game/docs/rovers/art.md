@@ -113,6 +113,14 @@ class in its own module, listed in `wheels.MODELS`, that inherits what it can an
   hand except a packed remainder: wires unrolled into strips, every turned part unrolled into a band, straps in cells,
   and every stud (rivet, washer, screw) in a small cell of its own, its top flat with its sides around it. Packed, the
   thin rings wasted their middles and the studs fell between texels and rendered black or hollow.
+* **`WheelSpring`** (`wheel_spring.py`, the shape-memory spring tyre, about 55 500 triangles): 96 helical coils of 6 mm
+  bronze-brown nickel-titanium wire, 48 mm across at a 30 mm pitch, six points a turn, each from bead to bead over the
+  crown; neighbours run half a turn apart so their turns thread between each other. The real coils are finer and number
+  in the hundreds; fewer, fatter ones read as the same dense mat at 1 m and do not shimmer at 20 m. The coil ends run
+  into machined bead clamps; the rim (`Inner`), about 0.68 R across, has twelve ribs on its outboard face, screw rows
+  between them and a dish down to a mounting disc with a bolt circle at the hub face; its drum is dark, as the inside
+  of the real tyre looks through the coils. The coils are unrolled end to end into rows across the top of the atlas,
+  the rest as on `WheelMesh`.
 
 ## Cores, batteries and bodies
 

@@ -197,6 +197,21 @@ MESH = dict(
     Drum=dict(MACHINED, machining='axial', pitch=.001, rough=.42, dust=.3, film=.03),
 )
 
+# Spring tyre: bronze-brown nickel-titanium coils (an oxide colour, rubbed to metal on the crown), machined aluminium rim.
+SPRING = dict(
+    Coil=dict(W, base='#5e5247', alt='#4f453b', metal=.9, rough=.5, rough_var=.12, machining=None, edge=.0, round=.0006,
+              top_wear=.5, top_r0=.44, top_r1=.452, bare='#a89a88', bare_rough=.3, dust=.5, film=.07, ao=.02,
+              corner_d=.004, speckle=.3),
+    Clamp=dict(MACHINED, machining='radial', pitch=.0009, rough=.33, dust=.35, film=.04, edge=.35),
+    Rim=dict(MACHINED, machining='axial', pitch=.0009, rough=.3, dust=.25, film=.03, edge=.3),
+    Rib=dict(MACHINED, machining='linear', rough=.32, dust=.3, film=.03, edge=.45),
+    Disc=dict(MACHINED, base='#9aa0a8', alt='#8c929a', machining='radial', pitch=.0007, rough=.34, dust=.15, film=.02,
+              edge=.3),
+    Bolt=dict(STEEL, base='#a3a5a8', round=.0004, dust=.3),
+    Drum=dict(ANOD, dust=.35, film=.05),
+)
+
 SURFACES = {f'{set_name}_{k}': v for set_name, table in (('WheelChevron', CHEVRON), ('WheelFineTread', FINE_TREAD),
-                                                         ('WheelScout', SCOUT), ('WheelMesh', MESH))
+                                                         ('WheelScout', SCOUT), ('WheelMesh', MESH),
+                                                         ('WheelSpring', SPRING))
             for k, v in table.items()}
