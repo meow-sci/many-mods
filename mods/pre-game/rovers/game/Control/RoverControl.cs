@@ -20,6 +20,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
 
     private IClockHold? _hold;
     private string? _holdReason;
+    private string? _reasonId, _reasonText;
 
     /// <summary>Why the clock is held (the rover that sets the pace), or null.</summary>
     public static string? PaceReason { get; private set; }
@@ -132,6 +133,9 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             }
 
             RoverSnapshot? snap = rover.Latest;
+            // A rover seen for the first time (just loaded or built) counts its wait for a step from now, so "not stepped yet"
+            // never reads as "off the ground for long" and its saved set speed is kept (save scenario, after a load).
+            if (double.IsNegativeInfinity(rover.SeenStepReal)) rover.SeenStepReal = real;
             bool newStep = snap != null && snap.Step != rover.SeenStep;
             if (newStep)
             {
@@ -210,7 +214,13 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
 
         Pace = pace;
         // One hold for all rovers at the lowest pace; its reason names the rover that sets it.
-        string? reason = slowest == null ? null : $"rover {slowest.Vehicle.Id} is driving";
+        // Built only when the rover that sets it changes, so a drive allocates nothing per frame (P4).
+        if (slowest != null && !ReferenceEquals(slowest.Vehicle.Id, _reasonId))
+        {
+            _reasonId = slowest.Vehicle.Id;
+            _reasonText = $"rover {_reasonId} is driving";
+        }
+        string? reason = slowest == null ? null : _reasonText;
         PaceReason = double.IsFinite(pace) ? reason : null;
         if (double.IsFinite(pace) && reason != _holdReason)
         {
