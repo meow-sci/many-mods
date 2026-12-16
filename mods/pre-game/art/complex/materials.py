@@ -17,7 +17,8 @@ name: kind, texture size, metres per tile (tiling only), flat colour (sRGB hex),
 * NetGlass: one triangular pane of the bubbles with its bars (NET_UV below), drawn by surfaces/netglass.py.
 * extras: 'alpha' (Blended bucket, an Alpha map), 'glass' (also a <ThinFilm> marker naming the alpha map: drawn as glass
   by our static shader, integration.md "Glass and glow"), 'emissive' (an Emissive map; its alpha says when it glows: 1
-  always, 0 only after dusk), 'terrain' (Terrain bucket: samples the ground colour).
+  always, 0 only after dusk), 'terrain' (Terrain bucket: samples the ground colour), 'open' (meshes brought from another
+  of our mods as they are, with open, one-sided faces where nothing looks: check.py skips the closed-shell test).
 
 Texture files: assets/Textures/Complex_<Name>_{Diffuse,Normal,ORM[,Emissive][,Alpha]}.png; material ids
 PreGameComplex_<Name>. Placeholders are 64 px flat colours, written only where no file exists yet (--force overwrites).
@@ -106,11 +107,11 @@ TABLE = {
     'Cart':          ('atlas', 2048, None, '#e8e6e0', .4, .1, ()),
     'Dish':          ('atlas', 2048, None, '#d9d9d4', .5, .2, ()),                # dish: fence, hut, cabinets (baked)
     # dish: The Dish's own baked atlases (mods/the-dish/assets/Textures, our own art), copied at 2048 by dish_textures.py
-    'DishTower':     ('atlas', 2048, None, '#c9c5bb', .7, 0, ()),
-    'DishMachinery': ('atlas', 2048, None, '#b9bbb8', .5, .4, ()),
-    'DishReflector': ('atlas', 2048, None, '#dcdcd8', .4, .3, ()),
-    'DishSteel':     ('atlas', 1024, None, '#d6d6d2', .5, .3, ()),               # tiling strips: UVs run past 0..1
-    'DishCabin':     ('atlas', 2048, None, '#e2e2de', .5, .2, ()),
+    'DishTower':     ('atlas', 2048, None, '#c9c5bb', .7, 0, ('open',)),
+    'DishMachinery': ('atlas', 2048, None, '#b9bbb8', .5, .4, ('open',)),
+    'DishReflector': ('atlas', 2048, None, '#dcdcd8', .4, .3, ('open',)),
+    'DishSteel':     ('atlas', 1024, None, '#d6d6d2', .5, .3, ('open',)),               # tiling strips: UVs run past 0..1
+    'DishCabin':     ('atlas', 2048, None, '#e2e2de', .5, .2, ('open',)),
     'Pad':           ('atlas', 2048, None, '#9c968c', .6, .2, ('emissive',)),
     'PadDecals':     ('atlas', 2048, None, '#3a3632', .8, 0, ('alpha',)),
     'Platform':      ('atlas', 2048, None, '#b9a57e', .6, .2, ('emissive',)),   # railway: the launch platform (own UVs, railway_bake.py)

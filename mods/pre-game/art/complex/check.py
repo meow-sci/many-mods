@@ -166,6 +166,8 @@ def check_meshes(frags, glbs, modules):
             if len(prims) != 1:
                 fail(f'{p["object"]}: {len(prims)} primitives (one material, one primitive per mesh)')
             pos, tris = prims[0]
+            if 'open' in materials.TABLE.get(p.get('material'), (0,) * 7)[6]:
+                continue                                    # brought meshes, one-sided by design (materials.py 'open')
             oe = open_edges(pos, tris)
             if oe:
                 fail(f'{p["object"]}: {oe} open edges (shells must be closed)')
