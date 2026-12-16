@@ -75,7 +75,8 @@ PROPS = {   # name: (owner module, triangles)
     'DeskClusterD': ('admin', 160),
     'Headset': ('admin', 60), 'Binder': ('admin', 12), 'Jacket': ('admin', 60), 'CatToy': ('admin', 40),
     'Stool': ('admin', 60), 'FilingCabinet': ('admin', 36),
-    'Locker': ('crew', 24), 'Bunk': ('crew', 120), 'Suit': ('crew', 900),
+    'Locker': ('crew', 80), 'Bunk': ('crew', 600), 'Suit': ('crew', 900), 'Recliner': ('crew', 260),
+    'Treadmill': ('crew', 220), 'ExerciseBike': ('crew', 200), 'Helmet': ('crew', 140), 'Boots': ('crew', 80),
     'ToolChest': ('vab', 60), 'Cone': ('vab', 40), 'Barrel': ('vab', 50), 'Crate': ('vab', 12),
     'Extinguisher': ('vab', 60),
     'Rack': ('science', 40), 'Workbench': ('science', 60),
@@ -88,7 +89,8 @@ PROPS = {   # name: (owner module, triangles)
 # its origin. Not the cart (a parked cart turns into a vehicle) and not things that stand on other furniture.
 PROP_BOX = {
     'Chair': (.6, .6, .7), 'Cubicle': (1.6, 1.6, 1.1), 'Console': (.8, 1.56, .75), 'TheatreSeat': (.6, .64, .72),
-    'Sofa': (.9, 2.0, .6), 'Table': (1.0, 1.6, .47), 'Locker': (.5, .6, 1.3), 'Bunk': (2.8, 1.2, 1.3), 'Suit': (.44, .44, 1.05),
+    'Sofa': (.9, 2.0, .6), 'Table': (1.0, 1.6, .47), 'Locker': (.4, .36, 1.3), 'Bunk': (.8, 1.5, 1.25), 'Suit': (.5, .6, 1.25),
+    'Recliner': (.9, .62, .68), 'Treadmill': (1.2, .55, .9), 'ExerciseBike': (.7, .4, .8),
     'ToolChest': (.6, .9, .7), 'Barrel': (.5, .5, .58), 'Crate': (.8, .8, .6), 'Workbench': (2.0, .8, .6), 'Rack': (.6, .8, 1.3),
     'Cone': (.3, .3, .45), 'Bollard': (.24, .24, .8), 'PathLamp': (.32, .32, 1.2), 'Shrub': (1.6, 1.6, 1.2),
     'TrackBox': (.7, 1.0, 1.5), 'RailFloodlight': (.4, .4, 11.5), 'Stool': (.32, .32, .5), 'FilingCabinet': (.42, .3, .85),
