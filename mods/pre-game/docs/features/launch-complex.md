@@ -44,7 +44,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | R5 | Furnished rooms: mugs, paper pads, plants and the like, very cheap and reused | asked | built | same |
 | R6 | Science center with rovers and probes in stages of being built, experiments, labs | asked | built | design "Science Center" |
 | R7 | Astronaut barracks and training: crew quarters and training hall in a bubble of their own | asked (own bubble: ours) | built | design "Astronaut Hall" |
-| R8 | Kittens can walk on and in everything | asked | works, walks end to end in work | `complex-visit`, `complex-walk` |
+| R8 | Kittens can walk on and in everything | asked | works; the way reception, stair, Mission Control gets stuck | `complex-visit`, `complex-walk` |
 | R9 | Kittens can also stand and walk on landed craft | asked | works | integration "Collision" |
 
 # Railway, platform, launching
@@ -52,20 +52,20 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | No. | Feature | By | State | Where, proof |
 |---|---|---|---|---|
 | L1 | Railway after Cape Canaveral's ITL, from inside the VAB to the pad | asked | built | design "Railway and platform" |
-| L2 | A platform on rails carries the rocket upright from the VAB to the pad and stays under it at launch | asked | in work | `complex-rollout`, `complex-launch` |
+| L2 | A platform on rails carries the rocket upright from the VAB to the pad and stays under it at launch | asked | works | `complex-rollout`, `complex-launch` |
 | L3 | Platform deck level with the pad's concrete top | asked | built | design "Levels" |
 | L4 | Pad with flame trench (no engine smoke in it yet, accepted) | asked | built | design "Pad" |
-| L5 | "Launch from VAB": the craft is put on the platform inside the VAB, really there | asked | in work | `complex-launch` |
-| L6 | Roll out, stop and roll back by right click on the platform, at the console in Mission Control, or in the window from anywhere; about three minutes, faster under time compression | ours, explained to the owner 2026-12-16 | in work | `complex-rollout` |
-| L7 | The platform refuses or brakes while engines run or something blocks the rail, and says why | ours | in work | `complex-rollout` |
-| L8 | Launching straight from the pad stays possible (location LC-1) | ours | in work | `complex-launch` |
-| L9 | Kittens ride and walk on the rolling platform | ours | in work | `complex-rollout` |
+| L5 | "Launch from VAB": the craft is put on the platform inside the VAB, really there | asked | works | `complex-launch` |
+| L6 | Roll out, stop and roll back by right click on the platform, at the console in Mission Control, or in the window from anywhere; about three minutes, faster under time compression | ours, explained to the owner 2026-12-16 | works | `complex-rollout` |
+| L7 | The platform refuses or brakes while engines run or something blocks the rail, and says why | ours | works (engines lit while rolling: untested) | `complex-rollout` |
+| L8 | Launching straight from the pad stays possible (location LC-1) | ours | works | `complex-launch` |
+| L9 | Kittens ride and walk on the rolling platform | ours | works | `complex-rollout` |
 
 # Building craft
 
 | No. | Feature | By | State | Where, proof |
 |---|---|---|---|---|
-| E1 | Going to the VAB opens the game's own vehicle editor seamlessly; leaving it returns to the kitten | asked (return: ours) | in work | `complex-launch` |
+| E1 | Going to the VAB opens the game's own vehicle editor seamlessly; leaving it returns to the kitten | asked (return: ours) | works | `complex-launch` |
 | E2 | The editor's camera and craft are inside our VAB instead of the stock box in space | asked | planned | design "Building in the VAB", Task 8b |
 | E3 | A toggle button in the editor switches between building upright and building lying down, for rovers | asked | planned | same |
 
@@ -74,7 +74,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | No. | Feature | By | State | Where, proof |
 |---|---|---|---|---|
 | U1 | Golf carts parked round the site that kittens get in and drive like rovers, and that just work | asked | planned, models built | Task 11 |
-| U2 | The Parkes telescope as a ground station: scenery, not a part; right click turns its two axes, no power needed | asked | in work | design "Ground station", `complex-dish` |
+| U2 | The Parkes telescope as a ground station: scenery, not a part; right click turns its two axes, no power needed | asked | works (no daylight picture yet) | design "Ground station", `complex-dish` |
 | U3 | A window that puts a kitten at any place on the site | ours | works | `complex-visit` |
 | U4 | Rover proving grounds: little hills, boulders, banked turns, whoops, skills lane | asked | models built, hills planned | design "Rover proving grounds", Task 8c |
 | U5 | Engine testing site: bunkers and stands to look at; real engine testing comes later | asked | built | design "Engine testing site" |
