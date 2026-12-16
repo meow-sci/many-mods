@@ -29,6 +29,7 @@ public static class TreadContact
     private const float ElasticRatio = 2f;
     private const float DampingTime = 0.1f;        // s: damping of swings at rest, k times this
     private const float DampingSpeed = 0.05f;      // m/s: slip at which that damping has faded to 1/e
+    private const float YieldTolerance = 1e-6f;    // relative: shares this close to the yield are held elastically
     private const float TopBlend = 0.002f;         // m over which the trailing side turns from the rut's top to its own
     private const float PitRadius = 1f;            // of the wheel radius: the pit's rim around its deepest point
 
@@ -843,7 +844,9 @@ public static class TreadContact
         float share = ShareOf(trial, strength);
         float yield = state.Yield;
         float plastic = 0;
-        if (share > yield)
+        // A force held on the yield surface comes back within float rounding of it every step; counted as plastic, that
+        // rounding gave way a little each step and a braked wheel crept. Within 1e-6 of the yield it stays elastic.
+        if (share > yield * (1 + YieldTolerance))
         {
             float next = 1 - (1 - yield) * MathF.Exp((yield - share) * (1 / ElasticRatio));
             force = trial * (next / share);

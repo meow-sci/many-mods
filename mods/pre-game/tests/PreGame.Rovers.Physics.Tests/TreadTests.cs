@@ -583,55 +583,60 @@ internal static class TreadTests
     /// <summary>
     /// An LRV wheel braked on a 15 degree slope of luna for 10 minutes, facing downhill, diagonally and across: over the
     /// last 5 minutes it creeps less than 0.1 mm; with its load shaking 5 % at 10 Hz, less than 1 mm a minute once
-    /// settled (the first minute).
+    /// settled (the first minute). Also across the slope on earth and mars at the solver's step sizes (1/240 and 1/720 s),
+    /// where a force held right on the yield surface once lost float steps to rounding every step and crept.
     /// </summary>
     private static void Braked_on_a_slope_holds()
     {
-        const float mass = 175, dt = 0.001f, slope = 15 * Deg;
-        var runs = new List<(string Name, float Yaw, float Shake)>();
+        const float mass = 175, slope = 15 * Deg;
+        var runs = new List<(string Name, SoilDef Soil, float G, float Yaw, float Shake, float Dt)>();
         foreach (var (name, yaw) in new[] { ("downhill", 0f), ("diagonally", 45 * Deg), ("across", 90 * Deg) })
             foreach (float shake in new[] { 0f, 0.05f })
-                runs.Add((name, yaw, shake));
+                runs.Add(($"luna {name}", Soils.Luna, MoonG, yaw, shake, 0.001f));
+        foreach (var (soil, g) in new[] { (Soils.Earth, EarthG), (Soils.Mars, MarsG) })
+            foreach (float dt in new[] { 1f / 240, 1f / 720 })
+                runs.Add(($"{soil.Id} across, steps of 1/{1 / dt:F0} s", soil, g, 90 * Deg, 0f, dt));
         var results = new (float Settled, float Late, float Shaken)[runs.Count];
         Parallel.For(0, runs.Count, n =>
         {
-            var (_, yaw, shake) = runs[n];
-            var rig = new WheelRig(Lrv, Soils.Luna, MoonG, mass * MoonG * MathF.Cos(slope));
+            var (_, soil, g, yaw, shake, dt) = runs[n];
+            var rig = new WheelRig(Lrv, soil, g, mass * g * MathF.Cos(slope));
             float damping = SuspensionDamping(rig.Settle(), mass);
             var state = rig.State;
             Vector3 hub = rig.Hub, v = default;
             Vector3 downhill = MathF.Cos(yaw) * WheelRig.Forward + MathF.Sin(yaw) * WheelRig.Axle;
-            Vector3 gravity = -MoonG * (MathF.Cos(slope) * WheelRig.Up - MathF.Sin(slope) * downhill);
+            Vector3 gravity = -g * (MathF.Cos(slope) * WheelRig.Up - MathF.Sin(slope) * downhill);
             Vector3 start = hub;
             // Mean place downhill over 10 s windows ending at 60, 300 and 600 s.
+            int perSecond = (int)MathF.Round(1 / dt), window = 10 * perSecond;
             float at60 = 0, at300 = 0, at600 = 0;
-            for (int i = 1; i <= 600_000; i++)
+            for (int i = 1; i <= 600 * perSecond; i++)
             {
                 float t = i * dt;
-                TreadContact.Evaluate(Lrv, Soils.Luna, rig.Table, rig.Ground, null, hub, WheelRig.Axle, v, Vector3.Zero,
-                    MoonG, dt, ref state, out var r);
+                TreadContact.Evaluate(Lrv, soil, rig.Table, rig.Ground, null, hub, WheelRig.Axle, v, Vector3.Zero,
+                    g, dt, ref state, out var r);
                 v += ((r.Force - damping * v.X * WheelRig.Up) / mass + gravity * (1 + shake * MathF.Sin(2 * MathF.PI * 10 * t))) * dt;
                 hub += v * dt;
-                float place = Vector3.Dot(hub - start, downhill) / 10_000;
-                if (i > 50_000 && i <= 60_000) at60 += place;
-                if (i > 290_000 && i <= 300_000) at300 += place;
-                if (i > 590_000) at600 += place;
+                float place = Vector3.Dot(hub - start, downhill) / window;
+                if (i > 50 * perSecond && i <= 60 * perSecond) at60 += place;
+                if (i > 290 * perSecond && i <= 300 * perSecond) at300 += place;
+                if (i > 590 * perSecond) at600 += place;
             }
             results[n] = (at60, (at600 - at300) * 1000, (at600 - at60) * 1000 / 9);
         });
         var found = new List<string>();
         for (int n = 0; n < runs.Count; n++)
         {
-            var (name, _, shake) = runs[n];
+            var (name, _, _, _, shake, _) = runs[n];
             var (settled, late, shaken) = results[n];
             found.Add(shake == 0
                 ? $"{name}: settled {settled * 1000:F1} mm down, last 5 min {late:F4} mm"
                 : $"{name} shaken: {shaken:F4} mm/min");
         }
-        Report("LRV wheel braked on 15 degrees of luna for 10 min: " + string.Join("; ", found));
+        Report("LRV wheel braked on 15 degrees for 10 min: " + string.Join("; ", found));
         for (int n = 0; n < runs.Count; n++)
         {
-            var (name, _, shake) = runs[n];
+            var (name, _, _, _, shake, _) = runs[n];
             if (shake == 0) Check.Below($"{name}: creep over the last 5 minutes (mm)", MathF.Abs(results[n].Late), 0.1);
             else Check.Below($"{name} shaken: creep after the first minute (mm/min)", MathF.Abs(results[n].Shaken), 1);
         }
