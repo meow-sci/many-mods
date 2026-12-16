@@ -105,6 +105,29 @@
    "timeoutMs": 60000
   },
   {
+   "call": "rover.place",
+   "params": {
+    "id": "Ma_Surveyor",
+    "body": "Mars",
+    "latitude": 18,
+    "longitude": 77,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_Surveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
    "call": "rover.course",
    "params": {
     "id": "Ma_Surveyor",
@@ -124,6 +147,12 @@
   },
   {
    "log": "Surveyor on Mars before the drive: tilt ${Ma_SurveyorP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "Ma_SurveyorP.maxTilt",
+    "max": 30
+   }
   },
   {
    "call": "rover.state",
@@ -264,6 +293,29 @@
    "timeoutMs": 60000
   },
   {
+   "call": "rover.place",
+   "params": {
+    "id": "Ma_DuneRunner",
+    "body": "Mars",
+    "latitude": 18,
+    "longitude": 77,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_DuneRunner",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
    "call": "rover.course",
    "params": {
     "id": "Ma_DuneRunner",
@@ -283,6 +335,12 @@
   },
   {
    "log": "Dune Runner on Mars before the drive: tilt ${Ma_DuneRunnerP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "Ma_DuneRunnerP.maxTilt",
+    "max": 30
+   }
   },
   {
    "call": "rover.state",
@@ -423,6 +481,29 @@
    "timeoutMs": 60000
   },
   {
+   "call": "rover.place",
+   "params": {
+    "id": "Ea_Surveyor",
+    "body": "Earth",
+    "latitude": 20,
+    "longitude": -100,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ea_Surveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
    "call": "rover.course",
    "params": {
     "id": "Ea_Surveyor",
@@ -442,6 +523,12 @@
   },
   {
    "log": "Surveyor on Earth before the drive: tilt ${Ea_SurveyorP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "Ea_SurveyorP.maxTilt",
+    "max": 30
+   }
   },
   {
    "call": "rover.state",
@@ -582,6 +669,29 @@
    "timeoutMs": 60000
   },
   {
+   "call": "rover.place",
+   "params": {
+    "id": "Ea_DuneRunner",
+    "body": "Earth",
+    "latitude": 20,
+    "longitude": -100,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ea_DuneRunner",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
    "call": "rover.course",
    "params": {
     "id": "Ea_DuneRunner",
@@ -601,6 +711,12 @@
   },
   {
    "log": "Dune Runner on Earth before the drive: tilt ${Ea_DuneRunnerP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "Ea_DuneRunnerP.maxTilt",
+    "max": 30
+   }
   },
   {
    "call": "rover.state",

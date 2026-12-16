@@ -292,9 +292,14 @@ SEVEN = ["Scout", "Surveyor", "Hauler", "Moon Buggy", "Dune Runner", "Tank Crawl
 
 def drive_50(design, vid, body="Luna", lat=0.0, lon=26.15, heading=90):
     s = spawn_rover(design, vid, body, lat, lon, heading, settle=2)
+    # Set down once more after the bubble's ground has loaded: the first rover on a body just landed there can be set on
+    # ground that is not built yet and thrown over (the Surveyor on Mars, 2026-12-16: on its back before the drive).
+    s += [call("rover.place", {"id": vid, "body": body, "latitude": lat, "longitude": lon, "heading": heading}),
+          call("rover.course", {"id": vid, "legs": [{"brake": 1, "seconds": 2}]}, timeout=60000)]
     # How it stands before the drive (a rover set down on its side is a placing fault, not a driving one; logged apart).
     s += [call("rover.course", {"id": vid, "legs": [{"brake": 1, "seconds": 1}], "sample": 0.25}, timeout=60000),
           call("rover.trace", save=vid + "P"), log(f"{design} on {body} before the drive: tilt ${{{vid}P.maxTilt}}"),
+          expect(vid + "P.maxTilt", max=30),
           call("rover.state", {"id": vid, "reset": True}, save=vid + "0"),
           call("rover.course", {"id": vid, "legs": [{"throttle": 1, "seconds": 150, "metres": DRIVE_M}, {"brake": 1, "seconds": 3}],
                                 "sample": 0.5}, timeout=240000),
@@ -417,7 +422,7 @@ def perf():
         s += [log(f"rover {i} (${{b1.rovers.{i}.vehicle}}): step ${{b1.rovers.{i}.stepMicrosMean}} us mean, ${{b1.rovers.{i}.stepMicrosMax}} max, "
                   f"solve ${{b1.rovers.{i}.solveMicrosMean}} us, ground ${{b1.rovers.{i}.groundMicrosMean}}, obstacles ${{b1.rovers.{i}.obstacleMicrosMean}}, "
                   f"steps ${{b1.rovers.{i}.steps}}, faults ${{b1.rovers.{i}.faults}}"),
-              expect(f"b1.rovers.{i}.faults", equals=0)]
+              expect(f"b1.rovers.{i}.faults", equals=0), expect(f"b1.rovers.{i}.steps", min=100)]
     s += [call("rover.stopAll", optional=True)] + finish()
     write("perf", "Task 11, performance on the Moon: frame times over 600 uncapped frames with no rover and with five rovers "
           "driving (Scout, Surveyor, Hauler, Tank Crawler, Plank), the rovers' step and solver time, and the process's managed "
@@ -499,7 +504,16 @@ def parking():
           call("vehicle.destroy", {"id": "Pusher"}), call("vehicle.protect", {"enabled": True}),
           call("rover.course", {"id": v, "legs": [{"brake": 1, "seconds": 6}], "sample": 0.25}, timeout=60000),
           call("vehicle.control", {"id": v}), wait(frames=5),
-          state(v, "kw0"), log("parked again: on rails ${kw0.rovers.0.drive.onRails}, takes keys ${kw0.rovers.0.takesKeys}, tilt after the push ${kw0.rovers.0.drive.tilt}"),
+          state(v, "kw0"), log("parked again: on rails ${kw0.rovers.0.drive.onRails}, takes keys ${kw0.rovers.0.takesKeys}, "
+                               "authority ${kw0.rovers.0.authority}, signal ${kw0.rovers.0.signal}"),
+          call("vehicle.destroy", {"id": v})]
+    # Keys wake a parked rover: on the Moon, where the rover core has signal (it may have none on Earth away from stations).
+    v = "Park_Keys"
+    s += spawn_rover("Hauler", v, "Luna", 0.0, 26.15, settle=0)
+    s += [call("rover.course", {"id": v, "legs": [{"throttle": 1, "seconds": 2}, {"brake": 1, "seconds": 6}]}, timeout=60000),
+          wait(seconds=2), state(v, "kw0"),
+          log("Moon, parked: on rails ${kw0.rovers.0.drive.onRails}, takes keys ${kw0.rovers.0.takesKeys}, authority ${kw0.rovers.0.authority}"),
+          expect("kw0.rovers.0.drive.onRails", equals=True), expect("kw0.rovers.0.takesKeys", equals=True),
           key(v, "Forward", "press", 3), wait(frames=3), state(v, "kw1"), wait(frames=10), state(v, "kw2"), key(v, "Forward", "release", 3),
           log("keys: on rails ${kw0.rovers.0.drive.onRails} -> ${kw1.rovers.0.drive.onRails} three frames after W, ${kw2.rovers.0.drive.onRails} "
               "after 13, set speed ${kw2.rovers.0.drive.setSpeed}, takes keys ${kw2.rovers.0.takesKeys}"),

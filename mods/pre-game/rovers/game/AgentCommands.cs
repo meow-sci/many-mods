@@ -522,7 +522,7 @@ internal static partial class AgentCommands
             ["batteries"] = layout.Batteries,
             ["motors"] = layout.Motors,
             ["suspensions"] = layout.Suspensions,
-            ["controllable"] = vehicle.IsControllable,
+            ["controllable"] = vehicle.IsControllable, ["authority"] = vehicle.Authority.ToString(), ["signal"] = vehicle.Signal.Status.ToString(),
             ["situation"] = vehicle.Situation.ToString(),
             ["inBubble"] = rover.UpdateState?.Bubble != null,
             ["nearGround"] = rover.NearGround,

@@ -14,7 +14,36 @@ internal static class ReviewTests
         ("Review 14: a save right after a load keeps settings not taken yet; onWheels round trip, missing reads as null", Save_merge),
         ("Steering modes: A/D steer, crab or spin; other keys untouched", Steer_modes),
         ("Saves: steering mode, aids and joint positions round trip; an old file reads as Steer, all aids, no joints", Save_settings),
+        ("Keys: an upright, powered, controllable rover on its wheels takes them parked, asleep, on rails or just loaded", Keys_every_state),
     ];
+
+    private static void Keys_every_state()
+    {
+        // Parked and put to sleep: the game has it on rails; OnWheels keeps its answer however long.
+        double air = double.NaN;
+        bool w = DriveRules.OnWheels(true, -1, ref air, 500, true, 400, false);
+        Check.True(DriveRules.TakesKeys(true, true, true, true, true, w), "parked on rails (asleep): takes the keys");
+        Check.True(DriveRules.WakeFromRails(true, true, true, false, false), "W on a parked rover takes it off rails");
+        Check.True(DriveRules.WakeFromRails(true, true, false, true, false), "a kept set speed takes it off rails");
+        Check.True(DriveRules.WakeFromRails(true, true, false, false, true), "a test drive takes it off rails (perf: a driven rover stayed on rails)");
+        Check.True(!DriveRules.WakeFromRails(true, true, false, false, false), "nothing asked: it stays parked");
+        Check.True(!DriveRules.WakeFromRails(true, false, true, false, false), "outside a bubble: not taken off rails");
+        // Just loaded: no step yet, saved on its wheels; the wait for a step counts from first sight, not from the start of time.
+        double seen = double.NegativeInfinity;
+        double since = DriveRules.SinceStep(ref seen, 1000);
+        air = double.NaN;
+        w = DriveRules.OnWheels(true, -1, ref air, 10, false, since, false);
+        Check.True(w && since == 0, "just loaded, not stepped yet: still on its wheels");
+        Check.True(DriveRules.TakesKeys(true, true, true, true, true, w), "just loaded: takes the keys");
+        Check.True(DriveRules.SinceStep(ref seen, 1003) == 3, "then counts from first sight");
+        // Driving off rails.
+        Check.True(DriveRules.TakesKeys(true, true, true, true, true, true), "driving: takes the keys");
+        // Refusals, each for its own reason.
+        Check.True(!DriveRules.TakesKeys(true, true, true, false, true, true), "not controllable (no signal or no powered core): refuses");
+        Check.True(!DriveRules.TakesKeys(true, true, true, true, false, true), "switched off or out of power: refuses");
+        Check.True(!DriveRules.TakesKeys(true, true, true, true, true, false), "off its wheels: refuses");
+        Check.True(!DriveRules.TakesKeys(false, true, true, true, true, true), "not the controlled vehicle: refuses");
+    }
 
     private static void On_wheels()
     {

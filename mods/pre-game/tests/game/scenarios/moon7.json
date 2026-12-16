@@ -105,6 +105,29 @@
    "timeoutMs": 60000
   },
   {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_Scout",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Scout",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
    "call": "rover.course",
    "params": {
     "id": "M7_Scout",
@@ -124,6 +147,12 @@
   },
   {
    "log": "Scout on Luna before the drive: tilt ${M7_ScoutP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_ScoutP.maxTilt",
+    "max": 30
+   }
   },
   {
    "call": "rover.state",
@@ -264,6 +293,29 @@
    "timeoutMs": 60000
   },
   {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_Surveyor",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.16,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Surveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
    "call": "rover.course",
    "params": {
     "id": "M7_Surveyor",
@@ -283,6 +335,12 @@
   },
   {
    "log": "Surveyor on Luna before the drive: tilt ${M7_SurveyorP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_SurveyorP.maxTilt",
+    "max": 30
+   }
   },
   {
    "call": "rover.state",
@@ -423,6 +481,29 @@
    "timeoutMs": 60000
   },
   {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_Hauler",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.169999999999998,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Hauler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
    "call": "rover.course",
    "params": {
     "id": "M7_Hauler",
@@ -442,6 +523,12 @@
   },
   {
    "log": "Hauler on Luna before the drive: tilt ${M7_HaulerP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_HaulerP.maxTilt",
+    "max": 30
+   }
   },
   {
    "call": "rover.state",
@@ -582,6 +669,29 @@
    "timeoutMs": 60000
   },
   {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_MoonBuggy",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.18,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_MoonBuggy",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
    "call": "rover.course",
    "params": {
     "id": "M7_MoonBuggy",
@@ -601,6 +711,12 @@
   },
   {
    "log": "Moon Buggy on Luna before the drive: tilt ${M7_MoonBuggyP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_MoonBuggyP.maxTilt",
+    "max": 30
+   }
   },
   {
    "call": "rover.state",
@@ -741,6 +857,29 @@
    "timeoutMs": 60000
   },
   {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_DuneRunner",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.189999999999998,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_DuneRunner",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
    "call": "rover.course",
    "params": {
     "id": "M7_DuneRunner",
@@ -760,6 +899,12 @@
   },
   {
    "log": "Dune Runner on Luna before the drive: tilt ${M7_DuneRunnerP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_DuneRunnerP.maxTilt",
+    "max": 30
+   }
   },
   {
    "call": "rover.state",
@@ -900,6 +1045,29 @@
    "timeoutMs": 60000
   },
   {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_TankCrawler",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.2,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_TankCrawler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
    "call": "rover.course",
    "params": {
     "id": "M7_TankCrawler",
@@ -919,6 +1087,12 @@
   },
   {
    "log": "Tank Crawler on Luna before the drive: tilt ${M7_TankCrawlerP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_TankCrawlerP.maxTilt",
+    "max": 30
+   }
   },
   {
    "call": "rover.state",
@@ -1059,6 +1233,29 @@
    "timeoutMs": 60000
   },
   {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_Plank",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.209999999999997,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Plank",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
    "call": "rover.course",
    "params": {
     "id": "M7_Plank",
@@ -1078,6 +1275,12 @@
   },
   {
    "log": "Plank on Luna before the drive: tilt ${M7_PlankP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_PlankP.maxTilt",
+    "max": 30
+   }
   },
   {
    "call": "rover.state",

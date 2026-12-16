@@ -529,12 +529,24 @@
    }
   },
   {
+   "expect": {
+    "path": "b1.rovers.0.steps",
+    "min": 100
+   }
+  },
+  {
    "log": "rover 1 (${b1.rovers.1.vehicle}): step ${b1.rovers.1.stepMicrosMean} us mean, ${b1.rovers.1.stepMicrosMax} max, solve ${b1.rovers.1.solveMicrosMean} us, ground ${b1.rovers.1.groundMicrosMean}, obstacles ${b1.rovers.1.obstacleMicrosMean}, steps ${b1.rovers.1.steps}, faults ${b1.rovers.1.faults}"
   },
   {
    "expect": {
     "path": "b1.rovers.1.faults",
     "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "b1.rovers.1.steps",
+    "min": 100
    }
   },
   {
@@ -547,6 +559,12 @@
    }
   },
   {
+   "expect": {
+    "path": "b1.rovers.2.steps",
+    "min": 100
+   }
+  },
+  {
    "log": "rover 3 (${b1.rovers.3.vehicle}): step ${b1.rovers.3.stepMicrosMean} us mean, ${b1.rovers.3.stepMicrosMax} max, solve ${b1.rovers.3.solveMicrosMean} us, ground ${b1.rovers.3.groundMicrosMean}, obstacles ${b1.rovers.3.obstacleMicrosMean}, steps ${b1.rovers.3.steps}, faults ${b1.rovers.3.faults}"
   },
   {
@@ -556,12 +574,24 @@
    }
   },
   {
+   "expect": {
+    "path": "b1.rovers.3.steps",
+    "min": 100
+   }
+  },
+  {
    "log": "rover 4 (${b1.rovers.4.vehicle}): step ${b1.rovers.4.stepMicrosMean} us mean, ${b1.rovers.4.stepMicrosMax} max, solve ${b1.rovers.4.solveMicrosMean} us, ground ${b1.rovers.4.groundMicrosMean}, obstacles ${b1.rovers.4.obstacleMicrosMean}, steps ${b1.rovers.4.steps}, faults ${b1.rovers.4.faults}"
   },
   {
    "expect": {
     "path": "b1.rovers.4.faults",
     "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "b1.rovers.4.steps",
+    "min": 100
    }
   },
   {
