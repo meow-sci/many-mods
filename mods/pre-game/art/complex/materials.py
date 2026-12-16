@@ -398,13 +398,22 @@ def net_uv(k):
 MAPPED = 'cell'           # bmesh face int layer: 1 where a face got its UVs from a cell (or brought its own)
 
 
-def cell_faces(bm, faces, name, **kw):
-    """Put bmesh faces on cell `name` (keywords as map_faces); marks them so kit.finish keeps their UVs."""
-    faces = [f for f in faces if f.is_valid]
-    if not faces:
-        return
+def ensure_layers(bm):
+    """The UV layer and the MAPPED face layer (made before any face is remembered: a new layer makes references stale)."""
     uv = bm.loops.layers.uv.verify()
     mark = bm.faces.layers.int.get(MAPPED) or bm.faces.layers.int.new(MAPPED)
+    return uv, mark
+
+
+def cell_faces(bm, faces, name, **kw):
+    """Put bmesh faces on cell `name` (keywords as map_faces); marks them so kit.finish keeps their UVs."""
+    bm.faces.index_update()
+    idx = [f.index for f in faces if f.is_valid]
+    if not idx:
+        return
+    uv, mark = ensure_layers(bm)                      # adding a layer makes earlier face references stale
+    bm.faces.ensure_lookup_table()
+    faces = [bm.faces[i] for i in idx]
     kw.setdefault('seed', len(bm.faces))
     uvs = map_faces([[tuple(v.co) for v in f.verts] for f in faces], name, **kw)
     for f, fuv in zip(faces, uvs):
@@ -421,6 +430,7 @@ class cell:
         self.s, self.name, self.kw = shape, name, kw
 
     def __enter__(self):
+        ensure_layers(self.s.bm)
         self.before = set(self.s.bm.faces)
         return self.s
 

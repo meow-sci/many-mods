@@ -55,13 +55,15 @@ class surface:
         self.s, self.index = shape, library.NAMES.index(name) + 1
 
     def __enter__(self):
-        self.before = set(self.s.bm.faces)
+        bm = self.s.bm
+        self.lay = bm.faces.layers.int.get(LAYER) or bm.faces.layers.int.new(LAYER)   # before remembering faces
+        self.before = set(bm.faces)
         return self.s
 
     def __exit__(self, *exc):
         if exc[0] is None:
             bm = self.s.bm
-            lay = bm.faces.layers.int.get(LAYER) or bm.faces.layers.int.new(LAYER)
+            lay = bm.faces.layers.int.get(LAYER)
             for f in bm.faces:
                 if f not in self.before:
                     f[lay] = self.index
