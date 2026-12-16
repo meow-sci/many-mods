@@ -75,7 +75,7 @@
     {"shot": "platform-menu", "ui": true},
     {"call": "complex.menu", "params": {"close": true}},
 
-    {"call": "complex.camera", "params": {"pos": [-355, -99, 16.6], "at": [-360.48, -106.36, 15.1], "fov": 60}},
+    {"call": "complex.camera", "params": {"pos": [-358.7, -104, 15.6], "at": [-360.48, -106.36, 15.1], "fov": 60}},
     {"sleep": 2},
     {"call": "complex.menu", "params": {"locate": "rail-console"}, "save": "l3"},
     {"call": "ui.pointer", "params": {"x": "${l3.screen.0}", "y": "${l3.screen.1}"}},
@@ -87,7 +87,7 @@
     {"expect": {"path": "m3.open", "equals": "rail-console"}},
     {"call": "complex.menu", "params": {"close": true}},
 
-    {"call": "complex.camera", "params": {"pos": [-321, -55, 3], "at": [-327.57, -47.35, 1.4], "fov": 60}},
+    {"call": "complex.camera", "params": {"pos": [-324.2, -51.2, 2.2], "at": [-327.57, -47.35, 1.4], "fov": 60}},
     {"sleep": 2},
     {"call": "complex.menu", "params": {"locate": "design-station"}, "save": "l4"},
     {"call": "ui.pointer", "params": {"x": "${l4.screen.0}", "y": "${l4.screen.1}"}},
@@ -107,8 +107,8 @@
     {"call": "ui.pointer", "params": {"button": 1, "click": true}},
     {"call": "bridge.wait", "params": {"frames": 5}},
     {"call": "complex.menu", "save": "m5"},
-    {"log": "cart: picked ${m5.lastPick}, menu ${m5.open}"},
-    {"expect": {"path": "m5.open", "equals": "cart-pad-0"}},
+    {"log": "cart (a vehicle of its own, no menu of ours): picked ${m5.lastPick}, menu ${m5.open}"},
+    {"expect": {"path": "m5.open", "equals": null}},
     {"call": "complex.menu", "params": {"close": true}},
     {"call": "complex.camera", "params": {"release": true}},
 

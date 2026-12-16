@@ -12,6 +12,9 @@
       "build": ["python", "mods/pre-game/tests/game/mods/complex-testmod/make_hut.py"] },
     { "id": "complex-testmod-broken", "stage": "tests/game/mods/complex-testmod-broken",
       "build": ["python", "-c", "pass"] },
+    // A system of Sun and Mars only (settings.toml system.lastSystemId = "PreGameTest_NoEarth" starts it).
+    { "id": "complex-noearth", "stage": "tests/game/mods/complex-noearth",
+      "build": ["python", "-c", "pass"] },
     // An asset-only rover wheel made from docs/rovers/making-parts.md alone (the sample-wheel scenario), never shipped.
     { "id": "pre-game-sample-wheel", "stage": "tests/game/mods/pre-game-sample-wheel" }
   ],

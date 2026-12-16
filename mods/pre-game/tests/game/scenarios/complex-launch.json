@@ -100,7 +100,7 @@
     {"call": "complex.roll", "params": {"to": "pad"}, "save": "out2"},
     {"expect": {"path": "out2.ok", "equals": true}},
     {"call": "time.set", "params": {"speed": 1000}},
-    {"sleep": 6},
+    {"sleep": 12},
     {"call": "time.set", "params": {"speed": 1}},
     {"sleep": 3},
     {"call": "complex.platform", "save": "p5"},

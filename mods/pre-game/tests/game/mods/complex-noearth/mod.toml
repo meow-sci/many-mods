@@ -1,0 +1,5 @@
+name = "complex-noearth"
+description = "Test fixture for pre-game: a solar system without Earth, where the launch complex must stay away quietly"
+version = "0.0.1"
+author = "meow sci"
+assets = [ "NoEarthSystem.xml" ]

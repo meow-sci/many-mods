@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Assets>
+    <System Id="PreGameTest_NoEarth">
+        <DisplayName Value="Test: Sun and Mars" />
+        <GalacticPlane>
+            <RightAscension Degrees="192.86" />
+            <Declination Degrees="27.13" />
+        </GalacticPlane>
+        <Bodies>
+            <Body Ref="Sol" />
+            <Body Ref="Mars" HomeBody="true" />
+        </Bodies>
+        <Vehicles />
+    </System>
+</Assets>
