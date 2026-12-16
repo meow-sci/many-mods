@@ -20,6 +20,7 @@ internal static class ObstacleDriveTests
         ("Seams_between_floor_boxes", Seams_between_floor_boxes),
         ("Ramp_kerb_and_stair", Ramp_kerb_and_stair),
         ("Loose_boulder_is_pushed_away", Loose_boulder_is_pushed_away),
+        ("Loose_box_hit_off_centre_is_handed_back_as_it_was", Loose_box_hit_off_centre_is_handed_back_as_it_was),
     ];
 
     private static DriveCommand Drive(float throttle = 0, float brake = 0, float speedLimit = 0, float steer = 0) =>
@@ -314,6 +315,41 @@ internal static class ObstacleDriveTests
             Check.Near($"{name}, {obstacle}: risen by (m)", up, height, 0.25f * height);
             Check.Below($"{name}, {obstacle}: back down, height (m)", MathF.Abs(run.Position.X - rest), 0.05f);
         }
+    }
+
+    /// <summary>
+    /// A spinning 5 kg box hit on its corner: inside the step it moves and turns with the wheel's push, and comes back
+    /// to the host exactly as it was handed over, with the push only in the returned impulse and moment.
+    /// </summary>
+    private static void Loose_box_hit_off_centre_is_handed_back_as_it_was()
+    {
+        var rig = TestRovers.MoonBuggy();
+        float side = rig.Wheels[0].Hub.Y;
+        var run = new TestRun(new RoverSolver(rig, Soils.Luna), Ground.Flat, gravity: MoonG);
+        var box = Box(1, new Vector3(0.1f, side + 0.25f, 3), new Vector3(0.1f, 0.3f, 0.2f), Quaternion.CreateFromAxisAngle(Vector3.UnitX, 0.3f));
+        box.InverseMass = 1 / 5f;
+        box.InverseInertia = Matrix4x4.CreateScale(1 / 0.2f);
+        box.AngularVelocity = new Vector3(0.5f, 0, 0);
+        run.AddShape(box);
+        run.Settle(0.01f);
+        for (int s = 0; s < 60; s++) run.Step(Drive(brake: 1));
+        run.Velocity = new Vector3(0, 0, 2);
+        float moment = 0;
+        bool same = true;
+        for (int s = 0; s < 90; s++)
+        {
+            run.Prepare();
+            ConvexShape given = run.Obstacles[0];
+            run.StepSolverOnly(default);
+            ConvexShape back = run.Obstacles[0];
+            same &= back.Position == given.Position && back.Velocity == given.Velocity && back.Orientation == given.Orientation &&
+                    back.AngularVelocity == given.AngularVelocity;
+            moment = MathF.Max(moment, run.Obstacles.AngularImpulseOn(0).Length());
+        }
+        Console.WriteLine($"     largest moment on the box in a step {moment:F2} N m s");
+        Check.True(run.AllFinite && run.Failures == 0, "finite");
+        Check.True(same, "the box is handed back as it was given");
+        Check.Above("moment on the box (N m s)", moment, 0.01f);
     }
 
     /// <summary>A 5 kg boulder hit at 2 m/s by the 700 kg Moon Buggy: it flies off, the rover barely slows.</summary>

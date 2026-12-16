@@ -64,6 +64,8 @@ public sealed class RoverSolver
     // Obstacles as the adapter gave them; loose ones are moved inside the step and put back.
     private readonly Vector3[] _obstaclePosition = new Vector3[ObstacleSet.MaxObstacles];
     private readonly Vector3[] _obstacleVelocity = new Vector3[ObstacleSet.MaxObstacles];
+    private readonly Vector3[] _obstacleSpin = new Vector3[ObstacleSet.MaxObstacles];
+    private readonly Quaternion[] _obstacleOrientation = new Quaternion[ObstacleSet.MaxObstacles];
     private int _obstacleCount;   // how many of them the step has read so far
     private bool _saving;         // the step's state has been saved, so a failure can put it back
 
@@ -177,8 +179,7 @@ public sealed class RoverSolver
             {
                 obstacles.ImpulseOn(o) = default;
                 obstacles.AngularImpulseOn(o) = default;
-                obstacles[o].Position = _obstaclePosition[o];
-                obstacles[o].Velocity = _obstacleVelocity[o];
+                PutBack(obstacles, o);
             }
             LastFailure = StepFailure.Threw;
             if (_saving) Restore(input, report);
@@ -200,6 +201,8 @@ public sealed class RoverSolver
             obstacles.AngularImpulseOn(o) = default;
             _obstaclePosition[o] = obstacles[o].Position;
             _obstacleVelocity[o] = obstacles[o].Velocity;
+            _obstacleSpin[o] = obstacles[o].AngularVelocity;
+            _obstacleOrientation[o] = obstacles[o].Orientation;
             _obstacleCount = o + 1;
         }
         if (!Usable(input))
@@ -222,7 +225,7 @@ public sealed class RoverSolver
         _kin.Update(_masses, _state.Q, _state.Steer, orientation, origin);
         _kin.ComputeVelocities(y);
         BroadPhase(obstacles, dt);
-        int substeps = ForcedSubsteps > 0 ? ForcedSubsteps : CountSubsteps(ground, dt);
+        int substeps = ForcedSubsteps > 0 ? ForcedSubsteps : CountSubsteps(ground, obstacles, dt);
         float hBase = dt / substeps;
 
         _kin.BuildMass(m, _n);
@@ -308,11 +311,7 @@ public sealed class RoverSolver
         }
         HandOver(input, orientation, origin, y, out Vector3 poseVelocity, out Vector3 poseRate);
 
-        for (int o = 0; o < obstacleCount; o++)
-        {
-            obstacles[o].Position = _obstaclePosition[o];
-            obstacles[o].Velocity = _obstacleVelocity[o];
-        }
+        for (int o = 0; o < obstacleCount; o++) PutBack(obstacles, o);
 
         if (!AllFinite(y) || !Finite(poseVelocity) || !Finite(poseRate) || !Plausible(input, y, startEnergy))
         {
@@ -708,7 +707,7 @@ public sealed class RoverSolver
             var spec = coords[c];
             float q = _state.Q[c], qd = (float)_y[u];
             int row = SingleRow(u);
-            float force = -spec.Spring * (q - spec.FreeAngle);
+            float force = -spec.Spring * (q - spec.FreeAngle - _drive.RideOffset[c]);
             float stiffness = spec.Spring;
             float damping = qd > 0 ? spec.BumpDamping : spec.ReboundDamping;
 
@@ -1001,7 +1000,12 @@ public sealed class RoverSolver
                 Vector3 impulse = -force * h;
                 obstacles.ImpulseOn(rc.Obstacle) += impulse;
                 obstacles.AngularImpulseOn(rc.Obstacle) += Vector3.Cross(rc.Point - shape.Position, impulse);
-                if (shape.InverseMass > 0) shape.Velocity += impulse * shape.InverseMass;
+                if (shape.InverseMass > 0)
+                {
+                    // A loose shape turns as well as moves, so a later substep meets it where it has gone.
+                    shape.Velocity += impulse * shape.InverseMass;
+                    shape.AngularVelocity += Vector3.Transform(Vector3.Cross(rc.Point - shape.Position, impulse), shape.InverseInertia);
+                }
                 if (last && normal > strongest)
                 {
                     strongest = normal;
@@ -1039,7 +1043,19 @@ public sealed class RoverSolver
         {
             ref ConvexShape shape = ref obstacles[o];
             shape.Position += shape.Velocity * h;
+            if (shape.InverseMass > 0 && shape.AngularVelocity != Vector3.Zero)
+                shape.Orientation = HostPose.Turn(shape.Orientation, shape.AngularVelocity, h);
         }
+    }
+
+    /// <summary>Puts an obstacle the step moved back where the host has it: the host moves it by the returned impulse.</summary>
+    private void PutBack(ObstacleSet obstacles, int o)
+    {
+        ref ConvexShape shape = ref obstacles[o];
+        shape.Position = _obstaclePosition[o];
+        shape.Velocity = _obstacleVelocity[o];
+        shape.AngularVelocity = _obstacleSpin[o];
+        shape.Orientation = _obstacleOrientation[o];
     }
 
     // ---- Drivetrain ----
@@ -1212,8 +1228,9 @@ public sealed class RoverSolver
             for (int o = 0; o < obstacles.Count && count < ObstacleSet.MaxObstacles; o++)
             {
                 ref ConvexShape shape = ref obstacles[o];
-                float shapeTravel = shape.Velocity.Length() * dt;
-                float size = BoundingRadius(obstacles, in shape) + shapeTravel;
+                float bound = BoundingRadius(obstacles, in shape);
+                float shapeTravel = (shape.Velocity.Length() + shape.AngularVelocity.Length() * bound) * dt;
+                float size = bound + shapeTravel;
                 float distance = reach + size;
                 if (Vector3.DistanceSquared(hub, shape.Position) > distance * distance) continue;
                 // One exact distance per step spares the per-substep search for shapes the tread cannot reach in it.
@@ -1252,7 +1269,7 @@ public sealed class RoverSolver
     /// N = clamp(ceil(v_max dt / (0.12 R_min)), 4, 12), v_max the fastest hub or tread; 2 when every wheel is clear of
     /// the ground and of every shape for the whole step.
     /// </summary>
-    private int CountSubsteps(GroundPatch ground, float dt)
+    private int CountSubsteps(GroundPatch ground, ObstacleSet obstacles, float dt)
     {
         float fastest = 0, smallest = float.MaxValue;
         bool clear = true;
@@ -1262,7 +1279,14 @@ public sealed class RoverSolver
             int body = _kin.WheelBody(i);
             float speed = _kin.BodyVelocity[body].Length();
             float tread = MathF.Abs(_state.Spin[i]) * spec.Radius;
-            fastest = MathF.Max(fastest, speed + tread);
+            // A shape coming at the wheel closes the gap as fast as the wheel itself.
+            float shapeSpeed = 0;
+            for (int k = 0; k < _candidateCount[i]; k++)
+            {
+                ref ConvexShape shape = ref obstacles[_candidates[i * ObstacleSet.MaxObstacles + k]];
+                shapeSpeed = MathF.Max(shapeSpeed, shape.Velocity.Length() + shape.AngularVelocity.Length() * BoundingRadius(obstacles, in shape));
+            }
+            fastest = MathF.Max(fastest, speed + tread + shapeSpeed);
             smallest = MathF.Min(smallest, spec.Radius);
             if (_candidateCount[i] > 0 || _treadTouching[i] || NearGround(ground, _kin.Hub[i], spec, speed * dt)) clear = false;
         }
@@ -1344,7 +1368,8 @@ public sealed class RoverSolver
             if (_rig.CoordUnknown[c] < 0) continue;
             var spec = coords[c];
             float q = _state.Q[c];
-            sum += 0.5 * spec.Spring * (q - spec.FreeAngle) * (q - spec.FreeAngle);
+            float stretch = q - spec.FreeAngle - _drive.RideOffset[c];
+            sum += 0.5 * spec.Spring * stretch * stretch;
             float zone = StopZone * (spec.Max - spec.Min);
             if (!(zone > 0)) continue;
             float into = MathF.Max(q - (spec.Max - zone), spec.Min + zone - q);
