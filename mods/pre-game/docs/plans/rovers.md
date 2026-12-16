@@ -387,6 +387,21 @@ data, no code) and it just works with pre-game installed. Runs first in batch B;
 - [ ] Contract note: when the game gets wheels of its own, these elements go, with a page on moving over (contracts.md). Touchpoint row.
 - [ ] Commit `feat(pre-game): wheels, motors and suspensions are described in part XML, so anyone can add their own`.
 
+### Task 9c: Soft wheels flatten
+
+Asked by Alex, 2026-12-16, on the condition that it is not expensive. After Task 9b.
+
+- [ ] Use the game's own part dents: `MeshIndirect.vert` and the shadow shaders apply `DentField.glsl` per instance (centre, radius,
+  direction, depth in sub-part space, at most `FxDeformation.MaxDents`, off with the game's deformation setting). Per soft wheel one dent
+  at the deepest contact of the snapshot, toward the hub, depth the tread's give, centre turned back by the wheel's spin. Radius from the
+  contact length, at least 1.6 x depth (the field folds over where its slope passes 1). Never saved, never added to the craft's real
+  dents, which keep their places.
+- [ ] Only wheels whose give is visible (over 5 mm), only on screen, nothing while parked and unchanged. `PartTreeRenderData` caches the
+  gathered dents: find out what refreshing it every frame costs.
+- [ ] Frame time with five rovers driving, with and without: over 0.1 ms, or changed shaders needed, and it is left out, with the
+  numbers in integration.md.
+- [ ] Commit `feat(pre-game): soft wheels flatten where they meet the ground`.
+
 ### Task 10: Window, ready-made rovers, saves
 
 **Files:** Create `rovers/game/Ui/*`, `rovers/game/Saving/*`, `assets/Vehicles/*`, scenarios `window.json`, `editor.json`, `save.json`.
