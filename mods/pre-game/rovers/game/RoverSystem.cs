@@ -45,6 +45,9 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
     /// <summary>Puts the drive HUD back in its default place (the Mods menu).</summary>
     public static void ResetHudPlace() => RoverHud.ResetPlace();
 
+    /// <summary>Shows or hides the rover window (the Mods menu).</summary>
+    public static void ToggleWindow() => RoverWindow.Toggle();
+
     /// <summary>Every rover's set speed to zero (the Mods menu).</summary>
     public static void StopAllRovers() => RoverControl.StopAll();
 

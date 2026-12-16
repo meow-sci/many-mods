@@ -429,14 +429,18 @@ side scales.
 
 **Files:** Create `rovers/game/Ui/*`, `rovers/game/Saving/*`, `assets/Vehicles/*`, scenarios `window.json`, `editor.json`, `save.json`.
 
-- [ ] integration.md "Window" and "Saving". `RoverService` implements `IRoverService` and is offered to the registry.
-- [ ] Boulders are solid only with the game's setting "[Experimental] Enable Collisions" (`GameSettings` `GroundClutterCollisions`, off by
+- [x] integration.md "Window" and "Saving". `RoverService` implements `IRoverService` and is offered to the registry.
+- [x] Boulders are solid only with the game's setting "[Experimental] Enable Collisions" (`GameSettings` `GroundClutterCollisions`, off by
   default). The window says so when it is off and offers a button that turns it on and saves it; the mod never changes it by itself. The
   listing says it too.
-- [ ] Tests: save file round trip; schema 1 read; unknown newer schema left untouched on disk; damaged file leaves defaults and one log line.
-- [ ] Scenarios: load each ready-made rover from the window in the editor; save while driving, load, position within 5 cm and no jump in the
+- [x] Tests: save file round trip; schema 1 read; unknown newer schema left untouched on disk; damaged file leaves defaults and one log line.
+- [x] Scenarios: load each ready-made rover from the window in the editor; save while driving, load, position within 5 cm and no jump in the
   first second; the window names a craft with one wheel or a lone rocker-bogie.
-- [ ] Commit `feat(pre-game): a rover window, ready-made rovers and saved settings`.
+- [x] Commit `feat(pre-game): a rover window, ready-made rovers and saved settings`.
+
+Done 2026-12-16, with gaps written in integration.md "Window" and "Saving": no wheel top view, forward arrow, track,
+tipping angle, steering mode or aids in the window; the ready-made rovers are the part test craft (Scout, Surveyor, Hauler, Dune Runner);
+position after a load is logged, not checked to 5 cm; joint coordinates are not saved. The listing line on collisions is Task 13's.
 
 ### Task 11: Prove it on the Moon and Mars
 

@@ -227,9 +227,16 @@ interface. It reads the snapshot and the set speed only, and costs nothing when 
 
 # Window
 
-Console style (`shared/ConsoleUi`), signature `MSC-PGR`, Mods menu "pre-game: Rovers". Sections: Drive (power switch, speed,
-limit, steering mode, aids), Wheels (a small top view: load, slip, sinkage, motor state per wheel), Power (draw, charge, range at this
-rate), Setup in the editor (core and its forward arrow drawn over the craft, wheels found, missing partners, track, tipping angle, ready-made rovers). Terse texts.
+Console style (`shared/ConsoleUi`), signature `MSC-PGR`, Mods menu "Pre-game: Rovers" (`Ui/RoverWindow.cs`, drawn by the
+`OnDrawUiViewports` postfix). In flight, for the controlled rover: Drive (power, set speed, speed, top, distance driven, limit),
+Motor settings (maximum and speed change for all its motors, back to the parts' own), Wheels (load, slip, sinkage, torque per wheel,
+as text), Power (draw, charge, no charge reaching the motors, the solver having given up). In the editor: Setup (wheels found, in the
+rig and driven, cores, batteries, motors, suspensions; no core, no battery, one wheel, no motor, a lone rocker-bogie and the rig
+builder's warnings), motor settings for all motors of the craft, and the ready-made rovers (`Vehicles/` of the mod, loaded with
+`UncompressedVehicleSave.FromDirectory` in place of the craft). Always: whether boulders are solid (the game's [Experimental] Enable
+Collisions) and, when off, a button that turns it on and saves the settings; the mod never changes it by itself. `rover.window`
+drives all of it from the harness. Not built yet: a top view of the wheels, the core's forward arrow over the craft, track and
+tipping angle, steering mode and aids, range at this rate.
 
 # Motor settings
 
@@ -257,9 +264,11 @@ of a rover. The settings in part and rover windows come with the window (Task 10
 
 # Saving
 
-`pre-game.json` beside the save, `{"schema": 1, "rovers": {"vehicles": [...]}}`, by vehicle id: power, steering mode, limits, aids, ride
-height, distance, joint coordinates and steering angles. Written and read as The Dish does it. A newer schema is kept untouched
-and not used.
+`pre-game.json` beside the save, `{"schema": 1, "rovers": {"vehicles": [...]}}`, by vehicle id: power, limit, set speed, ride
+height and distance (`Saving/RoverSaveFile.cs`, `RoverSaves.cs`). Written after `UncompressedSave.Write` succeeded, read in a prefix
+on `UncompressedSave.ApplyLoaded`, and handed to each rover by vehicle id when it next shows up. A newer schema is kept untouched and
+not used; a damaged file leaves defaults and one log line. Motor settings travel in the part saves instead ("Motor settings").
+Not saved yet: steering mode, aids, joint coordinates and steering angles (the solver starts them fresh after a load).
 
 # Failure
 

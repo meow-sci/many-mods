@@ -58,6 +58,7 @@ internal static class RoverPatches
             Patch(harmony, prepareWorker, nameof(KeyHooks.BeforePrepareWorker), typeof(KeyHooks), prefix: true);
             Patch(harmony, prepareImGuiLooks, nameof(PoseFrame), typeof(RoverPatches), prefix: false);
             Patch(harmony, drawUi, nameof(RoverHud.Draw), typeof(RoverHud), prefix: false);
+            Patch(harmony, drawUi, nameof(RoverWindow.DrawSafe), typeof(RoverWindow), prefix: false);
             _control = new RoverControl(clock, log);
             _control.Start();
         }

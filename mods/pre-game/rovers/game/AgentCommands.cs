@@ -327,6 +327,32 @@ internal static partial class AgentCommands
         return new JsonObject { ["topSpeed"] = Round(rover.TopSpeed, 3), ["speedChange"] = Round(rover.SpeedChange, 3), ["setSpeed"] = Round(rover.Keys.SetSpeed, 3) }.ToJsonString();
     }
 
+    [AgentCommand("rover.window",
+        Summary = "The rover window: show or hide it, load a ready-made rover into the open editor, put motor settings on the editor's craft; "
+            + "returns whether it is open, the ready-made rovers, the editor craft's setup lines, the boulder collision setting and the last message.",
+        Params = ["open:bool - show or hide", "load:string - a ready-made rover to load in the editor", "maxSpeed:number - editor: on all motors, m/s",
+            "speedChange:number - editor: on all motors, m/s per second"])]
+    internal static string WindowCommand(string parameters)
+    {
+        using JsonDocument p = Parse(parameters);
+        JsonElement root = p.RootElement;
+        if (root.TryGetProperty("open", out JsonElement o)) RoverWindow.Visible = o.ValueKind == JsonValueKind.True;
+        if (root.TryGetProperty("load", out JsonElement l) && l.GetString() is { } name) RoverWindow.LoadReadyMade(name);
+        if (root.TryGetProperty("maxSpeed", out JsonElement m) && Program.Editor?.EditingSpace.Parts is { } tree)
+            RoverWindow.SetEditorMotors(tree, m.GetSingle(), root.TryGetProperty("speedChange", out JsonElement c) ? c.GetSingle() : float.NaN);
+        var setup = new JsonArray();
+        int wheels = 0, driven = 0;
+        if (Program.EditorFlag) foreach (string line in RoverWindow.EditorSetup(out wheels, out driven)) setup.Add(line);
+        var ready = new JsonArray();
+        foreach (string n in RoverWindow.ReadyMade()) ready.Add(n);
+        return new JsonObject
+        {
+            ["open"] = RoverWindow.Visible, ["readyMade"] = ready, ["setup"] = setup, ["wheels"] = wheels, ["driven"] = driven,
+            ["collisions"] = GameSettings.Current.Simulation.GroundClutterCollisions, ["message"] = RoverWindow.Message,
+            ["saves"] = RoverSaves.Status,
+        }.ToJsonString();
+    }
+
     [AgentCommand("rover.clear", Summary = "Removes every rover except the given ids (no explosion), so a scenario starts with only its own rovers. Returns the ids removed.",
         Params = ["keep:array - vehicle ids to keep"])]
     internal static IEnumerator<object?> Clear(string parameters)

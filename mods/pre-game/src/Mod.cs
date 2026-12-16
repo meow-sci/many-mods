@@ -19,7 +19,7 @@ public sealed class Mod
 
     private Harmony? _harmony;
     private readonly IModMenuService _menu;
-    private IDisposable? _menuItem, _stopItem;
+    private IDisposable? _menuItem, _stopItem, _windowItem;
 
     public Mod(IModMenuService menu) => _menu = menu;
 
@@ -74,6 +74,8 @@ public sealed class Mod
             catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
             try { _stopItem = _menu.AddModMenuItem("Pre-game: stop all rovers", RoverSystem.StopAllRovers); }
             catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
+            try { _windowItem = _menu.AddModMenuItem("Pre-game: Rovers", RoverSystem.ToggleWindow); }
+            catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
         }
         catch (Exception ex)
         {
@@ -86,9 +88,9 @@ public sealed class Mod
     public void Unload()
     {
         AgentCommands.Reset();
-        try { _menuItem?.Dispose(); _stopItem?.Dispose(); }
+        try { _menuItem?.Dispose(); _stopItem?.Dispose(); _windowItem?.Dispose(); }
         catch (Exception ex) { Log($"Mods menu cleanup: {ex.Message}"); }
-        _menuItem = _stopItem = null;
+        _menuItem = _stopItem = _windowItem = null;
         try { Host?.StopAll(); }
         catch (Exception ex) { Log($"stop: {ex}"); }
         if (_harmony != null)

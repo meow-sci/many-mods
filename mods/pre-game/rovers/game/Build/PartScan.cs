@@ -44,9 +44,11 @@ internal static class PartScan
     }
 
     /// <summary>The vehicle's parts and its rover parts, or null when it has no wheel from the list.</summary>
-    public static RoverLayout? Scan(Vehicle vehicle, RoverPartList list)
+    public static RoverLayout? Scan(Vehicle vehicle, RoverPartList list) => Scan(vehicle.Parts.Parts, list);
+
+    /// <summary>The same for any part tree (the editor's craft).</summary>
+    public static RoverLayout? Scan(ReadOnlySpan<Part> tree, RoverPartList list)
     {
-        ReadOnlySpan<Part> tree = vehicle.Parts.Parts;
         bool anyWheel = false;
         foreach (Part part in tree)
             if (list.FamilyOf(part.Template.Id) == RoverPartList.Family.Wheel)
