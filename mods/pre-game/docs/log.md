@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: new rovers/features.md: the defined feature set, kept with every wish of the owner.
 * 2026-12-16: contracts.md "The part data line" and AGENTS.md article 10: parts are data in part XML, open to asset-only mods by others.
 * 2026-12-16: rovers/physics.md Drivetrain: set speed (speed law toward each wheel's spin in the turn, `SetSpeed` ramp and top) and its checks; testing.md: `setSpeed` in course files.
 * 2026-12-16: rovers/physics.md Obstacles: overlapping cores take a converged EPA on a grown inner cylinder, sharpened by a lifted closest-point search, with a 20 um band and a kept way out against chatter; Checks: rocks near first overlap, cost near first overlap, warm start skips only thin plates, benchmark without target.

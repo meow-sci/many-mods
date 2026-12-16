@@ -18,6 +18,7 @@ description: Entry point to what is known about the pre-game mod, its systems an
 
 ## Rovers in depth
 
+* [Feature set](rovers/features.md) - everything rovers must do, as the owner asked for it, with its state and its proof. Read it first.
 * [Physics](rovers/physics.md) - the design of the wheel, soil, obstacle, suspension and drive simulation, with its equations.
 * [Game integration](rovers/integration.md) - hooks, threads, terrain and boulder access, parking, time compression, power and keys.
 * [Parts](rovers/parts.md) - the part catalogue: axes, pivots, sizes, masses, names.

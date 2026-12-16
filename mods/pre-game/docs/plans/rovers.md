@@ -44,6 +44,7 @@ a spec page disagree, the page wins.
 - Game runs: own harness in this worktree, `dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game`,
   whole scenarios or shot lists, never one command per check. Only one task uses the game at a time (the code track owns it; the art
   track asks for pictures through a shot list in its last tasks). Stop only a game you started.
+- `docs/rovers/features.md` is the defined feature set: each task updates the state of its rows, the final review checks every row.
 - The part data line (contracts.md): no part ids in code, part numbers only in part XML, ours and other people's parts treated alike.
 - Subagents do not start subagents.
 
