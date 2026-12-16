@@ -78,9 +78,11 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 
 Batch C scenarios are written by `python3 tests/game/make-batch-c.py` (pass limits at its top, written before the runs); `functions`, `crew`, `moon7`, `ridge` and `planets` need `--mod pre-game,wing-walker`.
 
-`moon7` keeps whatever clutter setting it finds. With boulder collisions on, the Surveyor meets a boulder after 26 m and
-hung on it in two of three runs (2026-12-16: two wheels touching, 24 degrees of tilt); with them off it passes. Whether it
-rests on its body there or on our wheel contact is not known yet.
+`moon7` keeps whatever clutter setting it finds. With boulder collisions on, the Surveyor meets a boulder after 26 m;
+with them off it passes. It used to hang there on the game's wheel hub colliders, left at their build pose while the
+drawn wheels moved (2026-12-16, fixed: rovers/integration.md, "Looks"). Since then its right-hand wheels climb the rock
+face and it rolls onto its side against the rock in about half the runs (tilt 62 to 92 degrees, 29 m), so `moon7` still
+fails its 50 m for the Surveyor with boulders on; in the others it drives past (50 m).
 
 Measured with `probe` (2026-12-16, build 6067, profile low; terrain tessellation on, the game's only terrain detail
 setting; heights and contact ground do not depend on graphics settings):

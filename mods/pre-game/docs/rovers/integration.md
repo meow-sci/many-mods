@@ -215,6 +215,12 @@ swing to the upright's ball joints; `SpringUpper`, `Coil` and `SpringLower` aim 
 `tieOuter`. Everything else on a wheel or motor is carried by the upright. A part's matrix cannot stretch along a tilted axis,
 so coil and tie rod are aimed, not stretched.
 
+The game's colliders go with the sub-parts they sit on: every posed part's `ColliderModule`s (`FullPart.SubtreeModules`)
+get `NeedsColliderUpdate`, as a keyframe animation does, and the game rebuilds the body's compound before its next step
+(`ConstraintSim.UpdateShape`). Left at the build pose (before 2026-12-16), a wheel's hub collider was a rigid stilt wherever
+the suspension lifted the wheel by more than 0.65 of its radius: a Surveyor driving along a boulder stood on two hubs (one
+on the ground, one on the rock, 450 and 360 N measured by its contact constraints) with its wheels in the air, and hung there.
+
 Dust and tracks: dust puffs from slip and speed through the game's particle emitters, at most 8 at a time; tracks from the
 rut field as projected decals. Both can be switched off, and both are last in the plan.
 

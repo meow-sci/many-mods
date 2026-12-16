@@ -31,7 +31,8 @@ status: draft
   `Surface` connector beside their stack one; suspensions, cores, batteries and the mast a `Node` beside their surface
   connector, listed last, all at the same place and facing.
 * Colliders: simple closed shapes on fixed sub-parts only. **Wheels have no collider of their own size**: a small hub
-  cylinder (0.35 R) keeps kittens and wrecks out and lies clear of anything the wheel rolls over. The simulation does the rest.
+  cylinder (0.35 R) keeps kittens and wrecks out; it moves with the drawn wheel ([integration.md](integration.md), "Looks"),
+  so it stays inside the wheel, clear of anything the wheel rolls over. The simulation does the rest.
 * Physics numbers are part XML: one `PreGame*` element in the part's `<Components>` ([making-parts.md](making-parts.md) lists every
   attribute, unit and default), read from every loaded part of every mod. Nothing in one part stops the others: a part missing a
   required attribute, a part id met twice and a part with any number outside its range is skipped and logged with its mod. Ranges: wheel radius 0.02 to 3 m, width 0.01 to 2 m, mass 0.05 to 5 000 kg, crown drop up to half the radius,
