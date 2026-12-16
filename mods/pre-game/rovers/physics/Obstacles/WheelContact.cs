@@ -386,6 +386,21 @@ public static class WheelContact
         out float cover, out Vector3 axis)
     {
         cover = 1;
+        if (pair.Kind == ShapeKind.Sphere)
+        {
+            Sphere(pair, out Vector3 sn, out float score, out float sAlong);
+            axis = sn;
+            float sDepth = tread.Rounding - (score - pair.Rounding);
+            if (sDepth <= 0) return 0;
+            float sideways = Vector3.Dot(pair.Axle, sn);
+            if (MathF.Abs(sideways) >= FlatSine)
+            {
+                hits[0] = new WheelHit { Point = pair.Centre + pair.Rounding * sn, Normal = sn, Depth = sDepth };
+                return 1;
+            }
+            cover = Flat(tread, pair, sn, sideways, sAlong, sDepth, hits);
+            return 2;
+        }
         GjkResult g = Gjk.Distance(pair, start, out Simplex simplex, touch);
         axis = g.Overlap ? start : g.V;
         if (g.Apart) return 0;
@@ -1119,10 +1134,54 @@ public static class WheelContact
         return a + vb / sum * ab + vc / sum * ac;
     }
 
+    /// <summary>
+    /// A sphere's core is its centre, a point: its distance to the inner cylinder in closed form (nearest of side, caps
+    /// and rim; inside, minus the nearer way out through side or caps), with no search and no memory, so the same pose
+    /// always gives the same answer. <paramref name="normal"/> is the wheel's way out; <paramref name="along"/> the
+    /// axle coordinate of the wheel's nearest point.
+    /// </summary>
+    private static void Sphere(in ShapePair pair, out Vector3 normal, out float core, out float along)
+    {
+        Vector3 p = pair.Centre - pair.Offset;
+        float a = Vector3.Dot(p, pair.Axle);
+        Vector3 radial = p - a * pair.Axle;
+        float rho = radial.Length();
+        float h = pair.CoreHalfWidth, r = pair.CoreRadius;
+        if (MathF.Abs(a) <= h && rho <= r)
+        {
+            along = a;
+            float side = r - rho, cap = h - MathF.Abs(a);
+            if (side < cap && rho > 1e-9f)
+            {
+                normal = -radial / rho;
+                core = -side;
+            }
+            else
+            {
+                normal = a >= 0 ? -pair.Axle : pair.Axle;
+                core = -cap;
+            }
+            return;
+        }
+        along = Math.Clamp(a, -h, h);
+        Vector3 nearest = along * pair.Axle + (rho > r ? radial * (r / rho) : radial);
+        Vector3 gap = nearest - p;
+        core = gap.Length();
+        normal = gap / core;
+    }
+
     /// <summary>The single closest contact, whatever the angle; depth may be negative (apart).</summary>
     private static void Single(in Tread tread, in ShapePair pair, out Vector3 normal, out Vector3 point, out float depth,
         out int iterations)
     {
+        if (pair.Kind == ShapeKind.Sphere)
+        {
+            Sphere(pair, out normal, out float score, out _);
+            iterations = 0;
+            point = pair.Centre + pair.Rounding * normal;
+            depth = tread.Rounding - (score - pair.Rounding);
+            return;
+        }
         GjkResult g = Gjk.Distance(pair, -pair.Centre, out Simplex simplex);
         iterations = g.Iterations;
         bool close = g.Overlap || g.Lower < CoreTouch;

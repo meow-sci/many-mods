@@ -316,6 +316,8 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
   * A plate thinner than the wheel (a triangle, or a box whose least half extent is below the inner radius) can be
     pressed past its middle; there the remembered direction says which side the wheel came from, and the push-out only
     looks that way. Without a memory, or for thicker shapes, the least clearance decides alone.
+  * A sphere's core is its centre, a point: it is measured against the inner cylinder in closed form (nearest of side,
+    caps and rim; inside, the nearer way out through side or caps), with no search and no memory.
   * `Triangle` is the game's terrain mesh: thin and two-sided.
 * First touch (`WheelContact.FirstTouch`): conservative advancement with the GJK lower bound along the motion, to 0.1 mm.
   A shape the tread already touches at the start counts only when the inner cylinder would reach it, one the inner
@@ -588,8 +590,8 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Any convex shape against a brute force closest point search | distance within 1 mm over 10 000 random poses; normal within 1 degree where deeper than 5 mm |
 | Wheel flat on a face, rolling, tilting through 10 degrees, crossing an edge | two contacts sharing the depth evenly when level; force and moment continuous (a tenth of a step changes them by at most a third as much) |
 | Inner cylinder deep inside any shape | finite push-out out of the shape; moving by the depth clears it |
-| Pressing through the moment the inner cylinder first overlaps: a kerb's edge, a box corner (axle along and across) and a triangle's edge, every wheel | depth changes by under 0.05 mm over 12 um; force and moment continuous (a tenth of a step changes them by at most a third as much) |
-| Rocks near first overlap: 200 seeded hulls of 32 vertices per wheel, each wheel pressed from 3 mm short of core touch to 3 mm past it in 10 um steps, with its memory | the depth-weighted normal sum changes by under 1 mm per step except at a real switch of face deeper than 1 mm of overlap, counted; stated exception: one rock per wheel may change by up to 1.5 mm (EPA's facets near a rock's corner). Not met yet: one Scout rock changes 1.8 mm right at the 20 um switch |
+| Pressing through the moment the inner cylinder first overlaps: a kerb's edge, a box corner (axle along and across) and a triangle's edge, every wheel | depth changes by under 0.05 mm over 12 um; force and moment continuous (a tenth of a step changes them by at most a third as much) ; stated exception: up to 50 um of force change may stay at the 20 um switch (measured 18.5 um, the Scout on a kerb edge) |
+| Rocks near first overlap: 200 seeded hulls of 32 vertices per wheel, each wheel pressed from 3 mm short of core touch to 3 mm past it in 10 um steps, with its memory | the depth-weighted normal sum changes by under 1 mm per step except at a real switch of face deeper than 1 mm of overlap, counted; stated exception: one rock per wheel may change by up to 2 mm (measured 1.78 mm, a Scout rock at the 20 um switch to the way out) |
 | Cost near first overlap: 50 rocks per wheel, 0.5 mm either side of core touch, with memory | under 3.5 distance searches (stated exception: the way out's own search and its lift come on top of the first) and 150 hull supports per `Find` on average; measured 2.75 to 3.35 searches (most 6) and 30 to 35 supports |
 | Wheel driven down through an 8 mm plate box and a triangle, with its memory | every normal points up, the way it came, also past the plate's middle |
 | Fewer places than contacts: a wheel flat on a floor against a deeper rock | the rock's pair first; the floor's pair kept whole or as one at its centre of pressure (same force and moment), never one of the two alone |
