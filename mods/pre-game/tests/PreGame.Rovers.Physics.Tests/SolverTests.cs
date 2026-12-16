@@ -226,16 +226,24 @@ internal static class SolverTests
 
     private static void Parked_on_a_slope()
     {
-        var rig = TestRovers.MoonBuggy();
-        var solver = new RoverSolver(rig, Soils.Luna);
-        var run = new TestRun(solver, Ground.Slope(15 * Deg), gravity: MoonG);
-        run.Settle(0.01f);
-        for (int s = 0; s < 60 * 8; s++) run.Step(Drive(brake: 1));
-        Vector3 start = run.Position;
-        for (int s = 0; s < 60 * 60; s++) run.Step(Drive(brake: 1));
-        float creep = (run.Position - start).Length();
-        Console.WriteLine($"     Moon Buggy braked on 15 deg of luna: creeps {creep * 1000:F2} mm in 60 s");
-        Check.Below("creep in 60 s (m)", creep, 0.005);
+        foreach (var (name, rig, soil, g) in new (string, RoverRig, SoilDef, float)[]
+                 {
+                     ("Moon Buggy", TestRovers.MoonBuggy(), Soils.Luna, MoonG), ("Hauler", TestRovers.Hauler(), Soils.Luna, MoonG),
+                     ("Scout", TestRovers.Scout(), Soils.Luna, MoonG), ("Surveyor", TestRovers.Surveyor(), Soils.Luna, MoonG),
+                     ("Dune Runner", TestRovers.DuneRunner(gravity: MarsG), Soils.Mars, MarsG),
+                 })
+        foreach (float slope in new[] { 8f, 15f })
+        {
+            var run = new TestRun(new RoverSolver(rig, soil), Ground.Slope(slope * Deg), gravity: g);
+            run.Settle(0.01f);
+            for (int s = 0; s < 60 * 10; s++) run.Step(Drive(brake: 1));
+            Vector3 start = run.Position;
+            for (int s = 0; s < 60 * 60; s++) run.Step(Drive(brake: 1));
+            float creep = (run.Position - start).Length();
+            Console.WriteLine($"     {name} braked on {slope} deg of {soil.Id}: creeps {creep * 1000:F2} mm in the minute after 10 s");
+            Check.True(run.Failures == 0, $"{name} on {slope} deg: no failed steps");
+            Check.Below($"{name} on {slope} deg: creep in a minute (m)", creep, 0.001);
+        }
     }
 
     /// <summary>A 10 s drive over bumps with 2, 4, 8 and 12 substeps ends in the same place.</summary>
