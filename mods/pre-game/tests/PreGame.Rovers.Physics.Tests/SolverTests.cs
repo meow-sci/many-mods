@@ -24,6 +24,7 @@ internal static class SolverTests
         ("Wheel_mounted_upside_down_stays_finite", Wheel_mounted_upside_down_stays_finite),
         ("Zero_gravity_stays_finite", Zero_gravity_stays_finite),
         ("Every_rover_drives_and_lands_on_every_soil", Every_rover_drives_and_lands_on_every_soil),
+        ("Absurd_mass_and_long_steps_stay_sane", Absurd_mass_and_long_steps_stay_sane),
         ("Failed_step_restores_everything", Failed_step_restores_everything),
         ("Tread_torque_is_the_work_of_turning", Tread_torque_is_the_work_of_turning),
         ("Energy_never_rises_on_a_coasting_rover", Energy_never_rises_on_a_coasting_rover),
@@ -373,6 +374,38 @@ internal static class SolverTests
             // How deep the soil lets a hard landing sink the hubs is the soil's matter (reported, not checked here).
             Console.WriteLine($"     {name} on {soil.Id}: drove 5 s, landed at 5 to 30 m/s, fastest after a landing {fastest:P0} of the speed in, " +
                 $"lowest hub {sunk:F2} m from the surface");
+        }
+    }
+
+    /// <summary>
+    /// A Hauler's parts on a craft of 1 kg, 30 kg or 50 t, at 1/60 and 1/20 s, driving and steering over bumps at 1 g
+    /// for 10 s. A solve can be finite and absurd (1 kg at 1/20 s once came back at 2e10 m/s): such a step must fail,
+    /// so speeds stay sane and failures stay rare.
+    /// </summary>
+    private static void Absurd_mass_and_long_steps_stay_sane()
+    {
+        foreach (float mass in new[] { 1f, 30, 50000 })
+        foreach (float dt in new[] { 1 / 60f, 1 / 20f })
+        {
+            var rig = TestRovers.Hauler();
+            var solver = new RoverSolver(rig, Soils.Earth);
+            var inertia = new Matrix4x4(mass, 0, 0, 0, 0, mass, 0, 0, 0, 0, mass, 0, 0, 0, 0, 1);
+            solver.SetMass(mass, inertia);
+            var run = new TestRun(solver, Ground.Bumps(0.1f, 2), gravity: EarthG) { Dt = dt, BodyInertia = inertia };
+            run.Settle(0.05f);
+            float fastest = 0, spin = 0;
+            int steps = (int)(10 / dt);
+            for (int s = 0; s < steps; s++)
+            {
+                run.Step(Drive(throttle: s * dt < 6 ? 1 : 0, steer: s * dt > 3 ? 1 : 0));
+                fastest = MathF.Max(fastest, run.Velocity.Length());
+                spin = MathF.Max(spin, run.AngularVelocity.Length());
+            }
+            Console.WriteLine($"     {mass} kg at 1/{1 / dt:F0} s: fastest {fastest:F1} m/s, {spin:F1} rad/s, {run.Failures} failed steps of {steps}");
+            Check.True(run.AllFinite && solver.LastThrow is null, $"{mass} kg at 1/{1 / dt:F0} s: finite, nothing thrown");
+            Check.Below($"{mass} kg at 1/{1 / dt:F0} s: fastest (m/s)", fastest, 20);
+            Check.Below($"{mass} kg at 1/{1 / dt:F0} s: turn rate (rad/s)", spin, 20);
+            Check.Below($"{mass} kg at 1/{1 / dt:F0} s: failed steps", run.Failures, steps / 100 + 1);
         }
     }
 

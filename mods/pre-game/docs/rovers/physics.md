@@ -534,6 +534,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | 2, 4, 8, 12 substeps | same end position within 5 % over a 10 s drive over bumps |
 | Same input twice | bit-identical |
 | One, three and eight wheels; wheels on the roof and lying flat; no gravity | settle (below 10 mm/s after 5 s) or stay finite, never fail |
+| Hauler's parts on a craft of 1 kg, 30 kg and 50 t, at 1/60 and 1/20 s, driving and steering over bumps at 1 g for 10 s | finite, nothing thrown, below 20 m/s and 20 rad/s, at most 1 % of the steps failed (1 kg: 2 of 599) |
 | Step given NaN; a step that throws after its state has moved | `Failed`, the body keeps its velocity, state bit-identical to before |
 | Any tread contact: all soils and wheels at 1 g, overlap from none to past the inner stop, slopes along and across, a pit, ruts shallower and deeper than the tread, every mix of unload shares, both ways | never throws, every result and state value finite |
 | Tread torque across the axle, tilted and steered, three wheels on `luna` and `earth` | within 5 % of `-dU/dangle`, `U` the work of pressing the wheel in at that angle |
