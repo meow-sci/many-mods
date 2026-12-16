@@ -24,8 +24,10 @@ assert 'assets = [ "PreGameRovers.xml" ]' in (stage / "mod.toml").read_text(), "
 
 assets = Path(__file__).resolve().parent.parent / "assets"
 art = [f"{d}/{p.name}" for d in ("Meshes", "Textures") for p in (assets / d).iterdir() if p.suffix in (".glb", ".png")]
-files = {"mod.toml", "LICENSE", "MeowSci.PreGame.deps.json", "PreGameRovers.xml", "Content/rover-parts.json",
+files = {"mod.toml", "LICENSE", "MeowSci.PreGame.deps.json", "PreGameRovers.xml", "RoverParts/rover-parts.json",
          *ASSEMBLIES, *art}
 actual = {p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()}
+# Physics numbers: every RoverParts/*.json is read; ours must be there, other pre-game systems may add theirs.
+files |= {f for f in actual if f.startswith("RoverParts/") and f.endswith(".json")}
 assert actual == files, f"Payload drift: missing {sorted(files - actual)}; unexpected {sorted(actual - files)}"
 print(f"PASS: pre-game payload ({len(actual)} files, {len(ASSEMBLIES)} assemblies)")

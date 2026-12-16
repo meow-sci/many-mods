@@ -92,10 +92,12 @@
   <Texture Id="PreGame_Rover_Cores_Diffuse" Path="Textures/PreGame_Rover_Cores_Diffuse.png" Category="Vessel" />
   <Texture Id="PreGame_Rover_Cores_Normal" Path="Textures/PreGame_Rover_Cores_Normal.png" Category="Vessel" />
   <Texture Id="PreGame_Rover_Cores_ORM" Path="Textures/PreGame_Rover_Cores_ORM.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Cores_Emissive" Path="Textures/PreGame_Rover_Cores_Emissive.png" Category="Vessel" />
   <PbrMaterial Id="PreGame_Rover_Cores">
     <Diffuse Ref="PreGame_Rover_Cores_Diffuse" />
     <Normal Ref="PreGame_Rover_Cores_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_Cores_ORM" />
+    <Emissive Ref="PreGame_Rover_Cores_Emissive" />
   </PbrMaterial>
   <Texture Id="PreGame_Rover_Batteries_Diffuse" Path="Textures/PreGame_Rover_Batteries_Diffuse.png" Category="Vessel" />
   <Texture Id="PreGame_Rover_Batteries_Normal" Path="Textures/PreGame_Rover_Batteries_Normal.png" Category="Vessel" />
@@ -172,7 +174,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Wheel" Ref="PreGame_Rover_WheelScout_Wheel"><Transform><Position X="0" Y="-0.02" Z="0" /></Transform></SubPart>
     </SubParts>
@@ -238,7 +240,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Wheel" Ref="PreGame_Rover_WheelChevron_Wheel"><Transform><Position X="0" Y="-0.05" Z="0" /></Transform></SubPart>
       <SubPart Key="Inner" Ref="PreGame_Rover_WheelChevron_Inner"><Transform><Position X="0" Y="-0.05" Z="0" /></Transform></SubPart>
@@ -305,7 +307,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Wheel" Ref="PreGame_Rover_WheelFineTread_Wheel"><Transform><Position X="0" Y="-0.04" Z="0" /></Transform></SubPart>
       <SubPart Key="Inner" Ref="PreGame_Rover_WheelFineTread_Inner"><Transform><Position X="0" Y="-0.04" Z="0" /></Transform></SubPart>
@@ -372,7 +374,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Wheel" Ref="PreGame_Rover_WheelMesh_Wheel"><Transform><Position X="0" Y="-0.02" Z="0" /></Transform></SubPart>
       <SubPart Key="Inner" Ref="PreGame_Rover_WheelMesh_Inner"><Transform><Position X="0" Y="-0.02" Z="0" /></Transform></SubPart>
@@ -439,7 +441,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Wheel" Ref="PreGame_Rover_WheelSpring_Wheel"><Transform><Position X="0" Y="-0.03" Z="0" /></Transform></SubPart>
       <SubPart Key="Inner" Ref="PreGame_Rover_WheelSpring_Inner"><Transform><Position X="0" Y="-0.03" Z="0" /></Transform></SubPart>
@@ -510,7 +512,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Stator" Ref="PreGame_Rover_MotorS_Stator"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Rotor" Ref="PreGame_Rover_MotorS_Rotor"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
@@ -589,7 +591,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Stator" Ref="PreGame_Rover_MotorM_Stator"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Rotor" Ref="PreGame_Rover_MotorM_Rotor"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
@@ -668,7 +670,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Stator" Ref="PreGame_Rover_MotorL_Stator"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Rotor" Ref="PreGame_Rover_MotorL_Rotor"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
@@ -747,7 +749,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Stator" Ref="PreGame_Rover_MotorXL_Stator"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Rotor" Ref="PreGame_Rover_MotorXL_Rotor"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
@@ -902,16 +904,16 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-1.13" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Base" Ref="PreGame_Rover_CornerL_Base"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="UpperArm" Ref="PreGame_Rover_CornerL_UpperArm"><Transform><Position X="0.02" Y="0.07" Z="0" /></Transform></SubPart>
-      <SubPart Key="LowerArm" Ref="PreGame_Rover_CornerL_LowerArm"><Transform><Position X="-0.16" Y="0.07" Z="0" /></Transform></SubPart>
+      <SubPart Key="UpperArm" Ref="PreGame_Rover_CornerL_UpperArm"><Transform><Position X="0.1015" Y="0.07" Z="0" /></Transform></SubPart>
+      <SubPart Key="LowerArm" Ref="PreGame_Rover_CornerL_LowerArm"><Transform><Position X="-0.1955" Y="0.07" Z="0" /></Transform></SubPart>
       <SubPart Key="Upright" Ref="PreGame_Rover_CornerL_Upright"><Transform><Position X="-0.16" Y="0.34" Z="0" /></Transform></SubPart>
-      <SubPart Key="SpringUpper" Ref="PreGame_Rover_CornerL_SpringUpper"><Transform><Position X="0.13" Y="0.06" Z="0" /></Transform></SubPart>
-      <SubPart Key="SpringLower" Ref="PreGame_Rover_CornerL_SpringLower"><Transform><Position X="-0.255" Y="0.26" Z="0" /></Transform></SubPart>
-      <SubPart Key="Coil" Ref="PreGame_Rover_CornerL_Coil"><Transform><Position X="0.13" Y="0.06" Z="0" /></Transform></SubPart>
-      <SubPart Key="TieRod" Ref="PreGame_Rover_CornerL_TieRod"><Transform><Position X="-0.1" Y="0.08" Z="0.14" /></Transform></SubPart>
+      <SubPart Key="SpringUpper" Ref="PreGame_Rover_CornerL_SpringUpper"><Transform><Position X="0.04" Y="0.05" Z="0" /></Transform></SubPart>
+      <SubPart Key="SpringLower" Ref="PreGame_Rover_CornerL_SpringLower"><Transform><Position X="-0.2407" Y="0.259" Z="0" /></Transform></SubPart>
+      <SubPart Key="Coil" Ref="PreGame_Rover_CornerL_Coil"><Transform><Position X="0.04" Y="0.05" Z="0" /></Transform></SubPart>
+      <SubPart Key="TieRod" Ref="PreGame_Rover_CornerL_TieRod"><Transform><Position X="-0.0379" Y="0.08" Z="0.14" /></Transform></SubPart>
     </SubParts>
     <Connectors>
       <Connector Key="Mount">
@@ -940,15 +942,15 @@
     <InertMasses>
       <!-- fixed: bracket, upper damper, coil, tie rod and the inner half of each arm -->
       <CustomMass>
-        <LocationAsmb X="-0.054055" Y="0.113545" Z="0.024" />
+        <LocationAsmb X="-0.057511" Y="0.1123" Z="0.024" />
         <Mass Kg="5.5" />
-        <MassSpecificInertia Ixx="0.00703" Iyy="0.00905" Izz="0.01380" />
+        <MassSpecificInertia Ixx="0.00701" Iyy="0.00943" Izz="0.01415" />
       </CustomMass>
       <!-- moving with the wheel: upright, lower damper and the outer half of each arm -->
       <CustomMass>
-        <LocationAsmb X="-0.135415" Y="0.305303" Z="0" />
+        <LocationAsmb X="-0.123918" Y="0.305067" Z="0" />
         <Mass Kg="5.5" />
-        <MassSpecificInertia Ixx="0.00660" Iyy="0.00551" Izz="0.01161" />
+        <MassSpecificInertia Ixx="0.00664" Iyy="0.00738" Izz="0.01352" />
       </CustomMass>
     </InertMasses>
   </Part>
@@ -1060,16 +1062,16 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-1.13" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Base" Ref="PreGame_Rover_CornerXL_Base"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="UpperArm" Ref="PreGame_Rover_CornerXL_UpperArm"><Transform><Position X="-0.02" Y="0.1" Z="0" /></Transform></SubPart>
-      <SubPart Key="LowerArm" Ref="PreGame_Rover_CornerXL_LowerArm"><Transform><Position X="-0.16" Y="0.1" Z="0" /></Transform></SubPart>
+      <SubPart Key="UpperArm" Ref="PreGame_Rover_CornerXL_UpperArm"><Transform><Position X="0.1809" Y="0.1" Z="0" /></Transform></SubPart>
+      <SubPart Key="LowerArm" Ref="PreGame_Rover_CornerXL_LowerArm"><Transform><Position X="-0.1951" Y="0.1" Z="0" /></Transform></SubPart>
       <SubPart Key="Upright" Ref="PreGame_Rover_CornerXL_Upright"><Transform><Position X="-0.28" Y="0.52" Z="0" /></Transform></SubPart>
-      <SubPart Key="SpringUpper" Ref="PreGame_Rover_CornerXL_SpringUpper"><Transform><Position X="0.22" Y="0.08" Z="0" /></Transform></SubPart>
-      <SubPart Key="SpringLower" Ref="PreGame_Rover_CornerXL_SpringLower"><Transform><Position X="-0.296" Y="0.4" Z="0" /></Transform></SubPart>
-      <SubPart Key="Coil" Ref="PreGame_Rover_CornerXL_Coil"><Transform><Position X="0.22" Y="0.08" Z="0" /></Transform></SubPart>
-      <SubPart Key="TieRod" Ref="PreGame_Rover_CornerXL_TieRod"><Transform><Position X="-0.14" Y="0.12" Z="0.18" /></Transform></SubPart>
+      <SubPart Key="SpringUpper" Ref="PreGame_Rover_CornerXL_SpringUpper"><Transform><Position X="0.06" Y="0.07" Z="0" /></Transform></SubPart>
+      <SubPart Key="SpringLower" Ref="PreGame_Rover_CornerXL_SpringLower"><Transform><Position X="-0.27" Y="0.352" Z="0" /></Transform></SubPart>
+      <SubPart Key="Coil" Ref="PreGame_Rover_CornerXL_Coil"><Transform><Position X="0.06" Y="0.07" Z="0" /></Transform></SubPart>
+      <SubPart Key="TieRod" Ref="PreGame_Rover_CornerXL_TieRod"><Transform><Position X="-0.0211" Y="0.12" Z="0.18" /></Transform></SubPart>
     </SubParts>
     <Connectors>
       <Connector Key="Mount">
@@ -1098,15 +1100,15 @@
     <InertMasses>
       <!-- fixed: bracket, upper damper, coil, tie rod and the inner half of each arm -->
       <CustomMass>
-        <LocationAsmb X="-0.0328" Y="0.174" Z="0.029333" />
+        <LocationAsmb X="-0.033652" Y="0.170117" Z="0.029333" />
         <Mass Kg="15" />
-        <MassSpecificInertia Ixx="0.01514" Iyy="0.01591" Izz="0.02777" />
+        <MassSpecificInertia Ixx="0.01502" Iyy="0.01731" Izz="0.02906" />
       </CustomMass>
       <!-- moving with the wheel: upright, lower damper and the outer half of each arm -->
       <CustomMass>
-        <LocationAsmb X="-0.177079" Y="0.464737" Z="0" />
+        <LocationAsmb X="-0.162461" Y="0.460684" Z="0" />
         <Mass Kg="19" />
-        <MassSpecificInertia Ixx="0.01396" Iyy="0.00562" Izz="0.01909" />
+        <MassSpecificInertia Ixx="0.01528" Iyy="0.01053" Izz="0.02530" />
       </CustomMass>
     </InertMasses>
   </Part>
@@ -1185,7 +1187,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-2.62" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Base" Ref="PreGame_Rover_RockerBogieSLeft_Base"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Rocker" Ref="PreGame_Rover_RockerBogieSLeft_Rocker"><Transform><Position X="0" Y="-0.05" Z="0" /></Transform></SubPart>
@@ -1324,7 +1326,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.52" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Base" Ref="PreGame_Rover_RockerBogieSRight_Base"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Rocker" Ref="PreGame_Rover_RockerBogieSRight_Rocker"><Transform><Position X="0" Y="0.05" Z="0" /></Transform></SubPart>
@@ -1463,7 +1465,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-2.62" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Base" Ref="PreGame_Rover_RockerBogieMLeft_Base"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Rocker" Ref="PreGame_Rover_RockerBogieMLeft_Rocker"><Transform><Position X="0" Y="-0.1" Z="0" /></Transform></SubPart>
@@ -1602,7 +1604,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.52" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Base" Ref="PreGame_Rover_RockerBogieMRight_Base"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Rocker" Ref="PreGame_Rover_RockerBogieMRight_Rocker"><Transform><Position X="0" Y="0.1" Z="0" /></Transform></SubPart>
@@ -1697,7 +1699,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.96" Y="0" Z="0.35" />
     <SubParts>
       <SubPart Key="Body" Ref="PreGame_Rover_CoreS_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
     </SubParts>
@@ -1774,7 +1776,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.96" Y="0" Z="0.35" />
     <SubParts>
       <SubPart Key="Body" Ref="PreGame_Rover_CoreM_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
     </SubParts>
@@ -1853,7 +1855,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.96" Y="0" Z="0.35" />
     <SubParts>
       <SubPart Key="Body" Ref="PreGame_Rover_BatteryS_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
     </SubParts>
@@ -1918,7 +1920,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.96" Y="0" Z="0.35" />
     <SubParts>
       <SubPart Key="Body" Ref="PreGame_Rover_BatteryM_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
     </SubParts>
@@ -1983,7 +1985,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.96" Y="0" Z="0.35" />
     <SubParts>
       <SubPart Key="Body" Ref="PreGame_Rover_BatteryL_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
     </SubParts>
@@ -2052,7 +2054,7 @@
       <EditorTag Ref="Rovers" />
       <EditorTag Ref="FaceSnapTarget" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.87" Y="0" Z="0.52" />
     <SubParts>
       <SubPart Key="Body" Ref="PreGame_Rover_ChassisS_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
     </SubParts>
@@ -2119,7 +2121,7 @@
       <EditorTag Ref="Rovers" />
       <EditorTag Ref="FaceSnapTarget" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.87" Y="0" Z="0.52" />
     <SubParts>
       <SubPart Key="Body" Ref="PreGame_Rover_ChassisM_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
     </SubParts>
@@ -2177,6 +2179,10 @@
       <Collider Key="PreGame_Rover_ChassisL_Body_Collider">
         <Colliders>
           <ConvexHull Key="Body_1"><Mesh Ref="_ColMesh_ChassisL_1" /></ConvexHull>
+          <ConvexHull Key="Body_2"><Mesh Ref="_ColMesh_ChassisL_2" /></ConvexHull>
+          <ConvexHull Key="Body_3"><Mesh Ref="_ColMesh_ChassisL_3" /></ConvexHull>
+          <ConvexHull Key="Body_4"><Mesh Ref="_ColMesh_ChassisL_4" /></ConvexHull>
+          <ConvexHull Key="Body_5"><Mesh Ref="_ColMesh_ChassisL_5" /></ConvexHull>
         </Colliders>
       </Collider>
     </Components>
@@ -2186,7 +2192,7 @@
       <EditorTag Ref="Rovers" />
       <EditorTag Ref="FaceSnapTarget" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.87" Y="0" Z="0.52" />
     <SubParts>
       <SubPart Key="Body" Ref="PreGame_Rover_ChassisL_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
     </SubParts>
@@ -2247,6 +2253,10 @@
           <ConvexHull Key="Body_2"><Mesh Ref="_ColMesh_ChassisDune_2" /></ConvexHull>
           <ConvexHull Key="Body_3"><Mesh Ref="_ColMesh_ChassisDune_3" /></ConvexHull>
           <ConvexHull Key="Body_4"><Mesh Ref="_ColMesh_ChassisDune_4" /></ConvexHull>
+          <ConvexHull Key="Body_5"><Mesh Ref="_ColMesh_ChassisDune_5" /></ConvexHull>
+          <ConvexHull Key="Body_6"><Mesh Ref="_ColMesh_ChassisDune_6" /></ConvexHull>
+          <ConvexHull Key="Body_7"><Mesh Ref="_ColMesh_ChassisDune_7" /></ConvexHull>
+          <ConvexHull Key="Body_8"><Mesh Ref="_ColMesh_ChassisDune_8" /></ConvexHull>
         </Colliders>
       </Collider>
     </Components>
@@ -2256,7 +2266,7 @@
       <EditorTag Ref="Rovers" />
       <EditorTag Ref="FaceSnapTarget" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.87" Y="0" Z="0.52" />
     <SubParts>
       <SubPart Key="Body" Ref="PreGame_Rover_ChassisDune_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
     </SubParts>
@@ -2336,7 +2346,7 @@
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
-    <ThumbnailRotation X="0.6" Y="0" Z="0" />
+    <ThumbnailRotation X="-0.87" Y="0" Z="0" />
     <SubParts>
       <SubPart Key="Base" Ref="PreGame_Rover_Mast_Base"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
       <SubPart Key="Head" Ref="PreGame_Rover_Mast_Head"><Transform><Position X="0.93" Y="0" Z="0" /></Transform></SubPart>

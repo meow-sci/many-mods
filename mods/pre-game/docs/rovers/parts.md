@@ -35,6 +35,9 @@ status: draft
 * Physics numbers are read from every `RoverParts/*.json` in the mod's folder (ours is `rover-parts.json`), so another pre-game system can
   bring wheels, motors, suspensions and cores of its own by shipping a file in the same format. A part id listed twice is refused and logged.
 * Editor category: `Rovers` (`EditorTagDef`, `FaceSnapBlacklist`, root allowed because of the chassis).
+* Icons (`ThumbnailRotation`, XYZ radians): wheels and motors -0.61 about X, seen from outboard, ahead and above;
+  corners -1.13 (from ahead, both wishbones); rocker-bogies -0.52 (Right) and -2.62 (Left), from outboard; cores and
+  batteries (-0.96, 0, 0.35) and bodies (-0.87, 0, 0.52), from above, ahead and to the side; the mast -0.87, upright.
 * Numbers below live in `rovers/game/Content/rover-parts.json`, shipped as `RoverParts/rover-parts.json` (physics) and `assets/PreGameRovers.xml` (mass, connectors,
   hulls). `tools/check-parts.py` compares both with this page's tables and with the meshes.
 
@@ -140,10 +143,22 @@ Sub-parts in order: `Base` (bracket, fixed), `UpperArm`, `LowerArm` (hinged on t
 | `CornerXL` | Long-Travel Corner XL | desert race truck and HERC rovers: long arms, coil-over with reservoir | -0.28, 0.62 | -0.06, -0.12 | 0.28 / 0.28 | 4 000 to 60 000 | 0.35 / 0.60 | 34 | 30 degrees, 90 degrees/s |
 
 Each corner carries two masses, in this order in the XML: the fixed pieces and what moves with the wheel (`massMoving`,
-`massCentreMoving`). The arms count half each way (one end on the bracket, one on the upright), the upright and the lower
-damper whole; the bracket, upper damper, coil and tie rod are fixed. Each piece's mass sits at its middle between the
-joint points of `art/dims.json` (the upright at the middle of its ball joints and the hub, each damper half a quarter of
-the way along the spring line).
+`massCentreMoving`). The arms count half each way (one end on the bracket, one on the upright); the upright and the lower
+damper count whole; the bracket, upper damper, coil and tie rod are fixed. To redo the moving centre by hand, take the
+joint points of the part in `art/dims.json` (`points`, `hub`) and place each moving piece:
+
+* each arm's half at the middle of its hinge and its ball joint (`upperHinge`..`upperBall`, `lowerHinge`..`lowerBall`);
+* the upright at the mean of `upperBall`, `lowerBall` and `hub`;
+* the lower damper a quarter of the way from `springBottom` towards `springTop`.
+
+`massCentreMoving` is the mass-weighted mean of those four places. For `CornerL`: upper arm half 0.7 kg at
+(0.0693, 0.205, 0), lower arm half 1.0 kg at (-0.2278, 0.205, 0), upright 3.4 kg at (-0.1277, 0.3667, 0), lower damper
+0.4 kg at (-0.1705, 0.2067, 0); 5.5 kg in all at (-0.1239, 0.3051, 0). For `CornerXL`: 2.0 kg at (0.1184, 0.31, 0), 3.0 kg
+at (-0.2576, 0.31, 0), 12 kg at (-0.1813, 0.5533, 0), 2.0 kg at (-0.1875, 0.2815, 0); 19 kg at (-0.1625, 0.4607, 0). The
+fixed pieces go the same way: the bracket at the middle of the base box, the arms' other halves as above, the upper damper
+a quarter of the way from `springTop`, the coil at the middle of the spring line, the tie rod at the middle of
+`tieInner`..`tieOuter`. Each mass's inertia (per kg) is the spread of its pieces about its centre plus 0.0005 m²
+for the pieces' own size. `tools/check-parts.py` redoes these sums from `art/dims.json` and this table.
 
 | Name | Base | UpperArm | LowerArm | Upright | SpringUpper | SpringLower | Coil | TieRod | Moving |
 |---|---|---|---|---|---|---|---|---|---|

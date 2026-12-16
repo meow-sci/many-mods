@@ -32,6 +32,6 @@
     <ModContent Include="assets/PreGameRovers.xml" />
     <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
     <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
-    <ModContent Include="rovers/game/Content/rover-parts.json" ModPath="Content/rover-parts.json" />
+    <ModContent Include="rovers/game/Content/rover-parts.json" ModPath="RoverParts/rover-parts.json" />
   </ItemGroup>
 </Project>

@@ -69,6 +69,9 @@ JSON_FIELDS = {
 }
 JSON_FIELDS = {k: v.split() for k, v in JSON_FIELDS.items()}
 
+# Inertia written to five decimals per kg: allowed relative difference.
+REL_INERTIA = 1e-3
+
 # How far a mass may lie outside the meshes' bounds (m).
 BOUNDS_SLACK = 0.005
 
@@ -190,7 +193,7 @@ def facing(rotation):
 
 def read_xml(path):
     root = ET.parse(path).getroot()
-    parts, subparts, atlases, textures, materials = {}, {}, {}, {}, set()
+    parts, subparts, atlases, textures, materials = {}, {}, {}, {}, {}
     for el in root:
         if el.tag == "Part":
             parts[el.get("Id")] = el
@@ -201,7 +204,7 @@ def read_xml(path):
         elif el.tag == "Texture":
             textures[el.get("Id")] = el.get("Path")
         elif el.tag == "PbrMaterial":
-            materials.add(el.get("Id"))
+            materials[el.get("Id")] = {m.tag: m.get("Ref") for m in el}
     return root, parts, subparts, atlases, textures, materials
 
 
@@ -256,7 +259,9 @@ def check(root_dir):
     c = Checker()
     page_text = (root_dir / "docs/rovers/parts.md").read_text(encoding="utf-8")
     page, _ = page_parts(page_text)
-    dims = json.loads((root_dir / "art/dims.json").read_text(encoding="utf-8"))["parts"]
+    dims_all = json.loads((root_dir / "art/dims.json").read_text(encoding="utf-8"))
+    dims = dims_all["parts"]
+    sets = dims_all.get("sets", {})
     physics = json.loads((root_dir / "rovers/game/Content/rover-parts.json").read_text(encoding="utf-8"))
     _, xparts, xsubs, atlases, textures, materials = read_xml(root_dir / "assets/PreGameRovers.xml")
     meshes_dir = root_dir / "assets/Meshes"
@@ -384,7 +389,15 @@ def check(root_dir):
                 c.fail(pid, f"{col_glb.name} holds {m}, which no sub-part uses")
         if want_material not in materials:
             c.fail(pid, f"material {want_material} missing")
-        for kind in ("Diffuse", "Normal", "ORM"):
+        kinds = ["Diffuse", "Normal", "ORM"]
+        if sets.get(d["set"], {}).get("emissive"):
+            kinds.append("Emissive")
+        if want_material in materials:
+            for kind in kinds:
+                tag = "AoRoughMetal" if kind == "ORM" else kind
+                if materials[want_material].get(tag) != f"{want_material}_{kind}":
+                    c.fail(pid, f"material {want_material} does not name {want_material}_{kind} as {tag}")
+        for kind in kinds:
             tex = f"{want_material}_{kind}"
             path = textures.get(tex)
             if path is None:
@@ -603,6 +616,29 @@ def xml_masses(part):
     return out
 
 
+def corner_centres(d, kg):
+    """Fixed and moving mass centres by parts.md's rule ("Corner suspensions"), from dims.json's joint points."""
+    q, hub = d["points"], d["hub"]
+
+    def at(a, b, s=0.5):
+        return [a[i] + (b[i] - a[i]) * s for i in range(3)]
+
+    upper = at(q["upperHinge"], q["upperBall"])
+    lower = at(q["lowerHinge"], q["lowerBall"])
+    upright = [(q["upperBall"][i] + q["lowerBall"][i] + hub[i]) / 3 for i in range(3)]
+    moving = [(kg["UpperArm"] / 2, upper), (kg["LowerArm"] / 2, lower), (kg["Upright"], upright),
+              (kg["SpringLower"], at(q["springBottom"], q["springTop"], 0.25))]
+    fixed = [(kg["Base"], at(d["base"]["min"], d["base"]["max"])), (kg["UpperArm"] / 2, upper),
+             (kg["LowerArm"] / 2, lower), (kg["SpringUpper"], at(q["springTop"], q["springBottom"], 0.25)),
+             (kg["Coil"], at(q["springTop"], q["springBottom"])), (kg["TieRod"], at(q["tieInner"], q["tieOuter"]))]
+
+    def centre(group):
+        total = sum(m for m, _ in group)
+        return [sum(m * x[i] for m, x in group) / total for i in range(3)]
+
+    return centre(fixed), centre(moving)
+
+
 def corner_pieces_row(page_text, name):
     for _title, (_prose, rows) in sections(page_text).items():
         for row in rows:
@@ -624,7 +660,9 @@ def check_masses(c, pid, name, family, row, d, j, part, mirrored, page_text, xpa
     if family == "wheel":
         c.same(pid, "masses", len(masses), 1)
         c.same(pid, "wheel mass place", masses[0][1], [0, j["centreY"], 0])
-        c.same(pid, "wheel Iyy x mass (spin inertia)", masses[0][2][1] * masses[0][0], j["spinInertia"], eps=5e-3)
+        spin = masses[0][2][1] * masses[0][0]
+        if abs(spin - j["spinInertia"]) > REL_INERTIA * abs(j["spinInertia"]):
+            c.fail(pid, f"wheel Iyy x mass (spin inertia) is {spin:g}, want {j['spinInertia']:g} (within 0.1 %)")
     elif family == "motor":
         c.same(pid, "masses", len(masses), 1)
         c.same(pid, "motor mass place", masses[0][1], [0, j["length"] / 2, 0])
@@ -653,7 +691,10 @@ def check_masses(c, pid, name, family, row, d, j, part, mirrored, page_text, xpa
         c.same(pid, "Moving column (arms half, upright and lower damper whole)", kg["Moving"], moving)
         c.same(pid, "masses (fixed, moving)", kgs, [total - moving, moving])
         c.same(pid, "json massMoving", j["massMoving"], moving)
+        fixed_c, moving_c = corner_centres(d, kg)
+        c.same(pid, "json massCentreMoving (parts.md rule)", j["massCentreMoving"], moving_c)
         if len(masses) == 2:
+            c.same(pid, "fixed mass place (parts.md rule)", masses[0][1], fixed_c)
             c.same(pid, "moving mass place", masses[1][1], j["massCentreMoving"])
     else:
         c.same(pid, "masses", len(masses), 1)
