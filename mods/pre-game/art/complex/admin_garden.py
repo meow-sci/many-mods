@@ -17,8 +17,8 @@ from admin_common import A, F0, SW, RNG, site, place, axes, ybox
 ISLANDS = [
     dict(c=(35.0, 17.0), rx=5.5, ry=4.2, rot=25, benches=[(215, 320)], trees=[('Tree', .4, 0, .9)]),
     dict(c=(37.0, -23.0), rx=4.0, ry=4.6, rot=-20, benches=[(55, 135)], trees=[('TreePalm', .3, -.4, 1.6), ('TreePalm', -1.6, 1.2, 1.1)]),
-    dict(c=(3.2, -21.0), rx=4.0, ry=5.0, rot=15, benches=[(-50, 45)], trees=[('TreePalm', -1.5, -1.8, 1.8), ('TreePalm', -1.5, 1.6, 1.35)]),
-    dict(c=(19.0, 27.2), rx=3.0, ry=2.3, rot=-35, benches=[(150, 250)], trees=[('TreePalm', 0, 0, 1.25)]),
+    dict(c=(3.2, -21.0), rx=4.0, ry=5.0, rot=15, benches=[(-50, 45)], trees=[('TreePalm', 2.6, -1.5, 1.4), ('TreePalm', -1.5, 1.6, .9)]),
+    dict(c=(19.0, 27.2), rx=3.0, ry=2.3, rot=-35, benches=[(150, 250)], trees=[('TreePalm', 0, 0, .9)]),
 ]
 BASIN = dict(c=(41.0, -11.0), rx=2.4, ry=3.4, rot=10)
 LEAVES = ['Monstera', 'BroadLeaves', 'Fern', 'Bromeliad']
@@ -169,14 +169,21 @@ def basin(M):
     with M.piece('BasinWater', 'Glass', interior=True, smooth=None) as s:
         s.prism_z(outline(isl, 1 - .3 / isl['rx']), F0 + .2, F0 + .24)
     M.collider_hull([(x, y, z) for x, y in outline(isl, 1.0, 16) for z in (F0, F0 + .45)])
-    for k, (t, sc, rr) in enumerate(((20, .9, .4), (75, .6, .2), (140, .75, .55), (230, .5, .35), (300, .8, .1), (330, .45, .6))):
-        p = ell(isl, t, rr)
-        u, v = A.local(p)
-        place(M, 'Rock', u, v, F0 + .02, RNG.uniform(0, 360), scale=sc, collider=False)
-    for t in (100, 200, 280):                                     # a few stones on the rim's edge outside
-        p = ell(isl, t, 1.12)
-        u, v = A.local(p)
-        place(M, 'Rock', u, v, F0, RNG.uniform(0, 360), scale=.45, collider=False)
+    with M.piece('BasinStones', 'Props', interior=True, cell='PropConcrete') as s:   # smooth river stones, some awash
+        for k, (t, sc, rr, z) in enumerate(((20, .45, .4, .16), (75, .3, .2, .18), (140, .38, .55, .14), (230, .26, .35, .2),
+                                            (300, .42, .1, .15), (330, .22, .62, .2), (100, .3, 1.13, 0), (200, .24, 1.12, 0),
+                                            (280, .34, 1.14, 0), (160, .18, 1.2, 0))):
+            p = ell(isl, t, rr)
+            a = RNG.uniform(0, math.tau)
+            sx, sy, sz = sc, sc * RNG.uniform(.6, .85), sc * RNG.uniform(.35, .55)
+            pts = []
+            for i in range(14):
+                th, ph = RNG.uniform(0, math.tau), math.acos(RNG.uniform(-1, 1))
+                x, y, zz = sx * math.sin(ph) * math.cos(th), sy * math.sin(ph) * math.sin(th), sz * math.cos(ph)
+                pts.append((p[0] + x * math.cos(a) - y * math.sin(a), p[1] + x * math.sin(a) + y * math.cos(a), F0 + z + max(zz, -sz * .3)))
+            for x, y in ((sx, 0), (-sx, 0), (0, sy), (0, -sy)):                    # keep the outline full
+                pts.append((p[0] + x * math.cos(a) - y * math.sin(a), p[1] + x * math.sin(a) + y * math.cos(a), F0 + z + sz * .1))
+            s.hull(pts)
     for t in (50, 250):
         p = ell(isl, t, .75)
         u, v = A.local(p)
