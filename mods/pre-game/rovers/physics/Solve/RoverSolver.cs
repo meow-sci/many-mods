@@ -291,6 +291,7 @@ public sealed class RoverSolver
             if (pieces == 1) startEnergy += Math.Max(0, _metRockEnergy - startRock) + Math.Max(0, TreadEnergy() - startTread);
             yNew.Slice(0, _n).CopyTo(y);
             done = last ? dt : done + h;
+            if (ThrowMidStepForCheck) throw new InvalidOperationException("thrown for a check, after the state changed");
         }
         report.Substeps = pieces;
 
@@ -1294,6 +1295,9 @@ public sealed class RoverSolver
     }
 
     // ---- For tests and tools ----
+
+    /// <summary>Throws inside the step once the state has changed, to check that a throw is undone whole.</summary>
+    internal bool ThrowMidStepForCheck { get; set; }
 
     /// <summary>Why the last failed step failed.</summary>
     internal StepFailure LastFailure { get; private set; }

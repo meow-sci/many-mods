@@ -390,6 +390,20 @@ internal static class SolverTests
         Check.True(run.Report.Failed, "reported as failed");
         Check.True(Snapshot(solver.State) == before, "state unchanged");
         Check.True(solver.State.FailedInRow == 1, "counted");
+
+        // A throw from deep inside the step, after the state has moved: a failed step, undone whole.
+        run.Velocity = default;
+        run.Step(Drive(throttle: 0.5f));
+        before = Snapshot(solver.State);
+        Vector3 velocity = run.Velocity;
+        solver.ThrowMidStepForCheck = true;
+        run.Prepare();
+        var input = new StepInput { Dt = run.Dt, Velocity = velocity, Orientation = run.Orientation, Acceleration = -MoonG * run.Up, Up = run.Up, Gravity = MoonG };
+        solver.Step(input, run.Patch, run.Obstacles, Drive(throttle: 0.5f), run.Report);
+        solver.ThrowMidStepForCheck = false;
+        Check.True(run.Report.Failed && solver.LastFailure == StepFailure.Threw, "a throw is a failed step");
+        Check.True(run.Report.Velocity == velocity, "the body keeps its velocity");
+        Check.True(Snapshot(solver.State) == before, "state unchanged after a throw");
     }
 
     private static string Snapshot(RoverState s)
