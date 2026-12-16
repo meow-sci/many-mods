@@ -284,6 +284,46 @@
     <Normal Ref="PreGameComplex_Dish_Normal" />
     <AoRoughMetal Ref="PreGameComplex_Dish_ORM" />
   </PbrMaterial>
+  <Texture Id="PreGameComplex_DishTower_Diffuse" Path="Textures/Complex_DishTower_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishTower_Normal" Path="Textures/Complex_DishTower_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishTower_ORM" Path="Textures/Complex_DishTower_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_DishTower">
+    <Diffuse Ref="PreGameComplex_DishTower_Diffuse" />
+    <Normal Ref="PreGameComplex_DishTower_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_DishTower_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_DishMachinery_Diffuse" Path="Textures/Complex_DishMachinery_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishMachinery_Normal" Path="Textures/Complex_DishMachinery_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishMachinery_ORM" Path="Textures/Complex_DishMachinery_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_DishMachinery">
+    <Diffuse Ref="PreGameComplex_DishMachinery_Diffuse" />
+    <Normal Ref="PreGameComplex_DishMachinery_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_DishMachinery_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_DishReflector_Diffuse" Path="Textures/Complex_DishReflector_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishReflector_Normal" Path="Textures/Complex_DishReflector_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishReflector_ORM" Path="Textures/Complex_DishReflector_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_DishReflector">
+    <Diffuse Ref="PreGameComplex_DishReflector_Diffuse" />
+    <Normal Ref="PreGameComplex_DishReflector_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_DishReflector_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_DishSteel_Diffuse" Path="Textures/Complex_DishSteel_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishSteel_Normal" Path="Textures/Complex_DishSteel_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishSteel_ORM" Path="Textures/Complex_DishSteel_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_DishSteel">
+    <Diffuse Ref="PreGameComplex_DishSteel_Diffuse" />
+    <Normal Ref="PreGameComplex_DishSteel_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_DishSteel_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_DishCabin_Diffuse" Path="Textures/Complex_DishCabin_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishCabin_Normal" Path="Textures/Complex_DishCabin_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishCabin_ORM" Path="Textures/Complex_DishCabin_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_DishCabin">
+    <Diffuse Ref="PreGameComplex_DishCabin_Diffuse" />
+    <Normal Ref="PreGameComplex_DishCabin_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_DishCabin_ORM" />
+  </PbrMaterial>
   <Texture Id="PreGameComplex_Pad_Diffuse" Path="Textures/Complex_Pad_Diffuse.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Pad_Normal" Path="Textures/Complex_Pad_Normal.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Pad_ORM" Path="Textures/Complex_Pad_ORM.png" Category="Vessel" />

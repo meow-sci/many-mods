@@ -104,7 +104,13 @@ TABLE = {
     'Builds':        ('atlas', 4096, None, '#c9c2b4', .5, .3, ('emissive',)),     # science: rovers, probe, lander, chamber, lab machines
     'Machines':      ('atlas', 4096, None, '#d6a23a', .5, .3, ('emissive',)),
     'Cart':          ('atlas', 2048, None, '#e8e6e0', .4, .1, ()),
-    'Dish':          ('atlas', 2048, None, '#d9d9d4', .5, .2, ()),
+    'Dish':          ('atlas', 2048, None, '#d9d9d4', .5, .2, ()),                # dish: fence, hut, cabinets (baked)
+    # dish: The Dish's own baked atlases (mods/the-dish/assets/Textures, our own art), copied at 2048 by dish_textures.py
+    'DishTower':     ('atlas', 2048, None, '#c9c5bb', .7, 0, ()),
+    'DishMachinery': ('atlas', 2048, None, '#b9bbb8', .5, .4, ()),
+    'DishReflector': ('atlas', 2048, None, '#dcdcd8', .4, .3, ()),
+    'DishSteel':     ('atlas', 1024, None, '#d6d6d2', .5, .3, ()),               # tiling strips: UVs run past 0..1
+    'DishCabin':     ('atlas', 2048, None, '#e2e2de', .5, .2, ()),
     'Pad':           ('atlas', 2048, None, '#9c968c', .6, .2, ('emissive',)),
     'PadDecals':     ('atlas', 2048, None, '#3a3632', .8, 0, ('alpha',)),
     'Platform':      ('atlas', 2048, None, '#b9a57e', .6, .2, ('emissive',)),   # railway: the launch platform (own UVs, railway_bake.py)
