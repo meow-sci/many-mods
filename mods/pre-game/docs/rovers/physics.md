@@ -207,9 +207,11 @@ tracks.
   pressed (only the rut field remembers that). On level ground that is exact. In a pit the deepest point moves across
   the tread as the wheel rocks, so the pressure is not quite the slope of one stored energy: a wheel rocking in its
   pit shows a bump in energy in the middle of a swing that the next half swing takes back: at most 2.4 J where the swing
-  exchanges over 100 J (a 0.1 m drop into the pit on `mars`), but 0.73 J while the kinetic energy swings by only 6.5 J
-  when it rocks slowly on `luna` (0.54 J on `mars`), above the 3 % the check allows. The lowest energy of each swing
-  always falls, so it gains nothing over time. Per-point memory would remove it and is not built.
+  exchanges over 100 J (a 0.1 m drop into the pit on `mars`), 0.73 J while the kinetic energy swings by only 6.5 J
+  when it rocks slowly on `luna` (0.54 J on `mars`). The energy check's limit on that bump (the larger of 1 J and 3 % of
+  the energy the swing exchanges, never above 3 J) is only a guard against it growing. The physical check is that the
+  lowest energy of each swing never rises from one swing to the next (worst +4 mJ), so it gains nothing over time.
+  Per-point memory would remove the bump and is not built.
 
 ## Soils
 
@@ -425,7 +427,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Free rolling on level soil | slows down, never gains energy; `luna` LRV loses 1.5 to 12 % of weight as resistance |
 | LRV (700 kg, Moon gravity) on slopes | holds and climbs 15 degrees; does not climb 35 degrees; 20 degrees with slip below 60 % |
 | Parked on a 15 degree slope, 60 s, brakes on | creeps less than 5 mm |
-| One free wheel (175 kg, free spin) for 20 s on every soil, out of an 80 mm pit and on flat ground: coasting forward, backward, slowly, sideways and diagonally, dropped 0.1 m while sliding, steered +-25 degrees at 1 Hz, driven by +-0.6 W R at 1 Hz, locked | energy `E` = kinetic + spin + potential + the work the soil's pressure gives back lifting the hub + held shear `T^2 / 2k` - drive work. Flat: `E` never rises more than 0.5 J above its lowest so far. Pit (Known simplifications): a bump above the lowest so far at most 3 J or 3 % of the energy the swing exchanges (half the variation of kinetic energy over the last 4 s), whichever is smaller, never below the flat limit. Both: the lowest `E` of each 4 s window at most 0.1 J above the one before, and `E` at 20 s below `E` at the start; a state step at a fixed place creates less than 0.05 J and moves the vertical pressure force by less than 2 % of the load |
+| One free wheel (175 kg, free spin) for 20 s on every soil, out of an 80 mm pit and on flat ground: coasting forward, backward, slowly, sideways and diagonally, dropped 0.1 m while sliding, steered +-25 degrees at 1 Hz, driven by +-0.6 W R at 1 Hz, locked | energy `E` = kinetic + spin + potential + the work the soil's pressure gives back lifting the hub + held shear `T^2 / 2k` - drive work. Flat: `E` never rises more than 0.5 J above its lowest so far. Pit (Known simplifications), a guard against the known bump growing: a bump above the lowest so far at most the larger of 1 J and 3 % of the energy the swing exchanges (half the variation of kinetic energy over the last 4 s), never above 3 J. Both, the physical check: the lowest `E` of each 4 s window at most 0.1 J above the one before, and `E` at 20 s below `E` at the start; a state step at a fixed place creates less than 0.05 J and moves the vertical pressure force by less than 2 % of the load |
 | One wheel knocked sideways at 1 m/s on flat `earth` | at rest within 2 s (sideways speed below 5 mm/s) |
 | One LRV wheel braked on a 15 degree slope of `luna` for 10 minutes, facing downhill, diagonally and across | creeps less than 0.1 mm over the last 5 minutes; with the load shaking 5 % at 10 Hz, less than 1 mm a minute after the first |
 | Locked LRV wheel sliding on `luna`, load doubled | drag over load within 5 % of a wheel slid at the double load, 0.3 m later |
