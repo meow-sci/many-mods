@@ -159,10 +159,10 @@ for (u, v), aim in (((-10.8, -3.2), T.CF), ((11.5, 9.6), T.PC)):
                 ls.cyl((u + du + (aim[0] - u) * .02, v + (aim[1] - v) * .02, 8.36),
                        (u + du + (aim[0] - u) * .021, v + (aim[1] - v) * .021, 8.33), .2, 8)
     M.light('spot', C.site(u, v, 8.3), dir=lay.norm(lay.sub(C.site(aim[0], aim[1], F0), C.site(u, v, 8.3))), range=22,
-            outer=70, inner=45, color=COOL, intensity=2600)
-M.light('point', C.site(2.0, 14.0, 7.5), range=20, color=COOL, intensity=1400)
+            outer=70, inner=45, color=COOL, intensity=6000)
+M.light('point', C.site(11.5, 9.6, 8.4), range=22, color=COOL, intensity=3200)       # the mast's own glow
 for u in (-19.0, -9.0, 1.0, 11.0, 22.0):
-    M.light('point', C.site(u, -12.5, UZ - SLAB - 1.2), range=10, color=COOL, intensity=380)
+    M.light('point', C.site(u, -12.5, UZ - SLAB - 1.6), range=10, color=COOL, intensity=320)
 
 M.visit('astronaut-hall', 'Astronaut Hall', C.site(20.0, 8.0, F0), C.a * 180 / math.pi + 180)
 M.visit('crew-quarters', 'Crew Quarters', C.site(21.0, -10.0, UZ), C.a * 180 / math.pi + 180 - 40)

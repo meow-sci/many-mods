@@ -52,6 +52,11 @@ def rooms(M):
         ls.box((u_front0, FRONT - .14, UZ + WALL_H), (WALLS[-1] + .06, FRONT + .02, UZ + WALL_H + .06))
         for u in WALLS:
             ls.box((u - .08, vend(u, .35), UZ + WALL_H), (u + .08, FRONT - .12, UZ + WALL_H + .06))
+            ls.box((u - .085, vend(u, .35), UZ), (u + .085, FRONT - .12, UZ + .09))                  # skirting
+    with M.piece('RoomRails', 'Props', interior=True, cell='Oak') as s:                            # a timber rail along the walls
+        ls = LS(s)
+        for u in WALLS:
+            ls.box((u - .09, vend(u, .35), UZ + .92), (u + .09, FRONT - .12, UZ + .97))
         for d in DOORS:
             for a in (d - .62, d + .58):
                 ls.box((a, FRONT - .15, UZ), (a + .04, FRONT + .03, UZ + 1.79))                 # door frames
@@ -76,6 +81,12 @@ def rooms(M):
             place(M, 'Locker', ROOT, u, FRONT + .21, UZ, 90)
         if b - a > 1.2:
             photos += [a + (b - a) * (k + .5) / max(1, int((b - a) / .9)) for k in range(max(1, int((b - a) / .9)))]
+    with M.piece('Sconces', 'Props', interior=True, cell='PaintedWhiteMetal') as s:              # wall lights over the corridor
+        ls = LS(s)
+        for u in (-20.5, -15.0, -9.5):
+            ls.box((u - .12, FRONT, UZ + 2.15), (u + .12, FRONT + .05, UZ + 2.35))
+            with ls.cell('LampGlow', axis=(0, 1, 0)):
+                ls.hull([(u + du, FRONT + dv, UZ + z) for du in (-.1, .1) for dv, z in ((.05, 2.17), (.05, 2.33), (.14, 2.2), (.14, 2.3))])
     with M.piece('CorridorPhotos', 'Props', interior=True, cell='DarkWood') as s:
         ls = LS(s)
         for k, u in enumerate(photos):
@@ -166,6 +177,21 @@ def rooms(M):
         place(M, 'Lamp', fr, .15, -.35, UZ + .48, 160)
         place(M, 'Binder', fr, -.05, .2, UZ + .48, 10 * k)
         place(M, 'Plant', ROOT, u0 + .6, deep + .6, UZ, k * 40)
+        # a reading chair by the glass, two wardrobe lockers, a laundry basket, a small rug by each bunk
+        place(M, 'Recliner', ROOT, uc - .4, deep + 1.4, UZ, -90 + 25 * (k - 2))
+        for i in range(2):
+            place(M, 'Locker', ROOT, u0 + .27, -18.6 - .38 * i - k * .4, UZ, 0)
+        with M.piece('RoomThings', 'Props', interior=True, cell='Plywood') as s:
+            ls = LS(s)
+            ls.cyl((u0 + .35, -17.6 - k * .3, UZ), (u0 + .35, -17.6 - k * .3, UZ + .35), .18, 8, r1=.21)    # laundry basket
+            with ls.cell(('FabricGreen', 'FabricMustard', 'FabricRed')[k % 3]):
+                ls.hull([(u0 + .35 + .15 * math.cos(a), -17.6 - k * .3 + .15 * math.sin(a), UZ + .35 + dz) for a in (0, 1.6, 3.2, 4.7) for dz in (0, .06)])
+            with ls.cell('CarpetEdge'):
+                for b in (-14.2, -16.1):
+                    ls.box((u0 + 1.05, b - .45, UZ), (u0 + 1.55, b + .45, UZ + .01))
+            for i, (b, name) in enumerate(((-14.8, 'PrintedPaper'), (-17.5, 'PhotoFrame'))):
+                with ls.cell(name, axis=(-1, 0, 0)):
+                    ls.box((u1 - .075, b - .35, UZ + 1.25), (u1 - .06, b + .35, UZ + 1.9))       # posters on the east wall
         with M.piece('RoomPosters', 'Props', interior=True, cell='PrintedPaper') as s:
             ls = LS(s, Fr(u0 + .06, (FRONT + deep) / 2, 0))
             with ls.cell(('PhotoFrame', 'PrintedPaper', 'Whiteboard')[k % 3], axis=(1, 0, 0)):
@@ -183,21 +209,6 @@ def corps_wall(M):
             ls.box((0, -5.0, UZ + 1.02), (.26, 5.0, UZ + 1.06))                                # trophy shelf
             for b in (-4.6, 0, 4.6):
                 ls.hull([(.03, b - .02, UZ + 1.02), (.03, b + .02, UZ + 1.02), (.03, b, UZ + .85), (.22, b, UZ + 1.02)])
-        k = 0
-        for row, z in enumerate((UZ + 1.45, UZ + 1.78, UZ + 2.1)):
-            n = 14 - row
-            for i in range(n):
-                b = -4.9 + 9.8 * (i + .5 * (row % 2)) / (n - .5)
-                k += 1
-                if (i + row) % 3 == 0:                                                          # round patches
-                    with ls.cell('EmblemPatch', axis=(1, 0, 0)):
-                        ls.cyl((.03, b, z + .12), (.045, b, z + .12), .13, 10)
-                elif (i + row) % 3 == 1:                                                        # shields
-                    with ls.cell('SuitDetails', axis=(1, 0, 0), rect=(0, .5, .5, 1)):
-                        ls.prism([(-.12, .2), (.12, .2), (.12, .06), (0, -.04), (-.12, .06)], (.03, b, z + .02), (0, 1, 0), (0, 0, 1), 0, .015)
-                else:                                                                           # oval
-                    with ls.cell('MugPrint', axis=(1, 0, 0), rect=(.25, .1, .75, .9)):
-                        ls.hull([(.03 + dx, b + .14 * math.cos(t), z + .12 + .1 * math.sin(t)) for t in [j * .785 for j in range(8)] for dx in (0, .015)])
         for i in range(9):                                                                     # crew photographs, framed
             b = -4.6 + 9.2 * i / 8
             z = UZ + .62
@@ -229,6 +240,21 @@ def corps_wall(M):
             ls.cyl((.13, .6, UZ + 1.06), (.13, .6, UZ + 1.13), .02, 5)
         with ls.cell('PrintedPaper', axis=(1, 0, 0)):
             ls.box((.05, 1.0, UZ + 1.06), (.07, 1.4, UZ + 1.36))                                    # certificate, leaning
+    # the mission patches: the centre's own (module admin's picture atlas), one row per year, and the panel of the crews
+    patches = ['PatchWhiskerOne', 'PatchPounce', 'PatchNineLives', 'PatchYarnball', 'PatchTabby', 'PatchCatnip',
+               'PatchHighJump', 'PatchMoonbeam']
+    with M.piece('CorpsPatches', 'AdminArt', interior=True) as s:
+        ls = LS(s, f)
+        k = 0
+        for row, z in enumerate((UZ + 1.45, UZ + 1.8, UZ + 2.13)):
+            n = 8 - (row % 2)
+            for i in range(n):
+                b = -4.9 + 7.0 * (i + .5 * (row % 2)) / 7.5
+                with ls.cell(patches[k % 8], axis=(1, 0, 0)):
+                    ls.cyl((.03, b, z + .13), (.045, b, z + .13), .14, 12)
+                k += 3
+        with ls.cell('StoryPanel3', axis=(1, 0, 0)):
+            ls.box((.03, 3.4, UZ + 1.3), (.045, 5.3, UZ + 2.45))
     with M.piece('CorpsTitle', 'Props', interior=True, cell='Brass') as s:
         ls = LS(s, f)
         ls.text('MEOW SPACE CENTER  ASTRONAUT CORPS', (.03, 0, UZ + 2.3), (0, 1, 0), (0, 0, 1), .09, .01)
@@ -270,7 +296,7 @@ def kitchen_and_table(M, ):
             ls.box((5.2, v - .4, UZ + .59), (5.9, v - .04, UZ + .605))                            # hob
             for a in (5.35, 5.75):
                 for b in (v - .3, v - .14):
-                    with ls.cell('CastIron' if False else 'Rubber'):
+                    with ls.cell('Rubber'):
                         ls.cyl((a, b, UZ + .605), (a, b, UZ + .615), .07, 8)
         with ls.cell('PaintedGreyMetal'):
             ls.hull([(a, b, UZ + 1.4) for a in (5.15, 5.95) for b in (v - .42, v - .1)] + [(a, b, UZ + 1.7) for a in (5.4, 5.7) for b in (v - .42, v - .3)])   # hood
@@ -288,7 +314,7 @@ def kitchen_and_table(M, ):
             for i in range(4):
                 ls.hull([(2.0 + .05 * math.cos(i * 1.6) + dx, v - .22 + .05 * math.sin(i * 1.6) + dy, UZ + .67 + dz)
                          for dx, dy, dz in ((-.03, 0, 0), (.03, 0, 0), (0, -.03, 0), (0, .03, 0), (0, 0, -.03), (0, 0, .03))])
-        with ls.cell('Glass' if False else 'Ceramic'):
+        with ls.cell('Ceramic'):
             for i in range(6):
                 ls.cyl((-3.4 + i * .18, v - .32, UZ + 1.45), (-3.4 + i * .18, v - .32, UZ + 1.6 + .03 * (i % 2)), .05, 6)   # jars
         # island
@@ -399,7 +425,7 @@ def common_room(M):
             for k in range(3):
                 b0 = -2.36 + k * 1.6
                 fill = rng.uniform(.55, .95)
-                with ls.cell('BookSpines', axis=(1, 0, 0), rect=(0, rng.choice((0, .25, .5, .75)), 1, rng.choice((.25, .5, .75, 1.0)) if False else 1)):
+                with ls.cell('BookSpines', axis=(1, 0, 0), rect=(0, 0, 1, 1)):
                     ls.box((-.25, b0, UZ + z), (-.02, b0 + 1.5 * fill, UZ + z + .3))
                 if rng.random() < .4:
                     with ls.cell(rng.choice(('SafetyBlue', 'Ceramic', 'Brass', 'Terracotta'))):
@@ -436,7 +462,7 @@ def common_room(M):
         ls.cyl((0, 0, UZ + .44), (0, 0, UZ + .48), .55, 12)
         ls.cyl((0, 0, UZ), (0, 0, UZ + .44), .05, 6)
         ls.cyl((0, 0, UZ), (0, 0, UZ + .03), .3, 8)
-        with ls.cell('HazardBands' if False else 'DarkWood'):
+        with ls.cell('DarkWood'):
             ls.box((-.22, -.22, UZ + .48), (.22, .22, UZ + .49))
         with ls.cell('Oak'):
             for i in range(4):
@@ -497,7 +523,7 @@ def common_room(M):
             ls.box((-.06, -.06, UZ + .82), (.06, .06, UZ + .92))
         ls.cyl((-.35, 0, UZ + .78), (.45, 0, UZ + 1.25), .07, 10)
         ls.cyl((.43, 0, UZ + 1.24), (.52, 0, UZ + 1.3), .085, 10)
-        with ls.cell('DarkWood' if False else 'BlackPlastic'):
+        with ls.cell('BlackPlastic'):
             ls.cyl((-.2, .06, UZ + .9), (-.2, .14, UZ + 1.0), .015, 5)                                # eyepiece
         with ls.cell('Brass'):
             ls.cyl((-.05, 0, UZ + .93), (.08, 0, UZ + 1.0), .075, 10)                                 # tube ring
@@ -524,7 +550,7 @@ def common_room(M):
 
 
 def lights(M):
-    for pos, rng_, inten in (((14.0, -15.0, UZ + 1.8), 11, 360), ((2.2, -18.0, UZ + 1.35), 11, 380), ((2.2, -24.5, UZ + 1.9), 7, 160),
-                             ((-15.0, -10.3, UZ + 2.3), 10, 200), ((-19.0, -18.0, UZ + 1.9), 7, 150),
-                             ((-13.0, -20.0, UZ + 1.9), 7, 150), ((-7.0, -21.0, UZ + 1.9), 7, 150)):
+    for pos, rng_, inten in (((14.0, -15.0, UZ + 1.8), 12, 750), ((2.2, -18.0, UZ + 1.35), 12, 650), ((2.2, -24.5, UZ + 1.9), 7, 160),
+                             ((-15.0, -12.2, UZ + 2.25), 12, 380), ((-19.0, -18.0, UZ + 1.9), 7, 150),
+                             ((-13.0, -20.0, UZ + 1.9), 7, 150), ((-7.0, -21.0, UZ + 1.9), 7, 150), ((22.45, -12.7, UZ + .75), 5, 120)):
         M.light('point', C.site(*pos), range=rng_, color=WARM, intensity=inten)

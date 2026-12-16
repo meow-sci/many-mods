@@ -82,7 +82,7 @@ def main():
     a = p.parse_args(argv)
     scene = json.loads(lay.SCENE.read_text(encoding='utf-8'))
     preview.load_site(scene)
-    for name in ('CrewMachines',):
+    for name in ('CrewMachines', 'AdminArt'):
         try:
             pad_preview.textured(name, a.night)
         except Exception as e:                     # placeholders or not yet baked

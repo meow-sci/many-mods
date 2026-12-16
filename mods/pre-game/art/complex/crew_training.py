@@ -447,7 +447,7 @@ def gimbal(M):
         with ls.surface('RubberBlack'):                                                         # the seat in the middle
             ls.hull([(a, b, z) for a in (-.25, .2) for b in (-.22, .22) for z in (hz - .45, hz - .35)])
             ls.hull([(a, b, z) for b in (-.22, .22) for a, z in ((-.28, hz - .35), (-.36, hz + .35), (-.2, hz - .35), (-.28, hz + .35))])
-        with ls.surface('SafetyOrange' if False else 'OrangePaint'):
+        with ls.surface('OrangePaint'):
             for b in (-.18, .18):
                 ls.beam((-.26, b, hz + .3), (.15, b * .6, hz - .3), .05, .015, up=(1, 0, 1))      # harness
         with ls.surface('Aluminium'):
@@ -488,7 +488,7 @@ def climbing(M):
                 k += 1
                 with ls.cell(cellname):
                     ls.hull([(0, b - .07, z - .05), (0, b + .08, z - .04), (0, b, z + .07), (.09, b + .01, z)])
-        with ls.cell('Canvas' if False else 'FabricGrey'):
+        with ls.cell('FabricGrey'):
             ls.tube([(.3, 1.2, F0 + H + .1), (.32, 1.25, F0 + 4.0), (.35, 1.2, F0 + 2.2)], .03, 5)  # knotted rope
             for z in (2.6, 3.2, 3.8):
                 ls.cyl((.33, 1.22, F0 + z - .06), (.33, 1.22, F0 + z + .06), .055, 6)
@@ -608,7 +608,7 @@ def medical(M):
                     ls.box((a - .015, b - .015, F0 + .05), (a + .015, b + .015, F0 + .42))
                     with ls.cell('Rubber'):
                         ls.cyl((a - .02, b, F0 + .04), (a + .02, b, F0 + .04), .04, 6)
-        with ls.cell('SafetyGreen' if False else 'PaintedGreenMetal'):
+        with ls.cell('PaintedGreenMetal'):
             for k in range(3):
                 ls.cyl((-1.9 + k * .2, -4.6, F0), (-1.9 + k * .2, -4.6, F0 + .7), .08, 8)            # oxygen
         with ls.cell('Oak'):
@@ -790,7 +790,7 @@ def hall_dressing(M):
                     a = (p[0] + d[0] * i / k + n[0], p[1] + d[1] * i / k + n[1])
                     b = (p[0] + d[0] * (i + .6) / k + n[0], p[1] + d[1] * (i + .6) / k + n[1])
                     ls.beam((*a, F0 + .002), (*b, F0 + .002), .08, .004)
-    for (u, v) in ((-6.0, 20.5), (-4.0, 21.8), (24.0, 12.0), (26.0, 9.0)):
+    for (u, v) in ((-13.2, 21.2), (-3.4, 24.6), (24.0, 12.0), (26.0, 9.0)):
         place(M, 'Plant', ROOT, u, v, F0, u * 17)
     for (u, v, a) in ((-10.0, 17.0, 0), (16.0, 6.5, 90), (24.0, -7.0, 90)):
         place(M, 'Extinguisher', ROOT, u, v, F0, a)
