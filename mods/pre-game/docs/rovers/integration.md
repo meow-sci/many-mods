@@ -124,22 +124,32 @@ game doubles its step every frame until it is back at the chosen speed: about 10
 
 # Keys (while a rover is controlled, switched on, controllable, and the map is not open)
 
+The motors run at a **set speed** that stays where the driver leaves it, as with the wheels of earlier space games: W and S
+ramp it up and down, and with no key held the rover keeps driving at it.
+
 | Key | Does |
 |---|---|
-| W / S | drive forward / brake, then reverse |
-| A / D | steer |
-| Space | brakes on all wheels (does not stage) |
-| Left Shift | full power (otherwise 60 %) |
+| W / S | raise / lower the set speed while held; released, it stays. Down through zero it waits 0.4 s at zero, then goes into reverse |
+| H / N | set speed up / down in steps of 0.5 m/s |
+| X | set speed to zero: the motors bring the rover to a stop and hold it |
+| Space | brakes on all wheels while held, and the set speed goes to zero (does not stage) |
+| Left Shift | ramps the set speed three times as fast, and full motor power (otherwise 60 %) |
+| A / D | steer while held |
 | Q / E | crab: all wheels turn the same way |
-| J / L | turn on the spot |
+| J / L | turn on the spot (set speed zero) |
 | I / K | ride lower / higher (sprung suspensions) |
-| H / N | raise / lower the cruise speed limit |
-| T | cruise: hold this throttle and steering |
-| X | switch the rover on or off |
+| T | switch the rover on or off |
 
-Bindings follow the player's own for the game's actions (Forward, Left, Roll, Translate...); only Space, Shift, T and X are
+The set speed ramps so that the rover's top speed is reached in 4 s, at least 0.5 m/s per second; it ends at what the motors can
+turn the wheels, or at the limit set in the window. Each wheel is told the speed its own place in the turn needs. Motors push or
+hold back within their torque, power and traction limits, so uphill a rover may fall behind its set speed and on the way down it is
+held to it. The set speed belongs to the rover, not to the keys: it stays with the map open and under time compression. It goes
+to zero when the rover is switched off, loses power or control, or the player takes another vehicle: a rover left alone stops
+and parks, so it can neither drive off unseen nor slow the clock.
+
+Bindings follow the player's own for the game's actions (Forward, Left, Roll, Translate...); only Space, Shift, T, X, H and N are
 direct. On the ground these never reach thrusters. With all wheels in the air, W, S, A, D, Q and E also go to the vehicle, so
-reaction wheels or thrusters can steer a jump. Analogue feel: demand ramps over 0.15 s, steering over 0.25 s.
+reaction wheels or thrusters can steer a jump. Steering and crab ramp over 0.25 s.
 
 A crewed rover needs an able kitten in a seat with control, a robotic one its powered core (the rover core counts as a probe core) and signal: the game's
 `IsControllable` decides, as for flying. A craft without a rover core does not take the keys at all.

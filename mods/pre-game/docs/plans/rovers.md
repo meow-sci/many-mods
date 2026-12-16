@@ -327,8 +327,13 @@ internal sealed class RoverRegistry { public ReadOnlySpan<RoverInstance> Rovers 
 
 - [ ] integration.md "Keys", "Parking and time compression" and "Power" exactly. `DriveKeys` reads the held vehicle inputs before
   `PrepareWorker` uses them and removes them while the rover drives on the ground.
+- [ ] W and S ramp a **set speed** that stays when they are released (Alex, 2026-12-16); integration.md "Keys" has the rules.
+  `DriveCommand.TargetSpeed` (Task 5 round 3) carries it. The window and `rover.state` show set and true speed.
+- [ ] Tests for the set speed: ramps and stays; waits at zero, then reverses; zero on X, Space, power off, losing control and leaving
+  the rover; kept with the map open and while the clock is compressed.
 - [ ] Tests (headless, pure logic): key table to `DriveCommand`; parking state machine (`Off`, `Idle`, `Moving`) with its thresholds and timing.
-- [ ] Scenarios: W/A/S/D through `vehicle.input` drive the Scout and, with a seated kitten, the Moon Buggy; Space does not stage; with 1 000x
+- [ ] Scenarios: W/A/S/D through `vehicle.input` drive the Scout and, with a seated kitten, the Moon Buggy, which keep their speed within 5 % for
+  10 s after W is let go; Space does not stage; with 1 000x
   chosen while driving, the chosen speed stays 1 000x, the clock's measured pace is at most 10x and at least 2x, every contact step is 1/60 s or
   less, and the pace is above 900x within 3 s of the rover standing; an off, an idle, an orbiting and a rocket-borne rover each leave the pace
   at the chosen speed; after a day at 10 000x a parked rover stands within 1 mm of where it was; cruise at 100x for 2 km over boulders gives the
