@@ -106,6 +106,20 @@ so colour is stored UNORM, never sRGB. A 2048 map with mips costs 22.4 MB as RGB
 Large surfaces need **variation at three scales** or they look like a game from 2005: the tile itself, a second layer of geometry in the Blended bucket (stains, tyre marks, scorch, drips,
 painted lines) and edges that are modelled (joints, kerbs, trims, skirtings).
 
+# Wear
+
+Nothing may look clinically clean; nothing may look ruined. Every material and every baked thing shows **light, believable use**, about a tenth to a fifth of its surface, more only where the story asks for it
+(flame trench, deflector, bogies, test stands):
+
+* **Metal**: fine scratches and handling smudges in the roughness, dulled edges, small chips to primer or bare steel where hands, boots and tools touch, faint rust runs below bolts and seams, oil near moving parts, heat tint near flames.
+* **Paint**: slight fading and unevenness, dirt in corners and along the lower edge, a touched-up patch in a slightly different tone now and then.
+* **Concrete and floors**: worn walking lines, tyre marks, filled cracks, water marks, scuffs at doors and corners.
+* **Plastic, fabric, wood**: shine where hands and paws rest, dust on top, mug rings, creases.
+* **Glass**: dust toward the edges, a few smudges and dried drops, never milky.
+
+Roughness carries most of it, colour a little, the normal map the rest. Wear follows cause: edges, undersides, traffic, drips, reach. The same mark twice in view is worse than none.
+Even the clean room and the white bubble steel get it, at the lowest dose.
+
 # What the game asks
 
 * One material and one primitive per mesh. Every PartModel key is one instanced draw: the same thing twice is a prop, never a copy.
