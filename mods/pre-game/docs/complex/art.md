@@ -70,7 +70,9 @@ ceiling panel 2.4 (0.6 m grid), red sand 4, ballast 3, rail steel 2, rail head 1
 a tile cannot know where it is), glass 4 (alpha), lawn 4 (terrain). Every map has
 three scales: the tile's own blotches (never fewer than three across a tile, so nothing repeats once per tile), middle
 features (joints, stones, stains) and fine grain. Albedo is clamped to 0.035..0.72 linear; dark cracks and gaps come from
-the occlusion channel and the normal map. `tiles.py` prints each map's albedo (mean, 2nd and 98th percentile).
+the occlusion channel and the normal map. Every tile then gets light wear (`tiles.wear`, dose per material in `tiles.WEAR`,
+default 1, white steel 0.35, none on lawn, sand and ballast): handling smudges in the roughness, fine scratches, dust in the low parts,
+faint rust runs on steel, small oil drops and scuffs on floors; only small marks, all different, never a large stain. `tiles.py` prints each map's albedo (mean, 2nd and 98th percentile).
 `surfaces/show.py` renders each one on a 12 m wall, a floor four tiles across, a sphere and from above (the repeat check),
 beside its reference photograph, into `out/surfaces/show/`. Previews (`kit.blender_material`) show the real maps
 once they exist.
@@ -91,7 +93,9 @@ Emissive alpha 1 glows always, 0 only after dusk (`LampGlow`).
 
 Hero things get a **baked atlas of their module** (2048, two at most): `bake.py` turns the named surface of each face
 (`with mesh.surface('YellowPaint'):`, the names in `surfaces/library.py`) into maps, with occlusion in crevices, worn
-edges, grime, streaks and stencils, as The Dish does. UVs are unwrapped and packed once at the model stage
+edges, grime, streaks and stencils, as The Dish does, and light everyday wear (key `wear`, default 1: smudges, fine
+scratches, edge chips, dust on top, faint rust runs and oil on steel; 0.3 on flight hardware, 0 on leaves and soot; a module
+raises or lowers it with a variant in `surfaces/library.py` (like the `Used...` and `Flight...` ones), e.g. `wear=2` for hard-used kit). UVs are unwrapped and packed once at the model stage
 (`bake.unwrap`), so the bake can run again. Parts that move against each other are baked apart.
 `blender ... --python bake.py -- --example` bakes and renders a test machine.
 

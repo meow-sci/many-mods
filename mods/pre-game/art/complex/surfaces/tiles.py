@@ -573,12 +573,92 @@ def Firebrick(t):
     return dict(col=col, h=h, rough=rough, metal=0)
 
 
+
+# -- wear (art.md "Wear"): light, cause-driven, the same everywhere so no mark repeats; large stains belong in decals ----
+WEAR = dict(WhiteSteel=.35, PaintedWall=.7, CeilingPanel=.5, Terrazzo=.8, Glass=.7, RailHead=.8,
+            Lawn=0, RedSand=0, Ballast=0)                       # dose per material, 1 = light (the default)
+METALS = {'WhiteSteel', 'GreySteel', 'Grating', 'RailSteel', 'RailHead', 'HazardStripe'}
+FLOORS = {'FloorConcrete', 'PadConcrete', 'Asphalt', 'Terrazzo', 'Paver', 'Kerb', 'CarpetTile', 'Grating', 'OakSlats'}
+
+
+
+def scratches(t, seed, per_m2=40, length=(.01, .08)):
+    """Fine scratches: thin, slightly bent strokes at every angle, 1 to 8 cm, wrapped round the tile; 0..1."""
+    rng = np.random.default_rng(seed)
+    k = int(per_m2 * t.metres ** 2)
+    ppm = t.n / t.metres
+    x0, y0 = rng.uniform(0, t.n, (2, k))
+    ang = rng.uniform(0, math.tau, k)
+    ln = rng.uniform(*length, k) * ppm
+    bend = rng.normal(0, .25, k)
+    op = rng.uniform(.4, 1, k)
+    steps = int(length[1] * ppm * 2) + 2
+    f = np.linspace(0, 1, steps)[None, :]
+    a2 = ang[:, None] + bend[:, None] * f
+    x = (x0[:, None] + np.cos(a2) * ln[:, None] * f).ravel()
+    y = (y0[:, None] + np.sin(a2) * ln[:, None] * f).ravel()
+    w = np.repeat(op, steps)
+    out = np.zeros((t.n, t.n), np.float32)
+    xi, yi = np.floor(x).astype(np.int64), np.floor(y).astype(np.int64)
+    fx, fy = x - xi, y - yi
+    for dx, dy, wt in ((0, 0, (1 - fx) * (1 - fy)), (1, 0, fx * (1 - fy)), (0, 1, (1 - fx) * fy), (1, 1, fx * fy)):
+        np.add.at(out, ((yi + dy) % t.n, (xi + dx) % t.n), w * wt)
+    return np.clip(out * 1.6, 0, 1)
+
+def wear(t, r, name):
+    """Handling smudges and fine scratches in the roughness, dust settled in the low parts, and on metals faint rust
+    runs, on floors small oil drops and fine scuffs. Strength WEAR[name] (default 1, light)."""
+    dose = WEAR.get(name, 1.0)
+    if not dose:
+        return r
+    col = np.clip(r['col'], 0, 1)
+    rough = np.broadcast_to(np.asarray(r['rough'], np.float32), (t.n, t.n)).copy()
+    metal = np.broadcast_to(np.asarray(r['metal'], np.float32), (t.n, t.n)).copy()
+    h = r['h'] if np.ndim(r['h']) else np.zeros((t.n, t.n), np.float32)
+    # smudges: soft patches 3 to 10 cm, up and down in roughness
+    half = Tile(name, t.n // 2)                # broad fields at half size, doubled (they are smooth)
+    lo = lambda a: np.repeat(np.repeat(a, 2, 0), 2, 1)
+    smudge = lo(half.fbm(.06, 4, 901)) - .5
+    rough = rough + smudge * .26 * dose
+    # fine scratches in all directions, sparse; brighter and glossier on metal, lighter on paint and stone
+    sc = scratches(t, 960, per_m2=40 * dose)
+    sc = sc * min(1., dose + .3)
+    if name in METALS:
+        col = C.mix(col, C.to_srgb(np.clip(C.to_linear(col) * 1.4 + .04, 0, 1)), sc * .8)
+        rough = rough - sc * .2
+    else:
+        col = C.mix(col, C.to_srgb(np.clip(C.to_linear(col) * 1.15, 0, 1)), sc * .35)
+        rough = rough + sc * .06
+    # dust in the low parts (from the height), a grey-beige film
+    low = np.clip(-(h - C.blur(h, max(2, t.n // 256))) / (np.std(h) * 3 + 1e-9), 0, 1) if np.ptp(h) > 0 else 0
+    dust = np.clip(low * .6 + C.smooth(.6, .8, lo(half.fbm(.15, 4, 920))) * .3, 0, 1) * dose
+    col = C.mix(col, '#9d968a', dust * .18)
+    rough = rough + dust * .06
+    if name in METALS:                       # faint rust runs: short thin streaks down the tile's v (up on walls)
+        runs = C.smooth(.78, .9, C.fbm(t.u, t.v, (t.cells(.008), max(3, t.cells(.25))), 3, 930)) * C.smooth(.6, .75, lo(half.fbm(.3, 3, 931)))
+        col = C.mix(col, '#7a4a2e', runs * .22 * dose)
+        rough = rough + runs * .1 * dose
+        metal = metal - runs * .3 * dose
+    if name in FLOORS:                       # small oil drops and fine scuffs where feet and wheels go
+        e, ident, f1 = t.stones(.25, 940)
+        oil = C.smooth(.05, .02, f1 * .25) * (ident > .93)
+        col = C.mix(col, '#2c2a28', oil * .3 * dose)
+        rough = rough - oil * .2 * dose
+        scuff = C.smooth(.75, .85, C.fbm(*C.warp(t.u, t.v, 6, .08, 941), (t.cells(.15), t.cells(.02)), 3, 942)) * C.smooth(.5, .7, lo(half.fbm(.6, 3, 943)))
+        col = C.mix(col, '#55524d', scuff * .1 * dose)
+        rough = rough + scuff * .08 * dose
+    r = dict(r, col=col, rough=np.clip(rough, .04, 1), metal=np.clip(metal, 0, 1))
+    if 'alpha' in r and name == 'Glass':     # dust and dried drops on glass, toward a little more opacity
+        _, ident, f1 = t.stones(.01, 950)
+        r['alpha'] = np.clip(np.asarray(r['alpha']) + dust * .05 + C.smooth(.08, .04, f1) * (ident > .9) * .08 * dose, 0, 1)
+    return r
+
 MATERIALS = {k: v for k, v in list(globals().items()) if k in materials.TABLE and materials.is_tiling(k)}
 
 
 def make(name, size):
     t = Tile(name, size)
-    r = MATERIALS[name](t)
+    r = wear(t, MATERIALS[name](t), name)
     # albedo kept inside 0.035..0.72 linear: darker cracks and gaps come from the AO channel and the normal, not from
     # black paint; nothing is whiter than fresh paint
     col = C.to_srgb(np.clip(C.to_linear(np.clip(r['col'], 0, 1)), .035, .72))
