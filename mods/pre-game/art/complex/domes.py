@@ -18,8 +18,9 @@ Cuts (plinth, door, neighbours, crown for the structure) never show half cells o
 slid along the surface onto the cut line, so the web and the panes end in a line hidden under the ring beam, the rib, the
 portal or the lintel, and the bars of the cut panes run along it.
 
-Also here, because they follow the same surfaces: plinths and ring beams, crown rings, the ribs, walls, doors and glass
-where bubbles meet, the VAB portal and the dome wall colliders (tilted boxes 0.4 m thick).
+Also here, because they follow the same surfaces: plinths, ring beams and feet, crown rings, the ribs, walls, doors and
+glass where bubbles meet, the VAB arch's outline and the dome wall colliders (tilted boxes 0.4 m thick). Entrances:
+shells_entrance.py; the VAB's portal, doors, lights and lettering: shells_vab.py.
 """
 import math
 
@@ -608,47 +609,6 @@ def runs(ok, a0, a1, step):
     return out
 
 
-def entrance(M, name):
-    """A dome's steps (landing at floor level, five risers down to the path), the lintel and posts of its opening."""
-    B = lay.BUBBLES[name]
-    d = lay.L['domes'][name]
-    st, E = lay.L['steps'], lay.ENT
-    a0, a1 = [B.frame.a + x * lay.RAD for x in d['steps']]
-    rf = B.floor_r
-    rs = [rf + .6 + i * st['tread'] for i in range(st['count'])]
-    with M.piece(f'{name.capitalize()}Steps', 'CastConcrete', zone=name) as s:
-        s.ring(B.c, rf - .3, rs[0], -.15, lay.FLOOR, a0, a1, n=180)
-        for k in range(1, st['count']):
-            s.ring(B.c, rf - .3, rs[k], -.15, lay.FLOOR - k * st['rise'], a0, a1, n=180)
-    n = max(2, int(math.ceil((a1 - a0) * rf / 5)))
-    for i in range(n):
-        c0, c1 = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
-        pts = []
-        for a in (c0, c1):
-            for rr, z in ((rf - .3, lay.FLOOR), (rs[0], lay.FLOOR), (rs[-1], lay.FLOOR - st['count'] * st['rise'])):
-                pts += [(B.c[0] + rr * math.cos(a), B.c[1] + rr * math.sin(a), z),
-                        (B.c[0] + rr * math.cos(a), B.c[1] + rr * math.sin(a), -.45)]
-        M.collider_hull(pts, building=name)
-    # lintel over the opening and posts at the ends and every E.posts metres, leaving the middle free
-    inset = E['inset'] * lay.RAD
-    b0, b1 = a0 + inset, a1 - inset
-    zt = lay.FLOOR + E['height']
-    r = B.r_at(zt + .25)
-    with M.piece(f'{name.capitalize()}Entrance', 'WhiteSteel', zone=name) as s:
-        s.ring(B.c, r - .35, r + .35, zt, zt + .55, b0 - inset, b1 + inset, n=90)
-        mid = (b0 + b1) / 2
-        span = (b1 - b0) * r
-        offs = [x for x in frange(E['posts'] / 2, span / 2, E['posts'])] + [span / 2]
-        for o in offs:
-            for sgn in (-1, 1):
-                a = mid + sgn * o / r
-                p = B.point(a, lay.FLOOR, 0)
-                rr = B.r_at(lay.FLOOR + 1.5)
-                c = (B.c[0] + rr * math.cos(a), B.c[1] + rr * math.sin(a))
-                s.box((c[0] - .2, c[1] - .2, lay.FLOOR), (c[0] + .2, c[1] + .2, zt + .1))
-                M.collider_box((c[0], c[1], (lay.FLOOR + zt) / 2), (.4, .4, zt - lay.FLOOR), building=name)
-
-
 def frange(a, b, step):
     x = a
     while x < b - 1e-6:
@@ -679,30 +639,6 @@ def arch_path(n=90):
         t = (sd - cum[j]) / max(cum[j + 1] - cum[j], 1e-9)
         out.append(lerp(fine[j], fine[j + 1], t))
     return out
-
-
-def portal(M):
-    """The deep white steel portal around the VAB opening, wholly outside the opening, and its colliders."""
-    B = lay.BUBBLES['vab']
-    path = arch_path()
-    # depth along the VAB's axis (the way a craft travels), so the portal's inner face is the opening's outline
-    ax = (*B.frame.vec(1, 0), 0.0)
-    ups = [ax for p in path]
-    # side = tangent x up; take the sign that points away from the opening.
-    t = norm(sub(path[10], path[8]))
-    side = norm(cross(t, ups[9]))
-    out = 1 if lay.door_outside('vab', add(path[9], mul(side, 1.0))) > 0 else -1
-    w, d0, d1 = 2.6, -3.5, 1.8
-    prof = [(out * .02, d0), (out * w, d0), (out * w, d1), (out * .02, d1)]
-    with M.piece('VabPortal', 'WhiteSteel', zone='vab') as s:
-        s.sweep(path, prof, ups, cap=True)
-    for a, b, ua, ub in zip(path, path[1:], ups, ups[1:]):
-        tan = norm(sub(b, a))
-        up = norm(add(ua, ub))
-        sd = norm(cross(tan, up))
-        up = norm(cross(sd, tan))
-        c = add(lerp(a, b, .5), add(mul(sd, out * w / 2), mul(up, (d0 + d1) / 2)))
-        M.collider_box(c, (math.dist(a, b) + .3, w, d1 - d0), rot=(tan, sd, up), building='vab')
 
 
 def inner_depth(name):
