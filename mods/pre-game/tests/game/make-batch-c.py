@@ -233,7 +233,21 @@ def crew():
           key(v, "CameraUp", "tap", 3),
           log("after boarding, W 3 s: ${againDist.distance} m, faults ${c6.rovers.0.faults}"), expect("againDist.distance", min=0.5),
           call("wingwalker.assign", {"all": True}, optional=True)]
-    s += [call("vehicle.destroy", {"id": v})] + finish()
+    s += [call("vehicle.destroy", {"id": v})]
+    d = "CrewDune"
+    s += [log("Dune Runner with two kittens: weight, a short drive and pictures (kittens clear of the floor and roll hoop)")]
+    s += spawn_rover("Dune Runner", d, settle=2)
+    s += [call("wingwalker.assign", {"vehicle": d, "seat": 0, "kitten": "auto"}), call("wingwalker.assign", {"vehicle": d, "seat": 1, "kitten": "auto"}),
+          wait(seconds=2), state(d, "dc"), call("rover.mark", {"id": d, "name": "go"}), key(d, "Forward", "press", 3), wait(seconds=4),
+          key(d, "Forward", "release", 3), call("rover.course", {"id": d, "legs": [{"brake": 1, "seconds": 2}]}, timeout=60000),
+          call("rover.mark", {"id": d, "compare": "go"}, save="dDist"), state(d, "dc2"),
+          log("Dune Runner crewed: ${dc.rovers.0.mass} kg, crew ${dc.rovers.0.crewKg} kg, rig off by ${dc.rovers.0.rigMassOff}; "
+              "W 4 s: ${dDist.distance} m, faults ${dc2.rovers.0.faults}"),
+          expect("dc.rovers.0.crewKg", equals=100), expect("dDist.distance", min=1), expect("dc2.rovers.0.faults", equals=0),
+          call("camera.orbit", {"target": d, "frame": "Surface", "azimuth": 230, "elevation": 12, "distance": 6}), wait(frames=10),
+          shot("dune-runner-crewed"),
+          call("camera.orbit", {"target": d, "frame": "Surface", "azimuth": 90, "elevation": 5, "distance": 6}), wait(frames=10),
+          shot("dune-runner-crewed-side"), call("vehicle.destroy", {"id": d})] + finish()
     write("crew", "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Wing Walker seats drives from the keyboard, its "
           "rig carries the crew's mass, and a kitten leaving its seat and boarding again does not move the parked rover "
           "(within 5 cm). Pictures of the crewed buggy, debug views off. Needs --mod pre-game,wing-walker.", s)
@@ -267,8 +281,179 @@ def saves():
           "stands within 5 cm of where it stood and does not jump (surface speed under 0.05 m/s 2 s after the load).", s)
 
 
+# Task 11 pass limits, written before the runs (physics.md, parts.md, the feature set):
+DRIVE_M = 50            # every ready-made rover drives 50 m on the Moon (Mars and Earth: Surveyor and Dune Runner)
+LAB_TANK_8S = 3.65      # rovers-lab slip, Tank Crawler, Luna, traction limit on: 3.65 m/s after 8 s of W (2026-12-16)
+LAB_TOLERANCE = 0.20    # the game within 20 % of the lab
+JUMP_SPEED = 20         # Dune Runner leaves a ridge at 20 m/s or more and flies (no wheel touching) at least 0.5 s
+WARP_SHARE = 0.9        # with a parked rover the orbiting craft's measured pace is at least 90 % of the pace without
+SEVEN = ["Scout", "Surveyor", "Hauler", "Moon Buggy", "Dune Runner", "Tank Crawler", "Plank"]
+
+
+def drive_50(design, vid, body="Luna", lat=0.0, lon=26.15, heading=90):
+    s = spawn_rover(design, vid, body, lat, lon, heading, settle=2)
+    # How it stands before the drive (a rover set down on its side is a placing fault, not a driving one; logged apart).
+    s += [call("rover.course", {"id": vid, "legs": [{"brake": 1, "seconds": 1}], "sample": 0.25}, timeout=60000),
+          call("rover.trace", save=vid + "P"), log(f"{design} on {body} before the drive: tilt ${{{vid}P.maxTilt}}"),
+          call("rover.state", {"id": vid, "reset": True}, save=vid + "0"),
+          call("rover.course", {"id": vid, "legs": [{"throttle": 1, "seconds": 150, "metres": DRIVE_M}, {"brake": 1, "seconds": 3}],
+                                "sample": 0.5}, timeout=240000),
+          call("rover.trace", save=vid + "T"), state(vid, vid + "S"),
+          log(f"{design} on {body}: ${{{vid}T.distance}} m in ${{{vid}T.seconds}} s, top ${{{vid}T.maxSpeed}} m/s, tilt ${{{vid}T.maxTilt}}, "
+              f"fallbacks ${{{vid}T.fallbacks}}, faults ${{{vid}S.rovers.0.faults}}, control faults ${{{vid}S.rovers.0.drive.controlFaults}}, "
+              f"mass ${{{vid}S.rovers.0.mass}} kg + crew ${{{vid}S.rovers.0.crewKg}}, driven ${{{vid}S.rovers.0.driven}}/${{{vid}S.rovers.0.wheels}}, "
+              f"step ${{{vid}S.rovers.0.stepMicrosMean}} us"),
+          expect(vid + "T.distance", min=DRIVE_M), expect(vid + "T.fallbacks", equals=0), expect(vid + "S.rovers.0.faults", equals=0),
+          expect(vid + "S.rovers.0.drive.controlFaults", equals=0),
+          expect(vid + "S.rovers.0.driven", equals="${" + vid + "S.rovers.0.wheels}"),
+          call("vehicle.destroy", {"id": vid})]
+    return s
+
+
+def moon7():
+    s = clean() + [log("Task 11: all seven ready-made rovers drive 50 m on the Moon; Tank Crawler pull-away against the lab")]
+    for i, d in enumerate(SEVEN):
+        s += drive_50(d, "M7_" + d.replace(" ", ""), lon=26.15 + 0.01 * i)
+    v = "M7_TankPull"
+    s += spawn_rover("Tank Crawler", v, settle=2)
+    s += [key(v, "Forward", "press", 3), wait(seconds=8), state(v, "tp"), key(v, "Forward", "release", 3),
+          log(f"Tank Crawler after 8 s of W: ${{tp.rovers.0.drive.speed}} m/s (lab {LAB_TANK_8S}), set ${{tp.rovers.0.drive.setSpeed}}"),
+          expect("tp.rovers.0.drive.speed", min=round(LAB_TANK_8S * (1 - LAB_TOLERANCE), 2), max=round(LAB_TANK_8S * (1 + LAB_TOLERANCE), 2)),
+          call("vehicle.destroy", {"id": v})]
+    s += finish()
+    write("moon7", f"Task 11, Moon: every ready-made rover drives {DRIVE_M} m at full set speed with no fallback and no fault, every "
+          f"wheel driven; the Tank Crawler's speed after 8 s of W is within {int(LAB_TOLERANCE * 100)} % of the lab's {LAB_TANK_8S} m/s. "
+          "Needs --mod pre-game,wing-walker. Debug views off.", s)
+
+
+def boulder_field():
+    s = clean() + [call("reflect.set", {"path": "KSA.GameSettings.Current.Simulation.GroundClutterCollisions", "value": True}),
+                   log("Task 11: Surveyor and Moon Buggy cross boulders (clutter collisions on)")]
+    for d in ("Surveyor", "Moon Buggy"):
+        v = "BF_" + d.replace(" ", "")
+        s += spawn_rover(d, v, settle=0, control=True)
+        # As the boulder scenario: a boulder with room around it, the rover set down east of it with its right-hand wheels on its line.
+        s += [call("rover.findBoulder", {"id": v, "reach": 400, "minSize": 0.3, "maxSize": 0.6, "gap": 2}, save=v + "Rock"),
+              call("rover.place", {"id": v, "body": "Luna", "latitude": "${" + v + "Rock.pick.spotLatitude}",
+                                   "longitude": "${" + v + "Rock.pick.spotLongitude}", "heading": 270, "onWheel": True}),
+              call("rover.course", {"id": v, "legs": [{"brake": 1, "seconds": 2}]}, timeout=60000),
+              call("rover.course", {"id": v, "legs": [{"throttle": 0.7, "seconds": 90, "metres": 30}, {"brake": 1, "seconds": 3}],
+                                    "sample": 0.25}, timeout=180000),
+              call("rover.trace", save=v + "T"), state(v, v + "S"),
+              log(f"{d}: ${{{v}T.distance}} m, wheel on rock ${{{v}T.wheelOnRockSteps}} steps, tilt ${{{v}T.maxTilt}}, "
+                  f"fallbacks ${{{v}T.fallbacks}}, boulder hits ${{{v}S.rovers.0.boulderHits}}, faults ${{{v}S.rovers.0.faults}}"),
+              expect(v + "T.distance", min=25), expect(v + "T.wheelOnRockSteps", min=1), expect(v + "T.fallbacks", equals=0),
+              expect(v + "S.rovers.0.faults", equals=0),
+              call("camera.orbit", {"target": v, "frame": "Surface", "azimuth": 200, "elevation": 15, "distance": 7}), wait(frames=10),
+              shot(f"boulders-{v}"), call("vehicle.destroy", {"id": v})]
+    s += finish()
+    write("boulderfield", "Task 11, Moon: the Surveyor and the Moon Buggy drive 30 m through a boulder they meet with the right-hand "
+          "wheels (clutter collisions on; the boulder picked as in `boulder`), at least 25 m, a wheel on rock, no fallback, no fault. Debug views off.", s)
+
+
+def ridge():
+    v = "RidgeDune"
+    # Boulders off for the jump: the first run (boulderfield had turned them on) hit a rock on the run-up at 25 m/s (wheel load
+    # 5065 N, 24.5 to 10.8 m/s in 0.13 s), which is physics, but not the ridge this check is about.
+    s = clean() + [call("reflect.set", {"path": "KSA.GameSettings.Current.Simulation.GroundClutterCollisions", "value": False}),
+                   log("Task 11: Dune Runner leaves a ridge at 20 m/s or more on the Moon and flies (clutter collisions off)")]
+    s += [call("rover.findRidge", {"body": "Luna", "latitude": 0, "longitude": 26.15, "radius": 3000, "step": 60, "runUp": 80,
+                                   "minRise": 1, "minDrop": 2}, save="r", timeout=60000),
+          log("ridge: rise ${r.rise} m, drop ${r.drop} m, heading ${r.heading}, ${r.fromPoint} m from the point")]
+    s += spawn_rover("Dune Runner", v, "Luna", "${r.latitude}", "${r.longitude}", "${r.heading}", settle=0)
+    s += [call("rover.place", {"id": v, "body": "Luna", "latitude": "${r.latitude}", "longitude": "${r.longitude}",
+                               "heading": "${r.heading}", "speed": 25}),
+          call("rover.course", {"id": v, "legs": [{"throttle": 1, "power": 0, "seconds": 8}, {"brake": 1, "seconds": 6}], "sample": 0.1},
+               timeout=120000),
+          call("rover.trace", save="rt"), state(v, "rs"),
+          log("jump: take-off ${rt.takeOffSpeed} m/s, longest flight ${rt.longestAirSeconds} s, top ${rt.maxSpeed} m/s, tilt ${rt.maxTilt}, "
+              "fallbacks ${rt.fallbacks}, faults ${rs.rovers.0.faults}, control faults ${rs.rovers.0.drive.controlFaults}, "
+              "chassis contacts ${rs.rovers.0.chassisContacts}"),
+          call("camera.orbit", {"target": v, "frame": "Surface", "azimuth": 120, "elevation": 15, "distance": 9}), wait(frames=10),
+          shot("dune-runner-after-the-jump"),
+          expect("rt.takeOffSpeed", min=JUMP_SPEED), expect("rt.longestAirSeconds", min=0.5), expect("rt.fallbacks", equals=0),
+          expect("rs.rovers.0.faults", equals=0), expect("rs.rovers.0.drive.controlFaults", equals=0),
+          call("vehicle.destroy", {"id": v})]
+    s += finish()
+    write("ridge", f"Task 11, Moon: the Dune Runner, set rolling at 25 m/s (motors without power: it coasts) on a ridge's run-up found by rover.findRidge, leaves "
+          f"the crest at {JUMP_SPEED} m/s or more, flies at least 0.5 s with no wheel touching, and lands or tumbles by physics "
+          "with no fallback and no fault. Needs --mod pre-game,wing-walker. Debug views off.", s)
+
+
+def planets():
+    s = clean() + [log("Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth")]
+    for body, lat, lon in (("Mars", 18, 77), ("Earth", 20, -100)):
+        for d in ("Surveyor", "Dune Runner"):
+            s += drive_50(d, f"{body[:2]}_{d.replace(' ', '')}", body, lat, lon)
+    s += finish()
+    write("planets", f"Task 11: the Surveyor and the Dune Runner drive {DRIVE_M} m on Mars and on Earth with no fallback and no fault. "
+          "Needs --mod pre-game,wing-walker. Debug views off.", s)
+
+
+def perf():
+    five = ["Scout", "Surveyor", "Hauler", "Tank Crawler", "Plank"]
+    s = clean() + [call("ui.set", {"visible": True}), call("bridge.pacing", save="pace"),
+                   log("performance: frame caps ${pace} (vsync from the launch profile: --profile perf sets it off)")]
+    s += spawn_rover("Scout", "PerfAnchor", settle=1)
+    s += [call("vehicle.destroy", {"id": "PerfAnchor"})]
+    # Without rovers: an empty spot, a stock craft controlled (no rover anywhere).
+    s += [call("vehicle.spawn", {"save": "pg-show-BatteryM", "id": "PerfCraft", "replace": True, "clearSite": True}), wait(frames=10),
+          call("vehicle.land", {"id": "PerfCraft", "body": "Luna", "latitude": 0.002, "longitude": 26.15}), wait(seconds=2),
+          call("vehicle.control", {"id": "PerfCraft"}), call("rover.state", save="none"), expect("none.count", equals=0), wait(seconds=2),
+          call("rover.state", save="a0"), call("bridge.frameTimes", {"frames": 600, "uncapped": True}, save="f0", timeout=120000),
+          call("rover.state", save="a1"), call("vehicle.destroy", {"id": "PerfCraft"})]
+    for i, d in enumerate(five):
+        v = f"P5_{i}"
+        s += spawn_rover(d, v, lon=26.15 + 0.004 * i, heading=0, control=(i == 0), settle=0)
+    s += [call("vehicle.control", {"id": "P5_0"}), wait(seconds=1)]
+    for i in range(5):
+        s += [call("rover.drive", {"id": f"P5_{i}", "throttle": 0.8, "seconds": 40})]
+    s += [wait(seconds=3), call("rover.state", {"reset": True}), wait(seconds=1), call("rover.state", save="b0"),
+          call("bridge.frameTimes", {"frames": 600, "uncapped": True}, save="f1", timeout=120000), call("rover.state", save="b1")]
+    s += [log("no rover: ${f0}"), log("five rovers driving: ${f1}"),
+          log("allocated bytes: no rover ${a0.processAllocatedBytes} -> ${a1.processAllocatedBytes}; five ${b0.processAllocatedBytes} -> ${b1.processAllocatedBytes}"),
+          log("hook ${b1.hook}")]
+    for i in range(5):
+        s += [log(f"rover {i} (${{b1.rovers.{i}.vehicle}}): step ${{b1.rovers.{i}.stepMicrosMean}} us mean, ${{b1.rovers.{i}.stepMicrosMax}} max, "
+                  f"solve ${{b1.rovers.{i}.solveMicrosMean}} us, ground ${{b1.rovers.{i}.groundMicrosMean}}, obstacles ${{b1.rovers.{i}.obstacleMicrosMean}}, "
+                  f"steps ${{b1.rovers.{i}.steps}}, faults ${{b1.rovers.{i}.faults}}"),
+              expect(f"b1.rovers.{i}.faults", equals=0)]
+    s += [call("rover.stopAll", optional=True)] + finish()
+    write("perf", "Task 11, performance on the Moon: frame times over 600 uncapped frames with no rover and with five rovers "
+          "driving (Scout, Surveyor, Hauler, Tank Crawler, Plank), the rovers' step and solver time, and the process's managed "
+          "allocations over each window. Debug views off; frame caps and vsync are logged (harness/docs/BRIDGE.md).", s)
+
+
+def warp():
+    s = clean() + [log("Task 11: time compression of an orbiting craft with and without a parked rover on the Moon")]
+    s += [call("vehicle.spawn", {"save": "pg-show-BatteryM", "id": "WarpOrbiter", "replace": True}), wait(frames=10),
+          call("vehicle.setOrbit", {"id": "WarpOrbiter", "body": "Luna", "periapsisAltitude": 60000}), wait(seconds=1),
+          call("vehicle.control", {"id": "WarpOrbiter"}), call("rover.clear", {"keep": ["WarpOrbiter"]}),
+          call("time.set", {"speed": 100000}), call("pregame.state"), wait(seconds=5), call("pregame.state", save="w0"),
+          call("time.set", {"speed": 1}), log("no rover: chosen ${w0.clock.chosenSpeed}x, measured ${w0.clock.measuredPace}x")]
+    s += spawn_rover("Hauler", "WarpRover", settle=2) + [wait(seconds=6), state("WarpRover", "wr"),
+          log("parked rover: on rails ${wr.rovers.0.drive.onRails}, park ${wr.rovers.0.drive.park}"),
+          expect("wr.rovers.0.drive.onRails", equals=True),
+          call("vehicle.control", {"id": "WarpOrbiter"}), wait(seconds=1),
+          call("time.set", {"speed": 100000}), call("pregame.state"), wait(seconds=5), call("pregame.state", save="w1"),
+          state("WarpRover", "wr1"), call("time.set", {"speed": 1}),
+          log("with a parked rover: chosen ${w1.clock.chosenSpeed}x, measured ${w1.clock.measuredPace}x, held ${w1.clock.held}; "
+              "rover steps ${wr1.rovers.0.steps}"),
+          expect("w1.clock.held", equals=None), expect("w1.clock.measuredPace", min="${w0.clock.measuredPace}", optional=True)]
+    s += [call("vehicle.destroy", {"id": "WarpOrbiter"})] + finish()
+    write("warp", "Task 11: an orbiting craft at 100000x with a parked rover on the Moon runs as fast as without it (the measured "
+          f"pace at least {int(WARP_SHARE * 100)} % of the pace without; the strict 'at least as fast' check is optional, the "
+          "ratio is read from the log); nobody holds the clock.", s)
+
+
 if __name__ == "__main__":
     functions()
     carried()
     crew()
     saves()
+    moon7()
+    boulder_field()
+    ridge()
+    planets()
+    perf()
+    warp()

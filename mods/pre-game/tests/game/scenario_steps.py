@@ -18,9 +18,11 @@ def log(text):
     return {"log": text}
 
 
-def expect(path, **cond):
+def expect(path, optional=False, **cond):
     s = {"expect": {"path": path}}
     s["expect"].update(cond)
+    if optional:
+        s["optional"] = True
     return s
 
 

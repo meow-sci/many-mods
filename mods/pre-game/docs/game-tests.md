@@ -37,6 +37,9 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 | `rover.motorSettings` | The player's motor settings of a rover: `maxSpeed` (m/s) and `speedChange` (m/s per second) on all its driven motors, `reset` back to the parts' own; returns top speed, speed change and set speed |
 | `rover.window` | The rover window: `open`, `load` a ready-made rover into the open editor, `maxSpeed`/`speedChange` on all motors of the editor's craft; returns open, ready-made rovers, the editor craft's setup lines with wheels and driven wheels, the boulder collision setting, the last message and the last save outcome |
 | `rover.debugViews` | Collision debug views for wheel tests, on (default) or off: the game's physics terrain mesh (`Program.ShowPhysicsDebug`, `Vehicle._showTerrain`, `BubbleTerrainBlocks.DebugDraw`; only in the controlled vehicle's bubble, and with the interface shown it opens the craft's Physics window), boulder colliders (`ClutterEcotypePhysicalData.DebugDrawColliders`), and our layer over the controlled rover: the height grid its wheels use (cyan), contact points (red, magenta on rock) and normals (yellow). Every pre-game launch turns it on (`ksa-agent.json` `launch.startup`); scenarios that time steps or judge looks turn it off and say so |
+| `rover.findRidge` | A ridge crest near a point on a body (terrain function only): rising `minRise` m over the 20 m before it and falling `minDrop` m after; returns a run-up start, heading, rise and drop for a jump test. `rover.trace` gives `takeOffSpeed` and `longestAirSeconds` |
+| `rover.mark` | Remembers a rover's place (`name`) or returns how far it is from a remembered one (`compare`) |
+| `rover.charge` | Empties or fills a rover's batteries, for the out-of-power check |
 
 # Scenarios
 
@@ -57,6 +60,18 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 | `window` | Task 10: every ready-made rover loads from the window into the editor with at least four driven wheels; a Scout without its right rocker-bogie is named as lone; motor settings put on all motors in the editor travel with the saved design; picture of the window in flight |
 | `save` | Task 10: a Hauler stand-in driving on the Moon is saved and loaded: the set speed comes back from pre-game.json and it does not jump in the first second (speed under 5 m/s); position before and after logged, not checked to 5 cm |
 | `parts` | Every rover part loads and attaches: each of the seven test craft below spawns on the pad, keeps every part of its design for two seconds (a part whose template failed, or a joint that broke, would drop out) and weighs what parts.md says. Between them they use all 25 rover parts, on our chassis and on a stock tank, panel and strut |
+| `functions` | Batch C: J/L and I/K through the game's key actions, the 250 ms wait at zero both ways, the HUD dragged, a motor and a suspension lost (a switched-off rover stays off), out of power (coasts, HUD lamp, drives again once charged), parking on rails (the game's 3 to 4.3 s rule), the boulder notice and its button |
+| `carried` | Review finding 1: a rocket carrying a complete rover (`pg-carried`, `tests/game/make-carried.py`) keeps its own keys and throttle on the pad, in flight and in orbit with the clock untouched; freed and set on its wheels, the rover takes the keys and drives; a jump keeps the set speed |
+| `crew` | Item 2: Moon Buggy and Dune Runner with two kittens (Wing Walker): 50 kg each in mass and rig, W drives, a kitten leaving and boarding moves the rover under 5 cm; pictures of both crewed (needs `--mod pre-game,wing-walker`) |
+| `saves` | Steering mode, aids, ride height and joints kept over a game save and load; the loaded rover takes the keys and stands within 5 cm |
+| `moon7` | Task 11: every ready-made rover drives 50 m on the Moon (no fallback, no fault, every wheel driven); the Tank Crawler's speed after 8 s of W within 20 % of the lab's 3.65 m/s |
+| `boulderfield` | Task 11: Surveyor and Moon Buggy drive 30 m through a Moon boulder (clutter collisions on): 25 m or more, a wheel on rock, no fallback |
+| `ridge` | Task 11: the Dune Runner leaves a Moon ridge found by `rover.findRidge` at 20 m/s or more, flies 0.5 s or more and lands or tumbles by physics with no fault |
+| `planets` | Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth |
+| `perf` | Task 11: frame times over 600 uncapped frames with no rover and with five rovers driving, step and solver time per rover, managed allocations; frame caps and vsync logged |
+| `warp` | Task 11: an orbiting craft at 100 000x with a parked rover on the Moon runs as fast as without it |
+
+Batch C scenarios are written by `python3 tests/game/make-batch-c.py` (pass limits at its top, written before the runs); `functions`, `crew`, `moon7`, `ridge` and `planets` need `--mod pre-game,wing-walker`.
 
 Measured with `probe` (2026-12-16, build 6067, profile low; terrain tessellation on, the game's only terrain detail
 setting; heights and contact ground do not depend on graphics settings):

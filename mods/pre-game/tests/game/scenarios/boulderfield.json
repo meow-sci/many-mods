@@ -1,0 +1,404 @@
+{
+ "name": "boulderfield",
+ "description": "Task 11, Moon: the Surveyor and the Moon Buggy drive 30 m through a boulder they meet with the right-hand wheels (clutter collisions on; the boulder picked as in `boulder`), at least 25 m, a wheel on rock, no fallback, no fault. Debug views off.",
+ "steps": [
+  {
+   "call": "editor.exit",
+   "optional": true
+  },
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "call": "reflect.set",
+   "params": {
+    "path": "KSA.GameSettings.Current.Simulation.GroundClutterCollisions",
+    "value": true
+   }
+  },
+  {
+   "log": "Task 11: Surveyor and Moon Buggy cross boulders (clutter collisions on)"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Surveyor",
+    "id": "BF_Surveyor",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "BF_Surveyor",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "BF_Surveyor",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "BF_Surveyor"
+   }
+  },
+  {
+   "call": "rover.findBoulder",
+   "params": {
+    "id": "BF_Surveyor",
+    "reach": 400,
+    "minSize": 0.3,
+    "maxSize": 0.6,
+    "gap": 2
+   },
+   "save": "BF_SurveyorRock"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "BF_Surveyor",
+    "body": "Luna",
+    "latitude": "${BF_SurveyorRock.pick.spotLatitude}",
+    "longitude": "${BF_SurveyorRock.pick.spotLongitude}",
+    "heading": 270,
+    "onWheel": true
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "BF_Surveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "BF_Surveyor",
+    "legs": [
+     {
+      "throttle": 0.7,
+      "seconds": 90,
+      "metres": 30
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 180000
+  },
+  {
+   "call": "rover.trace",
+   "save": "BF_SurveyorT"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "BF_Surveyor"
+   },
+   "save": "BF_SurveyorS"
+  },
+  {
+   "log": "Surveyor: ${BF_SurveyorT.distance} m, wheel on rock ${BF_SurveyorT.wheelOnRockSteps} steps, tilt ${BF_SurveyorT.maxTilt}, fallbacks ${BF_SurveyorT.fallbacks}, boulder hits ${BF_SurveyorS.rovers.0.boulderHits}, faults ${BF_SurveyorS.rovers.0.faults}"
+  },
+  {
+   "expect": {
+    "path": "BF_SurveyorT.distance",
+    "min": 25
+   }
+  },
+  {
+   "expect": {
+    "path": "BF_SurveyorT.wheelOnRockSteps",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "BF_SurveyorT.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "BF_SurveyorS.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "BF_Surveyor",
+    "frame": "Surface",
+    "azimuth": 200,
+    "elevation": 15,
+    "distance": 7
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "boulders-BF_Surveyor"
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "BF_Surveyor"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Moon Buggy",
+    "id": "BF_MoonBuggy",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "BF_MoonBuggy",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "BF_MoonBuggy",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "BF_MoonBuggy"
+   }
+  },
+  {
+   "call": "rover.findBoulder",
+   "params": {
+    "id": "BF_MoonBuggy",
+    "reach": 400,
+    "minSize": 0.3,
+    "maxSize": 0.6,
+    "gap": 2
+   },
+   "save": "BF_MoonBuggyRock"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "BF_MoonBuggy",
+    "body": "Luna",
+    "latitude": "${BF_MoonBuggyRock.pick.spotLatitude}",
+    "longitude": "${BF_MoonBuggyRock.pick.spotLongitude}",
+    "heading": 270,
+    "onWheel": true
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "BF_MoonBuggy",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "BF_MoonBuggy",
+    "legs": [
+     {
+      "throttle": 0.7,
+      "seconds": 90,
+      "metres": 30
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 180000
+  },
+  {
+   "call": "rover.trace",
+   "save": "BF_MoonBuggyT"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "BF_MoonBuggy"
+   },
+   "save": "BF_MoonBuggyS"
+  },
+  {
+   "log": "Moon Buggy: ${BF_MoonBuggyT.distance} m, wheel on rock ${BF_MoonBuggyT.wheelOnRockSteps} steps, tilt ${BF_MoonBuggyT.maxTilt}, fallbacks ${BF_MoonBuggyT.fallbacks}, boulder hits ${BF_MoonBuggyS.rovers.0.boulderHits}, faults ${BF_MoonBuggyS.rovers.0.faults}"
+  },
+  {
+   "expect": {
+    "path": "BF_MoonBuggyT.distance",
+    "min": 25
+   }
+  },
+  {
+   "expect": {
+    "path": "BF_MoonBuggyT.wheelOnRockSteps",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "BF_MoonBuggyT.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "BF_MoonBuggyS.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "BF_MoonBuggy",
+    "frame": "Surface",
+    "azimuth": 200,
+    "elevation": 15,
+    "distance": 7
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "boulders-BF_MoonBuggy"
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "BF_MoonBuggy"
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  }
+ ]
+}

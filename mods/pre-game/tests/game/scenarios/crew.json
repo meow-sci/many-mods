@@ -499,6 +499,227 @@
    }
   },
   {
+   "log": "Dune Runner with two kittens: weight, a short drive and pictures (kittens clear of the floor and roll hoop)"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Dune Runner",
+    "id": "CrewDune",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "CrewDune",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "CrewDune",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "CrewDune"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "CrewDune",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "wingwalker.assign",
+   "params": {
+    "vehicle": "CrewDune",
+    "seat": 0,
+    "kitten": "auto"
+   }
+  },
+  {
+   "call": "wingwalker.assign",
+   "params": {
+    "vehicle": "CrewDune",
+    "seat": 1,
+    "kitten": "auto"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "CrewDune"
+   },
+   "save": "dc"
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "CrewDune",
+    "name": "go"
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "CrewDune",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 4
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "CrewDune",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "CrewDune",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "CrewDune",
+    "compare": "go"
+   },
+   "save": "dDist"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "CrewDune"
+   },
+   "save": "dc2"
+  },
+  {
+   "log": "Dune Runner crewed: ${dc.rovers.0.mass} kg, crew ${dc.rovers.0.crewKg} kg, rig off by ${dc.rovers.0.rigMassOff}; W 4 s: ${dDist.distance} m, faults ${dc2.rovers.0.faults}"
+  },
+  {
+   "expect": {
+    "path": "dc.rovers.0.crewKg",
+    "equals": 100
+   }
+  },
+  {
+   "expect": {
+    "path": "dDist.distance",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "dc2.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "CrewDune",
+    "frame": "Surface",
+    "azimuth": 230,
+    "elevation": 12,
+    "distance": 6
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "dune-runner-crewed"
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "CrewDune",
+    "frame": "Surface",
+    "azimuth": 90,
+    "elevation": 5,
+    "distance": 6
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "dune-runner-crewed-side"
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "CrewDune"
+   }
+  },
+  {
    "call": "time.set",
    "params": {
     "speed": 1
