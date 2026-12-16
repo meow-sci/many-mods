@@ -92,10 +92,10 @@ public static class ReadyMade
         int body = c.Body("ChassisL", -1, default);
         c.Body("CoreM", body, new(0.08f, 0, -1.1f));
         c.Body("BatteryL", body, new(-0.068f, 0, 1.17f));
-        foreach (float y in new[] { 0.25f, -0.25f })
+        foreach (float y in new[] { 0.46f, -0.46f })   // on a stock plate across the frame
         {
-            c.Stock(body, new(0.30f, y, -0.1f), SeatMass, new(0.5f, 0.45f, 0.45f));
-            c.Stock(body, new(0.65f, y, -0.05f), KittenMass, new(0.9f, 0.4f, 0.35f));
+            c.Stock(body, new(0.34f, y, -0.13f), SeatMass, new(0.5f, 0.45f, 0.45f));
+            c.Stock(body, new(0.69f, y, -0.08f), KittenMass, new(0.9f, 0.4f, 0.35f));
         }
         foreach (float z in new[] { 1.15f, -1.15f }) c.Corners(body, "CornerL", "MotorL", "WheelMesh", 0.5f, 0, z);
         return c.Finish(260 + 2 * KittenMass);
@@ -109,10 +109,10 @@ public static class ReadyMade
         c.Body("CoreM", body, new(0.175f, 0, 1.2f));
         c.Body("BatteryL", body, new(-0.175f, 0.3f, 0.6f), down: true);    // under the floor
         c.Body("BatteryL", body, new(-0.175f, -0.3f, 0.6f), down: true);
-        foreach (float y in new[] { 0.3f, -0.3f })
+        foreach (float y in new[] { 0.46f, -0.46f })   // on a stock plate across the upper side rails
         {
-            c.Stock(body, new(0.25f, y, -0.3f), SeatMass, new(0.5f, 0.45f, 0.45f));
-            c.Stock(body, new(0.6f, y, -0.25f), KittenMass, new(0.9f, 0.4f, 0.35f));
+            c.Stock(body, new(0.56f, y, 0.05f), SeatMass, new(0.5f, 0.45f, 0.45f));
+            c.Stock(body, new(0.91f, y, 0.1f), KittenMass, new(0.9f, 0.4f, 0.35f));
         }
         foreach (float z in new[] { 1.3f, -1.3f }) c.Corners(body, "CornerXL", "MotorXL", "WheelSpring", 0.6f, 0, z);
         return c.Finish(570 + 2 * KittenMass);

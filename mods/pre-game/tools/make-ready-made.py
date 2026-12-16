@@ -81,8 +81,7 @@ def frame_l(name, zs, seats):
         pv.corner(c, c.root, 'CornerL', [0, 0.50, z], True, 'MotorL', 'WheelMesh', [-0.16, 0.42, 0])
         pv.corner(c, c.root, 'CornerL', [0, -0.50, z], False, 'MotorL', 'WheelMesh', [-0.16, 0.42, 0])
     if seats:
-        for y in (0.29, -0.29):
-            pv.seat(c, c.root, [0.08, y, -0.13])
+        pv.two_seats(c, c.root, 0.08, -0.13)
     return c
 
 

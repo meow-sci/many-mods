@@ -47,6 +47,16 @@ def stock_subparts(part_id):
     raise SystemExit(f'{part_id} not in {core}')
 
 
+def stock_part(part_id):
+    core = MOD.parents[2] / 'ksa-game-assemblies/current/Content/Core'
+    for f in core.glob('*Assets.xml'):
+        for p in ET.parse(f).getroot().iter('Part'):
+            if p.get('Id') == part_id:
+                return {'subparts': [s.get('Ref') for s in p.find('SubParts').findall('SubPart')],
+                        'connectors': [c.get('Key') for c in p.find('Connectors').findall('Connector')]}
+    raise SystemExit(f'{part_id} not in {core}')
+
+
 def our_parts(path=MOD / 'assets/PreGameRovers.xml'):
     root = ET.parse(path).getroot()
     parts = {}
@@ -58,6 +68,8 @@ def our_parts(path=MOD / 'assets/PreGameRovers.xml'):
 
 
 PARTS = {**STOCK, **our_parts()}
+PLATE = 'CoreStructuralA_Prefab_PanelCA'    # the game's 2 x 0.5 m plate, 37 mm thick
+PARTS[PLATE] = stock_part(PLATE)
 PARTS['CoreStructuralA_Prefab_StrutCubeHalfW1HalfHA']['subparts'] = stock_subparts('CoreStructuralA_Prefab_StrutCubeHalfW1HalfHA')
 
 
@@ -208,9 +220,32 @@ def chassis_l(name, seats):
         corner(c, c.root, 'CornerL', [0, 0.50, z], True, 'MotorL', 'WheelMesh', [-0.16, 0.42, 0])
         corner(c, c.root, 'CornerL', [0, -0.50, z], False, 'MotorL', 'WheelMesh', [-0.16, 0.42, 0])
     if seats:
-        for y in (0.29, -0.29):     # side by side over the seat tie-down plates (Z -0.42 and 0.12), feet in the well
-            seat(c, c.root, [0.08, y, -0.13])
+        two_seats(c, c.root, 0.08, -0.13)
     return c
+
+
+ACROSS = [[0, 0, 1], [1, 0, 0], [0, 1, 0]]    # a stock plate's long side (its X) across the craft, its face (+Z) up
+SEAT_APART = 0.46    # half the way between two seats: a kitten's helmet is the widest thing in one
+
+
+def two_seats(craft, body, top, z):
+    """Two seats far enough apart for two helmets, on a stock plate laid across the craft on a surface at height top."""
+    plate = craft.surface(body, PLATE, bottom_connector(), [top + 0.0185, 0, z], ACROSS)
+    for y in (SEAT_APART, -SEAT_APART):
+        seat(craft, plate, [top + 0.037, y, z])
+
+
+def bottom_connector():
+    """The plate's middle connector on its underside."""
+    core = MOD.parents[2] / 'ksa-game-assemblies/current/Content/Core/CoreStructuralAAssets.xml'
+    part = next(p for p in ET.parse(core).getroot().iter('Part') if p.get('Id') == PLATE and p.find('Connectors') is not None)
+    best = None
+    for c in part.find('Connectors').findall('Connector'):
+        at = c.find('Transform/Position')
+        x, y, z = (float(at.get(k, 0)) for k in 'XYZ')
+        if z < -0.01 and (best is None or x * x + y * y < best[0]):
+            best = (x * x + y * y, c.get('Key'))
+    return best[1]
 
 
 def chassis_dune(name, seats):
@@ -223,8 +258,7 @@ def chassis_dune(name, seats):
         corner(c, c.root, 'CornerXL', [0, 0.60, z], True, 'MotorXL', 'WheelSpring', [-0.28, 0.62, 0])
         corner(c, c.root, 'CornerXL', [0, -0.60, z], False, 'MotorXL', 'WheelSpring', [-0.28, 0.62, 0])
     if seats:
-        for y in (0.285, -0.285):   # on the floor pan between the side walls (Y +-0.57), backs to the hoop (Z -0.45)
-            seat(c, c.root, [-0.10, y, -0.1])
+        two_seats(c, c.root, 0.175, 0.05)   # on the upper side rails: the floor pan between them is too narrow for two
     return c
 
 
