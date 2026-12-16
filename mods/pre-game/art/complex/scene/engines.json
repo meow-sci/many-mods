@@ -278,16 +278,16 @@
    "object": "PreGameComplex_Engines_PondScum",
    "zone": "engines",
    "pos": [
-    114.67,
-    -433.83,
+    115.08,
+    -433.37,
     0.77
    ],
    "yaw": 0.0,
    "sphere": [
-    114.6745,
-    -433.8346,
+    115.078,
+    -433.365,
     0.787,
-    37.087
+    36.4953
    ],
    "distance": 650.0,
    "shadow": false,
@@ -314,7 +314,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 816
+   "triangles": 792
   },
   {
    "object": "PreGameComplex_Engines_Stand1Tank",
@@ -356,7 +356,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 1764
+   "triangles": 1564
   },
   {
    "object": "PreGameComplex_Engines_Stand1Shack",
@@ -524,7 +524,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 776
+   "triangles": 684
   },
   {
    "object": "PreGameComplex_Engines_Stand2Block",
@@ -572,22 +572,22 @@
    "object": "PreGameComplex_Engines_Stand2Rig",
    "zone": "engines",
    "pos": [
-    127.49,
+    127.5,
     -368.0,
     -0.04
    ],
    "yaw": 0.0,
    "sphere": [
-    127.4942,
+    127.495,
     -368.0,
-    4.6355,
-    14.5037
+    4.6282,
+    14.5066
    ],
    "distance": 650.0,
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 2156
+   "triangles": 1824
   },
   {
    "object": "PreGameComplex_Engines_Stand2RailHeads",
@@ -650,7 +650,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 1680
+   "triangles": 1584
   },
   {
    "object": "PreGameComplex_Engines_CellsBerm",
@@ -776,7 +776,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 464
+   "triangles": 448
   },
   {
    "object": "PreGameComplex_Engines_FarmBerm",
@@ -851,16 +851,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    104.911,
+    104.9055,
     -366.7467,
     13.625,
-    29.7431
+    29.7422
    ],
    "distance": 650.0,
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 1476
+   "triangles": 1196
   },
   {
    "object": "PreGameComplex_Engines_WaterTank",
@@ -929,22 +929,22 @@
    "object": "PreGameComplex_Engines_Flare",
    "zone": "engines",
    "pos": [
-    129.46,
-    -414.68,
+    129.47,
+    -414.69,
     -0.15
    ],
    "yaw": 0.0,
    "sphere": [
-    129.4639,
-    -414.6843,
+    129.4687,
+    -414.6931,
     7.125,
-    14.9205
+    14.913
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 224
+   "triangles": 200
   },
   {
    "object": "PreGameComplex_Engines_CableTrays",
@@ -1103,16 +1103,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    31.5209,
+    31.5206,
     -326.3127,
-    3.9747,
-    4.5602
+    3.9824,
+    4.5671
    ],
    "distance": 650.0,
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 104
+   "triangles": 88
   },
   {
    "object": "PreGameComplex_Engines_Stand1Lamps",
@@ -1139,16 +1139,16 @@
    "object": "PreGameComplex_Engines_Decals",
    "zone": "engines",
    "pos": [
-    55.75,
+    55.02,
     -367.36,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    55.7494,
+    55.0214,
     -367.3632,
-    13.298,
-    102.0476
+    13.6102,
+    101.4284
    ],
    "distance": 650.0,
    "shadow": false,
@@ -1165,7 +1165,7 @@
    "height": 3.549999952316284,
    "sphere": 3.813843185639186,
    "distance": 120,
-   "triangles": 280
+   "triangles": 264
   },
   {
    "name": "EngCamBox",
@@ -1181,9 +1181,9 @@
    "object": "PreGameComplex_Prop_EngBeacon",
    "material": "Pad",
    "height": 4.71999979019165,
-   "sphere": 4.7210590458852115,
+   "sphere": 4.721059045860552,
    "distance": 120,
-   "triangles": 248
+   "triangles": 184
   },
   {
    "name": "EngSmall",
@@ -1192,7 +1192,7 @@
    "height": 1.5800000429153442,
    "sphere": 1.705766763830911,
    "distance": 120,
-   "triangles": 696
+   "triangles": 620
   }
  ],
  "placements": [
@@ -1244,11 +1244,11 @@
    "prop": "Chair",
    "zone": "engines",
    "pos": [
-    52.12353764219078,
-    -385.87592544189533,
+    52.16357037616839,
+    -385.79007496683346,
     0.0
    ],
-   "yaw": -19.356562381174296,
+   "yaw": -10.399258823922395,
    "scale": 1.0
   },
   {
@@ -1266,11 +1266,11 @@
    "prop": "Chair",
    "zone": "engines",
    "pos": [
-    53.709065079432236,
-    -382.47575088007324,
+    53.59905846896515,
+    -382.7116608175217,
     0.0
    ],
-   "yaw": -9.785226806528726,
+   "yaw": -33.151369975539055,
    "scale": 1.0
   },
   {
@@ -1288,11 +1288,11 @@
    "prop": "Chair",
    "zone": "engines",
    "pos": [
-    54.901421652466425,
-    -379.9187339574864,
+    55.113241060856694,
+    -379.4644857702952,
     0.0
    ],
-   "yaw": -30.8155619185185,
+   "yaw": -16.57680575487121,
    "scale": 1.0
   },
   {

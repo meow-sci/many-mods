@@ -516,9 +516,10 @@ def warning_stickers(c):
 
 
 def lamp_glow(c):
+    # half strength: at full the lenses bloomed into white discs at night, seen from afar (the light itself is the lamp's)
     c.col.fill('#f2eee4')
     c.tone('#f2eee4', .03, c.noise(c.w / 2))
-    c.paint_map(c.glow, 1.0)
+    c.paint_map(c.glow, .45)
     c.paint_map(c.rough, .3)
 
 

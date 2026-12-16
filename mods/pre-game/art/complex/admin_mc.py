@@ -372,10 +372,10 @@ def gallery(M):
 
 def pendants(M):
     """Warm drum pendants over the tiers and the back, hung from the steel; their lights."""
-    spots = [(-24.0, -10.0, 20.5), (-24.0, 10.0, 20.5), (-14.0, -25.0, 19.8), (-14.0, 25.0, 19.8)]
-    with M.piece('Pendants', 'Props', interior=True, cell='FabricMustard') as s:
-        for u, v, z in spots:
-            c = site(u, v)
+    spots = [(-24.0, -10.0, 20.5), (-24.0, 10.0, 20.5), (-14.0, -25.0, 19.8), (-14.0, 25.0, 19.8), (-33.0, -5.0, 20.0), (-33.0, 5.0, 20.0)]
+    for i, (u, v, z) in enumerate(spots):
+        c = site(u, v)
+        with M.piece('Pendants' if i < 4 else 'BackPendants', 'Props', interior=True, cell='FabricMustard') as s:   # pieces under 40 m
             s.cylinder((c[0], c[1], z), (c[0], c[1], z + .5), .7, 12)
             with s.cell('LampGlow', axis=(0, 0, -1)):
                 s.cylinder((c[0], c[1], z - .02), (c[0], c[1], z), .62, 12)
@@ -383,7 +383,7 @@ def pendants(M):
                 rr = math.hypot(u, v)
                 zt = 14 + math.sqrt(max(0, 50 ** 2 - rr ** 2)) - 2.5
                 s.cylinder((c[0], c[1], z + .5), (c[0], c[1], zt), .015, 4)
-            M.light('point', (c[0], c[1], z - .3), range=20, intensity=3000, color=(1, .82, .6))
+            M.light('spot', (c[0], c[1], z - .15), dir=(0, 0, -1), outer=150, inner=90, range=22, intensity=2600, color=(1, .82, .6))
 
 
 def ends(M):

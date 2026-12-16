@@ -314,7 +314,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 404
+   "triangles": 324
   },
   {
    "object": "PreGameComplex_Science_AirShower",
@@ -377,7 +377,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 6636
+   "triangles": 5372
   },
   {
    "object": "PreGameComplex_Science_RoverSmall",
@@ -398,7 +398,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 2736
+   "triangles": 2120
   },
   {
    "object": "PreGameComplex_Science_Probe",
@@ -413,13 +413,13 @@
     -292.4,
     -137.0,
     3.3017,
-    3.14
+    3.1405
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 3184
+   "triangles": 2536
   },
   {
    "object": "PreGameComplex_Science_WingRig",
@@ -461,7 +461,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 1152
+   "triangles": 872
   },
   {
    "object": "PreGameComplex_Science_CleanKit",
@@ -482,7 +482,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 1080
+   "triangles": 880
   },
   {
    "object": "PreGameComplex_Science_FloorTape",
@@ -713,7 +713,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 164
+   "triangles": 148
   },
   {
    "object": "PreGameComplex_Science_Seedlings",
@@ -727,8 +727,8 @@
    "sphere": [
     -290.0,
     -123.6,
-    1.2874,
-    0.9848
+    1.2896,
+    0.985
    ],
    "distance": 900,
    "shadow": true,
@@ -763,7 +763,7 @@
    "pos": [
     -320.43,
     -139.7,
-    1.03
+    1.05
    ],
    "yaw": 0.0,
    "sphere": [
@@ -776,7 +776,7 @@
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 896
+   "triangles": 704
   },
   {
    "object": "PreGameComplex_Science_Chamber",
@@ -797,7 +797,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 1420
+   "triangles": 1116
   },
   {
    "object": "PreGameComplex_Science_Shaker",
@@ -809,16 +809,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -317.1303,
+    -317.1275,
     -153.6006,
     1.5537,
-    2.4282
+    2.4262
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 964
+   "triangles": 828
   },
   {
    "object": "PreGameComplex_Science_SampleLab",
@@ -839,7 +839,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 352
+   "triangles": 288
   },
   {
    "object": "PreGameComplex_Science_Engine",
@@ -860,7 +860,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 1232
+   "triangles": 752
   },
   {
    "object": "PreGameComplex_Science_Yard",
@@ -965,7 +965,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 3020
+   "triangles": 2492
   },
   {
    "object": "PreGameComplex_Science_Exhibits",
@@ -986,7 +986,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 1888
+   "triangles": 1236
   },
   {
    "object": "PreGameComplex_Science_BoardFrames",
@@ -1454,22 +1454,22 @@
    "object": "PreGameComplex_Science_Pendants",
    "zone": "science",
    "pos": [
-    -312.5,
-    -148.0,
+    -317.0,
+    -143.0,
     8.58
    ],
    "yaw": 0.0,
    "sphere": [
-    -312.5,
-    -148.0,
+    -317.0,
+    -143.0,
     8.715,
-    7.2276
+    0.5231
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 132
+   "triangles": 72
   },
   {
    "object": "PreGameComplex_Science_Pendants_2",
@@ -1511,7 +1511,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 88
+   "triangles": 72
   },
   {
    "object": "PreGameComplex_Science_Pendants_4",
@@ -1553,7 +1553,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 88
+   "triangles": 72
   },
   {
    "object": "PreGameComplex_Science_Pendants_6",
@@ -1588,14 +1588,14 @@
    "sphere": [
     -308.0,
     -153.0,
-    8.59,
-    0.4601
+    8.715,
+    0.5231
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 44
+   "triangles": 72
   },
   {
    "object": "PreGameComplex_Science_Pendants_8",
@@ -1637,7 +1637,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 88
+   "triangles": 72
   },
   {
    "object": "PreGameComplex_Science_Pendants_10",
@@ -1679,7 +1679,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 100
+   "triangles": 84
   },
   {
    "object": "PreGameComplex_Science_Pendants_12",
@@ -1700,7 +1700,7 @@
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 100
+   "triangles": 84
   },
   {
    "object": "PreGameComplex_Science_Pendants_13",
@@ -1715,13 +1715,13 @@
     -276.0,
     -119.75,
     20.7399,
-    14.9923
+    14.9902
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Builds",
-   "triangles": 200
+   "triangles": 168
   }
  ],
  "props": [
@@ -1766,9 +1766,9 @@
    "object": "PreGameComplex_Prop_FumeHood",
    "material": "Props",
    "height": 1.75,
-   "sphere": 1.7790165815453094,
+   "sphere": 1.7772082640024085,
    "distance": 120,
-   "triangles": 136
+   "triangles": 128
   },
   {
    "name": "Whiteboard",
@@ -1795,7 +1795,7 @@
    "height": 0.49000000953674316,
    "sphere": 0.5186521111762377,
    "distance": 45,
-   "triangles": 100
+   "triangles": 76
   },
   {
    "name": "CompCase",
@@ -1831,7 +1831,7 @@
    "height": 0.17000000178813934,
    "sphere": 0.20546532986608318,
    "distance": 45,
-   "triangles": 144
+   "triangles": 120
   },
   {
    "name": "Printer3D",
@@ -1849,7 +1849,7 @@
    "height": 1.0,
    "sphere": 1.004987562000885,
    "distance": 120,
-   "triangles": 88
+   "triangles": 80
   },
   {
    "name": "GrowRack",
@@ -1864,10 +1864,10 @@
    "name": "Rock",
    "object": "PreGameComplex_Prop_Rock",
    "material": "Builds",
-   "height": 0.44999998807907104,
-   "sphere": 0.4567274743323383,
+   "height": 0.3984946310520172,
+   "sphere": 0.46577399501409816,
    "distance": 45,
-   "triangles": 24
+   "triangles": 52
   }
  ],
  "placements": [
@@ -2165,7 +2165,7 @@
     -144.25,
     1.2
    ],
-   "yaw": 0.6651151199172993,
+   "yaw": 9.971533056771069,
    "scale": 1.0
   },
   {
@@ -2176,7 +2176,7 @@
     -144.25,
     1.2
    ],
-   "yaw": 2.763909658855379,
+   "yaw": -6.423945023423889,
    "scale": 1.0
   },
   {
@@ -2187,7 +2187,7 @@
     -137.2,
     1.2
    ],
-   "yaw": 90.71532253417506,
+   "yaw": 94.92265484300917,
    "scale": 1.0
   },
   {
@@ -2264,7 +2264,7 @@
     -119.95,
     1.2
    ],
-   "yaw": 305.64568905962057,
+   "yaw": 319.43225108385246,
    "scale": 1.0
   },
   {
@@ -2275,7 +2275,7 @@
     -119.45,
     1.2
    ],
-   "yaw": 298.2142769835386,
+   "yaw": 229.40726370106032,
    "scale": 1.0
   },
   {
@@ -2297,7 +2297,7 @@
     -122.65,
     1.2
    ],
-   "yaw": 125.44812575173768,
+   "yaw": 123.63722948315754,
    "scale": 1.0
   },
   {
@@ -2308,7 +2308,7 @@
     -122.15,
     1.2
    ],
-   "yaw": 285.0655845757379,
+   "yaw": 126.30107342786468,
    "scale": 1.0
   },
   {
@@ -2330,7 +2330,7 @@
     -119.95,
     1.2
    ],
-   "yaw": 316.1062263080601,
+   "yaw": 34.87283509608524,
    "scale": 1.0
   },
   {
@@ -2341,7 +2341,7 @@
     -119.45,
     1.2
    ],
-   "yaw": 100.50769098531337,
+   "yaw": 268.42693873872486,
    "scale": 1.0
   },
   {
@@ -2363,7 +2363,7 @@
     -122.65,
     1.2
    ],
-   "yaw": 220.9165114133321,
+   "yaw": 306.3294685511938,
    "scale": 1.0
   },
   {
@@ -2374,7 +2374,7 @@
     -122.15,
     1.2
    ],
-   "yaw": 237.35926165385658,
+   "yaw": 314.3117784756346,
    "scale": 1.0
   },
   {
@@ -2528,7 +2528,7 @@
     -114.55,
     1.2
    ],
-   "yaw": -86.75054150139972,
+   "yaw": -88.42600547746687,
    "scale": 1.0
   },
   {
@@ -2539,7 +2539,7 @@
     -114.55,
     1.2
    ],
-   "yaw": -93.67565737084009,
+   "yaw": -93.13133255105743,
    "scale": 1.0
   },
   {
@@ -2550,7 +2550,7 @@
     -114.55,
     1.2
    ],
-   "yaw": -88.41650265628576,
+   "yaw": -89.00826157217321,
    "scale": 1.0
   },
   {
@@ -2561,7 +2561,7 @@
     -114.55,
     1.2
    ],
-   "yaw": -89.03499788255112,
+   "yaw": -86.27066097969609,
    "scale": 1.0
   },
   {
@@ -2572,7 +2572,7 @@
     -114.55,
     1.2
    ],
-   "yaw": -1.9829884300543945,
+   "yaw": 6.563658477663115,
    "scale": 1.0
   },
   {
@@ -2583,7 +2583,7 @@
     -114.55,
     1.2
    ],
-   "yaw": -6.033499393089921,
+   "yaw": -17.909069790931124,
    "scale": 1.0
   },
   {
@@ -2594,7 +2594,7 @@
     -114.55,
     1.2
    ],
-   "yaw": 0.5599192120116925,
+   "yaw": -16.90529232051663,
    "scale": 1.0
   },
   {
@@ -2605,7 +2605,7 @@
     -114.55,
     1.2
    ],
-   "yaw": -15.120534966369291,
+   "yaw": -0.33353582836923223,
    "scale": 1.0
   },
   {
@@ -2781,7 +2781,7 @@
     -150.5,
     1.2
    ],
-   "yaw": 171.60278243833287,
+   "yaw": 189.40318557750513,
    "scale": 1.0
   },
   {
@@ -2814,7 +2814,7 @@
     -150.5,
     1.2
    ],
-   "yaw": 178.05749070657947,
+   "yaw": 188.6580257401392,
    "scale": 1.0
   },
   {
@@ -2902,7 +2902,7 @@
     -148.0,
     0.726
    ],
-   "yaw": 122.79679674011591,
+   "yaw": 166.7120075843027,
    "scale": 0.6
   },
   {
@@ -2913,7 +2913,7 @@
     -147.6,
     0.706
    ],
-   "yaw": 27.807946449173627,
+   "yaw": 15.754879677370957,
    "scale": 1.1
   },
   {
@@ -2924,7 +2924,7 @@
     -147.8,
     0.73
    ],
-   "yaw": 290.98094254548454,
+   "yaw": 287.4057975013209,
    "scale": 0.5
   },
   {
@@ -2935,7 +2935,7 @@
     -150.4,
     0.714
    ],
-   "yaw": 199.62492633938862,
+   "yaw": 124.60365365042367,
    "scale": 0.9
   },
   {
@@ -2946,7 +2946,7 @@
     -154.6,
     0.698
    ],
-   "yaw": 316.5891846897812,
+   "yaw": 50.93576554156837,
    "scale": 1.3
   },
   {
@@ -2957,7 +2957,7 @@
     -158.0,
     0.722
    ],
-   "yaw": 114.23200548232651,
+   "yaw": 216.47627794210416,
    "scale": 0.7
   },
   {
@@ -2968,7 +2968,7 @@
     -160.6,
     0.71
    ],
-   "yaw": 56.045505816752616,
+   "yaw": 248.9399813919096,
    "scale": 1.0
   },
   {
@@ -2979,7 +2979,7 @@
     -161.6,
     0.728
    ],
-   "yaw": 267.45473323556075,
+   "yaw": 27.55827035827769,
    "scale": 0.55
   },
   {
@@ -2990,7 +2990,7 @@
     -152.0,
     0.718
    ],
-   "yaw": 255.23341666514608,
+   "yaw": 138.01921740745416,
    "scale": 0.8
   },
   {
@@ -3001,7 +3001,7 @@
     -154.0,
     0.734
    ],
-   "yaw": 261.21287662431115,
+   "yaw": 344.634575977101,
    "scale": 0.4
   },
   {
@@ -3012,7 +3012,7 @@
     -148.6,
     0.732
    ],
-   "yaw": 303.4082861324092,
+   "yaw": 133.5860664084826,
    "scale": 0.45
   },
   {
@@ -3023,7 +3023,7 @@
     -152.6,
     0.736
    ],
-   "yaw": 261.38917470416914,
+   "yaw": 96.19740531039743,
    "scale": 0.35
   },
   {
@@ -3034,7 +3034,7 @@
     -158.0,
     0.738
    ],
-   "yaw": 181.17509001637305,
+   "yaw": 218.16236065570342,
    "scale": 0.3
   },
   {
@@ -3045,7 +3045,7 @@
     -155.6,
     0.73
    ],
-   "yaw": 346.63297103432285,
+   "yaw": 123.04714747032206,
    "scale": 0.5
   },
   {
@@ -3056,7 +3056,7 @@
     -148.0,
     0.738
    ],
-   "yaw": 265.26136635853175,
+   "yaw": 173.45261111515507,
    "scale": 0.3
   },
   {
@@ -3067,7 +3067,7 @@
     -161.2,
     0.736
    ],
-   "yaw": 134.58654553633684,
+   "yaw": 352.40244819087513,
    "scale": 0.35
   },
   {
@@ -3078,7 +3078,7 @@
     -150.2,
     0.738
    ],
-   "yaw": 100.1296441526396,
+   "yaw": 236.1073403894933,
    "scale": 0.3
   },
   {
@@ -3089,7 +3089,7 @@
     -149.4,
     0.74
    ],
-   "yaw": 138.5859389109418,
+   "yaw": 286.091640238207,
    "scale": 0.25
   },
   {
@@ -3133,7 +3133,7 @@
     -130.5,
     0.6
    ],
-   "yaw": 79.07940346466984,
+   "yaw": 297.13189431893335,
    "scale": 1.0
   },
   {
@@ -3144,7 +3144,7 @@
     -126.2,
     0.6
    ],
-   "yaw": 231.99752900644322,
+   "yaw": 279.82616914704454,
    "scale": 1.0
   },
   {
@@ -3155,7 +3155,7 @@
     -121.4,
     0.6
    ],
-   "yaw": 237.58385426346035,
+   "yaw": 195.5087901448208,
    "scale": 1.0
   },
   {
@@ -3166,7 +3166,7 @@
     -120.0,
     0.6
    ],
-   "yaw": 330.5343079094862,
+   "yaw": 240.6853363711382,
    "scale": 1.0
   },
   {
@@ -3177,7 +3177,7 @@
     -132.2,
     0.6
    ],
-   "yaw": 113.92479222126536,
+   "yaw": 128.0910209162352,
    "scale": 1.0
   },
   {
@@ -3188,7 +3188,7 @@
     -116.6,
     0.6
    ],
-   "yaw": 35.12975258710356,
+   "yaw": 0.47589086926763,
    "scale": 1.0
   },
   {
@@ -3199,7 +3199,7 @@
     -126.0,
     0.6
    ],
-   "yaw": 264.22204143286547,
+   "yaw": 99.67248269427915,
    "scale": 1.0
   },
   {
@@ -3210,7 +3210,7 @@
     -115.6,
     0.6
    ],
-   "yaw": 313.95674377972426,
+   "yaw": 132.43211698517948,
    "scale": 1.0
   },
   {
@@ -3221,7 +3221,7 @@
     -117.2,
     0.6
    ],
-   "yaw": 248.81303080342383,
+   "yaw": 47.97635278404409,
    "scale": 1.0
   },
   {
@@ -3232,7 +3232,7 @@
     -118.2,
     0.6
    ],
-   "yaw": 265.6563751168136,
+   "yaw": 185.64274899096435,
    "scale": 1.0
   },
   {
@@ -3382,18 +3382,18 @@
     -296.0,
     -137.0,
     2.575,
-    35.961
+    35.8169
    ],
    "count": 173
   }
  ],
  "lights": [
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -313.0,
     -121.0,
-    8.299999999999999
+    8.4
    ],
    "dir": [
     0.0,
@@ -3401,8 +3401,8 @@
     -1.0
    ],
    "range": 16,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.95,
@@ -3412,11 +3412,11 @@
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -294.0,
     -120.0,
-    8.299999999999999
+    8.4
    ],
    "dir": [
     0.0,
@@ -3424,8 +3424,8 @@
     -1.0
    ],
    "range": 16,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.95,
@@ -3435,11 +3435,11 @@
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -298.0,
     -110.0,
-    8.299999999999999
+    8.4
    ],
    "dir": [
     0.0,
@@ -3447,8 +3447,8 @@
     -1.0
    ],
    "range": 16,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.95,
@@ -3458,11 +3458,11 @@
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -317.0,
     -143.0,
-    8.299999999999999
+    8.4
    ],
    "dir": [
     0.0,
@@ -3470,8 +3470,8 @@
     -1.0
    ],
    "range": 16,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.95,
@@ -3481,11 +3481,11 @@
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -308.0,
     -153.0,
-    8.299999999999999
+    8.4
    ],
    "dir": [
     0.0,
@@ -3493,8 +3493,8 @@
     -1.0
    ],
    "range": 16,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.95,
@@ -3504,11 +3504,11 @@
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -294.0,
     -155.0,
-    8.299999999999999
+    8.4
    ],
    "dir": [
     0.0,
@@ -3516,8 +3516,8 @@
     -1.0
    ],
    "range": 16,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.95,
@@ -3527,11 +3527,11 @@
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -276.0,
     -155.0,
-    8.299999999999999
+    8.4
    ],
    "dir": [
     0.0,
@@ -3539,8 +3539,8 @@
     -1.0
    ],
    "range": 16,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.95,
@@ -3550,11 +3550,11 @@
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -272.0,
     -127.0,
-    8.299999999999999
+    8.4
    ],
    "dir": [
     0.0,
@@ -3562,8 +3562,8 @@
     -1.0
    ],
    "range": 16,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.95,
@@ -3573,11 +3573,11 @@
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -280.0,
     -112.5,
-    8.299999999999999
+    8.4
    ],
    "dir": [
     0.0,
@@ -3585,8 +3585,8 @@
     -1.0
    ],
    "range": 16,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.95,

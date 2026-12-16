@@ -30,9 +30,9 @@ internal sealed class SiteLights
     // of each cluster; the forward list (other viewports) keeps 256 and shades the 8 to 16 strongest.
     internal const int MostLights = 160;
     internal const int Fading = 32;
-    internal const float IndoorByDay = 0.35f;
+    internal const float IndoorByDay = 0.6f;
     internal const double FadeStart = 1500, FadeEnd = 2500;
-    internal const double SwitchHigh = 4.0, SwitchLow = 0.5, SwitchRamp = 3.0;
+    internal const double SwitchHigh = 6.0, SwitchLow = 2.0, SwitchRamp = 3.0;
     internal const double NearRoom = 25, Beside = 12;
     internal const float OtherBuilding = 0.3f, Hold = 1.3f, FadeSeconds = 0.6f;
 

@@ -206,12 +206,12 @@ list, `ClusteredLightSystem.MaxLights` 1024 a frame clustered for everything, an
 important at the camera are sent (intensity x range² over distance², as the game ranks its forward lights; a min-heap, no allocation), a
 light already shining counting 1.3 times (hysteresis), and every light fades in and out over 0.6 s instead of popping (at most 32 fading
 out besides). **By day nothing outdoors is even looked at**: one sun height check skips the whole night list. Each outdoor lamp has its own
-switch-on height (0.5 to 4 degrees, fixed per lamp from its place, like photocells) and comes up over the next 3 degrees. `indoor` lights
+switch-on height (2 to 6 degrees, fixed per lamp from its place, like photocells) and comes up over the next 3 degrees. `indoor` lights
 by day: only those of the building the camera is in or within 12 m of (the VAB and the domes from `layout.json`; room lights outside any
-bubble within 25 m), at 35 %; at dusk and night all compete, those of other buildings at 0.3 of their weight. Daylight reach inside a room
+bubble within 25 m), at 60 %; at dusk and night all compete, those of other buildings at 0.3 of their weight. Daylight reach inside a room
 is not modelled. `always` lights always; all fade out between 1.5 and 2.5 km. Live gains `outdoorGain` and `indoorGain` in
-`complex.options`, **0.6 and 0.6** by default (chosen by looking at 0.3 to 2.4 on the plaza and the reception steps, shot list
-`complex-night`). Angles: the table's full cone in degrees, the game's half angle in radians. `complex.state` `drawing.lights` gives count,
+`complex.options`, **0.6 and 0.8** by default (chosen by looking at 0.3 to 2.4 on the plaza and the reception steps, shot list
+`complex-night`; indoors raised from 0.6 in the art pass, rooms and dusk read too dark). Angles: the table's full cone in degrees, the game's half angle in radians. `complex.state` `drawing.lights` gives count,
 sent, ranked, night factor, sun height and the camera's building. *Run in the game* (6067, 1920x1080, vsync off, `complex-night`): noon on
 the road to the pad 0 sent and 0 ranked, frame time with lights on and off the same within noise (7.96 against 8.21 ms); noon in reception
 26 sent (+0.05 ms, noise); dusk (sun 1.9 degrees up) 104 from the plaza with lamps coming on one by one; night 160 sent everywhere, plaza
@@ -393,7 +393,7 @@ pivot, zenith held at 60. Colliders only for the tower.
 
 # Carts
 
-Carts are **real landed vehicles from the start**, never props that turn into vehicles. `PreGameCarts.xml` holds five
+Carts are **real landed vehicles from the start**, never props that turn into vehicles. `PreGameCarts.xml` holds six
 ordinary parts with rover data ([parts](../rovers/parts.md)): `PreGame_Cart_Body` (the cart body mesh, two IVA seats with
 an EVA door each, Habitat and Control so a kitten drives it, a 40 MJ battery, the rover core), meshless front and rear
 corners (the front ones steer), a meshless motor (1.5 kW, no-load speed 40.5 rad/s: about 25 km/h on 0.18 m wheels) and

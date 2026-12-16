@@ -1,0 +1,669 @@
+{
+ "name": "complex-art",
+ "description": "The art pass views (docs/complex/art.md, \"Judging\"): every room and the big surfaces by day (12.5 h), the plaza, atrium, VAB and site at dusk (17.6 h), and at night (21 h) the VAB inside and outside, the Mission Control steps and its back, the Astronaut Hall from outside, the rooms, the carts, the pad from across the field and the site from 400 m. Lights on, gains as set by default.",
+ "defaults": {
+  "warmFrames": 150
+ },
+ "stopOnError": false,
+ "shots": [
+  {
+   "name": "start",
+   "picture": false,
+   "calls": [
+    {
+     "call": "ui.set",
+     "params": {
+      "visible": false
+     }
+    },
+    {
+     "call": "bridge.rescan"
+    },
+    {
+     "call": "complex.options",
+     "params": {
+      "lights": true,
+      "resetCounters": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "sun-12.5",
+   "picture": false,
+   "calls": [
+    {
+     "call": "complex.sun",
+     "params": {
+      "hours": 12.5
+     }
+    }
+   ],
+   "settle": {
+    "call": "complex.sun",
+    "until": [
+     {
+      "path": "running",
+      "equals": false
+     }
+    ],
+    "timeoutSeconds": 90
+   }
+  },
+  {
+   "name": "day-air",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 50,
+      "pos": [
+       250,
+       -650,
+       320
+      ],
+      "at": [
+       -170,
+       -60,
+       20
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "day-plaza",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 60,
+      "pos": [
+       -236,
+       -128,
+       1.6
+      ],
+      "at": [
+       -300,
+       -88,
+       5
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "day-carts",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 60,
+      "pos": [
+       -249,
+       -64,
+       2.0
+      ],
+      "at": [
+       -262,
+       -50,
+       0.5
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "day-vab-floor",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 70,
+      "pos": [
+       -342.6,
+       -44.6,
+       2.3
+      ],
+      "at": [
+       -331.2,
+       3.5,
+       34
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "day-atrium",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 70,
+      "place": "reception"
+     }
+    }
+   ]
+  },
+  {
+   "name": "day-mission-control",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 70,
+      "place": "mission-control"
+     }
+    }
+   ]
+  },
+  {
+   "name": "day-science",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 70,
+      "place": "science"
+     }
+    }
+   ]
+  },
+  {
+   "name": "day-astronaut-hall",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 70,
+      "place": "astronaut-hall"
+     }
+    }
+   ]
+  },
+  {
+   "name": "day-crew-quarters",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 70,
+      "place": "crew-quarters"
+     }
+    }
+   ]
+  },
+  {
+   "name": "day-pad",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 55,
+      "pos": [
+       110,
+       -60,
+       30
+      ],
+      "at": [
+       15,
+       0,
+       2
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "day-pad-deck",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 60,
+      "pos": [
+       -12,
+       -30,
+       9.7
+      ],
+      "at": [
+       10,
+       5,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "day-railway",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 55,
+      "pos": [
+       -150,
+       -14,
+       1.7
+      ],
+      "at": [
+       -300,
+       -12,
+       1
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "day-engines",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 65,
+      "place": "engines"
+     }
+    }
+   ]
+  },
+  {
+   "name": "day-asphalt-close",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 60,
+      "pos": [
+       48,
+       -296,
+       1.6
+      ],
+      "at": [
+       48,
+       -286,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "sun-17.6",
+   "picture": false,
+   "calls": [
+    {
+     "call": "complex.sun",
+     "params": {
+      "hours": 17.6
+     }
+    }
+   ],
+   "settle": {
+    "call": "complex.sun",
+    "until": [
+     {
+      "path": "running",
+      "equals": false
+     }
+    ],
+    "timeoutSeconds": 90
+   }
+  },
+  {
+   "name": "dusk-plaza",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 60,
+      "pos": [
+       -236,
+       -128,
+       1.6
+      ],
+      "at": [
+       -300,
+       -88,
+       5
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "dusk-atrium",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 70,
+      "place": "reception"
+     }
+    }
+   ]
+  },
+  {
+   "name": "dusk-vab-floor",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 70,
+      "pos": [
+       -342.6,
+       -44.6,
+       2.3
+      ],
+      "at": [
+       -331.2,
+       3.5,
+       34
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "dusk-air",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 50,
+      "pos": [
+       100,
+       -420,
+       200
+      ],
+      "at": [
+       -170,
+       -110,
+       0
+      ]
+     }
+    }
+   ],
+   "warmFrames": 300
+  },
+  {
+   "name": "sun-21.0",
+   "picture": false,
+   "calls": [
+    {
+     "call": "complex.sun",
+     "params": {
+      "hours": 21.0
+     }
+    }
+   ],
+   "settle": {
+    "call": "complex.sun",
+    "until": [
+     {
+      "path": "running",
+      "equals": false
+     }
+    ],
+    "timeoutSeconds": 90
+   }
+  },
+  {
+   "name": "night-vab-floor",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 70,
+      "pos": [
+       -342.6,
+       -44.6,
+       2.3
+      ],
+      "at": [
+       -331.2,
+       3.5,
+       34
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "night-vab-crown",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 75,
+      "pos": [
+       -325.9,
+       -48.3,
+       2.3
+      ],
+      "at": [
+       -346.3,
+       -10.8,
+       110
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "night-vab-door",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 60,
+      "pos": [
+       -259.9,
+       -14.8,
+       2
+      ],
+      "at": [
+       -340.0,
+       -20.0,
+       45
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "night-mc-steps",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 60,
+      "pos": [
+       -317,
+       -84,
+       2
+      ],
+      "at": [
+       -357,
+       -94,
+       4
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "night-mc-back",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 60,
+      "pos": [
+       -398,
+       -40,
+       6
+      ],
+      "at": [
+       -385,
+       -100,
+       8
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "night-atrium",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 70,
+      "place": "reception"
+     }
+    }
+   ]
+  },
+  {
+   "name": "night-mission-control",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 70,
+      "place": "mission-control"
+     }
+    }
+   ]
+  },
+  {
+   "name": "night-crew-outside",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 55,
+      "pos": [
+       -353,
+       -158,
+       6
+      ],
+      "at": [
+       -423,
+       -118,
+       10
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "night-astronaut-hall",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 70,
+      "place": "astronaut-hall"
+     }
+    }
+   ]
+  },
+  {
+   "name": "night-science",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 70,
+      "place": "science"
+     }
+    }
+   ]
+  },
+  {
+   "name": "night-carts",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 60,
+      "pos": [
+       -249,
+       -64,
+       2.0
+      ],
+      "at": [
+       -262,
+       -50,
+       0.5
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "night-pad-across",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 55,
+      "pos": [
+       -40,
+       -230,
+       3
+      ],
+      "at": [
+       0,
+       0,
+       20
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "night-air",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "fov": 50,
+      "pos": [
+       100,
+       -420,
+       200
+      ],
+      "at": [
+       -170,
+       -110,
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "end",
+   "picture": false,
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "release": true
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    }
+   ]
+  }
+ ]
+}

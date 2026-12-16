@@ -29,7 +29,7 @@ internal static class ComplexOptions
     public static float OutdoorGain = 0.6f;
 
     /// <summary>Overall gain of the room lights, live.</summary>
-    public static float IndoorGain = 0.6f;
+    public static float IndoorGain = 0.8f;
 
     /// <summary>The site's colliders in the physics (Physics/SitePhysicsPatches.cs). Off: nothing of the site is solid.</summary>
     public static bool Collide = true;

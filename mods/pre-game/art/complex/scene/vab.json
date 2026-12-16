@@ -839,7 +839,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 344
+   "triangles": 188
   },
   {
    "object": "PreGameComplex_Vab_WorkDeck24S",
@@ -2841,21 +2841,21 @@
    "zone": "vab",
    "pos": [
     -327.34,
-    6.41,
+    8.8,
     0.45
    ],
    "yaw": 0.0,
    "sphere": [
     -327.3442,
-    6.4056,
+    8.7986,
     11.4475,
-    11.6921
+    12.4892
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 1380
+   "triangles": 1392
   },
   {
    "object": "PreGameComplex_Vab_Masts_15",
@@ -2876,7 +2876,7 @@
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 1500
+   "triangles": 1488
   },
   {
    "object": "PreGameComplex_Vab_Masts_16",
@@ -3191,7 +3191,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabCranes",
-   "triangles": 160
+   "triangles": 152
   },
   {
    "object": "PreGameComplex_Vab_MastMachines_2",
@@ -3275,7 +3275,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabCranes",
-   "triangles": 160
+   "triangles": 152
   },
   {
    "object": "PreGameComplex_Vab_MastMachines_6",
@@ -3653,7 +3653,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabCranes",
-   "triangles": 56
+   "triangles": 40
   },
   {
    "object": "PreGameComplex_Vab_Crane1_2",
@@ -3674,7 +3674,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabCranes",
-   "triangles": 488
+   "triangles": 464
   },
   {
    "object": "PreGameComplex_Vab_Crane1_3",
@@ -3695,7 +3695,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabCranes",
-   "triangles": 668
+   "triangles": 612
   },
   {
    "object": "PreGameComplex_Vab_Crane1_4",
@@ -3716,7 +3716,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabCranes",
-   "triangles": 184
+   "triangles": 144
   },
   {
    "object": "PreGameComplex_Vab_Crane2",
@@ -3737,7 +3737,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabCranes",
-   "triangles": 176
+   "triangles": 152
   },
   {
    "object": "PreGameComplex_Vab_Crane2_2",
@@ -3765,21 +3765,21 @@
    "zone": "vab",
    "pos": [
     -334.16,
-    2.78,
+    2.77,
     124.1
    ],
    "yaw": 0.0,
    "sphere": [
     -334.16,
-    2.7757,
+    2.7748,
     125.43,
-    3.3211
+    3.3215
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabCranes",
-   "triangles": 172
+   "triangles": 132
   },
   {
    "object": "PreGameComplex_Vab_Crane2_4",
@@ -3800,7 +3800,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabCranes",
-   "triangles": 752
+   "triangles": 672
   },
   {
    "object": "PreGameComplex_Vab_Crane2_5",
@@ -3842,7 +3842,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabCranes",
-   "triangles": 304,
+   "triangles": 288,
    "moves": "crane-hook",
    "pivot": [
     -345.6151,
@@ -3882,20 +3882,20 @@
    "pos": [
     -360.84,
     -39.22,
-    0.62
+    0.63
    ],
    "yaw": 0.0,
    "sphere": [
     -360.8372,
     -39.2192,
-    2.8687,
-    4.7018
+    2.875,
+    4.6999
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 2192
+   "triangles": 1800
   },
   {
    "object": "PreGameComplex_Vab_Stages_2",
@@ -3903,20 +3903,20 @@
    "pos": [
     -358.32,
     -0.17,
-    0.62
+    0.63
    ],
    "yaw": 0.0,
    "sphere": [
     -358.3238,
     -0.1671,
-    3.2787,
-    6.3092
+    3.2742,
+    6.3075
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 780
+   "triangles": 700
   },
   {
    "object": "PreGameComplex_Vab_Stages_3",
@@ -3924,20 +3924,20 @@
    "pos": [
     -357.28,
     0.5,
-    0.62
+    0.63
    ],
    "yaw": 0.0,
    "sphere": [
     -357.2751,
     0.5027,
-    3.4087,
-    7.6014
+    3.415,
+    7.5991
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 1276
+   "triangles": 1192
   },
   {
    "object": "PreGameComplex_Vab_Stages_4",
@@ -3945,7 +3945,7 @@
    "pos": [
     -351.29,
     1.44,
-    1.59
+    1.61
    ],
    "yaw": 0.0,
    "sphere": [
@@ -3958,7 +3958,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 288
+   "triangles": 264
   },
   {
    "object": "PreGameComplex_Vab_Hardware",
@@ -3970,16 +3970,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -366.0513,
+    -366.0479,
     -9.3182,
-    1.9922,
-    3.6177
+    1.9969,
+    3.6162
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 3708
+   "triangles": 2388
   },
   {
    "object": "PreGameComplex_Vab_Hardware_2",
@@ -4006,22 +4006,22 @@
    "object": "PreGameComplex_Vab_Tent",
    "zone": "vab",
    "pos": [
-    -315.01,
+    -315.0,
     -33.14,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -315.0072,
+    -315.0005,
     -33.1384,
     3.085,
-    5.0435
+    5.0388
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 680
+   "triangles": 588
   },
   {
    "object": "PreGameComplex_Vab_Office",
@@ -4105,7 +4105,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 1588
+   "triangles": 1500
   },
   {
    "object": "PreGameComplex_Vab_ShopFloor_2",
@@ -4126,7 +4126,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 1936
+   "triangles": 1608
   },
   {
    "object": "PreGameComplex_Vab_ShopFloor_3",
@@ -4139,36 +4139,36 @@
    "yaw": 0.0,
    "sphere": [
     -350.4951,
-    -3.5586,
+    -3.5617,
     1.527,
-    2.1285
+    2.1304
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 208
+   "triangles": 184
   },
   {
    "object": "PreGameComplex_Vab_ShopFloor_4",
    "zone": "vab",
    "pos": [
     -316.1,
-    -32.12,
+    -32.13,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
     -316.1033,
-    -32.1222,
+    -32.1253,
     1.75,
-    9.0136
+    9.0126
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 392
+   "triangles": 296
   },
   {
    "object": "PreGameComplex_Vab_ShopFloor_5",
@@ -4189,7 +4189,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 88
+   "triangles": 64
   },
   {
    "object": "PreGameComplex_Vab_ShopFloor_6",
@@ -4210,28 +4210,28 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 624
+   "triangles": 432
   },
   {
    "object": "PreGameComplex_Vab_ShopFloor_7",
    "zone": "vab",
    "pos": [
-    -307.58,
+    -307.59,
     -29.68,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -307.5821,
+    -307.5893,
     -29.6817,
     1.72,
-    1.634
+    1.6293
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 300
+   "triangles": 228
   },
   {
    "object": "PreGameComplex_Vab_GalleryKit",
@@ -4294,7 +4294,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 1444
+   "triangles": 1332
   },
   {
    "object": "PreGameComplex_Vab_GalleryKit_4",
@@ -4315,7 +4315,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 1444
+   "triangles": 1332
   },
   {
    "object": "PreGameComplex_Vab_GalleryKit_5",
@@ -4762,106 +4762,106 @@
    "object": "PreGameComplex_Vab_Decals",
    "zone": "vab",
    "pos": [
-    -362.75,
-    -33.2,
+    -361.28,
+    -33.1,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -362.7479,
-    -33.1962,
-    0.606,
-    15.6922
+    -361.2801,
+    -33.0963,
+    0.6065,
+    14.8019
    ],
    "distance": 900,
    "shadow": false,
    "interior": true,
    "material": "VabDecals",
-   "triangles": 216
+   "triangles": 168
   },
   {
    "object": "PreGameComplex_Vab_Decals_2",
    "zone": "vab",
    "pos": [
-    -361.08,
+    -361.3,
     -11.27,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -361.0791,
-    -11.2652,
+    -361.3039,
+    -11.2727,
     0.6065,
-    15.3694
+    15.2408
    ],
    "distance": 900,
    "shadow": false,
    "interior": true,
    "material": "VabDecals",
-   "triangles": 276
+   "triangles": 288
   },
   {
    "object": "PreGameComplex_Vab_Decals_3",
    "zone": "vab",
    "pos": [
-    -360.42,
-    0.87,
+    -358.88,
+    3.08,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -360.4223,
-    0.8656,
+    -358.8819,
+    3.0761,
     0.604,
-    5.8537
+    7.6745
    ],
    "distance": 900,
    "shadow": false,
    "interior": true,
    "material": "VabDecals",
-   "triangles": 36
+   "triangles": 72
   },
   {
    "object": "PreGameComplex_Vab_Decals_4",
    "zone": "vab",
    "pos": [
-    -342.21,
-    -47.92,
+    -339.79,
+    -47.69,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -342.2114,
-    -47.9173,
-    0.611,
-    9.9885
+    -339.7929,
+    -47.6885,
+    0.609,
+    11.8838
    ],
    "distance": 900,
    "shadow": false,
    "interior": true,
    "material": "VabDecals",
-   "triangles": 144
+   "triangles": 156
   },
   {
    "object": "PreGameComplex_Vab_Decals_5",
    "zone": "vab",
    "pos": [
     -341.53,
-    -33.93,
+    -33.92,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
     -341.5282,
-    -33.927,
+    -33.9216,
     0.606,
-    16.4533
+    16.4492
    ],
    "distance": 900,
    "shadow": false,
    "interior": true,
    "material": "VabDecals",
-   "triangles": 204
+   "triangles": 276
   },
   {
    "object": "PreGameComplex_Vab_Decals_6",
@@ -4930,22 +4930,22 @@
    "object": "PreGameComplex_Vab_Decals_9",
    "zone": "vab",
    "pos": [
-    -340.65,
-    -10.96,
+    -340.77,
+    -9.97,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -340.6473,
-    -10.9583,
+    -340.7727,
+    -9.9661,
     0.606,
-    16.2716
+    15.4134
    ],
    "distance": 900,
    "shadow": false,
    "interior": true,
    "material": "VabDecals",
-   "triangles": 240
+   "triangles": 228
   },
   {
    "object": "PreGameComplex_Vab_Decals_10",
@@ -5014,22 +5014,22 @@
    "object": "PreGameComplex_Vab_Decals_13",
    "zone": "vab",
    "pos": [
-    -341.62,
-    7.74,
+    -342.76,
+    7.07,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -341.6248,
-    7.739,
-    0.606,
-    14.2585
+    -342.7609,
+    7.0652,
+    0.6065,
+    12.95
    ],
    "distance": 900,
    "shadow": false,
    "interior": true,
    "material": "VabDecals",
-   "triangles": 120
+   "triangles": 72
   },
   {
    "object": "PreGameComplex_Vab_Decals_14",
@@ -5057,63 +5057,63 @@
    "zone": "vab",
    "pos": [
     -318.89,
-    -30.75,
+    -30.35,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
     -318.8885,
-    -30.7549,
-    0.606,
-    17.8077
+    -30.3502,
+    0.6065,
+    18.0909
    ],
    "distance": 900,
    "shadow": false,
    "interior": true,
    "material": "VabDecals",
-   "triangles": 252
+   "triangles": 264
   },
   {
    "object": "PreGameComplex_Vab_Decals_16",
    "zone": "vab",
    "pos": [
-    -318.86,
-    -9.14,
+    -319.41,
+    -11.72,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -318.8584,
-    -9.1416,
+    -319.4074,
+    -11.7231,
     0.6075,
-    14.3491
+    17.0294
    ],
    "distance": 900,
    "shadow": false,
    "interior": true,
    "material": "VabDecals",
-   "triangles": 156
+   "triangles": 144
   },
   {
    "object": "PreGameComplex_Vab_Decals_17",
    "zone": "vab",
    "pos": [
     -324.91,
-    1.34,
+    1.16,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
     -324.913,
-    1.3372,
-    0.605,
-    9.334
+    1.165,
+    0.6065,
+    9.2221
    ],
    "distance": 900,
    "shadow": false,
    "interior": true,
    "material": "VabDecals",
-   "triangles": 60
+   "triangles": 36
   },
   {
    "object": "PreGameComplex_Vab_Decals_18",
@@ -5176,7 +5176,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 112
+   "triangles": 80
   },
   {
    "object": "PreGameComplex_Vab_Risers_2",
@@ -5197,7 +5197,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 112
+   "triangles": 80
   },
   {
    "object": "PreGameComplex_Vab_Risers_3",
@@ -5218,7 +5218,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 140
+   "triangles": 100
   },
   {
    "object": "PreGameComplex_Vab_Risers_4",
@@ -5239,7 +5239,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 140
+   "triangles": 100
   },
   {
    "object": "PreGameComplex_Vab_Risers_5",
@@ -5251,16 +5251,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -323.8527,
+    -323.8512,
     -40.0691,
     10.63,
-    10.0462
+    10.0459
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 224
+   "triangles": 160
   },
   {
    "object": "PreGameComplex_Vab_Risers_6",
@@ -5272,16 +5272,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -323.8527,
+    -323.8512,
     -40.0691,
     30.63,
-    10.0462
+    10.0459
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 224
+   "triangles": 160
   },
   {
    "object": "PreGameComplex_Vab_Risers_7",
@@ -5293,16 +5293,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -323.8527,
+    -323.8512,
     -40.0691,
     55.6,
-    15.0131
+    15.013
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 280
+   "triangles": 200
   },
   {
    "object": "PreGameComplex_Vab_Risers_8",
@@ -5314,16 +5314,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -323.8527,
+    -323.8512,
     -40.0691,
     76.85,
-    6.3299
+    6.3295
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 280
+   "triangles": 200
   },
   {
    "object": "PreGameComplex_Vab_Risers_9",
@@ -5344,7 +5344,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 112
+   "triangles": 80
   },
   {
    "object": "PreGameComplex_Vab_Risers_10",
@@ -5365,7 +5365,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 112
+   "triangles": 80
   },
   {
    "object": "PreGameComplex_Vab_Risers_11",
@@ -5386,7 +5386,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 140
+   "triangles": 100
   },
   {
    "object": "PreGameComplex_Vab_Risers_12",
@@ -5407,7 +5407,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 140
+   "triangles": 100
   },
   {
    "object": "PreGameComplex_Vab_Pipes24",
@@ -5421,14 +5421,14 @@
    "sphere": [
     -335.2381,
     -46.3387,
-    23.78,
-    13.3205
+    23.776,
+    13.3202
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 392
+   "triangles": 376
   },
   {
    "object": "PreGameComplex_Vab_Pipes24_2",
@@ -5442,14 +5442,14 @@
    "sphere": [
     -341.6678,
     -44.0266,
-    23.7833,
-    5.6413
+    23.7793,
+    5.6406
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 160
+   "triangles": 144
   },
   {
    "object": "PreGameComplex_Vab_Pipes24_3",
@@ -5463,14 +5463,14 @@
    "sphere": [
     -342.2186,
     9.7723,
-    23.7833,
-    13.9114
+    23.7793,
+    13.9111
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 608
+   "triangles": 560
   },
   {
    "object": "PreGameComplex_Vab_Pipes24_4",
@@ -5484,14 +5484,14 @@
    "sphere": [
     -328.1171,
     -50.662,
-    23.93,
-    0.8486
+    23.926,
+    0.8452
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 56
+   "triangles": 40
   },
   {
    "object": "PreGameComplex_Vab_Pipes44",
@@ -5503,16 +5503,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -339.6323,
+    -339.6339,
     -54.0446,
     43.7533,
-    6.5967
+    6.5953
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 264
+   "triangles": 248
   },
   {
    "object": "PreGameComplex_Vab_Pipes44_2",
@@ -5520,7 +5520,7 @@
    "pos": [
     -337.63,
     -54.8,
-    44.64
+    44.65
    ],
    "yaw": 0.0,
    "sphere": [
@@ -5533,7 +5533,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 56
+   "triangles": 40
   },
   {
    "object": "PreGameComplex_Vab_Pipes44_3",
@@ -5554,7 +5554,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 524
+   "triangles": 500
   },
   {
    "object": "PreGameComplex_Vab_Pipes44_4",
@@ -5562,7 +5562,7 @@
    "pos": [
     -344.42,
     15.92,
-    44.64
+    44.65
    ],
    "yaw": 0.0,
    "sphere": [
@@ -5575,7 +5575,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 84
+   "triangles": 60
   },
   {
    "object": "PreGameComplex_Vab_Pipes44_5",
@@ -5596,7 +5596,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 260
+   "triangles": 252
   },
   {
    "object": "PreGameComplex_Vab_Pipes44_6",
@@ -5604,7 +5604,7 @@
    "pos": [
     -327.55,
     -54.68,
-    44.64
+    44.65
    ],
    "yaw": 0.0,
    "sphere": [
@@ -5617,7 +5617,7 @@
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 28
+   "triangles": 20
   },
   {
    "object": "PreGameComplex_Vab_Pipes64",
@@ -5631,14 +5631,14 @@
    "sphere": [
     -339.3197,
     -56.1331,
-    63.7833,
-    5.8637
+    63.7793,
+    5.8631
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 320
+   "triangles": 288
   },
   {
    "object": "PreGameComplex_Vab_Pipes64_2",
@@ -5652,14 +5652,14 @@
    "sphere": [
     -342.2705,
     10.1345,
-    63.7833,
-    14.1182
+    63.7793,
+    14.118
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 608
+   "triangles": 560
   },
   {
    "object": "PreGameComplex_Vab_Pipes64_3",
@@ -5673,14 +5673,14 @@
    "sphere": [
     -329.2727,
     -48.1281,
-    63.7833,
-    9.9753
+    63.7793,
+    9.9749
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 288
+   "triangles": 272
   },
   {
    "object": "PreGameComplex_Vab_Pipes84",
@@ -5694,14 +5694,14 @@
    "sphere": [
     -339.6026,
     -54.1276,
-    83.7833,
-    5.8723
+    83.7793,
+    5.8716
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 320
+   "triangles": 288
   },
   {
    "object": "PreGameComplex_Vab_Pipes84_2",
@@ -5715,14 +5715,14 @@
    "sphere": [
     -342.1276,
     9.1381,
-    83.7833,
-    13.5653
+    83.7793,
+    13.5651
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 608
+   "triangles": 560
   },
   {
    "object": "PreGameComplex_Vab_Pipes84_3",
@@ -5736,14 +5736,14 @@
    "sphere": [
     -329.4113,
     -47.142,
-    83.7833,
-    9.2757
+    83.7793,
+    9.2753
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 288
+   "triangles": 272
   },
   {
    "object": "PreGameComplex_Vab_VabWallFloods",
@@ -6168,7 +6168,7 @@
    "height": 0.4472760558128357,
    "sphere": 0.44789665741842544,
    "distance": 45,
-   "triangles": 52
+   "triangles": 44
   }
  ],
  "placements": [
@@ -6228,14 +6228,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterB",
    "zone": "vab",
    "pos": [
-    -327.9645837053578,
-    -45.414424177279685,
+    -327.97906539598836,
+    -45.32808915794975,
     1.1
    ],
-   "yaw": 8.837874297567005,
+   "yaw": -1.3211264345607656,
    "scale": 1.0
   },
   {
@@ -6305,14 +6305,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterC",
    "zone": "vab",
    "pos": [
-    -315.9165445070329,
-    -0.907824917044436,
+    -315.86270432791474,
+    -1.0007500191153667,
     1.12
    ],
-   "yaw": 188.61973140464156,
+   "yaw": 179.1986908038201,
    "scale": 1.0
   },
   {
@@ -6323,7 +6323,7 @@
     -3.502674935134813,
     0.6
    ],
-   "yaw": 10.525578065480882,
+   "yaw": 20.810498752907762,
    "scale": 1.0
   },
   {
@@ -6334,7 +6334,7 @@
     -6.187104758428838,
     0.6
    ],
-   "yaw": 95.29602501699019,
+   "yaw": 79.96296302469631,
    "scale": 1.0
   },
   {
@@ -6345,7 +6345,7 @@
     -35.641423966543606,
     0.6
    ],
-   "yaw": 201.28692887279246,
+   "yaw": 199.8747734499524,
    "scale": 1.0
   },
   {
@@ -6356,7 +6356,7 @@
     -3.8741480367773935,
     0.6
    ],
-   "yaw": 255.612830803424,
+   "yaw": 270.3253332665364,
    "scale": 1.0
   },
   {
@@ -6367,7 +6367,7 @@
     -39.66404383291311,
     0.6
    ],
-   "yaw": 31.917593436186237,
+   "yaw": 1.6793950922544703,
    "scale": 1.0
   },
   {
@@ -6378,7 +6378,7 @@
     -33.66784917862503,
     0.6
    ],
-   "yaw": 114.05979964695763,
+   "yaw": 81.76554668891333,
    "scale": 1.0
   },
   {
@@ -6389,117 +6389,117 @@
     -42.1734377540445,
     0.6
    ],
-   "yaw": 174.2398307966165,
+   "yaw": 199.07203253238242,
    "scale": 1.0
   },
   {
    "prop": "Cone",
    "zone": "vab",
    "pos": [
-    -322.2236049130121,
-    -30.62944903921727,
+    -322.43888238263173,
+    -30.659704314490227,
     0.6
    ],
-   "yaw": 37.45003977247299,
+   "yaw": 51.10817923458441,
    "scale": 1.0
   },
   {
    "prop": "Cone",
    "zone": "vab",
    "pos": [
-    -318.21814653714233,
-    -30.066518575706844,
+    -318.1881851995054,
+    -30.06230778430656,
     0.6
    ],
-   "yaw": 43.06459027344781,
+   "yaw": 8.604117271641542,
    "scale": 1.0
   },
   {
    "prop": "Cone",
    "zone": "vab",
    "pos": [
-    -314.15375664961454,
-    -29.49530582835773,
+    -314.4766378620969,
+    -29.540683823469713,
     0.6
    ],
-   "yaw": 1.1736938708123446,
+   "yaw": 14.508823179353577,
    "scale": 1.0
   },
   {
    "prop": "Cone",
    "zone": "vab",
    "pos": [
-    -310.3419144264745,
-    -28.959586340563803,
+    -310.2864172389827,
+    -28.951786719510075,
     0.6
    ],
-   "yaw": 10.350133409288855,
+   "yaw": 38.457181836956515,
    "scale": 1.0
   },
   {
    "prop": "Cone",
    "zone": "vab",
    "pos": [
-    -306.3241581922028,
-    -28.39492752576853,
+    -306.23361293737025,
+    -28.38220222007602,
     0.6
    ],
-   "yaw": 54.57887498129773,
+   "yaw": 44.61538545897322,
    "scale": 1.0
   },
   {
    "prop": "Cone",
    "zone": "vab",
    "pos": [
-    -325.721478641623,
-    -4.865526247235733,
+    -326.187300553147,
+    -4.930993247503983,
     0.6
    ],
-   "yaw": 11.617580236774447,
+   "yaw": 20.992394670212345,
    "scale": 1.0
   },
   {
    "prop": "Cone",
    "zone": "vab",
    "pos": [
-    -321.8584538456779,
-    -4.322613517937578,
+    -321.9474278923628,
+    -4.335118004725517,
     0.6
    ],
-   "yaw": 50.84629410210401,
+   "yaw": 30.868780661045218,
    "scale": 1.0
   },
   {
    "prop": "Cone",
    "zone": "vab",
    "pos": [
-    -318.19686922856033,
-    -3.808011359514433,
+    -318.1516355080775,
+    -3.8016541746810812,
     0.6
    ],
-   "yaw": 9.596311241999523,
+   "yaw": 36.80033489800714,
    "scale": 1.0
   },
   {
    "prop": "Cone",
    "zone": "vab",
    "pos": [
-    -314.1194690675968,
-    -3.2349701374769584,
+    -314.3107872866836,
+    -3.2618581596811946,
     0.6
    ],
-   "yaw": 8.419051431841439,
+   "yaw": 33.61767333975379,
    "scale": 1.0
   },
   {
    "prop": "Cone",
    "zone": "vab",
    "pos": [
-    -309.90602996123795,
-    -2.642809888501585,
+    -309.8917708582226,
+    -2.640805902261704,
     0.6
    ],
-   "yaw": 38.979244525152815,
+   "yaw": 50.14679243843034,
    "scale": 1.0
   },
   {
@@ -6510,7 +6510,7 @@
     -3.5069530389850243,
     0.6
    ],
-   "yaw": 53.604897446451844,
+   "yaw": 58.55805869447269,
    "scale": 1.0
   },
   {
@@ -6521,7 +6521,7 @@
     -2.8667567745687244,
     0.6
    ],
-   "yaw": 33.31476202679607,
+   "yaw": 33.090681297303846,
    "scale": 1.0
   },
   {
@@ -6532,7 +6532,7 @@
     0.3550924291071027,
     0.6
    ],
-   "yaw": 3.0093519135481106,
+   "yaw": 53.756829824860745,
    "scale": 1.0
   },
   {
@@ -6543,7 +6543,7 @@
     0.9952886935234027,
     0.6
    ],
-   "yaw": 44.741823381333134,
+   "yaw": 8.4780762485659,
    "scale": 1.0
   },
   {
@@ -6554,7 +6554,7 @@
     -15.191588223445688,
     0.6
    ],
-   "yaw": 52.75274473448512,
+   "yaw": 44.316766666080845,
    "scale": 1.0
   },
   {
@@ -6565,7 +6565,7 @@
     -14.811003942247174,
     0.6
    ],
-   "yaw": 28.175782372323706,
+   "yaw": 39.93946409533853,
    "scale": 1.0
   },
   {
@@ -6576,7 +6576,7 @@
     -15.757914444498615,
     0.6
    ],
-   "yaw": 79.01097493237639,
+   "yaw": 3.6892685512165113,
    "scale": 1.0
   },
   {
@@ -6587,7 +6587,7 @@
     -11.306525043767882,
     0.6
    ],
-   "yaw": 71.56404336591804,
+   "yaw": 31.199788286515687,
    "scale": 1.0
   },
   {
@@ -6598,7 +6598,7 @@
     -38.16686347162985,
     0.6
    ],
-   "yaw": 86.3090716113218,
+   "yaw": 2.5608040804355694,
    "scale": 1.0
   },
   {
@@ -6609,7 +6609,7 @@
     -38.717666746384666,
     0.6
    ],
-   "yaw": 8.484217560543005,
+   "yaw": 60.37206425641935,
    "scale": 1.0
   },
   {
@@ -6620,7 +6620,7 @@
     1.713094300397163,
     0.6
    ],
-   "yaw": 4.166193724968021,
+   "yaw": 70.93239756297602,
    "scale": 1.0
   },
   {
@@ -6631,8 +6631,8 @@
     -31.216802354558897,
     2.13
    ],
-   "yaw": 11.531954895877316,
-   "scale": 0.9996537587237766
+   "yaw": 5.912502664825894,
+   "scale": 1.0639056582058257
   },
   {
    "prop": "Crate",
@@ -6642,8 +6642,8 @@
     -29.43431983082407,
     2.13
    ],
-   "yaw": 8.631524090834075,
-   "scale": 1.0869777671303371
+   "yaw": 12.419092121677041,
+   "scale": 1.0113988070947
   },
   {
    "prop": "Crate",
@@ -6653,8 +6653,8 @@
     -31.216802354558897,
     5.029999999999999
    ],
-   "yaw": 4.364989476484864,
-   "scale": 1.0510119286766122
+   "yaw": 5.067677331547339,
+   "scale": 0.9186630039222992
   },
   {
    "prop": "Crate",
@@ -6664,8 +6664,8 @@
     -29.43431983082407,
     5.029999999999999
    ],
-   "yaw": 2.4131008801769873,
-   "scale": 1.0500576043225767
+   "yaw": 4.794638479791381,
+   "scale": 0.9100059945675556
   },
   {
    "prop": "Crate",
@@ -6675,8 +6675,8 @@
     -27.255730079592613,
     2.13
    ],
-   "yaw": 6.727034043267599,
-   "scale": 0.9489450185834319
+   "yaw": 10.320282038965644,
+   "scale": 1.058393980541603
   },
   {
    "prop": "Crate",
@@ -6686,8 +6686,8 @@
     -25.47324755585779,
     2.13
    ],
-   "yaw": 6.274478381787363,
-   "scale": 0.8792026739077915
+   "yaw": 4.2854539351813665,
+   "scale": 1.1339069017728063
   },
   {
    "prop": "Crate",
@@ -6697,8 +6697,8 @@
     -27.255730079592613,
     3.63
    ],
-   "yaw": 6.988976935520132,
-   "scale": 1.1378236722924628
+   "yaw": 11.537176290081536,
+   "scale": 1.103343906161213
   },
   {
    "prop": "Crate",
@@ -6708,8 +6708,8 @@
     -25.47324755585779,
     3.63
    ],
-   "yaw": 6.58919489022367,
-   "scale": 1.084640800052782
+   "yaw": 13.294556173525983,
+   "scale": 0.9426656548707255
   },
   {
    "prop": "Crate",
@@ -6719,8 +6719,8 @@
     -27.255730079592613,
     5.029999999999999
    ],
-   "yaw": 11.666763494428317,
-   "scale": 0.8535618886608425
+   "yaw": 8.838563490051236,
+   "scale": 1.112349960299781
   },
   {
    "prop": "Crate",
@@ -6730,8 +6730,8 @@
     -25.47324755585779,
     5.029999999999999
    ],
-   "yaw": 2.1429014956066395,
-   "scale": 1.080971111772972
+   "yaw": 5.3263845236290805,
+   "scale": 0.9457017348374794
   },
   {
    "prop": "Crate",
@@ -6741,8 +6741,8 @@
     -23.294657804626333,
     3.63
    ],
-   "yaw": 4.746094202226836,
-   "scale": 1.0033827872359653
+   "yaw": 12.373078993681473,
+   "scale": 1.125457578680935
   },
   {
    "prop": "Crate",
@@ -6752,8 +6752,8 @@
     -21.51217528089151,
     3.63
    ],
-   "yaw": 9.915068522288248,
-   "scale": 0.9320894299151387
+   "yaw": 11.21496350719439,
+   "scale": 1.1457758338624648
   },
   {
    "prop": "Crate",
@@ -6763,8 +6763,8 @@
     -19.333585529660052,
     2.13
    ],
-   "yaw": 8.785246734860408,
-   "scale": 0.9336790821126448
+   "yaw": 6.814297047596166,
+   "scale": 1.0597330005802288
   },
   {
    "prop": "Crate",
@@ -6774,8 +6774,8 @@
     -17.551103005925224,
     2.13
    ],
-   "yaw": 11.950638584619794,
-   "scale": 1.0713007367922867
+   "yaw": 12.241378369951658,
+   "scale": 1.046081690194651
   },
   {
    "prop": "Crate",
@@ -6785,8 +6785,8 @@
     -19.333585529660052,
     5.029999999999999
    ],
-   "yaw": 2.9147372843018777,
-   "scale": 0.8897471100249998
+   "yaw": 11.660939608503297,
+   "scale": 0.9400250533397336
   },
   {
    "prop": "Crate",
@@ -6796,8 +6796,8 @@
     -17.551103005925224,
     5.029999999999999
    ],
-   "yaw": 7.635169968349672,
-   "scale": 1.0941145841783537
+   "yaw": 2.2636083660068955,
+   "scale": 1.0038269469668566
   },
   {
    "prop": "Crate",
@@ -6807,7 +6807,7 @@
     -35.123811025343265,
     0.6
    ],
-   "yaw": 22.65354714801238,
+   "yaw": 13.908510973767939,
    "scale": 1.0
   },
   {
@@ -6818,7 +6818,7 @@
     -35.29563565510168,
     0.6
    ],
-   "yaw": 13.89317346905737,
+   "yaw": 17.41108291677953,
    "scale": 1.0
   },
   {
@@ -6829,7 +6829,7 @@
     -34.67203455746261,
     0.6
    ],
-   "yaw": -9.661174000430563,
+   "yaw": 1.047739903872376,
    "scale": 1.0
   },
   {
@@ -6840,7 +6840,7 @@
     -4.497749134416461,
     0.6
    ],
-   "yaw": -11.813619810580295,
+   "yaw": 3.1145376657384034,
    "scale": 1.0
   },
   {
@@ -6851,7 +6851,7 @@
     -4.174439729804087,
     0.6
    ],
-   "yaw": -5.582489086937603,
+   "yaw": -2.3427018807521875,
    "scale": 1.0
   },
   {
@@ -6862,7 +6862,7 @@
     -30.032747997852965,
     0.6
    ],
-   "yaw": 3.015702990268114,
+   "yaw": 2.00781057637586,
    "scale": 1.0
   },
   {
@@ -6873,7 +6873,7 @@
     -42.95335131321012,
     0.6
    ],
-   "yaw": 1.0185459498880398,
+   "yaw": 7.130010101053237,
    "scale": 1.0
   },
   {
@@ -6884,7 +6884,7 @@
     -43.125175942968525,
     0.6
    ],
-   "yaw": 11.696543949822,
+   "yaw": 14.781099552347307,
    "scale": 1.0
   },
   {
@@ -6895,7 +6895,7 @@
     11.739969336264064,
     0.6
    ],
-   "yaw": 18.006647057491847,
+   "yaw": 13.866078066998757,
    "scale": 1.0
   },
   {
@@ -6972,7 +6972,7 @@
     -19.45454704957452,
     0.6
    ],
-   "yaw": 66.04236412892283,
+   "yaw": 42.4031295842888,
    "scale": 1.0
   },
   {
@@ -6983,7 +6983,7 @@
     -2.4197918262612728,
     0.6
    ],
-   "yaw": 85.02317947795892,
+   "yaw": 44.785176910102784,
    "scale": 1.0
   },
   {
@@ -6994,7 +6994,7 @@
     -4.396588664650324,
     8.0
    ],
-   "yaw": 56.662215533155255,
+   "yaw": 84.46109624879699,
    "scale": 1.0
   },
   {
@@ -7005,7 +7005,7 @@
     -35.603411335349676,
     8.0
    ],
-   "yaw": 9.026412820807735,
+   "yaw": 71.52549639206161,
    "scale": 1.0
   },
   {
@@ -7016,7 +7016,7 @@
     2.9421064707622087,
     44.0
    ],
-   "yaw": 19.074988957129044,
+   "yaw": 83.67159397121611,
    "scale": 1.0
   },
   {
@@ -7027,7 +7027,7 @@
     -39.04525964388037,
     64.0
    ],
-   "yaw": 62.46494621616622,
+   "yaw": 19.83214765116852,
    "scale": 1.0
   }
  ],
@@ -7144,11 +7144,11 @@
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -339.93469155337016,
     -34.83528681242122,
-    22.4
+    22.1
    ],
    "dir": [
     0.0,
@@ -7156,22 +7156,22 @@
     -1.0
    ],
    "range": 24,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 80,
    "color": [
     1.0,
     0.95,
     0.88
    ],
-   "intensity": 1100,
+   "intensity": 900,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -344.02638072159607,
     -5.721405591419046,
-    22.4
+    22.1
    ],
    "dir": [
     0.0,
@@ -7179,22 +7179,22 @@
     -1.0
    ],
    "range": 24,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 80,
    "color": [
     1.0,
     0.95,
     0.88
    ],
-   "intensity": 1100,
+   "intensity": 900,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -339.93469155337016,
     -34.83528681242122,
-    62.4
+    62.1
    ],
    "dir": [
     0.0,
@@ -7202,22 +7202,22 @@
     -1.0
    ],
    "range": 24,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 80,
    "color": [
     1.0,
     0.95,
     0.88
    ],
-   "intensity": 1100,
+   "intensity": 900,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -344.02638072159607,
     -5.721405591419046,
-    62.4
+    62.1
    ],
    "dir": [
     0.0,
@@ -7225,22 +7225,22 @@
     -1.0
    ],
    "range": 24,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 80,
    "color": [
     1.0,
     0.95,
     0.88
    ],
-   "intensity": 1100,
+   "intensity": 900,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -338.0237419663671,
     -34.061806576130294,
-    11.0
+    10.9
    ],
    "dir": [
     0.0,
@@ -7248,22 +7248,22 @@
     -1.0
    ],
    "range": 16,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1.0,
     0.88,
     0.72
    ],
-   "intensity": 600,
+   "intensity": 550,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -341.9762580336329,
     -5.938193423869702,
-    11.0
+    10.9
    ],
    "dir": [
     0.0,
@@ -7271,22 +7271,22 @@
     -1.0
    ],
    "range": 16,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1.0,
     0.88,
     0.72
    ],
-   "intensity": 600,
+   "intensity": 550,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -353.6951449940609,
     -3.74783080350047,
-    3.6
+    3.5
    ],
    "dir": [
     0.0,
@@ -7294,22 +7294,22 @@
     -1.0
    ],
    "range": 16,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1.0,
     0.95,
     0.88
    ],
-   "intensity": 600,
+   "intensity": 550,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -356.8324127276485,
     -33.87767566151112,
-    3.6
+    3.5
    ],
    "dir": [
     0.0,
@@ -7317,14 +7317,14 @@
     -1.0
    ],
    "range": 16,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1.0,
     0.95,
     0.88
    ],
-   "intensity": 600,
+   "intensity": 550,
    "when": "indoor"
   },
   {
@@ -7790,8 +7790,8 @@
   {
    "kind": "spot",
    "pos": [
-    -306.76570974357935,
-    -0.4235069501813333,
+    -308.05815348424164,
+    -1.1848144946223895,
     62.19606041203775
    ],
    "dir": [
@@ -7799,7 +7799,7 @@
     -0.10024090922748458,
     0.9803020601887676
    ],
-   "range": 80,
+   "range": 82,
    "outer": 46,
    "inner": 16,
    "color": [
@@ -7807,14 +7807,14 @@
     0.91,
     1.0
    ],
-   "intensity": 6500,
+   "intensity": 5200,
    "when": "night"
   },
   {
    "kind": "spot",
    "pos": [
-    -330.342478979141,
-    17.342862995615143,
+    -330.71804898522265,
+    15.890641535047981,
     62.19606041203775
    ],
    "dir": [
@@ -7822,7 +7822,7 @@
     -0.1912131314996954,
     0.9803020601887676
    ],
-   "range": 80,
+   "range": 82,
    "outer": 46,
    "inner": 16,
    "color": [
@@ -7830,14 +7830,14 @@
     0.91,
     1.0
    ],
-   "intensity": 6500,
+   "intensity": 5200,
    "when": "night"
   },
   {
    "kind": "spot",
    "pos": [
-    -359.5764930498187,
-    13.234290256420659,
+    -358.8151855053776,
+    11.94184651575837,
     62.19606041203775
    ],
    "dir": [
@@ -7845,7 +7845,7 @@
     -0.17017529464321485,
     0.9803020601887676
    ],
-   "range": 80,
+   "range": 82,
    "outer": 46,
    "inner": 16,
    "color": [
@@ -7853,14 +7853,14 @@
     0.91,
     1.0
    ],
-   "intensity": 6500,
+   "intensity": 5200,
    "when": "night"
   },
   {
    "kind": "spot",
    "pos": [
-    -377.3428629956151,
-    -10.34247897914104,
+    -375.89064153504796,
+    -10.718048985222703,
     62.19606041203775
    ],
    "dir": [
@@ -7868,7 +7868,7 @@
     -0.04945107816557643,
     0.9803020601887676
    ],
-   "range": 80,
+   "range": 82,
    "outer": 46,
    "inner": 16,
    "color": [
@@ -7876,14 +7876,14 @@
     0.91,
     1.0
    ],
-   "intensity": 6500,
+   "intensity": 5200,
    "when": "night"
   },
   {
    "kind": "spot",
    "pos": [
-    -373.23429025642065,
-    -39.576493049818666,
+    -371.94184651575836,
+    -38.81518550537761,
     62.19606041203775
    ],
    "dir": [
@@ -7891,7 +7891,7 @@
     0.1002409092274845,
     0.9803020601887676
    ],
-   "range": 80,
+   "range": 82,
    "outer": 46,
    "inner": 16,
    "color": [
@@ -7899,14 +7899,14 @@
     0.91,
     1.0
    ],
-   "intensity": 6500,
+   "intensity": 5200,
    "when": "night"
   },
   {
    "kind": "spot",
    "pos": [
-    -349.657521020859,
-    -57.34286299561514,
+    -349.28195101477735,
+    -55.89064153504798,
     62.19606041203775
    ],
    "dir": [
@@ -7914,7 +7914,7 @@
     0.19121313149969546,
     0.9803020601887676
    ],
-   "range": 80,
+   "range": 82,
    "outer": 46,
    "inner": 16,
    "color": [
@@ -7922,14 +7922,14 @@
     0.91,
     1.0
    ],
-   "intensity": 6500,
+   "intensity": 5200,
    "when": "night"
   },
   {
    "kind": "spot",
    "pos": [
-    -320.4235069501813,
-    -53.23429025642064,
+    -321.1848144946224,
+    -51.94184651575836,
     62.19606041203775
    ],
    "dir": [
@@ -7937,7 +7937,7 @@
     0.17017529464321454,
     0.9803020601887676
    ],
-   "range": 80,
+   "range": 82,
    "outer": 46,
    "inner": 16,
    "color": [
@@ -7945,14 +7945,14 @@
     0.91,
     1.0
    ],
-   "intensity": 6500,
+   "intensity": 5200,
    "when": "night"
   },
   {
    "kind": "spot",
    "pos": [
-    -302.6571370043849,
-    -29.65752102085898,
+    -304.10935846495204,
+    -29.281951014777317,
     62.19606041203775
    ],
    "dir": [
@@ -7960,7 +7960,7 @@
     0.049451078165576486,
     0.9803020601887676
    ],
-   "range": 80,
+   "range": 82,
    "outer": 46,
    "inner": 16,
    "color": [
@@ -7968,7 +7968,7 @@
     0.91,
     1.0
    ],
-   "intensity": 6500,
+   "intensity": 5200,
    "when": "night"
   },
   {

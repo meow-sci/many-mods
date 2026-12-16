@@ -1520,11 +1520,11 @@ for k in range(4):
     M.light('spot', p, dir=(du_, dv_, -(RING_Z - 2.4 - F0)), range=140, outer=62, inner=40, color=WARM, intensity=40000)
 for z in (DECKS[0], DECKS[2]):
     for sg in (-1, 1):
-        M.light('point', site(-2.0, sg * (R_IN - .8), z - 1.6), range=24, intensity=1100, color=NEUTRAL)
+        M.light('spot', site(-2.0, sg * (R_IN - .8), z - 1.9), dir=(0, 0, -1), outer=150, inner=80, range=24, intensity=900, color=NEUTRAL)
 for sg in (-1, 1):
-    M.light('point', site(0.0, sg * (GO - 2.8), D + 3.0), range=16, intensity=600, color=WARM)
+    M.light('spot', site(0.0, sg * (GO - 2.8), D + 2.9), dir=(0, 0, -1), outer=150, inner=90, range=16, intensity=550, color=WARM)
 for u, v in ((-11.3, 18.0), (-18.6, -11.4)):
-    M.light('point', site(u, v, F0 + 3.0), range=16, intensity=600, color=NEUTRAL)
+    M.light('spot', site(u, v, F0 + 2.9), dir=(0, 0, -1), outer=150, inner=90, range=16, intensity=550, color=NEUTRAL)
 M.light('point', site(du - .2, dv + 1.15, DESK_Z + .45), range=5, intensity=40, color=WARM)
 M.light('point', site(23.5, 17.3, F0 + 2.4), range=7, intensity=120, color=NEUTRAL)
 M.light('point', site(23.0, -16.5, F0 + 4.1), range=6, intensity=150, color=NEUTRAL)
@@ -1575,7 +1575,8 @@ with M.piece('VabFrameLamps', 'Props', interior=True, cell='PaintedWhiteMetal') 
         s.obox(p, (tt[0] * .22, tt[1] * .22, 0), lay.mul(side, .16), lay.mul(n, .12))
         with s.cell('LampGlow'):
             s.obox(lay.add(p, lay.mul(n, .125)), (tt[0] * .18, tt[1] * .18, 0), lay.mul(side, .12), lay.mul(n, .006))
-        M.light('spot', lay.add(p, lay.mul(n, .2)), dir=n, range=80, outer=46, inner=16, color=COOL, intensity=6500, when='night')
+        M.light('spot', lay.add(lay.add(p, lay.mul(n, .2)), (-rr[0] * 1.5, -rr[1] * 1.5, 0)), dir=n, range=82, outer=46, inner=16, color=COOL,
+                intensity=5200, when='night')
 for k in range(4):
     a = k * math.pi / 2
     M.light('point', site(21.0 * math.cos(a), 21.0 * math.sin(a), F0 + 18.0), range=34, intensity=900, color=WARM, when='night')

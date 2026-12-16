@@ -293,7 +293,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 3144
+   "triangles": 2464
   },
   {
    "object": "PreGameComplex_Pad_Deflector",
@@ -314,7 +314,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 7292
+   "triangles": 7204
   },
   {
    "object": "PreGameComplex_Pad_Bay",
@@ -419,7 +419,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 1848
+   "triangles": 1656
   },
   {
    "object": "PreGameComplex_Pad_DeckRails",
@@ -454,14 +454,14 @@
    "sphere": [
     1.0133,
     1.7828,
-    11.799,
-    47.2344
+    11.8066,
+    47.235
    ],
    "distance": 220.0,
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 896
+   "triangles": 880
   },
   {
    "object": "PreGameComplex_Pad_Tower",
@@ -482,7 +482,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 12472
+   "triangles": 13620
   },
   {
    "object": "PreGameComplex_Pad_TowerFloors",
@@ -517,14 +517,14 @@
    "sphere": [
     -2.0069,
     26.5305,
-    66.3725,
-    34.5334
+    66.3703,
+    34.5353
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 2564
+   "triangles": 2476
   },
   {
    "object": "PreGameComplex_Pad_Lightning",
@@ -545,7 +545,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 15196
+   "triangles": 12092
   },
   {
    "object": "PreGameComplex_Pad_Deluge",
@@ -566,7 +566,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 4296
+   "triangles": 4288
   },
   {
    "object": "PreGameComplex_Pad_PumpHouse",
@@ -629,7 +629,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 8844
+   "triangles": 8716
   },
   {
    "object": "PreGameComplex_Pad_PipeRack",
@@ -650,7 +650,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 1408
+   "triangles": 1368
   },
   {
    "object": "PreGameComplex_Pad_Floodlights",
@@ -686,13 +686,13 @@
     0.0,
     0.0,
     3.015,
-    75.1667
+    75.1636
    ],
    "distance": 650.0,
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 640
+   "triangles": 560
   },
   {
    "object": "PreGameComplex_Pad_BankStair1",
@@ -881,7 +881,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 168
+   "triangles": 160
   },
   {
    "object": "PreGameComplex_Pad_Sign",
@@ -951,15 +951,15 @@
    "zone": "pad",
    "pos": [
     13.07,
-    -36.47,
+    -32.48,
     0.02
    ],
    "yaw": 0.0,
    "sphere": [
     13.0745,
-    -36.469,
+    -32.4824,
     4.023,
-    79.319
+    81.1355
    ],
    "distance": 650.0,
    "shadow": false,
@@ -1500,7 +1500,7 @@
     -0.8414856550313312,
     -0.3713906763541038
    ],
-   "range": 130,
+   "range": 170,
    "outer": 42,
    "inner": 26,
    "color": [
@@ -1508,7 +1508,7 @@
     0.95,
     0.85
    ],
-   "intensity": 14000,
+   "intensity": 22000,
    "when": "night"
   },
   {
@@ -1523,7 +1523,7 @@
     -0.8414856550313311,
     -0.37139067635410367
    ],
-   "range": 130,
+   "range": 170,
    "outer": 42,
    "inner": 26,
    "color": [
@@ -1531,7 +1531,7 @@
     0.95,
     0.85
    ],
-   "intensity": 14000,
+   "intensity": 22000,
    "when": "night"
   },
   {
@@ -1546,7 +1546,7 @@
     0.8414856550313313,
     -0.3713906763541038
    ],
-   "range": 130,
+   "range": 170,
    "outer": 42,
    "inner": 26,
    "color": [
@@ -1554,7 +1554,7 @@
     0.95,
     0.85
    ],
-   "intensity": 14000,
+   "intensity": 22000,
    "when": "night"
   },
   {
@@ -1569,7 +1569,7 @@
     0.8414856550313311,
     -0.3713906763541038
    ],
-   "range": 130,
+   "range": 170,
    "outer": 42,
    "inner": 26,
    "color": [
@@ -1577,7 +1577,7 @@
     0.95,
     0.85
    ],
-   "intensity": 14000,
+   "intensity": 22000,
    "when": "night"
   },
   {
@@ -1776,7 +1776,7 @@
     -0.7407935557058647,
     -0.6476883547155101
    ],
-   "range": 75,
+   "range": 90,
    "outer": 40,
    "inner": 22,
    "color": [
@@ -1784,7 +1784,7 @@
     0.84,
     0.66
    ],
-   "intensity": 3500,
+   "intensity": 5500,
    "when": "night"
   },
   {
@@ -1799,7 +1799,7 @@
     -0.7379739205067797,
     -0.5701086081168255
    ],
-   "range": 75,
+   "range": 90,
    "outer": 40,
    "inner": 22,
    "color": [
@@ -1807,7 +1807,7 @@
     0.84,
     0.66
    ],
-   "intensity": 3500,
+   "intensity": 5500,
    "when": "night"
   },
   {
@@ -1822,7 +1822,7 @@
     -0.7407935557058647,
     -0.6476883547155101
    ],
-   "range": 75,
+   "range": 90,
    "outer": 40,
    "inner": 22,
    "color": [
@@ -1830,7 +1830,7 @@
     0.84,
     0.66
    ],
-   "intensity": 3500,
+   "intensity": 5500,
    "when": "night"
   },
   {
@@ -1845,7 +1845,7 @@
     -0.7379739205067797,
     -0.5701086081168255
    ],
-   "range": 75,
+   "range": 90,
    "outer": 40,
    "inner": 22,
    "color": [
@@ -1853,7 +1853,7 @@
     0.84,
     0.66
    ],
-   "intensity": 3500,
+   "intensity": 5500,
    "when": "night"
   },
   {
@@ -1868,7 +1868,7 @@
     -0.8198368518325335,
     -0.5375979356278908
    ],
-   "range": 75,
+   "range": 90,
    "outer": 40,
    "inner": 22,
    "color": [
@@ -1876,7 +1876,7 @@
     0.84,
     0.66
    ],
-   "intensity": 3500,
+   "intensity": 5500,
    "when": "night"
   },
   {
@@ -1891,7 +1891,7 @@
     -0.8198368518325335,
     -0.5375979356278908
    ],
-   "range": 75,
+   "range": 90,
    "outer": 40,
    "inner": 22,
    "color": [
@@ -1899,7 +1899,7 @@
     0.84,
     0.66
    ],
-   "intensity": 3500,
+   "intensity": 5500,
    "when": "night"
   },
   {
@@ -1914,7 +1914,7 @@
     -0.9510504516125796,
     0.20787988013389716
    ],
-   "range": 75,
+   "range": 90,
    "outer": 40,
    "inner": 22,
    "color": [
@@ -1922,7 +1922,7 @@
     0.84,
     0.66
    ],
-   "intensity": 3500,
+   "intensity": 5500,
    "when": "night"
   },
   {
@@ -1937,7 +1937,7 @@
     -0.9510504516125796,
     0.20787988013389716
    ],
-   "range": 75,
+   "range": 90,
    "outer": 40,
    "inner": 22,
    "color": [
@@ -1945,7 +1945,7 @@
     0.84,
     0.66
    ],
-   "intensity": 3500,
+   "intensity": 5500,
    "when": "night"
   },
   {

@@ -1880,16 +1880,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -380.1663,
+    -380.1655,
     -98.9647,
-    7.1188,
-    13.7587
+    7.1153,
+    13.7612
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 3172
+   "triangles": 2116
   },
   {
    "object": "PreGameComplex_Admin_Ribs_2",
@@ -1901,16 +1901,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -377.0758,
-    -82.7923,
-    7.1188,
-    10.3264
+    -377.0751,
+    -82.7927,
+    7.1153,
+    10.3277
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 1452
+   "triangles": 972
   },
   {
    "object": "PreGameComplex_Admin_Ribs_3",
@@ -1922,16 +1922,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -363.271,
-    -116.873,
-    7.1188,
-    15.3487
+    -363.2711,
+    -116.8724,
+    7.1153,
+    15.3508
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 2636
+   "triangles": 1772
   },
   {
    "object": "PreGameComplex_Admin_Ribs_4",
@@ -1943,16 +1943,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -365.8737,
+    -365.8736,
     -99.5229,
-    7.1188,
-    17.2324
+    7.1153,
+    17.2351
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 2848
+   "triangles": 1888
   },
   {
    "object": "PreGameComplex_Admin_Ribs_5",
@@ -1964,16 +1964,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -369.049,
-    -75.5073,
-    7.1188,
-    13.8611
+    -369.0497,
+    -75.5078,
+    7.1153,
+    13.8642
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 1988
+   "triangles": 1316
   },
   {
    "object": "PreGameComplex_Admin_Ribs_6",
@@ -1985,16 +1985,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -362.3661,
+    -362.3654,
     -60.0462,
-    7.1128,
-    11.3066
+    7.1098,
+    11.3091
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 1508
+   "triangles": 1028
   },
   {
    "object": "PreGameComplex_Admin_Ribs_7",
@@ -2006,16 +2006,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -345.2934,
+    -345.2941,
     -58.5769,
-    7.1128,
-    11.3666
+    7.1098,
+    11.3654
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 916
+   "triangles": 628
   },
   {
    "object": "PreGameComplex_Admin_TieBeams",
@@ -2288,7 +2288,7 @@
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 168
+   "triangles": 160
   },
   {
    "object": "PreGameComplex_Admin_StairSteel_4",
@@ -2594,16 +2594,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -368.3738,
+    -368.3718,
     -97.8604,
     16.0875,
-    19.9855
+    19.9863
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 696
+   "triangles": 584
   },
   {
    "object": "PreGameComplex_Admin_Aisles",
@@ -3464,7 +3464,7 @@
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 60
+   "triangles": 44
   },
   {
    "object": "PreGameComplex_Admin_BannerPatches_2",
@@ -3485,7 +3485,7 @@
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 60
+   "triangles": 44
   },
   {
    "object": "PreGameComplex_Admin_BannerPatches_3",
@@ -3506,7 +3506,7 @@
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 120
+   "triangles": 88
   },
   {
    "object": "PreGameComplex_Admin_BannerPatches_4",
@@ -3527,7 +3527,7 @@
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 120
+   "triangles": 88
   },
   {
    "object": "PreGameComplex_Admin_Patches",
@@ -3539,16 +3539,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -375.5545,
-    -98.8585,
+    -375.5503,
+    -98.8648,
     15.75,
-    18.5342
+    18.5401
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 576
+   "triangles": 448
   },
   {
    "object": "PreGameComplex_Admin_PatchArt",
@@ -3560,16 +3560,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -375.5885,
-    -98.871,
+    -375.5867,
+    -98.8737,
     15.75,
-    18.4975
+    18.4999
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 832
+   "triangles": 448
   },
   {
    "object": "PreGameComplex_Admin_BackSign",
@@ -3653,7 +3653,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 96
+   "triangles": 72
   },
   {
    "object": "PreGameComplex_Admin_GalleryBenches",
@@ -3824,6 +3824,27 @@
    "triangles": 12
   },
   {
+   "object": "PreGameComplex_Admin_BackPendants",
+   "zone": "admin",
+   "pos": [
+    -388.91,
+    -102.4,
+    19.98
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -388.9125,
+    -102.4019,
+    34.3545,
+    15.4473
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 200
+  },
+  {
    "object": "PreGameComplex_Admin_FdGlass",
    "zone": "admin",
    "pos": [
@@ -3892,7 +3913,7 @@
    "pos": [
     -389.8,
     -75.33,
-    16.16
+    16.15
    ],
    "yaw": 0.0,
    "sphere": [
@@ -3905,7 +3926,7 @@
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 208
+   "triangles": 112
   },
   {
    "object": "PreGameComplex_Admin_PlotTable",
@@ -3926,7 +3947,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 516
+   "triangles": 376
   },
   {
    "object": "PreGameComplex_Admin_StandDesks",
@@ -4031,7 +4052,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 124
+   "triangles": 96
   },
   {
    "object": "PreGameComplex_Admin_TierLamps_2",
@@ -4046,13 +4067,13 @@
     -364.9596,
     -113.8864,
     16.505,
-    6.1466
+    6.1475
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 372
+   "triangles": 288
   },
   {
    "object": "PreGameComplex_Admin_TierLamps_3",
@@ -4067,13 +4088,13 @@
     -370.7587,
     -80.8939,
     16.325,
-    3.1982
+    3.1918
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 248
+   "triangles": 192
   },
   {
    "object": "PreGameComplex_Admin_Inlay",
@@ -4094,28 +4115,28 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 2760
+   "triangles": 1976
   },
   {
    "object": "PreGameComplex_Admin_ReceptionDesk",
    "zone": "admin",
    "pos": [
-    -339.51,
+    -339.52,
     -89.71,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -339.5142,
+    -339.5204,
     -89.7114,
     0.96,
-    6.8263
+    6.8074
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "OakSlats",
-   "triangles": 328
+   "triangles": 272
   },
   {
    "object": "PreGameComplex_Admin_ReceptionStone",
@@ -4127,16 +4148,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -339.3554,
+    -339.3616,
     -89.6738,
     1.205,
-    6.8388
+    6.8362
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Terrazzo",
-   "triangles": 240
+   "triangles": 224
   },
   {
    "object": "PreGameComplex_Admin_ReceptionTrim",
@@ -4148,16 +4169,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -339.3762,
+    -339.3824,
     -89.6815,
     0.868,
-    6.7814
+    6.7788
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 496
+   "triangles": 464
   },
   {
    "object": "PreGameComplex_Admin_ReceptionScreens",
@@ -4190,16 +4211,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -338.1179,
+    -338.1172,
     -87.3782,
     1.48,
-    2.6911
+    2.6849
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 208
+   "triangles": 180
   },
   {
    "object": "PreGameComplex_Admin_ReceptionFlowers",
@@ -4217,7 +4238,7 @@
     0.2303
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 36
@@ -4283,7 +4304,7 @@
    "shadow": true,
    "interior": true,
    "material": "Signs",
-   "triangles": 148
+   "triangles": 84
   },
   {
    "object": "PreGameComplex_Admin_WallPatches",
@@ -4291,20 +4312,20 @@
    "pos": [
     -350.06,
     -92.17,
-    2.78
+    2.8
    ],
    "yaw": 0.0,
    "sphere": [
     -350.0614,
     -92.1732,
-    4.28,
+    4.2785,
     6.2926
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 720
+   "triangles": 432
   },
   {
    "object": "PreGameComplex_Admin_WallPatchArt",
@@ -4312,20 +4333,20 @@
    "pos": [
     -350.04,
     -92.17,
-    2.82
+    2.84
    ],
    "yaw": 0.0,
    "sphere": [
     -350.0397,
     -92.1675,
-    4.28,
+    4.2785,
     6.2526
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 720
+   "triangles": 400
   },
   {
    "object": "PreGameComplex_Admin_Rugs",
@@ -4367,7 +4388,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 80
+   "triangles": 72
   },
   {
    "object": "PreGameComplex_Admin_CoffeeBar",
@@ -4556,7 +4577,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 424
+   "triangles": 320
   },
   {
    "object": "PreGameComplex_Admin_Totems",
@@ -4640,7 +4661,7 @@
    "shadow": true,
    "interior": true,
    "material": "Signs",
-   "triangles": 184
+   "triangles": 152
   },
   {
    "object": "PreGameComplex_Admin_TotemSigns_2",
@@ -4661,7 +4682,7 @@
    "shadow": true,
    "interior": true,
    "material": "Signs",
-   "triangles": 184
+   "triangles": 152
   },
   {
    "object": "PreGameComplex_Admin_TotemSigns_3",
@@ -4682,7 +4703,7 @@
    "shadow": true,
    "interior": true,
    "material": "Signs",
-   "triangles": 208
+   "triangles": 176
   },
   {
    "object": "PreGameComplex_Admin_Countdown",
@@ -4913,7 +4934,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 416
+   "triangles": 332
   },
   {
    "object": "PreGameComplex_Admin_StoryStands",
@@ -5963,7 +5984,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 164
+   "triangles": 152
   },
   {
    "object": "PreGameComplex_Admin_KitchenSign",
@@ -6209,13 +6230,13 @@
     -393.4088,
     -85.0867,
     0.722,
-    1.5905
+    1.5941
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 1004
+   "triangles": 828
   },
   {
    "object": "PreGameComplex_Admin_Path0",
@@ -6632,7 +6653,7 @@
     4.755
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 220
@@ -6653,7 +6674,7 @@
     1.9136
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 24
@@ -6674,7 +6695,7 @@
     2.8419
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 124
@@ -6695,7 +6716,7 @@
     0.5161
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 8
@@ -6716,7 +6737,7 @@
     4.385
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 196
@@ -6737,7 +6758,7 @@
     5.2365
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 196
@@ -6758,7 +6779,7 @@
     0.8688
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 16
@@ -7104,21 +7125,21 @@
    "zone": "admin",
    "pos": [
     -361.77,
-    -63.71,
-    0.58
+    -63.76,
+    0.54
    ],
    "yaw": 0.0,
    "sphere": [
-    -361.7663,
-    -63.7142,
-    3.1417,
-    7.0272
+    -361.7742,
+    -63.7571,
+    3.1171,
+    7.1772
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
-   "triangles": 1676
+   "triangles": 2652
   },
   {
    "object": "PreGameComplex_Admin_LivingWallLamp",
@@ -7154,13 +7175,13 @@
     -354.5742,
     -121.2814,
     0.81,
-    5.3576
+    5.3511
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "CastConcrete",
-   "triangles": 256
+   "triangles": 224
   },
   {
    "object": "PreGameComplex_Admin_FootPlanters_2",
@@ -7175,13 +7196,13 @@
     -360.3027,
     -99.5229,
     0.81,
-    9.8551
+    9.8481
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "CastConcrete",
-   "triangles": 384
+   "triangles": 336
   },
   {
    "object": "PreGameComplex_Admin_FootPlanters_3",
@@ -7196,13 +7217,13 @@
     -366.0312,
     -77.7643,
     0.81,
-    5.3576
+    5.3511
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "CastConcrete",
-   "triangles": 256
+   "triangles": 224
   },
   {
    "object": "PreGameComplex_Admin_FootPlanters_4",
@@ -7217,13 +7238,13 @@
     -365.1516,
     -60.0462,
     0.81,
-    7.6578
+    7.6555
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "CastConcrete",
-   "triangles": 384
+   "triangles": 336
   },
   {
    "object": "PreGameComplex_Admin_FootPlanters_5",
@@ -7238,13 +7259,13 @@
     -342.508,
     -58.5769,
     0.81,
-    6.925
+    6.915
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "CastConcrete",
-   "triangles": 256
+   "triangles": 224
   },
   {
    "object": "PreGameComplex_Admin_FootSoil",
@@ -7357,17 +7378,17 @@
    "pos": [
     -354.58,
     -121.26,
-    0.72
+    0.77
    ],
    "yaw": 0.0,
    "sphere": [
     -354.5812,
     -121.2647,
-    2.366,
-    5.3323
+    2.4189,
+    5.3439
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 224
@@ -7378,17 +7399,17 @@
    "pos": [
     -360.3,
     -99.55,
-    0.7
+    0.69
    ],
    "yaw": 0.0,
    "sphere": [
     -360.2955,
     -99.5477,
-    2.402,
-    9.7251
+    2.331,
+    9.7218
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 336
@@ -7399,17 +7420,17 @@
    "pos": [
     -366.01,
     -77.78,
-    0.75
+    0.76
    ],
    "yaw": 0.0,
    "sphere": [
     -366.0137,
     -77.7772,
-    2.4187,
-    5.3853
+    2.4153,
+    5.3827
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 224
@@ -7420,17 +7441,17 @@
    "pos": [
     -365.14,
     -60.03,
-    0.72
+    0.73
    ],
    "yaw": 0.0,
    "sphere": [
     -365.1389,
     -60.0329,
-    2.4106,
-    7.4569
+    2.413,
+    7.4753
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 336
@@ -7441,17 +7462,17 @@
    "pos": [
     -342.52,
     -58.57,
-    0.83
+    0.78
    ],
    "yaw": 0.0,
    "sphere": [
     -342.5233,
     -58.5742,
-    2.4429,
-    6.8796
+    2.4423,
+    6.8737
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 224
@@ -7462,17 +7483,17 @@
    "pos": [
     -364.91,
     -130.46,
-    1.33
+    1.04
    ],
    "yaw": 0.0,
    "sphere": [
     -364.9082,
     -130.4594,
-    7.7184,
-    16.82
+    7.5741,
+    16.8754
    ],
    "distance": 900,
-   "shadow": false,
+   "shadow": true,
    "interior": true,
    "material": "Foliage",
    "triangles": 312
@@ -7577,9 +7598,9 @@
    "object": "PreGameComplex_Prop_Bin",
    "material": "Props",
    "height": 0.20000000298023224,
-   "sphere": 0.21931713105147435,
+   "sphere": 0.21931712945904988,
    "distance": 45,
-   "triangles": 24
+   "triangles": 20
   },
   {
    "name": "Binder",
@@ -7648,10 +7669,10 @@
    "name": "Sofa",
    "object": "PreGameComplex_Prop_Sofa",
    "material": "Props",
-   "height": 0.6000000238418579,
+   "height": 0.6200000047683716,
    "sphere": 1.1186599098459211,
    "distance": 120,
-   "triangles": 144
+   "triangles": 152
   },
   {
    "name": "Table",
@@ -12505,11 +12526,11 @@
    "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -368.81418909513405,
-    -88.24587641148543,
+    -368.79608824090866,
+    -88.24060025174984,
     1.08
    ],
-   "yaw": 188.62697605561334,
+   "yaw": 201.83385238360557,
    "scale": 1.0
   },
   {
@@ -12601,14 +12622,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -369.2763017595051,
-    -86.78258380669351,
+    -369.1910703235734,
+    -86.69605155909493,
     1.08
    ],
-   "yaw": 193.92086732985416,
+   "yaw": 183.89225620296256,
    "scale": 1.0
   },
   {
@@ -12703,11 +12724,11 @@
    "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -367.93752203439914,
-    -88.77431639467494,
+    -367.9166655309305,
+    -88.78241386535852,
     1.08
    ],
-   "yaw": 385.8517656512873,
+   "yaw": 375.3283462669307,
    "scale": 1.0
   },
   {
@@ -12810,14 +12831,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -368.30038913661963,
-    -87.2083885928164,
+    -368.28670024270104,
+    -87.20627077664247,
     1.08
    ],
-   "yaw": 370.1286954749377,
+   "yaw": 363.1796792802386,
    "scale": 1.0
   },
   {
@@ -12923,11 +12944,11 @@
    "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -364.29607185669397,
-    -105.63324129476767,
+    -364.2878272525843,
+    -105.6655110559392,
     1.08
    ],
-   "yaw": 202.87000808605305,
+   "yaw": 188.8770385878684,
    "scale": 1.0
   },
   {
@@ -13019,14 +13040,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -364.4709407480046,
-    -104.86368777943355,
+    -364.4828388933199,
+    -104.88752380772551,
     1.08
    ],
-   "yaw": 184.4430402700411,
+   "yaw": 184.78056453599385,
    "scale": 1.0
   },
   {
@@ -13121,11 +13142,11 @@
    "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -363.51938421510624,
-    -105.46968087004215,
+    -363.56603929533765,
+    -105.43440259703361,
     1.08
    ],
-   "yaw": 384.7309679340629,
+   "yaw": 384.3516005559674,
    "scale": 1.0
   },
   {
@@ -13239,14 +13260,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -363.9111628758106,
-    -103.9153210751083,
+    -363.9697626586469,
+    -103.86094346650714,
     1.08
    ],
-   "yaw": 382.38151186722286,
+   "yaw": 371.05736943228226,
    "scale": 1.0
   },
   {
@@ -13363,11 +13384,11 @@
    "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -373.39114427632416,
-    -70.85992293915207,
+    -373.40116775447626,
+    -70.89574602582026,
     1.08
    ],
-   "yaw": 191.55983549551883,
+   "yaw": 200.66840278938753,
    "scale": 1.0
   },
   {
@@ -13492,14 +13513,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -373.6087345450869,
-    -69.99499385487009,
+    -373.6211900102408,
+    -70.09017304974499,
     1.08
    ],
-   "yaw": 191.9749876194379,
+   "yaw": 183.63081910116207,
    "scale": 1.0
   },
   {
@@ -13591,14 +13612,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -372.45177527559457,
-    -71.32788293180406,
+    -372.50001751216445,
+    -71.32615268853438,
     1.08
    ],
-   "yaw": 372.92093701410676,
+   "yaw": 376.0039667189525,
    "scale": 1.0
   },
   {
@@ -13690,14 +13711,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -373.15519165912525,
-    -69.13575037800099,
+    -373.06966458505013,
+    -69.11395633674516,
     1.08
    ],
-   "yaw": 370.19938209196744,
+   "yaw": 372.83392147086334,
    "scale": 1.0
   },
   {
@@ -13800,14 +13821,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -373.25848145485514,
-    -90.27084413298608,
+    -373.32077787614105,
+    -90.24818653075097,
     1.08
    ],
-   "yaw": 184.91477726056837,
+   "yaw": 188.61438244175838,
    "scale": 1.0
   },
   {
@@ -13924,11 +13945,11 @@
    "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -373.70938725023683,
-    -88.62656110399695,
+    -373.63800979675483,
+    -88.68789279358347,
     1.08
    ],
-   "yaw": 203.12084258519147,
+   "yaw": 190.45721372847527,
    "scale": 1.0
   },
   {
@@ -14034,11 +14055,11 @@
    "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -372.6921265346797,
-    -89.23764545309595,
+    -372.80120508603613,
+    -89.20192744210856,
     1.08
    ],
-   "yaw": 377.94072423586886,
+   "yaw": 374.6445647027637,
    "scale": 1.0
   },
   {
@@ -14130,14 +14151,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -372.9923831602968,
-    -88.45018271907705,
+    -372.9643102875526,
+    -88.40984576911022,
     1.08
    ],
-   "yaw": 370.3592312280653,
+   "yaw": 364.5780967190435,
    "scale": 1.0
   },
   {
@@ -14240,14 +14261,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -368.68095385403143,
-    -107.56809984794698,
+    -368.64197119654057,
+    -107.64746890188843,
     1.08
    ],
-   "yaw": 189.68857455132502,
+   "yaw": 197.3134920494956,
    "scale": 1.0
   },
   {
@@ -14350,14 +14371,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -369.08551800915325,
-    -106.09848802677584,
+    -369.0531003010184,
+    -106.05300733128175,
     1.08
    ],
-   "yaw": 198.25152344296143,
+   "yaw": 188.88952710557103,
    "scale": 1.0
   },
   {
@@ -14449,14 +14470,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -368.11689393534,
-    -106.67038996683327,
+    -368.1819907557317,
+    -106.62183178229091,
     1.08
    ],
-   "yaw": 366.07842022304186,
+   "yaw": 378.0698614917051,
    "scale": 1.0
   },
   {
@@ -14540,11 +14561,11 @@
    "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -368.34962237272987,
-    -105.82221892689614,
+    -368.4250472666575,
+    -105.78657562500004,
     1.08
    ],
-   "yaw": 365.9973135690549,
+   "yaw": 377.63123534115937,
    "scale": 1.0
   },
   {
@@ -14636,14 +14657,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -377.84560915152963,
-    -72.77912959509524,
+    -377.8065506068673,
+    -72.79364856688221,
     1.08
    ],
-   "yaw": 203.53669790112033,
+   "yaw": 187.22946330863346,
    "scale": 1.0
   },
   {
@@ -14724,14 +14745,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -378.49146778889695,
-    -70.51930255187544,
+    -378.42160936064874,
+    -70.52177668075409,
     1.08
    ],
-   "yaw": 201.23400958487187,
+   "yaw": 187.8614731677816,
    "scale": 1.0
   },
   {
@@ -14845,14 +14866,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -377.1719146485262,
-    -72.60256241120148,
+    -377.1462309200806,
+    -72.53870383592663,
     1.08
    ],
-   "yaw": 372.39239962917407,
+   "yaw": 373.4187536992625,
    "scale": 1.0
   },
   {
@@ -14966,14 +14987,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -377.7117343106817,
-    -70.3384820480153,
+    -377.739496987236,
+    -70.30723295089479,
     1.08
    ],
-   "yaw": 373.6327707687798,
+   "yaw": 383.3230419248636,
    "scale": 1.0
   },
   {
@@ -15087,14 +15108,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -382.5126371803727,
-    -92.7204007660966,
+    -382.56968104972253,
+    -92.68992300255843,
     1.08
    ],
-   "yaw": 191.73478788492503,
+   "yaw": 204.474814240931,
    "scale": 1.0
   },
   {
@@ -15175,14 +15196,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -383.1081774958904,
-    -90.3493065015905,
+    -383.1381492771921,
+    -90.42597048379794,
     1.08
    ],
-   "yaw": 187.55637838431156,
+   "yaw": 201.04805478541422,
    "scale": 1.0
   },
   {
@@ -15288,11 +15309,11 @@
    "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -381.8776251057652,
-    -92.38657320677565,
+    -381.87046271774227,
+    -92.43987541908879,
     1.08
    ],
-   "yaw": 373.6190739319233,
+   "yaw": 363.5027003088328,
    "scale": 1.0
   },
   {
@@ -15398,11 +15419,11 @@
    "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -382.2590149061963,
-    -90.92670363647939,
+    -382.1883765105761,
+    -90.93008376427994,
     1.08
    ],
-   "yaw": 382.0305872439398,
+   "yaw": 371.62074264647464,
    "scale": 1.0
   },
   {
@@ -15494,14 +15515,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -377.97423815903903,
-    -110.04615072790658,
+    -377.97381325734784,
+    -110.05718945093706,
     1.08
    ],
-   "yaw": 189.60346157783454,
+   "yaw": 194.66783009904879,
    "scale": 1.0
   },
   {
@@ -15607,11 +15628,11 @@
    "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -378.51990933392267,
-    -107.76314811770223,
+    -378.6279119165345,
+    -107.84617333361372,
     1.08
    ],
-   "yaw": 205.5827971145236,
+   "yaw": 193.86219968474208,
    "scale": 1.0
   },
   {
@@ -15717,11 +15738,11 @@
    "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -377.2069040898794,
-    -109.82426426020727,
+    -377.2515707698223,
+    -109.86782598005189,
     1.08
    ],
-   "yaw": 364.2117191809026,
+   "yaw": 368.61585506075494,
    "scale": 1.0
   },
   {
@@ -15824,14 +15845,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -377.8517585216346,
-    -107.58746161966006,
+    -377.86700607112397,
+    -107.60419790813006,
     1.08
    ],
-   "yaw": 379.5154434349724,
+   "yaw": 377.34257887497967,
    "scale": 1.0
   },
   {
@@ -15934,14 +15955,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -387.3844700172611,
-    -74.5373278783352,
+    -387.33179134888485,
+    -74.5398627375087,
     1.08
    ],
-   "yaw": 205.18438214433476,
+   "yaw": 183.68006415596176,
    "scale": 1.0
   },
   {
@@ -16033,14 +16054,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -387.61196180100063,
-    -73.6825413053778,
+    -387.56785904854365,
+    -73.70141228980927,
     1.08
    ],
-   "yaw": 195.11547639066518,
+   "yaw": 206.2310334155934,
    "scale": 1.0
   },
   {
@@ -16154,14 +16175,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -386.435351849604,
-    -75.05916577037175,
+    -386.4039308120605,
+    -75.04076875008879,
     1.08
    ],
-   "yaw": 386.184107658949,
+   "yaw": 374.7756354161243,
    "scale": 1.0
   },
   {
@@ -16253,14 +16274,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -387.03987462607705,
-    -72.74330384123004,
+    -387.0557712409512,
+    -72.79734210842172,
     1.08
    ],
-   "yaw": 365.89884604519955,
+   "yaw": 366.51766292289534,
    "scale": 1.0
   },
   {
@@ -16366,11 +16387,11 @@
    "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -387.40462199725727,
-    -93.1224071798883,
+    -387.3364045623562,
+    -93.21472153422728,
     1.08
    ],
-   "yaw": 202.14741458775984,
+   "yaw": 202.08087377478597,
    "scale": 1.0
   },
   {
@@ -16473,14 +16494,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -387.7473559219827,
-    -91.64534042393291,
+    -387.84808360687106,
+    -91.65903464832218,
     1.08
    ],
-   "yaw": 188.22476645881406,
+   "yaw": 183.48579927658477,
    "scale": 1.0
   },
   {
@@ -16605,14 +16626,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -386.69779419100416,
-    -92.87767281052338,
+    -386.6557635168269,
+    -92.86465767899676,
     1.08
    ],
-   "yaw": 368.4578001986784,
+   "yaw": 378.12951811155926,
    "scale": 1.0
   },
   {
@@ -16693,14 +16714,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -386.86646836684235,
-    -92.12251884678467,
+    -386.86751167600323,
+    -92.12728767671109,
     1.08
    ],
-   "yaw": 368.19272216937355,
+   "yaw": 379.87200456959465,
    "scale": 1.0
   },
   {
@@ -16792,14 +16813,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -382.7656917488758,
-    -110.51268782095859,
+    -382.8605716518803,
+    -110.52437521734925,
     1.08
    ],
-   "yaw": 184.4114548684473,
+   "yaw": 188.88002430375155,
    "scale": 1.0
   },
   {
@@ -16913,14 +16934,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -383.1760424447926,
-    -109.07156006570459,
+    -383.2700458813256,
+    -108.99712217740043,
     1.08
    ],
-   "yaw": 195.27739248455254,
+   "yaw": 202.0669348888003,
    "scale": 1.0
   },
   {
@@ -17045,14 +17066,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -381.8870750744741,
-    -111.06921023124559,
+    -381.8628222220748,
+    -111.07456763132438,
     1.08
    ],
-   "yaw": 367.1131119060876,
+   "yaw": 374.807278850966,
    "scale": 1.0
   },
   {
@@ -17144,14 +17165,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -382.248352993772,
-    -109.50549196899621,
+    -382.35026894892565,
+    -109.44693147703917,
     1.08
    ],
-   "yaw": 370.2762307165427,
+   "yaw": 376.651485089913,
    "scale": 1.0
   },
   {
@@ -17243,14 +17264,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -391.7834429244075,
-    -76.45869674445976,
+    -391.75513590131584,
+    -76.43123528179206,
     1.08
    ],
-   "yaw": 204.90176122930643,
+   "yaw": 206.57909607113626,
    "scale": 1.0
   },
   {
@@ -17375,14 +17396,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -392.16150299508337,
-    -74.90539913870758,
+    -392.1412708339515,
+    -74.94139874615723,
     1.08
    ],
-   "yaw": 184.99682268922686,
+   "yaw": 200.88216850145764,
    "scale": 1.0
   },
   {
@@ -17496,14 +17517,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -391.0580921545591,
-    -76.21502397119193,
+    -391.0570210985559,
+    -76.28665406245065,
     1.08
    ],
-   "yaw": 364.9810363183114,
+   "yaw": 368.1044009370224,
    "scale": 1.0
   },
   {
@@ -17598,11 +17619,11 @@
    "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -391.6520989766964,
-    -73.94981485372945,
+    -391.60995475806214,
+    -73.95740142537726,
     1.08
    ],
-   "yaw": 372.28590468784523,
+   "yaw": 372.56433371691315,
    "scale": 1.0
   },
   {
@@ -17705,14 +17726,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -359.52287576140895,
-    -123.7672832173743,
+    -359.4928327380094,
+    -123.84802354231685,
     1.08
    ],
-   "yaw": 191.00913966353278,
+   "yaw": 203.45377518441165,
    "scale": 1.0
   },
   {
@@ -17804,14 +17825,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -360.05632289616955,
-    -121.5568396509483,
+    -360.02806941187646,
+    -121.58325210871628,
     1.08
    ],
-   "yaw": 206.14859784199717,
+   "yaw": 194.51610984085852,
    "scale": 1.0
   },
   {
@@ -17892,14 +17913,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -358.9974067320084,
-    -122.89875406857138,
+    -358.90693524421334,
+    -122.88789445410245,
     1.08
    ],
-   "yaw": 375.42010330286206,
+   "yaw": 386.71979248924686,
    "scale": 1.0
   },
   {
@@ -18002,14 +18023,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -359.1059270244828,
-    -121.99005571269704,
+    -359.1177019504855,
+    -122.0613408886939,
     1.08
    ],
-   "yaw": 381.82946522386436,
+   "yaw": 363.96110389401036,
    "scale": 1.0
   },
   {
@@ -18134,14 +18155,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -364.30540987519606,
-    -124.2645493083109,
+    -364.30369537290153,
+    -124.3642992818406,
     1.08
    ],
-   "yaw": 202.1737218133748,
+   "yaw": 182.8350260386034,
    "scale": 1.0
   },
   {
@@ -18225,11 +18246,11 @@
    "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -364.7702619146011,
-    -122.77291642259001,
+    -364.6628984922335,
+    -122.7339855970471,
     1.08
    ],
-   "yaw": 206.02449909192057,
+   "yaw": 197.30430016568508,
    "scale": 1.0
   },
   {
@@ -18299,14 +18320,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -363.4051366031837,
-    -124.75341350435147,
+    -363.3970673697939,
+    -124.81081366399508,
     1.08
    ],
-   "yaw": 365.9505140469591,
+   "yaw": 380.3043597751275,
    "scale": 1.0
   },
   {
@@ -18420,14 +18441,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -363.81313182152104,
-    -123.275642732951,
+    -363.7918826248329,
+    -123.28539213137404,
     1.08
    ],
-   "yaw": 380.06720653209527,
+   "yaw": 365.18347165712277,
    "scale": 1.0
   },
   {
@@ -19450,7 +19471,7 @@
     -126.8543003463227,
     1.08
    ],
-   "yaw": 116.76093479838316,
+   "yaw": 145.39041076704822,
    "scale": 0.7
   },
   {
@@ -19461,7 +19482,7 @@
     -126.6515503155207,
     1.08
    ],
-   "yaw": 350.98927761833954,
+   "yaw": 120.16580421628387,
    "scale": 0.7
   },
   {
@@ -19472,7 +19493,7 @@
     -127.42021954107173,
     1.08
    ],
-   "yaw": 330.94117083990693,
+   "yaw": 194.5676652947691,
    "scale": 0.7
   },
   {
@@ -19483,7 +19504,7 @@
     -127.24790909263024,
     1.08
    ],
-   "yaw": 315.47365960232054,
+   "yaw": 275.757090072673,
    "scale": 0.7
   },
   {
@@ -19494,7 +19515,7 @@
     -127.89080186758825,
     1.08
    ],
-   "yaw": 303.5847072813304,
+   "yaw": 134.20277348622045,
    "scale": 0.7
   },
   {
@@ -19505,7 +19526,7 @@
     -127.74942254640867,
     1.08
    ],
-   "yaw": 154.12416966572002,
+   "yaw": 322.693052567268,
    "scale": 0.7
   }
  ],
@@ -19530,95 +19551,141 @@
  ],
  "lights": [
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -377.66308305187937,
     -109.78090614607208,
-    20.2
+    20.35
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 20,
-   "outer": 60.0,
-   "inner": 40.0,
+   "range": 22,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.82,
     0.6
    ],
-   "intensity": 3000,
+   "intensity": 2600,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -382.7551220159899,
     -90.43998736779324,
-    20.2
+    20.35
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 20,
-   "outer": 60.0,
-   "inner": 40.0,
+   "range": 22,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.82,
     0.6
    ],
-   "intensity": 3000,
+   "intensity": 2600,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -364.17359443965705,
     -121.74057574772597,
-    19.5
+    19.650000000000002
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 20,
-   "outer": 60.0,
-   "inner": 40.0,
+   "range": 22,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.82,
     0.6
    ],
-   "intensity": 3000,
+   "intensity": 2600,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -376.9036918499334,
     -73.38827880202881,
-    19.5
+    19.650000000000002
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 20,
-   "outer": 60.0,
-   "inner": 40.0,
+   "range": 22,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.82,
     0.6
    ],
-   "intensity": 3000,
+   "intensity": 2600,
+   "when": "indoor"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -387.6395062431325,
+    -107.23709398535213,
+    19.85
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 22,
+   "outer": 150,
+   "inner": 90,
+   "color": [
+    1,
+    0.82,
+    0.6
+   ],
+   "intensity": 2600,
+   "when": "indoor"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -390.18552572518774,
+    -97.5666345962127,
+    19.85
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 22,
+   "outer": 150,
+   "inner": 90,
+   "color": [
+    1,
+    0.82,
+    0.6
+   ],
+   "intensity": 2600,
    "when": "indoor"
   },
   {
@@ -19783,11 +19850,11 @@
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -370.89596880081706,
     -88.35180992824085,
-    3.4
+    3.35
    ],
    "dir": [
     0.0,
@@ -19795,22 +19862,22 @@
     -1.0
    ],
    "range": 14,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.92,
     0.8
    ],
-   "intensity": 1500,
+   "intensity": 1300,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -366.3131337331175,
     -105.75863682869182,
-    3.4
+    3.35
    ],
    "dir": [
     0.0,
@@ -19818,22 +19885,22 @@
     -1.0
    ],
    "range": 14,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.92,
     0.8
    ],
-   "intensity": 1500,
+   "intensity": 1300,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -384.82143032117784,
     -92.01807798240044,
-    3.4
+    3.35
    ],
    "dir": [
     0.0,
@@ -19841,22 +19908,22 @@
     -1.0
    ],
    "range": 14,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.92,
     0.8
    ],
-   "intensity": 1500,
+   "intensity": 1300,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -380.2385952534783,
     -109.42490488285141,
-    3.4
+    3.35
    ],
    "dir": [
     0.0,
@@ -19864,22 +19931,22 @@
     -1.0
    ],
    "range": 14,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.92,
     0.8
    ],
-   "intensity": 1500,
+   "intensity": 1300,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -382.44153462869696,
     -72.77811705486967,
-    3.4
+    3.35
    ],
    "dir": [
     0.0,
@@ -19887,22 +19954,22 @@
     -1.0
    ],
    "range": 14,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.92,
     0.8
    ],
-   "intensity": 1500,
+   "intensity": 1300,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -361.73029866541805,
     -123.1654637291428,
-    3.4
+    3.35
    ],
    "dir": [
     0.0,
@@ -19910,14 +19977,14 @@
     -1.0
    ],
    "range": 14,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     1,
     0.92,
     0.8
    ],
-   "intensity": 1500,
+   "intensity": 1300,
    "when": "indoor"
   },
   {

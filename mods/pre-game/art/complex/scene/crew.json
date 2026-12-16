@@ -692,7 +692,7 @@
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 44
+   "triangles": 28
   },
   {
    "object": "PreGameComplex_Crew_Ribs_2",
@@ -713,7 +713,7 @@
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 88
+   "triangles": 56
   },
   {
    "object": "PreGameComplex_Crew_Ribs_3",
@@ -734,7 +734,7 @@
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 44
+   "triangles": 28
   },
   {
    "object": "PreGameComplex_Crew_Ribs_4",
@@ -1112,7 +1112,7 @@
    "shadow": true,
    "interior": true,
    "material": "CastConcrete",
-   "triangles": 952
+   "triangles": 872
   },
   {
    "object": "PreGameComplex_Crew_PitMarkings",
@@ -1133,7 +1133,7 @@
    "shadow": true,
    "interior": true,
    "material": "HazardStripe",
-   "triangles": 404
+   "triangles": 356
   },
   {
    "object": "PreGameComplex_Crew_PitRailing",
@@ -1154,7 +1154,7 @@
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 1596
+   "triangles": 1452
   },
   {
    "object": "PreGameComplex_Crew_PitSigns",
@@ -1208,16 +1208,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -416.0394,
+    -416.0444,
     -98.0,
     1.21,
-    5.4972
+    5.4924
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "CrewMachines",
-   "triangles": 540,
+   "triangles": 484,
    "moves": "centrifuge",
    "pivot": [
     -419.0,
@@ -1249,7 +1249,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 88
+   "triangles": 80
   },
   {
    "object": "PreGameComplex_Crew_CentrifugeScreens",
@@ -1291,7 +1291,7 @@
    "shadow": true,
    "interior": true,
    "material": "PaintedWall",
-   "triangles": 732
+   "triangles": 644
   },
   {
    "object": "PreGameComplex_Crew_PoolLines",
@@ -1333,7 +1333,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 640
+   "triangles": 512
   },
   {
    "object": "PreGameComplex_Crew_PoolLetters",
@@ -1417,7 +1417,7 @@
    "shadow": true,
    "interior": true,
    "material": "Terrazzo",
-   "triangles": 640
+   "triangles": 544
   },
   {
    "object": "PreGameComplex_Crew_PoolWater",
@@ -1438,7 +1438,7 @@
    "shadow": false,
    "interior": true,
    "material": "CrewWater",
-   "triangles": 156
+   "triangles": 116
   },
   {
    "object": "PreGameComplex_Crew_PoolBottom",
@@ -1459,7 +1459,7 @@
    "shadow": true,
    "interior": true,
    "material": "CrewArt",
-   "triangles": 124
+   "triangles": 116
   },
   {
    "object": "PreGameComplex_Crew_PoolPuddles",
@@ -1480,7 +1480,7 @@
    "shadow": false,
    "interior": true,
    "material": "Glass",
-   "triangles": 180
+   "triangles": 172
   },
   {
    "object": "PreGameComplex_Crew_PoolPlatform",
@@ -1543,7 +1543,7 @@
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 560
+   "triangles": 480
   },
   {
    "object": "PreGameComplex_Crew_PoolLadders",
@@ -1585,7 +1585,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 296
+   "triangles": 280
   },
   {
    "object": "PreGameComplex_Crew_PoolCrane",
@@ -1633,22 +1633,22 @@
    "object": "PreGameComplex_Crew_PoolKit",
    "zone": "crew",
    "pos": [
-    -418.83,
+    -418.84,
     -130.07,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -418.83,
+    -418.836,
     -130.07,
     1.0,
-    1.5866
+    1.5814
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 120
+   "triangles": 96
   },
   {
    "object": "PreGameComplex_Crew_PoolSigns",
@@ -1690,7 +1690,7 @@
    "shadow": true,
    "interior": true,
    "material": "CrewMachines",
-   "triangles": 804
+   "triangles": 684
   },
   {
    "object": "PreGameComplex_Crew_SimStair",
@@ -1774,7 +1774,7 @@
    "shadow": true,
    "interior": true,
    "material": "CrewMachines",
-   "triangles": 740
+   "triangles": 724
   },
   {
    "object": "PreGameComplex_Crew_ClimbingTower",
@@ -1795,7 +1795,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 686
+   "triangles": 614
   },
   {
    "object": "PreGameComplex_Crew_BayWalls",
@@ -1999,13 +1999,13 @@
     -438.29,
     -98.085,
     2.575,
-    5.4164
+    5.4112
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 748
+   "triangles": 724
   },
   {
    "object": "PreGameComplex_Crew_MedicalScreens",
@@ -2089,7 +2089,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 844
+   "triangles": 756
   },
   {
    "object": "PreGameComplex_Crew_GymSigns",
@@ -2713,34 +2713,34 @@
     -441.95,
     -114.19,
     6.28,
-    4.5154
+    4.5081
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 786
+   "triangles": 626
   },
   {
    "object": "PreGameComplex_Crew_CorpsPatches",
    "zone": "crew",
    "pos": [
-    -441.87,
+    -441.86,
     -114.1,
     6.3
    ],
    "yaw": 0.0,
    "sphere": [
-    -441.87,
+    -441.8606,
     -114.0975,
     6.875,
-    5.2119
+    5.2026
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 1024
+   "triangles": 472
   },
   {
    "object": "PreGameComplex_Crew_CorpsTitle",
@@ -2782,7 +2782,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 852
+   "triangles": 796
   },
   {
    "object": "PreGameComplex_Crew_KitchenSigns",
@@ -2824,7 +2824,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 244
+   "triangles": 188
   },
   {
    "object": "PreGameComplex_Crew_TableGantry",
@@ -2860,13 +2860,13 @@
     -441.0,
     -120.2,
     6.785,
-    2.4477
+    2.4574
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 252
+   "triangles": 204
   },
   {
    "object": "PreGameComplex_Crew_CommonRug",
@@ -3034,7 +3034,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 204
+   "triangles": 188
   },
   {
    "object": "PreGameComplex_Crew_ReadingCorner",
@@ -3055,28 +3055,28 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 84
+   "triangles": 76
   },
   {
    "object": "PreGameComplex_Crew_Telescope",
    "zone": "crew",
    "pos": [
     -445.38,
-    -135.21,
+    -135.22,
     5.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -445.3795,
-    -135.2125,
-    5.6827,
-    0.8174
+    -445.379,
+    -135.2168,
+    5.6816,
+    0.8173
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 172
+   "triangles": 124
   },
   {
    "object": "PreGameComplex_Crew_SunCushion",
@@ -3097,7 +3097,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 156
+   "triangles": 132
   },
   {
    "object": "PreGameComplex_Crew_FloorLamps",
@@ -3112,13 +3112,13 @@
     -438.4,
     -132.3,
     5.9073,
-    4.8427
+    4.8372
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 260
+   "triangles": 212
   },
   {
    "object": "PreGameComplex_Crew_RoomLamps",
@@ -3139,7 +3139,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 464
+   "triangles": 368
   },
   {
    "object": "PreGameComplex_Crew_StationNumbers",
@@ -3370,7 +3370,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 356
+   "triangles": 292
   },
   {
    "object": "PreGameComplex_Crew_Umbilicals",
@@ -3475,7 +3475,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 80
+   "triangles": 64
   },
   {
    "object": "PreGameComplex_Crew_Ducts_2",
@@ -3496,7 +3496,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 268
+   "triangles": 204
   },
   {
    "object": "PreGameComplex_Crew_Ducts_3",
@@ -3517,7 +3517,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 196
+   "triangles": 148
   },
   {
    "object": "PreGameComplex_Crew_CableCovers",
@@ -3643,7 +3643,7 @@
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 180
+   "triangles": 132
   },
   {
    "object": "PreGameComplex_Crew_MastLamps",
@@ -3714,7 +3714,7 @@
    "height": 1.2599999904632568,
    "sphere": 1.2639620221588466,
    "distance": 120,
-   "triangles": 1382
+   "triangles": 1334
   },
   {
    "name": "Recliner",
@@ -3741,7 +3741,7 @@
    "height": 0.7599999904632568,
    "sphere": 0.7889866904628828,
    "distance": 120,
-   "triangles": 128
+   "triangles": 112
   },
   {
    "name": "Helmet",
@@ -3750,7 +3750,7 @@
    "height": 0.36000001430511475,
    "sphere": 0.3736308392912811,
    "distance": 45,
-   "triangles": 258
+   "triangles": 150
   },
   {
    "name": "Boots",
@@ -3759,7 +3759,7 @@
    "height": 0.1599999964237213,
    "sphere": 0.19551214623959445,
    "distance": 45,
-   "triangles": 64
+   "triangles": 68
   }
  ],
  "placements": [
@@ -7038,14 +7038,14 @@
    "pos": [
     -413.4,
     -129.5,
-    7.2
+    4.6
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 20,
+   "range": 18,
    "outer": 60.0,
    "inner": 40.0,
    "color": [
@@ -7053,7 +7053,7 @@
     0.93,
     1.0
    ],
-   "intensity": 1300,
+   "intensity": 650,
    "when": "indoor"
   },
   {
@@ -7061,14 +7061,14 @@
    "pos": [
     -426.2,
     -107.2,
-    7.2
+    4.6
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 20,
+   "range": 18,
    "outer": 60.0,
    "inner": 40.0,
    "color": [
@@ -7076,7 +7076,7 @@
     0.93,
     1.0
    ],
-   "intensity": 1300,
+   "intensity": 650,
    "when": "indoor"
   },
   {
@@ -7084,14 +7084,14 @@
    "pos": [
     -408.4,
     -116.0,
-    7.2
+    4.6
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 20,
+   "range": 18,
    "outer": 60.0,
    "inner": 40.0,
    "color": [
@@ -7099,15 +7099,15 @@
     0.93,
     1.0
    ],
-   "intensity": 1300,
+   "intensity": 650,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -430.6,
     -101.0,
-    4.25
+    4.35
    ],
    "dir": [
     0.0,
@@ -7115,22 +7115,22 @@
     -1.0
    ],
    "range": 15,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     0.86,
     0.93,
     1.0
    ],
-   "intensity": 1100,
+   "intensity": 900,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -430.6,
     -115.5,
-    4.25
+    4.35
    ],
    "dir": [
     0.0,
@@ -7138,22 +7138,22 @@
     -1.0
    ],
    "range": 15,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     0.86,
     0.93,
     1.0
    ],
-   "intensity": 1100,
+   "intensity": 900,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -430.6,
     -122.0,
-    4.25
+    4.35
    ],
    "dir": [
     0.0,
@@ -7161,14 +7161,14 @@
     -1.0
    ],
    "range": 15,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 150,
+   "inner": 90,
    "color": [
     0.86,
     0.93,
     1.0
    ],
-   "intensity": 1100,
+   "intensity": 900,
    "when": "indoor"
   },
   {

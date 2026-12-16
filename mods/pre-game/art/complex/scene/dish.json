@@ -5,22 +5,22 @@
    "object": "PreGameComplex_Dish_Tower",
    "zone": "dish",
    "pos": [
-    -84.96,
+    -84.97,
     -191.13,
     -0.16
    ],
    "yaw": 0.0,
    "sphere": [
-    -84.9613,
+    -84.9716,
     -191.1301,
     10.07,
-    13.8304
+    13.829
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "DishTower",
-   "triangles": 4254
+   "triangles": 3248
   },
   {
    "object": "PreGameComplex_Dish_Turret",
@@ -41,7 +41,7 @@
    "shadow": true,
    "interior": false,
    "material": "DishMachinery",
-   "triangles": 2862,
+   "triangles": 2865,
    "moves": "dish-turret",
    "pivot": [
     -85.0,
@@ -98,14 +98,14 @@
    "sphere": [
     -84.9979,
     -192.0,
-    30.7093,
-    27.275
+    30.7054,
+    27.2791
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "DishReflector",
-   "triangles": 13978,
+   "triangles": 9090,
    "moves": "dish-bowl",
    "pivot": [
     -85.0,
@@ -128,16 +128,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -85.0,
+    -84.984,
     -192.0,
     30.5513,
-    33.2399
+    33.2296
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "DishSteel",
-   "triangles": 25969,
+   "triangles": 22258,
    "moves": "dish-bowl",
    "pivot": [
     -85.0,
@@ -297,16 +297,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -107.76,
+    -107.7553,
     -207.11,
     1.825,
-    4.2443
+    4.2503
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "Dish",
-   "triangles": 232
+   "triangles": 224
   },
   {
    "object": "PreGameComplex_Dish_Glow",

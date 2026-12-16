@@ -125,7 +125,7 @@
    "shadow": true,
    "interior": false,
    "material": "Proving",
-   "triangles": 252
+   "triangles": 236
   },
   {
    "object": "PreGameComplex_Proving_Lane",
@@ -188,7 +188,7 @@
    "shadow": true,
    "interior": false,
    "material": "Proving",
-   "triangles": 3024
+   "triangles": 2944
   },
   {
    "object": "PreGameComplex_Proving_Gantry",
@@ -272,7 +272,7 @@
    "shadow": true,
    "interior": false,
    "material": "Proving",
-   "triangles": 5184
+   "triangles": 5168
   },
   {
    "object": "PreGameComplex_Proving_Fence",
@@ -388,7 +388,7 @@
    "height": 0.8600000143051147,
    "sphere": 0.8603632969913891,
    "distance": 200,
-   "triangles": 660
+   "triangles": 532
   },
   {
    "name": "SpareWheel",
@@ -397,16 +397,16 @@
    "height": 0.6136085987091064,
    "sphere": 0.6222383124074113,
    "distance": 120,
-   "triangles": 468
+   "triangles": 332
   },
   {
    "name": "FloodMast",
    "object": "PreGameComplex_Prop_FloodMast",
    "material": "Proving",
    "height": 9.0,
-   "sphere": 9.000199997787327,
+   "sphere": 9.000199997774391,
    "distance": 900,
-   "triangles": 168
+   "triangles": 144
   }
  ],
  "placements": [

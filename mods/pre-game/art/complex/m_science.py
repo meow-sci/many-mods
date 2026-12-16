@@ -708,7 +708,7 @@ with sk.piece(M, 'Pendants', 'Builds', default='GreyPaint', interior=True) as t:
         with t.surface('BlackPaint'):
             t.box((u - .01, v - .01, LAMP_Z + .25), (u + .01, v + .01, top))
 for u, v in LAMPS:
-    M.light('point', P(u, v, LAMP_Z - .3), range=16, intensity=900, when='indoor')
+    M.light('spot', P(u, v, LAMP_Z - .2), dir=(0, 0, -1), outer=150, inner=90, range=16, intensity=900, when='indoor')
 M.light('point', P(-7.0, 0, CEIL - .3), range=12, intensity=500, color=(.95, .97, 1.0), when='indoor')
 M.light('point', P(4.0, -2.0, CEIL - .3), range=12, intensity=500, color=(.95, .97, 1.0), when='indoor')
 M.light('point', P(AL[0] + 3.0, 0, F0 + 2.5), range=5, intensity=80, color=(.95, .97, 1.0), when='indoor')

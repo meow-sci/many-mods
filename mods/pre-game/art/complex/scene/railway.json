@@ -524,7 +524,7 @@
    "shadow": true,
    "interior": true,
    "material": "Railway",
-   "triangles": 768
+   "triangles": 480
   },
   {
    "object": "PreGameComplex_Railway_BuffersEast",
@@ -545,7 +545,7 @@
    "shadow": true,
    "interior": false,
    "material": "Railway",
-   "triangles": 736
+   "triangles": 480
   },
   {
    "object": "PreGameComplex_Railway_SignalVab",
@@ -566,7 +566,7 @@
    "shadow": true,
    "interior": false,
    "material": "Railway",
-   "triangles": 528
+   "triangles": 368
   },
   {
    "object": "PreGameComplex_Railway_SignalPad",
@@ -578,16 +578,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -79.9218,
+    -79.9242,
     -12.0,
     2.325,
-    2.7735
+    2.7731
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "Railway",
-   "triangles": 528
+   "triangles": 368
   },
   {
    "object": "PreGameComplex_Railway_Platform",
@@ -608,7 +608,7 @@
    "shadow": true,
    "interior": false,
    "material": "Platform",
-   "triangles": 26028,
+   "triangles": 24332,
    "moves": "platform",
    "pivot": [
     -340.0,
@@ -640,7 +640,7 @@
    "shadow": true,
    "interior": false,
    "material": "Railway",
-   "triangles": 10192,
+   "triangles": 9216,
    "moves": "platform",
    "pivot": [
     -340.0,
@@ -703,16 +703,16 @@
    "height": 1.4700000286102295,
    "sphere": 1.5873878311718852,
    "distance": 120,
-   "triangles": 124
+   "triangles": 116
   },
   {
    "name": "RailFloodlight",
    "object": "PreGameComplex_Prop_RailFloodlight",
    "material": "Railway",
    "height": 11.0,
-   "sphere": 11.000290905263387,
+   "sphere": 11.000290905252804,
    "distance": 120,
-   "triangles": 168
+   "triangles": 152
   }
  ],
  "placements": [

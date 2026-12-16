@@ -9,7 +9,7 @@
    "height": 1.3899999856948853,
    "sphere": 1.7720045106305133,
    "distance": 250,
-   "triangles": 2688
+   "triangles": 1856
   },
   {
    "name": "CartBlue",
@@ -18,7 +18,7 @@
    "height": 1.3899999856948853,
    "sphere": 1.7720045106305133,
    "distance": 250,
-   "triangles": 2688
+   "triangles": 1856
   },
   {
    "name": "CartOrange",
@@ -27,7 +27,7 @@
    "height": 1.3899999856948853,
    "sphere": 1.7720045106305133,
    "distance": 250,
-   "triangles": 2688
+   "triangles": 1856
   },
   {
    "name": "CartScreen",
@@ -45,7 +45,7 @@
    "height": 1.3899999856948853,
    "sphere": 1.7720045106305133,
    "distance": 120,
-   "triangles": 1220
+   "triangles": 1196
   },
   {
    "name": "CartBodyBlue",
@@ -54,25 +54,25 @@
    "height": 1.3899999856948853,
    "sphere": 1.7720045106305133,
    "distance": 120,
-   "triangles": 1220
+   "triangles": 1196
   },
   {
    "name": "CartWheel",
    "object": "PreGameComplex_Prop_CartWheel",
    "material": "Cart",
    "height": 0.18000000715255737,
-   "sphere": 0.1839673905242403,
+   "sphere": 0.18396739305545676,
    "distance": 45,
-   "triangles": 336
+   "triangles": 144
   },
   {
    "name": "CartAxle",
    "object": "PreGameComplex_Prop_CartAxle",
    "material": "Cart",
-   "height": 0.09132924675941467,
+   "height": 0.08500000834465027,
    "sphere": 0.3823937371752219,
    "distance": 45,
-   "triangles": 124
+   "triangles": 84
   }
  ],
  "placements": [],

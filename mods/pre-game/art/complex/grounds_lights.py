@@ -243,13 +243,13 @@ def build(M, NET, plaza):
                 nb += 1
         r = rf + 4.7
         zc = lay.FLOOR + L['entrances']['height'] + 1.0 - .3
-        n = max(2, int((a1 - a0) * r / 8))
+        n = max(3, int((a1 - a0) * r / 5))
         with M.piece('EntranceLamps', 'Props', interior=False, distance=900) as s, s.cell('LampGlow'):
             for k in range(n):
                 a = a0 + (a1 - a0) * (k + .5) / n
                 p = (B.c[0] + r * math.cos(a), B.c[1] + r * math.sin(a))
                 s.cylinder((p[0], p[1], zc - .06), (p[0], p[1], zc), .16, 8)
-                M.light('spot', (p[0], p[1], zc - .08), dir=(0, 0, -1), range=11, outer=120, inner=70, color=WARM, intensity=320, when='night')
+                M.light('spot', (p[0], p[1], zc - .08), dir=(0, 0, -1), range=13, outer=140, inner=80, color=WARM, intensity=360, when='night')
 
     # bubble ribs: an uplight on the ground outside the plinth at the foot of each rib, at least 10 m apart
     ups = []

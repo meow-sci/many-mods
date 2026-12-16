@@ -183,7 +183,7 @@ def lights(M):
                     p = lay.add(c, lay.mul(ex, d))
                     s.cylinder((p[0], p[1], c[2] + .035), (p[0], p[1], 13.95), .01, 4)
     for u, v in ((-12.0, 9.0), (-12.0, -9.0), (-26.4, 9.0), (-26.4, -9.0), (-19.2, 27.0), (-12.0, -27.0)):
-        M.light('point', site(u, v, F0 + 2.8), range=14, intensity=1500, color=(1, .92, .8))
+        M.light('spot', site(u, v, F0 + 2.75), dir=(0, 0, -1), outer=150, inner=90, range=14, intensity=1300, color=(1, .92, .8))
 
 
 def glass_room(M, name, u0, u1, v0, v1, door_u, wall_side, tables):
