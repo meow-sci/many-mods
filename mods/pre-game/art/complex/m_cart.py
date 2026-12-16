@@ -1,18 +1,24 @@
-"""Module cart (block-out): the golf cart prop drawn in the bays (parked carts are props until a kitten comes close;
-the drivable cart is a rovers-system vehicle built from the same look). Local frame: origin on the ground under the
-cart's centre, front facing +x. Two seats, roof on four posts, four wheels."""
+"""Module cart: the golf cart drawn in the bays (parked carts are props until a kitten comes close; the drivable cart is a
+rovers-system vehicle built from the parts below, art/complex/cart_parts.md). Shapes in cart_model.py.
+
+Props: Cart (white), CartBlue, CartOrange: the whole parked cart in one mesh; CartScreen: its acrylic windscreen (Glass),
+placed with every cart. Parts, placed nowhere: CartBody, CartWheel (origin at the hub, axle along y), CartAxle (origin on
+the rear axle). All on the baked atlas Cart (bake.py), except the windscreen."""
+from mathutils import Vector
+
+import cart_model as C
 from kit import Module
 
 M = Module('cart', zone='grounds')
-with M.prop('Cart', 'Cart', distance=120) as s:
-    s.box((-1.15, -.6, .3), (1.15, .6, .75))              # body
-    s.box((.6, -.6, .75), (1.15, .6, 1.0))                # bonnet
-    s.box((-.55, -.55, .75), (.15, .55, .95))             # seat
-    s.box((-.6, -.55, .95), (-.45, .55, 1.35))            # back rest
-    for x in (-1.0, 1.0):
-        for y in (-.55, .55):
-            s.box((x - .03, y - .03, .75), (x + .03, y + .03, 1.75))
-    s.box((-1.1, -.62, 1.75), (1.1, .62, 1.8))            # roof
-    for x in (-.8, .8):
-        for y in (-.6, .6):
-            s.cylinder((x, y - .1, .3), (x, y + .1, .3), .3, 12)
+for name, paint in (('Cart', 'PlasticWhite'), ('CartBlue', 'BluePaint'), ('CartOrange', 'OrangePaint')):
+    with M.prop(name, 'Cart', distance=250) as s:
+        C.cart(s, paint)
+with M.prop('CartScreen', 'Glass', distance=120) as s:
+    C.screen(s)
+with M.prop('CartBody', 'Cart') as s:
+    C.body(s, 'PlasticWhite')
+with M.prop('CartWheel', 'Cart') as s:
+    C.wheel(s, (0, 0, 0))
+with M.prop('CartAxle', 'Cart') as s:
+    s.pivot = Vector(C.AXLE)
+    C.axle(s)

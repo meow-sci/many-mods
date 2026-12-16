@@ -10,4 +10,55 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartBlue">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartBlue_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartBlue" />
+        <Material Ref="PreGameComplex_Cart" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartOrange">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartOrange_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartOrange" />
+        <Material Ref="PreGameComplex_Cart" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartScreen">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartScreen_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartScreen" />
+        <Material Ref="PreGameComplex_Glass" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartBody">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartBody_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartBody" />
+        <Material Ref="PreGameComplex_Cart" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartWheel">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartWheel_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartWheel" />
+        <Material Ref="PreGameComplex_Cart" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartAxle">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartAxle_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartAxle" />
+        <Material Ref="PreGameComplex_Cart" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
 </Assets>

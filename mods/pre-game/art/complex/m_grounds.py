@@ -87,7 +87,8 @@ with M.piece('BayLines', 'Signs', zone='grounds', interior=False, shadow=False) 
 for b in lay.bays():
     if b['parked']:
         c, h = b['centre'], math.degrees(b['heading'])
-        M.place('Cart', (c[0], c[1], TOP + .005), h)
+        M.place(('Cart', 'Cart', 'CartBlue', 'Cart', 'CartOrange')[b['index'] % 5], (c[0], c[1], TOP + .005), h)
+        M.place('CartScreen', (c[0], c[1], TOP + .005), h)
         M.interactable(f"cart-{b['row']}-{b['index']}", 'box', (c[0], c[1], .9), (2.6, 1.4, 1.8), h)
 
 

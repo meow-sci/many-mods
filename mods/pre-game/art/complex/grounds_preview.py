@@ -20,6 +20,7 @@ import materials  # noqa: E402
 import preview  # noqa: E402
 
 E = .9
+R_HUB = .18
 DC = lay.L['dish']['centre']
 VIEWS = {
     'plaza-kitten': ((-262.0, -118.0, E), (-300.0, -80.0, 4.0), 18),
@@ -41,8 +42,10 @@ LINEUP = {
     'trees': ((0.0, -14.0, 1.5), (0.0, 14.0, 6.0), 20),
     'under': ((-7.0, 11.0, E), (-9.0, 14.0, 6.0), 14),
     'far': ((60.0, -300.0, 30.0), (0.0, 14.0, 5.0), 60),
-    'cart': ((2.5, -4.0, 1.4), (6.0, 0.0, .7), 30),
-    'cart-rear': ((9.5, 3.5, 1.6), (6.0, 0.0, .7), 30),
+    'cart': ((8.2, -2.6, 1.0), (6.0, 0.0, .65), 26),
+    'cart-side': ((6.3, -6.5, .9), (6.0, 0.0, .6), 30),
+    'cart-rear': ((3.4, 2.0, 1.2), (6.0, 0.0, .6), 28),
+    'cart-parts': ((12.5, 0.0, 1.6), (9.5, 0.0, .4), 28),
 }
 
 
@@ -102,7 +105,17 @@ def lineup():
             dst.objects = [n for n in src.objects if n.startswith('PreGameComplex_Prop_')]
         for ob in dst.objects:
             tris = sum(len(f.vertices) - 2 for f in ob.data.polygons)
-            if ob.name.endswith(('_Tree', '_TreePalm')):
+            fixed = {'_Cart': (6.0, 0.0), '_CartScreen': (6.0, 0.0), '_CartBlue': (6.0, 2.6), '_CartOrange': (6.0, -2.6),
+                     '_CartBody': (9.5, 2.6), '_CartWheel': (9.5, -1.0), '_CartAxle': (9.5, -2.6)}
+            key = '_' + ob.name.split('_')[-1]
+            if key in fixed:
+                ob.location = (*fixed[key], R_HUB if key == '_CartWheel' else 0.0)
+                if key == '_CartScreen':
+                    for xy in ((6.0, 2.6), (6.0, -2.6)):
+                        o2 = bpy.data.objects.new(ob.name + '.copy', ob.data)
+                        o2.location = (*xy, 0)
+                        site.objects.link(o2)
+            elif ob.name.endswith(('_Tree', '_TreePalm')):
                 ob.location = (-9.0 if ob.name.endswith('Tree') else 9.0, 14.0, 0)
             else:
                 w = max(ob.dimensions.x, ob.dimensions.y, .5)

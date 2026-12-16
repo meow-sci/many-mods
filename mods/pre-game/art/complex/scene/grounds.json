@@ -659,6 +659,17 @@
    "scale": 1.0
   },
   {
+   "prop": "CartScreen",
+   "zone": "grounds",
+   "pos": [
+    -261.05,
+    -55.6,
+    0.005
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
    "prop": "Cart",
    "zone": "grounds",
    "pos": [
@@ -670,7 +681,29 @@
    "scale": 1.0
   },
   {
-   "prop": "Cart",
+   "prop": "CartScreen",
+   "zone": "grounds",
+   "pos": [
+    -259.15,
+    -55.6,
+    0.005
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CartBlue",
+   "zone": "grounds",
+   "pos": [
+    -257.25,
+    -55.6,
+    0.005
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CartScreen",
    "zone": "grounds",
    "pos": [
     -257.25,
@@ -692,7 +725,29 @@
    "scale": 1.0
   },
   {
+   "prop": "CartScreen",
+   "zone": "grounds",
+   "pos": [
+    -225.6,
+    -159.05,
+    0.005
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
    "prop": "Cart",
+   "zone": "grounds",
+   "pos": [
+    -225.6,
+    -157.15,
+    0.005
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CartScreen",
    "zone": "grounds",
    "pos": [
     -225.6,
@@ -714,7 +769,29 @@
    "scale": 1.0
   },
   {
+   "prop": "CartScreen",
+   "zone": "grounds",
+   "pos": [
+    -11.05,
+    -106.4,
+    0.005
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
    "prop": "Cart",
+   "zone": "grounds",
+   "pos": [
+    -9.15,
+    -106.4,
+    0.005
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CartScreen",
    "zone": "grounds",
    "pos": [
     -9.15,
@@ -736,7 +813,29 @@
    "scale": 1.0
   },
   {
+   "prop": "CartScreen",
+   "zone": "grounds",
+   "pos": [
+    -130.05,
+    -199.4,
+    0.005
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
    "prop": "Cart",
+   "zone": "grounds",
+   "pos": [
+    -407.05,
+    -168.4,
+    0.005
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CartScreen",
    "zone": "grounds",
    "pos": [
     -407.05,
