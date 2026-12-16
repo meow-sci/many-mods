@@ -65,7 +65,7 @@ def main():
             shots.append({'name': f'{name}-night-place', 'picture': False, 'calls': place(f'pg-show-{name}', 23.5)})
             shots.append(view(f'{name}-night-ahead', 35, -25, d))
     # The same parts on the test craft: a part alone renders its bare metal far darker than on a craft (see
-    # docs/game-tests.md, "Close pictures"), so metal is judged here, from 2.5 to 4 m off the craft's centre.
+    # docs/game-tests.md, "Shot lists", parts-close), so metal is judged here, from 2.5 to 4 m off the craft's centre.
     for craft, metres in (('chassis-s', 1.8), ('chassis-m', 3.0), ('chassis-l', 3.5), ('chassis-dune', 4.0),
                           ('tank', 2.8), ('strut', 3.0)):
         shots.append({'name': f'on-{craft}-place', 'picture': False, 'calls': place(f'pg-on-{craft}', 11)})

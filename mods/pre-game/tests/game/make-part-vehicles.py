@@ -57,7 +57,7 @@ def our_parts(path=MOD / 'assets/PreGameRovers.xml'):
     return parts
 
 
-PARTS = {**STOCK, **our_parts(), SEAT: our_parts(WING_WALKER)[SEAT]}
+PARTS = {**STOCK, **our_parts()}
 PARTS['CoreStructuralA_Prefab_StrutCubeHalfW1HalfHA']['subparts'] = stock_subparts('CoreStructuralA_Prefab_StrutCubeHalfW1HalfHA')
 
 
@@ -234,6 +234,7 @@ def build_show():
 
 
 def build_seats():
+    PARTS[SEAT] = our_parts(WING_WALKER)[SEAT]  # only here: the other craft must build without Wing Walker
     return [chassis_l('pg-seats-chassis-l', True), chassis_dune('pg-seats-chassis-dune', True)]
 
 
