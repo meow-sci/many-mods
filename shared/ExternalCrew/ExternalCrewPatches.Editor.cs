@@ -1,9 +1,9 @@
 using System;
 using KSA;
 
-namespace MeowSci.WingWalkerLib;
+namespace MeowSci.ExternalCrew;
 
-public static partial class WingWalkerPatches
+internal static partial class ExternalCrewPatches
 {
     private readonly record struct EditorInteraction(Part? Selected, Part? Grabbed, bool GizmoGrabbed);
 
@@ -43,13 +43,13 @@ public static partial class WingWalkerPatches
         for (int i = 0; i < seats.Length; i++)
         {
             IVASeat seat = seats[i];
-            if (seat.AssignedKittenHash == KeyHash.Zero || !ExternalCrewParts.IsExternal(seat)
+            if (seat.AssignedKittenHash == KeyHash.Zero || !IsOwn(seat)
                 || !IsInEditorSubtree(seat.Parent.FullPart, root)) continue;
             if (!changed) VehicleEditor.SyncHistoryBeforeEditFor(tree);
             Vehicle.SetSeatCrew(seat, KeyHash.Zero, editor.ExistingVehicle?.Id ?? editor.EditingSpace.Id,
                 editor.ExistingVehicle?.HasLaunched ?? false);
             changed = true;
-            WingWalkerStats.Add(ref WingWalkerStats.EditorCrewReleased);
+            Count(ExternalCrewEvent.EditorCrewReleased);
         }
         if (changed) VehicleEditor.MarkHistoryStepFor(tree, EditorHistoryAction.PartSettings);
     }

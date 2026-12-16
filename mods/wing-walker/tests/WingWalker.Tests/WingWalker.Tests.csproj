@@ -11,8 +11,7 @@
     <Compile Include="../../lib/ExternalCrewParts.cs" Link="ExternalCrewParts.cs" />
     <Compile Include="../../lib/WingWalkerPatches.cs" Link="WingWalkerPatches.cs" />
     <Compile Include="../../lib/WingWalkerPatches.Appearance.cs" Link="WingWalkerPatches.Appearance.cs" />
-    <Compile Include="../../lib/WingWalkerPatches.Rendering.cs" Link="WingWalkerPatches.Rendering.cs" />
-    <Compile Include="../../lib/WingWalkerPatches.Editor.cs" Link="WingWalkerPatches.Editor.cs" />
+    <Compile Include="../../../../shared/ExternalCrew/*.cs" Link="Shared/ExternalCrew/%(Filename)%(Extension)" />
     <Compile Include="../../lib/WingWalkerStats.cs" Link="WingWalkerStats.cs" />
   </ItemGroup>
 </Project>

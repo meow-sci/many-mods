@@ -1,0 +1,13 @@
+<Project>
+  <!-- Compiles the open-seat crew drawing (helmeted native crew in seats open to space, drawn on vessels the player does
+       not control and in the editor, released when a seat is picked up or copied in the editor) into the importing
+       project, as internal types in the MeowSci.ExternalCrew namespace. See README.md. The importing project needs
+       UseHarmony. The props adds the host assemblies it compiles against, skipping any the project already lists, so
+       import it AFTER the project's own HostAssembly items.
+       <Import Project="$(RepoRoot)shared/ExternalCrew/ExternalCrew.props" /> -->
+  <!-- Brutal.Localization: compile-only, for the editor history label's optional LString parameter. -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" Link="Shared/ExternalCrew/%(Filename)%(Extension)" />
+    <HostAssembly Exclude="@(HostAssembly)" Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Glfw;Brutal.Localization;Planet.Render.Core" />
+  </ItemGroup>
+</Project>
