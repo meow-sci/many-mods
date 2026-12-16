@@ -299,7 +299,7 @@ internal static class TestRovers
     public static RoverRig Hauler(float mass = 330, float gravity = 1.62f) =>
         Corners(CornerL, LabWheels.Mesh, MotorL, 0.16f, [1.2f, 0, -1.2f], 0.5f, 0.02f, mass, new Vector3(0.35f, 1.0f, 3.1f), gravity, 1.0f, 0.4f);
 
-    /// <summary>Moon Buggy: like the Hauler with four corners, 260 kg and two kittens.</summary>
+    /// <summary>Moon Buggy: like the Hauler with four corners, 250 kg and two kittens.</summary>
     public static RoverRig MoonBuggy(float mass = 700, float gravity = 1.62f) =>
         Corners(CornerL, LabWheels.Mesh, MotorL, 0.16f, [1.15f, -1.15f], 0.5f, 0.02f, mass, new Vector3(0.6f, 1.0f, 3.1f), gravity, 1.0f, 0.4f);
 

@@ -90,7 +90,8 @@
 - Author: NASA/JSC
 - Licence: Public domain (NASA)
 - Changes: Resized.
-- Take from it: Whole vehicle stance: wheelbase 2.29 m, wheel 0.82 m, fender cover and ride height. Use to check proportions.
+- Take from it: Whole vehicle stance: wheelbase 2.29 m, wheel 0.82 m, fender cover and ride height. Use to check proportions. Also the seats (`seats.py`, Rover Seat): folding tube frame,
+  back of crossed white and dark webbing, flat pan, belt across it.
 
 ## Curiosity wheel
 

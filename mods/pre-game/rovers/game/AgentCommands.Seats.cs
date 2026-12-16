@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Brutal.Numerics;
 using KSA;
 
 namespace MeowSci.PreGame.Rovers;
@@ -92,6 +93,53 @@ internal static partial class AgentCommands
                 ["appearances"] = OpenSeats.Appearances, ["editorCrewReleased"] = OpenSeats.EditorCrewReleased,
             },
             ["parts"] = parts, ["vessels"] = vessels, ["kitten"] = assigned, ["result"] = result, ["emptied"] = emptied,
+        }.ToJsonString();
+    }
+
+    [AgentCommand("rover.seatEva",
+        Summary = "The kitten in an open seat goes out on EVA, as the crew portrait's EVA button does (EVADoor.PerformEvaForSeat); it "
+            + "appears, controlled, on the next frame. Returns the game's request result.",
+        Params = ["id:string - vessel (default: the controlled one)", "seat:int - open seat number (default 0)"])]
+    internal static string SeatEva(string parameters)
+    {
+        using JsonDocument p = Parse(parameters);
+        Vehicle vehicle = FindVehicle(p);
+        IVASeat seat = PickSeat(OpenSeatsOf(vehicle.Parts), (int)Number(p, "seat", 0), vehicle.Id);
+        return new JsonObject { ["vessel"] = vehicle.Id, ["request"] = EVADoor.PerformEvaForSeat(vehicle, seat).ToString() }.ToJsonString();
+    }
+
+    [AgentCommand("rover.seatBoard",
+        Summary = "Boards the controlled EVA kitten through the door of an open seat, only if the game's own check says Ready "
+            + "(KittenEva.CheckBoarding, BoardVehicle). approach first moves the kitten to that many metres outside the door, for the "
+            + "jetpack flight back; the move shows on the next frame, so approach in one call and board in a later one.",
+        Params = ["id:string! - vessel whose seat to take", "seat:int - open seat number (default 0)",
+            "approach:number - only put the kitten this many metres outside the door (0 to 3)"])]
+    internal static string SeatBoard(string parameters)
+    {
+        using JsonDocument p = Parse(parameters);
+        KittenEva kitten = Program.ControlledVehicle as KittenEva ?? throw new ArgumentException("the controlled vessel is no EVA kitten");
+        Vehicle host = FindVehicle(p);
+        IVASeat seat = PickSeat(OpenSeatsOf(host.Parts), (int)Number(p, "seat", 0), host.Id);
+        host.Parts.EnsureDerived(DerivedData.EvaSeats);
+        EVADoor? door = null;
+        foreach (EVADoor candidate in host.Parts.EVADoors.Modules)
+            if (ReferenceEquals(candidate.AlignedSeat, seat)) { door = candidate; break; }
+        if (door == null) throw new ArgumentException("the seat has no door of its own");
+        double metres = Number(p, "approach", -1);
+        if (metres >= 0)
+        {
+            double3 at = door.Parent.PositionVehicleAsmb;
+            double3 outward = (at - door.Parent.FullPart.PositionVehicleAsmb).NormalizeOrZero();
+            double3 offset = (at + outward * Math.Min(metres, 3) - host.CenterOfMassAsmb).Transform(host.GetAsmb2Cci());
+            StateVectors state = host.Orbit.StateVectors;
+            kitten.Teleport(Orbit.CreateFromStateCci(host.Parent, state.StateTime, state.PositionCci + offset, state.VelocityCci, host.OrbitColor), null, null);
+            return new JsonObject { ["kitten"] = kitten.Id, ["approached"] = metres }.ToJsonString();
+        }
+        BoardingCheck check = kitten.CheckBoarding(host, door);
+        return new JsonObject
+        {
+            ["kitten"] = kitten.Id, ["check"] = check.ToString(),
+            ["result"] = check == BoardingCheck.Ready ? kitten.BoardVehicle(host, door).ToString() : null,
         }.ToJsonString();
     }
 

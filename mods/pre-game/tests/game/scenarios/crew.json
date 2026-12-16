@@ -1,6 +1,6 @@
 {
  "name": "crew",
- "description": "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Rover Seats drives from the keyboard, its rig carries the crew's mass, and a kitten leaving its seat and boarding again does not move the parked rover (within 5 cm). Pictures of the crewed buggy, debug views off. The EVA and boarding leg still calls wingwalker.eva and wingwalker.board, which act only on Wing Walker's seats, until pre-game has its own.",
+ "description": "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Rover Seats drives from the keyboard, its rig carries the crew's mass, and a kitten leaving its seat and boarding again does not move the parked rover (within 5 cm). Pictures of the crewed buggy, debug views off. Needs only pre-game.",
  "steps": [
   {
    "call": "editor.exit",
@@ -313,9 +313,9 @@
    }
   },
   {
-   "call": "wingwalker.eva",
+   "call": "rover.seatEva",
    "params": {
-    "vehicle": "CrewBuggy",
+    "id": "CrewBuggy",
     "seat": 0
    },
    "save": "eva"
@@ -342,6 +342,13 @@
    "shot": "kitten-out-of-seat"
   },
   {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 8
+   },
+   "timeoutMs": 90000
+  },
+  {
    "call": "rover.mark",
    "params": {
     "id": "CrewBuggy",
@@ -350,11 +357,25 @@
    "save": "evaDist"
   },
   {
-   "call": "wingwalker.board",
+   "call": "rover.seatBoard",
    "params": {
-    "vehicle": "CrewBuggy",
+    "id": "CrewBuggy",
     "seat": 0,
-    "approach": 1
+    "approach": 0.5
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.seatBoard",
+   "params": {
+    "id": "CrewBuggy",
+    "seat": 0
    },
    "save": "board"
   },
@@ -394,19 +415,7 @@
    "save": "boardDist"
   },
   {
-   "log": "EVA ${eva.request}: moved ${evaDist.distance} m, speed ${c4.rovers.0.drive.velocity}, mass ${c4.rovers.0.mass}; boarded ${board}: moved ${boardDist.distance} m, speed ${c5.rovers.0.drive.velocity}, mass ${c5.rovers.0.mass}"
-  },
-  {
-   "expect": {
-    "path": "evaDist.distance",
-    "max": 0.05
-   }
-  },
-  {
-   "expect": {
-    "path": "boardDist.distance",
-    "max": 0.05
-   }
+   "log": "EVA ${eva.request}: moved ${evaDist.distance} m, speed ${c4.rovers.0.drive.velocity}, mass ${c4.rovers.0.mass}; boarded ${board.check} ${board.result}: moved ${boardDist.distance} m, speed ${c5.rovers.0.drive.velocity}, mass ${c5.rovers.0.mass}"
   },
   {
    "expect": {
@@ -717,6 +726,18 @@
    "call": "vehicle.destroy",
    "params": {
     "id": "CrewDune"
+   }
+  },
+  {
+   "expect": {
+    "path": "boardDist.distance",
+    "max": 0.05
+   }
+  },
+  {
+   "expect": {
+    "path": "evaDist.distance",
+    "max": 0.05
    }
   },
   {

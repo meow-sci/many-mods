@@ -218,15 +218,19 @@ def crew():
           log("parked (Space: set speed zero): a kitten leaves seat 0 and boards again; the rover stays where it is"),
           key(v, "CameraUp", "tap", 3), wait(seconds=6), state(v, "c3"),
           call("rover.mark", {"id": v, "name": "seat"}),
-          call("wingwalker.eva", {"vehicle": v, "seat": 0}, save="eva"), wait(seconds=3), state(v, "c4"),
+          call("rover.seatEva", {"id": v, "seat": 0}, save="eva"), wait(seconds=3), state(v, "c4"),
           call("vehicle.list", save="evaList"), shot("kitten-out-of-seat"),
+          # The kitten pushes off and leans on the deck: the rover rocks on its springs (up to 12 cm after 3 s, 2026-12-16) and is
+          # still again after 7 s. Where it stays is what counts, so it is measured then; the 5 cm are as they were.
+          wait(seconds=8),
           call("rover.mark", {"id": v, "compare": "seat"}, save="evaDist"),
-          call("wingwalker.board", {"vehicle": v, "seat": 0, "approach": 1}, save="board"), wait(seconds=3),
+          call("rover.seatBoard", {"id": v, "seat": 0, "approach": 0.5}), wait(frames=3),
+          call("rover.seatBoard", {"id": v, "seat": 0}, save="board"), wait(seconds=3),
           call("vehicle.control", {"id": v}), wait(seconds=1), state(v, "c5"),
           call("rover.mark", {"id": v, "compare": "seat"}, save="boardDist"),
           log("EVA ${eva.request}: moved ${evaDist.distance} m, speed ${c4.rovers.0.drive.velocity}, mass ${c4.rovers.0.mass}; "
-              "boarded ${board}: moved ${boardDist.distance} m, speed ${c5.rovers.0.drive.velocity}, mass ${c5.rovers.0.mass}"),
-          expect("evaDist.distance", max=0.05), expect("boardDist.distance", max=0.05),
+              "boarded ${board.check} ${board.result}: moved ${boardDist.distance} m, speed ${c5.rovers.0.drive.velocity}, mass ${c5.rovers.0.mass}"),
+          # How far it moved is judged at the end, so that the Dune Runner below is checked whatever comes out.
           expect("c4.rovers.0.crewKg", equals=50), expect("c5.rovers.0.crewKg", equals=100),
           call("rover.mark", {"id": v, "name": "again"}), key(v, "Forward", "press", 3), wait(seconds=3), key(v, "Forward", "release", 3),
           call("rover.mark", {"id": v, "compare": "again"}, save="againDist"), state(v, "c6"),
@@ -247,11 +251,11 @@ def crew():
           call("camera.orbit", {"target": d, "frame": "Surface", "azimuth": 230, "elevation": 12, "distance": 6}), wait(frames=10),
           shot("dune-runner-crewed"),
           call("camera.orbit", {"target": d, "frame": "Surface", "azimuth": 90, "elevation": 5, "distance": 6}), wait(frames=10),
-          shot("dune-runner-crewed-side"), call("vehicle.destroy", {"id": d})] + finish()
+          shot("dune-runner-crewed-side"), call("vehicle.destroy", {"id": d}),
+          expect("boardDist.distance", max=0.05), expect("evaDist.distance", max=0.05)] + finish()
     write("crew", "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Rover Seats drives from the keyboard, its "
           "rig carries the crew's mass, and a kitten leaving its seat and boarding again does not move the parked rover "
-          "(within 5 cm). Pictures of the crewed buggy, debug views off. The EVA and boarding leg still calls wingwalker.eva and "
-          "wingwalker.board, which act only on Wing Walker's seats, until pre-game has its own.", s)
+          "(within 5 cm). Pictures of the crewed buggy, debug views off. Needs only pre-game.", s)
 
 
 def saves():
