@@ -108,7 +108,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `parts` | Every rover part loads and attaches: each of the seven test craft below spawns on the pad, keeps every part of its design for two seconds (a part whose template failed, or a joint that broke, would drop out) and weighs what parts.md says. Between them they use all 25 rover parts, on our chassis and on a stock tank, panel and strut |
 | `functions` | Batch C: J/L and I/K through the game's key actions, the 250 ms wait at zero both ways, the HUD dragged, a motor and a suspension lost (a switched-off rover stays off), out of power (coasts, HUD lamp, drives again once charged), parking on rails (the game's 3 to 4.3 s rule), the boulder notice and its button |
 | `carried` | Review finding 1: a rocket carrying a complete rover (`pg-carried`, `tests/game/make-carried.py`) keeps its own keys and throttle on the pad, in flight and in orbit with the clock untouched; freed and set on its wheels, the rover takes the keys and drives; a jump keeps the set speed |
-| `crew` | Item 2: Moon Buggy and Dune Runner with two kittens (Wing Walker): 50 kg each in mass and rig, W drives, a kitten leaving and boarding moves the rover under 5 cm; pictures of both crewed (needs `--mod pre-game,wing-walker`) |
+| `crew` | Item 2: Moon Buggy and Dune Runner with two kittens in our seats (`rover.seats`): 50 kg each in mass and rig, W drives, a kitten leaving and boarding moves the rover under 5 cm; pictures of both crewed. The leaving and boarding leg still calls `wingwalker.eva` and `wingwalker.board`, which take only Wing Walker's seats |
 | `saves` | Steering mode, aids, ride height and joints kept over a game save and load; the loaded rover takes the keys and stands within 5 cm |
 | `moon7` | Task 11: every ready-made rover drives 50 m on the Moon (no fallback, no fault, every wheel driven); the Tank Crawler's speed after 8 s of W within 20 % of the lab's 3.65 m/s |
 | `boulderfield` | Task 11: Surveyor and Moon Buggy drive 30 m through a Moon boulder (clutter collisions on): 25 m or more, a wheel on rock, no fallback |
@@ -119,7 +119,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `warp` | Task 11: an orbiting craft at 100 000x with a parked rover on the Moon runs as fast as without it |
 | `parking` | The parking fix: a Hauler goes on rails within 1.5 s of standing still (`rover.trace` `standToRails`) on the Moon, Mars and Earth, flat and on a slope; parked on Earth it leaves 100 000x alone; a push from a second rover and W wake it |
 
-Batch C scenarios are written by `python3 tests/game/make-batch-c.py` (pass limits at its top, written before the runs); `functions`, `crew`, `moon7`, `ridge` and `planets` need `--mod pre-game,wing-walker`.
+Batch C scenarios are written by `python3 tests/game/make-batch-c.py` (pass limits at its top, written before the runs); `functions`, `crew`, `moon7`, `ridge` and `planets` need only `--mod pre-game` (the crewed rovers carry our own seats).
 
 `moon7` turns boulder collisions on. The Surveyor drives on latitude 0.0008, not 0: on latitude 0 it meets a rock taller than
 itself after 26 m. It used to hang there on the game's wheel hub colliders, left at their build pose while the drawn wheels
@@ -168,28 +168,21 @@ sub-parts. `ksa-agent.json` names the folder, so `deploy` installs them.
 | `pg-on-strut` | a stock strut cube (0 kg in the game), CoreM, BatteryS, CornerXL with MotorXL and WheelSpring on both sides, a CornerL stacked on its end node with MotorL and WheelMesh, a bare MotorS with WheelScout and a bare WheelScout | 186.6 |
 
 The script also writes `pg-show-<part>`, each rover part alone as the root of a craft (a core or battery alone loads from
-a file, though the editor would not take it as the root), for the close pictures below; and, into
-`tests/game/vehicles-wing-walker/`, the seat craft of "Seats".
+a file, though the editor would not take it as the root), for the close pictures below, and the seat craft of "Seats".
 
 # Seats
 
-`pg-seats-chassis-l` and `pg-seats-chassis-dune` are `pg-on-chassis-l` and `pg-on-chassis-dune` with two Wing Walker
-External Seats side by side (Y +-0.46 on a stock plate across Frame L and across the Dune Frame's upper side rails).
-The game refuses to load a design that names a part it lacks ("uses parts that are missing ... so it is not loaded"), so
-they are not in the pre-game layer's folder: they would fail in every pre-game-only instance. Load both mods in an
-instance of their own and copy the designs in by hand:
+`pg-seats-chassis-l` and `pg-seats-chassis-dune` are `pg-on-chassis-l` and `pg-on-chassis-dune` with two of our seats side
+by side (Y +-0.46 on a stock plate across the frame): Rover Seats on Frame L, Rover Bucket Seats across the Dune Frame's upper
+side rails. They are ordinary pre-game test craft; `shots/seats.json` seats two kittens in each with `rover.seats` and
+pictures them from five sides:
 
 ```sh
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game,wing-walker --instance pre-game-seats deploy
-cp -r mods/pre-game/tests/game/vehicles-wing-walker/* .harness/instances/pre-game-seats/Vehicles/
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game,wing-walker --instance pre-game-seats launch --profile high
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game,wing-walker --instance pre-game-seats shots mods/pre-game/tests/game/shots/seats.json --sheet
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game shots mods/pre-game/tests/game/shots/seats.json --sheet
 ```
 
-On 2026-12-16 two seated kittens fitted on both frames, facing ahead; their helmets touch, and on Frame L the outer
-armrests stand a few centimetres past the rails, as on the Lunar Roving Vehicle. The wing-walker layer also turns on
-`graphics.vesselCubemapReflections`.
-
+Until 2026-12-16 these craft carried Wing Walker's External Seats and needed both mods; ours keep that seat's axes, eye
+point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swapped the part.
 # Shot lists
 
 | List | Shows |

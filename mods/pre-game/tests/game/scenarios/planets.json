@@ -1,6 +1,6 @@
 {
  "name": "planets",
- "description": "Task 11: the Surveyor and the Dune Runner drive 50 m on Mars and on Earth with no fallback and no fault. Needs --mod pre-game,wing-walker. Debug views off.",
+ "description": "Task 11: the Surveyor and the Dune Runner drive 50 m on Mars and on Earth with no fallback and no fault. Debug views off.",
  "steps": [
   {
    "call": "editor.exit",

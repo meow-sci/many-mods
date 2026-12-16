@@ -1,6 +1,6 @@
 {
  "name": "crew",
- "description": "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Wing Walker seats drives from the keyboard, its rig carries the crew's mass, and a kitten leaving its seat and boarding again does not move the parked rover (within 5 cm). Pictures of the crewed buggy, debug views off. Needs --mod pre-game,wing-walker.",
+ "description": "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Rover Seats drives from the keyboard, its rig carries the crew's mass, and a kitten leaving its seat and boarding again does not move the parked rover (within 5 cm). Pictures of the crewed buggy, debug views off. The EVA and boarding leg still calls wingwalker.eva and wingwalker.board, which act only on Wing Walker's seats, until pre-game has its own.",
  "steps": [
   {
    "call": "editor.exit",
@@ -41,7 +41,7 @@
    }
   },
   {
-   "log": "Moon Buggy with two kittens in its Wing Walker seats (item 2)"
+   "log": "Moon Buggy with two kittens in its Rover Seats (item 2)"
   },
   {
    "call": "vehicle.spawn",
@@ -112,18 +112,18 @@
    "save": "c0"
   },
   {
-   "call": "wingwalker.assign",
+   "call": "rover.seats",
    "params": {
-    "vehicle": "CrewBuggy",
+    "id": "CrewBuggy",
     "seat": 0,
     "kitten": "auto"
    },
    "save": "k0"
   },
   {
-   "call": "wingwalker.assign",
+   "call": "rover.seats",
    "params": {
-    "vehicle": "CrewBuggy",
+    "id": "CrewBuggy",
     "seat": 1,
     "kitten": "auto"
    },
@@ -486,7 +486,7 @@
    }
   },
   {
-   "call": "wingwalker.assign",
+   "call": "rover.seats",
    "params": {
     "all": true
    },
@@ -563,17 +563,17 @@
    "timeoutMs": 60000
   },
   {
-   "call": "wingwalker.assign",
+   "call": "rover.seats",
    "params": {
-    "vehicle": "CrewDune",
+    "id": "CrewDune",
     "seat": 0,
     "kitten": "auto"
    }
   },
   {
-   "call": "wingwalker.assign",
+   "call": "rover.seats",
    "params": {
-    "vehicle": "CrewDune",
+    "id": "CrewDune",
     "seat": 1,
     "kitten": "auto"
    }

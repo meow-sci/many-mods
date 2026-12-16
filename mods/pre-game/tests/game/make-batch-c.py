@@ -198,10 +198,10 @@ def carried():
 
 def crew():
     v = "CrewBuggy"
-    s = clean() + [log("Moon Buggy with two kittens in its Wing Walker seats (item 2)")]
+    s = clean() + [log("Moon Buggy with two kittens in its Rover Seats (item 2)")]
     s += spawn_rover("Moon Buggy", v, settle=2)
-    s += [state(v, "c0"), call("wingwalker.assign", {"vehicle": v, "seat": 0, "kitten": "auto"}, save="k0"),
-          call("wingwalker.assign", {"vehicle": v, "seat": 1, "kitten": "auto"}, save="k1"), wait(seconds=2), state(v, "c1"),
+    s += [state(v, "c0"), call("rover.seats", {"id": v, "seat": 0, "kitten": "auto"}, save="k0"),
+          call("rover.seats", {"id": v, "seat": 1, "kitten": "auto"}, save="k1"), wait(seconds=2), state(v, "c1"),
           log("empty ${c0.rovers.0.mass} kg (rig ${c0.rovers.0.rigMass}); crewed ${c1.rovers.0.mass} kg (rig ${c1.rovers.0.rigMass}, "
               "crew ${c1.rovers.0.crewKg} kg, off by ${c1.rovers.0.rigMassOff} kg); driven ${c1.rovers.0.driven} of ${c1.rovers.0.wheels}"),
           expect("c1.rovers.0.crewKg", equals=100), expect("c1.rovers.0.rigMassOff", max=1.0),
@@ -232,12 +232,12 @@ def crew():
           call("rover.mark", {"id": v, "compare": "again"}, save="againDist"), state(v, "c6"),
           key(v, "CameraUp", "tap", 3),
           log("after boarding, W 3 s: ${againDist.distance} m, faults ${c6.rovers.0.faults}"), expect("againDist.distance", min=0.5),
-          call("wingwalker.assign", {"all": True}, optional=True)]
+          call("rover.seats", {"all": True}, optional=True)]
     s += [call("vehicle.destroy", {"id": v})]
     d = "CrewDune"
     s += [log("Dune Runner with two kittens: weight, a short drive and pictures (kittens clear of the floor and roll hoop)")]
     s += spawn_rover("Dune Runner", d, settle=2)
-    s += [call("wingwalker.assign", {"vehicle": d, "seat": 0, "kitten": "auto"}), call("wingwalker.assign", {"vehicle": d, "seat": 1, "kitten": "auto"}),
+    s += [call("rover.seats", {"id": d, "seat": 0, "kitten": "auto"}), call("rover.seats", {"id": d, "seat": 1, "kitten": "auto"}),
           wait(seconds=2), state(d, "dc"), call("rover.mark", {"id": d, "name": "go"}), key(d, "Forward", "press", 3), wait(seconds=4),
           key(d, "Forward", "release", 3), call("rover.course", {"id": d, "legs": [{"brake": 1, "seconds": 2}]}, timeout=60000),
           call("rover.mark", {"id": d, "compare": "go"}, save="dDist"), state(d, "dc2"),
@@ -248,9 +248,10 @@ def crew():
           shot("dune-runner-crewed"),
           call("camera.orbit", {"target": d, "frame": "Surface", "azimuth": 90, "elevation": 5, "distance": 6}), wait(frames=10),
           shot("dune-runner-crewed-side"), call("vehicle.destroy", {"id": d})] + finish()
-    write("crew", "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Wing Walker seats drives from the keyboard, its "
+    write("crew", "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Rover Seats drives from the keyboard, its "
           "rig carries the crew's mass, and a kitten leaving its seat and boarding again does not move the parked rover "
-          "(within 5 cm). Pictures of the crewed buggy, debug views off. Needs --mod pre-game,wing-walker.", s)
+          "(within 5 cm). Pictures of the crewed buggy, debug views off. The EVA and boarding leg still calls wingwalker.eva and "
+          "wingwalker.board, which act only on Wing Walker's seats, until pre-game has its own.", s)
 
 
 def saves():
@@ -335,7 +336,7 @@ def moon7():
     s += finish()
     write("moon7", f"Task 11, Moon: every ready-made rover drives {DRIVE_M} m at full set speed with no fallback and no fault, every "
           f"wheel driven; the Tank Crawler's speed after 8 s of W is within {int(LAB_TOLERANCE * 100)} % of the lab's {LAB_TANK_8S} m/s. "
-          "Needs --mod pre-game,wing-walker. Debug views off.", s)
+          "Debug views off.", s)
 
 
 def boulder_field():
@@ -389,7 +390,7 @@ def ridge():
     s += finish()
     write("ridge", f"Task 11, Moon: the Dune Runner, set rolling at 25 m/s (motors without power: it coasts) on a ridge's run-up found by rover.findRidge, leaves "
           f"the crest at {JUMP_SPEED} m/s or more, flies at least 0.5 s with no wheel touching, and lands or tumbles by physics "
-          "with no fallback and no fault. Needs --mod pre-game,wing-walker. Debug views off.", s)
+          "with no fallback and no fault. Debug views off.", s)
 
 
 def planets():
@@ -399,7 +400,7 @@ def planets():
             s += drive_50(d, f"{body[:2]}_{d.replace(' ', '')}", body, lat, lon)
     s += finish()
     write("planets", f"Task 11: the Surveyor and the Dune Runner drive {DRIVE_M} m on Mars and on Earth with no fallback and no fault. "
-          "Needs --mod pre-game,wing-walker. Debug views off.", s)
+          "Debug views off.", s)
 
 
 def perf():

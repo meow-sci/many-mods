@@ -1,6 +1,6 @@
 {
  "name": "moon7",
- "description": "Task 11, Moon: every ready-made rover drives 50 m at full set speed with no fallback and no fault, every wheel driven; the Tank Crawler's speed after 8 s of W is within 20 % of the lab's 3.65 m/s. Needs --mod pre-game,wing-walker. Debug views off.",
+ "description": "Task 11, Moon: every ready-made rover drives 50 m at full set speed with no fallback and no fault, every wheel driven; the Tank Crawler's speed after 8 s of W is within 20 % of the lab's 3.65 m/s. Debug views off.",
  "steps": [
   {
    "call": "editor.exit",

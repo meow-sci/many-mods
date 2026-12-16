@@ -1,6 +1,6 @@
 {
   "name": "seats",
-  "description": "Two Wing Walker External Seats with kittens in them on Rover Frame L and on the Dune Frame (tests/game/vehicles-wing-walker, needs both mods: docs/game-tests.md, \"Seats\"), 250 km over Earth by day, from 5 m: do two people fit side by side?",
+  "description": "Two Rover Seats with kittens in them on Rover Frame L and two Rover Bucket Seats on the Dune Frame (pg-seats-*, docs/game-tests.md, \"Seats\"), 250 km over Earth by day, from 5 m: do two people fit side by side?",
   "defaults": {
     "warmFrames": 30
   },
@@ -30,7 +30,7 @@
           }
         },
         {
-          "call": "wingwalker.assign",
+          "call": "rover.seats",
           "params": {
             "all": true
           }
@@ -55,17 +55,17 @@
           }
         },
         {
-          "call": "wingwalker.assign",
+          "call": "rover.seats",
           "params": {
-            "vehicle": "SeatTest",
+            "id": "SeatTest",
             "seat": 0,
             "kitten": "auto"
           }
         },
         {
-          "call": "wingwalker.assign",
+          "call": "rover.seats",
           "params": {
-            "vehicle": "SeatTest",
+            "id": "SeatTest",
             "seat": 1,
             "kitten": "auto"
           }
@@ -164,7 +164,7 @@
       "picture": false,
       "calls": [
         {
-          "call": "wingwalker.assign",
+          "call": "rover.seats",
           "params": {
             "all": true
           }
@@ -189,17 +189,17 @@
           }
         },
         {
-          "call": "wingwalker.assign",
+          "call": "rover.seats",
           "params": {
-            "vehicle": "SeatTest",
+            "id": "SeatTest",
             "seat": 0,
             "kitten": "auto"
           }
         },
         {
-          "call": "wingwalker.assign",
+          "call": "rover.seats",
           "params": {
-            "vehicle": "SeatTest",
+            "id": "SeatTest",
             "seat": 1,
             "kitten": "auto"
           }
@@ -298,7 +298,7 @@
       "picture": false,
       "calls": [
         {
-          "call": "wingwalker.assign",
+          "call": "rover.seats",
           "params": {
             "all": true
           }

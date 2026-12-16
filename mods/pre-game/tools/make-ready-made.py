@@ -6,8 +6,7 @@ the mod, offered by the rover window in the editor, and the test vehicles of the
 
 Built with the craft writer of tests/game/make-part-vehicles.py (part axes +X up, +Y outboard, +Z forward). Every wheel
 has a motor. Stock parts top the robots up to the table's mass: small solar panels and radial batteries, which also
-add charge. The Moon Buggy and the Dune Runner carry two Wing Walker External Seats; the window offers them only when
-Wing Walker is loaded.
+add charge. The Moon Buggy carries two Rover Seats, the Dune Runner two Rover Bucket Seats (our own: no other mod needed).
 """
 import importlib.util
 import math
@@ -28,7 +27,6 @@ pv.PARTS[SOLAR] = {'subparts': pv.stock_subparts(SOLAR), 'connectors': ['_connec
 pv.PARTS[RADIAL_S] = {'subparts': pv.stock_subparts(RADIAL_S), 'connectors': ['_connector3']}
 pv.PARTS[RADIAL_M] = {'subparts': pv.stock_subparts(RADIAL_M), 'connectors': ['_connector4']}
 pv.PARTS[STRUT] = {'subparts': pv.stock_subparts(STRUT), 'connectors': ['_connector157', '_connector158', '_connector159', '_connector160', '_connector161', '_connector162']}
-pv.PARTS[pv.SEAT] = pv.our_parts(pv.WING_WALKER)[pv.SEAT]
 # A stock radial part's connector sits on its +Z at this distance from its origin and faces +Z.
 RADIAL_REACH = {SOLAR: 0.1588, RADIAL_S: 0.1317, RADIAL_M: 0.1725}
 BACK = pv.ry(math.pi)   # +Z turned to -Z: a radial part on a front face
