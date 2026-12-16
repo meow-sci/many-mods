@@ -897,7 +897,7 @@ public sealed class RoverSolver
                 if (Vector3.Dot(hits[e].Normal, hit.Normal) >= 0.9998f) whole += hits[e].Depth;
             if (!(hit.Depth > 0) || !(whole > 0)) continue;
             float share = hit.Depth / whole;
-            float spring = RockForce(spec, whole, out float slope);
+            float spring = WheelGive.Force(spec, whole, out float slope);
             float normalForce = spring * share;
             float k1 = slope * share;
 
@@ -912,6 +912,17 @@ public sealed class RoverSolver
             float rim = spec.StopTravel > 0 ? spec.StopTravel : 0.3f * spec.Radius;
             if (whole > rim && closing < 0) c = MathF.Max(c, share * _kin.TotalMass / h);
             if (closing > 0) c = MathF.Min(c, normalForce / closing);
+
+            // A loose rock gives way within the substep: its velocity after it, u + F h / m (m its mass along n at the
+            // point, inertia included), solved together with the wheel's, scales the whole row by 1 / (1 + h B / m).
+            float looseNormal = LooseInverseMass(in shape, point, n);
+            if (looseNormal > 0)
+            {
+                float give = 1 / (1 + h * (c + h * k1) * looseNormal);
+                normalForce *= give;
+                k1 *= give;
+                c *= give;
+            }
 
             int row = WheelRow(i, point, n, default);
             Push(row, normalForce);
@@ -952,6 +963,13 @@ public sealed class RoverSolver
                 rate = speed > 1e-4f ? MathF.Min(rate, limit / speed) : rate;
             }
             held = trial;
+            if (shape.InverseMass > 0)
+            {
+                // The same for grip: the rock is dragged along as it holds.
+                float give = 1 / (1 + h * rate * MathF.Max(LooseInverseMass(in shape, point, t1), LooseInverseMass(in shape, point, t2)));
+                held *= give;
+                rate *= give;
+            }
             grips[k] = new GripState
             {
                 Id = shape.Id, LocalPoint = Vector3.Transform(point - shape.Position, Quaternion.Conjugate(shape.Orientation)),
@@ -1018,29 +1036,12 @@ public sealed class RoverSolver
         }
     }
 
-    /// <summary>Work stored pressing the tread into rock by <paramref name="depth"/>: the integral of <see cref="RockForce"/>.</summary>
-    private static float RockEnergy(WheelSpec spec, float depth)
+    /// <summary>1 / mass of a loose shape along <paramref name="direction"/> at <paramref name="point"/>, its turning included; 0 if fixed.</summary>
+    private static float LooseInverseMass(in ConvexShape shape, Vector3 point, Vector3 direction)
     {
-        if (!(depth > 0)) return 0;
-        if (spec.StopTravel > 0 && depth > spec.StopTravel)
-        {
-            float past = depth - spec.StopTravel;
-            return 0.5f * spec.RadialStiffness * spec.StopTravel * spec.StopTravel + spec.RadialStiffness * spec.StopTravel * past
-                + 0.5f * spec.StopStiffness * past * past;
-        }
-        return 0.5f * spec.RadialStiffness * depth * depth;
-    }
-
-    /// <summary>The tread against rock: its radial stiffness, then the inner stop's past its travel.</summary>
-    private static float RockForce(WheelSpec spec, float depth, out float slope)
-    {
-        if (spec.StopTravel > 0 && depth > spec.StopTravel)
-        {
-            slope = spec.StopStiffness;
-            return spec.RadialStiffness * spec.StopTravel + spec.StopStiffness * (depth - spec.StopTravel);
-        }
-        slope = spec.RadialStiffness;
-        return spec.RadialStiffness * depth;
+        if (!(shape.InverseMass > 0)) return 0;
+        Vector3 arm = Vector3.Cross(point - shape.Position, direction);
+        return shape.InverseMass + Vector3.Dot(arm, Vector3.Transform(arm, shape.InverseInertia));
     }
 
     /// <summary>
@@ -1072,13 +1073,13 @@ public sealed class RoverSolver
                 if (k < RoverState.GripSlots) _state.Grip[i * RoverState.GripSlots + k].Held = held.X * rc.Tangent1 + held.Y * rc.Tangent2;
                 if (first)
                 {
-                    _metRockEnergy += rc.Share * RockEnergy(_rig.Wheels[i].Wheel, rc.Whole);
+                    _metRockEnergy += rc.Share * WheelGive.Energy(_rig.Wheels[i].Wheel, rc.Whole);
                     if (rc.GripStiffness > 0) _metRockEnergy += rc.Held.LengthSquared() / (2 * rc.GripStiffness);
                 }
                 if (last)
                 {
                     float depth = rc.Whole - h * Vector3.Dot(rc.Normal, relative);
-                    _rockEnergy[i] += rc.Share * RockEnergy(_rig.Wheels[i].Wheel, depth);
+                    _rockEnergy[i] += rc.Share * WheelGive.Energy(_rig.Wheels[i].Wheel, depth);
                     if (rc.GripStiffness > 0) _rockEnergy[i] += held.LengthSquared() / (2 * rc.GripStiffness);
                 }
                 Vector3 force = normal * rc.Normal + grip.X * rc.Tangent1 + grip.Y * rc.Tangent2;

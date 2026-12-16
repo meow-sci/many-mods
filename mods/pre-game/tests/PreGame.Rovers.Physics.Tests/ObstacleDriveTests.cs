@@ -22,6 +22,7 @@ internal static class ObstacleDriveTests
         ("Loose_boulder_is_pushed_away", Loose_boulder_is_pushed_away),
         ("Loose_box_hit_off_centre_is_handed_back_as_it_was", Loose_box_hit_off_centre_is_handed_back_as_it_was),
         ("Rock_thrown_at_a_parked_wheel_is_met_at_first_touch", Rock_thrown_at_a_parked_wheel_is_met_at_first_touch),
+        ("Fast_through_loose_rocks", Fast_through_loose_rocks),
     ];
 
     private static DriveCommand Drive(float throttle = 0, float brake = 0, float speedLimit = 0, float steer = 0) =>
@@ -332,6 +333,42 @@ internal static class ObstacleDriveTests
             }
             else Check.Near($"{name}, {obstacle}: risen by (m)", up, height, 0.25f * height);
             Check.Below($"{name}, {obstacle}: back down, height (m)", MathF.Abs(run.Position.X - rest), 0.05f);
+        }
+    }
+
+    /// <summary>
+    /// A Dune Runner at 20 and 30 m/s on mars into a loose rock of 5, 50 or 500 kg in a front wheel's path, as fast
+    /// desert driving meets them: no failed step, and the rover's and the rock's momentum add up along the drive
+    /// (the ground's grip over the hit is small against it).
+    /// </summary>
+    private static void Fast_through_loose_rocks()
+    {
+        foreach (float speed in new[] { 20f, 30f })
+        foreach (float mass in new[] { 5f, 50f, 500f })
+        {
+            var rig = TestRovers.DuneRunner(gravity: 3.71f);
+            var run = new TestRun(new RoverSolver(rig, Soils.Mars), Ground.Flat, gravity: 3.71f);
+            run.Settle(0.01f);
+            for (int s = 0; s < 60; s++) run.Step(Drive(brake: 1));
+            float radius = 0.1f * MathF.Cbrt(mass / 5);
+            var rock = SolverTests.Boulder(1, new Vector3(radius * 0.6f, rig.Wheels[0].Hub.Y, 2 * speed / 60 * 20), radius);
+            rock.InverseMass = 1 / mass;
+            rock.InverseInertia = Matrix4x4.CreateScale(1 / (0.4f * mass * radius * radius));
+            run.AddShape(rock);
+            run.Velocity = new Vector3(0, 0, speed);
+            float roverMass = rig.TotalMass;
+            float before = roverMass * run.Velocity.Z;
+            float worst = 0;
+            for (int s = 0; s < 60; s++)
+            {
+                float rover = roverMass * run.Velocity.Z;
+                run.Step(default);
+                worst = MathF.Max(worst, MathF.Abs(roverMass * run.Velocity.Z - rover + run.Obstacles.ImpulseOn(0).Z));
+            }
+            Console.WriteLine($"     {speed} m/s into {mass} kg: rover {run.Velocity.Z:F1} m/s, rock {run.Shapes[0].Velocity.Length():F1} m/s, " +
+                $"momentum off in a step at most {worst:F0} N s of {before:F0}, failed steps {run.Failures}");
+            Check.True(run.AllFinite && run.Failures == 0, $"{speed} m/s into {mass} kg: no failed step");
+            Check.Below($"{speed} m/s into {mass} kg: momentum off in a step (share)", worst / before, 0.02);
         }
     }
 

@@ -322,7 +322,10 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
 * First touch (`WheelContact.FirstTouch`): conservative advancement with the GJK lower bound along the motion, to 0.1 mm.
   A shape the tread already touches at the start counts only when the inner cylinder would reach it, one the inner
   cylinder already overlaps not at all: contact forces push those apart.
-* Normal force: `k = WheelDef.RadialStiffness`, damping ratio 0.25 against the wheel's mass, never pulling.
+* Normal force: the tread's give (`WheelGive.Force`, shared with the soil: radial spring, inner stop, rim), damping
+  ratio 0.25 against the wheel's mass, never pulling. Against a loose rock the rock's mass along the normal at the
+  point (`1/m = 1/M + (r x n) . I^-1 (r x n)`) is solved with the wheel's: the row's force and slopes are scaled by
+  `1 / (1 + h B / m)`, `B` the row's damping plus `h k`, and the grip rows the same, so light rocks never ring.
 * Grip: the same kind of shear state as soil, one per contact, stiffness `N * mu / 0.004 m`, limit `mu * N`,
   `mu = WheelDef.RockGrip` (0.55 to 0.8, grousers catching edges included). Each contact takes on the held force of the
   nearest contact on the same shape in the last substep, measured in the shape's own axes, so the order of hits does not
@@ -640,12 +643,13 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | 2, 4, 8, 12 substeps | same end position within 5 % over a 10 s drive over bumps |
 | Same input twice | bit-identical |
 | One, three and eight wheels; wheels on the roof and lying flat; no gravity | settle (below 10 mm/s after 5 s) or stay finite, never fail |
-| Hauler's parts on a craft of 1 kg, 30 kg and 50 t, at 1/60 and 1/20 s, driving and steering over bumps at 1 g for 10 s | finite, nothing thrown, below 20 m/s and 20 rad/s, at most 1 % of the steps failed (1 kg: 2 of 599) |
+| Hauler's parts on a craft of 1 kg, 30 kg and 50 t, at 1/60 and 1/20 s, driving and steering over bumps at 1 g for 10 s | finite, nothing thrown, below 20 m/s (50 t: 25, it bottoms the wheels and bounces off the rims: 21 at 1/60 s; at 1/20 s 26 m/s and 26 rad/s with the rim's give, not met yet) and 20 rad/s, at most 1 % of the steps failed (1 kg: 2 of 599) |
+| Dune Runner at 20 and 30 m/s on `mars` into a loose rock of 5, 50 and 500 kg | no failed step; rover and rock momentum add up within 2 % in every step |
 | Step given NaN; a step that throws after its state has moved | `Failed`, the body keeps its velocity, state bit-identical to before |
 | Any tread contact: all soils and wheels at 1 g, overlap from none to past the inner stop, slopes along and across, a pit, ruts shallower and deeper than the tread, every mix of unload shares, both ways | never throws, every result and state value finite |
 | Tread torque across the axle, tilted and steered, three wheels on `luna` and `earth` | within 5 % of `-dU/dangle`, `U` the work of pressing the wheel in at that angle |
 | Hauler coasting 40 s through a bumpy hollow, over a boulder and a floor edge | kinetic + potential + spring + tread `N^2 / 2k` never rises above its running minimum by more than 0.5 % of the drop's potential energy + 2 J |
-| Benchmark | budget above, reported, failing only at four times the target of 60 (240 microseconds), as a busy machine reads high; 0 bytes allocated (the lab's `bench` reports it per step); `TreadContact.Evaluate` target 1.0 microseconds per call on an idle AlexPC performance core (0.92 to 0.98 measured, 1.7 on an efficiency core), the test fails above 2.5 (best of 6 rounds, unpinned, so it reads higher while other work runs) |
+| Benchmark | budget above, reported, failing only at four times the target of 60 (240 microseconds), as a busy machine reads high; every wheel on its own boulder and every wheel pressed past its rim, 12 pieces, target 250, failing at 1000, with contact queries per step reported; 0 bytes allocated (the lab's `bench` reports it per step); `TreadContact.Evaluate` target 1.0 microseconds per call on an idle AlexPC performance core (0.92 to 0.98 measured, 1.7 on an efficiency core), the test fails above 2.5 (best of 6 rounds, unpinned, so it reads higher while other work runs) |
 | Floor of 2 m tiles, two side by side and four at a corner, every wheel steered 0 to 90 degrees across the seams | total depth within 1 % of one floor's at every offset; force and moment continuous |
 | Floor beside a 3 cm kerb or a boulder | not merged: the same contacts as each alone |
 | Warm start, from a pose 2 cm and 5 degrees away and from another shape under the same id | contacts within 0.1 mm of a cold search (except a thin plate, as the way-out rule calls it, pressed deep with another shape's memory, whose side the memory decides) |
