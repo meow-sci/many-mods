@@ -230,16 +230,44 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
   a rounded tread.
 * Broad phase once per step over the volume swept in the step, per wheel, at most 24 obstacles per rover and 4 contacts per
   wheel (the deepest are kept).
-* Narrow phase every substep: GJK distance between the inner cylinder and the shape. Closer than `m`: contact, depth
-  `m - distance`, normal along the closest points. If the inner cylinder itself is inside the shape (only after a
-  teleport), use EPA's result, or the line from the shape's centre if that fails, and limit the push-out speed to 2 m/s.
+* Narrow phase every substep (`Obstacles/WheelContact.Find`): GJK distance between the inner cylinder and the shape's
+  core. Closer than `m`: contact, depth `m - distance`, normal along the closest points, pointing toward the wheel.
+  * Everything is measured in the shape's axes with the hub at the origin. Spheres and capsules are a point and a segment
+    grown by their radius. A box is first cut down to a cube of a few wheel sizes around the hub, so a floor of 400 m
+    is as exact in float as a pebble. Shape conventions follow Bepu: box `HalfSize` = half extents, capsule and cylinder
+    `X` = radius and `Y` = half length along local Y; hull and triangle vertices are in local axes.
+  * GJK stops on a relative gap of 1e-5 or no progress, at most 32 iterations. Its direction is only as good as the
+    square root of that gap, so the closest points are then polished: the inner cylinder's point nearest the shape point,
+    then the shape's exact point nearest that (a hull on the face, edge or vertex the search ended on), a few rounds.
+    On a large face the point is dropped straight onto the face's plane, because barycentric weights lose digits there.
+  * If the inner cylinder itself is inside the shape's core (only after a teleport or a missed step), the push-out is
+    finite and points out of the shape: a box by separating axes on the whole box, a triangle along its normal on the
+    hub's side, others along EPA's direction (the line from the shape's centre if that fails), with the depth measured
+    exactly along that direction. Depth there is how far the wheel must move to be clear. Limit the push-out speed to 2 m/s.
+  * `Triangle` is the game's terrain mesh: thin and two-sided.
+* First touch (`WheelContact.FirstTouch`): conservative advancement with the GJK lower bound along the motion, to 0.1 mm.
+  A shape the tread already touches at the start counts only when the inner cylinder would reach it, one the inner
+  cylinder already overlaps not at all: contact forces push those apart.
 * Normal force: `k = WheelDef.RadialStiffness`, damping ratio 0.25 against the wheel's mass, never pulling.
 * Grip: the same kind of shear state as soil, one per contact (matched between substeps by obstacle id), stiffness
   `N * mu / 0.004 m`, limit `mu * N`, `mu = WheelDef.RockGrip` (0.55 to 0.8, grousers catching edges included).
 * **Floors, roads, ramps and pads are driving ground like any other**, with or without terrain somewhere below. A wheel standing flat on a
   face touches along a line, so one closest point is not enough: it would jump from one end of the tread to the other. When the axle lies
   within 10 degrees of the face, the contact is split into two, near both ends of the width and only where the shape really is, and they share
-  the load by depth. Seams between neighbouring floor pieces are passed without a kick.
+  the load by depth. The scheme, chosen so every step is continuous in the pose:
+  * The line of the inner cylinder nearest the shape is probed at both ends. Each probe's nearest shape point marks where
+    the part of the width over the shape ends (`s0`, `s1` along the axle); a wheel half over an edge gets its marks on the
+    shape only.
+  * The depths at the marks, linear in between, give a centre of pressure (the centroid of that trapezoid).
+  * From 5 to 10 degrees of tilt the centre slides (smoothstep) to the single closest point, which lies at one mark there,
+    so at 10 degrees one contact carries everything and nothing jumps when the split ends.
+  * The whole depth `D` is split between the two marks in proportion, `D (1 - t)` and `D t`, so the two act at the centre
+    of pressure and `k` times their sum is the force of one contact. A force law that is not linear in depth must use the
+    whole `D` and the share, not each part's depth. Hits come ordered along the axle, the end toward `-axle` first;
+    shear states can be matched by obstacle id and that order.
+  * Seams between neighbouring floor pieces are not merged yet: two coplanar boxes both touching a wheel each give their
+    own contacts, which double the load where both reach under the tread. The contact forces must merge contacts of
+    one wheel that share a plane (or the adapter must pass one floor) before the seam check below can hold.
 * When there are more shapes than places, the nearest to the wheels are kept.
 * Soil and rocks add up: a wheel can press into dirt and against a boulder at once. Elements of the soil contact that lie
   inside an obstacle are not skipped; they carry what they carry.
@@ -327,7 +355,9 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Floor of 2 m boxes side by side at 10 m/s | chassis vertical acceleration stays below 0.05 g at the seams |
 | Ramp box of 15 degrees, kerb of 0.12 m, stair of 0.10 m steps | driven up and down by every ready-made rover whose wheels are larger |
 | Loose boulder of 5 kg hit by a 700 kg rover | boulder moves away, rover barely slows |
-| Any convex shape against a brute force closest point search | distance within 1 mm over 10 000 random poses |
+| Any convex shape against a brute force closest point search | distance within 1 mm over 10 000 random poses; normal within 1 degree where deeper than 5 mm |
+| Wheel flat on a face, rolling, tilting through 10 degrees, crossing an edge | two contacts sharing the depth evenly when level; force and moment continuous (a tenth of a step changes them by at most a third as much) |
+| Inner cylinder deep inside any shape | finite push-out out of the shape; moving by the depth clears it |
 | Wheel at 5 to 60 m/s against a 0.3 m rock | contact found every time, for 1 000 random offsets |
 | Free flight, all wheels spinning, 5 s | linear momentum within 0.1 %, angular within 1 % |
 | Full throttle in the air | chassis pitches nose up, by the spin momentum gained |
@@ -338,3 +368,4 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | 2, 4, 8, 12 substeps | same end position within 5 % over a 10 s drive over bumps |
 | Same input twice | bit-identical |
 | Benchmark | budget above, 0 bytes allocated; `TreadContact.Evaluate` target 1.2 microseconds per call on AlexPC, the test fails above 2.5 (best of 6 rounds) |
+| Obstacle benchmark | `WheelContact.Find` on a hull of 32 vertices, touching: target 1.5 microseconds per call on AlexPC, the test fails above 3 (best of 8 rounds) |

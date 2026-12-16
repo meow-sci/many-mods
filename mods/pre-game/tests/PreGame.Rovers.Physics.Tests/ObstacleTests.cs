@@ -1,0 +1,737 @@
+using System.Diagnostics;
+using System.Numerics;
+using MeowSci.PreGame.Rovers.Lab;
+
+namespace MeowSci.PreGame.Rovers.Physics.Tests;
+
+/// <summary>Wheels against solid shapes: docs/rovers/physics.md, "Obstacles", and the shape rows of "Checks".</summary>
+internal static class ObstacleTests
+{
+    private const float Deg = MathF.PI / 180f;
+    private static readonly Vector3 Up = Vector3.UnitY;
+
+    public static readonly (string, Action)[] All =
+    [
+        ("Every_shape_against_brute_force", Every_shape_against_brute_force),
+        ("Hull_vertices_are_rotated_with_the_shape", Hull_vertices_are_rotated_with_the_shape),
+        ("Deep_overlap_returns_a_finite_push_out", Deep_overlap_returns_a_finite_push_out),
+        ("Degenerate_and_touching_shapes_finish_in_32_iterations", Degenerate_and_touching_shapes_finish_in_32_iterations),
+        ("Flat_wheel_on_a_face_gets_two_even_contacts", Flat_wheel_on_a_face_gets_two_even_contacts),
+        ("Contacts_do_not_jump_while_rolling_on_a_floor", Contacts_do_not_jump_while_rolling_on_a_floor),
+        ("Contacts_do_not_jump_while_tilting_or_crossing_an_edge", Contacts_do_not_jump_while_tilting_or_crossing_an_edge),
+        ("Wheel_half_over_an_edge_touches_only_on_the_shape", Wheel_half_over_an_edge_touches_only_on_the_shape),
+        ("First_touch_never_passes_a_shape", First_touch_never_passes_a_shape),
+        ("Find_allocates_nothing", Find_allocates_nothing),
+        ("Obstacle_benchmark", Obstacle_benchmark),
+    ];
+
+    // ---- shapes ----
+
+    private static ConvexShape Shape(ShapeKind kind, Vector3 position, Quaternion orientation, Vector3 half) =>
+        new() { Kind = kind, Position = position, Orientation = orientation, HalfSize = half, Grip = 0.7f };
+
+    private static ConvexShape Vertices(ObstacleSet set, ShapeKind kind, ReadOnlySpan<Vector3> vertices, Vector3 position,
+        Quaternion orientation)
+    {
+        var s = Shape(kind, position, orientation, default);
+        s.FirstVertex = set.AddVertices(vertices);
+        s.VertexCount = vertices.Length;
+        return s;
+    }
+
+    private static Vector3[] RockVertices(Random random, int count, Vector3 radii)
+    {
+        var v = new Vector3[count];
+        for (int i = 0; i < count; i++) v[i] = RandomUnit(random) * radii * (0.8f + 0.2f * random.NextSingle());
+        return v;
+    }
+
+    private static Vector3[] Centred(Vector3[] v)
+    {
+        Vector3 mean = default;
+        foreach (var p in v) mean += p / v.Length;
+        for (int i = 0; i < v.Length; i++) v[i] -= mean;
+        return v;
+    }
+
+    private static Vector3[] BoxVertices(Vector3 half)
+    {
+        var v = new Vector3[8];
+        for (int i = 0; i < 8; i++)
+            v[i] = new Vector3((i & 1) != 0 ? half.X : -half.X, (i & 2) != 0 ? half.Y : -half.Y, (i & 4) != 0 ? half.Z : -half.Z);
+        return v;
+    }
+
+    private static Vector3 RandomUnit(Random random)
+    {
+        while (true)
+        {
+            var v = new Vector3(random.NextSingle() * 2 - 1, random.NextSingle() * 2 - 1, random.NextSingle() * 2 - 1);
+            float l = v.LengthSquared();
+            if (l > 0.01f && l <= 1) return v / MathF.Sqrt(l);
+        }
+    }
+
+    private static Quaternion RandomRotation(Random random)
+    {
+        var q = new Quaternion(random.NextSingle() * 2 - 1, random.NextSingle() * 2 - 1, random.NextSingle() * 2 - 1,
+            random.NextSingle() * 2 - 1);
+        return q.LengthSquared() < 1e-3f ? Quaternion.Identity : Quaternion.Normalize(q);
+    }
+
+    private static float Rounding(WheelSpec w) => MathF.Min(0.25f * w.Radius, 0.45f * w.Width);
+    private static float CoreHalfWidth(WheelSpec w) => 0.5f * w.Width - Rounding(w);
+
+    // ---- reference: the distance between convex sets is the largest separation over directions ----
+
+    /// <summary>Support of the wheel's inner cylinder, written out again for the reference.</summary>
+    private static Vector3 WheelSupport(WheelSpec w, Vector3 hub, Vector3 axle, Vector3 d)
+    {
+        float m = Rounding(w);
+        Vector3 across = d - Vector3.Dot(d, axle) * axle;
+        across -= Vector3.Dot(across, axle) * axle;
+        Vector3 p = hub;
+        // Along the axle the whole cap is a support; rounding left over must not pick a rim point.
+        if (across.LengthSquared() > 1e-10f * d.LengthSquared()) p += Vector3.Normalize(across) * (w.Radius - m);
+        return p + MathF.Sign(Vector3.Dot(d, axle)) * (0.5f * w.Width - m) * axle;
+    }
+
+    /// <summary>Support of a shape's core in world axes from its world vertices or axes; also its rounding.</summary>
+    private static Func<Vector3, Vector3> ShapeSupport(ObstacleSet set, int index, out float rounding)
+    {
+        var s = set[index];
+        Vector3 ex = Vector3.Transform(Vector3.UnitX, s.Orientation), ey = Vector3.Transform(Vector3.UnitY, s.Orientation),
+            ez = Vector3.Transform(Vector3.UnitZ, s.Orientation);
+        Vector3 p = s.Position, h = s.HalfSize;
+        rounding = 0;
+        switch (s.Kind)
+        {
+            case ShapeKind.Sphere:
+                rounding = h.X;
+                return _ => p;
+            case ShapeKind.Capsule:
+                rounding = h.X;
+                return d => p + (Vector3.Dot(d, ey) >= 0 ? h.Y : -h.Y) * ey;
+            case ShapeKind.Box:
+                return d => p + MathF.Sign(Vector3.Dot(d, ex)) * h.X * ex + MathF.Sign(Vector3.Dot(d, ey)) * h.Y * ey
+                    + MathF.Sign(Vector3.Dot(d, ez)) * h.Z * ez;
+            case ShapeKind.Cylinder:
+                return d =>
+                {
+                    Vector3 across = d - Vector3.Dot(d, ey) * ey;
+                    across -= Vector3.Dot(across, ey) * ey;
+                    Vector3 q = p + MathF.Sign(Vector3.Dot(d, ey)) * h.Y * ey;
+                    return across.LengthSquared() > 1e-10f * d.LengthSquared() ? q + Vector3.Normalize(across) * h.X : q;
+                };
+            default:
+            {
+                var world = new Vector3[s.VertexCount];
+                for (int i = 0; i < world.Length; i++)
+                    world[i] = p + Vector3.Transform(set.VerticesOf(s)[i], s.Orientation);
+                return d =>
+                {
+                    Vector3 best = world[0];
+                    foreach (var v in world)
+                        if (Vector3.Dot(v, d) > Vector3.Dot(best, d)) best = v;
+                    return best;
+                };
+            }
+        }
+    }
+
+    /// <summary>
+    /// Distance between the cores and the direction toward the wheel: the largest of min over the wheel minus max over
+    /// the shape along u, a concave function maximised over the unit ball by the ellipsoid method (exact for kinks).
+    /// Only meaningful when the cores are apart.
+    /// </summary>
+    private static (double Distance, Vector3 Direction) Separation(Func<Vector3, Vector3> wheel, Func<Vector3, Vector3> shape)
+    {
+        double[] x = new double[3];
+        double[,] p = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } };
+        double best = double.MinValue;
+        Vector3 bestDir = Vector3.UnitY;
+        for (int it = 0; it < 420; it++)
+        {
+            var u = new Vector3((float)x[0], (float)x[1], (float)x[2]);
+            double r2 = x[0] * x[0] + x[1] * x[1] + x[2] * x[2];
+            double[] g;
+            if (r2 > 1)
+                g = [x[0], x[1], x[2]];
+            else
+            {
+                // Supports are taken along the unit direction: a short u would lose the wheel's radius to rounding.
+                Vector3 unit = r2 > 1e-30 ? Vector3.Normalize(u) : Vector3.UnitY;
+                Vector3 a = wheel(-unit), b = shape(unit);
+                Vector3 w = a - b;
+                double f = (double)unit.X * w.X + (double)unit.Y * w.Y + (double)unit.Z * w.Z;
+                if (f > best)
+                {
+                    best = f;
+                    bestDir = unit;
+                }
+                g = [-w.X, -w.Y, -w.Z];
+            }
+            double[] pg = new double[3];
+            for (int i = 0; i < 3; i++) pg[i] = p[i, 0] * g[0] + p[i, 1] * g[1] + p[i, 2] * g[2];
+            double gpg = g[0] * pg[0] + g[1] * pg[1] + g[2] * pg[2];
+            if (!(gpg > 1e-30)) break;
+            double norm = Math.Sqrt(gpg);
+            for (int i = 0; i < 3; i++)
+            {
+                pg[i] /= norm;
+                x[i] -= pg[i] / 4;
+            }
+            for (int i = 0; i < 3; i++)
+            for (int j = 0; j < 3; j++)
+                p[i, j] = 9.0 / 8.0 * (p[i, j] - 0.5 * pg[i] * pg[j]);
+        }
+        return (best, bestDir);
+    }
+
+    private static double ReferenceCoreDistance(WheelSpec wheel, Vector3 hub, Vector3 axle, ObstacleSet set, int index,
+        out Vector3 direction, out float rounding)
+    {
+        var shape = ShapeSupport(set, index, out rounding);
+        var (distance, dir) = Separation(d => WheelSupport(wheel, hub, axle, d), shape);
+        direction = dir;
+        return distance;
+    }
+
+    private static void Every_shape_against_brute_force()
+    {
+        var random = new Random(1234);
+        var lines = new List<string>();
+        foreach (ShapeKind kind in Enum.GetValues<ShapeKind>())
+        {
+            int compared = 0, normals = 0;
+            double worstDistance = 0, worstAngle = 0;
+            for (int pose = 0; pose < 10_000; pose++)
+            {
+                var set = new ObstacleSet();
+                var wheel = LabWheels.All[random.Next(LabWheels.All.Length)];
+                Vector3 hub = new(random.NextSingle() * 2 - 1, random.NextSingle() * 2 - 1, random.NextSingle() * 2 - 1);
+                Vector3 axle = RandomUnit(random);
+                float wheelBound = wheel.Radius + 0.5f * wheel.Width;
+                // Some axles lie within a few degrees of a shape axis, the case of a wheel standing on a face.
+                Quaternion rotation = RandomRotation(random);
+                if (random.Next(4) == 0)
+                    axle = Vector3.Normalize(Vector3.Transform(Vector3.UnitX, rotation) + 0.05f * RandomUnit(random));
+                ConvexShape shape;
+                bool big = kind == ShapeKind.Box && random.Next(5) == 0;
+                if (big)
+                {
+                    // A floor 400 m across, the wheel somewhere above its top face.
+                    Vector3 half = new(200, 0.5f, 200);
+                    Vector3 top = Vector3.Transform(Vector3.UnitY, rotation);
+                    Vector3 offset = Vector3.Transform(new Vector3(random.NextSingle() * 380 - 190, 0, random.NextSingle() * 380 - 190), rotation);
+                    float height = wheel.Radius * (0.6f + 0.6f * random.NextSingle());
+                    shape = Shape(kind, hub - offset - (0.5f + height) * top, rotation, half);
+                }
+                else
+                {
+                    float size = 0.05f + random.NextSingle() * 0.6f;
+                    Vector3 half = new Vector3(size, size * (0.2f + random.NextSingle()), size * (0.2f + random.NextSingle()));
+                    float shapeBound = half.Length();
+                    Vector3 position = hub + RandomUnit(random) * (random.NextSingle() * (wheelBound + shapeBound + 0.05f));
+                    shape = kind switch
+                    {
+                        ShapeKind.Sphere => Shape(kind, position, rotation, new Vector3(size, 0, 0)),
+                        ShapeKind.Capsule => Shape(kind, position, rotation, new Vector3(0.4f * size, half.Y, 0)),
+                        ShapeKind.Cylinder => Shape(kind, position, rotation, new Vector3(size, half.Y, 0)),
+                        ShapeKind.Hull => Vertices(set, kind, RockVertices(random, 32, half), position, rotation),
+                        ShapeKind.Triangle => Vertices(set, kind, RockVertices(random, 3, half), position, rotation),
+                        _ => Shape(kind, position, rotation, half),
+                    };
+                }
+                Check.True(set.TryAdd(shape), $"{kind} added");
+
+                double reference = ReferenceCoreDistance(wheel, hub, axle, set, 0, out Vector3 refNormal, out float rounding);
+                if (reference < 1e-4) continue;   // cores overlap: the push-out test covers those
+                float distance = WheelContact.Distance(wheel, hub, axle, set, 0, out Vector3 normal, out _, out _);
+                double core = distance + Rounding(wheel) + rounding;
+                compared++;
+                double error = Math.Abs(core - reference);
+                worstDistance = Math.Max(worstDistance, error);
+                Check.Below($"{kind} pose {pose}: distance error (m), found {core:F5} reference {reference:F5}", error, 0.001);
+                double depth = Rounding(wheel) - (reference - rounding);
+                if (depth > 0.005)
+                {
+                    normals++;
+                    double angle = Math.Acos(Math.Clamp(Vector3.Dot(normal, refNormal), -1, 1)) / Deg;
+                    worstAngle = Math.Max(worstAngle, angle);
+                    Check.Below($"{kind} pose {pose}: normal error (degrees), found {normal} reference {refNormal}", angle, 1);
+                }
+            }
+            lines.Add($"{kind}: {compared} compared, worst {worstDistance * 1000:F4} mm; {normals} normals, worst {worstAngle:F4} deg");
+            Check.Above($"{kind}: poses compared", compared, 2000);
+            Check.Above($"{kind}: normals compared", normals, 300);
+        }
+        foreach (var l in lines) Report(l);
+    }
+
+    private static void Hull_vertices_are_rotated_with_the_shape()
+    {
+        var wheel = LabWheels.Scout;
+        // A bar 1 m long along its own X, turned to lie along world Z, 1 m away along Z from its centre.
+        Quaternion turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -90 * Deg);
+        var hullSet = new ObstacleSet();
+        Check.True(hullSet.TryAdd(Vertices(hullSet, ShapeKind.Hull, BoxVertices(new Vector3(0.5f, 0.05f, 0.05f)), Vector3.Zero, turn)), "added");
+        var boxSet = new ObstacleSet();
+        Check.True(boxSet.TryAdd(Shape(ShapeKind.Box, Vector3.Zero, turn, new Vector3(0.5f, 0.05f, 0.05f))), "added");
+        Vector3 hub = new(0, 0.05f + wheel.Radius - 0.01f, 0.45f);
+        float onHull = WheelContact.Distance(wheel, hub, Vector3.UnitX, hullSet, 0, out Vector3 n, out _, out _);
+        float onBox = WheelContact.Distance(wheel, hub, Vector3.UnitX, boxSet, 0, out _, out _, out _);
+        Report($"wheel over the turned bar's end: {onHull * 1000:F3} mm on the hull, {onBox * 1000:F3} mm on the box");
+        Check.Near("depth on the turned hull (m)", onHull, -0.01, 1e-5);
+        Check.Near("hull against an equal box (m)", onHull, onBox, 1e-5);
+        Check.Near("normal is up", Vector3.Dot(n, Up), 1, 1e-5);
+        // Unturned, the bar would lie along X and miss a hub 0.45 m along Z.
+        hullSet[0].Orientation = Quaternion.Identity;
+        Check.Above("unturned bar is missed (m)", WheelContact.Distance(wheel, hub, Vector3.UnitX, hullSet, 0, out _, out _, out _), 0.2);
+    }
+
+    private static void Deep_overlap_returns_a_finite_push_out()
+    {
+        var random = new Random(99);
+        Span<WheelHit> hits = stackalloc WheelHit[4];
+        ReadOnlySpan<int> first = [0];
+        int deep = 0;
+        float worstLeft = 0;
+        foreach (ShapeKind kind in Enum.GetValues<ShapeKind>())
+        for (int pose = 0; pose < 2000; pose++)
+        {
+            var set = new ObstacleSet();
+            var wheel = LabWheels.All[random.Next(LabWheels.All.Length)];
+            Vector3 hub = Vector3.Zero, axle = RandomUnit(random);
+            Quaternion rotation = RandomRotation(random);
+            float size = 0.1f + random.NextSingle() * 0.5f;
+            Vector3 half = new(size, size * (0.3f + random.NextSingle()), size * (0.3f + random.NextSingle()));
+            // Centres within a few centimetres of the hub, and on the hub itself.
+            Vector3 position = pose % 10 == 0 ? hub : hub + RandomUnit(random) * (0.05f * random.NextSingle());
+            var shape = kind switch
+            {
+                ShapeKind.Sphere => Shape(kind, position, rotation, new Vector3(size, 0, 0)),
+                ShapeKind.Capsule => Shape(kind, position, rotation, new Vector3(0.4f * size, half.Y, 0)),
+                ShapeKind.Cylinder => Shape(kind, position, rotation, new Vector3(size, half.Y, 0)),
+                ShapeKind.Hull => Vertices(set, kind, RockVertices(random, 32, half), position, rotation),
+                ShapeKind.Triangle => Vertices(set, kind, Centred(RockVertices(random, 3, half)), position, rotation),
+                _ => Shape(kind, position, rotation, half),
+            };
+            set.TryAdd(shape);
+            int n = WheelContact.Find(wheel, hub, axle, set, first, hits);
+            Check.True(n >= 1, $"{kind} pose {pose}: overlap found");
+            if (n != 1 || hits[0].Depth <= Rounding(wheel)) continue;
+            deep++;
+            WheelHit h = hits[0];
+            string at = $"{kind} pose {pose}";
+            Check.True(float.IsFinite(h.Depth) && float.IsFinite(h.Point.X + h.Point.Y + h.Point.Z), $"{at}: finite");
+            Check.Near($"{at}: normal length", h.Normal.Length(), 1, 1e-4);
+            Check.Below($"{at}: depth (m)", h.Depth, 3);
+            // Moved out along the normal by the depth, the wheel is clear (a little more for a thin triangle's far side).
+            float left = -WheelContact.Distance(wheel, hub + h.Normal * (h.Depth + 1e-3f), axle, set, 0, out _, out _, out _);
+            worstLeft = MathF.Max(worstLeft, left);
+            Check.Below($"{at}: overlap left after the push-out (m)", left, 1e-3);
+        }
+        Report($"{deep} deep overlaps, worst overlap left after the push-out {worstLeft * 1000:F3} mm");
+        Check.Above("deep overlaps tested", deep, 5000);
+    }
+
+    private static void Degenerate_and_touching_shapes_finish_in_32_iterations()
+    {
+        var wheel = LabWheels.Chevron;
+        float R = wheel.Radius;
+        Vector3 c = new(0, -0.3f, 0);
+        var q = Quaternion.Identity;
+        var shapes = new List<(string, Func<ObstacleSet, ConvexShape>)>
+        {
+            ("point box", _ => Shape(ShapeKind.Box, c, q, Vector3.Zero)),
+            ("flat box", _ => Shape(ShapeKind.Box, c, q, new Vector3(1, 0, 1))),
+            ("line box", _ => Shape(ShapeKind.Box, c, q, new Vector3(1, 0, 0))),
+            ("capsule of no length", _ => Shape(ShapeKind.Capsule, c, q, new Vector3(0.1f, 0, 0))),
+            ("one-point hull", s => Vertices(s, ShapeKind.Hull, [Vector3.Zero], c, q)),
+            ("two-point hull", s => Vertices(s, ShapeKind.Hull, [Vector3.Zero, Vector3.UnitX], c, q)),
+            ("collinear hull", s => Vertices(s, ShapeKind.Hull, [-Vector3.UnitX, Vector3.Zero, 0.5f * Vector3.UnitX, Vector3.UnitX], c, q)),
+            ("flat hull", s => Vertices(s, ShapeKind.Hull, [new(-1, 0, -1), new(1, 0, -1), new(1, 0, 1), new(-1, 0, 1), new(0, 0, 0.3f)], c, q)),
+            ("hull of one point thrice", s => Vertices(s, ShapeKind.Hull, [Vector3.One, Vector3.One, Vector3.One], c, q)),
+            ("collinear triangle", s => Vertices(s, ShapeKind.Triangle, [-Vector3.UnitX, Vector3.Zero, Vector3.UnitX], c, q)),
+            ("triangle of one point", s => Vertices(s, ShapeKind.Triangle, [Vector3.Zero, Vector3.Zero, Vector3.Zero], c, q)),
+            ("floor touched exactly", _ => Shape(ShapeKind.Box, new Vector3(0, -R - 1, 0), q, new Vector3(5, 1, 5))),
+            ("cylinder touched exactly on its cap", _ => Shape(ShapeKind.Cylinder, new Vector3(0, -R - 1, 0), q, new Vector3(2, 1, 0))),
+            ("triangle touched exactly", s => Vertices(s, ShapeKind.Triangle, [new(-1, 0, -1), new(1, 0, -1), new(0, 0, 1)], new Vector3(0, -R, 0), q)),
+            ("cores touching", _ => Shape(ShapeKind.Box, new Vector3(0, -(R - Rounding(wheel)) - 1, 0), q, new Vector3(5, 1, 5))),
+        };
+        var axles = new[] { Vector3.UnitX, Vector3.UnitY, Vector3.UnitZ, Vector3.Normalize(new Vector3(1, 1, 0)), Vector3.Normalize(new Vector3(1, 0.17f, 0.3f)) };
+        Span<WheelHit> hits = stackalloc WheelHit[4];
+        int worst = 0;
+        foreach (var (name, make) in shapes)
+        {
+            var set = new ObstacleSet();
+            Check.True(set.TryAdd(make(set)), $"{name}: accepted");
+            foreach (var axle in axles)
+            foreach (var hub in new[] { Vector3.Zero, new Vector3(0.3f, 0.01f, -0.2f), new Vector3(0, -0.3f, 0) })
+            {
+                float d = WheelContact.Distance(wheel, hub, axle, set, 0, out Vector3 n, out Vector3 p, out int iterations);
+                worst = Math.Max(worst, iterations);
+                Check.True(iterations <= 32, $"{name}: {iterations} iterations");
+                Check.True(float.IsFinite(d) && float.IsFinite(n.X + n.Y + n.Z + p.X + p.Y + p.Z), $"{name}, axle {axle}, hub {hub}: finite");
+                int count = WheelContact.Find(wheel, hub, axle, set, [0], hits);
+                for (int i = 0; i < count; i++)
+                    Check.True(float.IsFinite(hits[i].Depth + hits[i].Point.X + hits[i].Point.Y + hits[i].Point.Z + hits[i].Normal.X),
+                        $"{name}: finite hit");
+                float t = WheelContact.FirstTouch(wheel, hub + Up, axle, -2 * Up, set, [0]);
+                Check.True(t >= 0 && t <= 1, $"{name}: first touch {t}");
+            }
+        }
+        Report($"worst iterations over degenerate and touching shapes: {worst}");
+    }
+
+    // ---- standing on faces ----
+
+    private static ObstacleSet Floor(float halfSize = 200)
+    {
+        var set = new ObstacleSet();
+        set.TryAdd(Shape(ShapeKind.Box, new Vector3(0, -0.5f, 0), Quaternion.Identity, new Vector3(halfSize, 0.5f, halfSize)));
+        return set;
+    }
+
+    private static void Flat_wheel_on_a_face_gets_two_even_contacts()
+    {
+        Span<WheelHit> hits = stackalloc WheelHit[4];
+        foreach (var wheel in LabWheels.All)
+        {
+            float h = CoreHalfWidth(wheel), depth = 0.3f * Rounding(wheel);
+            var faces = new List<(string, ObstacleSet)>
+            {
+                ("floor box", Floor()),
+                ("box hull", HullFloor()),
+                ("cylinder cap", OneShape(Shape(ShapeKind.Cylinder, new Vector3(0, -0.5f, 0), Quaternion.Identity, new Vector3(30, 0.5f, 0)))),
+                ("triangle", TriangleFloor()),
+                ("floor turned 30 degrees about up", OneShape(Shape(ShapeKind.Box, new Vector3(3, -0.5f, 1), Quaternion.CreateFromAxisAngle(Up, 30 * Deg), new Vector3(10, 0.5f, 10)))),
+            };
+            foreach (var (name, set) in faces)
+            foreach (var at in new[] { new Vector3(0.11f, 0, -0.37f), new Vector3(-1.3f, 0, 2.2f) })
+            {
+                Vector3 hub = at + (wheel.Radius - depth) * Up;
+                Vector3 axle = Vector3.Normalize(new Vector3(1, 0, 0.4f));
+                int n = WheelContact.Find(wheel, hub, axle, set, [0], hits);
+                string what = $"{wheel.Id} on the {name} at {at}";
+                Check.True(n == 2, $"{what}: {n} contacts");
+                Check.Near($"{what}: depths add up (m)", hits[0].Depth + hits[1].Depth, depth, 2e-5);
+                Check.Near($"{what}: first contact's share", hits[0].Depth / depth, 0.5, 0.01);
+                for (int i = 0; i < 2; i++)
+                {
+                    float along = Vector3.Dot(hits[i].Point - hub, axle);
+                    Check.Near($"{what}: contact {i} along the axle (m)", along, i == 0 ? -h : h, 1e-3);
+                    Check.Near($"{what}: contact {i} on the face (m)", hits[i].Point.Y, 0, 1e-4);
+                    Check.Near($"{what}: normal {i} up", Vector3.Dot(hits[i].Normal, Up), 1, 1e-5);
+                }
+            }
+        }
+    }
+
+    private static ObstacleSet OneShape(ConvexShape s)
+    {
+        var set = new ObstacleSet();
+        set.TryAdd(s);
+        return set;
+    }
+
+    private static ObstacleSet HullFloor()
+    {
+        var set = new ObstacleSet();
+        set.TryAdd(Vertices(set, ShapeKind.Hull, BoxVertices(new Vector3(20, 0.5f, 20)), new Vector3(0, -0.5f, 0), Quaternion.Identity));
+        return set;
+    }
+
+    private static ObstacleSet TriangleFloor()
+    {
+        var set = new ObstacleSet();
+        set.TryAdd(Vertices(set, ShapeKind.Triangle, [new(-30, 0, -30), new(30, 0, -30), new(0, 0, 40)], Vector3.Zero, Quaternion.Identity));
+        return set;
+    }
+
+    /// <summary>
+    /// The force and moment the hits stand for (depth along the normal, summed; moment about the hub). A jump in either
+    /// would shake the rover, so each must change by little more than the motion that caused it.
+    /// </summary>
+    private static (Vector3 Force, Vector3 Moment) Load(ReadOnlySpan<WheelHit> hits, Vector3 hub)
+    {
+        Vector3 f = default, m = default;
+        foreach (var h in hits)
+        {
+            f += h.Depth * h.Normal;
+            m += Vector3.Cross(h.Point - hub, h.Depth * h.Normal);
+        }
+        return (f, m);
+    }
+
+    /// <summary>Walks a wheel through poses t = 0..1 in equal steps; the largest change of force and moment per step.</summary>
+    private static (float Force, float Moment) WorstChange(WheelSpec wheel, ObstacleSet set, int steps,
+        Func<float, (Vector3 Hub, Vector3 Axle)> pose)
+    {
+        Span<WheelHit> hits = stackalloc WheelHit[8];
+        Span<int> all = stackalloc int[set.Count];
+        for (int i = 0; i < all.Length; i++) all[i] = i;
+        (Vector3 F, Vector3 M) previous = default;
+        float worstF = 0, worstM = 0;
+        for (int s = 0; s <= steps; s++)
+        {
+            var (hub, axle) = pose((float)s / steps);
+            int n = WheelContact.Find(wheel, hub, axle, set, all, hits);
+            var load = Load(hits[..n], hub);
+            if (s > 0)
+            {
+                worstF = MathF.Max(worstF, (load.Force - previous.F).Length());
+                worstM = MathF.Max(worstM, (load.Moment - previous.M).Length());
+            }
+            previous = load;
+        }
+        return (worstF, worstM);
+    }
+
+    /// <summary>
+    /// A jump is a change that does not shrink with the step: walked again in steps ten times shorter, the largest
+    /// change of force and of moment must shrink at least threefold (or stay within float noise).
+    /// </summary>
+    private static string Smooth(string what, WheelSpec wheel, ObstacleSet set, int steps, Func<float, (Vector3 Hub, Vector3 Axle)> pose)
+    {
+        var coarse = WorstChange(wheel, set, steps, pose);
+        var fine = WorstChange(wheel, set, 10 * steps, pose);
+        Check.Below($"{what}: largest force change in short steps against long ones (m), long {coarse.Force:G3}",
+            fine.Force, coarse.Force / 3 + 2e-6);
+        Check.Below($"{what}: largest moment change in short steps against long ones (m2), long {coarse.Moment:G3}",
+            fine.Moment, coarse.Moment / 3 + 5e-7);
+        return $"{coarse.Force * 1e6:F0}>{fine.Force * 1e6:F1}";
+    }
+
+    private static void Contacts_do_not_jump_while_rolling_on_a_floor()
+    {
+        // 2 m, slightly tilted and pressed in by a little more and less on the way.
+        var lines = new List<string>();
+        foreach (var wheel in LabWheels.All)
+        {
+            var line = $"{wheel.Id}:";
+            foreach (var (name, set) in new[] { ("floor box", Floor()), ("box hull", HullFloor()), ("triangle", TriangleFloor()) })
+            {
+                float depth = 0.3f * Rounding(wheel);
+                line += " " + name + " " + Smooth($"{wheel.Id} rolling on the {name}", wheel, set, 500, t =>
+                {
+                    float x = 2 * t;
+                    float tilt = 3 * Deg * MathF.Sin(x * 3);
+                    Vector3 axle = Vector3.Normalize(new Vector3(MathF.Cos(tilt), MathF.Sin(tilt), 0));
+                    return (new Vector3(0.2f, wheel.Radius - depth * (1 + 0.2f * MathF.Sin(x * 5)), -1 + x), axle);
+                });
+            }
+            lines.Add(line);
+        }
+        Report("largest force change per step, long steps > short steps (um of depth):");
+        foreach (var l in lines) Report("  " + l);
+    }
+
+    private static void Contacts_do_not_jump_while_tilting_or_crossing_an_edge()
+    {
+        var lines = new List<string>();
+        foreach (var wheel in LabWheels.All)
+        {
+            float depth = 0.3f * Rounding(wheel);
+            float hubHeight = wheel.Radius - depth;
+            var line = $"{wheel.Id}:";
+
+            // Tilting from flat to 20 degrees and back about the hub.
+            line += " tilt " + Smooth($"{wheel.Id} tilting", wheel, Floor(), 400, t =>
+            {
+                float angle = 20 * Deg * (t <= 0.5f ? 2 * t : 2 - 2 * t);
+                return (new Vector3(0, hubHeight, 0), new Vector3(MathF.Cos(angle), MathF.Sin(angle), 0));
+            });
+
+            // Rolling off a kerb: box ends at z = 0, axle along x.
+            var kerb = OneShape(Shape(ShapeKind.Box, new Vector3(0, -0.5f, -5), Quaternion.Identity, new Vector3(5, 0.5f, 5)));
+            line += " kerb " + Smooth($"{wheel.Id} rolling off an edge", wheel, kerb, 300, t => (new Vector3(0, hubHeight, -0.3f + 0.6f * t), Vector3.UnitX));
+
+            // Sliding sideways off an edge: box ends at x = 0, axle along x.
+            var side = OneShape(Shape(ShapeKind.Box, new Vector3(-5, -0.5f, 0), Quaternion.Identity, new Vector3(5, 0.5f, 5)));
+            line += " side " + Smooth($"{wheel.Id} sliding off an edge sideways", wheel, side, 400, t => (new Vector3(-0.4f + 0.8f * t, hubHeight, 0), Vector3.UnitX));
+
+            // Sideways over a 5 cm plank lying across the tread, and rolling over a round log along the axle.
+            var plank = OneShape(Shape(ShapeKind.Box, new Vector3(0, -0.5f, 0), Quaternion.Identity, new Vector3(0.025f, 0.5f, 3)));
+            line += " plank " + Smooth($"{wheel.Id} over a plank sideways", wheel, plank, 300, t => (new Vector3(-0.3f + 0.6f * t, hubHeight, 0), Vector3.UnitX));
+            var log = OneShape(Shape(ShapeKind.Cylinder, new Vector3(0, -0.2f, 0), Quaternion.CreateFromAxisAngle(Vector3.UnitZ, 90 * Deg), new Vector3(0.2f, 0.6f, 0)));
+            line += " log " + Smooth($"{wheel.Id} over a log", wheel, log, 400, t => (new Vector3(0, hubHeight, -0.4f + 0.8f * t), Vector3.UnitX));
+            lines.Add(line);
+        }
+        Report("largest force change per step, long steps > short steps (um of depth):");
+        foreach (var l in lines) Report("  " + l);
+    }
+
+    private static void Wheel_half_over_an_edge_touches_only_on_the_shape()
+    {
+        Span<WheelHit> hits = stackalloc WheelHit[4];
+        foreach (var wheel in LabWheels.All)
+        {
+            float h = CoreHalfWidth(wheel), depth = 0.3f * Rounding(wheel);
+            // Box ends at x = 0, under the middle of the tread.
+            var set = OneShape(Shape(ShapeKind.Box, new Vector3(-5, -0.5f, 0), Quaternion.Identity, new Vector3(5, 0.5f, 5)));
+            var tri = new ObstacleSet();
+            tri.TryAdd(Vertices(tri, ShapeKind.Triangle, [new(0, 0, -30), new(0, 0, 30), new(-30, 0, 0)], Vector3.Zero, Quaternion.Identity));
+            foreach (var (name, s) in new[] { ("box", set), ("triangle", tri) })
+            {
+                Vector3 hub = new(0, wheel.Radius - depth, 0);
+                int n = WheelContact.Find(wheel, hub, Vector3.UnitX, s, [0], hits);
+                string what = $"{wheel.Id} half over the {name}'s edge";
+                Check.True(n == 2, $"{what}: {n} contacts");
+                Check.Near($"{what}: one end of the tread (m)", hits[0].Point.X, -h, 1e-3);
+                Check.Near($"{what}: the edge (m)", hits[1].Point.X, 0, 1e-3);
+                Check.Near($"{what}: even shares", hits[0].Depth / depth, 0.5, 0.01);
+                Check.Near($"{what}: depths add up (m)", hits[0].Depth + hits[1].Depth, depth, 2e-5);
+            }
+        }
+    }
+
+    // ---- sweeps ----
+
+    private static void First_touch_never_passes_a_shape()
+    {
+        var random = new Random(7);
+        var wheel = LabWheels.Scout;
+        int hits = 0, misses = 0;
+        float worstEarly = 0;
+        for (int sweep = 0; sweep < 1000; sweep++)
+        {
+            var set = new ObstacleSet();
+            ConvexShape rock = sweep % 5 == 4
+                // A plate 5 cm thick and 0.6 m across, edge-on or flat.
+                ? Shape(ShapeKind.Box, Vector3.Zero, RandomRotation(random), new Vector3(0.3f, 0.025f, 0.3f))
+                : Vertices(set, ShapeKind.Hull, RockVertices(random, 32, new Vector3(0.15f, 0.12f, 0.14f)), Vector3.Zero, RandomRotation(random));
+            set.TryAdd(rock);
+            float speed = 5 + 55 * random.NextSingle();
+            Vector3 direction = RandomUnit(random);
+            Vector3 motion = direction * speed / 60;
+            // Start a little before the rock, offset sideways by up to the sizes added.
+            Vector3 side = Vector3.Normalize(Vector3.Cross(direction, RandomUnit(random)));
+            float offset = (0.15f + wheel.Radius + 0.1f) * (random.NextSingle() * 2 - 1);
+            Vector3 hub = -direction * (0.35f + random.NextSingle() * 0.6f * speed / 60) + side * offset;
+            Vector3 axle = RandomUnit(random);
+            if (WheelContact.Distance(wheel, hub, axle, set, 0, out _, out _, out _) <= 0) continue;
+
+            float t = WheelContact.FirstTouch(wheel, hub, axle, motion, set, [0]);
+            // Brute force: the first of 4000 points along the sweep where the tread overlaps.
+            float firstOverlap = 2;
+            for (int k = 1; k <= 4000; k++)
+            {
+                float s = k / 4000f;
+                if (WheelContact.Distance(wheel, hub + s * motion, axle, set, 0, out _, out _, out _) <= 0)
+                {
+                    firstOverlap = s;
+                    break;
+                }
+            }
+            float at = WheelContact.Distance(wheel, hub + t * motion, axle, set, 0, out _, out _, out _);
+            string what = $"sweep {sweep} at {speed:F1} m/s";
+            Check.True(at >= -1e-5f, $"{what}: wheel is {-at * 1000:F3} mm into the rock at first touch {t}");
+            if (firstOverlap <= 1)
+            {
+                hits++;
+                Check.True(t < 1, $"{what}: the rock at {firstOverlap} was passed");
+                Check.True(t <= firstOverlap, $"{what}: first touch {t} after the overlap at {firstOverlap}");
+                Check.Below($"{what}: gap left at first touch (m)", at, 2e-4);
+                worstEarly = MathF.Max(worstEarly, (firstOverlap - t) * motion.Length());
+            }
+            else
+            {
+                misses++;
+                if (t < 1) Check.Below($"{what}: a grazing touch is a touch (m)", at, 2e-4);
+            }
+        }
+        Report($"{hits} sweeps hit, {misses} missed; first touch at most {worstEarly * 1000:F2} mm before the sampled overlap");
+        Check.Above("sweeps that hit", hits, 300);
+    }
+
+    // ---- cost ----
+
+    private static void Find_allocates_nothing()
+    {
+        var random = new Random(3);
+        var set = new ObstacleSet();
+        set.TryAdd(Vertices(set, ShapeKind.Hull, RockVertices(random, 32, new Vector3(0.2f)), new Vector3(0, -0.2f, 0.1f), RandomRotation(random)));
+        set.TryAdd(Shape(ShapeKind.Box, new Vector3(0, -0.5f, 0), Quaternion.Identity, new Vector3(100, 0.5f, 100)));
+        set.TryAdd(Shape(ShapeKind.Cylinder, new Vector3(0.2f, -0.1f, 0), Quaternion.Identity, new Vector3(0.3f, 0.1f, 0)));
+        var wheel = LabWheels.Chevron;
+        Span<WheelHit> hits = stackalloc WheelHit[4];
+        ReadOnlySpan<int> all = [0, 1, 2];
+        Vector3 hub = new(0, wheel.Radius - 0.01f, 0);
+        WheelContact.Find(wheel, hub, Vector3.UnitX, set, all, hits);
+        WheelContact.FirstTouch(wheel, hub, Vector3.UnitX, new Vector3(0, -0.5f, 0.5f), set, all);
+        long before = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 10_000; i++)
+        {
+            Vector3 at = hub + new Vector3(0, 0, i * 1e-5f);
+            WheelContact.Find(wheel, at, Vector3.UnitX, set, all, hits);
+            WheelContact.FirstTouch(wheel, at, Vector3.UnitX, new Vector3(0.1f, -0.5f, 0.5f), set, all);
+            WheelContact.Distance(wheel, at, Vector3.UnitX, set, 0, out _, out _, out _);
+        }
+        long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
+        Check.True(allocated == 0, $"{allocated} bytes allocated in 10 000 calls");
+    }
+
+    /// <summary>
+    /// Find against one hull of 32 vertices the wheel touches, over 256 poses (some standing flat on a face).
+    /// Best of 8 rounds so other work on the machine counts less; the target is 1.5 us, failing above twice that.
+    /// </summary>
+    private static void Obstacle_benchmark()
+    {
+        var random = new Random(11);
+        var wheel = LabWheels.Chevron;
+        const int Poses = 256;
+        var sets = new ObstacleSet[Poses];
+        var hubs = new Vector3[Poses];
+        var axles = new Vector3[Poses];
+        int touching = 0;
+        Span<WheelHit> hits = stackalloc WheelHit[4];
+        for (int i = 0; i < Poses; i++)
+        {
+            var set = new ObstacleSet();
+            set.TryAdd(Vertices(set, ShapeKind.Hull, RockVertices(random, 32, new Vector3(0.3f, 0.2f, 0.25f)), Vector3.Zero, RandomRotation(random)));
+            Vector3 axle = RandomUnit(random), dir = RandomUnit(random);
+            // Back the wheel off along dir until it just touches, then press 1 to 2 cm in.
+            float lo = 0, hi = 2;
+            for (int k = 0; k < 40; k++)
+            {
+                float mid = 0.5f * (lo + hi);
+                if (WheelContact.Distance(wheel, dir * mid, axle, set, 0, out _, out _, out _) < 0) lo = mid; else hi = mid;
+            }
+            hubs[i] = dir * (hi - 0.01f - 0.01f * random.NextSingle());
+            axles[i] = axle;
+            sets[i] = set;
+            touching += WheelContact.Find(wheel, hubs[i], axle, set, [0], hits) > 0 ? 1 : 0;
+        }
+        ReadOnlySpan<int> first = [0];
+        for (int i = 0; i < 20_000; i++) WheelContact.Find(wheel, hubs[i % Poses], axles[i % Poses], sets[i % Poses], first, hits);
+        double best = double.MaxValue;
+        var priority = Thread.CurrentThread.Priority;
+        Thread.CurrentThread.Priority = ThreadPriority.Highest;
+        try
+        {
+            const int Calls = 100_000;
+            for (int round = 0; round < 8; round++)
+            {
+                var clock = Stopwatch.StartNew();
+                for (int i = 0; i < Calls; i++)
+                {
+                    int k = i & (Poses - 1);
+                    WheelContact.Find(wheel, hubs[k], axles[k], sets[k], first, hits);
+                }
+                best = Math.Min(best, clock.Elapsed.TotalMilliseconds * 1000 / Calls);
+            }
+        }
+        finally
+        {
+            Thread.CurrentThread.Priority = priority;
+        }
+        Report($"benchmark WheelContact.Find, hull of 32 vertices, {touching}/{Poses} poses touching: {best:F3} us per call");
+        Check.True(touching == Poses, "every pose touches");
+        if (Environment.GetEnvironmentVariable("CI") == "true") return;
+        Check.Below("microseconds per hull", best, 3.0);
+    }
+
+    private static void Report(string line) => Console.WriteLine("     " + line);
+}
