@@ -365,6 +365,13 @@ least a tenth of a substep) and the rest of the step follows in further pieces, 
 up to `dt`: the game moves the body through the whole step whatever the solver does, so time can never be dropped.
 `StepReport.Substeps` counts the pieces.
 
+**Cost as built** (benchmark row of Checks, AlexPC while other work ran, best of 6 rounds): 48 to 80 microseconds per step,
+55 with the faster tread evaluation in progress. The tread is about 70 % of it (about 19 calls per step at 1.6 to 2.6
+microseconds), the rock search about 10 microseconds, everything else about 15. Evaluating the tread once per two
+substeps and carrying its force across by its stiffness halves the cost, but was dropped: soil springs back along a far
+steeper line than it gives way, so a braked rover crept 50 mm a minute on a 15 degree slope and a rocker-bogie with one
+wheel raised never came to rest.
+
 **Handing over:** `body velocity := y' - (what the game adds in its step)`. The pose is left to the game. The difference in
 position from averaging is below `a dt^2 / 2`, 1.4 mm at 1 g.
 
