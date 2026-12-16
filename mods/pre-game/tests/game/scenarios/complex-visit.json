@@ -1,0 +1,80 @@
+{
+  "name": "complex-visit",
+  "description": "One visiting kitten at every place of the launch complex (docs/complex/integration.md, \"Collision\", and the window's Visit list): the first visit takes a free kitten of the roster out on EVA, every later one moves the same kitten; it stands upright on each floor (centre of mass 0.40 m over it, never under it), is controlled, and the roster has exactly one kitten more on EVA. Then the window with its Visit list. Run with the game just started (no kitten out at the site).",
+  "steps": [
+    {"call": "bridge.rescan"},
+    {"call": "time.set", "params": {"speed": 1}},
+    {"call": "complex.physics", "save": "physics"},
+    {"expect": {"path": "physics.installed", "equals": true}},
+    {"expect": {"path": "physics.missing", "equals": 0}},
+
+    {"call": "complex.visit", "params": {"place": "plaza"}, "save": "first"},
+    {"log": "${first.result}"},
+    {"sleep": 4},
+    {"call": "complex.where", "save": "plaza"},
+    {"log": "plaza: ${plaza.id} at ${plaza.pos}, feet ${plaza.feet}, ${plaza.situation}, ${plaza.mode}, up ${plaza.axesUp}"},
+    {"expect": {"path": "plaza.kitten", "equals": true}},
+    {"expect": {"path": "plaza.feet", "min": -0.05, "max": 0.1}},
+    {"expect": {"path": "plaza.axesUp.2", "max": -0.98}},
+    {"expect": {"path": "plaza.mode", "equals": "Grounded"}},
+
+    {"call": "complex.visit", "params": {"place": "reception"}, "save": "v1"},
+    {"sleep": 4},
+    {"call": "complex.where", "save": "reception"},
+    {"log": "reception: ${reception.pos}, feet ${reception.feet}, ${reception.mode}"},
+    {"expect": {"path": "reception.id", "equals": "${plaza.id}"}},
+    {"expect": {"path": "reception.feet", "min": 0.55, "max": 0.7}},
+
+    {"call": "complex.visit", "params": {"place": "mission-control"}, "save": "v2"},
+    {"sleep": 6},
+    {"call": "complex.where", "save": "mc"},
+    {"log": "mission control: ${mc.pos}, feet ${mc.feet}, ${mc.mode}"},
+    {"expect": {"path": "mc.id", "equals": "${plaza.id}"}},
+    {"expect": {"path": "mc.feet", "min": 14.55, "max": 14.7}},
+    {"expect": {"path": "mc.axesUp.2", "max": -0.98}},
+    {"shot": "visit-mission-control"},
+
+    {"call": "complex.visit", "params": {"place": "vab-gallery"}, "save": "v3"},
+    {"sleep": 4},
+    {"call": "complex.where", "save": "gallery"},
+    {"log": "VAB gallery: ${gallery.pos}, feet ${gallery.feet}, ${gallery.mode}"},
+    {"expect": {"path": "gallery.feet", "min": 7.95, "max": 8.1}},
+
+    {"call": "complex.visit", "params": {"place": "vab-floor"}, "save": "v4"},
+    {"sleep": 4},
+    {"call": "complex.where", "save": "vab"},
+    {"log": "VAB floor: ${vab.pos}, feet ${vab.feet}"},
+    {"expect": {"path": "vab.feet", "min": 0.55, "max": 0.7}},
+
+    {"call": "complex.visit", "params": {"place": "science"}, "save": "v5"},
+    {"sleep": 4},
+    {"call": "complex.where", "save": "science"},
+    {"log": "Science Center: ${science.pos}, feet ${science.feet}"},
+    {"expect": {"path": "science.feet", "min": 0.55, "max": 0.7}},
+
+    {"call": "complex.visit", "params": {"place": "astronaut-hall"}, "save": "v6"},
+    {"sleep": 4},
+    {"call": "complex.where", "save": "hall"},
+    {"log": "Astronaut Hall: ${hall.pos}, feet ${hall.feet}"},
+    {"expect": {"path": "hall.feet", "min": 0.55, "max": 0.7}},
+
+    {"call": "complex.visit", "params": {"place": "pad"}, "save": "v7"},
+    {"sleep": 4},
+    {"call": "complex.where", "save": "pad"},
+    {"log": "LC-1 deck: ${pad.pos}, feet ${pad.feet}"},
+    {"expect": {"path": "pad.feet", "min": 7.95, "max": 8.1}},
+
+    {"call": "complex.visit", "params": {"place": "dish"}, "save": "v8"},
+    {"sleep": 4},
+    {"call": "complex.where", "save": "dish"},
+    {"log": "ground station: ${dish.pos}, feet ${dish.feet}; EVA kittens ${dish.evaKittens}"},
+    {"expect": {"path": "dish.feet", "min": -0.2, "max": 0.1}},
+    {"expect": {"path": "dish.id", "equals": "${plaza.id}"}},
+    {"expect": {"path": "dish.evaKittens.1", "exists": false}},
+
+    {"call": "complex.window", "params": {"open": true}},
+    {"sleep": 1},
+    {"shot": "window-visit", "ui": true},
+    {"call": "complex.window", "params": {"open": false}}
+  ]
+}

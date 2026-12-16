@@ -1,0 +1,165 @@
+{
+ "name": "signal",
+ "description": "D13: an uncrewed Surveyor on the Moon's far side (latitude 0, longitude 130, beyond the limb, in daylight) has attitude control only from the game (signal lost); the HUD and rover.state say NoSignal and the HUD keeps its size. Picture hud-no-signal. Debug views off.",
+ "steps": [
+  {
+   "call": "editor.exit",
+   "optional": true
+  },
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "log": "An uncrewed Surveyor on the Moon's far side: the game gives it attitude control only, the HUD says no signal"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Surveyor",
+    "id": "Lu_Signal",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "Lu_Signal",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 130
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Lu_Signal",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 130,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "Lu_Signal"
+   }
+  },
+  {
+   "call": "ui.set",
+   "params": {
+    "visible": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 90
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Lu_Signal",
+    "drive": true
+   },
+   "save": "sg"
+  },
+  {
+   "log": "authority ${sg.rovers.0.authority}, signal ${sg.rovers.0.signal}, controllable ${sg.rovers.0.controllable}, blocked ${sg.rovers.0.blocked}, takes keys ${sg.rovers.0.takesKeys}, HUD ${sg.rovers.0.drive.hudReason} ${sg.rovers.0.drive.hudSize}"
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "Lu_Signal",
+    "frame": "Surface",
+    "azimuth": 200,
+    "elevation": 15,
+    "distance": 8
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 20
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "hud-no-signal",
+   "ui": true
+  },
+  {
+   "expect": {
+    "path": "sg.rovers.0.authority",
+    "equals": "AttitudeOnly"
+   }
+  },
+  {
+   "expect": {
+    "path": "sg.rovers.0.blocked",
+    "equals": "NoSignal"
+   }
+  },
+  {
+   "expect": {
+    "path": "sg.rovers.0.drive.hudReason",
+    "equals": "NoSignal"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "Lu_Signal"
+   },
+   "optional": true
+  }
+ ]
+}

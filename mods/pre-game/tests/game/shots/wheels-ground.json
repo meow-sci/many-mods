@@ -1,0 +1,284 @@
+{
+  "name": "wheels-ground",
+  "description": "Rovers standing on their own wheels on the Moon at latitude 0, longitude 26.15 (low sun at the time of writing): the Surveyor and Dune stand-ins, after 20 s braked, from low and close, to see that every wheel stands on the visible ground (at most 3 cm off beyond the sinkage rover.state reports).",
+  "defaults": {
+    "warmFrames": 60
+  },
+  "stopOnError": false,
+  "shots": [
+    {
+      "name": "start",
+      "picture": false,
+      "calls": [
+        {
+          "call": "bridge.rescan"
+        },
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "vehicle.protect",
+          "params": {
+            "enabled": true,
+            "clear": true
+          }
+        },
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "wheels-chassis-m-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-m",
+            "id": "WheelsTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "bridge.wait",
+          "params": {
+            "frames": 10
+          }
+        },
+        {
+          "call": "vehicle.land",
+          "params": {
+            "id": "WheelsTest",
+            "body": "Luna",
+            "latitude": 0,
+            "longitude": 26.15
+          }
+        },
+        {
+          "call": "bridge.wait",
+          "params": {
+            "frames": 10
+          }
+        },
+        {
+          "call": "rover.place",
+          "params": {
+            "id": "WheelsTest",
+            "body": "Luna",
+            "latitude": 0,
+            "longitude": 26.15,
+            "heading": 90
+          }
+        },
+        {
+          "call": "rover.course",
+          "params": {
+            "id": "WheelsTest",
+            "name": "stand",
+            "sample": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "wheels-chassis-m-low-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "WheelsTest",
+            "frame": "Surface",
+            "azimuth": 90,
+            "elevation": -3,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "wheels-chassis-m-low-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "WheelsTest",
+            "frame": "Surface",
+            "azimuth": 10,
+            "elevation": -4,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "wheels-chassis-m-close-wheel",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "WheelsTest",
+            "frame": "Surface",
+            "azimuth": 60,
+            "elevation": -2,
+            "distance": 1.7999999999999998
+          }
+        }
+      ]
+    },
+    {
+      "name": "wheels-chassis-m-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "WheelsTest",
+            "frame": "Surface",
+            "azimuth": 200,
+            "elevation": -8,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "wheels-chassis-m-state",
+      "picture": false,
+      "calls": [
+        {
+          "call": "rover.state"
+        }
+      ]
+    },
+    {
+      "name": "wheels-chassis-dune-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-dune",
+            "id": "WheelsTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "bridge.wait",
+          "params": {
+            "frames": 10
+          }
+        },
+        {
+          "call": "vehicle.land",
+          "params": {
+            "id": "WheelsTest",
+            "body": "Luna",
+            "latitude": 0,
+            "longitude": 26.15
+          }
+        },
+        {
+          "call": "bridge.wait",
+          "params": {
+            "frames": 10
+          }
+        },
+        {
+          "call": "rover.place",
+          "params": {
+            "id": "WheelsTest",
+            "body": "Luna",
+            "latitude": 0,
+            "longitude": 26.15,
+            "heading": 90
+          }
+        },
+        {
+          "call": "rover.course",
+          "params": {
+            "id": "WheelsTest",
+            "name": "stand",
+            "sample": 5
+          }
+        }
+      ]
+    },
+    {
+      "name": "wheels-chassis-dune-low-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "WheelsTest",
+            "frame": "Surface",
+            "azimuth": 90,
+            "elevation": -3,
+            "distance": 4.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "wheels-chassis-dune-low-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "WheelsTest",
+            "frame": "Surface",
+            "azimuth": 10,
+            "elevation": -4,
+            "distance": 4.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "wheels-chassis-dune-close-wheel",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "WheelsTest",
+            "frame": "Surface",
+            "azimuth": 60,
+            "elevation": -2,
+            "distance": 2.52
+          }
+        }
+      ]
+    },
+    {
+      "name": "wheels-chassis-dune-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "WheelsTest",
+            "frame": "Surface",
+            "azimuth": 200,
+            "elevation": -8,
+            "distance": 4.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "wheels-chassis-dune-state",
+      "picture": false,
+      "calls": [
+        {
+          "call": "rover.state"
+        }
+      ]
+    }
+  ]
+}

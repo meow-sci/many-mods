@@ -1,0 +1,23 @@
+{
+  "about": "A ridge 0.3 m high, 8 degrees up and 12 down, taken at up to 15 m/s: fast rovers fly and land, slow ones crawl over.",
+  "terrain": {
+    "kind": "ridge",
+    "angle": 8,
+    "angle2": 12,
+    "height": 0.3
+  },
+  "speed": 15,
+  "runUp": 2,
+  "runUpSeconds": 1,
+  "finish": 4,
+  "finishSeconds": 2,
+  "expect": {
+    "Scout": "pass",
+    "Surveyor": "pass",
+    "Hauler": "pass",
+    "Moon Buggy": "pass",
+    "Dune Runner": "pass",
+    "Tank Crawler": "pass",
+    "Plank": "pass"
+  }
+}

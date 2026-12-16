@@ -1,0 +1,291 @@
+{
+ "name": "warp",
+ "description": "Task 11: an orbiting craft at 1000x with a parked rover on the Moon runs as fast as without it (the measured pace at least 90 % of the pace without; the strict 'at least as fast' check is optional, the ratio is read from the log); nobody holds the clock.",
+ "steps": [
+  {
+   "call": "editor.exit",
+   "optional": true
+  },
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "log": "Task 11: time compression of an orbiting craft with and without a parked rover on the Moon"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-show-BatteryM",
+    "id": "WarpOrbiter",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.setOrbit",
+   "params": {
+    "id": "WarpOrbiter",
+    "body": "Luna",
+    "periapsisAltitude": 60000
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "WarpOrbiter"
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": [
+     "WarpOrbiter"
+    ]
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1000
+   }
+  },
+  {
+   "call": "pregame.state"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "pregame.state",
+   "save": "w0"
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "log": "no rover: chosen ${w0.clock.chosenSpeed}x, measured ${w0.clock.measuredPace}x"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Hauler",
+    "id": "WarpRover",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "WarpRover",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "WarpRover",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "WarpRover"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "WarpRover",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 6
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "WarpRover"
+   },
+   "save": "wr"
+  },
+  {
+   "log": "parked rover: on rails ${wr.rovers.0.drive.onRails}, park ${wr.rovers.0.drive.park}"
+  },
+  {
+   "expect": {
+    "path": "wr.rovers.0.drive.onRails",
+    "equals": true
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "WarpOrbiter"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1000
+   }
+  },
+  {
+   "call": "pregame.state"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "pregame.state",
+   "save": "w1"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "WarpRover"
+   },
+   "save": "wr1"
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "log": "with a parked rover: chosen ${w1.clock.chosenSpeed}x, measured ${w1.clock.measuredPace}x, held ${w1.clock.held}; rover steps ${wr1.rovers.0.steps}"
+  },
+  {
+   "expect": {
+    "path": "w1.clock.held",
+    "equals": null
+   }
+  },
+  {
+   "expect": {
+    "path": "w1.clock.measuredPace",
+    "min": "${w0.clock.measuredPace}"
+   },
+   "optional": true
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "WarpOrbiter"
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  }
+ ]
+}

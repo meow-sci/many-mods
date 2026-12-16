@@ -1,0 +1,2853 @@
+{
+  "name": "parts-close",
+  "description": "Every rover part alone (pg-show-*), 250 km over Earth by day, from 1.6 to 5 m: ahead, side and behind; bodies also from above; cores also on the night side, lit only by their nose lamp. Written by tests/game/make-close-shots.py.",
+  "defaults": {
+    "warmFrames": 30
+  },
+  "stopOnError": false,
+  "shots": [
+    {
+      "name": "start",
+      "picture": false,
+      "calls": [
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "vehicle.protect",
+          "params": {
+            "enabled": true,
+            "clear": true
+          }
+        },
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelScout-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-WheelScout",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelScout-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelScout-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelScout-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelChevron-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-WheelChevron",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelChevron-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelChevron-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelChevron-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelFineTread-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-WheelFineTread",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelFineTread-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelFineTread-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelFineTread-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelMesh-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-WheelMesh",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelMesh-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelMesh-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelMesh-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelSpring-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-WheelSpring",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelSpring-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelSpring-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "WheelSpring-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorS-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-MotorS",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorS-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorS-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorS-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorM-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-MotorM",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorM-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorM-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorM-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorL-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-MotorL",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorL-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorL-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorL-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorXL-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-MotorXL",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorXL-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorXL-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "MotorXL-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "CornerL-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-CornerL",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CornerL-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "CornerL-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "CornerL-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "CornerXL-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-CornerXL",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CornerXL-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "CornerXL-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "CornerXL-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieSLeft-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-RockerBogieSLeft",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieSLeft-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 2.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieSLeft-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 2.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieSLeft-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 2.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieSLeft-near-a",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 10,
+            "elevation": -20,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieSLeft-near-b",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 190,
+            "elevation": -20,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieSRight-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-RockerBogieSRight",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieSRight-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 2.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieSRight-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 2.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieSRight-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 2.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieSRight-near-a",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 10,
+            "elevation": -20,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieSRight-near-b",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 190,
+            "elevation": -20,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieMLeft-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-RockerBogieMLeft",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieMLeft-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieMLeft-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieMLeft-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieMLeft-near-a",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 10,
+            "elevation": -20,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieMLeft-near-b",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 190,
+            "elevation": -20,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieMRight-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-RockerBogieMRight",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieMRight-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieMRight-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieMRight-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieMRight-near-a",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 10,
+            "elevation": -20,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "RockerBogieMRight-near-b",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 190,
+            "elevation": -20,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "CoreS-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-CoreS",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CoreS-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "CoreS-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "CoreS-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "CoreS-night-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-CoreS",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 23.5,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CoreS-night-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "CoreM-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-CoreM",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CoreM-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "CoreM-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "CoreM-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "CoreM-night-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-CoreM",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 23.5,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CoreM-night-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "BatteryS-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-BatteryS",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BatteryS-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "BatteryS-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "BatteryS-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "BatteryM-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-BatteryM",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BatteryM-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "BatteryM-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "BatteryM-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "BatteryL-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-BatteryL",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BatteryL-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "BatteryL-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "BatteryL-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisS-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-ChassisS",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisS-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisS-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisS-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisS-above",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -75,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisM-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-ChassisM",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisM-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 3.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisM-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 3.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisM-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 3.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisM-above",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -75,
+            "distance": 3.6
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisL-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-ChassisL",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisL-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisL-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisL-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisL-above",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -75,
+            "distance": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisDune-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-ChassisDune",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisDune-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisDune-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisDune-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChassisDune-above",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -75,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mast-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-show-Mast",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mast-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mast-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mast-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 2.4
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-s-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-s",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-s-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 1.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-s-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 1.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-s-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 1.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-s-other-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 305,
+            "elevation": -25,
+            "distance": 1.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-s-low",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 80,
+            "elevation": 5,
+            "distance": 1.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-m-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-m",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-m-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-m-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-m-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-m-other-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 305,
+            "elevation": -25,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-m-low",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 80,
+            "elevation": 5,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-l-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-l",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-l-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 3.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-l-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 3.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-l-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 3.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-l-other-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 305,
+            "elevation": -25,
+            "distance": 3.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-l-low",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 80,
+            "elevation": 5,
+            "distance": 3.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-dune-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-dune",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-dune-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-dune-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-dune-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-dune-other-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 305,
+            "elevation": -25,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-chassis-dune-low",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 80,
+            "elevation": 5,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-tank-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-tank",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-tank-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 2.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-tank-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 2.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-tank-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 2.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-tank-other-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 305,
+            "elevation": -25,
+            "distance": 2.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-tank-low",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 80,
+            "elevation": 5,
+            "distance": 2.8
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-strut-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-strut",
+            "id": "CloseTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "CloseTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-strut-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-strut-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -25,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-strut-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-strut-other-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 305,
+            "elevation": -25,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "on-strut-low",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "CloseTest",
+            "frame": "Surface",
+            "azimuth": 80,
+            "elevation": 5,
+            "distance": 3.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "end",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        }
+      ]
+    }
+  ]
+}

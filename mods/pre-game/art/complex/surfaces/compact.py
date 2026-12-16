@@ -1,0 +1,128 @@
+"""Brings the launch complex's textures to their download sizes and shares what can be shared (art.md "Texture budget").
+Run it last, after every generator (tiles, atlases, bakes, module art), with Blender (its image loader reads any PNG fast):
+
+    blender --background --factory-startup --python surfaces/compact.py [-- --dry]
+
+* Every map of materials.TABLE is brought down to materials.map_size (box filter by whole factors; normals renormalised).
+* A map with no content (every texel the same, as flat normals, black glow and plain ORM are) is pointed at one 4 px shared
+  file, Complex_Flat_<Map>_<value>.png (Complex_Flat_Normal.png for the flat normal).
+* A map equal to another material's (after sizing), or listed in materials.SHARE, is pointed at that material's file.
+* The pointers go to surfaces/shared.json; the files no longer used are deleted, and assets/PreGameComplex_Materials.xml is
+  written again (one Texture per file, named by every material that uses it).
+"""
+import hashlib
+import json
+import struct
+import sys
+from pathlib import Path
+
+import bpy
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import common as C  # noqa: E402
+from common import materials  # noqa: E402
+
+T = C.TEXTURES
+FLAT_STD = .6 / 255
+
+
+def channels(path):
+    ctype = Path(path).read_bytes()[25]
+    return {0: 1, 2: 3, 4: 2, 6: 4}[ctype]
+
+
+def load(path):
+    """PNG to float H x W x C (row 0 at the top, raw values, no colour management)."""
+    img = bpy.data.images.load(str(path), check_existing=False)
+    img.colorspace_settings.name = 'Non-Color'
+    w, h = img.size
+    px = np.empty(w * h * 4, np.float32)
+    img.pixels.foreach_get(px)
+    bpy.data.images.remove(img)
+    a = px.reshape(h, w, 4)[::-1]
+    c = channels(path)
+    return a[..., :1] if c in (1, 2) else a[..., :c]
+
+
+def shrink(a, size, normal=False):
+    f = a.shape[0] // size
+    if f <= 1:
+        return a
+    h, w, c = a.shape
+    a = a[:h - h % f, :w - w % f].reshape(h // f, f, w // f, f, c).mean((1, 3))
+    if normal:
+        n = a[..., :3] * 2 - 1
+        n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
+        a = np.concatenate([n * .5 + .5, a[..., 3:]], -1)
+    return a
+
+
+def main():
+    dry = '--dry' in sys.argv
+    table, owners, write, keep = {}, {}, {}, set()
+    old_table = materials.shared()
+    before = after = 0
+    for name in materials.TABLE:
+        for which in materials.maps(name):
+            own = materials.tex_name(name, which)
+            path = T / f'{own}.png'
+            if (name, which) in materials.SHARE:
+                table[f'{name}/{which}'] = materials.tex_name(materials.SHARE[name, which], which)
+                continue
+            if not path.exists():
+                if f'{name}/{which}' in old_table and (T / f'{old_table[name + "/" + which]}.png').exists():
+                    table[f'{name}/{which}'] = old_table[f'{name}/{which}']   # shared on an earlier run, not drawn again
+                else:
+                    print('MISSING', path.name)
+                continue
+            a = load(path)
+            before += a.shape[0] * a.shape[1]
+            size = materials.map_size(name, which)
+            a = shrink(a, size, which == 'Normal')
+            q = (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)
+            if float(a.reshape(-1, a.shape[-1]).std(0).max()) < FLAT_STD:
+                v = q.reshape(-1, q.shape[-1])[0]
+                stem = 'Complex_Flat_Normal' if which == 'Normal' else f'Complex_Flat_{which}_' + ''.join(f'{x:02x}' for x in v)
+                if which == 'Normal':
+                    q = np.broadcast_to(np.array([128, 128, 255], np.uint8), (4, 4, 3))
+                else:
+                    q = np.broadcast_to(v, (4, 4, len(v)))
+                table[f'{name}/{which}'] = stem
+                if stem not in write:
+                    write[stem] = q.astype(np.float32) / 255
+                    after += 16
+                continue
+            key = hashlib.md5(q.tobytes() + bytes(str(q.shape), 'ascii')).hexdigest()
+            if key in owners:
+                table[f'{name}/{which}'] = owners[key]
+                continue
+            owners[key] = own
+            keep.add(own)
+            after += a.shape[0] * a.shape[1]
+            if a.shape[0] < load_size(path):
+                write[own] = a
+    for stem, a in write.items():
+        print('WRITE', stem, a.shape[0], 'px')
+        if not dry:
+            C.write_png(T / f'{stem}.png', a)
+    used = keep | set(table.values())
+    for path in sorted(T.glob('Complex_*.png')):
+        stem = path.stem
+        if stem in used or 'Rover' in stem or stem == 'Complex_ProvingHeight':
+            continue
+        print('DELETE', path.name)
+        if not dry:
+            path.unlink()
+    if not dry:
+        materials.SHARED_JSON.write_text(json.dumps(dict(sorted(table.items())), indent=1) + '\n', encoding='utf-8')
+        materials.xml()
+    print(f'COMPACT {len(keep)} own files, {len(table)} maps shared; {before / 1e6:.1f} -> {after / 1e6:.1f} megapixels')
+
+
+def load_size(path):
+    return struct.unpack('>I', Path(path).read_bytes()[16:20])[0]
+
+
+main()

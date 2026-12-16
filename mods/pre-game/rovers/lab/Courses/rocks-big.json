@@ -1,0 +1,34 @@
+{
+  "about": "Boulders of 0.25 to 0.45 m, a third buried, driven into at a crawl: wheels must climb them.",
+  "terrain": {
+    "kind": "flat"
+  },
+  "rocks": {
+    "seed": 11,
+    "count": 14,
+    "radius": [
+      0.25,
+      0.45
+    ],
+    "from": 0.5,
+    "to": 6,
+    "width": 3.5,
+    "sink": 0.3
+  },
+  "speed": 0.5,
+  "runUp": 1,
+  "finish": 7,
+  "expect": {
+    "Scout": "stuck",
+    "Surveyor": "pass",
+    "Hauler": "pass",
+    "Moon Buggy": "pass",
+    "Dune Runner": "pass",
+    "Tank Crawler": "pass",
+    "Plank": "stuck"
+  },
+  "why": {
+    "Scout": "Boulders stand 0.33 to 0.6 m above the ground, 2.5 to 4.6 times its 0.131 m wheel radius; a wheel climbs a face little higher than its radius (a rocker-bogie about twice), so the front wheels butt the first big boulder and spin.",
+    "Plank": "Same wheels as the Scout without even a rocker-bogie to push the front wheels up: the boulders are 2.5 to 4.6 wheel radii high. Its wheels stop against the first big boulder (it stands still from 7 s, 1.4 m in). The lab has no chassis-to-rock contact, so its low panel is never what holds it, nor ever caught on a stone it straddles: in the game it may hang up sooner."
+  }
+}

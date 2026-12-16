@@ -1,0 +1,817 @@
+{
+ "name": "planets",
+ "description": "Task 11: the Surveyor and the Dune Runner drive 50 m on Mars and on Earth with no fallback and no fault. Debug views off.",
+ "steps": [
+  {
+   "call": "editor.exit",
+   "optional": true
+  },
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "log": "Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Surveyor",
+    "id": "Ma_Surveyor",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "Ma_Surveyor",
+    "body": "Mars",
+    "latitude": 18,
+    "longitude": 77
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ma_Surveyor",
+    "body": "Mars",
+    "latitude": 18,
+    "longitude": 77,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "Ma_Surveyor"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_Surveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ma_Surveyor",
+    "body": "Mars",
+    "latitude": 18,
+    "longitude": 77,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_Surveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_Surveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "Ma_SurveyorP"
+  },
+  {
+   "log": "Surveyor on Mars before the drive: tilt ${Ma_SurveyorP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "Ma_SurveyorP.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Ma_Surveyor",
+    "reset": true
+   },
+   "save": "Ma_Surveyor0"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_Surveyor",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 150,
+      "metres": 50
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 240000
+  },
+  {
+   "call": "rover.trace",
+   "save": "Ma_SurveyorT"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Ma_Surveyor"
+   },
+   "save": "Ma_SurveyorS"
+  },
+  {
+   "log": "Surveyor on Mars: ${Ma_SurveyorT.distance} m in ${Ma_SurveyorT.seconds} s, top ${Ma_SurveyorT.maxSpeed} m/s, tilt ${Ma_SurveyorT.maxTilt}, fallbacks ${Ma_SurveyorT.fallbacks}, faults ${Ma_SurveyorS.rovers.0.faults}, control faults ${Ma_SurveyorS.rovers.0.drive.controlFaults}, mass ${Ma_SurveyorS.rovers.0.mass} kg + crew ${Ma_SurveyorS.rovers.0.crewKg}, driven ${Ma_SurveyorS.rovers.0.driven}/${Ma_SurveyorS.rovers.0.wheels}, step ${Ma_SurveyorS.rovers.0.stepMicrosMean} us"
+  },
+  {
+   "expect": {
+    "path": "Ma_SurveyorT.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "Ma_SurveyorT.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "Ma_SurveyorS.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "Ma_SurveyorS.rovers.0.drive.controlFaults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "Ma_SurveyorS.rovers.0.driven",
+    "equals": "${Ma_SurveyorS.rovers.0.wheels}"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "Ma_Surveyor"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Dune Runner",
+    "id": "Ma_DuneRunner",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "Ma_DuneRunner",
+    "body": "Mars",
+    "latitude": 18,
+    "longitude": 77
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ma_DuneRunner",
+    "body": "Mars",
+    "latitude": 18,
+    "longitude": 77,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "Ma_DuneRunner"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_DuneRunner",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ma_DuneRunner",
+    "body": "Mars",
+    "latitude": 18,
+    "longitude": 77,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_DuneRunner",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_DuneRunner",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "Ma_DuneRunnerP"
+  },
+  {
+   "log": "Dune Runner on Mars before the drive: tilt ${Ma_DuneRunnerP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "Ma_DuneRunnerP.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Ma_DuneRunner",
+    "reset": true
+   },
+   "save": "Ma_DuneRunner0"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_DuneRunner",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 150,
+      "metres": 50
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 240000
+  },
+  {
+   "call": "rover.trace",
+   "save": "Ma_DuneRunnerT"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Ma_DuneRunner"
+   },
+   "save": "Ma_DuneRunnerS"
+  },
+  {
+   "log": "Dune Runner on Mars: ${Ma_DuneRunnerT.distance} m in ${Ma_DuneRunnerT.seconds} s, top ${Ma_DuneRunnerT.maxSpeed} m/s, tilt ${Ma_DuneRunnerT.maxTilt}, fallbacks ${Ma_DuneRunnerT.fallbacks}, faults ${Ma_DuneRunnerS.rovers.0.faults}, control faults ${Ma_DuneRunnerS.rovers.0.drive.controlFaults}, mass ${Ma_DuneRunnerS.rovers.0.mass} kg + crew ${Ma_DuneRunnerS.rovers.0.crewKg}, driven ${Ma_DuneRunnerS.rovers.0.driven}/${Ma_DuneRunnerS.rovers.0.wheels}, step ${Ma_DuneRunnerS.rovers.0.stepMicrosMean} us"
+  },
+  {
+   "expect": {
+    "path": "Ma_DuneRunnerT.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "Ma_DuneRunnerT.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "Ma_DuneRunnerS.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "Ma_DuneRunnerS.rovers.0.drive.controlFaults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "Ma_DuneRunnerS.rovers.0.driven",
+    "equals": "${Ma_DuneRunnerS.rovers.0.wheels}"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "Ma_DuneRunner"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Surveyor",
+    "id": "Ea_Surveyor",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "Ea_Surveyor",
+    "body": "Earth",
+    "latitude": 20,
+    "longitude": -100
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ea_Surveyor",
+    "body": "Earth",
+    "latitude": 20,
+    "longitude": -100,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "Ea_Surveyor"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ea_Surveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ea_Surveyor",
+    "body": "Earth",
+    "latitude": 20,
+    "longitude": -100,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ea_Surveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ea_Surveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "Ea_SurveyorP"
+  },
+  {
+   "log": "Surveyor on Earth before the drive: tilt ${Ea_SurveyorP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "Ea_SurveyorP.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Ea_Surveyor",
+    "reset": true
+   },
+   "save": "Ea_Surveyor0"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ea_Surveyor",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 150,
+      "metres": 50
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 240000
+  },
+  {
+   "call": "rover.trace",
+   "save": "Ea_SurveyorT"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Ea_Surveyor"
+   },
+   "save": "Ea_SurveyorS"
+  },
+  {
+   "log": "Surveyor on Earth: ${Ea_SurveyorT.distance} m in ${Ea_SurveyorT.seconds} s, top ${Ea_SurveyorT.maxSpeed} m/s, tilt ${Ea_SurveyorT.maxTilt}, fallbacks ${Ea_SurveyorT.fallbacks}, faults ${Ea_SurveyorS.rovers.0.faults}, control faults ${Ea_SurveyorS.rovers.0.drive.controlFaults}, mass ${Ea_SurveyorS.rovers.0.mass} kg + crew ${Ea_SurveyorS.rovers.0.crewKg}, driven ${Ea_SurveyorS.rovers.0.driven}/${Ea_SurveyorS.rovers.0.wheels}, step ${Ea_SurveyorS.rovers.0.stepMicrosMean} us"
+  },
+  {
+   "expect": {
+    "path": "Ea_SurveyorT.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "Ea_SurveyorT.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "Ea_SurveyorS.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "Ea_SurveyorS.rovers.0.drive.controlFaults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "Ea_SurveyorS.rovers.0.driven",
+    "equals": "${Ea_SurveyorS.rovers.0.wheels}"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "Ea_Surveyor"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Dune Runner",
+    "id": "Ea_DuneRunner",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "Ea_DuneRunner",
+    "body": "Earth",
+    "latitude": 20,
+    "longitude": -100
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ea_DuneRunner",
+    "body": "Earth",
+    "latitude": 20,
+    "longitude": -100,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "Ea_DuneRunner"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ea_DuneRunner",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ea_DuneRunner",
+    "body": "Earth",
+    "latitude": 20,
+    "longitude": -100,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ea_DuneRunner",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ea_DuneRunner",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "Ea_DuneRunnerP"
+  },
+  {
+   "log": "Dune Runner on Earth before the drive: tilt ${Ea_DuneRunnerP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "Ea_DuneRunnerP.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Ea_DuneRunner",
+    "reset": true
+   },
+   "save": "Ea_DuneRunner0"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ea_DuneRunner",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 150,
+      "metres": 50
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 240000
+  },
+  {
+   "call": "rover.trace",
+   "save": "Ea_DuneRunnerT"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Ea_DuneRunner"
+   },
+   "save": "Ea_DuneRunnerS"
+  },
+  {
+   "log": "Dune Runner on Earth: ${Ea_DuneRunnerT.distance} m in ${Ea_DuneRunnerT.seconds} s, top ${Ea_DuneRunnerT.maxSpeed} m/s, tilt ${Ea_DuneRunnerT.maxTilt}, fallbacks ${Ea_DuneRunnerT.fallbacks}, faults ${Ea_DuneRunnerS.rovers.0.faults}, control faults ${Ea_DuneRunnerS.rovers.0.drive.controlFaults}, mass ${Ea_DuneRunnerS.rovers.0.mass} kg + crew ${Ea_DuneRunnerS.rovers.0.crewKg}, driven ${Ea_DuneRunnerS.rovers.0.driven}/${Ea_DuneRunnerS.rovers.0.wheels}, step ${Ea_DuneRunnerS.rovers.0.stepMicrosMean} us"
+  },
+  {
+   "expect": {
+    "path": "Ea_DuneRunnerT.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "Ea_DuneRunnerT.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "Ea_DuneRunnerS.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "Ea_DuneRunnerS.rovers.0.drive.controlFaults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "Ea_DuneRunnerS.rovers.0.driven",
+    "equals": "${Ea_DuneRunnerS.rovers.0.wheels}"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "Ea_DuneRunner"
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,531 @@
+{
+ "module": "dish",
+ "pieces": [
+  {
+   "object": "PreGameComplex_Dish_Tower",
+   "zone": "dish",
+   "pos": [
+    -84.97,
+    -191.13,
+    -0.16
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -84.9716,
+    -191.1301,
+    10.07,
+    13.829
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "DishTower",
+   "triangles": 3248
+  },
+  {
+   "object": "PreGameComplex_Dish_Turret",
+   "zone": "dish",
+   "pos": [
+    -85.0,
+    -192.0,
+    10.8
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -85.0,
+    -192.0788,
+    16.1823,
+    8.9765
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "DishMachinery",
+   "triangles": 2865,
+   "moves": "dish-turret",
+   "pivot": [
+    -85.0,
+    -192.0,
+    10.8
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "object": "PreGameComplex_Dish_Hub",
+   "zone": "dish",
+   "pos": [
+    -85.0,
+    -192.0,
+    21.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -85.0172,
+    -192.0,
+    20.3796,
+    11.3863
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "DishMachinery",
+   "triangles": 1803,
+   "moves": "dish-bowl",
+   "pivot": [
+    -85.0,
+    -192.0,
+    21.25
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "object": "PreGameComplex_Dish_Reflector",
+   "zone": "dish",
+   "pos": [
+    -85.0,
+    -192.0,
+    21.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -84.9979,
+    -192.0,
+    30.7054,
+    27.2791
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "DishReflector",
+   "triangles": 9090,
+   "moves": "dish-bowl",
+   "pivot": [
+    -85.0,
+    -192.0,
+    21.25
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "object": "PreGameComplex_Dish_BackStructure",
+   "zone": "dish",
+   "pos": [
+    -85.0,
+    -192.0,
+    21.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -84.984,
+    -192.0,
+    30.5513,
+    33.2296
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "DishSteel",
+   "triangles": 22258,
+   "moves": "dish-bowl",
+   "pivot": [
+    -85.0,
+    -192.0,
+    21.25
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "object": "PreGameComplex_Dish_FocusCabin",
+   "zone": "dish",
+   "pos": [
+    -85.0,
+    -192.0,
+    21.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -85.0,
+    -197.6582,
+    44.7465,
+    29.4705
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "DishCabin",
+   "triangles": 3719,
+   "moves": "dish-bowl",
+   "pivot": [
+    -85.0,
+    -192.0,
+    21.25
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  {
+   "object": "PreGameComplex_Dish_Apron",
+   "zone": "dish",
+   "pos": [
+    -92.15,
+    -195.35,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -92.15,
+    -195.35,
+    -0.15,
+    23.148
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 268
+  },
+  {
+   "object": "PreGameComplex_Dish_YardPath",
+   "zone": "dish",
+   "pos": [
+    -112.7,
+    -191.0,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -112.7,
+    -191.0,
+    -0.149,
+    17.4904
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Paver",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Dish_Trench",
+   "zone": "dish",
+   "pos": [
+    -98.95,
+    -201.65,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -98.95,
+    -201.65,
+    -0.145,
+    6.0026
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Kerb",
+   "triangles": 144
+  },
+  {
+   "object": "PreGameComplex_Dish_Fence",
+   "zone": "dish",
+   "pos": [
+    -85.6,
+    -192.0,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -85.5966,
+    -192.0,
+    0.55,
+    36.4779
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Dish",
+   "triangles": 2460
+  },
+  {
+   "object": "PreGameComplex_Dish_GateSign",
+   "zone": "dish",
+   "pos": [
+    -121.78,
+    -195.81,
+    0.85
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -121.7783,
+    -195.8052,
+    1.125,
+    1.1441
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Signs",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Dish_Hut",
+   "zone": "dish",
+   "pos": [
+    -107.76,
+    -207.11,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -107.7553,
+    -207.11,
+    1.825,
+    4.2503
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Dish",
+   "triangles": 224
+  },
+  {
+   "object": "PreGameComplex_Dish_Glow",
+   "zone": "dish",
+   "pos": [
+    -107.42,
+    -207.34,
+    1.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -107.415,
+    -207.34,
+    2.475,
+    3.2306
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Props",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Dish_Cabinet",
+   "zone": "dish",
+   "pos": [
+    -92.68,
+    -197.76,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -92.68,
+    -197.76,
+    0.8,
+    1.1361
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Dish",
+   "triangles": 48
+  }
+ ],
+ "props": [],
+ "placements": [
+  {
+   "prop": "Shrub",
+   "zone": "dish",
+   "pos": [
+    -108.6,
+    -203.70000000000002,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 0.7
+  },
+  {
+   "prop": "Shrub",
+   "zone": "dish",
+   "pos": [
+    -107.2,
+    -203.70000000000002,
+    0.0
+   ],
+   "yaw": 40.0,
+   "scale": 0.7999999999999999
+  },
+  {
+   "prop": "Shrub",
+   "zone": "dish",
+   "pos": [
+    -105.7,
+    -203.70000000000002,
+    0.0
+   ],
+   "yaw": 80.0,
+   "scale": 0.7
+  },
+  {
+   "prop": "Bollard",
+   "zone": "dish",
+   "pos": [
+    -121.14210367173396,
+    -188.6179381759593,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bollard",
+   "zone": "dish",
+   "pos": [
+    -121.14210367173396,
+    -195.3820618240407,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  }
+ ],
+ "colliders": [
+  {
+   "object": "PreGameComplex_Dish_Dish_Colliders",
+   "zone": "dish",
+   "pos": [
+    -89.68,
+    -192.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -89.6797,
+    -192.0,
+    5.05,
+    40.834
+   ],
+   "count": 75
+  }
+ ],
+ "lights": [
+  {
+   "kind": "point",
+   "pos": [
+    -85,
+    -192,
+    58.65
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 6,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.1,
+    0.05
+   ],
+   "intensity": 80,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -103.7,
+    -207.0,
+    1.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 8,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.82,
+    0.6
+   ],
+   "intensity": 90,
+   "when": "night"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -109.99999999999999,
+    -208.3,
+    3.75
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 100,
+   "inner": 60,
+   "color": [
+    1,
+    0.85,
+    0.65
+   ],
+   "intensity": 260,
+   "when": "night"
+  }
+ ],
+ "interactables": [
+  {
+   "id": "dish",
+   "shape": "cylinder",
+   "pos": [
+    -85,
+    -192,
+    25.0
+   ],
+   "size": [
+    64.0,
+    64.0,
+    50.0
+   ],
+   "yaw": 0.0
+  }
+ ],
+ "places": [
+  {
+   "id": "dish",
+   "title": "Ground station",
+   "pos": [
+    -128.0,
+    -190.0,
+    0.0
+   ],
+   "yaw": 0.0
+  }
+ ]
+}

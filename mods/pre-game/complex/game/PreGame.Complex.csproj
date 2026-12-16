@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The launch complex system: the KSA adapter around the game-free core in ../core (docs/complex/integration.md).
+       May reference the contracts, the complex core and the game; never another system. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.PreGame.Complex</AssemblyName>
+    <RootNamespace>MeowSci.PreGame.Complex</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <UseHarmony>true</UseHarmony>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <!-- [AgentCommand] for the in-game test harness (AgentCommands.cs); compiled in, nothing shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+  <ItemGroup>
+    <ProjectReference Include="../../contracts/PreGame.Contracts.csproj" />
+    <ProjectReference Include="../core/PreGame.Complex.Core.csproj" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Planet.Core;Planet.Render.Core;Brutal.ShaderC;Brutal.Memory;BepuUtilities;BepuPhysics;Brutal.Glfw" />
+  </ItemGroup>
+  <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
+</Project>

@@ -1,0 +1,205 @@
+{
+  "name": "complex-survey",
+  "description": "The site candidates of the launch complex survey (docs/complex/integration.md, \"Where it stands\"): a Surveyor rover stood at the centre of each candidate's flat disc (pad position plus layout flatten.centre), seen from kitten height to the north and the south and from 1.4 km (from 4 km the clouds hide the ground). best: pad 28.67429, -80.72030; second: 28.74444, -80.70289; third: 28.61674, -80.73362.",
+  "defaults": {
+    "warmFrames": 90
+  },
+  "stopOnError": false,
+  "shots": [
+    {
+      "name": "start",
+      "picture": false,
+      "calls": [
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "best-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-m",
+            "id": "Surveyor",
+            "replace": true,
+            "clearSite": true,
+            "latitude": 28.673436,
+            "longitude": -80.722043
+          }
+        }
+      ]
+    },
+    {
+      "name": "best-ground-north",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 0,
+            "elevation": -4,
+            "distance": 45
+          }
+        }
+      ]
+    },
+    {
+      "name": "best-ground-south",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 180,
+            "elevation": -4,
+            "distance": 45
+          }
+        }
+      ]
+    },
+    {
+      "name": "best-air",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 200,
+            "elevation": -55,
+            "distance": 1400
+          }
+        }
+      ]
+    },
+    {
+      "name": "second-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-m",
+            "id": "Surveyor",
+            "replace": true,
+            "clearSite": true,
+            "latitude": 28.743586,
+            "longitude": -80.704634
+          }
+        }
+      ]
+    },
+    {
+      "name": "second-ground-north",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 0,
+            "elevation": -4,
+            "distance": 45
+          }
+        }
+      ]
+    },
+    {
+      "name": "second-ground-south",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 180,
+            "elevation": -4,
+            "distance": 45
+          }
+        }
+      ]
+    },
+    {
+      "name": "second-air",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 200,
+            "elevation": -55,
+            "distance": 1400
+          }
+        }
+      ]
+    },
+    {
+      "name": "third-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-m",
+            "id": "Surveyor",
+            "replace": true,
+            "clearSite": true,
+            "latitude": 28.615885,
+            "longitude": -80.735361
+          }
+        }
+      ]
+    },
+    {
+      "name": "third-ground-north",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 0,
+            "elevation": -4,
+            "distance": 45
+          }
+        }
+      ]
+    },
+    {
+      "name": "third-ground-south",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 180,
+            "elevation": -4,
+            "distance": 45
+          }
+        }
+      ]
+    },
+    {
+      "name": "third-air",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "frame": "Surface",
+            "azimuth": 200,
+            "elevation": -55,
+            "distance": 1400
+          }
+        }
+      ]
+    }
+  ]
+}

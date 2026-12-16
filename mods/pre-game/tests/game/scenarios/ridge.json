@@ -1,0 +1,238 @@
+{
+ "name": "ridge",
+ "description": "Task 11, Moon: the Dune Runner, set rolling at 25 m/s (motors without power: it coasts) on a ridge's run-up found by rover.findRidge, leaves the crest at 20 m/s or more, flies at least 0.5 s with no wheel touching, and lands or tumbles by physics with no fallback and no fault. Debug views off.",
+ "steps": [
+  {
+   "call": "editor.exit",
+   "optional": true
+  },
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "call": "reflect.set",
+   "params": {
+    "path": "KSA.GameSettings.Current.Simulation.GroundClutterCollisions",
+    "value": false
+   }
+  },
+  {
+   "log": "Task 11: Dune Runner leaves a ridge at 20 m/s or more on the Moon and flies (clutter collisions off)"
+  },
+  {
+   "call": "rover.findRidge",
+   "params": {
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "radius": 3000,
+    "step": 60,
+    "runUp": 80,
+    "minRise": 1,
+    "minDrop": 2
+   },
+   "timeoutMs": 60000,
+   "save": "r"
+  },
+  {
+   "log": "ridge: rise ${r.rise} m, drop ${r.drop} m, heading ${r.heading}, ${r.fromPoint} m from the point"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Dune Runner",
+    "id": "RidgeDune",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "RidgeDune",
+    "body": "Luna",
+    "latitude": "${r.latitude}",
+    "longitude": "${r.longitude}"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "RidgeDune",
+    "body": "Luna",
+    "latitude": "${r.latitude}",
+    "longitude": "${r.longitude}",
+    "heading": "${r.heading}"
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "RidgeDune"
+   }
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "RidgeDune",
+    "body": "Luna",
+    "latitude": "${r.latitude}",
+    "longitude": "${r.longitude}",
+    "heading": "${r.heading}",
+    "speed": 25
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "RidgeDune",
+    "legs": [
+     {
+      "throttle": 1,
+      "power": 0,
+      "seconds": 8
+     },
+     {
+      "brake": 1,
+      "seconds": 6
+     }
+    ],
+    "sample": 0.1
+   },
+   "timeoutMs": 120000
+  },
+  {
+   "call": "rover.trace",
+   "save": "rt"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "RidgeDune"
+   },
+   "save": "rs"
+  },
+  {
+   "log": "jump: take-off ${rt.takeOffSpeed} m/s, longest flight ${rt.longestAirSeconds} s, top ${rt.maxSpeed} m/s, tilt ${rt.maxTilt}, fallbacks ${rt.fallbacks}, faults ${rs.rovers.0.faults}, control faults ${rs.rovers.0.drive.controlFaults}, chassis contacts ${rs.rovers.0.chassisContacts}"
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "RidgeDune",
+    "frame": "Surface",
+    "azimuth": 120,
+    "elevation": 15,
+    "distance": 9
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "dune-runner-after-the-jump"
+  },
+  {
+   "expect": {
+    "path": "rt.takeOffSpeed",
+    "min": 20
+   }
+  },
+  {
+   "expect": {
+    "path": "rt.longestAirSeconds",
+    "min": 0.5
+   }
+  },
+  {
+   "expect": {
+    "path": "rt.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "rs.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "rs.rovers.0.drive.controlFaults",
+    "equals": 0
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "RidgeDune"
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What pre-game's systems offer each other (docs/contracts.md). References nothing of ours and no game types, so an
+       adapter over the game's own future feature can answer every contract. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.PreGame.Contracts</AssemblyName>
+    <RootNamespace>MeowSci.PreGame.Contracts</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

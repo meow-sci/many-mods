@@ -1,0 +1,27 @@
+{
+  "about": "A 45 degree slope: steeper than any of our wheels can climb on its rover's soil. The most drawbar pull a wheel gets over its load (rovers-lab wheel, at its share of the rover's weight) is 0.84 for the Dune Runner's Spring wheel on earth (40 degrees), 0.63 for the Fine-Tread on mars (32), 0.53 to 0.57 for the Scout wheel on mars and the Mesh wheel on luna (28 to 30) and 0.38 for the Plank's Scout wheels on luna (21); climbing 45 degrees needs 1.0. Every rover must fail.",
+  "terrain": {
+    "kind": "slope",
+    "angle": 45
+  },
+  "runUp": 1,
+  "finish": 4,
+  "expect": {
+    "Scout": "stuck",
+    "Surveyor": "stuck",
+    "Hauler": "stuck",
+    "Moon Buggy": "stuck",
+    "Dune Runner": "stuck",
+    "Tank Crawler": "stuck",
+    "Plank": "stuck"
+  },
+  "why": {
+    "Scout": "See about: its wheels' most drawbar pull over load on its soil is below the 1.0 that 45 degrees needs.",
+    "Surveyor": "See about: its wheels' most drawbar pull over load on its soil is below the 1.0 that 45 degrees needs.",
+    "Hauler": "See about: its wheels' most drawbar pull over load on its soil is below the 1.0 that 45 degrees needs.",
+    "Moon Buggy": "See about: its wheels' most drawbar pull over load on its soil is below the 1.0 that 45 degrees needs.",
+    "Dune Runner": "See about: its wheels' most drawbar pull over load on its soil is below the 1.0 that 45 degrees needs.",
+    "Tank Crawler": "See about: its wheels' most drawbar pull over load on its soil is below the 1.0 that 45 degrees needs.",
+    "Plank": "See about: its wheels' most drawbar pull over load on its soil is below the 1.0 that 45 degrees needs."
+  }
+}

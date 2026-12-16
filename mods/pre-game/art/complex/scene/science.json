@@ -1,0 +1,3704 @@
+{
+ "module": "science",
+ "pieces": [
+  {
+   "object": "PreGameComplex_Science_Floor0",
+   "zone": "science",
+   "pos": [
+    -318.33,
+    -159.33,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -318.3301,
+    -159.3301,
+    0.225,
+    15.0921
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 76
+  },
+  {
+   "object": "PreGameComplex_Science_Floor1",
+   "zone": "science",
+   "pos": [
+    -319.34,
+    -137.0,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -319.3375,
+    -137.0,
+    0.225,
+    16.5164
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Science_Floor2",
+   "zone": "science",
+   "pos": [
+    -316.06,
+    -114.67,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -316.0618,
+    -114.6699,
+    0.225,
+    13.5838
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 16
+  },
+  {
+   "object": "PreGameComplex_Science_Floor3",
+   "zone": "science",
+   "pos": [
+    -296.0,
+    -160.34,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -296.0,
+    -160.3375,
+    0.225,
+    16.5164
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 64
+  },
+  {
+   "object": "PreGameComplex_Science_Floor4",
+   "zone": "science",
+   "pos": [
+    -296.0,
+    -137.0,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -296.0,
+    -137.0,
+    0.225,
+    16.5164
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_Floor5",
+   "zone": "science",
+   "pos": [
+    -296.0,
+    -113.66,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -296.0,
+    -113.6625,
+    0.225,
+    16.5164
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 64
+  },
+  {
+   "object": "PreGameComplex_Science_Floor6",
+   "zone": "science",
+   "pos": [
+    -273.67,
+    -159.33,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -273.6699,
+    -159.3301,
+    0.225,
+    15.0921
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 76
+  },
+  {
+   "object": "PreGameComplex_Science_Floor7",
+   "zone": "science",
+   "pos": [
+    -272.66,
+    -137.0,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -272.6625,
+    -137.0,
+    0.225,
+    16.5164
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 64
+  },
+  {
+   "object": "PreGameComplex_Science_Floor8",
+   "zone": "science",
+   "pos": [
+    -273.67,
+    -114.67,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -273.6699,
+    -114.6699,
+    0.225,
+    15.0921
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 76
+  },
+  {
+   "object": "PreGameComplex_Science_CleanFloor",
+   "zone": "science",
+   "pos": [
+    -295.5,
+    -137.0,
+    0.58
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -295.5,
+    -137.0,
+    0.593,
+    15.7024
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "EpoxyFloor",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Science_CleanRoom",
+   "zone": "science",
+   "pos": [
+    -295.5,
+    -137.0,
+    0.8
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -295.5,
+    -137.0,
+    3.5,
+    15.9457
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 588
+  },
+  {
+   "object": "PreGameComplex_Science_CleanRoomFrame",
+   "zone": "science",
+   "pos": [
+    -298.0,
+    -137.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -298.0,
+    -137.0,
+    4.925,
+    14.4958
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 900
+  },
+  {
+   "object": "PreGameComplex_Science_CleanCeiling",
+   "zone": "science",
+   "pos": [
+    -295.5,
+    -137.0,
+    3.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -295.5,
+    -137.0,
+    4.865,
+    15.7753
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CeilingPanel",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Science_CeilingLights",
+   "zone": "science",
+   "pos": [
+    -295.8,
+    -137.0,
+    3.32
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -295.8,
+    -137.0,
+    4.7575,
+    13.6938
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 252
+  },
+  {
+   "object": "PreGameComplex_Science_Crane",
+   "zone": "science",
+   "pos": [
+    -292.4,
+    -137.0,
+    5.86
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -292.4,
+    -137.0,
+    7.9295,
+    8.5652
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 324
+  },
+  {
+   "object": "PreGameComplex_Science_AirShower",
+   "zone": "science",
+   "pos": [
+    -285.81,
+    -136.83,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -285.81,
+    -136.825,
+    1.825,
+    2.0613
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 180
+  },
+  {
+   "object": "PreGameComplex_Science_Gowning",
+   "zone": "science",
+   "pos": [
+    -284.5,
+    -137.02,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -284.5,
+    -137.02,
+    1.27,
+    3.9754
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 108
+  },
+  {
+   "object": "PreGameComplex_Science_RoverBig",
+   "zone": "science",
+   "pos": [
+    -303.78,
+    -141.79,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -303.7785,
+    -141.7927,
+    1.73,
+    3.012
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 5372
+  },
+  {
+   "object": "PreGameComplex_Science_RoverSmall",
+   "zone": "science",
+   "pos": [
+    -304.6,
+    -132.4,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -304.6,
+    -132.4,
+    1.27,
+    1.5892
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 2120
+  },
+  {
+   "object": "PreGameComplex_Science_Probe",
+   "zone": "science",
+   "pos": [
+    -292.4,
+    -137.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -292.4,
+    -137.0,
+    3.3017,
+    3.1405
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 2536
+  },
+  {
+   "object": "PreGameComplex_Science_WingRig",
+   "zone": "science",
+   "pos": [
+    -294.93,
+    -131.4,
+    0.59
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -294.925,
+    -131.4,
+    1.9185,
+    3.8318
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 636
+  },
+  {
+   "object": "PreGameComplex_Science_Lander",
+   "zone": "science",
+   "pos": [
+    -290.78,
+    -141.97,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -290.7838,
+    -141.9675,
+    1.535,
+    2.3265
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 872
+  },
+  {
+   "object": "PreGameComplex_Science_CleanKit",
+   "zone": "science",
+   "pos": [
+    -302.6,
+    -134.33,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -302.605,
+    -134.335,
+    1.55,
+    5.5166
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 880
+  },
+  {
+   "object": "PreGameComplex_Science_FloorTape",
+   "zone": "science",
+   "pos": [
+    -297.35,
+    -137.0,
+    0.61
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -297.35,
+    -137.0,
+    0.6075,
+    11.1708
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 240
+  },
+  {
+   "object": "PreGameComplex_Science_Partitions",
+   "zone": "science",
+   "pos": [
+    -317.25,
+    -157.92,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -317.25,
+    -157.92,
+    1.8,
+    3.9481
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "PaintedWall",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_Partitions_2",
+   "zone": "science",
+   "pos": [
+    -294.0,
+    -115.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -294.0,
+    -115.0,
+    1.8,
+    9.09
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "PaintedWall",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_PartitionTrim",
+   "zone": "science",
+   "pos": [
+    -317.25,
+    -157.92,
+    3.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -317.25,
+    -157.92,
+    3.03,
+    3.8114
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_PartitionTrim_2",
+   "zone": "science",
+   "pos": [
+    -294.0,
+    -115.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -294.0,
+    -115.0,
+    1.83,
+    9.1437
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Science_LabGlass",
+   "zone": "science",
+   "pos": [
+    -308.4,
+    -154.5,
+    1.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -308.4,
+    -154.5,
+    1.6,
+    0.7633
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_LabGlass_2",
+   "zone": "science",
+   "pos": [
+    -306.2,
+    -154.5,
+    1.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -306.2,
+    -154.5,
+    1.6,
+    0.7633
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_LabGlass_3",
+   "zone": "science",
+   "pos": [
+    -302.8,
+    -151.03,
+    1.32
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -302.8,
+    -151.025,
+    1.57,
+    0.8485
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_LabGlass_4",
+   "zone": "science",
+   "pos": [
+    -300.1,
+    -115.78,
+    1.64
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -300.1,
+    -115.785,
+    1.775,
+    2.0645
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Science_LabGlass_5",
+   "zone": "science",
+   "pos": [
+    -276.0,
+    -124.0,
+    1.5
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -276.0,
+    -124.0,
+    1.85,
+    0.6752
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_LabFittings",
+   "zone": "science",
+   "pos": [
+    -298.79,
+    -118.28,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -298.79,
+    -118.285,
+    1.66,
+    4.3789
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 148
+  },
+  {
+   "object": "PreGameComplex_Science_Seedlings",
+   "zone": "science",
+   "pos": [
+    -290.0,
+    -123.6,
+    1.2
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -290.0,
+    -123.6,
+    1.2896,
+    0.985
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 96
+  },
+  {
+   "object": "PreGameComplex_Science_Workshop",
+   "zone": "science",
+   "pos": [
+    -298.82,
+    -114.7,
+    1.2
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -298.8225,
+    -114.6975,
+    1.28,
+    2.372
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 80
+  },
+  {
+   "object": "PreGameComplex_Science_ChamberShell",
+   "zone": "science",
+   "pos": [
+    -320.43,
+    -139.7,
+    1.05
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -320.4317,
+    -139.7041,
+    3.15,
+    5.8527
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 704
+  },
+  {
+   "object": "PreGameComplex_Science_Chamber",
+   "zone": "science",
+   "pos": [
+    -320.18,
+    -140.52,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -320.1751,
+    -140.5212,
+    3.165,
+    6.0896
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 1116
+  },
+  {
+   "object": "PreGameComplex_Science_Shaker",
+   "zone": "science",
+   "pos": [
+    -317.13,
+    -153.6,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -317.1275,
+    -153.6006,
+    1.5537,
+    2.4262
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 828
+  },
+  {
+   "object": "PreGameComplex_Science_SampleLab",
+   "zone": "science",
+   "pos": [
+    -305.3,
+    -152.99,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -305.3,
+    -152.985,
+    1.25,
+    4.2729
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 288
+  },
+  {
+   "object": "PreGameComplex_Science_Engine",
+   "zone": "science",
+   "pos": [
+    -296.8,
+    -154.6,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -296.8,
+    -154.6,
+    1.75,
+    1.7254
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 752
+  },
+  {
+   "object": "PreGameComplex_Science_Yard",
+   "zone": "science",
+   "pos": [
+    -275.75,
+    -154.75,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -275.75,
+    -154.75,
+    0.95,
+    11.6825
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "RedSand",
+   "triangles": 1064
+  },
+  {
+   "object": "PreGameComplex_Science_YardStep",
+   "zone": "science",
+   "pos": [
+    -278.35,
+    -152.5,
+    0.75
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -278.35,
+    -152.5,
+    1.025,
+    4.4426
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CastConcrete",
+   "triangles": 32
+  },
+  {
+   "object": "PreGameComplex_Science_Kerb",
+   "zone": "science",
+   "pos": [
+    -275.72,
+    -154.77,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -275.7244,
+    -154.7694,
+    0.725,
+    11.9219
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Kerb",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Science_YardFence",
+   "zone": "science",
+   "pos": [
+    -275.75,
+    -154.75,
+    0.85
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -275.75,
+    -154.75,
+    1.2363,
+    11.7154
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 588
+  },
+  {
+   "object": "PreGameComplex_Science_YardRover",
+   "zone": "science",
+   "pos": [
+    -275.37,
+    -154.04,
+    0.74
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -275.3679,
+    -154.0383,
+    1.5367,
+    1.4637
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 2492
+  },
+  {
+   "object": "PreGameComplex_Science_Exhibits",
+   "zone": "science",
+   "pos": [
+    -273.0,
+    -126.76,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -273.0,
+    -126.762,
+    1.573,
+    4.712
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 1236
+  },
+  {
+   "object": "PreGameComplex_Science_BoardFrames",
+   "zone": "science",
+   "pos": [
+    -272.73,
+    -126.38,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -272.7323,
+    -126.384,
+    1.325,
+    8.7526
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 240
+  },
+  {
+   "object": "PreGameComplex_Science_Benches",
+   "zone": "science",
+   "pos": [
+    -271.59,
+    -126.17,
+    0.9
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -271.5878,
+    -126.175,
+    0.93,
+    7.7996
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "OakSlats",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Science_BenchFeet",
+   "zone": "science",
+   "pos": [
+    -271.61,
+    -126.22,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -271.6064,
+    -126.225,
+    0.75,
+    7.6806
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CastConcrete",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Science_LectureStand",
+   "zone": "science",
+   "pos": [
+    -281.57,
+    -110.4,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -281.5719,
+    -110.3991,
+    1.525,
+    1.8884
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Science_Monitors",
+   "zone": "science",
+   "pos": [
+    -313.9,
+    -157.06,
+    1.2
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -313.8987,
+    -157.0633,
+    1.371,
+    0.6494
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Science_Monitors_2",
+   "zone": "science",
+   "pos": [
+    -313.2,
+    -140.94,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -313.1974,
+    -140.9388,
+    1.355,
+    6.0966
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 120
+  },
+  {
+   "object": "PreGameComplex_Science_Monitors_3",
+   "zone": "science",
+   "pos": [
+    -295.26,
+    -142.63,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -295.2558,
+    -142.6308,
+    1.355,
+    12.341
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 468
+  },
+  {
+   "object": "PreGameComplex_Science_Monitors_4",
+   "zone": "science",
+   "pos": [
+    -296.75,
+    -114.72,
+    1.2
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -296.75,
+    -114.715,
+    1.371,
+    5.3748
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 144
+  },
+  {
+   "object": "PreGameComplex_Science_Screens",
+   "zone": "science",
+   "pos": [
+    -313.9,
+    -157.03,
+    1.28
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -313.9002,
+    -157.0347,
+    1.405,
+    0.6238
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Science_Screens_2",
+   "zone": "science",
+   "pos": [
+    -313.2,
+    -140.83,
+    1.28
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -313.1967,
+    -140.8324,
+    1.685,
+    6.0503
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Science_Screens_3",
+   "zone": "science",
+   "pos": [
+    -295.19,
+    -142.65,
+    1.28
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -295.1874,
+    -142.6474,
+    1.685,
+    12.3148
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 108
+  },
+  {
+   "object": "PreGameComplex_Science_Screens_4",
+   "zone": "science",
+   "pos": [
+    -296.75,
+    -114.75,
+    1.28
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -296.75,
+    -114.749,
+    1.405,
+    5.3615
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Science_Screens_5",
+   "zone": "science",
+   "pos": [
+    -268.0,
+    -133.0,
+    1.18
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -267.999,
+    -133.0,
+    1.58,
+    0.7064
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_Screens_6",
+   "zone": "science",
+   "pos": [
+    -272.75,
+    -123.92,
+    1.18
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -272.7536,
+    -123.9167,
+    1.58,
+    7.3106
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Science_Screens_7",
+   "zone": "science",
+   "pos": [
+    -281.1,
+    -110.0,
+    1.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -281.1,
+    -109.999,
+    1.825,
+    1.2071
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_SignPosts",
+   "zone": "science",
+   "pos": [
+    -265.0,
+    -135.5,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -265.0,
+    -135.5,
+    1.8,
+    1.357
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_Signs",
+   "zone": "science",
+   "pos": [
+    -314.25,
+    -145.0,
+    1.5
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -314.25,
+    -145.0,
+    3.0,
+    10.6595
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Science_Signs_2",
+   "zone": "science",
+   "pos": [
+    -320.25,
+    -119.91,
+    4.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -320.2507,
+    -119.9053,
+    4.85,
+    1.0408
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_Signs_3",
+   "zone": "science",
+   "pos": [
+    -286.89,
+    -133.5,
+    3.9
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -286.89,
+    -133.5,
+    4.2,
+    1.247
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_Signs_4",
+   "zone": "science",
+   "pos": [
+    -298.05,
+    -116.72,
+    2.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -298.05,
+    -116.715,
+    2.65,
+    5.2246
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Science_Signs_5",
+   "zone": "science",
+   "pos": [
+    -274.91,
+    -142.62,
+    1.2
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -274.9105,
+    -142.625,
+    2.51,
+    12.5182
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Science_Signs_6",
+   "zone": "science",
+   "pos": [
+    -281.1,
+    -110.01,
+    2.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -281.1,
+    -110.01,
+    2.775,
+    0.7316
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_Pendants",
+   "zone": "science",
+   "pos": [
+    -317.0,
+    -143.0,
+    8.58
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -317.0,
+    -143.0,
+    8.715,
+    0.5231
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Science_Pendants_2",
+   "zone": "science",
+   "pos": [
+    -317.0,
+    -143.0,
+    8.85
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -317.0,
+    -143.0,
+    22.7341,
+    13.8941
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_Pendants_3",
+   "zone": "science",
+   "pos": [
+    -313.0,
+    -121.0,
+    8.58
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -313.0,
+    -121.0,
+    8.715,
+    0.5231
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Science_Pendants_4",
+   "zone": "science",
+   "pos": [
+    -313.0,
+    -121.0,
+    8.85
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -313.0,
+    -121.0,
+    22.1272,
+    13.2872
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_Pendants_5",
+   "zone": "science",
+   "pos": [
+    -294.0,
+    -155.0,
+    8.58
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -294.0,
+    -155.0,
+    8.715,
+    0.5231
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Science_Pendants_6",
+   "zone": "science",
+   "pos": [
+    -294.0,
+    -155.0,
+    8.85
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -294.0,
+    -155.0,
+    23.9813,
+    15.1414
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_Pendants_7",
+   "zone": "science",
+   "pos": [
+    -308.0,
+    -153.0,
+    8.58
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -308.0,
+    -153.0,
+    8.715,
+    0.5231
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Science_Pendants_8",
+   "zone": "science",
+   "pos": [
+    -308.0,
+    -153.0,
+    8.85
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -308.0,
+    -153.0,
+    23.3916,
+    14.5516
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_Pendants_9",
+   "zone": "science",
+   "pos": [
+    -294.0,
+    -120.0,
+    8.58
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -294.0,
+    -120.0,
+    8.715,
+    0.5231
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Science_Pendants_10",
+   "zone": "science",
+   "pos": [
+    -294.0,
+    -120.0,
+    8.85
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -294.0,
+    -120.0,
+    24.2601,
+    15.4201
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_Pendants_11",
+   "zone": "science",
+   "pos": [
+    -298.0,
+    -110.0,
+    8.58
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -298.0,
+    -110.0,
+    20.1538,
+    11.5926
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Science_Pendants_12",
+   "zone": "science",
+   "pos": [
+    -276.0,
+    -155.0,
+    8.58
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -276.0,
+    -155.0,
+    20.2483,
+    11.6869
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Science_Pendants_13",
+   "zone": "science",
+   "pos": [
+    -276.0,
+    -119.75,
+    8.58
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -276.0,
+    -119.75,
+    20.7399,
+    14.9902
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Builds",
+   "triangles": 168
+  }
+ ],
+ "props": [
+  {
+   "name": "Workbench",
+   "object": "PreGameComplex_Prop_Workbench",
+   "material": "Props",
+   "height": 0.6000000238418579,
+   "sphere": 1.2328828109881318,
+   "distance": 120,
+   "triangles": 48
+  },
+  {
+   "name": "Rack",
+   "object": "PreGameComplex_Prop_Rack",
+   "material": "Props",
+   "height": 1.2999999523162842,
+   "sphere": 1.3928387680212815,
+   "distance": 120,
+   "triangles": 36
+  },
+  {
+   "name": "ToolTrolley",
+   "object": "PreGameComplex_Prop_ToolTrolley",
+   "material": "Props",
+   "height": 0.6299999952316284,
+   "sphere": 0.7496666018223582,
+   "distance": 120,
+   "triangles": 156
+  },
+  {
+   "name": "LabIsland",
+   "object": "PreGameComplex_Prop_LabIsland",
+   "material": "Props",
+   "height": 1.149999976158142,
+   "sphere": 1.5373028001901974,
+   "distance": 120,
+   "triangles": 120
+  },
+  {
+   "name": "FumeHood",
+   "object": "PreGameComplex_Prop_FumeHood",
+   "material": "Props",
+   "height": 1.75,
+   "sphere": 1.7772082640024085,
+   "distance": 120,
+   "triangles": 128
+  },
+  {
+   "name": "Whiteboard",
+   "object": "PreGameComplex_Prop_Whiteboard",
+   "material": "Props",
+   "height": 1.3799999952316284,
+   "sphere": 1.597826620046294,
+   "distance": 120,
+   "triangles": 72
+  },
+  {
+   "name": "PartTray",
+   "object": "PreGameComplex_Prop_PartTray",
+   "material": "Props",
+   "height": 0.04500000178813934,
+   "sphere": 0.19576771779831914,
+   "distance": 45,
+   "triangles": 36
+  },
+  {
+   "name": "CableReel",
+   "object": "PreGameComplex_Prop_CableReel",
+   "material": "Props",
+   "height": 0.49000000953674316,
+   "sphere": 0.5186521111762377,
+   "distance": 45,
+   "triangles": 76
+  },
+  {
+   "name": "CompCase",
+   "object": "PreGameComplex_Prop_CompCase",
+   "material": "Props",
+   "height": 0.30000001192092896,
+   "sphere": 0.4797916254298095,
+   "distance": 45,
+   "triangles": 36
+  },
+  {
+   "name": "CleanSuit",
+   "object": "PreGameComplex_Prop_CleanSuit",
+   "material": "Props",
+   "height": 1.2899999618530273,
+   "sphere": 1.2939570829130536,
+   "distance": 120,
+   "triangles": 100
+  },
+  {
+   "name": "Microscope",
+   "object": "PreGameComplex_Prop_Microscope",
+   "material": "Props",
+   "height": 0.3100334405899048,
+   "sphere": 0.3318994776018713,
+   "distance": 45,
+   "triangles": 120
+  },
+  {
+   "name": "Glassware",
+   "object": "PreGameComplex_Prop_Glassware",
+   "material": "Glass",
+   "height": 0.17000000178813934,
+   "sphere": 0.20546532986608318,
+   "distance": 45,
+   "triangles": 120
+  },
+  {
+   "name": "Printer3D",
+   "object": "PreGameComplex_Prop_Printer3D",
+   "material": "Props",
+   "height": 0.5999999642372131,
+   "sphere": 0.651152788175982,
+   "distance": 120,
+   "triangles": 104
+  },
+  {
+   "name": "CamTripod",
+   "object": "PreGameComplex_Prop_CamTripod",
+   "material": "Props",
+   "height": 1.0,
+   "sphere": 1.004987562000885,
+   "distance": 120,
+   "triangles": 80
+  },
+  {
+   "name": "GrowRack",
+   "object": "PreGameComplex_Prop_GrowRack",
+   "material": "Builds",
+   "height": 1.25,
+   "sphere": 1.454303950257449,
+   "distance": 120,
+   "triangles": 412
+  },
+  {
+   "name": "Rock",
+   "object": "PreGameComplex_Prop_Rock",
+   "material": "Builds",
+   "height": 0.3984946310520172,
+   "sphere": 0.46577399501409816,
+   "distance": 45,
+   "triangles": 52
+  }
+ ],
+ "placements": [
+  {
+   "prop": "CleanSuit",
+   "zone": "science",
+   "pos": [
+    -284.25,
+    -133.88,
+    0.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CleanSuit",
+   "zone": "science",
+   "pos": [
+    -283.8,
+    -133.88,
+    0.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CleanSuit",
+   "zone": "science",
+   "pos": [
+    -283.35,
+    -133.88,
+    0.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CleanSuit",
+   "zone": "science",
+   "pos": [
+    -282.9,
+    -133.88,
+    0.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CleanSuit",
+   "zone": "science",
+   "pos": [
+    -282.45,
+    -133.88,
+    0.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Workbench",
+   "zone": "science",
+   "pos": [
+    -297.2,
+    -144.25,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Workbench",
+   "zone": "science",
+   "pos": [
+    -294.9,
+    -144.25,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Workbench",
+   "zone": "science",
+   "pos": [
+    -308.25,
+    -137.6,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "science",
+   "pos": [
+    -308.55,
+    -140.6,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "science",
+   "pos": [
+    -308.55,
+    -141.5,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "science",
+   "pos": [
+    -308.55,
+    -142.4,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "science",
+   "pos": [
+    -288.1,
+    -129.45,
+    0.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolTrolley",
+   "zone": "science",
+   "pos": [
+    -300.9,
+    -143.4,
+    0.6
+   ],
+   "yaw": 80.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolTrolley",
+   "zone": "science",
+   "pos": [
+    -295.0,
+    -139.6,
+    0.6
+   ],
+   "yaw": 20.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolTrolley",
+   "zone": "science",
+   "pos": [
+    -306.6,
+    -135.2,
+    0.6
+   ],
+   "yaw": -95.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CableReel",
+   "zone": "science",
+   "pos": [
+    -306.6,
+    -138.6,
+    0.6
+   ],
+   "yaw": 30.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CableReel",
+   "zone": "science",
+   "pos": [
+    -288.7,
+    -134.1,
+    0.6
+   ],
+   "yaw": -10.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CableReel",
+   "zone": "science",
+   "pos": [
+    -297.2,
+    -134.8,
+    0.6
+   ],
+   "yaw": 75.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CompCase",
+   "zone": "science",
+   "pos": [
+    -308.5,
+    -130.1,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CompCase",
+   "zone": "science",
+   "pos": [
+    -308.5,
+    -130.1,
+    0.8999999999999999
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CompCase",
+   "zone": "science",
+   "pos": [
+    -308.5,
+    -129.5,
+    0.6
+   ],
+   "yaw": 95.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CompCase",
+   "zone": "science",
+   "pos": [
+    -287.9,
+    -139.6,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CompCase",
+   "zone": "science",
+   "pos": [
+    -287.9,
+    -140.3,
+    0.6
+   ],
+   "yaw": 170.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CompCase",
+   "zone": "science",
+   "pos": [
+    -293.6,
+    -144.1,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stool",
+   "zone": "science",
+   "pos": [
+    -297.6,
+    -143.5,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stool",
+   "zone": "science",
+   "pos": [
+    -295.3,
+    -143.4,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PartTray",
+   "zone": "science",
+   "pos": [
+    -297.6,
+    -144.25,
+    1.2
+   ],
+   "yaw": 9.971533056771069,
+   "scale": 1.0
+  },
+  {
+   "prop": "PartTray",
+   "zone": "science",
+   "pos": [
+    -294.7,
+    -144.25,
+    1.2
+   ],
+   "yaw": -6.423945023423889,
+   "scale": 1.0
+  },
+  {
+   "prop": "PartTray",
+   "zone": "science",
+   "pos": [
+    -308.25,
+    -137.2,
+    1.2
+   ],
+   "yaw": 94.92265484300917,
+   "scale": 1.0
+  },
+  {
+   "prop": "PartTray",
+   "zone": "science",
+   "pos": [
+    -296.4,
+    -144.3,
+    1.2
+   ],
+   "yaw": 12.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PartTray",
+   "zone": "science",
+   "pos": [
+    -308.2,
+    -138.3,
+    1.2
+   ],
+   "yaw": 80.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "FumeHood",
+   "zone": "science",
+   "pos": [
+    -301.6,
+    -115.455,
+    0.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "FumeHood",
+   "zone": "science",
+   "pos": [
+    -300.1,
+    -115.455,
+    0.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "FumeHood",
+   "zone": "science",
+   "pos": [
+    -298.6,
+    -115.455,
+    0.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "LabIsland",
+   "zone": "science",
+   "pos": [
+    -300.9,
+    -119.7,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Glassware",
+   "zone": "science",
+   "pos": [
+    -300.3,
+    -119.95,
+    1.2
+   ],
+   "yaw": 319.43225108385246,
+   "scale": 1.0
+  },
+  {
+   "prop": "Glassware",
+   "zone": "science",
+   "pos": [
+    -301.4,
+    -119.45,
+    1.2
+   ],
+   "yaw": 229.40726370106032,
+   "scale": 1.0
+  },
+  {
+   "prop": "LabIsland",
+   "zone": "science",
+   "pos": [
+    -300.9,
+    -122.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Glassware",
+   "zone": "science",
+   "pos": [
+    -300.3,
+    -122.65,
+    1.2
+   ],
+   "yaw": 123.63722948315754,
+   "scale": 1.0
+  },
+  {
+   "prop": "Glassware",
+   "zone": "science",
+   "pos": [
+    -301.4,
+    -122.15,
+    1.2
+   ],
+   "yaw": 126.30107342786468,
+   "scale": 1.0
+  },
+  {
+   "prop": "LabIsland",
+   "zone": "science",
+   "pos": [
+    -298.0,
+    -119.7,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Glassware",
+   "zone": "science",
+   "pos": [
+    -297.4,
+    -119.95,
+    1.2
+   ],
+   "yaw": 34.87283509608524,
+   "scale": 1.0
+  },
+  {
+   "prop": "Glassware",
+   "zone": "science",
+   "pos": [
+    -298.5,
+    -119.45,
+    1.2
+   ],
+   "yaw": 268.42693873872486,
+   "scale": 1.0
+  },
+  {
+   "prop": "LabIsland",
+   "zone": "science",
+   "pos": [
+    -298.0,
+    -122.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Glassware",
+   "zone": "science",
+   "pos": [
+    -297.4,
+    -122.65,
+    1.2
+   ],
+   "yaw": 306.3294685511938,
+   "scale": 1.0
+  },
+  {
+   "prop": "Glassware",
+   "zone": "science",
+   "pos": [
+    -298.5,
+    -122.15,
+    1.2
+   ],
+   "yaw": 314.3117784756346,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stool",
+   "zone": "science",
+   "pos": [
+    -300.6,
+    -120.6,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stool",
+   "zone": "science",
+   "pos": [
+    -298.3,
+    -118.8,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stool",
+   "zone": "science",
+   "pos": [
+    -297.7,
+    -123.4,
+    0.6
+   ],
+   "yaw": 30.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "GrowRack",
+   "zone": "science",
+   "pos": [
+    -292.8,
+    -119.6,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "GrowRack",
+   "zone": "science",
+   "pos": [
+    -291.0,
+    -119.6,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "GrowRack",
+   "zone": "science",
+   "pos": [
+    -289.2,
+    -119.6,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "GrowRack",
+   "zone": "science",
+   "pos": [
+    -287.4,
+    -119.6,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Workbench",
+   "zone": "science",
+   "pos": [
+    -290.0,
+    -123.6,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Workbench",
+   "zone": "science",
+   "pos": [
+    -301.6,
+    -114.5,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Workbench",
+   "zone": "science",
+   "pos": [
+    -299.4,
+    -114.5,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Workbench",
+   "zone": "science",
+   "pos": [
+    -297.2,
+    -114.5,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Workbench",
+   "zone": "science",
+   "pos": [
+    -292.8,
+    -114.5,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Workbench",
+   "zone": "science",
+   "pos": [
+    -290.6,
+    -114.5,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Printer3D",
+   "zone": "science",
+   "pos": [
+    -293.4,
+    -114.55,
+    1.2
+   ],
+   "yaw": -88.42600547746687,
+   "scale": 1.0
+  },
+  {
+   "prop": "Printer3D",
+   "zone": "science",
+   "pos": [
+    -292.5,
+    -114.55,
+    1.2
+   ],
+   "yaw": -93.13133255105743,
+   "scale": 1.0
+  },
+  {
+   "prop": "Printer3D",
+   "zone": "science",
+   "pos": [
+    -291.2,
+    -114.55,
+    1.2
+   ],
+   "yaw": -89.00826157217321,
+   "scale": 1.0
+  },
+  {
+   "prop": "Printer3D",
+   "zone": "science",
+   "pos": [
+    -290.2,
+    -114.55,
+    1.2
+   ],
+   "yaw": -86.27066097969609,
+   "scale": 1.0
+  },
+  {
+   "prop": "PartTray",
+   "zone": "science",
+   "pos": [
+    -302.0,
+    -114.55,
+    1.2
+   ],
+   "yaw": 6.563658477663115,
+   "scale": 1.0
+  },
+  {
+   "prop": "PartTray",
+   "zone": "science",
+   "pos": [
+    -300.9,
+    -114.55,
+    1.2
+   ],
+   "yaw": -17.909069790931124,
+   "scale": 1.0
+  },
+  {
+   "prop": "PartTray",
+   "zone": "science",
+   "pos": [
+    -299.0,
+    -114.55,
+    1.2
+   ],
+   "yaw": -16.90529232051663,
+   "scale": 1.0
+  },
+  {
+   "prop": "PartTray",
+   "zone": "science",
+   "pos": [
+    -297.6,
+    -114.55,
+    1.2
+   ],
+   "yaw": -0.33353582836923223,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "science",
+   "pos": [
+    -301.4,
+    -113.7,
+    0.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "science",
+   "pos": [
+    -299.2,
+    -113.7,
+    0.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "science",
+   "pos": [
+    -297.0,
+    -113.7,
+    0.6
+   ],
+   "yaw": -100.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "science",
+   "pos": [
+    -304.0,
+    -112.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "science",
+   "pos": [
+    -304.0,
+    -111.2,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "science",
+   "pos": [
+    -287.4,
+    -112.0,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CompCase",
+   "zone": "science",
+   "pos": [
+    -288.6,
+    -110.4,
+    0.6
+   ],
+   "yaw": 10.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CompCase",
+   "zone": "science",
+   "pos": [
+    -288.6,
+    -110.4,
+    0.8999999999999999
+   ],
+   "yaw": 4.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Whiteboard",
+   "zone": "science",
+   "pos": [
+    -295.0,
+    -109.5,
+    0.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "science",
+   "pos": [
+    -319.8,
+    -156.6,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "science",
+   "pos": [
+    -319.0,
+    -156.6,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Workbench",
+   "zone": "science",
+   "pos": [
+    -314.0,
+    -156.9,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "science",
+   "pos": [
+    -313.9,
+    -156.1,
+    0.6
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CableReel",
+   "zone": "science",
+   "pos": [
+    -315.4,
+    -151.2,
+    0.6
+   ],
+   "yaw": 40.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Workbench",
+   "zone": "science",
+   "pos": [
+    -309.2,
+    -150.4,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Microscope",
+   "zone": "science",
+   "pos": [
+    -309.6,
+    -150.5,
+    1.2
+   ],
+   "yaw": 189.40318557750513,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stool",
+   "zone": "science",
+   "pos": [
+    -309.6,
+    -149.7,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Workbench",
+   "zone": "science",
+   "pos": [
+    -307.0,
+    -150.4,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Microscope",
+   "zone": "science",
+   "pos": [
+    -307.4,
+    -150.5,
+    1.2
+   ],
+   "yaw": 188.6580257401392,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stool",
+   "zone": "science",
+   "pos": [
+    -307.4,
+    -149.7,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PartTray",
+   "zone": "science",
+   "pos": [
+    -306.5,
+    -150.5,
+    1.2
+   ],
+   "yaw": 20.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Whiteboard",
+   "zone": "science",
+   "pos": [
+    -300.0,
+    -150.2,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Whiteboard",
+   "zone": "science",
+   "pos": [
+    -293.6,
+    -151.8,
+    0.6
+   ],
+   "yaw": 120.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Whiteboard",
+   "zone": "science",
+   "pos": [
+    -313.2,
+    -124.2,
+    0.6
+   ],
+   "yaw": -60.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Workbench",
+   "zone": "science",
+   "pos": [
+    -287.4,
+    -151.2,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "science",
+   "pos": [
+    -288.2,
+    -151.2,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -282.0,
+    -148.0,
+    0.726
+   ],
+   "yaw": 166.7120075843027,
+   "scale": 0.6
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -279.8,
+    -147.6,
+    0.706
+   ],
+   "yaw": 15.754879677370957,
+   "scale": 1.1
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -271.6,
+    -147.8,
+    0.73
+   ],
+   "yaw": 287.4057975013209,
+   "scale": 0.5
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -269.8,
+    -150.4,
+    0.714
+   ],
+   "yaw": 124.60365365042367,
+   "scale": 0.9
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -273.0,
+    -154.6,
+    0.698
+   ],
+   "yaw": 50.93576554156837,
+   "scale": 1.3
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -274.5,
+    -158.0,
+    0.722
+   ],
+   "yaw": 216.47627794210416,
+   "scale": 0.7
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -277.4,
+    -160.6,
+    0.71
+   ],
+   "yaw": 248.9399813919096,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -281.0,
+    -161.6,
+    0.728
+   ],
+   "yaw": 27.55827035827769,
+   "scale": 0.55
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -282.7,
+    -152.0,
+    0.718
+   ],
+   "yaw": 138.01921740745416,
+   "scale": 0.8
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -279.6,
+    -154.0,
+    0.734
+   ],
+   "yaw": 344.634575977101,
+   "scale": 0.4
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -276.6,
+    -148.6,
+    0.732
+   ],
+   "yaw": 133.5860664084826,
+   "scale": 0.45
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -272.0,
+    -152.6,
+    0.736
+   ],
+   "yaw": 96.19740531039743,
+   "scale": 0.35
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -278.8,
+    -158.0,
+    0.738
+   ],
+   "yaw": 218.16236065570342,
+   "scale": 0.3
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -282.4,
+    -155.6,
+    0.73
+   ],
+   "yaw": 123.04714747032206,
+   "scale": 0.5
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -269.4,
+    -148.0,
+    0.738
+   ],
+   "yaw": 173.45261111515507,
+   "scale": 0.3
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -275.4,
+    -161.2,
+    0.736
+   ],
+   "yaw": 352.40244819087513,
+   "scale": 0.35
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -281.4,
+    -150.2,
+    0.738
+   ],
+   "yaw": 236.1073403894933,
+   "scale": 0.3
+  },
+  {
+   "prop": "Rock",
+   "zone": "science",
+   "pos": [
+    -273.6,
+    -149.4,
+    0.74
+   ],
+   "yaw": 286.091640238207,
+   "scale": 0.25
+  },
+  {
+   "prop": "CamTripod",
+   "zone": "science",
+   "pos": [
+    -283.0,
+    -147.4,
+    0.75
+   ],
+   "yaw": -40.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CamTripod",
+   "zone": "science",
+   "pos": [
+    -269.0,
+    -147.4,
+    0.75
+   ],
+   "yaw": -150.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CamTripod",
+   "zone": "science",
+   "pos": [
+    -283.0,
+    -162.0,
+    0.75
+   ],
+   "yaw": 40.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "science",
+   "pos": [
+    -267.0,
+    -130.5,
+    0.6
+   ],
+   "yaw": 297.13189431893335,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "science",
+   "pos": [
+    -272.4,
+    -126.2,
+    0.6
+   ],
+   "yaw": 279.82616914704454,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "science",
+   "pos": [
+    -277.6,
+    -121.4,
+    0.6
+   ],
+   "yaw": 195.5087901448208,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "science",
+   "pos": [
+    -268.8,
+    -120.0,
+    0.6
+   ],
+   "yaw": 240.6853363711382,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "science",
+   "pos": [
+    -276.8,
+    -132.2,
+    0.6
+   ],
+   "yaw": 128.0910209162352,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "science",
+   "pos": [
+    -270.6,
+    -116.6,
+    0.6
+   ],
+   "yaw": 0.47589086926763,
+   "scale": 1.0
+  },
+  {
+   "prop": "Shrub",
+   "zone": "science",
+   "pos": [
+    -265.4,
+    -126.0,
+    0.6
+   ],
+   "yaw": 99.67248269427915,
+   "scale": 1.0
+  },
+  {
+   "prop": "Shrub",
+   "zone": "science",
+   "pos": [
+    -274.2,
+    -115.6,
+    0.6
+   ],
+   "yaw": 132.43211698517948,
+   "scale": 1.0
+  },
+  {
+   "prop": "Shrub",
+   "zone": "science",
+   "pos": [
+    -267.4,
+    -117.2,
+    0.6
+   ],
+   "yaw": 47.97635278404409,
+   "scale": 1.0
+  },
+  {
+   "prop": "Shrub",
+   "zone": "science",
+   "pos": [
+    -277.8,
+    -118.2,
+    0.6
+   ],
+   "yaw": 185.64274899096435,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "science",
+   "pos": [
+    -282.6,
+    -114.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "science",
+   "pos": [
+    -281.88,
+    -114.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "science",
+   "pos": [
+    -281.16,
+    -114.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "science",
+   "pos": [
+    -280.44,
+    -114.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "science",
+   "pos": [
+    -282.3,
+    -113.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "science",
+   "pos": [
+    -281.58,
+    -113.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "science",
+   "pos": [
+    -280.86,
+    -113.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "science",
+   "pos": [
+    -280.14,
+    -113.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "science",
+   "pos": [
+    -282.0,
+    -112.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "science",
+   "pos": [
+    -281.28,
+    -112.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "science",
+   "pos": [
+    -280.56,
+    -112.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "TheatreSeat",
+   "zone": "science",
+   "pos": [
+    -279.84,
+    -112.4,
+    0.6
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  }
+ ],
+ "colliders": [
+  {
+   "object": "PreGameComplex_Science_Science_Colliders",
+   "zone": "science",
+   "pos": [
+    -296.0,
+    -137.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -296.0,
+    -137.0,
+    2.575,
+    35.8169
+   ],
+   "count": 173
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    -313.0,
+    -121.0,
+    8.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 16,
+   "outer": 150,
+   "inner": 90,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 900,
+   "when": "indoor"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -294.0,
+    -120.0,
+    8.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 16,
+   "outer": 150,
+   "inner": 90,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 900,
+   "when": "indoor"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -298.0,
+    -110.0,
+    8.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 16,
+   "outer": 150,
+   "inner": 90,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 900,
+   "when": "indoor"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -317.0,
+    -143.0,
+    8.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 16,
+   "outer": 150,
+   "inner": 90,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 900,
+   "when": "indoor"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -308.0,
+    -153.0,
+    8.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 16,
+   "outer": 150,
+   "inner": 90,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 900,
+   "when": "indoor"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -294.0,
+    -155.0,
+    8.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 16,
+   "outer": 150,
+   "inner": 90,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 900,
+   "when": "indoor"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -276.0,
+    -155.0,
+    8.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 16,
+   "outer": 150,
+   "inner": 90,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 900,
+   "when": "indoor"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -272.0,
+    -127.0,
+    8.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 16,
+   "outer": 150,
+   "inner": 90,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 900,
+   "when": "indoor"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -280.0,
+    -112.5,
+    8.4
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 16,
+   "outer": 150,
+   "inner": 90,
+   "color": [
+    1,
+    0.95,
+    0.85
+   ],
+   "intensity": 900,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -303.0,
+    -137.0,
+    5.8999999999999995
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.95,
+    0.97,
+    1.0
+   ],
+   "intensity": 500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -292.0,
+    -139.0,
+    5.8999999999999995
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.95,
+    0.97,
+    1.0
+   ],
+   "intensity": 500,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -284.0,
+    -137.0,
+    3.1
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 5,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.95,
+    0.97,
+    1.0
+   ],
+   "intensity": 80,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -290.1,
+    -119.6,
+    2.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 6,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1.0,
+    0.6,
+    0.9
+   ],
+   "intensity": 150,
+   "when": "indoor"
+  }
+ ],
+ "interactables": [],
+ "places": [
+  {
+   "id": "science",
+   "title": "Science Center",
+   "pos": [
+    -271.0,
+    -136.0,
+    0.6
+   ],
+   "yaw": 180.0
+  }
+ ]
+}

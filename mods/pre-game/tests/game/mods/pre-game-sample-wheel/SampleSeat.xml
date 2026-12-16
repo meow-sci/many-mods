@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Two crew seats in an asset-only mod, for the open-seats scenario (docs/game-tests.md, "Open seats"). They borrow the Scout
+     wheel's sub-part as a stand-in chair, so they need no files of their own. The seat axes, eye point and connector are Wing
+     Walker's External Seat's (+X forward, -Z up). Only the first carries PreGameSeat (making-parts.md): its kitten is drawn in a
+     helmet on every craft and in the editor; the second is an ordinary seat the game draws only inside the controlled craft. -->
+<Assets>
+  <!-- Open to space: PreGameSeat. -->
+  <Part Id="Sample_OpenSeat" DisplayName="Sample Open Seat">
+    <EditorTags>
+      <EditorTag Ref="Rovers" />
+    </EditorTags>
+    <ThumbnailRotation X="-1.5708" Y="-0.9599" Z="1.5708" />
+    <SubParts>
+      <SubPart Key="Chair" Ref="PreGame_Rover_WheelScout_Wheel"><Transform><Position X="0" Y="0" Z="0.2" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="SurfaceMount">
+        <Transform><Position Z="0.3821768" /><Rotation Y="-1.57079632679" /></Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Z="0.1" />
+        <Mass Kg="7" />
+        <MassSpecificInertia Ixx="0.05" Iyy="0.05" Izz="0.05" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <IVASeat Key="CrewSeat">
+        <Position X="0.01404" Y="0.00495" Z="-0.44326" />
+        <ForwardAxis X="1" /><UpAxis Z="-1" />
+      </IVASeat>
+      <Habitat Key="SampleSeatHabitat" MaxMeals="4">
+        <HabitableVolume M3="0.1" /><StorageVolume M3="0.0105" />
+      </Habitat>
+      <Control />
+      <Tank Key="SampleSeatOxygen">
+        <SphericalTank>
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.068" /><WallThickness M="0.00323" /><RoleAffinity>Air</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+      <Collider Key="SampleSeatCollider">
+        <Colliders>
+          <Box Key="SampleSeatBox">
+            <LocationAsmb X="0.0" Y="0.0" Z="0.2" />
+            <LengthX M="0.43" /><LengthY M="0.5" /><LengthZ M="0.3" />
+          </Box>
+        </Colliders>
+      </Collider>
+      <PreGameSeat Key="OpenSeat" />
+    </Components>
+  </Part>
+  <!-- The same seat without PreGameSeat. -->
+  <Part Id="Sample_ClosedSeat" DisplayName="Sample Closed Seat">
+    <EditorTags>
+      <EditorTag Ref="Rovers" />
+    </EditorTags>
+    <ThumbnailRotation X="-1.5708" Y="-0.9599" Z="1.5708" />
+    <SubParts>
+      <SubPart Key="Chair" Ref="PreGame_Rover_WheelScout_Wheel"><Transform><Position X="0" Y="0" Z="0.2" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="SurfaceMount">
+        <Transform><Position Z="0.3821768" /><Rotation Y="-1.57079632679" /></Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Z="0.1" />
+        <Mass Kg="7" />
+        <MassSpecificInertia Ixx="0.05" Iyy="0.05" Izz="0.05" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <IVASeat Key="CrewSeat">
+        <Position X="0.01404" Y="0.00495" Z="-0.44326" />
+        <ForwardAxis X="1" /><UpAxis Z="-1" />
+      </IVASeat>
+      <Habitat Key="SampleSeatHabitat" MaxMeals="4">
+        <HabitableVolume M3="0.1" /><StorageVolume M3="0.0105" />
+      </Habitat>
+      <Control />
+      <Tank Key="SampleSeatOxygen">
+        <SphericalTank>
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.068" /><WallThickness M="0.00323" /><RoleAffinity>Air</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+      <Collider Key="SampleSeatCollider">
+        <Colliders>
+          <Box Key="SampleSeatBox">
+            <LocationAsmb X="0.0" Y="0.0" Z="0.2" />
+            <LengthX M="0.43" /><LengthY M="0.5" /><LengthZ M="0.3" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Components>
+  </Part>
+</Assets>

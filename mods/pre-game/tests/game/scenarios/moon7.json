@@ -1,0 +1,1497 @@
+{
+ "name": "moon7",
+ "description": "Task 11, Moon: every ready-made rover drives 50 m at full set speed with no fallback and no fault, every wheel driven; the Tank Crawler's speed after 8 s of W is within 20 % of the lab's 3.65 m/s. Debug views off.",
+ "steps": [
+  {
+   "call": "editor.exit",
+   "optional": true
+  },
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "call": "reflect.set",
+   "params": {
+    "path": "KSA.GameSettings.Current.Simulation.GroundClutterCollisions",
+    "value": true
+   }
+  },
+  {
+   "log": "Task 11: all seven ready-made rovers drive 50 m on the Moon; Tank Crawler pull-away against the lab"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Scout",
+    "id": "M7_Scout",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "M7_Scout",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_Scout",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "M7_Scout"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Scout",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_Scout",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Scout",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Scout",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_ScoutP"
+  },
+  {
+   "log": "Scout on Luna before the drive: tilt ${M7_ScoutP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_ScoutP.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_Scout",
+    "reset": true
+   },
+   "save": "M7_Scout0"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Scout",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 150,
+      "metres": 50
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 240000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_ScoutT"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_Scout"
+   },
+   "save": "M7_ScoutS"
+  },
+  {
+   "log": "Scout on Luna: ${M7_ScoutT.distance} m in ${M7_ScoutT.seconds} s, top ${M7_ScoutT.maxSpeed} m/s, tilt ${M7_ScoutT.maxTilt}, fallbacks ${M7_ScoutT.fallbacks}, faults ${M7_ScoutS.rovers.0.faults}, control faults ${M7_ScoutS.rovers.0.drive.controlFaults}, mass ${M7_ScoutS.rovers.0.mass} kg + crew ${M7_ScoutS.rovers.0.crewKg}, driven ${M7_ScoutS.rovers.0.driven}/${M7_ScoutS.rovers.0.wheels}, step ${M7_ScoutS.rovers.0.stepMicrosMean} us"
+  },
+  {
+   "expect": {
+    "path": "M7_ScoutT.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_ScoutT.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_ScoutS.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_ScoutS.rovers.0.drive.controlFaults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_ScoutS.rovers.0.driven",
+    "equals": "${M7_ScoutS.rovers.0.wheels}"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "M7_Scout"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Surveyor",
+    "id": "M7_Surveyor",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "M7_Surveyor",
+    "body": "Luna",
+    "latitude": 0.0008,
+    "longitude": 26.16
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_Surveyor",
+    "body": "Luna",
+    "latitude": 0.0008,
+    "longitude": 26.16,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "M7_Surveyor"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Surveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_Surveyor",
+    "body": "Luna",
+    "latitude": 0.0008,
+    "longitude": 26.16,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Surveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Surveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_SurveyorP"
+  },
+  {
+   "log": "Surveyor on Luna before the drive: tilt ${M7_SurveyorP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_SurveyorP.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_Surveyor",
+    "reset": true
+   },
+   "save": "M7_Surveyor0"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Surveyor",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 150,
+      "metres": 50
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 240000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_SurveyorT"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_Surveyor"
+   },
+   "save": "M7_SurveyorS"
+  },
+  {
+   "log": "Surveyor on Luna: ${M7_SurveyorT.distance} m in ${M7_SurveyorT.seconds} s, top ${M7_SurveyorT.maxSpeed} m/s, tilt ${M7_SurveyorT.maxTilt}, fallbacks ${M7_SurveyorT.fallbacks}, faults ${M7_SurveyorS.rovers.0.faults}, control faults ${M7_SurveyorS.rovers.0.drive.controlFaults}, mass ${M7_SurveyorS.rovers.0.mass} kg + crew ${M7_SurveyorS.rovers.0.crewKg}, driven ${M7_SurveyorS.rovers.0.driven}/${M7_SurveyorS.rovers.0.wheels}, step ${M7_SurveyorS.rovers.0.stepMicrosMean} us"
+  },
+  {
+   "expect": {
+    "path": "M7_SurveyorT.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_SurveyorT.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_SurveyorS.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_SurveyorS.rovers.0.drive.controlFaults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_SurveyorS.rovers.0.driven",
+    "equals": "${M7_SurveyorS.rovers.0.wheels}"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "M7_Surveyor"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Hauler",
+    "id": "M7_Hauler",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "M7_Hauler",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.169999999999998
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_Hauler",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.169999999999998,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "M7_Hauler"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Hauler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_Hauler",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.169999999999998,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Hauler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Hauler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_HaulerP"
+  },
+  {
+   "log": "Hauler on Luna before the drive: tilt ${M7_HaulerP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_HaulerP.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_Hauler",
+    "reset": true
+   },
+   "save": "M7_Hauler0"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Hauler",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 150,
+      "metres": 50
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 240000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_HaulerT"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_Hauler"
+   },
+   "save": "M7_HaulerS"
+  },
+  {
+   "log": "Hauler on Luna: ${M7_HaulerT.distance} m in ${M7_HaulerT.seconds} s, top ${M7_HaulerT.maxSpeed} m/s, tilt ${M7_HaulerT.maxTilt}, fallbacks ${M7_HaulerT.fallbacks}, faults ${M7_HaulerS.rovers.0.faults}, control faults ${M7_HaulerS.rovers.0.drive.controlFaults}, mass ${M7_HaulerS.rovers.0.mass} kg + crew ${M7_HaulerS.rovers.0.crewKg}, driven ${M7_HaulerS.rovers.0.driven}/${M7_HaulerS.rovers.0.wheels}, step ${M7_HaulerS.rovers.0.stepMicrosMean} us"
+  },
+  {
+   "expect": {
+    "path": "M7_HaulerT.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_HaulerT.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_HaulerS.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_HaulerS.rovers.0.drive.controlFaults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_HaulerS.rovers.0.driven",
+    "equals": "${M7_HaulerS.rovers.0.wheels}"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "M7_Hauler"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Moon Buggy",
+    "id": "M7_MoonBuggy",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "M7_MoonBuggy",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.18
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_MoonBuggy",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.18,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "M7_MoonBuggy"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_MoonBuggy",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_MoonBuggy",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.18,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_MoonBuggy",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_MoonBuggy",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_MoonBuggyP"
+  },
+  {
+   "log": "Moon Buggy on Luna before the drive: tilt ${M7_MoonBuggyP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_MoonBuggyP.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_MoonBuggy",
+    "reset": true
+   },
+   "save": "M7_MoonBuggy0"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_MoonBuggy",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 150,
+      "metres": 50
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 240000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_MoonBuggyT"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_MoonBuggy"
+   },
+   "save": "M7_MoonBuggyS"
+  },
+  {
+   "log": "Moon Buggy on Luna: ${M7_MoonBuggyT.distance} m in ${M7_MoonBuggyT.seconds} s, top ${M7_MoonBuggyT.maxSpeed} m/s, tilt ${M7_MoonBuggyT.maxTilt}, fallbacks ${M7_MoonBuggyT.fallbacks}, faults ${M7_MoonBuggyS.rovers.0.faults}, control faults ${M7_MoonBuggyS.rovers.0.drive.controlFaults}, mass ${M7_MoonBuggyS.rovers.0.mass} kg + crew ${M7_MoonBuggyS.rovers.0.crewKg}, driven ${M7_MoonBuggyS.rovers.0.driven}/${M7_MoonBuggyS.rovers.0.wheels}, step ${M7_MoonBuggyS.rovers.0.stepMicrosMean} us"
+  },
+  {
+   "expect": {
+    "path": "M7_MoonBuggyT.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_MoonBuggyT.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_MoonBuggyS.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_MoonBuggyS.rovers.0.drive.controlFaults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_MoonBuggyS.rovers.0.driven",
+    "equals": "${M7_MoonBuggyS.rovers.0.wheels}"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "M7_MoonBuggy"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Dune Runner",
+    "id": "M7_DuneRunner",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "M7_DuneRunner",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.189999999999998
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_DuneRunner",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.189999999999998,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "M7_DuneRunner"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_DuneRunner",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_DuneRunner",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.189999999999998,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_DuneRunner",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_DuneRunner",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_DuneRunnerP"
+  },
+  {
+   "log": "Dune Runner on Luna before the drive: tilt ${M7_DuneRunnerP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_DuneRunnerP.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_DuneRunner",
+    "reset": true
+   },
+   "save": "M7_DuneRunner0"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_DuneRunner",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 150,
+      "metres": 50
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 240000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_DuneRunnerT"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_DuneRunner"
+   },
+   "save": "M7_DuneRunnerS"
+  },
+  {
+   "log": "Dune Runner on Luna: ${M7_DuneRunnerT.distance} m in ${M7_DuneRunnerT.seconds} s, top ${M7_DuneRunnerT.maxSpeed} m/s, tilt ${M7_DuneRunnerT.maxTilt}, fallbacks ${M7_DuneRunnerT.fallbacks}, faults ${M7_DuneRunnerS.rovers.0.faults}, control faults ${M7_DuneRunnerS.rovers.0.drive.controlFaults}, mass ${M7_DuneRunnerS.rovers.0.mass} kg + crew ${M7_DuneRunnerS.rovers.0.crewKg}, driven ${M7_DuneRunnerS.rovers.0.driven}/${M7_DuneRunnerS.rovers.0.wheels}, step ${M7_DuneRunnerS.rovers.0.stepMicrosMean} us"
+  },
+  {
+   "expect": {
+    "path": "M7_DuneRunnerT.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_DuneRunnerT.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_DuneRunnerS.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_DuneRunnerS.rovers.0.drive.controlFaults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_DuneRunnerS.rovers.0.driven",
+    "equals": "${M7_DuneRunnerS.rovers.0.wheels}"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "M7_DuneRunner"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Tank Crawler",
+    "id": "M7_TankCrawler",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "M7_TankCrawler",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.2
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_TankCrawler",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.2,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "M7_TankCrawler"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_TankCrawler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_TankCrawler",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.2,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_TankCrawler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_TankCrawler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_TankCrawlerP"
+  },
+  {
+   "log": "Tank Crawler on Luna before the drive: tilt ${M7_TankCrawlerP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_TankCrawlerP.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_TankCrawler",
+    "reset": true
+   },
+   "save": "M7_TankCrawler0"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_TankCrawler",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 150,
+      "metres": 50
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 240000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_TankCrawlerT"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_TankCrawler"
+   },
+   "save": "M7_TankCrawlerS"
+  },
+  {
+   "log": "Tank Crawler on Luna: ${M7_TankCrawlerT.distance} m in ${M7_TankCrawlerT.seconds} s, top ${M7_TankCrawlerT.maxSpeed} m/s, tilt ${M7_TankCrawlerT.maxTilt}, fallbacks ${M7_TankCrawlerT.fallbacks}, faults ${M7_TankCrawlerS.rovers.0.faults}, control faults ${M7_TankCrawlerS.rovers.0.drive.controlFaults}, mass ${M7_TankCrawlerS.rovers.0.mass} kg + crew ${M7_TankCrawlerS.rovers.0.crewKg}, driven ${M7_TankCrawlerS.rovers.0.driven}/${M7_TankCrawlerS.rovers.0.wheels}, step ${M7_TankCrawlerS.rovers.0.stepMicrosMean} us"
+  },
+  {
+   "expect": {
+    "path": "M7_TankCrawlerT.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_TankCrawlerT.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_TankCrawlerS.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_TankCrawlerS.rovers.0.drive.controlFaults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_TankCrawlerS.rovers.0.driven",
+    "equals": "${M7_TankCrawlerS.rovers.0.wheels}"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "M7_TankCrawler"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Plank",
+    "id": "M7_Plank",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "M7_Plank",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.209999999999997
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_Plank",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.209999999999997,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "M7_Plank"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Plank",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_Plank",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.209999999999997,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Plank",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Plank",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_PlankP"
+  },
+  {
+   "log": "Plank on Luna before the drive: tilt ${M7_PlankP.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "M7_PlankP.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_Plank",
+    "reset": true
+   },
+   "save": "M7_Plank0"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_Plank",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 150,
+      "metres": 50
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 240000
+  },
+  {
+   "call": "rover.trace",
+   "save": "M7_PlankT"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_Plank"
+   },
+   "save": "M7_PlankS"
+  },
+  {
+   "log": "Plank on Luna: ${M7_PlankT.distance} m in ${M7_PlankT.seconds} s, top ${M7_PlankT.maxSpeed} m/s, tilt ${M7_PlankT.maxTilt}, fallbacks ${M7_PlankT.fallbacks}, faults ${M7_PlankS.rovers.0.faults}, control faults ${M7_PlankS.rovers.0.drive.controlFaults}, mass ${M7_PlankS.rovers.0.mass} kg + crew ${M7_PlankS.rovers.0.crewKg}, driven ${M7_PlankS.rovers.0.driven}/${M7_PlankS.rovers.0.wheels}, step ${M7_PlankS.rovers.0.stepMicrosMean} us"
+  },
+  {
+   "expect": {
+    "path": "M7_PlankT.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_PlankT.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_PlankS.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_PlankS.rovers.0.drive.controlFaults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "M7_PlankS.rovers.0.driven",
+    "equals": "${M7_PlankS.rovers.0.wheels}"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "M7_Plank"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Tank Crawler",
+    "id": "M7_TankPull",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "M7_TankPull",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "M7_TankPull",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "M7_TankPull"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "M7_TankPull",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "M7_TankPull",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 8
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "M7_TankPull"
+   },
+   "save": "tp"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "M7_TankPull",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "log": "Tank Crawler after 8 s of W: ${tp.rovers.0.drive.speed} m/s (lab 3.65), set ${tp.rovers.0.drive.setSpeed}"
+  },
+  {
+   "expect": {
+    "path": "tp.rovers.0.drive.speed",
+    "min": 2.92,
+    "max": 4.38
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "M7_TankPull"
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  }
+ ]
+}

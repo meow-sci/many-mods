@@ -1,0 +1,21 @@
+{
+  "about": "A 25 degree slope of loose ground, climbed from rest with every aid on: the edge of what wheels on soil can do.",
+  "terrain": {
+    "kind": "slope",
+    "angle": 25
+  },
+  "runUp": 1,
+  "finish": 4,
+  "expect": {
+    "Scout": "pass",
+    "Surveyor": "pass",
+    "Hauler": "pass",
+    "Moon Buggy": "pass",
+    "Dune Runner": "pass",
+    "Tank Crawler": "pass",
+    "Plank": "stuck"
+  },
+  "why": {
+    "Plank": "Its Scout wheels carry only 7.7 N each on luna: over a 92 mm contact the soil gives at most 0.38 of the load as drawbar pull (rovers-lab wheel Scout luna --load 7.7, at 90 % slip), and 25 degrees needs 0.47. The wheels spin up to no-load speed and dig in place."
+  }
+}

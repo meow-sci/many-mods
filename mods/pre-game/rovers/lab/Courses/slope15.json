@@ -1,0 +1,18 @@
+{
+  "about": "A 15 degree slope of loose ground, climbed from rest with every aid on.",
+  "terrain": {
+    "kind": "slope",
+    "angle": 15
+  },
+  "runUp": 1,
+  "finish": 5,
+  "expect": {
+    "Scout": "pass",
+    "Surveyor": "pass",
+    "Hauler": "pass",
+    "Moon Buggy": "pass",
+    "Dune Runner": "pass",
+    "Tank Crawler": "pass",
+    "Plank": "pass"
+  }
+}

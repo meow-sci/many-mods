@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-15
+* **Create**: [pre-game](mods/pre-game.md) touchpoint map; [game subsystems](game-subsystems.md) adds pre-game and the step limit to the vehicle solvers row.
+
 ## 2026-12-13
 * **Update**: [Upgrade procedure](procedure.md) ends with regenerating the mod listings, whose `game_min` follows the new build.
 

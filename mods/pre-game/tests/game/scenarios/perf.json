@@ -1,0 +1,620 @@
+{
+ "name": "perf",
+ "description": "Task 11, performance on the Moon: frame times over 600 uncapped frames with no rover and with five rovers driving (Scout, Surveyor, Hauler, Tank Crawler, Plank), the rovers' step and solver time, and the process's managed allocations over each window. Debug views off; frame caps and vsync are logged (harness/docs/BRIDGE.md).",
+ "steps": [
+  {
+   "call": "editor.exit",
+   "optional": true
+  },
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "call": "ui.set",
+   "params": {
+    "visible": true
+   }
+  },
+  {
+   "call": "bridge.pacing",
+   "save": "pace"
+  },
+  {
+   "log": "performance: frame caps ${pace} (vsync from the launch profile: --profile perf sets it off)"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Scout",
+    "id": "PerfAnchor",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "PerfAnchor",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "PerfAnchor",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "PerfAnchor"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "PerfAnchor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "PerfAnchor"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-show-BatteryM",
+    "id": "PerfCraft",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "PerfCraft",
+    "body": "Luna",
+    "latitude": 0.002,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "PerfCraft"
+   }
+  },
+  {
+   "call": "rover.state",
+   "save": "none"
+  },
+  {
+   "expect": {
+    "path": "none.count",
+    "equals": 0
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "save": "a0"
+  },
+  {
+   "call": "bridge.frameTimes",
+   "params": {
+    "frames": 600,
+    "uncapped": true
+   },
+   "timeoutMs": 120000,
+   "save": "f0"
+  },
+  {
+   "call": "rover.state",
+   "save": "a1"
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "PerfCraft"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Scout",
+    "id": "P5_0",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "P5_0",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "P5_0",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 0
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "P5_0"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Surveyor",
+    "id": "P5_1",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "P5_1",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.154
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "P5_1",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.154,
+    "heading": 0
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Hauler",
+    "id": "P5_2",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "P5_2",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.157999999999998
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "P5_2",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.157999999999998,
+    "heading": 0
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Tank Crawler",
+    "id": "P5_3",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "P5_3",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.162
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "P5_3",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.162,
+    "heading": 0
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Plank",
+    "id": "P5_4",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "P5_4",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.165999999999997
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "P5_4",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.165999999999997,
+    "heading": 0
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "P5_0"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.drive",
+   "params": {
+    "id": "P5_0",
+    "throttle": 0.8,
+    "seconds": 40
+   }
+  },
+  {
+   "call": "rover.drive",
+   "params": {
+    "id": "P5_1",
+    "throttle": 0.8,
+    "seconds": 40
+   }
+  },
+  {
+   "call": "rover.drive",
+   "params": {
+    "id": "P5_2",
+    "throttle": 0.8,
+    "seconds": 40
+   }
+  },
+  {
+   "call": "rover.drive",
+   "params": {
+    "id": "P5_3",
+    "throttle": 0.8,
+    "seconds": 40
+   }
+  },
+  {
+   "call": "rover.drive",
+   "params": {
+    "id": "P5_4",
+    "throttle": 0.8,
+    "seconds": 40
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "reset": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "save": "b0"
+  },
+  {
+   "call": "bridge.frameTimes",
+   "params": {
+    "frames": 600,
+    "uncapped": true
+   },
+   "timeoutMs": 120000,
+   "save": "f1"
+  },
+  {
+   "call": "rover.state",
+   "save": "b1"
+  },
+  {
+   "log": "no rover: ${f0}"
+  },
+  {
+   "log": "five rovers driving: ${f1}"
+  },
+  {
+   "log": "allocated bytes: no rover ${a0.processAllocatedBytes} -> ${a1.processAllocatedBytes}; five ${b0.processAllocatedBytes} -> ${b1.processAllocatedBytes}"
+  },
+  {
+   "log": "hook ${b1.hook}"
+  },
+  {
+   "log": "ours allocated: worker hooks ${b0.hook.allocatedBytes} -> ${b1.hook.allocatedBytes}, main-thread frame ${b0.hook.frameAllocatedBytes} -> ${b1.hook.frameAllocatedBytes}"
+  },
+  {
+   "log": "rover 0 (${b1.rovers.0.vehicle}): step ${b1.rovers.0.stepMicrosMean} us mean, ${b1.rovers.0.stepMicrosMax} max, solve ${b1.rovers.0.solveMicrosMean} us, ground ${b1.rovers.0.groundMicrosMean}, obstacles ${b1.rovers.0.obstacleMicrosMean}, steps ${b1.rovers.0.steps}, faults ${b1.rovers.0.faults}"
+  },
+  {
+   "expect": {
+    "path": "b1.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "b1.rovers.0.steps",
+    "min": 100
+   }
+  },
+  {
+   "log": "rover 1 (${b1.rovers.1.vehicle}): step ${b1.rovers.1.stepMicrosMean} us mean, ${b1.rovers.1.stepMicrosMax} max, solve ${b1.rovers.1.solveMicrosMean} us, ground ${b1.rovers.1.groundMicrosMean}, obstacles ${b1.rovers.1.obstacleMicrosMean}, steps ${b1.rovers.1.steps}, faults ${b1.rovers.1.faults}"
+  },
+  {
+   "expect": {
+    "path": "b1.rovers.1.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "b1.rovers.1.steps",
+    "min": 100
+   }
+  },
+  {
+   "log": "rover 2 (${b1.rovers.2.vehicle}): step ${b1.rovers.2.stepMicrosMean} us mean, ${b1.rovers.2.stepMicrosMax} max, solve ${b1.rovers.2.solveMicrosMean} us, ground ${b1.rovers.2.groundMicrosMean}, obstacles ${b1.rovers.2.obstacleMicrosMean}, steps ${b1.rovers.2.steps}, faults ${b1.rovers.2.faults}"
+  },
+  {
+   "expect": {
+    "path": "b1.rovers.2.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "b1.rovers.2.steps",
+    "min": 100
+   }
+  },
+  {
+   "log": "rover 3 (${b1.rovers.3.vehicle}): step ${b1.rovers.3.stepMicrosMean} us mean, ${b1.rovers.3.stepMicrosMax} max, solve ${b1.rovers.3.solveMicrosMean} us, ground ${b1.rovers.3.groundMicrosMean}, obstacles ${b1.rovers.3.obstacleMicrosMean}, steps ${b1.rovers.3.steps}, faults ${b1.rovers.3.faults}"
+  },
+  {
+   "expect": {
+    "path": "b1.rovers.3.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "b1.rovers.3.steps",
+    "min": 100
+   }
+  },
+  {
+   "log": "rover 4 (${b1.rovers.4.vehicle}): step ${b1.rovers.4.stepMicrosMean} us mean, ${b1.rovers.4.stepMicrosMax} max, solve ${b1.rovers.4.solveMicrosMean} us, ground ${b1.rovers.4.groundMicrosMean}, obstacles ${b1.rovers.4.obstacleMicrosMean}, steps ${b1.rovers.4.steps}, faults ${b1.rovers.4.faults}"
+  },
+  {
+   "expect": {
+    "path": "b1.rovers.4.faults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "b1.rovers.4.steps",
+    "min": 100
+   }
+  },
+  {
+   "call": "rover.stopAll",
+   "optional": true
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  }
+ ]
+}

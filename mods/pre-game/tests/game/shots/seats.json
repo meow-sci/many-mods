@@ -1,0 +1,309 @@
+{
+  "name": "seats",
+  "description": "Two Rover Seats with kittens in them on Rover Frame L and two Rover Bucket Seats on the Dune Frame (pg-seats-*, docs/game-tests.md, \"Seats\"), 250 km over Earth by day, from 5 m: do two people fit side by side?",
+  "defaults": {
+    "warmFrames": 30
+  },
+  "stopOnError": false,
+  "shots": [
+    {
+      "name": "start",
+      "picture": false,
+      "calls": [
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "vehicle.protect",
+          "params": {
+            "enabled": true,
+            "clear": true
+          }
+        },
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        },
+        {
+          "call": "rover.seats",
+          "params": {
+            "all": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "l-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-seats-chassis-l",
+            "id": "SeatTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "rover.seats",
+          "params": {
+            "id": "SeatTest",
+            "seat": 0,
+            "kitten": "auto"
+          }
+        },
+        {
+          "call": "rover.seats",
+          "params": {
+            "id": "SeatTest",
+            "seat": 1,
+            "kitten": "auto"
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "SeatTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "l-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "SeatTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "l-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "SeatTest",
+            "frame": "Surface",
+            "azimuth": 100,
+            "elevation": -20,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "l-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "SeatTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "l-above",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "SeatTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -75,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "l-front",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "SeatTest",
+            "frame": "Surface",
+            "azimuth": 0,
+            "elevation": -15,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "l-empty",
+      "picture": false,
+      "calls": [
+        {
+          "call": "rover.seats",
+          "params": {
+            "all": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "dune-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-seats-chassis-dune",
+            "id": "SeatTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "rover.seats",
+          "params": {
+            "id": "SeatTest",
+            "seat": 0,
+            "kitten": "auto"
+          }
+        },
+        {
+          "call": "rover.seats",
+          "params": {
+            "id": "SeatTest",
+            "seat": 1,
+            "kitten": "auto"
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "SeatTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dune-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "SeatTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "dune-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "SeatTest",
+            "frame": "Surface",
+            "azimuth": 100,
+            "elevation": -20,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "dune-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "SeatTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "dune-above",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "SeatTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -75,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "dune-front",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "SeatTest",
+            "frame": "Surface",
+            "azimuth": 0,
+            "elevation": -15,
+            "distance": 5.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "dune-empty",
+      "picture": false,
+      "calls": [
+        {
+          "call": "rover.seats",
+          "params": {
+            "all": true
+          }
+        }
+      ]
+    }
+  ]
+}

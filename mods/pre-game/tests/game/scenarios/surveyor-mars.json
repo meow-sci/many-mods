@@ -1,0 +1,368 @@
+{
+ "name": "surveyor-mars",
+ "description": "Item 2 (2026-12-16): the Surveyor set down on Mars at latitude 18, longitude 77 and four other spots, tilt, wheels on rock and the nearest obstacles over the first 1.5 s, then 50 m driven from latitude 4, longitude -12. vehicle.land is given 3 s before the first rover.place. Debug views on.",
+ "steps": [
+  {
+   "call": "editor.exit",
+   "optional": true
+  },
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": true
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "log": "Surveyor set down on Mars at five spots: tilt and contacts over the first second"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Surveyor",
+    "id": "Ma_Surv",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "Ma_Surv",
+    "body": "Mars",
+    "latitude": 18,
+    "longitude": 77
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 90
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "log": "waited 3 s after vehicle.land: a rover.place sooner can lose to the game's own landing, which stands the craft on its nose (2026-12-16)"
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "Ma_Surv"
+   }
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ma_Surv",
+    "body": "Mars",
+    "latitude": 18,
+    "longitude": 77,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_Surv",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1.5
+     }
+    ],
+    "sample": 0.02
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "t0"
+  },
+  {
+   "expect": {
+    "path": "t0.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.probe",
+   "params": {
+    "id": "Ma_Surv"
+   },
+   "save": "p0",
+   "optional": true
+  },
+  {
+   "log": "spot 18,77: maxTilt ${t0.maxTilt}, fallbacks ${t0.fallbacks}, onRock ${t0.wheelOnRockSteps}, obstacles ${p0.obstacles}"
+  },
+  {
+   "shot": "surveyor-mars-18-77-debug-views"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ma_Surv",
+    "body": "Mars",
+    "latitude": 18.001,
+    "longitude": 77.001,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_Surv",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1.5
+     }
+    ],
+    "sample": 0.02
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "t1"
+  },
+  {
+   "expect": {
+    "path": "t1.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.probe",
+   "params": {
+    "id": "Ma_Surv"
+   },
+   "save": "p1",
+   "optional": true
+  },
+  {
+   "log": "spot 18.001,77.001: maxTilt ${t1.maxTilt}, fallbacks ${t1.fallbacks}, onRock ${t1.wheelOnRockSteps}, obstacles ${p1.obstacles}"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ma_Surv",
+    "body": "Mars",
+    "latitude": -5,
+    "longitude": 137,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_Surv",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1.5
+     }
+    ],
+    "sample": 0.02
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "t2"
+  },
+  {
+   "expect": {
+    "path": "t2.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.probe",
+   "params": {
+    "id": "Ma_Surv"
+   },
+   "save": "p2",
+   "optional": true
+  },
+  {
+   "log": "spot -5,137: maxTilt ${t2.maxTilt}, fallbacks ${t2.fallbacks}, onRock ${t2.wheelOnRockSteps}, obstacles ${p2.obstacles}"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ma_Surv",
+    "body": "Mars",
+    "latitude": 22,
+    "longitude": -48,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_Surv",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1.5
+     }
+    ],
+    "sample": 0.02
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "t3"
+  },
+  {
+   "expect": {
+    "path": "t3.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.probe",
+   "params": {
+    "id": "Ma_Surv"
+   },
+   "save": "p3",
+   "optional": true
+  },
+  {
+   "log": "spot 22,-48: maxTilt ${t3.maxTilt}, fallbacks ${t3.fallbacks}, onRock ${t3.wheelOnRockSteps}, obstacles ${p3.obstacles}"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ma_Surv",
+    "body": "Mars",
+    "latitude": 4,
+    "longitude": -12,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_Surv",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1.5
+     }
+    ],
+    "sample": 0.02
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "t4"
+  },
+  {
+   "expect": {
+    "path": "t4.maxTilt",
+    "max": 30
+   }
+  },
+  {
+   "call": "rover.probe",
+   "params": {
+    "id": "Ma_Surv"
+   },
+   "save": "p4",
+   "optional": true
+  },
+  {
+   "log": "spot 4,-12: maxTilt ${t4.maxTilt}, fallbacks ${t4.fallbacks}, onRock ${t4.wheelOnRockSteps}, obstacles ${p4.obstacles}"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "Ma_Surv",
+    "body": "Mars",
+    "latitude": 4,
+    "longitude": -12,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Ma_Surv",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     },
+     {
+      "throttle": 1,
+      "metres": 50,
+      "seconds": 90
+     },
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ],
+    "sample": 0.5
+   },
+   "timeoutMs": 180000
+  },
+  {
+   "call": "rover.trace",
+   "save": "d"
+  },
+  {
+   "log": "drive from 4,-12: ${d.distance} m, maxTilt ${d.maxTilt}, fallbacks ${d.fallbacks}"
+  },
+  {
+   "expect": {
+    "path": "d.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "d.maxTilt",
+    "max": 30
+   }
+  }
+ ]
+}

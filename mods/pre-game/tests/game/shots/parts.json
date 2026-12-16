@@ -1,0 +1,484 @@
+{
+  "name": "parts",
+  "description": "Every rover part attached as a player would: the craft of tests/game/make-part-vehicles.py (pg-on-chassis-s: Scout parts on Rover Body S; pg-on-chassis-m: Surveyor parts and the mast on Rover Body M; pg-on-chassis-l: Hauler corners on Rover Frame L; pg-on-chassis-dune: long-travel corners on the Dune Frame; pg-on-tank: a stock tank lying down; pg-on-panel: a stock panel; pg-on-strut: a stock strut), each held 250 km over Earth by day and seen from ahead and from behind. The camera's Surface frame counts elevation down from the horizon here, so -25 looks down on the craft with Earth behind it.",
+  "defaults": {
+    "warmFrames": 30
+  },
+  "stopOnError": false,
+  "shots": [
+    {
+      "name": "start",
+      "picture": false,
+      "calls": [
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "vehicle.protect",
+          "params": {
+            "enabled": true,
+            "clear": true
+          }
+        },
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "chassis-s-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-s",
+            "id": "PartsTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "PartsTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "chassis-s-front",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "chassis-s-back",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "chassis-m-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-m",
+            "id": "PartsTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "PartsTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "chassis-m-front",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "chassis-m-back",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "chassis-l-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-l",
+            "id": "PartsTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "PartsTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "chassis-l-front",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "chassis-l-back",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "chassis-dune-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-dune",
+            "id": "PartsTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "PartsTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "chassis-dune-front",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "chassis-dune-back",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "tank-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-tank",
+            "id": "PartsTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "PartsTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "tank-front",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "tank-back",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "panel-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-panel",
+            "id": "PartsTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "PartsTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "panel-front",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "panel-back",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "strut-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-strut",
+            "id": "PartsTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.place",
+          "params": {
+            "id": "PartsTest",
+            "latitude": 0,
+            "localSolarTime": 11,
+            "altitude": 250000,
+            "speed": 7750,
+            "attitude": "up",
+            "hold": "state"
+          }
+        }
+      ]
+    },
+    {
+      "name": "strut-front",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "strut-back",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "PartsTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -25,
+            "distanceRadii": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "end",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.destroy",
+          "params": {
+            "id": "PartsTest"
+          }
+        },
+        {
+          "call": "vehicle.protect",
+          "params": {
+            "enabled": false
+          }
+        }
+      ]
+    }
+  ]
+}

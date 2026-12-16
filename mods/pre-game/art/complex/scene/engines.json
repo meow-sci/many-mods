@@ -1,0 +1,2090 @@
+{
+ "module": "engines",
+ "pieces": [
+  {
+   "object": "PreGameComplex_Engines_RoadMain",
+   "zone": "engines",
+   "pos": [
+    51.82,
+    -327.04,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    51.8186,
+    -327.0387,
+    -0.15,
+    25.043
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Asphalt",
+   "triangles": 124
+  },
+  {
+   "object": "PreGameComplex_Engines_RoadEast",
+   "zone": "engines",
+   "pos": [
+    72.22,
+    -365.2,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    72.2222,
+    -365.2027,
+    -0.15,
+    23.3096
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Asphalt",
+   "triangles": 124
+  },
+  {
+   "object": "PreGameComplex_Engines_RoadWest",
+   "zone": "engines",
+   "pos": [
+    20.69,
+    -375.13,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    20.6944,
+    -375.1335,
+    -0.15,
+    43.87
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Asphalt",
+   "triangles": 164
+  },
+  {
+   "object": "PreGameComplex_Engines_Apron1_0",
+   "zone": "engines",
+   "pos": [
+    85.0,
+    -395.5,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    85.0,
+    -395.5,
+    -0.15,
+    18.2109
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "PadConcrete",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Engines_Apron1_1",
+   "zone": "engines",
+   "pos": [
+    107.0,
+    -395.5,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    107.0,
+    -395.5,
+    -0.15,
+    18.2109
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "PadConcrete",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Engines_Apron2_0",
+   "zone": "engines",
+   "pos": [
+    114.5,
+    -367.5,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    114.5,
+    -367.5,
+    -0.15,
+    17.1133
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "PadConcrete",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Engines_Apron2_1",
+   "zone": "engines",
+   "pos": [
+    135.5,
+    -367.5,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    135.5,
+    -367.5,
+    -0.15,
+    17.1133
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "PadConcrete",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Engines_Apron3_",
+   "zone": "engines",
+   "pos": [
+    -27.0,
+    -399.0,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -27.0,
+    -399.0,
+    -0.15,
+    18.3954
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "PadConcrete",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Legs",
+   "zone": "engines",
+   "pos": [
+    95.0,
+    -400.29,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    95.0,
+    -400.29,
+    13.825,
+    21.8978
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 420
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1BucketFill",
+   "zone": "engines",
+   "pos": [
+    95.0,
+    -400.1,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    95.0,
+    -400.1,
+    4.325,
+    10.4093
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 144
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Bucket",
+   "zone": "engines",
+   "pos": [
+    95.0,
+    -400.12,
+    1.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    95.0,
+    -400.125,
+    5.2,
+    10.222
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 180
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Spillway",
+   "zone": "engines",
+   "pos": [
+    96.0,
+    -429.6,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    96.0,
+    -429.6,
+    1.825,
+    26.5145
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 108
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Pond",
+   "zone": "engines",
+   "pos": [
+    96.0,
+    -440.7,
+    0.74
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    96.0,
+    -440.7,
+    0.76,
+    17.1579
+   ],
+   "distance": 650.0,
+   "shadow": false,
+   "interior": false,
+   "material": "CrewWater",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Engines_PondScum",
+   "zone": "engines",
+   "pos": [
+    115.08,
+    -433.37,
+    0.77
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    115.078,
+    -433.365,
+    0.787,
+    36.4953
+   ],
+   "distance": 650.0,
+   "shadow": false,
+   "interior": false,
+   "material": "PadDecals",
+   "triangles": 96
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Frame",
+   "zone": "engines",
+   "pos": [
+    95.0,
+    -395.75,
+    27.92
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    95.0,
+    -395.7456,
+    37.8622,
+    17.0596
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 792
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Tank",
+   "zone": "engines",
+   "pos": [
+    95.0,
+    -400.0,
+    31.22
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    95.0,
+    -400.0,
+    34.8083,
+    4.1577
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 240
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Engine",
+   "zone": "engines",
+   "pos": [
+    95.0,
+    -400.0,
+    18.23
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    95.0,
+    -400.0,
+    24.9125,
+    6.8762
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 1564
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Shack",
+   "zone": "engines",
+   "pos": [
+    106.55,
+    -403.9,
+    28.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    106.55,
+    -403.9,
+    29.375,
+    3.5389
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Grating",
+   "zone": "engines",
+   "pos": [
+    95.0,
+    -400.0,
+    14.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    95.0,
+    -400.0,
+    24.54,
+    15.1814
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Grating",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Rails",
+   "zone": "engines",
+   "pos": [
+    95.0,
+    -400.0,
+    14.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    95.0,
+    -400.0,
+    25.1038,
+    15.5002
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 1512
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1StairFrame",
+   "zone": "engines",
+   "pos": [
+    85.0,
+    -391.45,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    85.0,
+    -391.45,
+    14.475,
+    15.2957
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 528
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Landings",
+   "zone": "engines",
+   "pos": [
+    85.0,
+    -391.5,
+    3.4
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    85.0,
+    -391.5,
+    15.7,
+    13.0308
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Grating",
+   "triangles": 108
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Treads",
+   "zone": "engines",
+   "pos": [
+    85.0,
+    -391.3,
+    0.08
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    85.0,
+    -391.3,
+    14.0403,
+    14.3013
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Grating",
+   "triangles": 2784
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1StairGuard",
+   "zone": "engines",
+   "pos": [
+    85.0,
+    -391.32,
+    -0.26
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    85.0,
+    -391.3225,
+    14.4358,
+    15.2842
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 1824
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Water",
+   "zone": "engines",
+   "pos": [
+    103.7,
+    -406.6,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    103.7,
+    -406.6,
+    13.6,
+    22.8367
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 684
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand2Block",
+   "zone": "engines",
+   "pos": [
+    129.25,
+    -368.0,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    129.25,
+    -368.0,
+    4.825,
+    24.0588
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 88
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand2Berm",
+   "zone": "engines",
+   "pos": [
+    153.25,
+    -368.0,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    153.25,
+    -368.0,
+    4.625,
+    12.6517
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Lawn",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand2Rig",
+   "zone": "engines",
+   "pos": [
+    127.5,
+    -368.0,
+    -0.04
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    127.495,
+    -368.0,
+    4.6282,
+    14.5066
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 1824
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand2RailHeads",
+   "zone": "engines",
+   "pos": [
+    131.15,
+    -368.0,
+    0.33
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    131.15,
+    -368.0,
+    0.34,
+    9.9956
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "RailHead",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Engines_Cells",
+   "zone": "engines",
+   "pos": [
+    -27.3,
+    -392.0,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -27.3,
+    -392.0,
+    2.585,
+    10.3444
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 108
+  },
+  {
+   "object": "PreGameComplex_Engines_CellsSteel",
+   "zone": "engines",
+   "pos": [
+    -27.3,
+    -392.25,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -27.3,
+    -392.2496,
+    2.14,
+    9.6715
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 1584
+  },
+  {
+   "object": "PreGameComplex_Engines_CellsBerm",
+   "zone": "engines",
+   "pos": [
+    -27.0,
+    -416.25,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -27.0,
+    -416.25,
+    1.125,
+    11.4441
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Lawn",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Engines_Bunker",
+   "zone": "engines",
+   "pos": [
+    50.91,
+    -380.01,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    50.9104,
+    -380.0137,
+    1.725,
+    14.8213
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 192
+  },
+  {
+   "object": "PreGameComplex_Engines_BunkerFloor",
+   "zone": "engines",
+   "pos": [
+    52.0,
+    -382.0,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    52.0,
+    -382.0,
+    -0.15,
+    6.9578
+   ],
+   "distance": 220.0,
+   "shadow": true,
+   "interior": false,
+   "material": "FloorConcrete",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Engines_BunkerWalk",
+   "zone": "engines",
+   "pos": [
+    49.93,
+    -373.41,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    49.9344,
+    -373.407,
+    -0.15,
+    4.4426
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "PadConcrete",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Engines_BunkerMound",
+   "zone": "engines",
+   "pos": [
+    53.04,
+    -382.49,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    53.0423,
+    -382.486,
+    2.175,
+    14.4875
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Lawn",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Engines_BunkerGear",
+   "zone": "engines",
+   "pos": [
+    52.16,
+    -382.48,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    52.1572,
+    -382.4815,
+    3.05,
+    8.4016
+   ],
+   "distance": 220.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 448
+  },
+  {
+   "object": "PreGameComplex_Engines_FarmBerm",
+   "zone": "engines",
+   "pos": [
+    112.0,
+    -338.5,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    112.0,
+    -338.5,
+    1.125,
+    19.3086
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Lawn",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Engines_Farm",
+   "zone": "engines",
+   "pos": [
+    113.0,
+    -339.38,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    113.0,
+    -339.375,
+    5.1,
+    13.0968
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 1028
+  },
+  {
+   "object": "PreGameComplex_Engines_FarmFloor",
+   "zone": "engines",
+   "pos": [
+    112.0,
+    -338.5,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    112.0,
+    -338.5,
+    -0.15,
+    15.8931
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "PadConcrete",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Engines_PipeRack",
+   "zone": "engines",
+   "pos": [
+    104.91,
+    -366.75,
+    -0.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    104.9055,
+    -366.7467,
+    13.625,
+    29.7422
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 1196
+  },
+  {
+   "object": "PreGameComplex_Engines_WaterTank",
+   "zone": "engines",
+   "pos": [
+    125.75,
+    -402.0,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    125.75,
+    -402.0,
+    6.9888,
+    8.6979
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 1252
+  },
+  {
+   "object": "PreGameComplex_Engines_BurnPond",
+   "zone": "engines",
+   "pos": [
+    140.0,
+    -420.0,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    140.0,
+    -420.0,
+    0.325,
+    7.0425
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 284
+  },
+  {
+   "object": "PreGameComplex_Engines_BurnPondWater",
+   "zone": "engines",
+   "pos": [
+    140.0,
+    -420.0,
+    0.72
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    140.0,
+    -420.0,
+    0.74,
+    6.43
+   ],
+   "distance": 650.0,
+   "shadow": false,
+   "interior": false,
+   "material": "CrewWater",
+   "triangles": 92
+  },
+  {
+   "object": "PreGameComplex_Engines_Flare",
+   "zone": "engines",
+   "pos": [
+    129.47,
+    -414.69,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    129.4687,
+    -414.6931,
+    7.125,
+    14.913
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 200
+  },
+  {
+   "object": "PreGameComplex_Engines_CableTrays",
+   "zone": "engines",
+   "pos": [
+    49.0,
+    -382.75,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    48.9972,
+    -382.7496,
+    3.26,
+    64.7002
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 1732
+  },
+  {
+   "object": "PreGameComplex_Engines_Fence",
+   "zone": "engines",
+   "pos": [
+    50.0,
+    -393.0,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    50.0,
+    -392.9996,
+    1.1511,
+    112.6944
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "GreySteel",
+   "triangles": 8364
+  },
+  {
+   "object": "PreGameComplex_Engines_Gate",
+   "zone": "engines",
+   "pos": [
+    47.55,
+    -318.0,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    47.55,
+    -318.0,
+    3.6289,
+    6.8625
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 108
+  },
+  {
+   "object": "PreGameComplex_Engines_SiteSign",
+   "zone": "engines",
+   "pos": [
+    35.0,
+    -312.5,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    35.0,
+    -312.5,
+    0.425,
+    6.0895
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Engines_SiteSignLetters",
+   "zone": "engines",
+   "pos": [
+    34.97,
+    -309.75,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    34.9704,
+    -309.75,
+    0.9692,
+    5.8904
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 1488
+  },
+  {
+   "object": "PreGameComplex_Engines_SafetySigns",
+   "zone": "engines",
+   "pos": [
+    47.0,
+    -352.09,
+    1.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    47.0,
+    -352.09,
+    1.5,
+    67.8361
+   ],
+   "distance": 220.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Signs",
+   "triangles": 96
+  },
+  {
+   "object": "PreGameComplex_Engines_SignPosts",
+   "zone": "engines",
+   "pos": [
+    47.0,
+    -356.3,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    47.0,
+    -356.3,
+    0.75,
+    65.6883
+   ],
+   "distance": 220.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Engines_WindSock",
+   "zone": "engines",
+   "pos": [
+    31.52,
+    -326.31,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    31.5206,
+    -326.3127,
+    3.9824,
+    4.5671
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 88
+  },
+  {
+   "object": "PreGameComplex_Engines_Stand1Lamps",
+   "zone": "engines",
+   "pos": [
+    95.0,
+    -406.47,
+    28.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    95.0,
+    -406.47,
+    28.25,
+    12.7153
+   ],
+   "distance": 650.0,
+   "shadow": true,
+   "interior": false,
+   "material": "Pad",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Engines_Decals",
+   "zone": "engines",
+   "pos": [
+    55.02,
+    -367.36,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    55.0214,
+    -367.3632,
+    13.6102,
+    101.4284
+   ],
+   "distance": 650.0,
+   "shadow": false,
+   "interior": false,
+   "material": "PadDecals",
+   "triangles": 1260
+  }
+ ],
+ "props": [
+  {
+   "name": "EngHut",
+   "object": "PreGameComplex_Prop_EngHut",
+   "material": "Pad",
+   "height": 3.549999952316284,
+   "sphere": 3.813843185639186,
+   "distance": 120,
+   "triangles": 264
+  },
+  {
+   "name": "EngCamBox",
+   "object": "PreGameComplex_Prop_EngCamBox",
+   "material": "Pad",
+   "height": 1.4199999570846558,
+   "sphere": 1.4861022386578193,
+   "distance": 120,
+   "triangles": 108
+  },
+  {
+   "name": "EngBeacon",
+   "object": "PreGameComplex_Prop_EngBeacon",
+   "material": "Pad",
+   "height": 4.71999979019165,
+   "sphere": 4.721059045860552,
+   "distance": 120,
+   "triangles": 184
+  },
+  {
+   "name": "EngSmall",
+   "object": "PreGameComplex_Prop_EngSmall",
+   "material": "Pad",
+   "height": 1.5800000429153442,
+   "sphere": 1.705766763830911,
+   "distance": 120,
+   "triangles": 620
+  }
+ ],
+ "placements": [
+  {
+   "prop": "EngSmall",
+   "zone": "engines",
+   "pos": [
+    -32.9,
+    -390.35,
+    0.0
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngSmall",
+   "zone": "engines",
+   "pos": [
+    -27.299999999999997,
+    -390.35,
+    0.0
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngSmall",
+   "zone": "engines",
+   "pos": [
+    -21.7,
+    -390.35,
+    0.0
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "engines",
+   "pos": [
+    53.01012893508058,
+    -386.2225157826245,
+    0.0
+   ],
+   "yaw": -25.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "engines",
+   "pos": [
+    52.16357037616839,
+    -385.79007496683346,
+    0.0
+   ],
+   "yaw": -10.399258823922395,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "engines",
+   "pos": [
+    54.44703102499896,
+    -383.1410693066999,
+    0.0
+   ],
+   "yaw": -25.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "engines",
+   "pos": [
+    53.59905846896515,
+    -382.7116608175217,
+    0.0
+   ],
+   "yaw": -33.151369975539055,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "engines",
+   "pos": [
+    55.88393311491733,
+    -380.05962283077525,
+    0.0
+   ],
+   "yaw": -25.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "engines",
+   "pos": [
+    55.113241060856694,
+    -379.4644857702952,
+    0.0
+   ],
+   "yaw": -16.57680575487121,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "engines",
+   "pos": [
+    46.99283089913475,
+    -385.40268388119443,
+    0.0
+   ],
+   "yaw": -25.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "engines",
+   "pos": [
+    47.33092550852731,
+    -384.6776376515651,
+    0.0
+   ],
+   "yaw": -25.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "FilingCabinet",
+   "zone": "engines",
+   "pos": [
+    50.02957525731225,
+    -378.65374443094913,
+    0.0
+   ],
+   "yaw": -25.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Headset",
+   "zone": "engines",
+   "pos": [
+    53.224491629128686,
+    -385.8811235808969,
+    0.47
+   ],
+   "yaw": 15.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "engines",
+   "pos": [
+    54.525447550991565,
+    -382.73628436571113,
+    0.47
+   ],
+   "yaw": -25.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Binder",
+   "zone": "engines",
+   "pos": [
+    55.96234964090994,
+    -379.65483788978656,
+    0.47
+   ],
+   "yaw": -10.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngHut",
+   "zone": "engines",
+   "pos": [
+    77.0,
+    -387.0,
+    0.0
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngHut",
+   "zone": "engines",
+   "pos": [
+    108.5,
+    -350.0,
+    -0.15
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngHut",
+   "zone": "engines",
+   "pos": [
+    -8.0,
+    -415.0,
+    -0.15
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngHut",
+   "zone": "engines",
+   "pos": [
+    115.0,
+    -386.5,
+    0.0
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngBeacon",
+   "zone": "engines",
+   "pos": [
+    54.0,
+    -319.2,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngBeacon",
+   "zone": "engines",
+   "pos": [
+    44.0,
+    -372.0,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngBeacon",
+   "zone": "engines",
+   "pos": [
+    78.0,
+    -383.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngBeacon",
+   "zone": "engines",
+   "pos": [
+    104.8,
+    -356.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngBeacon",
+   "zone": "engines",
+   "pos": [
+    -14.8,
+    -387.5,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngBeacon",
+   "zone": "engines",
+   "pos": [
+    120.0,
+    -394.0,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngCamBox",
+   "zone": "engines",
+   "pos": [
+    78.0,
+    -428.0,
+    -0.15
+   ],
+   "yaw": 53.53076560994813,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngCamBox",
+   "zone": "engines",
+   "pos": [
+    116.0,
+    -426.0,
+    -0.15
+   ],
+   "yaw": 135.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngCamBox",
+   "zone": "engines",
+   "pos": [
+    70.0,
+    -404.0,
+    -0.15
+   ],
+   "yaw": 9.090276920822323,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngCamBox",
+   "zone": "engines",
+   "pos": [
+    134.0,
+    -386.0,
+    -0.15
+   ],
+   "yaw": 116.56505117707799,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngCamBox",
+   "zone": "engines",
+   "pos": [
+    134.0,
+    -350.0,
+    -0.15
+   ],
+   "yaw": -116.56505117707799,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngCamBox",
+   "zone": "engines",
+   "pos": [
+    -27.0,
+    -409.0,
+    0.0
+   ],
+   "yaw": 83.29016319224307,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngCamBox",
+   "zone": "engines",
+   "pos": [
+    -38.5,
+    -404.0,
+    0.0
+   ],
+   "yaw": 32.96940390346213,
+   "scale": 1.0
+  },
+  {
+   "prop": "EngCamBox",
+   "zone": "engines",
+   "pos": [
+    -15.0,
+    -409.0,
+    0.0
+   ],
+   "yaw": 86.63353933657021,
+   "scale": 1.0
+  }
+ ],
+ "colliders": [
+  {
+   "object": "PreGameComplex_Engines_Engines0_Colliders",
+   "zone": "engines",
+   "pos": [
+    -29.61,
+    -408.4,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -29.6068,
+    -408.3994,
+    2.525,
+    57.9093
+   ],
+   "count": 53
+  },
+  {
+   "object": "PreGameComplex_Engines_Engines1_Colliders",
+   "zone": "engines",
+   "pos": [
+    -28.18,
+    -337.97,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -28.1813,
+    -337.9726,
+    1.0,
+    34.2677
+   ],
+   "count": 14
+  },
+  {
+   "object": "PreGameComplex_Engines_Engines2_Colliders",
+   "zone": "engines",
+   "pos": [
+    61.85,
+    -411.03,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    61.8489,
+    -411.0296,
+    19.05,
+    87.2732
+   ],
+   "count": 169
+  },
+  {
+   "object": "PreGameComplex_Engines_Engines3_Colliders",
+   "zone": "engines",
+   "pos": [
+    63.99,
+    -333.15,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    63.9945,
+    -333.1534,
+    4.925,
+    66.4285
+   ],
+   "count": 73
+  },
+  {
+   "object": "PreGameComplex_Engines_Engines4_Colliders",
+   "zone": "engines",
+   "pos": [
+    140.94,
+    -401.66,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    140.9358,
+    -401.6626,
+    7.025,
+    52.1962
+   ],
+   "count": 51
+  },
+  {
+   "object": "PreGameComplex_Engines_Engines5_Colliders",
+   "zone": "engines",
+   "pos": [
+    138.89,
+    -341.18,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    138.894,
+    -341.1823,
+    2.825,
+    28.2948
+   ],
+   "count": 14
+  }
+ ],
+ "lights": [
+  {
+   "kind": "point",
+   "pos": [
+    105.0,
+    -395.0,
+    47.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 8,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.12,
+    0.05
+   ],
+   "intensity": 50,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    52.0,
+    -382.0,
+    2.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 9,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.9,
+    0.75
+   ],
+   "intensity": 260,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    49.490921594816584,
+    -375.3131079299392,
+    2.5
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 9,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.86,
+    0.66
+   ],
+   "intensity": 120,
+   "when": "night"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    30.5,
+    -307.35,
+    0.3
+   ],
+   "dir": [
+    0.6508083882767737,
+    -0.7231204314186375,
+    0.231398538053964
+   ],
+   "range": 12,
+   "outer": 45,
+   "inner": 28,
+   "color": [
+    1,
+    0.93,
+    0.82
+   ],
+   "intensity": 500,
+   "when": "night"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    39.5,
+    -307.35,
+    0.3
+   ],
+   "dir": [
+    -0.6508083882767737,
+    -0.7231204314186375,
+    0.231398538053964
+   ],
+   "range": 12,
+   "outer": 45,
+   "inner": 28,
+   "color": [
+    1,
+    0.93,
+    0.82
+   ],
+   "intensity": 500,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    54.0,
+    -319.2,
+    4.85
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 8,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.1,
+    0.04
+   ],
+   "intensity": 45,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    44.0,
+    -372.0,
+    4.85
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 8,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.1,
+    0.04
+   ],
+   "intensity": 45,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    78.0,
+    -383.0,
+    4.85
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 8,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.1,
+    0.04
+   ],
+   "intensity": 45,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    104.8,
+    -356.0,
+    4.85
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 8,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.1,
+    0.04
+   ],
+   "intensity": 45,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -14.8,
+    -387.5,
+    4.85
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 8,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.1,
+    0.04
+   ],
+   "intensity": 45,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    120.0,
+    -394.0,
+    4.85
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 8,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.1,
+    0.04
+   ],
+   "intensity": 45,
+   "when": "night"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    82.6,
+    -406.8,
+    28.25
+   ],
+   "dir": [
+    0.0,
+    -0.4472135954999579,
+    -0.8944271909999159
+   ],
+   "range": 40,
+   "outer": 40,
+   "inner": 25,
+   "color": [
+    1,
+    0.9,
+    0.75
+   ],
+   "intensity": 2500,
+   "when": "night"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    107.4,
+    -406.8,
+    28.25
+   ],
+   "dir": [
+    0.0,
+    -0.4472135954999579,
+    -0.8944271909999159
+   ],
+   "range": 40,
+   "outer": 40,
+   "inner": 25,
+   "color": [
+    1,
+    0.9,
+    0.75
+   ],
+   "intensity": 2500,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -27.299999999999997,
+    -388.9,
+    3.9000000000000004
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 7,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.9,
+    0.75
+   ],
+   "intensity": 120,
+   "when": "night"
+  }
+ ],
+ "interactables": [
+  {
+   "id": "engine-stand-1",
+   "shape": "box",
+   "pos": [
+    95.0,
+    -400.0,
+    24.0
+   ],
+   "size": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "yaw": 0.0
+  },
+  {
+   "id": "engine-stand-2",
+   "shape": "box",
+   "pos": [
+    121.2,
+    -368.0,
+    3.2
+   ],
+   "size": [
+    1.6,
+    1.6,
+    1.6
+   ],
+   "yaw": 0.0
+  },
+  {
+   "id": "engine-stand-3",
+   "shape": "box",
+   "pos": [
+    -27.299999999999997,
+    -390.6,
+    1.25
+   ],
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "yaw": 0.0
+  }
+ ],
+ "places": [
+  {
+   "id": "engines-bunker",
+   "title": "Engine test control bunker",
+   "pos": [
+    52.96640293396269,
+    -381.34726317000775,
+    0.0
+   ],
+   "yaw": -25.0
+  },
+  {
+   "id": "engines",
+   "title": "Engine testing site",
+   "pos": [
+    48.0,
+    -326.0,
+    0.0
+   ],
+   "yaw": -90.0
+  },
+  {
+   "id": "engine-stand-1",
+   "title": "Engine stand 1",
+   "pos": [
+    86.0,
+    -396.0,
+    28.0
+   ],
+   "yaw": -20.0
+  },
+  {
+   "id": "engine-stand-2",
+   "title": "Engine stand 2",
+   "pos": [
+    124.0,
+    -376.5,
+    0.0
+   ],
+   "yaw": 80.0
+  },
+  {
+   "id": "engine-stand-3",
+   "title": "Engine stand 3",
+   "pos": [
+    -20.0,
+    -404.0,
+    0.0
+   ],
+   "yaw": 90.0
+  }
+ ]
+}

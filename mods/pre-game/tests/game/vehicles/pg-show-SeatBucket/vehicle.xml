@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VehicleSaveData Id="pg-show-SeatBucket" ActiveSequence="0">
+  <RootPartRef InstanceOf="PreGame_Rover_SeatBucket" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <SubPartRef InstanceOf="PreGame_Rover_SeatBucket_Seat" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="PreGame_Rover_SeatBucket_Door" LocalInstanceId="3" Stage="0" />
+  </RootPartRef>
+</VehicleSaveData>
