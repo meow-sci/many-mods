@@ -76,8 +76,12 @@ own. Within 30 m more of the limit a rover coming down fills the ground it will 
    Collisions" setting (`simulation.groundClutterCollisions`, off by default): without it rovers drive through them as
    every craft does.
 5. `RoverSolver.Step`.
-6. Velocity back to the body (awake), minus what Bepu adds itself: the disturbances, and the gyroscopic term (the game
-   integrates with `ConserveMomentumWithGyroscopicTorque`). `BodyTerrainAccumulatedImpulse` of the body is set to 0 while no
+6. `StepReport.Velocity` and `AngularVelocity` to the body (awake) as they are. The solver has taken off what Bepu's
+   velocity callback adds (the disturbances, given to it as `StepInput.Acceleration` and `AngularAcceleration`) and has
+   chosen the rate so that Bepu's own pose and gyroscopic step (`ConserveMomentumWithGyroscopicTorque`, no substeps for
+   a body without constraints) lands on the momentum the step ended with: physics.md, "Handing the velocity back". So
+   nothing else is subtracted, and `RoverSolver.SetMass` must get the body's own inertia, in rover axes about the
+   reference point. `BodyTerrainAccumulatedImpulse` of the body is set to 0 while no
    chassis contact exists, so the game's own contact friction stays out. Loose bodies: `ApplyImpulse` and wake. Fixed boulders: remembered
    for the postfix, with the kinetic energy along the contact normal, computed as `HandleManifoldForVehicle` does.
 

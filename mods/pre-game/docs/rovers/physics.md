@@ -380,8 +380,8 @@ contacts by stiffness `K`, dampers, shear states, brakes by damping `C` (all sym
   rover and boulder get equal and opposite impulses.
 
 As built (`Solve/RoverSolver.cs`): the momentum `p = M y` is carried from substep to substep, its angular part moved with
-the reference point (`p_w -= h v' x P`), and the velocity handed back is that momentum over the mass matrix of the pose
-the step ends in. That keeps a spinning rover's momentum in free flight to 0.01 % over 5 s. The tread is evaluated once
+the reference point (`p_w -= h v' x P`), and the velocity handed back is chosen so that the host's own pose step turns it
+back into that momentum (below). The tread is evaluated once
 per wheel per substep, at the substep's start with `dt = h`, and linearised from there; a wheel clear of the ground (its
 hub further than radius + travel + 2 cm above the highest ground around it) is not evaluated at all. Rocks: each
 obstacle within reach of a hub sphere is measured once per step with the exact distance and searched each substep only
@@ -407,12 +407,56 @@ substeps and carrying its force across by its stiffness halves the cost, but was
 steeper line than it gives way, so a braked rover crept 50 mm a minute on a 15 degree slope and a rocker-bogie with one
 wheel raised never came to rest.
 
-**Handing over:** `body velocity := y' - (what the game adds in its step)`. The pose is left to the game. The difference in
-position from averaging is below `a dt^2 / 2`, 1.4 mm at 1 g.
+## Handing the velocity back
 
-Non-finite numbers anywhere: discard the step, restore the whole state as it was before the step (tread shear states
-and grip included), hand back the body's velocity unchanged, report `Failed` and count it (`RoverState.FailedInRow`);
-after 10 in a row the adapter switches the rover off with a message.
+The pose is left to the game, so the velocity handed back must be the one that, integrated the way the game integrates
+it, starts the next step with the momentum this one ended with. What the game does to a body with no Bepu constraint
+(`PoseIntegrator.IntegrateBundlesAfterSubstepping`; KSA's `PoseIntegratorCallbacks` sets
+`AngularIntegrationMode.ConserveMomentumWithGyroscopicTorque` and no substeps for unconstrained bodies), in this order,
+once per step:
+
+1. `IntegrateVelocity` callback: the disturbances (`ForceBody`, `TorqueBody`, `AccelPhys`) are added, `v += a dt`,
+   `w += alpha dt`.
+2. `x += v dt`.
+3. `q := dq(w dt) q`, the rotation by `|w| dt` about `w` (Bepu's own rational sine and cosine), normalised.
+4. At the new pose, the gyroscopic step on the rate, in body axes with the body's inertia `I`:
+   `w := w - J^-T dt (I w x w)`, `J = I + dt ([w]x I - [I w]x)`, one Newton step as Bepu takes it.
+
+The next step then builds `p = M(q) [v, w, qd, s]` from the body's new velocity and our coordinates and spins. Handing
+back the end pose's own velocity let the game turn the rover from the start pose by the end rate and then change that
+rate again: a Hauler tumbling at 4 rad/s lost 34 % of its spin momentum and gained 41 % energy in 2 s. So
+`Solve/HostPose.cs` copies steps 3 and 4, and the solver solves for the chassis velocity and rate `x` with
+
+`x = (what the host starts the next step with)`, i.e. `v = v_t` and `Gyro(q1(w), w) = w_t`, where `q1(w)` is the pose
+the host reaches and `y_t = M(q1)^-1 p` the state that pose needs for the step's end momentum `p`.
+
+The host's pose is the solver's end pose turned by a small `R` about the reference point, so `M(q1) = T M_end T^T` with
+`T` that turn on the chassis rows: one factorisation of `M_end`, then each trial is one back-substitution. Newton on the
+six chassis unknowns, Jacobian by forward differences, stops below `1e-7` of the largest speed (two or three iterations).
+Coordinates and spins take their rates from `y_t`, so they belong to the momentum too. The angular momentum is kept about
+the centre of mass: the host puts the rover off the solver's own end pose by order `dt^2` (moved by `v dt`, turned by
+`R`), and that offset times the linear momentum would otherwise appear as spin.
+
+The host must give `RoverSolver.SetMass` the body's own inertia, in rover axes about the reference point: the gyroscopic
+step uses it. A body in a Bepu constraint (a chassis resting on something solid) is integrated in the solver's eight
+substeps instead, with the gyroscopic step in each; there the contact changes the momentum anyway, and the contract above
+is only close.
+
+Result (Checks, "Free flight"): a one-wheeler or a Hauler tumbling at 0.6 to 6 rad/s for 10 s at 1/60 s keeps its spin
+momentum about its centre of mass to 0.05 % and its linear momentum to 0.01 %, and never gains energy; the rigid
+one-wheeler loses at most 0.3 % (the game's own pose step). A Hauler's links swing against their dampers while it tumbles,
+and it settles toward a spin about its largest axis as any body with dampers does (15 to 21 % of its energy at 4 and
+6 rad/s).
+
+## Failed steps
+
+A step fails, and the whole state is put back as it was before it (tread shear states and grip included), when:
+anything is not finite; the end state holds more kinetic energy than twice what it could have (the energy at the start,
+the springs' and rock contacts', a rock overlap met at the start, the motors' peak power over the step, and the ground's
+work against the host's acceleration), plus that of 1 m/s (a finite but absurd solve: 1 kg at 1/20 s once came back at
+2e10 m/s); or anything inside the step throws (a contact model's fault must not stop the physics of the bubble; a `try`
+costs nothing until it catches). The body's velocity is then handed back unchanged, the step reports `Failed` and counts
+it (`RoverState.FailedInRow`); after 10 in a row the adapter switches the rover off with a message.
 
 # State that persists
 
@@ -465,7 +509,8 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Rig Jacobians (hauler, dune, scout, surveyor, one wheel; random states) | body, column, joint and wheel rows within 1e-3 of central differences |
 | Mass matrix, hinge bias | `y^T M y / 2` and `M y` match the bodies' kinetic energy and momentum; the bias is the gradient of the kinetic energy |
 | Rig input that cannot be used, or parts heavier than the craft | dropped or held with a warning each, finite steps; the mass clamp warns |
-| Free flight, all wheels spinning, 5 s | linear momentum within 0.1 %, angular within 1 % |
+| The solver's copy of the host's pose step against a line-by-line copy of Bepu's, 2000 random poses and rates | the same pose within 1e-6, the same rate within 1e-5 of itself |
+| Free flight through the host's pose step, 10 s at 1/60 s: one-wheeler, Hauler, Hauler with its wheels spinning, at 0.6, 2, 4 and 6 rad/s | spin momentum about the centre of mass within 0.5 %, linear within 0.05 %; energy never more than 1 % above the start; the rigid one-wheeler loses at most 1 % |
 | Full throttle in the air | chassis pitches nose up, by the spin momentum gained |
 | Drop from 2 m (Dune, Moon) | lands, settles within 3 s, suspension within limits |
 | Rocker-bogie on level ground | with the centre of mass where parts.md says, every wheel carries 1/6 of the weight within 25 %; with one wheel raised 0.1 m within 40 % |

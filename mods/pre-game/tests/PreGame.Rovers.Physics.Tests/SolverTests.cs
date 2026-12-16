@@ -12,6 +12,7 @@ internal static class SolverTests
 
     public static readonly (string, Action)[] All =
     [
+        ("Host_pose_step_is_Bepus", Host_pose_step_is_Bepus),
         ("Free_flight_keeps_momentum", Free_flight_keeps_momentum),
         ("Full_throttle_in_the_air_pitches_nose_up", Full_throttle_in_the_air_pitches_nose_up),
         ("Drop_from_2_m_lands_and_settles", Drop_from_2_m_lands_and_settles),
@@ -33,24 +34,68 @@ internal static class SolverTests
     private static DriveCommand Drive(float throttle = 0, float brake = 0, float speedLimit = 0, float steer = 0) =>
         new(throttle, brake, steer, 0, 0, 0, speedLimit, 1, DriveAids.None);
 
+    /// <summary>The solver's prediction of the host (<see cref="HostPose"/>) against the line-by-line copy of Bepu.</summary>
+    private static void Host_pose_step_is_Bepus()
+    {
+        var random = new Random(5);
+        var rig = TestRovers.Hauler();
+        double worstTurn = 0, worstRate = 0;
+        for (int k = 0; k < 2000; k++)
+        {
+            var q = Quaternion.Normalize(new Quaternion(random.NextSingle() - 0.5f, random.NextSingle() - 0.5f, random.NextSingle() - 0.5f, random.NextSingle() - 0.5f));
+            var w = new Vector3(random.NextSingle() - 0.5f, random.NextSingle() - 0.5f, random.NextSingle() - 0.5f) * 40;
+            float dt = k % 2 == 0 ? 1 / 60f : 1 / 20f;
+            Quaternion a = HostPose.Turn(q, w, dt), b = BepuHost.Integrate(q, w, dt);
+            worstTurn = Math.Max(worstTurn, 1 - Math.Abs(Quaternion.Dot(a, b)));
+            Vector3 ra = HostPose.Gyro(a, w, rig.TotalInertia, dt), rb = BepuHost.GyroscopicStep(b, rig.TotalInertia, w, dt);
+            worstRate = Math.Max(worstRate, (ra - rb).Length() / w.Length());
+        }
+        Console.WriteLine($"     2000 random poses and rates up to 35 rad/s: turn differs by {worstTurn:E1}, rate by {worstRate:E1} of itself");
+        Check.Below("turn difference (1 - |dot|)", worstTurn, 1e-6);
+        Check.Below("rate difference", worstRate, 1e-5);
+    }
+
+    /// <summary>
+    /// Tumbling through the host's own pose step (<see cref="BepuHost"/>) for 10 s at 1/60 s: angular momentum about
+    /// the centre of mass, where no orbital share hides the spin, and energy. Jumps and tumbles are where fast rovers live.
+    /// </summary>
     private static void Free_flight_keeps_momentum()
     {
-        var rig = TestRovers.Hauler();
-        var solver = new RoverSolver(rig, Soils.Luna);
-        var run = new TestRun(solver, Ground.Flat, gravity: 0) { Position = new Vector3(500, 0, 0) };
-        run.Velocity = new Vector3(1, 2, 3);
-        run.AngularVelocity = new Vector3(0.3f, 0.5f, -0.2f);
-        var random = new Random(3);
-        for (int i = 0; i < rig.WheelCount; i++) solver.State.Spin[i] = 40 * (random.NextSingle() - 0.5f);
-        for (int c = 0; c < rig.CoordCount; c++) solver.State.Qd[c] = 2 * (random.NextSingle() - 0.5f);
-        run.Momentum(out Vector3 p0, out Vector3 l0);
-        for (int s = 0; s < 300; s++) run.Step(default);
-        run.Momentum(out Vector3 p1, out Vector3 l1);
-        double linear = (p1 - p0).Length() / p0.Length(), angular = (l1 - l0).Length() / l0.Length();
-        Console.WriteLine($"     5 s of free flight, wheels spinning: linear momentum off by {linear:P4}, angular by {angular:P4}");
-        Check.True(run.Failures == 0, "no failed steps");
-        Check.Below("linear momentum change", linear, 0.001);
-        Check.Below("angular momentum change", angular, 0.01);
+        foreach (string kind in new[] { "one wheel", "Hauler", "Hauler, wheels spinning" })
+        foreach (float rate in new[] { 0.6f, 2, 4, 6 })
+        {
+            var rig = kind == "one wheel" ? TestRovers.Single(LabWheels.Mesh, 60) : TestRovers.Hauler();
+            var solver = new RoverSolver(rig, Soils.Luna);
+            var run = new TestRun(solver, Ground.Level(-500), gravity: 0);
+            run.Velocity = new Vector3(1, 2, 3);
+            run.AngularVelocity = Vector3.Normalize(new Vector3(0.3f, 1, 0.6f)) * rate;
+            if (kind.EndsWith("spinning"))
+            {
+                var random = new Random(3);
+                for (int i = 0; i < rig.WheelCount; i++) solver.State.Spin[i] = 40 * (random.NextSingle() - 0.5f);
+            }
+            run.MomentumAboutCentre(out Vector3 p0, out Vector3 l0);
+            double e0 = run.Energy(), highest = e0;
+            for (int s = 0; s < 600; s++)
+            {
+                run.Step(default);
+                highest = Math.Max(highest, run.Energy());
+            }
+            run.MomentumAboutCentre(out Vector3 p1, out Vector3 l1);
+            double e1 = run.Energy();
+            double linear = (p1 - p0).Length() / p0.Length(), angular = (l1 - l0).Length() / l0.Length();
+            double gained = (highest - e0) / e0, lost = (e0 - e1) / e0;
+            Console.WriteLine($"     {kind}, {rate} rad/s: linear momentum off by {linear:P4}, spin by {angular:P4}, " +
+                $"energy at most {gained:+0.000%;-0.000%} and at the end {-lost:+0.000%;-0.000%}");
+            Check.True(run.Failures == 0, "no failed steps");
+            Check.Below("linear momentum change", linear, 0.0005);
+            Check.Below("spin momentum change", angular, 0.005);
+            Check.Below("energy gained", gained, 0.01);
+            // A tumble swings the Hauler's links against their dampers (and the implicit step damps springs a little):
+            // at 4 and 6 rad/s it loses 15 to 21 % at 1/60 s and nearly as much at 1/240 s. The rigid one-wheeler
+            // has nothing to take energy but the host's own pose step.
+            if (kind == "one wheel") Check.Below("energy lost", lost, 0.01);
+        }
     }
 
     private static void Full_throttle_in_the_air_pitches_nose_up()
@@ -554,6 +599,9 @@ internal sealed class TestRun
     public Vector3 Position, Velocity, AngularVelocity;
     public Quaternion Orientation = Quaternion.Identity;
     public float Gravity, Time, Dt = 1 / 60f;
+
+    /// <summary>The host body's inertia, rover axes, for its gyroscopic step; the solver must have the same.</summary>
+    public Matrix4x4 BodyInertia;
     public int Failures;
 
     /// <summary>Sum of the impulses the rover gave the obstacles, world frame.</summary>
@@ -569,6 +617,7 @@ internal sealed class TestRun
         Terrain = ground;
         Gravity = gravity;
         _spacing = spacing;
+        BodyInertia = solver.Rig.TotalInertia;
     }
 
     public void AddShape(ConvexShape shape) => Shapes.Add(shape);
@@ -633,11 +682,13 @@ internal sealed class TestRun
         };
         Solver.Step(input, Patch, Obstacles, command, Report);
         if (Report.Failed) Failures++;
+        // Bepu's step for a body without constraints, in its order: velocity callback, position, orientation, then the
+        // gyroscopic step at the new orientation.
         Velocity = Report.Velocity + input.Acceleration * Dt;
-        AngularVelocity = Report.AngularVelocity;
+        AngularVelocity = Report.AngularVelocity + input.AngularAcceleration * Dt;
         Position += Velocity * Dt;
-        float angle = AngularVelocity.Length() * Dt;
-        if (angle > 0) Orientation = Quaternion.Normalize(Quaternion.CreateFromAxisAngle(AngularVelocity / AngularVelocity.Length(), angle) * Orientation);
+        Orientation = BepuHost.Integrate(Orientation, AngularVelocity, Dt);
+        AngularVelocity = BepuHost.GyroscopicStep(Orientation, BodyInertia, AngularVelocity, Dt);
         for (int o = 0; o < Shapes.Count && o < Obstacles.Count; o++)
         {
             ImpulseOnShapes += Obstacles.ImpulseOn(o);
@@ -669,6 +720,13 @@ internal sealed class TestRun
         angular = aboutCentre + Vector3.Cross(Position, linear);
     }
 
+    /// <summary>Momentum, the angular part about the centre of mass of all parts.</summary>
+    public void MomentumAboutCentre(out Vector3 linear, out Vector3 angular)
+    {
+        Solver.Measure(Velocity, AngularVelocity, Orientation, out linear, out Vector3 aboutReference, out _, out Vector3 centre);
+        angular = aboutReference - Vector3.Cross(centre, linear);
+    }
+
     /// <summary>Kinetic + potential + suspension springs and rock contacts + tread deflection on soil (load^2 / 2 k per wheel), J.</summary>
     public double Energy()
     {
@@ -682,5 +740,94 @@ internal sealed class TestRun
             tread += load * load / (2 * Solver.Rig.Wheels[i].Wheel.RadialStiffness);
         }
         return kinetic + potential + Solver.SpringEnergy() + tread;
+    }
+}
+
+/// <summary>
+/// Bepu's pose integration with <c>ConserveMomentumWithGyroscopicTorque</c>, transcribed line by line from
+/// <c>PoseIntegration</c> in its own row-vector conventions (matrices hold rows; <c>Transform(v, m)</c> is v m), kept
+/// apart from the solver's own copy so that each checks the other.
+/// </summary>
+internal static class BepuHost
+{
+    public static Quaternion Integrate(Quaternion orientation, Vector3 angularVelocity, float dt)
+    {
+        float num = angularVelocity.Length();
+        if (!(num > 1e-15f)) return orientation;
+        float x = num * dt * 0.5f;
+        var value = new Quaternion(angularVelocity * (HostPose.Sin(x) / num), HostPose.Cos(x));
+        // QuaternionEx.Concatenate(orientation, value): orientation first, then value.
+        var a = orientation;
+        var b = value;
+        var result = new Quaternion(
+            a.W * b.X + a.X * b.W + a.Z * b.Y - a.Y * b.Z,
+            a.W * b.Y + a.Y * b.W + a.X * b.Z - a.Z * b.X,
+            a.W * b.Z + a.Z * b.W + a.Y * b.X - a.X * b.Y,
+            a.W * b.W - a.X * b.X - a.Y * b.Y - a.Z * b.Z);
+        float length = MathF.Sqrt(result.X * result.X + result.Y * result.Y + result.Z * result.Z + result.W * result.W);
+        return new Quaternion(result.X / length, result.Y / length, result.Z / length, result.W / length);
+    }
+
+    public static Vector3 GyroscopicStep(Quaternion orientation, Matrix4x4 localInertia, Vector3 angularVelocity, float dt)
+    {
+        Matrix4x4 m = FromQuaternion(orientation);
+        Vector3 local = TransformByTransposed(angularVelocity, m);
+        Matrix4x4 inertia = localInertia;
+        Vector3 momentum = Transform(local, inertia);
+        Vector3 v = dt * Vector3.Cross(momentum, local);
+        Matrix4x4 skew = Skew(momentum), skew2 = Skew(local);
+        Matrix4x4 product = Multiply(skew2, inertia);
+        var jacobian = Matrix4x4.Identity;
+        for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 3; j++)
+            jacobian[i, j] = inertia[i, j] + (product[i, j] - skew[i, j]) * dt;
+        Vector3 step = Transform(v, Invert(jacobian));
+        Vector3 result = Transform(local - step, m);
+        return float.IsFinite(result.X + result.Y + result.Z) ? result : angularVelocity;
+    }
+
+    private static Matrix4x4 FromQuaternion(Quaternion q)
+    {
+        float x2 = q.X + q.X, y2 = q.Y + q.Y, z2 = q.Z + q.Z;
+        return new Matrix4x4(
+            1 - y2 * q.Y - z2 * q.Z, x2 * q.Y + z2 * q.W, x2 * q.Z - y2 * q.W, 0,
+            x2 * q.Y - z2 * q.W, 1 - x2 * q.X - z2 * q.Z, y2 * q.Z + x2 * q.W, 0,
+            x2 * q.Z + y2 * q.W, y2 * q.Z - x2 * q.W, 1 - x2 * q.X - y2 * q.Y, 0,
+            0, 0, 0, 1);
+    }
+
+    private static Vector3 Transform(Vector3 v, Matrix4x4 m) => new(v.X * m[0, 0] + v.Y * m[1, 0] + v.Z * m[2, 0],
+        v.X * m[0, 1] + v.Y * m[1, 1] + v.Z * m[2, 1], v.X * m[0, 2] + v.Y * m[1, 2] + v.Z * m[2, 2]);
+
+    private static Vector3 TransformByTransposed(Vector3 v, Matrix4x4 m) => new(v.X * m[0, 0] + v.Y * m[0, 1] + v.Z * m[0, 2],
+        v.X * m[1, 0] + v.Y * m[1, 1] + v.Z * m[1, 2], v.X * m[2, 0] + v.Y * m[2, 1] + v.Z * m[2, 2]);
+
+    private static Matrix4x4 Skew(Vector3 v) => new(0, -v.Z, v.Y, 0, v.Z, 0, -v.X, 0, -v.Y, v.X, 0, 0, 0, 0, 0, 1);
+
+    private static Matrix4x4 Multiply(Matrix4x4 a, Matrix4x4 b)
+    {
+        var r = Matrix4x4.Identity;
+        for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 3; j++)
+            r[i, j] = a[i, 0] * b[0, j] + a[i, 1] * b[1, j] + a[i, 2] * b[2, j];
+        return r;
+    }
+
+    // Matrix3x3Wide.Invert, as written there.
+    private static Matrix4x4 Invert(Matrix4x4 m)
+    {
+        float a = m[1, 1] * m[2, 2] - m[2, 1] * m[1, 2];
+        float b = m[1, 2] * m[2, 0] - m[2, 2] * m[1, 0];
+        float c = m[1, 0] * m[2, 1] - m[2, 0] * m[1, 1];
+        float inv = 1 / (a * m[0, 0] + b * m[0, 1] + c * m[0, 2]);
+        var r = Matrix4x4.Identity;
+        r[0, 0] = a * inv; r[1, 0] = b * inv; r[2, 0] = c * inv;
+        r[0, 1] = (m[2, 1] * m[0, 2] - m[0, 1] * m[2, 2]) * inv;
+        r[1, 1] = (m[2, 2] * m[0, 0] - m[0, 2] * m[2, 0]) * inv;
+        r[2, 1] = (m[2, 0] * m[0, 1] - m[0, 0] * m[2, 1]) * inv;
+        r[0, 2] = (m[0, 1] * m[1, 2] - m[1, 1] * m[0, 2]) * inv;
+        r[1, 2] = (m[0, 2] * m[1, 0] - m[1, 2] * m[0, 0]) * inv;
+        r[2, 2] = (m[0, 0] * m[1, 1] - m[1, 0] * m[0, 1]) * inv;
+        return r;
     }
 }

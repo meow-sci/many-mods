@@ -36,10 +36,15 @@ public sealed class RoverSolver
     private SoilDef _soil;
     private PressureTable[] _tables;
     private MassModel _masses;
+    private float _totalMass;
+    private double _metRockEnergy;   // rock contacts' energy at the step's first contact search
+    private Sym3 _bodyInertia;   // the host body's inertia, rover axes, for its gyroscopic step
     private readonly DriveControl _drive;
 
     // Linear algebra, n x n row-major, double for the wide range of masses and stiffnesses.
     private readonly double[] _mass, _system, _systemCopy, _y, _yNew, _momentum, _force;
+    private readonly bool[] _stopped;     // unknowns a stop just halted
+    private readonly int[] _freeIndex;
 
     // One Jacobian row at a time.
     private readonly int[] _rowIndex = new int[6 + Kinematics.MaxColumns];
@@ -56,6 +61,8 @@ public sealed class RoverSolver
     // Obstacles as the adapter gave them; loose ones are moved inside the step and put back.
     private readonly Vector3[] _obstaclePosition = new Vector3[ObstacleSet.MaxObstacles];
     private readonly Vector3[] _obstacleVelocity = new Vector3[ObstacleSet.MaxObstacles];
+    private int _obstacleCount;   // how many of them the step has read so far
+    private bool _saving;         // the step's state has been saved, so a failure can put it back
 
     /// <summary>What the solve needs of one rock contact to give the force it used, for the impulse and the report.</summary>
     private struct RockContact
@@ -80,6 +87,8 @@ public sealed class RoverSolver
         _wheels = rig.WheelCount;
         _free = rig.FreeCoords;
         _masses = rig.Masses;
+        _totalMass = rig.TotalMass;
+        _bodyInertia = Sym3.FromMatrix(rig.TotalInertia);
         _tables = MakeTables(rig, soil);
         _mass = new double[_n * _n];
         _system = new double[_n * _n];
@@ -88,6 +97,8 @@ public sealed class RoverSolver
         _yNew = new double[_n];
         _momentum = new double[_n];
         _force = new double[_n];
+        _stopped = new bool[_n];
+        _freeIndex = new int[_n];
         _candidates = new int[_wheels * ObstacleSet.MaxObstacles];
         _candidateCount = new int[_wheels];
         _hitCount = new int[_wheels];
@@ -127,6 +138,8 @@ public sealed class RoverSolver
     {
         if (!(totalMass > 0) || !float.IsFinite(totalMass)) return;
         _masses = MassModel.Split(_rig, totalMass, totalInertia);
+        _totalMass = totalMass;
+        _bodyInertia = Sym3.FromMatrix(totalInertia);
     }
 
     private static PressureTable[] MakeTables(RoverRig rig, SoilDef soil)
@@ -145,19 +158,45 @@ public sealed class RoverSolver
     /// One host step. <paramref name="ground"/> and <paramref name="obstacles"/> are placed with the chassis reference
     /// point at the origin; the impulses the rover gave each obstacle are left in <paramref name="obstacles"/>.
     /// </summary>
-    [SkipLocalsInit]
     public void Step(in StepInput input, GroundPatch ground, ObstacleSet obstacles, in DriveCommand command, StepReport report)
+    {
+        // Whatever goes wrong inside (a contact model's bug included), the step fails whole and the state is put back:
+        // a throw here would stop the physics of every vehicle near the rover. A try costs nothing until it catches.
+        _saving = false;
+        try
+        {
+            StepCore(input, ground, obstacles, command, report);
+        }
+        catch (Exception exception)
+        {
+            LastThrow = exception;
+            for (int o = 0; o < Math.Min(obstacles.Count, _obstacleCount); o++)
+            {
+                obstacles.ImpulseOn(o) = default;
+                obstacles.AngularImpulseOn(o) = default;
+                obstacles[o].Position = _obstaclePosition[o];
+                obstacles[o].Velocity = _obstacleVelocity[o];
+            }
+            if (_saving) Restore(input, report);
+            else Fail(input, report);
+        }
+    }
+
+    [SkipLocalsInit]
+    private void StepCore(in StepInput input, GroundPatch ground, ObstacleSet obstacles, in DriveCommand command, StepReport report)
     {
         report.Failed = report.Regularised = report.Explicit = false;
         report.Substeps = report.WheelsTouching = 0;
         Array.Clear(report.Wheels);
         int obstacleCount = obstacles.Count;
+        _obstacleCount = 0;
         for (int o = 0; o < obstacleCount; o++)
         {
             obstacles.ImpulseOn(o) = default;
             obstacles.AngularImpulseOn(o) = default;
             _obstaclePosition[o] = obstacles[o].Position;
             _obstacleVelocity[o] = obstacles[o].Velocity;
+            _obstacleCount = o + 1;
         }
         if (!Usable(input))
         {
@@ -165,6 +204,7 @@ public sealed class RoverSolver
             return;
         }
         _state.CopyTo(_saved);
+        _saving = true;
 
         float dt = input.Dt;
         Quaternion orientation = Quaternion.Normalize(input.Orientation);
@@ -182,6 +222,10 @@ public sealed class RoverSolver
 
         _kin.BuildMass(m, _n);
         Multiply(m, y, p);
+        double startRock = 0;
+        for (int i = 0; i < _wheels; i++) startRock += _rockEnergy[i];
+        _metRockEnergy = 0;
+        double startEnergy = StartBudget(input, y, dt) + SpringEnergy();
 
         // The host moves the body through the whole dt whatever happens here, so the substeps always add up to dt:
         // one that would carry a fast wheel past its first touch of a shape is cut short there and the rest follows.
@@ -222,11 +266,11 @@ public sealed class RoverSolver
 
             // Forces actually used, for impulses and the report: velocities of the solved state at this pose.
             _kin.ComputeVelocities(yNew);
-            ApplyRockReactions(obstacles, h, last, report);
+            ApplyRockReactions(obstacles, h, last, pieces == 1, report);
 
             Multiply(m, yNew, p);
             Advance(yNew, h, ref orientation, ref origin);
-            if (ClampCoordinates(yNew)) Multiply(m, yNew, p);
+            if (ClampCoordinates(yNew)) KeepMomentumAtStops(yNew);
             // The angular rows are about the reference point, which moved: carry them to its new place.
             var linear = new Vector3((float)p[0], (float)p[1], (float)p[2]);
             var moved = new Vector3((float)yNew[0], (float)yNew[1], (float)yNew[2]) * h;
@@ -235,22 +279,24 @@ public sealed class RoverSolver
             p[4] -= shift.Y;
             p[5] -= shift.Z;
             MoveObstacles(obstacles, h);
+            // A wheel that starts the step inside a rock holds the energy of that overlap, known once it is met.
+            if (pieces == 1) startEnergy += Math.Max(0, _metRockEnergy - startRock);
             yNew.Slice(0, _n).CopyTo(y);
             done = last ? dt : done + h;
         }
         report.Substeps = pieces;
 
-        // The velocity handed back belongs to the pose the rover ends in: the momentum carried to there, over its mass
-        // matrix there. (The last solve used the mass matrix of the substep's start; handing that velocity back made a
-        // spinning rover's momentum drift by a few parts in a thousand per second.)
+        // The velocity handed back is the one that, after the host's own pose step, starts the next step with the
+        // momentum this one ended with (docs/rovers/physics.md, "Handing the velocity back").
         _kin.Update(_masses, _state.Q, _state.Steer, orientation, origin);
         _kin.BuildMass(m, _n);
         m.Slice(0, _n * _n).CopyTo(a);
-        if (LinearSolve.Factor(a, _n))
+        if (!LinearSolve.Factor(a, _n))
         {
-            p.Slice(0, _n).CopyTo(y);
-            LinearSolve.Solve(a, _n, y);
+            Restore(input, report);
+            return;
         }
+        HandOver(input, orientation, origin, y, out Vector3 poseVelocity, out Vector3 poseRate);
 
         for (int o = 0; o < obstacleCount; o++)
         {
@@ -258,16 +304,16 @@ public sealed class RoverSolver
             obstacles[o].Velocity = _obstacleVelocity[o];
         }
 
-        StoreUnknowns(y);
-        if (!AllFinite(y))
+        if (!AllFinite(y) || !Finite(poseVelocity) || !Finite(poseRate) || !Plausible(input, y, startEnergy))
         {
             Restore(input, report);
             return;
         }
+        StoreUnknowns(y);
         _state.FailedInRow = 0;
         ObserveDrive(y, dt);
-        report.Velocity = new Vector3((float)y[0], (float)y[1], (float)y[2]) - input.Acceleration * dt;
-        report.AngularVelocity = new Vector3((float)y[3], (float)y[4], (float)y[5]) - input.AngularAcceleration * dt;
+        report.Velocity = poseVelocity - input.Acceleration * dt;
+        report.AngularVelocity = poseRate - input.AngularAcceleration * dt;
         int touching = 0;
         for (int i = 0; i < _wheels; i++) if (report.Wheels[i].TouchingSoil || report.Wheels[i].TouchingRock) touching++;
         report.WheelsTouching = touching;
@@ -295,6 +341,193 @@ public sealed class RoverSolver
         foreach (var memory in _state.Contact) memory.Clear();
         _state.FailedInRow = failed;
         Fail(input, report);
+    }
+
+    // ---- Handing the velocity back ----
+
+    /// <summary>
+    /// Chassis velocity and rate for the host, and in <paramref name="y"/> the state the next step starts from: the
+    /// rate is the one that, turned by the host and changed by its gyroscopic step (<see cref="HostPose"/>), leaves the
+    /// chassis with this step's momentum at the pose it reaches. Newton on the six chassis unknowns, Jacobian by
+    /// differences. <c>_system</c> holds the factor of the end pose's mass matrix about <paramref name="origin"/>.
+    /// </summary>
+    [SkipLocalsInit]
+    private void HandOver(in StepInput input, Quaternion end, Vector3 origin, Span<double> y, out Vector3 velocity, out Vector3 rate)
+    {
+        Span<double> x = stackalloc double[6], r = stackalloc double[6], best = stackalloc double[6],
+            trial = stackalloc double[6], rTrial = stackalloc double[6], jac = stackalloc double[36], work = stackalloc double[36];
+        Quaternion start = Quaternion.Normalize(input.Orientation);
+        Vector3 centre = _kin.CentreOfMass() - origin;
+
+        // First guess: the velocity of the end pose itself.
+        _momentum.AsSpan(0, _n).CopyTo(y);
+        LinearSolve.Solve(_system, _n, y);
+        for (int k = 0; k < 6; k++) x[k] = y[k];
+        double norm = HandOverResidual(input.Dt, start, end, centre, x, r);
+        x.CopyTo(best);
+        double bestNorm = norm;
+        double scale = 1;
+        for (int k = 0; k < 6; k++) scale = Math.Max(scale, Math.Abs(x[k]));
+        double tolerance = 1e-7 * scale;
+
+        if (norm > tolerance)
+        {
+            // Columns of dr/dx by forward differences; the residual is nearly linear, so one Jacobian serves.
+            for (int c = 0; c < 6; c++)
+            {
+                x.CopyTo(trial);
+                double eps = 1e-3 * Math.Max(1, Math.Abs(x[c]));
+                trial[c] += eps;
+                HandOverResidual(input.Dt, start, end, centre, trial, rTrial);
+                for (int k = 0; k < 6; k++) jac[k * 6 + c] = (rTrial[k] - r[k]) / eps;
+            }
+            for (int iteration = 0; iteration < 6 && norm > tolerance; iteration++)
+            {
+                jac.CopyTo(work);
+                r.CopyTo(rTrial);
+                if (!SolveSmall(work, rTrial, 6)) break;
+                for (int k = 0; k < 6; k++) x[k] -= rTrial[k];
+                norm = HandOverResidual(input.Dt, start, end, centre, x, r);
+                if (!(norm < bestNorm)) continue;
+                bestNorm = norm;
+                x.CopyTo(best);
+            }
+        }
+
+        HandOverError = bestNorm;
+        // The state at the chosen velocity; _yNew keeps it in the end pose's axes for the plausibility check.
+        HandOverResidual(input.Dt, start, end, centre, best, r);
+        Quaternion turn = HostTurn(input.Dt, start, end, best);
+        Span<double> b = _yNew;
+        Vector3 vt = Vector3.Transform(new Vector3((float)b[0], (float)b[1], (float)b[2]), turn);
+        Vector3 wt = Vector3.Transform(new Vector3((float)b[3], (float)b[4], (float)b[5]), turn);
+        y[0] = vt.X; y[1] = vt.Y; y[2] = vt.Z;
+        y[3] = wt.X; y[4] = wt.Y; y[5] = wt.Z;
+        for (int k = 6; k < _n; k++) y[k] = b[k];
+        velocity = new Vector3((float)best[0], (float)best[1], (float)best[2]);
+        rate = new Vector3((float)best[3], (float)best[4], (float)best[5]);
+    }
+
+    /// <summary>The turn from the solver's end pose to the pose the host reaches with the rate in <paramref name="x"/>.</summary>
+    private static Quaternion HostTurn(float dt, Quaternion start, Quaternion end, ReadOnlySpan<double> x)
+    {
+        Quaternion reached = HostPose.Turn(start, new Vector3((float)x[3], (float)x[4], (float)x[5]), dt);
+        return Quaternion.Normalize(reached * Quaternion.Conjugate(end));
+    }
+
+    /// <summary>
+    /// For chassis velocity and rate x as handed to the host: r = x - (what the host will start the next step with,
+    /// computed back from it) against the momentum this step ended with. Leaves the solved state in end-pose axes in
+    /// <c>_yNew</c>. Returns the largest |r|.
+    /// </summary>
+    private double HandOverResidual(float dt, Quaternion start, Quaternion end, Vector3 centre, ReadOnlySpan<double> x, Span<double> r)
+    {
+        var v = new Vector3((float)x[0], (float)x[1], (float)x[2]);
+        var w = new Vector3((float)x[3], (float)x[4], (float)x[5]);
+        Quaternion reached = HostPose.Turn(start, w, dt);
+        Quaternion turn = Quaternion.Normalize(reached * Quaternion.Conjugate(end));
+        Quaternion back = Quaternion.Conjugate(turn);
+        ReadOnlySpan<double> p = _momentum;
+        var linear = new Vector3((float)p[0], (float)p[1], (float)p[2]);
+        // Kept about the centre of mass: the host puts the rover a little off the solver's own end pose (by order dt^2,
+        // moved by v dt and turned about the reference point), and any such offset times the linear momentum would
+        // otherwise show up as spin. So the spin about the centre is carried, and the reference point's share follows
+        // the centre where the turn puts it.
+        var angular = new Vector3((float)p[3], (float)p[4], (float)p[5])
+            + Vector3.Cross(Vector3.Transform(centre, turn) - centre, linear);
+        // The reached pose is the end pose turned by `turn` about the reference point: M there is T M_end T^T.
+        Vector3 lb = Vector3.Transform(linear, back), ab = Vector3.Transform(angular, back);
+        Span<double> b = _yNew;
+        b[0] = lb.X; b[1] = lb.Y; b[2] = lb.Z;
+        b[3] = ab.X; b[4] = ab.Y; b[5] = ab.Z;
+        for (int k = 6; k < _n; k++) b[k] = p[k];
+        LinearSolve.Solve(_system, _n, b);
+        Vector3 vt = Vector3.Transform(new Vector3((float)b[0], (float)b[1], (float)b[2]), turn);
+        Vector3 wt = Vector3.Transform(new Vector3((float)b[3], (float)b[4], (float)b[5]), turn);
+        Vector3 after = HostPose.Gyro(reached, w, _bodyInertia, dt);
+        Vector3 rv = v - vt, rw = after - wt;
+        r[0] = rv.X; r[1] = rv.Y; r[2] = rv.Z;
+        r[3] = rw.X; r[4] = rw.Y; r[5] = rw.Z;
+        double largest = 0;
+        for (int k = 0; k < 6; k++) largest = Math.Max(largest, Math.Abs(r[k]));
+        return double.IsFinite(largest) ? largest : double.PositiveInfinity;
+    }
+
+    /// <summary>Gaussian elimination with partial pivoting; <paramref name="a"/> is destroyed, the answer is left in <paramref name="b"/>.</summary>
+    private static bool SolveSmall(Span<double> a, Span<double> b, int n)
+    {
+        for (int col = 0; col < n; col++)
+        {
+            int pivot = col;
+            for (int row = col + 1; row < n; row++) if (Math.Abs(a[row * n + col]) > Math.Abs(a[pivot * n + col])) pivot = row;
+            double d = a[pivot * n + col];
+            if (!(Math.Abs(d) > 1e-12)) return false;
+            if (pivot != col)
+            {
+                for (int k = 0; k < n; k++) (a[col * n + k], a[pivot * n + k]) = (a[pivot * n + k], a[col * n + k]);
+                (b[col], b[pivot]) = (b[pivot], b[col]);
+            }
+            for (int row = col + 1; row < n; row++)
+            {
+                double f = a[row * n + col] / d;
+                if (f == 0) continue;
+                for (int k = col; k < n; k++) a[row * n + k] -= f * a[col * n + k];
+                b[row] -= f * b[col];
+            }
+        }
+        for (int row = n - 1; row >= 0; row--)
+        {
+            double s = b[row];
+            for (int k = row + 1; k < n; k++) s -= a[row * n + k] * b[k];
+            b[row] = s / a[row * n + row];
+        }
+        return true;
+    }
+
+    // ---- Plausibility ----
+
+    /// <summary>
+    /// Most kinetic energy the step can end with, apart from the host's own acceleration and what the springs and rock
+    /// contacts hold (added by the caller): what it starts with, what the motors can give at full power, and the work of
+    /// the ground holding the craft against the host's acceleration.
+    /// </summary>
+    private double StartBudget(in StepInput input, ReadOnlySpan<double> y, float dt)
+    {
+        double kinetic = 0;
+        for (int k = 0; k < _n; k++) kinetic += 0.5 * y[k] * _momentum[k];
+        double motors = 0;
+        foreach (var mount in _rig.Wheels) if (mount.Motor is not null) motors += mount.Motor.PeakPower * dt;
+        double mass = _totalMass;
+        double push = mass * input.Acceleration.Length() * dt;
+        double speed = input.Velocity.Length() + input.Acceleration.Length() * dt;
+        return kinetic + motors + push * speed;
+    }
+
+    /// <summary>
+    /// A step that ends with more than twice the energy it could have, plus that of 1 m/s, is a failed step: a solve can
+    /// be finite and still absurd (a 1 kg rover at 1/20 s once came back at 2e10 m/s).
+    /// </summary>
+    private bool Plausible(in StepInput input, ReadOnlySpan<double> y, double budget)
+    {
+        // The end state without the host's acceleration, in the end pose's axes (where _mass holds M; the host's pose
+        // differs from it by a turn of order dt^2, which does not matter here).
+        Vector3 a = input.Acceleration * input.Dt, alpha = input.AngularAcceleration * input.Dt;
+        Span<double> u = _force;
+        ReadOnlySpan<double> b = _yNew;
+        for (int k = 0; k < _n; k++) u[k] = b[k];
+        u[0] -= a.X; u[1] -= a.Y; u[2] -= a.Z;
+        u[3] -= alpha.X; u[4] -= alpha.Y; u[5] -= alpha.Z;
+        double kinetic = 0;
+        int n = _n;
+        ReadOnlySpan<double> m = _mass;
+        for (int i = 0; i < n; i++)
+        {
+            double s = 0;
+            for (int k = 0; k < n; k++) s += m[i * n + k] * u[k];
+            kinetic += 0.5 * u[i] * s;
+        }
+        double floor = 0.5 * _totalMass;   // 1 m/s
+        return kinetic <= 2 * budget + floor;
     }
 
     private void LoadUnknowns(Vector3 v, Vector3 w, Span<double> y)
@@ -704,7 +937,7 @@ public sealed class RoverSolver
     /// After the solve: the forces each rock contact really used (at the solved velocity), pushed back on the shape as
     /// equal and opposite impulses, and loose shapes moved by them within the step.
     /// </summary>
-    private void ApplyRockReactions(ObstacleSet obstacles, float h, bool last, StepReport report)
+    private void ApplyRockReactions(ObstacleSet obstacles, float h, bool last, bool first, StepReport report)
     {
         for (int i = 0; i < _wheels; i++)
         {
@@ -727,6 +960,11 @@ public sealed class RoverSolver
                 float size = held.Length();
                 if (size > rc.GripLimit) held *= rc.GripLimit / size;
                 if (k < RoverState.GripSlots) _state.Grip[i * RoverState.GripSlots + k].Held = held.X * rc.Tangent1 + held.Y * rc.Tangent2;
+                if (first)
+                {
+                    _metRockEnergy += rc.Share * RockEnergy(_rig.Wheels[i].Wheel, rc.Whole);
+                    if (rc.GripStiffness > 0) _metRockEnergy += rc.Held.LengthSquared() / (2 * rc.GripStiffness);
+                }
                 if (last)
                 {
                     float depth = rc.Whole - h * Vector3.Dot(rc.Normal, relative);
@@ -880,6 +1118,33 @@ public sealed class RoverSolver
         }
     }
 
+    /// <summary>
+    /// After <see cref="ClampCoordinates"/>: the stop's push is internal, so every other row keeps its momentum and the
+    /// rest of the rover takes the stopped link's: y_F = M_FF^-1 (p_F - M_FC y_C). Only the stopped rows' momentum changes.
+    /// </summary>
+    private void KeepMomentumAtStops(Span<double> y)
+    {
+        int n = _n, free = 0;
+        Span<double> reduced = _systemCopy, rhs = _force, m = _mass, p = _momentum;
+        Span<int> index = _freeIndex;
+        for (int i = 0; i < n; i++) if (!_stopped[i]) index[free++] = i;
+        for (int r = 0; r < free; r++)
+        {
+            int i = index[r];
+            double s = p[i];
+            for (int k = 0; k < n; k++) if (_stopped[k]) s -= m[i * n + k] * y[k];
+            rhs[r] = s;
+            for (int c = 0; c < free; c++) reduced[r * free + c] = m[i * n + index[c]];
+        }
+        if (LinearSolve.Factor(reduced, free))
+        {
+            LinearSolve.Solve(reduced, free, rhs);
+            for (int r = 0; r < free; r++) y[index[r]] = rhs[r];
+        }
+        Multiply(m, y, p);
+        for (int i = 0; i < n; i++) _stopped[i] = false;
+    }
+
     /// <summary>Coordinates past their limits are put back and stop moving outward. True if any was.</summary>
     private bool ClampCoordinates(Span<double> y)
     {
@@ -893,12 +1158,12 @@ public sealed class RoverSolver
             if (q > coords[c].Max)
             {
                 _state.Q[c] = coords[c].Max;
-                if (y[u] > 0) { y[u] = 0; any = true; }
+                if (y[u] > 0) { y[u] = 0; any = _stopped[u] = true; }
             }
             else if (q < coords[c].Min)
             {
                 _state.Q[c] = coords[c].Min;
-                if (y[u] < 0) { y[u] = 0; any = true; }
+                if (y[u] < 0) { y[u] = 0; any = _stopped[u] = true; }
             }
         }
         return any;
@@ -1005,6 +1270,12 @@ public sealed class RoverSolver
     }
 
     // ---- For tests and tools ----
+
+    /// <summary>What the last step that threw threw, kept for checks and the adapter's error count.</summary>
+    internal Exception? LastThrow { get; private set; }
+
+    /// <summary>Largest |r| the last hand-over was left with (chassis velocity and rate, m/s and rad/s).</summary>
+    internal double HandOverError { get; private set; }
 
     /// <summary>Substeps per step instead of the rule, for checks that compare them; 0 for the rule.</summary>
     internal int ForcedSubsteps { get; set; }
