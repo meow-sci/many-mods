@@ -18,6 +18,13 @@ internal static class DriveTests
         ("Throttle_and_brake_in_the_air_pitch_the_rover", Throttle_and_brake_in_the_air_pitch_the_rover),
         ("Sideways_landing_recovers", Sideways_landing_recovers),
         ("Driven_stupidly_it_rolls_over", Driven_stupidly_it_rolls_over),
+        ("Top_speed_from_motor_power_and_rolling_resistance", Top_speed_from_motor_power_and_rolling_resistance),
+        ("Flight_over_the_ridge_is_ballistic", Flight_over_the_ridge_is_ballistic),
+        ("Sliding_sideways_into_a_kerb_trips_it_over", Sliding_sideways_into_a_kerb_trips_it_over),
+        ("Ride_height_raises_and_lowers_the_body", Ride_height_raises_and_lowers_the_body),
+        ("Tipping_line_from_the_support_polygon", Tipping_line_from_the_support_polygon),
+        ("Hold_lets_go_for_any_input", Hold_lets_go_for_any_input),
+        ("A_steerable_corner_steers_without_a_motor", A_steerable_corner_steers_without_a_motor),
     ];
 
     private const float Deg = MathF.PI / 180;
@@ -60,8 +67,32 @@ internal static class DriveTests
                 Check.Near($"{id} power-limited slope", slope, -m.PeakPower / (fast * fast), 1e-3 * MathF.Abs(slope));
                 Check.Near($"{id} electrical power", drivePower, m.PeakPower / m.Efficiency + m.CopperLoss * powered * powered, 1e-2);
             }
-            Check.Near($"{id} braking against the spin", back, -m.StallTorque, 1e-3);
-            Check.True(regen < 0 || m.CopperLoss * back * back > MotorModel.Regeneration * MathF.Abs(back * fast), $"{id} braking charges unless losses eat it");
+            Check.Near($"{id} held against the spin there", back, -MathF.Min(m.StallTorque, m.PeakPower / fast), 1e-3);
+            Check.True(-regen <= m.Efficiency * MathF.Abs(back * fast) + 1e-3f, $"{id}: what goes back to the battery is at most efficiency x mechanical power");
+            Check.Near($"{id} with no power share", MotorModel.Torque(m, 1, 0, m.NoLoadSpeed, 0, out _), 0, 0);
+            Check.Near($"{id} against the spin with no power share", MotorModel.Torque(m, -1, fast, m.NoLoadSpeed, 0, out _), 0, 0);
+
+            // Over a grid of spins (both ways, to three times the no-load speed), demands and power shares: the
+            // mechanical power never exceeds the share of the peak power, at standstill the copper loss stays within
+            // it, and what flows back never exceeds efficiency x mechanical power.
+            float worstPower = 0, worstReturn = 0, worstCopper = 0;
+            for (int a = -30; a <= 30; a++)
+            for (int d = -4; d <= 4; d++)
+            foreach (float share in new[] { 0f, 0.1f, 0.5f, 1f })
+            {
+                float spinNow = a / 10f * m.NoLoadSpeed;
+                float power = share * m.PeakPower;
+                float torque = MotorModel.Torque(m, d / 4f, spinNow, m.NoLoadSpeed, power, out _);
+                worstPower = MathF.Max(worstPower, MathF.Abs(torque * spinNow) - power);
+                worstCopper = MathF.Max(worstCopper, m.CopperLoss * torque * torque - power);
+                float electrical = MotorModel.Power(m, torque, spinNow);
+                if (electrical < 0) worstReturn = MathF.Max(worstReturn, -electrical - m.Efficiency * MathF.Abs(torque * spinNow));
+            }
+            Console.WriteLine($"     {id}: over the grid, |T s| beyond P share by at most {worstPower:G3} W, copper loss beyond it by " +
+                $"{worstCopper:G3} W, return beyond efficiency by {worstReturn:G3} W");
+            Check.Below($"{id}: |T s| over the power share (W)", worstPower, 1e-3 * m.PeakPower);
+            Check.Below($"{id}: copper loss over the power share (W)", worstCopper, 1e-3 * m.PeakPower);
+            Check.Below($"{id}: return over efficiency (W)", worstReturn, 1e-3 * m.PeakPower);
         }
     }
 
@@ -74,6 +105,14 @@ internal static class DriveTests
             var geometry = control.Geometry;
             var angles = new float[rig.WheelCount];
             var drive = new float[rig.WheelCount];
+            // The turning centre lies across the rover through the mean place of the wheels that do not steer, or
+            // halfway along the steered ones when all steer; sideways at the middle of the wheels.
+            var mounts = rig.Wheels.ToArray();
+            var fixedZ = mounts.Where(w => w.SteerLimit <= 0).Select(w => w.SteerPivot.Z).ToArray();
+            var steeredZ = mounts.Where(w => w.SteerLimit > 0).Select(w => w.SteerPivot.Z).ToArray();
+            float centreZ = fixedZ.Length > 0 ? fixedZ.Average() : 0.5f * (steeredZ.Min() + steeredZ.Max());
+            Check.Near($"{design.Name}: turning centre along (m)", geometry.CentreZ, centreZ, 1e-5);
+            Check.Near($"{design.Name}: turning centre across (m)", geometry.CentreY, mounts.Average(w => w.SteerPivot.Y), 1e-5);
             foreach (float share in new[] { 0.3f, 1f, -0.6f })
             {
                 float curvature = share * geometry.MaxCurvature;
@@ -183,19 +222,25 @@ internal static class DriveTests
 
     private static void Braking_from_5_m_s()
     {
-        foreach (var (design, body) in new[] { (ReadyMade.MoonBuggy(), "luna"), (ReadyMade.DuneRunner(), "earth") })
+        // Locked wheels slide; the soil's shear strength c A + W tan(phi) bounds the grip from above (A at most the
+        // wheel's width times its radius, the longest contact our sinkages give), with up to 0.1 more for the soil
+        // the wheels push ahead; below, the friction alone, tan(phi), less 10 %.
+        foreach (var (design, body) in new[] { (ReadyMade.MoonBuggy(), "luna"), (ReadyMade.DuneRunner(), "earth"), (ReadyMade.Hauler(), "luna") })
         {
             var (solver, host) = Make(design, body);
+            var (soil, g) = CourseRunner.BodyOf(body);
             host.Place(0, 0, 5);
             for (int s = 0; s < 30; s++) host.Step(Command(throttle: 1, speed: 5));
             float start = host.Position.Z, v0 = host.Speed;
-            while (host.Speed > 0.02f && host.Time < 30) host.Step(Command(brake: 1));
-            float distance = host.Position.Z - start, g = host.Gravity;
-            // Between grip of 1 and of 0.2.
-            float shortest = v0 * v0 / (2 * g), longest = v0 * v0 / (2 * 0.2f * g);
-            Console.WriteLine($"     {design.Name} on {body}: braked from {v0:F2} m/s, stopped in {distance:F2} m ({v0 * v0 / (2 * distance) / g:F2} g), " +
-                $"heading off by {host.Heading / Deg:F1} deg, worst tilt now {host.Tilt / Deg:F1} deg");
-            Check.InRange($"{design.Name} stopping distance (m)", distance, shortest, longest);
+            while (host.Speed > 0.02f && host.Time < 30) host.Step(Command(brake: 1, aids: DriveAids.None));
+            float distance = host.Position.Z - start;
+            var wheel = solver.Rig.Wheels[0].Wheel;
+            float load = design.Mass * g / solver.Rig.WheelCount;
+            float low = 0.9f * MathF.Tan(soil.Phi), high = MathF.Tan(soil.Phi) + soil.Cohesion * wheel.Width * wheel.Radius / load + 0.1f;
+            float mu = v0 * v0 / (2 * distance * g);
+            Console.WriteLine($"     {design.Name} on {body}: braked from {v0:F2} m/s, stopped in {distance:F2} m: {mu:F2} g against " +
+                $"{low:F2} to {high:F2} from the soil; heading off by {host.Heading / Deg:F1} deg");
+            Check.InRange($"{design.Name} deceleration over g", mu, low, high);
             Check.Below($"{design.Name} goes straight while braking (deg)", MathF.Abs(host.Heading) / Deg, 5);
         }
     }
@@ -294,4 +339,251 @@ internal static class DriveTests
         Check.True(slow.Verdict == "pass", "at 4 m/s it crosses");
     }
 
+
+    /// <summary>
+    /// Steady speed on level ground at full throttle: the motors' torque curve (stall, power, no-load fall) at the
+    /// wheels' measured spin gives the drive force, which at steady speed is the rolling resistance. As a share of the
+    /// weight it must lie between the wheel's own rolling resistance (the least anything can cost) and 0.25 (0.15 is
+    /// the most Checks allow an LRV at walking pace on luna; more at speed, where the wheels bounce and sink). The ground
+    /// speed is the spin times the radius less a slip under 0.15 (a rocker-bogie's wheels may run a little ahead of
+    /// the ground: down to -0.02).
+    /// </summary>
+    private static void Top_speed_from_motor_power_and_rolling_resistance()
+    {
+        foreach (var design in ReadyMade.All)
+        {
+            var (solver, host) = Make(design, design.Body);
+            var rig = solver.Rig;
+            host.Place(0, 0, 0.7f * CourseRunner.TopSpeed(rig));
+            double speedSum = 0, spinSum = 0;
+            int count = 0;
+            for (int s = 0; s < 12 * 60; s++)
+            {
+                host.Step(Command(throttle: 1, aids: DriveAids.None));
+                if (host.Time <= 9) continue;
+                speedSum += host.Speed;
+                for (int i = 0; i < rig.WheelCount; i++) spinSum += MathF.Abs(solver.State.Spin[i]) / rig.WheelCount;
+                count++;
+            }
+            float speed = (float)(speedSum / count), spin = (float)(spinSum / count);
+            float force = 0;
+            foreach (var w in rig.Wheels)
+                force += MotorModel.Torque(w.Motor!, 1, spin, w.Motor!.NoLoadSpeed, w.Motor!.PeakPower, out _) / w.Wheel.Radius;
+            float resistance = force / (design.Mass * host.Gravity);
+            float slip = 1 - speed / (spin * rig.Wheels[0].Wheel.Radius);
+            Console.WriteLine($"     {design.Name} on {design.Body}: {speed:F2} m/s at full throttle, wheels at {spin:F2} rad/s of " +
+                $"{rig.Wheels[0].Motor!.NoLoadSpeed} (slip {slip:F3}); the motors push {resistance:F3} of the weight there");
+            Check.InRange($"{design.Name} rolling resistance over weight", resistance, rig.Wheels[0].Wheel.RollingResistance, 0.25);
+            Check.InRange($"{design.Name} slip", slip, -0.02, 0.15);
+        }
+    }
+
+    /// <summary>
+    /// Over <c>ridge-jump</c>, in the longest flight: the rover's centre of mass falls at g and keeps its speed along
+    /// the ground (the chassis alone need not: the wheels drop on their springs). It lands when a body thrown from the
+    /// take-off point with the take-off velocity, turning as the rover did, brings its lowest wheel back to the
+    /// height over the ground it had at take-off: within 15 % (the wheels hang lower on their springs in the air).
+    /// </summary>
+    private static void Flight_over_the_ridge_is_ballistic()
+    {
+        var course = Course.Find("ridge-jump")!;
+        var height = course.Terrain.Function();
+        // The rovers that fly: on earth the Dune Runner only hops off this ridge (0.07 s).
+        foreach (var design in new[] { ReadyMade.Hauler(), ReadyMade.MoonBuggy(), ReadyMade.TankCrawler() })
+        {
+            var (soil, g) = CourseRunner.BodyOf(design.Body);
+            var rig = design.Build(g, []);
+            var host = new LabHost(new RoverSolver(rig, soil), height, [], g);
+            float speed = MathF.Min(course.Speed, 0.9f * CourseRunner.TopSpeed(rig));
+            host.Place(-2 * speed, 0, speed);
+            // The lowest wheel's height over the ground, for a reference point at p turned by q.
+            float Lowest(Vector3 p, Quaternion q)
+            {
+                float lowest = float.MaxValue;
+                foreach (var w in rig.Wheels)
+                {
+                    Vector3 hub = p + Vector3.Transform(w.Hub, q);
+                    lowest = MathF.Min(lowest, hub.X - w.Wheel.Radius - height(hub.Z, hub.Y));
+                }
+                return lowest;
+            }
+            var flights = new List<(float T0, float T1, Vector3 P0, Vector3 V0, float Clearance, List<Quaternion> Turn, float Fall, float Along)>();
+            List<Quaternion>? turn = null;
+            float t0 = -1, fall = 0, along = 0, clearance = 0;
+            Vector3 p0 = default, v0 = default, last = default;
+            while (host.Time < 8 && host.Position.Z < course.Finish + 10 * speed)
+            {
+                float lowestBefore = Lowest(host.Position, host.Orientation);
+                host.Step(Command(throttle: 1, speed: speed));
+                host.Momentum(out Vector3 linear, out _);
+                Vector3 velocity = linear / design.Mass;
+                bool flying = host.Report.WheelsTouching == 0;
+                if (flying && t0 < 0)
+                {
+                    (t0, p0, v0, fall, along, clearance) = (host.Time, host.Position, velocity, 0, 0, MathF.Max(lowestBefore, 0));
+                    turn = [host.Orientation];
+                }
+                else if (flying)
+                {
+                    fall = MathF.Max(fall, MathF.Abs((velocity.X - last.X) / host.Dt + g));
+                    along = MathF.Max(along, MathF.Abs(velocity.Z - last.Z));
+                    turn!.Add(host.Orientation);
+                }
+                else if (t0 >= 0)
+                {
+                    flights.Add((t0, host.Time, p0, v0, clearance, turn!, fall, along));
+                    t0 = -1;
+                }
+                last = velocity;
+            }
+            Check.True(flights.Count > 0, $"{design.Name} leaves the ground and lands");
+            var f = flights.MaxBy(x => x.T1 - x.T0);
+            float tPred = 0;
+            for (int k = 1; k < 10 * 60; k++)
+            {
+                float t = k * host.Dt;
+                var p = f.P0 + f.V0 * t - new Vector3(0.5f * g * t * t, 0, 0);
+                if (Lowest(p, f.Turn[Math.Min(k, f.Turn.Count - 1)]) <= f.Clearance) { tPred = t; break; }
+            }
+            float flight = f.T1 - f.T0;
+            Console.WriteLine($"     {design.Name} at {speed:F1} m/s: longest of {flights.Count} flights {flight:F2} s from {f.P0.Z:F1} m east, " +
+                $"ballistics give {tPred:F2} s; in the air its centre of mass fell off g by at most {f.Fall:G3} m/s2 and changed " +
+                $"speed along by {f.Along:G3} m/s a step");
+            Check.Below($"{design.Name}: centre of mass falls off g (m/s2)", f.Fall, 1e-3 * g);
+            Check.Below($"{design.Name}: centre of mass changes speed along (m/s a step)", f.Along, 1e-4);
+            Check.InRange($"{design.Name}: time of flight over ballistics", flight / tPred, 0.85, 1.15);
+        }
+    }
+
+    /// <summary>
+    /// A rover sliding sideways into a kerb 0.2 m high: the wheels' sides stop against it and the body turns about
+    /// its top edge. Rigid-body estimate: the turn starts at <c>w = m v a / I</c> (a the centre of mass's height over
+    /// the edge, I the roll inertia about the edge) and tips over if <c>I w^2 / 2</c> exceeds the lift
+    /// <c>m g (r - a)</c>, r the distance from the edge to the centre of mass: <c>v^2 = 2 g (r - a) I / (m a^2)</c>.
+    /// Arriving at over 1.3 times that speed it must roll over; under 0.7 times it must stay on its wheels (measured:
+    /// the Dune Runner, Moon Buggy and Hauler tip from about 0.9 of it). This is the sideways
+    /// rollover soil alone does not give: on flat soil the wheels slide before the rover leans that far.
+    /// </summary>
+    private static void Sliding_sideways_into_a_kerb_trips_it_over()
+    {
+        const float Kerb = 0.2f;
+        foreach (var (design, body) in new[] { (ReadyMade.DuneRunner(), "earth"), (ReadyMade.MoonBuggy(), "luna"), (ReadyMade.Hauler(), "luna") })
+        {
+            var (probe, _) = Make(design, body);
+            var rig = probe.Rig;
+            float g = CourseRunner.BodyOf(body).Gravity;
+            float outer = rig.Wheels.ToArray().Max(w => w.Hub.Y + 0.5f * w.Wheel.Width);
+            float a = probe.Drive.Height - Kerb, r = MathF.Sqrt(a * a + outer * outer);
+            float inertia = rig.TotalInertia.M33 + design.Mass * r * r;
+            float critical = MathF.Sqrt(2 * g * (r - a) * inertia / (design.Mass * a * a));
+            foreach (float share in new[] { 0.6f, 1.6f })
+            {
+                var (solver, flat) = Make(design, body);
+                // 0.2 m high, 0.3 m deep, 10 m long, its face 1 m past the right wheels; the speed that counts is the one at
+                // the first touch, the soil having slowed the slide a little.
+                var kerb = Box(new Vector3(Kerb / 2, outer + 1 + 0.15f, 0), new Vector3(Kerb / 2, 0.15f, 5));
+                var host = new LabHost(solver, (_, _) => 0, [kerb], flat.Gravity);
+                host.Place(0, 0, 0);
+                host.Velocity = new Vector3(0, share * critical, 0);
+                float worst = 0, atKerb = -1;
+                for (int s = 0; s < 5 * 60 && worst < CourseRunner.RolledTilt; s++)
+                {
+                    float before = host.Velocity.Y;
+                    host.Step(Command(aids: DriveAids.None));
+                    if (atKerb < 0 && host.Report.Wheels.Any(w => w.TouchingRock)) atKerb = before;
+                    worst = MathF.Max(worst, host.Tilt);
+                }
+                Console.WriteLine($"     {design.Name} on {body}, tipping estimate {critical:F2} m/s: slid into the kerb at {atKerb:F2} m/s " +
+                    $"({atKerb / critical:F2} of it), worst tilt {worst / Deg:F0} deg");
+                Check.True(host.AllFinite && host.Failures == 0, "finite");
+                Check.True(atKerb > 0, $"{design.Name} reaches the kerb");
+                if (atKerb > 1.3f * critical) Check.Above($"{design.Name} well over the estimate rolls (deg)", worst / Deg, CourseRunner.RolledTilt / Deg);
+                else if (atKerb < 0.7f * critical) Check.Below($"{design.Name} well under it stays on its wheels (deg)", worst / Deg, 45);
+                else throw new CheckFailed($"{design.Name}: reached the kerb at {atKerb / critical:F2} of the estimate; start faster or slower");
+            }
+        }
+    }
+
+    private static Rock Box(Vector3 centre, Vector3 half)
+    {
+        var corners = new Vector3[8];
+        for (int k = 0; k < 8; k++)
+            corners[k] = new Vector3((k & 1) != 0 ? half.X : -half.X, (k & 2) != 0 ? half.Y : -half.Y, (k & 4) != 0 ? half.Z : -half.Z);
+        return new Rock(centre, corners, half.Length());
+    }
+
+    /// <summary>Ride height +1 raises the body by half the corners' droop travel, -1 lowers it by half their bump travel.</summary>
+    private static void Ride_height_raises_and_lowers_the_body()
+    {
+        float Rest(float ride)
+        {
+            var (_, host) = Make(ReadyMade.Hauler(), "luna");
+            host.Place(0, 0, 0, gap: 0.005f);
+            var command = new DriveCommand(0, 1, 0, 0, 0, ride, 0, 1, DriveAids.None);
+            for (int s = 0; s < 8 * 60; s++) host.Step(command);
+            Check.Below($"at rest with ride height {ride} (m/s)", host.Velocity.Length(), 0.01);
+            return host.Position.X;
+        }
+        float low = Rest(-1), normal = Rest(0), high = Rest(1);
+        Console.WriteLine($"     Hauler on luna: body at {low:F3} m lowered, {normal:F3} m normal, {high:F3} m raised");
+        Check.Above("raised over normal (m)", high - normal, 0.03);
+        Check.Above("normal over lowered (m)", normal - low, 0.03);
+    }
+
+    /// <summary>The steering limit's tipping reach is to the support polygon's edge, whatever the wheel layout.</summary>
+    private static void Tipping_line_from_the_support_polygon()
+    {
+        // Across (X) and along (Y), centre of mass at the origin.
+        Check.Near("box of four wheels", DriverAids.SidewaysReach([new(-0.6f, 1), new(0.6f, 1), new(-0.6f, -1), new(0.6f, -1)]), 0.6, 1e-5);
+        Check.Near("narrower at the back", DriverAids.SidewaysReach([new(-0.8f, 1), new(0.8f, 1), new(-0.4f, -1), new(0.4f, -1)]), 0.6, 1e-5);
+        // Tricycle, one wheel ahead on the centre line, two 0.6 m out at the back, 1 m behind: halfway along, the edge
+        // from a rear wheel to the front one is 0.3 m out.
+        Check.Near("tricycle", DriverAids.SidewaysReach([new(0, 1), new(-0.6f, -1), new(0.6f, -1)]), 0.3, 1e-5);
+        Check.Near("all on the centre line", DriverAids.SidewaysReach([new(0, 1), new(0, 0), new(0, -1)]), 0, 0);
+        Check.Near("centre of mass behind the wheels", DriverAids.SidewaysReach([new(-0.6f, 2), new(0.6f, 2), new(-0.6f, 1), new(0.6f, 1)]), 0, 0);
+        Check.Near("two wheels", DriverAids.SidewaysReach([new(-0.6f, 0), new(0.6f, 0)]), 0, 0);
+        // Six wheels, middle pair wider: still the middle pair's edge where the push crosses.
+        Check.Near("six wheels", DriverAids.SidewaysReach([new(-0.5f, 1), new(0.5f, 1), new(-0.7f, 0), new(0.7f, 0), new(-0.5f, -1), new(0.5f, -1)]), 0.7, 1e-5);
+        var rig = ReadyMade.Hauler().Build(1.62f, []);
+        Check.Near("Hauler: half its track", new DriveControl(rig).HalfTrack, rig.Wheels.ToArray().Max(w => w.Hub.Y), 1e-4);
+    }
+
+    /// <summary>Downhill hold lets go for any input: throttle, brake, steer (on a skid-steer rig it drives), crab, spin.</summary>
+    private static void Hold_lets_go_for_any_input()
+    {
+        var parked = Command();
+        Check.True(DriverAids.Hold(parked, 0, false) && DriverAids.Hold(parked, 5, true), "nothing asked: holds, and keeps holding");
+        foreach (var (what, command) in new[] { ("throttle", Command(throttle: 0.5f)), ("brake", Command(brake: 0.5f)), ("steer", Command(steer: 0.5f)),
+                     ("spin", Command(spin: 0.5f)), ("crab", parked with { Crab = 0.5f }), ("aid off", Command(aids: DriveAids.None)) })
+            Check.True(!DriverAids.Hold(command, 0, true), $"{what} lets go");
+    }
+
+    /// <summary>
+    /// The steering actuator belongs to the suspension: a wheel straight on a steerable corner, without a motor, still
+    /// steers (and rolls freely); on a craft without a core nothing steers.
+    /// </summary>
+    private static void A_steerable_corner_steers_without_a_motor()
+    {
+        var hauler = ReadyMade.Hauler();
+        var parts = hauler.Parts.ToArray();
+        // The first motor becomes a part we do not know and its wheel sits straight on the corner.
+        int motor = Array.FindIndex(parts, p => p.PartId == LabParts.Prefix + "MotorL");
+        int wheel = Array.FindIndex(parts, p => p.Parent == motor);
+        parts[wheel] = parts[wheel] with { Parent = parts[motor].Parent };
+        parts[motor] = parts[motor] with { PartId = "" };
+        var rig = (hauler with { Parts = parts }).Build(1.62f, []);
+        var solver = new RoverSolver(rig, Soils.Luna);
+        var host = new LabHost(solver, (_, _) => 0, [], 1.62f);
+        host.Place(0, 0, 1);
+        for (int s = 0; s < 60; s++) host.Step(Command(throttle: 0.3f, steer: 1));
+        int bare = Enumerable.Range(0, rig.WheelCount).Single(i => rig.Wheels[i].Motor is null);
+        Console.WriteLine($"     Hauler with wheel {bare} on its corner without a motor: steered to {solver.State.Steer[bare] / Deg:F1} deg " +
+            $"(steerable {Steering.Steers(rig.Wheels[bare])})");
+        Check.True(Steering.Steers(rig.Wheels[bare]), "the bare wheel's corner steers");
+        Check.Above("the bare wheel's angle (deg)", MathF.Abs(solver.State.Steer[bare]) / Deg, 5);
+
+        var noCore = hauler with { Parts = [.. hauler.Parts.Select(p => LabParts.Catalogue.IsCore(p.PartId) ? p with { PartId = "" } : p)] };
+        var loose = noCore.Build(1.62f, []);
+        Check.True(loose.Wheels.ToArray().All(w => !Steering.Steers(w)), "without a core nothing steers");
+    }
 }

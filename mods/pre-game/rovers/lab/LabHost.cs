@@ -27,6 +27,9 @@ public sealed class LabHost
     public readonly float Gravity;
     public float Time, Dt = 1 / 60f;
     public int Failures;
+
+    /// <summary>Stopwatch ticks and bytes allocated inside the solver's own steps, summed.</summary>
+    public long SolverTicks, SolverBytes;
     public static readonly Vector3 Up = Vector3.UnitX;
 
     private readonly (float Distance, int Rock)[] _nearest;
@@ -110,7 +113,10 @@ public sealed class LabHost
             Dt = Dt, Velocity = Velocity, AngularVelocity = AngularVelocity, Orientation = Orientation,
             Acceleration = -Gravity * Up, Up = Up, Gravity = Gravity,
         };
+        long bytes = GC.GetAllocatedBytesForCurrentThread(), ticks = System.Diagnostics.Stopwatch.GetTimestamp();
         Solver.Step(input, Patch, Obstacles, command, Report);
+        SolverTicks += System.Diagnostics.Stopwatch.GetTimestamp() - ticks;
+        SolverBytes += GC.GetAllocatedBytesForCurrentThread() - bytes;
         if (Report.Failed) Failures++;
         Velocity = Report.Velocity + input.Acceleration * Dt;
         AngularVelocity = Report.AngularVelocity;

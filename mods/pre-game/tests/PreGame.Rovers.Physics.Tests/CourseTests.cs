@@ -32,6 +32,8 @@ internal static class CourseTests
                 if (run.Expected.Length == 0) wrong.Add($"{course.Name}: no verdict written for {design.Name}");
                 else if (!run.AsExpected) wrong.Add($"{course.Name} {design.Name}: {run.Verdict}, expected {run.Expected}");
                 if (run.Verdict == "failed") wrong.Add($"{course.Name} {design.Name}: the solver failed");
+                if (run.Expected is "stuck" or "rolled" && !course.Why.ContainsKey(design.Name))
+                    wrong.Add($"{course.Name}: no physical reason written for {design.Name} to be {run.Expected}");
             }
         }
         double seconds = clock.Elapsed.TotalSeconds;

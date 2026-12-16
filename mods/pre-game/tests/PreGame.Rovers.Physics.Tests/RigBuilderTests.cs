@@ -34,23 +34,53 @@ internal static class RigBuilderTests
         Check.True(c.IsCore(P + "CoreS") && !c.IsCore(P + "BatteryS"), "cores are known as cores");
         Check.True(c.Wheel("PreGame_Rover_Nothing") is null && c.Mass("") == 0, "unknown parts are not there");
 
-        // A second file that lists a known part again and one with bad numbers: both refused, its good part kept.
+        // Other files: a known part again, a part twice in one file, a null entry, absurd numbers, an unreadable file
+        // and a stream that fails: each skipped with a problem, the good parts kept, nothing thrown.
         string extra = """
             { "schema": 1,
-              "wheels": { "PreGame_Rover_WheelMesh": { "radius": 9, "width": 1, "mass": 1, "spinInertia": 1, "radialStiffness": 1 },
+              "wheels": { "PreGame_Rover_WheelMesh": { "radius": 0.3, "width": 0.2, "mass": 3, "spinInertia": 0.2, "radialStiffness": 50000 },
                           "Other_Wheel": { "radius": 0.3, "width": 0.2, "mass": 3, "spinInertia": 0.2, "radialStiffness": 50000, "rockGrip": 0.6 },
-                          "Other_Broken": { "radius": -1, "width": 0.2, "mass": 3, "spinInertia": 0.2, "radialStiffness": 50000 } } }
+                          "Other_Wheel": { "radius": 0.5, "width": 0.2, "mass": 3, "spinInertia": 0.2, "radialStiffness": 50000 },
+                          "Other_Null": null,
+                          "Other_Broken": { "radius": -1, "width": 0.2, "mass": 3, "spinInertia": 0.2, "radialStiffness": 50000 },
+                          "Other_Huge": { "radius": 50, "width": 0.2, "mass": 3, "spinInertia": 0.2, "radialStiffness": 50000 },
+                          "Other_Flywheel": { "radius": 0.3, "width": 0.2, "mass": 3, "spinInertia": 9, "radialStiffness": 50000 } },
+              "motors": { "Other_Motor": { "stallTorque": 20, "peakPower": 100, "noLoadSpeed": 10, "efficiency": 1.5, "mass": 1 } },
+              "suspensions": { "Other_Corner": { "kind": "corner", "mass": 5, "hub": [0, 0.3, 0], "pivot": [0, 0, 0], "pivotAxis": [0, 0, 1],
+                  "travelUp": 0.1, "travelDown": 0.1, "wheelRateMin": 1000, "wheelRateMax": 2000, "dampingBump": 0.3, "dampingRebound": 0.5,
+                  "steerMax": 3.0, "steerRate": 1, "steerPivot": [0, 0.3, 0], "massMoving": 2, "massCentreMoving": [0, 0.2, 0] } },
+              "cores": null }
             """;
         var problems = new List<string>();
         using var first = File.OpenRead(PartsPath());
         using var second = new MemoryStream(Encoding.UTF8.GetBytes(extra));
         using var bad = new MemoryStream(Encoding.UTF8.GetBytes("{ not json"));
-        var both = PartCatalogue.Load([("rover-parts.json", first), ("other.json", second), ("bad.json", bad)], problems);
-        Console.WriteLine($"     problems: {string.Join(" | ", problems)}");
+        var both = PartCatalogue.Load([("rover-parts.json", first), ("other.json", second), ("bad.json", bad), ("failing.json", new FailingStream()),
+            ("missing.json", null!), ("list.json", new MemoryStream(Encoding.UTF8.GetBytes("[1, 2]")))], problems);
+        foreach (string problem in problems) Console.WriteLine($"     problem: {problem}");
         Check.True(both.Wheel(P + "WheelMesh")!.Radius == 0.409f, "the first listing of a part stays");
-        Check.True(both.Wheel("Other_Wheel") is not null, "another system's wheel joins in");
-        Check.True(both.Wheel("Other_Broken") is null, "a wheel with a negative radius is refused");
-        Check.True(problems.Count == 3, $"three problems reported ({problems.Count})");
+        Check.True(both.Wheel("Other_Wheel") is { Radius: 0.3f }, "another system's wheel joins in, its first entry");
+        foreach (string id in new[] { "Other_Null", "Other_Broken", "Other_Huge", "Other_Flywheel" })
+            Check.True(both.Wheel(id) is null, $"{id} is refused");
+        Check.True(both.Motor("Other_Motor") is null, "a motor with an efficiency over 1 is refused");
+        Check.True(both.Suspension("Other_Corner") is null, "a corner that steers past 90 degrees is refused");
+        Check.True(both.Count == LabParts.Catalogue.Count + 1, $"only the good wheel joins ({both.Count - LabParts.Catalogue.Count})");
+        Check.True(problems.Count == 12, $"twelve problems reported ({problems.Count})");
+        Check.True(both.Wheel(null) is null && !both.IsCore(null) && both.Mass(null) == 0, "a null id is an unknown part");
+
+        // A null part id in a craft counts as a part we do not know.
+        var hauler = ReadyMade.Hauler();
+        var parts = hauler.Parts.ToArray();
+        parts[0] = parts[0] with { PartId = null! };
+        Same("Hauler with a null id on its frame", Rig(hauler), Rig(hauler with { Parts = parts }));
+    }
+
+    /// <summary>A file whose every read fails, as a file on a disk that went away.</summary>
+    private sealed class FailingStream : MemoryStream
+    {
+        public override int Read(byte[] buffer, int offset, int count) => throw new IOException("the disk went away");
+        public override int Read(Span<byte> buffer) => throw new IOException("the disk went away");
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken token = default) => throw new IOException("the disk went away");
     }
 
     private static string PartsPath()

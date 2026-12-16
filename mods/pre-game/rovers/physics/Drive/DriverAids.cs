@@ -69,11 +69,56 @@ public static class DriverAids
     }
 
     /// <summary>
-    /// Downhill hold: full brake while the driver asks for nothing and the rover is all but stopped; once on
-    /// (<paramref name="holding"/>) it stays on until the driver asks for something, so a rover that lurches while it
-    /// settles stays parked.
+    /// How far a sideways push from the centre of mass (the origin, looking down; X across to the right, Y forward)
+    /// travels before it leaves the support polygon, the hull of <paramref name="feet"/>, the nearer side of the two:
+    /// half the track for a box of wheels, less for a tricycle, 0 when the origin is not inside (wheels all on the
+    /// centre line, or the centre of mass beyond the wheels).
+    /// </summary>
+    public static float SidewaysReach(ReadOnlySpan<Vector2> feet)
+    {
+        int n = feet.Length;
+        if (n < 3) return 0;
+        Span<Vector2> points = n <= 32 ? stackalloc Vector2[n] : new Vector2[n];
+        feet.CopyTo(points);
+        points.Sort((a, b) => a.X != b.X ? a.X.CompareTo(b.X) : a.Y.CompareTo(b.Y));
+        // Monotone chain hull, counter-clockwise.
+        Span<Vector2> hull = n <= 32 ? stackalloc Vector2[2 * n] : new Vector2[2 * n];
+        int k = 0;
+        for (int i = 0; i < n; i++)
+        {
+            while (k >= 2 && Cross(hull[k - 2], hull[k - 1], points[i]) <= 0) k--;
+            hull[k++] = points[i];
+        }
+        for (int i = n - 2, lower = k + 1; i >= 0; i--)
+        {
+            while (k >= lower && Cross(hull[k - 2], hull[k - 1], points[i]) <= 0) k--;
+            hull[k++] = points[i];
+        }
+        k--;
+        if (k < 3) return 0;
+        float reach = float.MaxValue;
+        for (int i = 0; i < k; i++)
+        {
+            Vector2 a = hull[i], b = hull[(i + 1) % k];
+            // Inside means left of every counter-clockwise edge.
+            if (Cross(a, b, Vector2.Zero) <= 1e-6f) return 0;
+            // Where the X axis (both ways) crosses this edge.
+            if ((a.Y > 0) == (b.Y > 0)) continue;
+            float x = a.X + (b.X - a.X) * (0 - a.Y) / (b.Y - a.Y);
+            reach = MathF.Min(reach, MathF.Abs(x));
+        }
+        return reach == float.MaxValue ? 0 : reach;
+    }
+
+    private static float Cross(Vector2 o, Vector2 a, Vector2 b) => (a.X - o.X) * (b.Y - o.Y) - (a.Y - o.Y) * (b.X - o.X);
+
+    /// <summary>
+    /// Downhill hold: full brake while the driver asks for nothing (no throttle, brake, steer, crab or spin: on a
+    /// skid-steer rig steering drives) and the rover is all but stopped; once on (<paramref name="holding"/>) it stays
+    /// on until the driver asks for something, so a rover that lurches while it settles stays parked.
     /// </summary>
     public static bool Hold(in DriveCommand command, float speed, bool holding) =>
         (command.Aids & DriveAids.DownhillHold) != 0 && MathF.Abs(command.Throttle) < 0.02f && MathF.Abs(command.Spin) < 0.02f
-        && MathF.Abs(command.Crab) < 0.02f && command.Brake < 0.02f && (holding || speed < HoldSpeed);
+        && MathF.Abs(command.Crab) < 0.02f && MathF.Abs(command.Steer) < 0.02f && command.Brake < 0.02f
+        && (holding || speed < HoldSpeed);
 }

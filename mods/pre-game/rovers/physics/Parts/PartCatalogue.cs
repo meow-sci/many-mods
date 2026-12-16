@@ -1,13 +1,16 @@
 using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace MeowSci.PreGame.Rovers.Physics;
 
 /// <summary>
 /// The physics numbers of every rover part, read from rover-parts.json files (docs/rovers/parts.md, "Rules": every
-/// RoverParts/*.json of the mod, so other systems can bring parts). Immutable once loaded. A part id listed twice is
-/// refused (the first stays) and so is a part with unusable numbers, each with a line in the problems.
+/// RoverParts/*.json of the mod, so other systems can bring parts). Immutable once loaded. Never throws: a file that
+/// cannot be read, a part id listed twice (in one file or across files; the first stays), an entry that is not an
+/// object, and a part with a number outside its sane range (parts.md, "Rules") are each skipped with a line in the
+/// problems.
 /// </summary>
 public sealed class PartCatalogue
 {
@@ -23,133 +26,204 @@ public sealed class PartCatalogue
 
     public int Count => _mass.Count;
 
-    public WheelSpec? Wheel(string partId) => _wheels.GetValueOrDefault(partId);
-    public MotorSpec? Motor(string partId) => _motors.GetValueOrDefault(partId);
-    public SuspensionSpec? Suspension(string partId) => _suspensions.GetValueOrDefault(partId);
-    public bool IsCore(string partId) => _cores.Contains(partId);
+    // A null or empty id is an unknown part.
+    public WheelSpec? Wheel(string? partId) => partId is null ? null : _wheels.GetValueOrDefault(partId);
+    public MotorSpec? Motor(string? partId) => partId is null ? null : _motors.GetValueOrDefault(partId);
+    public SuspensionSpec? Suspension(string? partId) => partId is null ? null : _suspensions.GetValueOrDefault(partId);
+    public bool IsCore(string? partId) => partId is not null && _cores.Contains(partId);
 
     /// <summary>Where the wheel's centre lies along its part's +Y from the mounting face, m.</summary>
-    public float WheelCentreY(string partId) => _wheelCentre.GetValueOrDefault(partId);
+    public float WheelCentreY(string? partId) => partId is null ? 0 : _wheelCentre.GetValueOrDefault(partId);
 
     /// <summary>Mass of a motor part, kg (it rides at the hub without spinning); 0 when unknown.</summary>
-    public float MotorMass(string partId) => _motorMass.GetValueOrDefault(partId);
+    public float MotorMass(string? partId) => partId is null ? 0 : _motorMass.GetValueOrDefault(partId);
 
     /// <summary>Length of a motor part, from its inner face to its Outer connector, m; 0 when unknown.</summary>
-    public float MotorLength(string partId) => _motorLength.GetValueOrDefault(partId);
+    public float MotorLength(string? partId) => partId is null ? 0 : _motorLength.GetValueOrDefault(partId);
 
     /// <summary>Mass of any known part, kg; 0 when unknown.</summary>
-    public float Mass(string partId) => _mass.GetValueOrDefault(partId);
+    public float Mass(string? partId) => partId is null ? 0 : _mass.GetValueOrDefault(partId);
 
     /// <summary>Box size (X, Y, Z) of a core, battery or chassis, m; zero for others.</summary>
-    public Vector3 Size(string partId) => _size.GetValueOrDefault(partId);
+    public Vector3 Size(string? partId) => partId is null ? default : _size.GetValueOrDefault(partId);
 
-    public static PartCatalogue Load(IEnumerable<(string Name, Stream Json)> files, List<string> problems)
+    private static readonly JsonDocumentOptions DocumentOptions = new()
+    {
+        CommentHandling = JsonCommentHandling.Skip,
+        AllowTrailingCommas = true,
+    };
+
+    public static PartCatalogue Load(IEnumerable<(string Name, Stream Json)>? files, List<string> problems)
     {
         var catalogue = new PartCatalogue();
-        foreach (var (name, stream) in files)
+        foreach (var (rawName, stream) in files ?? [])
         {
-            PartsFile? file;
+            string name = string.IsNullOrEmpty(rawName) ? "(unnamed file)" : rawName;
+            if (stream is null)
+            {
+                problems.Add($"{name}: no file given");
+                continue;
+            }
+            JsonDocument document;
             try
             {
-                file = JsonSerializer.Deserialize(stream, PartsJson.Default.PartsFile);
+                document = JsonDocument.Parse(stream, DocumentOptions);
             }
             catch (JsonException ex)
             {
                 problems.Add($"{name}: not readable ({ex.Message})");
                 continue;
             }
-            if (file is null)
+            catch (Exception ex) when (ex is IOException or NotSupportedException or ObjectDisposedException or UnauthorizedAccessException)
             {
-                problems.Add($"{name}: empty");
+                problems.Add($"{name}: could not be read ({ex.Message})");
                 continue;
             }
-            if (file.Schema != 1) problems.Add($"{name}: schema {file.Schema} is not known; read as schema 1");
-            catalogue.Read(name, file, problems);
+            using (document)
+            {
+                var root = document.RootElement;
+                if (root.ValueKind != JsonValueKind.Object)
+                {
+                    problems.Add($"{name}: not a parts file (no object at the top)");
+                    continue;
+                }
+                if (!root.TryGetProperty("schema", out var schema) || schema.ValueKind != JsonValueKind.Number
+                    || !schema.TryGetInt32(out int version) || version != 1)
+                    problems.Add($"{name}: schema is missing or not known; read as schema 1");
+                catalogue.Read(name, root, problems);
+            }
         }
         return catalogue;
     }
 
-    private void Read(string file, PartsFile parts, List<string> problems)
+    private void Read(string file, JsonElement root, List<string> problems)
     {
-        bool Claim(string id, float mass)
+        bool Claim(string section, string id)
         {
+            if (id.Length == 0)
+            {
+                problems.Add($"{file}: a part in {section} has an empty id and is refused");
+                return false;
+            }
             if (_mass.ContainsKey(id))
             {
                 problems.Add($"{file}: {id} is listed twice; this one is refused");
                 return false;
             }
-            if (!(mass > 0) || !float.IsFinite(mass))
-            {
-                problems.Add($"{file}: {id} has no usable mass and is refused");
-                return false;
-            }
             return true;
         }
-
-        foreach (var (id, w) in parts.Wheels ?? [])
+        bool Sane(string what, string id, Ranges ranges)
         {
-            if (!Claim(id, w.Mass)) continue;
-            if (!Positive(w.Radius, w.Width, w.SpinInertia, w.RadialStiffness) || w.Grousers < 0 || !NonNegative(w.CrownDrop, w.GrouserHeight,
-                    w.RockGrip, w.RollingResistance) || !NonNegative(w.StopTravel, w.StopStiffness, 0, 0) || !float.IsFinite(w.CentreY))
-            {
-                problems.Add($"{file}: wheel {id} has unusable numbers and is refused");
-                continue;
-            }
+            if (ranges.Bad is null) return true;
+            problems.Add($"{file}: {what} {id} has {ranges.Bad} and is refused");
+            return false;
+        }
+
+        foreach (var (id, w) in Entries(root, "wheels", PartsJson.Default.WheelJson, file, problems))
+        {
+            if (!Claim("wheels", id)) continue;
+            var r = new Ranges()
+                .Check("radius", w.Radius, 0.02f, 3).Check("width", w.Width, 0.01f, 2).Check("mass", w.Mass, 0.05f, 5000)
+                .Check("crownDrop", w.CrownDrop, 0, w.Radius / 2)
+                .Check("spinInertia", w.SpinInertia, 1e-5f, w.Mass * w.Radius * w.Radius)
+                .Check("radialStiffness", w.RadialStiffness, 100, 1e8f).Check("stopTravel", w.StopTravel, 0, w.Radius)
+                .Check("stopStiffness", w.StopStiffness, 0, 1e9f).Check("grousers", w.Grousers, 0, 1000)
+                .Check("grouserHeight", w.GrouserHeight, 0, 0.1f).Check("rockGrip", w.RockGrip, 0, 2)
+                .Check("rollingResistance", w.RollingResistance, 0, 0.5f).Check("centreY", w.CentreY, -2, 2);
+            if (!Sane("wheel", id, r)) continue;
             _mass[id] = w.Mass;
             _wheels[id] = new WheelSpec(id, w.Radius, w.Width, w.CrownDrop, w.Mass, w.SpinInertia, w.RadialStiffness, w.StopTravel,
                 w.StopStiffness, w.Grousers, w.GrouserHeight, w.RockGrip, w.RollingResistance);
             _wheelCentre[id] = w.CentreY;
         }
 
-        foreach (var (id, m) in parts.Motors ?? [])
+        foreach (var (id, m) in Entries(root, "motors", PartsJson.Default.MotorJson, file, problems))
         {
-            if (!Claim(id, m.Mass)) continue;
-            if (!Positive(m.StallTorque, m.PeakPower, m.NoLoadSpeed, m.Efficiency) || !NonNegative(m.BrakeTorque, m.CopperLoss, 0, 0) || m.Efficiency > 1)
-            {
-                problems.Add($"{file}: motor {id} has unusable numbers and is refused");
-                continue;
-            }
+            if (!Claim("motors", id)) continue;
+            var r = new Ranges()
+                .Check("stallTorque", m.StallTorque, 0.01f, 1e5f).Check("peakPower", m.PeakPower, 0.1f, 1e7f)
+                .Check("noLoadSpeed", m.NoLoadSpeed, 0.1f, 1000).Check("efficiency", m.Efficiency, 0.05f, 1)
+                .Check("brakeTorque", m.BrakeTorque, 0, 1e6f).Check("copperLoss", m.CopperLoss, 0, 100)
+                .Check("mass", m.Mass, 0.01f, 5000).Check("length", m.Length, 0, 5);
+            if (!Sane("motor", id, r)) continue;
             _mass[id] = m.Mass;
             _motorMass[id] = m.Mass;
-            _motorLength[id] = float.IsFinite(m.Length) ? MathF.Max(m.Length, 0) : 0;
+            _motorLength[id] = m.Length;
             _motors[id] = new MotorSpec(id, m.StallTorque, m.PeakPower, m.NoLoadSpeed, m.Efficiency, m.BrakeTorque, m.CopperLoss);
         }
 
-        foreach (var (id, s) in parts.Suspensions ?? [])
+        foreach (var (id, s) in Entries(root, "suspensions", PartsJson.Default.SuspensionJson, file, problems))
         {
-            float mass = s.Kind == "rockerBogie" ? s.MassRocker + s.MassBogie + s.MassBase : s.Mass;
-            if (!Claim(id, mass)) continue;
-            SuspensionSpec? spec = s.Kind switch
+            if (!Claim("suspensions", id)) continue;
+            (SuspensionSpec? spec, Ranges r, float mass) = s.Kind switch
             {
                 "corner" => Corner(id, s),
                 "rockerBogie" => RockerBogie(id, s),
-                _ => null,
+                _ => (null, new Ranges { Bad = $"kind \"{s.Kind}\", which is not known" }, 0),
             };
-            if (spec is null)
-            {
-                problems.Add($"{file}: suspension {id} has an unknown kind or unusable numbers and is refused");
-                continue;
-            }
+            if (!Sane("suspension", id, r) || spec is null) continue;
             _mass[id] = mass;
             _suspensions[id] = spec;
         }
 
-        foreach (var (id, b) in parts.Cores ?? [])
-            if (Claim(id, b.Mass)) Body(id, b, core: true);
-        foreach (var (id, b) in parts.Batteries ?? [])
-            if (Claim(id, b.Mass)) Body(id, b, core: false);
-        foreach (var (id, b) in parts.Chassis ?? [])
-            if (Claim(id, b.Mass)) Body(id, b, core: false);
+        foreach (var (section, core) in new[] { ("cores", true), ("batteries", false), ("chassis", false) })
+        foreach (var (id, b) in Entries(root, section, PartsJson.Default.BodyJson, file, problems))
+        {
+            if (!Claim(section, id)) continue;
+            Vector3 size = b.Size is null ? default : Vec(b.Size);
+            var r = new Ranges().Check("mass", b.Mass, 0.01f, 1e5f).Check("size", size, 0, 50);
+            if (!Sane("part", id, r)) continue;
+            _mass[id] = b.Mass;
+            _size[id] = size;
+            if (core) _cores.Add(id);
+        }
     }
 
-    private void Body(string id, BodyJson body, bool core)
+    /// <summary>
+    /// The entries of one section, each read on its own so that a broken one is skipped alone; an id repeated inside
+    /// the section keeps its first entry.
+    /// </summary>
+    private static List<(string Id, T Value)> Entries<T>(JsonElement root, string section, JsonTypeInfo<T> info, string file,
+        List<string> problems) where T : class
     {
-        _mass[id] = body.Mass;
-        _size[id] = Vec(body.Size);
-        if (core) _cores.Add(id);
+        var entries = new List<(string, T)>();
+        if (!root.TryGetProperty(section, out var element) || element.ValueKind == JsonValueKind.Null) return entries;
+        if (element.ValueKind != JsonValueKind.Object)
+        {
+            problems.Add($"{file}: {section} is not an object and is skipped");
+            return entries;
+        }
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var property in element.EnumerateObject())
+        {
+            if (!seen.Add(property.Name))
+            {
+                problems.Add($"{file}: {property.Name} is listed twice in {section}; the first stays");
+                continue;
+            }
+            if (property.Value.ValueKind != JsonValueKind.Object)
+            {
+                problems.Add($"{file}: {property.Name} in {section} is not an object and is refused");
+                continue;
+            }
+            T? value = null;
+            try
+            {
+                value = property.Value.Deserialize(info);
+            }
+            catch (JsonException ex)
+            {
+                problems.Add($"{file}: {property.Name} in {section} is not readable ({ex.Message})");
+            }
+            if (value is not null) entries.Add((property.Name, value));
+        }
+        return entries;
     }
 
-    private static SuspensionSpec? Corner(string id, SuspensionJson s)
+    private const float Reach = 10;   // m: no point of a part lies further from its origin
+    private const float RightAngle = MathF.PI / 2;
+
+    private static (SuspensionSpec?, Ranges, float) Corner(string id, SuspensionJson s)
     {
         var spec = new SuspensionSpec(id, SuspensionKind.Corner)
         {
@@ -158,13 +232,19 @@ public sealed class PartCatalogue
             WheelRateMin = s.WheelRateMin, WheelRateMax = s.WheelRateMax, DampingBump = s.DampingBump, DampingRebound = s.DampingRebound,
             MassMoving = s.MassMoving, MassCentreMoving = Vec(s.MassCentreMoving),
         };
-        bool usable = spec.PivotAxis.LengthSquared() > 1e-6f && Positive(s.TravelUp, s.TravelDown, s.WheelRateMin, s.WheelRateMax)
-            && s.WheelRateMax >= s.WheelRateMin && NonNegative(s.DampingBump, s.DampingRebound, s.SteerMax, s.SteerRate)
-            && NonNegative(s.MassMoving, 0, 0, 0) && s.MassMoving <= s.Mass && Finite(spec.Pivot, spec.Hub, spec.SteerPivot, spec.MassCentreMoving);
-        return usable ? spec with { PivotAxis = Vector3.Normalize(spec.PivotAxis) } : null;
+        var r = new Ranges()
+            .Check("mass", s.Mass, 0.1f, 5000).Check("massMoving", s.MassMoving, 0, s.Mass)
+            .Check("travelUp", s.TravelUp, 0.001f, 2).Check("travelDown", s.TravelDown, 0.001f, 2)
+            .Check("wheelRateMin", s.WheelRateMin, 1, 1e7f).Check("wheelRateMax", s.WheelRateMax, s.WheelRateMin, 1e7f)
+            .Check("dampingBump", s.DampingBump, 0, 3).Check("dampingRebound", s.DampingRebound, 0, 3)
+            .Check("steerMax", s.SteerMax, 0, RightAngle).Check("steerRate", s.SteerRate, 0, 20)
+            .Check("pivotAxis", spec.PivotAxis.Length(), 1e-3f, Reach)
+            .Check("pivot", spec.Pivot, -Reach, Reach).Check("hub", spec.Hub, -Reach, Reach)
+            .Check("steerPivot", spec.SteerPivot, -Reach, Reach).Check("massCentreMoving", spec.MassCentreMoving, -Reach, Reach);
+        return (r.Bad is null ? spec with { PivotAxis = Vector3.Normalize(spec.PivotAxis) } : null, r, s.Mass);
     }
 
-    private static SuspensionSpec? RockerBogie(string id, SuspensionJson s)
+    private static (SuspensionSpec?, Ranges, float) RockerBogie(string id, SuspensionJson s)
     {
         var spec = new SuspensionSpec(id, SuspensionKind.RockerBogie)
         {
@@ -174,36 +254,42 @@ public sealed class PartCatalogue
             RockerLimit = s.RockerLimit, BogieLimit = s.BogieLimit, MassRocker = s.MassRocker, MassBogie = s.MassBogie,
             MassCentreRocker = Vec(s.MassCentreRocker), MassCentreBogie = Vec(s.MassCentreBogie), Wheelbase = s.Wheelbase,
         };
-        bool usable = spec.PivotAxis.LengthSquared() > 1e-6f && Positive(s.RockerLimit, s.BogieLimit, s.MassRocker, s.MassBogie)
-            && NonNegative(s.SteerMax, s.SteerRate, s.Wheelbase, 0) && (s.Side is "left" or "right")
-            && Finite(spec.Pivot, spec.BogiePivot, spec.HubFront, spec.HubMiddle) && Finite(spec.HubRear, spec.SteerPivotFront,
-                spec.SteerPivotRear, spec.MassCentreRocker) && Finite(spec.MassCentreBogie, default, default, default);
-        return usable ? spec with { PivotAxis = Vector3.Normalize(spec.PivotAxis) } : null;
+        var r = new Ranges();
+        if (s.Side is not ("left" or "right")) r.Bad = $"side \"{s.Side}\", not left or right";
+        r.Check("massRocker", s.MassRocker, 0.01f, 5000).Check("massBogie", s.MassBogie, 0.01f, 5000)
+            .Check("massBase", s.MassBase, 0, 5000)
+            .Check("rockerLimit", s.RockerLimit, 0.001f, RightAngle).Check("bogieLimit", s.BogieLimit, 0.001f, RightAngle)
+            .Check("steerMax", s.SteerMax, 0, RightAngle).Check("steerRate", s.SteerRate, 0, 20).Check("wheelbase", s.Wheelbase, 0, Reach)
+            .Check("pivotAxis", spec.PivotAxis.Length(), 1e-3f, Reach)
+            .Check("pivot", spec.Pivot, -Reach, Reach).Check("bogiePivot", spec.BogiePivot, -Reach, Reach)
+            .Check("hubFront", spec.HubFront, -Reach, Reach).Check("hubMiddle", spec.HubMiddle, -Reach, Reach)
+            .Check("hubRear", spec.HubRear, -Reach, Reach).Check("steerPivotFront", spec.SteerPivotFront, -Reach, Reach)
+            .Check("steerPivotRear", spec.SteerPivotRear, -Reach, Reach)
+            .Check("massCentreRocker", spec.MassCentreRocker, -Reach, Reach).Check("massCentreBogie", spec.MassCentreBogie, -Reach, Reach);
+        float mass = s.MassRocker + s.MassBogie + s.MassBase;
+        return (r.Bad is null ? spec with { PivotAxis = Vector3.Normalize(spec.PivotAxis) } : null, r, mass);
     }
 
     private static Vector3 Vec(float[]? v) => v is { Length: 3 } ? new Vector3(v[0], v[1], v[2]) : new Vector3(float.NaN);
 
-    private static bool Positive(float a, float b, float c, float d) => a > 0 && b > 0 && c > 0 && d > 0 && float.IsFinite(a + b + c + d);
-    private static bool NonNegative(float a, float b, float c, float d) => a >= 0 && b >= 0 && c >= 0 && d >= 0 && float.IsFinite(a + b + c + d);
-    private static bool Finite(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+    /// <summary>The first number found outside its range, as a phrase for the problems.</summary>
+    private sealed class Ranges
     {
-        Vector3 s = a + b + c + d;
-        return float.IsFinite(s.X + s.Y + s.Z);
+        public string? Bad;
+
+        public Ranges Check(string name, float value, float min, float max)
+        {
+            if (Bad is null && !(value >= min && value <= max))
+                Bad = FormattableString.Invariant($"{name} {value:G4} outside {min:G4} to {max:G4}");
+            return this;
+        }
+
+        public Ranges Check(string name, Vector3 value, float min, float max) =>
+            Check(name + ".x", value.X, min, max).Check(name + ".y", value.Y, min, max).Check(name + ".z", value.Z, min, max);
     }
 }
 
-// The file's shape (rover-parts.json). Missing numbers read as 0 and are caught by the checks above.
-internal sealed class PartsFile
-{
-    public int Schema { get; set; }
-    public Dictionary<string, WheelJson>? Wheels { get; set; }
-    public Dictionary<string, MotorJson>? Motors { get; set; }
-    public Dictionary<string, SuspensionJson>? Suspensions { get; set; }
-    public Dictionary<string, BodyJson>? Cores { get; set; }
-    public Dictionary<string, BodyJson>? Batteries { get; set; }
-    public Dictionary<string, BodyJson>? Chassis { get; set; }
-}
-
+// The file's shape (rover-parts.json), one entry at a time. Missing numbers read as 0 and are caught by the ranges above.
 internal sealed class WheelJson
 {
     public float Radius { get; set; }
@@ -278,5 +364,8 @@ internal sealed class BodyJson
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, ReadCommentHandling = JsonCommentHandling.Skip,
     AllowTrailingCommas = true)]
-[JsonSerializable(typeof(PartsFile))]
+[JsonSerializable(typeof(WheelJson))]
+[JsonSerializable(typeof(MotorJson))]
+[JsonSerializable(typeof(SuspensionJson))]
+[JsonSerializable(typeof(BodyJson))]
 internal sealed partial class PartsJson : JsonSerializerContext;

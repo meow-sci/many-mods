@@ -15,46 +15,60 @@ public static class MotorModel
     /// <summary>
     /// Torque for a throttle in [-1, 1] (turned so that positive spins the wheel its own positive way) at spin
     /// <paramref name="spin"/>, with <paramref name="topSpeed"/> (rad/s, at most the no-load speed) and
-    /// <paramref name="power"/> (W) as limits. <paramref name="slope"/> is d torque / d spin, for the implicit solve.
-    /// Against the spin (braking with the motor) it gives up to its stall torque.
+    /// <paramref name="power"/> (W, the peak power times the share the rover may use) as limits.
+    /// <paramref name="slope"/> is d torque / d spin, for the implicit solve (only a falling torque is reported).
+    /// In both directions <c>|T| &lt;= min(stall, P / |s|)</c>, and never more than the copper loss <c>r T^2</c> lets
+    /// <c>P</c> pay for, so no power share means no torque; driving on, it also falls to nothing over the last 15 % of
+    /// the top speed. More braking than that is the friction brake's job.
     /// </summary>
     public static float Torque(MotorSpec motor, float throttle, float spin, float topSpeed, float power, out float slope)
     {
         slope = 0;
         float demand = Math.Clamp(throttle, -1, 1) * motor.StallTorque;
-        if (demand == 0) return 0;
+        if (demand == 0 || power <= 0) return 0;
         float sign = MathF.Sign(demand);
         float along = spin * sign;
-        if (along <= 0) return demand;
-        float limit = MathF.Abs(demand);
-        float fallStart = (1 - NoLoadFall) * topSpeed;
-        if (along >= topSpeed) return 0;
-        if (along > fallStart)
+        float limit = MathF.Min(MathF.Abs(demand), CopperLimit(motor, power));
+        if (along > 0)
         {
-            float fall = motor.StallTorque * (topSpeed - along) / (topSpeed - fallStart);
-            if (fall < limit)
+            float fallStart = (1 - NoLoadFall) * topSpeed;
+            if (along >= topSpeed) return 0;
+            if (along > fallStart)
             {
-                limit = fall;
-                slope = -motor.StallTorque / (topSpeed - fallStart);
+                float fall = motor.StallTorque * (topSpeed - along) / (topSpeed - fallStart);
+                if (fall < limit)
+                {
+                    limit = fall;
+                    slope = -motor.StallTorque / (topSpeed - fallStart);
+                }
             }
         }
-        if (power >= 0 && power / along < limit)
+        float speed = MathF.Abs(along);
+        if (speed > 0 && power / speed < limit)
         {
-            limit = power / along;
-            slope = -power / (along * along);
+            limit = power / speed;
+            // Driving on, the torque falls as the wheel speeds up; held against the spin it rises as the wheel slows,
+            // which the implicit solve leaves out (a rising torque would damp negatively).
+            slope = along > 0 ? -power / (speed * speed) : 0;
         }
         return sign * limit;
     }
 
+    /// <summary>Largest torque whose copper loss <paramref name="power"/> pays for: what the motor gives at standstill.</summary>
+    public static float CopperLimit(MotorSpec motor, float power) =>
+        motor.CopperLoss > 0 ? MathF.Sqrt(MathF.Max(power, 0) / motor.CopperLoss) : float.MaxValue;
+
     /// <summary>
-    /// Electrical power, W: <c>T s / efficiency + r T^2</c> while driving; while the motor brakes it gives back
-    /// <see cref="Regeneration"/> of the mechanical power, less the same copper loss. Negative charges the battery.
+    /// Electrical power, W: <c>T s / efficiency + r T^2</c> while driving; while the motor brakes it gives back at most
+    /// <see cref="Regeneration"/> and at most its efficiency of the mechanical power it takes, less the same copper loss.
+    /// Negative charges the battery.
     /// </summary>
     public static float Power(MotorSpec? motor, float torque, float spin)
     {
         if (motor is null || torque == 0) return 0;
         float mechanical = torque * spin;
         float loss = motor.CopperLoss * torque * torque;
-        return mechanical >= 0 ? mechanical / MathF.Max(motor.Efficiency, 0.05f) + loss : Regeneration * mechanical + loss;
+        float efficiency = Math.Clamp(motor.Efficiency, 0.05f, 1);
+        return mechanical >= 0 ? mechanical / efficiency + loss : MathF.Min(Regeneration, efficiency) * mechanical + loss;
     }
 }

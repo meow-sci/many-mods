@@ -33,6 +33,12 @@ public sealed class Steering
 
     public bool AnySteers { get; }
 
+    /// <summary>
+    /// Whether a wheel steers: its suspension can turn it (the actuator belongs to the suspension, so a wheel without a
+    /// motor steers too). The rig builder gives no wheel a steering limit on a craft without a core.
+    /// </summary>
+    public static bool Steers(in WheelMount wheel) => wheel.SteerLimit > 0;
+
     public Steering(ReadOnlySpan<WheelMount> wheels)
     {
         int n = wheels.Length;
@@ -45,9 +51,9 @@ public sealed class Steering
         {
             var w = wheels[i];
             _place[i] = new Vector2(w.SteerPivot.Y, w.SteerPivot.Z);
-            _limit[i] = w.SteerLimit;
+            _limit[i] = Steers(w) ? w.SteerLimit : 0;
             sumY += w.SteerPivot.Y;
-            if (w.SteerLimit > 0)
+            if (Steers(w))
             {
                 AnySteers = true;
                 steerMin = MathF.Min(steerMin, w.SteerPivot.Z);

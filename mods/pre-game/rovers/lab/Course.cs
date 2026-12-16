@@ -33,7 +33,7 @@ public sealed class Course
     public float Finish { get; set; } = 6;
     public float FinishSeconds { get; set; }
 
-    /// <summary>Seconds allowed on top of twice what the distance takes at the course speed.</summary>
+    /// <summary>Seconds allowed on top of four times what the distance takes at the course pace.</summary>
     public float Spare { get; set; } = 5;
 
     /// <summary>Driver inputs by distance east (m) from the feature; each keeps what it does not set.</summary>
@@ -41,6 +41,9 @@ public sealed class Course
 
     /// <summary>Rover name, expected verdict: pass, stuck, rolled.</summary>
     public Dictionary<string, string> Expect { get; set; } = [];
+
+    /// <summary>Rover name, the physical reason for an expected verdict other than pass (CourseTests asks for one).</summary>
+    public Dictionary<string, string> Why { get; set; } = [];
 
     public static Course Load(string path)
     {
@@ -179,7 +182,7 @@ public sealed class DriveResult
     public string Course = "", Rover = "", Body = "", Verdict = "", Expected = "";
     public float Distance, Time, TopSpeed, WorstTilt, WorstSlip, AirTime, Energy, EntrySpeed;
     public int Failures, Steps;
-    public double MicrosecondsPerStep;
+    public double MicrosecondsPerStep, SolverBytesPerStep;
     public List<TraceRow> Trace = [];
     public List<string> Warnings = [];
     public IReadOnlyList<Rock> Rocks = [];
@@ -248,8 +251,6 @@ public static class CourseRunner
         DriveAids aids = DriveAids.All;
         int next = 0;
         var inputs = course.Inputs.OrderBy(i => i.At).ToList();
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        double solverTicks = 0;
         string verdict = "stuck";
         while (host.Time < limit)
         {
@@ -265,9 +266,7 @@ public static class CourseRunner
                 if (input.Aids is string a) aids = ParseAids(a);
             }
             var command = new DriveCommand(throttle, brake, steer, 0, spin, 0, speedLimit, 1, aids);
-            long before = System.Diagnostics.Stopwatch.GetTimestamp();
             host.Step(command);
-            solverTicks += System.Diagnostics.Stopwatch.GetTimestamp() - before;
             result.Steps++;
 
             float slip = 0, power = 0;
@@ -312,7 +311,8 @@ public static class CourseRunner
         result.Time = host.Time;
         result.Distance = host.Position.Z - start;
         result.Failures = host.Failures;
-        result.MicrosecondsPerStep = solverTicks * 1e6 / System.Diagnostics.Stopwatch.Frequency / Math.Max(result.Steps, 1);
+        result.MicrosecondsPerStep = host.SolverTicks * 1e6 / System.Diagnostics.Stopwatch.Frequency / Math.Max(result.Steps, 1);
+        result.SolverBytesPerStep = (double)host.SolverBytes / Math.Max(result.Steps, 1);
         return result;
     }
 

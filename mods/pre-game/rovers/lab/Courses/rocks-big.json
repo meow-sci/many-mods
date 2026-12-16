@@ -26,5 +26,9 @@
     "Dune Runner": "pass",
     "Tank Crawler": "pass",
     "Plank": "stuck"
+  },
+  "why": {
+    "Scout": "Boulders stand 0.33 to 0.6 m above the ground, 2.5 to 4.6 times its 0.131 m wheel radius; a wheel climbs a face little higher than its radius (a rocker-bogie about twice), so the front wheels butt the first big boulder and spin.",
+    "Plank": "Same wheels as the Scout without even a rocker-bogie to push the front wheels up: the boulders are 2.5 to 4.6 wheel radii high."
   }
 }

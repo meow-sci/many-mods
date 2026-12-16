@@ -24,6 +24,12 @@ public sealed class DriveControl
     /// <summary>The curvature the last step asked for, after the steering limit, 1/m (positive turns right).</summary>
     public float Curvature { get; private set; }
 
+    /// <summary>
+    /// Per coordinate, what the ride height adds to the spring's free angle, rad: it moves at a quarter of the travel
+    /// a second toward its target and is zero for coordinates without a spring.
+    /// </summary>
+    public readonly float[] RideOffset;
+
     public DriveControl(RoverRig rig)
     {
         _rig = rig;
@@ -34,24 +40,27 @@ public sealed class DriveControl
         Throttle = new float[n];
         Brake = new float[n];
         Array.Fill(_traction, 1f);
+        RideOffset = new float[rig.CoordCount];
         Geometry = new Steering(rig.Wheels);
 
-        // Tipping: about the line through the outermost wheels of a side, from the centre of mass (the origin); the
-        // narrower side decides.
-        float right = 0, left = 0, ground = float.MaxValue;
-        foreach (var w in rig.Wheels)
+        // Tipping: about the edge of the support polygon (the wheels seen from above) that a sideways push from the
+        // centre of mass (the origin) crosses first; the narrower side decides.
+        var feet = new Vector2[n];
+        float ground = float.MaxValue;
+        for (int i = 0; i < n; i++)
         {
+            var w = rig.Wheels[i];
             ground = MathF.Min(ground, w.Hub.X - w.Wheel.Radius);
-            if (w.Hub.Y > 0) right = MathF.Max(right, w.Hub.Y);
-            else left = MathF.Max(left, -w.Hub.Y);
+            feet[i] = new Vector2(w.Hub.Y, w.Hub.Z);
         }
-        HalfTrack = MathF.Min(right, left);
-        Height = rig.WheelCount > 0 ? MathF.Max(-ground, 0) : 0;
+        HalfTrack = DriverAids.SidewaysReach(feet);
+        Height = n > 0 ? MathF.Max(-ground, 0) : 0;
     }
 
     public void Reset()
     {
         Array.Fill(_traction, 1f);
+        Array.Clear(RideOffset);
         _holding = false;
     }
 
@@ -98,13 +107,24 @@ public sealed class DriveControl
         }
         Geometry.Targets(mode, Curvature, crab, way, _targets, _drive);
 
+        // Ride height: +1 lifts the body by half the corners' droop travel, -1 lowers it by half their bump travel.
+        float ride = Math.Clamp(command.RideHeight, -1, 1);
+        var coords = _rig.Coords;
+        for (int c = 0; c < RideOffset.Length; c++)
+        {
+            var spec = coords[c];
+            float target = spec.Locked || spec.Spring <= 0 ? 0 : ride > 0 ? 0.5f * ride * spec.Min : -0.5f * ride * spec.Max;
+            float step = 0.25f * (spec.Max - spec.Min) * dt;
+            RideOffset[c] += Math.Clamp(target - RideOffset[c], -step, step);
+        }
+
         bool hold = _holding = DriverAids.Hold(command, new Vector2(velocity.Y, velocity.Z).Length(), _holding);
         float brake = hold ? 1 : Math.Clamp(command.Brake, 0, 1);
         bool traction = (command.Aids & DriveAids.TractionLimit) != 0;
         for (int i = 0; i < n; i++)
         {
             var w = wheels[i];
-            if (w.SteerLimit > 0 && w.Motor is not null)
+            if (Steering.Steers(w))
             {
                 float step = w.SteerRate * dt;
                 steer[i] = Math.Clamp(steer[i] + Math.Clamp(_targets[i] - steer[i], -step, step), -w.SteerLimit, w.SteerLimit);

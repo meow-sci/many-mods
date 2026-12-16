@@ -67,16 +67,14 @@ static int BenchCommand(string[] args)
     foreach (var rover in Rovers(filter))
     {
         CourseRunner.Run(course, rover, trace: false);   // warm up
-        double best = double.MaxValue;
-        long allocated = 0;
+        double best = double.MaxValue, bytes = 0;
         for (int round = 0; round < 3; round++)
         {
-            long before = GC.GetAllocatedBytesForCurrentThread();
             var run = CourseRunner.Run(course, rover, trace: false);
-            allocated = GC.GetAllocatedBytesForCurrentThread() - before;
             best = Math.Min(best, run.MicrosecondsPerStep);
+            bytes = Math.Max(bytes, run.SolverBytesPerStep);
         }
-        Console.WriteLine($"{rover.Name}: {best:F1} us per step (best of 3 runs over rocks-small); {allocated / 1024} KiB allocated per run by the host and trace");
+        Console.WriteLine($"{rover.Name}: {best:F1} us per step (best of 3 runs over rocks-small); the solver allocates {bytes:F1} bytes per step");
     }
     return 0;
 }
