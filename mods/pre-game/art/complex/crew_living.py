@@ -12,7 +12,7 @@
 import math
 import random
 
-from crew_geo import F0, UZ, Fr, LS, ROOT, C, place, col_box, solid
+from crew_geo import F0, UZ, Fr, LS, ROOT, C, place, col_box, col_cyl, solid
 
 FRONT = -12.5                       # the bunk rooms' front wall
 WALLS = (-22.0, -16.0, -10.0, -4.0)  # their partitions
@@ -92,7 +92,12 @@ def rooms(M):
         for k, u in enumerate(photos):
             z = UZ + 1.62 + (.06 if k % 3 == 1 else 0)
             ls.box((u - .2, FRONT, z), (u + .2, FRONT + .025, z + .3))
-            with ls.cell('PhotoFrame', axis=(0, 1, 0), rect=((k * .13) % .3, (k * .21) % .3, .7 + (k * .13) % .3, .7 + (k * .21) % .3)):
+            pass
+    with M.piece('CorridorPortraits', 'CrewArt', interior=True) as s:
+        ls = LS(s)
+        for k, u in enumerate(photos):
+            z = UZ + 1.62 + (.06 if k % 3 == 1 else 0)
+            with ls.cell(f'Portrait{9 + k % 8:02d}' if k % 4 != 3 else f'CrewGroup{1 + k % 6}', axis=(0, 1, 0)):
                 ls.box((u - .17, FRONT + .025, z + .03), (u + .17, FRONT + .03, z + .27))
     # a bench and plants along the corridor
     with M.piece('CorridorBench', 'OakSlats', interior=True) as s:
@@ -189,13 +194,17 @@ def rooms(M):
             with ls.cell('CarpetEdge'):
                 for b in (-14.2, -16.1):
                     ls.box((u0 + 1.05, b - .45, UZ), (u0 + 1.55, b + .45, UZ + .01))
-            for i, (b, name) in enumerate(((-14.8, 'PrintedPaper'), (-17.5, 'PhotoFrame'))):
-                with ls.cell(name, axis=(-1, 0, 0)):
-                    ls.box((u1 - .075, b - .35, UZ + 1.25), (u1 - .06, b + .35, UZ + 1.9))       # posters on the east wall
-        with M.piece('RoomPosters', 'Props', interior=True, cell='PrintedPaper') as s:
-            ls = LS(s, Fr(u0 + .06, (FRONT + deep) / 2, 0))
-            with ls.cell(('PhotoFrame', 'PrintedPaper', 'Whiteboard')[k % 3], axis=(1, 0, 0)):
-                ls.box((0, -.4, UZ + 1.0), (.015, .4, UZ + 1.8))
+        with M.piece('RoomArt', 'CrewArt', interior=True, cell='Portrait01') as s:
+            ls = LS(s)
+            with ls.cell(('PosterNap', 'PosterTogether', 'PosterHydrate', 'PosterFloat', 'PosterNap')[k], axis=(-1, 0, 0)):
+                ls.box((u1 - .075, -15.1, UZ + 1.05), (u1 - .06, -14.5, UZ + 2.25))                   # a poster on the east wall
+            with ls.cell(f'Portrait{2 * k + 1:02d}', axis=(-1, 0, 0)):
+                ls.box((u1 - .075, -17.85, UZ + 1.45), (u1 - .06, -17.45, UZ + 1.85))                  # the room's two crew
+            with ls.cell(f'Portrait{2 * k + 2:02d}', axis=(-1, 0, 0)):
+                ls.box((u1 - .075, -17.35, UZ + 1.45), (u1 - .06, -16.95, UZ + 1.85))
+            ls2 = LS(s, Fr(u0 + .06, (FRONT + deep) / 2, 0))
+            with ls2.cell(f'CrewGroup{k + 1}', axis=(1, 0, 0)):
+                ls2.box((0, -.6, UZ + 1.15), (.015, .6, UZ + 1.75))                                   # their crew's picture
 
 
 # -- the wall of the astronaut corps ------------------------------------------------------------------------------------------------
@@ -213,9 +222,17 @@ def corps_wall(M):
             b = -4.6 + 9.2 * i / 8
             z = UZ + .62
             with ls.cell('BlackPlastic'):
-                ls.box((.03, b - .22, z), (.05, b + .22, z + .32))
-            with ls.cell('PhotoFrame', axis=(1, 0, 0), rect=((i * .11) % .3, (i * .07) % .2, .7 + (i * .11) % .3, .8 + (i * .07) % .2)):
-                ls.box((.05, b - .19, z + .03), (.055, b + .19, z + .29))
+                ls.box((.03, b - .18, z), (.05, b + .18, z + .32))
+
+    with M.piece('CorpsPortraits', 'CrewArt', interior=True) as s2:
+        l2 = LS(s2, f)
+        for i in range(9):
+            b = -4.6 + 9.2 * i / 8
+            z = UZ + .62
+            with l2.cell(f'Portrait{i + 1:02d}' if i < 8 else 'CrewGroup6', axis=(1, 0, 0)):
+                l2.box((.05, b - .15, z + .02), (.055, b + .15, z + .3))
+    with M.piece('CorpsWall2', 'Props', interior=True, cell='DarkWood') as s:
+        ls = LS(s, f)
         # trophies: cups, a model rocket, a globe, a framed certificate
         for i, b in enumerate((-4.4, -3.2, -2.1, 2.3, 3.4, 4.5)):
             h = .16 + .05 * (i % 3)
@@ -550,7 +567,19 @@ def common_room(M):
 
 
 def lights(M):
-    for pos, rng_, inten in (((14.0, -15.0, UZ + 1.8), 12, 750), ((2.2, -18.0, UZ + 1.35), 12, 650), ((2.2, -24.5, UZ + 1.9), 7, 160),
-                             ((-15.0, -12.2, UZ + 2.25), 12, 380), ((-19.0, -18.0, UZ + 1.9), 7, 150),
-                             ((-13.0, -20.0, UZ + 1.9), 7, 150), ((-7.0, -21.0, UZ + 1.9), 7, 150), ((22.45, -12.7, UZ + .75), 5, 120)):
+    with M.piece('RoomLamps', 'Props', interior=True, cell='BrushedSteel') as s:                   # a floor lamp under each room's light
+        ls = LS(s)
+        for (u, v) in ((-19.0, -18.0), (-13.0, -20.0), (-7.0, -21.0), (-25.0, -16.0)):
+            with ls.cell('PropConcrete'):
+                ls.cyl((u, v, UZ), (u, v, UZ + .05), .14, 8)
+            ls.cyl((u, v, UZ + .05), (u, v, UZ + 1.72), .015, 5)
+            with ls.cell('Paper'):
+                ls.cyl((u, v, UZ + 1.72), (u, v, UZ + 1.98), .2, 10, r1=.15)
+            with ls.cell('LampGlow', axis=(0, 0, -1)):
+                ls.cyl((u, v, UZ + 1.715), (u, v, UZ + 1.72), .19, 10)
+        for (u, v) in ((-19.0, -18.0), (-13.0, -20.0), (-7.0, -21.0), (-25.0, -16.0)):
+            col_cyl(M, ROOT, (u, v, UZ), (u, v, UZ + 1.98), .16)
+    for pos, rng_, inten in (((14.0, -15.0, UZ + 1.8), 15, 1000), ((2.2, -18.0, UZ + 1.35), 12, 650), ((2.2, -24.5, UZ + 1.9), 7, 160),
+                             ((-15.0, -12.2, UZ + 2.25), 12, 380), ((-19.0, -18.0, UZ + 1.6), 9, 280),
+                             ((-13.0, -20.0, UZ + 1.6), 9, 280), ((-7.0, -21.0, UZ + 1.6), 9, 280), ((22.45, -12.7, UZ + .75), 5, 120), ((-25.0, -16.0, UZ + 1.6), 9, 280), ((12.06, -13.26, UZ + 1.3), 9, 300), ((16.54, -17.54, UZ + 1.3), 9, 300)):
         M.light('point', C.site(*pos), range=rng_, color=WARM, intensity=inten)

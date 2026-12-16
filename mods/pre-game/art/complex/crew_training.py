@@ -218,9 +218,15 @@ def pool(M):
         ls = LS(s)
         ls.ring(c, POOL_R - .12, wr + .1, TANK_Z, TANK_Z + .08, n=40)                     # coping on the wall
         ls.ring(c, wr, POOL_R + 2.0, F0, F0 + .015, n=40)                                 # wet floor round it
-    with M.piece('PoolWater', 'Glass', interior=True, smooth=None) as s:
+    with M.piece('PoolWater', 'CrewWater', interior=True, smooth=60) as s:                      # the water body, see-through
         ls = LS(s)
-        ls.cyl((c[0], c[1], WATER_Z - .04), (c[0], c[1], WATER_Z), POOL_R - .04, 40)
+        ls.cyl((c[0], c[1], POOL_Z + .02), (c[0], c[1], WATER_Z), POOL_R - .07, 40)
+    with M.piece('PoolBottom', 'CrewArt', interior=True) as s:                                  # tiles under rippling light
+        ls = LS(s)
+        with ls.cell('PoolCaustics', axis=(0, 0, 1)):
+            ls.cyl((c[0], c[1], POOL_Z), (c[0], c[1], POOL_Z + .008), POOL_R - .22, 32)
+    with M.piece('PoolPuddles', 'Glass', interior=True, smooth=None) as s:
+        ls = LS(s)
         for (du, dv, r) in ((2.6, 3.9, .5), (3.6, 2.6, .35), (-.8, 5.4, .6), (4.9, -1.5, .4), (-4.6, 3.8, .3)):
             ls.cyl((c[0] + du, c[1] + dv, F0 + .016), (c[0] + du, c[1] + dv, F0 + .02), r, 10)    # puddles on the floor
     # viewing platform on the tank's east side, a stair up to it, rails

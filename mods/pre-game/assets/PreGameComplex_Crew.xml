@@ -550,6 +550,23 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Crew_PoolWater_Model">
         <Mesh Ref="PreGameComplex_Crew_PoolWater" />
+        <Material Ref="PreGameComplex_CrewWater" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_PoolBottom">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_PoolBottom_Model">
+        <Mesh Ref="PreGameComplex_Crew_PoolBottom" />
+        <Material Ref="PreGameComplex_CrewArt" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_PoolPuddles">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_PoolPuddles_Model">
+        <Mesh Ref="PreGameComplex_Crew_PoolPuddles" />
         <Material Ref="PreGameComplex_Glass" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
@@ -947,6 +964,14 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_CorridorPortraits">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_CorridorPortraits_Model">
+        <Mesh Ref="PreGameComplex_Crew_CorridorPortraits" />
+        <Material Ref="PreGameComplex_CrewArt" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Crew_CorridorBench">
     <PartModels>
       <PartModel Key="PreGameComplex_Crew_CorridorBench_Model">
@@ -987,11 +1012,11 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Crew_RoomPosters">
+  <StaticObject Id="PreGameComplex_Crew_RoomArt">
     <PartModels>
-      <PartModel Key="PreGameComplex_Crew_RoomPosters_Model">
-        <Mesh Ref="PreGameComplex_Crew_RoomPosters" />
-        <Material Ref="PreGameComplex_Props" />
+      <PartModel Key="PreGameComplex_Crew_RoomArt_Model">
+        <Mesh Ref="PreGameComplex_Crew_RoomArt" />
+        <Material Ref="PreGameComplex_CrewArt" />
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -999,6 +1024,22 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Crew_CorpsWall_Model">
         <Mesh Ref="PreGameComplex_Crew_CorpsWall" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_CorpsPortraits">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_CorpsPortraits_Model">
+        <Mesh Ref="PreGameComplex_Crew_CorpsPortraits" />
+        <Material Ref="PreGameComplex_CrewArt" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_CorpsWall2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_CorpsWall2_Model">
+        <Mesh Ref="PreGameComplex_Crew_CorpsWall2" />
         <Material Ref="PreGameComplex_Props" />
       </PartModel>
     </PartModels>
@@ -1156,6 +1197,198 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_RoomLamps">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_RoomLamps_Model">
+        <Mesh Ref="PreGameComplex_Crew_RoomLamps" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_StationNumbers">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_StationNumbers_Model">
+        <Mesh Ref="PreGameComplex_Crew_StationNumbers" />
+        <Material Ref="PreGameComplex_CrewArt" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_HallBand">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_HallBand_Model">
+        <Mesh Ref="PreGameComplex_Crew_HallBand" />
+        <Material Ref="PreGameComplex_CrewArt" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_HallBand_2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_HallBand_2_Model">
+        <Mesh Ref="PreGameComplex_Crew_HallBand_2" />
+        <Material Ref="PreGameComplex_CrewArt" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_HallBand_3">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_HallBand_3_Model">
+        <Mesh Ref="PreGameComplex_Crew_HallBand_3" />
+        <Material Ref="PreGameComplex_CrewArt" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_HallPictures">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_HallPictures_Model">
+        <Mesh Ref="PreGameComplex_Crew_HallPictures" />
+        <Material Ref="PreGameComplex_CrewArt" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_ClockCase">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_ClockCase_Model">
+        <Mesh Ref="PreGameComplex_Crew_ClockCase" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Murals">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Murals_Model">
+        <Mesh Ref="PreGameComplex_Crew_Murals" />
+        <Material Ref="PreGameComplex_CrewArt" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_MuralRods">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_MuralRods_Model">
+        <Mesh Ref="PreGameComplex_Crew_MuralRods" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_DiveStand">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_DiveStand_Model">
+        <Mesh Ref="PreGameComplex_Crew_DiveStand" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_DiveBoards">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_DiveBoards_Model">
+        <Mesh Ref="PreGameComplex_Crew_DiveBoards" />
+        <Material Ref="PreGameComplex_CrewArt" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_DiveRack">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_DiveRack_Model">
+        <Mesh Ref="PreGameComplex_Crew_DiveRack" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Umbilicals">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Umbilicals_Model">
+        <Mesh Ref="PreGameComplex_Crew_Umbilicals" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_CableTrays">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_CableTrays_Model">
+        <Mesh Ref="PreGameComplex_Crew_CableTrays" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_CableTrays_2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_CableTrays_2_Model">
+        <Mesh Ref="PreGameComplex_Crew_CableTrays_2" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_CableTrays_3">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_CableTrays_3_Model">
+        <Mesh Ref="PreGameComplex_Crew_CableTrays_3" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Ducts">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Ducts_Model">
+        <Mesh Ref="PreGameComplex_Crew_Ducts" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Ducts_2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Ducts_2_Model">
+        <Mesh Ref="PreGameComplex_Crew_Ducts_2" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_Ducts_3">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_Ducts_3_Model">
+        <Mesh Ref="PreGameComplex_Crew_Ducts_3" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_CableCovers">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_CableCovers_Model">
+        <Mesh Ref="PreGameComplex_Crew_CableCovers" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_MonitorStands">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_MonitorStands_Model">
+        <Mesh Ref="PreGameComplex_Crew_MonitorStands" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_MonitorPictures">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_MonitorPictures_Model">
+        <Mesh Ref="PreGameComplex_Crew_MonitorPictures" />
+        <Material Ref="PreGameComplex_Screens" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_RackFronts">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_RackFronts_Model">
+        <Mesh Ref="PreGameComplex_Crew_RackFronts" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_MatStack">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_MatStack_Model">
+        <Mesh Ref="PreGameComplex_Crew_MatStack" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Crew_LightMasts">
     <PartModels>
       <PartModel Key="PreGameComplex_Crew_LightMasts_Model">
@@ -1168,6 +1401,14 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Crew_MastLamps_Model">
         <Mesh Ref="PreGameComplex_Crew_MastLamps" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Crew_EdgeLamps">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Crew_EdgeLamps_Model">
+        <Mesh Ref="PreGameComplex_Crew_EdgeLamps" />
         <Material Ref="PreGameComplex_Props" />
       </PartModel>
     </PartModels>
@@ -3908,13 +4149,201 @@
             <LengthZ M="0.62" />
           </Box>
           <Cylinder Key="C420">
+            <LocationAsmb X="5.99" Y="-17.47" Z="19" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="1.98" />
+            <Radius M="0.16" />
+          </Cylinder>
+          <Cylinder Key="C421">
+            <LocationAsmb X="5.99" Y="-19.47" Z="13" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="1.98" />
+            <Radius M="0.16" />
+          </Cylinder>
+          <Cylinder Key="C422">
+            <LocationAsmb X="5.99" Y="-20.47" Z="7" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="1.98" />
+            <Radius M="0.16" />
+          </Cylinder>
+          <Cylinder Key="C423">
+            <LocationAsmb X="5.99" Y="-15.47" Z="25" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="1.98" />
+            <Radius M="0.16" />
+          </Cylinder>
+          <Box Key="B424">
+            <LocationAsmb X="1.55" Y="4.13" Z="-11" />
+            <Collider2Asmb X="1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.9" />
+            <LengthY M="0.5" />
+            <LengthZ M="2.3" />
+          </Box>
+          <Box Key="B425">
+            <LocationAsmb X="1.25" Y="10.43" Z="-9.6" />
+            <Collider2Asmb X="2.35619" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.3" />
+            <LengthY M="0.44" />
+            <LengthZ M="1.7" />
+          </Box>
+          <Box Key="B426">
+            <LocationAsmb X="0.85" Y="3.4779" Z="0.6382" />
+            <Collider2Asmb X="-2.79253" Y="-0.00000" Z="0.00000" />
+            <LengthX M="0.5" />
+            <LengthY M="0.5" />
+            <LengthZ M="0.35" />
+          </Box>
+          <Cylinder Key="C427">
+            <LocationAsmb X="1.3" Y="-5.87" Z="-15.8" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="1.4" />
+            <Radius M="0.25" />
+          </Cylinder>
+          <Cylinder Key="C428">
+            <LocationAsmb X="1.3" Y="14.13" Z="10.4" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="1.4" />
+            <Radius M="0.25" />
+          </Cylinder>
+          <Cylinder Key="C429">
+            <LocationAsmb X="1.3" Y="1.73" Z="6.4" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="1.4" />
+            <Radius M="0.25" />
+          </Cylinder>
+          <Box Key="B430">
+            <LocationAsmb X="1.25" Y="-6.67" Z="-16.4" />
+            <Collider2Asmb X="1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.3" />
+            <LengthY M="0.6" />
+            <LengthZ M="0.8" />
+          </Box>
+          <Box Key="B431">
+            <LocationAsmb X="1.25" Y="-6.67" Z="-17" />
+            <Collider2Asmb X="1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.3" />
+            <LengthY M="0.6" />
+            <LengthZ M="0.8" />
+          </Box>
+          <Box Key="B432">
+            <LocationAsmb X="1.25" Y="14.53" Z="12.9" />
+            <Collider2Asmb X="2.44346" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.3" />
+            <LengthY M="0.6" />
+            <LengthZ M="0.8" />
+          </Box>
+          <Box Key="B433">
+            <LocationAsmb X="1.25" Y="14.03" Z="13.4" />
+            <Collider2Asmb X="2.44346" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.3" />
+            <LengthY M="0.6" />
+            <LengthZ M="0.8" />
+          </Box>
+          <Box Key="B434">
+            <LocationAsmb X="1.175" Y="-6.67" Z="-16.405" />
+            <Collider2Asmb X="1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.15" />
+            <LengthY M="0.43" />
+            <LengthZ M="0.52" />
+          </Box>
+          <Box Key="B435">
+            <LocationAsmb X="1.175" Y="-6.67" Z="-17.005" />
+            <Collider2Asmb X="1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.15" />
+            <LengthY M="0.43" />
+            <LengthZ M="0.52" />
+          </Box>
+          <Box Key="B436">
+            <LocationAsmb X="1.175" Y="14.5338" Z="12.8968" />
+            <Collider2Asmb X="2.44346" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.15" />
+            <LengthY M="0.43" />
+            <LengthZ M="0.52" />
+          </Box>
+          <Box Key="B437">
+            <LocationAsmb X="1.175" Y="14.0338" Z="13.3968" />
+            <Collider2Asmb X="2.44346" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.15" />
+            <LengthY M="0.43" />
+            <LengthZ M="0.52" />
+          </Box>
+          <Box Key="B438">
+            <LocationAsmb X="0.91" Y="1.73" Z="-17.6" />
+            <Collider2Asmb X="-0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="0.62" />
+            <LengthY M="0.5" />
+            <LengthZ M="0.8" />
+          </Box>
+          <Box Key="B439">
+            <LocationAsmb X="0.91" Y="-2.87" Z="7" />
+            <Collider2Asmb X="-1.22173" Y="-0.00000" Z="0.00000" />
+            <LengthX M="0.62" />
+            <LengthY M="0.5" />
+            <LengthZ M="0.8" />
+          </Box>
+          <Box Key="B440">
+            <LocationAsmb X="0.91" Y="1.33" Z="-8.6" />
+            <Collider2Asmb X="-2.61799" Y="-0.00000" Z="0.00000" />
+            <LengthX M="0.62" />
+            <LengthY M="0.5" />
+            <LengthZ M="0.8" />
+          </Box>
+          <Box Key="B441">
+            <LocationAsmb X="0.91" Y="12.53" Z="14.6" />
+            <Collider2Asmb X="0.87266" Y="-0.00000" Z="0.00000" />
+            <LengthX M="0.62" />
+            <LengthY M="0.5" />
+            <LengthZ M="0.8" />
+          </Box>
+          <Box Key="B442">
+            <LocationAsmb X="0.95" Y="-8.67" Z="21" />
+            <Collider2Asmb X="-0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="0.7" />
+            <LengthY M="0.6" />
+            <LengthZ M="0.9" />
+          </Box>
+          <Box Key="B443">
+            <LocationAsmb X="1" Y="-8.42" Z="23.2" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="0.8" />
+            <LengthY M="0.8" />
+            <LengthZ M="1.5" />
+          </Box>
+          <Box Key="B444">
+            <LocationAsmb X="0.8" Y="-8.82" Z="-24" />
+            <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="0.4" />
+            <LengthY M="0.8" />
+            <LengthZ M="1.5" />
+          </Box>
+          <Box Key="B445">
+            <LocationAsmb X="0.8" Y="-6.4743" Z="12.6246" />
+            <Collider2Asmb X="-1.39626" Y="-0.00000" Z="0.00000" />
+            <LengthX M="0.4" />
+            <LengthY M="1.05" />
+            <LengthZ M="1.5" />
+          </Box>
+          <Box Key="B446">
+            <LocationAsmb X="1.3" Y="-1.67" Z="6.6" />
+            <Collider2Asmb X="-0.52360" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.4" />
+            <LengthY M="0.4" />
+            <LengthZ M="1.6" />
+          </Box>
+          <Cylinder Key="C447">
             <LocationAsmb X="1.8" Y="-2.67" Z="10.8" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
             <LengthY M="2.4" />
             <Radius M="0.2" />
           </Cylinder>
-          <Cylinder Key="C421">
+          <Cylinder Key="C448">
             <LocationAsmb X="1.8" Y="10.13" Z="-11.5" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="2.4" />
+            <Radius M="0.2" />
+          </Cylinder>
+          <Cylinder Key="C449">
+            <LocationAsmb X="1.8" Y="15.13" Z="2" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
             <LengthY M="2.4" />
             <Radius M="0.2" />

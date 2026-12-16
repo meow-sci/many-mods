@@ -70,38 +70,73 @@ def build(M):
         with s.cell('Labels', axis=(1, 0, 0), rect=(.5, 0, 1, .5)):
             s.box((X1 - .01, -.12, .66), (X1 + .005, .12, .72))                               # name plate holder
 
-    # -- Suit: an orange launch suit on its stand, gloves and boots on, a sleeve for the tail --------------------------------
+    # -- Suit: an orange launch suit on its stand with the helmet on: rounded limbs, folds at elbows and knees, neck ring,
+    #    bubble helmet with a dark visor and ear fairings, gloves, harness, blue hoses, patches, white boots, a tail sleeve --
     with M.prop('Suit', 'Props', cell='SuitOrange') as s:
         with s.cell('BrushedAluminium'):
-            s.cylinder((0, 0, 0), (0, 0, .02), .22, 8)                                        # stand foot
-            s.cylinder((-.12, 0, .02), (-.12, 0, 1.02), .015, 5)                              # post behind the suit
-            s.box((-.13, -.2, .98), (-.1, .2, 1.01))                                          # shoulder bar
-        s.hull(ell(0, 0, .72, .13, .17, .2, 8, 5))                                            # torso
-        s.hull(ell(0, 0, .48, .12, .15, .1, 8, 3))                                            # hips
-        with s.cell('SuitDetails', axis=(1, 0, 0), rect=(0, .5, .5, 1)):
-            s.box((.105, .03, .76), (.13, .11, .84))                                          # mission patch
-        with s.cell('EmblemPatch', axis=(1, 0, 0)):
-            s.box((.105, -.12, .76), (.128, -.04, .84))                                       # emblem on the chest
+            s.cylinder((-.02, 0, 0), (-.02, 0, .02), .22, 6)                                  # stand foot
+            s.cylinder((-.15, 0, .02), (-.15, 0, .86), .015, 4)                               # post behind the suit
+            s.box((-.16, -.12, .82), (-.11, .12, .85))                                        # shoulder yoke
+        # torso: elliptic sections from the crotch to the neck
+        secs = [(.33, 0, .06, .09), (.38, -.005, .1, .14), (.46, 0, .115, .155), (.56, .005, .118, .15), (.68, .01, .132, .168),
+                (.78, .005, .132, .175), (.85, 0, .112, .16), (.9, 0, .075, .09)]
+        s.rings([[(x + rx * math.cos(a), ry * math.sin(a), z) for a in (math.tau * k / 12 for k in range(12))] for z, x, rx, ry in secs])
+        with s.cell('FabricCharcoal'):                                                      # waist belt and harness
+            for sg in (-1, 1):
+                s.beam((.1, sg * .12, .85), (.135, sg * .05, .53), .028, .01, up=(1, 0, .2))
+                s.beam((.06, sg * .15, .85), (-.11, sg * .13, .8), .028, .01, up=(0, 0, 1))
         with s.cell('SafetyBlue'):
-            s.revolve([(.07, 0), (.11, 0), (.11, .04), (.07, .04)], (0, 0, .91), 'Z', 8)      # neck ring
-            for sg in (-1, 1):                                                               # harness straps
-                s.beam((.12, sg * .1, .9), (.13, sg * .04, .52), .03, .012, up=(1, 0, 0))
-        with s.cell('GreyPlastic'):
-            s.box((.11, -.05, .6), (.16, .05, .68))                                           # suit vent fitting
+            s.revolve([(.072, 0), (.112, .0), (.112, .045)], (0, 0, .885), 'Z', 12)   # neck ring
+        # helmet: bubble shell, visor, ear fairings
+        prof = [(0, 1.2)] + [(.155 * math.sin(a), 1.04 + .155 * math.cos(a)) for a in (.45, .9, 1.35, 1.8, 2.3)] + [(0, .93)]
+        with s.cell('WhitePlastic'):
+            s.lathe(prof, (0, 0, 0), 'Z', 12)
+            for sg in (-1, 1):
+                s.hull([(-.03, sg * .07, 1.15), (.04, sg * .065, 1.15), (.0, sg * .12, 1.12), (.0, sg * .1, 1.26)])
+        with s.cell('SafetyOrange'):
+            for sg in (-1, 1):
+                s.hull([(.03, sg * .085, 1.16), (.042, sg * .072, 1.16), (.041, sg * .108, 1.14), (.035, sg * .095, 1.235)])
+        with s.cell('ScreenOff'):
+            s.hull([(.158 * math.cos(e) * math.cos(a), .158 * math.cos(e) * math.sin(a), 1.04 + .158 * math.sin(e))
+                    for a in (-1.05, -.5, 0, .5, 1.05) for e in (-.35, .1, .55)])
+        # arms and legs: rings along a path, three folds at elbow and knee
+        def limb(path, radii, n=11):
+            from geo import transport_frames
+            s.rings([[(p[0] + r * (u[0] * math.cos(a) + w[0] * math.sin(a)), p[1] + r * (u[1] * math.cos(a) + w[1] * math.sin(a)),
+                       p[2] + r * (u[2] * math.cos(a) + w[2] * math.sin(a))) for a in (math.tau * k / n for k in range(n))]
+                     for p, r, (u, w) in zip(path, radii, transport_frames(path))])
         for sg in (-1, 1):
-            arm = [(0, sg * .17, .86), (.02, sg * .22, .72), (.05, sg * .22, .58), (.1, sg * .2, .48)]
-            s.tube_path(arm, .045, 6)
-            with s.cell('BlackPlastic'):
-                s.hull(ell(.12, sg * .19, .43, .045, .03, .05, 6, 3))                         # glove
-            leg = [(0, sg * .07, .46), (.02, sg * .08, .3), (.0, sg * .08, .14)]
-            s.tube_path(leg, .06, 6)
+            arm = [(0, sg * .16, .82), (.015, sg * .205, .71), (.024, sg * .208, .665), (.03, sg * .208, .64),
+                   (.04, sg * .207, .615), (.08, sg * .195, .51)]
+            limb(arm, [.056, .048, .052, .044, .05, .042])
+            with s.cell('SuitWhite'):
+                s.hull(ell(.105, sg * .19, .45, .04, .032, .058, 7, 3))                         # glove
+                s.hull([(.125, sg * .162, .44), (.135, sg * .155, .48), (.115, sg * .17, .48), (.125, sg * .162, .5)])                        # thumb
+            leg = [(.0, sg * .07, .4), (.02, sg * .078, .29), (.024, sg * .078, .26),
+                   (.022, sg * .078, .235), (.015, sg * .078, .2), (.005, sg * .078, .14)]
+            limb(leg, [.075, .063, .066, .058, .056, .052])
+            with s.cell('SuitWhite'):
+                s.hull([(x, sg * .078 + y, z) for x in (-.06, .1) for y in (-.045, .045) for z in (.025, .06)]
+                       + [(.14, sg * .078, .04), (-.05, sg * .078 - .04, .16), (-.05, sg * .078 + .04, .16), (.03, sg * .078 - .04, .16), (.03, sg * .078 + .04, .16)])
             with s.cell('Rubber'):
-                s.hull([(x, sg * .08 + y, z) for x in (-.07, .1) for y in (-.045, .045) for z in (.0, .06)]
-                       + [(-.05, sg * .08, .14), (.03, sg * .08, .12)])                       # boot
-        tail = [(-.13, 0, .5), (-.22, 0, .42), (-.3, 0, .36), (-.36, .03, .4), (-.38, .06, .48)]
-        s.tube_path(tail, .03, 5)
+                s.box((-.065, sg * .078 - .048, 0), (.13, sg * .078 + .048, .025))                  # sole
+        # hoses from the chest ports, looping to the hip
         with s.cell('SafetyBlue'):
-            s.cylinder((-.375, .055, .46), (-.38, .065, .5), .032, 5)                         # tail cuff
+            for sg in (-1, 1):
+                s.tube_path([(.14, sg * .05, .63), (.19, sg * .08, .55), (.17, sg * .12, .45), (.12, sg * .14, .42)], .016, 6)
+        with s.cell('SuitDetails', axis=(1, 0, 0), rect=(0, .5, .5, 1)):
+            s.box((.125, .03, .72), (.145, .12, .8))                                            # mission patch
+        with s.cell('SuitDetails', axis=(1, 0, 0), rect=(.5, .5, 1, 1)):
+            s.box((.125, -.12, .76), (.142, -.03, .79))                                         # name tape
+        with s.cell('EmblemPatch', axis=(0, 1, 0)):
+            for sg in (-1, 1):
+                s.box((-.03, sg * .2, .72), (.04, sg * .2 + sg * .012, .78))                     # shoulder patches
+        with s.cell('GreyPlastic'):
+            s.box((.12, -.035, .58), (.15, .035, .65))                                          # vent fitting
+        tail = [(-.11, 0, .42), (-.2, 0, .36), (-.28, 0, .33), (-.34, .03, .38), (-.36, .05, .46)]
+        s.tube_path(tail, .03, 6)
+        with s.cell('SafetyBlue'):
+            s.cylinder((-.355, .048, .45), (-.362, .055, .49), .033, 6)                         # tail cuff
 
     # -- Recliner: red leatherette, back half reclined, footrest up -------------------------------------------------------
     with M.prop('Recliner', 'Props', cell='FabricRed') as s:
@@ -144,17 +179,20 @@ def build(M):
         with s.cell('ControlPanel', axis=(-1, 0, 1)):
             s.box((.13, -.07, .7), (.2, .07, .76))
 
-    # -- Helmet: white shell, gold visor up, two small fairings where the ears go ----------------------------------------
+    # -- Helmet: bubble shell, dark visor, ear fairings with orange insides, blue neck ring ----------------------------------
     with M.prop('Helmet', 'Props', cell='WhitePlastic') as s:
-        prof = [(0, .27)] + [(.13 * math.sin(a), .14 + .13 * math.cos(a)) for a in (.6, 1.25, 1.9, 2.5)] + [(0, .02)]
-        s.lathe(prof, (0, 0, 0), 'Z', 7)
-        with s.cell('Visor', axis=(1, 0, .3)):
-            s.hull([(.12 * math.cos(a), .12 * math.sin(a), z) for a in (-.9, -.45, 0, .45, .9) for z in (.08, .2)]
-                   + [(.135, 0, .14)])
-        with s.cell('SafetyBlue'):
-            s.revolve([(.1, 0), (.125, 0), (.125, .03), (.1, .03)], (0, 0, 0), 'Z', 6)       # neck ring
+        prof = [(0, .3)] + [(.155 * math.sin(a), .14 + .155 * math.cos(a)) for a in (.45, .9, 1.35, 1.8, 2.3)] + [(0, .03)]
+        s.lathe(prof, (0, 0, 0), 'Z', 12)
         for sg in (-1, 1):
-            s.hull([(-.02, sg * .07, .25), (.04, sg * .07, .25), (0, sg * .1, .24), (.0, sg * .085, .31)])
+            s.hull([(-.03, sg * .07, .25), (.04, sg * .065, .25), (.0, sg * .12, .22), (.0, sg * .1, .36)])
+        with s.cell('SafetyOrange'):
+            for sg in (-1, 1):
+                s.hull([(.03, sg * .085, .26), (.042, sg * .072, .26), (.041, sg * .108, .24), (.035, sg * .095, .335)])
+        with s.cell('ScreenOff'):
+            s.hull([(.158 * math.cos(e) * math.cos(a), .158 * math.cos(e) * math.sin(a), .14 + .158 * math.sin(e))
+                    for a in (-1.05, -.5, 0, .5, 1.05) for e in (-.35, .1, .55)])
+        with s.cell('SafetyBlue'):
+            s.revolve([(.08, 0), (.115, 0), (.115, .035), (.08, .035)], (0, 0, 0), 'Z', 12)       # neck ring
 
     # -- Boots: a pair, side by side ----------------------------------------------------------------------------------------
     with M.prop('Boots', 'Props', cell='WhitePlastic') as s:

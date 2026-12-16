@@ -37,6 +37,9 @@ VIEWS = {
     'gimbal': v((3.5, -3.0, F0 + E), (-6.0, -2.0, 2.4), 18),
     'gym': v((-6.5, -6.8, F0 + E), (-11.0, -14.0, F0 + 1.0), 18),
     'suitup': v((11.0, -7.0, F0 + E), (11.0, -17.0, F0 + 1.0), 16),
+    'tank-top': v((5.0, 11.2, F0 + 1.2 + E), (4.0, 5.0, F0 + .4), 20),
+    'porthole': v((5.0 + 6.5, 5.0 + .3, F0 + .8), (5.0, 5.0, F0 + .8), 30),
+    'suit-close': v((10.3, -9.3, F0 + .95), (9.7, -11.0, F0 + .7), 32),
     'medical': v((-15.5, -8.0, F0 + E), (-19.0, -16.0, F0 + 1.0), 18),
     'lockers': v((24.5, -10.0, F0 + E), (17.0, -14.0, F0 + .8), 18),
     'stair': v((24.0, 5.0, F0 + E), (19.0, -8.0, UZ + 1.0), 16),
@@ -82,7 +85,7 @@ def main():
     a = p.parse_args(argv)
     scene = json.loads(lay.SCENE.read_text(encoding='utf-8'))
     preview.load_site(scene)
-    for name in ('CrewMachines', 'AdminArt'):
+    for name in ('CrewMachines', 'AdminArt', 'CrewArt', 'CrewWater'):
         try:
             pad_preview.textured(name, a.night)
         except Exception as e:                     # placeholders or not yet baked
