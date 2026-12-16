@@ -219,7 +219,7 @@ STAIR_FOOT = GO + 2 * run + 2.0                      # |v| at the foot of each s
 with piece(M, 'Stairs', 'GreySteel', interior=True) as t, piece(M, 'StairTreads', 'Grating', interior=True) as g:
     for sg in (-1, 1):
         path = [(STAIR_U, sg * STAIR_FOOT, F0), (STAIR_U, sg * (GO + run + 2.0), F0 + rise / 2),
-                (STAIR_U, sg * (GO + run), F0 + rise / 2), (STAIR_U, sg * (GO - .2), D)]
+                (STAIR_U, sg * (GO + run), F0 + rise / 2), (STAIR_U, sg * GO, D)]   # flush with the gallery edge
         sp = [site(*p) for p in path]
         for a, b in zip(sp, sp[1:]):
             M.ramp(a, b, STAIR_W)
