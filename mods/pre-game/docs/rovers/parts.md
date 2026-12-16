@@ -86,7 +86,10 @@ sub-part. A core is not a craft's root: the game takes no part with a surface co
 craft starts from a chassis or any stock part and the core goes on it. Each holds `Control` (works without crew, like a probe core),
 `Avionics`, a small `Antenna` (`Link`: 1 000 km and 5 W relaying for the tiny one, 100 000 km and 10 W for the other; under the
 game's default comms rules an uncrewed craft with no link keeps only attitude control), a small battery to keep itself awake
-(`KeepAwake`), and a standing draw (`Housekeeping`, with a switch). An arrow in relief, a "FWD" mark and a lit nose show the way.
+(`KeepAwake`), and a standing draw (`Housekeeping`, with a switch). An arrow in relief, a "FWD" mark and a lit nose show the way. The nose glows through the
+material's `Emissive` map, but the game takes only that map's red channel as a mask and colours it itself as a status light, by the part's battery charge or its power state
+(`PartTreeRenderData.ComputeOwnerDynamicState`). In the game the lamp reads green (seen blue on one craft), not the amber
+of the renders.
 
 | Name | Shown as | Size X x Y x Z | Mass | Battery | Draw | For |
 |---|---|---|---|---|---|---|

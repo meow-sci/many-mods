@@ -39,17 +39,42 @@ sub-parts. `ksa-agent.json` names the folder, so `deploy` installs them.
 |---|---|---|
 | `pg-on-chassis-s` | Rover Body S, CoreS, BatteryS, both RockerBogieS, 6 MotorS and WheelScout | 45.7 |
 | `pg-on-chassis-m` | Rover Body M, CoreM, BatteryM, the mast, both RockerBogieM, 6 MotorM, WheelChevron in front, WheelFineTread behind | 357.0 |
-| `pg-on-chassis-l` | Rover Frame L, CoreM, BatteryL, 4 CornerL, MotorL and WheelMesh | 244.6 |
-| `pg-on-chassis-dune` | Dune Frame, CoreM, 2 BatteryL, 4 CornerXL, MotorXL and WheelSpring | 552.0 |
+| `pg-on-chassis-l` | Rover Frame L, BatteryL in the open front bay, CoreM on the rear deck, 4 CornerL, MotorL and WheelMesh | 244.6 |
+| `pg-on-chassis-dune` | Dune Frame, CoreM on the hood, 2 BatteryL in the rear tray, 4 CornerXL, MotorXL and WheelSpring | 552.0 |
 | `pg-on-tank` | a stock 1 m tank lying down (96.6 kg dry), CoreM and BatteryM on top, a CornerL with MotorL and WheelMesh on each side, a bare MotorS with WheelScout and a bare WheelScout on its skin | 176.6 |
 | `pg-on-panel` | a stock panel (0 kg in the game), CoreS, BatteryS, 4 MotorS with WheelScout on its edges | 13.3 |
 | `pg-on-strut` | a stock strut cube (0 kg in the game), CoreM, BatteryS, CornerXL with MotorXL and WheelSpring on both sides, a CornerL stacked on its end node with MotorL and WheelMesh, a bare MotorS with WheelScout and a bare WheelScout | 186.6 |
+
+The script also writes `pg-show-<part>`, each rover part alone as the root of a craft (a core or battery alone loads from
+a file, though the editor would not take it as the root), for the close pictures below; and, into
+`tests/game/vehicles-wing-walker/`, the seat craft of "Seats".
+
+# Seats
+
+`pg-seats-chassis-l` and `pg-seats-chassis-dune` are `pg-on-chassis-l` and `pg-on-chassis-dune` with two Wing Walker
+External Seats side by side (Y +-0.29 over Frame L's seat plates, Y +-0.285 on the Dune's floor pan, backs to the hoop).
+The game refuses to load a design that names a part it lacks ("uses parts that are missing ... so it is not loaded"), so
+they are not in the pre-game layer's folder: they would fail in every pre-game-only instance. Load both mods in an
+instance of their own and copy the designs in by hand:
+
+```sh
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game,wing-walker --instance pre-game-seats deploy
+cp -r mods/pre-game/tests/game/vehicles-wing-walker/* .harness/instances/pre-game-seats/Vehicles/
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game,wing-walker --instance pre-game-seats launch --profile high
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game,wing-walker --instance pre-game-seats shots mods/pre-game/tests/game/shots/seats.json --sheet
+```
+
+On 2026-12-16 two seated kittens fitted on both frames, facing ahead; their helmets touch, and on Frame L the outer
+armrests stand a few centimetres past the rails, as on the Lunar Roving Vehicle. The wing-walker layer also turns on
+`graphics.vesselCubemapReflections`.
 
 # Shot lists
 
 | List | Shows |
 |---|---|
 | `parts` | The seven test craft held 250 km over Earth by day, each from ahead and from behind (14 pictures). Look for parts off their mounts, wheels not on their hubs, parts inside one another |
+| `parts-close` | Written by `tests/game/make-close-shots.py`. Every part alone (`pg-show-*`) from 1.6 to 5 m by day, from ahead, side and behind; bodies also from above; cores also on the night side; both hands of each rocker-bogie also from 1.6 m on either side. Then six test craft from 1.8 to 4 m, five views each (119 pictures, about a minute). Use `--profile high` on `launch`. A part alone shows its bare metal far darker than the same part on a craft (seen 2026-12-16, with and without vessel cubemap reflections): judge metal on the `on-*` pictures, shapes and paint on the single ones |
+| `seats` | The seat craft of "Seats", kittens in both seats, from 5 m (10 pictures) |
 
 ```sh
 dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game shots parts --sheet

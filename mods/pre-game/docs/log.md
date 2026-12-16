@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: game-tests.md: Seats (Wing Walker seats on the frames, in an instance of their own), the parts-close and seats shot lists, the pg-show-* craft; parts.md: the cores' lamp is the game's battery status light.
 * 2026-12-15: parts.md: the corners' moving-mass rule written out with worked sums, icon angles; the physics file ships as RoverParts/rover-parts.json.
 * 2026-12-15: parts.md: corner masses split into fixed and moving, one steering rule for corners and rocker-bogies, rocker mass centres, Node connectors on cores, batteries and the mast.
 * 2026-12-15: rover parts in the game: parts.md gains the connectors the game needs for surfaces and nodes, sub-part names, derived wheel numbers and why cores cannot be the root; game tests list the test craft, the parts scenario and shot list, and how to test in the editor.

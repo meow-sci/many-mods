@@ -7,23 +7,23 @@
       <Scale X="1" Y="1" Z="1" />
     </Transform>
     <SubPartRef InstanceOf="PreGame_Rover_ChassisL_Body" LocalInstanceId="2" Stage="0" />
-    <PartRef InstanceOf="PreGame_Rover_CoreM" LocalInstanceId="3" Stage="0">
+    <PartRef InstanceOf="PreGame_Rover_BatteryL" LocalInstanceId="3" Stage="0">
       <Transform>
-        <Position X="0.08" Y="0" Z="1" />
+        <Position X="-0.068" Y="0" Z="1.17" />
         <Rotation X="0" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
-      <SubPartRef InstanceOf="PreGame_Rover_CoreM_Body" LocalInstanceId="4" Stage="0" />
+      <SubPartRef InstanceOf="PreGame_Rover_BatteryL_Body" LocalInstanceId="4" Stage="0" />
     </PartRef>
-    <PartRef InstanceOf="PreGame_Rover_BatteryL" LocalInstanceId="5" Stage="0">
+    <PartRef InstanceOf="PreGame_Rover_CoreM" LocalInstanceId="5" Stage="0">
       <Transform>
-        <Position X="0.08" Y="0" Z="-0.6" />
+        <Position X="0.08" Y="0" Z="-1.1" />
         <Rotation X="0" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
-      <SubPartRef InstanceOf="PreGame_Rover_BatteryL_Body" LocalInstanceId="6" Stage="0" />
+      <SubPartRef InstanceOf="PreGame_Rover_CoreM_Body" LocalInstanceId="6" Stage="0" />
     </PartRef>
     <PartRef InstanceOf="PreGame_Rover_CornerL" LocalInstanceId="7" Stage="0">
       <Transform>
