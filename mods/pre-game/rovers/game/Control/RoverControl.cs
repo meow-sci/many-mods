@@ -106,7 +106,12 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             bool canDrive = rover.Layout.Core >= 0 && rover.CanSolve && !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable;
             DrivePower power = PowerOf(rover);
             power.Frame(rover);
-            if (mine && canDrive && toggle) rover.PowerOn = !rover.PowerOn;
+            // T works on a rover the solver gave up on, too: off and on again lets it try once more.
+            if (mine && toggle && rover.Layout.Core >= 0 && !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable && (canDrive || rover.SwitchedOff))
+            {
+                rover.PowerOn = !rover.PowerOn;
+                if (rover.PowerOn) rover.ClearFault();
+            }
 
             RoverSnapshot? snap = rover.Latest;
             if (snap != null && snap.Step != rover.SeenStep)
