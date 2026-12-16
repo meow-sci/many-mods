@@ -227,7 +227,7 @@ def build(M, NET, plaza):
             posts.append(q)
             yaw = math.degrees(math.atan2(d[1], d[0]))
             M.place('PlazaLamp', (q[0], q[1], 0.0), yaw)
-            M.light('spot', (q[0], q[1], 4.66), dir=(0, 0, -1), range=20, outer=150, inner=100, color=WARM, intensity=1600, when='night')
+            M.light('spot', (q[0], q[1], 4.66), dir=(0, 0, -1), range=20, outer=150, inner=100, color=WARM, intensity=1000, when='night')
             pool(M, q, POOL_PLAZA, .02)
     plaza_posts = len(posts) - roads
 
@@ -278,7 +278,7 @@ def build(M, NET, plaza):
                     continue
                 rq = math.dist(q[:2], B.c)
                 u = ((q[0] - B.c[0]) / rq, (q[1] - B.c[1]) / rq)
-                g = (q[0] + u[0] * (L['plinth']['outside'] + .6), q[1] + u[1] * (L['plinth']['outside'] + .6))
+                g = (q[0] + u[0] * (L['plinth']['outside'] + 2.2), q[1] + u[1] * (L['plinth']['outside'] + 2.2))
                 if any(math.dist(g, o.c) < o.r_at(lay.FLOOR) + 1 for nm, o in lay.BUBBLES.items() if nm != name):
                     continue
                 if any(math.dist(g, p) < W / 2 + .5 for p in path_pts) or any(math.dist(g, p) < 13 for p in rail_pts):
@@ -287,8 +287,8 @@ def build(M, NET, plaza):
                     mine.append(g)
                     top = (B.c[0] + u[0] * (rq - 4), B.c[1] + u[1] * (rq - 4), 14.0)
                     M.place('Uplight', (g[0], g[1], 0.0), math.degrees(math.atan2(-u[1], -u[0])))
-                    M.light('spot', (g[0], g[1], .3), dir=lay.sub(top, (g[0], g[1], .3)), range=30, outer=38, inner=18,
-                            color=NEUTRAL, intensity=1400, when='night')
+                    M.light('spot', (g[0], g[1], .3), dir=lay.sub(top, (g[0], g[1], .3)), range=30, outer=44, inner=20,
+                            color=NEUTRAL, intensity=600, when='night')
         ups += mine
 
     # VAB: floods either side of the apron (one head on the door, one on the apron), two on the lettering

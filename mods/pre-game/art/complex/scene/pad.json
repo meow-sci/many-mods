@@ -951,15 +951,15 @@
    "zone": "pad",
    "pos": [
     13.07,
-    -35.3,
+    -36.47,
     0.02
    ],
    "yaw": 0.0,
    "sphere": [
     13.0745,
-    -35.2972,
+    -36.469,
     4.023,
-    79.2816
+    79.319
    ],
    "distance": 650.0,
    "shadow": false,
@@ -1508,7 +1508,7 @@
     0.95,
     0.85
    ],
-   "intensity": 30000,
+   "intensity": 14000,
    "when": "night"
   },
   {
@@ -1531,7 +1531,7 @@
     0.95,
     0.85
    ],
-   "intensity": 30000,
+   "intensity": 14000,
    "when": "night"
   },
   {
@@ -1554,7 +1554,7 @@
     0.95,
     0.85
    ],
-   "intensity": 30000,
+   "intensity": 14000,
    "when": "night"
   },
   {
@@ -1577,7 +1577,7 @@
     0.95,
     0.85
    ],
-   "intensity": 30000,
+   "intensity": 14000,
    "when": "night"
   },
   {
@@ -1777,14 +1777,14 @@
     -0.6476883547155101
    ],
    "range": 75,
-   "outer": 36,
-   "inner": 20,
+   "outer": 40,
+   "inner": 22,
    "color": [
     1.0,
     0.84,
     0.66
    ],
-   "intensity": 14000,
+   "intensity": 3500,
    "when": "night"
   },
   {
@@ -1800,14 +1800,14 @@
     -0.5701086081168255
    ],
    "range": 75,
-   "outer": 36,
-   "inner": 20,
+   "outer": 40,
+   "inner": 22,
    "color": [
     1.0,
     0.84,
     0.66
    ],
-   "intensity": 14000,
+   "intensity": 3500,
    "when": "night"
   },
   {
@@ -1823,14 +1823,14 @@
     -0.6476883547155101
    ],
    "range": 75,
-   "outer": 36,
-   "inner": 20,
+   "outer": 40,
+   "inner": 22,
    "color": [
     1.0,
     0.84,
     0.66
    ],
-   "intensity": 14000,
+   "intensity": 3500,
    "when": "night"
   },
   {
@@ -1846,14 +1846,14 @@
     -0.5701086081168255
    ],
    "range": 75,
-   "outer": 36,
-   "inner": 20,
+   "outer": 40,
+   "inner": 22,
    "color": [
     1.0,
     0.84,
     0.66
    ],
-   "intensity": 14000,
+   "intensity": 3500,
    "when": "night"
   },
   {
@@ -1869,14 +1869,14 @@
     -0.5375979356278908
    ],
    "range": 75,
-   "outer": 36,
-   "inner": 20,
+   "outer": 40,
+   "inner": 22,
    "color": [
     1.0,
     0.84,
     0.66
    ],
-   "intensity": 14000,
+   "intensity": 3500,
    "when": "night"
   },
   {
@@ -1892,14 +1892,14 @@
     -0.5375979356278908
    ],
    "range": 75,
-   "outer": 36,
-   "inner": 20,
+   "outer": 40,
+   "inner": 22,
    "color": [
     1.0,
     0.84,
     0.66
    ],
-   "intensity": 14000,
+   "intensity": 3500,
    "when": "night"
   },
   {
@@ -1915,14 +1915,14 @@
     0.20787988013389716
    ],
    "range": 75,
-   "outer": 36,
-   "inner": 20,
+   "outer": 40,
+   "inner": 22,
    "color": [
     1.0,
     0.84,
     0.66
    ],
-   "intensity": 14000,
+   "intensity": 3500,
    "when": "night"
   },
   {
@@ -1938,14 +1938,14 @@
     0.20787988013389716
    ],
    "range": 75,
-   "outer": 36,
-   "inner": 20,
+   "outer": 40,
+   "inner": 22,
    "color": [
     1.0,
     0.84,
     0.66
    ],
-   "intensity": 14000,
+   "intensity": 3500,
    "when": "night"
   },
   {

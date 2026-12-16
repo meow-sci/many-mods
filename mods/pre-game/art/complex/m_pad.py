@@ -918,7 +918,7 @@ with apiece('Floodlights', 'Galvanised') as s:
         s.beam((x + side[0] * 1.9, y + side[1] * 1.9, 32.8), (x - side[0] * 1.9, y - side[1] * 1.9, 32.8), .12, .12)
         U.ladder(s, (x - f[0] * .45, y - f[1] * .45, zb + .5), (x - f[0] * .45, y - f[1] * .45, 30.4), (-f[0], -f[1]), rung=.4)
         M.collider_cylinder((x, y, zb), (x, y, 30.0), .45)
-        M.light('spot', (x + f[0], y + f[1], 31.5), dir=(-x, -y, -24), range=130, outer=42, inner=26, intensity=30000, when='night')
+        M.light('spot', (x + f[0], y + f[1], 31.5), dir=(-x, -y, -24), range=130, outer=42, inner=26, intensity=14000, when='night')
 
 # Perimeter lamps round the foot of the banks.
 with apiece('Lamps', 'DarkSteel', distance=MID) as s:
@@ -1138,7 +1138,7 @@ with M.piece('TowerFloods', 'Props', distance=MID) as s:
                     s.box((c[0] - .05, c[1] + .1, c[2] - .3), (c[0] + .05, TCY - HB + .1, c[2] - .2))
                 with s.cell('LampGlow'):
                     s.obox(lay.add(c, lay.mul(d, .01)), lay.mul(d, .012), lay.mul(side, .26), lay.mul(up, .18))
-                M.light('spot', lay.add(c, lay.mul(d, .1)), dir=d, range=75, outer=36, inner=20, color=GL.NEUTRAL, intensity=14000,
+                M.light('spot', lay.add(c, lay.mul(d, .1)), dir=d, range=75, outer=40, inner=22, color=GL.NEUTRAL, intensity=3500,
                         when='night')
 # trench rim: a ground flood either side at the deck's edge, looking down the trench to its open end
 for sg in (-1, 1):

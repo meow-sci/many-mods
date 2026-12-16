@@ -1,0 +1,781 @@
+{
+  "name": "complex-night",
+  "description": "The launch complex by night (docs/complex/integration.md, \"Lights\"): lights sent and frame time at noon outdoors and in reception (lights on and off), the plaza and the site from 400 m at dusk (17 h), then at night (21 h) the plaza at outdoor gains 0.3 to 2.4 and reception steps at indoor gains 0.3 and 1.2 (the defaults are 0.6 and 0.6) for choosing brightness, frame time on the plaza with lights on and off, the road to the pad, the pad with a rocket, the VAB door, reception steps, and the site from 400 m and 1.5 km.",
+  "defaults": {
+    "warmFrames": 150
+  },
+  "stopOnError": false,
+  "shots": [
+    {
+      "name": "start",
+      "picture": false,
+      "calls": [
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        },
+        {
+          "call": "bridge.rescan"
+        },
+        {
+          "call": "complex.platform",
+          "params": {
+            "at": "pad"
+          },
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "Rocket",
+            "id": "NightRocket",
+            "replace": true,
+            "clearSite": true,
+            "body": "Earth",
+            "site": "Meow Space Center LC-1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "sun-12.5",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 12.5
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 120
+      }
+    },
+    {
+      "name": "noon-outdoors",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "resetCounters": true
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              40,
+              -150,
+              2.0
+            ],
+            "at": [
+              8,
+              -40,
+              20
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        },
+        "frames": {
+          "call": "bridge.frameTimes",
+          "params": {
+            "frames": 400,
+            "uncapped": true
+          }
+        }
+      }
+    },
+    {
+      "name": "noon-outdoors-lights-off",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": false
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              40,
+              -150,
+              2.0
+            ],
+            "at": [
+              8,
+              -40,
+              20
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        },
+        "frames": {
+          "call": "bridge.frameTimes",
+          "params": {
+            "frames": 400,
+            "uncapped": true
+          }
+        }
+      }
+    },
+    {
+      "name": "noon-reception",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": true
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "place": "reception",
+            "fov": 70
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        },
+        "frames": {
+          "call": "bridge.frameTimes",
+          "params": {
+            "frames": 400,
+            "uncapped": true
+          }
+        }
+      }
+    },
+    {
+      "name": "noon-reception-lights-off",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": false
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "place": "reception",
+            "fov": 70
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        },
+        "frames": {
+          "call": "bridge.frameTimes",
+          "params": {
+            "frames": 400,
+            "uncapped": true
+          }
+        }
+      }
+    },
+    {
+      "name": "sun-17.0",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 17.0
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 120
+      }
+    },
+    {
+      "name": "dusk-plaza",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": true
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -236,
+              -128,
+              1.6
+            ],
+            "at": [
+              -300,
+              -88,
+              5
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 300
+    },
+    {
+      "name": "dusk-air-400",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 50,
+            "pos": [
+              100,
+              -420,
+              200
+            ],
+            "at": [
+              -170,
+              -110,
+              0
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 200
+    },
+    {
+      "name": "sun-21.0",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 21.0
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 120
+      }
+    },
+    {
+      "name": "gain-out-0.3",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "outdoorGain": 0.3
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -236,
+              -128,
+              1.6
+            ],
+            "at": [
+              -300,
+              -88,
+              5
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 320
+    },
+    {
+      "name": "gain-out-0.6",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "outdoorGain": 0.6
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -236,
+              -128,
+              1.6
+            ],
+            "at": [
+              -300,
+              -88,
+              5
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 320
+    },
+    {
+      "name": "gain-out-1.2",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "outdoorGain": 1.2
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -236,
+              -128,
+              1.6
+            ],
+            "at": [
+              -300,
+              -88,
+              5
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 320
+    },
+    {
+      "name": "gain-out-2.4",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "outdoorGain": 2.4
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -236,
+              -128,
+              1.6
+            ],
+            "at": [
+              -300,
+              -88,
+              5
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 320
+    },
+    {
+      "name": "gain-in-0.3",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "outdoorGain": 0.6,
+            "indoorGain": 0.3
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -270,
+              -70,
+              2.0
+            ],
+            "at": [
+              -357,
+              -94,
+              22
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 320
+    },
+    {
+      "name": "gain-in-1.2",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "outdoorGain": 0.6,
+            "indoorGain": 1.2
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -270,
+              -70,
+              2.0
+            ],
+            "at": [
+              -357,
+              -94,
+              22
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 320
+    },
+    {
+      "name": "night-plaza",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "indoorGain": 0.6,
+            "resetCounters": true
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -236,
+              -128,
+              1.6
+            ],
+            "at": [
+              -300,
+              -88,
+              5
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        },
+        "frames": {
+          "call": "bridge.frameTimes",
+          "params": {
+            "frames": 400,
+            "uncapped": true
+          }
+        }
+      },
+      "warmFrames": 320
+    },
+    {
+      "name": "night-plaza-lights-off",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": false
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -236,
+              -128,
+              1.6
+            ],
+            "at": [
+              -300,
+              -88,
+              5
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        },
+        "frames": {
+          "call": "bridge.frameTimes",
+          "params": {
+            "frames": 400,
+            "uncapped": true
+          }
+        }
+      },
+      "warmFrames": 60
+    },
+    {
+      "name": "night-road-to-pad",
+      "calls": [
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": true
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              40,
+              -150,
+              2.0
+            ],
+            "at": [
+              8,
+              -40,
+              20
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 320
+    },
+    {
+      "name": "night-pad-rocket",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              62,
+              -92,
+              10
+            ],
+            "at": [
+              0,
+              0,
+              40
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 200
+    },
+    {
+      "name": "night-vab-door",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -200,
+              -5,
+              12
+            ],
+            "at": [
+              -340,
+              -20,
+              60
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 200
+    },
+    {
+      "name": "night-reception-steps",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 60,
+            "pos": [
+              -270,
+              -70,
+              2.0
+            ],
+            "at": [
+              -357,
+              -94,
+              22
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 200
+    },
+    {
+      "name": "night-air-400",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 50,
+            "pos": [
+              100,
+              -420,
+              200
+            ],
+            "at": [
+              -170,
+              -110,
+              0
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        },
+        "frames": {
+          "call": "bridge.frameTimes",
+          "params": {
+            "frames": 400,
+            "uncapped": true
+          }
+        }
+      },
+      "warmFrames": 200
+    },
+    {
+      "name": "night-air-1500",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "fov": 40,
+            "pos": [
+              900,
+              -1100,
+              600
+            ],
+            "at": [
+              -170,
+              -110,
+              0
+            ]
+          }
+        }
+      ],
+      "record": {
+        "drawing": {
+          "call": "complex.options"
+        }
+      },
+      "warmFrames": 200
+    },
+    {
+      "name": "end",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "release": true
+          }
+        },
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        }
+      ]
+    }
+  ]
+}

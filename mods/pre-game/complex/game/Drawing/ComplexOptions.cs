@@ -20,10 +20,10 @@ internal static class ComplexOptions
     public static bool Lights = true;
 
     /// <summary>Overall gain of the outdoor lamps and floods (night and always lights), live.</summary>
-    public static float OutdoorGain = 1f;
+    public static float OutdoorGain = 0.6f;
 
     /// <summary>Overall gain of the room lights, live.</summary>
-    public static float IndoorGain = 1f;
+    public static float IndoorGain = 0.6f;
 
     /// <summary>The site's colliders in the physics (Physics/SitePhysicsPatches.cs). Off: nothing of the site is solid.</summary>
     public static bool Collide = true;

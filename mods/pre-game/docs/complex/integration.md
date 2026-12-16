@@ -131,7 +131,7 @@ The static objects are looked up once, at the first frame; one that is not loade
 in the frame switch drawing off (`drawing.problem`). The whole site is drawn wherever Earth is drawn within 60 km, also behind the
 editor's own scene (Task 7 decides what the editor shows).
 
-**Switches and fixed cameras (harness).** `complex.options` reads and sets `draw`, `shader`, `shadows`, `lights` and resets the drawing's
+**Switches and fixed cameras (harness).** `complex.options` reads and sets `draw`, `shader`, `shadows`, `lights`, the gains `outdoorGain` and `indoorGain` and resets the drawing's
 counters. `complex.camera` holds the main camera at a site position looking at a site point (or at a scene place, at eye height, along its
 yaw), with a field of view, until `release`; `complex.sun` runs the clock to a local solar time at the site. The shot list `complex`
 uses both, so its views and light follow the layout and not world numbers.
@@ -148,6 +148,10 @@ that line, and the site drew on.
 * **Glow**, as the part shaders add it (`gammaToLinear(rgb * EMISSIVE_MULTIPLIER)`), for every material with an `<Emissive>` map. The
   **emissive map's alpha says when**: 1 (an RGB map, or opaque alpha) glows always (screens, signs), 0 only after dusk (lamps), faded by
   the sun's height over the fragment's horizon (sine -0.06 to 0.10).
+* **Glow decal**: glass (alpha and ThinFilm maps) whose alpha map is 0 and that has an emissive map: only its glow is added to what
+  lies behind (alpha 0.004, colour = glow / alpha), so by day it adds nothing. The lamp light pools (`LampPool`) are such discs on the
+  paving under every street and plaza lamp, faint (0.42 at the centre, sRGB), and keep the site readable where the real lights have
+  stopped at their budget.
 * **Glass** is a material with an `<Alpha>` map **and a `<ThinFilm>` map**, which static objects otherwise ignore; the glass names its
   alpha map again (`<ThinFilm Ref="PreGameComplex_Glass_Alpha" />`). Its albedo is scaled by the map before lighting (a pane scatters in
   proportion to its opacity); at the end alpha becomes a Schlick Fresnel curve over the map and the colour is divided by it, so after the
@@ -190,14 +194,25 @@ cone trees cast; 6 % of the picture changes from the VAB side, nothing between t
 shadows off the rover's shadow on the plaza disappeared too, so a static object seems to receive a part's shadow only when the cascade
 also holds static casters near it; with ours on it is there.
 
-**Lights.** `Drawing/SiteLights.cs`: spot and point lights from `scene.json`'s table, handed to `Program.LightSystem.CreateLightInstance`
-per viewport and frame from the renderer's postfix (as `LightModule.UpdateRenderData` does for a part; the game keeps at most 256 per
-viewport in its forward list and 1024 clustered). The nearest 48 to the camera are sent; when more compete the farthest of them fade over
-the last 15 % of the distance. `night` lights fade in as the sun sinks from 6 to -4 degrees at the site; `indoor` lights shine day and night,
-at 35 % by day; `always` lights always; all fade out between 1.5 and 2.5 km from the camera. Angles: the table's full cone in degrees,
-the game's half angle in radians. `complex.state` `drawing.lights` gives count, sent and the night factor. *Run in the game* at dusk
-(sun 2 degrees down, night 0.85): 47 of 78 lights sent from the plaza; the dome rooms, the VAB gallery and the path lamps light up and read
-through the glass. Pictures with lights on and off need some 300 frames after a switch: the game's exposure follows the light.
+**Lights.** `Drawing/SiteLights.cs`: spot and point lights from `scene.json`'s table (325: street, plaza, entrance, rib, VAB, rail and pad
+lamps of `grounds_lights.py` and `m_pad.py`, room lights of every module), handed to `Program.LightSystem.CreateLightInstance` per viewport and
+frame from the renderer's postfix (as `LightModule.UpdateRenderData` does for a part; the game keeps at most 256 per viewport in its forward
+list, `ClusteredLightSystem.MaxLights` 1024 a frame clustered for everything, and each cluster walks only its own lights). The **160** most
+important at the camera are sent (intensity x range² over distance², as the game ranks its forward lights; a min-heap, no allocation), a
+light already shining counting 1.3 times (hysteresis), and every light fades in and out over 0.6 s instead of popping (at most 32 fading
+out besides). **By day nothing outdoors is even looked at**: one sun height check skips the whole night list. Each outdoor lamp has its own
+switch-on height (0.5 to 4 degrees, fixed per lamp from its place, like photocells) and comes up over the next 3 degrees. `indoor` lights
+by day: only those of the building the camera is in or within 12 m of (the VAB and the domes from `layout.json`; room lights outside any
+bubble within 25 m), at 35 %; at dusk and night all compete, those of other buildings at 0.3 of their weight. Daylight reach inside a room
+is not modelled. `always` lights always; all fade out between 1.5 and 2.5 km. Live gains `outdoorGain` and `indoorGain` in
+`complex.options`, **0.6 and 0.6** by default (chosen by looking at 0.3 to 2.4 on the plaza and the reception steps, shot list
+`complex-night`). Angles: the table's full cone in degrees, the game's half angle in radians. `complex.state` `drawing.lights` gives count,
+sent, ranked, night factor, sun height and the camera's building. *Run in the game* (6067, 1920x1080, vsync off, `complex-night`): noon on
+the road to the pad 0 sent and 0 ranked, frame time with lights on and off the same within noise (7.96 against 8.21 ms); noon in reception
+26 sent (+0.05 ms, noise); dusk (sun 1.9 degrees up) 104 from the plaza with lamps coming on one by one; night 160 sent everywhere, plaza
+6.87 ms on against 6.79 off (+0.07 ms), CPU of the whole postfix 0.16 to 0.19 ms a frame, 0 bytes per frame. From 400 m the roads read
+as a chain of warm pools, the pad and the VAB floodlit, from 1.5 km the site's outline; the fields stay dark. Pictures with lights on and
+off need some 300 frames after a switch: the game's exposure follows the light.
 
 **Editor.** The game edits at a point ten solar radii from the sun inside a box mesh (`VehicleEditor.Build`, `_enclosureMesh`, six spot lights). Ours:
 
