@@ -78,7 +78,7 @@ def body(s, paint):
         # hip restraints at the ends of both benches
         for y in (-.48, .48):
             s.tube_path([(-.5, y, .58), (-.48, y, .7), (-.3, y, .7), (-.26, y, .58)], .016, n=5)
-    with s.surface('RubberBlack'):
+    with s.surface('CartMat'):
         s.box((-.22, -.42, .2), (.36, .42, .255))                             # floor mat
         s.box((.28, .1, .25), (.34, .16, .3))                                  # pedals
         s.box((.28, .2, .25), (.34, .27, .32))
@@ -109,7 +109,8 @@ def body(s, paint):
         u = Vector((0, 1, 0))
         w = col.cross(u).normalized()
         ring = [tuple(c + (u * math.cos(a) + w * math.sin(a)) * .11) for a in (math.tau * i / 12 for i in range(12))]
-        s.tube_path(ring, .014, n=5, closed=True)
+        with s.surface('WornGrip'):                                            # the rim, shiny where paws hold it
+            s.tube_path(ring, .014, n=5, closed=True)
         s.beam(tuple(c - u * .1), tuple(c + u * .1), .025, .012, up=tuple(col))
     with s.surface('TreadPlate'):
         s.box((-1.04, -.44, .2), (-.9, .44, .235))                             # rear footrest

@@ -10,13 +10,13 @@ import cart_model as C
 from kit import Module
 
 M = Module('cart', zone='grounds')
-for name, paint in (('Cart', 'PlasticWhite'), ('CartBlue', 'BluePaint'), ('CartOrange', 'OrangePaint')):
+for name, paint in (('Cart', 'CartBodyWhite'), ('CartBlue', 'CartBodyBlue'), ('CartOrange', 'CartBodyOrange')):
     with M.prop(name, 'Cart', distance=250) as s:
         C.cart(s, paint)
 with M.prop('CartScreen', 'Glass', distance=120) as s:
     C.screen(s)
 with M.prop('CartBody', 'Cart') as s:
-    C.body(s, 'PlasticWhite')
+    C.body(s, 'CartBodyWhite')
 with M.prop('CartWheel', 'Cart') as s:
     C.wheel(s, (0, 0, 0))
 with M.prop('CartAxle', 'Cart') as s:
