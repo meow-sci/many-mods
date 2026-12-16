@@ -26,6 +26,8 @@ public sealed class RoverSolver
     private const float NoLoadFall = 0.15f;         // the motor's torque falls to zero over this last share of its speed
     private const float Regeneration = 0.6f;        // share of braking power a motor gives back
     private const float FirstTouchShare = 0.5f;     // of the tread's rounding: slower hubs need no first-touch search
+    private const float MinPiece = 0.1f;            // shortest piece of a substep cut at a first touch
+    private const float SliverShare = 0.05f;        // of a substep: less left over than this goes into the piece before
     private const float ClearMargin = 0.02f;        // m above the reach of the tread that counts as clear of the ground
     private const float SweepMargin = 0.03f;        // m beyond a step's travel within which a shape is searched every substep
 
@@ -50,7 +52,7 @@ public sealed class RoverSolver
     private readonly RockContact[] _rock;
     private readonly bool[] _treadTouching;
     private readonly TreadResult[] _tread;
-    private readonly float[] _motorTorque, _brakeTorque, _brakeLimit, _rockLoad;
+    private readonly float[] _motorTorque, _brakeTorque, _brakeLimit, _rockLoad, _rockEnergy;
 
     // Obstacles as the adapter gave them; loose ones are moved inside the step and put back.
     private readonly Vector3[] _obstaclePosition = new Vector3[ObstacleSet.MaxObstacles];
@@ -64,6 +66,8 @@ public sealed class RoverSolver
         public float NormalBase, NormalRate;   // force = NormalBase - NormalRate * (normal speed of the wheel's point)
         public Vector2 Held, SlipAtStart;      // tangential force held, and relative slip it was linearised at
         public float GripRate;                 // d force / d slip speed
+        public float GripLimit, GripStiffness; // mu N, and the held force's stiffness against slip travel
+        public float Whole, Share;             // depth of the whole surface it shares, and its part of it
     }
 
     public RoverSolver(RoverRig rig, SoilDef soil)
@@ -96,6 +100,7 @@ public sealed class RoverSolver
         _brakeTorque = new float[_wheels];
         _brakeLimit = new float[_wheels];
         _rockLoad = new float[_wheels];
+        _rockEnergy = new float[_wheels];
     }
 
     public RoverRig Rig => _rig;
@@ -170,13 +175,16 @@ public sealed class RoverSolver
         _kin.ComputeVelocities(y);
         BroadPhase(obstacles, dt);
         int substeps = ForcedSubsteps > 0 ? ForcedSubsteps : CountSubsteps(ground, dt);
-        float h = dt / substeps;
-        report.Substeps = substeps;
+        float hBase = dt / substeps;
 
         _kin.BuildMass(m, _n);
         Multiply(m, y, p);
 
-        for (int step = 0; step < substeps; step++)
+        // The host moves the body through the whole dt whatever happens here, so the substeps always add up to dt:
+        // one that would carry a fast wheel past its first touch of a shape is cut short there and the rest follows.
+        float done = 0;
+        int pieces = 0, maxPieces = 3 * substeps;
+        for (int step = 0; done < dt; step++)
         {
             if (step > 0)
             {
@@ -184,7 +192,11 @@ public sealed class RoverSolver
                 _kin.BuildMass(m, _n);
                 _kin.ComputeVelocities(y);
             }
-            bool last = step == substeps - 1;
+            float h = MathF.Min(hBase, dt - done);
+            if (pieces < maxPieces - 1) h *= MathF.Max(FirstTouch(obstacles, h), MinPiece);
+            if (pieces >= maxPieces - 1 || dt - done - h < SliverShare * hBase) h = dt - done;
+            bool last = done + h >= dt;
+            pieces++;
 
             // A = M, f = F0: what the host adds (every mass accelerated alike), the hinges' centrifugal pull.
             m.Slice(0, _n * _n).CopyTo(a);
@@ -210,19 +222,20 @@ public sealed class RoverSolver
             ApplyRockReactions(obstacles, h, last, report);
 
             Multiply(m, yNew, p);
-            float advance = FirstTouch(obstacles, h);
-            Advance(yNew, h * advance, ref orientation, ref origin);
+            Advance(yNew, h, ref orientation, ref origin);
             if (ClampCoordinates(yNew)) Multiply(m, yNew, p);
             // The angular rows are about the reference point, which moved: carry them to its new place.
             var linear = new Vector3((float)p[0], (float)p[1], (float)p[2]);
-            var moved = new Vector3((float)yNew[0], (float)yNew[1], (float)yNew[2]) * (h * advance);
+            var moved = new Vector3((float)yNew[0], (float)yNew[1], (float)yNew[2]) * h;
             Vector3 shift = Vector3.Cross(moved, linear);
             p[3] -= shift.X;
             p[4] -= shift.Y;
             p[5] -= shift.Z;
             MoveObstacles(obstacles, h);
             yNew.Slice(0, _n).CopyTo(y);
+            done = last ? dt : done + h;
         }
+        report.Substeps = pieces;
 
         // The velocity handed back belongs to the pose the rover ends in: the momentum carried to there, over its mass
         // matrix there. (The last solve used the mass matrix of the substep's start; handing that velocity back made a
@@ -593,6 +606,10 @@ public sealed class RoverSolver
             Vector3 relative = wheelVelocity - shapeVelocity;
             float closing = Vector3.Dot(n, relative);
             float c = 2 * RockDampingRatio * MathF.Sqrt(k1 * unsprung);
+            // Past the inner stop the rim is on the rock: closing speed goes in one substep, so no speed drives a hub
+            // into a rock (a 60 kg wheel at 40 m/s would otherwise need 0.3 m of the stop's spring to stop).
+            float rim = spec.StopTravel > 0 ? spec.StopTravel : 0.3f * spec.Radius;
+            if (whole > rim && closing < 0) c = MathF.Max(c, share * _kin.TotalMass / h);
             if (closing > 0) c = MathF.Min(c, normalForce / closing);
 
             int row = WheelRow(i, point, n, default);
@@ -643,11 +660,25 @@ public sealed class RoverSolver
             {
                 Obstacle = hit.Obstacle, Point = point, Normal = n, Tangent1 = t1, Tangent2 = t2, ObstacleVelocity = shapeVelocity,
                 NormalBase = normalForce + c * shapeNormalSpeed,
-                NormalRate = c + h * k1, Held = held, SlipAtStart = slip, GripRate = rate,
+                NormalRate = c + h * k1, Held = held, SlipAtStart = slip, GripRate = rate, GripLimit = limit,
+                GripStiffness = stiffness, Whole = whole, Share = share,
             };
             total += normalForce;
         }
         return total;
+    }
+
+    /// <summary>Work stored pressing the tread into rock by <paramref name="depth"/>: the integral of <see cref="RockForce"/>.</summary>
+    private static float RockEnergy(WheelSpec spec, float depth)
+    {
+        if (!(depth > 0)) return 0;
+        if (spec.StopTravel > 0 && depth > spec.StopTravel)
+        {
+            float past = depth - spec.StopTravel;
+            return 0.5f * spec.RadialStiffness * spec.StopTravel * spec.StopTravel + spec.RadialStiffness * spec.StopTravel * past
+                + 0.5f * spec.StopStiffness * past * past;
+        }
+        return 0.5f * spec.RadialStiffness * depth * depth;
     }
 
     /// <summary>The tread against rock: its radial stiffness, then the inner stop's past its travel.</summary>
@@ -674,6 +705,7 @@ public sealed class RoverSolver
             Vector3 hub = _kin.Hub[i], hubVelocity = _kin.BodyVelocity[body], omega = _kin.BodyOmega[body];
             float strongest = 0;
             ref var wheel = ref report.Wheels[i];
+            if (last) _rockEnergy[i] = 0;
             for (int k = 0; k < _hitCount[i]; k++)
             {
                 ref RockContact rc = ref _rock[i * MaxHits + k];
@@ -683,6 +715,17 @@ public sealed class RoverSolver
                 float normal = rc.NormalBase - rc.NormalRate * Vector3.Dot(rc.Normal, velocity);
                 var slip = new Vector2(Vector3.Dot(rc.Tangent1, relative), Vector3.Dot(rc.Tangent2, relative));
                 Vector2 grip = -rc.Held - rc.GripRate * (slip - rc.SlipAtStart);
+                // The grip state ends where the solve put it (implicit), not where the start velocity would have.
+                Vector2 held = -grip;
+                float size = held.Length();
+                if (size > rc.GripLimit) held *= rc.GripLimit / size;
+                if (k < RoverState.GripSlots) _state.Grip[i * RoverState.GripSlots + k].Held = held.X * rc.Tangent1 + held.Y * rc.Tangent2;
+                if (last)
+                {
+                    float depth = rc.Whole - h * Vector3.Dot(rc.Normal, relative);
+                    _rockEnergy[i] += rc.Share * RockEnergy(_rig.Wheels[i].Wheel, depth);
+                    if (rc.GripStiffness > 0) _rockEnergy[i] += held.LengthSquared() / (2 * rc.GripStiffness);
+                }
                 Vector3 force = normal * rc.Normal + grip.X * rc.Tangent1 + grip.Y * rc.Tangent2;
                 ref ConvexShape shape = ref obstacles[rc.Obstacle];
                 Vector3 impulse = -force * h;
@@ -987,7 +1030,8 @@ public sealed class RoverSolver
         float first = 1;
         for (int i = 0; i < _wheels; i++)
         {
-            if (_candidateCount[i] == 0) continue;
+            // A wheel already on a shape is held off it by the contact force; the search is for shapes not yet met.
+            if (_candidateCount[i] == 0 || _hitCount[i] > 0) continue;
             var spec = _rig.Wheels[i].Wheel;
             Vector3 motion = _kin.BodyVelocity[_kin.WheelBody(i)] * h;
             float rounding = MathF.Min(0.25f * spec.Radius, 0.45f * spec.Width);
@@ -1023,10 +1067,14 @@ public sealed class RoverSolver
         centreOfMass = _kin.CentreOfMass();
     }
 
-    /// <summary>Energy stored in the suspension's springs and end stops, J.</summary>
+    /// <summary>
+    /// Energy stored in the suspension's springs and end stops and in the rock contacts (tread pressed in, grip held)
+    /// at the end of the last step, J. The soil's is not included.
+    /// </summary>
     public double SpringEnergy()
     {
         double sum = 0;
+        for (int i = 0; i < _wheels; i++) sum += _rockEnergy[i];
         var coords = _rig.Coords;
         for (int c = 0; c < coords.Length; c++)
         {

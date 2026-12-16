@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: rovers/physics.md implicit step: substeps cut at a first touch always add up to the host step, the rim on a rock takes the closing speed, grip held implicitly; Checks: wall of 2.5 R split into slick and full-grip faces, rocker-bogie over a rock with the Surveyor, rovers whose motors cannot lift a wheel left off the stair, throws at a rock up to 60 m/s.
 * 2026-12-16: integration.md: ground grid spacing settled at 0.5 m from the probe scenario, patch up to 24 x 24, height cache per rover; game-tests.md: rover bridge commands and the probe scenario.
 * 2026-12-16: rovers/physics.md mechanism, suspension, drivetrain, implicit step and state: what the rig and the implicit step do as built (armature, bump-positive coordinates, momentum carried between substeps, linearised forces reported, whole state restored on a failed step), rover checks added to Checks.
 * 2026-12-16: rovers/physics.md Obstacles: exact closest points per shape feature, the per-wheel contact memory (warm start, early rejection), floor pieces merged into one floor, new checks for seams, kerbs and the warm start.

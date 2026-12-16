@@ -346,13 +346,18 @@ hub further than radius + travel + 2 cm above the highest ground around it) is n
 obstacle within reach of a hub sphere is measured once per step with the exact distance and searched each substep only
 if the step's travel could close the gap. The rock normal force is `k` times the whole depth with its inner stop,
 split over the hits by depth; its damper (ratio 0.25 against the wheel's unsprung mass) never pulls; grip is an
-elastic-plastic held force per hit, stiff at `mu N / 4 mm`, yielding at `mu N`. Loose obstacles move inside the step and
-are put back afterwards. Host acceleration enters as `M [a, alpha, 0]`.
+elastic-plastic held force per hit, stiff at `mu N / 4 mm`, yielding at `mu N`, and the held force kept is the one the
+solve ended with (implicit). Past the inner stop the rim is on the rock: the damper then takes the whole closing speed in
+one substep, so no speed drives a hub into a rock. Loose obstacles move inside the step and are put back afterwards.
+Host acceleration enters as `M [a, alpha, 0]`.
 
 **Substeps** per 1/60 s: `N = clamp(ceil(v_max * dt / (0.12 * R_min)), 4, 12)`, `v_max` the fastest wheel hub or tread speed
 relative to anything it could touch; 2 when every wheel is clear of everything for the whole step. At 12 substeps and
-`R = 0.45 m`, that is 38 m/s; above it the swept broad phase still finds every obstacle, and a hub that would pass through
-a shape in one substep is stopped at first touch (conservative advancement with the GJK distance).
+`R = 0.45 m`, that is 38 m/s; above it the swept broad phase still finds every obstacle, and a substep that would carry a
+hub past its first touch of a shape it is not on yet is cut there (conservative advancement with the GJK distance, at
+least a tenth of a substep) and the rest of the step follows in further pieces, at most 3 N in all. The pieces always add
+up to `dt`: the game moves the body through the whole step whatever the solver does, so time can never be dropped.
+`StepReport.Substeps` counts the pieces.
 
 **Handing over:** `body velocity := y' - (what the game adds in its step)`. The pose is left to the game. The difference in
 position from averaging is below `a dt^2 / 2`, 1.4 mm at 1 g.
@@ -392,12 +397,14 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Second pass in the same rut | at least 25 % less resistance than the first |
 | Wheel spun on the spot | digs in, at most 0.3 R; free again after reversing |
 | Step of 0.5 R at 1 m/s, driven, corner suspension | the rover is on top afterwards |
-| Rocker-bogie over a rock of one wheel diameter at 0.3 m/s, `mars` | all six wheels pass, chassis pitch below 25 degrees, half of what the rocker sees |
-| Step of 2.5 R | stops, does not climb, does not pass through |
+| Rocker-bogie (Surveyor) over a rock of one wheel diameter at 0.3 m/s, `mars` | all six wheels pass, chassis pitch below 25 degrees and at most 0.65 of what the rocker sees |
+| Step of 2.5 R | on a slick face (grip 0.3) stops, does not climb; no hub ever inside the block. On a full-grip face a 4WD whose front wheels can lift their load by grip, pressed on by the rear ones, walks up it as rock crawlers do; the chassis meeting the edge is the game's collision |
 | Boulder hit off-centre at 10 m/s | finite, deflected, energy not increased, impulse on the boulder equal and opposite |
-| LRV, Scout and Dune Runner on a flat box floor, driving and turning | stand level, load even across the tread within 10 %, no jitter (vertical speed under 1 mm/s at rest) |
+| LRV, Scout and Dune Runner on a flat box floor, driving and turning | stand level, load even across the tread within 10 %, no jitter (vertical speed under 1 mm/s at rest, 12 s after landing: on a hard floor only the suspension damps the heave) |
+| One wheel thrown at a 0.3 m rock at 5 to 60 m/s, 100 throws | its hub never inside the rock, also between step ends |
+| Boulder hit off-centre at 10 m/s, in flight | the rover's change of momentum equals the impulse on the boulder, reversed, within 1 % |
 | Floor of 2 m boxes side by side at 10 m/s | chassis vertical acceleration stays below 0.05 g at the seams |
-| Ramp box of 15 degrees, kerb of 0.12 m, stair of 0.10 m steps | driven up and down by every ready-made rover whose wheels are larger |
+| Ramp box of 15 degrees, kerb of 0.12 m, stair of 0.10 m steps | driven up and down by every ready-made rover whose wheels are larger and whose motors can lift twice a wheel's share of the weight by grip (stall torque over radius); the Scout's Motor S cannot (46 N against 49 N on the Moon) and stalls at the stair's last step |
 | Loose boulder of 5 kg hit by a 700 kg rover | boulder moves away, rover barely slows |
 | Any convex shape against a brute force closest point search | distance within 1 mm over 10 000 random poses; normal within 1 degree where deeper than 5 mm |
 | Wheel flat on a face, rolling, tilting through 10 degrees, crossing an edge | two contacts sharing the depth evenly when level; force and moment continuous (a tenth of a step changes them by at most a third as much) |

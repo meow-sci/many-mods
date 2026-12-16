@@ -513,6 +513,8 @@ internal sealed class Ground(Func<float, float, float> height)
 
     public static Ground Flat { get; } = new((_, _) => 0);
 
+    public static Ground Level(float height) => new((_, _) => height);
+
     public static Ground Slope(float angle) => new((e, _) => MathF.Tan(angle) * e);
 
     /// <summary>Smooth bumps of the given height and spacing.</summary>
@@ -553,6 +555,9 @@ internal sealed class TestRun
     public Quaternion Orientation = Quaternion.Identity;
     public float Gravity, Time, Dt = 1 / 60f;
     public int Failures;
+
+    /// <summary>Sum of the impulses the rover gave the obstacles, world frame.</summary>
+    public Vector3 ImpulseOnShapes;
     public readonly Vector3 Up = Vector3.UnitX;
     private readonly float _spacing;
     private const int Cells = 24;
@@ -572,7 +577,7 @@ internal sealed class TestRun
         + AngularVelocity.X + AngularVelocity.Y + AngularVelocity.Z);
 
     /// <summary>Puts the lowest tread <paramref name="gap"/> above the ground under the centre, at rest.</summary>
-    public void Settle(float gap)
+    public void Settle(float gap, float floorTop = float.NegativeInfinity)
     {
         Velocity = AngularVelocity = default;
         Solver.State.Reset();
@@ -585,7 +590,7 @@ internal sealed class TestRun
             // Lowest point of the tread: the hub less the radius along up with the axle part removed.
             Vector3 down = Vector3.Dot(Up, axle) * axle - Up;
             float reach = down.Length() * rig.Wheels[i].Wheel.Radius + MathF.Abs(Vector3.Dot(Up, axle)) * 0.5f * rig.Wheels[i].Wheel.Width;
-            float ground = Terrain.Height(Position.Z + hub.Z, Position.Y + hub.Y);
+            float ground = MathF.Max(floorTop, Terrain.Height(Position.Z + hub.Z, Position.Y + hub.Y));
             lowest = MathF.Min(lowest, hub.X - reach - ground);
         }
         Position.X += gap - lowest;
@@ -635,6 +640,7 @@ internal sealed class TestRun
         if (angle > 0) Orientation = Quaternion.Normalize(Quaternion.CreateFromAxisAngle(AngularVelocity / AngularVelocity.Length(), angle) * Orientation);
         for (int o = 0; o < Shapes.Count && o < Obstacles.Count; o++)
         {
+            ImpulseOnShapes += Obstacles.ImpulseOn(o);
             var shape = Shapes[o];
             if (shape.InverseMass > 0)
             {
@@ -648,13 +654,22 @@ internal sealed class TestRun
         Time += Dt;
     }
 
+    /// <summary>Nose up is positive.</summary>
+    public float Pitch => MathF.Asin(Math.Clamp(Vector3.Dot(Vector3.Transform(Vector3.UnitZ, Orientation), Up), -1, 1));
+
+    /// <summary>Right side up is positive.</summary>
+    public float Roll => MathF.Asin(Math.Clamp(Vector3.Dot(Vector3.Transform(Vector3.UnitY, Orientation), Up), -1, 1));
+
+    /// <summary>A hub's place in the world.</summary>
+    public Vector3 Hub(int wheel) => Position + Vector3.Transform(Solver.Rig.Wheels[wheel].Hub, Orientation);
+
     public void Momentum(out Vector3 linear, out Vector3 angular)
     {
         Solver.Measure(Velocity, AngularVelocity, Orientation, out linear, out Vector3 aboutCentre, out _, out _);
         angular = aboutCentre + Vector3.Cross(Position, linear);
     }
 
-    /// <summary>Kinetic + potential + suspension springs + tread deflection (load^2 / 2 k per wheel), J.</summary>
+    /// <summary>Kinetic + potential + suspension springs and rock contacts + tread deflection on soil (load^2 / 2 k per wheel), J.</summary>
     public double Energy()
     {
         Solver.Measure(Velocity, AngularVelocity, Orientation, out _, out _, out double kinetic, out Vector3 centre);
@@ -662,7 +677,8 @@ internal sealed class TestRun
         double tread = 0;
         for (int i = 0; i < Solver.Rig.WheelCount; i++)
         {
-            float load = Report.Wheels[i].Load;
+            var last = Solver.LastTread(i);
+            float load = last.Touching ? last.NormalForce : 0;
             tread += load * load / (2 * Solver.Rig.Wheels[i].Wheel.RadialStiffness);
         }
         return kinetic + potential + Solver.SpringEnergy() + tread;
