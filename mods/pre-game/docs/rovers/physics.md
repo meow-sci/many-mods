@@ -83,7 +83,16 @@ Bekker-Wong: `p(z) = (k_c / b + k_phi) * z^n`, `b` the smaller side of the conta
 use the width). Wheels also give: the carcass is a spring in series. For a tread element with total overlap `d` (how far
 the undeformed wheel lies inside the undisturbed ground), split `d = z + t`, `p_soil(z) = p_carcass(t)`, with
 `p_carcass(t) = k_t * t`, `k_t = RadialStiffness / (b * L_ref)`, `L_ref = 0.5 * R`. Solved once per wheel and soil into a
-**64-entry table** over `d` in `[0, 0.6 R]`, squared spacing, returning `p` and `dp/dd`, plus the soil share `z(d)`.
+**64-entry table** over `d` in `[0, 0.6 R]`, squared spacing, returning `p` and `dp/dd`, plus the soil share `z(d)`; past
+it a tail of even spacing (the head's last) reaches to `3 D_dense`, and past that the pressure goes on straight.
+
+Dense layer: real regolith packs dense within 10 to 30 cm, so below the soil's dense depth `D_dense` (`DenseDepth`, one
+soil constant, 0.12 m on every soil) Bekker's pressure is multiplied by `exp(((z - D_dense) / (D_dense / 2))^2)`: equal
+value and slope at `D_dense`, 55 times at `2 D_dense`, thousands at `2.5 D_dense`. Down to 0.9 `D_dense` the table is the
+one it was without it, to the bit (the last cubic below `D_dense` reaches a point past it). Plain Bekker let a hard landing sink the hubs up to 1.4 m into `luna`; with the layer the
+soil takes a 30 m/s landing within 25 cm on every soil (Checks). What is left of a hard landing's depth is the tread's
+own give: the carcass and its inner stop are springs without end, so on rigid ground a quarter of a rover at 30 m/s
+drives the hub 0.8 to 1.5 radii down (0.4 to 0.6 at 10 m/s). Only a bottoming rim in the wheel's spec could stop that.
 
 Unloading: after the largest overlap `D` an element on the trailing side falls to zero over `e = t(D) + Rebound * z(D)`.
 Soil does not spring back, the wheel does: the tread gives back its deflection `t(D) * share`, `share = 1 - (D - d) / e`,
@@ -236,12 +245,12 @@ LRV pull 0.21, 0.32, 0.39, 0.48 at 10, 20, 30, 50 % slip and VIPER 20 %, 37 %, 6
 LRV sinkage 20 mm and rolling resistance 3.8 %. `earth`'s `K` went from 0.022 to 0.010 m,
 the top of the firm soils' range, so a short contact on firm ground grips (Scout 0.33 to 0.56 at 20 % slip).
 
-| Id | Bodies | n | k_c (N/m^(n+1)) | k_phi (N/m^(n+2)) | c (Pa) | phi | K (m) | rho (kg/m3) | Rebound | DigRate | Source |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| `luna` | Luna and every unlisted airless body | 1.0 | 1 400 | 250 000 | 170 | 35 | 0.050 | 1 600 | 0.05 | 0.01 | LRV soil model, tuned to measured pull |
-| `mars` | Mars | 1.1 | 6 000 | 1 500 000 | 600 | 33 | 0.016 | 1 500 | 0.06 | 0.01 | between simulant and lander estimates |
-| `earth` | Earth and every unlisted body with air | 0.75 | 12 000 | 2 600 000 | 4 000 | 31 | 0.010 | 1 750 | 0.12 | 0.01 | firm dirt |
-| `hard` | launch pads, buildings | rigid contact, see Obstacles | | | | | | | | | concrete, steel |
+| Id | Bodies | n | k_c (N/m^(n+1)) | k_phi (N/m^(n+2)) | c (Pa) | phi | K (m) | rho (kg/m3) | Rebound | DigRate | DenseDepth (m) | Source |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| `luna` | Luna and every unlisted airless body | 1.0 | 1 400 | 250 000 | 170 | 35 | 0.050 | 1 600 | 0.05 | 0.01 | 0.12 | LRV soil model, tuned to measured pull |
+| `mars` | Mars | 1.1 | 6 000 | 1 500 000 | 600 | 33 | 0.016 | 1 500 | 0.06 | 0.01 | 0.12 | between simulant and lander estimates |
+| `earth` | Earth and every unlisted body with air | 0.75 | 12 000 | 2 600 000 | 4 000 | 31 | 0.010 | 1 750 | 0.12 | 0.01 | 0.12 | firm dirt |
+| `hard` | launch pads, buildings | rigid contact, see Obstacles | | | | | | | | | | concrete, steel |
 
 # Ground
 
@@ -531,6 +540,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Rolling over rut cells | force and `Kn` continuous: a tenth of a 0.5 mm step changes them by about a tenth as much |
 | Wheel at rest in ruts deep ahead and shallow behind (LRV and Scout on `luna`, Curiosity on `mars`) | unload shares leaning the other way by 1e-4, or a rut starting to count, change the force by less than 1 % of the load |
 | Rut journal: 3000 presses after `Mark` | `Undo` restores every cell, 0 bytes allocated |
+| Dense layer, every lab wheel on every soil | pressure, slope and sinkage bit for bit as without it while the soil sinks up to 0.9 `DenseDepth` (overlap up to 0.6 R); a quarter of the wheel's typical rover landing at 10 and 30 m/s sinks the soil less than 2.5 `DenseDepth` (worst 25 cm, WheelMesh on `luna`) |
 | Wheel with grousers against one without | more pull at the same slip on `luna` |
 | Second pass in the same rut | at least 25 % less resistance than the first |
 | Wheel spun on the spot | digs in, at most 0.3 R; free again after reversing |

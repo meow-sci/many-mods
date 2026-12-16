@@ -12,5 +12,7 @@ namespace MeowSci.PreGame.Rovers.Physics;
 /// <param name="Density">Bulk density, kg/m3.</param>
 /// <param name="Rebound">Share of the soil's sinkage that springs back when unloaded.</param>
 /// <param name="DigRate">Depth dug per metre of slip the soil cannot hold, at high pressure.</param>
+/// <param name="DenseDepth">Sinkage, m, below which the soil packs dense: Bekker's pressure is multiplied by
+/// exp(((z - D) / (D / 2))^2) beyond it. 0 for none.</param>
 public sealed record SoilDef(string Id, float N, float Kc, float Kphi, float Cohesion, float Phi, float ShearLength,
-    float Density, float Rebound, float DigRate);
+    float Density, float Rebound, float DigRate, float DenseDepth = 0.12f);

@@ -9,6 +9,8 @@ namespace MeowSci.PreGame.Rovers.Physics;
 /// </summary>
 public sealed class PressureTable
 {
+    // Points over the first 0.6 wheel radii, squared spacing; past them a tail of even spacing reaches into the dense
+    // layer, so the driving range reads exactly the table it always had.
     private const int Count = 64;
 
     // One cubic per interval, as Hermite through exact values and slopes, kept as polynomial coefficients in
@@ -18,9 +20,9 @@ public sealed class PressureTable
         public readonly float Start = start, InvLength = invLength, C0 = c0, C1 = c1, C2 = c2, C3 = c3;
     }
 
-    private readonly Segment[] _segments = new Segment[Count - 1];
+    private readonly Segment[] _segments;
     private readonly float _endPressure, _endSlope;
-    private readonly float _maxOverlap, _invMaxOverlap;
+    private readonly float _headEnd, _invHeadEnd, _invTailStep, _maxOverlap;
     private readonly float _carcassRate, _stopTravel, _stopRate, _stopPressure;
     private readonly float _rebound;
 
@@ -47,47 +49,90 @@ public sealed class PressureTable
         _stopRate = (float)stopRate;
         _stopPressure = hasStop ? (float)(carcassRate * stopTravel) : float.PositiveInfinity;
         _rebound = soil.Rebound;
-        _maxOverlap = 0.6f * wheel.Radius;
-        _invMaxOverlap = 1f / _maxOverlap;
+        _headEnd = 0.6f * wheel.Radius;
+        _invHeadEnd = 1f / _headEnd;
+        // The tail reaches past where the dense layer has gone rigid, so beyond it only the tread gives; its spacing is
+        // the head's last one.
+        _maxOverlap = MathF.Max(_headEnd, soil.DenseDepth > 0 ? 3 * soil.DenseDepth : 0);
+        double headLast = _headEnd * (1 - Math.Pow((Count - 2.0) / (Count - 1), 2));
+        int tail = _maxOverlap > _headEnd ? (int)Math.Ceiling((_maxOverlap - _headEnd) / headLast) : 0;
+        _invTailStep = tail > 0 ? (float)(tail / ((double)_maxOverlap - _headEnd)) : 0;
+        int points = Count + tail;
+        _segments = new Segment[points - 1];
+
+        // Bekker's k z^n down to the dense depth D; below it the soil packs ever harder, times exp(((z - D) / (D / 2))^2),
+        // smooth (equal slope) at D: 55 times Bekker at 2 D, thousands at 2.5 D, so a hard landing stops in the soil.
+        double dense = soil.DenseDepth > 0 ? soil.DenseDepth : double.PositiveInfinity;
+        double SoilPressure(double z) => soilModulus * Math.Pow(z, n) * Densify(z);
+        double Densify(double z)
+        {
+            if (!(z > dense)) return 1;
+            double x = (z - dense) / (0.5 * dense);
+            return Math.Exp(Math.Min(x * x, 600));
+        }
+        double SoilSlope(double z)
+        {
+            double bekker = z > 0 ? n * soilModulus * Math.Pow(z, n - 1) : n < 1 ? double.PositiveInfinity : n == 1 ? soilModulus : 0;
+            if (!(z > dense) || double.IsPositiveInfinity(bekker)) return bekker;
+            double x = (z - dense) / (0.5 * dense);
+            double f = Densify(z);
+            return bekker * f + soilModulus * Math.Pow(z, n) * f * 2 * x / (0.5 * dense);
+        }
 
         double Carcass(double t) => t <= stopTravel ? carcassRate * t : carcassRate * stopTravel + stopRate * (t - stopTravel);
         double CarcassSlope(double t) => t < stopTravel ? carcassRate : stopRate;
 
-        var overlaps = new double[Count];
-        var pressures = new double[Count];
-        var slopes = new double[Count];
-        for (int i = 0; i < Count; i++)
+        var overlaps = new double[points];
+        var pressures = new double[points];
+        var slopes = new double[points];
+        for (int i = 0; i < points; i++)
         {
             double u = (double)i / (Count - 1);
-            double d = _maxOverlap * u * u;  // squared spacing: fine where the curve bends most
+            // Squared spacing in the head: fine where the curve bends most.
+            double d = i < Count ? _headEnd * u * u : _headEnd + (_maxOverlap - (double)_headEnd) * (i - Count + 1) / tail;
             // Soil pressure rises and carcass pressure falls with z, so the root in [0, d] is unique.
             double lo = 0, hi = d;
             for (int it = 0; it < 200 && hi - lo > 1e-15; it++)
             {
                 double z = 0.5 * (lo + hi);
-                if (soilModulus * Math.Pow(z, n) > Carcass(d - z)) hi = z; else lo = z;
+                if (SoilPressure(z) > Carcass(d - z)) hi = z; else lo = z;
             }
             double zs = 0.5 * (lo + hi);
-            double p = soilModulus * Math.Pow(zs, n);
+            double p = SoilPressure(zs);
             // Soil and carcass are springs in series: dp/dd = 1 / (1/k_soil + 1/k_carcass).
-            double kSoil = zs > 0 ? n * soilModulus * Math.Pow(zs, n - 1) : n < 1 ? double.PositiveInfinity : n == 1 ? soilModulus : 0;
+            double kSoil = SoilSlope(zs);
             double kCarcass = CarcassSlope(d - zs);
             double slope = double.IsPositiveInfinity(kSoil) ? kCarcass : kSoil * kCarcass / (kSoil + kCarcass);
             overlaps[i] = d;
             pressures[i] = p;
             slopes[i] = slope;
         }
-        for (int i = 0; i < Count - 1; i++)
+        for (int i = 0; i < points - 1; i++)
         {
             double h = overlaps[i + 1] - overlaps[i];
             double p0 = pressures[i], p1 = pressures[i + 1], m0 = slopes[i] * h, m1 = slopes[i + 1] * h;
             _segments[i] = new Segment((float)overlaps[i], (float)(1 / h), (float)p0, (float)m0,
                 (float)(-3 * p0 + 3 * p1 - 2 * m0 - m1), (float)(2 * p0 - 2 * p1 + m0 + m1));
         }
-        _endPressure = (float)pressures[Count - 1];
-        _endSlope = (float)slopes[Count - 1];
+        _endPressure = (float)pressures[points - 1];
+        _endSlope = (float)slopes[points - 1];
 
-        StopOverlap = hasStop ? (float)(stopTravel + Math.Pow(carcassRate * stopTravel / soilModulus, 1 / n)) : float.PositiveInfinity;
+        StopOverlap = float.PositiveInfinity;
+        if (hasStop)
+        {
+            // Sinkage at which the soil carries the stop's pressure; in the dense layer it has no closed form.
+            double stopPressure = carcassRate * stopTravel, lo = 0, hi = Math.Pow(stopPressure / soilModulus, 1 / n);
+            if (hi > dense)
+            {
+                for (int it = 0; it < 200 && hi - lo > 1e-15; it++)
+                {
+                    double z = 0.5 * (lo + hi);
+                    if (SoilPressure(z) > stopPressure) hi = z; else lo = z;
+                }
+                hi = 0.5 * (lo + hi);
+            }
+            StopOverlap = (float)(stopTravel + hi);
+        }
         TanPhi = MathF.Tan(soil.Phi);
         Cohesion = soil.Cohesion;
         ShearLength = soil.ShearLength;
@@ -106,13 +151,21 @@ public sealed class PressureTable
     public float Pressure(float overlap, out float slope)
     {
         if (!(overlap > 0)) { slope = 0; return 0; }
-        if (overlap >= _maxOverlap)
+        int i;
+        if (overlap >= _headEnd)
         {
-            slope = _endSlope;
-            return _endPressure + slope * (overlap - _maxOverlap);
+            if (overlap >= _maxOverlap)
+            {
+                slope = _endSlope;
+                return _endPressure + slope * (overlap - _maxOverlap);
+            }
+            i = Math.Min(Count - 1 + (int)((overlap - _headEnd) * _invTailStep), _segments.Length - 1);
         }
-        int i = (int)(MathF.Sqrt(overlap * _invMaxOverlap) * (Count - 1));
-        if (i > Count - 2) i = Count - 2;
+        else
+        {
+            i = (int)(MathF.Sqrt(overlap * _invHeadEnd) * (Count - 1));
+            if (i > Count - 2) i = Count - 2;
+        }
         // The slope returned is the true derivative of the value returned.
         ref readonly Segment seg = ref _segments[i];
         float t = (overlap - seg.Start) * seg.InvLength;
