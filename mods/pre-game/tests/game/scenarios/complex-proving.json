@@ -279,7 +279,7 @@
    }
   },
   {
-   "sleep": 30
+   "sleep": 14
   },
   {
    "call": "complex.visit",

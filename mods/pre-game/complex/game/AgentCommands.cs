@@ -422,7 +422,7 @@ internal static class AgentCommands
     [AgentCommand("complex.sun",
         Summary = "Local solar time at the launch complex (12: sun on the meridian) and the sun's height there. hours runs the clock to "
             + "that solar time (fast, slowing as it nears, then the speed is put back); running says it is on the way, so a shot list "
-            + "settles on running equals false. warp: the fastest speed used (3000).",
+            + "settles on running equals false. warp: the fastest speed used (30000).",
         Params = ["hours:number - 0 to 24", "warp:number"])]
     internal static string Sun(string parameters)
     {
@@ -434,7 +434,7 @@ internal static class AgentCommands
         {
             double hours = h.GetDouble();
             if (!(hours >= 0 && hours <= 24)) throw new ArgumentException("hours is 0 to 24");
-            double warp = p.TryGetProperty("warp", out var w) ? w.GetDouble() : 3000;
+            double warp = p.TryGetProperty("warp", out var w) ? w.GetDouble() : 30000;
             if (!(warp >= 1)) throw new ArgumentException("warp is at least 1");
             SiteSun.Start(hours, warp);
         }

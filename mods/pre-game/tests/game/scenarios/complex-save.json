@@ -108,6 +108,9 @@
    }
   },
   {
+   "sleep": 14
+  },
+  {
    "call": "complex.camera",
    "params": {
     "pos": [

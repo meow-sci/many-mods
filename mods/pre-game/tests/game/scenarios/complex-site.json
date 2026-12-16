@@ -45,7 +45,7 @@
     {"log": "a stock pad far away keeps its zone when the camera is near it: Mahia LC-1A, dropped while the camera is in Florida"},
     {"log": "noon: the site's lights are not even looked at outdoors"},
     {"call": "complex.sun", "params": {"hours": 12.5}},
-    {"sleep": 45},
+    {"sleep": 14},
     {"call": "complex.camera", "params": {"fov": 60, "pos": [40, -150, 2], "at": [10, -40, 20]}},
     {"call": "bridge.wait", "params": {"frames": 30}},
     {"call": "complex.state", "save": "noon"},

@@ -67,12 +67,16 @@ internal static class StaticShader
     private const string Replacement = """
     // pre-game launch complex: glow and glass (mods/pre-game/complex/game/Drawing/StaticShader.cs)
 #ifndef SAMPLE_TERRAIN
+    // The vehicle editor in our VAB (Editor/VabRoom.cs): the game draws no sun while the editor is open and there is no air.
+    // The hall's lamps shine as at night, and a steady soft light (from opposite the sun, which waits under the floor) fills it.
+    bool pgEditor = SHOW_SUN == 0u && ATMOS_LIGHTING == 0u;
+    if (pgEditor) lightColor += sampledColor * ao * (0.10 + 0.16 * (0.5 - 0.5 * dot(N, L)));
     vec3 pgGlow = vec3(0.0);
     if (drawData.emissiveTextureIndex >= 0)
     {
         vec4 pgEmissive = texture(sampler2D(globalTextures[drawData.emissiveTextureIndex], textureSampler), inUv);
         float pgSunHeight = dot(normalize(inWorldPosition - planetPos()), L);
-        float pgNight = 1.0 - smoothstep(-0.06, 0.10, pgSunHeight);
+        float pgNight = pgEditor ? 1.0 : 1.0 - smoothstep(-0.06, 0.10, pgSunHeight);
         pgGlow = gammaToLinear(pgEmissive.rgb * EMISSIVE_MULTIPLIER) * mix(pgNight, 1.0, pgEmissive.a);
         lightColor += pgGlow;
     }
@@ -137,7 +141,7 @@ internal static class StaticShader
             int at = text.IndexOf(Anchor, StringComparison.Ordinal);
             if (at < 0 || text.IndexOf(Anchor, at + 1, StringComparison.Ordinal) >= 0)
                 throw new InvalidOperationException("the line that writes the colour is not there once; the game's shader changed");
-            foreach (string needed in new[] { "emissiveTextureIndex", "alphaTextureIndex", "tfiTextureIndex", "Common/Lighting.glsl", "vec3 planetPos()", "float dotNV", "vec3 L =" })
+            foreach (string needed in new[] { "emissiveTextureIndex", "alphaTextureIndex", "tfiTextureIndex", "Common/Lighting.glsl", "vec3 planetPos()", "float dotNV", "vec3 L =", "define SHOW_SUN", "define ATMOS_LIGHTING" })
                 if (!text.Contains(needed, StringComparison.Ordinal))
                     throw new InvalidOperationException($"'{needed}' is gone from the game's shader");
             int light = text.IndexOf(LightAnchor, StringComparison.Ordinal);
@@ -146,7 +150,6 @@ internal static class StaticShader
             text = text.Substring(0, at) + Replacement.Replace("\r\n", "\n") + text.Substring(at + Anchor.Length);
             text = text.Substring(0, light) + Glass.Replace("\r\n", "\n") + text.Substring(light);
             text = AfterDrawAnchor(text, "the colour shader");
-            text = WithoutPlanet(text);
             _text = Encoding.UTF8.GetBytes(text);
             _name = Encoding.UTF8.GetBytes(path);
 
@@ -168,27 +171,6 @@ internal static class StaticShader
         {
             Fail("not installed: " + ex.Message);
         }
-    }
-
-    /// <summary>
-    /// In the vehicle editor's VAB (Editor/VabRoom.cs) there is no planet: the sun's path through the air and the terrain's
-    /// shadow map have nothing to read and turn every static object black. Without a planet (radius under 1 km) both count as
-    /// clear. Left as the game's when a line is not found.
-    /// </summary>
-    private static string WithoutPlanet(string text)
-    {
-        const string NoPlanet = "global.lighting.planetRadius < 1000.0";
-        foreach (var (from, to) in new[]
-        {
-            ("global.lighting.sunColor.rgb * SunTransmittance(L)", $"global.lighting.sunColor.rgb * ({NoPlanet} ? vec3(1.0) : SunTransmittance(L))"),
-            ("getSunShadowFiltered(terrainShadowUbo, inWorldPosition, geometricNormal)",
-                $"({NoPlanet} ? 1.0 : getSunShadowFiltered(terrainShadowUbo, inWorldPosition, geometricNormal))"),
-        })
-        {
-            int at = text.IndexOf(from, StringComparison.Ordinal);
-            if (at >= 0 && text.IndexOf(from, at + 1, StringComparison.Ordinal) < 0) text = text.Substring(0, at) + to + text.Substring(at + from.Length);
-        }
-        return text;
     }
 
     private static string AfterDrawAnchor(string text, string which)

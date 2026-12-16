@@ -5,8 +5,6 @@
     {"call": "bridge.rescan"},
     {"call": "editor.exit", "optional": true},
     {"call": "time.set", "params": {"speed": 1}},
-    {"call": "complex.sun", "params": {"hours": 11}},
-    {"sleep": 8},
     {"call": "vehicle.spawn", "params": {"save": "Rocket", "id": "SaveRocket", "replace": true, "clearSite": true, "body": "Earth", "site": "Meow Space Center LC-1"}},
     {"sleep": 2},
     {"call": "editor.open", "params": {"vessel": true}},

@@ -243,6 +243,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
     {
         if (Current is not { State: SystemState.Running } system) return;
         Ui.SiteMenus.Draw(system);
+        if (system.TryGetSite(out SiteFrame site)) Launch.KittenVisits.CatchFall(site);
         Ui.ComplexWindow.Draw();
     }
 

@@ -344,17 +344,18 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
 * Both locations are offered only on Earth, by the game's own lists.
 * **The VAB round the editor** (Task 8b, `Editor/VabRoom.cs`): for a new craft's editor opened from our window or design station, for our
   locations, and (option *VAB at every site*, on by default) for every other location too. `VehicleEditor.Build` postfix: the editing
-  space (which the game puts 10 solar radii from the sun with no planet) is turned round the sun so that the sun stands where it stands at
-  the site now. `SiteRenderer` then draws the whole site in a *virtual frame* whose deck is the craft's lowest point (asmb +X up, +Y east,
-  +Z north, so a launch stands the same), with the platform at the VAB; the site's lights and shadows come with it.
-  `VehicleEditor.UpdateRenderData` prefix: draws only the held part's ghost (`UpdateGhostRenderData`, private) and skips the game's box
-  (`BoxInterior`) and its six lamps. `OnFrame` postfix: keeps the orbit camera inside the hall (`OrbitView.DistancePower` and
-  `CameraOffset`, metres here). Part picking is the game's own; our building has no colliders in the editor and is never picked. Off
-  (option *VAB in the editor*, a failed patch, three failed frames, or a site that does not load), the game's room comes back at once.
-  Without a planet the static shader's sun-through-air and terrain-shadow terms turned every piece black; our shader variant counts
-  both as clear when the planet radius is under 1 km (`StaticShader.WithoutPlanet`), which only the editor has. Not yet right: by
-  day the hall shows behind a grey veil, by night it stays dark (the room lights do not reach static objects in the editor), the stock
-  static shader (option off) is still black, and there is no ground outside the doors.
+  space (which the game puts 10 solar radii from the sun, where its glare covers the whole picture) is moved to 130 radii with the sun
+  under the hall's floor. `SiteRenderer` then draws the whole site in a *virtual frame* whose deck is the craft's lowest point (asmb +X up,
+  +Y east, +Z north, so a launch stands the same), with the platform at the VAB; the site's lights and shadows come with it.
+  `StaticObjectRenderer.WriteCommandsColor` returns at once for a camera without a nearby celestial, while its depth pass still draws:
+  black shapes. Our prefix gives the camera a body without air for that call and a finalizer takes it away. The game draws no sun while
+  the editor is open (`SHOW_SUN` 0), so our shader variant knows the hall by `SHOW_SUN` 0 and `ATMOS_LIGHTING` 0: lamps glow as at night
+  and a steady soft fill light is added, the same at every hour; the site's own lights see the sun under the floor and shine as at night.
+  `VehicleEditor.UpdateRenderData` prefix: draws the held part's ghost (`UpdateGhostRenderData`, private) and the craft's six lamps as
+  the game does (half as strong), and skips its box (`BoxInterior`). `OnFrame` postfix: keeps the orbit camera inside the hall
+  (`OrbitView.DistancePower` and `CameraOffset`, metres here). Part picking is the game's own; our building has no colliders in the
+  editor and is never picked. Off (option *VAB in the editor*, a failed patch, three failed frames, no airless body in the system, or a
+  site that does not load), the game's room comes back at once. There is no ground outside the doors (it is night there).
 * **Vertical / Horizontal** (`Editor/BuildDirection.cs`): a chip on the second row of the editor's own camera toolbar (`##CameraToolbar`,
   begun again after the game's, beside CENTER OF MASS). Horizontal: `SpawnPart` postfix turns the first part's tree (`PartTree.SetRootPose`)
   and each new held part (`GrabbedUserRotation`) to lie along north, except rover parts (editor tag `Rovers` or `RoverParts/*.json`), which

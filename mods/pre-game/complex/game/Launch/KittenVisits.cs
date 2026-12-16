@@ -65,6 +65,9 @@ internal static class KittenVisits
         }
         else Place(kitten, site, place);
         Visitor = kitten.Id ?? Visitor;
+        _safeFor = kitten;
+        _safe = place;
+        _safeAt = System.Diagnostics.Stopwatch.GetTimestamp();
         Program.ControlledVehicle = kitten;
         Program.MainViewport.BaseCamera.SetFollow(kitten, tidalLocking: false, changeControl: false, alert: false);
         return $"{kitten.Id} {(action == "made" ? "comes out to" : "goes to")} {place.Title}.";
@@ -121,6 +124,47 @@ internal static class KittenVisits
         VehicleReferenceFrameEx.CcfStatesToCci(body, time, positionCcf, double3.Zero, out double3 positionCci, out double3 velocityCci);
         orbit = Orbit.CreateFromStateCci(body, time, positionCci, velocityCci, FlightPlan.FirstPatchColor);
     }
+
+    private static KittenEva? _safeFor;
+    private static ScenePlace? _safe;
+    private static long _safeAt;
+
+    /// <summary>Times a kitten that fell through the ground was put back (for the harness).</summary>
+    public static int Caught { get; private set; }
+
+    /// <summary>
+    /// Each frame: a controlled kitten at the site that is <see cref="FallDepth"/> under the paths fell through the ground (the
+    /// game had no ground ready under it: right after a visit at a low frame rate, or after fast time). It is put back on the
+    /// last place it stood still at, or where the visit put it, until the ground holds. Nothing on the site is that deep.
+    /// </summary>
+    public static void CatchFall(SiteFrame site)
+    {
+        if (Program.ControlledVehicle is not KittenEva kitten || kitten.IsDisposed || !ReferenceEquals(kitten.Parent, site.Body)) return;
+        double3 p = site.FromCcf(kitten.GetPositionCci().Transform(site.Body.GetCci2Ccf()));
+        if (p.X * p.X + p.Y * p.Y > FallReach * FallReach) return;
+        if (p.Z < -FallDepth)
+        {
+            if (!ReferenceEquals(kitten, _safeFor) || _safe is not { } safe) return;
+            Place(kitten, site, safe);
+            Caught++;
+            return;
+        }
+        long now = System.Diagnostics.Stopwatch.GetTimestamp();
+        if (now - _safeAt < System.Diagnostics.Stopwatch.Frequency / 2) return;
+        double moved = ReferenceEquals(kitten, _safeFor) ? Math.Abs(p.Z - _lastZ) : double.MaxValue;
+        _safeAt = now;
+        _lastZ = p.Z;
+        if (!ReferenceEquals(kitten, _safeFor))
+        {
+            _safeFor = kitten;
+            _safe = null;
+        }
+        else if (moved < 0.1 && p.Z > 0.2)   // level for half a second: something carries it
+            _safe = new ScenePlace("stood", "where it stood", new System.Numerics.Vector3((float)p.X, (float)p.Y, (float)(p.Z - 0.4)), _safe?.Yaw ?? 0);
+    }
+
+    private const double FallDepth = 15, FallReach = 1500;
+    private static double _lastZ = double.MaxValue;
 
     internal static void Place(KittenEva kitten, SiteFrame site, ScenePlace place)
     {

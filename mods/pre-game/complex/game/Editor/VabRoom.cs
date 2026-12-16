@@ -2,6 +2,7 @@ using System;
 using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
+using KSA.Rendering.Lighting;
 using MeowSci.PreGame.Complex.Drawing;
 
 namespace MeowSci.PreGame.Complex.Editor;
@@ -12,7 +13,9 @@ namespace MeowSci.PreGame.Complex.Editor;
 /// is drawn round that space instead: <see cref="TryFrame"/> gives the site renderer a stand-in site frame in which the craft's
 /// lowest point stands on the platform's deck in the VAB, centred over the VAB landmark where a launch puts it, with asmb +X up,
 /// +Y east and +Z north as the game's launch turns it (<c>Vehicle.ComputeBody2Cce</c>). The editing space is moved round the
-/// sun once so that the sunlight falls as it does at the site now. The box and its six lamps are skipped while the room is
+/// sun once so that the sun stands under the hall's floor: no glare, and the hall is lit the same at every hour by its own lamps
+/// and the fill light of StaticShader. The game draws no static object's colour for a camera without a nearby celestial (only its
+/// depth, which makes black shapes), so for those calls the camera is given a body without air. The box is skipped while the room is
 /// drawn; the orbit camera is kept inside the hall. Main thread. Any failure three times switches the room off and the game's
 /// own room is back the next frame.
 /// </summary>
@@ -29,6 +32,7 @@ internal static class VabRoom
     private static double3 _anchorAsmb = new(-2, 0, 0);
     private static double3 _deckSite;
     private static int _frames;
+    private static Celestial? _airless;
     private static int _failures;
 
     public static bool Installed { get; private set; }
@@ -58,7 +62,11 @@ internal static class VabRoom
             ?? throw new MissingMethodException("VehicleEditor.OnFrame is gone");
         var dispose = AccessTools.Method(typeof(VehicleEditor), nameof(VehicleEditor.Dispose))
             ?? throw new MissingMethodException("VehicleEditor.Dispose is gone");
+        var colour = AccessTools.Method(typeof(StaticObjectRenderer), "WriteCommandsColor")
+            ?? throw new MissingMethodException("StaticObjectRenderer.WriteCommandsColor is gone");
         _ghost = AccessTools.MethodDelegate<GhostRender>(ghost);
+        harmony.Patch(colour, prefix: new HarmonyMethod(typeof(VabRoom), nameof(BeforeStaticColour)),
+            finalizer: new HarmonyMethod(typeof(VabRoom), nameof(AfterStaticColour)));
         harmony.Patch(build, postfix: new HarmonyMethod(typeof(VabRoom), nameof(AfterBuild)));
         harmony.Patch(render, prefix: new HarmonyMethod(typeof(VabRoom), nameof(BeforeRenderData)));
         harmony.Patch(frame, postfix: new HarmonyMethod(typeof(VabRoom), nameof(AfterFrame)));
@@ -81,6 +89,31 @@ internal static class VabRoom
         double3 anchorEgo = camera.GetPositionEgo(space) + _anchorAsmb.Transform(space.Asmb2Ecl);
         origin = anchorEgo - east * _deckSite.X - north * _deckSite.Y - up * _deckSite.Z;
         return true;
+    }
+
+    /// <summary>
+    /// <c>WriteCommandsColor</c> returns at once when the camera has no nearby celestial, as in the editing space. It reads from
+    /// the body only whether it has air (no: our shader then knows the editor's hall) and its texture set for terrain pieces.
+    /// </summary>
+    private static void BeforeStaticColour(IViewport viewport, out Camera? __state)
+    {
+        __state = null;
+        if (!Active || _airless == null || viewport.GetCamera() is not { NearbyCelestial: null } camera) return;
+        camera.NearbyCelestial = _airless;
+        __state = camera;
+    }
+
+    private static void AfterStaticColour(Camera? __state)
+    {
+        if (__state != null) __state.NearbyCelestial = null;
+    }
+
+    private static Celestial? FindAirless()
+    {
+        if (Universe.CurrentSystem is not { } system) return null;
+        foreach (Astronomical body in system.All.AsSpan())
+            if (body is Celestial celestial && celestial.GetAtmosphereReference() == null) return celestial;
+        return null;
     }
 
     private static bool Wanted(LaunchComplexSystem system)
@@ -114,7 +147,13 @@ internal static class VabRoom
                 _deckSite = new double3(p.X, p.Y, layout.DeckZ);
             }
             else _deckSite = new double3(layout.Vab.Centre.X, layout.Vab.Centre.Y, layout.DeckZ);
-            if (ComplexOptions.EditorRoom) PlaceInSunlight(__instance, site);
+            _airless = FindAirless();
+            if (_airless == null)
+            {
+                _eligible = false; // nothing to draw the hall with: the game's own room
+                return;
+            }
+            if (ComplexOptions.EditorRoom) PutSunUnderFloor(__instance);
         }
         catch (Exception ex)
         {
@@ -123,19 +162,16 @@ internal static class VabRoom
     }
 
     /// <summary>
-    /// Moves the editing space round the sun, at the game's own distance, so the sun stands over its asmb axes as over the
-    /// site's (asmb +X up, +Y east, +Z north): daylight in the hall comes from where it comes outside now.
+    /// Moves the editing space to 130 solar radii (0.6 AU, clear of the planets' 80,000 km) with the sun under the hall's floor and
+    /// a little to one side (asmb +X is up). At the game's own 10 radii the sun's glare covers the whole picture.
     /// </summary>
-    private static void PlaceInSunlight(VehicleEditor editor, SiteFrame site)
+    private static void PutSunUnderFloor(VehicleEditor editor)
     {
         var sun = Universe.CurrentSystem?.GetWorldSun();
         if (sun == null) return;
-        double3 toSunCcf = (sun.GetPositionEcl() - site.Body.GetPositionEcl()).Transform(site.Body.GetCce2Ccf()).Normalized();
-        double3 s = site.DirectionFromCcf(toSunCcf); // east, north, up
-        double3 toSunAsmb = new(s.Z, s.X, s.Y);
         var space = editor.EditingSpace;
-        double3 toSunEcl = toSunAsmb.Transform(space.Asmb2Ecl);
-        space.PositionEcl = sun.GetPositionEcl() - toSunEcl * (10.0 * sun.MeanRadius);
+        double3 toSunEcl = new double3(-0.8, -0.45, -0.4).Normalized().Transform(space.Asmb2Ecl);
+        space.PositionEcl = sun.GetPositionEcl() - toSunEcl * (130.0 * sun.MeanRadius);
     }
 
     private static bool BeforeRenderData(VehicleEditor __instance, ref double4x4 matrixVehicleAsmb2Ego, IViewport viewport, int frameIndex)
@@ -143,14 +179,27 @@ internal static class VabRoom
         if (!Active || !ReferenceEquals(__instance, _session) || _ghost == null) return true;
         try
         {
-            // The game's own method draws the held part's ghost, then the box and its six lamps: only the ghost here.
+            // The game's own method draws the held part's ghost, then the box and its six lamps: the ghost and the lamps here.
             _ghost(__instance, ref matrixVehicleAsmb2Ego, viewport, frameIndex);
+            LightCraft(matrixVehicleAsmb2Ego.Translation, viewport);
             return false;
         }
         catch (Exception ex)
         {
             Fail("the editor's own drawing failed in the hall: " + ex.Message);
             return true;
+        }
+    }
+
+    /// <summary>The craft's light as in the game's own room: six wide lamps round it (<c>VehicleEditor.UpdateRenderData</c>), all white here.</summary>
+    private static void LightCraft(double3 centre, IViewport viewport)
+    {
+        var colour = new float3(0.95f, 0.95f, 1f);
+        for (int i = 0; i < 6; i++)
+        {
+            double sign = (i & 1) == 0 ? 1.0 : -1.0;
+            double3 axis = (i >> 1) switch { 0 => new double3(sign, 0, 0), 1 => new double3(0, sign, 0), _ => new double3(0, 0, sign) };
+            Program.LightSystem.CreateLightInstance(Light.CreateSpotLight(centre + axis * 130.0, -axis, 380f, 0.8f, 0.4f, colour, 5000f), viewport);
         }
     }
 

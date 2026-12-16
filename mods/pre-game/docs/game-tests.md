@@ -181,6 +181,9 @@ Things to know for the next one:
 
 * The VAB in the editor (`complex-editor`) is pictured the same way; `ksa-agent` shots are refused there. Its pictures need the
   sun up at the site (`complex.sun`) before the editor opens: the editor's sun is placed when it opens.
+* Two things that ruined whole runs: a second game on the PC, and `complex.sun` still running its fast time when the next scenario
+  begins (now any `time.set` ends it, and `running` says so). `ksa-agent.json` holds the idle rate at 30 frames a second, because a
+  sleeping step otherwise drops to 4 and physics with it.
 * The game takes no pictures in the editor; grab the window with Win32 `PrintWindow` (flag 3) from a DPI-aware process, or
   the picture comes out at a quarter size.
 * The editor camera ignores `camera.orbit`; set `KSA.Program.MainViewport.GetCamera().Following.OrbitView.DistancePower`

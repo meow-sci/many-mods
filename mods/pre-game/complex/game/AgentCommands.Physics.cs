@@ -44,7 +44,7 @@ internal static class PhysicsAgentCommands
         var roster = new JsonArray();
         foreach (var k in Universe.KittenRoster.Kittens)
             roster.Add(new JsonObject { ["name"] = k.Name, ["assigned"] = k.AssignedVehicleId, ["kia"] = k.Kia, ["retired"] = k.Retired });
-        return new JsonObject { ["result"] = result, ["visitor"] = Launch.KittenVisits.Visitor, ["roster"] = roster }.ToJsonString();
+        return new JsonObject { ["result"] = result, ["visitor"] = Launch.KittenVisits.Visitor, ["caught"] = Launch.KittenVisits.Caught, ["roster"] = roster }.ToJsonString();
     }
 
     [AgentCommand("complex.ray",

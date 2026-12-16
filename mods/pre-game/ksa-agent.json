@@ -27,6 +27,8 @@
   "launch": {
     "startup": [
       { "call": "bridge.rescan" },
+      // Sleeping steps watch things move (the platform, kittens, carts, rovers): not at the idle rate of 4 frames a second.
+      { "call": "bridge.pacing", "params": { "idleFps": 30 } },
       { "call": "rover.debugViews", "params": { "on": true }, "optional": true }
     ]
   }

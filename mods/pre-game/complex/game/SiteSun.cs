@@ -15,6 +15,7 @@ internal static class SiteSun
     private static double? _target;
     private static double _speedBefore;
     private static double _warp;
+    private static double _set;
 
     internal static bool Running => _target.HasValue;
 
@@ -48,11 +49,17 @@ internal static class SiteSun
         if (_target == null) _speedBefore = Universe.GetSimulationSpeed();
         _target = ((hours % 24) + 24) % 24;
         _warp = warp;
+        _set = double.NaN;
     }
 
     internal static void Tick()
     {
         if (_target is not { } target) return;
+        if (!double.IsNaN(_set) && Universe.GetSimulationSpeed() != _set)
+        {
+            _target = null; // someone set another speed meanwhile (time.set): theirs stands
+            return;
+        }
         if (LaunchComplexSystem.Current is not { } system || !system.TryGetSite(out SiteFrame site)) return;
         double ahead = ((target - SolarHours(site)) % 24 + 24) % 24;
         if (ahead > 23.99) ahead = 0;  // just passed by a rounding step: arrived
@@ -63,8 +70,9 @@ internal static class SiteSun
             _target = null;
             return;
         }
-        // About two seconds of real time before the target at 60 frames a second; never faster than asked.
-        Speed(Math.Max(1, Math.Min(_warp, seconds / 2)));
+        // Slowing towards the target: two thirds of what is left in each second; never faster than asked.
+        Speed(Math.Max(1, Math.Min(_warp, seconds / 0.7)));
+        _set = Universe.GetSimulationSpeed();
     }
 
     private static void Speed(double speed)
