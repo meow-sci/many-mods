@@ -16,7 +16,44 @@ public sealed class RutField
     private readonly long[] _keys = new long[Capacity];
     private readonly float[] _deepest = new float[Capacity];
 
+    // Journal of the slots changed since Mark, so a failed step can be undone. Far more than one step presses (3 a wheel
+    // per tread call); if it ever overflows, the presses past it stay.
+    private const int JournalCapacity = 4096;
+    private readonly int[] _journalSlot = new int[JournalCapacity];
+    private readonly long[] _journalKey = new long[JournalCapacity];
+    private readonly float[] _journalDeepest = new float[JournalCapacity];
+    private int _journalCount;
+    private bool _marked;
+
     public RutField() => Clear();
+
+    /// <summary>Starts recording presses, so that <see cref="Undo"/> can take back everything pressed from here on.</summary>
+    public void Mark()
+    {
+        _journalCount = 0;
+        _marked = true;
+    }
+
+    /// <summary>Takes back every press since the last <see cref="Mark"/>, newest first, and stops recording.</summary>
+    public void Undo()
+    {
+        for (int i = _journalCount - 1; i >= 0; i--)
+        {
+            _keys[_journalSlot[i]] = _journalKey[i];
+            _deepest[_journalSlot[i]] = _journalDeepest[i];
+        }
+        _journalCount = 0;
+        _marked = false;
+    }
+
+    private void Record(int slot)
+    {
+        if (!_marked || _journalCount >= JournalCapacity) return;
+        _journalSlot[_journalCount] = slot;
+        _journalKey[_journalCount] = _keys[slot];
+        _journalDeepest[_journalCount] = _deepest[slot];
+        _journalCount++;
+    }
 
     /// <summary>Largest overlap pressed into the cell that holds this map point (see <see cref="GroundPatch.MapPoint"/>), 0 if none.</summary>
     public float Deepest(Vector2 cell)
@@ -90,23 +127,31 @@ public sealed class RutField
             long k = _keys[slot];
             if (k == key)
             {
-                if (overlap > _deepest[slot]) _deepest[slot] = overlap;
+                if (overlap > _deepest[slot])
+                {
+                    Record(slot);
+                    _deepest[slot] = overlap;
+                }
                 return;
             }
             if (k == Empty)
             {
+                Record(slot);
                 _keys[slot] = key;
                 _deepest[slot] = overlap;
                 return;
             }
         }
         // Full around here: the new cell takes over its home slot and the soil there is forgotten.
+        Record(home);
         _keys[home] = key;
         _deepest[home] = overlap;
     }
 
     public void Clear()
     {
+        _journalCount = 0;
+        _marked = false;
         Array.Fill(_keys, Empty);
         Array.Clear(_deepest);
     }

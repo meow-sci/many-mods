@@ -29,7 +29,10 @@ public static class TreadContact
     private const float ElasticRatio = 2f;
     private const float DampingTime = 0.1f;        // s: damping of swings at rest, k times this
     private const float DampingSpeed = 0.05f;      // m/s: slip at which that damping has faded to 1/e
-    private const float YieldTolerance = 1e-6f;    // relative: shares this close to the yield are held elastically
+    private const float YieldTolerance = 1e-6f;
+    // Unload shares behind less ahead over which the rut is read from one edge only (rolling gives 1); and the sum of the
+    // shares over which a rut fades in from nothing (fresh soil gives 0).
+    private const float EntryBlend = 0.5f, RutFadeIn = 0.1f;    // relative: shares this close to the yield are held elastically
     private const float TopBlend = 0.002f;         // m over which the trailing side turns from the rut's top to its own
     private const float PitRadius = 1f;            // of the wheel radius: the pit's rim around its deepest point
 
@@ -214,23 +217,29 @@ public static class TreadContact
         }
 
         // Soil pressed before by this rover: read where the slice enters new soil, never from the cell it leaves; pressed
-        // where it leaves, once that is another cell than where it enters.
+        // where it leaves, once that is another cell than where it enters. Which edge enters follows the unload shares
+        // smoothly (both edges mixed while they are near even, as at rest), and the rut fades in with the shares: a
+        // parked wheel rocking by a hair once read its front and back cells in turn, and its load jumped every step.
         Span<float> memory = buffers.Memory;
         Span<Vector2> exitMap = buffers.ExitMap;
         Span<bool> canPress = buffers.CanPress;
+        float highShare = Math.Clamp(0.5f + sigma * (0.5f / EntryBlend), 0, 1);
+        float rutShare = MathF.Min(1, (state.UnloadBehind + state.UnloadAhead) * (1 / RutFadeIn));
         for (int s = 0; s < Slices; s++)
         {
             memory[s] = 0;
             canPress[s] = false;
             exitMap[s] = default;
-            if (ruts is null || state.UnloadBehind + state.UnloadAhead == 0 || slices[s].WetCount == 0) continue;
+            if (ruts is null || !(rutShare > 0) || slices[s].WetCount == 0) continue;
             float r = SliceRadius(wheel, s);
             Vector3 slicePoint = hub + SliceOffset[s] * wheel.Width * axle;
-            float entry = sigma >= 0 ? slices[s].High : slices[s].Low;
-            float exit = sigma >= 0 ? slices[s].Low : slices[s].High;
-            Vector2 entryMap = ground.MapPoint(slicePoint + r * DirAt(entry, in fan));
-            exitMap[s] = ground.MapPoint(slicePoint + r * DirAt(exit, in fan));
-            memory[s] = ruts.Blended(entryMap, exitMap[s], out bool sameCell);
+            Vector2 highMap = ground.MapPoint(slicePoint + r * DirAt(slices[s].High, in fan));
+            Vector2 lowMap = ground.MapPoint(slicePoint + r * DirAt(slices[s].Low, in fan));
+            bool sameCell = false;
+            float fromHigh = highShare > 0 ? ruts.Blended(highMap, lowMap, out sameCell) : 0;
+            float fromLow = highShare < 1 ? ruts.Blended(lowMap, highMap, out sameCell) : 0;
+            memory[s] = rutShare * (fromLow + (fromHigh - fromLow) * highShare);
+            exitMap[s] = sigma >= 0 ? lowMap : highMap;
             canPress[s] = !sameCell;
         }
 

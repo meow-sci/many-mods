@@ -42,6 +42,8 @@ internal static class TreadTests
         ("Braked_on_a_slope_holds", Braked_on_a_slope_holds),
         ("Load_doubled_while_sliding", Load_doubled_while_sliding),
         ("Force_is_continuous_over_rut_cells", Force_is_continuous_over_rut_cells),
+        ("Rut_read_is_continuous_at_rest", Rut_read_is_continuous_at_rest),
+        ("Ruts_undo_to_the_mark", Ruts_undo_to_the_mark),
         ("Bad_input_does_not_stick", Bad_input_does_not_stick),
         ("Any_contact_is_finite_and_never_throws", Any_contact_is_finite_and_never_throws),
         ("No_force_without_overlap", No_force_without_overlap),
@@ -823,6 +825,72 @@ internal static class TreadTests
     }
 
     private static bool Finite(Vector3 v) => float.IsFinite(v.X) && float.IsFinite(v.Y) && float.IsFinite(v.Z);
+
+    /// <summary>
+    /// A wheel at rest in ruts pressed unevenly (deep ahead, shallow behind) gets the same force, within 1 % of its load,
+    /// whichever way the unload shares lean by a hair, and as a rut starts to count: the step must not chatter between
+    /// the front and back cells, or a parked rover bounces and creeps.
+    /// </summary>
+    private static void Rut_read_is_continuous_at_rest()
+    {
+        foreach (var (wheel, soil, g) in new[] { (Lrv, Soils.Luna, MoonG), (LabWheels.Scout, Soils.Luna, MoonG), (Curiosity, Soils.Mars, MarsG) })
+        {
+            var rig = new WheelRig(wheel, soil, g, LabWheels.TypicalMass(wheel) * g / 4, ruts: true);
+            rig.Settle();
+            for (float z = -1; z <= 1; z += RutField.CellSize / 2)
+            for (float y = -0.6f; y <= 0.6f; y += RutField.CellSize / 2)
+                rig.Ruts!.Press(rig.Ground.MapPoint(new Vector3(0, y, z)), z > 0 ? 0.05f : 0.004f);
+            Vector3 Force(float behind, float ahead)
+            {
+                var state = new ShearState { UnloadBehind = behind, UnloadAhead = ahead };
+                TreadContact.Evaluate(wheel, soil, rig.Table, rig.Ground, rig.Ruts, rig.Hub, WheelRig.Axle, Vector3.Zero,
+                    Vector3.Zero, g, 0, ref state, out var r);
+                return r.Force;
+            }
+            const float hair = 1e-4f;
+            float lean = (Force(1, 1 - hair) - Force(1 - hair, 1)).Length() / rig.Load;
+            float start = (Force(0, 0) - Force(hair, 0)).Length() / rig.Load;
+            Report($"{wheel.Id} on {soil.Id} at rest in uneven ruts: force change / load when the shares lean the other way {lean:G3}, as a rut starts {start:G3}");
+            Check.Below($"{wheel.Id}: force change / load, shares leaning the other way", lean, 0.01);
+            Check.Below($"{wheel.Id}: force change / load, rut starting to count", start, 0.01);
+        }
+    }
+
+    /// <summary>
+    /// A failed solver step is undone whole, ruts included: after Mark, presses into new cells, deeper presses into old
+    /// ones and a crowded hash are all taken back by Undo, without allocating.
+    /// </summary>
+    private static void Ruts_undo_to_the_mark()
+    {
+        var ruts = new RutField();
+        var random = new Random(5);
+        Vector2 Cell() => new(random.NextSingle() * 40 - 20, random.NextSingle() * 40 - 20);
+        for (int i = 0; i < 2000; i++)
+        {
+            var c = Cell();
+            ruts.Press(c, 0.01f + 0.05f * random.NextSingle());
+        }
+        var probes = new Vector2[6000];
+        for (int i = 0; i < probes.Length; i++) probes[i] = Cell();
+        var expected = probes.Select(ruts.Deepest).ToArray();
+
+        long allocated = GC.GetAllocatedBytesForCurrentThread();
+        ruts.Mark();
+        for (int i = 0; i < 3000; i++) ruts.Press(i % 2 == 0 ? probes[i] : Cell(), 0.02f + 0.1f * random.NextSingle());
+        ruts.Undo();
+        allocated = GC.GetAllocatedBytesForCurrentThread() - allocated;
+
+        int wrong = 0;
+        for (int i = 0; i < probes.Length; i++) if (ruts.Deepest(probes[i]) != expected[i]) wrong++;
+        Report($"ruts: 3000 presses after Mark undone, {wrong} of {probes.Length} probes differ, {allocated} bytes allocated");
+        Check.True(wrong == 0, "every probed cell as it was at the mark");
+        Check.True(allocated == 0, "Mark, Press and Undo allocate nothing");
+
+        // Undo without a new Mark takes back nothing.
+        ruts.Press(probes[0], 0.5f);
+        ruts.Undo();
+        Check.True(ruts.Deepest(probes[0]) == 0.5f, "presses after an Undo stay until the next Mark");
+    }
 
     private static void No_force_without_overlap()
     {

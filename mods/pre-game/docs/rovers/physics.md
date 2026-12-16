@@ -199,6 +199,12 @@ the patch's origin lies on it. Each slice reads the cell where its tread enters 
 `dt > 0`, presses its deepest overlap into the cell where its tread leaves, only when the two are different cells. The
 read is blended over a quarter of a cell across each border (half and half on the border), so force and `Kn` have no
 step where cells meet; the cell the slice leaves counts as unpressed, so a wheel never reads soil it pressed itself.
+Which edge enters follows the unload shares smoothly: `behind - ahead` of 0.5 or more reads the front edge only, -0.5 or
+less the back edge only, and between them both edges are mixed (at rest after rolling the shares are near even). The
+rut also fades in with `behind + ahead` up to 0.1, from nothing on fresh soil. Reading whichever edge the sign of
+`behind - ahead` chose let a parked wheel that rocked by a hair read its front and back cells in turn: its load jumped
+by a third every few steps, and a braked Scout or Surveyor on a slope bounced at 5 Hz and crept up to 124 mm a minute.
+`Mark()` and `Undo()` journal the presses of one step (in fixed buffers) so that a failed solver step is undone whole.
 Known simplification: cells are wider than a narrow wheel's slices, so a side slice can read the deeper overlap its
 centre slice pressed; the rut is then a little softer at the wheel's edges than it should be. It also feeds the visible
 tracks.
@@ -513,6 +519,8 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Locked LRV wheel sliding on `luna`, load doubled | drag over load within 5 % of a wheel slid at the double load, 0.3 m later |
 | Shear derivative | `G h + D` within 10 % of the force's change with the slip over one step, at rest, slow and fast |
 | Rolling over rut cells | force and `Kn` continuous: a tenth of a 0.5 mm step changes them by about a tenth as much |
+| Wheel at rest in ruts deep ahead and shallow behind (LRV and Scout on `luna`, Curiosity on `mars`) | unload shares leaning the other way by 1e-4, or a rut starting to count, change the force by less than 1 % of the load |
+| Rut journal: 3000 presses after `Mark` | `Undo` restores every cell, 0 bytes allocated |
 | Wheel with grousers against one without | more pull at the same slip on `luna` |
 | Second pass in the same rut | at least 25 % less resistance than the first |
 | Wheel spun on the spot | digs in, at most 0.3 R; free again after reversing |
