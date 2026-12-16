@@ -177,6 +177,8 @@ Also "Extending with data" of the [integration page](../complex/integration.md):
 - [ ] Save section with schema 1, round trip in all platform states, newer schema untouched. Each failure row of the integration page forced once. Scenario `complex-save`. Commit.
 
 ### Task 11: Golf carts (after the rovers thread's Task 8)
+
+Rover driving is there since 2026-12-16: `feat/pre-game-rovers` d23c14a (keys, HUD, parking, power, moving parts) and 1d520f4 (several rovers at once). The same branch is moving wheel and motor data from `rover-parts.json` into the part XML; write the carts' data in that form, so start once it is committed there.
 **Files:** `Carts/*`, `assets/PreGameCarts.xml`, `RoverParts/launch-complex.json`.
 - [ ] Rebase on `feat/pre-game-rovers`. Cart parts, spawn and return of carts, a drive from the plaza up the pad ramp and back to a bay. Without rovers: props and a hint. Scenario `complex-carts`. Commit.
 
