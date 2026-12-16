@@ -170,6 +170,8 @@ Site frame throughout. Moving pieces (`platform`, `dish-turret`, `dish-bowl`, `c
 - [ ] Right click menus and hints on every interactable, by pointer in the harness; dish turns by slider, stows, tracks; stays put under time compression jumps. Scenario `complex-dish`. Commit.
 
 ### Task 10: Saving, failure, switches
+
+Also "Extending with data" of the [integration page](../complex/integration.md): interactables act by `action` from the scene file, `ComplexScenes/*.json` of other mods is merged, no ids of things in code. Prove it with a test mod made of XML, one mesh and one scene file only (a new building with a floor, a lamp and a sign), and with a broken scene file.
 - [ ] Save section with schema 1, round trip in all platform states, newer schema untouched. Each failure row of the integration page forced once. Scenario `complex-save`. Commit.
 
 ### Task 11: Golf carts (after the rovers thread's Task 8)

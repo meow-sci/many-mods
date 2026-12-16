@@ -327,6 +327,21 @@ events when one arrives, is put on and lifts off. Missions need no more.
 Section `launchComplex` of `pre-game.json`, `"schema": 1`: platform distance and target, craft id, dish angles, options, carts away from their bays. Loading with a craft on the platform
 sets the platform first.
 
+# Extending with data
+
+A hard rule of the mod: our code brings **behaviour**, data brings **things**. Once the code is in place, a mod with nothing but XML, meshes and textures (and our JSON where the game's XML has no words for it) adds more of them, the way the game itself is extended.
+
+| Thing | Comes from | Our code may not |
+|---|---|---|
+| Golf carts and their parts | ordinary part XML with our rover data, like every rover part ([rovers](../rovers/index.md)); a parked cart is a saved vehicle named in data | know a cart by part id, count its wheels, or hold its sizes |
+| Which parts are built lying down | editor tag `Rovers` or `RoverParts/*.json` | list part ids |
+| Craft on the platform | any craft | ask for special parts |
+| Buildings, props, lamps, colliders, places, clickable things | static objects in asset XML plus a scene file; `scene.json` is ours, and `ComplexScenes/*.json` of every enabled mod is read after it in the same schema and adds to the site | name a piece in code |
+| What a clickable thing does | its `action` in the scene file (`open-editor`, `platform`, `dish`, `visit`, `sign`, ...) with its parameters and labels | branch on an interactable's id |
+| Moving fixtures | `moves` and `pivot` of pieces; ranges and speeds from `layout.json` | hold numbers of a model |
+
+The platform, the dish and the buildings are fixtures of the site, not parts: they have no mass, crew or staging, and the game has no part module for them. A broken or missing extension file is logged with its mod and file name and skipped; the site still loads.
+
 # Failure
 
 | What fails | What happens |
