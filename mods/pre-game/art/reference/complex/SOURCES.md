@@ -1,6 +1,6 @@
 # Reference photo sources
 
-102 photographs for the launch complex models, for looking at only: never bake them into textures or ship them.
+112 photographs for the launch complex models, for looking at only: never bake them into textures or ship them.
 
 - NASA and other US government photographs are in the public domain; NASA asks for credit and does not allow its logos to imply endorsement.
 - CC BY and CC BY-SA photographs need the credit below if they are ever shown outside this folder.
@@ -949,6 +949,100 @@
 - Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0)
 - Changes: Resized.
 - Take from it: Terrazzo with a dark divider strip between colour fields. Copy chip size and the strip for lobby floors.
+
+## Engine test site
+
+All US government works in the public domain (NASA, Historic American Engineering Record). HAER pictures were downloaded as Commons JPEG previews of the TIFF scans.
+
+### `engine-test/edwards-camera-stand-at-bunker.jpg`
+
+- Title: Motion picture camera stand at Building 8768, Observation Bunkers for Test Stand 1-A, Edwards AFB (HAER CA-236-D-7)
+- Source: https://commons.wikimedia.org/wiki/File:MOTION_PICTURE_CAMERA_STAND_AT_BUILDING_8768._-_Edwards_Air_Force_Base,_Air_Force_Rocket_Propulsion_Laboratory,_Observation_Bunkers_for_Test_Stand_1-A,_Test_Area_1-120,_north_HAER_CAL,15-BORON.V,4D-7.tif
+- Author: David G. De Vries, Historic American Engineering Record
+- Licence: Public domain (US government work)
+- Changes: Resized.
+- Take from it: A camera box with a hinged lid and a glass port on a splayed steel trestle of angle iron, about 1.2 m tall, painted pale and worn to rust at the feet. Copy for the camera posts; a blast box of plate around it in front of the stands.
+
+### `engine-test/edwards-horizontal-motor-bay.jpg`
+
+- Title: Small solid rocket motor testing bay of Test Stand E, Edwards AFB (HAER CA-163-I-7)
+- Source: https://commons.wikimedia.org/wiki/File:Credit_BG._View_looking_west_into_small_solid_rocket_motor_testing_bay_of_Test_Stand_%27E%27_(Building_4259-E-60)._Motors_are_mounted_on_steel_table_and_fired_horizontally_toward_HAER_CAL,15-BORON.V,1I-7.tif
+- Author: Historic American Engineering Record (US government)
+- Licence: Public domain (US government work)
+- Changes: Resized.
+- Take from it: An open small-engine cell: three concrete walls about 3.5 m high, a steel deck roof on an I-beam with a hoist, a thrust table of steel plate in the middle, valve panel and cable bundles on the back wall, conduit along the walls. The model for each bay of stand 3.
+
+### `engine-test/edwards-observation-bunker-earth-covered.jpg`
+
+- Title: Building 8767, Observation Bunkers for Test Stand 1-A, Edwards AFB (HAER CA-236-D-3)
+- Source: https://commons.wikimedia.org/wiki/File:BUILDING_8767,_NORTH_REAR_AND_WEST_SIDE,_TEST_STAND_1-A_AT_FAR_RIGHT._-_Edwards_Air_Force_Base,_Air_Force_Rocket_Propulsion_Laboratory,_Observation_Bunkers_for_Test_Stand_1-A,_HAER_CAL,15-BORON.V,4D-3.tif
+- Author: David G. De Vries, Historic American Engineering Record
+- Licence: Public domain (US government work)
+- Changes: Resized.
+- Take from it: A small cast concrete instrument hut: thick flat roof slab, rusted steel door, slit window with a deep reveal, conduit bent round the corners, rust streaks under a steel plate, a camera and a searchlight on the roof. Copy for the instrumentation huts and the bunker entrance.
+
+### `engine-test/edwards-test-cells-concrete-bays.jpg`
+
+- Title: Test Stand E, solid rocket motor test facility, eastern facade, Edwards AFB (HAER CA-163-I-5)
+- Source: https://commons.wikimedia.org/wiki/File:Credit_BG._View_looking_northwest_at_eastern_facade_of_Test_Stand_%27E%27_(Building_4259-E-60),_solid_rocket_motor_test_facility._Central_bay_(high_concrete_walls)_was_used_for_HAER_CAL,15-BORON.V,1I-5.tif
+- Author: Historic American Engineering Record (US government)
+- Licence: Public domain (US government work)
+- Changes: Resized.
+- Take from it: A row of test bays seen from outside: low white concrete cells with steel doors, high splitter walls standing proud of the roof, battered timber blast shields at the ends, a concrete apron in front, a tank on saddles. Copy the row and the splitter walls of stand 3.
+
+### `engine-test/edwards-test-stand-1a-superstructure.jpg`
+
+- Title: Test Stand 1-A, west side, test stand and superstructure, Edwards AFB (HAER CA-236-R-9)
+- Source: https://commons.wikimedia.org/wiki/File:WEST_SIDE,_TEST_STAND_AND_SUPERSTRUCTURE._TEST_STAND_1-B_IN_DISTANCE._Looking_east._-_Edwards_Air_Force_Base,_Air_Force_Rocket_Propulsion_Laboratory,_Test_Stand_1-A,_Test_Area_HAER_CAL,15-BORON.V,4R-9.tif
+- Author: David G. De Vries, Historic American Engineering Record
+- Licence: Public domain (US government work)
+- Changes: Resized.
+- Take from it: A massive tapering concrete block with a steel frame of three or four deck levels on top, a run tank in a braced cradle, a tall lightning mast, pipe runs along the deck edge, stairs down the side. Copy how the steel head frame sits on the concrete and the deck rails.
+
+### `engine-test/glenn-small-engine-test-cell.jpg`
+
+- Title: Test Stand at the Rocket Engine Test Facility (GRC-1973-C-00785)
+- Source: https://commons.wikimedia.org/wiki/File:Test_Stand_at_the_Rocket_Engine_Test_Facility_(GRC-1973-C-00785).jpg
+- Author: NASA Glenn Research Center
+- Licence: Public domain (US government work)
+- Changes: Resized.
+- Take from it: A small engine firing down on a tripod thrust frame of green tubes, bolted flanges, a ring of plate, instrument cables looped everywhere, gauges on a panel beside it. Copy the thrust frame and the cable clutter of the small engines.
+
+### `engine-test/marshall-redstone-test-stand-oblique.jpg`
+
+- Title: Oblique view of the Redstone Rocket Test Stand looking northeast, Marshall Space Flight Center (HAER AL-129-A-4)
+- Source: https://commons.wikimedia.org/wiki/File:OBLIQUE_VIEW_OF_THE_REDSTONE_ROCKET_TEST_STAND_LOOKING_NORTHEAST._-_Marshall_Space_Flight_Center,_Redstone_Rocket_(Missile)_Test_Stand,_Dodd_Road,_Huntsville,_Madison_County,_AL_HAER_ALA,45-HUVI.V,7A-4.tif
+- Author: Jet Lowe, Historic American Engineering Record
+- Licence: Public domain (US government work)
+- Changes: Resized.
+- Take from it: A braced steel test tower with switchback stairs of open treads, decks with pipe rails and toe boards, a corrugated hut on top. Copy the stair and deck details of the head frame.
+
+### `engine-test/marshall-s-ic-concrete-test-tower.jpg`
+
+- Title: S-IC Stage Static Test Stand
+- Source: https://commons.wikimedia.org/wiki/File:S-IC_Stage_Static_Test_Stand.jpg
+- Author: NASA
+- Licence: Public domain (US government work)
+- Changes: Resized.
+- Take from it: The board-marked concrete tower legs, battered, with a steel frame and two derrick cranes on top, water pipes running down the legs, a firing to one side over a flat apron. Copy the leg proportions (taper, pour lines) and the pipes down the legs.
+
+### `engine-test/stennis-a1-a2-b-stands-aerial-2004.jpg`
+
+- Title: Aerial View SSC A-1, A-2 and B test stands 2004
+- Source: https://commons.wikimedia.org/wiki/File:Aerial_View_SSC_A-1,_A-2_and_B_test_stands_2004.jpg
+- Author: NASA
+- Licence: Public domain (US government work)
+- Changes: Resized.
+- Take from it: The site plan of a test complex: each concrete stand on a large flat apron, a spillway into a canal or pond in front, a spherical tank, a low white control building, roads and wide mown grass between. Copy the spacing and the empty ground between stands.
+
+### `engine-test/stennis-flame-deflector-water-flush.jpg`
+
+- Title: NASA Stennis Conducts Water Flush at Fred Haise Test Stand (SSC-20241022-s01029)
+- Source: https://commons.wikimedia.org/wiki/File:NASA_Stennis_Conducts_Water_Flush_at_Fred_Haise_Test_Stand_(SSC-20241022-s01029).jpg
+- Author: NASA Stennis Space Center / Danny Nowlin
+- Licence: Public domain (US government work)
+- Changes: Resized.
+- Take from it: A vertical stand close up: two battered board-marked concrete legs, a deep lintel, the curved steel flame deflector painted yellow with numbered sections, big water pipes down the legs, louvres under the lintel, steel frame above. The main picture for stand 1.
 
 ## Look at online
 
