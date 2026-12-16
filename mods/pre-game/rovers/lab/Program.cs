@@ -13,10 +13,12 @@ if (args.Length >= 3 && args[0] == "wheel") return WheelCommand(args);
 if (args.Length >= 2 && args[0] == "drive") return DriveCommandLine(args);
 if (args.Length >= 1 && args[0] == "bench") return BenchCommand(args);
 if (args.Length >= 3 && args[0] == "sweep") return SweepCommand(args);
+if (args.Length >= 1 && args[0] == "slip") return SlipCommand(args);
 Console.Error.WriteLine("usage: rovers-lab wheel <wheel> <soil> [--load N] [--out dir]");
 Console.Error.WriteLine("       rovers-lab drive <course|all> [--rover name] [--out dir]");
 Console.Error.WriteLine("       rovers-lab bench [--filter name]");
 Console.Error.WriteLine("       rovers-lab sweep <course> --param section.part.key=a..b:n [--rover name]");
+Console.Error.WriteLine("       rovers-lab slip [--rover name] [--fast]   (pulling away from rest with W's ramp)");
 Console.Error.WriteLine("  wheels: " + string.Join(", ", LabWheels.All.Select(w => w.Id)) + "; soils: luna, mars, earth");
 Console.Error.WriteLine("  rovers: " + string.Join(", ", ReadyMade.All.Select(d => d.Name)));
 return 2;
@@ -176,5 +178,22 @@ static int WheelCommand(string[] args)
     File.WriteAllText(path, Svg.LineChart($"{wheel.Id} on {soil.Id}, {load:F0} N, towed {resistance / load:F3}", "slip",
         [.. slips], [("pull / load", [.. pull]), ("torque / (load R)", [.. torque]), ("sinkage / (0.1 R)", [.. sinkage])], -0.6, 1.2));
     Console.Error.WriteLine($"wrote {path}");
+    return 0;
+}
+
+// Pulling away from rest on level ground with the set speed ramped as W (or Shift+W) ramps it, up to 80 % of the top
+// speed: per rover and soil, with the aids on and off, the time over 50 % slip after the first 0.2 s and the speed
+// after 8 s.
+static int SlipCommand(string[] args)
+{
+    bool fast = args.Contains("--fast");
+    foreach (var design in Rovers(Option(args, "--rover")))
+    foreach (string body in new[] { "luna", "mars", "earth" })
+    foreach (var aids in new[] { DriveAids.All, DriveAids.None })
+    {
+        var run = CourseRunner.PullAway(design, body, aids, fast);
+        Console.WriteLine($"{design.Name,-13} {body,-6} {(aids == DriveAids.All ? "limit" : "off"),-6} moving at {run.Moving,5:F2} s  " +
+            $"over 50 % slip {run.Over50,4:F2} s  worst {run.Worst,5:P0}  1 s: {run.At1,4:F2}  8 s: {run.At8,5:F2} of {run.Set:F2} m/s");
+    }
     return 0;
 }

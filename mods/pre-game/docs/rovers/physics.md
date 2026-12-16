@@ -429,7 +429,13 @@ a corner that can steer steers with or without a motor (`Steering.Steers`, used 
   curvature (Ackermann and skid steer alike; crab 1; turning on the spot ignores it). The curvature is the steered one,
   or the rover's measured yaw rate over speed when that is wider (on soil it slides wide, and wheels set to the steered
   path would brake on the inside). `v` is the set speed plus twice the rover's own speed error (at most half the set
-  speed and 0.2 m/s more), so the slip a load takes is made up without any sum kept. Motor torque follows a speed law,
+  speed and 0.2 m/s more), so the slip a load takes is made up without any sum kept. With the traction limit on, each
+  wheel's target is bounded by its ground (`DriverAids.TreadLimit`): the tread at most the rover's speed at its place in
+  the turn over `1 - s`, `s` from 0.42 at rest to 0.48 at 3 m/s (on every soil the pull still grows up to 50 % slip; at a
+  walking pace the slip ripples by about 0.06, so the margin is wider there), and at least 0.09 m/s faster (0.3 of the
+  slip floor), so a wheel starts from rest, climbs and digs itself free. (Before, the target ran ahead with the ramp and
+  the share below only fell once the slip was there: W from rest on `luna` spun the Plank over 50 % for 1.75 s and the
+  Dune Runner for 2.3 s.) With the limit off (Shift, full power) the wheels may spin. Motor torque follows a speed law,
   `T = K (s_target - s)` with `K` = stall torque over 2 % of the no-load speed, solved implicitly as a damper toward the
   target spin; past the motor's torque, power (both ways), power share and traction-limit share that way, the limit's
   torque. While the rover is short of its set speed no wheel holds back. Downhill the motors hold it, regenerating as
@@ -443,7 +449,8 @@ moved toward them at each wheel's rate, and per wheel a throttle in its own spin
 aims every steered wheel through the middle of the wheels and drives each along the circle; a rig where nothing steers
 drives left against right. Crab turns every steered wheel by the same angle (the smallest limit). The motor's torque and
 power are `MotorModel`. Traction limit: a share of the drive torque per wheel that falls at 6 per second per unit of slip
-over 0.3 and comes back at 2 per second below it; slip there is measured against at least 0.3 m/s, so a wheel starting from
+over 0.3 (with a set speed over 0.5, as the spin target holds the slip and the share only catches a wheel the target
+cannot hold, over a rock) and comes back at 2 per second below it; slip there is measured against at least 0.3 m/s, so a wheel starting from
 rest does not read as all slip. Downhill hold: full brake once there is no throttle, brake or turn and the rover moves
 slower than 0.3 m/s, kept until the driver asks for something: throttle, brake, steer, crab or spin (a rover that lurches
 while it settles stays parked). The tipping reach of the steering limit is the distance, across the rover through the
@@ -648,6 +655,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Sliding sideways into a kerb 0.2 m high (Dune Runner on `earth`, Moon Buggy and Hauler on `luna`) | at 0.6 of the rigid tipping speed `v^2 = 2 g (r - a) I / (m a^2)` it stays under 45 degrees, at 1.6 of it it rolls past 75 (measured: tips from about 0.9 to 1.0 of it) |
 | Turn on the spot (Surveyor, Scout, Plank) | a whole turn, centre wandering under 0.3 m |
 | Moon Buggy, full throttle from rest on `luna` | mean slip from 2 to 8 s under 0.4 with the traction limit, over 0.5 without |
+| Every ready-made rover pulling away from rest with W's ramp, on `luna`, `mars` and `earth`, traction limit on | at most 0.3 s over 50 % slip after the first 0.2 s (measured at most 0.23 s, Plank on `earth`; was 2.3 s), and after 8 s as fast as before the bound (measured on `luna`: Hauler 5.29 against 4.90, 6.27 with the limit off; Moon Buggy 5.10 against 4.57; Dune Runner 4.06 against 4.01 and 13.38 against 13.36 on `mars`; Tank Crawler 4.95 against 4.57). The rest of the limit-off speed comes from slip past 50 %, where `luna`'s pull still grows |
 | Moon Buggy, full steer at 4, 8 and 16.6 m/s with the steering limit | path curvature over the last 3 s within 10 % of what the limit allows, sideways acceleration at most 0.77 of tipping (measured radius 19, 80 and 1970 m against 11, 45 and 193 allowed); keeps 70 % of its speed, turns at least 40, 15 and 3 degrees in 6 s; without the limit the same steer spins it (radius 1 to 3 m). Tilt only reported: grip gives out first, about 2 degrees even spinning |
 | Braking from 5 m/s (Moon Buggy on `luna`, Dune Runner on `earth`, Hauler on `luna`) | deceleration over g between 0.9 `tan(phi)` and `tan(phi)` plus the cohesion's share `c b r / W` plus 0.1 (0.78, 0.90, 0.78 measured), straight within 5 degrees |
 | Hauler on `luna`, Surveyor on `mars`, 15 degree slope | brakes on, and downhill hold with no input: creeps under 5 mm in 20 s |

@@ -23,6 +23,28 @@ public static class DriverAids
     /// <summary>Speed under which slip is measured against this speed, m/s.</summary>
     public const float SlipFloor = 0.3f;
 
+    /// <summary>
+    /// With a set speed, the slip the traction limit lets a wheel's speed run ahead of its ground: this at rest, rising to
+    /// <see cref="PullSlipFast"/> at <see cref="PullSlipSpeed"/>. On every soil the pull still grows up to 50 % slip; the
+    /// slip ripples by about 0.06 at a walking pace, so the margin to 50 % is wider there.
+    /// </summary>
+    public const float PullSlip = 0.42f, PullSlipFast = 0.48f, PullSlipSpeed = 3f;
+
+    /// <summary>With a set speed the torque share only falls past this slip, where the spin target no longer holds it (a wheel over a rock).</summary>
+    public const float SetSpeedSlip = 0.5f;
+
+    /// <summary>
+    /// With a set speed and the traction limit, the fastest tread speed (m/s, positive) for a wheel whose ground moves at
+    /// <paramref name="ground"/> m/s the way it is driven: its pull slip above the ground, or from rest
+    /// <see cref="TargetSlip"/> of the slip floor, so it can start, climb and dig itself free.
+    /// </summary>
+    public static float TreadLimit(float ground)
+    {
+        ground = MathF.Max(ground, 0);
+        float slip = PullSlip + (PullSlipFast - PullSlip) * MathF.Min(1, ground / PullSlipSpeed);
+        return MathF.Max(ground / (1 - slip), ground + TargetSlip * SlipFloor);
+    }
+
     private const float TractionDrop = 6f;     // per second, per unit of slip over the target
     private const float TractionRecover = 2f;  // per second, while the slip is under the target
     private const float TractionFloor = 0.05f;
@@ -45,10 +67,10 @@ public static class DriverAids
     /// The traction limit's share of the drive torque for one wheel, moved one step: it falls quickly while the wheel
     /// slips more than <see cref="TargetSlip"/> and comes back slowly below it. A wheel in the air may spin freely.
     /// </summary>
-    public static float Traction(float share, float slip, bool touching, float dt)
+    public static float Traction(float share, float slip, bool touching, float dt, float target = TargetSlip)
     {
         if (!touching) return MathF.Min(1, share + 4 * TractionRecover * dt);
-        float over = MathF.Abs(slip) - TargetSlip;
+        float over = MathF.Abs(slip) - target;
         share = over > 0 ? share - TractionDrop * over * dt : share + TractionRecover * dt;
         return Math.Clamp(share, TractionFloor, 1);
     }

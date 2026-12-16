@@ -210,6 +210,38 @@ public sealed class DriveResult
 /// <summary>Runs ready-made rovers over courses.</summary>
 public static class CourseRunner
 {
+    /// <summary>
+    /// Pulling away from rest on level ground of <paramref name="body"/>, the set speed ramped as W (Shift+W with
+    /// <paramref name="fast"/>) ramps it up to 80 % of the top speed, for 8 s: when it moved, seconds over 50 % slip
+    /// after the first 0.2 s, the worst slip then, and the speed after 1 s and 8 s.
+    /// </summary>
+    public static (float Moving, float Over50, float Worst, float At1, float At8, float Set) PullAway(Design design, string body, DriveAids aids, bool fast)
+    {
+        var (soil, gravity) = CourseRunner.BodyOf(body);
+        var warnings = new List<string>();
+        var rig = RigBuilder.Build(LabParts.Catalogue, design.Parts, design.Mass, design.Inertia, design.CentreOfMass, gravity, warnings);
+        var host = new LabHost(new RoverSolver(rig, soil), (e, n) => 0, [], gravity);
+        host.Place(0, 0, 0);
+        for (int i = 0; i < 240; i++) host.Step(new DriveCommand(0, 1, 0, 0, 0, 0, 0, 1, DriveAids.All));
+        float top = SetSpeed.Top(rig), goal = 0.8f * top, set = 0, pause = 0, t = 0, worst = 0, over = 0, moving = -1, at1 = 0;
+        while (t < 8 - 1e-4f)
+        {
+            set = MathF.Min(goal, SetSpeed.Step(set, true, false, fast, top, host.Dt, ref pause));
+            host.Step(new DriveCommand(0, 0, 0, 0, 0, 0, 0, 1, aids, set));
+            t += host.Dt;
+            float s = 0;
+            foreach (var w in host.Report.Wheels) s = MathF.Max(s, MathF.Abs(w.Slip));
+            if (t > 0.2f)
+            {
+                worst = MathF.Max(worst, s);
+                if (s > 0.5f) over += host.Dt;
+            }
+            if (moving < 0 && host.Speed > 0.05f) moving = t;
+            if (MathF.Abs(t - 1) < host.Dt / 2) at1 = host.Speed;
+        }
+        return (moving, over, worst, at1, host.Speed, set);
+    }
+
     /// <summary>Tilt past which a rover has rolled over, rad.</summary>
     public const float RolledTilt = 1.3f;   // 75 degrees
     public const float StallSeconds = 5, StallDistance = 0.25f;   // stuck: under 0.25 m forward in 5 s

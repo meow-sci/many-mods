@@ -14,7 +14,7 @@ public sealed class DriveControl
 
     /// <summary>
     /// Per wheel, this step: throttle in [-1, 1] in the wheel's own spin sense (with a set speed, the share of the
-    /// motor's torque the traction limit allows, in [0, 1]), brake share in [0, 1].
+    /// motor's torque the traction limit allows, in [0, 1]: it bounds the spin target and only past 50 % slip the torque), brake share in [0, 1].
     /// </summary>
     public readonly float[] Throttle, Brake;
 
@@ -123,7 +123,7 @@ public sealed class DriveControl
         Geometry.Targets(mode, Curvature, crab, way, _targets, _drive);
 
         // Set speed (not while turning on the spot): each wheel the speed its place in the turn needs.
-        bool setSpeed = command.HasTargetSpeed && mode != SteerMode.Spin;
+        bool setSpeed = _setSpeed = command.HasTargetSpeed && mode != SteerMode.Spin;
         float pathCurvature = mode == SteerMode.Ackermann ? Curvature : 0;
         if (setSpeed && mode == SteerMode.Skid)
         {
@@ -185,7 +185,15 @@ public sealed class DriveControl
             if (setSpeed)
             {
                 float top = w.Motor is null ? 0 : w.Motor.NoLoadSpeed * (1 - MotorModel.NoLoadFall);
-                float wheelSpeed = setTarget * Geometry.PathRatio(i, pathCurvature) / w.Wheel.Radius;
+                float ratio = Geometry.PathRatio(i, pathCurvature);
+                float wheelSpeed = setTarget * ratio / w.Wheel.Radius;
+                // The traction limit keeps the tread within the best-pulling slip of the ground under it, so a set speed
+                // that runs ahead of what the soil gives does not spin the wheels.
+                if (traction)
+                {
+                    float tread = DriverAids.TreadLimit(speed * MathF.Sign(setTarget) * ratio) / w.Wheel.Radius;
+                    wheelSpeed = Math.Clamp(wheelSpeed, -tread, tread);
+                }
                 SpinTarget[i] = w.Motor is null ? float.NaN : Math.Clamp(wheelSpeed, -top, top) * _rig.ForwardSpin[i];
                 Throttle[i] = w.Motor is null ? 0 : traction ? _traction[i] : 1;
                 Brake[i] = w.Motor is null ? 0 : brake;
@@ -202,5 +210,8 @@ public sealed class DriveControl
     /// What wheel <paramref name="i"/> did in the last step, for the traction limit: whether it touched anything and its
     /// slip there.
     /// </summary>
-    public void Observe(int i, bool touching, float slip, float dt) => _traction[i] = DriverAids.Traction(_traction[i], slip, touching, dt);
+    public void Observe(int i, bool touching, float slip, float dt) =>
+        _traction[i] = DriverAids.Traction(_traction[i], slip, touching, dt, _setSpeed ? DriverAids.SetSpeedSlip : DriverAids.TargetSlip);
+
+    private bool _setSpeed;
 }
