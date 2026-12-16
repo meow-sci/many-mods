@@ -391,6 +391,8 @@ internal static partial class AgentCommands
         /// <summary>True when the script is done.</summary>
         private int _rockSteps;
         private double _airFrom = double.NaN, _airLongest, _airStartSpeed, _airTakeOff;
+        // Parking: the last time the rover moved at 0.02 m/s or more, and the first time after it that the game had it on rails.
+        private double _movedAt = double.NaN, _railsAt = double.NaN;
 
         public bool Step()
         {
@@ -436,6 +438,9 @@ internal static partial class AgentCommands
                         break;
                     }
             }
+            bool onRails = vehicle.Situation.IsOnRails();
+            if (!onRails && snap != null && snap.Velocity.Length() >= 0.02f) { _movedAt = now; _railsAt = double.NaN; }
+            else if (onRails && double.IsNaN(_railsAt) && !double.IsNaN(_movedAt)) _railsAt = now;
             _maxGroundMicros = Math.Max(_maxGroundMicros, rover.GroundMicros);
             _mostSamples = Math.Max(_mostSamples, rover.LastStepSamples);
             double tilt = Tilt(body, here);
@@ -508,6 +513,7 @@ internal static partial class AgentCommands
                 ["maxWheelsTouching"] = _maxTouching,
                 ["wheelOnRockSteps"] = _rockSteps,
                 ["takeOffSpeed"] = Math.Round(_airTakeOff, 2),
+                ["standToRails"] = double.IsNaN(_railsAt) ? null : Math.Round(_railsAt - _movedAt, 3),
                 ["longestAirSeconds"] = Math.Round(double.IsNaN(_airFrom) ? _airLongest : Math.Max(_airLongest, Universe.GetElapsedSeconds() - _airFrom), 3),
                 ["stepMicrosMean"] = _steps > 0 ? Math.Round(_stepMicrosSum / _steps, 2) : null,
                 ["stepMicrosMax"] = Math.Round(_maxStepMicros, 1),

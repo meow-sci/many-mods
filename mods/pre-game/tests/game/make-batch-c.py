@@ -446,6 +446,69 @@ def warp():
           "ratio is read from the log); nobody holds the clock.", s)
 
 
+RAILS_S = 1.5        # parked on rails within 1.5 s of standing still (the 1 s rule plus the rest test's own second of margin: 0.5 s)
+
+
+def parking():
+    """Coordinator's check of the parking fix (cherry-picked d310668): time from standing still to rails on the Moon, Mars and
+    Earth, flat and on a slope; a parked rover on Earth at the highest time compression; a push and the keys wake it."""
+    s = clean() + [log(f"parking: standing still to rails, limit {RAILS_S} s")]
+    for body, lat, lon in (("Luna", 0.0, 26.15), ("Mars", 18, 77), ("Earth", 20, -100)):
+        for where in ("flat", "slope"):
+            v = f"Park_{body}_{where}"
+            if where == "flat":
+                s += spawn_rover("Hauler", v, body, lat, lon, settle=1)
+            else:
+                # 10 m below a crest the ground rises at least 2 m over 20 m (6 deg or more); the rover faces up the slope.
+                r = v + "R"
+                s += [call("rover.findRidge", {"body": body, "latitude": lat, "longitude": lon, "radius": 2000, "step": 50,
+                                               "runUp": 10, "minRise": 2, "minDrop": -100}, save=r, timeout=60000)]
+                s += spawn_rover("Hauler", v, body, "${" + r + ".latitude}", "${" + r + ".longitude}", "${" + r + ".heading}", settle=1)
+            s += [call("rover.course", {"id": v, "legs": [{"throttle": 1, "seconds": 2}, {"brake": 1, "seconds": 8}], "sample": 0.25},
+                       timeout=120000),
+                  call("rover.trace", save=v + "T"), state(v, v + "S"),
+                  log(f"{body} {where}: standing to rails ${{{v}T.standToRails}} s, on rails ${{{v}S.rovers.0.drive.onRails}}, "
+                      f"tilt ${{{v}T.maxTilt}}, faults ${{{v}S.rovers.0.faults}}"
+                      + ("" if where == "flat" else f", slope rise ${{{v}R.rise}} m over 20 m")),
+                  expect(v + "T.standToRails", max=RAILS_S), expect(v + "S.rovers.0.drive.onRails", equals=True)]
+            if not (body == "Earth" and where == "flat"):
+                s += [call("vehicle.destroy", {"id": v})]
+    # Earth, the flat rover parked and controlled: the highest time compression, against a craft that is no rover at the same place.
+    v = "Park_Earth_flat"
+    s += [call("time.set", {"speed": 100000}), call("pregame.state"), wait(seconds=5), call("pregame.state", save="ew"),
+          state(v, "ewr"), call("time.set", {"speed": 1}),
+          log("Earth, parked rover controlled at 100000x: measured ${ew.clock.measuredPace}x, held ${ew.clock.held}, rover on rails ${ewr.rovers.0.drive.onRails}"),
+          expect("ew.clock.held", equals=None), expect("ewr.rovers.0.drive.onRails", equals=True),
+          call("rover.spotNear", {"id": v, "east": 30}, save="far"),
+          call("vehicle.spawn", {"save": "pg-show-BatteryM", "id": "ParkPlain", "replace": True, "clearSite": True}), wait(frames=10),
+          call("vehicle.land", {"id": "ParkPlain", "body": "Earth", "latitude": "${far.latitude}", "longitude": "${far.longitude}"}),
+          wait(seconds=3), call("vehicle.control", {"id": "ParkPlain"}),
+          call("time.set", {"speed": 100000}), call("pregame.state"), wait(seconds=5), call("pregame.state", save="ep"),
+          call("time.set", {"speed": 1}), call("vehicle.control", {"id": v}),
+          log("Earth, plain craft at 100000x: measured ${ep.clock.measuredPace}x (with the rover ${ew.clock.measuredPace}x)"),
+          expect("ew.clock.measuredPace", min="${ep.clock.measuredPace}", optional=True),
+          call("vehicle.destroy", {"id": "ParkPlain"}), wait(seconds=2)]
+    # A push wakes it: a second Hauler drives into it from 8 m east.
+    s += [state(v, "pw0"), call("rover.mark", {"id": v, "name": "parked"}), call("rover.spotNear", {"id": v, "east": 8}, save="pz"),
+          call("vehicle.protect", {"enabled": False})]
+    s += spawn_rover("Hauler", "Pusher", "Earth", "${pz.latitude}", "${pz.longitude}", 270, control=False, settle=0)
+    s += [call("rover.drive", {"id": "Pusher", "throttle": 0.5, "seconds": 6}, timeout=60000), wait(seconds=7),
+          call("rover.mark", {"id": v, "compare": "parked"}, save="pushed"), state(v, "pw1"),
+          log("pushed: moved ${pushed.distance} m, steps ${pw0.rovers.0.steps} -> ${pw1.rovers.0.steps}, faults ${pw1.rovers.0.faults}"),
+          expect("pushed.distance", min=0.05), expect("pw1.rovers.0.faults", equals=0),
+          call("vehicle.destroy", {"id": "Pusher"}), call("vehicle.protect", {"enabled": True}),
+          call("rover.course", {"id": v, "legs": [{"brake": 1, "seconds": 6}], "sample": 0.25}, timeout=60000),
+          state(v, "kw0"), log("parked again: on rails ${kw0.rovers.0.drive.onRails}"),
+          key(v, "Forward", "press", 1), wait(frames=3), state(v, "kw1"), key(v, "Forward", "release", 1),
+          log("keys: on rails ${kw0.rovers.0.drive.onRails} -> ${kw1.rovers.0.drive.onRails} three frames after W"),
+          expect("kw1.rovers.0.drive.onRails", equals=False),
+          call("vehicle.destroy", {"id": v})]
+    s += finish()
+    write("parking", f"The parking fix: a Hauler stands still and goes on rails within {RAILS_S} s on the Moon, Mars and Earth, on flat "
+          "ground and on a slope; parked on Earth it leaves 100000x alone; a second rover pushing it wakes it; W wakes it at once. "
+          "A moving ground is not covered.", s)
+
+
 if __name__ == "__main__":
     functions()
     carried()
@@ -457,3 +520,4 @@ if __name__ == "__main__":
     planets()
     perf()
     warp()
+    parking()
