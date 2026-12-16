@@ -4,7 +4,7 @@ title: Contracts of pre-game
 description: The interfaces systems offer each other, the part XML that asset-only mods build on, and the rules for both.
 tags: [contracts, architecture, pre-game]
 generated: { by: claude-code, at: 2026-12-15T23:00:00Z }
-status: draft
+status: stable
 ---
 
 # Rules

@@ -29,8 +29,8 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | S5 | Wide, shallow, curved stairs of a few steps along the domes | asked | built | design "Levels" |
 | S6 | Paths between all areas for walking and golf carts, with parking bays made for the carts | asked | built | design "Carts and paths" |
 | S7 | Good models at a low cost: triangle budgets, shared meshes for small things, curves by normal maps | asked | built | art budgets, `check.py` |
-| S8 | Realistic textures at the level of the Parkes telescope, made from reference photographs (never from their pixels) | asked | on hold (detail pass) | art |
-| S9 | Light wear and grime everywhere, never clinically clean, never overdone | asked | in work | art "Wear" |
+| S8 | Realistic textures at the level of the Parkes telescope, made from reference photographs (never from their pixels) | asked | built, art pass of 2026-12-16; open points in the [known issues](../complex/known-issues.md) | art; shot list `complex-art` |
+| S9 | Light wear and grime everywhere, never clinically clean, never overdone | asked | built, art pass of 2026-12-16; open points in the [known issues](../complex/known-issues.md) | art "Wear" |
 | S10 | The stock launch sites stay exactly as they are | ours | works | LC-39A picture difference |
 
 # Rooms
@@ -86,7 +86,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | N1 | Light poles softly light the roads, paths, steps, entrances and buildings, placed as in the real world | asked | works | shot list `complex-night` |
 | N2 | Lights on the launch tower light the pad | asked | works | same |
 | N3 | No lamp costs CPU or GPU time by day when it is not needed: outdoor lamps off, indoor lamps only where the camera is | asked | works: 0 lamps outdoors at noon, no measurable cost | `complex-night`; `complex-site` at noon not run yet |
-| N4 | Rooms are lit and screens glow at night | ours | built; some rooms harsh, some dark | `complex-night` |
+| N4 | Rooms are lit and screens glow at night | ours | built; some rooms harsh, some dark ([known issues](../complex/known-issues.md)) | `complex-night` |
 | N5 | The inside of the VAB is lit at night: floor lights shine up its walls, fading toward the top, so the rocket does not stand in a black hole | asked | works: 17 floor floods, 8 frame lamps at 62 m, 4 fills (art.md "Night lighting") | shot list `complex-vab-night` |
 
 # Rules for all of it

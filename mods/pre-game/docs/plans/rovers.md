@@ -4,10 +4,13 @@ title: Rovers implementation plan
 description: Tasks, interfaces, tests and acceptance for the first version of pre-game and its rovers.
 tags: [plan, rovers, pre-game]
 generated: { by: claude-code, at: 2026-12-15T23:30:00Z }
-status: draft
+status: historical
 ---
 
 # Rovers Implementation Plan
+
+> **History.** The first version was finished on 2026-12-16. Most boxes were never ticked, so an open box says nothing: what is done is in the
+> [feature set](../features/rovers.md). File and scenario names are the planned ones. What is left (Task 12, Task 25, listing pictures, faults) is in the [known issues](../rovers/known-issues.md).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development. Steps use checkbox (`- [ ]`) syntax.
 

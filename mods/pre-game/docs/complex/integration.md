@@ -4,7 +4,7 @@ title: The launch complex in the game
 description: How the complex connects to KSA - site frame, drawing, glass and glow, shadows, lights, collision, the moving platform, launch, editor, menus, carts, saving and failure handling.
 tags: [launch-complex, integration, harmony, ksa]
 generated: { by: claude-code, at: 2026-12-15T23:55:00Z }
-status: draft
+status: stable
 ---
 
 Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
@@ -437,7 +437,8 @@ section of a newer schema is neither read nor overwritten (a log line). Hooks as
 `Universe.CreateSystem(string)` and `Universe.DeserializeSave` (a new world: platform in the VAB, dish stowed) and
 `UncompressedSave.ApplyLoaded` (reads). Loading puts the platform at its distance first (`PlatformCarrier.Place`), where the saved craft
 stands on it, and rolls on if it was rolling. A save without the section loads as a new game. `complex.saved` shows what the last save
-or load did. Not yet: carts away from their bays (Task 11).
+or load did. Carts are craft, so the game itself saves them where they stand
+(`complex-carts`, `complex-save`).
 
 # Extending with data
 
@@ -445,7 +446,7 @@ A hard rule of the mod: our code brings **behaviour**, data brings **things**. O
 
 | Thing | Comes from | Our code may not |
 |---|---|---|
-| Golf carts and their parts | ordinary part XML with our rover data, like every rover part ([rovers](../rovers/index.md)); a parked cart is a saved vehicle named in data | know a cart by part id, count its wheels, or hold its sizes |
+| Golf carts and their parts | ordinary part XML with our rover data, like every rover part ([rovers](../index.md)); a parked cart is a saved vehicle named in data | know a cart by part id, count its wheels, or hold its sizes |
 | Which parts are built lying down | editor tag `Rovers` or `RoverParts/*.json` | list part ids |
 | Craft on the platform | any craft | ask for special parts |
 | Buildings, props, lamps, colliders, places, clickable things | static objects in asset XML plus a scene file; `scene.json` is ours, and `ComplexScenes/*.json` of every enabled mod is read after it in the same schema and adds to the site | name a piece in code |

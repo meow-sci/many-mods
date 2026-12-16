@@ -4,7 +4,7 @@ title: Launch complex system and its exit
 description: What KSA lacks in launch sites, the signs that it has gained it, and how to hand over and delete ours.
 tags: [launch-complex, exit, pre-game]
 generated: { by: claude-code, at: 2026-12-15T23:55:00Z }
-status: draft
+status: stable
 ---
 
 # What the game lacks (build 2026.12.7.6067)

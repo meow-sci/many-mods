@@ -1,8 +1,8 @@
 # pre-game
 
 What Kitten Space Agency still lacks to be played through as a game: missions, goals and unlocks, and until the game has
-them, the things those need. The first of them is **rovers**: wheels, soil, suspension and motors to drive on other
-worlds. Mod id `pre-game`; releases are tagged `pre-game-1.N.0`. Requires StarMap 0.5 or later.
+them, the things those need. Two exist: **rovers** (wheels, soil, suspension and motors to drive on other worlds) and the
+**launch complex** (a space center on Earth to walk and drive through). Mod id `pre-game`; releases are tagged `pre-game-1.N.0`. Requires StarMap 0.5 or later.
 
 The rover parts are in the editor's Rovers category (wheels, hub motors, suspensions, rover cores, batteries, bodies and
 a camera mast) and go on any body, a fuel tank, a panel or a strut as well as our own.
@@ -27,7 +27,15 @@ a camera mast) and go on any body, a fuel tank, a panel or a strut as well as ou
 
 Other mods can add wheels and motors in part XML alone: see [docs/rovers/making-parts.md](docs/rovers/making-parts.md).
 
-Not finished yet: dust and tracks, ground flattening under heavy rovers, and the final art of the parts.
+Not finished yet: dust, wheel tracks and the final art of the parts. Faults we know: [docs/known-issues.md](docs/known-issues.md).
+
+## Launch complex
+
+- The Meow Space Center stands near Cape Canaveral: Mission Control, Astronaut Hall, Science Center, VAB, launch pad LC-1, a ground
+  station, rover proving grounds and an engine test site. Kittens walk through it, golf carts wait in their bays; lamps light it at night.
+- The vehicle editor can stand inside the VAB. A craft launched there stands on a rolling platform that carries it to the pad, at any time
+  compression.
+- **Mods > Launch Complex** opens its window: visit its places, roll the platform, turn the dish, or switch the whole complex off.
 
 ## Time compression
 

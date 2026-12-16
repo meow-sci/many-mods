@@ -4,7 +4,7 @@ title: Real-world rovers, wheels, suspension, motors and soils
 description: Sourced dimensions, masses, geometry, finishes, motor data and soil parameters for modelling and simulating realistic rover parts.
 tags: [research, rover, wheel, suspension, motor, terramechanics, reference, pre-game]
 generated: { by: claude-code, at: 2026-12-15T23:30:00Z }
-status: draft
+status: stable
 ---
 
 # How to read this page

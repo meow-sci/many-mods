@@ -4,7 +4,7 @@ title: Testing pre-game in the game
 description: The harness layer, the pregame.* bridge commands, the test craft, and what each scenario and shot list proves.
 tags: [testing, harness, pre-game]
 generated: { by: claude-code, at: 2026-12-15T23:45:00Z }
-status: draft
+status: stable
 ---
 
 How the harness works: [docs/test-harness.md](../../../docs/test-harness.md). This mod's layer is
@@ -43,8 +43,7 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 | `complex.dish` | `azimuth`, `zenith` (degrees, as the sliders), `stow`, `track`; returns `azimuth`, `zenith`, `moving`, `tracking` |
 | `complex.physics` | Collision: installed, colliders, missing objects, simulations and statics now, counts (`syncs`, `added`, `removed`, `failures`, kitten-on-vehicle contacts); `collide`, `kittensOnVehicles` switch those; `measure` times the contact passes per frame from now on; `debug` lists each simulation's bodies and statics |
 | `complex.window` | Opens or closes the launch complex window (`open`) |
-
-`complex.*` live in the system's own assembly, which loads after the bridge's first scan: call `bridge.rescan` once after launch.
+| `complex.walk.joints` | `hops` [[[x, y, z], ...], ...] starts the joint walk inside the game (kittens made and moved at the simulation's safe point); without: `running`, `done`, `hopsDone`, `hops`, `seconds`, `worstDip`, `failed`, `failures` [[hop, x, y, z, what], ...]; `stop` ends it |
 | `rover.state` | (`id`: only that vehicle's rover) The rovers system (with `drive`: power switch, set speed, keys, parking, clock pace, motor watts and charge, posing counts, HUD size and place): ready, faults, the physics hook's calls and time (`hook.meanMicros` per call, `reset` zeroes it), and per rover its parts (`parts: true` lists them as written down for the rig, with wheel hubs), near ground or not, microseconds per step for ground and for obstacles, obstacle counts by shape kind |
 | `rover.probe` | Runs one rover's ground and obstacle search now (also for a rover standing on rails): patch heights (`heights: true`), `compare` (heights between grid points against the terrain function, grid points and cell centres against the game's contact ground by a ray), obstacles with kind, source, distance, size and clutter id, `sources.padColliders` (must be 1 on a pad), and the game's own nearest clutter with the obstacle each matched (`clutter.matched`). `spacing` sets the grid for every rover; `reach` looks further out for this probe only; `markers: true` draws the sampled heights cyan and the contact ground red |
 | `rover.findBoulder` | The boulders the game loaded around a vehicle, nearest first, and a spot beside the nearest of at least `minSize` (for `vehicle.land`) |
@@ -67,6 +66,8 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 | `rover.charge` | Empties or fills a rover's batteries, for the out-of-power check |
 | `rover.seats` | Open seats (parts with `PreGameSeat`): patches in and the problem, counters (`flightSeatSubmits`, `editorSeatSubmits`, `probeSeatSubmits`, `probeFaceSkips`, `appearances`, `editorCrewReleased`; `reset` zeroes them), per id in `parts` whether loaded, `hasSeat` and `open`, per vessel (or the editor) its open seats and kittens; `kitten` (roster name, `auto`, or empty) with `id` and `seat` seats or unseats a kitten as the Crew controls do, `all` empties every open seat. Works without Wing Walker |
 
+`complex.*` live in the system's own assembly, which loads after the bridge's first scan: call `bridge.rescan` once after launch.
+
 # Scenarios
 
 **Test only where it can fail, and wait on conditions.** A long scenario tests the joints (floor height changes, edges, doors), not
@@ -78,7 +79,6 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `smoke` | The mod loads, every system runs (`rovers: Running`), the pace patch is in and time compression is free: with no hold the clock runs at the chosen 100x; held at 5x only the pace drops (measured 5x, chosen still 100x); let go, it returns to 100x by itself |
 | `complex-site` | The site: both landmarks among Earth's pads, the ground at `terrainZ` within 0.1 m (worst point logged), the clutter zones ours with and without a rival fill, the far stock pad Mahia LC-1A getting its zone back when the camera is there; at noon with the camera outdoors no light of the site sent or even ranked; pictures of the clearing. Run it with profiles `low` and `high` (clutter on) and with clutter off (a local profile setting `graphics.groundClutter` false); the game's clutter collisions are off by default (`simulation.groundClutterCollisions`) |
 | `complex-visit` | One visiting kitten at every scene place: made once from a free roster kitten, then moved; upright (`axesUp` z under -0.98), centre of mass 0.40 m over each floor (plaza, reception, Mission Control at 14.6, VAB gallery at 8, VAB floor, Science Center, Astronaut Hall, the LC-1 deck, the ground station), one EVA kitten in all; pictures of Mission Control and of the window. Run it right after launch |
-| `complex.walk.joints` | `hops` [[[x, y, z], ...], ...] starts the joint walk inside the game (kittens made and moved at the simulation's safe point); without: `running`, `done`, `hopsDone`, `hops`, `seconds`, `worstDip`, `failed`, `failures` [[hop, x, y, z, what], ...]; `stop` ends it |
 | `complex-walk` | The fast walk, about 95 s: `complex.walk.joints` runs 28 hops inside the game, one across each joint of the full walk's routes (a change of floor height: ramp and stair ends, steps; joints within 2 m are one hop), from 1 m before to 1.5 m past, by real input; a hop ends on arrival or after 2 s without headway. Hops come from `tests/game/walk-joints.py` (run it after a route changes). Known failure: the last hop on the pad stair, stuck at (12.0, -47.3). |
 | `complex-walk-full` | For releases only (about 20 minutes, 1056 s of sleeps). A kitten walks the eight routes of `art/complex/check.py` (`tests/game/complex/routes.json`, written by `dump_routes.py` with Blender's Python) by real input, each ending `arrived` and never more than 0.35 m under the floor hints. The four stops measured on 2026-12-16 (both ramp feet, the VAB stair head, the gallery balustrade) are fixed in the models and the route. About 20 minutes |
 | `complex-rollout` | The platform with the default Rocket rolls to the pad (a kitten walks on the rolling deck, then 1000x), stops at the pad with the craft 0 m and 0 degrees off; engines running and a kitten on the rail refuse a roll; a kitten put on the rail ahead stops it; the rocket destroyed while rolling leaves it rolling empty. Pictures from Mission Control and at the pad. About 6 minutes |
@@ -183,6 +183,7 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game shots mods/pre-game/te
 
 Until 2026-12-16 these craft carried Wing Walker's External Seats and needed both mods; ours keep that seat's axes, eye
 point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swapped the part.
+
 # Shot lists
 
 | List | Shows |
@@ -205,7 +206,8 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game sh
 
 # In the editor
 
-No scenario covers the editor yet; the 2026-12-15 check was by hand through the bridge (`editor.open`, `editor.load`,
+`complex-editor` covers building in the VAB and `window` loading the ready-made rovers. No scenario covers picking up and attaching
+every rover part: that was checked once, on 2026-12-15, by hand through the bridge (`editor.open`, `editor.load`,
 `ui.pointer` with `game: true`, `editor.parts`), and it found every part in the Rovers category with an icon, and every
 family attaching to our chassis and to a stock tank, panel and strut (`editor.parts` gives each the body as parent).
 Things to know for the next one:
@@ -213,10 +215,8 @@ Things to know for the next one:
 * The game can stop with `Collection was modified` in `SequencePerformanceList.Compute` (seen twice on 2026-12-16, opening the
   editor on a craft just after `vehicle.spawn`). It is the game's own: a worker walks the craft's parts while the main thread
   opens the editor (`Program.cs`, `_sequencePerformanceJob`); none of our code is in the stack. Launch again and run the rest.
-* The VAB in the editor (`complex-editor`) is pictured the same way; `ksa-agent` shots are refused there. Its pictures need the
-  sun up at the site (`complex.sun`) before the editor opens: the editor's sun is placed when it opens.
-* A crash in the game itself, seen once (2026-12-16): `SequencePerformanceList.Compute` on a worker thread, "Collection was modified",
-  when `editor.open` with `vessel` followed a spawn after two seconds. No code of ours in the stack; start the run again.
+* The VAB in the editor (`complex-editor`) is pictured the same way; `ksa-agent` shots are refused there. It always shows night, lit by
+  the hall's lamps (`VabRoom.PutSunUnderFloor`), so the hour at the site does not matter.
 * Two things that ruined whole runs: a second game on the PC, and `complex.sun` still running its fast time when the next scenario
   begins (now any `time.set` ends it, and `running` says so). `ksa-agent.json` holds the idle rate at 30 frames a second, because a
   sleeping step otherwise drops to 4 and physics with it.

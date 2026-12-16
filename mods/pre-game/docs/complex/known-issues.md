@@ -1,25 +1,29 @@
 ---
-type: Reference
+type: Known Issues
 title: Launch complex known issues
 description: Open faults and postponed work of the launch complex, each with how to see it, what is known, the files and the next step.
+tags: [launch-complex, issues, pre-game]
+generated: { by: claude-code, at: 2026-12-16T18:00:00Z }
+status: stable
 ---
 
 # Launch complex: open issues
 
-State of 2026-12-16 (after the art pass, commit 56b3cdb). Take one, fix it, prove it, and delete its entry in the same commit.
+State of 2026-12-16 (after the art pass, commit 56b3cdb). Take one, fix it, prove it, and delete its entry in the same commit ([how the lists are kept](../known-issues.md)).
 Pictures: `ksa-agent shots complex-art --sheet` (names in brackets below are its shots). Art sources are in `art/complex`,
 built by `make.ps1`; after a texture change run `make.ps1 -Stage textures`.
 
 ## Light
 
 **Lamps still burn out to white in the Astronaut Hall and the Science Center** (`night-astronaut-hall`, `night-science`)
-* See: white balls over the training stairs and beside the CLEAN ROOM sign, the pool's white wall without any shading.
+* See: white balls over the training stairs and beside the CLEAN ROOM sign, the pool's white wall without any shading,
+  a white glow at the Science Center's entrance canopy.
 * Known: a spot light close to a pale surface saturates it, and the game's bloom makes a ball of it. Moving the light's origin away
   from its fitting and shining down cured the VAB, the atrium and Mission Control (art page, "Lamps near their fittings").
 * Files: `m_crew.py` and `crew_*.py`, `m_science.py`. Next: the same move for the lamps at the stairs, pool and clean room canopy; lower the pool floods.
 
 **Dark places at night** (`night-mc-back`, `night-crew-outside`, `night-mc-steps`)
-* See: outside behind Mission Control and round the Astronaut Hall almost black; the atrium floor between entrance and desk is dim.
+* See: outside behind Mission Control and round the Astronaut Hall almost black; the atrium floor between entrance and desk is dim; the engine site is darker than it needs to be.
 * Known: no lamps stand there; the light list is already long. Files: `grounds_lights.py`, `m_admin.py`. Next: two or three wide, weak
   lights each, then compare the frame time on `night-plaza` (`complex-night`) with lights on and off.
 

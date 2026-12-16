@@ -4,7 +4,7 @@ title: Testing the rovers
 description: Headless checks, the rovers-lab tool for quick tuning with plots, benchmarks, and how the game scenarios are scripted.
 tags: [rovers, testing, harness, benchmark]
 generated: { by: claude-code, at: 2026-12-15T23:00:00Z }
-status: draft
+status: stable
 ---
 
 # Order
@@ -46,7 +46,8 @@ more than 3 m from the line or heading more than 60 degrees off it; rolled means
 
 Own harness folder in this worktree, instance `pre-game`. One launch, then whole scenarios:
 `ksa-agent --mod pre-game --instance pre-game run <scenario>`; pictures only through `shots <list> --sheet`.
-New parts or craft need a relaunch; code needs stop, deploy, launch. Commands and scenarios: [game tests](../game-tests.md).
+New parts or craft need a relaunch; code needs `stop`, then `launch --build` (without `--build` the test
+game keeps the copy of the mod it has, and the run says nothing about the change). Commands and scenarios: [game tests](../game-tests.md).
 
 `rover.course {"name": ...}` runs a whole drive inside the game (inputs by time or distance) and returns the trace as one result, so
 a test costs one call. `rover.state` reports readiness, patches and faults.

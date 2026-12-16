@@ -4,7 +4,7 @@ title: Rover part catalogue
 description: Every rover part with its axes, pivots, connectors, sub-parts, size, mass and physics numbers; the shared contract of art, XML and simulation.
 tags: [rovers, parts, catalogue, xml]
 generated: { by: claude-code, at: 2026-12-15T23:00:00Z }
-status: draft
+status: stable
 ---
 
 # Rules

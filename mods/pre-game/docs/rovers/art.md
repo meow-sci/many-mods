@@ -4,7 +4,7 @@ title: Making the rover models
 description: The Blender pipeline, texture sets, realism targets, the game's rules for meshes and the fidelity checklist for the final pass.
 tags: [rovers, art, blender, textures]
 generated: { by: claude-code, at: 2026-12-15T23:00:00Z }
-status: draft
+status: stable
 ---
 
 # Sources

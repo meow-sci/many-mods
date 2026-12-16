@@ -4,7 +4,7 @@ title: Rovers system and its exit
 description: What KSA lacks for ground vehicles, the signs that it has gained them, and how to hand over and delete ours.
 tags: [rovers, exit, pre-game]
 generated: { by: claude-code, at: 2026-12-15T23:00:00Z }
-status: draft
+status: stable
 ---
 
 # What the game lacks (build 2026.12.7.6067)

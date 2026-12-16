@@ -1,10 +1,10 @@
 # pre-game: agent notes and constitution
 
 Read the root [AGENTS.md](../../AGENTS.md) first; it binds here too. Mod knowledge: [docs/index.md](docs/index.md),
-starting with [docs/overview.md](docs/overview.md).
+starting with [docs/overview.md](docs/overview.md). Open faults and work left to do: [docs/known-issues.md](docs/known-issues.md).
 
 pre-game turns KSA into a game to play through (missions, goals, science trees) and, until the game has them, fills the
-gaps that needs. The first system is **rovers**.
+gaps that needs. It has two systems: **rovers** and the **launch complex**.
 
 ## Articles
 
@@ -41,14 +41,19 @@ gaps that needs. The first system is **rovers**.
 
 ## Working here
 
-- What a system must do is its feature set page (rovers: [docs/features/rovers.md](docs/features/rovers.md)). Every wish of the owner, also
-  one made in passing, gets its row there; no change may quietly drop one.
+- What a system must do is its feature set page ([rovers](docs/features/rovers.md), [launch complex](docs/features/launch-complex.md)).
+  Every wish of the owner, also one made in passing, gets its row there; no change may quietly drop one.
+- What you leave open goes into the system's known issues ([rovers](docs/rovers/known-issues.md), [launch complex](docs/complex/known-issues.md))
+  in the same commit, with enough for the next agent to start at once; what you fix is deleted there.
+- A red check stays red until it is fixed or the owner rules on it in writing. Never raise its limit to make it pass.
 - Commit scope: `pre-game`.
-- `rovers/physics/` is the game-free core, `rovers/game/` the KSA adapter, `src/` the entry point.
+- `rovers/physics/` and `complex/core/` are the game-free cores, `rovers/game/` and `complex/game/` the KSA adapters, `src/` the entry point.
 - Code that runs inside the physics step (`rovers/game/Physics/`) runs on worker threads: never throw, block, allocate,
   log per step, or touch ImGui or the renderer. A throw there freezes every vehicle in the bubble.
 - Part axes, pivots, names and numbers are a contract between the art, the XML and the physics:
   [docs/rovers/parts.md](docs/rovers/parts.md). Change it there first.
+- The launch complex's models and textures are built by `art/complex/make.ps1`; edit the PNG masters in `art/textures`, never the shipped
+  `.ktx2` files ([docs/complex/art.md](docs/complex/art.md)).
 - Tune and debug headless first (`rovers-lab`, [docs/rovers/testing.md](docs/rovers/testing.md)); a game run is for what
   only the game can show. In the game, script whole scenarios and shot lists, never one command at a time.
 
@@ -56,13 +61,14 @@ gaps that needs. The first system is **rovers**.
 
 | Change | Update in the same commit |
 |---|---|
-| A wish of the owner, or a feature that starts or stops working | its row in the system's feature set, [docs/features/rovers.md](docs/features/rovers.md) |
+| A feature, any wish of the owner about one, or one that starts or stops working | its row in the system's feature set, before or with the work; its scenario in `tests/game/scenarios/` and [docs/game-tests.md](docs/game-tests.md) |
+| A fault found or fixed, work put off, something not proven | its entry in the system's known issues |
 | A patch, typed game call, content id or lifecycle hook | its row in [docs/upgrade-ksa/mods/pre-game.md](../../docs/upgrade-ksa/mods/pre-game.md) |
 | A contract | [docs/contracts.md](docs/contracts.md) and every system page that provides or uses it |
 | Wheel, soil or solver behaviour | [docs/rovers/physics.md](docs/rovers/physics.md) and its tests |
 | A part's size, mass, pivot or name | [docs/rovers/parts.md](docs/rovers/parts.md), the XML, then `tools/check-parts.py --write-json` |
 | An element or attribute of the part XML, or a sub-part or connector key code looks for | [docs/contracts.md](docs/contracts.md) "The part data line", the guide for part makers, the sample part mod |
-| A new system | `docs/systems/<id>.md`, [docs/overview.md](docs/overview.md), this file if the rules change |
-| A feature, or any wish of the owner about one | its row in the feature set ([docs/features/](docs/features/launch-complex.md)), before or with the work; its scenario in `tests/game/scenarios/` and [docs/game-tests.md](docs/game-tests.md) |
+| The launch complex's site, buildings, platform, carts or editor | [docs/complex/design.md](docs/complex/design.md) (what and where), [docs/complex/integration.md](docs/complex/integration.md) (how), [docs/complex/art.md](docs/complex/art.md) (models and textures) |
+| A new system | `docs/systems/<id>.md`, its feature set and known issues, [docs/overview.md](docs/overview.md), this file if the rules change |
 
 Every structural docs change gets a line in [docs/log.md](docs/log.md).

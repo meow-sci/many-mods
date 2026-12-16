@@ -4,7 +4,7 @@ title: pre-game overview
 description: What the pre-game mod is for, its projects and their allowed references, its systems and how it starts.
 tags: [overview, pre-game]
 generated: { by: claude-code, at: 2026-12-15T23:00:00Z }
-status: draft
+status: stable
 ---
 
 # What it is
@@ -25,14 +25,15 @@ them for as long as it must. Each is a **system** that can be taken out again (c
 | `complex/game/PreGame.Complex.csproj` | `MeowSci.PreGame.Complex` | Contracts, Complex.Core, the game |
 | `tests/PreGame.Complex.Core.Tests` | test program | Complex.Core |
 | `tests/PreGame.Rovers.Physics.Tests` | test program | Rovers.Physics |
+| `tests/PreGame.Rovers.Game.Tests` | test program | Rovers (HUD, window, settings, set speed, part loss; no running game) |
 | `tests/PreGame.Architecture.Tests` | test program | reads project files and built assemblies |
 
 # Systems
 
-| System | State | Page |
-|---|---|---|
-| Rovers | first version in development | [systems/rovers.md](systems/rovers.md) |
-| Launch complex | first version in development | [systems/launch-complex.md](systems/launch-complex.md) |
+| System | State (2026-12-16) | Must do | Open | How to remove it |
+|---|---|---|---|---|
+| Rovers | first version works; dust, tracks and the final art pass are left | [features](features/rovers.md) | [known issues](rovers/known-issues.md) | [stopgap](systems/rovers.md) |
+| Launch complex | first version works, art pass done once | [features](features/launch-complex.md) | [known issues](complex/known-issues.md) | [stopgap](systems/launch-complex.md) |
 
 # Startup
 

@@ -4,7 +4,7 @@ title: Making the launch complex models
 description: Modules, shared materials, budgets, the Blender pipeline, what the game asks of static meshes, and how the models are judged.
 tags: [launch-complex, art, blender, textures]
 generated: { by: claude-code, at: 2026-12-15T23:55:00Z }
-status: draft
+status: stable
 ---
 
 # Principle

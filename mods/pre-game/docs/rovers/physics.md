@@ -4,7 +4,7 @@ title: Rover physics design
 description: How the rover simulation works - soil, wheels, boulders, suspension, drivetrain, the implicit solver, its equations, numbers, limits, performance budget and the checks that prove it.
 tags: [rovers, physics, terramechanics, suspension, solver]
 generated: { by: claude-code, at: 2026-12-15T23:00:00Z }
-status: draft
+status: stable
 ---
 
 # Goals
@@ -613,8 +613,8 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Any wheel on `earth` and `hard` at 1 g | never loses grip because the contact got short: pull over load at 20 % slip at least 0.45 |
 | Free rolling on level soil | slows down, never gains energy; `luna` LRV loses 1.5 to 12 % of weight as resistance |
 | LRV (700 kg, Moon gravity) on slopes | holds and climbs 15 degrees; does not climb 35 degrees; 20 degrees with slip below 60 % |
-| Parked wheels sink as Bekker says for their load, on flat `luna`, on a 4.3 degree slope, dropped 2 cm, slid sideways | within 25 %. **Not met, no check yet** (2026-12-16): flat 16 to 23 mm against 14 to 16, slid 21 to 31 against 14 to 16, on the slope 31 to 42 against 13 to 16. Cause: the unload shares count every jitter of the hub, reach 1 on both sides, and each side then unloads from the present deepest point, so only the lowest tread carries. `rovers/lab/soil-unload.patch` (against 872601c) gives 14 to 18 mm in all four, but lets the energy of a wheel that bounces while sliding rise by 0.25 J (limit 0.1, cause not found) and makes the traction limit chatter for a second when pulling away, as its shares start from 0 |
-| Every ready-made rover parked on 8 and 15 degree slopes of its home soil (`luna`, the Dune Runner `mars`), brakes on, the minute after 10 s of settling | creeps less than 1 mm. Not met yet: the Scout and Surveyor creep 11 to 124 mm and the Dune Runner on 15 degrees of `mars` 10 mm: in short jolts about once a second, the lightly loaded wheel of a free bogie flips between no load and twice its share from one step to the next in soft soil. Locked bogies creep 7 mm, a hard floor 1 mm |
+| Parked wheels sink as Bekker says for their load, on flat `luna`, on a 4.3 degree slope, dropped 2 cm, slid sideways | within 25 %. **Not met, no check yet** ([R1](known-issues.md), 2026-12-16): flat 16 to 23 mm against 14 to 16, slid 21 to 31 against 14 to 16, on the slope 31 to 42 against 13 to 16. Cause: the unload shares count every jitter of the hub, reach 1 on both sides, and each side then unloads from the present deepest point, so only the lowest tread carries. `rovers/lab/soil-unload.patch` (against 872601c) gives 14 to 18 mm in all four, but lets the energy of a wheel that bounces while sliding rise by 0.25 J (limit 0.1, cause not found) and makes the traction limit chatter for a second when pulling away, as its shares start from 0 |
+| Every ready-made rover parked on 8 and 15 degree slopes of its home soil (`luna`, the Dune Runner `mars`), brakes on, the minute after 10 s of settling | creeps less than 1 mm: met (2026-12-16: at most 0.01 mm for all of them) |
 | One free wheel (175 kg, free spin) for 20 s on every soil, out of an 80 mm pit and on flat ground: coasting forward, backward, slowly, sideways and diagonally, dropped 0.1 m while sliding, steered +-25 degrees at 1 Hz, driven by +-0.6 W R at 1 Hz, locked | energy `E` = kinetic + spin + potential + the work the soil's pressure gives back lifting the hub + held shear `T^2 / 2k` - drive work. Flat: `E` never rises more than 0.5 J above its lowest so far. Pit (Known simplifications), a guard against the known bump growing: a bump above the lowest so far at most the larger of 1 J and 3 % of the energy the swing exchanges (half the variation of kinetic energy over the last 4 s), never above 3 J. Both, the physical check: the lowest `E` of each 4 s window at most 0.1 J above the one before, and `E` at 20 s below `E` at the start; a state step at a fixed place creates less than 0.05 J and moves the vertical pressure force by less than 2 % of the load |
 | One wheel knocked sideways at 1 m/s on flat `earth` | at rest within 2 s (sideways speed below 5 mm/s) |
 | One LRV wheel braked on a 15 degree slope for 10 minutes: on `luna` facing downhill, diagonally and across (steps of 1 ms); on `earth` and `mars` across, at the solver's steps of 1/240 and 1/720 s | creeps less than 0.1 mm over the last 5 minutes; with the load shaking 5 % at 10 Hz, less than 1 mm a minute after the first |
@@ -709,6 +709,8 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Obstacle benchmark | `WheelContact.Find` on a hull of 32 vertices, touching, with the wheel's memory one step old: reports cold and warm per call (no target; fails only above 6 microseconds, as a busy machine reads high); skipped on CI |
 
 ## Known faults
+
+What was tried and the next step: [known issues](known-issues.md), R2.
 
 Two contact checks miss their limits; the release workflow reports them and goes on as long as they get no worse
 (`KnownFaults` in the physics tests). Both need a wheel pressed past its rigid core into a rock, which happened in none of

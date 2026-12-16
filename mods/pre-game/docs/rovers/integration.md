@@ -4,7 +4,7 @@ title: Rovers in the game
 description: How the rover simulation connects to KSA - hooks, threads, terrain, boulders, contact state, parking, time compression, keys, power, posing, saving and failure handling.
 tags: [rovers, integration, harmony, ksa]
 generated: { by: claude-code, at: 2026-12-15T23:00:00Z }
-status: draft
+status: stable
 ---
 
 Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
@@ -221,8 +221,8 @@ get `NeedsColliderUpdate`, as a keyframe animation does, and the game rebuilds t
 the suspension lifted the wheel by more than 0.65 of its radius: a Surveyor driving along a boulder stood on two hubs (one
 on the ground, one on the rock, 450 and 360 N measured by its contact constraints) with its wheels in the air, and hung there.
 
-Dust and tracks: dust puffs from slip and speed through the game's particle emitters, at most 8 at a time; tracks from the
-rut field as projected decals. Both can be switched off, and both are last in the plan.
+Dust and tracks (not built yet, [known issues](known-issues.md)): dust puffs from slip and speed through the game's particle emitters, at most 8 at a time; tracks from the
+rut field as projected decals. Both can be switched off.
 
 # HUD (while a rover is controlled on or near the ground)
 
@@ -306,7 +306,7 @@ copies it to clones (copies, symmetry). The element is known to the game's save 
 `XmlHelper.BuildAttributeOverrides` postfix as the part elements. Without pre-game the saves are read by a plain `XmlSerializer`,
 which skips the unknown element silently (read from `UniverseData`, not run). The ramp is `SetSpeed.Step` at the motors' change
 rate (`SetSpeed.Rate`); the old rule "full speed in 4 s" is gone. `rover.motorSettings` sets both for all motors
-of a rover. The settings in part and rover windows come with the window (Task 10).
+of a rover.
 
 # Saving
 

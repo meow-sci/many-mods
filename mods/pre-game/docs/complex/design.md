@@ -4,7 +4,7 @@ title: The launch complex
 description: The architecture of the site - what stands where, how big, how it connects, what a player does there, and the interiors room by room.
 tags: [launch-complex, design, architecture, pre-game]
 generated: { by: claude-code, at: 2026-12-15T23:55:00Z }
-status: draft
+status: stable
 ---
 
 # Idea

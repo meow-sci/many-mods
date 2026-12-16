@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: known issues: `known-issues.md` (the lists, how to keep them, limits of the game), `rovers/known-issues.md` and `complex/known-issues.md`; the index now goes from what the mod is and must do, over what is open, to how it works; both plans are marked as history and their open points moved to the known issues.
 * 2026-12-16: smaller textures: the PNG masters move to `art/textures`, `art/complex/basis.py` writes the shipped `.ktx2` files (art page, "Texture compression"), `check-stage.py` refuses stale ones; launch complex art page gains "Texture budget" and "Triangles".
 * 2026-12-16: rover seats (D15): parts.md gains "Seats" (Rover Seat, Rover Bucket Seat, in Wing Walker's External Seat axes, the one exception to the part axes) and the ready-made crewed rovers carry them; art.md gains "Seats" (seats.py, the weave as texture); game-tests.md: the seat craft move into tests/game/vehicles and need no other mod.
 * 2026-12-16: open seats (D15): `PreGameSeat` element in the part guide and the part data line, "Open seats" on the integration page (the shared `shared/ExternalCrew` drawing, own Harmony id, failure apart from the systems); the window no longer names Wing Walker for missing parts; game tests gain `rover.seats`, the sample seats and the `open-seats` scenario.

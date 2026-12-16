@@ -4,10 +4,13 @@ title: Launch complex implementation plan
 description: Tasks, interfaces, tests and acceptance for the launch complex of pre-game.
 tags: [plan, launch-complex, pre-game]
 generated: { by: claude-code, at: 2026-12-15T23:55:00Z }
-status: draft
+status: historical
 ---
 
 # Launch Complex Implementation Plan
+
+> **History.** The first version and one art pass were finished on 2026-12-16. What is left is in the [known issues](../complex/known-issues.md), what must stay
+> true in the [feature set](../features/launch-complex.md). File and scenario names are the planned ones.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:subagent-driven-development. Steps use checkbox (`- [ ]`) syntax.
 
@@ -204,19 +207,13 @@ B9 `proving` (terrain script, track, obstacles, workshop). B10 `engines` (test s
 
 ### Task F1: Fidelity (planner's model)
 
-**On hold (2026-12-16) until every function works and the owner says go.** Open art points from the first versions:
+Done once on 2026-12-16. What it changed and what it left:
 
 Art pass of 2026-12-16 done: new asphalt, carpet, cast concrete, firebrick, rail steel, lawn, red sand and a real
 EpoxyFloor; living wall, chairs, sofas, gloves, boots, pool water, rocks, vacuum chamber and tower clutter; the night faults
 (white lamp blobs, VAB glare, dark entrance steps, dim pad, dark rooms and dusk); textures sized and shared, 13 % fewer
-triangles. Still open:
-- Surfaces: `RailHead` belongs on the rails' top faces (railway, pad); WhiteSteel and PaintedWall relief is too faint to keep.
-- Admin: path tone hard to see; outside behind Mission Control still dark at night.
-- Astronaut Hall: walls need trim, station numbers and umbilicals never looked at.
-- Science Center: Builds atlas with `scuff` and `low`, no walk route through the airlock and labs in `check.py`, white glow at the entrance canopy at night.
-- Engine site: small piping and cables, soft berms instead of hard hulls, blast doors, darker than needed at night, no walk route to the deck of stand 1 or into the bunker.
-- Bubbles: caps of cut cells, slots in the forks.
-- Triangles: most are boxes now (beams, treads, rails); a third fewer needs open shells or merged members.
+triangles. Still open: the [known issues](../complex/known-issues.md).
+
 - [ ] The final list of the art page, room by room, from in-game pictures: day, dusk, night. Fix what fails in modules and surfaces, twice round.
 
 ### Task F2: Wrap up
