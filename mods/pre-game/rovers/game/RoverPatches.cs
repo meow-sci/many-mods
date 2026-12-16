@@ -68,6 +68,8 @@ internal static class RoverPatches
             throw;
         }
         ApplyMarkers(harmony);
+        SoftWheelLooks.Apply(harmony, registry, (target, patch) => Applied.Add((target, patch)));
+        if (SoftWheelLooks.Problem != null) _log?.Invoke("rovers: " + SoftWheelLooks.Problem);
     }
 
     /// <summary>Why the probe's markers cannot be drawn, or null. A test aid: its failure never stops the rovers.</summary>

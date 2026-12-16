@@ -295,6 +295,18 @@ internal static partial class AgentCommands
         return DebugViews.Set(on).ToJsonString();
     }
 
+    [AgentCommand("rover.softWheels",
+        Summary = "Prototype (Task 9c): soft wheels drawn flattened where they touch the ground, with the game's part dents. Off by default. "
+            + "Reports frames with dents, dents added, the largest give last frame (mm) and the main-thread cost of the hook.",
+        Params = ["on:bool - on or off (absent: unchanged)", "reset:bool - zero the counters"])]
+    internal static string SoftWheelsCommand(string parameters)
+    {
+        using JsonDocument p = Parse(parameters);
+        if (p.RootElement.TryGetProperty("on", out JsonElement e)) SoftWheelLooks.On = e.ValueKind == JsonValueKind.True;
+        if (p.RootElement.TryGetProperty("reset", out JsonElement r) && r.ValueKind == JsonValueKind.True) SoftWheelLooks.Reset();
+        return JsonSerializer.Serialize(SoftWheelLooks.State());
+    }
+
     [AgentCommand("rover.pieces",
         Summary = "The rovers (craft with wheels) whose vehicle id starts with a prefix, as a craft breaks into pieces named after it: id, parts, wheels, "
             + "whether it has a rover core, and the id of the piece with a core and the most parts (withCore), or null.",

@@ -408,6 +408,24 @@ Asked by Alex, 2026-12-16, on the condition that it is not expensive. After Task
   numbers in integration.md.
 - [ ] Commit `feat(pre-game): soft wheels flatten where they meet the ground`.
 
+Tried 2026-12-16, not built. Prototype `rovers/game/Looks/SoftWheelLooks.cs` (switch `rover.softWheels`, off by default): a postfix on
+the private `PartTreeRenderData.RefreshDentCache` appends one dent per spinning sub-part of a wheel whose give (load through
+`WheelGive.Force`, inverted) passes 5 mm, after the craft's real dents in the same slot, and forces the cache to rebuild next frame.
+Checked: the wheel without impact dents is drawn by the dent pipeline once `_dentCacheDentsEnabled` is set; real dents keep their
+places; other craft untouched; with the game's deformation setting off nothing is added.
+- Cost (`soft-wheels-perf`, `--profile perf`, five rovers driving on the Moon): 2.569 ms mean off, 2.568 on, 2.560 off again, so no
+  measurable change; the hook itself 8 us a call, about 28 us a frame for the five.
+- Looks (`shots/soft-wheels.json`, Moon Buggy): on the Moon the true give is 10 to 15 mm and the flat cannot be told from the round
+  tyre; at Earth weight the give is several centimetres, the dent's sphere (radius 1.4 x the contact half length) reaches the hub,
+  whose disc turns into a rounded square, and the bottom of the tread lifts in one round dimple rather than a level flat. The field is
+  spherical along one direction: it cannot keep to the tread ring, flatten across the width, or leave the rigid hub round.
+- What our own soft-wheel shader would take: a vertex shader variant of `MeshIndirect.vert` and of the shadow pass vertex shaders
+  (`ShadowPassNoPush`, the depth pre-pass) for wheel meshes only, with the same per-instance layout and descriptor sets as the game's
+  part pipelines; displacement in the wheel's own cylinder coordinates (radius from the axle, clamp to the chord the ground cuts, only
+  vertices beyond a hub radius from part XML, bulge on the sidewalls), normals bent the same way; its own pipeline and draw list hooked
+  into the part render passes. Upgrade risk high: every game change to the part shaders, their bindings or passes must be copied.
+  Expected cost: a few microseconds on the CPU and one extra pipeline switch and draw per wheel mesh per pass, well under 0.1 ms.
+
 ### Task 9d: The player's motor settings
 
 Asked by Alex, 2026-12-16. After Task 9b, before 9c.
