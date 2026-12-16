@@ -3,6 +3,7 @@ using System.IO;
 using HarmonyLib;
 using KSA;
 using MeowSci.PreGame.Complex.Drawing;
+using MeowSci.PreGame.Complex.Physics;
 using MeowSci.PreGame.Complex.Core;
 using MeowSci.PreGame.Contracts;
 
@@ -50,6 +51,9 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
 
     internal PlatformRun? Run { get; private set; }
 
+    /// <summary>Where pieces that ride the platform stand for its rail distance; drawing and collision both ask it.</summary>
+    internal MovingPose? Moving { get; private set; }
+
     internal ParkingBays? Bays { get; private set; }
 
     /// <summary>The site's models and places; null without scene.json, and then nothing is drawn.</summary>
@@ -77,6 +81,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
             Layout = SiteLayout.Load(File.ReadAllText(layoutPath));
             Rail = new RailPath(Layout);
             Run = new PlatformRun(Rail.Length, Layout.Platform.Speed, Layout.Platform.Acceleration);
+            Moving = new MovingPose(Rail);
             Bays = new ParkingBays(Layout);
         }
         catch (Exception ex)
@@ -108,6 +113,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
 
         LoadScene();
         StartDrawing();
+        StartPhysics();
         _service = new ComplexService(this);
         contracts.Offer<ILaunchComplexService>(_service);
         Current = this;
@@ -119,6 +125,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
     {
         SiteRenderer.Current = null;
         SiteCamera.Release();
+        SiteColliders.Withdraw();
         _harmony?.UnpatchAll(HarmonyId);
         _harmony = null;
         if (_service != null)
@@ -210,6 +217,52 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
             log("launch-complex: " + DrawingProblem);
         }
     }
+
+    /// <summary>Opens or closes the window (Mods > Launch Complex).</summary>
+    public static void ToggleWindow() => Ui.ComplexWindow.Toggle();
+
+    /// <summary>The window, when open and the system runs; called after the game's interface every frame.</summary>
+    public static void DrawWindow()
+    {
+        if (Current is { State: SystemState.Running }) Ui.ComplexWindow.Draw();
+    }
+
+    /// <summary>Why kittens do not stand on vehicles, when that patch failed; null otherwise.</summary>
+    internal string? KittensOnVehiclesProblem { get; private set; }
+
+    /// <summary>
+    /// The site's colliders and, alone, kittens on vehicles. A collision patch that fails makes the whole system
+    /// unavailable: a complex one falls through is worse than none (integration.md, "Failure").
+    /// </summary>
+    private void StartPhysics()
+    {
+        if (Scene == null) return;
+        try
+        {
+            SitePhysicsPatches.Install(_harmony!);
+        }
+        catch (Exception ex)
+        {
+            Problem = "Launch complex switched off: its collision patches failed (" + ex.Message + ").";
+            log("launch-complex: !!! " + Problem);
+            Stop();
+            State = SystemState.Unavailable;
+            throw;
+        }
+        try
+        {
+            KittensOnVehicles.Install(_harmony!);
+        }
+        catch (Exception ex)
+        {
+            ComplexOptions.KittensOnVehicles = false;
+            KittensOnVehiclesProblem = "kittens on vehicles off: " + ex.Message;
+            log("launch-complex: " + KittensOnVehiclesProblem);
+        }
+    }
+
+    /// <summary>The platform's place while it does not move (Task 7 makes it roll): in the VAB (rail distance 0) or on the pad.</summary>
+    internal bool PlatformAtPad => Run != null && Rail != null && Run.Distance >= Rail.Length;
 
     private void LoadScene()
     {

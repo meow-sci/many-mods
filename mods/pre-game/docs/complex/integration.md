@@ -223,6 +223,11 @@ it gives each body only the nearest pad's within 300 m.
   AggressiveInlining, and once the JIT recompiles the narrow phase at full optimisation it copies them in and the postfixes stop running.
   Measured: a kitten stood on the Mission Control floor for about four seconds, then fell through it, and the postfix counters stopped at
   that moment. Sphinx's transpiler on `AllowContactGeneration` is exposed to the same (not measured here).
+* Measured (2026-12-16, a kitten walking): the contact passes take 0.06 ms per frame in the atrium with our 18 statics in the simulation
+  against 0.05 ms without, 0.044 against 0.038 on the plaza, 0.03 against 0.05 at the pad; the sync 0.001 ms. Rockets stand on the LC-1
+  deck and on the platform in the VAB at the same height; a kitten stays on Mission Control's floor and the VAB gallery through save,
+  load and 1000x warp (it goes on rails `Landed`). With the platform in the VAB a rocket launched at LC-1 falls into the open bay, and with
+  it at the pad one launched at the VAB drops 7.4 m to the floor: until Task 7 the platform's place is a setting (`complex.platform`).
 * `complex.ray` casts a ray down through the simulations and names every hit (ours, the game's ground, a body); `complex.physics` gives
   the counts and, with `measure`, the time of the contact passes.
 
@@ -265,6 +270,12 @@ Right click without a drag: a ray from the camera in the site frame against name
 rail console, parked carts), nearest first, stopped by the collider shapes. Runs after the game's own part picking found nothing, not over windows. Opens a small
 console-style menu at the pointer. Kittens within 3 m of one get a one-line hint with a key (the player's binding of the game's `Board`
 action only where no seat is in reach; otherwise F).
+
+**Visiting** (`Launch/KittenVisits.cs`): the window's Visit list puts one kitten at each place of `scene.json`, upright, facing the place's
+yaw, controlled and followed by the camera. The kitten is the controlled EVA kitten at the site, else the last visitor, else any EVA kitten
+at the site; only when there is none does a free roster kitten (not aboard, not out elsewhere, not lost, retired or sick) come out, made as
+the game's EVA door makes one. A later visit moves it (`Vehicle.Teleport`), never makes a second; a kitten flying elsewhere is never taken.
+No free kitten: one line saying so.
 
 Window: `shared/ConsoleUi`, signature `MSC-LCX`, sections Visit, Platform, Dish, Options (shadows, lights, props, editor backdrop). Mods menu entry.
 

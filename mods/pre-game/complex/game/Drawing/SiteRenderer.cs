@@ -33,6 +33,9 @@ internal sealed class SiteRenderer
     private readonly double[] _placeScale;
     private readonly System.Numerics.Plane[] _planes = new System.Numerics.Plane[6];
     private readonly bool[] _drawn;
+    // Pieces that ride the platform, put where the platform stands (MovingPose) whenever its rail distance changes.
+    private readonly int[] _platformPieces;
+    private double _platformDistance;
 
     /// <summary>The site's lights, handed to the game's light system each frame.</summary>
     public SiteLights Lights { get; }
@@ -60,6 +63,8 @@ internal sealed class SiteRenderer
             Axes(piece.Yaw, 1, out _pieceEast[i], out _pieceNorth[i]);
             _piecePos[i] = new double3(piece.Position.X, piece.Position.Y, piece.Position.Z);
         }
+        _platformPieces = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(System.Linq.Enumerable.Range(0, n),
+            i => scene.Pieces[i].Moves == "platform"));
         var places = culler.Places;
         _propObjects = new StaticObject?[scene.Props.Count];
         _placeEast = new double3[places.Length];
@@ -137,6 +142,7 @@ internal sealed class SiteRenderer
         {
             if (!_system.TryGetSite(out SiteFrame site)) return;
             if (!_resolved) Resolve();
+            if (_system.Moving is { } moving && _system.Run is { } run && run.Distance != _platformDistance) PlacePlatform(moving, run.Distance);
             var camera = viewport.GetCamera();
             var body = site.Body;
             doubleQuat ccf2cce = body.GetCcf2Cce();
@@ -224,6 +230,20 @@ internal sealed class SiteRenderer
             Ticks += ticks;
             if (ticks > MaxTicks) MaxTicks = ticks;
             AllocatedBytes += GC.GetAllocatedBytesForCurrentThread() - allocated;
+        }
+    }
+
+    /// <summary>Puts the platform's pieces at a rail distance (scene.json gives them at rest in the VAB, distance 0).</summary>
+    private void PlacePlatform(MovingPose moving, double distance)
+    {
+        _platformDistance = distance;
+        foreach (int i in _platformPieces)
+        {
+            var piece = _scene.Pieces[i];
+            moving.Platform(distance, piece.Position, piece.Yaw, piece.Pivot, out double x, out double y, out double z, out double yaw);
+            Axes((float)yaw, 1, out _pieceEast[i], out _pieceNorth[i]);
+            _piecePos[i] = new double3(x, y, z);
+            _culler.MovePiece(i, moving.PlatformPoint(distance, piece.SphereCentre));
         }
     }
 

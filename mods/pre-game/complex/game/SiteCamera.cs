@@ -51,6 +51,9 @@ internal static class SiteCamera
     private static void AfterOrbitFrame(IViewport inViewport)
     {
         SiteSun.Tick();
+        if (LaunchComplexSystem.Current is { } system) Physics.SiteColliders.Refresh(system);
+        PhysicsAgentCommands.Frame();
+        KittenWalker.Tick();
         if (!_held) return;
         var camera = Program.GetMainCamera();
         if (!ReferenceEquals(inViewport.GetCamera(), camera)) return;

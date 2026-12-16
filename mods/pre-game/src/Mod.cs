@@ -4,6 +4,7 @@ using MeowSci.PreGame.Complex;
 using MeowSci.PreGame.Contracts;
 using MeowSci.PreGame.Rovers;
 using StarMap.API;
+using StarMap.API.Services;
 
 namespace MeowSci.PreGame;
 
@@ -17,7 +18,13 @@ public sealed class Mod
 {
     private const string HarmonyId = "MeowSci.PreGame";
 
+    private const string MenuLabel = "Launch Complex";
+
+    private readonly IModMenuService? _menu;
     private Harmony? _harmony;
+    private IDisposable? _menuItem;
+
+    public Mod(IModMenuService menu) => _menu = menu;
 
     public bool ImmediateUnload => false;
 
@@ -52,6 +59,8 @@ public sealed class Mod
 
             Host = new SystemHost([new RoverSystem(contracts, pace, Log), new LaunchComplexSystem(contracts, pace, Log)], Log);
             Host.StartAll();
+            try { _menuItem = _menu?.AddModMenuItem(MenuLabel, LaunchComplexSystem.ToggleWindow); }
+            catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
         }
         catch (Exception ex)
         {
@@ -60,9 +69,27 @@ public sealed class Mod
         }
     }
 
+    [StarMapAfterGui]
+    public void AfterGui(double dt)
+    {
+        try { LaunchComplexSystem.DrawWindow(); }
+        catch (Exception ex) { LogOnce("window", ex); }
+    }
+
+    private static bool _windowFailed;
+
+    private static void LogOnce(string what, Exception ex)
+    {
+        if (_windowFailed) return;
+        _windowFailed = true;
+        Log($"{what}: {ex}");
+    }
+
     [StarMapUnload]
     public void Unload()
     {
+        _menuItem?.Dispose();
+        _menuItem = null;
         AgentCommands.Reset();
         try { Host?.StopAll(); }
         catch (Exception ex) { Log($"stop: {ex}"); }
