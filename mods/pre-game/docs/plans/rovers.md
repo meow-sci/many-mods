@@ -150,7 +150,7 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
 ```csharp
 namespace MeowSci.PreGame.Rovers.Physics;
 public sealed record SoilDef(string Id, float N, float Kc, float Kphi, float Cohesion, float Phi /*rad*/, float ShearLength,
-    float Density, float Rebound, float SlipSinkage);
+    float Density, float Rebound, float DigRate);
 public static class Soils { public static readonly SoilDef Luna, Mars, Earth; public static SoilDef ForBody(string id, bool hasAir); }
 public sealed record WheelSpec(string Id, float Radius, float Width, float CrownDrop, float Mass, float SpinInertia,
     float RadialStiffness, float StopTravel, float StopStiffness, int Grousers, float GrouserHeight, float RockGrip,
@@ -163,10 +163,10 @@ public sealed class GroundPatch                       // reused buffer
   public Span<float> Heights { get; }                 // column + row * columns, metres along up from origin
   public float Sample(Vector3 point, out Vector3 normal); // height of point above ground (negative inside), bilinear
   public bool Covers(Vector3 point, float margin); }
-public struct ShearState { public Vector2 Shear; public float RollSide; public float Dig; }
+public struct ShearState { public Vector2 Shear; /* N */ public float Yield; public Vector2 Stiffness; public float UnloadBehind, UnloadAhead, Dig; public Vector2 PitCentre; }
 public sealed class RutField { public float Deepest(Vector2 cell); public void Press(Vector2 cell, float overlap); public void Clear(); }
-public struct TreadResult { public Vector3 Force, TorqueAtHub, Centre, Normal; public float NormalForce, NormalStiffness,
-    ShearStiffness, ContactLength, MeanPressure, Sinkage, Slip; public bool Touching; }
+public struct TreadResult { public Vector3 Force, TorqueAtHub, Centre, Normal; public Vector2 ShearStiffness, ShearDamping; public float NormalForce, NormalStiffness,
+    ContactLength, MeanPressure, Sinkage, Slip; public bool Touching; }
 public static class TreadContact
 { public static void Evaluate(WheelSpec wheel, SoilDef soil, PressureTable table, GroundPatch ground, RutField? ruts,
     Vector3 hub, Vector3 axle /*unit, outboard*/, Vector3 hubVelocity, Vector3 wheelOmega, float gravity, float dt,
