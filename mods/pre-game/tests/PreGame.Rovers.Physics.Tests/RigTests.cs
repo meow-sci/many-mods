@@ -268,10 +268,11 @@ internal static class RigTests
 /// </summary>
 internal static class TestRovers
 {
-    public static readonly MotorSpec MotorS = new("MotorS", 6, 40, 12, 0.70f, 12, 0.35f);
-    public static readonly MotorSpec MotorM = new("MotorM", 250, 400, 8, 0.75f, 500, 0.004f);
-    public static readonly MotorSpec MotorL = new("MotorL", 160, 1500, 14, 0.80f, 400, 0.012f);
-    public static readonly MotorSpec MotorXL = new("MotorXL", 900, 22000, 90, 0.88f, 1800, 0.002f);
+    // The shipped motors (rover-parts.json), so the checks drive what the players get.
+    public static readonly MotorSpec MotorS = LabParts.Catalogue.Motor(LabParts.Prefix + "MotorS")!;
+    public static readonly MotorSpec MotorM = LabParts.Catalogue.Motor(LabParts.Prefix + "MotorM")!;
+    public static readonly MotorSpec MotorL = LabParts.Catalogue.Motor(LabParts.Prefix + "MotorL")!;
+    public static readonly MotorSpec MotorXL = LabParts.Catalogue.Motor(LabParts.Prefix + "MotorXL")!;
 
     /// <summary>A corner suspension's numbers (rover-parts.json), mirrored onto the left by the builder.</summary>
     public readonly record struct Corner(Vector2 Hub, Vector2 Pivot, Vector2 SteerPivot, float TravelUp, float TravelDown,
@@ -332,7 +333,7 @@ internal static class TestRovers
     public static float SprungShare(Corner corner, WheelSpec wheel, MotorSpec? motor, float mass, int corners) =>
         mass / corners - wheel.Mass - MotorMass(motor) - corner.MassMoving;
 
-    public static float MotorMass(MotorSpec? motor) => motor?.Id switch
+    public static float MotorMass(MotorSpec? motor) => motor?.Id.Replace(LabParts.Prefix, "") switch
     {
         "MotorS" => 1.2f,
         "MotorM" => 7,

@@ -121,8 +121,9 @@ public sealed class LabHost
         Velocity = Report.Velocity + input.Acceleration * Dt;
         AngularVelocity = Report.AngularVelocity;
         Position += Velocity * Dt;
-        float angle = AngularVelocity.Length() * Dt;
-        if (angle > 0) Orientation = Quaternion.Normalize(Quaternion.CreateFromAxisAngle(AngularVelocity / AngularVelocity.Length(), angle) * Orientation);
+        // As the game turns a body: the pose by the rate, then the gyroscopic step at the new pose (HostPose).
+        Orientation = HostPose.Turn(Orientation, AngularVelocity, Dt);
+        AngularVelocity = HostPose.Gyro(Orientation, AngularVelocity, Solver.Rig.TotalInertia, Dt);
         Time += Dt;
     }
 
