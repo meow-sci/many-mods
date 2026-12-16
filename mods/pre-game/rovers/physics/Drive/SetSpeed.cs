@@ -27,7 +27,8 @@ public static class SetSpeed
         if (dt <= 0) return current;
         if (current == 0 && pause > 0)
         {
-            pause = MathF.Max(pause - dt, 0);
+            pause -= dt;
+            if (pause < 1e-4f) pause = 0;   // no extra step for rounding
             return 0;
         }
         float rate = MathF.Max(top / SecondsToTop, LeastRate) * (fast ? FastFactor : 1);
