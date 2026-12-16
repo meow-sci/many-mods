@@ -351,6 +351,9 @@ internal sealed class RoverRegistry { public ReadOnlySpan<RoverInstance> Rovers 
 **Files:** Create `rovers/game/Ui/*`, `rovers/game/Saving/*`, `assets/Vehicles/*`, scenarios `window.json`, `editor.json`, `save.json`.
 
 - [ ] integration.md "Window" and "Saving". `RoverService` implements `IRoverService` and is offered to the registry.
+- [ ] Boulders are solid only with the game's setting "[Experimental] Enable Collisions" (`GameSettings` `GroundClutterCollisions`, off by
+  default). The window says so when it is off and offers a button that turns it on and saves it; the mod never changes it by itself. The
+  listing says it too.
 - [ ] Tests: save file round trip; schema 1 read; unknown newer schema left untouched on disk; damaged file leaves defaults and one log line.
 - [ ] Scenarios: load each ready-made rover from the window in the editor; save while driving, load, position within 5 cm and no jump in the
   first second; the window names a craft with one wheel or a lone rocker-bogie.
