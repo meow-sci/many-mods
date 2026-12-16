@@ -297,6 +297,7 @@ class Local:
 CHART_ANGLE = 44.0
 PAD = 2                                    # px between charts
 SMALL = .15                                # charts no longer than this (m) share one swatch per surface
+THIN = .03                                 # and charts narrower than this (the sides of thin pipes, rails, cables)
 SWATCH = 24                                # px; a row of swatches at the bottom of the auto region
 
 
@@ -415,8 +416,8 @@ def layout_uvs(module, atlases=('Platform', 'Railway')):
         if not charts:
             continue
         X, Y, W, H = AUTO[atlas]
-        small = [c for c in charts if max(c['w'], c['h']) < SMALL]
-        charts = [c for c in charts if max(c['w'], c['h']) >= SMALL]
+        small = [c for c in charts if max(c['w'], c['h']) < SMALL or min(c['w'], c['h']) < THIN]
+        charts = [c for c in charts if not (max(c['w'], c['h']) < SMALL or min(c['w'], c['h']) < THIN)]
         for c in small:
             s = c['owner']
             si = s.bm.faces.layers.int['surf']

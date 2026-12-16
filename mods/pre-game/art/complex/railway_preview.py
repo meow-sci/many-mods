@@ -53,6 +53,10 @@ def my_views(at):
         'rw-track': (G(0, 0, TOP + .9), G(30, 0, TOP), 24),
         'rw-rail': (G(0, -HALF - 1.4, TOP + .6), G(4, -HALF - .7, TOP), 30),
         'rw-far': (F(60, -90, 25), F(0, 0, 5), 35),
+        'rw-mu': (F(-30, -3, 2.2), F(-25, 0, 1.3), 22),
+        'rw-gallery': (lay.VAB.site(-12.0, -8.0, D + .9), F(-4, 2, 6.0), 18),      # use with --at 0
+        'rw-pad': ((-26.0, 19.0, L['pad']['topZ'] + .9), (0.0, 0.0, 7.0), 22),   # use with --at the rail's length
+        'rw-pad-under': ((-15.0, 2.0, TOP + .9), (0.0, -3.0, 5.0), 16),          # in the bay, under the platform at the pad
     }
 
 
@@ -74,7 +78,7 @@ def main():
     i = 0
     while i < len(argv):
         if argv[i] == '--at':
-            at = float(argv[i + 1]); i += 2
+            at = lay.RAIL.length if argv[i + 1] == 'pad' else float(argv[i + 1]); i += 2
         elif argv[i] == '--modules':
             mods = argv[i + 1].split(','); i += 2
         else:

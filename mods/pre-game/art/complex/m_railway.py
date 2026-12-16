@@ -393,6 +393,12 @@ def bogie_group(T, G):
     for tu in (-1.9, 1.9):
         with T.group('Truck'):
             truck(T, G.sub(tu, 0))
+    with T('Rubber'):                                       # power, control and brake lines looping down from the girder
+        for du, dv, r in ((1.25, .95, .035), (1.45, .85, .028), (1.65, .95, .03)):
+            s.tube_path([G.site(du + .1, dv, U - .01), G.site(du + .25, dv + .12, U - .7), G.site(du + .2, dv + .1, TOP + 3.0),
+                         G.site(du, dv - .05, TOP + 2.35), G.site(du - .25, dv - .3, TOP + 1.9)], r, n=6)
+    with T('Galv'):
+        T.lbox(G, (1.05, .8, U - .12), (1.85, 1.1, U - .01))                              # cable clamp under the girder
     with T('DarkSteel', inst='Bolster'):
         T.lbox(G, (-3.1, -.55, TOP + 1.15), (3.1, .55, TOP + 1.85))
         s.hull([G.site(u, v, z) for u, z0 in ((-3.45, TOP + 1.5), (-3.1, TOP + 1.15)) for v in (-.55, .55) for z in (z0, TOP + 1.85)])
@@ -431,10 +437,11 @@ def lcollider(Fr, lo, hi, moves=None):
     M.collider_box(c, (hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]), yaw=math.degrees(Fr.a), moves=moves)
 
 
-def deck_plate(T, u0, u1, v0, v1, cell, rot):
+def deck_plate(T, u0, u1, v0, v1, cell, rot, frac=None):
     g = .004
     T.lbox(F, (u0 + g, v0 + g, DT), (u1 - g, v1 - g, D), 'Paint',
-           cells={'+z': cell, '-z': 'Under', '+x': 'Gap', '-x': 'Gap', '+y': 'Gap', '-y': 'Gap'}, rot={'+z': rot})
+           cells={'+z': cell, '-z': 'Under', '+x': 'Gap', '-x': 'Gap', '+y': 'Gap', '-y': 'Gap'}, rot={'+z': rot},
+           frac={'+z': frac} if frac else None)
 
 
 def breaks(a, b, n):
@@ -452,8 +459,15 @@ with M.piece('Platform', 'Platform', moves='platform', pivot=pivot, yaw=yaw, zon
                 continue
             near = min(abs(u0), abs(u1)) < RIM + .1 and min(abs(v0), abs(v1)) < RIM + 3 or \
                 min(abs(v0), abs(v1)) < RIM + .1 and min(abs(u0), abs(u1)) < RIM + 3
-            cell = 'Deck2' if near else rng.choice(('Deck0', 'Deck0', 'Deck1', 'Deck3'))
-            deck_plate(T, u0, u1, v0, v1, cell, rng.choice((0, 90, 180, 270)))
+            if near:                       # sooted plates, turned so the picture's sooty bottom edge faces the hole
+                mu, mv = (u0 + u1) / 2, (v0 + v1) / 2
+                rot = (90 if mu > 0 else 270) if abs(mu) > abs(mv) else (0 if mv > 0 else 180)
+                a = rng.uniform(0, .3)
+                deck_plate(T, u0, u1, v0, v1, 'Deck2', rot, (a, 0, a + .7, 1))
+            else:                          # a random window of a random variant, turned at random: no visible repeat
+                a, b = rng.uniform(0, .32), rng.uniform(0, .32)
+                deck_plate(T, u0, u1, v0, v1, rng.choice(('Deck0', 'Deck1', 'Deck3')), rng.choice((0, 90, 180, 270)),
+                           (a, b, a + .68, b + .68))
     for sg in (-1, 1):                                     # the hazard band, in lengths of about 2.4 m
         for a, b in zip(breaks(-HL, HL, 10), breaks(-HL, HL, 10)[1:]):
             v0, v1 = sorted((sg * (HW - EDGE), sg * HW))
@@ -689,6 +703,43 @@ with M.piece('Platform', 'Platform', moves='platform', pivot=pivot, yaw=yaw, zon
             s.cylinder(Dn.site(0, 0, U), Dn.site(0, 0, U - .25), .22, 12)
             with T('Lamp'):
                 s.cylinder(Dn.site(0, 0, U - .25), Dn.site(0, 0, U - .27), .18, 12)
+    # Under the deck: deep stiffened cross girders between the main girders, pipe and conduit bundles, junction boxes.
+    for su in (-1, 1):
+        C = F.sub(su * 8.6, 0)
+        with T('PaintDark', inst='CrossGirder'):
+            for a, b in zip(breaks(-HOLE, HOLE, 4), breaks(-HOLE, HOLE, 4)[1:]):
+                T.lbox(C, (-.02, a, U - .4), (.02, b, 6.86), cells={'+x': 'Under', '-x': 'Under'})
+            for z0, z1 in ((U - .44, U - .4), (6.86, 6.9)):
+                T.lbox(C, (-.2, -HOLE, z0), (.2, HOLE, z1))
+            for v in [-HOLE + .5 + k for k in range(10)]:
+                for e in (-1, 1):
+                    a, b = sorted((e * .02, e * .19))
+                    T.lbox(C, (a, v - .008, U - .4), (b, v + .008, 6.86))
+    for sg in (-1, 1):
+        with T('Galv'):
+            for k, (dv, r, sf) in enumerate(((10.0, .07, 'Galv'), (10.2, .05, 'Red'), (10.38, .045, 'Galv'))):
+                with T(sf):
+                    s.cylinder(F.site(-HL + .3, sg * dv, 7.2), F.site(HL - .3, sg * dv, 7.2), r, 8)
+            for u in (-11.2, -8.4, -5.6, -2.8, 0.0, 2.8, 5.6, 8.4, 11.2):          # hangers at the ribs
+                a, b = sorted((sg * 9.9, sg * 10.5))
+                T.lbox(F, (u + .12, a, 7.1), (u + .17, b, 7.13))
+                T.lbox(F, (u + .12, a, 7.13), (u + .17, a + .03, DT))
+        with T('DarkSteel'):
+            for k in range(4):                                                        # conduit bundle on the girder
+                s.cylinder(F.site(-HL + .4, sg * (8.5 + .07 * k), 6.2 - .015 * k), F.site(HL - .4, sg * (8.5 + .07 * k), 6.2 - .015 * k), .03, 6)
+            for u in [-HL + 1.2 + 2.4 * k for k in range(10)]:
+                a, b = sorted((sg * 8.4, sg * 8.82))
+                T.lbox(F, (u - .03, a, 6.08), (u + .03, b, 6.3))
+        for u in (-9.5, -1.6, 6.4):
+            with T('Cabinet', inst='JunctionBox'):
+                Jb = F.sub(u, sg * 8.4, 0, 0 if sg > 0 else 180)
+                T.lbox(Jb, (-.3, 0, 6.35), (.3, .24, 6.95))
+                T.lbox(Jb, (-.26, .24, 6.4), (.26, .255, 6.9))
+                with T('DarkSteel'):
+                    s.cylinder(Jb.site(-.15, .12, 6.35), Jb.site(-.15, .12, 6.22), .025, 6)
+                    s.cylinder(Jb.site(.15, .12, 6.35), Jb.site(.15, .12, 6.22), .025, 6)
+                with T('Yellow'):
+                    T.lbox(Jb, (-.1, .255, 6.75), (.1, .26, 6.85))
     # Bogie groups and their legs.
     T.instance('BogieGroup', [F.sub(bx, by) for bx in P['bogieX'] for by in (-HALF, HALF)], lambda G: bogie_group(T, G))
 
@@ -777,7 +828,7 @@ def locomotive(T, Lf):
                         s.cylinder(Tr.site(0, sg * 1.14, TOP + .75), Tr.site(0, sg * 1.38, TOP + .75), .1, 8)  # brake cylinders
                 T.lbox(Tr, (-.3, -1.0, TOP + .9), (.3, 1.0, 1.35))                                  # bolster
         # frame, walkway, pilots
-        T.lbox(Lf, (-5.8, -1.45, 1.35), (5.8, 1.45, 1.75), 'Navy', cells={'+y': 'Paint', '-y': 'Paint'})
+        T.lbox(Lf, (-5.8, -1.45, 1.35), (5.8, 1.45, 1.75), 'Yellow')
         T.lbox(Lf, (-5.85, -BODY_W, 1.75), (5.85, BODY_W, WALK), 'Black')
         for e in (-1, 1):
             u0, u1 = sorted((e * 5.8, e * 6.0))
@@ -808,7 +859,7 @@ def locomotive(T, Lf):
         T.lbox(Lf, (-5.4, -HOOD_W, WALK), (CAB0, HOOD_W, 4.0), 'Navy')
         for sg in (-1, 1):                                                                          # name boards
             a, b = sorted((sg * (HOOD_W + .015), sg * (HOOD_W + .03)))
-            T.lbox(Lf, (-4.3, a, 2.95), (1.5, b, 3.5), 'Navy', cells={('+y' if sg > 0 else '-y'): 'HoodL'})
+            T.lbox(Lf, (-3.6, a, 2.95), (1.1, b, 3.5), 'Navy', cells={('+y' if sg > 0 else '-y'): 'HoodL'})
         s.hull([Lf.site(u, v, z) for u in (-5.4, CAB0) for v, z in ((-HOOD_W, 4.0), (HOOD_W, 4.0), (-.75, 4.15), (.75, 4.15))])
         for sg in (-1, 1):
             for k in range(6):
@@ -900,7 +951,7 @@ def number_plates(T, Lf, number):
     """Number plates on the cab sides (each locomotive its own)."""
     for sg in (-1, 1):
         a, b = sorted((sg * CAB_W, sg * (CAB_W + .012)))
-        T.lbox(Lf, (CAB0 + .35, a, 2.05), (CAB0 + 1.65, b, 2.5), 'Navy',
+        T.lbox(Lf, (CAB0 + .45, a, 2.05), (CAB0 + 1.48, b, 2.5), 'Navy',
                cells={('+y' if sg > 0 else '-y'): 'CabNum%d' % number})
 
 
@@ -910,6 +961,20 @@ with M.piece('Locomotives', 'Railway', moves='platform', pivot=pivot, yaw=yaw, z
     T.instance('Loco', LOCOS, lambda Lf: locomotive(T, Lf))
     for k, Lf in enumerate(LOCOS):
         number_plates(T, Lf, k + 1)
+    # multiple-unit jumper cables between the two (one drives both), from the pilots across the walkway
+    with T('Rubber'):
+        for du, dz, r in ((0.0, 0.0, .055), (.25, .05, .045)):
+            u = LOCO_U - 5.92 - du * .2
+            pts = []
+            for k in range(13):
+                f = k / 12
+                v = (HALF - 1.25) * (1 - 2 * f)
+                z = 1.42 + dz - (1 - (2 * f - 1) ** 2) * .35                   # a slight sag across the walkway
+                pts.append(F.site(u - du - .12 * math.sin(f * math.pi), v, z))
+            s.tube_path(pts, r, n=6)
+        for sg in (-1, 1):                                                          # receptacles on the pilots
+            for du in (0.0, .25):
+                s.cylinder(F.site(LOCO_U - 5.9 - du, sg * (HALF - 1.25), 1.42), F.site(LOCO_U - 5.98 - du, sg * (HALF - 1.25), 1.42), .06, 8)
 with M.piece('LocoGlass', 'Glass', moves='platform', pivot=pivot, yaw=yaw, zone='railway', smooth=None) as s:
     for Lf in LOCOS:
         for _, lo, hi in GLASS:

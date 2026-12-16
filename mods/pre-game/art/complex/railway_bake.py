@@ -24,6 +24,8 @@ sys.path.insert(0, str(HERE))
 import layout as lay  # noqa: E402
 import materials  # noqa: E402
 import railway_kit as rk  # noqa: E402
+sys.path.insert(0, str(HERE / 'surfaces'))
+import draw  # noqa: E402
 
 N = rk.ATLAS
 CACHE = lay.OUT / 'railway-bake'
@@ -119,71 +121,77 @@ def normals_from_height(h, mpp, strength=1.0):
     return n / np.linalg.norm(n, axis=-1, keepdims=True)
 
 
-# -- a small stencil font (5 x 7) -------------------------------------------------------------------------------------------------------
-FONT = {
-    'A': '01110100011000111111100011000110001', 'C': '01111100001000010000100001000001111',
-    'E': '11111100001000011110100001000011111', 'K': '10001100101010011000101001001010001',
-    'L': '10000100001000010000100001000011111', 'M': '10001110111010110101100011000110001',
-    'N': '10001110011010110011100011000110001', 'O': '01110100011000110001100011000101110',
-    'P': '11110100011000111110100001000010000', 'R': '11110100011000111110101001001010001',
-    'S': '01111100001000001110000010000111110', 'T': '11111001000010000100001000010000100',
-    'W': '10001100011000110101101011101110001', 'D': '11110100011000110001100011000111110',
-    'G': '01111100001000010111100011000101111', 'I': '11111001000010000100001000010011111',
-    'H': '10001100011000111111100011000110001', 'U': '10001100011000110001100011000101110',
-    'B': '11110100011000111110100011000111110', 'F': '11111100001000011110100001000010000',
-    'Y': '10001100010101000100001000010000100', 'X': '10001100010101000100010101000110001',
-    'V': '10001100011000110001100010101000100', 'Z': '11111000010001000100010001000011111',
-    '0': '01110100011001110101110011000101110', '1': '00100011000010000100001000010001110',
-    '2': '01110100010000100010001000100011111', '3': '11110000010000101110000010000111110',
-    '4': '00010001100101010010111110001000010', '5': '11111100001111000001000011000101110',
-    '6': '00110010001000011110100011000101110', '7': '11111000010001000100010000100001000',
-    '8': '01110100011000101110100011000101110', '9': '01110100011000101111000010001001100',
-    '-': '00000000000000011111000000000000000', '.': '00000000000000000000000000110001100',
-    ' ': '0' * 35,
-}
+# -- lettering and the emblem with surfaces/draw.py ----------------------------------------------------------------------------------
+def _signs():
+    """The emblem and its pictures, taken from surfaces/atlases.py (that file runs on import, so only its functions)."""
+    import ast
+    src = (HERE / 'surfaces' / 'atlases.py').read_text(encoding='utf-8')
+    keep = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ('emblem', 'rocket', 'kitten', 'star')]
+    ns = {'math': math, 'np': np, 'draw': draw}
+    exec(compile(ast.Module(body=keep, type_ignores=[]), 'atlases.py', 'exec'), ns)
+    return ns
 
 
-def text_mask(txt, h, w=None, stencil=True):
-    """A mask (rows h) of the text in the 5x7 font, glyph height h px; stencil gaps across each glyph's middle."""
-    cw = h * 5 / 7
-    gap = h * .28
-    W = int(round(len(txt) * cw + (len(txt) - 1) * gap)) + 2
-    m = np.zeros((h, W), np.float32)
-    for k, ch in enumerate(txt.upper()):
-        g = FONT.get(ch, FONT[' '])
-        x0 = k * (cw + gap)
-        for r in range(7):
-            for c in range(5):
-                if g[r * 5 + c] == '1':
-                    ya, yb = int(round(r * h / 7)), int(round((r + 1) * h / 7))
-                    xa, xb = int(round(x0 + c * cw / 5)), int(round(x0 + (c + 1) * cw / 5))
-                    m[ya:yb, xa:xb] = 1
-        if stencil:
-            xs = int(round(x0 + cw / 2))
-            if ch not in '-. ':
-                m[int(h * .45):int(h * .55), max(0, xs - 1):xs + 1] *= 0 if ch in 'OQ0' else 1
-    return m
+SIGNS = None
 
 
-def text_fit(txt, maxw, maxh, stencil=True):
-    """The text's mask at the largest glyph height that fits maxw x maxh px."""
-    h = int(maxh)
-    while h > 6:
-        m = text_mask(txt, h, stencil=stencil)
-        if m.shape[1] <= maxw:
-            return m
-        h -= 2
-    return text_mask(txt, 6, stencil=stencil)
+def emblem(cv, cx, cy, r):
+    global SIGNS
+    SIGNS = SIGNS or _signs()
+    SIGNS['emblem'](cv, cx, cy, r)
 
 
-def paste(dst, src, cx, cy):
-    """Max-paste a mask into a mask centred at (cx, cy) px; clipped."""
-    h, w = src.shape
-    x0, y0 = int(round(cx - w / 2)), int(round(cy - h / 2))
-    xa, ya = max(0, x0), max(0, y0)
-    xb, yb = min(dst.shape[1], x0 + w), min(dst.shape[0], y0 + h)
-    if xb > xa and yb > ya:
-        dst[ya:yb, xa:xb] = np.maximum(dst[ya:yb, xa:xb], src[ya - y0:yb - y0, xa - x0:xb - x0])
+def _resample(a, h, w):
+    """Linear resample of a (H, W, C) array to (h, w, C)."""
+    H, W = a.shape[:2]
+    ys, xs = (np.arange(h) + .5) * H / h - .5, (np.arange(w) + .5) * W / w - .5
+    y0 = np.clip(np.floor(ys).astype(int), 0, H - 1)
+    x0 = np.clip(np.floor(xs).astype(int), 0, W - 1)
+    y1, x1 = np.clip(y0 + 1, 0, H - 1), np.clip(x0 + 1, 0, W - 1)
+    fy, fx = np.clip(ys - y0, 0, 1)[:, None, None], np.clip(xs - x0, 0, 1)[None, :, None]
+    a00, a01, a10, a11 = a[y0][:, x0], a[y0][:, x1], a[y1][:, x0], a[y1][:, x1]
+    return (a00 * (1 - fx) + a01 * fx) * (1 - fy) + (a10 * (1 - fx) + a11 * fx) * fy
+
+
+def drawn(c, fn):
+    """Draw fn(cv, ppm) on a transparent canvas of the cell's metres at even pixels per metre (cv in px, y down),
+    resampled onto the cell; returns its rgba (straight alpha)."""
+    ppm = max(c.w / c.mw, c.h / c.mh)
+    cv = draw.Canvas(max(2, int(round(c.mw * ppm))), max(2, int(round(c.mh * ppm))))
+    fn(cv, ppm)
+    return _resample(cv.img, c.h, c.w)
+
+
+def stencil(cv, s, x, y, size, colour, font='bold', align='center'):
+    """Stencilled text: real letters with a bridge across each one, overspray painted separately (see sprayed)."""
+    w = cv.text_width(s, size, font)
+    x0 = {'left': x, 'center': x - w / 2, 'right': x - w}[align]
+    cv.text(s, x0, y, size, colour, font=font)
+    acc = 0.0
+    for k, ch in enumerate(s):
+        wch = cv.text_width(s[:k + 1], size, font) - acc
+        if ch.strip() and ch not in '-.':
+            cx = x0 + acc + wch / 2
+            xa, xb = int(cx - size * .035), int(math.ceil(cx + size * .035))
+            ya, yb = int(y - size * .75), int(y + size * .05)
+            cv.img[max(0, ya):max(0, yb), max(0, xa):max(0, xb), 3] = 0     # the bridge
+        acc += wch
+
+
+def sprayed(c, rgba, colour, seed, spray=.35):
+    """Paint a stencil's rgba onto a canvas with a little overspray round it and a worn, uneven coat."""
+    a = rgba[..., 3]
+    r = max(1, int(round(c.w / c.mw * .006)))
+    halo = np.clip(blur(a, r) * 1.6, 0, 1) * spray * (.5 + .5 * c.noise(.05, seed, 2))
+    coat = a * (.75 + .25 * smooth(.3, .7, c.noise(.08, seed + 1, 2)))
+    c.paint(np.maximum(halo * (1 - a), 0) + coat, colour, rough=.55)
+
+
+def drawn_paint(c, rgba, rough=.45):
+    """Paint drawn artwork (its own colours) onto a canvas."""
+    a = rgba[..., 3]
+    c.col = mix(c.col, rgba[..., :3], a)
+    c.rough = mix(c.rough, rough, a)
 
 
 # -- canvas: one cell's maps -------------------------------------------------------------------------------------------------------------
@@ -246,7 +254,10 @@ class Canvas:
 
 # -- Platform cells ---------------------------------------------------------------------------------------------------------------------
 def tread(c, seed, worn=.5, soot=0.0):
-    """Diamond tread plate: lugs 25 x 6 mm on a 30 mm grid, alternating 45 degrees; worn bright where walked."""
+    """Diamond tread plate: lugs 25 x 6 mm on a 30 mm grid, alternating 45 degrees. Calm and without features that
+    give the plate away when it repeats: worn bright where walked, scratches, dried puddle rings; soot (variant Deck2)
+    fans in from the picture's bottom edge (the deck turns these plates so that edge faces the flame hole)."""
+    rng = np.random.default_rng(seed)
     g = .032
     i, j = np.floor(c.x / g), np.floor(c.y / g)
     fx, fy = c.x / g - i - .5, c.y / g - j - .5
@@ -255,20 +266,33 @@ def tread(c, seed, worn=.5, soot=0.0):
     b = (fx - sgn * fy) / math.sqrt(2)
     lug = np.clip(1 - (a / .40) ** 2 - (b / .10) ** 2, 0, 1)
     c.hgt += np.sqrt(lug) * .0018
-    path = smooth(.35, .75, c.noise(.9, seed)) * worn
+    c.col *= (1 + .05 * (c.noise(1.5, seed, 2) - .5) + .03 * (c.noise(.2, seed + 7, 2) - .5))[..., None]
+    path = smooth(.4, .8, c.noise(1.6, seed, 2)) * worn
     top = (lug > .3).astype(np.float32) * path
-    c.paint(top * .8, '#9fa09c', rough=.35, metal=.8)
-    c.weather(seed, rust=.15, grime=.3, chips=.8)
+    c.paint(top * .7, '#9fa09c', rough=.35, metal=.8)
+    # dried puddles: a pale mineral ring and a slightly darker, smoother inside
+    pud = c.noise(.9, seed + 11, 3)
+    inside = smooth(.66, .7, pud)
+    ring = np.clip(1 - np.abs(pud - .68) / .012, 0, 1)
+    c.paint(inside * .18, '#5e605b', rough=.45)
+    c.paint(blur(ring, 2) * .12, '#a9a79d', rough=.75)
+    # scratches: thin bright lines in a few directions
+    sc = np.zeros_like(c.x)
+    for _ in range(14):
+        x0, y0 = rng.uniform(0, c.mw), rng.uniform(0, c.mh)
+        an = rng.uniform(0, math.pi)
+        ln = rng.uniform(.15, .7)
+        dx, dy = math.cos(an), math.sin(an)
+        t_ = np.clip((c.x - x0) * dx + (c.y - y0) * dy, 0, ln)
+        d = np.hypot(c.x - (x0 + t_ * dx), c.y - (y0 + t_ * dy))
+        sc = np.maximum(sc, np.clip(1 - d / .002, 0, 1) * rng.uniform(.3, .7))
+    c.paint(sc, '#a9aaa6', rough=.3, metal=.7)
+    c.paint(smooth(.55, .85, c.noise(.5, seed + 3, 2)) * .2, DIRT, rough=.8)
     if soot:
-        s = smooth(.2, .8, c.noise(.6, seed + 2)) * soot
+        fan = np.clip(c.y / c.mh, 0, 1) ** 1.6
+        rays = fbm(np.stack([(c.x - c.mw / 2) * 3 / (.4 + c.y), c.y * .4, np.zeros_like(c.x)], -1), .5, 3, seed + 2)
+        s = np.clip(fan * (.55 + .7 * (rays - .5)), 0, 1) * soot
         c.paint(s, SOOT, rough=.9, metal=0)
-    # countersunk bolts round the plate border
-    d = .05
-    for xs in np.arange(.15, c.mw, .3):
-        for y in (d, c.mh - d):
-            dd = np.hypot(c.x - xs, c.y - y)
-            c.hgt -= np.clip(1 - dd / .015, 0, 1) * .002
-            c.paint((dd < .009).astype(np.float32) * .7, '#4b4a46', rough=.5, metal=.6)
 
 
 def web(c, seed, patch=False, text=None, soot=0.0, under=False):
@@ -288,8 +312,10 @@ def web(c, seed, patch=False, text=None, soot=0.0, under=False):
             c.paint(m, colour, rough=.5)
     c.weather(seed, rust=.7 if not under else .4, grime=.7, chips=.5)
     if soot or under:
-        s = (smooth(.3, .8, c.noise(.8, seed + 4)) * (soot or .5))
+        s = (.35 + .65 * smooth(.3, .8, c.noise(1.2, seed + 4, 2))) * (soot or .55)
         c.paint(s, SOOT, rough=.9)
+    if under:
+        c.paint(smooth(.55, .8, c.noise(.3, seed + 6)) * .35, '#3d2a1e', rough=.85)
 
 
 def platform_cells():
@@ -297,7 +323,7 @@ def platform_cells():
     for k in range(4):
         x, y, w, h = rk.CELLS['Platform'][f'Deck{k}']
         c = Canvas(w, h, 2.4, 2.4, '#74766f', .7, 0)
-        tread(c, 10 + k, worn=.6 if k != 2 else .3, soot=.55 if k == 2 else 0.0)
+        tread(c, 10 + k, worn=.6 if k != 2 else .3, soot=.8 if k == 2 else 0.0)
         if k == 3:                                                  # a tie-down socket in the middle
             d = np.hypot(c.x - 1.2, c.y - 1.2)
             c.hgt = np.where(d < .09, -.01, c.hgt)
@@ -305,20 +331,19 @@ def platform_cells():
         out[f'Deck{k}'] = c
     for name, kw, seed in (('Web0', {}, 20), ('Web1', {'patch': True}, 21), ('Under', {'under': True}, 23)):
         x, y, w, h = rk.CELLS['Platform'][name]
-        c = Canvas(w, h, 2.4, 2.1, '#8f918c' if name != 'Under' else '#5f615e', .6, 0)
+        c = Canvas(w, h, 2.4, 2.1, '#8f918c' if name != 'Under' else '#4b4c49', .6, 0)
         web(c, seed, **kw)
         out[name] = c
     # stencils across two web segments (4.8 m)
     x, y, w, h = rk.CELLS['Platform']['WebText']
     c = Canvas(w, h, 4.8, 2.1, '#8f918c', .6, 0)
-    m = np.zeros((h, w), np.float32)
-    big = text_fit('MLP-1', w * .8, 120)
-    paste(m, big, w * .5, h * .42)
-    small = np.zeros((h, w), np.float32)
-    paste(small, text_fit('MEOW SPACE CENTER', w * .8, 26), w * .5, h * .74)
-    warn = np.zeros((h, w), np.float32)
-    paste(warn, text_mask('KEEP CLEAR', 18), w * .5, h * .86)
-    web(c, 22, text=[(m * .92, '#e9e4d6'), (small * .9, '#e9e4d6'), (warn * .9, '#d7a11f')])
+    web(c, 22)
+    big = drawn(c, lambda cv, k: stencil(cv, 'MLP-1', cv.w / 2, 1.12 * k, .78 * k, '#ffffff'))
+    name = drawn(c, lambda cv, k: stencil(cv, 'MEOW SPACE CENTER', cv.w / 2, 1.5 * k, .2 * k, '#ffffff'))
+    warn = drawn(c, lambda cv, k: stencil(cv, 'KEEP CLEAR WHEN MOVING', cv.w / 2, 1.76 * k, .11 * k, '#ffffff'))
+    sprayed(c, big, '#e9e4d6', 70)
+    sprayed(c, name, '#e9e4d6', 71)
+    sprayed(c, warn, '#d7a11f', 72)
     out['WebText'] = c
     # hazard band: 2.4 m x 0.25 m, stripes at 45 degrees
     x, y, w, h = rk.CELLS['Platform']['Hazard']
@@ -345,9 +370,8 @@ def platform_cells():
     out['Gap'] = c
     x, y, w, h = rk.CELLS['Platform']['WebWarn']
     c = Canvas(w, h, 3.3, .3, '#1f1f1f', .6, 0)
-    m = np.zeros((h, w), np.float32)
-    paste(m, text_fit('DANGER  KEEP CLEAR', w * .9, 34), w / 2, h / 2)
-    c.paint(m, '#d7a11f')
+    m = drawn(c, lambda cv, k: stencil(cv, 'DANGER  KEEP CLEAR', cv.w / 2, .22 * k, .17 * k, '#ffffff'))
+    sprayed(c, m, '#d7a11f', 73)
     out['WebWarn'] = c
     return out
 
@@ -447,56 +471,39 @@ def paint_cell():
 
 
 def hood_cell():
+    """The long hood's name board (4.7 x 0.55 m): the emblem and the name in real letters, cream on navy."""
     x, y, w, h = rk.CELLS['Railway']['HoodL']
-    c = Canvas(w, h, 5.8, .55, '#243552', .42, 0)
-    m = np.zeros((h, w), np.float32)
-    paste(m, text_fit('MEOW SPACE CENTER', w * .9, 70, stencil=False), w / 2, h / 2)
-    c.paint(m, '#e2d6b4')
-    border = ((c.y < .03) | (c.y > c.mh - .03)).astype(np.float32)
-    c.paint(border, '#d9ccaa')
-    c.rivets(np.arange(.06, c.mw, .9), (.06, c.mh - .06), .012, .004)
-    c.weather(65, rust=.1, grime=.4, chips=.2)
+    c = Canvas(w, h, 4.7, .55, '#243552', .42, 0)
+
+    def art(cv, k):
+        cv.rect(.02 * k, .02 * k, cv.w - .04 * k, cv.h - .04 * k, '#d9ccaa', width=.012 * k, r=.03 * k)
+        emblem(cv, .36 * k, cv.h / 2, .23 * k)
+        cv.text('MEOW SPACE CENTER', .72 * k, .355 * k, .2 * k, '#e2d6b4', font='bold', spacing=.04)
+    drawn_paint(c, drawn(c, art))
+    c.rivets((.05, c.mw - .05), (.05, c.mh - .05), .01, .004)
+    c.weather(65, rust=.08, grime=.35, chips=.15)
     return c
 
 
 def number_cell(name, num):
     x, y, w, h = rk.CELLS['Railway'][name]
-    c = Canvas(w, h, 1.3, .45, '#243552', .42, 0)
-    m = np.zeros((h, w), np.float32)
-    paste(m, text_fit(f'MSC {num:02d}', w * .82, 56, stencil=False), w / 2, h / 2)
-    c.paint(m, '#e2d6b4')
-    border = ((c.y < .03) | (c.y > c.mh - .03) | (c.x < .03) | (c.x > c.mw - .03)).astype(np.float32)
-    c.paint(border, '#d9ccaa')
-    c.hgt += border * .002
-    c.weather(66 + num, rust=.1, grime=.3, chips=.2)
+    c = Canvas(w, h, 1.03, .45, '#243552', .42, 0)
+
+    def art(cv, k):
+        cv.rect(.02 * k, .02 * k, cv.w - .04 * k, cv.h - .04 * k, '#d9ccaa', width=.015 * k, r=.03 * k)
+        cv.text(f'MSC {num:02d}', cv.w / 2, .31 * k, .23 * k, '#e2d6b4', font='bold', align='center', spacing=.03)
+    drawn_paint(c, drawn(c, art))
+    c.rivets((.04, c.mw - .04), (.04, c.mh - .04), .009, .004)
+    c.weather(66 + num, rust=.08, grime=.3, chips=.15)
     return c
 
 
 def emblem_cell():
-    """The Meow Space Center emblem: a cat's head over a rising arc and a star, in a cream ring on navy."""
+    """The Meow Space Center emblem on a navy plate."""
     x, y, w, h = rk.CELLS['Railway']['Emblem']
     c = Canvas(w, h, .7, .6, '#243552', .42, 0)
-    cx, cy = .35, .3
-    r = np.hypot(c.x - cx, c.y - cy)
-    ring = ((r > .24) & (r < .275)).astype(np.float32)
-    c.paint(ring, '#d9ccaa')
-    head = (np.hypot((c.x - cx) / 1.1, c.y - (cy + .03)) < .11).astype(np.float32)
-    ear = np.zeros_like(head)
-    for sx in (-1, 1):
-        ex, ey = cx + sx * .075, cy - .07
-        u, v = (c.x - ex) * sx, ey - c.y
-        ear += ((v > -.03) & (v < .09) & (np.abs(u - .0) < (.09 - v) * .45)).astype(np.float32)
-    cat = np.clip(head + ear, 0, 1)
-    c.paint(cat, '#d9ccaa')
-    for sx in (-1, 1):                                                # eyes
-        c.paint((np.hypot(c.x - (cx + sx * .045), c.y - (cy + .02)) < .016).astype(np.float32), '#243552')
-    arc = ((r > .19) & (r < .205) & (c.y > cy + .1)).astype(np.float32)
-    c.paint(arc, '#d7a11f')
-    sa = np.arctan2(c.y - (cy - .17), c.x - (cx + .16))
-    sr = np.hypot(c.x - (cx + .16), c.y - (cy - .17))
-    star = (sr < .03 * (.55 + .45 * np.cos(5 * sa))).astype(np.float32)
-    c.paint(star, '#d7a11f')
-    c.hgt += (ring + cat) * .001
+    drawn_paint(c, drawn(c, lambda cv, k: emblem(cv, cv.w / 2, cv.h / 2, .28 * k)))
+    c.weather(68, rust=.05, grime=.2, chips=.1)
     return c
 
 
@@ -699,7 +706,8 @@ def paint_auto(atlas, P, maps):
     col = np.where(chip[..., None], mix(hexc('#56524b'), RUST, mid), col)
     rough = np.where(chip, .65, rough)
     metal = np.where(chip, .35, metal)
-    runs = isp * smooth(.62, .85, streak) * (1 - up) * .6
+    yel = sid == rk.SURFACES[atlas].index('Yellow')
+    runs = isp * smooth(.62, .85, streak) * (1 - up) * np.where(yel, .15, .6)
     col = mix(col, RUST, runs)
     # steel: rust bloom; galv: white rust; rubber: dust; oily: glossy dark patches
     st_ = (style == 'steel') | (style == 'galv') | (style == 'rust')
@@ -721,15 +729,22 @@ def paint_auto(atlas, P, maps):
     col = mix(col, hexc('#8c8170'), dust)
     rough = mix(rough, .85, dust)
     grime = np.clip((1 - ao) * 1.4, 0, 1) * .6
+    side = 1 - up - down
+    splash = isp * side * smooth(2.2, .9, hgt) * (.4 + .6 * fine) * .35
+    col = mix(col, DIRT * .8, splash)
     col = mix(col, col * .55 + DIRT * .1, grime)
     ground = smooth(1.6, .1, hgt) * .45 * (style != 'lamp')
     col = mix(col, DIRT, ground * (.5 + .5 * mid))
     if atlas == 'Platform':                                          # soot round the flame hole, oil near the bogies
+        hidden = (pos[..., 2] < DECK - .1) & (pos[..., 2] > 3.5)
+        dark = hidden * np.clip(.35 * down + 1.2 * (1 - ao) + .25, 0, .7)
+        col = mix(col, col * .45 + DIRT * .08, dark)
+        rough = mix(rough, .85, dark * .6)
         r = np.hypot(pos[..., 0] - PX, pos[..., 1] - PY)
         soot = smooth(11, 4, r) * smooth(.3, .7, big) * (pos[..., 2] > 5)
         col = mix(col, SOOT, soot * .85)
         rough = mix(rough, .9, soot)
-        oil = smooth(3.2, 1.0, hgt) * smooth(.5, .75, mid) * .7
+        oil = smooth(2.2, .7, hgt) * smooth(.66, .8, fine) * .4
         col = mix(col, hexc('#1c1a18'), oil)
         rough = mix(rough, .3, oil)
     # lamps and lenses
