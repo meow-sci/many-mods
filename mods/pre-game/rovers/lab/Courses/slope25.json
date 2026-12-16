@@ -1,0 +1,18 @@
+{
+  "about": "A 25 degree slope of loose ground, climbed from rest with every aid on: the edge of what wheels on soil can do.",
+  "terrain": {
+    "kind": "slope",
+    "angle": 25
+  },
+  "runUp": 1,
+  "finish": 4,
+  "expect": {
+    "Scout": "pass",
+    "Surveyor": "pass",
+    "Hauler": "pass",
+    "Moon Buggy": "pass",
+    "Dune Runner": "pass",
+    "Tank Crawler": "pass",
+    "Plank": "stuck"
+  }
+}

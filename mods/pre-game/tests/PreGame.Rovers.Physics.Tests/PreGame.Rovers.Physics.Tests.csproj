@@ -11,6 +11,10 @@
     <!-- The lab's single-wheel bench and wheel list, so the checks and the plots run the same code. -->
     <Compile Include="../../rovers/lab/LabWheels.cs" Link="Lab/LabWheels.cs" />
     <Compile Include="../../rovers/lab/WheelRig.cs" Link="Lab/WheelRig.cs" />
+    <!-- The ready-made rovers, the course host and the courses: the checks drive what the lab drives. -->
+    <Compile Include="../../rovers/lab/ReadyMade.cs" Link="Lab/ReadyMade.cs" />
+    <Compile Include="../../rovers/lab/LabHost.cs" Link="Lab/LabHost.cs" />
+    <Compile Include="../../rovers/lab/Course.cs" Link="Lab/Course.cs" />
     <ProjectReference Include="../../rovers/physics/PreGame.Rovers.Physics.csproj" />
   </ItemGroup>
 </Project>

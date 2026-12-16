@@ -1,0 +1,30 @@
+{
+  "about": "Boulders of 0.25 to 0.45 m, a third buried, driven into at a crawl: wheels must climb them.",
+  "terrain": {
+    "kind": "flat"
+  },
+  "rocks": {
+    "seed": 11,
+    "count": 14,
+    "radius": [
+      0.25,
+      0.45
+    ],
+    "from": 0.5,
+    "to": 6,
+    "width": 3.5,
+    "sink": 0.3
+  },
+  "speed": 0.5,
+  "runUp": 1,
+  "finish": 7,
+  "expect": {
+    "Scout": "stuck",
+    "Surveyor": "pass",
+    "Hauler": "pass",
+    "Moon Buggy": "pass",
+    "Dune Runner": "pass",
+    "Tank Crawler": "pass",
+    "Plank": "stuck"
+  }
+}

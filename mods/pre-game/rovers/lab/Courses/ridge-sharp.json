@@ -1,0 +1,23 @@
+{
+  "about": "Driven stupidly: a sharp ridge 0.8 m high, 18 degrees up and 30 down, flat out at up to 12 m/s.",
+  "terrain": {
+    "kind": "ridge",
+    "angle": 18,
+    "angle2": 30,
+    "height": 0.8
+  },
+  "speed": 12,
+  "runUp": 2,
+  "runUpSeconds": 1,
+  "finish": 4,
+  "finishSeconds": 2,
+  "expect": {
+    "Scout": "pass",
+    "Surveyor": "pass",
+    "Hauler": "pass",
+    "Moon Buggy": "rolled",
+    "Dune Runner": "pass",
+    "Tank Crawler": "pass",
+    "Plank": "pass"
+  }
+}

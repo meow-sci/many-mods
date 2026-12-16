@@ -9,9 +9,9 @@
     "PreGame_Rover_WheelSpring": {"radius": 0.45, "width": 0.32, "crownDrop": 0.015, "mass": 15.0, "spinInertia": 2.1263, "radialStiffness": 45000, "stopTravel": 0.11, "stopStiffness": 250000, "grousers": 72, "grouserHeight": 0.003, "rockGrip": 0.8, "rollingResistance": 0.02, "centreY": -0.03}
   },
   "motors": {
-    "PreGame_Rover_MotorS": {"stallTorque": 6, "peakPower": 40, "noLoadSpeed": 12, "efficiency": 0.7, "brakeTorque": 12, "copperLoss": 0.35, "mass": 1.2, "diameter": 0.1, "length": 0.12},
+    "PreGame_Rover_MotorS": {"stallTorque": 10, "peakPower": 40, "noLoadSpeed": 12, "efficiency": 0.7, "brakeTorque": 20, "copperLoss": 0.35, "mass": 1.2, "diameter": 0.1, "length": 0.12},
     "PreGame_Rover_MotorM": {"stallTorque": 250, "peakPower": 400, "noLoadSpeed": 8, "efficiency": 0.75, "brakeTorque": 500, "copperLoss": 0.004, "mass": 7, "diameter": 0.19, "length": 0.2},
-    "PreGame_Rover_MotorL": {"stallTorque": 160, "peakPower": 1500, "noLoadSpeed": 14, "efficiency": 0.8, "brakeTorque": 400, "copperLoss": 0.012, "mass": 9, "diameter": 0.24, "length": 0.16},
+    "PreGame_Rover_MotorL": {"stallTorque": 160, "peakPower": 3000, "noLoadSpeed": 45, "efficiency": 0.8, "brakeTorque": 400, "copperLoss": 0.012, "mass": 9, "diameter": 0.24, "length": 0.16},
     "PreGame_Rover_MotorXL": {"stallTorque": 900, "peakPower": 22000, "noLoadSpeed": 90, "efficiency": 0.88, "brakeTorque": 1800, "copperLoss": 0.002, "mass": 24, "diameter": 0.3, "length": 0.22}
   },
   "suspensions": {

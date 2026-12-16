@@ -117,12 +117,16 @@ and it is drawn only while the rover asks for power (`docs/rovers/integration.md
 
 | Name | Shown as | Diameter | Length | Mass | Stall torque (Nm) | Peak power (W) | No-load speed (rad/s) | Efficiency | Brake (Nm) | Loss (W/Nm2) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `MotorS` | Hub Motor S | 0.10 | 0.12 | 1.2 | 6 | 40 | 12 | 0.70 | 12 | 0.35 |
+| `MotorS` | Hub Motor S | 0.10 | 0.12 | 1.2 | 10 | 40 | 12 | 0.70 | 20 | 0.35 |
 | `MotorM` | Hub Motor M | 0.19 | 0.20 | 7 | 250 | 400 | 8 | 0.75 | 500 | 0.004 |
-| `MotorL` | Hub Motor L | 0.24 | 0.16 | 9 | 160 | 1 500 | 14 | 0.80 | 400 | 0.012 |
+| `MotorL` | Hub Motor L | 0.24 | 0.16 | 9 | 160 | 3 000 | 45 | 0.80 | 400 | 0.012 |
 | `MotorXL` | Hub Motor XL | 0.30 | 0.22 | 24 | 900 | 22 000 | 90 | 0.88 | 1 800 | 0.002 |
 
 A wheel without a motor rolls freely and has no brake.
+
+Tuned on the lab's courses: Motor S has 10 N m (a small geared hub motor; with 6 N m a Scout wheel pushed 46 N, less
+than the 56 N share of its weight on Mars it must lift up a rock's face, 10 N m gives 77 N) and Motor L 3 kW up to 45 rad/s (about 18 m/s on the Mesh wheel, so the Moon Buggy
+and Tank Crawler reach the 15 m/s the fun courses ask for; 1.5 kW and 14 rad/s held them under 6 m/s).
 
 # Suspensions
 
@@ -226,3 +230,9 @@ taken apart and changed like any craft.
 | `Plank` (custom body) | one stock panel, `CoreS`, `BatteryS`, 4 `MotorS` and 4 `WheelScout` straight on the panel | as built |
 
 The crewed ones need the Wing Walker mod for its seats; without it the window says so and they are not offered.
+
+The lab builds each of them from these parts (`rovers/lab/ReadyMade.cs`, kittens 100 kg and seats 15 kg each; mass the
+parts do not reach is one stock payload box) and drives them over every course in `rovers/lab/Courses`; each course file
+holds the verdict each rover gets ([testing](testing.md)). All pass all courses except: the Scout and the Plank stop at
+the boulders of `rocks-big` (their 0.13 m wheels cannot climb a 0.5 m boulder), the Plank stops on `slope25`, and the
+Moon Buggy flips end over end flat out over `ridge-sharp`.

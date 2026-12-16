@@ -1,0 +1,30 @@
+{
+  "about": "A strip strewn with stones of 0.1 to 0.2 m, a third buried, driven over at a walking pace.",
+  "terrain": {
+    "kind": "flat"
+  },
+  "rocks": {
+    "seed": 7,
+    "count": 40,
+    "radius": [
+      0.1,
+      0.2
+    ],
+    "from": 0,
+    "to": 6,
+    "width": 4,
+    "sink": 0.35
+  },
+  "speed": 1.0,
+  "runUp": 1,
+  "finish": 7,
+  "expect": {
+    "Scout": "pass",
+    "Surveyor": "pass",
+    "Hauler": "pass",
+    "Moon Buggy": "pass",
+    "Dune Runner": "pass",
+    "Tank Crawler": "pass",
+    "Plank": "pass"
+  }
+}

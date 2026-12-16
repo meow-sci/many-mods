@@ -316,13 +316,21 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
 # Suspension forces
 
 Per coordinate: spring `-k (q - q_free)` (preload by `q_free`), separate bump and rebound damping, progressive end stops
-over the last 15 % of travel (`k_stop`, damping ratio 0.6), dry friction `F_f * tanh(qd / 0.05)`, optional anti-roll spring
-between two coordinates. Rocker-bogie: friction and stops only.
+over the last 15 % of travel (`k_stop`, damping ratio 0.6), dry friction `F_f * tanh(qd / 0.05)`. Rocker-bogie: friction
+and stops only.
 
 As built: the stop's force grows as `k_stop p^2 / (2 zone)` over the penetration `p` into the last 15 %, so force and
 stiffness are continuous; `k_stop` puts the stop at 6 Hz against what the coordinate carries, plus the spring, and its
-damper only resists going further in. After a substep `q` is clamped to its limits and the speed outward is dropped. The
-anti-roll spring is not built yet: `CoordSpec` has no partner field.
+damper only resists going further in. After a substep `q` is clamped to its limits and the speed outward is dropped. No
+anti-roll spring: on soil every ready-made rover slides or spins out long before it leans far in a turn (grip about 0.7
+against a half track over centre height above 1), so the courses never needed one.
+
+Built from parts (`Rig/RigBuilder.cs`): the rover frame is the core's (first core found, or the one chosen); each wheel
+takes the motor it sits on and the suspension under that, whatever part those sit on; a corner's arm axis is the part's
+pivot axis turned into the rover frame and its spring gives a 1.0 Hz ride against the load that corner carries at the
+body's gravity (loads shared so that they balance about the centre of mass); rocker-bogies pair across the core's middle
+plane within 0.25 m along and up, their friction is 0.0015 x side load x wheelbase, and one alone has its rocker locked.
+With no core the wheels roll and spring but have no motor and do not steer.
 
 # Drivetrain
 
@@ -348,8 +356,12 @@ aims every steered wheel through the middle of the wheels and drives each along 
 drives left against right. Crab turns every steered wheel by the same angle (the smallest limit). The motor's torque and
 power are `MotorModel`. Traction limit: a share of the drive torque per wheel that falls at 6 per second per unit of slip
 over 0.3 and comes back at 2 per second below it; slip there is measured against at least 0.3 m/s, so a wheel starting from
-rest does not read as all slip. Downhill hold: full brake while there is no throttle, brake or turn and the rover moves
-slower than 0.3 m/s.
+rest does not read as all slip. Downhill hold: full brake once there is no throttle, brake or turn and the rover moves
+slower than 0.3 m/s, kept until the driver asks for something (a rover that lurches while it settles stays parked).
+Steering limit: on the Moon it allows a radius of 11 m at 4 m/s and about 190 m at 16 m/s for the Moon Buggy; since grip,
+not tipping, gives out first on soil, what it really prevents is the spin-out a full turn at speed brings without it.
+In the air throttle and brakes still spin the wheels, and the body turns the other way: full throttle pitches the nose
+up, brakes put it back down.
 
 # The implicit step
 
@@ -458,6 +470,19 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Drop from 2 m (Dune, Moon) | lands, settles within 3 s, suspension within limits |
 | Rocker-bogie on level ground | with the centre of mass where parts.md says, every wheel carries 1/6 of the weight within 25 %; with one wheel raised 0.1 m within 40 % |
 | Corner suspension natural frequency and damping | within 10 % of the calculated value |
+| Part catalogue | every part read; a part listed twice, one with unusable numbers and an unreadable file each refused with a problem, good parts kept |
+| Rig built from parts | the same rig on a foreign body, with corners on stock struts, with the whole craft or only its body turned 90 degrees about any axis; core turned round: wheels mirrored, drives the other way; corners leaning 20 degrees on a round tank stand still and drive; no core: rolls when pushed, its own throttle moves it under 5 cm; a second core can be chosen; rocker-bogies on different parts pair, 0.4 m apart they lock |
+| Motors S, M, L, XL | stall torque at rest, none at no-load speed, `P / s` in the power limit, copper loss at stall, braking charges unless the losses eat it |
+| Steering (Moon Buggy, Hauler, Surveyor) | every steered wheel within 0.01 degrees of `atan((z - zc) / (y - R))`; at full steer the inner wheel at its limit (at most 60 degrees) |
+| Turn on the spot (Surveyor, Scout, Plank) | a whole turn, centre wandering under 0.3 m |
+| Moon Buggy, full throttle from rest on `luna` | mean slip from 2 to 8 s under 0.4 with the traction limit, over 0.5 without |
+| Moon Buggy, full steer at 4, 8 and 16.6 m/s with the steering limit | tilt under 20 degrees, keeps 70 % of its speed, turns at least 40, 15 and 3 degrees in 6 s |
+| Braking from 5 m/s (Moon Buggy on `luna`, Dune Runner on `earth`) | stops within the distances of grip 1 and 0.2, straight within 5 degrees |
+| Hauler on `luna`, Surveyor on `mars`, 15 degree slope | brakes on, and downhill hold with no input: creeps under 5 mm in 20 s |
+| Dune Runner in the air | throttle pitches the nose up, brakes take it back, wheels stop, angular momentum kept |
+| Dune Runner landing at 15 m/s yawed 10 and rolled 5 degrees | worst tilt under 45 degrees, upright within 5 after 4 s, still over 5 m/s |
+| Driven stupidly (Moon Buggy) | full steer at 12 m/s without aids spins it out (heading past 90 degrees), with the steering limit it turns under 60; flat out over `ridge-sharp` it rolls, at 4 m/s it crosses |
+| Courses: every ready-made rover over every course | the verdict written in the course file; the whole suite in about a minute at most (fails at four times that) |
 | Motor at stall, at no load, at power limit | torque and electrical power as defined |
 | 2, 4, 8, 12 substeps | same end position within 5 % over a 10 s drive over bumps |
 | Same input twice | bit-identical |

@@ -709,7 +709,7 @@
     </InertMasses>
     <Components>
       <PowerConsumer Key="Drive">
-        <Consumed W="1500" />
+        <Consumed W="3000" />
       </PowerConsumer>
     </Components>
   </Part>

@@ -1,0 +1,22 @@
+{
+  "about": "Rolling bumps of 0.15 m every 3 m, uneven side to side, at up to 20 m/s.",
+  "terrain": {
+    "kind": "bumps",
+    "height": 0.15,
+    "spacing": 3,
+    "length": 60
+  },
+  "speed": 20,
+  "runUp": 1,
+  "finish": 6,
+  "finishSeconds": 2.5,
+  "expect": {
+    "Scout": "pass",
+    "Surveyor": "pass",
+    "Hauler": "pass",
+    "Moon Buggy": "pass",
+    "Dune Runner": "pass",
+    "Tank Crawler": "pass",
+    "Plank": "pass"
+  }
+}

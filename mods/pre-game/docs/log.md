@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: rovers/physics.md: drivetrain as built (steering geometry, traction limit, downhill hold, steering limit, in the air), how the rig is built from parts, the anti-roll spring dropped, drive and course checks; parts.md: Motor S and Motor L retuned, how the ready-made rovers do on the courses; testing.md: the lab's drive, bench and sweep commands and the course files.
 * 2026-12-16: rovers/art.md: "Metal in the game's light" (how the game's shader lights metal, the stock textures, the rule `surfaces.for_game` applies, targets per material, the `game` preview light), texture sizes and the 110 MB budget with the cost per set; game-tests.md: the `parts-ground` shot list on the Moon.
 
 * 2026-12-16: rovers/physics.md implicit step: substeps cut at a first touch always add up to the host step, the rim on a rock takes the closing speed, grip held implicitly; Checks: wall of 2.5 R split into slick and full-grip faces, rocker-bogie over a rock with the Surveyor, rovers whose motors cannot lift a wheel left off the stair, throws at a rock up to 60 m/s.

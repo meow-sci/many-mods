@@ -1,0 +1,29 @@
+{
+  "about": "Up a crater's outer slope of 12 degrees to a rim 1 m high, then down its inner wall of 22 degrees at half throttle.",
+  "terrain": {
+    "kind": "crater",
+    "angle": 12,
+    "angle2": 22,
+    "height": 1.0,
+    "depth": 1.0
+  },
+  "speed": 2,
+  "runUp": 5.5,
+  "finish": 5,
+  "inputs": [
+    {
+      "at": 0.5,
+      "throttle": 0.5,
+      "speed": 1.5
+    }
+  ],
+  "expect": {
+    "Scout": "pass",
+    "Surveyor": "pass",
+    "Hauler": "pass",
+    "Moon Buggy": "pass",
+    "Dune Runner": "pass",
+    "Tank Crawler": "pass",
+    "Plank": "pass"
+  }
+}

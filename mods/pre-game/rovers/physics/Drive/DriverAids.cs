@@ -68,8 +68,12 @@ public static class DriverAids
         return (tread - hub) / larger;
     }
 
-    /// <summary>Downhill hold: full brake while the driver asks for nothing and the rover is all but stopped.</summary>
-    public static bool Hold(in DriveCommand command, float speed) =>
+    /// <summary>
+    /// Downhill hold: full brake while the driver asks for nothing and the rover is all but stopped; once on
+    /// (<paramref name="holding"/>) it stays on until the driver asks for something, so a rover that lurches while it
+    /// settles stays parked.
+    /// </summary>
+    public static bool Hold(in DriveCommand command, float speed, bool holding) =>
         (command.Aids & DriveAids.DownhillHold) != 0 && MathF.Abs(command.Throttle) < 0.02f && MathF.Abs(command.Spin) < 0.02f
-        && command.Brake < 0.02f && speed < HoldSpeed;
+        && MathF.Abs(command.Crab) < 0.02f && command.Brake < 0.02f && (holding || speed < HoldSpeed);
 }

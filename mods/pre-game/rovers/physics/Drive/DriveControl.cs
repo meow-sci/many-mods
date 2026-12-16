@@ -49,7 +49,13 @@ public sealed class DriveControl
         Height = rig.WheelCount > 0 ? MathF.Max(-ground, 0) : 0;
     }
 
-    public void Reset() => Array.Fill(_traction, 1f);
+    public void Reset()
+    {
+        Array.Fill(_traction, 1f);
+        _holding = false;
+    }
+
+    private bool _holding;
 
     /// <summary>
     /// Plans one step: steering targets, angles moved toward them by <paramref name="dt"/> at each wheel's rate into
@@ -92,7 +98,7 @@ public sealed class DriveControl
         }
         Geometry.Targets(mode, Curvature, crab, way, _targets, _drive);
 
-        bool hold = DriverAids.Hold(command, new Vector2(velocity.Y, velocity.Z).Length());
+        bool hold = _holding = DriverAids.Hold(command, new Vector2(velocity.Y, velocity.Z).Length(), _holding);
         float brake = hold ? 1 : Math.Clamp(command.Brake, 0, 1);
         bool traction = (command.Aids & DriveAids.TractionLimit) != 0;
         for (int i = 0; i < n; i++)
