@@ -148,7 +148,16 @@
     {
       "expect": {
         "path": "earth_pad.compare.centreVsFunction.maxAbs",
-        "max": 0.15
+        "max": 0.005
+      }
+    },
+    {
+      "log": "earth_pad: wheels over the ground ${earth_pad.wheels}"
+    },
+    {
+      "expect": {
+        "path": "earth_pad.wheelsVsContactMaxAbs",
+        "max": 0.015
       }
     },
     {
@@ -225,7 +234,26 @@
       "save": "earth_steps"
     },
     {
-      "log": "earth_steps: physics steps of the rover in the 6 s after landing: ${earth_steps.rovers.0.sensed} sensed, ${earth_steps.rovers.0.skippedOnRails} on rails; ground ${earth_steps.rovers.0.groundMicrosMean} us mean, ${earth_steps.rovers.0.groundMicrosMax} max; obstacles ${earth_steps.rovers.0.obstacleMicrosMean} us mean, ${earth_steps.rovers.0.obstacleMicrosMax} max; hook ${earth_steps.hook.meanMicros} us per call"
+      "log": "earth_steps: physics steps of the rover in the 6 s after landing: ${earth_steps.rovers.0.sensed} sensed, ${earth_steps.rovers.0.skippedOnRails} on rails; ground ${earth_steps.rovers.0.groundMicrosMean} us mean, ${earth_steps.rovers.0.groundMicrosMax} max; obstacles ${earth_steps.rovers.0.obstacleMicrosMean} us mean, ${earth_steps.rovers.0.obstacleMicrosMax} max; hook ${earth_steps.hook.meanMicros} us per call; first step ${earth_steps.rovers.0.firstStepMicros} us; slowest step had ${earth_steps.rovers.0.samplesInSlowestStep} samples, most in a step ${earth_steps.rovers.0.samplesMostInAStep}"
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "offsetUp": 5000,
+        "speed": 300,
+        "repeat": 5000
+      },
+      "save": "flying"
+    },
+    {
+      "log": "flying 5 km up at 300 m/s: ${flying.check.meanMicros} us per check (${flying.check.skippedFar} far above the highest ground, ${flying.check.skippedAboveTerrain} above the terrain with nothing below)"
+    },
+    {
+      "expect": {
+        "path": "flying.check.sensed",
+        "equals": 0
+      }
     },
     {
       "call": "rover.probe",
@@ -247,7 +275,16 @@
     {
       "expect": {
         "path": "earth_05.compare.centreVsFunction.maxAbs",
-        "max": 0.15
+        "max": 0.005
+      }
+    },
+    {
+      "log": "earth_05: wheels over the ground ${earth_05.wheels}"
+    },
+    {
+      "expect": {
+        "path": "earth_05.wheelsVsContactMaxAbs",
+        "max": 0.015
       }
     },
     {
@@ -270,7 +307,16 @@
     {
       "expect": {
         "path": "earth_025.compare.centreVsFunction.maxAbs",
-        "max": 0.05
+        "max": 0.005
+      }
+    },
+    {
+      "log": "earth_025: wheels over the ground ${earth_025.wheels}"
+    },
+    {
+      "expect": {
+        "path": "earth_025.wheelsVsContactMaxAbs",
+        "max": 0.015
       }
     },
     {
@@ -304,7 +350,7 @@
       "save": "moon_steps"
     },
     {
-      "log": "moon_steps: physics steps of the rover in the 6 s after landing: ${moon_steps.rovers.0.sensed} sensed, ${moon_steps.rovers.0.skippedOnRails} on rails; ground ${moon_steps.rovers.0.groundMicrosMean} us mean, ${moon_steps.rovers.0.groundMicrosMax} max; obstacles ${moon_steps.rovers.0.obstacleMicrosMean} us mean, ${moon_steps.rovers.0.obstacleMicrosMax} max; hook ${moon_steps.hook.meanMicros} us per call"
+      "log": "moon_steps: physics steps of the rover in the 6 s after landing: ${moon_steps.rovers.0.sensed} sensed, ${moon_steps.rovers.0.skippedOnRails} on rails; ground ${moon_steps.rovers.0.groundMicrosMean} us mean, ${moon_steps.rovers.0.groundMicrosMax} max; obstacles ${moon_steps.rovers.0.obstacleMicrosMean} us mean, ${moon_steps.rovers.0.obstacleMicrosMax} max; hook ${moon_steps.hook.meanMicros} us per call; first step ${moon_steps.rovers.0.firstStepMicros} us; slowest step had ${moon_steps.rovers.0.samplesInSlowestStep} samples, most in a step ${moon_steps.rovers.0.samplesMostInAStep}"
     },
     {
       "call": "rover.probe",
@@ -326,7 +372,45 @@
     {
       "expect": {
         "path": "moon_05.compare.centreVsFunction.maxAbs",
-        "max": 0.15
+        "max": 0.005
+      }
+    },
+    {
+      "log": "moon_05: wheels over the ground ${moon_05.wheels}"
+    },
+    {
+      "expect": {
+        "path": "moon_05.wheelsVsContactMaxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "anchorDistance": 900
+      },
+      "save": "moon_900"
+    },
+    {
+      "log": "moon_900: map anchor ${moon_900.map.distanceFromAnchor} m away; grid vs contact ground max ${moon_900.compare.gridVsContact.maxAbs}; a plain radial sample would differ by ${moon_900.compare.radialVsGrid.maxAbs} m; ${moon_900.map.samplesPerPoint} samples per point"
+    },
+    {
+      "expect": {
+        "path": "moon_900.map.distanceFromAnchor",
+        "min": 890
+      }
+    },
+    {
+      "expect": {
+        "path": "moon_900.compare.gridVsContact.maxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "expect": {
+        "path": "moon_900.compare.centreVsFunction.maxAbs",
+        "max": 0.005
       }
     },
     {
@@ -350,7 +434,16 @@
     {
       "expect": {
         "path": "moon_025.compare.centreVsFunction.maxAbs",
-        "max": 0.05
+        "max": 0.005
+      }
+    },
+    {
+      "log": "moon_025: wheels over the ground ${moon_025.wheels}"
+    },
+    {
+      "expect": {
+        "path": "moon_025.wheelsVsContactMaxAbs",
+        "max": 0.005
       }
     },
     {
@@ -417,7 +510,7 @@
       "save": "boulder_steps"
     },
     {
-      "log": "boulder_steps: physics steps of the rover in the 6 s after landing: ${boulder_steps.rovers.0.sensed} sensed, ${boulder_steps.rovers.0.skippedOnRails} on rails; ground ${boulder_steps.rovers.0.groundMicrosMean} us mean, ${boulder_steps.rovers.0.groundMicrosMax} max; obstacles ${boulder_steps.rovers.0.obstacleMicrosMean} us mean, ${boulder_steps.rovers.0.obstacleMicrosMax} max; hook ${boulder_steps.hook.meanMicros} us per call"
+      "log": "boulder_steps: physics steps of the rover in the 6 s after landing: ${boulder_steps.rovers.0.sensed} sensed, ${boulder_steps.rovers.0.skippedOnRails} on rails; ground ${boulder_steps.rovers.0.groundMicrosMean} us mean, ${boulder_steps.rovers.0.groundMicrosMax} max; obstacles ${boulder_steps.rovers.0.obstacleMicrosMean} us mean, ${boulder_steps.rovers.0.obstacleMicrosMax} max; hook ${boulder_steps.hook.meanMicros} us per call; first step ${boulder_steps.rovers.0.firstStepMicros} us; slowest step had ${boulder_steps.rovers.0.samplesInSlowestStep} samples, most in a step ${boulder_steps.rovers.0.samplesMostInAStep}"
     },
     {
       "call": "rover.probe",
@@ -441,7 +534,16 @@
     {
       "expect": {
         "path": "moon_boulder.compare.centreVsFunction.maxAbs",
-        "max": 0.15
+        "max": 0.005
+      }
+    },
+    {
+      "log": "moon_boulder: wheels over the ground ${moon_boulder.wheels}"
+    },
+    {
+      "expect": {
+        "path": "moon_boulder.wheelsVsContactMaxAbs",
+        "max": 0.005
       }
     },
     {
@@ -458,6 +560,45 @@
         "path": "moon_boulder.clutter.matched",
         "equals": "${moon_boulder.sources.clutter}"
       }
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "offsetEast": -11,
+        "offsetUp": 6,
+        "repeat": 200
+      },
+      "save": "floor_6"
+    },
+    {
+      "log": "over the boulder, 6 m up: ${floor_6.check.meanMicros} us per check; above terrain with nothing below ${floor_6.check.skippedAboveTerrain}, on something raised ${floor_6.check.onFloor}, sensed ${floor_6.check.sensed}"
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "offsetEast": -11,
+        "offsetUp": 9,
+        "repeat": 200
+      },
+      "save": "floor_9"
+    },
+    {
+      "log": "over the boulder, 9 m up: ${floor_9.check.meanMicros} us per check; above terrain with nothing below ${floor_9.check.skippedAboveTerrain}, on something raised ${floor_9.check.onFloor}, sensed ${floor_9.check.sensed}"
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "offsetEast": -11,
+        "offsetUp": 12,
+        "repeat": 200
+      },
+      "save": "floor_12"
+    },
+    {
+      "log": "over the boulder, 12 m up: ${floor_12.check.meanMicros} us per check; above terrain with nothing below ${floor_12.check.skippedAboveTerrain}, on something raised ${floor_12.check.onFloor}, sensed ${floor_12.check.sensed}"
     },
     {
       "expect": {
@@ -523,7 +664,7 @@
       "save": "mars_steps"
     },
     {
-      "log": "mars_steps: physics steps of the rover in the 6 s after landing: ${mars_steps.rovers.0.sensed} sensed, ${mars_steps.rovers.0.skippedOnRails} on rails; ground ${mars_steps.rovers.0.groundMicrosMean} us mean, ${mars_steps.rovers.0.groundMicrosMax} max; obstacles ${mars_steps.rovers.0.obstacleMicrosMean} us mean, ${mars_steps.rovers.0.obstacleMicrosMax} max; hook ${mars_steps.hook.meanMicros} us per call"
+      "log": "mars_steps: physics steps of the rover in the 6 s after landing: ${mars_steps.rovers.0.sensed} sensed, ${mars_steps.rovers.0.skippedOnRails} on rails; ground ${mars_steps.rovers.0.groundMicrosMean} us mean, ${mars_steps.rovers.0.groundMicrosMax} max; obstacles ${mars_steps.rovers.0.obstacleMicrosMean} us mean, ${mars_steps.rovers.0.obstacleMicrosMax} max; hook ${mars_steps.hook.meanMicros} us per call; first step ${mars_steps.rovers.0.firstStepMicros} us; slowest step had ${mars_steps.rovers.0.samplesInSlowestStep} samples, most in a step ${mars_steps.rovers.0.samplesMostInAStep}"
     },
     {
       "call": "rover.probe",
@@ -545,8 +686,26 @@
     {
       "expect": {
         "path": "mars_05.compare.centreVsFunction.maxAbs",
-        "max": 0.15
+        "max": 0.005
       }
+    },
+    {
+      "log": "mars_05: wheels over the ground ${mars_05.wheels}"
+    },
+    {
+      "expect": {
+        "path": "mars_05.wheelsVsContactMaxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "expect": {
+        "path": "mars_05.wheelsVsContactMaxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "log": "mars_05: lowest wheel ${mars_05.lowestWheelClearance} m over the ground by its catalogue radius (see the 7a report: the hubs sit 8 cm low by that radius)"
     },
     {
       "call": "rover.probe",
@@ -569,7 +728,16 @@
     {
       "expect": {
         "path": "mars_025.compare.centreVsFunction.maxAbs",
-        "max": 0.05
+        "max": 0.005
+      }
+    },
+    {
+      "log": "mars_025: wheels over the ground ${mars_025.wheels}"
+    },
+    {
+      "expect": {
+        "path": "mars_025.wheelsVsContactMaxAbs",
+        "max": 0.005
       }
     },
     {

@@ -214,7 +214,8 @@ internal static class AgentCommands
             ["onRails"] = state.GetReadOnlyProps().Situation.IsOnRails(),
             ["lowestWheelClearance"] = Round(rover.LowestWheelClearance, 3),
             ["check"] = check,
-            ["wheels"] = WheelClearances(sim, state, rover, tiles, fixedFrame, body),
+            ["wheels"] = WheelClearances(sim, state, rover, tiles, fixedFrame, body, out double wheelsVsContact),
+            ["wheelsVsContactMaxAbs"] = Round(wheelsVsContact, 4),
             ["groundMicros"] = Round(rover.GroundMicros, 1),
             ["obstacleMicros"] = Round(rover.ObstacleMicros, 1),
             ["map"] = new JsonObject
@@ -498,9 +499,10 @@ internal static class AgentCommands
 
     /// <summary>Each wheel's hub over the ground: by our patch, and by a ray down to the game's own contact ground.</summary>
     private static JsonArray WheelClearances(ConstraintSim sim, VehicleUpdateState state, RoverInstance rover, HeightTiles tiles, bool fixedFrame,
-        Celestial body)
+        Celestial body, out double worstVsContact)
     {
         var list = new JsonArray();
+        worstVsContact = 0;
         ReadOnlySpan<Vector3> hubs = rover.Hubs;
         Vector3 roverPhys = sim.Simulation.Bodies[state.BepuHandles.Body].Pose.Position;
         for (int i = 0; i < hubs.Length; i++)
@@ -509,6 +511,7 @@ internal static class AgentCommands
             float patch = rover.Patch.Sample(hubs[i] - roverPhys, out _) - wheel.Radius;
             tiles.ToMap(ToCcf(state, hubs[i], fixedFrame, body), out double x, out double y, out double z);
             double? contact = ContactHeight(sim, state, tiles, x, y, z - wheel.Radius, fixedFrame, body);
+            if (contact is { } c0) worstVsContact = Math.Max(worstVsContact, Math.Abs(patch - (z - c0 - wheel.Radius)));
             list.Add(new JsonObject
             {
                 ["part"] = wheel.Part,
@@ -516,7 +519,24 @@ internal static class AgentCommands
                 ["east"] = Round(x, 3), ["north"] = Round(y, 3),
                 ["clearance"] = Round(patch, 4),
                 ["clearanceToContact"] = contact is { } h ? Round(z - h - wheel.Radius, 4) : null,
+                ["colliders"] = WheelColliders(rover, wheel),
             });
+        }
+        return list;
+    }
+
+    /// <summary>The game's own colliders of a wheel part: centre relative to our hub and box, in the vehicle's frame.</summary>
+    private static JsonArray WheelColliders(RoverInstance rover, RoverWheel wheel)
+    {
+        var list = new JsonArray();
+        ReadOnlySpan<Part> parts = rover.Vehicle.Parts.Parts;
+        if ((uint)wheel.Part >= (uint)parts.Length) return list;
+        foreach (ColliderModule collider in parts[wheel.Part].SubtreeModules.Get<ColliderModule>())
+        {
+            if (!collider.Handle.Exists) continue;
+            Vector3 centre = collider.PositionVehicleAsmb.ToBepu();
+            ConstraintSim.ReadOnlyShapes[collider.Handle.Type].ComputeBounds(collider.Handle.Index, collider.Collider2VehicleAsmb.ToBepu(), out Vector3 min, out Vector3 max);
+            list.Add(new JsonObject { ["fromHub"] = Vec(centre - wheel.Hub, 4), ["min"] = Vec(min + centre - wheel.Hub, 4), ["max"] = Vec(max + centre - wheel.Hub, 4) });
         }
         return list;
     }
