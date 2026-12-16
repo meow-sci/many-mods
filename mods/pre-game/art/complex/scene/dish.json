@@ -41,7 +41,7 @@
    "shadow": true,
    "interior": false,
    "material": "DishMachinery",
-   "triangles": 2865,
+   "triangles": 2862,
    "moves": "dish-turret",
    "pivot": [
     -85.0,

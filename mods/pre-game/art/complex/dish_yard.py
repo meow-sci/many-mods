@@ -112,7 +112,7 @@ def hut(M):
     lx, ly, hz = HUT_SIZE
     x0, x1, y0, y1 = hx - lx / 2, hx + lx / 2, hy - ly / 2, hy + ly / 2
     with M.piece('Hut', 'Dish', interior=False) as s:
-        with s.surface('WhitePaint'):                                     # rendered block walls
+        with s.surface('RenderWall'):                                     # rendered block walls, splashed along the foot
             s.box((x0, y0, TOP - .1), (x1, y1, TOP + hz - .2))
         with s.surface('Concrete'):                                       # roof slab with a drip edge, plinth
             s.box((x0 - .15, y0 - .15, TOP + hz - .2), (x1 + .15, y1 + .15, TOP + hz))
@@ -161,7 +161,7 @@ def yard_things(M):
     yaw = math.degrees(a)
     with M.piece('Cabinet', 'Dish', interior=False) as s:
         ex, ey = (math.cos(a) * .3, math.sin(a) * .3, 0), (-math.sin(a) * .6, math.cos(a) * .6, 0)
-        with s.surface('GreyPaint'):
+        with s.surface('UsedGreyPaint'):                                 # handled door, dust along the foot
             s.obox((c[0], c[1], TOP + .8), ex, ey, (0, 0, .8))
         with s.surface('Concrete'):
             s.obox((c[0], c[1], TOP + .05), (ex[0] * 1.3, ex[1] * 1.3, 0), (ey[0] * 1.15, ey[1] * 1.15, 0), (0, 0, .05))
