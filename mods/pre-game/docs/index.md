@@ -17,6 +17,12 @@ description: Entry point to what is known about the pre-game mod, its systems an
 * [Rovers](systems/rovers.md) - what the game lacks, how to tell it has gained it, and how to remove ours.
 * [Launch complex](systems/launch-complex.md) - the same for the launch complex.
 
+## Feature sets
+
+What the owner asked for and what must stay true, with state and proof. Read before changing a system; keep current.
+
+* [Launch complex features](features/launch-complex.md) - every feature of the launch complex, its state, its specification and its proof.
+
 ## Launch complex in depth
 
 * [The launch complex](complex/design.md) - the architecture of the site, its rooms, sizes, levels and what a player does there.

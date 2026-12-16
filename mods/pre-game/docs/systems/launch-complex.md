@@ -9,6 +9,8 @@ status: draft
 
 # What the game lacks (build 2026.12.7.6067)
 
+What it must do: the [feature set](../features/launch-complex.md).
+
 Launch sites are a pad model at a point. There are no buildings to enter, no assembly of a craft in the world, no rollout, and no way to
 open the editor from a place. Kittens can walk on a pad, because it is a static object, but not on craft.
 

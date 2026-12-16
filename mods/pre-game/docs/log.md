@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: `features/` added: the launch complex's feature set, one numbered row per wish of the owner, with the rule that every later wish goes there first.
+* 2026-12-16: launch complex platform, launching and pointing: integration page records how the platform holds a craft and carries riders, the launch locations and the editor from a kitten, the menus and the dish; game tests gain `complex.roll`, `complex.editor`, `complex.menu`, `complex.dish` and the `complex-rollout`, `complex-launch`, `complex-dish` scenarios; credits gain the platform carrier.
 * 2026-12-16: launch complex cut-out: integration page and art page give the cut-out marker (a ThinFilm mask without an alpha map) for leaves.
 * 2026-12-16: launch complex site: the flattening decal follows the larger layout (centre (-150, -190), 640 m, 80.15 m, surveyed again); `complex.ground` judges the flat core by the layout and reports the art pieces separately.
 * 2026-12-16: launch complex collision: integration page records statics per simulation listed as ground clutter, why postfixes on the contact callbacks stop running, why kittens on craft count as falling and the fix; game tests gain the visit, walk and physics commands and the `complex-visit` and `complex-walk` scenarios.
