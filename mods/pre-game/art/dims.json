@@ -249,7 +249,7 @@
     },
 
     "Mast": {
-      "family": "mast", "set": "Mast", "budget": 10000, "height": 1.05,
+      "family": "mast", "set": "Mast", "model": "mast", "budget": 10000, "height": 1.05,
       "subparts": [{"name": "Base", "pivot": [0, 0, 0]}, {"name": "Head", "pivot": [0.93, 0, 0], "turns": "X"}],
       "connectors": {"Bottom": {"at": [0, 0, 0], "faces": "-X"}},
       "hulls": [{"on": "Base", "cylinder": {"axis": "X", "radius": 0.07, "from": 0, "to": 0.90}}]

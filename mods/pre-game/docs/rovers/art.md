@@ -206,6 +206,11 @@ dust on faces that look up and packed in corners.
   `rockers.py --part <Name> --poses` poses it with the fitted motors and wheel blockouts (M: `MotorM` and
   `WheelFineTread`, S: `MotorS` and `WheelScout`) at both rocker and bogie limits and at 90 degrees of steering either
   way, alone and together; no pose of either hand clashes. The atlas allows 4 px/cm on M and 7.6 on S.
+* **Mast** (`mast.py`, about 8 300 triangles, 10 px/cm): a round bolted foot with gussets (it sits on a deck or a round
+  tank alike), the deploy hinge between clevis plates, a white tube with stiffening collars and the amber harness tied
+  up its forward side to connectors at the foot, the pan actuator with its motor can at the top. The head turns above
+  0.93 m on the actuator's flange: a yoke with the tilt actuator, the camera head with a wide stereo pair and a narrow
+  navigation pair (barrels, sunshades, coated glass), heat-sink fins on top and its lead in a loop that takes the pan.
 
 # What the game asks
 
