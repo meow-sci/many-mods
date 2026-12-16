@@ -48,6 +48,15 @@
    "triangles": 1220
   },
   {
+   "name": "CartBodyBlue",
+   "object": "PreGameComplex_Prop_CartBodyBlue",
+   "material": "Cart",
+   "height": 1.3899999856948853,
+   "sphere": 1.7720045106305133,
+   "distance": 120,
+   "triangles": 1220
+  },
+  {
    "name": "CartWheel",
    "object": "PreGameComplex_Prop_CartWheel",
    "material": "Cart",

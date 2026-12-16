@@ -92,7 +92,7 @@ PROPS = {   # name: (owner module, triangles)
     'FlagPole': ('grounds', 140),
     'StreetLamp': ('grounds', 160), 'PlazaLamp': ('grounds', 260), 'FloodPole': ('grounds', 200), 'Uplight': ('grounds', 40),
     'Cart': ('cart', 4000), 'CartBlue': ('cart', 4000), 'CartOrange': ('cart', 4000), 'CartScreen': ('cart', 40),
-    'CartBody': ('cart', 3200), 'CartWheel': ('cart', 400), 'CartAxle': ('cart', 400),   # parts of the drivable cart
+    'CartBody': ('cart', 3200), 'CartBodyBlue': ('cart', 3200), 'CartWheel': ('cart', 400), 'CartAxle': ('cart', 400),   # parts of the drivable cart
     'Sleeper': ('railway', 160), 'TrackBox': ('railway', 300), 'RailFloodlight': ('railway', 400),
     'Boulder1': ('proving', 700), 'Boulder2': ('proving', 700), 'Boulder3': ('proving', 700), 'Boulder4': ('proving', 700),
     'Boulder5': ('proving', 700), 'MarkerPost': ('proving', 80), 'TyreStack': ('proving', 700), 'SlalomPost': ('proving', 80),

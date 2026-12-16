@@ -12,7 +12,7 @@
   "carts": [
     {"id": "admin-0", "craft": "Golf Cart", "bay": "admin-0", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},
     {"id": "admin-1", "craft": "Golf Cart", "bay": "admin-1", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},
-    {"id": "admin-2", "craft": "Golf Cart", "bay": "admin-2", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue", "PreGameComplex_Prop_CartScreen"]},
+    {"id": "admin-2", "craft": "Golf Cart Blue", "bay": "admin-2", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue", "PreGameComplex_Prop_CartScreen"]},
     {"id": "science-0", "craft": "Golf Cart", "bay": "science-0", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},
     {"id": "science-1", "craft": "Golf Cart", "bay": "science-1", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},
     {"id": "pad-0", "craft": "Golf Cart", "bay": "pad-0", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},

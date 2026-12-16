@@ -397,7 +397,7 @@ Carts are **real landed vehicles from the start**, never props that turn into ve
 ordinary parts with rover data ([parts](../rovers/parts.md)): `PreGame_Cart_Body` (the cart body mesh, two IVA seats with
 an EVA door each, Habitat and Control so a kitten drives it, a 40 MJ battery, the rover core), meshless front and rear
 corners (the front ones steer), a meshless motor (1.5 kW, no-load speed 40.5 rad/s: about 25 km/h on 0.18 m wheels) and
-the cart wheel. `assets/Vehicles/Golf Cart/` is the ready craft, written by `tools/make-cart-craft.py`.
+the cart wheel. `assets/Vehicles/Golf Cart/` and `Golf Cart Blue/` are the ready craft, written by `tools/make-cart-craft.py`.
 
 The scene's `carts` list (`scene-actions.json`, merged like every scene list) names each cart: `id`, `craft`, a `bay`
 (`row-index` of `layout.json`'s parking rows) or `pos`, `yaw`, `colour` and `replaces` (prop objects within 1 m of its
@@ -418,7 +418,8 @@ place that stop being drawn once it stands there). `Carts/CartFleet.cs`, at the 
 Boarding is the game's own: the board key at the door, or "Drive" added to the part's right-click menu
 (`Part.ShowContextMenu` postfix, for any rover with a free seat within 4 m of the kitten, through
 `InputEvents.KittenBoardBuffer`). Without the rovers system (`IContractRegistry.Find<IRoverService>()` is null) no cart is
-made, the props stay and the window says why. Open: the blue cart is made white (a body colour needs its own mesh), and a
+made, the props stay and the window says why. A body colour is a mesh of its own: the blue cart is the craft `Golf Cart Blue`, whose
+root part `PreGame_Cart_BodyBlue` is the same body with the blue mesh (`CartBodyBlue`). Open: a
 cart's parked physics still costs about 25 us a frame at 1x (the rovers' parking puts it on rails only after a still
 spell).
 

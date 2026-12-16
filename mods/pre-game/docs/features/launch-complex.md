@@ -73,7 +73,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 
 | No. | Feature | By | State | Where, proof |
 |---|---|---|---|---|
-| U1 | Golf carts parked round the site that kittens get in and drive like rovers, and that just work | asked | works: `complex-carts` 2026-12-16 (11 carts made once, board key, 24.8 km/h top, pad ramp to 8.3 m, full-lock turn tilt 8.4 deg, out standing, save and load, 1000x with none thrown over, Return and charge). Open: the blue cart is white | integration "Carts" |
+| U1 | Golf carts parked round the site that kittens get in and drive like rovers, and that just work | asked | works: `complex-carts` 2026-12-16 (11 carts made once, board key, 24.8 km/h top, pad ramp to 8.3 m, full-lock turn tilt 8.4 deg, out standing, save and load, 1000x with none thrown over, Return and charge); the blue cart is blue (own body part and craft) | integration "Carts" |
 | U2 | The Parkes telescope as a ground station: scenery, not a part; right click turns its two axes, no power needed | asked | works (no daylight picture yet) | design "Ground station", `complex-dish` |
 | U3 | A window that puts a kitten at any place on the site | ours | works | `complex-visit` |
 | U4 | Rover proving grounds: little hills, boulders, banked turns, whoops, skills lane | asked | works: hills from our height map within 2.6 cm at 40 points | `complex-proving` |

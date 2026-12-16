@@ -43,6 +43,14 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartBodyBlue">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartBodyBlue_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartBodyBlue" />
+        <Material Ref="PreGameComplex_Cart" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Prop_CartWheel">
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_CartWheel_Model">

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the ready golf cart craft, assets/Vehicles/Golf Cart/, from the cart parts in assets/PreGameCarts.xml
+"""Writes the ready golf cart crafts, assets/Vehicles/Golf Cart/ and Golf Cart Blue/ (the blue body), from the cart parts in assets/PreGameCarts.xml
 (docs/complex/integration.md, "Carts"): the body as the root, and on each side two hidden corners (the front pair steers),
 a hidden hub motor on each and a cart wheel on each motor, the hubs where art/complex/cart_parts.md puts them.
 
@@ -20,8 +20,8 @@ HUB_X, HUB_Y, FRONT_Z, REAR_Z = 0.18, 0.43, 0.56, -0.58   # cart_parts.md: hubs 
 CORNER_HUB, MOTOR = 0.05, 0.02                              # Hub of a corner and length of a motor, outboard (PreGameCarts.xml)
 
 
-def build(name='Golf Cart'):
-    c = V.Craft(name, C + 'Body')
+def build(name='Golf Cart', body='Body'):
+    c = V.Craft(name, C + body)
     for z, corner in ((FRONT_Z, 'CornerFront'), (REAR_Z, 'CornerRear')):
         for right in (True, False):
             turn = V.I if right else V.FLIP
@@ -35,5 +35,6 @@ def build(name='Golf Cart'):
 
 
 if __name__ == '__main__':
-    out = build().write(MOD / 'assets/Vehicles')
-    print('wrote', MOD / 'assets/Vehicles' / out.name)
+    for name, body in (('Golf Cart', 'Body'), ('Golf Cart Blue', 'BodyBlue')):
+        out = build(name, body).write(MOD / 'assets/Vehicles')
+        print('wrote', MOD / 'assets/Vehicles' / out.name)
