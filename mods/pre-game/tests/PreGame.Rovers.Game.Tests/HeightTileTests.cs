@@ -45,8 +45,8 @@ internal static class HeightTileTests
         {
             double d = g * 0.5;
             double a = Moon + 2;
-            // The ground point along the ray through the plane point at distance d, measured along Up from the plane.
-            double expected = Moon * a / Math.Sqrt(a * a + d * d) - a;
+            // Where the line along Up through the plane point at distance d meets the sphere.
+            double expected = Math.Sqrt(Moon * Moon - d * d) - a;
             Check.Near($"height at {d} m East", tiles.Height(g, 0, body), expected, 1e-4);
             Check.Near($"height at {d} m North", tiles.Height(0, g, body), expected, 1e-4);
         }
@@ -59,11 +59,11 @@ internal static class HeightTileTests
         tiles.EnsureAnchor(OnEquator(Moon));
         var patch = new GroundPatch();
         tiles.BeginStep();
-        tiles.FillPatch(patch, -3, -3, 3, 3, OnEquator(Moon), Quaternion.Identity, body);
+        tiles.FillPatch(patch, new MapRect(-3, -3, 3, 3), new MapRect(-3, -3, 3, 3), OnEquator(Moon), Quaternion.Identity, body);
         int first = body.Calls;
         Check.InRange("samples for a 6 m square at 0.5 m", first, 13 * 13, 13 * 13);
         tiles.BeginStep();
-        tiles.FillPatch(patch, -3, -3, 3, 3, OnEquator(Moon), Quaternion.Identity, body);
+        tiles.FillPatch(patch, new MapRect(-3, -3, 3, 3), new MapRect(-3, -3, 3, 3), OnEquator(Moon), Quaternion.Identity, body);
         Check.InRange("new samples for the same square", body.Calls - first, 0, 0);
         Check.InRange("SampledNow in the second step", tiles.SampledNow, 0, 0);
     }
@@ -79,7 +79,7 @@ internal static class HeightTileTests
         // A solver frame turned 90 degrees about Z, with its origin at the rover.
         var turn = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, MathF.PI / 2);
         var patch = new GroundPatch();
-        tiles.FillPatch(patch, -4, -4, 4, 4, rover, turn, body);
+        tiles.FillPatch(patch, new MapRect(-4, -4, 4, 4), new MapRect(-4, -4, 4, 4), rover, turn, body);
         Check.Near("Up of the patch in the solver frame, x", patch.Up.X, 0, 1e-6);
         Check.Near("Up of the patch in the solver frame, y", patch.Up.Y, 1, 1e-6);
         foreach (var (east, north) in new[] { (0.13, 0.27), (-2.6, 1.1), (3.3, -3.9) })
@@ -102,9 +102,9 @@ internal static class HeightTileTests
         tiles.EnsureAnchor(OnEquator(Moon));
         var patch = new GroundPatch();
         tiles.BeginStep();
-        tiles.FillPatch(patch, -2.8, -2.8, 2.8, 2.8, OnEquator(Moon), Quaternion.Identity, body);
+        tiles.FillPatch(patch, new MapRect(-2.8, -2.8, 2.8, 2.8), new MapRect(-2.8, -2.8, 2.8, 2.8), OnEquator(Moon), Quaternion.Identity, body);
         Check.InRange("samples needed now", tiles.SampledNow, patch.Columns * patch.Rows, patch.Columns * patch.Rows);
-        int ahead = tiles.FillAhead(-2.8, -2.8, 2.8, 2.8, 3, 0, body);
+        int ahead = tiles.FillAhead(new MapRect(-2.8, -2.8, 2.8, 2.8), 3, 0, body);
         Check.InRange("samples made ahead", ahead, 64, 64);
         Check.InRange("SampledAhead", tiles.SampledAhead, 64, 64);
         Check.True(tiles.IsCached(13, 0) && tiles.IsCached(13, 11), "the nearest column ahead (3.25 m East) is cached first, whole");
@@ -117,7 +117,7 @@ internal static class HeightTileTests
         var tiles = new HeightTiles(0.25f);
         tiles.EnsureAnchor(OnEquator(Moon));
         var patch = new GroundPatch();
-        tiles.FillPatch(patch, -20, -1, 20, 1, OnEquator(Moon), Quaternion.Identity, body);
+        tiles.FillPatch(patch, new MapRect(-1, -1, 1, 1), new MapRect(-20, -1, 20, 1), OnEquator(Moon), Quaternion.Identity, body);
         Check.InRange("columns", patch.Columns, 24, 24);
         Check.InRange("rows", patch.Rows, 9, 9);
         Check.True(tiles.LastPatchClipped, "clipping is reported");
@@ -201,7 +201,7 @@ internal static class HeightTileTests
         Vec3d rover = new Vec3d(Math.Cos(angle), Math.Sin(angle), 0) * Moon;
         tiles.EnsureAnchor(rover);
         var patch = new GroundPatch();
-        tiles.FillPatch(patch, -3, -3, 3, 3, rover, Quaternion.Identity, body);
+        tiles.FillPatch(patch, new MapRect(-3, -3, 3, 3), new MapRect(-3, -3, 3, 3), rover, Quaternion.Identity, body);
         Vector2 roverOnMap = patch.MapPoint(Vector3.Zero);
         Check.Near("rover's map X after 1.5 km East", roverOnMap.X, 1500, 0.01);
         Check.Near("rover's map Y", roverOnMap.Y, 0, 0.01);

@@ -73,6 +73,7 @@ internal sealed class ObstacleGather
     private float _parentInverseMass;
     private Matrix4x4 _parentInverseInertia;
     private TypedIndex _parentShape;
+    private float _dt;
 
     private readonly int[] _otherPads = new int[MaxOtherPads];
     private int _otherPadCount, _ownPad = -1, _ownBody = -1;
@@ -104,9 +105,16 @@ internal sealed class ObstacleGather
 
     public int HullCacheEntries => _hullEntries;
 
+    /// <summary>Wheels past <see cref="MaxWheels"/> in the last set of boxes: their ground and obstacles are not looked at.</summary>
+    public int WheelsLeftOut { get; private set; }
+
+    /// <summary>Wheel boxes are in.</summary>
+    public int Wheels => _wheels;
+
     public void BeginWheels()
     {
         _wheels = 0;
+        WheelsLeftOut = 0;
         _unionMin = new Vector3(float.MaxValue);
         _unionMax = new Vector3(float.MinValue);
     }
@@ -117,9 +125,12 @@ internal sealed class ObstacleGather
     /// </summary>
     public void AddWheel(Vector3 hubNow, Vector3 hubNext, float reach)
     {
-        if (_wheels == MaxWheels) return;
-        var grow = new Vector3(reach);
-        Vector3 min = Vector3.Min(hubNow, hubNext) - grow, max = Vector3.Max(hubNow, hubNext) + grow;
+        if (_wheels == MaxWheels)
+        {
+            WheelsLeftOut++;
+            return;
+        }
+        SweptBox.Wheel(hubNow, hubNext, reach, out Vector3 min, out Vector3 max);
         _wheelMin[_wheels] = min;
         _wheelMax[_wheels] = max;
         _wheelCentre[_wheels] = (hubNow + hubNext) * 0.5f;
@@ -133,8 +144,9 @@ internal sealed class ObstacleGather
     /// Fills <paramref name="set"/> with the obstacles in the wheel boxes, positions relative to
     /// <paramref name="origin"/> (the rover's centre of mass in the physics frame).
     /// </summary>
-    public void Gather(ConstraintSim sim, VehicleUpdateState own, Vector3 origin, ObstacleSet set)
+    public void Gather(ConstraintSim sim, VehicleUpdateState own, Vector3 origin, ObstacleSet set, float dt)
     {
+        _dt = dt;
         set.Clear();
         Array.Clear(KindCounts);
         Found = Dropped = Unsupported = SkippedTerrain = SkippedPads = 0;
@@ -312,17 +324,21 @@ internal sealed class ObstacleGather
             return;
         }
         ConstraintSim.ReadOnlyShapes[shape.Type].ComputeBounds(shape.Index, pose, out Vector3 min, out Vector3 max);
+        Vector3 extent = max - min;
+        // A moving body is where its own motion takes it in the step, as our wheels are.
+        if (velocity.Linear != Vector3.Zero || velocity.Angular != Vector3.Zero)
+            SweptBox.Moving(ref min, ref max, velocity.Linear, velocity.Angular, info.BodyCentre, _dt);
         float distance = float.MaxValue;
         for (int w = 0; w < _wheels; w++)
         {
-            if (!Overlaps(min, max, _wheelMin[w], _wheelMax[w])) continue;
+            if (!SweptBox.Overlaps(min, max, _wheelMin[w], _wheelMax[w])) continue;
             Vector3 nearest = Vector3.Clamp(_wheelCentre[w], min, max);
             distance = MathF.Min(distance, MathF.Max(Vector3.Distance(nearest, _wheelCentre[w]) - _wheelReach[w], 0));
         }
         if (distance == float.MaxValue) return;
         Found++;
         info.Distance = distance;
-        info.Extent = max - min;
+        info.Extent = extent;
         if (_freeCount == 0) return;
         int slot = _free[--_freeCount];
         _shape[slot] = shape;
@@ -475,7 +491,4 @@ internal sealed class ObstacleGather
         // System.Numerics uses row vectors: a world vector v maps to local as v * R^T, so I_world = R^T I R in that convention.
         return Matrix4x4.Transpose(r) * l * r;
     }
-
-    private static bool Overlaps(Vector3 aMin, Vector3 aMax, Vector3 bMin, Vector3 bMax) =>
-        aMin.X <= bMax.X && aMin.Y <= bMax.Y && aMin.Z <= bMax.Z && aMax.X >= bMin.X && aMax.Y >= bMin.Y && aMax.Z >= bMin.Z;
 }

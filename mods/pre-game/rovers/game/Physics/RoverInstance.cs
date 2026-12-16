@@ -21,17 +21,24 @@ internal sealed class RoverInstance
     /// <summary>Distance of the lowest wheel from the ground that counts as near: 5 m plus twice a step's travel.</summary>
     public const float NearGroundMetres = 5;
 
-    // Room around the hubs for suspension travel and a step's motion before something counts as in a wheel's way.
+    // Room around the hubs for suspension travel before something counts as in a wheel's way, and around the patch.
     private const float TravelMargin = 0.3f;
 
+    // Above the near-ground limit by less than this, a rover coming down fills the ground it will land on, in budget.
+    private const float ApproachMetres = 30;
+
+    private const double LookAheadSeconds = 0.5;
+
     private Vector3[] _hubPhys = [], _hubNext = [];
+    private Vec3d[] _hubsCcf = [];
+    private float[] _needPad = [];
     private float _reachOfBody;
     private Celestial? _body;
 
     public RoverInstance(Vehicle vehicle, RoverLayout layout, long signature, float spacing)
     {
         Vehicle = vehicle;
-        Tiles = new HeightTiles(spacing);
+        Ground = new GroundMaps(spacing);
         Apply(layout, signature);
     }
 
@@ -42,7 +49,8 @@ internal sealed class RoverInstance
     /// <summary>The game's per-vehicle worker state, looked up at every refresh (main thread).</summary>
     public VehicleUpdateState? UpdateState { get; set; }
 
-    public HeightTiles Tiles { get; private set; }
+    public GroundMaps Ground { get; private set; }
+    public HeightTiles Tiles => Ground.Current;
     public GroundPatch Patch { get; } = new();
     public ObstacleSet Obstacles { get; } = new();
     public ObstacleGather Gather { get; } = new();
@@ -50,15 +58,22 @@ internal sealed class RoverInstance
     // Diagnostics written by the step, read by the main thread for reports only (a torn read there is harmless).
     public bool NearGround;
     public float LowestWheelClearance = float.NaN;
-    public long Steps, SkippedOnRails, SkippedFar, Sensed;
+    public long Steps, SkippedOnRails, SkippedFar, SkippedAboveTerrain, OnFloor, Approaching, Sensed;
     public double GroundMicros, ObstacleMicros, GroundMicrosMax, ObstacleMicrosMax, GroundMicrosSum, ObstacleMicrosSum;
+    public double FirstStepMicros = double.NaN, LastCheckMicros;
+    public int SlowestStepSamples, LastStepSamples, MostStepSamples;
     public int Faults;
     public string? LastFault;
 
     /// <summary>Extra metres around each wheel for a probe that wants to see obstacles further out; 0 in play.</summary>
     public float ProbeReach;
 
-    /// <summary>Takes a new layout after the part tree changed; keeps the height cache.</summary>
+    /// <summary>For a probe only: the rover taken as if moved by this much (body's fixed frame) and moving at this
+    /// velocity, to measure what the checks cost in places a test cannot put it.</summary>
+    public Vec3d ProbeOffsetCcf;
+    public Vec3d? ProbeVelocityCcf;
+
+    /// <summary>Takes a new layout after the part tree changed; keeps the height cache. Main thread.</summary>
     public void Apply(RoverLayout layout, long signature)
     {
         Layout = layout;
@@ -66,15 +81,31 @@ internal sealed class RoverInstance
         int wheels = Math.Min(layout.Wheels.Length, ObstacleGather.MaxWheels);
         _hubPhys = new Vector3[wheels];
         _hubNext = new Vector3[wheels];
+        _hubsCcf = new Vec3d[2 * wheels];
+        _needPad = new float[2 * wheels];
         // Until the first step measures it from the centre of mass, from the vehicle's origin plus a metre.
         _reachOfBody = 1;
         foreach (RoverWheel wheel in layout.Wheels) _reachOfBody = MathF.Max(_reachOfBody, wheel.Hub.Length() + wheel.Radius + TravelMargin + 1);
+        SizePatch();
     }
 
     /// <summary>Main thread at the simulation point only: a new spacing empties the cache.</summary>
     public void SetSpacing(float spacing)
     {
-        if (spacing != Tiles.Spacing) Tiles = new HeightTiles(spacing);
+        if (spacing == Ground.Spacing) return;
+        Ground = new GroundMaps(spacing);
+        SizePatch();
+    }
+
+    // The patch's buffer grows only here, on the main thread: the widest wheel footprint plus a step and margins.
+    private void SizePatch()
+    {
+        float span = 0;
+        foreach (RoverWheel a in Layout.Wheels)
+        foreach (RoverWheel b in Layout.Wheels)
+            span = MathF.Max(span, Vector3.Distance(a.Hub, b.Hub) + a.Radius + b.Radius);
+        int side = Math.Max(HeightTiles.MaxPatchSide, (int)MathF.Ceiling((span + 2) / Ground.Spacing) + 4);
+        Patch.Reset(Vector3.Zero, Vector3.UnitZ, Vector3.UnitY, Vector3.UnitX, Ground.Spacing, side, side);
     }
 
     /// <summary>
@@ -85,6 +116,7 @@ internal sealed class RoverInstance
     public bool Sense(ConstraintSim sim, VehicleUpdateState state, double dt, bool evenOnRails = false)
     {
         Steps++;
+        long start = Stopwatch.GetTimestamp();
         try
         {
             NearGround = SenseCore(sim, state, (float)dt, evenOnRails);
@@ -96,6 +128,7 @@ internal sealed class RoverInstance
             LastFault = ex.GetType().Name;
             NearGround = false;
         }
+        LastCheckMicros = (Stopwatch.GetTimestamp() - start) * 1e6 / Stopwatch.Frequency;
         return NearGround;
     }
 
@@ -111,33 +144,90 @@ internal sealed class RoverInstance
         BodyReference rover = sim.Simulation.Bodies[state.BepuHandles.Body];
         RigidPose pose = rover.Pose;
         BodyVelocity velocity = rover.Velocity;
-        float speed = velocity.Linear.Length();
-        float nearLimit = NearGroundMetres + 2 * speed * dt;
 
         // The bubble's frame is the body's fixed frame on the ground, its inertial frame higher up.
         bool fixedFrame = state.Origin.BubFrame == BubbleFrame.Ccf;
         doubleQuat bubToCcf = fixedFrame ? doubleQuat.Identity : body.GetCci2Ccf(state.Origin.Time);
         Quaternion ccfToPhys = fixedFrame ? Quaternion.Identity : Quaternion.Normalize(bubToCcf.Inverse().ToBepu());
         double3 origin = state.Origin.PositionBub;
+        if (ProbeOffsetCcf != default) pose.Position += ProbeOffsetCcf.Rotate(ccfToPhys).ToFloat();
+        if (ProbeVelocityCcf is { } probeVelocity) velocity.Linear = probeVelocity.Rotate(ccfToPhys).ToFloat();
+        float speed = velocity.Linear.Length();
+        float nearLimit = NearGroundMetres + 2 * speed * dt;
         Vec3d roverCcf = ToCcf(origin, pose.Position, bubToCcf, fixedFrame);
+        double distance = roverCcf.Length();
 
         // Far above the highest ground of the body: nothing else is looked at.
-        double clearance = roverCcf.Length() - body.MaxTerrainRadius - _reachOfBody;
-        if (clearance > nearLimit + 1)
+        if (distance - body.MaxTerrainRadius - _reachOfBody > nearLimit + 1)
         {
             SkippedFar++;
             LowestWheelClearance = float.NaN;
             return false;
         }
 
-        long t0 = Stopwatch.GetTimestamp();
-        if (body != _body)
-        {
-            Tiles.Reset();
-            _body = body;
-        }
+        // One sample of the ground under the craft. Far above it, only a floor, deck or bridge in the wheels' way
+        // (boxes grown by the same margin) makes it worth going on.
+        var terrain = new CelestialRadius(body);
+        double aboveTerrain = distance - terrain.RadiusAt(roverCcf * (1 / distance)) - _reachOfBody;
         Vector3 com = state.GetReadOnlyProps().CenterOfMassAsmb.ToBepu();
         RoverWheel[] wheels = Layout.Wheels;
+        bool terrainFar = aboveTerrain > nearLimit;
+        if (body != _body)
+        {
+            Ground.Reset();
+            _body = body;
+        }
+        PlaceWheels(pose, velocity, com, wheels, dt, terrainFar ? nearLimit : 0);
+        if (terrainFar)
+        {
+            Gather.Gather(sim, state, pose.Position, Obstacles, dt);
+            if (Gather.Found == 0)
+            {
+                SkippedAboveTerrain++;
+                LowestWheelClearance = float.NaN;
+                // Coming down: use the time to fill the ground under the craft, within the lookahead budget.
+                if (aboveTerrain < nearLimit + ApproachMetres)
+                {
+                    Approaching++;
+                    StepGround(body, origin, bubToCcf, fixedFrame, ccfToPhys, velocity, roverCcf, terrain, fillPatch: false);
+                }
+                return false;
+            }
+            OnFloor++;
+            PlaceWheels(pose, velocity, com, wheels, dt, 0);
+        }
+
+        long t0 = Stopwatch.GetTimestamp();
+        StepGround(body, origin, bubToCcf, fixedFrame, ccfToPhys, velocity, roverCcf, terrain, fillPatch: true);
+        float lowest = float.MaxValue;
+        for (int i = 0; i < _hubPhys.Length; i++)
+            lowest = MathF.Min(lowest, Patch.Sample(_hubPhys[i] - pose.Position, out _) - wheels[i].Radius);
+        LowestWheelClearance = lowest;
+        long t1 = Stopwatch.GetTimestamp();
+
+        // Obstacles in the wheels' swept boxes.
+        Gather.Gather(sim, state, pose.Position, Obstacles, dt);
+        long t2 = Stopwatch.GetTimestamp();
+
+        double ground = (t1 - t0) * 1e6 / Stopwatch.Frequency, obstacles = (t2 - t1) * 1e6 / Stopwatch.Frequency;
+        int samples = Ground.SamplesThisStep;
+        if (Sensed == 0) FirstStepMicros = ground + obstacles;
+        GroundMicros = ground;
+        ObstacleMicros = obstacles;
+        LastStepSamples = samples;
+        MostStepSamples = Math.Max(MostStepSamples, samples);
+        if (ground > GroundMicrosMax) SlowestStepSamples = samples;
+        GroundMicrosMax = Math.Max(GroundMicrosMax, ground);
+        ObstacleMicrosMax = Math.Max(ObstacleMicrosMax, obstacles);
+        GroundMicrosSum += ground;
+        ObstacleMicrosSum += obstacles;
+        Sensed++;
+        return lowest <= nearLimit || Gather.Found > 0;
+    }
+
+    // Hubs now and after the step, their swept boxes (grown by extra metres for the far check), and their reach.
+    private void PlaceWheels(in RigidPose pose, in BodyVelocity velocity, Vector3 com, RoverWheel[] wheels, float dt, float extra)
+    {
         float reachOfBody = 0;
         Gather.BeginWheels();
         for (int i = 0; i < _hubPhys.Length; i++)
@@ -146,50 +236,25 @@ internal sealed class RoverInstance
             _hubPhys[i] = pose.Position + arm;
             _hubNext[i] = _hubPhys[i] + (velocity.Linear + Vector3.Cross(velocity.Angular, arm)) * dt;
             float reach = wheels[i].Radius + TravelMargin + ProbeReach;
-            Gather.AddWheel(_hubPhys[i], _hubNext[i], reach);
+            Gather.AddWheel(_hubPhys[i], _hubNext[i], reach + extra);
             reachOfBody = MathF.Max(reachOfBody, arm.Length() + reach);
         }
         _reachOfBody = reachOfBody;
+    }
 
-        // Ground: the map under the rover, a patch over every wheel's reach and a step's travel, then ahead of travel.
-        Tiles.BeginStep();
-        Tiles.EnsureAnchor(roverCcf);
-        double x0 = double.MaxValue, y0 = double.MaxValue, x1 = double.MinValue, y1 = double.MinValue;
+    // The ground under the wheels now and at the end of the step (never cut), a margin around it, and the lookahead.
+    private void StepGround(Celestial body, double3 origin, doubleQuat bubToCcf, bool fixedFrame, Quaternion ccfToPhys, in BodyVelocity velocity,
+        Vec3d roverCcf, CelestialRadius terrain, bool fillPatch)
+    {
+        RoverWheel[] wheels = Layout.Wheels;
         for (int i = 0; i < _hubPhys.Length; i++)
         {
-            float pad = wheels[i].Radius + TravelMargin + speed * dt;
-            Tiles.ToMap(ToCcf(origin, _hubPhys[i], bubToCcf, fixedFrame), out double x, out double y, out _);
-            x0 = Math.Min(x0, x - pad);
-            y0 = Math.Min(y0, y - pad);
-            x1 = Math.Max(x1, x + pad);
-            y1 = Math.Max(y1, y + pad);
+            _hubsCcf[2 * i] = ToCcf(origin, _hubPhys[i], bubToCcf, fixedFrame);
+            _hubsCcf[2 * i + 1] = ToCcf(origin, _hubNext[i], bubToCcf, fixedFrame);
+            _needPad[2 * i] = _needPad[2 * i + 1] = wheels[i].Radius;
         }
-        var terrain = new CelestialRadius(body);
-        Tiles.FillPatch(Patch, x0, y0, x1, y1, roverCcf, ccfToPhys, terrain);
-        Vec3d velocityCcf = fixedFrame ? new Vec3d(velocity.Linear.X, velocity.Linear.Y, velocity.Linear.Z)
-            : new Vec3d(velocity.Linear.X, velocity.Linear.Y, velocity.Linear.Z).Rotate(Quaternion.Inverse(ccfToPhys));
-        const double lookAhead = 0.5;
-        Tiles.FillAhead(x0, y0, x1, y1, Vec3d.Dot(velocityCcf, Tiles.East) * lookAhead, Vec3d.Dot(velocityCcf, Tiles.North) * lookAhead, terrain);
-
-        float lowest = float.MaxValue;
-        for (int i = 0; i < _hubPhys.Length; i++)
-            lowest = MathF.Min(lowest, Patch.Sample(_hubPhys[i] - pose.Position, out _) - wheels[i].Radius);
-        LowestWheelClearance = lowest;
-        long t1 = Stopwatch.GetTimestamp();
-
-        // Obstacles in the wheels' swept boxes.
-        Gather.Gather(sim, state, pose.Position, Obstacles);
-        long t2 = Stopwatch.GetTimestamp();
-
-        double ground = (t1 - t0) * 1e6 / Stopwatch.Frequency, obstacles = (t2 - t1) * 1e6 / Stopwatch.Frequency;
-        GroundMicros = ground;
-        ObstacleMicros = obstacles;
-        GroundMicrosMax = Math.Max(GroundMicrosMax, ground);
-        ObstacleMicrosMax = Math.Max(ObstacleMicrosMax, obstacles);
-        GroundMicrosSum += ground;
-        ObstacleMicrosSum += obstacles;
-        Sensed++;
-        return lowest <= nearLimit || Gather.Found > 0;
+        Vec3d velocityCcf = new Vec3d(velocity.Linear.X, velocity.Linear.Y, velocity.Linear.Z).Rotate(Quaternion.Inverse(ccfToPhys));
+        Ground.Step(Patch, _hubsCcf, _needPad, TravelMargin, roverCcf, velocityCcf, LookAheadSeconds, ccfToPhys, terrain, fillPatch);
     }
 
     /// <summary>Hub positions of the last step in the physics frame (absolute), for reports.</summary>

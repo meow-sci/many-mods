@@ -39,7 +39,10 @@ All patches go in together or not at all.
 # One step (prefix on `Simulate`)
 
 For each rover that is not on rails **and near ground**: the lowest wheel within `5 m + 2 * speed * dt` of the terrain, or
-anything solid in the wheels' swept boxes. A rover in orbit, in a hold or on a rocket is skipped entirely: no solver, no
+anything solid in the wheels' swept boxes. Checked cheapest first: the body's highest terrain; then one terrain sample under
+the craft against that limit plus its reach; when the terrain is further, only the obstacle query with the wheel boxes grown
+by the same limit (a floor, deck or bridge far above the terrain), and the rover goes on only if it finds something not its
+own. Within 30 m more of the limit a rover coming down fills the ground it will land on, in the lookahead budget. A rover in orbit, in a hold or on a rocket is skipped entirely: no solver, no
 "constrained" flag, no pace. Its wheels keep their last pose.
 
 1. Body pose and velocity from `Simulation.Bodies[handle]`; what the game will add from `VehicleUpdateState.Disturbances[0]`
@@ -50,9 +53,14 @@ anything solid in the wheels' swept boxes. A rover in orbit, in a hold or on a r
    24 x 24 samples at 0.5 m over the wheels' reach, from
    `Celestial.GetTerrainHeightFromDirCcf` (the same function the terrain mesh, the game's own 2 m contact grid and placement
    use), on a grid of 16 x 16 tiles in East and North axes kept fixed while the rover stays within 1 km (ruts are kept in
-   them); beyond that the axes are laid again under the rover and map coordinates carry on from the old ones. Filled on
-   demand, ahead of the direction of travel, at most 64 new samples a step ahead of need; the samples needed now are
-   always made. Spacing 0.5 m, settled in the game (`probe` scenario, 2026-12-16): heights between grid points stray at
+   them). A grid height is where the line along Up through the grid point meets the ground: the function answers along a
+   ray from the body's centre, so the sample is repeated along the ray through the line at the last height until the
+   place moves by under 0.25 mm (one sample when it starts from a neighbour's height; a plain radial sample is off by
+   about slope^2 x distance^2 / radius, 12 cm on a 50 % Moon slope 900 m from the anchor). Past 1 km the next map is laid
+   under the rover, East carried over and map coordinates going on from the old ones, and filled in the lookahead budget
+   while the old one serves; it takes over once it holds the patch (at once only past 2 km). The patch covers the ground
+   under each wheel now and at the end of the step, never cut, plus 0.3 m of margin cut to 24 x 24 where needed. At most
+   64 new samples a step ahead of need; the samples needed now are always made. Spacing 0.5 m, settled in the game (`probe` scenario, 2026-12-16): heights between grid points stray at
    most 0.7 mm from the terrain function on Earth, the Moon and Mars (0.25 m: 0.6 mm, for four times the samples), while
    the game's own contact ground differs from the function by up to 12 mm on Earth, 2 mm on the Moon, 0.3 mm on Mars.
 4. Obstacles: `Simulation.BroadPhase` static and active trees, overlap with the swept box of each wheel. Skip our own body,

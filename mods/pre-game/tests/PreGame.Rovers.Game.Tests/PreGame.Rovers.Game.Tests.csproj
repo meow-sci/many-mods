@@ -12,6 +12,8 @@
     <Compile Include="../../rovers/game/Physics/Vec3d.cs" Link="Adapter/Vec3d.cs" />
     <Compile Include="../../rovers/game/Physics/HeightTiles.cs" Link="Adapter/HeightTiles.cs" />
     <Compile Include="../../rovers/game/Physics/NearestList.cs" Link="Adapter/NearestList.cs" />
+    <Compile Include="../../rovers/game/Physics/GroundMaps.cs" Link="Adapter/GroundMaps.cs" />
+    <Compile Include="../../rovers/game/Physics/SweptBox.cs" Link="Adapter/SweptBox.cs" />
     <ProjectReference Include="../../rovers/physics/PreGame.Rovers.Physics.csproj" />
   </ItemGroup>
 </Project>

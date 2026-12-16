@@ -36,6 +36,10 @@ internal sealed class RoverRegistry(RoverPartList parts)
     /// <summary>Times a part tree was read since start.</summary>
     public int Scans { get; private set; }
 
+    /// <summary>Part trees that could not be read, and the last reason.</summary>
+    public int ScanFaults { get; private set; }
+    public string? LastScanFault { get; private set; }
+
     public RoverInstance? Find(Vehicle vehicle)
     {
         foreach (RoverInstance rover in Published)
@@ -68,15 +72,25 @@ internal sealed class RoverRegistry(RoverPartList parts)
                     _vehicles[vehicle] = entry;
                 }
                 entry.Seen = _frame;
-                long signature = PartScan.Signature(vehicle);
-                if (signature != entry.Signature)
+                try
                 {
-                    entry.Signature = signature;
-                    Scans++;
-                    RoverLayout? layout = PartScan.Scan(vehicle, parts);
-                    if (layout == null) entry.Rover = null;
-                    else if (entry.Rover == null) entry.Rover = new RoverInstance(vehicle, layout, signature, Spacing);
-                    else entry.Rover.Apply(layout, signature);
+                    long signature = PartScan.Signature(vehicle);
+                    if (signature != entry.Signature)
+                    {
+                        Scans++;
+                        RoverLayout? layout = PartScan.Scan(vehicle, parts);
+                        if (layout == null) entry.Rover = null;
+                        else if (entry.Rover == null) entry.Rover = new RoverInstance(vehicle, layout, signature, Spacing);
+                        else entry.Rover.Apply(layout, signature);
+                        // Only once read: a failed scan is tried again next frame.
+                        entry.Signature = signature;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    // One vehicle's odd parts must not keep the others from being published.
+                    ScanFaults++;
+                    LastScanFault = $"{vehicle.Id}: {ex.GetType().Name}: {ex.Message}";
                 }
                 if (entry.Rover is not { } rover) continue;
                 rover.UpdateState = UpdateStateOf(vehicle);

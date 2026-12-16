@@ -5,8 +5,9 @@ using KSA;
 namespace MeowSci.PreGame.Rovers;
 
 /// <summary>
-/// The rovers system's patches (docs/rovers/integration.md, "Hooks"; docs/upgrade-ksa/mods/pre-game.md). All go in
-/// together or none do: a missing target throws before anything is patched, a failed patch rolls the others back.
+/// The rovers system's patches (docs/rovers/integration.md, "Hooks"; docs/upgrade-ksa/mods/pre-game.md). The physics
+/// hook and the refresh go in together or not at all: a missing target throws before anything is patched, a failed
+/// patch rolls the other back. The probe's markers, a test aid, go in apart and may fail alone.
 /// </summary>
 internal static class RoverPatches
 {
@@ -26,9 +27,6 @@ internal static class RoverPatches
             ?? throw new MissingMethodException(typeof(ConstraintSim).FullName, nameof(ConstraintSim.Simulate));
         MethodBase applySolvers = AccessTools.Method(typeof(Universe), nameof(Universe.ApplyVehicleSolvers))
             ?? throw new MissingMethodException(typeof(Universe).FullName, nameof(Universe.ApplyVehicleSolvers));
-        // After the game's gizmos are reset for the frame and before it draws: where the probe's markers go.
-        MethodBase prepareImGui = AccessTools.Method(typeof(Program), "PrepareImGui")
-            ?? throw new MissingMethodException(typeof(Program).FullName, "PrepareImGui");
         _registry = registry;
         _log = log;
         RefreshFaults = 0;
@@ -38,12 +36,32 @@ internal static class RoverPatches
             Patch(harmony, simulate, nameof(SimulateHook.Prefix), typeof(SimulateHook), prefix: true);
             // First, so the registry is fresh before another postfix on the same point (the clock pace) reads it.
             Patch(harmony, applySolvers, nameof(AfterVehicleSolvers), typeof(RoverPatches), prefix: false, Priority.First);
-            Patch(harmony, prepareImGui, nameof(ProbeMarkers.Draw), typeof(ProbeMarkers), prefix: false);
         }
         catch
         {
             Remove(harmony);
             throw;
+        }
+        ApplyMarkers(harmony);
+    }
+
+    /// <summary>Why the probe's markers cannot be drawn, or null. A test aid: its failure never stops the rovers.</summary>
+    public static string? MarkersProblem { get; private set; }
+
+    private static void ApplyMarkers(Harmony harmony)
+    {
+        MarkersProblem = null;
+        try
+        {
+            // After the game's gizmos are reset for the frame and before it draws.
+            MethodBase prepareImGui = AccessTools.Method(typeof(Program), "PrepareImGui")
+                ?? throw new MissingMethodException(typeof(Program).FullName, "PrepareImGui");
+            Patch(harmony, prepareImGui, nameof(ProbeMarkers.Draw), typeof(ProbeMarkers), prefix: false);
+        }
+        catch (Exception ex)
+        {
+            MarkersProblem = "probe markers unavailable: " + ex.Message;
+            _log?.Invoke("rovers: " + MarkersProblem);
         }
     }
 

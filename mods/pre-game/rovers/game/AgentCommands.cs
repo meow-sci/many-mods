@@ -42,6 +42,12 @@ internal static class AgentCommands
         if (GameAccess.Problem != null) faults.Add(GameAccess.Problem);
         if (RoverPatches.LastRefreshFault != null) faults.Add($"refresh ({RoverPatches.RefreshFaults}x): {RoverPatches.LastRefreshFault}");
         if (SimulateHook.Faults > 0) faults.Add($"physics hook faults: {SimulateHook.Faults}");
+        if (registry?.LastScanFault is { } scan) faults.Add($"part tree not read ({registry.ScanFaults}x): {scan}");
+        if (RoverPatches.MarkersProblem is { } markers) faults.Add(markers);
+        if (registry != null)
+            foreach (RoverInstance rover in registry.Rovers)
+                foreach (JsonNode? problem in RoverProblems(rover))
+                    faults.Add($"{rover.Vehicle.Id}: {problem}");
         return new JsonObject
         {
             ["ready"] = registry != null && RoverPatches.IsApplied,
@@ -72,7 +78,11 @@ internal static class AgentCommands
         Params = ["id:string - vehicle id (default: the controlled one)", "spacing:number - height grid spacing in metres, for every rover from now on",
             "markers:bool - draw the sampled heights (cyan) and the game's contact ground (red) as small spheres; false clears them",
             "heights:bool - include the whole height grid",
-            "reach:number - extra metres around each wheel to look for obstacles, for this probe only (default 0)"])]
+            "reach:number - extra metres around each wheel to look for obstacles, for this probe only (default 0)",
+            "anchorDistance:number - lay the rover's map this many metres West of it first (heights far from the map's anchor)",
+            "offsetEast:number - take the rover as if this many metres East (this probe only)", "offsetNorth:number - metres North",
+            "offsetUp:number - metres up", "speed:number - take the rover as moving East at this speed, m/s (this probe only)",
+            "repeat:number - run the check this many times and report its mean time (default 1)"])]
     internal static string Probe(string parameters)
     {
         using JsonDocument p = Parse(parameters);
@@ -89,17 +99,46 @@ internal static class AgentCommands
         ConstraintSim sim = state.Bubble?.ConstraintSim ?? throw new InvalidOperationException($"{vehicle.Id}'s bubble has no contact simulation yet");
         if (state.Origin.Parent is not Celestial body) throw new InvalidOperationException($"{vehicle.Id} is not near a body");
 
+        bool fixedFrame0 = state.Origin.BubFrame == BubbleFrame.Ccf;
+        Vec3d here = ToCcf(state, sim.Simulation.Bodies[state.BepuHandles.Body].Pose.Position, fixedFrame0, body);
+        Vec3d upHere = here.Normalized(), eastHere = Vec3d.Cross(new Vec3d(0, 0, 1), upHere).Normalized(), northHere = Vec3d.Cross(upHere, eastHere);
+        if (Number(p, "anchorDistance", 0) is var back and > 0)
+        {
+            if (back > 990) throw new ArgumentException("anchorDistance must stay within the 1 km the map is kept for");
+            rover.Tiles.AnchorFrom(rover.Tiles, here - eastHere * back);
+        }
         rover.ProbeReach = (float)Math.Clamp(Number(p, "reach", 0), 0, 20);
-        bool near;
+        rover.ProbeOffsetCcf = eastHere * Number(p, "offsetEast", 0) + northHere * Number(p, "offsetNorth", 0) + upHere * Number(p, "offsetUp", 0);
+        rover.ProbeVelocityCcf = p.RootElement.TryGetProperty("speed", out JsonElement sp0) ? eastHere * sp0.GetDouble() : null;
+        int repeat = (int)Math.Clamp(Number(p, "repeat", 1), 1, 100_000);
+        long far0 = rover.SkippedFar, above0 = rover.SkippedAboveTerrain, floor0 = rover.OnFloor, sensed0 = rover.Sensed;
+        bool near = false;
+        double checkMicros = 0;
         try
         {
-            near = rover.Sense(sim, state, 1.0 / 60, evenOnRails: true);
+            for (int i = 0; i < repeat; i++)
+            {
+                near = rover.Sense(sim, state, 1.0 / 60, evenOnRails: true);
+                checkMicros += rover.LastCheckMicros;
+            }
         }
         finally
         {
             rover.ProbeReach = 0;
+            rover.ProbeOffsetCcf = default;
+            rover.ProbeVelocityCcf = null;
         }
-        if (rover.LastFault != null && rover.Faults > 0 && rover.Sensed == 0) throw new InvalidOperationException("probe failed: " + rover.LastFault);
+        var check = new JsonObject
+        {
+            ["repeat"] = repeat,
+            ["meanMicros"] = Round(checkMicros / repeat, 3),
+            ["skippedFar"] = rover.SkippedFar - far0,
+            ["skippedAboveTerrain"] = rover.SkippedAboveTerrain - above0,
+            ["onFloor"] = rover.OnFloor - floor0,
+            ["sensed"] = rover.Sensed - sensed0,
+        };
+        if (rover.LastFault != null && rover.Faults > 0 && rover.Sensed == sensed0 && check["skippedFar"]!.GetValue<long>() == 0
+            && check["skippedAboveTerrain"]!.GetValue<long>() == 0) throw new InvalidOperationException("probe failed: " + rover.LastFault);
         HeightTiles tiles = rover.Tiles;
         GroundPatch patch = rover.Patch;
         BodyReference bodyRef = sim.Simulation.Bodies[state.BepuHandles.Body];
@@ -125,6 +164,11 @@ internal static class AgentCommands
                 tiles.ToMap(pointCcf, out double mx, out double my, out double mz);
                 double? contact = ContactHeight(sim, state, tiles, mx, my, mz, fixedFrame, body);
                 if (contact is { } ch) compare.GridVsContact.Add(mz - ch);
+                {
+                    // What a plain sample along the ray from the body's centre would have given here.
+                    Vec3d dir = (tiles.Anchor + tiles.East * mx + tiles.North * my).Normalized();
+                    compare.RadialVsGrid.Add(Vec3d.Dot(dir * new CelestialRadius(body).RadiusAt(dir) - tiles.Anchor, tiles.Up) - mz);
+                }
                 if (wantHeights) row.Add(Math.Round(mz, 4));
                 if (wantMarkers)
                 {
@@ -169,6 +213,8 @@ internal static class AgentCommands
             ["nearGround"] = near,
             ["onRails"] = state.GetReadOnlyProps().Situation.IsOnRails(),
             ["lowestWheelClearance"] = Round(rover.LowestWheelClearance, 3),
+            ["check"] = check,
+            ["wheels"] = WheelClearances(sim, state, rover, tiles, fixedFrame, body),
             ["groundMicros"] = Round(rover.GroundMicros, 1),
             ["obstacleMicros"] = Round(rover.ObstacleMicros, 1),
             ["map"] = new JsonObject
@@ -177,7 +223,10 @@ internal static class AgentCommands
                 ["roverEast"] = Round(rx, 3), ["roverNorth"] = Round(ry, 3), ["roverUp"] = Round(rz, 3),
                 ["mapX"] = Round(tiles.MapX, 3), ["mapY"] = Round(tiles.MapY, 3),
                 ["tiles"] = tiles.TileCount, ["sampledNow"] = tiles.SampledNow, ["sampledAhead"] = tiles.SampledAhead,
-                ["badSamples"] = tiles.BadSamples, ["clipped"] = tiles.LastPatchClipped,
+                ["badSamples"] = tiles.BadSamples, ["clipped"] = tiles.LastPatchClipped, ["oversize"] = tiles.LastPatchOversize,
+                ["samplesPerPoint"] = tiles.TotalPoints == 0 ? null : Math.Round((double)tiles.TotalSamples / tiles.TotalPoints, 4),
+                ["distanceFromAnchor"] = Round(tiles.DistanceFromAnchor(roverCcf), 2),
+                ["mapMoves"] = rover.Ground.Switches, ["forcedMapMoves"] = rover.Ground.ForcedSwitches,
             },
             ["patch"] = new JsonObject
             {
@@ -297,6 +346,15 @@ internal static class AgentCommands
             ["sensed"] = rover.Sensed,
             ["skippedOnRails"] = rover.SkippedOnRails,
             ["skippedFar"] = rover.SkippedFar,
+            ["skippedAboveTerrain"] = rover.SkippedAboveTerrain,
+            ["onFloor"] = rover.OnFloor,
+            ["approaching"] = rover.Approaching,
+            ["firstStepMicros"] = Round(rover.FirstStepMicros, 1),
+            ["samplesLastStep"] = rover.LastStepSamples,
+            ["samplesMostInAStep"] = rover.MostStepSamples,
+            ["samplesInSlowestStep"] = rover.SlowestStepSamples,
+            ["mapMoves"] = rover.Ground.Switches,
+            ["forcedMapMoves"] = rover.Ground.ForcedSwitches,
             ["groundMicros"] = Round(rover.GroundMicros, 2),
             ["obstacleMicros"] = Round(rover.ObstacleMicros, 2),
             ["groundMicrosMean"] = rover.Sensed > 0 ? Round(rover.GroundMicrosSum / rover.Sensed, 2) : null,
@@ -307,6 +365,7 @@ internal static class AgentCommands
             ["kinds"] = kinds,
             ["faults"] = rover.Faults,
             ["lastFault"] = rover.LastFault,
+            ["problems"] = RoverProblems(rover),
         };
         if (listParts)
         {
@@ -437,6 +496,31 @@ internal static class AgentCommands
         return result;
     }
 
+    /// <summary>Each wheel's hub over the ground: by our patch, and by a ray down to the game's own contact ground.</summary>
+    private static JsonArray WheelClearances(ConstraintSim sim, VehicleUpdateState state, RoverInstance rover, HeightTiles tiles, bool fixedFrame,
+        Celestial body)
+    {
+        var list = new JsonArray();
+        ReadOnlySpan<Vector3> hubs = rover.Hubs;
+        Vector3 roverPhys = sim.Simulation.Bodies[state.BepuHandles.Body].Pose.Position;
+        for (int i = 0; i < hubs.Length; i++)
+        {
+            RoverWheel wheel = rover.Layout.Wheels[i];
+            float patch = rover.Patch.Sample(hubs[i] - roverPhys, out _) - wheel.Radius;
+            tiles.ToMap(ToCcf(state, hubs[i], fixedFrame, body), out double x, out double y, out double z);
+            double? contact = ContactHeight(sim, state, tiles, x, y, z - wheel.Radius, fixedFrame, body);
+            list.Add(new JsonObject
+            {
+                ["part"] = wheel.Part,
+                ["radius"] = wheel.Radius,
+                ["east"] = Round(x, 3), ["north"] = Round(y, 3),
+                ["clearance"] = Round(patch, 4),
+                ["clearanceToContact"] = contact is { } h ? Round(z - h - wheel.Radius, 4) : null,
+            });
+        }
+        return list;
+    }
+
     /// <summary>One piece of a game boulder: where it is, its box, and whether one of our obstacles is the same to 1 cm.</summary>
     private static bool MatchPiece(RoverInstance rover, TypedIndex shape, RigidPose pose, bool[] ourMatched, JsonArray pieces)
     {
@@ -500,7 +584,7 @@ internal static class AgentCommands
     /// <summary>Differences in metres, summed for maximum, mean and root mean square.</summary>
     private sealed class Comparison
     {
-        public readonly Stat GridVsContact = new(), CentreVsFunction = new(), CentreVsContact = new(), ContactVsFunction = new();
+        public readonly Stat GridVsContact = new(), CentreVsFunction = new(), CentreVsContact = new(), ContactVsFunction = new(), RadialVsGrid = new();
 
         public JsonObject ToJson() => new()
         {
@@ -508,6 +592,7 @@ internal static class AgentCommands
             ["centreVsFunction"] = CentreVsFunction.ToJson(),
             ["centreVsContact"] = CentreVsContact.ToJson(),
             ["contactVsFunction"] = ContactVsFunction.ToJson(),
+            ["radialVsGrid"] = RadialVsGrid.ToJson(),
         };
     }
 
@@ -546,10 +631,23 @@ internal static class AgentCommands
         return Program.ControlledVehicle ?? throw new InvalidOperationException("no vehicle is controlled");
     }
 
+    /// <summary>What a rover cannot sense in full: wheels past the limit, hulls too big to copy, an oversize patch.</summary>
+    private static JsonArray RoverProblems(RoverInstance rover)
+    {
+        var list = new JsonArray();
+        int wheels = rover.Layout.Wheels.Length;
+        if (wheels > ObstacleGather.MaxWheels)
+            list.Add($"{wheels} wheels: only the first {ObstacleGather.MaxWheels} feel the ground and obstacles");
+        if (rover.Gather.HullsTooBig > 0) list.Add($"{rover.Gather.HullsTooBig} hull(s) too big to copy were left out of obstacles");
+        if (rover.Tiles.LastPatchOversize) list.Add("wheels spread wider than 24 grid points: a larger ground patch is used");
+        return list;
+    }
+
     private static void ResetTimes(RoverInstance rover)
     {
         rover.GroundMicrosMax = rover.ObstacleMicrosMax = rover.GroundMicrosSum = rover.ObstacleMicrosSum = 0;
-        rover.Steps = rover.Sensed = rover.SkippedFar = rover.SkippedOnRails = 0;
+        rover.Steps = rover.Sensed = rover.SkippedFar = rover.SkippedOnRails = rover.SkippedAboveTerrain = rover.OnFloor = rover.Approaching = 0;
+        rover.MostStepSamples = rover.SlowestStepSamples = 0;
     }
 
     private static Vec3d ToCcf(VehicleUpdateState state, Vector3 phys, bool fixedFrame, Celestial body)
