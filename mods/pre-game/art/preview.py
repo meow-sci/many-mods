@@ -6,8 +6,10 @@
 Each view goes to <out>/<Part>-<view>.png. --ref puts a photograph to the left of each render (<Part>-<view>-vs-ref.png);
 --sheet tiles every render of the run into <out>/<NAME>.png. Both need ffmpeg on PATH. Light: low sun from the front
 left, as the game's Moon light from 9 o'clock, and a dim sky; back faces are culled as in the game. --light daylight
-swaps in a high bright sun and a clear blue sky over pale ground, which is how metal has to be judged (bare aluminium
-reads dark when all it has to reflect is a dim sky).
+swaps in a high bright sun and a clear blue sky over pale ground. --light game gives the render the game's own handicap
+(docs/rovers/art.md, "Metal in the game's light"): black space all round with nothing to reflect, the sun, and the
+planet's weak blue light from below on the far side; that is how a part looks in orbit, and it is what the textures
+are judged by.
 """
 import argparse
 import math
@@ -44,7 +46,7 @@ def args():
     p.add_argument('--out', type=Path, default=spec.OUT / 'previews')
     p.add_argument('--sheet')
     p.add_argument('--zoom', type=float, default=1.0)
-    p.add_argument('--light', choices=('studio', 'daylight'), default='studio')
+    p.add_argument('--light', choices=('studio', 'daylight', 'game'), default='studio')
     return p.parse_args(argv)
 
 
@@ -128,6 +130,19 @@ def daylight(scene, sun, fill, ground_mat):
     b.inputs['Base Color'].default_value = (.17, .16, .145, 1)
 
 
+def game(scene, sun, fill, ground_mat):
+    """In orbit as the game draws it: no sky to reflect (the game's star light is 0.004), the sun, and the planet's
+    light as a second, weaker sun from below on the far side (KSA lights a part with the planet's colour from the
+    planet's direction, Program.UpdatePlanetShaderData)."""
+    nt = scene.world.node_tree
+    nt.nodes['Background'].inputs['Strength'].default_value = 0.
+    sun.data.energy = 5.0
+    sun.data.angle = math.radians(.53)
+    fill.data.energy = 1.1
+    fill.data.color = (.62, .74, 1.0)
+    fill.data.angle = math.radians(20)
+
+
 def aim(obj, at, frm):
     obj.location = frm
     obj.rotation_euler = (Vector(at) - Vector(frm)).to_track_quat('-Z', 'Y').to_euler()
@@ -147,6 +162,8 @@ def main():
     scene, cam, sun, fill, ground_mat = stage(a.samples)
     if a.light == 'daylight':
         daylight(scene, sun, fill, ground_mat)
+    elif a.light == 'game':
+        game(scene, sun, fill, ground_mat)
     present = [c.name for c in bpy.data.collections if c.name in data['parts']]
     parts = a.parts.split(',') if a.parts else present
     made = []
@@ -161,6 +178,7 @@ def main():
         bpy.ops.mesh.primitive_plane_add(size=radius * 40, location=(centre.x, centre.y, lo.z - .0005))
         ground = bpy.context.object
         ground.data.materials.append(ground_mat)
+        ground.hide_render = a.light == 'game'                 # in orbit: nothing under the part
         for view in a.views.split(','):
             d, lens = VIEWS[view]
             d = Vector((d[0] * side, d[1], d[2])).normalized()
@@ -173,6 +191,9 @@ def main():
                 to_sun = (d.cross(Vector((0, 0, 1))).normalized() * -.8 + d * .9 + Vector((0, 0, 1.1))).normalized()
             aim(sun, centre, centre + to_sun)
             aim(fill, centre, centre - to_sun + Vector((0, 0, 1)))
+            if a.light == 'game':                    # the planet below, on the side away from the sun
+                to_planet = Vector((-to_sun.x, -to_sun.y, 0)).normalized() * .45 + Vector((0, 0, -1))
+                aim(fill, centre, centre + to_planet.normalized())
             scene.render.resolution_x = scene.render.resolution_y = a.res
             out = a.out / f'{name}-{view}.png'
             scene.render.filepath = str(out)
