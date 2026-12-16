@@ -276,6 +276,14 @@
     <Normal Ref="PreGameComplex_Cart_Normal" />
     <AoRoughMetal Ref="PreGameComplex_Cart_ORM" />
   </PbrMaterial>
+  <Texture Id="PreGameComplex_Grounds_Diffuse" Path="Textures/Complex_Grounds_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Grounds_Normal" Path="Textures/Complex_Grounds_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Grounds_ORM" Path="Textures/Complex_Grounds_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Grounds">
+    <Diffuse Ref="PreGameComplex_Grounds_Diffuse" />
+    <Normal Ref="PreGameComplex_Grounds_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Grounds_ORM" />
+  </PbrMaterial>
   <Texture Id="PreGameComplex_Dish_Diffuse" Path="Textures/Complex_Dish_Diffuse.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Dish_Normal" Path="Textures/Complex_Dish_Normal.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Dish_ORM" Path="Textures/Complex_Dish_ORM.png" Category="Vessel" />
