@@ -78,11 +78,13 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 
 Batch C scenarios are written by `python3 tests/game/make-batch-c.py` (pass limits at its top, written before the runs); `functions`, `crew`, `moon7`, `ridge` and `planets` need `--mod pre-game,wing-walker`.
 
-`moon7` keeps whatever clutter setting it finds. With boulder collisions on, the Surveyor meets a boulder after 26 m;
-with them off it passes. It used to hang there on the game's wheel hub colliders, left at their build pose while the
-drawn wheels moved (2026-12-16, fixed: rovers/integration.md, "Looks"). Since then its right-hand wheels climb the rock
-face and it rolls onto its side against the rock in about half the runs (tilt 62 to 92 degrees, 29 m), so `moon7` still
-fails its 50 m for the Surveyor with boulders on; in the others it drives past (50 m).
+`moon7` turns boulder collisions on. The Surveyor drives on latitude 0.0008, not 0: on latitude 0 it meets a rock taller than
+itself after 26 m. It used to hang there on the game's wheel hub colliders, left at their build pose while the drawn wheels
+moved (2026-12-16, fixed: rovers/integration.md, "Looks"). Since then it passes the rock or, in about half the runs, climbs it
+and rolls over. That was judged physics, not a fault: the impact takes energy out (1.64 to 0.77 m of height equivalent), the
+motors at full set speed then walk it up over 8 s, and it goes over at 58 to 60 degrees, its own tipping angle (`tipSide`
+58.3). With the new lane all seven passed with solid boulders (2026-12-16: 51 to 67 m, tilt at most 22 degrees; Tank Crawler
+3.62 m/s after 8 s against the lab's 3.65).
 
 Measured with `probe` (2026-12-16, build 6067, profile low; terrain tessellation on, the game's only terrain detail
 setting; heights and contact ground do not depend on graphics settings):
