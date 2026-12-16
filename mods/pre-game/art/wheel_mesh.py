@@ -97,6 +97,29 @@ class MeshWheel(Chevron):
         t = (s - a[0]) / (b[0] - a[0])
         return [a[k] + (b[k] - a[k]) * t for k in range(6)]
 
+    def r_at(self, y):
+        """Radius of the wires' middle surface at axle offset y (from the wheel's centre plane), over the tread where
+        the straps lie (there r rises to the crown and falls again, one value per y). None on the steep shoulders."""
+        top = getattr(self, '_top', None)
+        if top is None:
+            top = self._top = sorted((q[1], q[2]) for q in self.prof if q[2] > .375)
+        ys = [q[0] for q in top]
+        if not ys[0] <= y <= ys[-1]:
+            return None, 0.
+        i = min(max(bisect.bisect_left(ys, y), 1), len(ys) - 1)
+        (y0, r0), (y1, r1) = top[i - 1], top[i]
+        # Full weight over the crown, fading to none 15 mm before the shoulders.
+        return r0 + (r1 - r0) * (y - y0) / (y1 - y0), min(1., (y - ys[0]) / .015, (ys[-1] - y) / .015)
+
+    def conform(self, p, lift):
+        """p moved along its radius so it lies lift above the wires' middle surface (less so towards the shoulders,
+        where the strap's ends lie flat on a surface that hardly curves across them)."""
+        r, weight = self.r_at(p.y - self.c)
+        if r is None:
+            return p
+        rad = Vector((p.x, 0., p.z))
+        return p + rad.normalized() * (r + lift - rad.length) * weight
+
     def surf(self, q, theta, lift=0.):
         """Part point and outward normal at profile sample q, angle theta, 'lift' above the middle surface."""
         _, y, r, ny, nr, _ = q
@@ -189,7 +212,11 @@ class MeshWheel(Chevron):
             c, n, tang, side = frame(f)
             c = c + tang * (along * w - f * length)
             hw = w * half
-            loops.append([c - side * hw, c + side * hw, c + side * hw + n * t, c - side * hw + n * t])
+            # The tread is round across a strap too: a flat strap stands up to 2 mm off the crown at its edges, and
+            # where the arms cross, the lower arm's corners came up through the raised one as light squares. Every
+            # corner sits at its own height over the surface below it, so the arms stay GAP apart all over.
+            a, b = self.conform(c - side * hw, lift), self.conform(c + side * hw, lift)
+            loops.append([a, b, b + n * t, a + n * t])
         first = len(s.bm.faces)
         s.rings(loops, close_u=True)
         self.strap_uv(s, first, loops, [hw * w for _, hw in stations])
