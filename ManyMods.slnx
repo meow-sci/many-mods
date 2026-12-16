@@ -50,6 +50,7 @@
   <Folder Name="/pre-game/tests/">
     <Project Path="mods/pre-game/tests/PreGame.Architecture.Tests/PreGame.Architecture.Tests.csproj" />
     <Project Path="mods/pre-game/tests/PreGame.Complex.Core.Tests/PreGame.Complex.Core.Tests.csproj" />
+    <Project Path="mods/pre-game/tests/PreGame.Rovers.Game.Tests/PreGame.Rovers.Game.Tests.csproj" />
     <Project Path="mods/pre-game/tests/PreGame.Rovers.Physics.Tests/PreGame.Rovers.Physics.Tests.csproj" />
   </Folder>
   <Folder Name="/purr2d2/">

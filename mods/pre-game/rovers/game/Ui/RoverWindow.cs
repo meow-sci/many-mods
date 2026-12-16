@@ -1,0 +1,222 @@
+using System.Numerics;
+using Brutal.ImGuiApi;
+using Brutal.Numerics;
+using KSA;
+using MeowSci.PreGame.Rovers.Physics;
+using MeowSci.Ui;
+
+namespace MeowSci.PreGame.Rovers;
+
+/// <summary>
+/// The rover window (docs/rovers/integration.md, "Window"), Mods menu "pre-game: Rovers": in flight the controlled rover's
+/// drive, motor settings, wheels and power; in the editor the craft's setup, its motor settings and the ready-made rovers.
+/// The game's boulder collision setting is shown and can be turned on here; the mod never changes it by itself.
+/// </summary>
+internal static class RoverWindow
+{
+    private const string Id = "pregame-rovers", Signature = "MSC-PGR";
+
+    public static bool Visible { get; set; }
+
+    public static void Toggle() => Visible = !Visible;
+
+    /// <summary>The last action's outcome, in the footer.</summary>
+    public static string Message { get; private set; } = "";
+
+    /// <summary>The ready-made rovers shipped in the mod's Vehicles folder.</summary>
+    public static string[] ReadyMade()
+    {
+        string folder = VehiclesFolder();
+        return Directory.Exists(folder) ? [.. Directory.EnumerateDirectories(folder).Select(Path.GetFileName).OfType<string>().Order(StringComparer.Ordinal)] : [];
+    }
+
+    private static string VehiclesFolder() =>
+        Path.Combine(Path.GetDirectoryName(typeof(RoverWindow).Assembly.Location) ?? ".", "Vehicles");
+
+    /// <summary>Loads a ready-made rover into the open editor, as the Vehicle Saves window does. Main thread.</summary>
+    public static string LoadReadyMade(string name)
+    {
+        if (!Program.EditorFlag || Program.Editor is not { } editor) return Message = "Open the editor to load a rover.";
+        UncompressedVehicleSave? save = UncompressedVehicleSave.FromDirectory(Path.Combine(VehiclesFolder(), name));
+        PartTree? tree = save?.Load(Program.MainViewport);
+        if (tree == null) return Message = $"{name} could not be loaded.";
+        // It takes the craft's place (undo brings the old one back), rather than joining it as a loose group.
+        if (editor.EditingSpace.Parts?.Root is { } root) editor.DeletePart(root);
+        editor.LoadVehicle(tree);
+        return Message = $"Loaded {name}.";
+    }
+
+    /// <summary>What the editor's craft lacks or has as a rover (the Setup section and the harness).</summary>
+    public static List<string> EditorSetup(out int wheels, out int driven)
+    {
+        var lines = new List<string>();
+        wheels = driven = 0;
+        if (RoverSystem.Registry is not { } registry) { lines.Add("Rovers are not running."); return lines; }
+        if (!Program.EditorFlag || Program.Editor?.EditingSpace.Parts is not { } tree) { lines.Add("No craft in the editor."); return lines; }
+        RoverLayout? layout = PartScan.Scan(tree.Parts, registry.Parts);
+        if (layout == null) { lines.Add("No rover wheel on this craft."); return lines; }
+        var warnings = new List<string>();
+        RoverRig rig = RigBuilder.Build(registry.Catalogue, layout.Parts, 100, Matrix4x4.Identity, Vector3.Zero, 9.81f, warnings,
+            out RigLayout rigLayout, layout.Core);
+        wheels = rig.WheelCount;
+        foreach (var w in rig.Wheels) if (w.Motor is not null) driven++;
+        lines.Add($"{layout.Wheels.Length} wheels found, {wheels} in the rig, {driven} driven; {layout.Cores} cores, {layout.Batteries} batteries, "
+            + $"{layout.Motors} motors, {layout.Suspensions} suspensions.");
+        if (layout.Cores == 0) lines.Add("No rover core: nothing drives or steers.");
+        if (layout.Batteries == 0) lines.Add("No battery: the core's own charge only.");
+        if (wheels == 1) lines.Add("One wheel only: it will not stand.");
+        if (driven == 0 && wheels > 0) lines.Add("No wheel has a motor: it rolls but cannot drive.");
+        int rockers = 0;
+        foreach (PlacedPart p in layout.Parts)
+            if (registry.Catalogue.Suspension(p.PartId) is { Kind: SuspensionKind.RockerBogie }) rockers++;
+        if (rockers % 2 == 1) lines.Add("A rocker-bogie without its partner on the other side.");
+        lines.AddRange(warnings);
+        return lines;
+    }
+
+    private static float _maxSpeed = 2, _change = 1, _limit;
+
+    /// <summary>The OnDrawUiViewports postfix: never lets an exception into the game's frame.</summary>
+    public static void DrawSafe()
+    {
+        try { Draw(); }
+        catch (Exception ex) { RoverControl.Fault(ex); }
+    }
+
+    public static void Draw()
+    {
+        if (!Visible) return;
+        bool open = true;
+        ConsoleUi.PlaceFirstUse(0.02f, 0.12f, new float2(0f, 0f));   // left: the game's orbit gauges sit top right
+        if (!ConsoleStyle.BeginWindow(Id, "ROVERS", Signature, ref open, ConsoleUi.InitialSize(30, 34),
+                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse))
+        {
+            if (!open) Visible = false;
+            return;
+        }
+        try
+        {
+            ConsoleStyle.BeginBody("pregame-rovers-body");
+            ConsoleStyle.PushWidgetStyle();
+            try
+            {
+                if (Program.EditorFlag) DrawEditor();
+                else DrawFlight();
+                ConsoleUi.Section("Boulders");
+                if (GameSettings.Current.Simulation.GroundClutterCollisions)
+                    ConsoleUi.Hint("Boulders are solid (the game's [Experimental] Enable Collisions is on).");
+                else
+                {
+                    ConsoleUi.Warning("Boulders are not solid: the game's [Experimental] Enable Collisions is off, so rovers drive through them.");
+                    if (ConsoleUi.Button("Turn collisions on and save", ConsoleUi.FullWidth, id: "pregame-rovers-collisions")) TurnCollisionsOn();
+                }
+            }
+            finally
+            {
+                ConsoleStyle.PopWidgetStyle();
+                ConsoleStyle.EndBody();
+            }
+            ConsoleStyle.BeginFooter();
+            ConsoleStyle.FooterStatus(Message.Length > 0 ? Message : (RoverSystem.Registry == null ? "Rovers are not running." : "Ready"), pending: false);
+            ConsoleStyle.EndFooter();
+        }
+        finally { ConsoleStyle.EndWindow(); }
+        if (!open) Visible = false;
+    }
+
+    public static string TurnCollisionsOn()
+    {
+        GameSettings.Current.Simulation.GroundClutterCollisions = true;
+        GameSettings.Current.Save();
+        return Message = "Boulder collisions on and saved.";
+    }
+
+    private static void DrawFlight()
+    {
+        if (RoverControl.Current is not { } c || c.Rover.Vehicle.IsDisposed)
+        {
+            ConsoleUi.Section("Drive", first: true);
+            ConsoleUi.Hint("Take control of a rover to drive it here.");
+            return;
+        }
+        RoverInstance rover = c.Rover;
+        RoverSnapshot? snap = rover.Latest;
+        ConsoleUi.Section("Drive", first: true);
+        bool on = rover.PowerOn;
+        if (ConsoleUi.CheckboxRow("Power", "pregame-rovers-power", ref on, "T"))
+            RoverSystem.Service?.TrySetPower(rover.Vehicle.Id, on ? Contracts.RoverPower.On : Contracts.RoverPower.Off);
+        ConsoleUi.Readout("Set speed", ConsoleUi.Number(rover.Keys.SetSpeed, 2, " m/s"));
+        ConsoleUi.Readout("Speed", ConsoleUi.Number(snap?.ForwardSpeed ?? 0, 2, " m/s"));
+        ConsoleUi.Readout("Top", ConsoleUi.Number(rover.Keys.Top(rover.TopSpeed), 2, " m/s"));
+        ConsoleUi.Readout("Driven", ConsoleUi.Number(rover.Distance, 0, " m"));
+        _limit = rover.Keys.Limit;
+        if (ConsoleUi.DragRow("Limit", "pregame-rovers-limit", ref _limit, 0, 100, 0.05f, 2, " m/s", "0: none")) rover.Keys.Limit = MathF.Max(_limit, 0);
+
+        ConsoleUi.Section("Motor settings");
+        _maxSpeed = rover.TopSpeed;
+        if (ConsoleUi.DragRow("Maximum", "pregame-rovers-max", ref _maxSpeed, MotorSettings.LeastSpeed, 100, 0.05f, 2, " m/s",
+                "All motors: the highest speed they drive the rover at") && ConsoleUi.LastReleased)
+            rover.SetMotorSettings(_maxSpeed, null);
+        _change = rover.SpeedChange;
+        if (ConsoleUi.DragRow("Speed change", "pregame-rovers-change", ref _change, MotorSettings.LeastChange, MotorSettings.MostChange, 0.02f, 2,
+                " m/s2", "How fast W and S change the set speed; Shift three times that") && ConsoleUi.LastReleased)
+            rover.SetMotorSettings(null, _change);
+        if (ConsoleUi.Button("Back to the parts' own", ConsoleUi.FullWidth, id: "pregame-rovers-reset")) rover.SetMotorSettings(float.NaN, float.NaN);
+
+        ConsoleUi.Section("Wheels");
+        if (snap == null) ConsoleUi.Hint("Not on the ground yet.");
+        else
+            for (int i = 0; i < snap.Wheels.Length; i++)
+            {
+                WheelReport w = snap.Wheels[i];
+                ConsoleUi.Readout($"Wheel {i + 1}", w.Load > 0
+                    ? $"{w.Load:F0} N, slip {w.Slip * 100:F0} %, sinks {w.Sinkage * 1000:F0} mm, {w.Torque:F0} N m"
+                    : "in the air");
+            }
+
+        ConsoleUi.Section("Power");
+        DrivePower? power = RoverControl.PowerOfRover(rover);
+        ConsoleUi.Readout("Motors draw", ConsoleUi.Number(power?.Watts ?? 0, 0, " W"));
+        ConsoleUi.Readout("Battery", power is { } p && float.IsFinite(p.Charge) ? ConsoleUi.Number(p.Charge * 100, 0, " %") : "none");
+        if (power is { Out: true }) ConsoleUi.Warning("No charge reaches the motors.");
+        if (rover.SwitchedOff) ConsoleUi.Warning("The simulation gave up on this rover: switch it off and on (T).");
+    }
+
+    private static void DrawEditor()
+    {
+        ConsoleUi.Section("Setup", first: true);
+        List<string> setup = EditorSetup(out int wheels, out int driven);
+        foreach (string line in setup) ConsoleUi.Hint(line);
+        if (wheels > 0 && driven > 0 && Program.Editor?.EditingSpace.Parts is { } tree)
+        {
+            ConsoleUi.Section("Motor settings (all motors)");
+            ConsoleUi.DragRow("Maximum", "pregame-rovers-emax", ref _maxSpeed, MotorSettings.LeastSpeed, 100, 0.05f, 2, " m/s");
+            ConsoleUi.DragRow("Speed change", "pregame-rovers-echange", ref _change, MotorSettings.LeastChange, MotorSettings.MostChange, 0.02f, 2, " m/s2");
+            if (ConsoleUi.Button("Put on all motors", ConsoleUi.FullWidth, id: "pregame-rovers-eapply")) Message = SetEditorMotors(tree, _maxSpeed, _change);
+            if (ConsoleUi.Button("Back to the parts' own", ConsoleUi.FullWidth, id: "pregame-rovers-ereset")) Message = SetEditorMotors(tree, float.NaN, float.NaN);
+        }
+        ConsoleUi.Section("Ready-made rovers");
+        foreach (string name in ReadyMade())
+            if (ConsoleUi.ActionRow(name, "", "pregame-rovers-load-" + name, ["Load"]) == 0) LoadReadyMade(name);
+    }
+
+    /// <summary>The settings on every driven motor of the editor's craft. Main thread.</summary>
+    public static string SetEditorMotors(PartTree tree, float maxSpeed, float change)
+    {
+        if (RoverSystem.Registry is not { } registry || PartScan.Scan(tree.Parts, registry.Parts) is not { } layout) return "No rover here.";
+        var warnings = new List<string>();
+        RoverRig rig = RigBuilder.Build(registry.Catalogue, layout.Parts, 100, Matrix4x4.Identity, Vector3.Zero, 9.81f, warnings,
+            out RigLayout rigLayout, layout.Core);
+        ReadOnlySpan<Part> parts = tree.Parts;
+        int n = 0, i = 0;
+        foreach (var w in rig.Wheels)
+        {
+            int motor = i < rigLayout.MotorParts.Length ? rigLayout.MotorParts[i] : -1;
+            i++;
+            if (w.Motor is null || motor < 0 || motor >= parts.Length) continue;
+            MotorSettings.Set(parts[motor], float.IsFinite(maxSpeed) ? maxSpeed / w.Wheel.Radius : float.NaN, change);
+            n++;
+        }
+        return $"Settings on {n} motors.";
+    }
+}

@@ -1,0 +1,355 @@
+{
+ "name": "rovers",
+ "description": "Rovers moving on screen (docs/rovers/integration.md, Looks, HUD): the Hauler stand-in (pg-on-chassis-l) with A held, its corner wheels turned left, from the front and close; the drive HUD over it; the Surveyor stand-in (pg-on-chassis-m) driving West into a Moon boulder of 0.4 to 0.6 m, 4 s and 7 s after starting, so a wheel and its rocker ride up the rock.",
+ "defaults": {
+  "warmFrames": 30
+ },
+ "stopOnError": false,
+ "shots": [
+  {
+   "name": "start",
+   "picture": false,
+   "calls": [
+    {
+     "call": "bridge.rescan"
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "vehicle.protect",
+     "params": {
+      "enabled": true,
+      "clear": true
+     }
+    },
+    {
+     "call": "ui.set",
+     "params": {
+      "visible": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "hauler-steer-place",
+   "picture": false,
+   "calls": [
+    {
+     "call": "vehicle.spawn",
+     "params": {
+      "save": "pg-on-chassis-l",
+      "id": "LookHauler",
+      "replace": true,
+      "clearSite": true
+     }
+    },
+    {
+     "call": "bridge.wait",
+     "params": {
+      "frames": 10
+     }
+    },
+    {
+     "call": "vehicle.land",
+     "params": {
+      "id": "LookHauler",
+      "body": "Luna",
+      "latitude": 0,
+      "longitude": 26.15
+     }
+    },
+    {
+     "call": "bridge.wait",
+     "params": {
+      "frames": 10
+     }
+    },
+    {
+     "call": "rover.place",
+     "params": {
+      "id": "LookHauler",
+      "body": "Luna",
+      "latitude": 0,
+      "longitude": 26.15,
+      "heading": 90
+     }
+    },
+    {
+     "call": "vehicle.control",
+     "params": {
+      "id": "LookHauler"
+     }
+    },
+    {
+     "call": "rover.drive",
+     "params": {
+      "id": "LookHauler",
+      "brake": 1,
+      "seconds": 2
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 3
+     }
+    },
+    {
+     "call": "vehicle.input",
+     "params": {
+      "id": "LookHauler",
+      "action": "Left",
+      "state": "press"
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 1.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "hauler-steered-left-front",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "LookHauler",
+      "frame": "Surface",
+      "azimuth": 80,
+      "elevation": 8,
+      "distance": 4.5
+     }
+    }
+   ]
+  },
+  {
+   "name": "hauler-steered-left-close",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "LookHauler",
+      "frame": "Surface",
+      "azimuth": 50,
+      "elevation": -2,
+      "distance": 2.6
+     }
+    }
+   ]
+  },
+  {
+   "name": "hauler-hud",
+   "ui": true,
+   "calls": [
+    {
+     "call": "vehicle.input",
+     "params": {
+      "id": "LookHauler",
+      "action": "Left",
+      "state": "release"
+     }
+    },
+    {
+     "call": "vehicle.input",
+     "params": {
+      "id": "LookHauler",
+      "action": "TranslateForward",
+      "state": "tap",
+      "frames": 2
+     }
+    },
+    {
+     "call": "bridge.wait",
+     "params": {
+      "frames": 5
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "LookHauler",
+      "frame": "Surface",
+      "azimuth": 200,
+      "elevation": 15,
+      "distance": 7
+     }
+    }
+   ]
+  },
+  {
+   "name": "climb-place",
+   "picture": false,
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "vehicle.destroy",
+     "params": {
+      "id": "LookHauler"
+     }
+    },
+    {
+     "call": "vehicle.spawn",
+     "params": {
+      "save": "pg-on-chassis-m",
+      "id": "LookClimb",
+      "replace": true,
+      "clearSite": true
+     }
+    },
+    {
+     "call": "bridge.wait",
+     "params": {
+      "frames": 10
+     }
+    },
+    {
+     "call": "vehicle.land",
+     "params": {
+      "id": "LookClimb",
+      "body": "Luna",
+      "latitude": 0,
+      "longitude": 26.15
+     }
+    },
+    {
+     "call": "bridge.wait",
+     "params": {
+      "frames": 10
+     }
+    },
+    {
+     "call": "rover.place",
+     "params": {
+      "id": "LookClimb",
+      "besideBoulder": 1.2,
+      "minSize": 0.4,
+      "maxSize": 0.6,
+      "heading": 270,
+      "onWheel": true
+     }
+    },
+    {
+     "call": "rover.drive",
+     "params": {
+      "id": "LookClimb",
+      "brake": 1,
+      "seconds": 3
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 3
+     }
+    },
+    {
+     "call": "rover.drive",
+     "params": {
+      "id": "LookClimb",
+      "throttle": 0.6,
+      "seconds": 30
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 4
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "climb-side-4s",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "LookClimb",
+      "frame": "Surface",
+      "azimuth": 0,
+      "elevation": 3,
+      "distance": 4.5
+     }
+    }
+   ]
+  },
+  {
+   "name": "climb-side-7s",
+   "calls": [
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 3
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "LookClimb",
+      "frame": "Surface",
+      "azimuth": 0,
+      "elevation": 3,
+      "distance": 4.5
+     }
+    }
+   ]
+  },
+  {
+   "name": "climb-ahead-7s",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "target": "LookClimb",
+      "frame": "Surface",
+      "azimuth": 280,
+      "elevation": 6,
+      "distance": 4
+     }
+    }
+   ]
+  },
+  {
+   "name": "end",
+   "picture": false,
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "vehicle.destroy",
+     "params": {
+      "id": "LookClimb"
+     }
+    }
+   ]
+  }
+ ]
+}

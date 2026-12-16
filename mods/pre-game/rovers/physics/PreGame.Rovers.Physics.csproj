@@ -6,5 +6,7 @@
     <RootNamespace>MeowSci.PreGame.Rovers.Physics</RootNamespace>
     <IsPackable>false</IsPackable>
     <GenerateDependencyFile>false</GenerateDependencyFile>
+    <!-- Only for [SkipLocalsInit]: the per-step stack buffers are always written before they are read. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 </Project>

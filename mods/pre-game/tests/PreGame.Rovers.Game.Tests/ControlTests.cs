@@ -1,0 +1,226 @@
+using MeowSci.PreGame.Rovers.Physics;
+
+namespace MeowSci.PreGame.Rovers.Game.Tests;
+
+/// <summary>Keys to drive command, the set speed, parking, the clock's pace, the power split and the HUD's bar (integration.md, "Keys", "Parking", "Power", "HUD").</summary>
+internal static class ControlTests
+{
+    private const float Dt = 1 / 60f, Top = 4;
+
+    public static (string, Action)[] All =>
+    [
+        ("W drives with the traction limit on, Left Shift turns it off", Shift_turns_traction_limit_off),
+        ("W ramps the set speed to the top in 4 s and it stays when W is let go", Ramps_and_stays),
+        ("Through zero the set speed waits 250 ms both ways, then changes direction", Waits_at_zero_both_ways),
+        ("Shift ramps three times as fast and gives full power", Shift_fast_and_full_power),
+        ("X, Space, turning on the spot and Reset set the speed to zero", Zero_on_keys),
+        ("H and N step 0.5 m/s and stop at zero on the way through", Steps),
+        ("The key table becomes the command: steer, crab, spin, brake, ride height", Key_table),
+        ("The set speed is kept however long no key is held (map open, clock compressed)", Kept_without_keys),
+        ("The window's limit caps the set speed", Limit_caps),
+        ("A still rover parks after 1 s, a creeping one after 10 s, a driven one never", Parking_states),
+        ("The clock is held to 10x with keys, 50x on cruise, never off, standing or in the air", Pace_rules),
+        ("Regeneration lowers the others' draw, never below zero", Power_split),
+        ("The bar maps rows to speeds and back, snapping to zero at the notch", Speed_bar),
+    ];
+
+    private static void Run(DriveKeys keys, DriveKey held, float seconds, float top = Top)
+    {
+        for (int i = 0; i < (int)MathF.Round(seconds / Dt); i++) keys.Command(held, Dt, top);
+    }
+
+    private static void Ramps_and_stays()
+    {
+        var keys = new DriveKeys();
+        Run(keys, DriveKey.Up, 2);
+        Check.Near("set speed after 2 s of W", keys.SetSpeed, 2, 0.05);
+        Run(keys, DriveKey.Up, 2.5f);
+        Check.Near("set speed at the top", keys.SetSpeed, Top, 1e-4);
+        Run(keys, DriveKey.None, 5);
+        Check.Near("set speed 5 s after W was let go", keys.SetSpeed, Top, 1e-4);
+        DriveCommand c = keys.Command(DriveKey.None, Dt, Top);
+        Check.Near("command's target speed", c.TargetSpeed, Top, 1e-4);
+        Check.Near("command's throttle (unused with a set speed)", c.Throttle, 0, 0);
+    }
+
+    private static void Waits_at_zero_both_ways()
+    {
+        foreach (var (start, key) in new[] { (DriveKey.Up, DriveKey.Down), (DriveKey.Down, DriveKey.Up) })
+        {
+            var keys = new DriveKeys();
+            Run(keys, start, 0.5f);
+            float sign = MathF.Sign(keys.SetSpeed);
+            Check.True(sign != 0, "moving before the reverse key");
+            float zeroAt = float.NaN, otherAt = float.NaN;
+            for (int i = 1; i <= 120; i++)
+            {
+                keys.Command(key, Dt, Top);
+                if (float.IsNaN(zeroAt) && keys.SetSpeed == 0) zeroAt = i * Dt;
+                if (float.IsNaN(otherAt) && MathF.Sign(keys.SetSpeed) == -sign) otherAt = i * Dt;
+            }
+            Check.True(!float.IsNaN(otherAt), $"{key} reaches the other direction");
+            Check.InRange($"{key}: wait at zero, s", otherAt - zeroAt, 0.25 - 1e-3, 0.25 + Dt + 1e-3);
+        }
+    }
+
+    private static void Shift_fast_and_full_power()
+    {
+        var keys = new DriveKeys();
+        Run(keys, DriveKey.Up | DriveKey.Fast, 0.5f);
+        Check.Near("set speed after 0.5 s with Shift", keys.SetSpeed, 1.5, 0.05);
+        Check.Near("power share with Shift", keys.Command(DriveKey.Fast, Dt, Top).PowerShare, 1, 0);
+        Check.Near("power share without", keys.Command(DriveKey.None, Dt, Top).PowerShare, DriveKeys.NormalPower, 0);
+    }
+
+    private static void Zero_on_keys()
+    {
+        var keys = new DriveKeys();
+        Run(keys, DriveKey.Up, 1);
+        keys.Zero();
+        Check.Near("after X", keys.SetSpeed, 0, 0);
+        Run(keys, DriveKey.Up, 1);
+        DriveCommand c = keys.Command(DriveKey.Brake, Dt, Top);
+        Check.Near("after Space", keys.SetSpeed, 0, 0);
+        Check.Near("Space brakes", c.Brake, 1, 0);
+        Run(keys, DriveKey.Up, 1);
+        c = keys.Command(DriveKey.SpinLeft, Dt, Top);
+        Check.Near("turning on the spot", keys.SetSpeed, 0, 0);
+        Check.Near("spin left", c.Spin, -1, 0);
+        Run(keys, DriveKey.Up | DriveKey.Left, 1);
+        keys.Reset();
+        Check.True(keys.SetSpeed == 0 && keys.Steer == 0, "reset (power off, control lost, another vehicle)");
+    }
+
+    private static void Steps()
+    {
+        var keys = new DriveKeys();
+        keys.Step(1, Top);
+        keys.Step(1, Top);
+        Check.Near("two H", keys.SetSpeed, 1, 1e-5);
+        keys.SetFromMouse(0.3f, Top);
+        keys.Step(-1, Top);
+        Check.Near("N from 0.3 stops at zero", keys.SetSpeed, 0, 1e-5);
+        keys.Step(-1, Top);
+        Check.Near("N again goes into reverse", keys.SetSpeed, -0.5, 1e-5);
+        for (int i = 0; i < 20; i++) keys.Step(1, Top);
+        Check.Near("H stops at the top", keys.SetSpeed, Top, 1e-5);
+    }
+
+    private static void Key_table()
+    {
+        var keys = new DriveKeys();
+        Run(keys, DriveKey.Right, 0.1f);
+        Check.Near("steering after 0.1 s of D", keys.Steer, 0.4, 0.02);
+        Run(keys, DriveKey.Right, 0.2f);
+        Check.Near("steering after 0.3 s of D", keys.Steer, 1, 1e-5);
+        Run(keys, DriveKey.None, 0.25f);
+        Check.Near("steering 0.25 s after D let go", keys.Steer, 0, 1e-5);
+        Run(keys, DriveKey.CrabLeft, 0.3f);
+        Check.Near("Q crabs left", keys.Crab, -1, 1e-5);
+        Run(keys, DriveKey.Lower, 0.5f);
+        Check.Near("I lowers the ride, and it stays", keys.Command(DriveKey.None, Dt, Top).RideHeight, -0.5, 0.02);
+        Check.Near("J/L spin right", keys.Command(DriveKey.SpinRight, Dt, Top).Spin, 1, 0);
+        Check.True(keys.Command(DriveKey.None, Dt, Top).HasTargetSpeed, "a set speed always drives the motors");
+    }
+
+    private static void Kept_without_keys()
+    {
+        var keys = new DriveKeys();
+        Run(keys, DriveKey.Down, 1);
+        float before = keys.SetSpeed;
+        for (int i = 0; i < 1000; i++) keys.Command(DriveKey.None, 0.25f, Top);
+        Check.Near("set speed after 250 s without a key", keys.SetSpeed, before, 0);
+        Check.Below("and it is reverse", keys.SetSpeed, 0);
+    }
+
+    private static void Limit_caps()
+    {
+        var keys = new DriveKeys { Limit = 1.5f };
+        Run(keys, DriveKey.Up, 5);
+        Check.Near("set speed with a 1.5 m/s limit", keys.SetSpeed, 1.5, 1e-5);
+        keys.SetFromMouse(9, Top);
+        Check.Near("the bar is capped too", keys.SetSpeed, 1.5, 1e-5);
+    }
+
+    private static void Parking_states()
+    {
+        var park = new Parking();
+        bool parked = false;
+        int steps = 0;
+        while (!parked && steps < 600)
+        {
+            parked = park.Update(new ParkingInput(true, false, 0.001f, 0.001f, 6, 6, Dt));
+            steps++;
+        }
+        Check.Near("still rover parks after, s", steps * Dt, 1, 2 * Dt);
+        Check.True(park.State == ParkState.Idle, "standing and on: Idle");
+
+        park.Reset();
+        parked = false;
+        steps = 0;
+        while (!parked && steps < 1200)
+        {
+            parked = park.Update(new ParkingInput(false, false, 0.2f, 0.001f, 6, 6, Dt));
+            steps++;
+        }
+        Check.Near("switched off and creeping at 0.2 m/s parks after, s", steps * Dt, 10, 2 * Dt);
+        Check.True(park.State == ParkState.Off, "Off");
+
+        park.Reset();
+        bool any = false;
+        for (int i = 0; i < 1200; i++) any |= park.Update(new ParkingInput(true, true, 0, 0, 6, 6, Dt));
+        Check.True(!any, "a driven rover held up by a rock is never parked");
+        Check.True(park.State == ParkState.Moving, "driven: Moving");
+        park.Reset();
+        any = false;
+        for (int i = 0; i < 120; i++) any |= park.Update(new ParkingInput(true, false, 0, 0, 2, 6, Dt));
+        Check.True(!any, "two of six wheels touching is not standing");
+        Check.True(Parking.Needed(2) == 2 && Parking.Needed(6) == 3, "a two-wheeler stands on two");
+    }
+
+    private static void Pace_rules()
+    {
+        Check.Near("keys held, moving", DrivePace.For(ParkState.Moving, true, true), 10, 0);
+        Check.Near("cruise", DrivePace.For(ParkState.Moving, true, false), 50, 0);
+        Check.True(double.IsPositiveInfinity(DrivePace.For(ParkState.Off, true, true)), "off: free");
+        Check.True(double.IsPositiveInfinity(DrivePace.For(ParkState.Idle, true, false)), "standing: free");
+        Check.True(double.IsPositiveInfinity(DrivePace.For(ParkState.Moving, false, true)), "away from the ground: free");
+    }
+
+    private static void Power_split()
+    {
+        Span<float> draw = stackalloc float[3];
+        float total = PowerSplit.Share([100, 50, -30], draw);
+        Check.Near("total", total, 120, 1e-3);
+        Check.Near("first motor", draw[0], 80, 1e-3);
+        Check.Near("regenerating motor draws nothing", draw[2], 0, 0);
+        total = PowerSplit.Share([10, -30, float.NaN], draw);
+        Check.Near("net charging: no draw", total, 0, 0);
+        Check.Near("first motor then", draw[0], 0, 0);
+    }
+
+    private static void Speed_bar()
+    {
+        var bar = new SpeedBar(100, 300, 4);
+        Check.Near("zero at the middle", bar.RowOf(0), 200, 0);
+        Check.Near("top speed at the top", bar.RowOf(4), 100, 0);
+        Check.Near("beyond the top clamps", bar.RowOf(9), 100, 0);
+        Check.Near("full reverse at the bottom", bar.RowOf(-4), 300, 0);
+        Check.Near("click at the top", bar.SpeedAt(100), 4, 1e-5);
+        Check.Near("click a quarter down", bar.SpeedAt(150), 2, 1e-5);
+        Check.Near("click 3 % of half from the middle snaps", bar.SpeedAt(197), 0, 0);
+        Check.Near("click 5 % of half from the middle does not", bar.SpeedAt(195), 0.2, 1e-4);
+        Check.Near("drag below the bar", bar.SpeedAt(400), -4, 1e-5);
+        for (float v = -4; v <= 4; v += 0.37f) Check.Near($"round trip {v}", bar.SpeedAt(bar.RowOf(v)), MathF.Abs(v) <= 0.16f ? 0 : v, 1e-4);
+    }
+
+    private static void Shift_turns_traction_limit_off()
+    {
+        var keys = new DriveKeys();
+        DriveCommand normal = keys.Command(DriveKey.Up, 0.1f, 2);
+        Check.True((normal.Aids & DriveAids.TractionLimit) != 0, "W: traction limit on");
+        DriveCommand fast = keys.Command(DriveKey.Up | DriveKey.Fast, 0.1f, 2);
+        Check.True((fast.Aids & DriveAids.TractionLimit) == 0 && fast.PowerShare == 1, "Shift+W: traction limit off, full power");
+        Check.True((fast.Aids & DriveAids.SteeringLimit) != 0, "Shift keeps the other aids");
+    }
+}

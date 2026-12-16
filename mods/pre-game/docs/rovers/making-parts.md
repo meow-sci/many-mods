@@ -1,0 +1,117 @@
+---
+type: Guide
+description: How to make a rover wheel, motor, suspension, core, battery or chassis of your own in an asset-only mod - every PreGame element and attribute with unit, range, default and what it changes on the ground.
+---
+
+# Making rover parts
+
+A rover part is an ordinary KSA part (XML, a mesh, textures) with one element of ours inside `<Part><Components>`. With
+pre-game installed, every loaded part that carries one is a rover part, whichever mod brought it; no code and no file in
+our folder. The sample `tests/game/mods/pre-game-sample-wheel/` is a whole wheel mod made from this page (the
+`sample-wheel` scenario drives it). Our own 24 parts in `assets/PreGameRovers.xml` write out every attribute and are complete
+examples to copy; [parts.md](parts.md) says why each number is what it is.
+
+## A wheel, from mesh to rolling
+
+1. **Axes.** Part axes are +X up, +Y outboard (to the right on a chassis), +Z forward. A wheel turns about Y.
+2. **Mesh.** Model the wheel round its centre and export a GLB; list it in a `MeshAtlas`, with your own mesh names (names are
+   shared by all mods). Give it a `PbrMaterial` like any part.
+3. **Sub-part.** Put the turning mesh in a `SubPart` and use it in the part with `Key="Wheel"`: that key is how pre-game finds
+   what turns (a second turning sub-part may be keyed `Inner`; motors turn `Rotor`). Do not give the turning sub-part a collider
+   the size of the wheel: the simulation is the wheel. A small hub cylinder is fine.
+4. **Connectors.** `Hub` where it meets a motor or suspension hub, and a `Surface` one at the same place with
+   `<Flags>ToSurface</Flags>` so it can sit on a face too. The connector's +X points along the wheel's axle, outward.
+5. **Mass.** `InertMasses` / `CustomMass` as for any part: it is the wheel's mass in the simulation too.
+6. **The element.** `<Components><PreGameWheel Radius="0.131" Width="0.16" RadialStiffness="50000" CentreY="-0.02" /></Components>`.
+   Only `Radius`, `Width` and `RadialStiffness` are required.
+7. **Editor tag.** `<EditorTag Ref="Rovers" />` puts it beside ours.
+8. **Build a rover:** chassis, a rover core (any part with `PreGameCore`), a battery, a motor (`PreGameMotor`) on a suspension or
+   chassis, your wheel on the motor's outer connector. Launch it on the ground and hold W.
+
+A part missing a required attribute is left out of the rovers with one log line naming mod, part and attribute; a number
+out of range likewise (`rovers: <mod id>: wheel <part id> has radius ... outside ...`). Other parts, the system and the game go on.
+
+## Elements
+
+Numbers are SI (metres, kilograms, newtons, seconds, watts), angles in radians, places and directions in part axes, given as
+child elements `<Name X=".." Y=".." Z=".." />`. "From the part" means the sum of the part's `CustomMass` masses.
+
+### PreGameWheel
+
+| Attribute | Unit | Range | Default | On the ground |
+|---|---|---|---|---|
+| `Radius` | m | 0.02 to 3 | required | rolling radius: speed per turn, what it climbs (about a radius) |
+| `Width` | m | 0.01 to 2 | required | contact width: sinkage and grip in soft soil |
+| `RadialStiffness` | N/m | 100 to 1e8 | required | how far the tyre flattens under load; soft wheels carry on a longer patch |
+| `CrownDrop` | m | 0 to Radius/2 | 0 | rounding of the tread across its width: edges touch later on a tilt |
+| `SpinInertia` | kg m² | above 0, at most mass x Radius² | 0.7 x mass x Radius² | how hard it is to spin up and stop |
+| `StopTravel` | m | 0 to Radius | 0 | flattening at which a hard stop takes over (woven and spring wheels) |
+| `StopStiffness` | N/m | 0 to 1e9 | 0 | stiffness of that stop |
+| `Grousers` | count | 0 to 1000 | 0 | tread bars round the wheel: grip in loose soil |
+| `GrouserHeight` | m | 0 to 0.1 | 0 | their height |
+| `RockGrip` | - | 0 to 2 | 0.7 | friction on rock and hard ground |
+| `RollingResistance` | - | 0 to 0.5 | 0.01 | drag per unit load on hard ground |
+| `CentreY` | m | -2 to 2 | 0 | where along the axle the wheel's middle is, from the part origin |
+
+Mass from the part (0.05 to 5000 kg).
+
+### PreGameMotor
+
+| Attribute | Unit | Range | Default | On the ground |
+|---|---|---|---|---|
+| `StallTorque` | N m | 0.01 to 1e5 | required | push from rest: what it climbs and how it pulls away |
+| `PeakPower` | W | 0.1 to 1e7 | required | power at speed: top speed on a slope |
+| `NoLoadSpeed` | rad/s | 0.1 to 1000 | required | fastest the wheel turns |
+| `Efficiency` | - | 0.05 to 1 | 0.8 | battery power drawn per power delivered |
+| `BrakeTorque` | N m | 0 to 1e6 | 2 x StallTorque | holding force with the brake on |
+| `CopperLoss` | W/(N m)² | 0 to 100 | 0 | heat at high torque, from the battery |
+| `Diameter`, `Length` | m | length 0 to 5 | 0 | size of the motor body (length places the hub) |
+| `SpeedChange` | m/s per s | 0.05 to 20 | 1 | the player's default for how fast W and S change the set speed |
+
+Mass from the part (0.01 to 5000 kg). Power draw shows on the part's own `PowerConsumer`.
+
+### PreGameCorner (a sprung, optionally steered corner)
+
+| Attribute | Unit | Range | Default | On the ground |
+|---|---|---|---|---|
+| `Hub` (child) | m | within 10 m | required | wheel hub at rest |
+| `Pivot` (child) | m | within 10 m | required | arm hinge |
+| `PivotAxis` (child) | - | not zero | required | hinge axis |
+| `TravelUp`, `TravelDown` | m | 0.001 to 2 | required | travel from rest each way |
+| `WheelRateMin`, `WheelRateMax` | N/m | 1 to 1e7, max not below min | required | spring at the wheel; it tunes itself between them to the rover's weight |
+| `DampingBump`, `DampingRebound` | ratio | 0 to 3 | 0.3, 0.5 | damping going up and down |
+| `SteerMax` | rad | 0 to π/2 | 0 (does not steer) | steering lock |
+| `SteerRate` | rad/s | 0 to 20 | 0 | how fast it steers |
+| `SteerPivot`, `SteerAxis` (children) | m, - | within 10 m | Hub, (1,0,0) | kingpin |
+| `HubConnector` | key | | `Hub` | the connector the wheel or motor hangs on |
+| `MassMoving` | kg | 0 to the part's mass | 0 | mass moving with the wheel |
+| `MassCentreMoving` (child) | m | within 10 m | Hub | where it is |
+| `TieOuter` (child) | m | within 10 m | none | outer end of the drawn steering tie, for posing |
+
+Mass from the part.
+
+### PreGameRockerBogie (one side; a left and a right on one craft share a differential)
+
+Required: `Side` (`left` or `right`), `Pivot`, `PivotAxis`, `BogiePivot`, `HubFront`, `HubMiddle`, `HubRear` (children, m),
+`RockerLimit`, `BogieLimit` (rad, above 0 to π/2), `MassRocker`, `MassBogie` (kg, 0.01 to 5000), `Wheelbase` (m, 0 to 10).
+Defaults: `Size` "" (a label), `SteerMax` 0, `SteerRate` 0, `SteerPivotFront`/`SteerPivotRear` the front and rear hubs,
+`SteerAxis` (1,0,0), `MassBase` 0, `MassCentreRocker` the pivot, `MassCentreBogie` the bogie pivot, `CentreOfMassBehindPivot` 0.
+The part's mass should be the three masses together; the simulation uses those three.
+
+### PreGameCore, PreGameBattery, PreGameChassis
+
+Nothing is required. A craft with a `PreGameCore` part and wheels on motors is a rover you can drive. `Size` (child, m, up to 50
+a side) is the outer box for the build checks; `PreGameCore` `Battery` (J) and `Draw` (W) and `PreGameBattery` `Energy` (J) say
+what the part is for the catalogue, while the energy itself is the part's own game `Battery` module. Mass from the part
+(0.01 to 1e5 kg).
+
+## Without pre-game
+
+The game does not know our elements: it logs one content error per part, `<PreGameWheel> is not bound by the type being read`,
+and `N content error(s) while loading`, with no window; the part itself still loads, as a plain part that does not roll (read
+from `ContentDeserializer` and `ModLibrary.PrintContentErrors`, not run). Name pre-game as a dependency of your mod.
+
+## When the game gets wheels of its own
+
+These elements then go, with a page on moving over ([contracts.md](../contracts.md), rule 6). Until then they are public: added
+to, never renamed or given another meaning.

@@ -22,7 +22,7 @@ public sealed class Mod
 
     private readonly IModMenuService? _menu;
     private Harmony? _harmony;
-    private IDisposable? _menuItem;
+    private IDisposable? _menuItem, _resetItem, _stopItem, _windowItem;
 
     public Mod(IModMenuService menu) => _menu = menu;
 
@@ -36,6 +36,20 @@ public sealed class Mod
 
     /// <summary>Why startup failed, for the harness and the log.</summary>
     internal static string? StartupError { get; private set; }
+
+    // Before Main: the game builds its part XML reader while loading content, long before the other hooks, and rover parts
+    // (docs/rovers/making-parts.md) must be readable by then.
+    [StarMapBeforeMain]
+    public void BeforeMain()
+    {
+        try { RoverPartXml.Apply(new Harmony(RoverPartXml.HarmonyId)); }
+        catch (Exception ex)
+        {
+            new Harmony(RoverPartXml.HarmonyId).UnpatchAll(RoverPartXml.HarmonyId);
+            RoverPartXml.Failed("rover part XML could not be read: " + ex.Message);
+            Log("rover part XML: " + ex);
+        }
+    }
 
     [StarMapAllModsLoaded]
     public void OnFullyLoaded()
@@ -60,6 +74,12 @@ public sealed class Mod
             Host = new SystemHost([new RoverSystem(contracts, pace, Log), new LaunchComplexSystem(contracts, pace, Log)], Log);
             Host.StartAll();
             try { _menuItem = _menu?.AddModMenuItem(MenuLabel, LaunchComplexSystem.ToggleWindow); }
+            catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
+            try { _resetItem = _menu?.AddModMenuItem("Pre-game: reset rover HUD position", RoverSystem.ResetHudPlace); }
+            catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
+            try { _stopItem = _menu?.AddModMenuItem("Pre-game: stop all rovers", RoverSystem.StopAllRovers); }
+            catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
+            try { _windowItem = _menu?.AddModMenuItem("Pre-game: Rovers", RoverSystem.ToggleWindow); }
             catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
         }
         catch (Exception ex)
@@ -88,9 +108,10 @@ public sealed class Mod
     [StarMapUnload]
     public void Unload()
     {
-        _menuItem?.Dispose();
-        _menuItem = null;
         AgentCommands.Reset();
+        try { _menuItem?.Dispose(); _resetItem?.Dispose(); _stopItem?.Dispose(); _windowItem?.Dispose(); }
+        catch (Exception ex) { Log($"Mods menu cleanup: {ex.Message}"); }
+        _menuItem = _resetItem = _stopItem = _windowItem = null;
         try { Host?.StopAll(); }
         catch (Exception ex) { Log($"stop: {ex}"); }
         if (_harmony != null)
@@ -98,6 +119,8 @@ public sealed class Mod
             try { ClockPacer.Remove(_harmony); }
             catch (Exception ex) { Log($"unpatch: {ex}"); }
         }
+        try { new Harmony(RoverPartXml.HarmonyId).UnpatchAll(RoverPartXml.HarmonyId); }
+        catch (Exception ex) { Log($"unpatch part XML: {ex}"); }
         _harmony = null;
         Host = null;
         Pace = null;

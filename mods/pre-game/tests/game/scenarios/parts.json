@@ -193,7 +193,7 @@
       }
     },
     {
-      "log": "pg-on-tank: a stock 1 m tank lying down (96.6 kg dry): CoreM and BatteryM on top, a CornerL on each side, a bare MotorS with WheelScout and a bare WheelScout on its surface"
+      "log": "pg-on-tank: a stock 1 m tank lying down (96.6 kg dry): CoreM and BatteryM on top, a CornerL with MotorL and WheelMesh on each side, a bare MotorS with WheelScout and a bare WheelScout on its surface"
     },
     {
       "call": "vehicle.spawn",

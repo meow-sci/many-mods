@@ -1,0 +1,630 @@
+{
+ "name": "boulder",
+ "description": "Rovers climb boulders (docs/rovers/integration.md, Obstacles): each stand-in is set down with its right-hand wheels in line with, and 2 m East of, a Moon boulder of 0.3 to 0.6 m, heading West, and drives 7 m into and over it. It is set down where asked (the boulder within 3.5 m), a wheel stands on the boulder, it tilts as it climbs, the boulder is hit through the game's own clutter hits, and no step is left to the game's contact. Debug views on (rover.debugViews): one picture of the Surveyor beside the rock with the game's terrain mesh, the rock's collider and our wheel grid and contacts.",
+ "steps": [
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "reflect.get",
+   "params": {
+    "path": "KSA.GameSettings.Current.Simulation.GroundClutterCollisions"
+   },
+   "save": "clutterSetting"
+  },
+  {
+   "expect": {
+    "path": "clutterSetting.value",
+    "equals": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": true
+   },
+   "save": "debug"
+  },
+  {
+   "expect": {
+    "path": "debug.clutterColliders",
+    "equals": true
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "log": "ClimbSurveyor: find a boulder, drive into it"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-chassis-m",
+    "id": "ClimbSurveyor",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "ClimbSurveyor",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.findBoulder",
+   "params": {
+    "id": "ClimbSurveyor",
+    "reach": 400,
+    "minSize": 0.3,
+    "maxSize": 0.6,
+    "gap": 2
+   },
+   "save": "ClimbSurveyorRock"
+  },
+  {
+   "log": "boulder of ${ClimbSurveyorRock.pick.size} m"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "ClimbSurveyor",
+    "body": "Luna",
+    "latitude": "${ClimbSurveyorRock.pick.spotLatitude}",
+    "longitude": "${ClimbSurveyorRock.pick.spotLongitude}",
+    "heading": 270,
+    "onWheel": true
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "ClimbSurveyor"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 30
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "ClimbSurveyor",
+    "frame": "Surface",
+    "azimuth": 300,
+    "elevation": -25,
+    "distance": 6
+   }
+  },
+  {
+   "shot": "surveyor-rock-ahead-debug-views"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.findBoulder",
+   "params": {
+    "id": "ClimbSurveyor",
+    "reach": 15,
+    "minSize": 0.3,
+    "maxSize": 0.6,
+    "gap": 2
+   },
+   "save": "ClimbSurveyorAt"
+  },
+  {
+   "log": "ClimbSurveyor set down: nearest boulder ${ClimbSurveyorAt.nearest.0.distance} m away (wanted ${ClimbSurveyorRock.pick.spotEast} m), pick ${ClimbSurveyorAt.pick.latitude}, ${ClimbSurveyorAt.pick.longitude} vs ${ClimbSurveyorRock.pick.latitude}, ${ClimbSurveyorRock.pick.longitude}"
+  },
+  {
+   "expect": {
+    "path": "ClimbSurveyorAt.nearest.0.distance",
+    "max": 3.5
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "ClimbSurveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 4
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "log": "ClimbSurveyor rolls its right front wheel onto the rock; picture of rock, collision mesh and wheel contacts"
+  },
+  {
+   "call": "rover.drive",
+   "params": {
+    "id": "ClimbSurveyor",
+    "throttle": 0.6,
+    "seconds": 2.2
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2.4
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "ClimbSurveyor",
+    "frame": "Surface",
+    "azimuth": 330,
+    "elevation": -20,
+    "distance": 5
+   }
+  },
+  {
+   "shot": "surveyor-wheel-on-rock-debug-views"
+  },
+  {
+   "log": "set down again where it started, for the measured drive"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "ClimbSurveyor",
+    "body": "Luna",
+    "latitude": "${ClimbSurveyorRock.pick.spotLatitude}",
+    "longitude": "${ClimbSurveyorRock.pick.spotLongitude}",
+    "heading": 270,
+    "onWheel": true
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "ClimbSurveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 4
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "ClimbSurveyor",
+    "legs": [
+     {
+      "throttle": 0.6,
+      "seconds": 25,
+      "metres": 7
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 120000
+  },
+  {
+   "call": "rover.trace",
+   "save": "ClimbSurveyor"
+  },
+  {
+   "call": "rover.state",
+   "save": "ClimbSurveyorState"
+  },
+  {
+   "log": "ClimbSurveyor: ${ClimbSurveyor.distance} m, tilt ${ClimbSurveyor.maxTilt}, boulder hits ${ClimbSurveyorState.rovers.0.boulderHits}, pushes ${ClimbSurveyorState.rovers.0.pushes}, chassis contacts ${ClimbSurveyorState.rovers.0.chassisContacts}, fallbacks ${ClimbSurveyor.fallbacks}"
+  },
+  {
+   "expect": {
+    "path": "ClimbSurveyor.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "ClimbSurveyor.distance",
+    "min": 5
+   }
+  },
+  {
+   "expect": {
+    "path": "ClimbSurveyor.maxTilt",
+    "min": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "ClimbSurveyor.wheelOnRockSteps",
+    "min": 1
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "ClimbSurveyor"
+   }
+  },
+  {
+   "log": "ClimbTank: find a boulder, drive into it"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-tank",
+    "id": "ClimbTank",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "ClimbTank",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.findBoulder",
+   "params": {
+    "id": "ClimbTank",
+    "reach": 400,
+    "minSize": 0.3,
+    "maxSize": 0.6,
+    "gap": 2
+   },
+   "save": "ClimbTankRock"
+  },
+  {
+   "log": "boulder of ${ClimbTankRock.pick.size} m"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "ClimbTank",
+    "body": "Luna",
+    "latitude": "${ClimbTankRock.pick.spotLatitude}",
+    "longitude": "${ClimbTankRock.pick.spotLongitude}",
+    "heading": 270,
+    "onWheel": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.findBoulder",
+   "params": {
+    "id": "ClimbTank",
+    "reach": 15,
+    "minSize": 0.3,
+    "maxSize": 0.6,
+    "gap": 2
+   },
+   "save": "ClimbTankAt"
+  },
+  {
+   "log": "ClimbTank set down: nearest boulder ${ClimbTankAt.nearest.0.distance} m away (wanted ${ClimbTankRock.pick.spotEast} m), pick ${ClimbTankAt.pick.latitude}, ${ClimbTankAt.pick.longitude} vs ${ClimbTankRock.pick.latitude}, ${ClimbTankRock.pick.longitude}"
+  },
+  {
+   "expect": {
+    "path": "ClimbTankAt.nearest.0.distance",
+    "max": 3.5
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "ClimbTank",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 4
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "ClimbTank",
+    "legs": [
+     {
+      "throttle": 0.6,
+      "seconds": 25,
+      "metres": 7
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 120000
+  },
+  {
+   "call": "rover.trace",
+   "save": "ClimbTank"
+  },
+  {
+   "call": "rover.state",
+   "save": "ClimbTankState"
+  },
+  {
+   "log": "ClimbTank: ${ClimbTank.distance} m, tilt ${ClimbTank.maxTilt}, boulder hits ${ClimbTankState.rovers.0.boulderHits}, pushes ${ClimbTankState.rovers.0.pushes}, chassis contacts ${ClimbTankState.rovers.0.chassisContacts}, fallbacks ${ClimbTank.fallbacks}"
+  },
+  {
+   "expect": {
+    "path": "ClimbTank.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "ClimbTank.distance",
+    "min": 5
+   }
+  },
+  {
+   "expect": {
+    "path": "ClimbTank.maxTilt",
+    "min": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "ClimbTank.wheelOnRockSteps",
+    "min": 1
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "ClimbTank"
+   }
+  },
+  {
+   "log": "ClimbPlank: find a boulder, drive into it"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-panel",
+    "id": "ClimbPlank",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "ClimbPlank",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.findBoulder",
+   "params": {
+    "id": "ClimbPlank",
+    "reach": 400,
+    "minSize": 0.3,
+    "maxSize": 0.6,
+    "gap": 2
+   },
+   "save": "ClimbPlankRock"
+  },
+  {
+   "log": "boulder of ${ClimbPlankRock.pick.size} m"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "ClimbPlank",
+    "body": "Luna",
+    "latitude": "${ClimbPlankRock.pick.spotLatitude}",
+    "longitude": "${ClimbPlankRock.pick.spotLongitude}",
+    "heading": 270,
+    "onWheel": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.findBoulder",
+   "params": {
+    "id": "ClimbPlank",
+    "reach": 15,
+    "minSize": 0.3,
+    "maxSize": 0.6,
+    "gap": 2
+   },
+   "save": "ClimbPlankAt"
+  },
+  {
+   "log": "ClimbPlank set down: nearest boulder ${ClimbPlankAt.nearest.0.distance} m away (wanted ${ClimbPlankRock.pick.spotEast} m), pick ${ClimbPlankAt.pick.latitude}, ${ClimbPlankAt.pick.longitude} vs ${ClimbPlankRock.pick.latitude}, ${ClimbPlankRock.pick.longitude}"
+  },
+  {
+   "expect": {
+    "path": "ClimbPlankAt.nearest.0.distance",
+    "max": 3.5
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "ClimbPlank",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 4
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "ClimbPlank",
+    "legs": [
+     {
+      "throttle": 0.6,
+      "seconds": 25,
+      "metres": 7
+     },
+     {
+      "brake": 1,
+      "seconds": 3
+     }
+    ],
+    "sample": 0.25
+   },
+   "timeoutMs": 120000
+  },
+  {
+   "call": "rover.trace",
+   "save": "ClimbPlank"
+  },
+  {
+   "call": "rover.state",
+   "save": "ClimbPlankState"
+  },
+  {
+   "log": "ClimbPlank: ${ClimbPlank.distance} m, tilt ${ClimbPlank.maxTilt}, boulder hits ${ClimbPlankState.rovers.0.boulderHits}, pushes ${ClimbPlankState.rovers.0.pushes}, chassis contacts ${ClimbPlankState.rovers.0.chassisContacts}, fallbacks ${ClimbPlank.fallbacks}"
+  },
+  {
+   "expect": {
+    "path": "ClimbPlank.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "ClimbPlank.distance",
+    "min": 5
+   }
+  },
+  {
+   "expect": {
+    "path": "ClimbPlank.maxTilt",
+    "min": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "ClimbPlank.wheelOnRockSteps",
+    "min": 1
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "ClimbPlank"
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  }
+ ]
+}

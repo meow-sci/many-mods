@@ -1,0 +1,17 @@
+{
+  "about": "From rest, full throttle on level ground, all aids on.",
+  "terrain": {
+    "kind": "flat"
+  },
+  "runUp": 0,
+  "finish": 6,
+  "expect": {
+    "Scout": "pass",
+    "Surveyor": "pass",
+    "Hauler": "pass",
+    "Moon Buggy": "pass",
+    "Dune Runner": "pass",
+    "Tank Crawler": "pass",
+    "Plank": "pass"
+  }
+}

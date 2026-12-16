@@ -8,7 +8,7 @@ description: Entry point to what is known about the pre-game mod, its systems an
 # pre-game
 
 * [Overview](overview.md) - what the mod is for, its projects and systems, and how it starts.
-* [Contracts](contracts.md) - the interfaces systems offer each other and the rules for them.
+* [Contracts](contracts.md) - the interfaces systems offer each other, the part XML that asset-only mods build on, and the rules for both.
 * [Game tests](game-tests.md) - the harness layer, the pregame.* bridge commands, the test craft, and what each scenario and shot list proves.
 * [Structure log](log.md) - structural changes to these docs, newest first.
 
@@ -30,11 +30,16 @@ What the owner asked for and what must stay true, with state and proof. Read bef
 * [Making the launch complex models](complex/art.md) - modules, shared materials, budgets, pipeline and how they are judged.
 * [Launch complex credits](complex/credits.md) - code adapted from other mods, with author, licence and what was taken.
 
+## Feature sets
+
+* [Rovers](features/rovers.md) - everything rovers must do, as the owner asked for it, with its state and its proof. Read it first.
+
 ## Rovers in depth
 
 * [Physics](rovers/physics.md) - the design of the wheel, soil, obstacle, suspension and drive simulation, with its equations.
 * [Game integration](rovers/integration.md) - hooks, threads, terrain and boulder access, parking, time compression, power and keys.
 * [Parts](rovers/parts.md) - the part catalogue: axes, pivots, sizes, masses, names.
+* [Making parts](rovers/making-parts.md) - how anyone makes a rover wheel, motor or suspension in an asset-only mod: every PreGame element and attribute.
 * [Art](rovers/art.md) - how the models and textures are made and judged.
 * [Testing](rovers/testing.md) - headless checks, the rovers-lab tool and how to run the game tests.
 * [Real rovers](research/real-world-rovers.md) - measured facts about real rover wheels, suspensions and motors, with sources.

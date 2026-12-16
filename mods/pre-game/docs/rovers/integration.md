@@ -16,10 +16,12 @@ Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
 | `ConstraintSim.Simulate(double, ref readonly SimStep)` | prefix | solver worker | solve every rover in this simulation, write body velocities, push boulders |
 | the same | postfix | solver worker | report wheel contact to the game, parking |
 | `ConstraintSim.UpdateIsAnyConstrained()` | postfix | worker | wheels are not Bepu contacts, so say "constrained" while an active rover is in the bubble; otherwise the game skips the contact step |
-| `Vehicle.PrepareWorker(SimStep)` | prefix | main | turn held keys into a drive command, take them away from the thrusters |
-| `Vehicle.OnKey(GlfwKeyEvent)` | prefix | main | keys the game does not hand to vehicles (Shift) or uses otherwise (Space) while driving |
-| `Universe.ApplyVehicleSolvers()` | postfix | main | refresh the registry, read results, set the clock's pace for the next step |
-| StarMap before and after GUI, after frame | | main | scan for rovers, pose sub-parts, window, power |
+| `Vehicle.OnKey(GlfwKeyEvent)` | prefix | main | record the drive keys in our own key record (the game drops held vehicle keys above 30x); a press that drives the rover is not passed on |
+| `Vehicle.ProcessInput(InputAction, GlfwKeyAction, GlfwModifier)` | prefix | main | the same by action, for keys the vehicle takes another way and a test's `vehicle.input` |
+| `Vehicle.PrepareWorker(SimStep)` | prefix | main | take drive keys' thruster flags out of `_manualControlInputs` while the rover drives on the ground |
+| `Universe.ApplyVehicleSolvers()` | postfix | main | refresh the registry, then turn keys and the HUD into each rover's drive command, power, and the clock's hold for the next step |
+| `Program.PrepareImGui(double)` | postfix | main | pose sub-parts every frame, interface shown or not, before render data is gathered |
+| `Program.OnDrawUiViewports(double)` | postfix | main | the HUD, after the game's interface (so hidden with it) |
 
 All patches go in together or not at all.
 
@@ -39,24 +41,49 @@ All patches go in together or not at all.
 # One step (prefix on `Simulate`)
 
 For each rover that is not on rails **and near ground**: the lowest wheel within `5 m + 2 * speed * dt` of the terrain, or
-anything solid in the wheels' swept boxes. A rover in orbit, in a hold or on a rocket is skipped entirely: no solver, no
+anything solid in the wheels' swept boxes. Checked cheapest first: the body's highest terrain; then one terrain sample under
+the craft against that limit plus its reach; when the terrain is further, only the obstacle query with the wheel boxes grown
+by the same limit (a floor, deck or bridge far above the terrain), and the rover goes on only if it finds something not its
+own. Within 30 m more of the limit a rover coming down fills the ground it will land on, in the lookahead budget. A rover in orbit, in a hold or on a rocket is skipped entirely: no solver, no
 "constrained" flag, no pace. Its wheels keep their last pose.
 
 1. Body pose and velocity from `Simulation.Bodies[handle]`; what the game will add from `VehicleUpdateState.Disturbances[0]`
    (`ForceBody`, `TorqueBody`, `AccelPhys`), as `PoseIntegratorCallbacks` applies it. Gravity direction from the bubble origin.
 2. Mass and inertia from the vehicle's properties when they changed.
-3. Ground patch: heights from `HeightTiles`, a cache of our own per body: 16 x 16 samples at 0.5 m, from
+3. Ground patch: heights from `HeightTiles`, a cache of our own per rover (per rover, not per body: rovers in different
+   bubbles step on different workers, and a shared cache would need a lock), emptied when the rover changes body: up to
+   24 x 24 samples at 0.5 m over the wheels' reach, from
    `Celestial.GetTerrainHeightFromDirCcf` (the same function the terrain mesh, the game's own 2 m contact grid and placement
-   use), keyed on a local grid like `BubbleTerrainGrid`'s. Filled on demand, ahead of the direction of travel, at most 64 new
-   samples a step ahead of need; the samples needed now are always made. Spacing is one constant to tune against the
-   visible ground *(to check in the game)*.
+   use), on a grid of 16 x 16 tiles in East and North axes kept fixed while the rover stays within 1 km (ruts are kept in
+   them). A grid height is where the line along Up through the grid point meets the ground: the function answers along a
+   ray from the body's centre, so the sample is repeated along the ray through the line at the last height until the
+   place moves by under 0.25 mm (one sample when it starts from a neighbour's height; a plain radial sample is off by
+   about slope^2 x distance^2 / radius, 12 cm on a 50 % Moon slope 900 m from the anchor). Past 1 km the next map is laid
+   under the rover, East carried over and map coordinates going on from the old ones, and filled in the lookahead budget
+   while the old one serves; it takes over once it holds the patch (at once only past 2 km). The patch covers the ground
+   under each wheel now and at the end of the step, never cut, plus 0.3 m of margin cut to 24 x 24 where needed. At most
+   64 new samples a step ahead of need; the samples needed now are always made. Spacing 0.5 m, settled in the game (`probe` scenario, 2026-12-16): heights between grid points stray at
+   most 0.7 mm from the terrain function on Earth, the Moon and Mars (0.25 m: 0.6 mm, for four times the samples), while
+   the game's own contact ground differs from the function by up to 12 mm on Earth, 2 mm on the Moon, 0.3 mm on Mars.
 4. Obstacles: `Simulation.BroadPhase` static and active trees, overlap with the swept box of each wheel. Skip our own body,
    and terrain (`IsTerrainStatic`). Shapes through `ConstraintSim.ReadOnlyShapes`: sphere, capsule, box, cylinder, convex hull
-   (vertices copied once per shape index and `ShapesVersion`), compounds and big compounds child by child.
-   Boulders are `ClutterStatics.IsClutterStatic` / `TryGetClutterBody`.
+   (vertices copied once per shape index and `ShapesVersion`), compounds and big compounds child by child
+   (through the big compound's own tree, since a building can have hundreds), the nearest first when the limit is reached.
+   The game adds its own launch pads once **per body** (`BepuHandles.StaticObjectCollider`): use our body's copy and skip
+   those of every other body, or a pad counts twice. A static that is no body's collider, such as a floor another pre-game
+   system adds, is shared by all. A static may be re-posed between steps (a rail platform): read its pose every step and
+   treat it as standing still.
+   Boulders are `ClutterStatics.IsClutterStatic` / `TryGetClutterBody`; a boulder is a compound of hulls, so it arrives
+   as one obstacle per piece near the wheels. The game makes boulders solid only with its experimental "Enable
+   Collisions" setting (`simulation.groundClutterCollisions`, off by default): without it rovers drive through them as
+   every craft does.
 5. `RoverSolver.Step`.
-6. Velocity back to the body (awake), minus what Bepu adds itself: the disturbances, and the gyroscopic term (the game
-   integrates with `ConserveMomentumWithGyroscopicTorque`). `BodyTerrainAccumulatedImpulse` of the body is set to 0 while no
+6. `StepReport.Velocity` and `AngularVelocity` to the body (awake) as they are. The solver has taken off what Bepu's
+   velocity callback adds (the disturbances, given to it as `StepInput.Acceleration` and `AngularAcceleration`) and has
+   chosen the rate so that Bepu's own pose and gyroscopic step (`ConserveMomentumWithGyroscopicTorque`, no substeps for
+   a body without constraints) lands on the momentum the step ended with: physics.md, "Handing the velocity back". So
+   nothing else is subtracted, and `RoverSolver.SetMass` must get the body's own inertia, in rover axes about the
+   reference point. `BodyTerrainAccumulatedImpulse` of the body is set to 0 while no
    chassis contact exists, so the game's own contact friction stays out. Loose bodies: `ApplyImpulse` and wake. Fixed boulders: remembered
    for the postfix, with the kinetic energy along the contact normal, computed as `HandleManifoldForVehicle` does.
 
@@ -65,7 +92,21 @@ Postfix: `ClutterStatics.ReportHit(0, ...)` for the remembered hits, then `Apply
 `Rolling`, or `Landed` when on rails. The flight computer, felt acceleration and structure limits see the wheel forces as
 ordinary acceleration.
 
-Errors are caught inside the hook, counted and shown; the rover is switched off after repeated ones. Never a throw.
+When the game's own contact touched the chassis in this step (`BodyHasFreshTerrainContact` already holds the body), the
+postfix leaves the flag and the accumulated impulse alone, so the game's friction acts on the chassis as on any craft
+(`rover.state` `chassisContacts`).
+
+Errors are caught inside the hook, counted and shown. A step the solver refuses (physics.md, "Failed steps") or that
+throws leaves the body untouched: the game's own contact carries the rover for that step, and `rover.state` counts it
+(`fallbacks`, `lastFallback`: `SolverFailed`, `Threw`). After 10 failed steps in a row the rover is switched off
+(`SwitchedOff`) until the player switches it off and on again (T); a rig rebuilt after a lost part does not switch it
+back on. Never a throw.
+
+The rig is built on the main thread in the registry refresh (`RoverInstance.Prepare`): again when the part tree changes,
+when the centre of mass moves more than 1 cm, or when the rover changes body (soil, gravity). A rig with no wheel, or a
+build that throws, leaves `rigFault` and the rover to the game. With nobody driving, the command is "parked": brakes
+held. The ground patch is sized once for the rover's span plus 2.5 m of travel a step each side (`MaxStepTravel`); a
+wheel's sweep is cut to that, so the patch never grows on a worker (above 150 m/s a step's travel is cut, not the patch).
 
 # Parking and time compression
 
@@ -81,40 +122,59 @@ game doubles its step every frame until it is back at the chosen speed: about 10
 |---|---|---|
 | Off | brakes hold, motors dead, keys go to the vehicle as usual | never held |
 | On, standing | brakes hold themselves; after 1 s the game puts it on rails | never held |
-| On, moving near ground or drive keys held | simulated in full | at most 10x with keys held; at most 50x on cruise; less if the computer needs it |
+| On and in use near ground: drive keys held, a set speed kept (controlled or not), or still rolling at 0.5 m/s or more | simulated in full | at most 10x with keys held; at most 50x on cruise; less if the computer needs it. With several rovers the lowest counts; the hold's reason names the rover |
 | On, but not near ground (flown, carried, in orbit) | not simulated | never held |
 
 * At rest (all speeds below 0.02 m/s and 0.02 rad/s for 1 s, at least 3 wheels or 2 on a two-wheeler touching) the postfix sets
-  `MotionlessTime` to 1 s, and the game itself puts it on rails as `Landed`. It keeps its pose to the last bit. Nothing moves, so
+  `MotionlessTime` to 1 s and marks the situation on rails, as `ConstraintSim.ReadBackFromSim` does for a body Bepu put to sleep,
+  and the game puts it on rails as `Landed`. Seen 2026-12-16: something in the game's step sets the motionless time back to 0 before
+  its rails check every step (`rover.state` `motionlessBefore`), and the rover goes on rails about 3.4 s after it stands still; the
+  cause is not found yet. It keeps its pose to the last bit. Nothing moves, so
   no physics is skipped.
 * Switched off while rolling, it brakes. Touching ground at under 0.5 m/s for 10 s of game time it is parked even if it still creeps.
 * Only `On` rovers hold the clock. A rover nobody drives that rolls by itself (pushed, on a steep slope) while `Off` is treated by
   the game like any other craft that moves on the ground.
 * Driving keys on a rover that is on and on rails: `Vehicle.TakeOffRails()`, `MotionlessTime = 0`.
-* **Cruise** (key T while driving) keeps throttle and steering as they are, so long drives can run at high compression without
-  holding keys; any drive key or Space ends it. It does not look ahead: it drives where it points.
+* **Cruise** is driving at a kept set speed with no key held (the key table: released, the set speed stays); X, Space or the HUD
+  end it. T is the main switch (the key table); an earlier line here gave T to cruise as well, and one key cannot do both.
+* A rover standing with no input never holds the clock; one that still creeps is parked by the 10 s rule.
+* Speeds for parking, the HUD and the window are the rover's own: the velocity handed to the body plus what the game's step
+  adds (gravity, thrust). The handed-back velocity alone is short by g dt, which made a braked Surveyor on the Moon seem to
+  tremble at 0.018 to 0.027 m/s (seen 2026-12-16) and never park by the 1 s rule.
 * The game drops held vehicle keys above 30x chosen speed, so `DriveKeys` keeps its own record of pressed keys from `OnKey`.
 * Told to the player: the window's clock line ("Time 1 000x, 12x while driving") and one game alert per drive.
 * The pace limits are settings; the 60 Hz contact step is not.
 
 # Keys (while a rover is controlled, switched on, controllable, and the map is not open)
 
+The motors run at a **set speed** that stays where the driver leaves it, as with the wheels of earlier space games: W and S
+ramp it up and down, and with no key held the rover keeps driving at it.
+
 | Key | Does |
 |---|---|
-| W / S | drive forward / brake, then reverse |
-| A / D | steer |
-| Space | brakes on all wheels (does not stage) |
-| Left Shift | full power (otherwise 60 %) |
+| W / S | raise / lower the set speed while held; released, it stays. Going through zero, either way, it waits there for 250 ms before it changes direction |
+| H / N | set speed up / down in steps of 0.5 m/s |
+| X | set speed to zero: the motors bring the rover to a stop and hold it |
+| Space | brakes on all wheels while held, and the set speed goes to zero (does not stage) |
+| Left Shift | ramps the set speed three times as fast, full motor power (otherwise 60 %), and the traction limit off, so the wheels may spin |
+| A / D | steer while held |
 | Q / E | crab: all wheels turn the same way |
-| J / L | turn on the spot |
+| J / L | turn on the spot (set speed zero) |
 | I / K | ride lower / higher (sprung suspensions) |
-| H / N | raise / lower the cruise speed limit |
-| T | cruise: hold this throttle and steering |
-| X | switch the rover on or off |
+| T | switch the rover on or off |
 
-Bindings follow the player's own for the game's actions (Forward, Left, Roll, Translate...); only Space, Shift, T and X are
+The set speed changes at the rate and ends at the maximum of "Motor settings" (or the limit set in the window). Each wheel is told the speed its own place in the turn needs. Motors push or
+hold back within their torque, power and traction limits, so uphill a rover may fall behind its set speed and on the way down it is
+held to it. The set speed belongs to the rover, not to the keys: it stays with the map open, under time compression, and when the
+player takes another vehicle (held keys end there: steering, crab and spin go back to centre). Several rovers can drive at once,
+each at its own set speed. It goes to zero only when the rover is switched off, loses power or is not controllable, and every
+rover starts at zero after a game is loaded. "Pre-game: stop all rovers" in the Mods menu sets every set speed to zero. A rover
+outside the controlled vehicle's physics bubble is not simulated by the game (it stays on rails where it is); it is not taken
+off rails until it is back in a bubble.
+
+Bindings follow the player's own for the game's actions (Forward, Left, Roll, Translate...); only Space, Shift, T, X, H and N are
 direct. On the ground these never reach thrusters. With all wheels in the air, W, S, A, D, Q and E also go to the vehicle, so
-reaction wheels or thrusters can steer a jump. Analogue feel: demand ramps over 0.15 s, steering over 0.25 s.
+reaction wheels or thrusters can steer a jump. Steering and crab ramp over 0.25 s.
 
 A crewed rover needs an able kitten in a seat with control, a robotic one its powered core (the rover core counts as a probe core) and signal: the game's
 `IsControllable` decides, as for flying. A craft without a rover core does not take the keys at all.
@@ -128,27 +188,97 @@ motors in the same frame, never below zero.
 
 # Looks
 
-From the snapshot, interpolated to the drawn frame: sub-parts of wheels, motors and suspensions get
+From the latest snapshot, not interpolated (the body is drawn at its last step too, so the two agree): sub-parts of wheels, motors and suspensions get
 `PositionParentAsmb` and `Asmb2ParentAsmb`. A wheel and its motor are parts of their own hanging on the suspension: the part
 stays where it was built, its sub-parts are drawn where the suspension carries them. Parts themselves are never moved (that
-would rebuild aerodynamics). Posed after the GUI, or after the frame when the interface is hidden. Only rovers within 2 km
-of a camera. At rest nothing is written.
+would rebuild aerodynamics). Posed in a postfix on `Program.PrepareImGui`, every frame, interface shown or not, before the render data is gathered. A
+rover whose snapshot did not change (at rest, on rails) is not written. Which sub-parts move is found by the part's family
+and the sub-part's `Key` only, never by part id: `Wheel`, `Inner` (wheels) and `Rotor` (motors) spin; `Upright`, `SteerFront`,
+`SteerRear` ride with the nearest steered wheel; `Rocker`, `Bogie` follow the joint whose pivot is nearest; `UpperArm`, `LowerArm`
+swing to the upright's ball joints; `SpringUpper`, `Coil` and `SpringLower` aim at each other; `TieRod` aims at the catalogue's
+`tieOuter`. Everything else on a wheel or motor is carried by the upright. A part's matrix cannot stretch along a tilted axis,
+so coil and tie rod are aimed, not stretched.
 
 Dust and tracks: dust puffs from slip and speed through the game's particle emitters, at most 8 at a time; tracks from the
 rut field as projected decals. Both can be switched off, and both are last in the plan.
 
+# HUD (while a rover is controlled and switched on)
+
+Its size is fixed: each text has a column as wide as its longest value, each lamp its own place, so nothing shifts when values change.
+
+A small overlay of our own. Until the player drags it, it stands on the bottom edge just right of the game's navball, clear of the
+rover in the middle of a centred view, the flight panel and the FPS display; on a screen too narrow for that (the HUD keeps its pixel
+size, the game's gauges grow with screen height and gauge scale) it stands on top of the navball at the left edge instead. It is dragged
+anywhere; its place (as a fraction of the screen, always fully visible) and visibility are kept in the mod's settings; hidden with the
+interface. It reads the snapshot and the set speed only, and costs nothing when no rover is controlled.
+
+* **Set speed bar**: vertical, zero in the middle (a wider notch there), filling up for forward and down for reverse, to the rover's
+  top speed or its limit at the ends. A second mark shows the motors' true speed, so falling behind on a hill is visible.
+  Click or drag anywhere on it to set the speed; it snaps to zero within 4 % of the notch, the mouse wheel steps 0.5 m/s, a
+  right click sets zero. The mouse has no 250 ms wait: where you click is where it goes. Clicks on it never reach the game.
+* **Numbers**: true speed and set speed (m/s), motor rpm.
+* **Steering**: an arc with the steering angle, what the steering limit allows now, and the turn radius in metres ("straight" beyond
+  500 m, "spot" when turning on the spot), the side it turns to.
+* **Lamps**: brake or hold, wheels slipping, wheels off the ground, power and charge, clock slowed by this rover. Slip lights above
+  0.3 and goes out below 0.2, and only while the rover or a wheel moves at 0.1 m/s or more (at rest the slip ratio means
+  nothing). The clock lamp lights only while the rovers' hold is below the speed the player chose.
+* **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
+  around the window). Dragged anywhere but the bar; clamped fully visible; "Pre-game: reset rover HUD position" in the Mods menu.
+
 # Window
 
-Console style (`shared/ConsoleUi`), signature `MSC-PGR`, Mods menu "pre-game: Rovers". Sections: Drive (power switch, speed,
-limit, steering mode, aids), Wheels (a small top view: load, slip, sinkage, motor state per wheel), Power (draw, charge, range at this
-rate), Setup in the editor (core and its forward arrow drawn over the craft, wheels found, missing partners, track, tipping angle, ready-made rovers). Terse texts.
+Console style (`shared/ConsoleUi`), signature `MSC-PGR`, Mods menu "Pre-game: Rovers" (`Ui/RoverWindow.cs`, drawn by the
+`OnDrawUiViewports` postfix). In flight, for the controlled rover: Drive (power, set speed, speed, top, distance driven, limit),
+Motor settings (maximum and speed change for all its motors, back to the parts' own), Wheels (load, slip, sinkage, torque per wheel,
+as text), Power (draw, charge, no charge reaching the motors, the solver having given up). In the editor: Setup (wheels found, in the
+rig and driven, cores, batteries, motors, suspensions; no core, no battery, one wheel, no motor, a lone rocker-bogie and the rig
+builder's warnings), motor settings for all motors of the craft, and the ready-made rovers (`Vehicles/` of the mod, loaded with
+`UncompressedVehicleSave.FromDirectory` in place of the craft). Always: whether boulders are solid (the game's [Experimental] Enable
+Collisions) and, when off, a button that turns it on and saves the settings; the mod never changes it by itself. `rover.window`
+drives all of it from the harness. Not built yet: a top view of the wheels, the core's forward arrow over the craft, track and
+tipping angle, steering mode and aids, range at this rate.
+
+# Motor settings
+
+Two settings on every motor part, changed by the player in the editor and in flight (asked for by the owner, 2026-12-16):
+
+* **Maximum speed**: from 0.1 m/s to what the part can do with the wheel it turns; kept as the motor's turning speed, shown in m/s at
+  the tread and in rpm. Default: the part's own maximum.
+* **Speed change**: how much W and S change the set speed per second, 0.05 to 20 m/s per second; Shift three times that. Default: the
+  motor's `SpeedChange` in its part XML, gentle enough that a rover of its class pulls away on the Moon without much slip.
+
+They are in the motor's own part window and, for all motors of the rover at once, in the rover window. The rover drives as one: the lowest
+maximum and the slowest change among its driven wheels count, for keys, speed bar and steps alike; the bar's ends are the maximum.
+A new maximum below the present set speed brings the set speed down at the motor's change rate. The traction limit still applies.
+Copies and mirrored parts take the settings along. They are saved with the craft's design and in games; both still load without
+pre-game, and a value outside what the part can do today is brought into range.
+
+How (`Control/MotorSettings.cs`): the settings live per game `Part`; a postfix on `Part.GetReferenceWithChildren` writes a
+`<PreGameMotorSettings MaxTurn=".." SpeedChange=".." />` into the part's saved components (only when not default), a prefix on
+`PartTree.ApplyModuleSaveData` reads and removes it before the game's modules see it, and a postfix on `PartCloner.ApplySaveData`
+copies it to clones (copies, symmetry). The element is known to the game's save reader through the same
+`XmlHelper.BuildAttributeOverrides` postfix as the part elements. Without pre-game the saves are read by a plain `XmlSerializer`,
+which skips the unknown element silently (read from `UniverseData`, not run). The ramp is `SetSpeed.Step` run on time scaled by
+change / its own rule (`DriveKeys.StepAt`; the rule itself is in `rovers/physics`). `rover.motorSettings` sets both for all motors
+of a rover. The settings in part and rover windows come with the window (Task 10).
 
 # Saving
 
-`pre-game.json` beside the save, `{"schema": 1, "rovers": {"vehicles": [...]}}`, by vehicle id: power, steering mode, limits, aids, ride
-height, distance, joint coordinates and steering angles. Written and read as The Dish does it. A newer schema is kept untouched
-and not used.
+`pre-game.json` beside the save, `{"schema": 1, "rovers": {"vehicles": [...]}}`, by vehicle id: power, limit, set speed, ride
+height and distance (`Saving/RoverSaveFile.cs`, `RoverSaves.cs`). Written after `UncompressedSave.Write` succeeded, read in a prefix
+on `UncompressedSave.ApplyLoaded`, and handed to each rover by vehicle id when it next shows up. A newer schema is kept untouched and
+not used; a damaged file leaves defaults and one log line. Motor settings travel in the part saves instead ("Motor settings").
+Not saved yet: steering mode, aids, joint coordinates and steering angles (the solver starts them fresh after a load).
 
 # Failure
 
 Patch missing at startup: rovers `Unavailable`, parts stay usable as dead weight, one log line and a line in the window.
+
+# Parts lost
+
+When the part tree changes (or the centre of mass moves, or the rover reaches another body) the rig and solver are built anew
+and the new solver takes over the old one's state (`RoverSolver.TakeOver`, physics.md "Hand-over (parts lost)"). Wheels are
+matched by their wheel part and coordinates by the first of their joints (its suspension part and place among that part's
+joints), all by the game's `Part.InstanceId` (`HandOver.Map`, `RoverLayout.Ids`); `rover.state` counts `handOvers`. Set speed,
+steering keys and the switched-off state belong to the rover's control and are kept. A piece that breaks off as a vehicle of its
+own starts fresh.

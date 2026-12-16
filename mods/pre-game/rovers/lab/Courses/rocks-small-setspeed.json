@@ -1,0 +1,32 @@
+{
+  "about": "rocks-small driven at a set speed (the keys W and S): the motors hold each wheel to the course speed instead of a throttle.",
+  "terrain": {
+    "kind": "flat"
+  },
+  "rocks": {
+    "seed": 7,
+    "count": 40,
+    "radius": [
+      0.1,
+      0.2
+    ],
+    "from": 0,
+    "to": 6,
+    "width": 4,
+    "sink": 0.35
+  },
+  "speed": 1.0,
+  "runUp": 1,
+  "finish": 7,
+  "expect": {
+    "Scout": "pass",
+    "Surveyor": "pass",
+    "Hauler": "pass",
+    "Moon Buggy": "pass",
+    "Dune Runner": "pass",
+    "Tank Crawler": "pass",
+    "Plank": "pass"
+  },
+  "name": "rocks-small-setspeed",
+  "setSpeed": true
+}

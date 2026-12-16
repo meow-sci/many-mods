@@ -10,10 +10,10 @@ import bpy
 
 # Colours are sRGB hex as picked against the reference photographs; rough and metal are 0..1.
 DUST = dict(colour='#857c70', rough=1.0)
-BARE = dict(colour='#aeb0b3', metal=1.0, rough=.28)     # aluminium where the anodising is rubbed off
+BARE = dict(colour='#c3c6ca', metal=1.0, rough=.28)     # aluminium where the anodising is rubbed off
 D = dict(base='#808080', alt=None, metal=0., rough=.5, rough_var=.08,
          machining=None, pitch=.0016, machining_depth=.000004,
-         edge=.0, tips=None, scratches=0., dents=0., speckle=0., dust=.4, film=.05, ao=.03)
+         edge=.0, tips=None, scratches=0., dents=0., speckle=0., dust=.4, film=.05, ao=.03, wear=1.)
 
 SURFACES = {
     # Black anodised aluminium skin of the Mars wheels (research 3.7: #1C1C1E, metal 0.3, rough 0.45).
@@ -38,6 +38,86 @@ SURFACES = {
 def linear(code):
     c = [int(code[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     return (*[x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c], 1)
+
+
+# The game's light (docs/rovers/art.md, "Metal in the game's light"). KSA's mesh shader lights a part with the sun, the
+# planet below (near a world with air only) and the sky (inside the air only); in space and on airless worlds a
+# surface reflects black, and a fully metallic one keeps no diffuse colour, so it turns black wherever the sun's
+# highlight is not. Recipes name the real material (metal 1 for bare metal, photographed colours); for_game() turns
+# every surface into what that shader needs, so that metal reads as metal in sun and still shows its form in planet
+# light:
+GAME_METAL = .45          # bare metal (1) goes in at .45: just over half its colour stays diffuse
+GAME_METAL_ROUGH = .34    # the metallic share is no smoother than this: the sun's highlight spreads over the shape
+GAME_WHITE = .75          # sRGB: no paint or plastic brighter (a whiter one blows out to pure white in the sun)
+GAME_METAL_WHITE = .86    # sRGB: the brightest bare metal
+
+
+def for_game(n, col, metal, rough):
+    """Diffuse colour, metal and roughness sockets as the game's shader needs them (see GAME_*)."""
+    raw = metal
+    metal = n.mul(raw, GAME_METAL)
+    rough = n.lerp(raw, rough, n.math('MAXIMUM', rough, GAME_METAL_ROUGH))
+    # A soft ceiling on the brightest channel: values below 80 % of it pass, the rest bend over to it.
+    cap = n.lerp(raw, GAME_WHITE ** 2.2, GAME_METAL_WHITE ** 2.2)
+    knee = n.mul(cap, .8)
+    rgb = n.new('SeparateColor', {0: col}).outputs
+    peak = n.math('MAXIMUM', n.math('MAXIMUM', rgb[0], rgb[1]), rgb[2])
+    over = n.math('MAXIMUM', n.math('SUBTRACT', peak, knee), 0.)
+    room = n.math('SUBTRACT', cap, knee)
+    bent = n.add(n.math('MINIMUM', peak, knee), n.mul(room, n.math('TANH', n.math('DIVIDE', over, room))))
+    scale = n.math('DIVIDE', bent, n.math('MAXIMUM', peak, .0001))
+    col = n.new('VectorMath', {0: col, 3: scale}, operation='SCALE').outputs[0]
+    return col, metal, rough
+
+
+# Use leaves marks where the shape gives no reason for them: the recipes' own wear follows edges, corners and faces that
+# look up, so without this a wide flat face comes out factory clean. Every painter runs weather() last, before
+# for_game(). Surfaces set 'wear' (0 none, 1 usual); glass, lenses and foil carry little.
+GRIME = '#3f3931'
+
+
+def weather(n, obj, ao, col, metal, rough, height, wear=1.):
+    """Uneven tone, smudged sheen, thin grime that creeps out of corners, a few stains and faint hairline scratches."""
+    if not wear:
+        return col, metal, rough, height
+    def turned(angles, scale):
+        return n.new('Mapping', {'Vector': obj, 'Rotation': angles, 'Scale': scale}).outputs[0]
+    # Blender's noise keeps close to .5 (nearly all of it within .35 to .65): the thresholds below are chosen for that.
+    # Tone: broad cloudy patches with finer breakup, about 20 % darker to 10 % lighter; bare metal tarnishes warm.
+    broad = n.add(n.mul(n.noise(obj, 5., 5., .62), .6), n.mul(n.noise(obj, 33., 5., .7), .4))
+    tone = n.add(1. - .05 * wear, n.mul(n.math('SUBTRACT', broad, .5), 1.25 * wear))
+    col = n.new('VectorMath', {0: col, 3: tone}, operation='SCALE').outputs[0]
+    tarnish = n.mul(n.ramp(n.noise(obj, 7., 6., .7), .47, .66), n.mul(metal, .42 * wear))
+    col = n.mix(tarnish, col, n.mix(.62, col, linear('#6d5d4a')))
+    rough = n.add(rough, n.mul(tarnish, .25))
+    # Grime: creeps out of corners and seams in ragged tongues, and lies in a few soft stains on open faces.
+    near = n.math('SUBTRACT', 1., n.ramp(ao, .5, 1.))
+    ragged = n.add(.25, n.mul(n.ramp(n.noise(obj, 42., 6., .72), .40, .62), .75))
+    stain = n.mul(n.ramp(n.noise(obj, 8.5, 4., .6), .49, .68), n.ramp(n.noise(obj, 70., 5., .7), .36, .60))
+    spots = n.mul(n.ramp(n.noise(obj, 210., 2., .5), .66, .72), n.ramp(n.noise(obj, 11., 2.), .45, .60))
+    grime = n.add(n.mul(n.mul(near, ragged), .72 * wear), n.mul(stain, .42 * wear), n.mul(spots, .5 * wear), clamp=True)
+    col = n.mix(grime, col, linear(GRIME))
+    metal = n.mul(metal, n.math('SUBTRACT', 1., n.mul(grime, .7)))
+    # Sheen: smudges and wiped patches, seen when the highlight passes over.
+    smudge = n.noise(turned((.4, .9, .3), (9., 22., 14.)), 1., 6., .68)
+    rough = n.add(rough, n.mul(n.math('SUBTRACT', smudge, .46), .55 * wear), n.mul(grime, .22))
+    # Hairlines: straight, faint, in patches, in three unrelated directions so that every face meets one of them.
+    lines = None
+    for angles in ((.5, .2, 1.1), (1.3, .7, .2), (.1, 1.2, 2.3)):
+        line = n.ramp(n.noise(turned(angles, (1500., 1500., 16.)), 1., 1., .4), .67, .72)
+        lines = line if lines is None else n.math('MAXIMUM', lines, line)
+    lines = n.mul(lines, n.ramp(n.noise(obj, 13., 3.), .44, .60))
+    # A scratch is a lighter shade of what it runs through: one bright colour for all reads as dried drips on dark metal.
+    col = n.new('VectorMath', {0: col, 3: n.add(1., n.mul(lines, .5 * wear))}, operation='SCALE').outputs[0]
+    # Dings: small knocks in a few places, 2 to 5 mm across, dark at the bottom.
+    cell = n.new('TexVoronoi', {'Vector': obj, 'Scale': 30.}, feature='F1')
+    pick = n.new('SeparateColor', {0: cell.outputs['Color']}).outputs
+    reach = n.add(.04, n.mul(pick[1], .07))
+    ding = n.mul(n.ramp(cell.outputs['Distance'], reach, n.mul(reach, .35)), n.ramp(pick[0], .80, .83))
+    col = n.mix(n.mul(ding, .55 * wear), col, linear(GRIME))
+    height = n.add(height, n.mul(lines, -.000012 * wear), n.mul(stain, .00001 * wear), n.mul(ding, -.0003 * wear))
+    rough = n.math('MINIMUM', n.math('MAXIMUM', rough, .06), 1.)
+    return col, metal, rough, height
 
 
 # A family may bring its own surfaces in surfaces_<family>.py: SURFACES keyed '<Set>_<Surface>', each a dict like the
@@ -195,6 +275,8 @@ def build(mat, p):
     rough = n.math('MINIMUM', n.lerp(dust, rough, DUST['rough']), 1.)
     height = n.add(height, n.mul(dust, .00015))
 
+    col, metal, rough, height = weather(n, obj, ao, col, metal, rough, height, p['wear'])
+    col, metal, rough = for_game(n, col, metal, rough)
     orm = n.new('CombineColor', {0: n.add(.3, n.mul(ao, .7)), 1: rough, 2: metal}).outputs[0]
     bump = n.new('Bump', {'Height': height, 'Distance': 1., 'Strength': 1.}).outputs[0]
     shader = n.new('BsdfPrincipled', {'Normal': bump, 'Base Color': col, 'Roughness': rough, 'Metallic': metal})

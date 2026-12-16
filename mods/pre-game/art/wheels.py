@@ -385,6 +385,12 @@ def build(name):
     objects = []
     for sub, shape in made.items():
         bm = shape.finish(smooth_angle=getattr(wheel, 'SMOOTH', 38), uv=None)
+        for f0, f1 in getattr(shape, 'round_faces', ()):   # round stock (wire, coil) shades smooth whatever its facets
+            bm.faces.ensure_lookup_table()
+            for f in bm.faces[f0:f1]:
+                f.smooth = True
+                for e in f.edges:
+                    e.smooth = True
         mesh_name = spec.mesh_name(name, sub)
         obj = geo.to_object(mesh_name, bm, pivots[sub], coll)
         slots.attach(obj)

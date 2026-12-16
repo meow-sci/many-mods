@@ -1,0 +1,500 @@
+{
+ "name": "multi",
+ "description": "Several rovers drive at once (docs/rovers/integration.md, Keys): two Surveyor stand-ins on the Moon get set speeds 0.5 and 1 m/s by H, control goes to the other and then to a rover core alone (a non-rover craft); both keep their set speed and drive within 5 % of it with no faults; Stop all rovers zeroes both. Then one drives on while control goes to the Rocket on Earth, to see what the game does with a rover outside the controlled bubble. Debug views off (speeds are judged).",
+ "steps": [
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "log": "two rovers 12 m apart on the Moon, and a rover core alone as the third, non-rover craft"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-chassis-m",
+    "id": "MultiA",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "MultiA",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-chassis-m",
+    "id": "MultiB",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "MultiB",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.spotNear",
+   "params": {
+    "id": "MultiA",
+    "east": 0,
+    "north": 12
+   },
+   "save": "spotB"
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "MultiA",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "MultiB",
+    "body": "Luna",
+    "latitude": "${spotB.latitude}",
+    "longitude": "${spotB.longitude}",
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-show-CoreS",
+    "id": "MultiCore",
+    "replace": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "MultiCore",
+    "body": "Luna",
+    "latitude": 0.0004,
+    "longitude": 26.1497
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "MultiA",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "MultiB",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "MultiA"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "MultiA",
+    "action": "TranslateForward",
+    "state": "tap",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "MultiB"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "MultiB",
+    "action": "TranslateForward",
+    "state": "tap",
+    "frames": 3
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "MultiB",
+    "action": "TranslateForward",
+    "state": "tap",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "sleep": 6
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "MultiA"
+   },
+   "save": "bothA"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "MultiB"
+   },
+   "save": "bothB"
+  },
+  {
+   "log": "A ${bothA.rovers.0.drive.setSpeed} m/s set, ${bothA.rovers.0.speed} m/s; B ${bothB.rovers.0.drive.setSpeed}, ${bothB.rovers.0.speed}; clock ${bothA.rovers.0.drive.paceReason}"
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "MultiCore"
+   }
+  },
+  {
+   "sleep": 5
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "MultiA"
+   },
+   "save": "thirdA"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "MultiB"
+   },
+   "save": "thirdB"
+  },
+  {
+   "log": "third craft controlled: A ${thirdA.rovers.0.drive.setSpeed} set, ${thirdA.rovers.0.speed} m/s; B ${thirdB.rovers.0.drive.setSpeed}, ${thirdB.rovers.0.speed} m/s; faults ${thirdA.rovers.0.drive.controlFaults}; ${thirdA.rovers.0.drive.paceReason}"
+  },
+  {
+   "expect": {
+    "path": "thirdA.rovers.0.drive.setSpeed",
+    "equals": 0.5
+   }
+  },
+  {
+   "expect": {
+    "path": "thirdB.rovers.0.drive.setSpeed",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "thirdA.rovers.0.speed",
+    "min": 0.475,
+    "max": 0.525
+   }
+  },
+  {
+   "expect": {
+    "path": "thirdB.rovers.0.speed",
+    "min": 0.95,
+    "max": 1.05
+   }
+  },
+  {
+   "expect": {
+    "path": "thirdA.rovers.0.drive.controlFaults",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "thirdA.rovers.0.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "thirdB.rovers.0.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "call": "rover.stopAll"
+  },
+  {
+   "sleep": 3
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "MultiA"
+   },
+   "save": "stoppedA"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "MultiB"
+   },
+   "save": "stoppedB"
+  },
+  {
+   "expect": {
+    "path": "stoppedA.rovers.0.drive.setSpeed",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "stoppedB.rovers.0.drive.setSpeed",
+    "equals": 0
+   }
+  },
+  {
+   "log": "far: B driving again, control taken to the Rocket on Earth (another bubble)"
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "MultiB"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "MultiB",
+    "action": "TranslateForward",
+    "state": "tap",
+    "frames": 3
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "MultiB",
+    "action": "TranslateForward",
+    "state": "tap",
+    "frames": 3
+   }
+  },
+  {
+   "sleep": 3
+  },
+  {
+   "call": "vehicle.list",
+   "save": "list"
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "Rocket"
+   }
+  },
+  {
+   "sleep": 8
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "MultiA"
+   },
+   "save": "farA"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "MultiB"
+   },
+   "save": "farB"
+  },
+  {
+   "log": "far: B set ${farB.rovers.0.drive.setSpeed}, speed ${farB.rovers.0.speed}, in a bubble ${farB.rovers.0.drive.inBubble}, near ground ${farB.rovers.0.nearGround}, situation ${farB.rovers.0.drive.situation}, on rails ${farB.rovers.0.drive.onRails}, pace ${farB.rovers.0.drive.pace}"
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "MultiB"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 30
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "MultiA"
+   },
+   "save": "backA"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "MultiB"
+   },
+   "save": "backB"
+  },
+  {
+   "log": "back: B set ${backB.rovers.0.drive.setSpeed}, speed ${backB.rovers.0.speed}, situation ${backB.rovers.0.drive.situation}"
+  },
+  {
+   "call": "rover.stopAll"
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "MultiA"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "MultiB"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "MultiCore"
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  }
+ ]
+}

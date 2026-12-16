@@ -1,0 +1,741 @@
+{
+ "name": "roll",
+ "description": "Rovers roll (docs/rovers/integration.md, One step): the Surveyor, Tank Crawler and Plank stand-ins (pg-on-chassis-m, pg-on-tank, pg-on-panel) each roll 50 m at full throttle on the Moon at latitude 0, longitude 26.15 and brake; two Surveyors drive side by side 4 m apart; a Surveyor loses a wheel while rolling and drives on with five. No step left to the game's contact, the Surveyor's step within 120 microseconds. Starts and ends by removing every rover. The pair reads each rover by id, keeps all its parts, and the right one covers at least 30 m in 25 s (75 % of the single Surveyor's 1.85 m/s mean).",
+ "steps": [
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "log": "Surveyor stand-in, 50 m on the Moon"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-chassis-m",
+    "id": "RollSurveyor",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "RollSurveyor",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "RollSurveyor",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "RollSurveyor",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 4
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "RollSurveyor",
+    "name": "roll",
+    "sample": 0.5
+   },
+   "timeoutMs": 180000
+  },
+  {
+   "call": "rover.trace",
+   "save": "RollSurveyor"
+  },
+  {
+   "call": "rover.state",
+   "save": "RollSurveyorState"
+  },
+  {
+   "log": "Surveyor stand-in, 50 m on the Moon: ${RollSurveyor.distance} m in ${RollSurveyor.seconds} s, top ${RollSurveyor.maxSpeed} m/s, tilt ${RollSurveyor.maxTilt}, step ${RollSurveyor.stepMicrosMean} us (max ${RollSurveyor.stepMicrosMax}, ground max ${RollSurveyor.groundMicrosMax}, ${RollSurveyor.samplesMostInAStep} samples), fallbacks ${RollSurveyor.fallbacks}, offset ${RollSurveyor.offset}"
+  },
+  {
+   "expect": {
+    "path": "RollSurveyor.done",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "RollSurveyor.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "RollSurveyor.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "RollSurveyor.maxTilt",
+    "max": 20
+   }
+  },
+  {
+   "expect": {
+    "path": "RollSurveyor.stepMicrosMean",
+    "max": 120
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "RollSurveyor"
+   }
+  },
+  {
+   "log": "Tank Crawler stand-in"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-tank",
+    "id": "RollTank",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "RollTank",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "RollTank",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "RollTank",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 4
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "RollTank",
+    "name": "roll",
+    "sample": 0.5
+   },
+   "timeoutMs": 180000
+  },
+  {
+   "call": "rover.trace",
+   "save": "RollTank"
+  },
+  {
+   "call": "rover.state",
+   "save": "RollTankState"
+  },
+  {
+   "log": "Tank Crawler stand-in: ${RollTank.distance} m in ${RollTank.seconds} s, top ${RollTank.maxSpeed} m/s, tilt ${RollTank.maxTilt}, step ${RollTank.stepMicrosMean} us (max ${RollTank.stepMicrosMax}, ground max ${RollTank.groundMicrosMax}, ${RollTank.samplesMostInAStep} samples), fallbacks ${RollTank.fallbacks}, offset ${RollTank.offset}"
+  },
+  {
+   "expect": {
+    "path": "RollTank.done",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "RollTank.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "RollTank.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "RollTank.maxTilt",
+    "max": 20
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "RollTank"
+   }
+  },
+  {
+   "log": "Plank stand-in"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-panel",
+    "id": "RollPlank",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "RollPlank",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "RollPlank",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "RollPlank",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 4
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "RollPlank",
+    "name": "roll",
+    "sample": 0.5
+   },
+   "timeoutMs": 180000
+  },
+  {
+   "call": "rover.trace",
+   "save": "RollPlank"
+  },
+  {
+   "call": "rover.state",
+   "save": "RollPlankState"
+  },
+  {
+   "log": "Plank stand-in: ${RollPlank.distance} m in ${RollPlank.seconds} s, top ${RollPlank.maxSpeed} m/s, tilt ${RollPlank.maxTilt}, step ${RollPlank.stepMicrosMean} us (max ${RollPlank.stepMicrosMax}, ground max ${RollPlank.groundMicrosMax}, ${RollPlank.samplesMostInAStep} samples), fallbacks ${RollPlank.fallbacks}, offset ${RollPlank.offset}"
+  },
+  {
+   "expect": {
+    "path": "RollPlank.done",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "RollPlank.distance",
+    "min": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "RollPlank.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "RollPlank.maxTilt",
+    "max": 20
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "RollPlank"
+   }
+  },
+  {
+   "log": "Two rovers side by side, 4 m apart"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-chassis-m",
+    "id": "PairLeft",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "PairLeft",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.setOrbit",
+   "params": {
+    "id": "PairLeft",
+    "body": "Luna",
+    "periapsisAltitude": 200000
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-chassis-m",
+    "id": "PairRight",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "PairRight",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "PairLeft",
+    "body": "Luna",
+    "latitude": 0.00013,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "PairRight",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PairLeft"
+   },
+   "save": "pairStartL"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PairRight"
+   },
+   "save": "pairStartR"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "PairRight",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 4
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.drive",
+   "params": {
+    "id": "PairLeft",
+    "throttle": 1,
+    "seconds": 25
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "PairRight",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 25
+     }
+    ],
+    "sample": 1
+   },
+   "timeoutMs": 120000
+  },
+  {
+   "call": "rover.trace",
+   "save": "pair"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PairLeft"
+   },
+   "save": "pairL"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "PairRight"
+   },
+   "save": "pairR"
+  },
+  {
+   "log": "pair: right ${pair.distance} m, fallbacks ${pair.fallbacks}; left ${pairL.rovers.0.parts} parts, ${pairL.rovers.0.fallbacks} fallbacks; right ${pairR.rovers.0.parts} parts, ${pairR.rovers.0.fallbacks} fallbacks"
+  },
+  {
+   "expect": {
+    "path": "pair.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "pair.distance",
+    "min": 30
+   }
+  },
+  {
+   "expect": {
+    "path": "pairL.rovers.0.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "pairL.rovers.0.parts",
+    "min": "${pairStartL.rovers.0.parts}",
+    "max": "${pairStartL.rovers.0.parts}"
+   }
+  },
+  {
+   "expect": {
+    "path": "pairR.rovers.0.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "pairR.rovers.0.parts",
+    "min": "${pairStartR.rovers.0.parts}",
+    "max": "${pairStartR.rovers.0.parts}"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "PairLeft"
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "PairRight"
+   }
+  },
+  {
+   "log": "A wheel breaks off while rolling"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-chassis-m",
+    "id": "OneShort",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "OneShort",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "OneShort",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "OneShort",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 4
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.drive",
+   "params": {
+    "id": "OneShort",
+    "throttle": 1,
+    "seconds": 30
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 240
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  },
+  {
+   "call": "rover.dropWheel",
+   "params": {
+    "id": "OneShort",
+    "wheel": 0
+   },
+   "save": "dropped"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 30
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "OneShort",
+    "legs": [
+     {
+      "throttle": 0.5,
+      "seconds": 10
+     },
+     {
+      "brake": 1,
+      "seconds": 4
+     }
+    ],
+    "sample": 1
+   },
+   "timeoutMs": 120000
+  },
+  {
+   "call": "rover.trace",
+   "save": "short"
+  },
+  {
+   "call": "rover.state",
+   "save": "shortState",
+   "params": {
+    "id": "OneShort"
+   }
+  },
+  {
+   "log": "dropped ${dropped.dropped}; then ${short.distance} m, wheels ${shortState.rovers.0.rig.wheels}, fallbacks ${short.fallbacks}, faults ${shortState.faults}, tilt ${short.maxTilt}"
+  },
+  {
+   "expect": {
+    "path": "shortState.rovers.0.rig.wheels",
+    "equals": 5
+   }
+  },
+  {
+   "expect": {
+    "path": "short.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "short.distance",
+    "min": 2
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "OneShort"
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  }
+ ]
+}

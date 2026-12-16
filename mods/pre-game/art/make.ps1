@@ -13,8 +13,9 @@ param(
   [string[]]$Part = @(),
   [ValidateSet('all', 'model', 'bake', 'export', 'check', 'preview', 'keep')][string]$Stage = 'all',
   [int]$Samples = 64,
-  # Finished parts are judged in daylight (bright sun and sky); 'studio' is the older dim light.
-  [ValidateSet('daylight', 'studio')][string]$Light = 'daylight'
+  # Finished parts are judged in the game's own light ('game': black space, sun, the planet's light from below; see
+  # docs/rovers/art.md, "Metal in the game's light"); 'daylight' is a bright sun and sky, 'studio' the older dim light.
+  [ValidateSet('game', 'daylight', 'studio')][string]$Light = 'game'
 )
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot

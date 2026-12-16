@@ -14,6 +14,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/PreGame.Architecture.Tests/PreGame.Architecture.Tests.csproj" />
     <Project Path="tests/PreGame.Complex.Core.Tests/PreGame.Complex.Core.Tests.csproj" />
+    <Project Path="tests/PreGame.Rovers.Game.Tests/PreGame.Rovers.Game.Tests.csproj" />
     <Project Path="tests/PreGame.Rovers.Physics.Tests/PreGame.Rovers.Physics.Tests.csproj" />
   </Folder>
   <Project Path="PreGame.csproj" />

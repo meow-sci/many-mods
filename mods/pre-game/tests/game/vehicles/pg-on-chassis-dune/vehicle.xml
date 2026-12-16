@@ -18,7 +18,7 @@
     </PartRef>
     <PartRef InstanceOf="PreGame_Rover_BatteryL" LocalInstanceId="5" Stage="0">
       <Transform>
-        <Position X="0.175" Y="0.28" Z="0.2" />
+        <Position X="-0.1" Y="0.25" Z="-1.1" />
         <Rotation X="0" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
@@ -27,7 +27,7 @@
     </PartRef>
     <PartRef InstanceOf="PreGame_Rover_BatteryL" LocalInstanceId="7" Stage="0">
       <Transform>
-        <Position X="0.175" Y="-0.28" Z="0.2" />
+        <Position X="-0.1" Y="-0.25" Z="-1.1" />
         <Rotation X="0" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>

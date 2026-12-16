@@ -1,0 +1,386 @@
+{
+ "description": "Motor settings (feature D11): the player's maximum speed and speed change on a Hauler stand-in's motors: W ramps at the change to the maximum, a lowered maximum brings the set speed down, and both survive a game save and load and a design saved in the editor.",
+ "steps": [
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "log": "Hauler: max 2 m/s, speed change 0.5 m/s2"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-chassis-l",
+    "id": "MsHauler",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "MsHauler",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "MsHauler",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "MsHauler"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "MsHauler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.motorSettings",
+   "params": {
+    "id": "MsHauler",
+    "maxSpeed": 2,
+    "speedChange": 0.5
+   },
+   "save": "m0"
+  },
+  {
+   "expect": {
+    "path": "m0.topSpeed",
+    "min": 1.99,
+    "max": 2.01
+   }
+  },
+  {
+   "expect": {
+    "path": "m0.speedChange",
+    "min": 0.499,
+    "max": 0.501
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "MsHauler",
+    "action": "Forward",
+    "state": "press"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.motorSettings",
+   "params": {
+    "id": "MsHauler"
+   },
+   "save": "m1"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.motorSettings",
+   "params": {
+    "id": "MsHauler"
+   },
+   "save": "m2"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "MsHauler",
+    "action": "Forward",
+    "state": "release"
+   }
+  },
+  {
+   "log": "W held: set speed ${m1.setSpeed} after 2 s (1 expected), ${m2.setSpeed} after 5 s (top 2)"
+  },
+  {
+   "expect": {
+    "path": "m1.setSpeed",
+    "min": 0.85,
+    "max": 1.15
+   }
+  },
+  {
+   "expect": {
+    "path": "m2.setSpeed",
+    "min": 1.99,
+    "max": 2.01
+   }
+  },
+  {
+   "call": "rover.motorSettings",
+   "params": {
+    "id": "MsHauler",
+    "maxSpeed": 1
+   },
+   "save": "m3"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.motorSettings",
+   "params": {
+    "id": "MsHauler"
+   },
+   "save": "m4"
+  },
+  {
+   "log": "max lowered to 1: set speed ${m4.setSpeed} 1 s later (1.5 expected at 0.5 m/s2)"
+  },
+  {
+   "expect": {
+    "path": "m4.setSpeed",
+    "min": 1.4,
+    "max": 1.6
+   }
+  },
+  {
+   "call": "rover.motorSettings",
+   "params": {
+    "id": "MsHauler",
+    "maxSpeed": 1.5,
+    "speedChange": 0.7
+   },
+   "save": "m5"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "MsHauler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "log": "save and load the game: the settings come back"
+  },
+  {
+   "call": "game.save",
+   "params": {
+    "name": "pg-motor-settings"
+   }
+  },
+  {
+   "call": "game.load",
+   "params": {
+    "name": "pg-motor-settings"
+   },
+   "timeoutMs": 180000
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.motorSettings",
+   "params": {
+    "id": "MsHauler"
+   },
+   "save": "m6"
+  },
+  {
+   "log": "after load: top ${m6.topSpeed}, change ${m6.speedChange}"
+  },
+  {
+   "expect": {
+    "path": "m6.topSpeed",
+    "min": 1.49,
+    "max": 1.51
+   }
+  },
+  {
+   "expect": {
+    "path": "m6.speedChange",
+    "min": 0.699,
+    "max": 0.701
+   }
+  },
+  {
+   "log": "design round trip: the editor saves the craft, a new copy has the same settings"
+  },
+  {
+   "call": "editor.open",
+   "params": {
+    "vessel": true
+   }
+  },
+  {
+   "call": "editor.save",
+   "params": {
+    "name": "pg-motor-settings"
+   }
+  },
+  {
+   "call": "editor.exit"
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-motor-settings",
+    "id": "MsCopy",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "MsCopy",
+    "body": "Luna",
+    "latitude": 0.001,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.motorSettings",
+   "params": {
+    "id": "MsCopy"
+   },
+   "save": "m7"
+  },
+  {
+   "log": "design copy: top ${m7.topSpeed}, change ${m7.speedChange}"
+  },
+  {
+   "expect": {
+    "path": "m7.topSpeed",
+    "min": 1.49,
+    "max": 1.51
+   }
+  },
+  {
+   "expect": {
+    "path": "m7.speedChange",
+    "min": 0.699,
+    "max": 0.701
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  }
+ ]
+}

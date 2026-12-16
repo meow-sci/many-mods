@@ -4,6 +4,10 @@ player would, on our chassis and on a stock tank, panel and strut.
 
     python3 mods/pre-game/tests/game/make-part-vehicles.py
 
+The craft that also carry Wing Walker seats go to tests/game/vehicles-wing-walker/, not into the pre-game layer's
+vehicles: the game refuses to load a design that names a part it lacks, so they are installed only in an instance that
+loads both mods (docs/game-tests.md, "Seats").
+
 Part axes are those of docs/rovers/parts.md (+X up, +Y outboard, +Z forward). A craft's parts are saved with their place
 and turn in the craft's frame; a stack joint is listed on both parts, a joint to a surface only on the part that sits
 on it (its ToSurface connector). Connector indexes come from assets/PreGameRovers.xml, so a reordered connector shows
@@ -15,6 +19,9 @@ from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[2]
 OUT = MOD / 'tests/game/vehicles'
+OUT_SEATS = MOD / 'tests/game/vehicles-wing-walker'
+WING_WALKER = MOD.parent / 'wing-walker/assets/WingWalker.xml'
+SEAT = 'Unscience_WingWalker_Seated'
 VERSION = 'v2026.12.7.6067'
 
 # Stock parts used as bodies: their sub-parts (template order) and connectors, from Content/Core.
@@ -40,8 +47,8 @@ def stock_subparts(part_id):
     raise SystemExit(f'{part_id} not in {core}')
 
 
-def our_parts():
-    root = ET.parse(MOD / 'assets/PreGameRovers.xml').getroot()
+def our_parts(path=MOD / 'assets/PreGameRovers.xml'):
+    root = ET.parse(path).getroot()
     parts = {}
     for p in root.iter('Part'):
         parts[p.get('Id')] = {
@@ -97,7 +104,7 @@ class Craft:
         self.root = self.part(root, [0, 0, 0], turn, None)
 
     def part(self, pid, at, turn, parent):
-        p = {'id': pid, 'at': at, 'turn': turn, 'iid': self.next, 'children': [], 'joints': []}
+        p = {'id': pid, 'at': list(at), 'turn': turn, 'iid': self.next, 'children': [], 'joints': []}
         self.next += 1 + len(PARTS[pid]['subparts'])
         if parent:
             parent['children'].append(p)
@@ -140,8 +147,8 @@ class Craft:
         out.append('</VehicleSaveData>')
         return '\n'.join(out) + '\n'
 
-    def write(self):
-        d = OUT / self.name
+    def write(self, out=OUT):
+        d = out / self.name
         d.mkdir(parents=True, exist_ok=True)
         (d / 'vehicle.xml').write_text(self.xml(), newline='\n')
         (d / 'meta.toml').write_text(f'name = "{self.name}"\ncreated = 2026-12-16T00:00:00\nupdated = 2026-12-16T00:00:00\n'
@@ -186,6 +193,51 @@ def rockers(craft, body, size, at_right, at_left, motor, wheels):
             wheel_on(craft, rb, key, add(at, [hub[0], sign * hub[1], hub[2]]), motor, wheel, I if sign > 0 else FLIP)
 
 
+def seat(craft, body, floor):
+    """A Wing Walker seat (+X forward, -Z up in its own axes) upright and facing ahead, its feet on the floor point."""
+    # LYING turns the seat's -Z onto +X (up) and its +X onto +Z (ahead); its SurfaceMount is 0.382 m below its origin.
+    return craft.surface(body, SEAT, 'SurfaceMount', add(floor, [0.3821768, 0, 0]), LYING)
+
+
+def chassis_l(name, seats):
+    """Rover Frame L as the LRV: the BatteryL in the open front bay, CoreM on the rear deck, four CornerLs."""
+    c = Craft(name, R + 'ChassisL')
+    c.surface(c.root, R + 'BatteryL', 'Mount', [-0.068, 0, 1.17])
+    c.surface(c.root, R + 'CoreM', 'Mount', [0.08, 0, -1.1])
+    for z in (1.1, -1.1):
+        corner(c, c.root, 'CornerL', [0, 0.50, z], True, 'MotorL', 'WheelMesh', [-0.16, 0.42, 0])
+        corner(c, c.root, 'CornerL', [0, -0.50, z], False, 'MotorL', 'WheelMesh', [-0.16, 0.42, 0])
+    if seats:
+        for y in (0.29, -0.29):     # side by side over the seat tie-down plates (Z -0.42 and 0.12), feet in the well
+            seat(c, c.root, [0.08, y, -0.13])
+    return c
+
+
+def chassis_dune(name, seats):
+    """The Dune Frame: CoreM on the hood, two BatteryL in the rear tray, four CornerXLs."""
+    c = Craft(name, R + 'ChassisDune')
+    c.surface(c.root, R + 'CoreM', 'Mount', [0.175, 0, 1.0])
+    c.surface(c.root, R + 'BatteryL', 'Mount', [-0.10, 0.25, -1.1])
+    c.surface(c.root, R + 'BatteryL', 'Mount', [-0.10, -0.25, -1.1])
+    for z in (1.25, -1.25):
+        corner(c, c.root, 'CornerXL', [0, 0.60, z], True, 'MotorXL', 'WheelSpring', [-0.28, 0.62, 0])
+        corner(c, c.root, 'CornerXL', [0, -0.60, z], False, 'MotorXL', 'WheelSpring', [-0.28, 0.62, 0])
+    if seats:
+        for y in (0.285, -0.285):   # on the floor pan between the side walls (Y +-0.57), backs to the hoop (Z -0.45)
+            seat(c, c.root, [-0.10, y, -0.1])
+    return c
+
+
+def build_show():
+    """Every rover part alone, as the root of a craft of its own: the close pictures of shots/parts-close.json."""
+    return [Craft('pg-show-' + pid[len(R):], pid) for pid in our_parts()]
+
+
+def build_seats():
+    PARTS[SEAT] = our_parts(WING_WALKER)[SEAT]  # only here: the other craft must build without Wing Walker
+    return [chassis_l('pg-seats-chassis-l', True), chassis_dune('pg-seats-chassis-dune', True)]
+
+
 def build():
     crafts = []
 
@@ -203,22 +255,8 @@ def build():
     rockers(c, c.root, 'M', [0, 0.55, 0.27], [0, -0.55, 0.27], 'MotorM', ['WheelChevron', 'WheelFineTread', 'WheelFineTread'])
     crafts.append(c)
 
-    c = Craft('pg-on-chassis-l', R + 'ChassisL')
-    c.surface(c.root, R + 'CoreM', 'Mount', [0.08, 0, 1.0])
-    c.surface(c.root, R + 'BatteryL', 'Mount', [0.08, 0, -0.6])
-    for z in (1.1, -1.1):
-        corner(c, c.root, 'CornerL', [0, 0.50, z], True, 'MotorL', 'WheelMesh', [-0.16, 0.42, 0])
-        corner(c, c.root, 'CornerL', [0, -0.50, z], False, 'MotorL', 'WheelMesh', [-0.16, 0.42, 0])
-    crafts.append(c)
-
-    c = Craft('pg-on-chassis-dune', R + 'ChassisDune')
-    c.surface(c.root, R + 'CoreM', 'Mount', [0.175, 0, 1.0])
-    c.surface(c.root, R + 'BatteryL', 'Mount', [0.175, 0.28, 0.2])
-    c.surface(c.root, R + 'BatteryL', 'Mount', [0.175, -0.28, 0.2])
-    for z in (1.25, -1.25):
-        corner(c, c.root, 'CornerXL', [0, 0.60, z], True, 'MotorXL', 'WheelSpring', [-0.28, 0.62, 0])
-        corner(c, c.root, 'CornerXL', [0, -0.60, z], False, 'MotorXL', 'WheelSpring', [-0.28, 0.62, 0])
-    crafts.append(c)
+    crafts.append(chassis_l('pg-on-chassis-l', False))
+    crafts.append(chassis_dune('pg-on-chassis-dune', False))
 
     # A stock tank lying down: corners on its round side, core and battery on top, a bare motor and a bare wheel at the back.
     c = Craft('pg-on-tank', 'CoreFuelTankA_Prefab_LF1W1HA', LYING)
@@ -264,3 +302,9 @@ if __name__ == '__main__':
     for craft in build():
         craft.write()
         print(f'{craft.name}: {craft.next - 1} ids')
+    for craft in build_show():
+        craft.write()
+    print(f'pg-show-*: {len(build_show())} craft of one part each')
+    for craft in build_seats():
+        craft.write(OUT_SEATS)
+        print(f'{craft.name}: {craft.next - 1} ids (needs Wing Walker)')

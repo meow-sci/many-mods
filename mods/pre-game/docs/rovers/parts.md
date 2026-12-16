@@ -28,12 +28,28 @@ status: draft
 * The game seats a held part on another part in two ways, and one connector cannot do both: a `ToSurface` connector sits on
   any face of a part that takes surface mounts (stock tanks, panels, struts, capsules, our chassis) and never on a node; a plain
   connector joins nodes and never sits on a face. So parts that should go both ways carry both: wheels and motors a
-  `Surface` connector beside their stack one, suspensions a `Node` beside `Mount`, all at the same place and facing.
+  `Surface` connector beside their stack one; suspensions, cores, batteries and the mast a `Node` beside their surface
+  connector, listed last, all at the same place and facing.
 * Colliders: simple closed shapes on fixed sub-parts only. **Wheels have no collider of their own size**: a small hub
   cylinder (0.35 R) keeps kittens and wrecks out and lies clear of anything the wheel rolls over. The simulation does the rest.
+* Physics numbers are part XML: one `PreGame*` element in the part's `<Components>` ([making-parts.md](making-parts.md) lists every
+  attribute, unit and default), read from every loaded part of every mod. Nothing in one part stops the others: a part missing a
+  required attribute, a part id met twice and a part with any number outside its range is skipped and logged with its mod. Ranges: wheel radius 0.02 to 3 m, width 0.01 to 2 m, mass 0.05 to 5 000 kg, crown drop up to half the radius,
+  spin inertia above 0 and at most mass x radius^2, radial stiffness 100 to 1e8 N/m, stop travel up to the radius, stop stiffness up
+  to 1e9 N/m, 0 to 1 000 grousers of at most 0.1 m, rock grip 0 to 2, rolling resistance 0 to 0.5, centre within 2 m; motor stall
+  torque 0.01 to 1e5 N m, peak power 0.1 W to 10 MW, no-load speed 0.1 to 1 000 rad/s, efficiency 0.05 to 1, brake up to 1e6 N m,
+  copper loss up to 100 W/Nm2, mass 0.01 to 5 000 kg, length up to 5 m; corner mass 0.1 to 5 000 kg with the moving mass at most
+  that, travel 0.001 to 2 m each way, wheel rate 1 to 1e7 N/m (max not below min), damping ratios 0 to 3, steering limit at most
+  90 degrees and rate at most 20 rad/s; rocker-bogie masses 0.01 to 5 000 kg (base from 0), rocker and bogie limits above 0 and
+  at most 90 degrees, side `left` or `right`, wheelbase up to 10 m; every point within 10 m of the part's origin, pivot axes not
+  zero; cores, batteries and bodies 0.01 to 1e5 kg and at most 50 m a side.
 * Editor category: `Rovers` (`EditorTagDef`, `FaceSnapBlacklist`, root allowed because of the chassis).
-* Numbers below live in `rovers/game/Content/rover-parts.json` (physics) and `assets/PreGameRovers.xml` (mass, connectors,
-  hulls). `tools/check-parts.py` compares both with this page's tables and with the meshes.
+* Icons (`ThumbnailRotation`, XYZ radians): wheels and motors -0.61 about X, seen from outboard, ahead and above;
+  corners -1.13 (from ahead, both wishbones); rocker-bogies -0.52 (Right) and -2.62 (Left), from outboard; cores and
+  batteries (-0.96, 0, 0.35) and bodies (-0.87, 0, 0.52), from above, ahead and to the side; the mast -0.87, upright.
+* Numbers below live in `assets/PreGameRovers.xml` (the `PreGame*` elements; mass, connectors and hulls are the game's own XML).
+  `tools/check-parts.py --write-json` writes them to `rovers/game/Content/rover-parts.json` for the lab and the physics tests, and
+  `tools/check-parts.py` compares both with this page's tables and with the meshes.
 
 # Names
 
@@ -54,7 +70,7 @@ second one `Inner` turns with it where listed. The diameter is the skin's; grous
 | `WheelMesh` | Mesh Wheel (0.82 m) | Lunar Roving Vehicle: woven zinc-coated wire, titanium chevron straps over half of it, spun aluminium hub, titanium inner stop | 0.818 | 0.23 | -0.02 | 5.4 | 6 800 (then 106 500 past 0.083 m, the inner stop) | 64 x 0.002 | 0.60 | `Inner` (hub and stop) |
 | `WheelSpring` | Spring Wheel (0.9 m) | superelastic nickel-titanium spring tyre | 0.90 | 0.32 | -0.03 | 15 | 45 000 (then 250 000 past 0.11 m) | 72 x 0.003 | 0.80 | `Inner` (rim) |
 
-Derived numbers, in `rover-parts.json` beside the ones above:
+Derived numbers, in the XML beside the ones above:
 
 * **Spin inertia** = 0.7 x mass x R² (most of a rover wheel's mass is in its skin and grousers; a thin hoop would be 1.0, a
   solid disc 0.5).
@@ -74,12 +90,16 @@ Derived numbers, in `rover-parts.json` beside the ones above:
 
 # Cores
 
-Origin at the mounting face, connector `Mount` there (facing -X, `ToSurface`), connector `Top`. One sub-part `Body`, no moving
+Origin at the mounting face, connectors `Mount` (facing -X, `ToSurface`) and `Node` (the same, for a strut end or a chassis
+node, listed last) there, connector `Top`. One sub-part `Body`, no moving
 sub-part. A core is not a craft's root: the game takes no part with a surface connector as the root (`IsAllowedAsRootPart`), so a
 craft starts from a chassis or any stock part and the core goes on it. Each holds `Control` (works without crew, like a probe core),
 `Avionics`, a small `Antenna` (`Link`: 1 000 km and 5 W relaying for the tiny one, 100 000 km and 10 W for the other; under the
 game's default comms rules an uncrewed craft with no link keeps only attitude control), a small battery to keep itself awake
-(`KeepAwake`), and a standing draw (`Housekeeping`, with a switch). An arrow in relief, a "FWD" mark and a lit nose show the way.
+(`KeepAwake`), and a standing draw (`Housekeeping`, with a switch). An arrow in relief, a "FWD" mark and a lit nose show the way. The nose glows through the
+material's `Emissive` map, but the game takes only that map's red channel as a mask and colours it itself as a status light, by the part's battery charge or its power state
+(`PartTreeRenderData.ComputeOwnerDynamicState`). In the game the lamp reads green (seen blue on one craft), not the amber
+of the renders.
 
 | Name | Shown as | Size X x Y x Z | Mass | Battery | Draw | For |
 |---|---|---|---|---|---|---|
@@ -88,7 +108,8 @@ game's default comms rules an uncrewed craft with no link keeps only attitude co
 
 # Batteries
 
-Origin at the mounting face, connectors `Mount` (facing -X, `ToSurface`) and `Top`. One sub-part `Body`; the energy is a
+Origin at the mounting face, connectors `Mount` (facing -X, `ToSurface`), `Top` and `Node` (as `Mount`, for nodes; listed
+last). One sub-part `Body`; the energy is a
 `Battery` named `Cells`. Stock batteries hold a few kJ, seconds of driving.
 
 | Name | Shown as | Size X x Y x Z | Mass | Energy |
@@ -106,18 +127,26 @@ and it is drawn only while the rover asks for power (`docs/rovers/integration.md
 
 | Name | Shown as | Diameter | Length | Mass | Stall torque (Nm) | Peak power (W) | No-load speed (rad/s) | Efficiency | Brake (Nm) | Loss (W/Nm2) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `MotorS` | Hub Motor S | 0.10 | 0.12 | 1.2 | 6 | 40 | 12 | 0.70 | 12 | 0.35 |
+| `MotorS` | Hub Motor S | 0.10 | 0.12 | 1.2 | 10 | 40 | 12 | 0.70 | 20 | 0.35 |
 | `MotorM` | Hub Motor M | 0.19 | 0.20 | 7 | 250 | 400 | 8 | 0.75 | 500 | 0.004 |
-| `MotorL` | Hub Motor L | 0.24 | 0.16 | 9 | 160 | 1 500 | 14 | 0.80 | 400 | 0.012 |
+| `MotorL` | Hub Motor L | 0.24 | 0.16 | 9 | 160 | 3 000 | 45 | 0.80 | 400 | 0.012 |
 | `MotorXL` | Hub Motor XL | 0.30 | 0.22 | 24 | 900 | 22 000 | 90 | 0.88 | 1 800 | 0.002 |
 
 A wheel without a motor rolls freely and has no brake.
+
+Tuned on the lab's courses: Motor S has 10 N m (a small geared hub motor; with 6 N m a Scout wheel pushed 46 N, less
+than the 56 N share of its weight on Mars it must lift up a rock's face, 10 N m gives 77 N) and Motor L 3 kW up to 45 rad/s (about 18 m/s on the Mesh wheel, so the Moon Buggy
+and Tank Crawler reach the 15 m/s the fun courses ask for; 1.5 kW and 14 rad/s held them under 6 m/s).
 
 # Suspensions
 
 They fit flat and round surfaces and structural connectors of any part. A motor, or a bare wheel, can also sit straight on a body: no
 suspension, only the wheel's own give. Origin on the mounting face, connectors `Mount` (facing the chassis, `ToSurface`) and `Node`
 (the same place and facing, for structural connectors) there, listed last. Hub connectors face outboard.
+
+Steering, for both kinds: the hub and the wheel on it turn about an axis along X (`SteerAxis` in the XML) through a
+steering pivot: a corner's kingpin, the upright's pivot (`steerPivot`); for a rocker-bogie's front and rear forks, the wheel
+centre (`steerPivotFront`, `steerPivotRear`; the forks' sub-part pivots lie on that line).
 
 ## Corner suspensions (springs and dampers, steerable)
 
@@ -128,7 +157,37 @@ Sub-parts in order: `Base` (bracket, fixed), `UpperArm`, `LowerArm` (hinged on t
 | Name | Shown as | Modelled on | Hub at rest (X, Y) | Pivot (X, Y) | Travel up / down | Wheel rate range (N/m) | Damping ratio bump / rebound | Mass | Steering |
 |---|---|---|---|---|---|---|---|---|---|
 | `CornerL` | Wishbone Corner L | LRV: upper and lower arms, torsion bars, one damper | -0.16, 0.42 | 0.00, -0.25 | 0.13 / 0.15 | 2 000 to 16 000 | 0.30 / 0.50 | 11 | 32 degrees, 60 degrees/s |
-| `CornerXL` | Long-Travel Corner XL | desert race truck and HERC rovers: long arms, coil-over with reservoir | -0.28, 0.62 | -0.06, -0.12 | 0.28 / 0.28 | 4 000 to 60 000 | 0.35 / 0.60 | 34 | 30 degrees, 90 degrees/s |
+| `CornerXL` | Long-Travel Corner XL | desert race truck and HERC rovers: long arms, coil-over with reservoir | -0.28, 0.62 | -0.1233, 0.0928 | 0.28 / 0.28 | 4 000 to 60 000 | 0.35 / 0.60 | 34 | 30 degrees, 90 degrees/s |
+
+Each corner carries two masses, in this order in the XML: the fixed pieces and what moves with the wheel (`massMoving`,
+`massCentreMoving`). The arms count half each way (one end on the bracket, one on the upright); the upright and the lower
+damper count whole; the bracket, upper damper, coil and tie rod are fixed. To redo the moving centre by hand, take the
+joint points of the part in `art/dims.json` (`points`, `hub`) and place each moving piece:
+
+* each arm's half at the middle of its hinge and its ball joint (`upperHinge`..`upperBall`, `lowerHinge`..`lowerBall`);
+* the upright at the mean of `upperBall`, `lowerBall` and `hub`;
+* the lower damper a quarter of the way from `springBottom` towards `springTop`.
+
+`massCentreMoving` is the mass-weighted mean of those four places. For `CornerL`: upper arm half 0.7 kg at
+(0.0693, 0.205, 0), lower arm half 1.0 kg at (-0.2278, 0.205, 0), upright 3.4 kg at (-0.1277, 0.3667, 0), lower damper
+0.4 kg at (-0.1705, 0.2067, 0); 5.5 kg in all at (-0.1239, 0.3051, 0). For `CornerXL`: 2.0 kg at (0.1184, 0.31, 0), 3.0 kg
+at (-0.2576, 0.31, 0), 12 kg at (-0.1813, 0.5533, 0), 2.0 kg at (-0.1875, 0.2815, 0); 19 kg at (-0.1625, 0.4607, 0). The
+fixed pieces go the same way: the bracket at the middle of the base box, the arms' other halves as above, the upper damper
+a quarter of the way from `springTop`, the coil at the middle of the spring line, the tie rod at the middle of
+`tieInner`..`tieOuter`. Each mass's inertia (per kg) is the spread of its pieces about its centre plus 0.0005 m²
+for the pieces' own size. `tools/check-parts.py` redoes these sums from `art/dims.json` and this table.
+
+For the looks only, the catalogue gives each corner its tie rod's outer end on the upright, `tieOuter` (part frame, m, from
+`art/dims.json`): `CornerL` (-0.1, 0.34, 0.14), `CornerXL` (-0.14, 0.52, 0.18). The arms are drawn turned about their hinge
+until they point at the upright's ball joint (where the arm's line meets the steering pivot's height). The virtual arm
+stands for the drawn pair, so its pivot lies on the same line, at the arms' hinge height: `CornerXL`'s was 0.77 m long from
+below the arms, which let an arm stand 4.5 cm off its ball joint at full bump; on its own line at 0.55 m from the hub the
+worst is under 3 cm (PoseTests), and every lab course of the Dune Runner passes as before.
+
+| Name | Base | UpperArm | LowerArm | Upright | SpringUpper | SpringLower | Coil | TieRod | Moving |
+|---|---|---|---|---|---|---|---|---|---|
+| `CornerL` | 2.6 | 1.4 | 2.0 | 3.4 | 0.6 | 0.4 | 0.4 | 0.2 | 5.5 |
+| `CornerXL` | 7.0 | 4.0 | 6.0 | 12.0 | 1.5 | 2.0 | 1.0 | 0.5 | 19 |
 
 The spring is set to the load: rate and preload such that at the craft's weight where it stands the arm rests at the drawn
 position, within the range. Ride height moves it by up to a third of the travel.
@@ -149,6 +208,10 @@ Proportions are those measured on Curiosity and Perseverance (wheelbase 2.26 m; 
 the weight best with the craft's centre of mass 0.12 wheelbases behind the rocker pivot: 0.27 m for M, 0.15 m for S. The setup panel says how
 far off it is.
 
+Three masses, in this order in the XML: base (pivot housing, fixed), rocker, bogie. The rocker's sits at the middle of its pivot,
+the front hub and the bogie pivot, the bogie's at the middle of its pivot and its two hubs, both at the beams' height
+(`massCentreRocker`, `massCentreBogie`; mirrored on the left).
+
 # Chassis
 
 Optional bodies: structure only, no battery, no control. Origin at the middle of the body. One sub-part `Body`. Connectors `Top` (+X),
@@ -166,7 +229,7 @@ Optional bodies: structure only, no battery, no control. Origin at the middle of
 
 | Name | Shown as | Size | Mass | Notes |
 |---|---|---|---|---|
-| `Mast` | Camera Mast | 1.05 high | 8 | sub-parts `Base` (the tube) and `Head` (stereo camera head, turns about X); connector `Bottom` (facing -X, `ToSurface`), surface mount |
+| `Mast` | Camera Mast | 1.05 high | 8 | sub-parts `Base` (the tube) and `Head` (stereo camera head, turns about X); connector `Bottom` (facing -X, `ToSurface`), surface mount, and `Node` as `Bottom` for nodes |
 
 # Ready-made rovers
 
@@ -184,3 +247,11 @@ taken apart and changed like any craft.
 | `Plank` (custom body) | one stock panel, `CoreS`, `BatteryS`, 4 `MotorS` and 4 `WheelScout` straight on the panel | as built |
 
 The crewed ones need the Wing Walker mod for its seats; without it the window says so and they are not offered.
+
+The lab builds each of them from these parts (`rovers/lab/ReadyMade.cs`, kittens 100 kg and seats 15 kg each; mass the
+parts do not reach is one stock payload box) and drives them over every course in `rovers/lab/Courses`; each course file
+holds the verdict each rover gets ([testing](testing.md)). All pass all courses except: the Scout and the Plank stop at
+the boulders of `rocks-big` (their 0.13 m wheels cannot climb a 0.5 m boulder), the Plank stops on `slope25`, the Moon
+Buggy flips end over end
+flat out over `ridge-sharp`, and nothing climbs `slope45`, which is past what any soil holds. Each course file says why
+for every rover that does not pass.

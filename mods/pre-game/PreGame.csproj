@@ -29,7 +29,7 @@
     <HostAssembly Include="KSA" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Rover parts (mod.toml `assets`), their art, and the physics numbers the rovers system reads. -->
+    <!-- Rover parts (mod.toml `assets`), their art (the physics numbers are in the XML). -->
     <ModContent Include="assets/PreGameRovers.xml" />
     <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
     <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
@@ -45,5 +45,7 @@
     <ModContent Include="complex/game/Content/layout.json" ModPath="Content/layout.json" />
     <ModContent Include="complex/game/Content/scene.json" ModPath="Content/scene.json" Condition="Exists('complex/game/Content/scene.json')" />
     <ModContent Include="complex/game/Content/scene-actions.json" ModPath="Content/scene-actions.json" />
+    <!-- Ready-made rovers, loaded into the editor from the rover window. -->
+    <ModContent Include="assets/Vehicles/**/*" ModPath="Vehicles/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
