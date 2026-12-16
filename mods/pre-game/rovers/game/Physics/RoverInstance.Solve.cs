@@ -16,8 +16,9 @@ internal sealed partial class RoverInstance
     public static readonly DriveCommand Parked = new(0, 1, 0, 0, 0, 0, 0, 1, DriveAids.All);
 
     // The rig and its solver, made together on the main thread; the worker reads the reference once a step.
-    private sealed class Rigged(RoverRig rig, RigLayout layout, RoverSolver solver, Vector3 centreOfMass, Celestial? body, string[] warnings)
+    private sealed class Rigged(RoverRig rig, RigLayout layout, RoverSolver solver, Vector3 centreOfMass, Celestial? body, string[] warnings, uint[] ids)
     {
+        public readonly uint[] Ids = ids;
         public readonly RoverRig Rig = rig;
         public readonly RigLayout Layout = layout;
         public readonly RoverSolver Solver = solver;
@@ -178,9 +179,34 @@ internal sealed partial class RoverInstance
         if (rebuild)
         {
             _rigWanted = false;
+            Rigged? before = rigged;
             rigged = _rigged = Build(catalogue, props, com, body);
+            if (before != null && rigged != null) HandOverFrom(before, rigged);
         }
         if (rigged != null && body != null) rigged.Solver.SetSoil(Soils.ForBody(body.Id, body.GetAtmosphereReference() != null));
+    }
+
+    /// <summary>Times a new rig took over its predecessor's wheel spin, travel and steering (physics.md, "Hand-over").</summary>
+    public int HandOvers;
+
+    /// <summary>
+    /// A rebuilt rig goes on from the old one's state (docs/rovers/physics.md, "Hand-over (parts lost)"): surviving wheels
+    /// keep their spin, steering and soil, surviving joints their travel, so losing a part or a moved centre of mass gives no jolt.
+    /// </summary>
+    private void HandOverFrom(Rigged old, Rigged next)
+    {
+        try
+        {
+            Span<int> wheelFrom = stackalloc int[next.Rig.WheelCount];
+            Span<int> coordFrom = stackalloc int[next.Rig.CoordCount];
+            HandOver.Map(old.Layout, old.Rig, old.Ids, next.Layout, next.Rig, next.Ids, wheelFrom, coordFrom);
+            next.Solver.TakeOver(old.Solver, wheelFrom, coordFrom);
+            HandOvers++;
+        }
+        catch (Exception ex)
+        {
+            RigFault = $"hand-over: {ex.GetType().Name}: {ex.Message}";
+        }
     }
 
     private Rigged? Build(PartCatalogue catalogue, in VehicleProperties props, Vector3 com, Celestial? body)
@@ -204,7 +230,7 @@ internal sealed partial class RoverInstance
             _givenInverseMass = props.TotalMassInv;
             _givenInverseInertia = props.TotalMassPropsInvAsmb.Props.Inertia;
             Volatile.Write(ref _latest, null);
-            return new Rigged(rig, layout, solver, com, body, [.. warnings]);
+            return new Rigged(rig, layout, solver, com, body, [.. warnings], Layout.Ids);
         }
         catch (Exception ex)
         {

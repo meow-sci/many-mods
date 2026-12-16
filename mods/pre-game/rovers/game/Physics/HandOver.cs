@@ -1,4 +1,5 @@
 using System.Numerics;
+using MeowSci.PreGame.Rovers.Physics;
 
 namespace MeowSci.PreGame.Rovers;
 
@@ -70,5 +71,49 @@ internal static class HandOver
         energy = 0.5f * mass * closing * closing;
         separationVelocity = into * closing;
         return float.IsFinite(energy);
+    }
+
+    /// <summary>
+    /// Which old wheel and coordinate each of a new rig's continues (docs/rovers/physics.md, "Hand-over (parts lost)"), for
+    /// <c>RoverSolver.TakeOver</c>: a wheel by its wheel part, a coordinate by the first of its joints, that is by the joint's
+    /// suspension part and its place among that part's joints. Parts are known by the game's instance id
+    /// (<paramref name="oldIds"/>, <paramref name="nextIds"/>, per index of the scan), so a part lost in between leaves -1.
+    /// </summary>
+    public static void Map(RigLayout old, RoverRig oldRig, ReadOnlySpan<uint> oldIds, RigLayout next, RoverRig nextRig,
+        ReadOnlySpan<uint> nextIds, Span<int> wheelFrom, Span<int> coordFrom)
+    {
+        for (int i = 0; i < wheelFrom.Length; i++)
+        {
+            wheelFrom[i] = -1;
+            if (i >= next.WheelParts.Length) continue;
+            uint id = nextIds[next.WheelParts[i]];
+            for (int o = 0; o < old.WheelParts.Length && o < oldRig.WheelCount; o++)
+                if (oldIds[old.WheelParts[o]] == id) { wheelFrom[i] = o; break; }
+        }
+        for (int c = 0; c < coordFrom.Length; c++)
+        {
+            coordFrom[c] = -1;
+            for (int j = 0; j < nextRig.JointCount && j < next.JointParts.Length; j++)
+            {
+                if (nextRig.Joints[j].Coord != c) continue;
+                uint part = nextIds[next.JointParts[j]];
+                int place = PlaceInPart(next.JointParts, j);
+                for (int o = 0; o < oldRig.JointCount && o < old.JointParts.Length; o++)
+                    if (oldIds[old.JointParts[o]] == part && PlaceInPart(old.JointParts, o) == place)
+                    {
+                        coordFrom[c] = oldRig.Joints[o].Coord;
+                        break;
+                    }
+                break;
+            }
+        }
+    }
+
+    private static int PlaceInPart(int[] jointParts, int j)
+    {
+        int place = 0;
+        for (int k = 0; k < j; k++)
+            if (jointParts[k] == jointParts[j]) place++;
+        return place;
     }
 }

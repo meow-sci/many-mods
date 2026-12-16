@@ -256,3 +256,12 @@ and not used.
 # Failure
 
 Patch missing at startup: rovers `Unavailable`, parts stay usable as dead weight, one log line and a line in the window.
+
+# Parts lost
+
+When the part tree changes (or the centre of mass moves, or the rover reaches another body) the rig and solver are built anew
+and the new solver takes over the old one's state (`RoverSolver.TakeOver`, physics.md "Hand-over (parts lost)"). Wheels are
+matched by their wheel part and coordinates by the first of their joints (its suspension part and place among that part's
+joints), all by the game's `Part.InstanceId` (`HandOver.Map`, `RoverLayout.Ids`); `rover.state` counts `handOvers`. Set speed,
+steering keys and the switched-off state belong to the rover's control and are kept. A piece that breaks off as a vehicle of its
+own starts fresh.

@@ -8,8 +8,11 @@ namespace MeowSci.PreGame.Rovers;
 internal readonly record struct RoverWheel(int Part, Vector3 Hub, float Radius, float Width);
 
 /// <summary>What a scan of one vehicle's part tree found.</summary>
-internal sealed class RoverLayout(PlacedPart[] parts, RoverWheel[] wheels, int core, int cores, int batteries, int motors, int suspensions)
+internal sealed class RoverLayout(PlacedPart[] parts, RoverWheel[] wheels, int core, int cores, int batteries, int motors, int suspensions, uint[]? ids = null)
 {
+    /// <summary>The game's instance id of each part, by the same index: what a new rig is matched to the old one by.</summary>
+    public uint[] Ids { get; } = ids ?? new uint[parts.Length];
+
     /// <summary>Every part of the vehicle, in the tree's order (<see cref="PlacedPart.Index"/> is the place here).</summary>
     public PlacedPart[] Parts { get; } = parts;
 
@@ -56,6 +59,7 @@ internal static class PartScan
         var index = new Dictionary<Part, int>(tree.Length, ReferenceEqualityComparer.Instance);
         for (int i = 0; i < tree.Length; i++) index[tree[i]] = i;
         var parts = new PlacedPart[tree.Length];
+        var ids = new uint[tree.Length];
         var wheels = new List<RoverWheel>();
         int core = -1, cores = 0, batteries = 0, motors = 0, suspensions = 0;
         for (int i = 0; i < tree.Length; i++)
@@ -66,6 +70,7 @@ internal static class PartScan
             int parent = part.TreeParent != null && index.TryGetValue(part.TreeParent, out int p) ? p : -1;
             var position = part.PositionVehicleAsmb.ToBepu();
             var orientation = Quaternion.Normalize(part.Asmb2VehicleAsmb.ToBepu());
+            ids[i] = part.InstanceId;
             parts[i] = new PlacedPart(i, parent, ParentConnector(part), family == RoverPartList.Family.None ? "" : id, position, orientation);
             switch (family)
             {
@@ -87,7 +92,7 @@ internal static class PartScan
                     break;
             }
         }
-        return new RoverLayout(parts, [.. wheels], core, cores, batteries, motors, suspensions);
+        return new RoverLayout(parts, [.. wheels], core, cores, batteries, motors, suspensions, ids);
     }
 
     /// <summary>The key of the parent's connector this part hangs on; "" when it is mounted on the parent's surface.</summary>

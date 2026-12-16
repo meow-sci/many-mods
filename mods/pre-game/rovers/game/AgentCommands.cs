@@ -838,6 +838,7 @@ internal static partial class AgentCommands
         result["solved"] = rover.Solved;
         result["fallbacks"] = rover.Fallbacks;
         result["solverFailures"] = rover.SolverFailures;
+        result["handOvers"] = rover.HandOvers;
         result["solverThrows"] = rover.SolverThrows;
         result["lastFallback"] = rover.LastFallback.ToString();
         result["chassisContacts"] = rover.ChassisContacts;
