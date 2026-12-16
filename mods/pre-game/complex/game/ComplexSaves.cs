@@ -65,6 +65,7 @@ internal static class ComplexSaves
         save.DishTargetAzimuth = dish.Motion.TargetAzimuth;
         save.DishTargetZenith = dish.Motion.TargetZenith;
         save.DishTracking = dish.Tracking;
+        save.Options["site"] = ComplexOptions.Site;
         save.Options["draw"] = ComplexOptions.Draw;
         save.Options["shader"] = ComplexOptions.Shader;
         save.Options["shadows"] = ComplexOptions.Shadows;
@@ -114,6 +115,7 @@ internal static class ComplexSaves
         foreach (var (name, on) in save.Options)
             switch (name)
             {
+                case "site": ComplexOptions.Site = on; break;
                 case "draw": ComplexOptions.Draw = on; break;
                 case "shader": ComplexOptions.Shader = on; break;
                 case "shadows": ComplexOptions.Shadows = on; break;

@@ -83,6 +83,7 @@ internal static class CartFleet
     public static void Reset()
     {
         Console.WriteLine($"pre-game: launch-complex: carts reset (placed {Placed.Count})");
+        _away = false;
         Placed.Clear();
         Made.Clear();
         _lastControlled = null;
@@ -189,6 +190,12 @@ internal static class CartFleet
     {
         if (_failures >= 3) return;
         if (LaunchComplexSystem.Current is not { State: SystemState.Running } system || system.Scene is not { } scene || scene.Carts.Count == 0) return;
+        if (!ComplexOptions.Site)
+        {
+            TakeAway(scene);
+            return;
+        }
+        _away = false;
         if (Universe.CurrentSystem is not { } universe || !system.TryGetSite(out SiteFrame site)) return;
         var rovers = system.Contracts.Find<IRoverService>();
         if (rovers == null)
@@ -239,6 +246,21 @@ internal static class CartFleet
             _doubleCheck = 0;
             RemoveDoubles(system);
         }
+    }
+
+    private static bool _away;
+
+    /// <summary>The complex was switched off: carts nobody uses go; they are made again when it is switched on.</summary>
+    private static void TakeAway(SceneFile scene)
+    {
+        if (_away) return;
+        _away = true;
+        foreach (var cart in scene.Carts)
+            if (Find(cart) is { } vehicle && !InUse(vehicle))
+                InputEvents.VehicleDestroyBuffer.Add(new InputEvents.VehicleDestroyData { Vehicle = vehicle, Recovered = false });
+        Placed.Clear();
+        Made.Clear();
+        _hiddenDirty = true;
     }
 
     /// <summary>Makes the cart's craft as a landed vehicle at its place.</summary>

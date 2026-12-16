@@ -44,7 +44,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | R5 | Furnished rooms: mugs, paper pads, plants and the like, very cheap and reused | asked | built | same |
 | R6 | Science center with rovers and probes in stages of being built, experiments, labs | asked | built | design "Science Center" |
 | R7 | Astronaut barracks and training: crew quarters and training hall in a bubble of their own | asked (own bubble: ours) | built | design "Astronaut Hall" |
-| R8 | Kittens can walk on and in everything | asked | works; the way reception, stair, Mission Control gets stuck | `complex-visit`, `complex-walk` |
+| R8 | Kittens can walk on and in everything | asked | works | `complex-visit`, `complex-walk` |
 | R9 | Kittens can also stand and walk on landed craft | asked | works | integration "Collision" |
 
 # Railway, platform, launching
@@ -94,6 +94,6 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | No. | Feature | By | State | Where, proof |
 |---|---|---|---|---|
 | A1 | Code brings behaviour, data brings things: asset-only mods add parts, carts and pieces of site that just work | asked | works for pieces of site: a data-only mod adds a hut (XML, one mesh, one scene file); broken files are skipped by name | `complex-save`, integration "Extending with data" |
-| A2 | The whole complex can be switched off and leaves the game as it was | ours | in work: window switches for drawing, collision, kittens on craft and the editor room | integration "Failure" |
+| A2 | The whole complex can be switched off and leaves the game as it was | ours | built: one switch "Launch complex" in the window (carts nobody uses go and come back), and one each for collision, kittens on craft and the editor room. The flat ground and LC-1 in the launch list are content and stay | `complex-switch` |
 | A3 | Saves with craft on the platform or kittens in the rooms load again, also without the mod as far as the game allows | ours | works for the platform with its craft and the dish; kittens in rooms are the game's own | `complex-save` |
 | A4 | Mindful of speed: about 1 ms a frame with everything on (RTX 5090), no allocations per frame | asked (numbers: ours) | works for drawing | integration "Drawing" |

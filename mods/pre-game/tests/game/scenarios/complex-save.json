@@ -165,7 +165,18 @@
    "params": {
     "at": "vab"
    },
+   "save": "left",
    "optional": true
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "${left.onDeck}"
+   },
+   "optional": true
+  },
+  {
+   "sleep": 1
   },
   {
    "call": "vehicle.spawn",

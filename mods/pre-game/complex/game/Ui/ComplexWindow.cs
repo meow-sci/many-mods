@@ -154,6 +154,8 @@ internal static class ComplexWindow
         if (site) ComplexPanels.Dish(system);
 
         ConsoleUi.Section("Options");
+        ConsoleUi.CheckboxRow("Launch complex", "complex-site-on", ref ComplexOptions.Site,
+            "The whole complex. Off, the game is as it was without it: craft and kittens in the buildings drop to the ground, parked carts go.");
         ConsoleUi.CheckboxRow("Solid", "complex-collide", ref ComplexOptions.Collide,
             "The buildings, pad and paths can be stood on. Off, everything falls through them.");
         if (ConsoleUi.LastReleased && !ComplexOptions.Collide) SiteColliders.Withdraw();

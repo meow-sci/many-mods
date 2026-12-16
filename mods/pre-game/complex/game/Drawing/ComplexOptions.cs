@@ -7,6 +7,12 @@ namespace MeowSci.PreGame.Complex.Drawing;
 /// </summary>
 internal static class ComplexOptions
 {
+    /// <summary>
+    /// The whole complex. Off: <c>LaunchComplexSystem.TryGetSite</c> answers as on a world without a site, so nothing is
+    /// drawn, solid, lit or offered, the editor has the game's room, and carts nobody uses are taken away.
+    /// </summary>
+    public static bool Site = true;
+
     /// <summary>The site's pieces and props.</summary>
     public static bool Draw = true;
 

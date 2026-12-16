@@ -167,6 +167,15 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
     /// </summary>
     internal bool TryGetSite(out SiteFrame site)
     {
+        if (!ComplexOptions.Site)
+        {
+            _site = null;
+            _siteSystem = null; // switched on again: looked up afresh
+            _siteReason = "switched off in the options";
+            SiteObstacle = "The launch complex is switched off.";
+            site = null!;
+            return false;
+        }
         var system = Universe.CurrentSystem;
         if (!ReferenceEquals(system, _siteSystem))
         {

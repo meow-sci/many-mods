@@ -343,6 +343,7 @@ internal static class AgentCommands
 
     private static JsonObject Options() => new()
     {
+        ["site"] = ComplexOptions.Site,
         ["draw"] = ComplexOptions.Draw,
         ["shader"] = ComplexOptions.Shader,
         ["shadows"] = ComplexOptions.Shadows,
@@ -352,14 +353,15 @@ internal static class AgentCommands
     };
 
     [AgentCommand("complex.options",
-        Summary = "The launch complex's drawing switches, each alone, so pictures with and without can be compared: draw (pieces and props), "
+        Summary = "The launch complex's drawing switches, each alone, so pictures with and without can be compared: site (the whole complex), draw (pieces and props), "
             + "shader (glow and glass), shadows, lights; outdoorGain and indoorGain scale the outdoor lamps and the room lights live. Sets those given, returns all. resetCounters true starts the drawing's time and "
             + "allocation counters (complex.state drawing) afresh.",
-        Params = ["draw:boolean", "shader:boolean", "shadows:boolean", "lights:boolean", "outdoorGain:number", "indoorGain:number", "resetCounters:boolean"])]
+        Params = ["site:boolean", "draw:boolean", "shader:boolean", "shadows:boolean", "lights:boolean", "outdoorGain:number", "indoorGain:number", "resetCounters:boolean"])]
     internal static string SetOptions(string parameters)
     {
         using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
         var p = document.RootElement;
+        if (Flag(p, "site") is { } on) ComplexOptions.Site = on;
         if (Flag(p, "draw") is { } draw) ComplexOptions.Draw = draw;
         if (Flag(p, "shader") is { } shader && shader != ComplexOptions.Shader)
         {
