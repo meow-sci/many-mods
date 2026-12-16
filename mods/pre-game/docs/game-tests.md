@@ -21,12 +21,17 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 |---|---|
 | `pregame.state` | Startup, each system's state and problem (`systems.<id>`, `problems.<id>`), whether `IClockPace` is offered, and the clock: the pace patch, the pace held and why, the last step limit, the chosen speed and the measured pace (game seconds per real second over the last half second; measured only once a `pregame.*` command has been called, so null in the first reply) |
 | `pregame.clock` | Holds the clock at `pace` as a system would; without `pace` lets it go |
+| `rover.state` | The rovers system: ready, faults, the physics hook's calls and time (`hook.meanMicros` per call, `reset` zeroes it), and per rover its parts (`parts: true` lists them as written down for the rig, with wheel hubs), near ground or not, microseconds per step for ground and for obstacles, obstacle counts by shape kind |
+| `rover.probe` | Runs one rover's ground and obstacle search now (also for a rover standing on rails): patch heights (`heights: true`), `compare` (heights between grid points against the terrain function, grid points and cell centres against the game's contact ground by a ray), obstacles with kind, source, distance, size and clutter id, `sources.padColliders` (must be 1 on a pad), and the game's own nearest clutter with the obstacle each matched (`clutter.matched`). `spacing` sets the grid for every rover; `reach` looks further out for this probe only; `markers: true` draws the sampled heights cyan and the contact ground red |
+| `rover.findBoulder` | The boulders the game loaded around a vehicle, nearest first, and a spot beside the nearest of at least `minSize` (for `vehicle.land`) |
+| `rover.spotNear` | Latitude and longitude of a point `east` and `north` metres from a vehicle |
 
 # Scenarios
 
 | Scenario | Proves |
 |---|---|
 | `smoke` | The mod loads, every system runs (`rovers: Running`), the pace patch is in and time compression is free: with no hold the clock runs at the chosen 100x; held at 5x only the pace drops (measured 5x, chosen still 100x); let go, it returns to 100x by itself |
+| `probe` | Rover wheels read the ground and obstacles: the Scout rover on the Earth pad beside a second craft (the pad counts once), on open ground on Earth, the Moon and Mars at 0.5 m and 0.25 m (no bad samples; heights between grid points within 0.15 m and 0.05 m of the terrain function), beside a Moon boulder (the game's boulder is in the obstacle list, same place and size to 1 cm), then eleven rovers in orbit (the physics hook never steps a rover) |
 | `parts` | Every rover part loads and attaches: each of the seven test craft below spawns on the pad, keeps every part of its design for two seconds (a part whose template failed, or a joint that broke, would drop out) and weighs what parts.md says. Between them they use all 25 rover parts, on our chassis and on a stock tank, panel and strut |
 
 # Test craft

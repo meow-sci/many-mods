@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using BepuPhysics;
@@ -59,6 +60,7 @@ internal static class AgentCommands
                 ["meanMicros"] = Round(SimulateHook.MeanMicros, 2),
                 ["maxMicros"] = Round(SimulateHook.MaxMicros, 2),
             },
+            ["count"] = rovers.Count,
             ["rovers"] = rovers,
         }.ToJsonString();
     }
@@ -69,7 +71,8 @@ internal static class AgentCommands
             + "and clutter id, and the game's nearest clutter for comparison. Optionally draws markers at the sampled points.",
         Params = ["id:string - vehicle id (default: the controlled one)", "spacing:number - height grid spacing in metres, for every rover from now on",
             "markers:bool - draw the sampled heights (cyan) and the game's contact ground (red) as small spheres; false clears them",
-            "heights:bool - include the whole height grid"])]
+            "heights:bool - include the whole height grid",
+            "reach:number - extra metres around each wheel to look for obstacles, for this probe only (default 0)"])]
     internal static string Probe(string parameters)
     {
         using JsonDocument p = Parse(parameters);
@@ -86,7 +89,16 @@ internal static class AgentCommands
         ConstraintSim sim = state.Bubble?.ConstraintSim ?? throw new InvalidOperationException($"{vehicle.Id}'s bubble has no contact simulation yet");
         if (state.Origin.Parent is not Celestial body) throw new InvalidOperationException($"{vehicle.Id} is not near a body");
 
-        bool near = rover.Sense(sim, state, 1.0 / 60, evenOnRails: true);
+        rover.ProbeReach = (float)Math.Clamp(Number(p, "reach", 0), 0, 20);
+        bool near;
+        try
+        {
+            near = rover.Sense(sim, state, 1.0 / 60, evenOnRails: true);
+        }
+        finally
+        {
+            rover.ProbeReach = 0;
+        }
         if (rover.LastFault != null && rover.Faults > 0 && rover.Sensed == 0) throw new InvalidOperationException("probe failed: " + rover.LastFault);
         HeightTiles tiles = rover.Tiles;
         GroundPatch patch = rover.Patch;
@@ -177,11 +189,88 @@ internal static class AgentCommands
             ["contactGround"] = state.BepuHandles.Terrain.HasValue,
             ["markers"] = ProbeMarkers.Count,
             ["obstacles"] = Obstacles(rover, tiles, state, fixedFrame, body),
+            ["sources"] = Sources(rover),
             ["gather"] = GatherCounts(rover.Gather),
             ["clutter"] = NearestClutter(sim, state, roverCcf, rover, tiles, roverPhys, fixedFrame, body),
         };
         return result.ToJsonString();
     }
+
+    [AgentCommand("rover.findBoulder",
+        Summary = "The game's boulders (clutter with collision) loaded around a vehicle, nearest first, with their size and latitude and "
+            + "longitude, and a spot beside the nearest one of at least minSize to land a test craft on (for vehicle.land).",
+        Params = ["id:string - vehicle id (default: the controlled one)", "reach:number - metres around the vehicle (default 400)",
+            "minSize:number - smallest boulder, largest side in metres (default 0.5)", "gap:number - metres between the boulder's side and the spot (default 3)"])]
+    internal static string FindBoulder(string parameters)
+    {
+        using JsonDocument p = Parse(parameters);
+        Vehicle vehicle = FindVehicle(p);
+        double reach = Number(p, "reach", 400), minSize = Number(p, "minSize", 0.5), gap = Number(p, "gap", 3);
+        if (vehicle.Parent is not Celestial body) throw new InvalidOperationException($"{vehicle.Id} is not near a body");
+        if (!vehicle.TryGetClutterStatics(out BubbleClutterStatics? clutter, out _) || clutter == null)
+            throw new InvalidOperationException($"{vehicle.Id} has no clutter around it");
+        double3 here = vehicle.Orbit.StateVectors.PositionCci.Transform(body.GetCci2Ccf());
+        var found = new BubbleClutterStatics.ClutterShapeInstanceCcf[64];
+        // Without a simulation the game walks every instance it loaded: slow, fine for a test.
+        int count = clutter.GatherNearestInstances(here, reach, null, in Unsafe.NullRef<BubbleOrigin>(), found);
+        var list = new JsonArray();
+        JsonObject? pick = null;
+        for (int i = 0; i < count; i++)
+        {
+            var instance = found[i];
+            ConstraintSim.ReadOnlyShapes[instance.Shape.Type].ComputeBounds(instance.Shape.Index, instance.RotationCcf.ToBepu(), out Vector3 min, out Vector3 max);
+            Vector3 size = max - min;
+            float largest = MathF.Max(size.X, MathF.Max(size.Y, size.Z));
+            double3 at = instance.PositionCcf;
+            var entry = new JsonObject
+            {
+                ["distance"] = Math.Round((at - here).Length(), 2),
+                ["size"] = Vec(size, 3),
+                ["latitude"] = Math.Round(Math.Asin(at.Z / at.Length()) * 180 / Math.PI, 7),
+                ["longitude"] = Math.Round(Math.Atan2(at.Y, at.X) * 180 / Math.PI, 7),
+            };
+            if (i < 12) list.Add(entry);
+            if (pick != null || largest < minSize) continue;
+            // East of the boulder by half its width plus the gap.
+            double3 up = at.Normalized();
+            double3 east = double3.Cross(new double3(0, 0, 1), up).Normalized();
+            double3 spot = at + east * (largest / 2 + gap);
+            pick = new JsonObject
+            {
+                ["size"] = Vec(size, 3),
+                ["latitude"] = entry["latitude"]!.GetValue<double>(),
+                ["longitude"] = entry["longitude"]!.GetValue<double>(),
+                ["spotLatitude"] = Math.Round(Math.Asin(spot.Z / spot.Length()) * 180 / Math.PI, 7),
+                ["spotLongitude"] = Math.Round(Math.Atan2(spot.Y, spot.X) * 180 / Math.PI, 7),
+                ["spotEast"] = Math.Round(largest / 2 + gap, 3),
+            };
+        }
+        return new JsonObject { ["body"] = body.Id, ["count"] = count, ["nearest"] = list, ["pick"] = pick }.ToJsonString();
+    }
+
+    [AgentCommand("rover.spotNear",
+        Summary = "Latitude and longitude of the point a given distance east and north of a vehicle, for vehicle.land.",
+        Params = ["id:string - vehicle id (default: the controlled one)", "east:number - metres", "north:number - metres"])]
+    internal static string SpotNear(string parameters)
+    {
+        using JsonDocument p = Parse(parameters);
+        Vehicle vehicle = FindVehicle(p);
+        if (vehicle.Parent is not Celestial body) throw new InvalidOperationException($"{vehicle.Id} is not near a body");
+        double3 here = vehicle.Orbit.StateVectors.PositionCci.Transform(body.GetCci2Ccf());
+        double3 up = here.Normalized();
+        double3 east = double3.Cross(new double3(0, 0, 1), up).Normalized();
+        double3 north = double3.Cross(up, east);
+        double3 spot = here + east * Number(p, "east", 0) + north * Number(p, "north", 0);
+        return new JsonObject
+        {
+            ["body"] = body.Id,
+            ["latitude"] = Math.Round(Math.Asin(spot.Z / spot.Length()) * 180 / Math.PI, 8),
+            ["longitude"] = Math.Round(Math.Atan2(spot.Y, spot.X) * 180 / Math.PI, 8),
+        }.ToJsonString();
+    }
+
+    private static double Number(JsonDocument p, string name, double fallback) =>
+        p.RootElement.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : fallback;
 
     private static JsonObject RoverState(RoverInstance rover, bool listParts)
     {
@@ -210,6 +299,8 @@ internal static class AgentCommands
             ["skippedFar"] = rover.SkippedFar,
             ["groundMicros"] = Round(rover.GroundMicros, 2),
             ["obstacleMicros"] = Round(rover.ObstacleMicros, 2),
+            ["groundMicrosMean"] = rover.Sensed > 0 ? Round(rover.GroundMicrosSum / rover.Sensed, 2) : null,
+            ["obstacleMicrosMean"] = rover.Sensed > 0 ? Round(rover.ObstacleMicrosSum / rover.Sensed, 2) : null,
             ["groundMicrosMax"] = Round(rover.GroundMicrosMax, 2),
             ["obstacleMicrosMax"] = Round(rover.ObstacleMicrosMax, 2),
             ["obstacles"] = rover.Obstacles.Count,
@@ -267,6 +358,23 @@ internal static class AgentCommands
         return list;
     }
 
+    /// <summary>Obstacles by where they come from, and how many different launch pads gave them (one, or the pad counts twice).</summary>
+    private static JsonObject Sources(RoverInstance rover)
+    {
+        var counts = new JsonObject();
+        var pads = new HashSet<int>();
+        int clutter = 0;
+        for (int i = 0; i < rover.Obstacles.Count; i++)
+        {
+            ObstacleInfo info = rover.Gather.Info[i];
+            string name = info.Source.ToString();
+            counts[name] = (counts[name]?.GetValue<int>() ?? 0) + 1;
+            if (info.Source == ObstacleSource.Pad) pads.Add(info.Handle);
+            if (info.ClutterId >= 0) clutter++;
+        }
+        return new JsonObject { ["counts"] = counts, ["padColliders"] = pads.Count, ["clutter"] = clutter };
+    }
+
     private static JsonObject GatherCounts(ObstacleGather gather)
     {
         var kinds = new JsonObject();
@@ -280,32 +388,36 @@ internal static class AgentCommands
     }
 
     /// <summary>The game's own nearest clutter instances, to check the obstacle list against.</summary>
-    private static JsonArray NearestClutter(ConstraintSim sim, VehicleUpdateState state, Vec3d roverCcf, RoverInstance rover, HeightTiles tiles,
+    private static JsonObject NearestClutter(ConstraintSim sim, VehicleUpdateState state, Vec3d roverCcf, RoverInstance rover, HeightTiles tiles,
         Vector3 roverPhys, bool fixedFrame, Celestial body)
     {
         var list = new JsonArray();
-        if (sim.ClutterStatics is not { } clutter || !fixedFrame) return list;
+        int matched = 0;
+        var result = new JsonObject { ["instances"] = list };
+        if (sim.ClutterStatics is not { } clutter || !fixedFrame) return result;
         Span<BubbleClutterStatics.ClutterShapeInstanceCcf> found = stackalloc BubbleClutterStatics.ClutterShapeInstanceCcf[6];
         int count = clutter.GatherNearestInstances(ToDouble3(roverCcf), 15, sim, in state.Origin, found);
+        var ourMatched = new bool[rover.Obstacles.Count];
         for (int i = 0; i < count; i++)
         {
             var instance = found[i];
             Vec3d rel = new Vec3d(instance.PositionCcf.X, instance.PositionCcf.Y, instance.PositionCcf.Z) - roverCcf;
             ConstraintSim.ReadOnlyShapes[instance.Shape.Type].ComputeBounds(instance.Shape.Index, instance.RotationCcf.ToBepu(), out Vector3 min, out Vector3 max);
-            // The obstacle of ours nearest this instance, if any.
-            int best = -1;
-            float bestGap = float.MaxValue;
-            Vector3 relPhys = rel.ToFloat();
-            for (int k = 0; k < rover.Obstacles.Count; k++)
+            // The game's pieces of this boulder (a compound's children, or the shape itself), each against our nearest obstacle.
+            var pose = new RigidPose(rel.ToFloat(), Quaternion.Normalize(instance.RotationCcf.ToBepu()));
+            var pieces = new JsonArray();
+            int piecesMatched = 0;
+            if (instance.Shape.Type == Compound.TypeId)
             {
-                if (rover.Gather.Info[k].ClutterId < 0) continue;
-                float gap = Vector3.Distance(rover.Obstacles[k].Position, relPhys);
-                if (gap < bestGap)
+                ref Compound compound = ref ConstraintSim.ReadOnlyShapes.GetShape<Compound>(instance.Shape.Index);
+                for (int c = 0; c < compound.ChildCount; c++)
                 {
-                    bestGap = gap;
-                    best = k;
+                    ref CompoundChild child = ref compound.Children[c];
+                    Compound.GetWorldPose(child.AsPose(), pose, out RigidPose childPose);
+                    if (MatchPiece(rover, child.ShapeIndex, childPose, ourMatched, pieces)) piecesMatched++;
                 }
             }
+            else if (MatchPiece(rover, instance.Shape, pose, ourMatched, pieces)) piecesMatched++;
             list.Add(new JsonObject
             {
                 ["east"] = Round(Vec3d.Dot(rel, tiles.East), 3),
@@ -313,12 +425,44 @@ internal static class AgentCommands
                 ["up"] = Round(Vec3d.Dot(rel, tiles.Up), 3),
                 ["size"] = Vec(max - min, 3),
                 ["shapeType"] = instance.Shape.Type,
-                ["ours"] = best >= 0 ? best : null,
-                ["oursOffset"] = best >= 0 ? Round(bestGap, 4) : null,
-                ["oursSize"] = best >= 0 ? Vec(rover.Gather.Info[best].Extent, 3) : null,
+                ["piecesMatched"] = piecesMatched,
+                ["pieces"] = pieces,
             });
         }
-        return list;
+        for (int k = 0; k < rover.Obstacles.Count; k++)
+            if (ourMatched[k]) matched++;
+        result["count"] = count;
+        // Our clutter obstacles that are one of the game's boulder pieces, same place and same box to the centimetre.
+        result["matched"] = matched;
+        return result;
+    }
+
+    /// <summary>One piece of a game boulder: where it is, its box, and whether one of our obstacles is the same to 1 cm.</summary>
+    private static bool MatchPiece(RoverInstance rover, TypedIndex shape, RigidPose pose, bool[] ourMatched, JsonArray pieces)
+    {
+        ConstraintSim.ReadOnlyShapes[shape.Type].ComputeBounds(shape.Index, pose.Orientation, out Vector3 min, out Vector3 max);
+        int best = -1;
+        float bestGap = float.MaxValue;
+        for (int k = 0; k < rover.Obstacles.Count; k++)
+        {
+            if (rover.Gather.Info[k].ClutterId < 0) continue;
+            float gap = Vector3.Distance(rover.Obstacles[k].Position, pose.Position);
+            if (gap < bestGap)
+            {
+                bestGap = gap;
+                best = k;
+            }
+        }
+        bool same = best >= 0 && bestGap < 0.01f && Vector3.Distance(rover.Gather.Info[best].Extent, max - min) < 0.01f;
+        if (same) ourMatched[best] = true;
+        pieces.Add(new JsonObject
+        {
+            ["size"] = Vec(max - min, 3),
+            ["ours"] = best >= 0 ? best : null,
+            ["offset"] = best >= 0 ? Round(bestGap, 4) : null,
+            ["same"] = same,
+        });
+        return same;
     }
 
     /// <summary>Height of the game's contact ground (its terrain collider for this vehicle) at a map point, by a ray down.</summary>
@@ -404,7 +548,7 @@ internal static class AgentCommands
 
     private static void ResetTimes(RoverInstance rover)
     {
-        rover.GroundMicrosMax = rover.ObstacleMicrosMax = 0;
+        rover.GroundMicrosMax = rover.ObstacleMicrosMax = rover.GroundMicrosSum = rover.ObstacleMicrosSum = 0;
         rover.Steps = rover.Sensed = rover.SkippedFar = rover.SkippedOnRails = 0;
     }
 

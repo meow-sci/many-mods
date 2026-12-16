@@ -51,9 +51,12 @@ internal sealed class RoverInstance
     public bool NearGround;
     public float LowestWheelClearance = float.NaN;
     public long Steps, SkippedOnRails, SkippedFar, Sensed;
-    public double GroundMicros, ObstacleMicros, GroundMicrosMax, ObstacleMicrosMax;
+    public double GroundMicros, ObstacleMicros, GroundMicrosMax, ObstacleMicrosMax, GroundMicrosSum, ObstacleMicrosSum;
     public int Faults;
     public string? LastFault;
+
+    /// <summary>Extra metres around each wheel for a probe that wants to see obstacles further out; 0 in play.</summary>
+    public float ProbeReach;
 
     /// <summary>Takes a new layout after the part tree changed; keeps the height cache.</summary>
     public void Apply(RoverLayout layout, long signature)
@@ -142,7 +145,7 @@ internal sealed class RoverInstance
             Vector3 arm = Vector3.Transform(wheels[i].Hub - com, pose.Orientation);
             _hubPhys[i] = pose.Position + arm;
             _hubNext[i] = _hubPhys[i] + (velocity.Linear + Vector3.Cross(velocity.Angular, arm)) * dt;
-            float reach = wheels[i].Radius + TravelMargin;
+            float reach = wheels[i].Radius + TravelMargin + ProbeReach;
             Gather.AddWheel(_hubPhys[i], _hubNext[i], reach);
             reachOfBody = MathF.Max(reachOfBody, arm.Length() + reach);
         }
@@ -183,6 +186,8 @@ internal sealed class RoverInstance
         ObstacleMicros = obstacles;
         GroundMicrosMax = Math.Max(GroundMicrosMax, ground);
         ObstacleMicrosMax = Math.Max(ObstacleMicrosMax, obstacles);
+        GroundMicrosSum += ground;
+        ObstacleMicrosSum += obstacles;
         Sensed++;
         return lowest <= nearLimit || Gather.Found > 0;
     }

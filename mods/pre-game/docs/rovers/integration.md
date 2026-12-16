@@ -45,11 +45,16 @@ anything solid in the wheels' swept boxes. A rover in orbit, in a hold or on a r
 1. Body pose and velocity from `Simulation.Bodies[handle]`; what the game will add from `VehicleUpdateState.Disturbances[0]`
    (`ForceBody`, `TorqueBody`, `AccelPhys`), as `PoseIntegratorCallbacks` applies it. Gravity direction from the bubble origin.
 2. Mass and inertia from the vehicle's properties when they changed.
-3. Ground patch: heights from `HeightTiles`, a cache of our own per body: 16 x 16 samples at 0.5 m, from
+3. Ground patch: heights from `HeightTiles`, a cache of our own per rover (per rover, not per body: rovers in different
+   bubbles step on different workers, and a shared cache would need a lock), emptied when the rover changes body: up to
+   24 x 24 samples at 0.5 m over the wheels' reach, from
    `Celestial.GetTerrainHeightFromDirCcf` (the same function the terrain mesh, the game's own 2 m contact grid and placement
-   use), keyed on a local grid like `BubbleTerrainGrid`'s. Filled on demand, ahead of the direction of travel, at most 64 new
-   samples a step ahead of need; the samples needed now are always made. Spacing is one constant to tune against the
-   visible ground *(to check in the game)*.
+   use), on a grid of 16 x 16 tiles in East and North axes kept fixed while the rover stays within 1 km (ruts are kept in
+   them); beyond that the axes are laid again under the rover and map coordinates carry on from the old ones. Filled on
+   demand, ahead of the direction of travel, at most 64 new samples a step ahead of need; the samples needed now are
+   always made. Spacing 0.5 m, settled in the game (`probe` scenario, 2026-12-16): heights between grid points stray at
+   most 0.7 mm from the terrain function on Earth, the Moon and Mars (0.25 m: 0.6 mm, for four times the samples), while
+   the game's own contact ground differs from the function by up to 12 mm on Earth, 2 mm on the Moon, 0.3 mm on Mars.
 4. Obstacles: `Simulation.BroadPhase` static and active trees, overlap with the swept box of each wheel. Skip our own body,
    and terrain (`IsTerrainStatic`). Shapes through `ConstraintSim.ReadOnlyShapes`: sphere, capsule, box, cylinder, convex hull
    (vertices copied once per shape index and `ShapesVersion`), compounds and big compounds child by child
@@ -58,7 +63,10 @@ anything solid in the wheels' swept boxes. A rover in orbit, in a hold or on a r
    those of every other body, or a pad counts twice. A static that is no body's collider, such as a floor another pre-game
    system adds, is shared by all. A static may be re-posed between steps (a rail platform): read its pose every step and
    treat it as standing still.
-   Boulders are `ClutterStatics.IsClutterStatic` / `TryGetClutterBody`.
+   Boulders are `ClutterStatics.IsClutterStatic` / `TryGetClutterBody`; a boulder is a compound of hulls, so it arrives
+   as one obstacle per piece near the wheels. The game makes boulders solid only with its experimental "Enable
+   Collisions" setting (`simulation.groundClutterCollisions`, off by default): without it rovers drive through them as
+   every craft does.
 5. `RoverSolver.Step`.
 6. Velocity back to the body (awake), minus what Bepu adds itself: the disturbances, and the gyroscopic term (the game
    integrates with `ConserveMomentumWithGyroscopicTorque`). `BodyTerrainAccumulatedImpulse` of the body is set to 0 while no

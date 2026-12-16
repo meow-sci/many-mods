@@ -7,5 +7,10 @@
   "mods": [
     { "id": "pre-game", "solution": "PreGame.slnx" }
   ],
-  "vehicles": ["tests/game/vehicles"]
+  "vehicles": ["tests/game/vehicles"],
+  // Boulders are solid (and so obstacles for rover wheels, the probe scenario) only with the game's ground clutter
+  // collisions, which are off by default.
+  "settings": {
+    "simulation.groundClutterCollisions": true
+  }
 }
