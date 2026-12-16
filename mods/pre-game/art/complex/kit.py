@@ -73,6 +73,8 @@ PROPS = {   # name: (owner module, triangles)
     'TheatreSeat': ('admin', 160), 'Sofa': ('admin', 200), 'Table': ('admin', 60),
     'DeskClusterA': ('admin', 160), 'DeskClusterB': ('admin', 160), 'DeskClusterC': ('admin', 160),
     'DeskClusterD': ('admin', 160),
+    'Headset': ('admin', 60), 'Binder': ('admin', 12), 'Jacket': ('admin', 60), 'CatToy': ('admin', 40),
+    'Stool': ('admin', 60), 'FilingCabinet': ('admin', 36),
     'Locker': ('crew', 24), 'Bunk': ('crew', 120), 'Suit': ('crew', 900),
     'ToolChest': ('vab', 60), 'Cone': ('vab', 40), 'Barrel': ('vab', 50), 'Crate': ('vab', 12),
     'Extinguisher': ('vab', 60),
@@ -89,7 +91,7 @@ PROP_BOX = {
     'Sofa': (.9, 2.0, .6), 'Table': (1.0, 1.6, .47), 'Locker': (.5, .6, 1.3), 'Bunk': (2.8, 1.2, 1.3), 'Suit': (.44, .44, 1.05),
     'ToolChest': (.6, .9, .7), 'Barrel': (.5, .5, .58), 'Crate': (.8, .8, .6), 'Workbench': (2.0, .8, .6), 'Rack': (.6, .8, 1.3),
     'Cone': (.3, .3, .45), 'Bollard': (.24, .24, .8), 'PathLamp': (.32, .32, 1.2), 'Shrub': (1.6, 1.6, 1.2),
-    'TrackBox': (.7, 1.0, 1.5), 'RailFloodlight': (.4, .4, 11.5),
+    'TrackBox': (.7, 1.0, 1.5), 'RailFloodlight': (.4, .4, 11.5), 'Stool': (.32, .32, .5), 'FilingCabinet': (.42, .3, .85),
 }
 SMALL_PROP = .5          # props lower than this (m) are drawn within 45 m and cast no shadow; others within 120 m
 STEP_RISE = L['steps']['rise']
