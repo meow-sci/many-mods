@@ -6,13 +6,13 @@ titanium tubes and light machined aluminium fittings.
 from surfaces_motors import (AMBER_WRAP, BARE_AL, BLACK_ANODISED, CAST_AL, OLIVE_CAD, RUBBER, STEEL_BOLT, TIE, WHITE_PAINT,
                              build)
 
-BLACK_TI = dict(WHITE_PAINT, base='#1c1d1f', alt='#232426', metal=.25, rough=.42, chips=.3, edge=.4, dust=.45, film=.06,
+BLACK_TI = dict(WHITE_PAINT, base='#28292c', alt='#2f3033', metal=.25, rough=.42, chips=.3, edge=.4, dust=.45, film=.06,
                 under='ti')
-BARE_TI = dict(BARE_AL, base='#8e8b85', alt='#84817b', metal=1., rough=.36, machining='brushed', edge=.12, under='ti')
-DARK_CAST = dict(CAST_AL, base='#46484b', alt='#3e4043', metal=.75, rough=.5)
+BARE_TI = dict(BARE_AL, base='#aaa69f', alt='#a09c95', metal=1., rough=.36, machining='brushed', edge=.12, under='ti')
+DARK_CAST = dict(CAST_AL, base='#64676c', alt='#5b5e63', metal=.75, rough=.5)
 WELD_TI = dict(CAST_AL, base='#857462', alt='#6f6a73', rough=.45, rough_var=.15, edge=.15, dust=.45, under='none')
 BRUSHED_AL = dict(BARE_AL, machining='brushed')
-WHITE_WRAP = dict(WHITE_PAINT, base='#dcdad2', alt='#d0cdc4', rough=.72, chips=0., edge=0., under='none', round=.0012)
+WHITE_WRAP = dict(WHITE_PAINT, base='#bdbbb3', alt='#b3b1a9', rough=.72, chips=0., edge=0., under='none', round=.0012)
 
 COMMON = {'Machined': BRUSHED_AL, 'Black': BLACK_ANODISED, 'Bolt': STEEL_BOLT, 'Weld': WELD_TI, 'Amber': AMBER_WRAP,
           'White': WHITE_WRAP, 'Tie': TIE, 'Olive': OLIVE_CAD, 'Rubber': RUBBER}

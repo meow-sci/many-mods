@@ -6,13 +6,14 @@ The builder paints machined, cast and painted metal, rubber, harness wrap and fa
   cast parts a fine pitting; brushed parts long streaks along the object's X;
 * convex edges are rounded in the normal map and wear to the under-layer (bare aluminium under paint and anodising);
 * dust settles on faces that look up and packs into corners and around fasteners, a thin film elsewhere; neutral tan;
-* paint and plastics stay dielectric, metals stay below 0.6 diffuse so the game's sun does not wash them out.
+* paint and plastics stay dielectric and no paint is whiter than 0.75; metals are named as they are (metal 1) and
+  surfaces.for_game() hands them to the game's light.
 Object coordinates are metres about the sub-part's pivot; Blender +Z is the part's up.
 """
-from surfaces import Nodes, linear
+from surfaces import Nodes, for_game, linear
 
 DUST = '#857c70'
-UNDER = {'al': '#c3c5c8', 'ti': '#a39d95', 'steel': '#9a9c9f', 'none': None}
+UNDER = {'al': '#cfd2d5', 'ti': '#b8b2a9', 'steel': '#aeb0b3', 'none': None}
 
 
 def build(mat, p):
@@ -79,6 +80,7 @@ def build(mat, p):
     rough = n.math('MINIMUM', n.lerp(dust, rough, 1.), 1.)
     height = n.add(height, n.mul(dust, .0001))
 
+    col, metal, rough = for_game(n, col, metal, rough)
     orm = n.new('CombineColor', {0: n.add(.3, n.mul(ao, .7)), 1: rough, 2: metal}).outputs[0]
     bump = n.new('Bump', {'Height': height, 'Distance': 1., 'Strength': 1., 'Normal': bevel_n}).outputs[0]
     shader = n.new('BsdfPrincipled', {'Normal': bump, 'Base Color': col, 'Roughness': rough, 'Metallic': metal})
@@ -98,30 +100,30 @@ def turned(base, **k):
 
 
 # Shared looks, picked against the photographs (sRGB hex; rough and metal 0..1).
-BLACK_ANODISED = dict(base='#1e1f21', alt='#26272a', metal=.35, rough=.4, rough_var=.07, edge=.55, dust=.3, film=.04,
+BLACK_ANODISED = dict(base='#2a2b2e', alt='#323336', metal=.35, rough=.4, rough_var=.07, edge=.55, dust=.3, film=.04,
                       under='al')
-BARE_AL = dict(base='#b9bbbe', alt='#aeb0b3', metal=1., rough=.3, rough_var=.1, edge=.15, dust=.28, film=.03,
+BARE_AL = dict(base='#c9ccd0', alt='#bec1c5', metal=1., rough=.3, rough_var=.1, edge=.15, dust=.28, film=.03,
                machining_depth=.000005, pitch=.0007, under='al')
-WHITE_PAINT = dict(base='#dddbd3', alt='#d2cfc6', metal=0., rough=.66, rough_var=.06, edge=.2, chips=.35, dust=.45,
+WHITE_PAINT = dict(base='#bcbab3', alt='#b3b0a8', metal=0., rough=.66, rough_var=.06, edge=.2, chips=.35, dust=.45,
                    film=.07, under='al')
-CAST_AL = dict(base='#8b8d90', alt='#7e8083', metal=1., rough=.52, rough_var=.12, machining='cast', edge=.35, dust=.42,
+CAST_AL = dict(base='#9c9ea1', alt='#909295', metal=1., rough=.52, rough_var=.12, machining='cast', edge=.35, dust=.42,
                film=.06, under='al')
-STEEL_BOLT = dict(base='#8a8c8f', alt='#7d7f82', metal=1., rough=.32, edge=.45, dust=.35, film=.03, under='steel',
+STEEL_BOLT = dict(base='#a8aaad', alt='#9c9ea1', metal=1., rough=.32, edge=.45, dust=.35, film=.03, under='steel',
                   round=.0005)
-RUBBER = dict(base='#151516', alt='#1b1b1c', metal=0., rough=.78, rough_var=.06, edge=0., dust=.5, film=.08,
+RUBBER = dict(base='#262628', alt='#2c2c2e', metal=0., rough=.78, rough_var=.06, edge=0., dust=.5, film=.08,
               under='none', round=.0008)
 AMBER_WRAP = dict(base='#b07a2c', alt='#9e6b25', metal=.1, rough=.5, rough_var=.1, machining='brushed', edge=0., dust=.35,
                   film=.05, under='none', round=.0015)
-TIE = dict(base='#e6e3da', alt='#dcd8cd', metal=0., rough=.55, edge=0., dust=.3, film=.04, under='none', round=.0004)
+TIE = dict(base='#c4c1b8', alt='#bbb7ac', metal=0., rough=.55, edge=0., dust=.3, film=.04, under='none', round=.0004)
 OLIVE_CAD = dict(base='#5d5b3f', alt='#67654a', metal=.55, rough=.45, rough_var=.1, edge=.45, dust=.35, film=.04,
                  under='steel')
-BRAID = dict(base='#8e9093', alt='#7c7e81', metal=1., rough=.5, rough_var=.15, machining='cast', edge=.2, dust=.4,
+BRAID = dict(base='#a0a2a5', alt='#909295', metal=1., rough=.5, rough_var=.15, machining='cast', edge=.2, dust=.4,
              film=.06, under='steel', round=.002)
 
 _black, _black_face = turned(BLACK_ANODISED)
 _bare, _bare_face = turned(BARE_AL)
 _white, _white_face = turned(WHITE_PAINT, machining_depth=.0000015)
-_disc, _disc_face = turned(dict(base='#626160', alt='#6d6c6a', metal=1., rough=.36, rough_var=.12, edge=.15, dust=.3,
+_disc, _disc_face = turned(dict(base='#7a7976', alt='#84837f', metal=1., rough=.36, rough_var=.12, edge=.15, dust=.3,
                                 film=.04, under='steel', pitch=.0005, machining_depth=.000006))
 SURFACES = {f'Motors_{k}': dict(v, builder=build) for k, v in {
     'Black': _black, 'BlackFace': _black_face,

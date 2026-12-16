@@ -1,17 +1,18 @@
 """The wheels' own surfaces (picked up by surfaces.py): SURFACES keyed '<Set>_<Surface>', all painted by build() below.
 
-Differences to the shared surface: wear is believable rather than stamped. Scuffs are long, soft streaks in the rolling
-direction that mostly polish the finish instead of cutting it to bare metal; only a few fine lines go through. Dents are
-sparse shallow bowls with dust in them. Grouser tips and convex edges are worn bright and their edges are rounded in the
+Differences to the shared surface: wear is believable rather than stamped. Scuffs are long, faint streaks in the
+rolling direction that polish the finish instead of cutting it to bare metal (short bright lines and nicks read as
+dashes stamped on from near and far, so the rigid wheels have none). Dents are a few shallow bowls with dust in them;
+dust also lies in broad patches. Grouser tips and convex edges are worn bright and their edges are rounded in the
 normal map, so they catch the light; dust packs at the foot of every grouser, in corners and around fasteners. Object
 coordinates: +X is the axle (part +Y), so r and the angle about X describe the wheel.
 """
 import surfaces
-from surfaces import Nodes, linear
+from surfaces import Nodes, for_game, linear
 
 DUST = '#857c70'
-BARE_AL = '#c3c5c8'      # aluminium rubbed bright
-BARE_TI = '#a39d95'
+BARE_AL = '#cfd2d5'      # aluminium rubbed bright
+BARE_TI = '#b8b2a9'
 
 
 def build(mat, p):
@@ -96,12 +97,17 @@ def build(mat, p):
     lumps = n.ramp(n.noise(obj, 25., 5., .65), .35, .7)
     packed = n.mul(n.add(crevice, n.mul(corner, p.get('corner_dust', 1.2))), n.add(.15, n.mul(lumps, 1.1)))
     dust = n.add(n.mul(packed, p['dust']), n.mul(lumps, p['film']), n.mul(dent, .2), clamp=True)
+    if p.get('patches'):
+        # Broad dusty patches where the wheel last sat in soil, longer along the rolling direction.
+        blot = n.ramp(n.noise(n.vec(n.mul(x, 6.), n.mul(arc, 2.2), n.mul(r, 6.)), 1., 3., .55), .52, .72)
+        dust = n.add(dust, n.mul(n.mul(blot, n.add(.4, n.mul(lumps, .6))), p['patches']), clamp=True)
     dust = n.mul(dust, n.math('SUBTRACT', 1., n.mul(edge, .85)), clamp=True)
     col = n.mix(dust, col, linear(DUST))
     metal = n.mul(metal, n.math('SUBTRACT', 1., dust), clamp=True)
     rough = n.math('MINIMUM', n.math('MAXIMUM', n.lerp(dust, rough, 1.), .05), 1.)
     height = n.add(height, n.mul(dust, .00012))
 
+    col, metal, rough = for_game(n, col, metal, rough)
     orm = n.new('CombineColor', {0: n.add(.3, n.mul(ao, .7)), 1: rough, 2: metal}).outputs[0]
     bump = n.new('Bump', {'Height': height, 'Distance': 1., 'Strength': 1., 'Normal': bevel_n}).outputs[0]
     shader = n.new('BsdfPrincipled', {'Normal': bump, 'Base Color': col, 'Roughness': rough, 'Metallic': metal})
@@ -138,22 +144,22 @@ def nicks(n, x, arc, cell):
 W = dict(builder=build, scuffs=0., scratches=0., dents=0., speckle=0., tips=None)
 
 # Black anodised aluminium (research 3.7) with a lighter, polished anodise where scuffed.
-ANOD = dict(W, base='#1d1e20', alt='#262729', metal=.25, rough=.52, ao=.012, rough_var=.07, scuff_colour='#3a3c40',
-            scuff_polish=.14, machining='axial', pitch=.0016, machining_depth=.000003)
-MACHINED = dict(W, base='#c4c6c9', alt='#b5b7ba', metal=1., rough=.27, rough_var=.1, machining='radial', pitch=.0008,
-                machining_depth=.000005, edge=.25, dust=.18, film=.015, bare='#d2d4d6', bare_rough=.2)
-TITANIUM = dict(W, base='#a29c94', alt='#958f87', metal=1., rough=.36, rough_var=.1, machining='brushed', edge=.25,
+ANOD = dict(W, base='#38393c', alt='#414246', metal=.25, rough=.52, ao=.012, rough_var=.07, scuff_colour='#4b4d51',
+            scuff_polish=.1, machining='axial', pitch=.0016, machining_depth=.000003)
+MACHINED = dict(W, base='#ced1d5', alt='#c2c5c9', metal=1., rough=.27, rough_var=.1, machining='radial', pitch=.0008,
+                machining_depth=.000005, edge=.25, dust=.18, film=.015, bare='#dadcdf', bare_rough=.2)
+TITANIUM = dict(W, base='#b6b0a7', alt='#aaa49b', metal=1., rough=.36, rough_var=.1, machining='brushed', edge=.25,
                 dust=.22, film=.02, bare=BARE_TI)
-STEEL = dict(W, base='#8e9093', alt='#818386', metal=1., rough=.3, edge=.4, dust=.3, film=.02, round=.0004)
+STEEL = dict(W, base='#a6a8ab', alt='#9a9c9f', metal=1., rough=.3, edge=.4, dust=.3, film=.02, round=.0004)
 
 CHEVRON = {
-    'SkinOuter': dict(ANOD, edge=.6, scuffs=.9, scratches=.25, nicks=.6, dents=.5, speckle=.35, dust=.2, film=.03,
+    'SkinOuter': dict(ANOD, edge=.5, scuffs=.6, dents=.3, speckle=.1, dust=.2, film=.03, patches=.45,
                       corner_dust=2.6, corner_d=.004),
-    'SkinInner': dict(ANOD, edge=.3, scuffs=.3, speckle=.15, dust=.5, film=.08),
+    'SkinInner': dict(ANOD, edge=.3, scuffs=.3, speckle=.05, dust=.5, film=.08, patches=.3),
     'SkinEdge': dict(ANOD, edge=.9, dust=.35, film=.04),
-    'Lip': dict(ANOD, edge=.75, scuffs=.5, scratches=.3, dust=.4, film=.06),
-    'Grouser': dict(ANOD, edge=.55, tips=.0011, tip_wear=1., scuffs=.4, nicks=.6, dust=.15, film=.03, round=.0007,
-                    corner_dust=2.4, corner_d=.004, machining=None),
+    'Lip': dict(ANOD, edge=.75, scuffs=.5, dust=.4, film=.06, patches=.3),
+    'Grouser': dict(ANOD, edge=.55, tips=.0011, tip_wear=1., scuffs=.4, dust=.15, film=.03, round=.0007,
+                    corner_dust=2.4, corner_d=.004, machining=None, patches=.3),
     'Ring': dict(ANOD, edge=.5, dust=.45, film=.06),
     'Hub': MACHINED,
     'Spoke': TITANIUM,
@@ -161,17 +167,17 @@ CHEVRON = {
 }
 
 # Perseverance: the same finishes, a younger wheel (fewer nicks), wider grouser tops.
-FINE_TREAD = dict(CHEVRON, SkinOuter=dict(CHEVRON['SkinOuter'], nicks=.35, scuffs=.7, dents=.3),
-                  Grouser=dict(CHEVRON['Grouser'], tips=.002, nicks=.4))
+FINE_TREAD = dict(CHEVRON, SkinOuter=dict(CHEVRON['SkinOuter'], scuffs=.5, dents=.2),
+                  Grouser=dict(CHEVRON['Grouser'], tips=.002))
 
 # Spirit and Opportunity: black drum, bright machined face, amber Solimide foam (research 3.7: #B5622A, rough 0.95).
 SCOUT = dict(
-    SkinOuter=dict(ANOD, edge=.6, scuffs=.8, scratches=.2, nicks=.45, nick_cell=.014, dents=.2, dent_scale=30.,
-                   speckle=.3, dust=.25, film=.04, corner_dust=2.4, corner_d=.003, arc_r=.13),
+    SkinOuter=dict(ANOD, edge=.5, scuffs=.6, dents=.15, dent_scale=30., speckle=.1, dust=.25, film=.04, patches=.45,
+                   corner_dust=2.4, corner_d=.003, arc_r=.13),
     SkinInner=dict(CHEVRON['SkinInner'], arc_r=.13),
     SkinEdge=CHEVRON['SkinEdge'],
     Lip=dict(CHEVRON['Lip'], arc_r=.13),
-    Grouser=dict(ANOD, edge=.55, tips=.0008, tip_wear=1., scuffs=.4, nicks=.4, nick_cell=.014, dust=.15, film=.03,
+    Grouser=dict(ANOD, edge=.55, tips=.0008, tip_wear=1., scuffs=.4, dust=.15, film=.03, patches=.3,
                  round=.0005, corner_dust=2.4, corner_d=.003, machining=None, arc_r=.13),
     Face=dict(MACHINED, pitch=.0006, dust=.3, film=.03, edge=.35, round=.0006),
     Foam=dict(W, base='#b0602a', alt='#9c5323', metal=0., rough=.93, rough_var=.04, machining=None, speckle=1., edge=.0,
@@ -191,7 +197,7 @@ MESH = dict(
                arc_r=.41, bare='#c6c2bb'),
     Rivet=dict(STEEL, base='#a3a5a8', round=.0003, dust=.35),
     Disc=dict(MACHINED, machining='radial', pitch=.0012, rough=.38, dust=.12, film=.015, edge=.3),
-    Cap=dict(W, base='#dcdad2', alt='#d0cec6', metal=0., rough=.62, rough_var=.06, machining=None, edge=.15,
+    Cap=dict(W, base='#bcbab2', alt='#b2b0a8', metal=0., rough=.62, rough_var=.06, machining=None, edge=.15,
              bare='#a9abae', dust=.45, film=.06),
     Frame=dict(TITANIUM, rough=.45, dust=.3, film=.03),
     Drum=dict(MACHINED, machining='axial', pitch=.001, rough=.42, dust=.3, film=.03),

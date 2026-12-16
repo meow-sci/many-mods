@@ -8,7 +8,7 @@ def S(**kw):
     return dict(builder=hard, **kw)
 
 
-PAINT = dict(base='#dad7cf', alt='#cfccc3', metal=0., rough=.62, rough_var=.06, finish='paint', edge=.4, chips=.25,
+PAINT = dict(base='#bbb8b0', alt='#b1aea5', metal=0., rough=.62, rough_var=.06, finish='paint', edge=.4, chips=.25,
              dust=.5, up_dust=.3, film=.05, streaks=.35, low_dust=.35, low_z=(.0, .07))
 
 SURFACES = {
@@ -24,10 +24,10 @@ SURFACES = {
     'Batteries_Cable': S(base='#d2601a', alt='#c45716', metal=0., rough=.5, finish='plastic', edge=.0, dust=.35,
                          up_dust=.3),
     'Batteries_Gland': S(base='#2a2b2d', alt='#303133', metal=.1, rough=.5, finish='plastic', edge=.25, dust=.45),
-    'Batteries_Handle': S(base='#b4b6b9', alt='#a7a9ac', metal=1., rough=.3, finish='brushed', brush=1, edge=.35, dust=.3),
+    'Batteries_Handle': S(base='#c7cace', alt='#bcbfc3', metal=1., rough=.3, finish='brushed', brush=1, edge=.35, dust=.3),
     'Batteries_Bolt': S(base='#a6a8ab', alt='#9a9c9f', metal=1., rough=.3, finish='cast', bare='#cfd1d3', edge=.5,
                         dust=.5, corner_d=.004),
-    'Batteries_Plate': S(base='#b5b7ba', alt='#a9abae', metal=1., rough=.33, finish='brushed', brush=0, edge=.3, dust=.3),
+    'Batteries_Plate': S(base='#c7cace', alt='#bcbfc3', metal=1., rough=.33, finish='brushed', brush=0, edge=.3, dust=.3),
     'Batteries_Hazard': S(base='#e0b31c', alt='#d6a915', metal=0., rough=.5, finish='paint', stripes='#1d1d1e',
                           stripe_pitch=.02, edge=.4, chips=.3, dust=.4, up_dust=.3),
     'Batteries_Gauge': S(base='#101214', alt='#15181a', metal=0., rough=.08, finish='plastic', edge=.0, dust=.2,

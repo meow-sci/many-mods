@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: rovers/art.md: "Metal in the game's light" (how the game's shader lights metal, the stock textures, the rule `surfaces.for_game` applies, targets per material, the `game` preview light), texture sizes and the 110 MB budget with the cost per set; game-tests.md: the `parts-ground` shot list on the Moon.
+
 * 2026-12-16: rovers/physics.md implicit step: substeps cut at a first touch always add up to the host step, the rim on a rock takes the closing speed, grip held implicitly; Checks: wall of 2.5 R split into slick and full-grip faces, rocker-bogie over a rock with the Surveyor, rovers whose motors cannot lift a wheel left off the stair, throws at a rock up to 60 m/s.
 * 2026-12-16: integration.md: ground grid spacing settled at 0.5 m from the probe scenario, patch up to 24 x 24, height cache per rover; game-tests.md: rover bridge commands and the probe scenario.
 * 2026-12-16: rovers/physics.md mechanism, suspension, drivetrain, implicit step and state: what the rig and the implicit step do as built (armature, bump-positive coordinates, momentum carried between substeps, linearised forces reported, whole state restored on a failed step), rover checks added to Checks.

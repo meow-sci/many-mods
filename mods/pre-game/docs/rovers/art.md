@@ -253,9 +253,23 @@ dust on faces that look up and packed in corners.
 * Bakes never carry occlusion across a moving joint.
 * Budgets (triangles): small wheel 12k, medium 25k, mesh wheel 60k, spring wheel 60k, motor 6k, corner 20k, rocker-bogie 25k,
   chassis 30k, mast 10k, cores and batteries 6k. Picking meshes under 400.
-* Textures per set: diffuse (sRGB), normal, ORM (occlusion, roughness, metal). Diffuse and normal 2048 for wheels and
-  chassis, 1024 for the rest; ORM always 1024 (`ormSize` in a set of `dims.json`: bake.py averages it down, so it
-  carries no fine noise). Texel density at least 8 px/cm on parts a player stands beside.
+* Textures per set: diffuse (sRGB), normal, ORM (occlusion, roughness, metal). Diffuse and normal 2048 for wheels,
+  chassis, motors, `CornerXL`, `RockerBogieM` and cores, 1024 for the rest; ORM always 1024 (`ormSize` in a set of
+  `dims.json`: bake.py averages it down, so it carries no fine noise). Texel density at least 8 px/cm on parts a player
+  stands beside: at 2 m a 1080p view shows about 4.7 px/cm, so the sets that had 4 to 5 px/cm at 1024 looked soft there.
+* All the mod's textures together stay under 110 MB of PNG. `textures.write_png` picks the best PNG filter per row
+  (lossless, about a tenth smaller than one filter for all). Rounding to 6 bits would halve the files, but bands the
+  normal maps and dark gradients, so it is not used. Cost per set after the second art round (all three maps, plus the
+  cores' glow mask), 89.2 MB in all:
+
+  | Set | MB | Set | MB | Set | MB |
+  |---|---|---|---|---|---|
+  | RockerBogieM | 7.2 | ChassisS | 6.3 | CornerL | 2.7 |
+  | CornerXL | 6.8 | Motors | 6.2 | Batteries | 2.6 |
+  | WheelSpring | 6.8 | WheelChevron | 6.1 | Mast | 2.5 |
+  | WheelMesh | 6.4 | WheelFineTread | 5.8 | RockerBogieS | 3.3 |
+  | ChassisDune | 5.6 | Cores | 5.4 | ChassisL | 4.9 |
+  | ChassisM | 5.3 | WheelScout | 5.3 | | |
 
 | Set | Parts |
 |---|---|
@@ -279,7 +293,61 @@ dust on faces that look up and packed in corners.
 * **Fasteners, brackets, harnesses, connectors, tie-wraps, labels** sit where photographs show them. A clean cylinder without
   any is unfinished.
 * Scale cues: bolt heads 8 to 13 mm, wire bundles 6 to 15 mm, weld beads 4 to 6 mm.
-* Diffuse values between 0.04 and 0.75; the game's sunlight washes middle greys out, so keep metals below 0.6.
+* Wear is long and faint, never stamped: rolling scuffs that polish the finish, a few shallow dents, dusty patches.
+  Short bright lines and nicks repeat over a wheel and read as dashes printed on it, from near and from far.
+
+# Metal in the game's light
+
+What KSA's mesh shader (`Content/Core/Shaders/Mesh/MeshIndirect.frag`, `Common/Lighting.glsl`) does with a part:
+
+* **Sun**: Cook-Torrance (GGX, roughness squared as alpha). Diffuse is `(1 - F) * (1 - metal) * colour / pi`; a metal's
+  colour only tints its highlight (F0 = mix(0.04, colour, metal)).
+* **Planet** (`Program.UpdatePlanetShaderData`): a second light from the planet's direction, the planet's colour, only
+  near a world with air (Earth), dimmed like the ambient light by occlusion. The Moon and airless worlds give none.
+* **Ambient**: the sky (inside the air only) and the stars, which are 0.004. In space the atmosphere's reflections are
+  switched off ("we don't have a way to reflect the planet"), so a surface reflects black space.
+
+So a fully metallic surface keeps no diffuse colour: lit only where the sun's narrow highlight falls, black elsewhere,
+and black on the planet-lit side too. The stock parts' own textures (Core atlases, read from their BC7 blocks) use
+metal 1 for most bare metal, with diffuse 0.52 to 0.6 and roughness 0.45 to 0.65, and a middle class at metal about
+0.3; they read dark grey in orbit for the same reason. A sphere under the shader's sun, averaged over its lit side
+(`brdfsim` numbers, display values):
+
+| Surface | diffuse (sRGB) | metal | rough | mean | the brightest tenth |
+|---|---|---|---|---|---|
+| white paint | 0.87 | 0 | 0.5 | 0.66 | 0.83 |
+| white paint | 0.75 | 0 | 0.5 | 0.57 | 0.72 |
+| bare aluminium as photographed | 0.73 | 1 | 0.3 | 0.14 | 0.34 |
+| a stock part's bare metal | 0.56 | 1 | 0.55 | 0.22 | 0.48 |
+| aluminium for the game | 0.80 | 0.45 | 0.38 | 0.41 | 0.61 |
+| dark grey anodising for the game | 0.22 | 0.1 | 0.5 | 0.18 | 0.28 |
+
+The rule, applied to every surface by `surfaces.for_game()` after the recipe has painted it, so recipes name the real
+material (metal 1 for bare metal, colours picked against photographs):
+
+* **Metal × 0.45** (`GAME_METAL`): bare metal goes in at 0.45, so just over half its colour lights like paint and
+  shows its form on the planet-lit side; worn edges and polished spots stay a little more metallic than their
+  surroundings and still catch the sun.
+* **Roughness at least 0.34 for the metal share** (`GAME_METAL_ROUGH`): the sun's highlight spreads over a curved part
+  instead of a pinpoint.
+* **Whites at most 0.75** (`GAME_WHITE`, sRGB, a soft ceiling on the brightest channel) and **bright metal at most
+  0.86** (`GAME_METAL_WHITE`): above that the game's sun blows them out to pure white and seams, holes and dust vanish.
+
+Targets for the recipes (sRGB diffuse before the rule; metal and roughness as the recipe names them):
+
+| Look | diffuse | metal | rough |
+|---|---|---|---|
+| bright machined aluminium (hubs, flanges, inserts) | 0.78 to 0.82 (`#c9ccd0`, `#ced1d5`) | 1 | 0.27 to 0.34 |
+| titanium (flexures, straps, tubes) | 0.66 to 0.72, warm (`#b6b0a7`) | 1 | 0.36 to 0.46 |
+| grey cast or forged metal (joints, plates) | 0.38 to 0.62 (`#64676c`, `#9c9ea1`) | 0.75 to 1 | 0.45 to 0.55 |
+| steel fasteners | 0.65 to 0.68 (`#a8aaad`) | 1 | 0.3 to 0.32 |
+| gold foil and anodising | 0.86 peak (`#dcab47`) | 0.8 to 1 | 0.14 to 0.33 |
+| dark anodising, powder coat, tyres | 0.16 to 0.30 (`#38393c`, `#45494e`); never below 0.15 | 0.15 to 0.35 | 0.42 to 0.55 |
+| white paint | 0.70 to 0.74 (`#bcbab3`, decks `#b4b3ae`) | 0 | 0.55 to 0.66 |
+| rubber, black plastics | 0.15 (`#262628`) | 0 | 0.6 to 0.8 |
+
+`preview.py --light game` gives a render the same handicap (black space, the sun, the planet's blue light from below on
+the far side); judge colours there and on the `on-*` pictures of `parts-close` in the game.
 
 # Judging
 

@@ -13,10 +13,10 @@ to), bare_metal, bare_rough, edge, chips, streaks, dust, film, up_dust, glow (em
 (hazard band: colour of the second stripe), stripe_pitch, ao, corner_d, low_dust (dust thrown up from the ground,
 fading out between object heights low_z), crinkle (how deep foil creases).
 """
-from surfaces import Nodes, linear
+from surfaces import Nodes, for_game, linear
 
 DUST = '#857c70'           # neutral grey-tan: suits Moon, Mars and Earth
-AL = '#b9bbbe'             # aluminium where a finish is rubbed through
+AL = '#c9ccd0'             # aluminium where a finish is rubbed through
 
 D = dict(base='#808080', alt=None, metal=0., rough=.5, rough_var=.08, finish='paint', brush=1, bare=AL, bare_metal=1.,
          bare_rough=.3, edge=.4, chips=0., streaks=0., dust=.4, film=.06, up_dust=.25, glow=None, glow_power=1.,
@@ -121,6 +121,7 @@ def hard(mat, p):
     rough = n.math('MINIMUM', n.lerp(dust, rough, 1.), 1.)
     height = n.add(height, n.mul(dust, .00012))
 
+    col, metal, rough = for_game(n, col, metal, rough)
     orm = n.new('CombineColor', {0: n.add(.3, n.mul(ao, .7)), 1: rough, 2: metal}).outputs[0]
     bump = n.new('Bump', {'Height': height, 'Distance': 1., 'Strength': 1.}).outputs[0]
     colours = {'Diffuse': col, 'ORM': orm}
@@ -152,7 +153,7 @@ SURFACES = {
                     up_dust=.2),
     'Cores_Arrow': S(base='#e0621c', alt='#d45a18', metal=0., rough=.48, finish='paint', bare='#3a3c40', bare_metal=.3,
                      bare_rough=.45, edge=.45, chips=.25, dust=.3, up_dust=.35),
-    'Cores_Text': S(base='#e8e6df', alt='#dedcd4', metal=0., rough=.55, finish='paint', bare='#3a3c40', bare_metal=.3,
+    'Cores_Text': S(base='#c6c4bd', alt='#bdbbb3', metal=0., rough=.55, finish='paint', bare='#3a3c40', bare_metal=.3,
                     edge=.3, chips=.1, dust=.3, up_dust=.35),
     'Cores_Lens': S(base='#ffb347', alt='#ffa733', metal=0., rough=.12, finish='plastic', edge=0., dust=.15, up_dust=.05,
                     film=.02, glow='#ffae40', glow_power=1.),
@@ -160,9 +161,9 @@ SURFACES = {
     'Cores_Connector': S(base='#5b583c', alt='#66623f', metal=.75, rough=.45, finish='cast', bare='#a7a9ab', edge=.6,
                          dust=.45),
     'Cores_Cable': S(base='#b9812f', alt='#a87229', metal=0., rough=.55, finish='plastic', edge=0., dust=.35, up_dust=.3),
-    'Cores_Tie': S(base='#e9e6dc', metal=0., rough=.6, finish='plastic', edge=0., dust=.3),
+    'Cores_Tie': S(base='#c6c3ba', metal=0., rough=.6, finish='plastic', edge=0., dust=.3),
     'Cores_Bolt': S(base='#a6a8ab', alt='#9a9c9f', metal=1., rough=.3, finish='cast', bare='#cfd1d3', edge=.5, dust=.5,
                     corner_d=.004),
-    'Cores_Plate': S(base='#b5b7ba', alt='#a9abae', metal=1., rough=.33, finish='brushed', brush=0, edge=.3, dust=.3),
+    'Cores_Plate': S(base='#c7cace', alt='#bcbfc3', metal=1., rough=.33, finish='brushed', brush=0, edge=.3, dust=.3),
     'Cores_Guard': S(base='#9fa2a5', alt='#93969a', metal=1., rough=.28, finish='brushed', brush=0, edge=.5, dust=.35),
 }

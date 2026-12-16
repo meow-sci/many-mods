@@ -10,7 +10,7 @@ import bpy
 
 # Colours are sRGB hex as picked against the reference photographs; rough and metal are 0..1.
 DUST = dict(colour='#857c70', rough=1.0)
-BARE = dict(colour='#aeb0b3', metal=1.0, rough=.28)     # aluminium where the anodising is rubbed off
+BARE = dict(colour='#c3c6ca', metal=1.0, rough=.28)     # aluminium where the anodising is rubbed off
 D = dict(base='#808080', alt=None, metal=0., rough=.5, rough_var=.08,
          machining=None, pitch=.0016, machining_depth=.000004,
          edge=.0, tips=None, scratches=0., dents=0., speckle=0., dust=.4, film=.05, ao=.03)
@@ -38,6 +38,36 @@ SURFACES = {
 def linear(code):
     c = [int(code[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     return (*[x / 12.92 if x <= .04045 else ((x + .055) / 1.055) ** 2.4 for x in c], 1)
+
+
+# The game's light (docs/rovers/art.md, "Metal in the game's light"). KSA's mesh shader lights a part with the sun, the
+# planet below (near a world with air only) and the sky (inside the air only); in space and on airless worlds a
+# surface reflects black, and a fully metallic one keeps no diffuse colour, so it turns black wherever the sun's
+# highlight is not. Recipes name the real material (metal 1 for bare metal, photographed colours); for_game() turns
+# every surface into what that shader needs, so that metal reads as metal in sun and still shows its form in planet
+# light:
+GAME_METAL = .45          # bare metal (1) goes in at .45: just over half its colour stays diffuse
+GAME_METAL_ROUGH = .34    # the metallic share is no smoother than this: the sun's highlight spreads over the shape
+GAME_WHITE = .75          # sRGB: no paint or plastic brighter (a whiter one blows out to pure white in the sun)
+GAME_METAL_WHITE = .86    # sRGB: the brightest bare metal
+
+
+def for_game(n, col, metal, rough):
+    """Diffuse colour, metal and roughness sockets as the game's shader needs them (see GAME_*)."""
+    raw = metal
+    metal = n.mul(raw, GAME_METAL)
+    rough = n.lerp(raw, rough, n.math('MAXIMUM', rough, GAME_METAL_ROUGH))
+    # A soft ceiling on the brightest channel: values below 80 % of it pass, the rest bend over to it.
+    cap = n.lerp(raw, GAME_WHITE ** 2.2, GAME_METAL_WHITE ** 2.2)
+    knee = n.mul(cap, .8)
+    rgb = n.new('SeparateColor', {0: col}).outputs
+    peak = n.math('MAXIMUM', n.math('MAXIMUM', rgb[0], rgb[1]), rgb[2])
+    over = n.math('MAXIMUM', n.math('SUBTRACT', peak, knee), 0.)
+    room = n.math('SUBTRACT', cap, knee)
+    bent = n.add(n.math('MINIMUM', peak, knee), n.mul(room, n.math('TANH', n.math('DIVIDE', over, room))))
+    scale = n.math('DIVIDE', bent, n.math('MAXIMUM', peak, .0001))
+    col = n.new('VectorMath', {0: col, 3: scale}, operation='SCALE').outputs[0]
+    return col, metal, rough
 
 
 # A family may bring its own surfaces in surfaces_<family>.py: SURFACES keyed '<Set>_<Surface>', each a dict like the
@@ -195,6 +225,7 @@ def build(mat, p):
     rough = n.math('MINIMUM', n.lerp(dust, rough, DUST['rough']), 1.)
     height = n.add(height, n.mul(dust, .00015))
 
+    col, metal, rough = for_game(n, col, metal, rough)
     orm = n.new('CombineColor', {0: n.add(.3, n.mul(ao, .7)), 1: rough, 2: metal}).outputs[0]
     bump = n.new('Bump', {'Height': height, 'Distance': 1., 'Strength': 1.}).outputs[0]
     shader = n.new('BsdfPrincipled', {'Normal': bump, 'Base Color': col, 'Roughness': rough, 'Metallic': metal})
