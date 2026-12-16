@@ -63,7 +63,8 @@ import materials  # noqa: E402
 L = layout.L
 
 BUDGETS = {'shells': 220000, 'vab': 90000, 'railway': 70000, 'pad': 120000, 'admin': 90000, 'science': 80000,
-           'crew': 70000, 'grounds': 60000, 'dish': 60000, 'cart': 12000}
+           'crew': 70000, 'grounds': 60000, 'dish': 60000, 'cart': 12000,
+           'proving': 60000, 'engines': 60000}
 MODULES = list(BUDGETS)
 
 PROPS = {   # name: (owner module, triangles)

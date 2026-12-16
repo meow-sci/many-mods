@@ -136,7 +136,11 @@ def load(modules):
         g = lay.MESHES / f'{m.capitalize()}.glb'
         if g.exists():
             glbs[m] = read_glb(g)
-    for m in modules:
+    for m in list(modules):
+        if m not in frags and not (Path(__file__).resolve().parent / f'm_{m}.py').exists():
+            print(f'  --  {m}: no m_{m}.py yet, left out', flush=True)
+            modules.remove(m)
+            continue
         if m not in frags or m not in glbs and frags[m]['pieces']:
             fail(f'{m}: not exported (run make.ps1 -Module {m})')
         if m not in checks:
@@ -561,7 +565,7 @@ def check_craft(world):
 
 def main():
     argv = sys.argv[1:]
-    modules = [argv[argv.index('--module') + 1]] if '--module' in argv else kit.MODULES
+    modules = [argv[argv.index('--module') + 1]] if '--module' in argv else list(kit.MODULES)
     frags, checks, glbs = load(modules)
     check_meshes(frags, glbs, modules)
     world = World(frags, checks, glbs)
