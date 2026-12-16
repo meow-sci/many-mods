@@ -466,6 +466,11 @@ position after a load is logged, not checked to 5 cm; joint coordinates are not 
   docs page `status: stable` with what was verified; `dotnet build ManyMods.slnx -c Release` and all tests and stage checks pass.
 - [ ] Commit `docs(pre-game): describe the rovers for players and maintainers`.
 
+Partly done 2026-12-16: mods.json entry (no pictures yet: no showcase shots of rovers), generator run, root and player README,
+upgrade map rows for every hook so far, ManyMods.slnx Release build, Architecture and Game tests and both stage checks pass.
+Not done: pictures; docs pages stay `status: draft` because several features are only partly verified (features/rovers.md);
+the physics tests are 122/124 with the physics agent's uncommitted work in the tree.
+
 ---
 
 ### Task 20: Art pipeline and block-out of every part
