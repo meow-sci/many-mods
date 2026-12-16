@@ -171,18 +171,21 @@ internal static class RoverWindow
 
     private static void DrawFlight()
     {
-        if (RoverControl.Current is not { } c || c.Rover.Vehicle.IsDisposed)
+        RoverInstance? shown = RoverControl.Current?.Rover ?? RoverControl.Showing?.Rover;
+        if (shown is null || shown.Vehicle.IsDisposed)
         {
             ConsoleUi.Section("Drive", first: true);
             ConsoleUi.Hint("Take control of a rover to drive it here.");
             return;
         }
-        RoverInstance rover = c.Rover;
+        RoverInstance rover = shown;
+        HudText.Blocked why = RoverControl.Showing is { } s && ReferenceEquals(s.Rover, rover) ? s.Why : HudText.Blocked.None;
         RoverSnapshot? snap = rover.Latest;
         ConsoleUi.Section("Drive", first: true);
         bool on = rover.PowerOn;
         if (ConsoleUi.CheckboxRow("Power", "pregame-rovers-power", ref on, "T"))
             RoverSystem.Service?.TrySetPower(rover.Vehicle.Id, on ? Contracts.RoverPower.On : Contracts.RoverPower.Off);
+        ConsoleUi.Readout("Drives", HudText.ReasonLine(why), "Why the keys do nothing: power, signal, crew, switch, wheels");
         ConsoleUi.Readout("Set speed", ConsoleUi.Number(rover.Keys.SetSpeed, 2, " m/s"));
         ConsoleUi.Readout("Speed", ConsoleUi.Number(snap?.ForwardSpeed ?? 0, 2, " m/s"));
         ConsoleUi.Readout("Top", ConsoleUi.Number(rover.Keys.Top(rover.TopSpeed), 2, " m/s"));

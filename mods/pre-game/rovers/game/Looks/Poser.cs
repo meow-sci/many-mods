@@ -62,6 +62,7 @@ internal static class Poser
                 pose.Update(snap.Q, snap.Steer);
                 plan.Pose(pose, rig, snap.SpinAngle);
                 ReadOnlySpan<Part> parts = rover.Vehicle.Parts.Parts;
+                int marked = -1;
                 foreach (ref PoseItem it in plan.Items)
                 {
                     if ((uint)it.Part >= (uint)parts.Length) continue;
@@ -71,6 +72,15 @@ internal static class Poser
                     sub.PositionParentAsmb = new double3(it.Position.X, it.Position.Y, it.Position.Z);
                     sub.Asmb2ParentAsmb = new doubleQuat(it.Rotation.X, it.Rotation.Y, it.Rotation.Z, it.Rotation.W);
                     written++;
+                    // The game's colliders on a moved sub-part go with it, as a keyframe animation has them: the game rebuilds
+                    // the body's compound before its next step (ConstraintSim.UpdateShape). Left at the build pose, a wheel's hub
+                    // stood on the ground or a rock wherever the suspension had lifted the wheel by more than 0.65 of its radius.
+                    if (it.Part != marked)
+                    {
+                        marked = it.Part;
+                        foreach (ref ColliderModule collider in parts[it.Part].FullPart.SubtreeModules.Get<ColliderModule>())
+                            collider.NeedsColliderUpdate = true;
+                    }
                 }
             }
             if (written > 0)

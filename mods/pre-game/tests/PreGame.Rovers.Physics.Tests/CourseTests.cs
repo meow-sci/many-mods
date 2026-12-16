@@ -17,7 +17,8 @@ internal static class CourseTests
     ];
 
     // Speed after 8 s with the traction limit on, before the wheels' speed target was bounded by their ground (6bc0899):
-    // no rover may get there later now. Rovers missing here reached their set speed.
+    // no rover may get there later now. Measured with the ramp of that time, the top speed in 4 s, so it is compared with
+    // that ramp: the motors' own one is gentler. Rovers missing here reached their set speed.
     private static readonly Dictionary<string, float> SpeedBefore = new()
     {
         ["Hauler luna"] = 4.90f, ["Moon Buggy luna"] = 4.57f, ["Dune Runner luna"] = 4.01f, ["Dune Runner mars"] = 13.36f,
@@ -38,8 +39,14 @@ internal static class CourseTests
             string key = $"{design.Name} {body}";
             Console.WriteLine($"     {key}: over 50 % slip {run.Over50:F2} s, worst {run.Worst:P0}, 8 s: {run.At8:F2} of {run.Set:F2} m/s");
             if (run.Over50 > 0.3f) wrong.Add($"{key}: {run.Over50:F2} s over 50 % slip");
-            float least = SpeedBefore.TryGetValue(key, out float before) ? before : 0.95f * run.Set;
-            if (run.At8 < least) wrong.Add($"{key}: {run.At8:F2} m/s after 8 s, before {least:F2}");
+            float least = 0.95f * run.Set, at8 = run.At8;
+            if (SpeedBefore.TryGetValue(key, out float before))
+            {
+                least = before;
+                at8 = CourseRunner.PullAway(design, body, DriveAids.All, fast: false, topIn: 4).At8;
+                Console.WriteLine($"     {key}: with the top speed in 4 s, 8 s: {at8:F2} m/s, before {before:F2}");
+            }
+            if (at8 < least) wrong.Add($"{key}: {at8:F2} m/s after 8 s, before {least:F2}");
         }
         Check.True(wrong.Count == 0, string.Join("; ", wrong));
     }

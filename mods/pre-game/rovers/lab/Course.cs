@@ -213,9 +213,10 @@ public static class CourseRunner
     /// <summary>
     /// Pulling away from rest on level ground of <paramref name="body"/>, the set speed ramped as W (Shift+W with
     /// <paramref name="fast"/>) ramps it up to 80 % of the top speed, for 8 s: when it moved, seconds over 50 % slip
-    /// after the first 0.2 s, the worst slip then, and the speed after 1 s and 8 s.
+    /// after the first 0.2 s, the worst slip then, and the speed after 1 s and 8 s. The ramp is the rig's own, or, with
+    /// <paramref name="topIn"/>, the one that reaches the top speed in that many seconds, at least 0.5 m/s per second.
     /// </summary>
-    public static (float Moving, float Over50, float Worst, float At1, float At8, float Set) PullAway(Design design, string body, DriveAids aids, bool fast)
+    public static (float Moving, float Over50, float Worst, float At1, float At8, float Set) PullAway(Design design, string body, DriveAids aids, bool fast, float topIn = 0)
     {
         var (soil, gravity) = CourseRunner.BodyOf(body);
         var warnings = new List<string>();
@@ -224,9 +225,10 @@ public static class CourseRunner
         host.Place(0, 0, 0);
         for (int i = 0; i < 240; i++) host.Step(new DriveCommand(0, 1, 0, 0, 0, 0, 0, 1, DriveAids.All));
         float top = SetSpeed.Top(rig), goal = 0.8f * top, set = 0, pause = 0, t = 0, worst = 0, over = 0, moving = -1, at1 = 0;
+        float rate = topIn > 0 ? MathF.Max(top / topIn, 0.5f) : SetSpeed.Rate(rig);
         while (t < 8 - 1e-4f)
         {
-            set = MathF.Min(goal, SetSpeed.Step(set, true, false, fast, top, SetSpeed.Rate(rig), host.Dt, ref pause));
+            set = MathF.Min(goal, SetSpeed.Step(set, true, false, fast, top, rate, host.Dt, ref pause));
             host.Step(new DriveCommand(0, 0, 0, 0, 0, 0, 0, 1, aids, set));
             t += host.Dt;
             float s = 0;

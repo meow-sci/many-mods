@@ -31,7 +31,8 @@ status: draft
   `Surface` connector beside their stack one; suspensions, cores, batteries and the mast a `Node` beside their surface
   connector, listed last, all at the same place and facing.
 * Colliders: simple closed shapes on fixed sub-parts only. **Wheels have no collider of their own size**: a small hub
-  cylinder (0.35 R) keeps kittens and wrecks out and lies clear of anything the wheel rolls over. The simulation does the rest.
+  cylinder (0.35 R) keeps kittens and wrecks out; it moves with the drawn wheel ([integration.md](integration.md), "Looks"),
+  so it stays inside the wheel, clear of anything the wheel rolls over. The simulation does the rest.
 * Physics numbers are part XML: one `PreGame*` element in the part's `<Components>` ([making-parts.md](making-parts.md) lists every
   attribute, unit and default), read from every loaded part of every mod. Nothing in one part stops the others: a part missing a
   required attribute, a part id met twice and a part with any number outside its range is skipped and logged with its mod. Ranges: wheel radius 0.02 to 3 m, width 0.01 to 2 m, mass 0.05 to 5 000 kg, crown drop up to half the radius,
@@ -241,8 +242,8 @@ taken apart and changed like any craft.
 | `Scout` (small, robotic) | `ChassisS`, `CoreS`, `BatteryS`, 2 rocker-bogies S, 6 `MotorS`, 6 `WheelScout`, 2 small solar panels, 4 small stock radial batteries | 90 kg |
 | `Surveyor` (medium, robotic) | `ChassisM`, `CoreM`, `BatteryM`, 2 rocker-bogies M, 6 `MotorM`, 6 `WheelFineTread`, mast, 4 small solar panels, a medium stock radial battery | 430 kg |
 | `Hauler` (large, robotic) | `ChassisL`, `CoreM`, `BatteryL`, 6 `CornerL`, 6 `MotorL`, 6 `WheelMesh` | 330 kg |
-| `Moon Buggy` (large, two kittens) | `ChassisL`, `CoreM`, `BatteryL`, 2 External Seats, 4 `CornerL`, 4 `MotorL`, 4 `WheelMesh` | 260 kg and crew |
-| `Dune Runner` (large, fast, two kittens) | `ChassisDune`, `CoreM`, 2 `BatteryL`, 2 External Seats, 4 `CornerXL`, 4 `MotorXL`, 4 `WheelSpring` | 570 kg and crew |
+| `Moon Buggy` (large, two kittens) | `ChassisL`, `CoreM`, `BatteryL`, a stock 2 x 0.5 m plate, 2 External Seats on it, 4 `CornerL`, 4 `MotorL`, 4 `WheelMesh` | 260 kg and crew |
+| `Dune Runner` (large, fast, two kittens) | `ChassisDune`, `CoreM`, 2 `BatteryL`, a stock 2 x 0.5 m plate across the upper side rails, 2 External Seats on it, 4 `CornerXL`, 4 `MotorXL`, 4 `WheelSpring` | 570 kg and crew |
 | `Tank Crawler` (custom body) | a stock 1 m fuel tank lying down, a stock 1 m strut node cube stacked on each end, `CoreM`, `BatteryM`, 4 `CornerL` low on the cubes' sides, 4 `MotorL`, 4 `WheelMesh`; nothing else of ours (stock panels attach by their edges only, so none) | as built |
 | `Plank` (custom body) | one stock panel, `CoreS`, `BatteryS`, 4 `MotorS` and 4 `WheelScout` straight on the panel | as built |
 
@@ -257,6 +258,5 @@ The lab builds each of them from these parts (`rovers/lab/ReadyMade.cs`, kittens
 parts do not reach is one stock payload box) and drives them over every course in `rovers/lab/Courses`; each course file
 holds the verdict each rover gets ([testing](testing.md)). All pass all courses except: the Scout and the Plank stop at
 the boulders of `rocks-big` (their 0.13 m wheels cannot climb a 0.5 m boulder), the Plank stops on `slope25`, the Moon
-Buggy flips end over end
-flat out over `ridge-sharp`, and nothing climbs `slope45`, which is past what any soil holds. Each course file says why
+Buggy and the Tank Crawler flip end over end flat out (12 m/s) over `ridge-sharp`, and nothing climbs `slope45`, which is past what any soil holds. Each course file says why
 for every rover that does not pass.

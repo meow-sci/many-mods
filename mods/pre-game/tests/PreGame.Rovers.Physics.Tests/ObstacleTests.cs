@@ -5,7 +5,7 @@ using MeowSci.PreGame.Rovers.Lab;
 namespace MeowSci.PreGame.Rovers.Physics.Tests;
 
 /// <summary>Wheels against solid shapes: docs/rovers/physics.md, "Obstacles", and the shape rows of "Checks".</summary>
-internal static class ObstacleTests
+internal static partial class ObstacleTests
 {
     private const float Deg = MathF.PI / 180f;
     private static readonly Vector3 Up = Vector3.UnitY;
@@ -610,55 +610,104 @@ internal static class ObstacleTests
 
     /// <summary>
     /// Wheels pressed into rocks, 200 per wheel, in 10 um steps from 3 mm before their inner cylinders touch to 3 mm
-    /// past, each with its memory as in a rover: the force (depth times normal, summed) never changes by 1 mm in a step,
-    /// except where the overlap is deep enough for the least way out to pass to another face (counted).
+    /// past, each with its memory as in a rover, held to the truth (<see cref="LeastWayOut"/>, ruling of 2026-12-16): at
+    /// every step the depth found is within 1 mm of the true least depth and its direction is a way out no more than
+    /// 1 mm deeper; the force (depth times normal, summed) never changes by 1 mm in a step, except where the direction
+    /// passes between two ways out the truth holds equal within that 1 mm (counted).
     /// </summary>
     private static void Rock_contacts_do_not_jump_near_core_touch()
     {
         // Stated exception: one pose per wheel may change by up to 2 mm in a step (measured 1.78 mm, Scout rock 5 at the
         // 20 um switch to the way out).
-        const float Step = 10e-6f, Jump = 1e-3f, SwitchOverlap = 1e-3f, OneJump = 2e-3f;
-        Span<WheelHit> hits = stackalloc WheelHit[8];
+        const float Step = 10e-6f, Jump = 1e-3f, OneJump = 2e-3f;
         var lines = new List<string>();
+        var over = new List<(string What, double Value)>();   // judged together at the end, the worst first
         foreach (var wheel in LabWheels.All)
         {
             var random = new Random(23);
-            float m = Rounding(wheel);
+            var approaches = new (ObstacleSet Set, Vector3 Way, Vector3 Axle, float Touch)[200];
+            for (int pose = 0; pose < approaches.Length; pose++) approaches[pose] = RockApproach(random, wheel, 50 + pose);
+            // The truth is slow: the poses run side by side, their findings are judged in order afterwards.
+            var results = new RockRun[approaches.Length];
+            Parallel.For(0, approaches.Length, pose => results[pose] = PressIntoRock(wheel, approaches[pose], pose, Step, Jump));
             int switches = 0, roughPose = -1;
-            double worst = 0;
-            for (int pose = 0; pose < 200; pose++)
+            double worst = 0, worstDepth = 0, worstWay = 0;
+            for (int pose = 0; pose < results.Length; pose++)
             {
-                var (set, way, axle, touch) = RockApproach(random, wheel, 50 + pose);
-                var memory = new WheelContactMemory();
-                Vector3 before = default;
-                for (int i = 0; i <= 600; i++)
+                RockRun r = results[pose];
+                switches += r.Switches;
+                worstDepth = Math.Max(worstDepth, r.WorstDepth);
+                worstWay = Math.Max(worstWay, r.WorstWay);
+                if (r.Failure is { } failure) over.Add((failure.What, failure.Value));
+                foreach (var (what, change) in r.Jumps)
                 {
-                    float s = touch + 0.003f - i * Step;
-                    int n = WheelContact.Find(wheel, s * way, axle, set, [0], hits, memory);
-                    Vector3 force = default;
-                    for (int k = 0; k < n; k++) force += hits[k].Depth * hits[k].Normal;
-                    float change = (force - before).Length();
-                    before = force;
-                    if (i == 0 || change <= Jump) continue;
-                    float overlap = TotalDepth(hits[..n]) - m;
-                    if (overlap > SwitchOverlap)
-                    {
-                        switches++;
-                        continue;
-                    }
                     worst = Math.Max(worst, change);
                     if (change <= OneJump && (roughPose < 0 || roughPose == pose))
                     {
                         roughPose = pose;
                         continue;
                     }
-                    Check.Below($"{wheel.Id} rock {pose}, step {i} (inner cylinders overlapping by {overlap * 1000:F3} mm): force change in one step (m)", change, Jump);
+                    over.Add((what, change));
                 }
             }
-            lines.Add($"{wheel.Id}: largest change below {SwitchOverlap * 1000:F0} mm of overlap {worst * 1000:F3} mm; {switches} passes to another face deeper" + (roughPose >= 0 ? $"; rock {roughPose} allowed up to {OneJump * 1000:F1} mm" : ""));
+            lines.Add($"{wheel.Id}: depth off the truth at most {worstDepth * 1000:F3} mm, direction's depth over it {worstWay * 1000:F3} mm; largest change not between equal ways out {worst * 1000:F3} mm; {switches} passes between equal ways out"
+                + (roughPose >= 0 ? $"; rock {roughPose} allowed up to {OneJump * 1000:F1} mm" : ""));
         }
-        Report("200 rocks per wheel through the inner cylinders' touch, 10 um steps:");
+        Report("200 rocks per wheel through the inner cylinders' touch, 10 um steps, against the brute-force least way out:");
         foreach (var l in lines) Report("  " + l);
+        foreach (var (what, value) in over.OrderByDescending(o => o.Value)) Check.Below(what, value, Jump);
+    }
+
+    private sealed record RockRun(int Switches, double WorstDepth, double WorstWay, (string What, double Value)? Failure, List<(string What, double Change)> Jumps);
+
+    /// <summary>One rock of the near-touch check, step by step against the truth.</summary>
+    private static RockRun PressIntoRock(WheelSpec wheel, (ObstacleSet Set, Vector3 Way, Vector3 Axle, float Touch) a, int pose, float step, float jump)
+    {
+        Span<WheelHit> hits = stackalloc WheelHit[8];
+        var (set, way, axle, touch) = a;
+        var truth = new LeastWayOut(wheel, set, 0, axle);
+        truth.Prune(touch * way, 0.0031);
+        var memory = new WheelContactMemory();
+        Vector3 before = default, wayBefore = default;
+        int switches = 0;
+        double worstDepth = 0, worstWay = 0;
+        (string, double)? failure = null;
+        var jumps = new List<(string, double)>();
+        for (int i = 0; i <= 600; i++)
+        {
+            float s = touch + 0.003f - i * step;
+            Vector3 hub = s * way;
+            int n = WheelContact.Find(wheel, hub, axle, set, [0], hits, memory);
+            Vector3 force = default;
+            for (int k = 0; k < n; k++) force += hits[k].Depth * hits[k].Normal;
+            float depth = TotalDepth(hits[..n]);
+            Vector3 found = force.LengthSquared() > 0 ? Vector3.Normalize(force) : default;
+            if (i % 50 == 0) truth.Narrow(hub, 50 * step + 1e-7);
+            var (least, _) = truth.At(hub);
+            string at = $"{wheel.Id} rock {pose}, step {i}";
+            double off = Math.Abs(depth - Math.Max(least, 0));
+            worstDepth = Math.Max(worstDepth, off);
+            if (off > jump) failure ??= ($"{at}: depth found off the true least depth (m)", off);
+            if (n > 0)
+            {
+                double over = truth.Along(hub, found) - least;
+                worstWay = Math.Max(worstWay, over);
+                if (over > jump) failure ??= ($"{at}: depth along the direction found over the true least (m)", over);
+            }
+            float change = (force - before).Length();
+            Vector3 last = wayBefore;
+            before = force;
+            wayBefore = found;
+            if (i == 0 || change <= jump) continue;
+            // Two ways out the truth holds equal within the limit: the one found before and the one found now.
+            if (n > 0 && last.LengthSquared() > 0 && Vector3.Dot(last, found) < 1 - 1e-6f && truth.Along(hub, last) - least <= jump)
+            {
+                switches++;
+                continue;
+            }
+            jumps.Add(($"{at} (inner cylinders overlapping by {(depth - Rounding(wheel)) * 1000:F3} mm): force change in one step, not between two equal ways out (m)", change));
+        }
+        return new RockRun(switches, worstDepth, worstWay, failure, jumps);
     }
 
     /// <summary>
@@ -1007,19 +1056,23 @@ internal static class ObstacleTests
 
     /// <summary>
     /// Random shapes near random wheels, found cold, with a memory from a pose 2 cm and 5 degrees away, and with a
-    /// memory of another shape under the same id: the same contacts within 0.1 mm every time.
+    /// memory of another shape under the same id, each held to the truth (<see cref="LeastWayOut"/>, ruling of
+    /// 2026-12-16): the depth within 0.1 mm of the true least depth and the direction a way out no more than 0.1 mm
+    /// deeper; warm and cold may differ in direction and place by more than 0.1 mm only where they found two different
+    /// ways out, which the truth then holds equal within 0.1 mm.
     /// </summary>
     private static void Warm_start_changes_only_the_time()
     {
+        const double Limit = 1e-4;
         var random = new Random(99);
         Span<WheelHit> cold = stackalloc WheelHit[8], warm = stackalloc WheelHit[8];
         var lines = new List<string>();
         var worsts = new List<(string, double)>();
         foreach (ShapeKind kind in Enum.GetValues<ShapeKind>())
         {
-            double worst = 0;
-            string worstAt = "";
-            int compared = 0;
+            double worst = 0, worstPlace = 0;
+            string worstAt = "", placeAt = "";
+            int compared = 0, twoWays = 0;
             for (int pose = 0; pose < 2000; pose++)
             {
                 var wheel = LabWheels.All[random.Next(LabWheels.All.Length)];
@@ -1030,6 +1083,8 @@ internal static class ObstacleTests
                 var stranger = new ObstacleSet();
                 stranger.TryAdd(RandomShape(random, stranger, kind, hub + 0.3f * RandomUnit(random), wheel));
                 int n = WheelContact.Find(wheel, hub, axle, set, [0], cold, null);
+                LeastWayOut? truth = null;
+                double least = 0;
                 for (int memoryKind = 0; memoryKind < 2; memoryKind++)
                 {
                     var memory = new WheelContactMemory();
@@ -1046,25 +1101,52 @@ internal static class ObstacleTests
                         || kind == ShapeKind.Box && MathF.Min(half.X, MathF.Min(half.Y, half.Z)) < wheel.Radius - Rounding(wheel);
                     bool deep = TotalDepth(cold[..n]) >= Rounding(wheel);
                     if (memoryKind == 1 && plate && deep) continue;
-                    // A contact can only come or go where it is shallower than the tolerance.
-                    double off = MathF.Abs(TotalDepth(cold[..n]) - TotalDepth(warm[..m]));
+                    if (n == 0 && m == 0) continue;
+                    if (truth == null)
+                    {
+                        truth = new LeastWayOut(wheel, set, 0, axle);
+                        least = truth.At(hub).Depth;
+                    }
+                    // Each search against the truth: depth, and its direction a way out.
+                    double off = 0;
+                    Vector3 coldWay = Way(cold[..n]), warmWay = Way(warm[..m]);
+                    off = Math.Max(off, Math.Abs(TotalDepth(cold[..n]) - Math.Max(least, 0)));
+                    off = Math.Max(off, Math.Abs(TotalDepth(warm[..m]) - Math.Max(least, 0)));
+                    if (n > 0) off = Math.Max(off, truth.Along(hub, coldWay) - least);
+                    if (m > 0) off = Math.Max(off, truth.Along(hub, warmWay) - least);
+                    // Warm against cold: direction and place differ only between two ways out.
+                    double apart = 0;
                     if (n == m)
                         for (int i = 0; i < n; i++)
-                            off = Math.Max(off, MathF.Max((cold[i].Point - warm[i].Point).Length(), MathF.Abs(cold[i].Depth - warm[i].Depth)));
+                            apart = Math.Max(apart, Math.Max((cold[i].Point - warm[i].Point).Length(), (cold[i].Normal - warm[i].Normal).Length()));
+                    else apart = double.PositiveInfinity;
+                    bool two = n > 0 && m > 0 && Vector3.Dot(coldWay, warmWay) < 1 - 1e-6f;
+                    if (apart > Limit && !two && n == m) off = Math.Max(off, apart);
+                    else if (apart > Limit && two) twoWays++;
+                    if (n == m && apart > worstPlace && !two) { worstPlace = apart; placeAt = what; }
                     compared += n;
                     if (off > worst)
                     {
                         worst = off;
-                        worstAt = what;
+                        worstAt = $"{what}, {wheel.Id}, true least {least * 1000:F2} mm, cold {TotalDepth(cold[..n]) * 1000:F2} mm, warm {TotalDepth(warm[..m]) * 1000:F2} mm"
+                            + (n > 0 ? $", along cold's way {truth.Along(hub, coldWay) * 1000:F2} mm" : "") + (m > 0 ? $", along warm's {truth.Along(hub, warmWay) * 1000:F2} mm" : "");
                     }
                 }
             }
-            lines.Add($"{kind}: {compared} contacts, worst {worst * 1000:F4} mm ({worstAt})");
+            lines.Add($"{kind}: {compared} contacts, worst off the truth {worst * 1000:F4} mm ({worstAt}); warm and cold apart on one way out at most {worstPlace * 1000:F4} mm ({placeAt}); {twoWays} on two equal ways out");
             worsts.Add(($"{kind}, {worstAt}", worst));
         }
-        Report("contacts found with a memory against cold:");
+        Report("contacts found cold and with a memory, against the brute-force least way out:");
         foreach (var l in lines) Report("  " + l);
-        foreach (var (what, worst) in worsts) Check.Below($"{what}: contacts found warm differ from cold (m)", worst, 1e-4);
+        foreach (var (what, worst) in worsts.OrderByDescending(w => w.Item2)) Check.Below($"{what}: contacts found off the true least way out (m)", worst, Limit);
+    }
+
+    /// <summary>The direction of a search's contacts: depth times normal summed, as the force takes it.</summary>
+    private static Vector3 Way(ReadOnlySpan<WheelHit> hits)
+    {
+        Vector3 sum = default;
+        foreach (var h in hits) sum += h.Depth * h.Normal;
+        return sum.LengthSquared() > 0 ? Vector3.Normalize(sum) : default;
     }
 
     private static ConvexShape RandomShape(Random random, ObstacleSet set, ShapeKind kind, Vector3 hub, WheelSpec wheel)

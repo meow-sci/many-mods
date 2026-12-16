@@ -183,7 +183,9 @@ go to the craft as usual, on the pad, in flight and in orbit, and the clock is n
 scenario). Once the rover stands on the ground by itself (separated) it takes the keys. In the air after a jump the set speed stays.
 
 A crewed rover needs an able kitten in a seat with control, a robotic one its powered core (the rover core counts as a probe core) and signal: the game's
-`IsControllable` decides, as for flying. A craft without a rover core does not take the keys at all.
+`IsControllable` decides, as for flying. A craft without a rover core does not take the keys at all. Out of comms range an uncrewed
+rover gets only attitude control from the game (`Vehicle.Authority` `AttitudeOnly`, signal lost): our keys then do nothing, and the HUD
+and the rover window say so (`HudText.Why`); the game's comms rule is never worked around.
 
 Seated kittens weigh on the rover: the game leaves crew out of a vehicle's mass, so the rig adds 50 kg per seated kitten (an EVA
 kitten's own mass, `Content/Core/PartGameData.xml`, KittenBackPackSubPart `CustomMass`) at its seat (`IVASeat.PositionAsmb`,
@@ -213,10 +215,16 @@ swing to the upright's ball joints; `SpringUpper`, `Coil` and `SpringLower` aim 
 `tieOuter`. Everything else on a wheel or motor is carried by the upright. A part's matrix cannot stretch along a tilted axis,
 so coil and tie rod are aimed, not stretched.
 
+The game's colliders go with the sub-parts they sit on: every posed part's `ColliderModule`s (`FullPart.SubtreeModules`)
+get `NeedsColliderUpdate`, as a keyframe animation does, and the game rebuilds the body's compound before its next step
+(`ConstraintSim.UpdateShape`). Left at the build pose (before 2026-12-16), a wheel's hub collider was a rigid stilt wherever
+the suspension lifted the wheel by more than 0.65 of its radius: a Surveyor driving along a boulder stood on two hubs (one
+on the ground, one on the rock, 450 and 360 N measured by its contact constraints) with its wheels in the air, and hung there.
+
 Dust and tracks: dust puffs from slip and speed through the game's particle emitters, at most 8 at a time; tracks from the
 rut field as projected decals. Both can be switched off, and both are last in the plan.
 
-# HUD (while a rover is controlled and switched on)
+# HUD (while a rover is controlled on or near the ground)
 
 Its size is fixed: each text has a column as wide as its longest value, each lamp its own place, so nothing shifts when values change.
 
@@ -236,6 +244,9 @@ interface. It reads the snapshot and the set speed only, and costs nothing when 
 * **Lamps**: brake or hold, wheels slipping, wheels off the ground, power and charge, clock slowed by this rover. Slip lights above
   0.3 and goes out below 0.2, and only while the rover or a wheel moves at 0.1 m/s or more (at rest the slip ratio means
   nothing). The clock lamp lights only while the rovers' hold is below the speed the player chose.
+* **Why it does not drive**: a line of its own under the lamps, empty while the rover drives, else the first of: no power (battery
+  flat), no signal (out of comms range, attitude only), no crew able to drive (no able kitten, no powered core), switched off (T),
+  wheels off the ground. The rover window's "Drives" row says the same. `rover.state` gives it as `blocked` and the HUD's last as `hudReason`.
 * **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
   around the window). Dragged anywhere but the bar; clamped fully visible; "Pre-game: reset rover HUD position" in the Mods menu.
 
@@ -303,3 +314,13 @@ joints), all by the game's `Part.InstanceId` (`HandOver.Map`, `RoverLayout.Ids`)
 steering keys and the switched-off state belong to the rover's control and are kept: a switched-off rover that loses a part stays
 off (`functions`). The rig is also rebuilt in place when the mass changes by more than 0.5 % near ground (crew, cargo, fuel). A piece that breaks off as a vehicle of its
 own starts fresh.
+
+# The ground you see is not the ground you touch (game, build 6067)
+
+With Terrain Tessellation on, `PlanetTessEvaluation.tese` moves the drawn ground by `(displacement texture - 0.5) *
+displacementScale` along its normal. `CelestialTerrain.GetTerrainHeight`, which the game's collision ground and our wheels
+both use, has no such term. Luna's scale is 0.284 for ground and 1.0 for slope materials, so by that formula the two differ
+by up to 0.14 m on level ground and 0.5 m on slopes. Seen in the game with stock plates only (2026-12-16, latitude 0.055 to
+0.058, longitude 26.126): drawn ground covers parts of a plate at rest and most of it on a steep slope; with tessellation off
+the plates lie on it. Wheels that look buried or floating on slopes are this. It is separate from the sinkage that is too
+deep on slopes ([physics](physics.md)), which the headless checks measure without the game's terrain.

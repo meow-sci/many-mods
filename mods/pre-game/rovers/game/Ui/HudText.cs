@@ -32,12 +32,52 @@ internal static class HudText
 
     public static string Power(float charge) => float.IsFinite(charge) ? $"PWR {Math.Clamp(charge, 0, 1) * 100:0}%" : "PWR";
 
+    /// <summary>Why the controlled rover does not drive, in the order the player has to fix it.</summary>
+    public enum Blocked { None, NoPower, NoSignal, NoDriver, SwitchedOff, WheelsUp }
+
+    /// <summary>
+    /// The first reason the rover does not drive: its battery is flat; the game leaves an uncrewed rover out of comms range
+    /// only attitude control (<paramref name="signalLost"/>); nobody able drives it (no able kitten in a seat, no powered core:
+    /// the game's control is none); it is switched off; it does not stand on its wheels.
+    /// </summary>
+    public static Blocked Why(bool powerOut, bool signalLost, bool controllable, bool switchedOn, bool onWheels) =>
+        powerOut ? Blocked.NoPower
+        : signalLost ? Blocked.NoSignal
+        : !controllable ? Blocked.NoDriver
+        : !switchedOn ? Blocked.SwitchedOff
+        : !onWheels ? Blocked.WheelsUp
+        : Blocked.None;
+
+    /// <summary>The HUD's text for a reason, upper case like the lamps; empty when the rover drives.</summary>
+    public static string Reason(Blocked why) => why switch
+    {
+        Blocked.NoPower => "NO POWER: BATTERY FLAT",
+        Blocked.NoSignal => "NO SIGNAL: OUT OF COMMS RANGE",
+        Blocked.NoDriver => "NO CREW ABLE TO DRIVE",
+        Blocked.SwitchedOff => "SWITCHED OFF: T TO START",
+        Blocked.WheelsUp => "WHEELS OFF THE GROUND",
+        _ => "",
+    };
+
+    /// <summary>The rover window's sentence for a reason.</summary>
+    public static string ReasonLine(Blocked why) => why switch
+    {
+        Blocked.NoPower => "No: the battery is flat",
+        Blocked.NoSignal => "No: signal lost, out of comms range (attitude only)",
+        Blocked.NoDriver => "No: no crew able to drive and no powered core",
+        Blocked.SwitchedOff => "No: switched off (T)",
+        Blocked.WheelsUp => "No: its wheels are off the ground",
+        _ => "Yes",
+    };
+
+    public static readonly Blocked[] AllBlocked = Enum.GetValues<Blocked>();
+
     public static string Clock(double pace) => double.IsFinite(pace) ? $"CLOCK {Math.Min(pace, 8888):0}x" : "CLOCK";
 
     private static float Clamp(float value, float limit) => float.IsFinite(value) ? Math.Clamp(value, -limit, limit) : 0;
 
     /// <summary>The fixed layout for a font: label column, value column, and one slot per lamp, all in pixels.</summary>
-    public readonly record struct Layout(float LabelWidth, float ValueWidth, float[] LampWidths, float Gap)
+    public readonly record struct Layout(float LabelWidth, float ValueWidth, float[] LampWidths, float Gap, float ReasonWidth)
     {
         public float TextWidth => LabelWidth + Gap + ValueWidth;
         public float LampsWidth => LampWidths.Sum() + Gap * (LampWidths.Length - 1);
@@ -48,6 +88,7 @@ internal static class HudText
         float label = new[] { SpeedLabel, SetLabel, MotorLabel, TurnLabel }.Max(width);
         float value = WidestValues.Max(width);
         float[] lamps = Lamps.Select(width).ToArray();
-        return new Layout(label, value, lamps, gap);
+        float reason = AllBlocked.Select(Reason).Max(width);
+        return new Layout(label, value, lamps, gap, reason);
     }
 }

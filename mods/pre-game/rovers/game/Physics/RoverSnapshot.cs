@@ -41,6 +41,13 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
     /// <summary>The rig's pose at the end of the step, for the looks: joint coordinates, and per wheel steering and spin angle.</summary>
     public readonly float[] Q = new float[coords], Steer = new float[wheels], SpinAngle = new float[wheels], SpinRate = new float[wheels];
 
+    /// <summary>
+    /// Per rig wheel, for soft wheels' looks (<see cref="SoftWheelLooks"/>): how far its tread gives, m (0 when not touching or
+    /// the looks are off), and the contact normal toward the hub in the vehicle's axes.
+    /// </summary>
+    public readonly float[] Give = new float[wheels];
+    public readonly Vector3[] GiveNormal = new Vector3[wheels];
+
     /// <summary>Every field of another snapshot of the same rig (the main thread's copy, review 5).</summary>
     public void CopyAll(RoverSnapshot o)
     {
@@ -60,6 +67,8 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
         o.Steer.AsSpan(0, Math.Min(o.Steer.Length, Steer.Length)).CopyTo(Steer);
         o.SpinAngle.AsSpan(0, Math.Min(o.SpinAngle.Length, SpinAngle.Length)).CopyTo(SpinAngle);
         o.SpinRate.AsSpan(0, Math.Min(o.SpinRate.Length, SpinRate.Length)).CopyTo(SpinRate);
+        o.Give.AsSpan(0, Math.Min(o.Give.Length, Give.Length)).CopyTo(Give);
+        o.GiveNormal.AsSpan(0, Math.Min(o.GiveNormal.Length, GiveNormal.Length)).CopyTo(GiveNormal);
     }
 
     public void CopyFrom(StepReport report)

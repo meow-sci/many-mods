@@ -49,6 +49,7 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 | `rover.probe` | Runs one rover's ground and obstacle search now (also for a rover standing on rails): patch heights (`heights: true`), `compare` (heights between grid points against the terrain function, grid points and cell centres against the game's contact ground by a ray), obstacles with kind, source, distance, size and clutter id, `sources.padColliders` (must be 1 on a pad), and the game's own nearest clutter with the obstacle each matched (`clutter.matched`). `spacing` sets the grid for every rover; `reach` looks further out for this probe only; `markers: true` draws the sampled heights cyan and the contact ground red |
 | `rover.findBoulder` | The boulders the game loaded around a vehicle, nearest first, and a spot beside the nearest of at least `minSize` (for `vehicle.land`) |
 | `rover.place` | (`speed`: set down already rolling along its heading at that many m/s, for hits faster than the motors drive; `besideBoulder` instead of latitude and longitude: beside the nearest boulder as `rover.findBoulder` picks it; `onWheel`: sideways so the right-hand wheels run over that spot's line) Sets a rover down on its wheels at a latitude and longitude (default: where it is) with a `heading`, its lowest wheel `clearance` (0.05 m) above the highest ground or pad under any wheel, moving with the ground. `vehicle.land` stands every craft on its nose, which for a rover is on its side |
+| `rover.softWheels` | Task 9c, on by default: soft wheels drawn flattened with the game's part dents (`on`, `reset`); reports frames with dents, dents added, the largest give last frame and the hook's main-thread time |
 | `rover.drive` | Drives a rover with one command (`throttle`, `steer`, `brake`, `spin`, `crab`, `power`) for `seconds` of game time, then parks it (brakes); takes it off rails. No keys needed |
 | `rover.course` | Drives a rover through `legs` (each a command held for `seconds` or until `metres` are driven) or a named course (`stand`: brakes 20 s; `roll`: full throttle 50 m then brakes 6 s; `creep`), and waits until done |
 | `rover.trace` | The last course: distance, offset from the start, top speed, largest tilt, steps solved and left to the game (`fallbacks`), step microseconds (mean, max), slowest ground read and most samples in a step, loads and their spread, sinkage range, and a trace point every `sample` seconds |
@@ -89,6 +90,8 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `complex-switch` | The whole complex off and on: no site, no unused carts, then eleven carts in their bays again. |
 | `probe` | Rover wheels read the ground and obstacles: the Scout rover on the Earth pad beside a second craft (the pad counts once), on open ground on Earth, the Moon and Mars at 0.5 m and 0.25 m (no bad samples; heights between grid points within 0.15 m and 0.05 m of the terrain function), beside a Moon boulder (the game's boulder is in the obstacle list, same place and size to 1 cm), then eleven rovers in orbit (the physics hook never steps a rover) |
 | `stand` | The Surveyor stand-in (`pg-on-chassis-m`) set down on its wheels on the Earth pad and on the Moon at latitude 0, longitude 26.15, brakes on for 20 s each: six wheels touching, loads within 25 % of even, sinkage on the Moon within the physics page's range, drift under 2 cm, no step left to the game, step within 120 microseconds |
+| `signal` | D13: an uncrewed Surveyor on the Moon's far side (latitude 0, longitude 130) has attitude control only from the game (`authority` AttitudeOnly, signal Lost); `rover.state` gives `blocked` NoSignal and the HUD's `hudReason` NoSignal, at the same HUD size. Picture `hud-no-signal` (2026-12-16: the HUD's red line reads "NO SIGNAL: OUT OF COMMS RANGE") |
+| `surveyor-mars` | The Surveyor set down on Mars at latitude 18, longitude 77 and four other spots stands (tilt under 30 degrees over 1.5 s, traced every step with wheels on rock and the obstacles near), then drives 50 m from latitude 4, longitude -12. Debug views on. 2026-12-16: all five stand (8.3, 0.7, 3.5, 15.6 on a slope, 0.8 degrees); the drive is stopped by a rock after 19 m (26.9 m in 90 s), open |
 | `roll` | The Surveyor, Tank Crawler and Plank stand-ins each roll 50 m on the Moon and brake; two Surveyors drive side by side 4 m apart; a Surveyor loses a wheel while rolling and drives on with five; no step left to the game |
 | `boulder` | Each stand-in is set down (`rover.place` `onWheel`) with its right-hand wheels in line with, and 2 m East of, a Moon boulder of 0.3 to 0.6 m (`rover.findBoulder` `maxSize`), checked within 3.5 m of it after the move, and drives 7 m West: a wheel stands on the rock (`wheelOnRockSteps`), it tilts as it climbs, and no step is left to the game. Before 2026-12-16 the rock passed between the wheel tracks under the body; pictures: the rock ahead, then a wheel on it, with collision meshes and contacts (debug views), before the measured drive from the same place |
 | `drive` | The Surveyor stand-in on the Moon driven by the game's own key actions (`vehicle.input`): W ramps the set speed and the clock is held at 10x, released it cruises at 50x, A steers, H, N, X and Space, the HUD bar (click, wheel, right click, the same size in every state, its default place), T off and on, at 100x chosen a standing rover leaves the clock alone and W holds it at 10x, power drawn through 6 consumers, 32 sub-parts posed; last, left alone it is parked on rails within 4 s |
@@ -110,10 +113,17 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `ridge` | Task 11: the Dune Runner leaves a Moon ridge found by `rover.findRidge` at 20 m/s or more, flies 0.5 s or more and lands or tumbles by physics with no fault |
 | `planets` | Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth |
 | `perf` | Task 11: frame times over 600 uncapped frames with no rover and with five rovers driving, step and solver time per rover, managed allocations; frame caps and vsync logged |
+| `soft-wheels-perf` | Task 9c: the `perf` scenario plus frame times with `rover.softWheels` off, on and off again (2026-12-16, `--profile perf`: 2.569, 2.568, 2.560 ms mean) |
 | `warp` | Task 11: an orbiting craft at 100 000x with a parked rover on the Moon runs as fast as without it |
 | `parking` | The parking fix: a Hauler goes on rails within 1.5 s of standing still (`rover.trace` `standToRails`) on the Moon, Mars and Earth, flat and on a slope; parked on Earth it leaves 100 000x alone; a push from a second rover and W wake it |
 
 Batch C scenarios are written by `python3 tests/game/make-batch-c.py` (pass limits at its top, written before the runs); `functions`, `crew`, `moon7`, `ridge` and `planets` need `--mod pre-game,wing-walker`.
+
+`moon7` keeps whatever clutter setting it finds. With boulder collisions on, the Surveyor meets a boulder after 26 m;
+with them off it passes. It used to hang there on the game's wheel hub colliders, left at their build pose while the
+drawn wheels moved (2026-12-16, fixed: rovers/integration.md, "Looks"). Since then its right-hand wheels climb the rock
+face and it rolls onto its side against the rock in about half the runs (tilt 62 to 92 degrees, 29 m), so `moon7` still
+fails its 50 m for the Surveyor with boulders on; in the others it drives past (50 m).
 
 Measured with `probe` (2026-12-16, build 6067, profile low; terrain tessellation on, the game's only terrain detail
 setting; heights and contact ground do not depend on graphics settings):
@@ -131,6 +141,10 @@ costs some 7 to 10 us a sample on ground it has not touched yet against about 0.
 over at 12 m. Heights with the map's anchor 900 m away match the contact ground to 1.6 mm, 1.01 samples a point. Each
 wheel's height over our patch matches its height over the game's contact ground by ray to 1 mm (Moon, Mars; 5 mm Earth). With twelve rovers in orbit the physics hook is never called. Boulders are solid only with
 the game's experimental clutter collisions, which pre-game's `ksa-agent.json` turns on for the test instance.
+
+Give `vehicle.land` about 3 s (90 frames) before the first `rover.place`: a place sooner can lose to the game's own landing,
+which stands the craft on its nose; the tall Surveyor then falls on its back (Mars, 2026-12-16). The physics plays no part: the rover
+flies with no wheel load from the first step.
 
 # Test craft
 
@@ -155,7 +169,7 @@ a file, though the editor would not take it as the root), for the close pictures
 # Seats
 
 `pg-seats-chassis-l` and `pg-seats-chassis-dune` are `pg-on-chassis-l` and `pg-on-chassis-dune` with two Wing Walker
-External Seats side by side (Y +-0.29 over Frame L's seat plates, Y +-0.285 on the Dune's floor pan, backs to the hoop).
+External Seats side by side (Y +-0.46 on a stock plate across Frame L and across the Dune Frame's upper side rails).
 The game refuses to load a design that names a part it lacks ("uses parts that are missing ... so it is not loaded"), so
 they are not in the pre-game layer's folder: they would fail in every pre-game-only instance. Load both mods in an
 instance of their own and copy the designs in by hand:
@@ -182,6 +196,7 @@ armrests stand a few centimetres past the rails, as on the Lunar Roving Vehicle.
 | `parts-close` | Written by `tests/game/make-close-shots.py`. Every part alone (`pg-show-*`) from 1.6 to 5 m by day, from ahead, side and behind; bodies also from above; cores also on the night side; both hands of each rocker-bogie also from 1.6 m on either side. Then six test craft from 1.8 to 4 m, five views each (119 pictures, about a minute). Use `--profile high` on `launch`. A part alone shows its bare metal far darker than the same part on a craft (seen 2026-12-16, with and without vessel cubemap reflections): judge metal on the `on-*` pictures, shapes and paint on the single ones |
 | `parts-ground` | Written by `tests/game/make-close-shots.py --luna-noon <longitude>`. The four rover test craft standing on the Moon, sun 55 degrees up in the east, from four sides and from low down (20 pictures). The game starts every launch at the same moment, when Luna's noon (`call game.bodies`, Luna's `subsolar`) is at longitude 61.15. Nothing lights a shadow on airless ground, so these show how paint and metal read in sun alone |
 | `wheels-ground` | The Surveyor and Dune stand-ins set down with `rover.place` on the Moon at latitude 0, longitude 26.15 (low sun at the game's start moment), braked 20 s, from low and close (8 pictures): every wheel on the visible ground, at most 3 cm off beyond the sinkage `rover.state` reports |
+| `soft-wheels` | Task 9c: the Moon Buggy with `rover.softWheels` on, standing and rolling on the Earth pad (one picture off for comparison), standing on the Moon and on a Moon boulder, from 4 to 6 m with a narrow field of view |
 | `seats` | The seat craft of "Seats", kittens in both seats, from 5 m (10 pictures) |
 | `rovers` | Rovers moving on screen: the Hauler stand-in with A held (corner wheels turned left) from the front and close, the drive HUD over it at its default place, the Surveyor stand-in 4 s and 7 s into driving over a Moon boulder (`rover.place` `besideBoulder`, `onWheel`) |
 

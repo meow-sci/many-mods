@@ -6,6 +6,7 @@ internal static class HudTests
     public static readonly (string, Action)[] All =
     [
         ("HUD columns hold every value from empty to extreme, at two font sizes", Columns_hold_every_value),
+        ("HUD says why the rover does not drive: the first of no power, no signal, no crew, switched off, wheels up", Reason_is_chosen_in_order),
         ("HUD place: dragged off screen it is clamped fully visible, saved and loaded, kept on screen at another resolution", Place_clamps_saves_and_loads),
     ];
 
@@ -34,8 +35,34 @@ internal static class HudTests
             ];
             for (int slot = 0; slot < lamps.Length; slot++)
                 foreach (string t in lamps[slot]) Check.True(Width(t) <= layout.LampWidths[slot], $"lamp '{t}' fits slot {slot}");
+            foreach (HudText.Blocked why in HudText.AllBlocked)
+                Check.True(Width(HudText.Reason(why)) <= layout.ReasonWidth && layout.ReasonWidth <= layout.LampsWidth + layout.TextWidth,
+                    $"reason '{HudText.Reason(why)}' fits its line");
             HudText.Layout again = HudText.Measure(Width, charWidth);
             Check.True(again.TextWidth == layout.TextWidth && again.LampsWidth == layout.LampsWidth, "the layout depends on the font only");
+        }
+    }
+
+    private static void Reason_is_chosen_in_order()
+    {
+        // (power out, signal lost, controllable, switched on, on wheels) -> reason
+        (bool, bool, bool, bool, bool, HudText.Blocked)[] cases =
+        [
+            (false, false, true, true, true, HudText.Blocked.None),
+            (false, true, false, true, true, HudText.Blocked.NoSignal),     // uncrewed, out of comms range: attitude only
+            (false, true, false, false, false, HudText.Blocked.NoSignal),   // no signal comes before off and wheels up
+            (true, true, false, true, true, HudText.Blocked.NoPower),       // a flat battery also loses the core and its signal
+            (false, false, false, true, true, HudText.Blocked.NoDriver),    // no able kitten, no powered core
+            (false, false, false, false, true, HudText.Blocked.NoDriver),
+            (false, false, true, false, true, HudText.Blocked.SwitchedOff),
+            (false, false, true, false, false, HudText.Blocked.SwitchedOff),
+            (false, false, true, true, false, HudText.Blocked.WheelsUp),
+        ];
+        foreach (var (power, signal, control, on, wheels, want) in cases)
+        {
+            HudText.Blocked got = HudText.Why(power, signal, control, on, wheels);
+            Check.True(got == want, $"power out {power}, signal lost {signal}, controllable {control}, on {on}, on wheels {wheels}: {got}, expected {want}");
+            Check.True((got == HudText.Blocked.None) == (HudText.Reason(got).Length == 0), $"{got}: text only when blocked");
         }
     }
 

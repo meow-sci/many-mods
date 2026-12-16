@@ -38,6 +38,14 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
     /// <summary>The controlled rover and what it takes, for the keys and the HUD; null when no rover is controlled.</summary>
     public static Controlled? Current { get; private set; }
 
+    /// <summary>
+    /// The controlled rover the HUD and the rover window show, near the ground, with why it does not drive
+    /// (<see cref="HudText.Why"/>); null when no rover is controlled.
+    /// </summary>
+    public static Shown? Showing { get; private set; }
+
+    public sealed record Shown(RoverInstance Rover, HudText.Blocked Why);
+
     /// <summary>Faults caught in the key hooks and the frame, for rover.state.</summary>
     public static int Faults { get; private set; }
     public static string? LastFault { get; private set; }
@@ -77,6 +85,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         _holdReason = null;
         PaceReason = null;
         Current = null;
+        Showing = null;
         Pace = double.PositiveInfinity;
         if (_current == this) _current = null;
         KeyHooks.Clear();
@@ -110,6 +119,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         var (toggle, zero, steps) = KeyHooks.TakeOneShots();
         DriveKey held = KeyHooks.Held;
         Controlled? current = null;
+        Shown? showing = null;
         double pace = double.PositiveInfinity;
         RoverInstance? slowest = null;
 
@@ -160,6 +170,14 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             bool keysHere = DriveRules.TakesKeys(mine, rover.Layout.Core >= 0, rover.CanSolve,
                 !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable, on, rover.OnWheels);
             if (mine && canDrive && rover.OnWheels) current = new Controlled(rover, on, inAir);
+            // The game leaves an uncrewed rover out of comms range attitude control only: our keys then do nothing, and
+            // the HUD says so. The game's comms rule stands.
+            if (mine && rover.Layout.Core >= 0 && rover.CanSolve && !rover.Vehicle.IsDisposed && (rover.OnWheels || rover.NearGround))
+            {
+                ControlAuthority authority = rover.Vehicle.Authority;
+                bool signalLost = authority is ControlAuthority.AttitudeOnly or ControlAuthority.UploadedBurnsOnly;
+                showing = new Shown(rover, HudText.Why(power.Out, signalLost, rover.Vehicle.IsControllable, rover.PowerOn, rover.OnWheels));
+            }
             if (keysHere)
             {
                 if (zero) rover.Keys.Zero();
@@ -202,6 +220,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         }
         RoverHud.Clicked = null;
         Current = current;
+        Showing = showing;
         BoulderNotice(current);
 
         // Rovers gone from the registry give their consumers back.

@@ -502,6 +502,7 @@ internal sealed partial class RoverInstance
         StepReport report = rigged.Report;
         solver.Step(input, Patch, Obstacles, command, report);
         snapshot.CopyFrom(report);
+        SoftWheelLooks.Fill(snapshot, rigged.Rig, _pose.Orientation);
         if (report.Failed)
         {
             SolverFailures++;

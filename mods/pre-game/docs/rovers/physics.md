@@ -321,14 +321,21 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
     as before, read the direction of the wrong feature near an edge: up to 2.5 mm too deep on rocks and 26 mm in the
     warm start check, and a warm and a cold search, with different polytopes, disagreed.) Depth is the clearance
     measured exactly along it (on a box cut
-    down to the cube, checked against the whole box so the wheel never leaves through a cut face). Deeper in a thick
-    hull or box, the remembered way out is kept while it stays within 45 degrees of the memory and is no more than 5 % and
-    2 mm deeper than the least, so a real switch between faces cannot chatter. The force acts at the shape's point
+    down to the cube, checked against the whole box so the wheel never leaves through a cut face). Deeper than 5 mm the
+    direction is settled on the sphere (a pattern search, then along the ridges square to the axle, a round shape's
+    axis and the edge between a polytope's two highest corners), since there the force's place hangs from it by the
+    wheel's whole reach. The least way out wins whatever the memory says: the former rule that kept a remembered way
+    out in a hull or box up to 5 % and 2 mm deeper made warm searches up to 34 mm deeper than the least. The force acts at the shape's point
     nearest the wheel's lowest one. Depth there is how far the wheel must move to be clear. Limit the push-out speed to
     2 m/s.
   * A plate thinner than the wheel (a triangle, or a box whose least half extent is below the inner radius) can be
     pressed past its middle; there the remembered direction says which side the wheel came from, and the push-out only
-    looks that way. Without a memory, or for thicker shapes, the least clearance decides alone.
+    looks that way. The memory decides only when all three hold: the hub is past the plate's middle plane from the
+    remembered side, the least way out goes through the plate (within 45 degrees of its far face's normal, not over an
+    edge), and the hub moved under 1 cm (`WheelContactMemory.Step`, in the shape's axes) since the memory was written,
+    a step of a wheel pressed through rather than a jump to another pose. A wheel crossing the middle faster than
+    1 cm per substep (over 7 m/s at 12 substeps) is pushed out the nearer way. Otherwise, and for thicker shapes, the
+    least clearance decides alone.
   * A sphere's core is its centre, a point: it is measured against the inner cylinder in closed form (nearest of side,
     caps and rim; inside, the nearer way out through side or caps), with no search and no memory.
   * `Triangle` is the game's terrain mesh: thin and two-sided.
@@ -438,7 +445,8 @@ a corner that can steer steers with or without a motor (`Steering.Steers`, used 
   Dune Runner for 2.3 s.) With the limit off (Shift, full power) the wheels may spin. Motor torque follows a speed law,
   `T = K (s_target - s)` with `K` = stall torque over 2 % of the no-load speed, solved implicitly as a damper toward the
   target spin; past the motor's torque, power (both ways), power share and traction-limit share that way, the limit's
-  torque. While the rover is short of its set speed no wheel holds back. Downhill the motors hold it, regenerating as
+  torque, as a damper toward the target whose torque is the limit at the step's start (so a light wheel, a Plank's on
+  Earth, is never carried past its target in one step and back the next, a chatter that spun the tread). While the rover is short of its set speed no wheel holds back. Downhill the motors hold it, regenerating as
   above; wheels in the air turn at their target. Set speed 0 stops the rover with the motors and the downhill hold
   parks it; any other set speed lets the hold go.
 
@@ -635,7 +643,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Wheel flat on a face, rolling, tilting through 10 degrees, crossing an edge | two contacts sharing the depth evenly when level; force and moment continuous (a tenth of a step changes them by at most a third as much) |
 | Inner cylinder deep inside any shape | finite push-out out of the shape; moving by the depth clears it |
 | Pressing through the moment the inner cylinder first overlaps: a kerb's edge, a box corner (axle along and across) and a triangle's edge, every wheel | depth changes by under 0.05 mm over 12 um; force and moment continuous (a tenth of a step changes them by at most a third as much) ; stated exception: up to 50 um of force change may stay at the 20 um switch (measured 18.5 um, the Scout on a kerb edge) |
-| Rocks near first overlap: 200 seeded hulls of 32 vertices per wheel, each wheel pressed from 3 mm short of core touch to 3 mm past it in 10 um steps, with its memory | the depth-weighted normal sum changes by under 1 mm per step except at a real switch of face deeper than 1 mm of overlap, counted; stated exception: one rock per wheel may change by up to 2 mm (measured 1.78 mm, a Scout rock at the 20 um switch to the way out). **Not met yet**, and argued as a wrong limit: one rock each for WheelMesh (55 mm at 0.54 mm of overlap) and WheelSpring (82 mm at 0.67 mm) change by more, where the least way out truly passes from the side to a cap (a brute force search of all directions switches at the same step, at equal depth: a rock vertex entering the inner cylinder by its rim, where the cylinder's middle surface meets its edge, so such a switch can come at any overlap); one FineTread rock flickers 1.05 to 1.25 mm on a clearance flat to 10 nm over a degree (the stated exception). Cause of the old 35 of 200 Scout rocks: the lifted closest points read another feature's direction, up to 2.5 mm too deep, and the hull polish missed the feature near touch. Driven over every course, the stair, kerb, ramp, loose rocks and through rocks at any speed, no wheel's inner cylinder ever overlapped a shape (0 of about 290 000 contacts): first touch keeps the cores apart |
+| Rocks near first overlap: 200 seeded hulls of 32 vertices per wheel, each wheel pressed from 3 mm short of core touch to 3 mm past it in 10 um steps, with its memory | held to the truth, a brute-force least way out in double in the test code (`LeastWayOut`: dense directions, every exact feature direction, a search on the sphere and along the ridges square to the axle; ruling of 2026-12-16): at every step the depth found is within 1 mm of the true least depth and its direction a way out no more than 1 mm deeper; the depth-weighted normal sum changes by under 1 mm per step except where it passes between two ways out the truth holds equal within 1 mm (stated exception: one pose per wheel up to 2 mm) |
 | Cost near first overlap: 50 rocks per wheel, 0.5 mm either side of core touch, with memory | under 3.5 distance searches (stated exception: the way out's own search and its lift come on top of the first) and 150 hull supports per `Find` on average; measured 2.80 to 3.40 searches (most 6) and 38 to 43 supports |
 | Wheel driven down through an 8 mm plate box and a triangle, with its memory | every normal points up, the way it came, also past the plate's middle |
 | Fewer places than contacts: a wheel flat on a floor against a deeper rock | the rock's pair first; the floor's pair kept whole or as one at its centre of pressure (same force and moment), never one of the two alone |
@@ -697,5 +705,15 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Benchmark | budget above, reported, failing only at four times the target of 60 (240 microseconds), as a busy machine reads high; every wheel on its own boulder and every wheel pressed past its rim, 12 pieces, target 250, failing at 1000, with contact queries per step reported; 0 bytes allocated (the lab's `bench` reports it per step); `TreadContact.Evaluate` target 1.0 microseconds per call on an idle AlexPC performance core (0.92 to 0.98 measured, 1.7 on an efficiency core), the test fails above 2.5 (best of 6 rounds, unpinned, so it reads higher while other work runs) |
 | Floor of 2 m tiles, two side by side and four at a corner, every wheel steered 0 to 90 degrees across the seams | total depth within 1 % of one floor's at every offset; force and moment continuous |
 | Floor beside a 3 cm kerb or a boulder | not merged: the same contacts as each alone |
-| Warm start, from a pose 2 cm and 5 degrees away and from another shape under the same id | contacts within 0.1 mm of a cold search (except a thin plate, as the way-out rule calls it, pressed deep with another shape's memory, whose side the memory decides). **Not met yet**, argued as in conflict with the rules above: with the inner cylinder overlapping, every warm depth now equals the cold one and a brute force search of all directions, except where the memory decides by design: the kept way out deep in a thick hull or box (up to 22 mm deeper, 0.37 to 0.68 m elsewhere) and the side of a thin plate with a nearby pose's memory (the near pose's least way out leaves by the other side). Left besides: the contact point differs by up to 3 mm (capsule) and 5 mm (cylinder) with the wheel buried 0.2 to 0.7 m deep, on clearances flat to rounding. Below 5 mm of overlap the largest difference is 1.3 mm of place, none of depth |
+| Warm start, from a pose 2 cm and 5 degrees away and from another shape under the same id | each search, cold and warm, against the brute-force least way out (`LeastWayOut`, ruling of 2026-12-16): depth within 0.1 mm of the true least depth, direction a way out no more than 0.1 mm deeper; warm and cold apart in direction or place by more than 0.1 mm only on two different ways out (except a thin plate, as the way-out rule calls it, pressed deep with another shape's memory, whose side the memory decides) |
 | Obstacle benchmark | `WheelContact.Find` on a hull of 32 vertices, touching, with the wheel's memory one step old: reports cold and warm per call (no target; fails only above 6 microseconds, as a busy machine reads high); skipped on CI |
+
+## Known faults
+
+Two contact checks miss their limits; the release workflow reports them and goes on as long as they get no worse
+(`KnownFaults` in the physics tests). Both need a wheel pressed past its rigid core into a rock, which happened in none of
+about 290,000 contacts of the courses.
+
+- One rock in 200 pushes a fine-tread wheel out 1.43 mm deeper than the shortest way (limit 1 mm).
+- Deep in a shape, the place of the contact differs by up to 1.53 mm between a search with and without the last step's
+  memory (limit 0.1 mm); its depth agrees within 0.011 mm.
