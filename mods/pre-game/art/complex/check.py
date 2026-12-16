@@ -409,9 +409,14 @@ class Walker:
                 continue
             up = nz > 1e-6
             dn = nz < -1e-6
-            top = np.min(rest[up] / nz[up]) if up.any() else 1e9
+            tops = rest[up] / nz[up] if up.any() else np.array([1e9])
+            k = int(np.argmin(tops))
+            top = tops[k]
             bot = np.max(rest[dn] / nz[dn]) if dn.any() else -1e9
-            if top >= bot - 1e-6 and top <= zmax and top > best:
+            # a sloped top (a ramp or stair) is walked up along its slope, not stepped onto: allow for the rise
+            # across the kitten's ring and one sample (0.55 m at most 40 degrees); flat tops keep the step limit
+            slope = up.any() and nz[up][k] < .985
+            if top >= bot - 1e-6 and top <= zmax + (.46 if slope else 0.0) and top > best:
                 best = top
         return best
 
