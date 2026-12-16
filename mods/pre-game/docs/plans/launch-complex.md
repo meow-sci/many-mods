@@ -210,6 +210,7 @@ B9 `proving` (terrain script, track, obstacles, workshop). B10 `engines` (test s
 - Science Center: rocks pyramid-like, red sand looks like terrazzo, vacuum chamber faceted, Builds atlas to be baked again with `scuff` and `low`, no walk route through the airlock and labs in `check.py`.
 - Engine site: small piping and cables, soft berms instead of hard hulls, blast doors, darker than needed at night, no walk route to the deck of stand 1 or into the bunker.
 - Pad and bubbles: tower lacks clutter, caps of cut cells, slots in the forks.
+- Night: the Astronaut Hall mast lamps and one VAB work lamp burn out to white from outside, the VAB floods glare from above, the entrance steps lie in the dark between two lamps, the pad is dim from across the field.
 - Everywhere: interiors and dusk too dark in the game; wear as in [art](../complex/art.md).
 - [ ] The final list of the art page, room by room, from in-game pictures: day, dusk, night. Fix what fails in modules and surfaces, twice round.
 

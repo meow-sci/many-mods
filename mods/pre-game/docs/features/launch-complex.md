@@ -83,10 +83,10 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 
 | No. | Feature | By | State | Where, proof |
 |---|---|---|---|---|
-| N1 | Light poles softly light the roads, paths, steps, entrances and buildings, placed as in the real world | asked | in work | integration, lights |
-| N2 | Lights on the launch tower light the pad | asked | in work | same |
-| N3 | No lamp costs CPU or GPU time by day when it is not needed: outdoor lamps off, indoor lamps only where the camera is | asked | in work | `complex-site` at noon |
-| N4 | Rooms are lit and screens glow at night | ours | built, too dark | same |
+| N1 | Light poles softly light the roads, paths, steps, entrances and buildings, placed as in the real world | asked | works | shot list `complex-night` |
+| N2 | Lights on the launch tower light the pad | asked | works | same |
+| N3 | No lamp costs CPU or GPU time by day when it is not needed: outdoor lamps off, indoor lamps only where the camera is | asked | works: 0 lamps outdoors at noon, no measurable cost | `complex-night`; `complex-site` at noon not run yet |
+| N4 | Rooms are lit and screens glow at night | ours | built; some rooms harsh, some dark | `complex-night` |
 
 # Rules for all of it
 
