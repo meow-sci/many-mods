@@ -71,7 +71,9 @@ painted lines) and edges that are modelled (joints, kerbs, trims, skirtings).
 
 * One material and one primitive per mesh. Every PartModel key is one instanced draw: the same thing twice is a prop, never a copy.
 * Buckets: opaque; `Terrain` (samples the ground colour: lawn and banks, so they blend in); blended (has an `<Alpha>` map; back faces culled, so a pane has two faces 4 cm apart).
-* Emission needs our shader change; without it the piece must still look right.
+* Emission needs our shader change; without it the piece must still look right. The emissive map's alpha says when it glows: 1 (or an
+  RGB map) always, 0 only after dusk. Glass is glass to the shader only with a `<ThinFilm>` naming its alpha map again
+  (`integration.md`, "Glass and glow"); other alpha materials (foliage) are drawn as the game draws them.
 * Colliders: boxes, cylinders, closed convex hulls. Floors in large flush pieces, at least 0.3 m thick. Stairs as one ramp per flight under 35 degrees.
   Dome walls in tilted boxes 0.4 m thick. Furniture over 0.4 m tall gets one box; smaller things none.
 * Nothing thinner than 3 cm in the steel seen from afar, or it flickers.

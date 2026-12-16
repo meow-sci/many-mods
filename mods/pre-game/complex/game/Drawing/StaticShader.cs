@@ -1,0 +1,180 @@
+using System;
+using System.IO;
+using System.Text;
+using Brutal.ShaderCApi;
+using Brutal.VulkanApi;
+using HarmonyLib;
+using KSA;
+using RenderCore;
+using RenderCore.Shaders;
+
+namespace MeowSci.PreGame.Complex.Drawing;
+
+/// <summary>
+/// Glow and glass for static objects (docs/complex/integration.md, "Drawing", "Glass and glow"). The game's
+/// <c>StaticObject.frag</c> receives an emissive map but draws none, and its alpha is the alpha map alone, so glass is a
+/// flat grey veil. At install the shader's text is read and changed at two anchors, where lighting starts and the line
+/// that writes the colour:
+/// <list type="bullet">
+/// <item>emission, as the part shaders add it (<c>gammaToLinear(rgb * EMISSIVE_MULTIPLIER)</c>), scaled by a night
+/// factor from the sun's height over the fragment's horizon; the emissive map's alpha says when: 1 (or no alpha) always
+/// (screens, signs), 0 only after dusk (lamps);</item>
+/// <item>glass: a material with an alpha map (so in the Blended bucket) that also names a <c>ThinFilm</c> map (which
+/// static objects otherwise ignore; the glass names its alpha map again). Where the map is not a hole, alpha becomes a
+/// Schlick Fresnel curve over the map (more opaque at grazing angles); the pane's albedo is scaled by the map before
+/// lighting and the colour divided by the new alpha at the end, so that after the blend the pane's own scattered light
+/// is in proportion to its opacity, reflections and highlights keep full strength, and what lies behind shows
+/// through. Other alpha materials (the stock pads' gravel edges, foliage) are untouched:
+/// dividing their diffuse light by alpha would harden their soft edges.</item>
+/// </list>
+/// Materials with neither (every stock pad) take exactly the old path. A prefix on
+/// <c>ShaderReference.CompileVariantWithCustomOptions</c> compiles the changed text for the static object fragment
+/// shader, under the original file's name so its includes resolve beside it; <c>StaticObjectRenderer.Rebuild</c> makes
+/// the game build its pipelines again, at the start of the next frame's render data, with the device idle. The anchor
+/// missing or the compile failing: the stock shader stays, one line in the log, the switch off.
+/// </summary>
+internal static class StaticShader
+{
+    private const string FragId = "StaticObjectFrag";
+    private const string Anchor = "    outColor = vec4(lightColor, alpha);";
+
+    // Inserted in place of the anchor. Names start with pg so they cannot meet the game's.
+    private const string Replacement = """
+    // pre-game launch complex: glow and glass (mods/pre-game/complex/game/Drawing/StaticShader.cs)
+#ifndef SAMPLE_TERRAIN
+    if (drawData.emissiveTextureIndex >= 0)
+    {
+        vec4 pgEmissive = texture(sampler2D(globalTextures[drawData.emissiveTextureIndex], textureSampler), inUv);
+        float pgSunHeight = dot(normalize(inWorldPosition - planetPos()), L);
+        float pgNight = 1.0 - smoothstep(-0.06, 0.10, pgSunHeight);
+        lightColor += gammaToLinear(pgEmissive.rgb * EMISSIVE_MULTIPLIER) * mix(pgNight, 1.0, pgEmissive.a);
+    }
+    if (pgGlassAlpha > 0.004)
+    {
+        float pgFresnel = 0.04 + 0.96 * pow(1.0 - dotNV, 5.0);
+        float pgAlpha = clamp(alpha + (1.0 - alpha) * pgFresnel, 0.004, 1.0);
+        lightColor /= pgAlpha;
+        alpha = pgAlpha;
+    }
+#endif
+    outColor = vec4(lightColor, alpha);
+""";
+
+    // Inserted before the second anchor, where the surface is known and lighting starts: glass scatters light in
+    // proportion to its opacity, so its albedo is scaled by the alpha map before any light is summed. F0 (0.04 for
+    // a dielectric) is computed after and is unchanged, so reflections stay whole.
+    private const string LightAnchor = "    vec3 V = normalize(-inWorldPosition);";
+    private const string Glass = """
+    // pre-game launch complex: glass (mods/pre-game/complex/game/Drawing/StaticShader.cs)
+    float pgGlassAlpha = -1.0;
+#ifndef SAMPLE_TERRAIN
+    if (drawData.alphaTextureIndex >= 0 && drawData.tfiTextureIndex >= 0)
+    {
+        pgGlassAlpha = texture(sampler2D(globalTextures[drawData.alphaTextureIndex], textureSampler), inUv).r;
+        sampledColor *= pgGlassAlpha;
+    }
+#endif
+
+""";
+
+    private static byte[]? _text;
+    private static byte[]? _name;
+    private static bool _installed;
+    private static bool _applied;
+
+    /// <summary>Why the shader change is off, or null.</summary>
+    internal static string? Problem { get; private set; }
+
+    /// <summary>Whether the pipelines the game uses now were built with our text.</summary>
+    internal static bool Active => _applied;
+
+    internal static int Rebuilds { get; private set; }
+
+    internal static bool Installed => _installed;
+
+    internal static void Install(Harmony harmony)
+    {
+        try
+        {
+            var reference = ModLibrary.Get<ShaderReference>(FragId) ?? throw new InvalidOperationException($"no shader {FragId}");
+            string path = reference.ModPath;
+            string text = File.ReadAllText(path);
+            int at = text.IndexOf(Anchor, StringComparison.Ordinal);
+            if (at < 0 || text.IndexOf(Anchor, at + 1, StringComparison.Ordinal) >= 0)
+                throw new InvalidOperationException("the line that writes the colour is not there once; the game's shader changed");
+            foreach (string needed in new[] { "emissiveTextureIndex", "alphaTextureIndex", "tfiTextureIndex", "Common/Lighting.glsl", "vec3 planetPos()", "float dotNV", "vec3 L =" })
+                if (!text.Contains(needed, StringComparison.Ordinal))
+                    throw new InvalidOperationException($"'{needed}' is gone from the game's shader");
+            int light = text.IndexOf(LightAnchor, StringComparison.Ordinal);
+            if (light < 0 || light > at || text.IndexOf(LightAnchor, light + 1, StringComparison.Ordinal) >= 0)
+                throw new InvalidOperationException("the line where lighting starts is not there once before the colour; the game's shader changed");
+            text = text.Substring(0, at) + Replacement.Replace("\r\n", "\n") + text.Substring(at + Anchor.Length);
+            text = text.Substring(0, light) + Glass.Replace("\r\n", "\n") + text.Substring(light);
+            _text = Encoding.UTF8.GetBytes(text);
+            _name = Encoding.UTF8.GetBytes(path);
+            var target = AccessTools.Method(typeof(ShaderReference), nameof(ShaderReference.CompileVariantWithCustomOptions), [typeof(CompileOptions)])
+                ?? throw new MissingMethodException("ShaderReference.CompileVariantWithCustomOptions(CompileOptions) is gone");
+            harmony.Patch(target, prefix: new HarmonyMethod(typeof(StaticShader), nameof(BeforeCompile)));
+            _installed = true;
+            RebuildPending = true;
+        }
+        catch (Exception ex)
+        {
+            Fail("not installed: " + ex.Message);
+        }
+    }
+
+    /// <summary>Set when the switch changes: the next frame rebuilds the game's static object pipelines.</summary>
+    internal static bool RebuildPending { get; set; }
+
+    /// <summary>Called at the start of the frame's render data (SiteRenderer's postfix): rebuilds if asked.</summary>
+    internal static void ApplyPending()
+    {
+        if (!RebuildPending) return;
+        RebuildPending = false;
+        if (!_installed) return;
+        if (StaticObjectRenderer.Pipeline.IsNull()) return;  // not built yet: the game's own build takes our text
+        try
+        {
+            Program.GetRenderer().Device.WaitIdle();
+            StaticObjectRenderer.Rebuild();
+            Rebuilds++;
+        }
+        catch (Exception ex)
+        {
+            Fail("rebuild failed: " + ex.Message);
+        }
+    }
+
+    private static bool BeforeCompile(ShaderReference __instance, CompileOptions options, ref VkShaderModule? __result)
+    {
+        if (__instance.Id != FragId) return true;
+        bool want = _installed && ComplexOptions.Shader && _text != null;
+        if (!want)
+        {
+            _applied = false;
+            return true;
+        }
+        try
+        {
+            var device = Program.GetRenderer().Device;
+            ShaderCompilerResolve.SetIncludeCallback(options);
+            __result = ShaderModuleUtils.FromString(device, _text, VkShaderStageFlags.FragmentBit, options, _name);
+            _applied = true;
+            return false;
+        }
+        catch (Exception ex)
+        {
+            Fail("compile failed, the game's shader stays: " + ex.Message);
+            _applied = false;
+            return true;
+        }
+    }
+
+    private static void Fail(string message)
+    {
+        Problem = "glow and glass " + message;
+        ComplexOptions.Shader = false;
+        Console.WriteLine("pre-game: launch-complex: " + Problem);
+    }
+}

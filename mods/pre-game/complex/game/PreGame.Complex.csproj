@@ -16,6 +16,6 @@
   <ItemGroup>
     <ProjectReference Include="../../contracts/PreGame.Contracts.csproj" />
     <ProjectReference Include="../core/PreGame.Complex.Core.csproj" />
-    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Planet.Core;Planet.Render.Core;BepuUtilities" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Planet.Core;Planet.Render.Core;Brutal.ShaderC;BepuUtilities" />
   </ItemGroup>
 </Project>

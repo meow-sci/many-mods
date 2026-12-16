@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: launch complex glow and glass: integration page fixes the emissive map's alpha (always or at night) and the glass marker (a ThinFilm map) and records the stock pad image diff.
 * 2026-12-16: launch complex drawing: integration page records the drawing's measured cost, its switches and the site camera; game tests list `complex.options` and `complex.camera`.
 * 2026-12-16: launch complex site: integration page records the landmarks, the decal and its measured flatness, and how ground clutter is kept off the site; game tests list `complex.zones`, `complex.ground` and the `complex-site` scenario.
 * 2026-12-16: launch complex system: integration page gains the surveyed site with its numbers; game tests list `complex.state`, `complex.survey` and the `complex-survey` shot list; contracts gain the launch complex records as files.

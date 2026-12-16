@@ -123,11 +123,31 @@ the editor's own scene (Task 7 decides what the editor shows).
 counters. `complex.camera` holds the main camera at a site position looking at a site point (or at a scene place, at eye height, along its
 yaw), with a field of view, until `release`; the shot list `complex` uses it, so its views follow the layout and not world numbers.
 
-**Glass and glow.** `StaticObject.frag` draws no emission although it receives the texture, and its alpha is the map alone. At startup the shader text is
-changed at two anchors (emission added; for materials in the Blended bucket alpha becomes a Fresnel curve over the map and
-reflections keep full strength) and compiled through the game's own shader path. An anchor missing: the
-stock shader stays, glass is merely flatter and lamps do not glow. One line in the log, nothing else. Glow has a night factor (screens always, lamps after dusk).
-The same file is used by stock pads, whose materials have no emission, so they must look the same: a shot pair proves it.
+**Glass and glow.** `StaticObject.frag` draws no emission although it receives the texture, and its alpha is the map alone. At startup
+`Drawing/StaticShader.cs` reads the shader's text and changes it at two anchors: where lighting starts (`vec3 V = normalize(-inWorldPosition);`)
+and the line that writes the colour (`outColor = vec4(lightColor, alpha);`). A prefix on `ShaderReference.CompileVariantWithCustomOptions`
+compiles the changed text for `StaticObjectFrag` under the original file's name (so its includes resolve beside it), and
+`StaticObjectRenderer.Rebuild` (device idle, at the start of a frame's render data) builds the pipelines again; `complex.options shader`
+switches between it and the stock text the same way. An anchor missing or the compile failing: the stock shader stays, one line in the log,
+`complex.state` `drawing.shader.problem`, the switch off. *Run in the game:* a check written against the wrong file left the shader stock with
+that line, and the site drew on.
+
+* **Glow**, as the part shaders add it (`gammaToLinear(rgb * EMISSIVE_MULTIPLIER)`), for every material with an `<Emissive>` map. The
+  **emissive map's alpha says when**: 1 (an RGB map, or opaque alpha) glows always (screens, signs), 0 only after dusk (lamps), faded by
+  the sun's height over the fragment's horizon (sine -0.06 to 0.10).
+* **Glass** is a material with an `<Alpha>` map **and a `<ThinFilm>` map**, which static objects otherwise ignore; the glass names its
+  alpha map again (`<ThinFilm Ref="PreGameComplex_Glass_Alpha" />`). Its albedo is scaled by the map before lighting (a pane scatters in
+  proportion to its opacity); at the end alpha becomes a Schlick Fresnel curve over the map and the colour is divided by it, so after the
+  blend reflections and highlights keep full strength and what lies behind shows through. Without the marker an alpha material is drawn
+  as before: the stock pads' gravel edges have alpha maps, and dividing their light by alpha hardened their soft edges (seen in the first
+  image diff, 4.7 % of the picture changed).
+* **Stock pads unchanged**, measured: LC-39A from 120 m, paused, shader on against off: 0 pixels differ at the harness's threshold of 12,
+  232 of 2 million by one or more steps (the noise between two identical pictures is of that order).
+* *Run in the game* with the glass marker and flat glowing maps put into the deployed copy only (the committed materials are the art
+  export's): at noon from the plaza the domes read as clear glass with full-strength sun highlights and brighter grazing edges; from
+  reception the sky and frames read through the roof; at night screens glow cyan through the glass and night-only lamps orange, and
+  at noon the lamps do not glow. Until the art export adds the marker and paints the maps, glass is drawn by the stock path and nothing
+  glows (the placeholder maps are black).
 
 **Shadows.** Static objects cast none in the stock game. The depth pass of KSA-AndoyaSpaceport's `SiteShadows.cs` (MIT, Maximilian Nesslauer; keep his
 notice) is adapted: opaque pieces within the cascades, no glass, no props under 0.5 m.

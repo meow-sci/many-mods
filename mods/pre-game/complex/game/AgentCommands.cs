@@ -297,6 +297,14 @@ internal static class AgentCommands
             ["cpuMsMax"] = r == null ? null : Math.Round(r.MaxTicks * 1000.0 / Stopwatch.Frequency, 4),
             ["bytesPerFrame"] = r == null || r.Frames == 0 ? null : (double)r.AllocatedBytes / r.Frames,
             ["siteCamera"] = SiteCamera.Held,
+            ["shader"] = new JsonObject
+            {
+                ["installed"] = StaticShader.Installed,
+                ["active"] = StaticShader.Active,
+                ["pending"] = StaticShader.RebuildPending,
+                ["rebuilds"] = StaticShader.Rebuilds,
+                ["problem"] = StaticShader.Problem,
+            },
         };
     }
 
@@ -318,7 +326,12 @@ internal static class AgentCommands
         using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
         var p = document.RootElement;
         if (Flag(p, "draw") is { } draw) ComplexOptions.Draw = draw;
-        if (Flag(p, "shader") is { } shader) ComplexOptions.Shader = shader;
+        if (Flag(p, "shader") is { } shader && shader != ComplexOptions.Shader)
+        {
+            if (shader && !StaticShader.Installed) throw new InvalidOperationException(StaticShader.Problem ?? "the shader change is not installed");
+            ComplexOptions.Shader = shader;
+            StaticShader.RebuildPending = true;
+        }
         if (Flag(p, "shadows") is { } shadows) ComplexOptions.Shadows = shadows;
         if (Flag(p, "lights") is { } lights) ComplexOptions.Lights = lights;
         if (Flag(p, "resetCounters") == true) SiteRenderer.Current?.ResetCounters();

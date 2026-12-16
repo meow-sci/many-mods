@@ -112,6 +112,7 @@ internal sealed class SiteRenderer
 
     private static void AfterUniverseRenderData(IViewport viewport, int frameIndex)
     {
+        StaticShader.ApplyPending();
         if (!ComplexOptions.Draw || Current is not { } renderer) return;
         renderer.Draw(viewport, frameIndex);
     }

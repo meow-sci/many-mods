@@ -200,6 +200,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         {
             SiteRenderer.Install(_harmony);
             SiteRenderer.Current = new SiteRenderer(this, Scene, Culler);
+            StaticShader.Install(_harmony);
         }
         catch (Exception ex)
         {
