@@ -467,6 +467,11 @@ internal static partial class AgentCommands
                 point["speed"] = Math.Round(snap.ForwardSpeed, 3);
                 point["touching"] = snap.WheelsTouching;
                 point["solved"] = snap.Solved;
+                if (snap.Fallback != default) point["fallback"] = snap.Fallback.ToString();
+                point["turnRate"] = Math.Round(snap.AngularSpeed, 3);
+                int onRock = 0;
+                foreach (var w in snap.Wheels) if (w.TouchingRock) onRock++;
+                point["wheelsOnRock"] = onRock;
                 point["stepMicros"] = Math.Round(snap.SenseMicros + snap.SolveMicros, 1);
                 Loads(snap, out double spread, out double sinkMin, out double sinkMax, out double slip, out JsonArray loads);
                 point["loads"] = loads;
