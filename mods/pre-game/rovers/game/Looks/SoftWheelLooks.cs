@@ -11,15 +11,16 @@ using MeowSci.PreGame.Rovers.Physics;
 namespace MeowSci.PreGame.Rovers;
 
 /// <summary>
-/// Prototype (plan Task 9c, feature D8): soft wheels seen flattening where they touch the ground, drawn with the game's own
+/// Soft wheels (plan Task 9c, feature D8) seen flattening where they touch the ground, drawn with the game's own
 /// part dents (DentField.glsl). Per wheel whose tread gives more than <see cref="MinGive"/>, one dent at the bottom of the
 /// tread along the contact normal, its depth the give, added to the wheel's sub-parts in the render data's dent cache after
-/// the game gathered the craft's real dents (which stay). Never saved, never a real dent. Off by default.
+/// the game gathered the craft's real dents (which stay). Never saved, never a real dent. A dent is a sphere, so at Earth
+/// weight it also flattens the hub a little; the owner chose this look over a shader of our own (2026-12-16).
 /// </summary>
 internal static class SoftWheelLooks
 {
-    /// <summary>The switch; off by default.</summary>
-    public static bool On;
+    /// <summary>The switch (<c>rover.softWheels</c>); the game's own deformation setting turns it off too.</summary>
+    public static bool On = true;
 
     /// <summary>Give below this is not drawn, m.</summary>
     public const float MinGive = 0.005f;

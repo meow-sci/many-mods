@@ -408,7 +408,8 @@ Asked by Alex, 2026-12-16, on the condition that it is not expensive. After Task
   numbers in integration.md.
 - [ ] Commit `feat(pre-game): soft wheels flatten where they meet the ground`.
 
-Tried 2026-12-16, not built. Prototype `rovers/game/Looks/SoftWheelLooks.cs` (switch `rover.softWheels`, off by default): a postfix on
+Built 2026-12-16 with the game's part dents; Alex saw the picture with the flattened hub and chose this look over a shader of our own.
+`rovers/game/Looks/SoftWheelLooks.cs` (switch `rover.softWheels`, on by default): a postfix on
 the private `PartTreeRenderData.RefreshDentCache` appends one dent per spinning sub-part of a wheel whose give (load through
 `WheelGive.Force`, inverted) passes 5 mm, after the craft's real dents in the same slot, and forces the cache to rebuild next frame.
 Checked: the wheel without impact dents is drawn by the dent pipeline once `_dentCacheDentsEnabled` is set; real dents keep their

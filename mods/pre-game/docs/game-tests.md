@@ -25,7 +25,7 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 | `rover.probe` | Runs one rover's ground and obstacle search now (also for a rover standing on rails): patch heights (`heights: true`), `compare` (heights between grid points against the terrain function, grid points and cell centres against the game's contact ground by a ray), obstacles with kind, source, distance, size and clutter id, `sources.padColliders` (must be 1 on a pad), and the game's own nearest clutter with the obstacle each matched (`clutter.matched`). `spacing` sets the grid for every rover; `reach` looks further out for this probe only; `markers: true` draws the sampled heights cyan and the contact ground red |
 | `rover.findBoulder` | The boulders the game loaded around a vehicle, nearest first, and a spot beside the nearest of at least `minSize` (for `vehicle.land`) |
 | `rover.place` | (`speed`: set down already rolling along its heading at that many m/s, for hits faster than the motors drive; `besideBoulder` instead of latitude and longitude: beside the nearest boulder as `rover.findBoulder` picks it; `onWheel`: sideways so the right-hand wheels run over that spot's line) Sets a rover down on its wheels at a latitude and longitude (default: where it is) with a `heading`, its lowest wheel `clearance` (0.05 m) above the highest ground or pad under any wheel, moving with the ground. `vehicle.land` stands every craft on its nose, which for a rover is on its side |
-| `rover.softWheels` | Task 9c prototype, off by default: soft wheels drawn flattened with the game's part dents (`on`, `reset`); reports frames with dents, dents added, the largest give last frame and the hook's main-thread time |
+| `rover.softWheels` | Task 9c, on by default: soft wheels drawn flattened with the game's part dents (`on`, `reset`); reports frames with dents, dents added, the largest give last frame and the hook's main-thread time |
 | `rover.drive` | Drives a rover with one command (`throttle`, `steer`, `brake`, `spin`, `crab`, `power`) for `seconds` of game time, then parks it (brakes); takes it off rails. No keys needed |
 | `rover.course` | Drives a rover through `legs` (each a command held for `seconds` or until `metres` are driven) or a named course (`stand`: brakes 20 s; `roll`: full throttle 50 m then brakes 6 s; `creep`), and waits until done |
 | `rover.trace` | The last course: distance, offset from the start, top speed, largest tilt, steps solved and left to the game (`fallbacks`), step microseconds (mean, max), slowest ground read and most samples in a step, loads and their spread, sinkage range, and a trace point every `sample` seconds |
@@ -78,6 +78,10 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 
 Batch C scenarios are written by `python3 tests/game/make-batch-c.py` (pass limits at its top, written before the runs); `functions`, `crew`, `moon7`, `ridge` and `planets` need `--mod pre-game,wing-walker`.
 
+`moon7` keeps whatever clutter setting it finds. With boulder collisions on, the Surveyor meets a boulder after 26 m and
+hung on it in two of three runs (2026-12-16: two wheels touching, 24 degrees of tilt); with them off it passes. Whether it
+rests on its body there or on our wheel contact is not known yet.
+
 Measured with `probe` (2026-12-16, build 6067, profile low; terrain tessellation on, the game's only terrain detail
 setting; heights and contact ground do not depend on graphics settings):
 
@@ -122,7 +126,7 @@ a file, though the editor would not take it as the root), for the close pictures
 # Seats
 
 `pg-seats-chassis-l` and `pg-seats-chassis-dune` are `pg-on-chassis-l` and `pg-on-chassis-dune` with two Wing Walker
-External Seats side by side (Y +-0.29 over Frame L's seat plates, Y +-0.285 on the Dune's floor pan, backs to the hoop).
+External Seats side by side (Y +-0.46 on a stock plate across Frame L and across the Dune Frame's upper side rails).
 The game refuses to load a design that names a part it lacks ("uses parts that are missing ... so it is not loaded"), so
 they are not in the pre-game layer's folder: they would fail in every pre-game-only instance. Load both mods in an
 instance of their own and copy the designs in by hand:
