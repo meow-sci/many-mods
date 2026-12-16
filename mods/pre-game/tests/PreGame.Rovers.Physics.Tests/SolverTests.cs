@@ -26,6 +26,7 @@ internal static class SolverTests
         ("Every_rover_drives_and_lands_on_every_soil", Every_rover_drives_and_lands_on_every_soil),
         ("Absurd_mass_and_long_steps_stay_sane", Absurd_mass_and_long_steps_stay_sane),
         ("Grip_follows_the_nearest_contact", Grip_follows_the_nearest_contact),
+        ("Loose_long_box_turns_about_its_own_axes", Loose_long_box_turns_about_its_own_axes),
         ("Failed_step_restores_everything", Failed_step_restores_everything),
         ("Tread_torque_is_the_work_of_turning", Tread_torque_is_the_work_of_turning),
         ("Energy_never_rises_on_a_coasting_rover", Energy_never_rises_on_a_coasting_rover),
@@ -419,6 +420,33 @@ internal static class SolverTests
     }
 
     /// <summary>
+    /// A 4 m pole lying along world Z (its own X), pushed sideways at one end, turns as a pole does: easily about its
+    /// short axes, the world-axes inverse inertia given as the adapter builds it from the shape's own.
+    /// </summary>
+    private static void Loose_long_box_turns_about_its_own_axes()
+    {
+        const float mass = 10;
+        var half = new Vector3(2, 0.1f, 0.1f);
+        var local = new Vector3(
+            3 / (mass * (half.Y * half.Y + half.Z * half.Z)),
+            3 / (mass * (half.X * half.X + half.Z * half.Z)),
+            3 / (mass * (half.X * half.X + half.Y * half.Y)));
+        var turn = Quaternion.CreateFromAxisAngle(Vector3.UnitY, -MathF.PI / 2) * Quaternion.CreateFromAxisAngle(Vector3.UnitX, 0.4f);
+        var r = Matrix4x4.CreateFromQuaternion(turn);
+        var world = Matrix4x4.Transpose(r) * Matrix4x4.CreateScale(local) * r;   // as ObstacleGather does
+        var pole = new ConvexShape { Kind = ShapeKind.Box, HalfSize = half, Orientation = turn, Position = new Vector3(0, 0, 5), InverseMass = 1 / mass, InverseInertia = world };
+        Vector3 end = pole.Position + Vector3.Transform(new Vector3(half.X, 0, 0), turn);
+        var impulse = new Vector3(0, 3, 0);
+        RoverSolver.PushLoose(ref pole, end, impulse);
+
+        Vector3 moment = Vector3.Cross(end - pole.Position, impulse);
+        Vector3 expected = Vector3.Transform(Vector3.Transform(moment, Quaternion.Conjugate(turn)) * local, turn);
+        Console.WriteLine($"     pole pushed at its end: turns at {pole.AngularVelocity.Length():F3} rad/s, expected {expected.Length():F3}");
+        Check.Below("turn rate against its own axes (rad/s)", (pole.AngularVelocity - expected).Length(), 1e-4 * expected.Length());
+        Check.Below("speed against impulse over mass (m/s)", (pole.Velocity - impulse / mass).Length(), 1e-6);
+    }
+
+    /// <summary>
     /// Grip memory goes by place on the shape, not by the order of hits: swapped hits keep their own grip, a contact
     /// that becomes two shares its grip by depth, two that become one hand it all on, and another shape's grip never
     /// passes over. The shape is turned, so the match is in its own axes.
@@ -471,14 +499,16 @@ internal static class SolverTests
         run.Settle(0.01f);
         for (int s = 0; s < 120; s++) run.Step(Drive(throttle: 0.5f));
         var before = Snapshot(solver.State);
+        var (position, velocityBefore) = (run.Position, run.Velocity);
         run.Velocity = new Vector3(float.NaN, 0, 0);
         run.Step(Drive(throttle: 0.5f));
         Check.True(run.Report.Failed, "reported as failed");
         Check.True(Snapshot(solver.State) == before, "state unchanged");
         Check.True(solver.State.FailedInRow == 1, "counted");
 
-        // A throw from deep inside the step, after the state has moved: a failed step, undone whole.
-        run.Velocity = default;
+        // A throw from deep inside the step, after the state has moved: a failed step, undone whole. The test's own
+        // host moved by the NaN: put it back.
+        (run.Position, run.Velocity) = (position, velocityBefore);
         run.Step(Drive(throttle: 0.5f));
         before = Snapshot(solver.State);
         Vector3 velocity = run.Velocity;
@@ -490,6 +520,34 @@ internal static class SolverTests
         Check.True(run.Report.Failed && solver.LastFailure == StepFailure.Threw, "a throw is a failed step");
         Check.True(run.Report.Velocity == velocity, "the body keeps its velocity");
         Check.True(Snapshot(solver.State) == before, "state unchanged after a throw");
+
+        // The ruts too: each step is first thrown, which must press nothing, then done, until one presses new ruts.
+        bool kept = true, pressed = false;
+        Vector3 centre = run.Position;
+        for (int s = 0; s < 60 && !pressed; s++)
+        {
+            string ruts = Ruts(run, solver, centre);
+            solver.ThrowMidStepForCheck = true;
+            run.Step(Drive(throttle: 0.5f));
+            solver.ThrowMidStepForCheck = false;
+            kept &= Ruts(run, solver, centre) == ruts;
+            run.Step(Drive(throttle: 0.5f));
+            pressed = Ruts(run, solver, centre) != ruts;
+        }
+        Check.True(kept, "ruts unchanged after a throw");
+        Check.True(pressed, "a step that goes through presses new ruts (the check can see them)");
+    }
+
+    /// <summary>The rut field's depths on a 5 m square of the ground around <paramref name="centre"/>, every 4 cm.</summary>
+    private static string Ruts(TestRun run, RoverSolver solver, Vector3 centre)
+    {
+        run.Prepare();
+        Vector3 offset = centre - run.Position;
+        var text = new System.Text.StringBuilder();
+        for (float y = -2.5f; y <= 2.5f; y += 0.04f)
+        for (float z = -2.5f; z <= 2.5f; z += 0.04f)
+            text.Append(BitConverter.SingleToInt32Bits(solver.State.Ruts.Deepest(run.Patch.MapPoint(offset + new Vector3(0, y, z))))).Append(',');
+        return text.ToString();
     }
 
     private static string Snapshot(RoverState s)
@@ -659,7 +717,9 @@ internal static class SolverTests
 
     /// <summary>
     /// Six wheels on corners, 4 substeps, 2 boulders near, driving on luna: target 60 microseconds per step. It reports
-    /// the number and fails only at four times the target (best of 6 rounds: the machine is shared).
+    /// the number and fails only at four times the target (best of 6 rounds: the machine is shared). Two hard cases at
+    /// 12 pieces must stay under 250: every wheel on its own boulder, and every wheel pressed into one past its rim.
+    /// Contact queries per step (one shape against one tread) are reported too.
     /// </summary>
     private static void Benchmark()
     {
@@ -699,6 +759,48 @@ internal static class SolverTests
         Console.WriteLine($"     six-wheel rover, 4 substeps, 2 boulders: {best:F1} us per step (target 60); wheels on a rock: " +
             $"{onRock / 6.0 / 200:F2} per step on average");
         Check.Below("microseconds per step (four times the target of 60)", best, 4 * 60);
+
+        foreach (bool pressed in new[] { false, true })
+        {
+            var rig = TestRovers.Hauler();
+            var hard = new RoverSolver(rig, Soils.Luna) { ForcedSubsteps = 12 };
+            var hardRun = new TestRun(hard, Ground.Flat, gravity: MoonG);
+            hardRun.Settle(0.01f);
+            for (int w = 0; w < rig.WheelCount; w++)
+            {
+                // Under each wheel; pressed: risen into the wheel past its rim, as a hard hit leaves it.
+                Vector3 hub = rig.Wheels[w].Hub;
+                var spec = rig.Wheels[w].Wheel;
+                float rise = pressed ? spec.Radius * 0.45f : 0.02f;
+                hardRun.AddShape(Boulder(1 + w, new Vector3(-0.15f + rise, hub.Y, hub.Z), 0.15f));
+            }
+            for (int s = 0; s < 30; s++) hardRun.Step(Drive(brake: 1));
+            var hardSaved = new RoverState(rig);
+            hard.State.CopyTo(hardSaved);
+            var pose = (hardRun.Position, hardRun.Velocity, hardRun.AngularVelocity, hardRun.Orientation);
+            double hardBest = double.MaxValue;
+            long queries = 0;
+            for (int round = 0; round < 6; round++)
+            {
+                hardSaved.CopyTo(hard.State);
+                (hardRun.Position, hardRun.Velocity, hardRun.AngularVelocity, hardRun.Orientation) = pose;
+                hard.ContactQueries = 0;
+                var clock = new Stopwatch();
+                for (int s = 0; s < 50; s++)
+                {
+                    hardRun.Prepare();
+                    clock.Start();
+                    hardRun.StepSolverOnly(Drive(throttle: 1, speedLimit: 0.5f));
+                    clock.Stop();
+                }
+                queries = hard.ContactQueries / 50;
+                hardBest = Math.Min(hardBest, clock.Elapsed.TotalMilliseconds * 1000 / 50);
+            }
+            string name = pressed ? "every wheel pressed past its rim into a boulder" : "every wheel on its own boulder";
+            Console.WriteLine($"     {name}, 12 pieces: {hardBest:F1} us per step, {queries} contact queries per step, " +
+                $"{hardRun.Report.WheelsTouching} wheels down, failures {hardRun.Failures}");
+            Check.Below($"{name}: microseconds per step", hardBest, 250);
+        }
     }
 }
 

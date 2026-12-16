@@ -25,6 +25,8 @@ public struct ConvexShape
 
     /// <summary>0 for shapes that do not move when pushed.</summary>
     public float InverseMass;
+
+    /// <summary>Inverse inertia about <see cref="Position"/> in the solver's (world) axes, not the shape's own: the adapter turns it.</summary>
     public Matrix4x4 InverseInertia;
 
     /// <summary>Friction of its surface against the tread, 0 to 1.</summary>

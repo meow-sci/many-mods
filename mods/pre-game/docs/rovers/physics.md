@@ -350,7 +350,8 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
 * Soil and rocks add up: a wheel can press into dirt and against a boulder at once. Elements of the soil contact that lie
   inside an obstacle are not skipped; they carry what they carry.
 * The opposite impulse is summed per obstacle and returned. The adapter pushes loose boulders with it and reports hits on
-  fixed ones so the game can knock them loose by its own rule.
+  fixed ones so the game can knock them loose by its own rule. Inside the step a loose shape moves and turns with each
+  push; its `InverseInertia` is in the solver's (world) axes, which the adapter turns it into.
 
 # Suspension forces
 
@@ -446,7 +447,10 @@ Host acceleration enters as `M [a, alpha, 0]`.
 relative to anything it could touch; 2 when every wheel is clear of everything for the whole step. At 12 substeps and
 `R = 0.45 m`, that is 38 m/s; above it the swept broad phase still finds every obstacle, and a substep that would carry a
 hub past its first touch of a shape it is not on yet is cut there (conservative advancement with the GJK distance, at
-least a tenth of a substep) and the rest of the step follows in further pieces, at most 3 N in all. The pieces always add
+least a tenth of a substep) and the rest of the step follows in further pieces, at most 3 N in all. The motion swept is
+the pair's: the wheel's less the shape's at the hub (its speed and spin). A pair is skipped when the wheel already
+touches that shape, or when its motion in the piece (plus the shape's spin times its size) is under half the tread's
+rounding `m`: then the shape can only enter the rounded skin, where the force starts at zero, never the inner cylinder. The pieces always add
 up to `dt`: the game moves the body through the whole step whatever the solver does, so time can never be dropped.
 `StepReport.Substeps` counts the pieces.
 

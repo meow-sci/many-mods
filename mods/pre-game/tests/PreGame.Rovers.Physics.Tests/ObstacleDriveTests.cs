@@ -21,6 +21,7 @@ internal static class ObstacleDriveTests
         ("Ramp_kerb_and_stair", Ramp_kerb_and_stair),
         ("Loose_boulder_is_pushed_away", Loose_boulder_is_pushed_away),
         ("Loose_box_hit_off_centre_is_handed_back_as_it_was", Loose_box_hit_off_centre_is_handed_back_as_it_was),
+        ("Rock_thrown_at_a_parked_wheel_is_met_at_first_touch", Rock_thrown_at_a_parked_wheel_is_met_at_first_touch),
     ];
 
     private static DriveCommand Drive(float throttle = 0, float brake = 0, float speedLimit = 0, float steer = 0) =>
@@ -332,6 +333,42 @@ internal static class ObstacleDriveTests
             else Check.Near($"{name}, {obstacle}: risen by (m)", up, height, 0.25f * height);
             Check.Below($"{name}, {obstacle}: back down, height (m)", MathF.Abs(run.Position.X - rest), 0.05f);
         }
+    }
+
+    /// <summary>
+    /// A block the host drives at 30 m/s (a moving platform's edge) into a parked Moon Buggy's front wheel: the wheel
+    /// does not move, so only the block's own speed can cut the substep at first touch. The step it arrives in is cut
+    /// into more pieces than the steps before, and the rover is shoved off without a failed step.
+    /// </summary>
+    private static void Rock_thrown_at_a_parked_wheel_is_met_at_first_touch()
+    {
+        var rig = TestRovers.MoonBuggy();
+        var wheel = rig.Wheels[0];
+        var solver = new RoverSolver(rig, Soils.Luna);
+        var run = new TestRun(solver, Ground.Flat, gravity: MoonG);
+        run.Settle(0.01f);
+        for (int s = 0; s < 60; s++) run.Step(Drive(brake: 1));
+        // Four substeps whatever the speed: any more pieces can only come from a first-touch cut.
+        solver.ForcedSubsteps = 4;
+        Vector3 hub = run.Position + Vector3.Transform(wheel.Hub, run.Orientation);
+        var block = Box(1, new Vector3(hub.X, hub.Y, hub.Z + 6), new Vector3(0.15f, 0.15f, 0.15f));
+        block.Velocity = new Vector3(0, 0, -30);
+        run.AddShape(block);
+        run.Step(Drive(brake: 1));
+        int usual = run.Report.Substeps, most = usual;
+        for (int s = 0; s < 40; s++)
+        {
+            var shape = run.Shapes[0];
+            shape.Position += shape.Velocity * run.Dt;   // the test host moves only loose shapes itself
+            run.Shapes[0] = shape;
+            run.Step(Drive(brake: 1));
+            most = Math.Max(most, run.Report.Substeps);
+        }
+        Console.WriteLine($"     block at 30 m/s: {usual} pieces in a step before it arrives, {most} in the step it arrives; " +
+            $"rover shoved to {run.Velocity.Z:F1} m/s");
+        Check.True(run.AllFinite && run.Failures == 0, "finite, no failed step");
+        Check.Above("pieces in the step it arrives over those before", most - usual, 0.5);
+        Check.Below("rover's speed along the block's (m/s)", run.Velocity.Z, -1);
     }
 
     /// <summary>
