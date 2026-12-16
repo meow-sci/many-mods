@@ -163,6 +163,8 @@ Site frame throughout. Moving pieces (`platform`, `dish-turret`, `dish-bowl`, `c
 - [ ] Horizontal toggle: a tank and a frame in both modes; connector snap; save and load of the craft. Scenario `complex-editor`. Commit each.
 
 ### Task 8c: Proving grounds terrain
+
+The height map, its XML and the error table are ready in `art/complex/proving_terrain.md` (Earth decal slot 15 of 16); obstacles already stand at the heights of `proving_heights.json`. Rovers read the same float32 height function as the ground is drawn with, so measure before patching its 175 mm error.
 - [ ] Second decal with our height map, biome, exclusion of trees, agreement of mesh, physics and height function. Scenario `complex-proving`. Commit.
 
 ### Task 9: Menus and the dish
