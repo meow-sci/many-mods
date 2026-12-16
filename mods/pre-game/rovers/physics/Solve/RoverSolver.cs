@@ -1384,8 +1384,8 @@ public sealed class RoverSolver
     }
 
     /// <summary>
-    /// N = clamp(ceil(v_max dt / (0.12 R_min)), 4, 12), v_max the fastest hub or tread; 2 when every wheel is clear of
-    /// the ground and of every shape for the whole step.
+    /// N = clamp(ceil(v_max dt / (0.12 R_min)), 4 k, 12 k), v_max the fastest hub or tread, k = ceil(dt * 60) the step's
+    /// length in game frames; 2 k when every wheel is clear of the ground and of every shape for the whole step.
     /// </summary>
     private int CountSubsteps(GroundPatch ground, ObstacleSet obstacles, float dt)
     {
@@ -1408,10 +1408,14 @@ public sealed class RoverSolver
             smallest = MathF.Min(smallest, spec.Radius);
             if (_candidateCount[i] > 0 || _treadTouching[i] || NearGround(ground, _kin.Hub[i], spec, speed * dt)) clear = false;
         }
-        if (_wheels == 0) return ClearSubsteps;
-        if (clear) return ClearSubsteps;
+        // The counts are per 1/60 s: a longer step gets as many substeps per second, so a substep never grows longer
+        // than at the game's own rate (at 4 for 1/20 s, 12.5 ms ones, a heavy rover's tread ran into its stiff rim
+        // within one and was thrown off it).
+        int perStep = Math.Max(1, (int)MathF.Ceiling(dt * 60 - 1e-3f));
+        if (_wheels == 0 || clear) return ClearSubsteps * perStep;
         float needed = MathF.Ceiling(fastest * dt / (SubstepTravel * smallest));
-        return needed >= MaxSubsteps || !float.IsFinite(needed) ? MaxSubsteps : Math.Max(MinSubsteps, (int)needed);
+        int most = MaxSubsteps * perStep, least = MinSubsteps * perStep;
+        return needed >= most || !float.IsFinite(needed) ? most : Math.Max(least, (int)needed);
     }
 
     /// <summary>

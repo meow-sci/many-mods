@@ -486,7 +486,10 @@ one substep, so no speed drives a hub into a rock. Loose obstacles move and turn
 Host acceleration enters as `M [a, alpha, 0]`.
 
 **Substeps** per 1/60 s: `N = clamp(ceil(v_max * dt / (0.12 * R_min)), 4, 12)`, `v_max` the fastest wheel hub or tread speed
-relative to anything it could touch; 2 when every wheel is clear of everything for the whole step. At 12 substeps and
+relative to anything it could touch; 2 when every wheel is clear of everything for the whole step. A longer step gets
+as many per second: 4, 12 and 2 are multiplied by `ceil(dt * 60)` (12 to 36 at 1/20 s). (Applied per step regardless
+of its length, as at first, 4 substeps of 12.5 ms at 1/20 s let a 50 t rover's tread run deep into its stiff rim within one
+and threw it off at 26 m/s.) At 12 substeps and
 `R = 0.45 m`, that is 38 m/s; above it the swept broad phase still finds every obstacle, and a substep that would carry a
 hub past its first touch of a shape it is not on yet is cut there (conservative advancement with the GJK distance, at
 least a tenth of a substep) and the rest of the step follows in further pieces, at most 3 N in all. The motion swept is
