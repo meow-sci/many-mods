@@ -136,12 +136,32 @@ for that call only: the state is reset rather than keeping NaN.
 `B` is a 2D displacement (along, across) per wheel, the mean shear of the patch. With slip velocity `u` (contact point of
 the tread over ground, along and across) and rolling speed `vr = |s| * R`:
 
-`dB/dt = u - B * 2 * vr / L` with `L` at least `0.05 R`, solved implicitly, `|B|` limited to `10 K`. (At `6 K` the
-limit was reached from 75 % slip on `luna` and pull stopped rising, against the measured LRV curve.) `B` is forgotten
-when the wheel leaves the ground.
+`dB/dt = u - B * 2 * vr / L` while the slip adds to `B`, with `L` at least `0.05 R`, solved implicitly, `|B|` limited to
+`10 K`. (At `6 K` the limit was reached from 75 % slip on `luna` and pull stopped rising, against the measured LRV
+curve.) `B` is forgotten when the wheel leaves the ground.
 
-Steady rolling gives `B = slip * L / 2`, the Janosi-Hanamoto mean. Standing still it is a spring that holds the rover on a
-slope without creeping until the soil's strength is reached. Nothing divides by speed.
+Steady rolling gives `B = slip * L / 2`, the Janosi-Hanamoto mean. Standing still it holds the rover on a slope until the
+soil's strength is reached. Nothing divides by speed.
+
+Soil shears plastically, so `B` is not a lossless spring (a lossless one swung a wheel knocked sideways for over 20 s and,
+with the strength changing under it, gave back more work than it took). In terms of the mobilised share
+`m = 1 - exp(-|B| / K)`, with `s` the slip along `B` in units of `K`, each step solved exactly:
+
+* Loading fresh soil (slip adds to `B`): Janosi's curve, `dm/ds = 1 - m`, as above.
+* Unloading (slip against `B`): `dm/ds = -(1.5 + m)`. This is Dahl's friction law, whose loading curve is Janosi's, with
+  1.5 in place of 1: at 1 a wheel knocked sideways at 1 m/s on firm ground still swung at 23 mm/s after 2 s, at 1.5 it
+  is at rest (1 mm/s). Past zero, `B` loads the other way by only the slip that is left.
+* Reloading after an unloading (Masing's rule): the unloading curve turned end for end, back to where the unloading
+  began (`TurnShare`, from `ReverseShare`), then on along Janosi's curve. The loop closes, so a swing under a steady load
+  does not walk the wheel downhill; its area is the work the soil takes. Small loops take little (about the swing
+  cubed), so a small swing left over from settling dies slowly.
+* Strength the soil was sheared at (`ShearState.Strength`): slip that loads `B` adds its share of force at the present
+  strength (tread, plus grousers along, plus bulldozing across, weighted by `B`'s direction), rolling brings in fresh
+  soil at the rate `B` relaxes, and the force never uses more strength than that. So strength gained while `B` stands
+  (pressed harder, sunk deeper, more soil to bulldoze) carries no shear until the soil is sheared again; strength lost
+  acts at once. Cutting `B` back whenever the strength grew, the first way tried, walked a braked wheel down a 15
+  degree slope by 4 to 6 mm/s: every bounce of the hub raised the strength, cut `B`, and the wheel slid to load it
+  again.
 
 ## Grousers, sides, digging
 
@@ -151,7 +171,9 @@ slope without creeping until the soil's strength is reached. Nothing divides by 
   `R + 0.5 h_g`.
 * Sideways bulldozing: the sunk side of the wheel pushes soil:
   `F = L * (0.5 * rho * g * z^2 * N_phi + 2 * c * z * sqrt(N_phi)) * (1 - exp(-|B_across| / K))`, against the side motion.
-* Slip sinkage: pressure is multiplied by `1 - SlipSinkage * min(1, |B| / (4K))`.
+* Slip sinkage: pressure is multiplied by `1 - SlipSinkage * min(1, |B_turn| / (4K))`, `B_turn` the largest shear of the
+  present loop (`B` itself on fresh soil): soil pushed aside does not come back when `B` eases, and a pressure that
+  followed every swing of `B` fed the swing.
 * Digging: a pit in the ground, deepest (`Dig`, metres) at `PitCentre` on the rut map and `Dig * (1 - q)^2` around it,
   `q` the squared distance over `R^2`, so it has a smooth wall and no rim. `Dig` grows by
   `0.01 * (|u| - 0.2 * max(vr, ground speed))` per second, scaled by `p / (p + 20 kPa)`, up to `0.3 R`. (At `0.04` pull
@@ -290,6 +312,10 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Free rolling on level soil | slows down, never gains energy; `luna` LRV loses 1.5 to 12 % of weight as resistance |
 | LRV (700 kg, Moon gravity) on slopes | holds and climbs 15 degrees; does not climb 35 degrees; 20 degrees with slip below 60 % |
 | Parked on a 15 degree slope, 60 s, brakes on | creeps less than 5 mm |
+| One wheel (175 kg) coasting 20 s on every soil, out of an 80 mm pit and on flat ground, forward, backward, slowly and sideways | kinetic + spin + potential + elastic energy (the work the soil gives back lifting the hub) never rises by more than 0.5 J |
+| One wheel knocked sideways at 1 m/s on flat `earth` | at rest within 2 s (sideways speed below 10 mm/s) |
+| One LRV wheel braked on a 15 degree slope of `luna`, 60 s | mean place moves less than 0.1 mm; with the load shaking 5 % at 10 Hz, creep below 1 mm/s |
+| Rolling over rut cells | force and `Kn` continuous: a tenth of a 0.5 mm step changes them by about a tenth as much |
 | Wheel with grousers against one without | more pull at the same slip on `luna` |
 | Second pass in the same rut | at least 25 % less resistance than the first |
 | Wheel spun on the spot | digs in, at most 0.3 R; free again after reversing |
@@ -311,4 +337,4 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Motor at stall, at no load, at power limit | torque and electrical power as defined |
 | 2, 4, 8, 12 substeps | same end position within 5 % over a 10 s drive over bumps |
 | Same input twice | bit-identical |
-| Benchmark | budget above, 0 bytes allocated |
+| Benchmark | budget above, 0 bytes allocated; `TreadContact.Evaluate` target 1.2 microseconds per call on AlexPC, the test fails above 2.5 (best of 6 rounds) |

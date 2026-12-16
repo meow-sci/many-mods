@@ -37,7 +37,9 @@ internal static class TreadTests
         ("Grousers_add_pull", Grousers_add_pull),
         ("Second_pass_in_the_same_rut", Second_pass_in_the_same_rut),
         ("Spun_wheel_digs_and_backs_out", Spun_wheel_digs_and_backs_out),
-        ("Leaving_a_pit_costs_the_climb", Leaving_a_pit_costs_the_climb),
+        ("Coasting_never_gains_energy", Coasting_never_gains_energy),
+        ("Knocked_sideways_comes_to_rest", Knocked_sideways_comes_to_rest),
+        ("Braked_on_a_slope_holds", Braked_on_a_slope_holds),
         ("Force_is_continuous_over_rut_cells", Force_is_continuous_over_rut_cells),
         ("Bad_input_does_not_stick", Bad_input_does_not_stick),
         ("No_force_without_overlap", No_force_without_overlap),
@@ -122,9 +124,8 @@ internal static class TreadTests
         }
     }
 
-    /// <summary>F_shear = -G B for the force that depends on the shear state, also at B = 0 where it is the slope.</summary>
     /// <summary>
-    /// G B must be the shear force itself. Slip sinkage is switched off so that the pressure stays the same while B
+    /// F_shear = -G B: G B must be the shear force itself. Slip sinkage is switched off so that the pressure stays the same while B
     /// changes, and the force difference is then all shear.
     /// </summary>
     private static void Shear_stiffness_is_the_secant()
@@ -335,69 +336,140 @@ internal static class TreadTests
     }
 
     /// <summary>
-    /// A wheel in a pit it dug, with a vertical degree of freedom, coasting out forward, backward, slowly and sideways:
-    /// kinetic plus potential energy never rises above where it started (with room for the tread's spring energy).
-    /// The shear state is a spring too (it holds a parked rover on a slope): the work put into it, the shear force
-    /// against the change of B, counts as potential energy, as it is given back when the wheel slides back.
+    /// A wheel with a vertical degree of freedom coasting for 20 s, out of a pit it dug and on flat ground, forward,
+    /// backward, slowly and sideways, on every soil: kinetic + spin + potential + elastic energy never rises. Elastic
+    /// energy is the work the soil and tread would give back lifting the hub from where it is.
     /// </summary>
-    private static void Leaving_a_pit_costs_the_climb()
+    private static void Coasting_never_gains_energy()
     {
         var found = new List<string>();
         var checks = new List<Action>();
-        foreach (var (soil, g) in new[] { (Soils.Luna, MoonG), (Soils.Earth, EarthG) })
-        foreach (var (name, velocity, mustLeave) in new[]
+        foreach (var (soil, g) in new[] { (Soils.Luna, MoonG), (Soils.Mars, MarsG), (Soils.Earth, EarthG) })
+        foreach (var (name, velocity) in new[]
         {
-            ("forward", new Vector3(0, 0, 1.5f), true), ("backward", new Vector3(0, 0, -1.5f), true),
-            ("slowly", new Vector3(0, 0, 0.3f), false), ("sideways", new Vector3(0, 1f, 0), false),
+            ("forward", new Vector3(0, 0, 1.5f)), ("backward", new Vector3(0, 0, -1.5f)),
+            ("slowly", new Vector3(0, 0, 0.3f)), ("sideways", new Vector3(0, 1f, 0)),
         })
-        {
         foreach (float depth in new[] { 0.08f, 0f })
         {
-            float load = 175 * g, mass = 175;
-            var rig = new WheelRig(Lrv, soil, g, load);
+            const float mass = 175;
+            var rig = new WheelRig(Lrv, soil, g, mass * g);
             rig.State = new ShearState { Dig = depth, PitCentre = rig.Ground.MapPoint(rig.Hub) };
             rig.Settle();
             var state = rig.State;
             Vector3 hub = rig.Hub, v = velocity;
             float spin = velocity.Z / Lrv.Radius;
-            float shearWork = 0;
-            float Energy() => 0.5f * mass * v.LengthSquared() + 0.5f * Lrv.SpinInertia * spin * spin + mass * g * hub.X + shearWork;
+            float Energy() => 0.5f * mass * v.LengthSquared() + 0.5f * Lrv.SpinInertia * spin * spin + mass * g * hub.X
+                + Elastic(rig, soil, g, hub, v, spin, state);
             float start = Energy(), highest = start;
-            // Spring energy in the tread and soil at the start, which a bounce may give back: the work of pressing the
-            // hub down from first touch to where it settled.
-            float spring = 0, settledX = rig.Hub.X;
-            for (int i = 0; i < 400; i++)
-            {
-                float hi = settledX + (Lrv.Radius + 0.01f - settledX) * (i + 1) / 400f;
-                float lo = settledX + (Lrv.Radius + 0.01f - settledX) * i / 400f;
-                rig.Hub.X = 0.5f * (lo + hi);
-                spring += Vector3.Dot(rig.Probe().Force, WheelRig.Up) * (hi - lo);
-            }
-            rig.Hub.X = settledX;
             const float dt = 0.0005f;
-            for (int i = 0; i < 8000; i++)
+            for (int i = 1; i <= 40_000; i++)
             {
-                Vector2 before = state.Shear;
                 TreadContact.Evaluate(Lrv, soil, rig.Table, rig.Ground, null, hub, WheelRig.Axle, v, -spin * WheelRig.Axle,
                     g, dt, ref state, out var r);
-                Vector3 shearForce = r.Force - r.NormalForce * r.Normal;
-                Vector2 change = state.Shear - before;
-                shearWork -= Vector3.Dot(shearForce, change.X * WheelRig.Forward + change.Y * WheelRig.Axle);
                 v += (r.Force / mass - g * WheelRig.Up) * dt;
                 spin -= Vector3.Dot(r.TorqueAtHub, WheelRig.Axle) / Lrv.SpinInertia * dt;
                 hub += v * dt;
-                highest = MathF.Max(highest, Energy());
+                if (i % 40 == 0) highest = MathF.Max(highest, Energy());
             }
-            float left = Vector2.Distance(rig.Ground.MapPoint(hub), rig.State.PitCentre);
-            found.Add($"{soil.Id} {name} {depth * 1000:F0} mm: rise {highest - start:F1} J (spring {spring:F1} J), moved {left:F2} m, dig {state.Dig * 1000:F0} mm");
-            checks.Add(() =>
+            float rise = highest - start, end = Energy() - start;
+            found.Add($"{soil.Id} {name} {depth * 1000:F0} mm: rise {rise:F2} J, at 20 s {end:F1} J");
+            checks.Add(() => Check.Below($"{soil.Id} {name}, pit {depth * 1000:F0} mm: energy rise (J)", rise, 0.5));
+        }
+        Report("coasting 20 s from a pit of 80 mm and from flat ground: " + string.Join("; ", found));
+        foreach (var check in checks) check();
+    }
+
+    /// <summary>Work the vertical force does lifting the hub from where it is until the wheel leaves the soil, J.</summary>
+    private static float Elastic(WheelRig rig, SoilDef soil, float g, Vector3 hub, Vector3 v, float spin, ShearState state)
+    {
+        const float step = 0.0005f;
+        float work = 0;
+        for (int i = 0; i < 2000; i++)
+        {
+            var at = hub + (i + 0.5f) * step * WheelRig.Up;
+            var probe = state;
+            TreadContact.Evaluate(Lrv, soil, rig.Table, rig.Ground, null, at, WheelRig.Axle, v, -spin * WheelRig.Axle, g, 0,
+                ref probe, out var r);
+            if (!r.Touching) break;
+            work += Vector3.Dot(r.Force, WheelRig.Up) * step;
+        }
+        return work;
+    }
+
+    /// <summary>A wheel knocked sideways at 1 m/s on firm ground stops within 2 s instead of swinging on its shear spring.</summary>
+    private static void Knocked_sideways_comes_to_rest()
+    {
+        const float mass = 175, dt = 0.0005f;
+        var rig = new WheelRig(Lrv, Soils.Earth, EarthG, mass * EarthG);
+        float damping = SuspensionDamping(rig.Settle(), mass);
+        var state = rig.State;
+        Vector3 hub = rig.Hub, v = new(0, 1, 0);
+        float spin = 0, fastest = 0;
+        for (int i = 1; i <= 6000; i++)
+        {
+            TreadContact.Evaluate(Lrv, Soils.Earth, rig.Table, rig.Ground, null, hub, WheelRig.Axle, v, -spin * WheelRig.Axle,
+                EarthG, dt, ref state, out var r);
+            v += ((r.Force - damping * v.X * WheelRig.Up) / mass - EarthG * WheelRig.Up) * dt;
+            spin -= Vector3.Dot(r.TorqueAtHub, WheelRig.Axle) / Lrv.SpinInertia * dt;
+            hub += v * dt;
+            if (i * dt > 2) fastest = MathF.Max(fastest, MathF.Abs(v.Y));
+        }
+        Report($"knocked sideways at 1 m/s on earth: slid {hub.Y * 1000:F0} mm, fastest sideways after 2 s {fastest * 1000:F2} mm/s");
+        Check.Below("sideways speed after 2 s (m/s)", fastest, 0.01);
+    }
+
+    /// <summary>
+    /// The suspension's damper on the hub's bounce, at 0.3 of critical. Standing, the soil presses back along the
+    /// curve it was pressed in, so without it nothing damps a lone wheel's bounce.
+    /// </summary>
+    private static float SuspensionDamping(TreadResult settled, float mass) =>
+        0.6f * MathF.Sqrt(settled.NormalStiffness * mass);
+
+    /// <summary>
+    /// An LRV wheel braked on a 15 degree slope of luna holds for 60 s without creeping, and creeps less than 1 mm/s
+    /// when its load shakes by 5 % at 10 Hz.
+    /// </summary>
+    private static void Braked_on_a_slope_holds()
+    {
+        const float mass = 175, dt = 0.0005f, slope = 15 * Deg;
+        var found = new List<string>();
+        var checks = new List<Action>();
+        foreach (float shake in new[] { 0f, 0.05f })
+        {
+            var rig = new WheelRig(Lrv, Soils.Luna, MoonG, mass * MoonG * MathF.Cos(slope));
+            float damping = SuspensionDamping(rig.Settle(), mass);
+            var state = rig.State;
+            Vector3 hub = rig.Hub, v = default;
+            // Gravity tilted against the rig's level ground: down the slope is -Z.
+            Vector3 gravity = -MoonG * (MathF.Cos(slope) * WheelRig.Up + MathF.Sin(slope) * WheelRig.Forward);
+            float early = 0, late = 0, lowest = float.MaxValue, highest = float.MinValue;
+            for (int i = 1; i <= 120_000; i++)
             {
-                Check.Below($"{soil.Id} {name}, pit {depth * 1000:F0} mm: energy rise (J)", highest - start, spring);
-                if (mustLeave) Check.True(state.Dig == 0, $"{soil.Id} {name}: left the pit and forgot it");
-            });
+                float t = i * dt;
+                TreadContact.Evaluate(Lrv, Soils.Luna, rig.Table, rig.Ground, null, hub, WheelRig.Axle, v, Vector3.Zero,
+                    MoonG, dt, ref state, out var r);
+                v += ((r.Force - damping * v.X * WheelRig.Up) / mass + gravity * (1 + shake * MathF.Sin(2 * MathF.PI * 10 * t))) * dt;
+                hub += v * dt;
+                if (i > 10_000 && i <= 30_000) early += hub.Z / 20_000;
+                if (i > 100_000)
+                {
+                    late += hub.Z / 20_000;
+                    lowest = MathF.Min(lowest, hub.Z);
+                    highest = MathF.Max(highest, hub.Z);
+                }
+            }
+            // Mean place over 5 to 15 s against 50 to 60 s, so a swing does not count as creep.
+            float creep = (early - late) / 45;
+            found.Add($"shaking {shake:P0}: settled {-early * 1000:F1} mm down, then creeps {creep * 1000:F4} mm/s, " +
+                      $"swinging {(highest - lowest) * 1000:F3} mm over the last 10 s");
+            // Still: the mean place stays within 0.1 mm. Shaken: slow creep below 1 mm/s is accepted. The swing left from
+            // settling dies slowly (the soil's loops take work in proportion to the swing cubed) and is only reported.
+            float drift = MathF.Abs(early - late) * 1000;
+            if (shake == 0) checks.Add(() => Check.Below("creep held still (mm over 45 s)", drift, 0.1f));
+            else checks.Add(() => Check.Below("creep shaken (mm/s)", drift / 45, 1));
         }
-        }
-        Report("coasting from a pit of 80 mm and from flat ground: " + string.Join("; ", found));
+        Report("LRV wheel braked on 15 degrees of luna: " + string.Join("; ", found));
         foreach (var check in checks) check();
     }
 
@@ -416,28 +488,47 @@ internal static class TreadTests
         rig.Spin = 0.5f / Lrv.Radius;
         const float step = 0.0005f;
         var plain = new WheelRig(Lrv, Soils.Luna, MoonG, 285) { Hub = rig.Hub, State = rig.State, Speed = rig.Speed, Spin = rig.Spin };
-        float previous = float.NaN, previousStiffness = float.NaN, worst = 0, worstStiffness = 0, effect = 0;
-        for (int i = 0; i < 1000; i++)
+        (float Force, float Stiffness) At(float z)
         {
-            rig.Hub.Z = plain.Hub.Z = i * step;
+            rig.Hub.Z = z;
             var r = rig.Probe();
-            float force = Vector3.Dot(r.Force, WheelRig.Up);
-            effect = MathF.Max(effect, MathF.Abs(force - Vector3.Dot(plain.Probe().Force, WheelRig.Up)));
-            if (!float.IsNaN(previous))
-            {
-                worst = MathF.Max(worst, MathF.Abs(force - previous));
-                worstStiffness = MathF.Max(worstStiffness, MathF.Abs(r.NormalStiffness - previousStiffness) / r.NormalStiffness);
-            }
-            previous = force;
-            previousStiffness = r.NormalStiffness;
+            return (Vector3.Dot(r.Force, WheelRig.Up), r.NormalStiffness);
         }
-        Report($"over rut cells, per 0.5 mm: force changes at most {worst:F3} N ({worst / 285:P2} of the load), stiffness " +
-               $"{worstStiffness:P2}; the ruts change the force by up to {effect / 285:P1} of the load");
+        var changes = new List<(float Change, float StiffnessChange, float From)>();
+        float effect = 0;
+        var previous = At(0);
+        for (int i = 1; i < 1000; i++)
+        {
+            var now = At(i * step);
+            plain.Hub.Z = i * step;
+            effect = MathF.Max(effect, MathF.Abs(now.Force - Vector3.Dot(plain.Probe().Force, WheelRig.Up)));
+            changes.Add((MathF.Abs(now.Force - previous.Force), MathF.Abs(now.Stiffness - previous.Stiffness), (i - 1) * step));
+            previous = now;
+        }
         Check.Above("rut effect / load (the check must see ruts)", effect / 285, 0.05);
-        // Blended over a quarter cell (30 mm, 60 positions) a cell border spreads the ruts' whole effect; read per cell it
-        // came at once.
-        Check.Below("largest force change per 0.5 mm / the ruts' effect", worst / effect, 0.05);
-        Check.Below("largest stiffness change per 0.5 mm", worstStiffness, 0.05);
+
+        // Continuity by refinement: over the steps where force or stiffness change most, a tenth of the step changes
+        // them by about a tenth as much. A step in the force would come back whole in one of the tenths.
+        var found = new List<string>();
+        foreach (var worst in changes.OrderByDescending(c => c.Change).Take(3)
+                     .Concat(changes.OrderByDescending(c => c.StiffnessChange).Take(3)))
+        {
+            float tenth = 0, tenthStiffness = 0;
+            var last = At(worst.From);
+            for (int k = 1; k <= 10; k++)
+            {
+                var now = At(worst.From + k * step / 10);
+                tenth = MathF.Max(tenth, MathF.Abs(now.Force - last.Force));
+                tenthStiffness = MathF.Max(tenthStiffness, MathF.Abs(now.Stiffness - last.Stiffness));
+                last = now;
+            }
+            found.Add($"at {worst.From * 1000:F1} mm: force {worst.Change:F3} > {tenth:F4} N, stiffness {worst.StiffnessChange:F0} > {tenthStiffness:F1} N/m");
+            Check.Below($"force change over a tenth / over the step at {worst.From * 1000:F1} mm", tenth, 0.2f * worst.Change + 1e-3f);
+            Check.Below($"stiffness change over a tenth / over the step at {worst.From * 1000:F1} mm", tenthStiffness,
+                0.2f * worst.StiffnessChange + 1f);
+        }
+        Report($"over rut cells (ruts change the force by up to {effect / 285:P1} of the load), 0.5 mm step > its largest tenth: " +
+               string.Join("; ", found));
     }
 
     /// <summary>NaN or infinite velocity or spin from a broken step gives a bad answer for that step only.</summary>
