@@ -529,49 +529,121 @@
  ],
  "props": [
   {
-   "name": "PathLamp",
-   "object": "PreGameComplex_Prop_PathLamp",
-   "material": "Props",
-   "height": 1.2000000476837158,
-   "sphere": 1.21061969939934,
-   "distance": 120,
-   "triangles": 56
-  },
-  {
-   "name": "Bollard",
-   "object": "PreGameComplex_Prop_Bollard",
-   "material": "Props",
-   "height": 0.800000011920929,
-   "sphere": 0.8089499644923478,
-   "distance": 120,
-   "triangles": 28
-  },
-  {
    "name": "Tree",
    "object": "PreGameComplex_Prop_Tree",
    "material": "Foliage",
-   "height": 9.0,
-   "sphere": 9.002221948150497,
-   "distance": 120,
-   "triangles": 64
+   "height": 10.664020538330078,
+   "sphere": 11.736772952551018,
+   "distance": 2500,
+   "triangles": 598
+  },
+  {
+   "name": "TreePalm",
+   "object": "PreGameComplex_Prop_TreePalm",
+   "material": "Foliage",
+   "height": 11.476365089416504,
+   "sphere": 12.095420308058289,
+   "distance": 2500,
+   "triangles": 440
   },
   {
    "name": "Shrub",
    "object": "PreGameComplex_Prop_Shrub",
    "material": "Foliage",
-   "height": 1.2000000476837158,
-   "sphere": 1.3000000220078687,
-   "distance": 120,
-   "triangles": 28
+   "height": 1.0761966705322266,
+   "sphere": 1.2248288434018526,
+   "distance": 300,
+   "triangles": 152
   },
   {
    "name": "Plant",
    "object": "PreGameComplex_Prop_Plant",
    "material": "Foliage",
-   "height": 0.699999988079071,
-   "sphere": 0.7158910396341683,
+   "height": 0.7421224117279053,
+   "sphere": 0.9329275882912798,
    "distance": 120,
-   "triangles": 28
+   "triangles": 124
+  },
+  {
+   "name": "PlantPalm",
+   "object": "PreGameComplex_Prop_PlantPalm",
+   "material": "Foliage",
+   "height": 0.8218808174133301,
+   "sphere": 1.1563176283518772,
+   "distance": 120,
+   "triangles": 144
+  },
+  {
+   "name": "PlantFern",
+   "object": "PreGameComplex_Prop_PlantFern",
+   "material": "Foliage",
+   "height": 0.4544931650161743,
+   "sphere": 0.9021972257582436,
+   "distance": 45,
+   "triangles": 120
+  },
+  {
+   "name": "Bollard",
+   "object": "PreGameComplex_Prop_Bollard",
+   "material": "Props",
+   "height": 0.7799999713897705,
+   "sphere": 0.7831346804185305,
+   "distance": 120,
+   "triangles": 100
+  },
+  {
+   "name": "PathLamp",
+   "object": "PreGameComplex_Prop_PathLamp",
+   "material": "Props",
+   "height": 1.0199999809265137,
+   "sphere": 1.021224710431755,
+   "distance": 200,
+   "triangles": 116
+  },
+  {
+   "name": "ParkBench",
+   "object": "PreGameComplex_Prop_ParkBench",
+   "material": "Props",
+   "height": 0.550000011920929,
+   "sphere": 0.8162873218008692,
+   "distance": 120,
+   "triangles": 156
+  },
+  {
+   "name": "BikeRack",
+   "object": "PreGameComplex_Prop_BikeRack",
+   "material": "Props",
+   "height": 0.5167809128761292,
+   "sphere": 0.634147792475505,
+   "distance": 120,
+   "triangles": 108
+  },
+  {
+   "name": "ChargePost",
+   "object": "PreGameComplex_Prop_ChargePost",
+   "material": "Props",
+   "height": 1.0199999809265137,
+   "sphere": 1.0463746506728904,
+   "distance": 120,
+   "triangles": 96
+  },
+  {
+   "name": "LitterBin",
+   "object": "PreGameComplex_Prop_LitterBin",
+   "material": "Props",
+   "height": 0.6200000047683716,
+   "sphere": 0.628012747336193,
+   "distance": 120,
+   "triangles": 100
+  },
+  {
+   "name": "FlagPole",
+   "object": "PreGameComplex_Prop_FlagPole",
+   "material": "Props",
+   "height": 9.180000305175781,
+   "sphere": 9.180348987480043,
+   "distance": 1500,
+   "triangles": 76
   }
  ],
  "placements": [

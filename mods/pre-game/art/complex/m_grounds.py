@@ -143,19 +143,8 @@ for t in range(1, 6):
     p = lay.lerp((*a, 0), (*b, 0), t / 6)
     M.place('Bollard', (p[0], p[1], TOP), 0)
 
-# Props this module owns.
-with M.prop('PathLamp', 'Props', distance=120) as s:
-    s.cylinder((0, 0, 0), (0, 0, 1.0), .08, 8)
-    s.cylinder((0, 0, 1.0), (0, 0, 1.2), .16, 8)
-with M.prop('Bollard', 'Props') as s:
-    s.cylinder((0, 0, 0), (0, 0, .8), .12, 8)
-with M.prop('Tree', 'Foliage') as s:
-    s.cylinder((0, 0, 0), (0, 0, 3.0), .3, 8, r1=.2)
-    s.cylinder((0, 0, 2.5), (0, 0, 9.0), 3.0, 10, r1=.2)
-with M.prop('Shrub', 'Foliage') as s:
-    s.cylinder((0, 0, 0), (0, 0, 1.2), 1.0, 8, r1=.5)
-with M.prop('Plant', 'Foliage') as s:
-    s.cylinder((0, 0, 0), (0, 0, .7), .35, 8, r1=.15)
+import grounds_props  # noqa: E402
+grounds_props.build(M)
 
 c = (-280.0, -75.0)
 M.visit('plaza', 'Plaza', (c[0], c[1], TOP), 194)

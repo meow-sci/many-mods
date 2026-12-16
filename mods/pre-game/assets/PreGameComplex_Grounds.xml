@@ -204,26 +204,19 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Prop_PathLamp">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Prop_PathLamp_Model">
-        <Mesh Ref="PreGameComplex_Prop_PathLamp" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Prop_Bollard">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Prop_Bollard_Model">
-        <Mesh Ref="PreGameComplex_Prop_Bollard" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
   <StaticObject Id="PreGameComplex_Prop_Tree">
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_Tree_Model">
         <Mesh Ref="PreGameComplex_Prop_Tree" />
+        <Material Ref="PreGameComplex_Foliage" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_TreePalm">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_TreePalm_Model">
+        <Mesh Ref="PreGameComplex_Prop_TreePalm" />
         <Material Ref="PreGameComplex_Foliage" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
@@ -244,6 +237,80 @@
         <Mesh Ref="PreGameComplex_Prop_Plant" />
         <Material Ref="PreGameComplex_Foliage" />
         <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_PlantPalm">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_PlantPalm_Model">
+        <Mesh Ref="PreGameComplex_Prop_PlantPalm" />
+        <Material Ref="PreGameComplex_Foliage" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_PlantFern">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_PlantFern_Model">
+        <Mesh Ref="PreGameComplex_Prop_PlantFern" />
+        <Material Ref="PreGameComplex_Foliage" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_Bollard">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_Bollard_Model">
+        <Mesh Ref="PreGameComplex_Prop_Bollard" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_PathLamp">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_PathLamp_Model">
+        <Mesh Ref="PreGameComplex_Prop_PathLamp" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_ParkBench">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_ParkBench_Model">
+        <Mesh Ref="PreGameComplex_Prop_ParkBench" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_BikeRack">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_BikeRack_Model">
+        <Mesh Ref="PreGameComplex_Prop_BikeRack" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_ChargePost">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_ChargePost_Model">
+        <Mesh Ref="PreGameComplex_Prop_ChargePost" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_LitterBin">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_LitterBin_Model">
+        <Mesh Ref="PreGameComplex_Prop_LitterBin" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_FlagPole">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_FlagPole_Model">
+        <Mesh Ref="PreGameComplex_Prop_FlagPole" />
+        <Material Ref="PreGameComplex_Props" />
       </PartModel>
     </PartModels>
   </StaticObject>
