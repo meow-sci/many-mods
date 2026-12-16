@@ -66,7 +66,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | No. | Feature | By | State | Where, proof |
 |---|---|---|---|---|
 | E1 | Going to the VAB opens the game's own vehicle editor seamlessly; leaving it returns to the kitten | asked (return: ours) | works | `complex-launch` |
-| E2 | The editor's camera and craft are inside our VAB instead of the stock box in space | asked | in work: the VAB stands round the craft and the camera stays inside, but in the editor its lighting is wrong (a grey veil by day, dark at night) | `complex-editor`, integration "Launch and editor" |
+| E2 | The editor's camera and craft are inside our VAB instead of the stock box in space | asked | in work: the VAB stands round the craft and the camera stays inside, but in the editor its lighting is wrong (a grey veil by day, dark at night). Found 2026-12-16: the veil is the sun's glare and lens flare (the editing space is 10 solar radii from the sun; a prefix on `Program.ShowFlareFlag` returning false takes it away), and under it the hall is black: even a constant grey written by `StaticObject.frag` comes out black, so something after the static pass darkens it (not the shader's light terms); with the sun placed at a fixed 55 degrees the whole frame went black. Not fixed | `complex-editor`, integration "Launch and editor" |
 | E3 | A toggle button in the editor switches between building upright and building lying down, for rovers | asked | works (kept for the session and the save, not per design) | `complex-editor` |
 
 # Things to use
