@@ -84,9 +84,9 @@ PROPS = {   # name: (owner module, triangles)
     'CleanSuit': ('science', 160), 'Glassware': ('science', 160), 'Microscope': ('science', 120), 'CamTripod': ('science', 120),
     'GrowRack': ('science', 600), 'Printer3D': ('science', 120), 'Whiteboard': ('science', 80), 'FumeHood': ('science', 160),
     'LabIsland': ('science', 160), 'Rock': ('science', 60),
-    'Plant': ('grounds', 150), 'Bollard': ('grounds', 40), 'PathLamp': ('grounds', 80), 'Tree': ('grounds', 600),
+    'Plant': ('grounds', 150), 'Bollard': ('grounds', 100), 'PathLamp': ('grounds', 120), 'Tree': ('grounds', 600),
     'Shrub': ('grounds', 200), 'TreePalm': ('grounds', 600), 'PlantPalm': ('grounds', 150), 'PlantFern': ('grounds', 150),
-    'ParkBench': ('grounds', 220), 'BikeRack': ('grounds', 120), 'ChargePost': ('grounds', 140), 'LitterBin': ('grounds', 80),
+    'ParkBench': ('grounds', 220), 'BikeRack': ('grounds', 120), 'ChargePost': ('grounds', 140), 'LitterBin': ('grounds', 100),
     'FlagPole': ('grounds', 140),
     'Cart': ('cart', 12000),
     'Sleeper': ('railway', 160), 'TrackBox': ('railway', 300), 'RailFloodlight': ('railway', 400),
@@ -193,6 +193,8 @@ def Mesh(pivot=(0, 0, 0)):
     return _Lazy.cls(pivot)
 
 
+KEEP = 'keep'             # bmesh face int layer: 1 where a face's winding was set by hand (two-sided leaf cards of no volume,
+                          # whose outside recalc_face_normals cannot tell); finish leaves those faces as they are
 BENT = 'bent'             # bmesh face int layer: 1-based index into the shape's `bents` [(centre, k)], 0 = normals as built
 
 
@@ -593,7 +595,8 @@ def finish(bm, material, smooth, cell=None):
     """Normals out, smoothing, UVs: tiling materials in site metres, atlases on one texel."""
     import bmesh
     import geo
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    keep = bm.faces.layers.int.get(KEEP)
+    bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if keep is None or not f[keep]])
     if smooth == 'all':
         for f in bm.faces:
             f.smooth = True
