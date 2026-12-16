@@ -1180,43 +1180,111 @@ def foliage_base(c):
     c.paint_map(c.rough, .55)
 
 
+def _shade(hexcol, k):
+    r, g, b = (int(hexcol[i:i + 2], 16) for i in (1, 3, 5))
+    f = (lambda x: min(255, int(x + (255 - x) * k))) if k > 0 else (lambda x: max(0, int(x * (1 + k))))
+    return '#%02x%02x%02x' % (f(r), f(g), f(b))
+
+
+def leaf(c, x, y, L, W, a, col, vein=True, tip=1.0, n=14):
+    """One leaf with light from one side: the far half a little lighter, the base darker, a pale midrib, a dark rim."""
+    poly = leaf_poly(x, y, L, W, a, n=n, tip=tip)
+    c.col.polygon(poly, _shade(col, -.25 if L > 40 else -.1))  # rim
+    inner = leaf_poly(x, y, L * .98, W * (.85 if L > 40 else .7), a, n=n, tip=tip)
+    c.col.polygon(inner, col)
+    half = inner[:len(inner) // 2 + 1]
+    c.col.polygon(half + [(x, y)], _shade(col, .18), opacity=.7)
+    ar = math.radians(a)
+    c.col.polygon(leaf_poly(x, y, L * .35, W * .7, a, n=8), _shade(col, -.18), opacity=.5)
+    if vein and L > 12:
+        c.col.line([(x, y), (x + L * .9 * math.cos(ar), y - L * .9 * math.sin(ar))], max(1, W * .07), '#b4c884', opacity=.55)
+    c.hgt.polygon(poly, (.7, .7, .7, 1))
+
+
 def leaves(c, shapes, colours, vein=True):
     rng = np.random.default_rng(c.seed)
     for (x, y, L, W, a) in shapes:
-        col = colours[rng.integers(len(colours))]
-        poly = leaf_poly(x, y, L, W, a)
-        c.col.polygon(poly, col)
-        if vein:
-            ar = math.radians(a)
-            c.col.line([(x, y), (x + L * .9 * math.cos(ar), y - L * .9 * math.sin(ar))], max(1, W * .06), '#a8c070', opacity=.5)
-        c.hgt.polygon(poly, (.7, .7, .7, 1))
+        leaf(c, x, y, L, W, a, colours[rng.integers(len(colours))], vein)
+
+
+def twig(c, rng, x0, y0, ang, length, n_leaves, leaf_len, leaf_w, colours, width, vein=True, curl=0.0, spread=(35, 60)):
+    """A stem from (x0, y0) along ang (degrees, y up) with leaves alternating along it, the last at the tip."""
+    pts, a = [(x0, y0)], math.radians(ang)
+    for i in range(1, 13):
+        a += math.radians(curl) + rng.normal(0, .06)
+        x, y = pts[-1]
+        pts.append((x + length / 12 * math.cos(a), y - length / 12 * math.sin(a)))
+    c.col.line(pts, width, '#5a4630')
+    for k in range(n_leaves):
+        t = .25 + .75 * k / max(1, n_leaves - 1)
+        i = min(11, int(t * 12))
+        (x, y), (x2, y2) = pts[i], pts[i + 1]
+        sa = math.degrees(math.atan2(-(y2 - y), x2 - x))
+        side = 1 if k % 2 else -1
+        la = sa + side * rng.uniform(*spread) if k < n_leaves - 1 else sa
+        s_ = rng.uniform(.8, 1.15) * (1 - .25 * abs(t - .6))
+        leaf(c, x, y, leaf_len * s_, leaf_w * s_, la, colours[rng.integers(len(colours))], vein)
+    return pts
 
 
 def f_palm(c):
+    """Cabbage palm fan: leaflets split at their tips, folded (two tones), a few broken and hanging."""
     foliage_base(c)
+    rng = np.random.default_rng(c.seed)
     cx, cy = c.X(.5), c.Y(.95)
-    for k in range(-9, 10):
-        a = 90 + k * 8.5
-        L = c.S(.85) * (1 - abs(k) * .05)
-        c.col.polygon(leaf_poly(cx, cy, L, c.S(.022), a, tip=.6), '#4f7a33' if k % 2 else '#5d8a3a')
+    for k in range(-11, 12):
+        a = 90 + k * 7.2 + rng.normal(0, 1.2)
+        L = c.S(.86) * (1 - abs(k) * .035) * rng.uniform(.9, 1.0)
+        col = '#4f7a33' if k % 2 else '#5d8a3a'
+        c.col.polygon(leaf_poly(cx, cy, L, c.S(.02), a, tip=.6), _shade(col, -.2))
+        c.col.polygon(leaf_poly(cx, cy, L * .98, c.S(.011), a + .6, tip=.6), _shade(col, .12))
+        ar = math.radians(a)
+        tx, ty = cx + L * .7 * math.cos(ar), cy - L * .7 * math.sin(ar)
+        for s_ in (-1, 1):                                           # split tips
+            c.col.polygon(leaf_poly(tx, ty, L * .32, c.S(.008), a + s_ * 9, tip=.5), col)
     c.col.circle(cx, cy, c.S(.04), '#6a5a3a')
 
 
 def f_broad(c):
+    """A shrub twig: three stems, 15 glossy leaves."""
     foliage_base(c)
     rng = np.random.default_rng(c.seed)
-    shapes = [(c.X(rng.uniform(.25, .75)), c.Y(rng.uniform(.3, .8)), c.S(rng.uniform(.25, .4)), c.S(rng.uniform(.08, .12)), rng.uniform(0, 360))
-              for _ in range(16)]
-    leaves(c, shapes, ['#2f5a24', '#3d6b2c', '#4b7a34', '#285020'])
+    cols = ['#2f5a24', '#3d6b2c', '#4b7a34', '#285020']
+    for ang, ln, n in ((70, .75, 6), (105, .7, 5), (40, .6, 4)):
+        twig(c, rng, c.X(.42), c.Y(.97), ang, c.S(ln), n, c.S(.2), c.S(.075), cols, c.S(.008))
 
 
 def f_oak(c):
+    """A live oak twig: a forked branchlet with five sprigs of 14 to 18 small leathery leaves, gaps between them."""
     foliage_base(c)
     rng = np.random.default_rng(c.seed)
-    c.col.line([(c.X(.1), c.Y(.9)), (c.X(.5), c.Y(.5)), (c.X(.9), c.Y(.15))], c.S(.012), '#4a3a2a')
-    shapes = [(c.X(rng.uniform(.05, .95)), c.Y(rng.uniform(.05, .95)), c.S(rng.uniform(.07, .11)), c.S(rng.uniform(.025, .04)), rng.uniform(0, 360))
-              for _ in range(130)]
-    leaves(c, shapes, ['#2a4220', '#34502a', '#3f5c2e', '#4a6a36'], vein=False)
+    cols = ['#2a4220', '#34502a', '#3f5c2e', '#4a6a36', '#3a5428']
+    base = (c.X(.5), c.Y(.98))
+    for ang, ln in ((92, .95), (58, .8), (124, .8), (28, .55), (154, .55)):
+        a = math.radians(ang)
+        mid = (base[0] + c.S(ln) * .25 * math.cos(a), base[1] - c.S(ln) * .25 * math.sin(a))
+        c.col.line([base, mid], c.S(.012), '#4a3a2a')
+        twig(c, rng, mid[0], mid[1], ang + rng.normal(0, 8), c.S(ln) * .72, rng.integers(12, 17), c.S(.075), c.S(.03), cols,
+             c.S(.005), vein=False, curl=rng.normal(0, 1.5), spread=(55, 85))
+
+
+def f_spanish_moss(c):
+    """Spanish moss: grey-green strands hanging from the top edge in a loose curtain, longest in the middle."""
+    c.col.img[...] = 0
+    c.col.img[..., :3] = C.hexc('#7d8670')
+    c.paint_map(c.rough, .85)
+    rng = np.random.default_rng(c.seed)
+    for _ in range(70):
+        x = c.X(rng.uniform(.08, .92))
+        L = c.S(rng.uniform(.35, .9)) * (1 - .5 * abs((x - c.X(.5)) / c.S(.5)))
+        ph, amp = rng.uniform(0, 6), c.S(rng.uniform(.01, .035))
+        drift = c.S(.03) * rng.normal()
+        pts = [(x + amp * math.sin(ph + t * 9) + drift * t, c.Y(.01) + L * t) for t in np.linspace(0, 1, 18)]
+        c.col.line(pts, max(1.2, c.S(rng.uniform(.002, .005))), ['#8a9278', '#9aa088', '#737c64', '#a4a890'][rng.integers(4)])
+        for t in np.linspace(.2, .9, 4):                             # little side curls
+            i = int(t * 17)
+            x2, y2 = pts[i]
+            c.col.line([(x2, y2), (x2 + c.S(.03) * rng.choice((-1, 1)), y2 + c.S(.04))], 1.2, '#8a9278')
 
 
 def f_pine(c):
@@ -1243,7 +1311,7 @@ def f_fern(c):
         a = math.degrees(math.atan2(-(y2 - y), x2 - x))
         L = c.S(.22) * (1 - i / 30) ** .6
         for s in (-1, 1):
-            c.col.polygon(leaf_poly(x, y, L, L * .14, a + s * 70, n=8), '#4f7f30' if i % 2 else '#5c8a38')
+            leaf(c, x, y, L, L * .14, a + s * 70, '#4f7f30' if i % 2 else '#5c8a38', vein=False, n=8)
 
 
 def f_monstera(c):
@@ -1271,7 +1339,7 @@ def f_ivy(c):
     rng = np.random.default_rng(c.seed)
     for i, (x, y) in enumerate(pts[::2]):
         a = rng.uniform(200, 340) if i % 2 else rng.uniform(-160, -20)
-        c.col.polygon(leaf_poly(x, y, c.S(.16), c.S(.07), a, tip=1.2), ['#3c6a2a', '#4e7a34', '#5c8a3e'][i % 3])
+        leaf(c, x, y, c.S(.16), c.S(.07), a, ['#3c6a2a', '#4e7a34', '#5c8a3e'][i % 3], tip=1.2)
 
 
 def f_grass(c):
@@ -1317,14 +1385,6 @@ def f_bromeliad(c):
         c.col.polygon(leaf_poly(cx, cy, c.S(.18), c.S(.05), k * 360 / 7 + 20), '#c8283a')
 
 
-def f_dry(c):
-    foliage_base(c)
-    rng = np.random.default_rng(c.seed)
-    shapes = [(c.X(rng.uniform(.05, .95)), c.Y(rng.uniform(.05, .95)), c.S(rng.uniform(.08, .15)), c.S(rng.uniform(.03, .05)), rng.uniform(0, 360))
-              for _ in range(60)]
-    leaves(c, shapes, ['#8a6a3a', '#a07a40', '#6a4a2a', '#b08a50'])
-
-
 def f_bark(c):
     surface(c, '#5a4a3c', .9, mottle=.1)
     ridges = C.fbm(c.u, c.v, (max(1, int(c.w / 40)), max(1, int(c.h / 160))), 4, c.seed)
@@ -1356,7 +1416,7 @@ def f_hedge(c):
 
 FOLIAGE = {'PalmFrond': f_palm, 'BroadLeaves': f_broad, 'OakLeaves': f_oak, 'PineNeedles': f_pine, 'Fern': f_fern,
            'Monstera': f_monstera, 'Ivy': f_ivy, 'GrassTuft': f_grass, 'Flowers': f_flowers, 'Boxwood': f_boxwood,
-           'Bromeliad': f_bromeliad, 'DryLeaves': f_dry, 'Bark': f_bark, 'PalmTrunk': f_palm_trunk, 'Moss': f_moss, 'Hedge': f_hedge}
+           'Bromeliad': f_bromeliad, 'SpanishMoss': f_spanish_moss, 'Bark': f_bark, 'PalmTrunk': f_palm_trunk, 'Moss': f_moss, 'Hedge': f_hedge}
 
 
 # -- assembly ----------------------------------------------------------------------------------------------------------------------------

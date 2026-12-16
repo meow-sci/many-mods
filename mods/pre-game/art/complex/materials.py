@@ -18,7 +18,10 @@ name: kind, texture size, metres per tile (tiling only), flat colour (sRGB hex),
 * extras: 'alpha' (Blended bucket, an Alpha map), 'glass' (also a <ThinFilm> marker naming the alpha map: drawn as glass
   by our static shader, integration.md "Glass and glow"), 'emissive' (an Emissive map; its alpha says when it glows: 1
   always, 0 only after dusk), 'terrain' (Terrain bucket: samples the ground colour), 'open' (meshes brought from another
-  of our mods as they are, with open, one-sided faces where nothing looks: check.py skips the closed-shell test).
+  of our mods as they are, with open, one-sided faces where nothing looks: check.py skips the closed-shell test),
+  'cutout' (alpha as a cut-out: opaque bucket, texels under alpha 0.5 discarded, both sides drawn; every plant of the
+  complex is on the one Foliage material, so its marker is switched on here alone. Until the game code lands it is
+  written like 'alpha', blended).
 
 Texture files: assets/Textures/Complex_<Name>_{Diffuse,Normal,ORM[,Emissive][,Alpha]}.png; material ids
 PreGameComplex_<Name>. Placeholders are 64 px flat colours, written only where no file exists yet (--force overwrites).
@@ -100,7 +103,7 @@ TABLE = {
     'Props':         ('atlas', 4096, None, '#8a8a8a', .6, 0, ('emissive',)),
     'Screens':       ('atlas', 2048, None, '#20303c', .3, 0, ('emissive',)),
     'Signs':         ('atlas', 2048, None, '#2c5f8a', .5, 0, ('emissive',)),
-    'Foliage':       ('atlas', 2048, None, '#476b2e', .9, 0, ('alpha',)),
+    'Foliage':       ('atlas', 2048, None, '#476b2e', .9, 0, ('alpha', 'cutout')),
     # Module atlases, baked by bake.py from named surfaces (or brought by the module).
     'Builds':        ('atlas', 4096, None, '#c9c2b4', .5, .3, ('emissive',)),     # science: rovers, probe, lander, chamber, lab machines
     'Machines':      ('atlas', 4096, None, '#d6a23a', .5, .3, ('emissive',)),
@@ -247,7 +250,7 @@ _FOLIAGE = [
     [_p('Fern', 'fern frond'), _p('Monstera', 'monstera leaf'), _p('Ivy', 'hanging philodendron strand'),
      _p('GrassTuft', 'grass tuft, seen from the side')],
     [_p('Flowers', 'flower bed: small red, yellow, white blooms'), _p('Boxwood', 'dense small leaves'),
-     _p('Bromeliad', 'bromeliad rosette, red heart'), _p('DryLeaves', 'fallen dry leaves')],
+     _p('Bromeliad', 'bromeliad rosette, red heart'), _p('SpanishMoss', 'Spanish moss: grey-green strands hanging from the top edge')],
     [_m('Bark', 1.0, 'oak bark, ridges along v'), _m('PalmTrunk', 1.0, 'palm trunk, leaf scars across v'),
      _p('Moss', 'moss and groundcover'), _p('Hedge', 'clipped hedge face')],
 ]
