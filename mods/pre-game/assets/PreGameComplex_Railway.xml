@@ -67,10 +67,26 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Railway_RailsVab">
+  <StaticObject Id="PreGameComplex_Railway_RailsVab0">
     <PartModels>
-      <PartModel Key="PreGameComplex_Railway_RailsVab_Model">
-        <Mesh Ref="PreGameComplex_Railway_RailsVab" />
+      <PartModel Key="PreGameComplex_Railway_RailsVab0_Model">
+        <Mesh Ref="PreGameComplex_Railway_RailsVab0" />
+        <Material Ref="PreGameComplex_RailSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Railway_RailsVab1">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Railway_RailsVab1_Model">
+        <Mesh Ref="PreGameComplex_Railway_RailsVab1" />
+        <Material Ref="PreGameComplex_RailSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Railway_RailsVab2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Railway_RailsVab2_Model">
+        <Mesh Ref="PreGameComplex_Railway_RailsVab2" />
         <Material Ref="PreGameComplex_RailSteel" />
       </PartModel>
     </PartModels>
@@ -155,7 +171,7 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Railway_Railway_Colliders">
+  <StaticObject Id="PreGameComplex_Railway_Railway0_Colliders">
     <Colliders>
       <Collider Key="Shapes">
         <Colliders>
@@ -199,178 +215,210 @@
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_8" />
           </ConvexHull>
-          <ConvexHull Key="C9">
+          <Cylinder Key="C9">
+            <LocationAsmb X="2.55" Y="-26.6292" Z="7.9134" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="5.3" />
+            <Radius M="0.3" />
+          </Cylinder>
+        </Colliders>
+      </Collider>
+    </Colliders>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Railway_Railway1_Colliders">
+    <Colliders>
+      <Collider Key="Shapes">
+        <Colliders>
+          <ConvexHull Key="C1">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_9" />
           </ConvexHull>
-          <ConvexHull Key="C10">
+          <ConvexHull Key="C2">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_10" />
           </ConvexHull>
-          <ConvexHull Key="C11">
+          <ConvexHull Key="C3">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_11" />
           </ConvexHull>
-          <ConvexHull Key="C12">
+          <ConvexHull Key="C4">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_12" />
           </ConvexHull>
-          <ConvexHull Key="C13">
+          <ConvexHull Key="C5">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_13" />
           </ConvexHull>
-          <ConvexHull Key="C14">
+          <ConvexHull Key="C6">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_14" />
           </ConvexHull>
-          <ConvexHull Key="C15">
+          <ConvexHull Key="C7">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_15" />
           </ConvexHull>
-          <ConvexHull Key="C16">
+          <ConvexHull Key="C8">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_16" />
           </ConvexHull>
-          <ConvexHull Key="C17">
+          <ConvexHull Key="C9">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_17" />
           </ConvexHull>
-          <ConvexHull Key="C18">
+          <ConvexHull Key="C10">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_18" />
           </ConvexHull>
-          <ConvexHull Key="C19">
+          <ConvexHull Key="C11">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_19" />
           </ConvexHull>
-          <ConvexHull Key="C20">
+          <ConvexHull Key="C12">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_20" />
           </ConvexHull>
-          <ConvexHull Key="C21">
+          <ConvexHull Key="C13">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_21" />
           </ConvexHull>
-          <ConvexHull Key="C22">
+          <ConvexHull Key="C14">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_22" />
           </ConvexHull>
-          <ConvexHull Key="C23">
+        </Colliders>
+      </Collider>
+    </Colliders>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Railway_Railway2_Colliders">
+    <Colliders>
+      <Collider Key="Shapes">
+        <Colliders>
+          <ConvexHull Key="C1">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_23" />
           </ConvexHull>
-          <ConvexHull Key="C24">
+        </Colliders>
+      </Collider>
+    </Colliders>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Railway_Railway3_Colliders">
+    <Colliders>
+      <Collider Key="Shapes">
+        <Colliders>
+          <ConvexHull Key="C1">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_24" />
           </ConvexHull>
-          <ConvexHull Key="C25">
+          <ConvexHull Key="C2">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_25" />
           </ConvexHull>
-          <ConvexHull Key="C26">
+          <ConvexHull Key="C3">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_26" />
           </ConvexHull>
-          <ConvexHull Key="C27">
+          <ConvexHull Key="C4">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_27" />
           </ConvexHull>
-          <ConvexHull Key="C28">
+          <ConvexHull Key="C5">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_28" />
           </ConvexHull>
-          <ConvexHull Key="C29">
+          <ConvexHull Key="C6">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_29" />
           </ConvexHull>
-          <ConvexHull Key="C30">
+          <ConvexHull Key="C7">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_30" />
           </ConvexHull>
-          <ConvexHull Key="C31">
+          <ConvexHull Key="C8">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_31" />
           </ConvexHull>
-          <ConvexHull Key="C32">
+          <ConvexHull Key="C9">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_32" />
           </ConvexHull>
-          <ConvexHull Key="C33">
+          <ConvexHull Key="C10">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_33" />
           </ConvexHull>
-          <ConvexHull Key="C34">
+          <ConvexHull Key="C11">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_34" />
           </ConvexHull>
-          <ConvexHull Key="C35">
+          <ConvexHull Key="C12">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_35" />
           </ConvexHull>
-          <ConvexHull Key="C36">
+          <ConvexHull Key="C13">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_36" />
           </ConvexHull>
-          <ConvexHull Key="C37">
+          <ConvexHull Key="C14">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_37" />
           </ConvexHull>
-          <ConvexHull Key="C38">
+          <ConvexHull Key="C15">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_38" />
           </ConvexHull>
-          <ConvexHull Key="C39">
+          <Cylinder Key="C16">
+            <LocationAsmb X="2.55" Y="-7.31" Z="11.35" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="5.3" />
+            <Radius M="0.3" />
+          </Cylinder>
+        </Colliders>
+      </Collider>
+    </Colliders>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Railway_Railway4_Colliders">
+    <Colliders>
+      <Collider Key="Shapes">
+        <Colliders>
+          <ConvexHull Key="C1">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_39" />
           </ConvexHull>
-          <ConvexHull Key="C40">
+          <ConvexHull Key="C2">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Railway_40" />
           </ConvexHull>
-          <Cylinder Key="C41">
-            <LocationAsmb X="2.55" Y="-153.3092" Z="4.5634" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
-            <LengthY M="5.3" />
-            <Radius M="0.3" />
-          </Cylinder>
-          <Cylinder Key="C42">
-            <LocationAsmb X="2.55" Y="76.7" Z="18.83" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
-            <LengthY M="5.3" />
-            <Radius M="0.3" />
-          </Cylinder>
         </Colliders>
       </Collider>
     </Colliders>

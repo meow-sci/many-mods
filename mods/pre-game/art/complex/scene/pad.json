@@ -363,21 +363,89 @@
  "placements": [],
  "colliders": [
   {
-   "object": "PreGameComplex_Pad_Pad_Colliders",
+   "object": "PreGameComplex_Pad_Pad0_Colliders",
    "zone": "pad",
    "pos": [
-    -7.0,
-    6.0,
+    -35.55,
+    -41.65,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -7.0,
-    6.0,
-    54.85,
-    146.591
+    -35.5539,
+    -41.65,
+    58.775,
+    75.4607
    ],
-   "count": 107
+   "count": 25
+  },
+  {
+   "object": "PreGameComplex_Pad_Pad1_Colliders",
+   "zone": "pad",
+   "pos": [
+    -46.0,
+    64.65,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -46.0,
+    64.65,
+    58.775,
+    91.8489
+   ],
+   "count": 27
+  },
+  {
+   "object": "PreGameComplex_Pad_Pad2_Colliders",
+   "zone": "pad",
+   "pos": [
+    39.0,
+    -58.6,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    39.0,
+    -58.6,
+    54.85,
+    88.1561
+   ],
+   "count": 24
+  },
+  {
+   "object": "PreGameComplex_Pad_Pad3_Colliders",
+   "zone": "pad",
+   "pos": [
+    36.5,
+    33.4,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    36.5,
+    33.4,
+    58.775,
+    81.9483
+   ],
+   "count": 30
+  },
+  {
+   "object": "PreGameComplex_Pad_Pad4_Colliders",
+   "zone": "pad",
+   "pos": [
+    40.0,
+    124.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    40.0,
+    124.0,
+    9.925,
+    10.085
+   ],
+   "count": 1
   }
  ],
  "lights": [

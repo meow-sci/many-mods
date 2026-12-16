@@ -67,6 +67,70 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_VabNetS2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_VabNetS2_Model">
+        <Mesh Ref="PreGameComplex_Shells_VabNetS2" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_VabNetS3">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_VabNetS3_Model">
+        <Mesh Ref="PreGameComplex_Shells_VabNetS3" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_VabNetS0">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_VabNetS0_Model">
+        <Mesh Ref="PreGameComplex_Shells_VabNetS0" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_VabNetS1">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_VabNetS1_Model">
+        <Mesh Ref="PreGameComplex_Shells_VabNetS1" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_VabNetS6">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_VabNetS6_Model">
+        <Mesh Ref="PreGameComplex_Shells_VabNetS6" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_VabNetS4">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_VabNetS4_Model">
+        <Mesh Ref="PreGameComplex_Shells_VabNetS4" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_VabNetS7">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_VabNetS7_Model">
+        <Mesh Ref="PreGameComplex_Shells_VabNetS7" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_VabNetS5">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_VabNetS5_Model">
+        <Mesh Ref="PreGameComplex_Shells_VabNetS5" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Shells_VabGlassS2">
     <PartModels>
       <PartModel Key="PreGameComplex_Shells_VabGlassS2_Model">
@@ -208,6 +272,70 @@
       <PartModel Key="PreGameComplex_Shells_AdminFrameS0_Model">
         <Mesh Ref="PreGameComplex_Shells_AdminFrameS0" />
         <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_AdminNetS5">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_AdminNetS5_Model">
+        <Mesh Ref="PreGameComplex_Shells_AdminNetS5" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_AdminNetS4">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_AdminNetS4_Model">
+        <Mesh Ref="PreGameComplex_Shells_AdminNetS4" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_AdminNetS6">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_AdminNetS6_Model">
+        <Mesh Ref="PreGameComplex_Shells_AdminNetS6" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_AdminNetS7">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_AdminNetS7_Model">
+        <Mesh Ref="PreGameComplex_Shells_AdminNetS7" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_AdminNetS2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_AdminNetS2_Model">
+        <Mesh Ref="PreGameComplex_Shells_AdminNetS2" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_AdminNetS1">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_AdminNetS1_Model">
+        <Mesh Ref="PreGameComplex_Shells_AdminNetS1" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_AdminNetS3">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_AdminNetS3_Model">
+        <Mesh Ref="PreGameComplex_Shells_AdminNetS3" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_AdminNetS0">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_AdminNetS0_Model">
+        <Mesh Ref="PreGameComplex_Shells_AdminNetS0" />
+        <Material Ref="PreGameComplex_GreySteel" />
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -355,6 +483,54 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_ScienceNetS4">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_ScienceNetS4_Model">
+        <Mesh Ref="PreGameComplex_Shells_ScienceNetS4" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_ScienceNetS3">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_ScienceNetS3_Model">
+        <Mesh Ref="PreGameComplex_Shells_ScienceNetS3" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_ScienceNetS5">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_ScienceNetS5_Model">
+        <Mesh Ref="PreGameComplex_Shells_ScienceNetS5" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_ScienceNetS1">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_ScienceNetS1_Model">
+        <Mesh Ref="PreGameComplex_Shells_ScienceNetS1" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_ScienceNetS0">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_ScienceNetS0_Model">
+        <Mesh Ref="PreGameComplex_Shells_ScienceNetS0" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_ScienceNetS2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_ScienceNetS2_Model">
+        <Mesh Ref="PreGameComplex_Shells_ScienceNetS2" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Shells_ScienceGlassS4">
     <PartModels>
       <PartModel Key="PreGameComplex_Shells_ScienceGlassS4_Model">
@@ -478,6 +654,54 @@
       <PartModel Key="PreGameComplex_Shells_CrewFrameS2_Model">
         <Mesh Ref="PreGameComplex_Shells_CrewFrameS2" />
         <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_CrewNetS4">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_CrewNetS4_Model">
+        <Mesh Ref="PreGameComplex_Shells_CrewNetS4" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_CrewNetS3">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_CrewNetS3_Model">
+        <Mesh Ref="PreGameComplex_Shells_CrewNetS3" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_CrewNetS5">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_CrewNetS5_Model">
+        <Mesh Ref="PreGameComplex_Shells_CrewNetS5" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_CrewNetS1">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_CrewNetS1_Model">
+        <Mesh Ref="PreGameComplex_Shells_CrewNetS1" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_CrewNetS0">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_CrewNetS0_Model">
+        <Mesh Ref="PreGameComplex_Shells_CrewNetS0" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_CrewNetS2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_CrewNetS2_Model">
+        <Mesh Ref="PreGameComplex_Shells_CrewNetS2" />
+        <Material Ref="PreGameComplex_GreySteel" />
       </PartModel>
     </PartModels>
   </StaticObject>

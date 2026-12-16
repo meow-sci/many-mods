@@ -52,7 +52,6 @@ for i, v in enumerate((3.0, 5.0)):
 for i in range(5):
     u = -14 + 6 * i
     M.place('Workbench', S.site(u, 12.0, F0), YAW + 180)
-    kit.lcollider(M, S, (u - 1.0, 11.6, F0), (u + 1.0, 12.4, F0 + .6))
     M.place('ToolChest', S.site(u + 1.6, 12.2, F0), YAW + 180)
 with M.piece('Lab', 'Machines', interior=True) as s:
     for i in range(4):                                   # racks

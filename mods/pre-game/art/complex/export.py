@@ -56,7 +56,7 @@ def sphere(points):
 def export_module():
     import bmesh
     import bpy
-    from mathutils import Matrix
+    from mathutils import Matrix, Vector
 
     meta = json.loads(bpy.data.texts['complex_meta'].as_string())
     module = meta['module']
@@ -210,7 +210,11 @@ def export_module():
                 bmesh.ops.delete(bm, geom=[g for g in set(res['geom_interior'] + res['geom_unused'])
                                            if isinstance(g, bmesh.types.BMVert)], context='VERTS')
                 bmesh.ops.triangulate(bm, faces=bm.faces[:])
-                bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+                ctr = sum((v.co for v in bm.verts), Vector()) / len(bm.verts)
+                bm.normal_update()
+                for f in bm.faces:                            # outward, by the centre (recalc can fail on flat hulls)
+                    if f.normal.dot(f.calc_center_median() - ctr) < 0:
+                        f.normal_flip()
                 bm.loops.layers.uv.new('UVMap')
                 me = bpy.data.meshes.new(name)
                 bm.to_mesh(me)
@@ -261,6 +265,65 @@ def export_module():
     out.append('</Assets>')
     (layout.ASSETS / f'PreGameComplex_{Mod}.xml').write_text('\n'.join(out) + '\n', encoding='utf-8')
     print('XML', f'PreGameComplex_{Mod}.xml', flush=True)
+
+    # Collider shapes as convex polytopes in site metres (planes n.x <= d, and corners), for check.py.
+    def polytope(c):
+        if c['type'] == 'box':
+            planes, corners = [], []
+            for k in range(3):
+                a = c['axes'][k]
+                d = layout.dot(a, c['centre'])
+                planes += [list(a) + [d + c['size'][k] / 2], [-a[0], -a[1], -a[2], -d + c['size'][k] / 2]]
+            for sx in (-1, 1):
+                for sy in (-1, 1):
+                    for sz in (-1, 1):
+                        corners.append([c['centre'][i] + sum(s_ * c['size'][k] / 2 * c['axes'][k][i]
+                                                             for k, s_ in enumerate((sx, sy, sz))) for i in range(3)])
+            return planes, corners
+        if c['type'] == 'cylinder':
+            p0, p1, r = c['p0'], c['p1'], c['radius']
+            ax = layout.norm(layout.sub(p1, p0))
+            ref = (1, 0, 0) if abs(ax[0]) < .9 else (0, 1, 0)
+            u = layout.norm(layout.cross(ax, ref))
+            w = layout.cross(ax, u)
+            planes = [list(ax) + [layout.dot(ax, p1)], [-ax[0], -ax[1], -ax[2], -layout.dot(ax, p0)]]
+            corners = []
+            for i in range(16):
+                t = math.tau * i / 16
+                n = tuple(u[j] * math.cos(t) + w[j] * math.sin(t) for j in range(3))
+                planes.append(list(n) + [layout.dot(n, p0) + r])
+                corners += [[p[j] + n[j] * r for j in range(3)] for p in (p0, p1)]
+            return planes, corners
+        bm = bmesh.new()
+        for q in c['points']:
+            bm.verts.new(q)
+        res = bmesh.ops.convex_hull(bm, input=bm.verts[:])
+        bmesh.ops.delete(bm, geom=[g for g in set(res['geom_interior'] + res['geom_unused']) if isinstance(g, bmesh.types.BMVert)],
+                         context='VERTS')
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        bm.normal_update()
+        corners = [list(v.co) for v in bm.verts]
+        ctr = sum((v.co for v in bm.verts), Vector()) / len(bm.verts)
+        planes = []
+        for f in bm.faces:
+            n = f.normal.copy()
+            if n.length < .5:
+                continue
+            d = n.dot(f.verts[0].co)
+            if n.dot(ctr) > d:                     # orient away from the centre (recalc can fail on flat hulls)
+                n, d = -n, -d
+            planes.append(list(n) + [d])
+        bm.free()
+        return planes, corners
+
+    shapes_out = []
+    for c in meta['colliders']:
+        planes, corners = polytope(c)
+        shapes_out.append(dict(type=c['type'], building=c['building'], moves=c['moves'],
+                               planes=[[r4(x) for x in pl] for pl in planes], corners=[[r4(x) for x in q] for q in corners]))
+    pieces_out = [dict(object=p['object'], moves=p.get('moves'), interior=p['interior']) for p in meta['pieces']]
+    (layout.OUT / f'{module}.check.json').write_text(json.dumps(dict(module=module, colliders=shapes_out, pieces=pieces_out)),
+                                                    encoding='utf-8')
 
     frag = dict(module=module, pieces=pieces, props=props, placements=meta['placements'], colliders=col_objects,
                 lights=meta['lights'], interactables=meta['interactables'], places=meta['places'])

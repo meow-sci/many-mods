@@ -62,7 +62,7 @@ import materials  # noqa: E402
 
 L = layout.L
 
-BUDGETS = {'shells': 170000, 'vab': 90000, 'railway': 70000, 'pad': 120000, 'admin': 90000, 'science': 80000,
+BUDGETS = {'shells': 220000, 'vab': 90000, 'railway': 70000, 'pad': 120000, 'admin': 90000, 'science': 80000,
            'crew': 70000, 'grounds': 60000, 'dish': 60000, 'cart': 12000}
 MODULES = list(BUDGETS)
 
@@ -80,6 +80,14 @@ PROPS = {   # name: (owner module, triangles)
     'Plant': ('grounds', 150), 'Bollard': ('grounds', 40), 'PathLamp': ('grounds', 80), 'Tree': ('grounds', 600),
     'Shrub': ('grounds', 200),
     'Cart': ('cart', 12000),
+}
+# Furniture over 0.4 m gets one box collider wherever it is placed: full sizes (along the prop's x, y, z), centred over
+# its origin. Not the cart (a parked cart turns into a vehicle) and not things that stand on other furniture.
+PROP_BOX = {
+    'Chair': (.6, .6, .7), 'Cubicle': (1.6, 1.6, 1.1), 'Console': (.8, 1.56, .75), 'TheatreSeat': (.6, .64, .72),
+    'Sofa': (.9, 2.0, .6), 'Table': (1.0, 1.6, .47), 'Locker': (.5, .6, 1.3), 'Bunk': (2.8, 1.2, 1.3), 'Suit': (.44, .44, 1.05),
+    'ToolChest': (.6, .9, .7), 'Barrel': (.5, .5, .58), 'Crate': (.8, .8, .6), 'Workbench': (2.0, .8, .6), 'Rack': (.6, .8, 1.3),
+    'Cone': (.3, .3, .45), 'Bollard': (.24, .24, .8), 'PathLamp': (.32, .32, 1.2), 'Shrub': (1.6, 1.6, 1.2),
 }
 SMALL_PROP = .5          # props lower than this (m) are drawn within 45 m and cast no shadow; others within 120 m
 STEP_RISE = L['steps']['rise']
@@ -195,9 +203,13 @@ class Module:
             p = self.props[name] = dict(name=name, mesh=Mesh(), material=material, distance=distance)
         yield p['mesh']
 
-    def place(self, prop, pos, yaw=0.0, scale=1.0, zone=None):
+    def place(self, prop, pos, yaw=0.0, scale=1.0, zone=None, collider=True, building=None):
+        """Place a prop; furniture in PROP_BOX gets its box collider too (collider=False to leave it out)."""
         assert prop in PROPS, f'{prop}: not in kit.PROPS'
         self.placements.append(dict(prop=prop, zone=zone or self.zone, pos=list(map(float, pos)), yaw=float(yaw), scale=float(scale)))
+        if collider and prop in PROP_BOX:
+            sx, sy, sz = (x * scale for x in PROP_BOX[prop])
+            self.collider_box((pos[0], pos[1], pos[2] + sz / 2), (sx, sy, sz), yaw=yaw, building=building)
 
     def desk(self, pos, yaw=0.0, zone=None):
         """Dress a desk top: one of the four clusters, turned and moved a little."""
@@ -207,7 +219,7 @@ class Module:
         self.place(f'DeskCluster{c}', (pos[0] + j[0], pos[1] + j[1], pos[2]), yaw + r.uniform(-12, 12), zone=zone)
 
     # floors
-    def slab(self, name, outline, top, thickness, material, tile=36.0, zone=None, interior=True, collider=True,
+    def slab(self, name, outline, top, thickness, material, tile=26.0, zone=None, interior=True, collider=True,
              building=None):
         """A floor of any convex plan outline, cut into tiles of at most `tile` metres (each its own piece), with one
         convex hull collider per tile (at least 0.3 m thick)."""
@@ -335,30 +347,34 @@ def lpath(frame, pts):
 
 
 def rail_line(s, pts, height=1.0, post=2.0, w=.05):
-    """A hand rail along site points at `height` over them: top bar and posts."""
+    """A hand rail along site points at `height` over them: top bar (in bars of at most 8 m) and posts."""
     for a, b in zip(pts, pts[1:]):
         p0, p1 = (a[0], a[1], a[2] + height), (b[0], b[1], b[2] + height)
-        s.beam(p0, p1, w, w * 1.6, up=(0, 0, 1))
+        nb = max(1, math.ceil(math.dist(p0, p1) / 8.0))
+        for i in range(nb):
+            s.beam(layout.lerp(p0, p1, i / nb), layout.lerp(p0, p1, (i + 1) / nb), w, w * 1.6, up=(0, 0, 1))
         n = max(1, int(math.dist(a[:2], b[:2]) / post))
         for i in range(n + 1):
             q = layout.lerp(p0, p1, i / n)
             s.box((q[0] - w / 2, q[1] - w / 2, q[2] - height), (q[0] + w / 2, q[1] + w / 2, q[2]))
 
 
-def glass_wall(M, s, a, b, z0, z1, t=.04, collider=True, building=None):
-    """A straight glass pane (balustrade or partition) from plan point a to b; its collider is 0.2 m thick."""
-    d = layout.norm((b[0] - a[0], b[1] - a[1], 0))
-    n = (-d[1] * t / 2, d[0] * t / 2, 0)
-    c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (z0 + z1) / 2)
-    L_ = math.dist(a[:2], b[:2])
-    s.obox(c, (d[0] * L_ / 2, d[1] * L_ / 2, 0), n, (0, 0, (z1 - z0) / 2))
-    if collider:
-        M.collider_box(c, (L_, .2, z1 - z0), yaw=math.degrees(math.atan2(d[1], d[0])), building=building)
+def glass_wall(M, s, a, b, z0, z1, t=.04, collider=True, building=None, pane=10.0):
+    """A straight glass wall (balustrade or partition) from plan point a to b, in panes of at most `pane` metres; its
+    collider is 0.2 m thick."""
+    n = max(1, math.ceil(math.dist(a[:2], b[:2]) / pane))
+    for i in range(n):
+        p = layout.lerp((a[0], a[1], 0), (b[0], b[1], 0), i / n)
+        q = layout.lerp((a[0], a[1], 0), (b[0], b[1], 0), (i + 1) / n)
+        d = layout.norm((q[0] - p[0], q[1] - p[1], 0))
+        nn = (-d[1] * t / 2, d[0] * t / 2, 0)
+        c = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (z0 + z1) / 2)
+        L_ = math.dist(p[:2], q[:2])
+        s.obox(c, (d[0] * L_ / 2, d[1] * L_ / 2, 0), nn, (0, 0, (z1 - z0) / 2))
+        if collider:
+            M.collider_box(c, (L_, .2, z1 - z0), yaw=math.degrees(math.atan2(d[1], d[0])), building=building)
 
 
-
-
-# -- into Blender ----------------------------------------------------------------------------------------------------------------
 def blender_material(name):
     import bpy
     mid = materials.mat_id(name)
@@ -400,6 +416,63 @@ def finish(bm, material, smooth):
             lp[uv].uv = (lp.vert.co[a] / t, lp.vert.co[b] / t) if t else (.5, .5)
 
 
+MAX_INDOOR, SPLIT_CELL = 40.0, 22.0
+
+
+def split_indoor(name, bm):
+    """An indoor piece over MAX_INDOOR across is cut into its connected islands, gathered by SPLIT_CELL cells (pieces
+    are culled by their spheres, so a long one would be drawn whenever any end of it is in view). Names: <name>, <name>_2, ..."""
+    import bmesh
+    from mathutils import Vector
+    co = [v.co for v in bm.verts]
+    lo = Vector((min(c.x for c in co), min(c.y for c in co), min(c.z for c in co)))
+    hi = Vector((max(c.x for c in co), max(c.y for c in co), max(c.z for c in co)))
+    if (hi - lo).length <= MAX_INDOOR:
+        return [(name, bm)]
+    bm.faces.index_update()
+    seen, islands = set(), []
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        stack, isl = [f], []
+        seen.add(f.index)
+        while stack:
+            g = stack.pop()
+            isl.append(g)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen:
+                        seen.add(h.index)
+                        stack.append(h)
+        islands.append(isl)
+    cells = {}
+    for isl in islands:
+        vs = {v for f in isl for v in f.verts}
+        c = sum((v.co for v in vs), Vector()) / len(vs)
+        key = (math.floor(c.x / SPLIT_CELL), math.floor(c.y / SPLIT_CELL), math.floor(c.z / SPLIT_CELL))
+        cells.setdefault(key, []).append(isl)
+    out = []
+    uv_src = bm.loops.layers.uv.active
+    for k, key in enumerate(sorted(cells)):
+        nb = bmesh.new()
+        uv_dst = nb.loops.layers.uv.new('UVMap') if uv_src else None
+        vmap = {}
+        for isl in cells[key]:
+            for f in isl:
+                vs = []
+                for v in f.verts:
+                    if v not in vmap:
+                        vmap[v] = nb.verts.new(v.co)
+                    vs.append(vmap[v])
+                nf = nb.faces.new(vs)
+                nf.smooth = f.smooth
+                if uv_src:
+                    for la, lb in zip(f.loops, nf.loops):
+                        lb[uv_dst].uv = la[uv_src].uv
+        out.append((name if k == 0 else f'{name}_{k + 1}', nb))
+    return out
+
+
 def build(module):
     """Run m_<module>.py and turn its pieces and props into Blender objects; the rest goes into the text block
     'complex_meta'. Returns the Module."""
@@ -425,14 +498,18 @@ def build(module):
         bm = p['mesh'].bm
         if not bm.faces:
             continue
-        name = mesh_id(module, p['name'])
         finish(bm, p['material'], p['smooth'])
-        me = bpy.data.meshes.new(name)
-        bm.to_mesh(me)
-        me.materials.append(blender_material(p['material']))
-        ob = bpy.data.objects.new(name, me)
-        cp.objects.link(ob)
-        meta['pieces'].append({k: v for k, v in p.items() if k != 'mesh'} | dict(object=name))
+        parts = [(p['name'], bm)]
+        if p['interior'] and not p['moves'] and module != 'shells':
+            parts = split_indoor(p['name'], bm)
+        for pname, pbm in parts:
+            name = mesh_id(module, pname)
+            me = bpy.data.meshes.new(name)
+            pbm.to_mesh(me)
+            me.materials.append(blender_material(p['material']))
+            ob = bpy.data.objects.new(name, me)
+            cp.objects.link(ob)
+            meta['pieces'].append({k: v for k, v in p.items() if k != 'mesh'} | dict(name=pname, object=name))
     for p in M.props.values():
         bm = p['mesh'].bm
         name = prop_id(p['name'])

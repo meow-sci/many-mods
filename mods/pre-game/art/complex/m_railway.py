@@ -37,10 +37,10 @@ for a, b in zip(RAIL.samples(8.0, s_out, RAIL.end), RAIL.samples(8.0, s_out, RAI
     M.collider_hull([offset(t, d, z) for t in (a, b) for d in (-width / 2, width / 2) for z in (SLAB_TOP - .75, SLAB_TOP)])
 
 # Rails: four, flush with the VAB floor inside it.
-for name, s0, s1, interior in (('RailsVab', RAIL.start, s_out, True), ('Rails', s_out - .5, RAIL.end, False)):
-    for k, (a, b) in enumerate(zip(RAIL.samples(60.0, s0, s1), RAIL.samples(60.0, s0, s1)[1:])):
+for name, s0, s1, interior, chunk in (('RailsVab', RAIL.start, s_out, True, 30.0), ('Rails', s_out - .5, RAIL.end, False, 60.0)):
+    for k, (a, b) in enumerate(zip(RAIL.samples(chunk, s0, s1), RAIL.samples(chunk, s0, s1)[1:])):
         ss = RAIL.samples(3.0, a, b)
-        with M.piece(f'{name}{k}' if not interior else name, 'RailSteel', interior=interior) as s:
+        with M.piece(f'{name}{k}', 'RailSteel', interior=interior) as s:
             for track in (-HALF, HALF):
                 for g in (-G, G):
                     s.sweep([offset(t, track + g, TOP - .15) for t in ss],

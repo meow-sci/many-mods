@@ -216,35 +216,71 @@ def build_frame(M, name):
                 tube(s, loops)
             stats['bars'] += 1
 
-    # Per pentagon: two secondary bars, the diagonals from the triangle's centre (index 0) to the far corners, and
-    # three glass panes between them.
+    # Glazing, F['glazing']['offset'] outside the structure: per pentagon its three triangles (from corner 0), each cut
+    # into subdivide x subdivide flat panes whose corners lie on the surface pushed out, so neighbouring panes tilt a
+    # little apart (flat normals, never smoothed); and the net: thin bars along the two diagonals.
+    # TODO(glazing net): the full net (2 to 3.5 m triangles with a steel star at each node, design.md "Bubbles") needs a
+    # bar on every pane edge; at about 8 triangles a bar that is some 250 000 triangles more, so it waits for a texture
+    # trick or a cheaper bar. Add it in glazing_net() below; the panes already have the right size.
+    GZ = F['glazing']
+    off, sub_n = GZ['offset'], GZ['subdivide']
+    nw, nd = GZ['net']
+
+    def out(p):
+        return add(p, mul(B.normal(p), off))
+
     glass = {}
     for pent in fr.pents:
         corners = [fr.pos[i] for i in pent]
+        dirs = [fr.dirs[i] for i in pent]
         any_kept = False
         for i in (2, 3):
             p, q = corners[0], corners[i]
-            f = (lambda t, p=p, q=q: lerp(p, q, t))
+            f = (lambda t, p=p, q=q: fr.map(norm(lerp(dirs[0], dirs[i], t))))
             for t0, t1 in fr.intervals(f, 6):
-                a, b = f(t0), f(t1)
+                a, b = out(f(t0)), out(f(t1))
                 tan = norm(sub(b, a))
-                loops = [bar_ring(x, tan, B.normal(x), sw, sd, 3, -.04) for x in (a, b)]
-                with M.piece(f'{Name}FrameS{fr.sector(lerp(a, b, .5), N)}', 'WhiteSteel', zone=name, smooth=None) as s:
+                loops = [bar_ring(x, tan, B.normal(x), nw, nd, 3) for x in (a, b)]
+                with M.piece(f'{Name}NetS{fr.sector(lerp(a, b, .5), N)}', 'GreySteel', zone=name, smooth=None) as s:
                     tube(s, loops)
                 any_kept = True
         for i in (1, 2, 3):
-            tri = clip_polygon([corners[0], corners[i], corners[i + 1]], fr.g)
-            if len(tri) >= 3:
-                mid = mul(add(add(corners[0], corners[i]), corners[i + 1]), 1 / 3)
-                k = fr.sector(mid if fr.g(mid) > 0 else tri[0], N)
-                glass.setdefault(k, []).append(tri)
+            for tri_d in subdivide([dirs[0], dirs[i], dirs[i + 1]], sub_n):
+                tri = clip_polygon([fr.map(d) for d in tri_d], fr.g)
+                if len(tri) < 3:
+                    continue
+                mid = mul(add(add(tri[0], tri[1]), tri[2]), 1 / 3)
+                k = fr.sector(mid, N)
+                glass.setdefault(k, []).append([out(x) for x in tri])
                 stats['panes'] += 1
                 any_kept = True
         stats['pentagons'] += any_kept
     for k, polys in glass.items():
         with M.piece(f'{Name}GlassS{k}', 'Glass', zone=name, smooth=None) as s:
             double_layer(s, polys, B.normal, F['glass'])
+    glazing_net(M, fr, name)
     return stats
+
+
+def subdivide(tri, n):
+    """A spherical triangle of unit directions cut into n x n triangles (directions, counter-clockwise kept)."""
+    a, b, c = tri
+
+    def at(i, j):
+        w = (n - i - j) / n, i / n, j / n
+        return norm(tuple(w[0] * a[q] + w[1] * b[q] + w[2] * c[q] for q in range(3)))
+    out = []
+    for i in range(n):
+        for j in range(n - i):
+            out.append([at(i, j), at(i + 1, j), at(i, j + 1)])
+            if i + j < n - 1:
+                out.append([at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)])
+    return out
+
+
+def glazing_net(M, fr, name):
+    """Place for the full glazing net (bars on every pane edge, steel stars at the nodes): not built yet, see build_frame."""
+    return None
 
 
 # -- glass ----------------------------------------------------------------------------------------------------------------------------

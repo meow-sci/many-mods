@@ -22,6 +22,20 @@ YAW = math.degrees(A.a)
 
 M.slab('Floor', lay.floor_outline('admin'), F0, .75, 'Terrazzo')
 
+# The second floor and its gallery stop 0.6 m short of the glass wall to the VAB (the gallery arm would poke into the egg).
+WO, WAL, WN = lay.wall_frame(lay.BUBBLES['vab'], lay.BUBBLES['admin'])          # WN points from the VAB into admin
+WALL_N, WALL_D = (-WN[0], -WN[1]), -(WO[0] * WN[0] + WO[1] * WN[1] + .6)        # keep n.p <= d
+cut_edges = []
+
+
+def to_admin_side(site):
+    """Clip a site polygon to the admin side of the VAB wall; remember edges on the cut."""
+    out = lay.clip_halfplane(site, WALL_N, WALL_D)
+    for a, b in zip(out, out[1:] + out[:1]):
+        if all(abs(WALL_N[0] * q[0] + WALL_N[1] * q[1] - WALL_D) < 1e-6 for q in (a, b)) and math.dist(a, b) > .05:
+            cut_edges.append((a, b))
+    return out
+
 
 # -- second floor: wedges from the centre, clipped to frontU..backU; narrower over the stair; wider where the gallery joins
 def deck_r(az):
@@ -51,12 +65,21 @@ for a0, a1 in zip(breaks, breaks[1:]):
     poly = wedge(math.radians(a0), math.radians(a1), deck_r, deck_clips)
     if len(poly) < 3:
         continue
-    site = [A.site(u, v) for u, v in poly]
-    if lay.poly_area(site) < 0:
-        site = site[::-1]
-    with M.piece(f'Deck{int(a0) // 20}', 'CarpetTile', interior=True) as s:
-        s.prism_z(site, Z - .5, Z)
-    M.collider_hull([(x, y, z) for x, y in site for z in (Z - .5, Z)])
+    mid = math.radians((a0 + a1) / 2)
+    bis = (math.cos(mid), math.sin(mid))
+    for part, (n, d) in (('In', (bis, 21.0)), ('Out', ((-bis[0], -bis[1]), -21.0))):      # inner and outer halves
+        half_ = lay.clip_halfplane(poly, n, d)
+        if len(half_) < 3:
+            continue
+        site = [A.site(u, v) for u, v in half_]
+        if lay.poly_area(site) < 0:
+            site = site[::-1]
+        site = to_admin_side(site)
+        if len(site) < 3 or abs(lay.poly_area(site)) < .05:
+            continue
+        with M.piece(f'Deck{part}{int(a0) // 20}', 'CarpetTile', interior=True) as s:
+            s.prism_z(site, Z - .5, Z)
+        M.collider_hull([(x, y, z) for x, y in site for z in (Z - .5, Z)])
 
 # Tiers 2 and 3, raised; aisle steps at both ends; rails at their front and back edges.
 TR, TD = MZ['tierRise'], MZ['tierDepth']
@@ -106,7 +129,9 @@ with M.piece('Gallery', 'Terrazzo', interior=True) as s:
         poly = lay.clip_halfplane(poly[::-1] if lay.poly_area(poly) < 0 else poly, (-1, 0), -MZ['frontU'])
         if len(poly) < 3:
             continue
-        site = [A.site(u, v) for u, v in poly]
+        site = to_admin_side([A.site(u, v) for u, v in poly])
+        if len(site) < 3:
+            continue
         s.prism_z(site, Z - .5, Z)
         M.collider_hull([(x, y, z) for x, y in site for z in (Z - .5, Z)])
     for az in (45, 75):
@@ -122,7 +147,15 @@ with M.piece('Balustrades', 'Glass', interior=True, smooth=None) as s:
 
     def run(pts):
         for p, q in zip(pts, pts[1:]):
-            kit.glass_wall(M, s, p, q, Z, Z + 1.0)
+            fp, fq = (WALL_N[0] * x[0] + WALL_N[1] * x[1] - WALL_D for x in (p, q))
+            if fp > 0 and fq > 0:
+                continue
+            if fp > 0 or fq > 0:                          # cut at the line
+                t = fp / (fp - fq)
+                m = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+                p, q = (m, q) if fp > 0 else (p, m)
+            if math.dist(p[:2], q[:2]) > .05:
+                kit.glass_wall(M, s, p, q, Z, Z + 1.0)
 
     vf = math.sqrt(MZ['outer'] ** 2 - MZ['frontU'] ** 2)
     run([A.site(MZ['frontU'] + .05, -SR + SW / 2 + .5), A.site(MZ['frontU'] + .05, GA['inner'] - .3)])
@@ -134,6 +167,8 @@ with M.piece('Balustrades', 'Glass', interior=True, smooth=None) as s:
     run([A.site(MZ['backU'] + .05, v) for v in (math.sqrt(MZ['outer'] ** 2 - MZ['backU'] ** 2), -math.sqrt(MZ['outer'] ** 2 - MZ['backU'] ** 2))])
     run(arc(MZ['outer'] - .1, 360 - a_back, 360 + math.degrees(SA1) - 4))
     run(arc(SR - SW / 2 - .35, 360 + math.degrees(SA1) + .5, 360 + math.degrees(SA0) - 11.0))
+    for a, b in cut_edges:                                 # along the cut at the VAB glass
+        kit.glass_wall(M, s, a, b, Z, Z + 1.0)
 
 # Stair along the dome, landing half way, onto the second floor.
 half = (SA0 - SA1) / 2
@@ -198,7 +233,6 @@ for u in (-10, -14, -18, -22, -26, -30):
         M.place('Chair', A.site(u - .6, v, F0), yaw + 180 + (u * 7 % 30 - 15))
         M.desk(A.site(u + .25, v, F0 + .48), yaw)
         M.place('Monitor', A.site(u + .45, v, F0 + .48), yaw)
-        kit.lcollider(M, A, (u - .8, v - .8, F0), (u + .8, v + .8, F0 + 1.1))
 with M.piece('MeetingRooms', 'Glass', interior=True, smooth=None) as s:
     for (u, v) in ((-32, 14), (-32, -18)):
         corners = [A.site(u + du, v + dv) for du, dv in ((-3, -2.5), (3, -2.5), (3, 2.5), (-3, 2.5))]

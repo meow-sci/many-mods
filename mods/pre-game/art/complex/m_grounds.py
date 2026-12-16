@@ -117,7 +117,6 @@ lamps = [p for p in lamps if not lay.inside_poly(p, plaza) and math.hypot(*p) > 
          and all(math.dist(p, b.c) > b.floor_r + 6 for b in lay.BUBBLES.values())]
 for p in lamps:
     M.place('PathLamp', (p[0], p[1], T0), 0)
-    M.collider_cylinder((p[0], p[1], T0), (p[0], p[1], 1.2), .12)
 for p in lamps[::3]:
     M.light('point', (p[0], p[1], 1.2), range=10, intensity=120, when='night')
 
@@ -143,7 +142,6 @@ for t in range(1, 6):
     a, b = plaza[4], plaza[5]
     p = lay.lerp((*a, 0), (*b, 0), t / 6)
     M.place('Bollard', (p[0], p[1], TOP), 0)
-    M.collider_cylinder((p[0], p[1], TOP), (p[0], p[1], .8), .12)
 
 # Props this module owns.
 with M.prop('PathLamp', 'Props', distance=120) as s:

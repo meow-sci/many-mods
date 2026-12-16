@@ -74,7 +74,8 @@ with M.piece('Cranes', 'Machines', interior=True) as s:
     r = B.r_at(zc + 2) - 1.5
     for u in (-7.0, 7.0):
         vmax = math.sqrt(r * r - u * u)
-        kit.lbox(s, V, (u - 1.0, -vmax, zc), (u + 1.0, vmax, zc + 2.0))
+        for v0, v1 in ((-vmax, 0.0), (0.0, vmax)):
+            kit.lbox(s, V, (u - 1.0, v0, zc), (u + 1.0, v1, zc + 2.0))
         kit.lbox(s, V, (u - 1.5, -2.0, zc - 1.6), (u + 1.5, 2.0, zc))
     kit.lbox(s, V, (16.0, -10.0, 124.8), (19.0, 10.0, 130.0))
 
@@ -95,7 +96,8 @@ with M.piece('Cradles', 'GreySteel', interior=True) as s:
         kit.lsolid(M, s, V, (-31, sgn * 8 - 2, F0), (-27, sgn * 8 + 2, F0 + 2.4))
 with M.piece('HazardLines', 'HazardStripe', interior=True, shadow=False) as s:
     for sgn in (-1, 1):
-        kit.lbox(s, V, (-12.3, sgn * 11.15 - .1, F0), (35.0, sgn * 11.15 + .1, F0 + .01))
+        for u0, u1 in ((-12.3, 11.0), (11.0, 35.0)):
+            kit.lbox(s, V, (u0, sgn * 11.15 - .1, F0), (u1, sgn * 11.15 + .1, F0 + .01))
 
 # Design station beside the south stair: desk and big screen; a kitten opens the vehicle editor here.
 ds = (STAIR_U + 4.5, -(GO + 2 * run - 1.0))

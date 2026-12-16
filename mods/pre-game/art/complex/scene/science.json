@@ -5,37 +5,37 @@
    "object": "PreGameComplex_Science_Floor0",
    "zone": "science",
    "pos": [
-    -313.5,
-    -154.5,
+    -318.33,
+    -159.33,
     -0.15
    ],
    "yaw": 0.0,
    "sphere": [
-    -313.5031,
-    -154.5031,
+    -318.3301,
+    -159.3301,
     0.225,
-    24.766
+    15.0921
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "FloorConcrete",
-   "triangles": 124
+   "triangles": 76
   },
   {
    "object": "PreGameComplex_Science_Floor1",
    "zone": "science",
    "pos": [
-    -313.5,
-    -119.5,
+    -319.34,
+    -137.0,
     -0.15
    ],
    "yaw": 0.0,
    "sphere": [
-    -313.5031,
-    -119.4969,
+    -319.3375,
+    -137.0,
     0.225,
-    24.766
+    16.5164
    ],
    "distance": 900,
    "shadow": true,
@@ -47,43 +47,148 @@
    "object": "PreGameComplex_Science_Floor2",
    "zone": "science",
    "pos": [
-    -278.5,
-    -154.5,
+    -316.06,
+    -114.67,
     -0.15
    ],
    "yaw": 0.0,
    "sphere": [
-    -278.4969,
-    -154.5031,
+    -316.0618,
+    -114.6699,
     0.225,
-    24.766
+    13.5838
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "FloorConcrete",
-   "triangles": 124
+   "triangles": 16
   },
   {
    "object": "PreGameComplex_Science_Floor3",
    "zone": "science",
    "pos": [
-    -278.5,
-    -119.5,
+    -296.0,
+    -160.34,
     -0.15
    ],
    "yaw": 0.0,
    "sphere": [
-    -278.4969,
-    -119.4969,
+    -296.0,
+    -160.3375,
     0.225,
-    24.766
+    16.5164
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "FloorConcrete",
-   "triangles": 124
+   "triangles": 64
+  },
+  {
+   "object": "PreGameComplex_Science_Floor4",
+   "zone": "science",
+   "pos": [
+    -296.0,
+    -137.0,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -296.0,
+    -137.0,
+    0.225,
+    16.5164
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Science_Floor5",
+   "zone": "science",
+   "pos": [
+    -296.0,
+    -113.66,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -296.0,
+    -113.6625,
+    0.225,
+    16.5164
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 64
+  },
+  {
+   "object": "PreGameComplex_Science_Floor6",
+   "zone": "science",
+   "pos": [
+    -273.67,
+    -159.33,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -273.6699,
+    -159.3301,
+    0.225,
+    15.0921
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 76
+  },
+  {
+   "object": "PreGameComplex_Science_Floor7",
+   "zone": "science",
+   "pos": [
+    -272.66,
+    -137.0,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -272.6625,
+    -137.0,
+    0.225,
+    16.5164
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 64
+  },
+  {
+   "object": "PreGameComplex_Science_Floor8",
+   "zone": "science",
+   "pos": [
+    -273.67,
+    -114.67,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -273.6699,
+    -114.6699,
+    0.225,
+    15.0921
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 76
   },
   {
    "object": "PreGameComplex_Science_CleanRoom",
@@ -104,7 +209,7 @@
    "shadow": false,
    "interior": true,
    "material": "Glass",
-   "triangles": 72
+   "triangles": 120
   },
   {
    "object": "PreGameComplex_Science_CleanRoomFrame",
@@ -610,7 +715,7 @@
     3.975,
     35.2585
    ],
-   "count": 36
+   "count": 67
   }
  ],
  "lights": [

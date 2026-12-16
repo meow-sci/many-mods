@@ -40,7 +40,7 @@ Pieces are cut so that a frustum test is worth something: at most 40 m across in
 
 | Module | Contents | Triangles |
 |---|---|---|
-| `shells` | frames, glass, plinths, ribs, portals, entrance steps of all four bubbles | 170 000 |
+| `shells` | structure, glazing (panes and net), plinths, ribs, portals, entrance steps of all four bubbles | 220 000 |
 | `vab` | floor, gallery, stairs, work decks, cranes, portal machinery, shop floor | 90 000 |
 | `railway` | slab, tracks, buffer stops, signals; the platform and locomotives as own pieces | 70 000 |
 | `pad` | disc, bay, trench, deflector, banks, ramp, service tower, deluge, lightning towers, tanks, lights | 120 000 |

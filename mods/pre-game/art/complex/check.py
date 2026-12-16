@@ -1,0 +1,575 @@
+"""Checks of the exported launch complex (needs numpy: run it with Blender's Python, as make.ps1 does).
+
+    <blender>/5.3/python/bin/python.exe check.py [--module M] [--no-walk] [--no-craft]
+
+Reads what export.py wrote: assets/Meshes/Complex/*.glb, art/complex/scene/*.json and out/<module>.check.json (collider
+shapes as convex polytopes). Checks:
+  meshes     one primitive (one material) per mesh, closed shells, no shell inside out, known material
+  budgets    triangles per module (kit.BUDGETS) and per prop (kit.PROPS)
+  pieces     indoor pieces at most 40 m across (shell sectors and outdoor pieces exempt)
+  colliders  every collider touches something drawn (no invisible walls)
+  walk       a kitten (capsule r 0.35, clearance 1.8 m, steps up to 0.3 m) walks every route without bumping into a collider
+             or a mesh and without falling more than a step: plaza, reception, the stair, Mission Control, the VAB
+             gallery, VAB floor and gallery, the platform, Science Center, Astronaut Hall, the paths and the ramp to the pad
+  craft      nothing drawn or colliding inside the largest craft's room (the platform outline up to 4 m above the deck,
+             a 26 m cylinder above it up to 112 m, narrowed to the VAB arch less 0.5 m) anywhere from the VAB to the pad
+Exit code 1 on any failure."""
+import json
+import math
+import struct
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import kit  # noqa: E402
+import layout as lay  # noqa: E402
+import materials  # noqa: E402
+
+L = lay.L
+KIT = L['kitten']
+R_K, CLEAR, STEP = KIT['radius'], KIT['clearance'], KIT['step']
+FAILS = []
+
+
+def fail(msg):
+    FAILS.append(msg)
+    print('FAIL', msg, flush=True)
+
+
+# -- glb ------------------------------------------------------------------------------------------------------------------------
+def read_glb(path):
+    raw = path.read_bytes()
+    n = struct.unpack_from('<I', raw, 12)[0]
+    doc = json.loads(raw[20:20 + n])
+    off = 20 + n
+    blob = raw[off + 8:off + 8 + struct.unpack_from('<I', raw, off)[0]]
+
+    def accessor(i, comps):
+        a = doc['accessors'][i]
+        v = doc['bufferViews'][a['bufferView']]
+        dtype = {5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}[a['componentType']]
+        return np.frombuffer(blob, dtype, a['count'] * comps, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(a['count'], comps)
+
+    meshes = {}
+    for m in doc['meshes']:
+        prims = []
+        for pr in m['primitives']:
+            pos = accessor(pr['attributes']['POSITION'], 3).astype(np.float64)
+            idx = accessor(pr['indices'], 1).ravel().astype(np.int64).reshape(-1, 3)
+            prims.append((pos, idx))
+        meshes[m['name']] = prims
+    return meshes
+
+
+def welded(pos, tris):
+    key = np.round(pos / 1e-4).astype(np.int64)
+    _, weld = np.unique(key, axis=0, return_inverse=True)
+    return weld.ravel()[tris]
+
+
+def open_edges(pos, tris):
+    """Edges without a partner running the other way, after welding equal positions (glTF splits vertices at seams):
+    holes and flipped triangles. Separate closed shells that touch along an edge are fine."""
+    t = welded(pos, tris)
+    e = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
+    e = e[e[:, 0] != e[:, 1]]
+    sign = np.where(e[:, 0] < e[:, 1], 1, -1)
+    e.sort(axis=1)
+    uniq, inv = np.unique(e, axis=0, return_inverse=True)
+    bal = np.zeros(len(uniq), np.int64)
+    np.add.at(bal, inv.ravel(), sign)
+    return int((bal != 0).sum())
+
+
+def inside_out(pos, tris):
+    """Connected shells with negative signed volume."""
+    t = welded(pos, tris)
+    n = t.max() + 1
+    parent = np.arange(n)
+
+    def find(a):
+        while parent[a] != a:
+            parent[a] = parent[parent[a]]
+            a = parent[a]
+        return a
+    for a, b, c in t:
+        ra, rb, rc = find(a), find(b), find(c)
+        parent[rb] = ra
+        parent[find(rc)] = ra
+    roots = np.array([find(t[i, 0]) for i in range(len(t))])
+    p = pos[tris]
+    vol = np.einsum('ij,ij->i', p[:, 0], np.cross(p[:, 1], p[:, 2])) / 6
+    bad = 0
+    for r in np.unique(roots):
+        v = vol[roots == r].sum()
+        if v < -1e-9:
+            bad += 1
+    return bad
+
+
+def to_site(pos, place, yaw, scale=1.0):
+    """Asset frame (+X up, +Y east, +Z north) of a piece or prop placed at `place`, turned by yaw degrees -> site."""
+    local = pos[:, [1, 2, 0]] * scale
+    a = math.radians(yaw)
+    c, s = math.cos(a), math.sin(a)
+    out = np.empty_like(local)
+    out[:, 0] = local[:, 0] * c - local[:, 1] * s + place[0]
+    out[:, 1] = local[:, 0] * s + local[:, 1] * c + place[1]
+    out[:, 2] = local[:, 2] + place[2]
+    return out
+
+
+# -- loading -----------------------------------------------------------------------------------------------------------------------
+def load(modules):
+    frags, checks, glbs = {}, {}, {}
+    for m in kit.MODULES:
+        f = lay.FRAGMENTS / f'{m}.json'
+        if f.exists():
+            frags[m] = json.loads(f.read_text(encoding='utf-8'))
+        c = lay.OUT / f'{m}.check.json'
+        if c.exists():
+            checks[m] = json.loads(c.read_text(encoding='utf-8'))
+        g = lay.MESHES / f'{m.capitalize()}.glb'
+        if g.exists():
+            glbs[m] = read_glb(g)
+    for m in modules:
+        if m not in frags or m not in glbs and frags[m]['pieces']:
+            fail(f'{m}: not exported (run make.ps1 -Module {m})')
+        if m not in checks:
+            fail(f'{m}: out/{m}.check.json missing: export it again')
+    return frags, checks, glbs
+
+
+def check_meshes(frags, glbs, modules):
+    print('-- meshes and budgets', flush=True)
+    owned = {}
+    for m in modules:
+        fr, meshes = frags.get(m), glbs.get(m, {})
+        if not fr:
+            continue
+        total = 0
+        for p in fr['pieces']:
+            total += p['triangles']
+            if p['material'] not in materials.TABLE:
+                fail(f'{p["object"]}: unknown material {p["material"]}')
+            if p['interior'] and m != 'shells' and p['sphere'][3] * 2 > 40.5 and not p.get('moves'):
+                fail(f'{p["object"]}: indoor piece {p["sphere"][3] * 2:.1f} m across (at most 40)')
+        for p in fr['pieces'] + fr['props']:
+            prims = meshes.get(p['object'])
+            if prims is None:
+                fail(f'{p["object"]}: not in {m.capitalize()}.glb')
+                continue
+            if len(prims) != 1:
+                fail(f'{p["object"]}: {len(prims)} primitives (one material, one primitive per mesh)')
+            pos, tris = prims[0]
+            oe = open_edges(pos, tris)
+            if oe:
+                fail(f'{p["object"]}: {oe} open edges (shells must be closed)')
+            io = inside_out(pos, tris)
+            if io:
+                fail(f'{p["object"]}: {io} shells inside out')
+        for p in fr['props']:
+            owned[p['name']] = m
+            budget = kit.PROPS[p['name']][1]
+            if p['triangles'] > budget:
+                fail(f'prop {p["name"]}: {p["triangles"]} triangles, budget {budget}')
+        budget = kit.BUDGETS[m]
+        print(f'  {m:8s} {total:7d} / {budget:6d} triangles, {len(fr["pieces"])} pieces, {len(fr["props"])} props', flush=True)
+        if total > budget:
+            fail(f'{m}: {total} triangles, budget {budget}')
+    return owned
+
+
+# -- the world as points and polytopes ----------------------------------------------------------------------------------------------
+class World:
+    def __init__(self, frags, checks, glbs):
+        self.frags = frags
+        # Colliders: planes (k x 4), corners, bounding boxes.
+        self.cols = []
+        for m, c in checks.items():
+            for sh in c['colliders']:
+                pl = np.array(sh['planes'], dtype=np.float64)
+                cr = np.array(sh['corners'], dtype=np.float64)
+                self.cols.append(dict(module=m, building=sh['building'], moves=sh['moves'], type=sh['type'], planes=pl,
+                                      corners=cr, lo=cr.min(0), hi=cr.max(0)))
+        self.col_lo = np.array([c['lo'] for c in self.cols])
+        self.col_hi = np.array([c['hi'] for c in self.cols])
+        # Drawn geometry: every triangle of every piece and placed prop, in site metres.
+        tris, owner = [], []
+        props = {}
+        for m, fr in frags.items():
+            meshes = glbs.get(m, {})
+            for p in fr['pieces']:
+                if p['object'] in meshes:
+                    pos, t = meshes[p['object']][0]
+                    tris.append(to_site(pos, p['pos'], p['yaw'])[t])
+                    owner += [(m, p['object'], p.get('moves'))] * len(t)
+            for p in fr['props']:
+                if p['object'] in meshes:
+                    props[p['name']] = meshes[p['object']][0]
+        for m, fr in frags.items():
+            for pl in fr['placements']:
+                if pl['prop'] in props and pl['prop'] != 'Cart':
+                    pos, t = props[pl['prop']]
+                    tris.append(to_site(pos, pl['pos'], pl['yaw'], pl['scale'])[t])
+                    owner += [(m, 'Prop_' + pl['prop'], None)] * len(t)
+        self.tris = np.concatenate(tris) if tris else np.zeros((0, 3, 3))
+        self.owner = owner
+        print(f'  world: {len(self.tris)} triangles, {len(self.cols)} colliders', flush=True)
+
+    def colliders_near(self, lo, hi, skip_moves=()):
+        m = np.all(self.col_lo <= hi, axis=1) & np.all(self.col_hi >= lo, axis=1)
+        return [i for i in np.nonzero(m)[0] if self.cols[i]['moves'] not in skip_moves]
+
+    def samples(self, spacing, mask=None):
+        """Points on the triangles (vertices, centroids, and a grid of about `spacing`), with the triangle index."""
+        T = self.tris if mask is None else self.tris[mask]
+        idx = np.arange(len(self.tris)) if mask is None else np.nonzero(mask)[0]
+        pts, own = [T.reshape(-1, 3), T.mean(1)], [np.repeat(idx, 3), idx]
+        e1, e2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
+        area = np.linalg.norm(np.cross(e1, e2), axis=1) / 2
+        k = np.clip(np.ceil(np.sqrt(area * 2) / spacing), 1, 60).astype(int)
+        for kk in np.unique(k):
+            if kk < 2:
+                continue
+            sel = np.nonzero(k == kk)[0]
+            uv = np.array([(i / kk, j / kk) for i in range(kk + 1) for j in range(kk + 1 - i)])
+            P = T[sel, 0][:, None, :] + uv[None, :, 0:1] * e1[sel][:, None, :] + uv[None, :, 1:2] * e2[sel][:, None, :]
+            pts.append(P.reshape(-1, 3))
+            own.append(np.repeat(idx[sel], len(uv)))
+        return np.concatenate(pts), np.concatenate(own)
+
+
+def inside(planes, pts, grow=0.0):
+    """pts (n x 3) inside the polytope grown by `grow`."""
+    return np.all(pts @ planes[:, :3].T <= planes[:, 3] + grow, axis=1)
+
+
+# -- colliders against drawn things ------------------------------------------------------------------------------------------------
+def check_colliders(world, modules):
+    print('-- colliders against meshes', flush=True)
+    pts, _ = world.samples(1.0)
+    cell = 8.0
+    keys = np.floor(pts[:, :2] / cell).astype(np.int64)
+    order = np.lexsort((keys[:, 1], keys[:, 0]))
+    sk = keys[order]
+    uniq, start = np.unique(sk, axis=0, return_index=True)
+    index = {tuple(u): (s, e) for u, s, e in zip(uniq, start, list(start[1:]) + [len(sk)])}
+    bad = {}
+    for c in world.cols:
+        if c['module'] not in modules:
+            continue
+        i0 = np.floor((c['lo'][:2] - .3) / cell).astype(int)
+        i1 = np.floor((c['hi'][:2] + .3) / cell).astype(int)
+        hit = False
+        for ix in range(i0[0], i1[0] + 1):
+            for iy in range(i0[1], i1[1] + 1):
+                r = index.get((ix, iy))
+                if r and inside(c['planes'], pts[order[r[0]:r[1]]], .3).any():
+                    hit = True
+                    break
+            if hit:
+                break
+        if not hit:
+            bad.setdefault(c['module'], []).append(c)
+    for m, cs in bad.items():
+        where = ', '.join(f'{c["type"]} at ({(c["lo"][0] + c["hi"][0]) / 2:.1f}, {(c["lo"][1] + c["hi"][1]) / 2:.1f}, '
+                          f'{(c["lo"][2] + c["hi"][2]) / 2:.1f})' for c in cs[:6])
+        fail(f'{m}: {len(cs)} colliders with nothing drawn in them: {where}')
+    counts = {}
+    for c in world.cols:
+        counts.setdefault((c['module'], c['moves'] or c['building']), 0)
+        counts[(c['module'], c['moves'] or c['building'])] += 1
+    for (m, b), n in sorted(counts.items()):
+        if m in modules:
+            print(f'  {m:8s} {b:12s} {n:5d} colliders', flush=True)
+
+
+# -- kitten walks --------------------------------------------------------------------------------------------------------------------
+def frame_pts(frame, uvz):
+    return [frame.site(u, v, z) for u, v, z in uvz]
+
+
+def routes():
+    """Named walks: lists of (x, y, z hint) waypoints; the walker keeps to the floor under it."""
+    A, V = lay.ADMIN, lay.VAB
+    S, C = lay.BUBBLES['science'].frame, lay.BUBBLES['crew'].frame
+    F0, D = lay.FLOOR, lay.DECK
+    MZ, GA = L['admin']['mezzanine'], L['admin']['gallery']
+    Z = MZ['z']
+    SR, SW, SA0, SA1 = lay.stair_arc()
+    half = (SA0 - SA1) / 2
+    land = 4.0 / SR
+
+    def arc(a0, a1, z0, z1, n):
+        return [A.polar(SR, a0 + (a1 - a0) * i / n, z0 + (z1 - z0) * i / n) for i in range(n + 1)]
+    stair = ([A.polar(SR, SA0 + math.radians(6), F0)] + arc(SA0, SA0 - (half - land / 2), F0, (F0 + Z) / 2, 8)
+             + arc(SA0 - (half + land / 2), SA1, (F0 + Z) / 2, Z, 8) + [A.polar(SR, SA1 - math.radians(5), Z)])
+    reception = A.site(L['admin']['reception']['u'] + L['admin']['reception']['radius'] + 2.0, 0, F0)
+    mc = A.site(MZ['frontU'] - 4.6, 3.0, Z)
+    # the gallery's end: 1.5 m short of the cut at the VAB wall, on the arc through its middle
+    WO, _, WN = lay.wall_frame(lay.BUBBLES['vab'], lay.BUBBLES['admin'])
+    rg = (GA['inner'] + GA['outer']) / 2
+    az = GA['azimuth'][1]
+    while az > GA['azimuth'][0]:
+        p = A.polar(rg, math.radians(az), Z)
+        if lay.dot(lay.sub(p, WO), WN) < .6 + 1.5:
+            break
+        az -= .5
+    gallery_end = A.polar(rg, math.radians(az + 1.0), Z)
+    o, al, n, w, h = lay.portal_door('vab', 'admin')                    # n: VAB -> admin
+    vab_door = [lay.add(o, lay.mul(n, 4.0)), lay.add(o, lay.mul(n, -4.0))]
+    o2, _, n2, _, _ = lay.portal_door('admin', 'science')               # admin -> science
+    sci_door = [lay.add(o2, lay.mul(n2, -4.0)), lay.add(o2, lay.mul(n2, 4.0))]
+    o3, _, n3, _, _ = lay.portal_door('admin', 'crew')
+    crew_door = [lay.add(o3, lay.mul(n3, -4.0)), lay.add(o3, lay.mul(n3, 4.0))]
+    G = L['vab']['gallery']
+    rise = D - F0
+    run = rise / 2 / math.tan(math.radians(30))
+    vab_stair = frame_pts(V, [(4.0, -(G['outer'] + 2 * run + 3.0), F0), (4.0, -(G['outer'] + 2 * run + 2.0), F0),
+                              (4.0, -(G['outer'] + run + 2.0), F0 + rise / 2), (4.0, -(G['outer'] + run), F0 + rise / 2),
+                              (4.0, -(G['outer'] - .2), D), (4.0, -14.0, D)])
+    P = L['paths']
+    loop = lay.spline(P['loop'], True)
+    hall = lay.spline(P['hall'], False)
+    ramp0, ramp1, _ = lay.pad_ramp()
+    loop_part = loop[14 * 14:] + loop[:5 * 14 + 1]                           # (-214, -185) round the north to (12, -119)
+    return {
+        'plaza to reception': [(-280.0, -75.0, 0.0), A.site(70, 0, 0.0), A.site(44, 0, F0), reception],
+        'reception, stair, Mission Control': [reception, A.site(16, -12, F0)] + stair
+        + [A.site(-20, -23, Z), A.site(MZ['frontU'] - .9, -23, Z), A.site(MZ['frontU'] - .9, 15, Z), A.site(MZ['frontU'] - 4.6, 15, Z), mc],
+        'Mission Control to the VAB gallery': [mc, A.site(MZ['frontU'] - 4.6, 15, Z), A.site(MZ['frontU'] - .9, 16, Z),
+                                               A.site(MZ['frontU'] - .9, 25, Z), A.polar(rg, math.radians(95), Z), gallery_end],
+        'atrium to the VAB floor': [stair[0], A.site(25, -12, F0), A.site(28, 12, F0), A.site(24, 30, F0)] + vab_door
+        + [V.site(-6, -24, F0)],
+        'VAB floor, gallery, platform': [V.site(-6, -24, F0)] + vab_stair + [V.site(-2, -14, D), V.site(-2, -5, D), V.site(0, 0, D)],
+        'atrium to the Science Center': [reception, A.site(26, -20, F0)] + sci_door
+        + [S.site(-20, 9.8, F0), S.site(14, 9.8, F0), S.site(17, 2, F0)],
+        'atrium, offices, Astronaut Hall': [reception, A.site(16, -12, F0), A.site(2, -6, F0), A.site(-8, -1, F0), A.site(-36, -1, F0)]
+        + crew_door + [C.site(20, 8, F0), C.site(30, 0, F0), C.site(42, 0, 0.0)],
+        'paths and ramp to the pad': [C.site(42, 0, 0.0)] + [(x, y, 0.0) for x, y in hall[1:]]
+        + [(x, y, 0.0) for x, y in loop_part] + [(ramp0[0], ramp0[1] - 3, 0.0), ramp0, ramp1,
+                                                 (ramp1[0], ramp1[1] + 6, ramp1[2]), (0.0, -32.0, ramp1[2])],
+    }
+
+
+class Walker:
+    def __init__(self, world):
+        self.w = world
+        T = world.tris
+        nz = np.abs(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]))[:, 2]
+        area2 = np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1) + 1e-12
+        self.steep = (nz / area2) < .9                                   # walls, not floors or ceilings
+
+    def prepare(self, route_pts):
+        """Points of the drawn geometry near the routes (walls and the like, sampled every 0.15 m)."""
+        xy = np.array([p[:2] for p in route_pts])
+        lo, hi = xy.min(0) - 3, xy.max(0) + 3
+        T = self.w.tris
+        tlo, thi = T.min(1), T.max(1)
+        near = np.zeros(len(T), bool)
+        for a, b in zip(route_pts, route_pts[1:]):
+            blo = np.minimum(a[:2], b[:2]) - 2.5
+            bhi = np.maximum(a[:2], b[:2]) + 2.5
+            near |= np.all(tlo[:, :2] <= bhi, 1) & np.all(thi[:, :2] >= blo, 1)
+        near &= self.steep
+        pts, own = self.w.samples(.15, near)
+        self.pts, self.own = pts, own
+        cell = 2.0
+        self.cell = cell
+        keys = np.floor(pts[:, :2] / cell).astype(np.int64)
+        order = np.lexsort((keys[:, 1], keys[:, 0]))
+        sk = keys[order]
+        if len(sk):
+            uniq, start = np.unique(sk, axis=0, return_index=True)
+            self.index = {tuple(u): order[s:e] for u, s, e in zip(uniq, start, list(start[1:]) + [len(sk)])}
+        else:
+            self.index = {}
+
+    def ground(self, x, y, zmax, cols):
+        best = lay.TERRAIN if lay.TERRAIN <= zmax else -1e9
+        for i in cols:
+            pl = self.w.cols[i]['planes']
+            nz = pl[:, 2]
+            rest = pl[:, 3] - pl[:, 0] * x - pl[:, 1] * y
+            flat = np.abs(nz) < 1e-6
+            if np.any(rest[flat] < -1e-6):
+                continue
+            up = nz > 1e-6
+            dn = nz < -1e-6
+            top = np.min(rest[up] / nz[up]) if up.any() else 1e9
+            bot = np.max(rest[dn] / nz[dn]) if dn.any() else -1e9
+            if top >= bot - 1e-6 and top <= zmax and top > best:
+                best = top
+        return best
+
+    def walk(self, name, wps):
+        z = wps[0][2]
+        p = np.array(wps[0][:2], float)
+        cols = self.w.colliders_near(np.array([p[0] - 1, p[1] - 1, z - 2]), np.array([p[0] + 1, p[1] + 1, z + 2]))
+        z = self.ground(p[0], p[1], z + .5, cols)
+        dist, problems = 0.0, []
+        ring = [(0, 0)] + [(.3 * math.cos(k * math.pi / 4), .3 * math.sin(k * math.pi / 4)) for k in range(8)]
+        for a, b in zip(wps, wps[1:]):
+            a2, b2 = np.array(a[:2], float), np.array(b[:2], float)
+            n = max(1, int(math.ceil(np.linalg.norm(b2 - a2) / .25)))
+            for i in range(1, n + 1):
+                q = a2 + (b2 - a2) * i / n
+                lo = np.array([q[0] - 1.2, q[1] - 1.2, z - 2.0])
+                hi = np.array([q[0] + 1.2, q[1] + 1.2, z + CLEAR + 1.0])
+                cols = self.w.colliders_near(lo, hi)
+                g = max(self.ground(q[0] + dx, q[1] + dy, z + STEP + .05, cols) for dx, dy in ring)
+                if g < z - STEP - .05:
+                    problems.append(f'falls {z - g:.2f} m at ({q[0]:.1f}, {q[1]:.1f}, {z:.2f})')
+                    break
+                z = g
+                seg = np.array([[q[0], q[1], z + .66 + k * (CLEAR - R_K - .66) / 4] for k in range(5)])
+                hit = None
+                for ci in cols:
+                    c = self.w.cols[ci]
+                    if inside(c['planes'], seg, R_K - .02).any():
+                        hit = f'{c["module"]} {c["type"]} collider ({c["building"]})'
+                        break
+                if hit is None:
+                    key = (int(math.floor(q[0] / self.cell)), int(math.floor(q[1] / self.cell)))
+                    cand = [self.index.get((key[0] + dx, key[1] + dy)) for dx in (-1, 0, 1) for dy in (-1, 0, 1)]
+                    cand = [c for c in cand if c is not None]
+                    if cand:
+                        idx = np.concatenate(cand)
+                        P = self.pts[idx]
+                        dz = (P[:, 2] >= z + .66 - .05) & (P[:, 2] <= z + CLEAR)
+                        dxy = np.hypot(P[:, 0] - q[0], P[:, 1] - q[1]) < R_K - .02
+                        m = dz & dxy
+                        if m.any():
+                            t = self.own[idx[np.argmax(m)]]
+                            hit = f'mesh {self.w.owner[t][1]}'
+                if hit:
+                    problems.append(f'bumps into {hit} at ({q[0]:.1f}, {q[1]:.1f}, {z:.2f})')
+                    break
+                dist += np.linalg.norm(b2 - a2) / n
+            if problems:
+                break
+        end = wps[-1]
+        if not problems and abs(z - end[2]) > .4:
+            problems.append(f'ends at height {z:.2f}, expected {end[2]:.2f}')
+        return dist, z, problems
+
+
+def check_walks(world):
+    print('-- kitten walks', flush=True)
+    wk = Walker(world)
+    R = routes()
+    wk.prepare([p for r in R.values() for p in r])
+    for name, wps in R.items():
+        t0 = time.time()
+        dist, z, problems = wk.walk(name, wps)
+        if problems:
+            fail(f'walk "{name}": {problems[0]} (after {dist:.0f} m)')
+        else:
+            print(f'  ok  {name}: {dist:.0f} m, ends at z {z:.2f} ({time.time() - t0:.1f} s)', flush=True)
+
+
+# -- the craft's room ------------------------------------------------------------------------------------------------------------
+def check_craft(world):
+    print('-- craft clearance from the VAB to the pad', flush=True)
+    P = L['platform']
+    C = L['craft']
+    D = lay.DECK
+    RAIL = lay.RAIL
+    radius = L['vab']['craftMaxWidth'] / 2
+    top = D + L['vab']['craftMaxHeight']
+    s_end = RAIL.length
+    ss = np.arange(RAIL.start, RAIL.end + .01, .25)
+    rail = np.array([RAIL.at(s) for s in ss])
+    lo = np.array([rail[:, 0].min() - 30, rail[:, 1].min() - 30, D + .02])
+    hi = np.array([rail[:, 0].max() + 30, rail[:, 1].max() + 30, top + 1])
+    # drawn points (not the platform itself), and collider corners and box faces
+    keep = np.array([o[2] != 'platform' for o in world.owner], bool)
+    T = world.tris
+    keep &= np.all(T.max(1) >= lo, 1) & np.all(T.min(1) <= hi, 1)
+    pts, own = world.samples(1.0, keep)
+    src = [f'mesh {world.owner[t][1]}' for t in own]
+    extra, esrc = [], []
+    for c in world.cols:
+        if c['moves'] == 'platform' or np.any(c['hi'] < lo) or np.any(c['lo'] > hi):
+            continue
+        cr = c['corners']
+        pts_c = [cr]
+        if c['type'] == 'box':                                     # a grid on each face
+            g = np.linspace(0, 1, 9)
+            u = np.array([[i, j, k] for i in g for j in g for k in (0, 1)])
+            for perm in ((0, 1, 2), (0, 2, 1), (2, 0, 1)):
+                uu = u[:, perm]
+                base, ex, ey, ez = cr[0], cr[4] - cr[0], cr[2] - cr[0], cr[1] - cr[0]
+                pts_c.append(base + uu[:, 0:1] * ex + uu[:, 1:2] * ey + uu[:, 2:3] * ez)
+        q = np.concatenate(pts_c)
+        extra.append(q)
+        esrc += [f'{c["module"]} {c["type"]} collider ({c["building"]})'] * len(q)
+    if extra:
+        pts = np.concatenate([pts] + extra)
+        src = src + esrc
+    m = (pts[:, 2] > D + .02) & (pts[:, 2] < top)
+    pts = pts[m]
+    src = [s for s, k in zip(src, m) if k]
+    # nearest rail sample of each point (a grid of the samples)
+    cell = 4.0
+    rk = np.floor(rail[:, :2] / cell).astype(int)
+    grid = {}
+    for i, k in enumerate(map(tuple, rk)):
+        grid.setdefault(k, []).append(i)
+    bad = []
+    for j, p in enumerate(pts):
+        k = (int(math.floor(p[0] / cell)), int(math.floor(p[1] / cell)))
+        cand = [i for dx in range(-4, 5) for dy in range(-4, 5) for i in grid.get((k[0] + dx, k[1] + dy), [])]
+        if not cand:
+            continue
+        r = rail[cand]
+        d = np.hypot(r[:, 0] - p[0], r[:, 1] - p[1])
+        i = cand[int(np.argmin(d))]
+        s = ss[i]
+        h = rail[i, 2]
+        t = (math.cos(h), math.sin(h))
+        rel = (p[0] - rail[i, 0], p[1] - rail[i, 1])
+        along = s + rel[0] * t[0] + rel[1] * t[1]
+        lat = -rel[0] * t[1] + rel[1] * t[0]
+        if p[2] <= D + C['skirt']:
+            if -P['length'] / 2 <= along <= s_end + P['length'] / 2 and abs(lat) <= P['width'] / 2:
+                bad.append((j, along, lat))
+        else:
+            r_eff = radius
+            if 20 <= along <= 55:                                   # through the VAB's opening
+                r_eff = min(radius, lay.door_halfwidth(p[2]) - C['margin'])
+            if -radius <= along <= s_end + radius and math.hypot(max(0.0, -along, along - s_end), lat) < r_eff:
+                bad.append((j, along, lat))
+    if bad:
+        by = {}
+        for j, along, lat in bad:
+            by.setdefault(src[j], []).append((pts[j], along))
+        for what, lst in sorted(by.items(), key=lambda kv: -len(kv[1]))[:12]:
+            p, along = lst[0]
+            fail(f'craft room: {what}: {len(lst)} points, e.g. ({p[0]:.1f}, {p[1]:.1f}, {p[2]:.1f}) at rail {along:.1f} m')
+    else:
+        print(f'  ok  {len(pts)} points clear of a craft {2 * radius:.0f} m wide and {top - D:.0f} m tall over {s_end:.0f} m of rail', flush=True)
+
+
+def main():
+    argv = sys.argv[1:]
+    modules = [argv[argv.index('--module') + 1]] if '--module' in argv else kit.MODULES
+    frags, checks, glbs = load(modules)
+    check_meshes(frags, glbs, modules)
+    world = World(frags, checks, glbs)
+    check_colliders(world, modules)
+    if '--no-walk' not in argv:
+        check_walks(world)
+    if '--no-craft' not in argv:
+        check_craft(world)
+    print(f'CHECK {"FAILED" if FAILS else "OK"}: {len(FAILS)} problems', flush=True)
+    sys.exit(1 if FAILS else 0)
+
+
+if __name__ == '__main__':
+    main()

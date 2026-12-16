@@ -170,7 +170,28 @@
    "triangles": 84
   },
   {
-   "object": "PreGameComplex_Railway_RailsVab",
+   "object": "PreGameComplex_Railway_RailsVab0",
+   "zone": "railway",
+   "pos": [
+    -356.42,
+    -22.31,
+    0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -356.422,
+    -22.308,
+    0.525,
+    12.9951
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "RailSteel",
+   "triangles": 240
+  },
+  {
+   "object": "PreGameComplex_Railway_RailsVab1",
    "zone": "railway",
    "pos": [
     -335.79,
@@ -182,13 +203,34 @@
     -335.7914,
     -19.4085,
     0.525,
-    32.2074
+    12.9951
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "RailSteel",
-   "triangles": 736
+   "triangles": 240
+  },
+  {
+   "object": "PreGameComplex_Railway_RailsVab2",
+   "zone": "railway",
+   "pos": [
+    -315.16,
+    -16.51,
+    0.45
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -315.1608,
+    -16.5091,
+    0.525,
+    12.9951
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "RailSteel",
+   "triangles": 240
   },
   {
    "object": "PreGameComplex_Railway_Rails0",
@@ -356,7 +398,7 @@
    "shadow": true,
    "interior": false,
    "material": "GreySteel",
-   "triangles": 240,
+   "triangles": 264,
    "moves": "platform",
    "pivot": [
     -340.0,
@@ -438,21 +480,89 @@
  "placements": [],
  "colliders": [
   {
-   "object": "PreGameComplex_Railway_Railway_Colliders",
+   "object": "PreGameComplex_Railway_Railway0_Colliders",
    "zone": "railway",
    "pos": [
-    -146.7,
-    -7.33,
+    -273.38,
+    -10.68,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -146.7021,
-    -7.3252,
+    -273.3764,
+    -10.6803,
     2.44,
-    160.8067
+    34.1535
    ],
-   "count": 42
+   "count": 9
+  },
+  {
+   "object": "PreGameComplex_Railway_Railway1_Colliders",
+   "zone": "railway",
+   "pos": [
+    -186.74,
+    -3.12,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -186.7403,
+    -3.1226,
+    0.055,
+    58.1275
+   ],
+   "count": 14
+  },
+  {
+   "object": "PreGameComplex_Railway_Railway2_Colliders",
+   "zone": "railway",
+   "pos": [
+    -126.43,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -126.4328,
+    0.0,
+    0.055,
+    11.9033
+   ],
+   "count": 1
+  },
+  {
+   "object": "PreGameComplex_Railway_Railway3_Colliders",
+   "zone": "railway",
+   "pos": [
+    -62.69,
+    0.15,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -62.6921,
+    0.15,
+    2.44,
+    60.8978
+   ],
+   "count": 16
+  },
+  {
+   "object": "PreGameComplex_Railway_Railway4_Colliders",
+   "zone": "railway",
+   "pos": [
+    5.03,
+    0.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    5.0324,
+    0.0,
+    0.055,
+    13.76
+   ],
+   "count": 2
   },
   {
    "object": "PreGameComplex_Railway_Platform_Colliders",
