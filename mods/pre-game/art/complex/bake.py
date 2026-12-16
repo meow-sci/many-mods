@@ -323,12 +323,19 @@ def build(mat, p):
 
     # dirt, rust, wear
     dirt = n.add(n.mul(streaks, p['streak']), n.mul(crevice, n.mul(n.ramp(middle, .2, .7), p['crevice'])), clamp=True)
+    if p.get('low'):                            # dust and splash along the lower edge, fading up to low_height (object z)
+        low = n.mul(n.ramp(z, p.get('low_height', .4), 0.), n.ramp(n.noise(obj, 2.5, 4.), .25, .65))
+        dirt = n.add(dirt, n.mul(low, p['low']), clamp=True)
     col = n.mix(n.mul(dirt, .8), col, lin(p['grime']))
     rust = n.mul(n.ramp(n.add(n.mul(n.noise(obj, 4.5, 6., .7), .8), n.mul(crevice, .25), n.mul(streaks, .15)), .6, .7), p['rust'])
     col = n.mix(rust, col, lin('#6a3f26'))
     worn = n.mul(edge, p['edge'])
     col = n.mix(worn, col, lin(p['edge_colour']))
     rough = n.add(rough, n.mul(dirt, .15), n.mul(rust, .3), n.mul(worn, -.1), clamp=True)
+    if p.get('scuff'):                          # handling: fine smudges, and a polish where paws and hands rest (faces up)
+        smudge = n.sub(n.noise(obj, 35., 3., .6), .5)
+        polish = n.mul(n.math('MAXIMUM', up, 0.), n.ramp(n.noise(obj, 6., 3.), .45, .7))
+        rough = n.add(rough, n.mul(smudge, .35 * p['scuff']), n.mul(polish, -.18 * p['scuff']), clamp=True)
     if p['edge'] and p['metal'] < .5:          # bare steel shows through paint: metallic there
         metal = n.add(metal, n.mul(worn, .8), clamp=True)
     metal = n.mul(metal, n.sub(1., n.add(dirt, rust), clamp=True), clamp=True)

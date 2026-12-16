@@ -12,7 +12,8 @@ mottle (0..1 tone variation), streak (rain streaks on walls), crevice (dirt in c
 edge_colour, rust (rust blooms), bump (m), scale (bump/noise frequency per m), emit (0..1 glow of the base colour; 'night'
 glows only after dusk), alpha (0..1, atlases with an Alpha map), pattern (None, 'plates', 'tread', 'perforated', 'ribs',
 'hazard', 'weave', 'cells', 'slots', 'crinkle': creased foil, every facet tilted its own way), pattern_size (m), stencil (a text drawn in a sparse grid, e.g. 'NO STEP'),
-stencil_colour, stencil_size (letter height, m).
+stencil_colour, stencil_size (letter height, m), low (0..1 dust along the lower edge, rising to low_height m above the
+object's z = 0, the ground for props), scuff (0..1 handling marks in the roughness: smudges, polish on faces that look up).
 """
 
 D = dict(base='#8a8a8a', alt=None, grime='#4f4a42', rough=.55, rough_var=.08, metal=0., mottle=.3, streak=.25, crevice=.45,
@@ -92,7 +93,7 @@ SURFACES = {
                            scale=7),                                                                    # dark vesicular rock, red dust
     # golf carts
     'VinylSeat':      dict(base='#c9b48a', alt='#bca67b', grime='#6a5c46', rough=.5, mottle=.3, crevice=.55, streak=0,
-                           pattern='ribs', pattern_size=.07),                                          # tan pleated vinyl
+                           pattern='ribs', pattern_size=.07, scuff=.5),                                # tan pleated vinyl
     'CartLivery':     dict(base='#1f4f8f', alt='#1c4782', rough=.4, mottle=.15, crevice=.3, streak=.05,
                            stencil='MEOW SPACE CENTER', stencil_colour='#f1efe8', stencil_size=.045),   # canopy fascia
     'NumberPlate':    dict(base='#e9e6dc', alt='#dedbd0', rough=.4, mottle=.1, crevice=.4, streak=0, edge=.2,
@@ -100,11 +101,11 @@ SURFACES = {
 
     # golf carts in use: dust thrown up round the wheel arches and along the sills, handled edges, a scuffed mat, a worn wheel
     'CartBodyWhite':  dict(base='#d4d3cf', alt='#cbcac5', grime='#7a6f5c', rough=.4, mottle=.2, crevice=.35, streak=.08,
-                           edge=.15, edge_colour='#a9a7a0', low=.6, low_height=.5, scuff=.35),
+                           edge=.15, edge_colour='#a9a7a0', low=.9, low_height=.45, scuff=.35),
     'CartBodyBlue':   dict(base='#27466e', alt='#22405f', grime='#7a6f5c', rough=.42, mottle=.2, crevice=.35, streak=.08,
-                           edge=.2, edge_colour='#5b6a7c', low=.6, low_height=.5, scuff=.35),
+                           edge=.2, edge_colour='#5b6a7c', low=.9, low_height=.45, scuff=.35),
     'CartBodyOrange': dict(base='#c8571e', alt='#b44d1a', grime='#7a6f5c', rough=.45, mottle=.2, crevice=.35, streak=.08,
-                           edge=.2, edge_colour='#d9a27c', low=.6, low_height=.5, scuff=.35),
+                           edge=.2, edge_colour='#d9a27c', low=.9, low_height=.45, scuff=.35),
     'CartMat':        dict(base='#232325', alt='#2d2d2f', grime='#5d5a55', rough=.85, mottle=.45, crevice=.5, streak=0,
                            scuff=.9, low=.3, low_height=.3),
     'WornGrip':       dict(base='#1d1e20', alt='#26272a', grime='#4a4640', rough=.6, mottle=.3, crevice=.2, streak=0,
