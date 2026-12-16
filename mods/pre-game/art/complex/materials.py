@@ -106,6 +106,9 @@ TABLE = {
     'PadDecals':     ('atlas', 2048, None, '#3a3632', .8, 0, ('alpha',)),
     'Platform':      ('atlas', 2048, None, '#b9a57e', .6, .2, ('emissive',)),   # railway: the launch platform (own UVs, railway_bake.py)
     'Railway':       ('atlas', 2048, None, '#33475a', .5, .3, ('emissive',)),   # railway: locomotives, rails, track equipment
+    'VabMachines':   ('atlas', 4096, None, '#c9a227', .5, .3, ('emissive',)),   # vab: shop floor machines, rocket hardware, station
+    'VabCranes':     ('atlas', 2048, None, '#c9a227', .5, .3, ('emissive',)),   # vab: cranes, ring girder, hooks, door leaves, masts
+    'VabDecals':     ('atlas', 2048, None, '#3a3632', .8, 0, ('alpha',)),       # vab: floor paint, numbers, tyre marks, drains (vab_textures.py)
 }
 SHARED_ATLASES = ('Props', 'Screens', 'Signs', 'Foliage')
 
