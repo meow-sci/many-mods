@@ -42,6 +42,10 @@ SURFACES = {
     'Stainless':      dict(base='#b4b6b8', alt='#a7a9ab', rough=.28, rough_var=.12, metal=1., mottle=.3, streak=.1, crevice=.3),
     'BareSteel':      dict(base='#8f9194', alt='#7f8184', rough=.38, metal=1., mottle=.4, rust=.15, crevice=.5),
     'RustySteel':     dict(base='#6d4a33', alt='#5a3a26', grime='#3b2a1e', rough=.85, metal=.3, mottle=.8, rust=.7, bump=.003, scale=6),
+    'DeflectorPlate': dict(base='#57514a', alt='#4b4640', grime='#2e2924', rough=.62, metal=.5, mottle=.6, rust=.45, crevice=.6, edge=.25,
+                           edge_colour='#8c8882', bump=.002, scale=5, streak=.35),     # flame deflector: mill scale, rust
+    'BurntSteel':     dict(base='#2c2927', alt='#3a3640', grime='#131110', rough=.7, metal=.4, mottle=.85, rust=.08, crevice=.6,
+                           bump=.002, scale=4),                                         # heat-tinted, sooted by the flame
     'CastIron':       dict(base='#3e3f41', alt='#353638', rough=.75, metal=.7, mottle=.5, rust=.3, bump=.002, scale=20),
     'Aluminium':      dict(base='#b9bcbf', alt='#adb0b3', rough=.35, metal=1., mottle=.3, streak=.1, crevice=.35),
     'Chrome':         dict(base='#d6d8da', rough=.08, rough_var=.03, metal=1., mottle=.1, streak=.05, crevice=.2),
