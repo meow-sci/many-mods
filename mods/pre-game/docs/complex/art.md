@@ -63,15 +63,17 @@ tree 600, shrub 200, cone 40, barrel 50, crate 12, extinguisher 60, suit 900. A 
 (`emissive`, `alpha`, `glass`, `terrain`). Names there are final; modules refer to them only by name.
 
 **Tiling**, 2048, procedural and seamless (`surfaces/tiles.py`, one function each), with metres per tile: cast concrete 4
-(form fins every 2 m, tie holes), floor concrete 6 (saw cuts every 3 m), pad concrete 8 (4 m slabs, scorch, rust bleed,
-spalls), firebrick 2, paver 3, asphalt 5, kerb 2, terrazzo 3 (brass strips every 1.5 m), carpet tile 2 (0.5 m tiles,
+(form fins every 2 m, tie holes), floor concrete 6 (saw cuts every 3 m), pad concrete 8 (4 m slabs, fine stains, rust bleed,
+chipped joints; no scorch: the pad's decals carry it), firebrick 2, paver 3, asphalt 5, kerb 2, terrazzo 3 (brass strips every 1.5 m), carpet tile 2 (0.5 m tiles,
 quarter turned), painted wall 4, white steel 3, grey steel 2, grating 1, hazard stripe 1, oak slats 2 (0.1 m pitch),
-ceiling panel 2.4 (0.6 m grid), red sand 4, ballast 3, rail steel 2, glass 4 (alpha), lawn 4 (terrain). Every map has
+ceiling panel 2.4 (0.6 m grid), red sand 4, ballast 3, rail steel 2, rail head 1 (the polished running surface: give the rail head's top faces this,
+a tile cannot know where it is), glass 4 (alpha), lawn 4 (terrain). Every map has
 three scales: the tile's own blotches (never fewer than three across a tile, so nothing repeats once per tile), middle
 features (joints, stones, stains) and fine grain. Albedo is clamped to 0.035..0.72 linear; dark cracks and gaps come from
 the occlusion channel and the normal map. `tiles.py` prints each map's albedo (mean, 2nd and 98th percentile).
 `surfaces/show.py` renders each one on a 12 m wall, a floor four tiles across, a sphere and from above (the repeat check),
-beside its reference photograph, into `out/surfaces/show/`.
+beside its reference photograph, into `out/surfaces/show/`. Previews (`kit.blender_material`) show the real maps
+once they exist.
 
 **Net glass** is one texture that holds one triangular pane with its grey bars along the edges (alpha 1, rounded in the
 normal map, a steel star in each corner) and the pane inside (faint tint and smudges, low alpha). Every pane of the bubbles

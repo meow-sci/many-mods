@@ -5,7 +5,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 L = json.loads((HERE.parents[1] / 'complex/game/Content/layout.json').read_text(encoding='utf-8'))
 S, X0, Y1 = 3.6, -480, 150                       # pixels per metre, left and top edge
-W, H = int((130 - X0) * S), int((Y1 + 310) * S)
+W, H = int((190 - X0) * S), int((Y1 + 500) * S)
 
 
 class Svg:
@@ -64,6 +64,13 @@ def rail():
 
 P = L['paths']
 d.polygon([px(p) for p in L['plaza']], fill='#8a8f86')
+G = L['proving']; E = L['engineTest']
+for area, fill, name in ((G, '#3a3320', 'rover proving grounds'), (E, '#33352f', 'engine testing site')):
+    (cx, cy), (a, b) = area['centre'], area['semi']
+    d.polygon([px((cx + a * math.cos(t / 30 * math.pi), cy + b * math.sin(t / 30 * math.pi))) for t in range(60)], fill=fill, outline='#ffffff')
+    d.text(px((cx - 40, cy - b + 12)), name)
+for pts, closed in [(G['main'], True), (G['link'], False), (G['inner'], False), (G['outer'], False)]:
+    d.line([px(q) for q in spline(pts, closed)], fill='#d08af0', width=int(G['trackWidth'] * S), joint='curve')
 for pts, closed in [(P['loop'], True)] + [(s, False) for s in P['spurs']] + [(P['hall'], False)]:
     d.line([px(p) for p in spline(pts, closed)], fill='#6fae55', width=int(P['width'] * S), joint='curve')
 pad = L['pad']

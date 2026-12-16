@@ -181,25 +181,60 @@ the game's half angle in radians. `complex.state` `drawing.lights` gives count, 
 (sun 2 degrees down, night 0.85): 47 of 78 lights sent from the plaza; the dome rooms, the VAB gallery and the path lamps light up and read
 through the glass. Pictures with lights on and off need some 300 frames after a switch: the game's exposure follows the light.
 
-**Editor.** `Program.RenderEditor` also draws static objects. While an editor session was opened from the complex the VAB shell, its interior and the platform are
-drawn around the craft with the deck under its lowest point. A switch in the window turns it off.
+**Editor.** The game edits at a point ten solar radii from the sun inside a box mesh (`VehicleEditor.Build`, `_enclosureMesh`, six spot lights). Ours:
+
+* `EditingSpace.PositionEcl` and `Asmb2Ecl` follow the platform's middle in the VAB (craft +X up, +Z along the rail), moved with the planet before each editor frame. The lowest point of the craft
+  stays above the deck; the camera keeps out of walls (distance limit by direction). Only for new craft; an existing craft is edited where it is.
+* The box and its lights are left out; site statics, lights, shadows and sun light the craft instead, with a soft fill so that it is never dark at night.
+* Beyond the glass the editor draws no planet. Order of preference: let the game's own sky and terrain passes run in the editor frame; else a picture of the surroundings taken from the game's own renderer
+  at run time when the editor opens, on a dome around the site; else a plain sky gradient by time of day with the site's lawn.
+* Switch off, or no site: the game's room, untouched.
+
+**Horizontal building.** A segmented control drawn after the editor's toolbar; when a part is taken from the parts list in horizontal mode, its start rotation is turned by 90 degrees (its +X along craft +Z).
+Not for parts with a module of ours that marks rover parts, nor when a connector or face snap sets the rotation. Remembered for the session, off at start.
+
+# Proving grounds
+
+A second decal, order after the flat one, additive, with our height map (`assets/Textures/Complex_ProvingHeight`, made by `art/complex/proving_terrain.py`) and the sandy biome if a decal can choose it.
+The script's height function is the one truth: it also writes `proving_heights.json` for placing boulders and posts. Check in the game: terrain mesh, physics and rover ground agree within 5 cm near the camera.
+If the terrain's own mesh is too coarse for the 0.3 m whoops, those become static hulls.
 
 # Collision
 
-Own statics, one set per `ConstraintSim`, added in a postfix on `BeginStaticObjectPass` (called at the start of every contact pass), as
-unscience's Sphinx does; the way in and the traps are in `mods/unscience/sphinx.lib/SphinxPhysicsPatches.cs`. The game's own
-landmark collider is not used: it gives each body only the nearest pad's within 300 m.
+Own statics, one set per `ConstraintSim` (`Physics/SitePhysicsPatches.cs`), the way unscience's Sphinx adds its own
+(`mods/unscience/sphinx.lib/SphinxPhysicsPatches.cs`), and beside it in either load order. The game's own landmark collider is not used:
+it gives each body only the nearest pad's within 300 m.
 
-* Shapes: the `Colliders` of collider-only static objects, one per building, which the game builds into one `BigCompound` each at load. Boxes,
-  cylinders and convex hulls, never triangle meshes (rover wheels drive on them). Stairs are ramps. Dome walls are tilted boxes, inside and outside.
-* Added only when the bubble is Ccf and a body of it is within 150 m of the building; taken out with hysteresis.
-* `ConstraintSim.IsGroundSurfaceFor` gets a postfix, `NarrowPhaseCallbacks.AllowContactGeneration` a postfix that admits our handles. With both a
-  kitten stands, walks, jumps and lands on them as on terrain. Both patches live beside Sphinx's: every order must work.
-* Handles are looked up per simulation without locks on the worker; pools and disposed simulations forget theirs.
+* Shapes: the `Colliders` of collider-only static objects (33 in `scene.json`, about 3,400 convex hulls), which the game builds into one
+  `BigCompound` each at load. Boxes, cylinders and convex hulls, never triangle meshes (rover wheels drive on them). Stairs are ramps.
+  Dome walls are tilted boxes, inside and outside. `SiteColliders` publishes the set (pose of each object in Ccf, bounding sphere) from the
+  main thread, rebuilt only when the site's body or the platform's place changes.
+* Sync: a prefix on `ConstraintSim.DetectCollisions` and on `Simulate`, the two contact passes of a step. Only in a Ccf bubble of the
+  site's body. An object joins a simulation when a body of it is within 150 m of its bounding sphere, leaves beyond 250 m, and is re-posed
+  when the bubble's origin moves. Runs on the bubble's worker, allocates nothing after a simulation's first pass, never throws (counted).
+  `TryResetForPool` and `Dispose` get a prefix that takes ours out first.
+* Ground: each of our statics is also listed in the bubble's ground clutter (`BubbleClutterStatics._statics`, by IL against the private
+  field) with an infinite mass. The stock contact filter admits clutter, `IsGroundSurfaceFor` calls it ground for every body, and no hit
+  ever reaches the energy that displaces clutter. So kittens stand, walk, get traction and rest; craft land, come to rest and go on rails
+  `Landed`, all by the game's own code. Side effects: part loads are not recorded against clutter (a crash into a building does not load
+  parts as terrain does), and parachute cloth sees the buildings as clutter shapes.
+* Not postfixes on `NarrowPhaseCallbacks.AllowContactGeneration` and `ConstraintSim.IsGroundSurfaceFor`, as first built: both are small and
+  AggressiveInlining, and once the JIT recompiles the narrow phase at full optimisation it copies them in and the postfixes stop running.
+  Measured: a kitten stood on the Mission Control floor for about four seconds, then fell through it, and the postfix counters stopped at
+  that moment. Sphinx's transpiler on `AllowContactGeneration` is exposed to the same (not measured here).
+* `complex.ray` casts a ray down through the simulations and names every hit (ours, the game's ground, a body); `complex.physics` gives
+  the counts and, with `measure`, the time of the contact passes.
 
-**Kittens on vehicles.** `IsGroundSurfaceFor` is only asked about statics, so kittens on a craft's hull count as airborne. A postfix on
-`DetectTerrainContact`'s caller treats a vehicle that is `Landed` and slower than 0.1 m/s as ground for kittens only. It is a
-separate patch with its own switch, so the rest works without it.
+**Kittens on vehicles** (`Physics/KittensOnVehicles.cs`, own switch, default on). Why a kitten on a craft counts as falling in the stock
+game: a kitten is on the ground only when its body is in `ConstraintSim.BodyHasFreshTerrainContact`, which only `DetectTerrainContact`
+fills, and only for a contact with a static that `IsGroundSurfaceFor` calls ground (terrain, the pad collider, ground clutter, terrain
+blocks). A contact between two bodies goes through `HandleManifoldForVehiclePair` instead, which records part loads and docking and
+nothing else: no terrain contact, no ground normal, no impulse budget for the leg servo. `KittenLocomotion` keeps such a kitten Grounded
+only for its coyote time, then lets it fall or tumble; the pair's friction is the stock 0.95, not the kitten's traction. The fix is a
+postfix on `ConstraintSim.Simulate`: after the step's solve and before the bubble builds the kittens' locomotion facts, for each kitten and
+each vehicle that has terrain contact and moves slower than 0.1 m/s, it finds their contact constraint in the pair cache and, when its
+normal pushes the kitten within 60 degrees of up, does what `DetectTerrainContact` does: marks the body, keeps the constraint's impulse as
+the servo budget, adds the normal. Friction stays the stock pair friction.
 
 # Platform
 
@@ -260,6 +295,6 @@ sets the platform first.
 | What fails | What happens |
 |---|---|
 | clutter prefix | system unavailable, with the advice to switch ground clutter off |
-| collision patches | system unavailable: a complex one falls through is worse than none |
+| collision patches, or the ground clutter list's field | system unavailable: a complex one falls through is worse than none |
 | shader, shadows, lights, backdrop, kittens on vehicles | that feature off, a line in the window |
 | a drawn or stepped piece throws | counted, the feature goes off after three, the game carries on |

@@ -157,6 +157,14 @@ Site frame throughout. Moving pieces (`platform`, `dish-turret`, `dish-bowl`, `c
 - [ ] Launch menu and editor, both locations; occupied platform question; kitten in, editor, launch, kitten back, craft behind the glass; backdrop. Then launch the default rocket from the rolled-out platform to 1 km.
   Scenarios `complex-launch`, `complex-editor`. Commit each.
 
+### Task 8b: The editor inside the VAB, horizontal building
+**Files:** `Editor/VabRoom.cs`, `Editor/BuildDirection.cs` (instead of `Drawing/EditorBackdrop.cs`).
+- [ ] As the integration page says. Grab, snap, symmetry, undo, gizmos, thumbnails, orthographic view and free camera still work in the room; picking a part under the pointer is right; a craft launched from here stands on the platform as built.
+- [ ] Horizontal toggle: a tank and a frame in both modes; connector snap; save and load of the craft. Scenario `complex-editor`. Commit each.
+
+### Task 8c: Proving grounds terrain
+- [ ] Second decal with our height map, biome, exclusion of trees, agreement of mesh, physics and height function. Scenario `complex-proving`. Commit.
+
 ### Task 9: Menus and the dish
 **Files:** `Ui/*`.
 - [ ] Right click menus and hints on every interactable, by pointer in the harness; dish turns by slider, stows, tracks; stays put under time compression jumps. Scenario `complex-dish`. Commit.
@@ -183,6 +191,7 @@ Site frame throughout. Moving pieces (`platform`, `dish-turret`, `dish-bowl`, `c
 
 ### Tasks B1 to B8: Modules
 B1 `shells`. B2 `railway` and platform. B3 `pad`. B4 `vab`. B5 `admin`. B6 `science` and the `Builds` atlas. B7 `crew`. B8 `grounds`, `dish`, `cart`. Each also makes the props it needs first (owner table in `kit.py`).
+B9 `proving` (terrain script, track, obstacles, workshop). B10 `engines` (test stands, bunkers).
 - [ ] Reference sheet, model, colliders, dressing, lights, checks, previews at kitten height beside photographs, `.blend`, commit.
 
 ## Last pass

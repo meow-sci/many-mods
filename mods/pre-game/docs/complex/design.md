@@ -13,7 +13,7 @@ A space center a kitten can walk through, from the reception desk to the flame t
 Seattle's Amazon Spheres overlap and join inside; the last is a 150 m egg, the assembly building (VAB), with an
 opening a rocket rolls out of upright. A railway after Cape Canaveral's Integrate-Transfer-Launch complex carries the
 rocket on its platform to the pad, and it launches from that platform. Alex's own layout is
-`art/reference/complex/alex-layout-mockup.png`; ours follows it, with the pad farther away.
+`art/reference/complex/alex-layout-mockup-2.png` (the first one beside it lacked the two areas in the south); ours follows it, with the pad farther away.
 
 All sizes live in [`layout.json`](../../complex/game/Content/layout.json), drawn by `art/complex/plan.py` into
 `art/complex/site-plan.svg`. Site frame: metres, x east, y north, z up, origin on the ground under the pad's centre. **Kittens
@@ -116,6 +116,36 @@ with sliders, stow, and "track the craft on the platform". It turns at the real 
 
 Asphalt paths 6 m wide after the mockup, kerbs level with the lawn where carts cross, low lamps. Marked bays with carts at the plaza, the Science
 Center, the pad, the dish and the Astronaut Hall; nine carts for nineteen bays.
+
+# Rover proving grounds
+
+South-west of the domes, 260 by 190 m, joined to the loop road by a spur. **The hills are real terrain**: a second decal with our own height map, so rover
+wheels, soil, carts, kittens and craft need nothing special. Tracks after Alex's drawing (`layout.json` `proving`):
+
+* **Main loop**: banked turns (8 to 15 degrees), two crests, a dip, a straight with whoops (a row of 0.3 m waves), a chicane between tyre stacks.
+* **Link**: climbs over the highest hill (5 m).
+* **Inner spur**: boulder garden ending on a summit with a flag.
+* **Outer spur**: skills lane: step blocks of 0.1, 0.2 and 0.3 m, a side slope, a see-saw-like ramp (fixed), slalom posts, a stop box.
+* Ground in sandy colours, unlike the lawn; boulders in five shapes from 0.3 to 3 m, solid; craters; track edges by low posts, cones and painted tyres.
+* At the gate: a workshop tent with two bays and a jack, a timing gantry with a clock, a small stand for spectators, a sign with the map, flood lights.
+
+# Engine testing site
+
+South, 230 by 170 m, at the end of its own spur. **Scenery only**; firing engines is a later feature, so each stand has a named place (`engine-stand-1` to `-3`) where it can attach.
+
+* A vertical stand: concrete tower of 28 m with a steel head frame, a bell nozzle in it, flame bucket and spillway, water pipes.
+* A horizontal stand: thrust block, rails, an engine on its cradle, a scorched blast wall and a berm behind.
+* A small-engine cell row: three open concrete bays with blast doors.
+* An earth-covered control bunker with periscopes and slit windows, instrumentation huts, propellant and water tanks behind berms, pipe racks, camera posts, burn pond, warning lights, fences.
+
+# Building in the VAB
+
+The vehicle editor's own room (a plain box far out in space) is gone: the craft being built hangs or stands over the platform in the VAB, drawn with
+its real surroundings, in daylight or lamp light, whether the editor was opened at the design station or from the game's menu.
+On a system without the complex the game's room remains, and a switch brings it back.
+
+A toggle in the editor's toolbar, **VERTICAL / HORIZONTAL**, sets how a new part lies in the hand: upright as the game does it, or lying along the craft's forward direction (+Z), for
+rovers. Up stays up, so a rover launches the right way round; parts made for rovers already lie right and are left alone. Snapping to a connector still decides when there is one.
 
 # What the player does
 
