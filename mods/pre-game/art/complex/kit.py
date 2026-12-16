@@ -157,6 +157,19 @@ def Mesh(pivot=(0, 0, 0)):
             def plate(self, outline, z, t=.05):
                 return self.prism_z(outline, z - t, z)
 
+            def cell(self, name, **kw):
+                """`with s.cell('Oak'):` puts every face the block adds on that cell of a shared atlas (materials.py, "Cells")."""
+                return materials.cell(self, name, **kw)
+
+            def cell_faces(self, faces, name, **kw):
+                materials.cell_faces(self.bm, faces, name, **kw)
+
+            def surface(self, name):
+                """`with s.surface('YellowPaint'):` names the surface bake.py paints on every face the block adds (module
+                atlases; bake.py and surfaces/library.py)."""
+                import bake
+                return bake.surface(self, name)
+
         _Lazy.cls = SiteMesh
     return _Lazy.cls(pivot)
 
@@ -185,24 +198,24 @@ class Module:
     # pieces
     @contextlib.contextmanager
     def piece(self, name, material, zone=None, interior=False, distance=None, shadow=None, moves=None, pivot=None,
-              axis=(0, 0, 1), yaw=0.0, smooth=35):
+              axis=(0, 0, 1), yaw=0.0, smooth=35, cell=None):
         assert material in materials.TABLE, f'{name}: unknown material {material}'
         p = self.pieces.get(name)
         if p is None:
             p = self.pieces[name] = dict(name=name, mesh=Mesh(), material=material, zone=zone or self.zone,
                                          interior=interior, distance=distance or (DIST_INTERIOR if interior else DIST_EXTERIOR),
                                          shadow=(not materials.blended(material)) if shadow is None else shadow,
-                                         moves=moves, pivot=pivot, axis=axis, yaw=yaw, smooth=smooth)
+                                         moves=moves, pivot=pivot, axis=axis, yaw=yaw, smooth=smooth, cell=cell)
         assert p['material'] == material, f'{name}: one material per piece ({p["material"]} and {material})'
         yield p['mesh']
 
     @contextlib.contextmanager
-    def prop(self, name, material, distance=None):
+    def prop(self, name, material, distance=None, cell=None):
         assert name in PROPS, f'{name}: not in kit.PROPS'
         assert PROPS[name][0] == self.name, f'{name} belongs to module {PROPS[name][0]}'
         p = self.props.get(name)
         if p is None:
-            p = self.props[name] = dict(name=name, mesh=Mesh(), material=material, distance=distance)
+            p = self.props[name] = dict(name=name, mesh=Mesh(), material=material, distance=distance, cell=cell)
         yield p['mesh']
 
     def place(self, prop, pos, yaw=0.0, scale=1.0, zone=None, collider=True, building=None):
@@ -396,10 +409,79 @@ def blender_material(name):
             except AttributeError:
                 m.blend_method = 'BLEND'
         m.use_backface_culling = True
+        if name == 'NetGlass':
+            net_glass_preview(m)
     return m
 
 
-def finish(bm, material, smooth):
+def net_glass_preview(m):
+    """Preview shader of the net glass as the game draws it (integration.md, "Glass and glow"): the map's alpha lets the
+    background through, a Fresnel curve over it reflects the sky at full strength. The texture is the surfaces' own once it
+    is larger than a placeholder, else a drawn stand-in (grey bars along the three edges of materials.NET_UV, faint glass)."""
+    import bpy
+    import numpy as np
+    nt = m.node_tree
+    nodes, links = nt.nodes, nt.links
+    b = nodes['Principled BSDF']
+    out = nodes['Material Output']
+    diff = layout.TEXTURES / f'{materials.tex_name("NetGlass", "Diffuse")}.png'
+    alpha = layout.TEXTURES / f'{materials.tex_name("NetGlass", "Alpha")}.png'
+    img = None
+    if diff.exists() and alpha.exists():
+        d, a = bpy.data.images.load(str(diff)), bpy.data.images.load(str(alpha))
+        if d.size[0] > materials.PLACEHOLDER and a.size[0] == d.size[0]:
+            px = np.array(d.pixels[:], np.float32).reshape(-1, 4)
+            px[:, 3] = np.array(a.pixels[:], np.float32).reshape(-1, 4)[:, 0]
+            img = bpy.data.images.new('NetGlassPreview', d.size[0], d.size[1], alpha=True)
+            img.pixels = px.ravel()
+    if img is None:
+        n = 512
+        v, u = np.mgrid[0:n, 0:n].astype(np.float32) / (n - 1)
+        (ax, ay), (bx, by), (cx, cy) = materials.NET_UV
+        dist = []
+        for (px_, py_), (qx, qy) in (((ax, ay), (bx, by)), ((bx, by), (cx, cy)), ((cx, cy), (ax, ay))):
+            ex, ey = qx - px_, qy - py_
+            ln = (ex * ex + ey * ey) ** .5
+            dist.append(np.abs((u - px_) * ey - (v - py_) * ex) / ln)
+        dmin = np.minimum(np.minimum(dist[0], dist[1]), dist[2])
+        corner = np.minimum.reduce([np.hypot(u - x, v - y) for x, y in materials.NET_UV])
+        bar = (dmin < .026) | (corner < .06)
+        px = np.empty((n, n, 4), np.float32)
+        px[...] = (.75, .86, .88, .05)
+        px[bar] = (.55, .57, .58, 1.0)
+        img = bpy.data.images.new('NetGlassPreview', n, n, alpha=True)
+        img.pixels = px.ravel()
+    img.pack()
+    tex = nodes.new('ShaderNodeTexImage')
+    tex.image = img
+    links.new(tex.outputs['Color'], b.inputs['Base Color'])
+    b.inputs['Alpha'].default_value = 1
+    b.inputs['Roughness'].default_value = .4
+    transp = nodes.new('ShaderNodeBsdfTransparent')
+    body = nodes.new('ShaderNodeMixShader')
+    links.new(tex.outputs['Alpha'], body.inputs[0])
+    links.new(transp.outputs[0], body.inputs[1])
+    links.new(b.outputs[0], body.inputs[2])
+    fres = nodes.new('ShaderNodeFresnel')
+    fres.inputs['IOR'].default_value = 1.5
+    clear = nodes.new('ShaderNodeMath')
+    clear.operation = 'SUBTRACT'
+    clear.inputs[0].default_value = 1.0
+    links.new(tex.outputs['Alpha'], clear.inputs[1])
+    weight = nodes.new('ShaderNodeMath')
+    weight.operation = 'MULTIPLY'
+    links.new(fres.outputs[0], weight.inputs[0])
+    links.new(clear.outputs[0], weight.inputs[1])
+    gloss = nodes.new('ShaderNodeBsdfGlossy')
+    gloss.inputs['Roughness'].default_value = .03
+    mix = nodes.new('ShaderNodeMixShader')
+    links.new(weight.outputs[0], mix.inputs[0])
+    links.new(body.outputs[0], mix.inputs[1])
+    links.new(gloss.outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], out.inputs['Surface'])
+
+
+def finish(bm, material, smooth, cell=None):
     """Normals out, smoothing, UVs: tiling materials in site metres, atlases on one texel."""
     import bmesh
     import geo
@@ -409,6 +491,8 @@ def finish(bm, material, smooth):
             f.smooth = True
     elif isinstance(smooth, (int, float)):
         geo.smooth_by_angle(bm, smooth)
+    if materials.fill_unmapped(bm, material, cell):
+        return                                      # a shared atlas piece: faces on cells, the rest on its default cell
     if not materials.is_tiling(material) and bm.loops.layers.uv.active is not None:
         return                                      # an atlas piece that brings its own UVs keeps them
     uv = bm.loops.layers.uv.verify()
@@ -470,6 +554,8 @@ def split_indoor(name, bm):
                     vs.append(vmap[v])
                 nf = nb.faces.new(vs)
                 nf.smooth = f.smooth
+                for lay in bm.faces.layers.int.keys():             # cells, surfaces
+                    nf[nb.faces.layers.int.get(lay) or nb.faces.layers.int.new(lay)] = f[bm.faces.layers.int[lay]]
                 if uv_src:
                     for la, lb in zip(f.loops, nf.loops):
                         lb[uv_dst].uv = la[uv_src].uv
@@ -502,7 +588,7 @@ def build(module):
         bm = p['mesh'].bm
         if not bm.faces:
             continue
-        finish(bm, p['material'], p['smooth'])
+        finish(bm, p['material'], p['smooth'], p.get('cell'))
         parts = [(p['name'], bm)]
         if p['interior'] and not p['moves'] and module != 'shells':
             parts = split_indoor(p['name'], bm)
@@ -517,7 +603,7 @@ def build(module):
     for p in M.props.values():
         bm = p['mesh'].bm
         name = prop_id(p['name'])
-        finish(bm, p['material'], 35)
+        finish(bm, p['material'], 35, p.get('cell'))
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me)
         me.materials.append(blender_material(p['material']))
@@ -527,6 +613,10 @@ def build(module):
         rad = max((v.co.length for v in me.vertices), default=.1)
         meta['props'].append(dict(name=p['name'], object=name, material=p['material'], height=h, sphere=rad,
                                   distance=p['distance'] or (45 if h < SMALL_PROP else 120)))
+    # Module atlas pieces with named surfaces (s.surface) get packed UVs over their whole atlas; bake.py paints them.
+    if any('surface' in o.data.attributes for c in (cp, cr) for o in c.objects):
+        import bake
+        bake.unwrap([o for c in (cp, cr) for o in c.objects])
     # Placed props of this module's own props, linked, so the .blend shows them in place.
     for pl in M.placements:
         src = bpy.data.objects.get(prop_id(pl['prop']))
