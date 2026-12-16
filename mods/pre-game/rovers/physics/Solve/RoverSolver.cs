@@ -3,6 +3,9 @@ using System.Runtime.CompilerServices;
 
 namespace MeowSci.PreGame.Rovers.Physics;
 
+/// <summary>Why a step failed, for checks.</summary>
+internal enum StepFailure { None, Input, Solve, NotFinite, Implausible, Threw }
+
 /// <summary>
 /// Advances one rover by one host step in short implicit substeps (docs/rovers/physics.md, "The implicit step"):
 /// <c>(M + h C + h^2 K) y' = p + h (F0 + C y)</c> over <c>y = [v, w, qd, s]</c>, with the generalised momentum p carried
@@ -177,6 +180,7 @@ public sealed class RoverSolver
                 obstacles[o].Position = _obstaclePosition[o];
                 obstacles[o].Velocity = _obstacleVelocity[o];
             }
+            LastFailure = StepFailure.Threw;
             if (_saving) Restore(input, report);
             else Fail(input, report);
         }
@@ -200,6 +204,7 @@ public sealed class RoverSolver
         }
         if (!Usable(input))
         {
+            LastFailure = StepFailure.Input;
             Fail(input, report);
             return;
         }
@@ -225,7 +230,8 @@ public sealed class RoverSolver
         double startRock = 0;
         for (int i = 0; i < _wheels; i++) startRock += _rockEnergy[i];
         _metRockEnergy = 0;
-        double startEnergy = StartBudget(input, y, dt) + SpringEnergy();
+        double startTread = TreadEnergy();
+        double startEnergy = StartBudget(input, y, dt) + SpringEnergy() + startTread;
 
         // The host moves the body through the whole dt whatever happens here, so the substeps always add up to dt:
         // one that would carry a fast wheel past its first touch of a shape is cut short there and the rest follows.
@@ -260,6 +266,7 @@ public sealed class RoverSolver
             for (int k = 0; k < _n; k++) yNew[k] = p[k] + h * f[k];
             if (!SolveSystem(yNew, h, report))
             {
+                LastFailure = StepFailure.Solve;
                 Restore(input, report);
                 return;
             }
@@ -280,7 +287,8 @@ public sealed class RoverSolver
             p[5] -= shift.Z;
             MoveObstacles(obstacles, h);
             // A wheel that starts the step inside a rock holds the energy of that overlap, known once it is met.
-            if (pieces == 1) startEnergy += Math.Max(0, _metRockEnergy - startRock);
+            // So does a tread pressed into the ground on landing.
+            if (pieces == 1) startEnergy += Math.Max(0, _metRockEnergy - startRock) + Math.Max(0, TreadEnergy() - startTread);
             yNew.Slice(0, _n).CopyTo(y);
             done = last ? dt : done + h;
         }
@@ -293,6 +301,7 @@ public sealed class RoverSolver
         m.Slice(0, _n * _n).CopyTo(a);
         if (!LinearSolve.Factor(a, _n))
         {
+            LastFailure = StepFailure.Solve;
             Restore(input, report);
             return;
         }
@@ -306,6 +315,7 @@ public sealed class RoverSolver
 
         if (!AllFinite(y) || !Finite(poseVelocity) || !Finite(poseRate) || !Plausible(input, y, startEnergy))
         {
+            LastFailure = Plausible(input, y, startEnergy) ? StepFailure.NotFinite : StepFailure.Implausible;
             Restore(input, report);
             return;
         }
@@ -501,6 +511,20 @@ public sealed class RoverSolver
         double push = mass * input.Acceleration.Length() * dt;
         double speed = input.Velocity.Length() + input.Acceleration.Length() * dt;
         return kinetic + motors + push * speed;
+    }
+
+    /// <summary>Elastic energy of the treads pressed into the ground, N^2 / 2 k per wheel, from the last tread results.</summary>
+    private double TreadEnergy()
+    {
+        double sum = 0;
+        for (int i = 0; i < _wheels; i++)
+        {
+            ref readonly TreadResult t = ref _tread[i];
+            if (!t.Touching || !(t.NormalForce > 0)) continue;
+            float k = t.NormalStiffness > 0 ? t.NormalStiffness : _rig.Wheels[i].Wheel.RadialStiffness;
+            sum += (double)t.NormalForce * t.NormalForce / (2 * k);
+        }
+        return sum;
     }
 
     /// <summary>
@@ -1270,6 +1294,9 @@ public sealed class RoverSolver
     }
 
     // ---- For tests and tools ----
+
+    /// <summary>Why the last failed step failed.</summary>
+    internal StepFailure LastFailure { get; private set; }
 
     /// <summary>What the last step that threw threw, kept for checks and the adapter's error count.</summary>
     internal Exception? LastThrow { get; private set; }

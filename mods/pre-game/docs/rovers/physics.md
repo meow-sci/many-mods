@@ -375,7 +375,8 @@ contacts by stiffness `K`, dampers, shear states, brakes by damping `C` (all sym
 * External acceleration (gravity, thrust, drag: what the game will add during its own step) is part of `F0`.
 * Solve by dense Cholesky on stack memory. If a pivot is not positive, add `1e-3 * trace / n` to the diagonal and retry
   once; then fall back to the explicit forces without stiffness and flag it.
-* Afterwards: `q += h qd`, clamp to limits, spin angle, chassis pose, shear states, `Dig`.
+* Afterwards: `q += h qd`, clamp to limits (the stop's push is internal: every other row keeps its momentum, only the
+  stopped link's changes), spin angle, chassis pose, shear states, `Dig`.
 * Contact forces for the report and the obstacle impulses are the linearised forces at `y'`: the ones the solve used, so
   rover and boulder get equal and opposite impulses.
 
@@ -452,8 +453,8 @@ and it settles toward a spin about its largest axis as any body with dampers doe
 
 A step fails, and the whole state is put back as it was before it (tread shear states and grip included), when:
 anything is not finite; the end state holds more kinetic energy than twice what it could have (the energy at the start,
-the springs' and rock contacts', a rock overlap met at the start, the motors' peak power over the step, and the ground's
-work against the host's acceleration), plus that of 1 m/s (a finite but absurd solve: 1 kg at 1/20 s once came back at
+the springs', rock contacts' and treads' (`N^2 / 2 k`), a rock overlap or tread compression met in the first substep, the
+motors' peak power over the step, and the ground's work against the host's acceleration), plus that of 1 m/s (a finite but absurd solve: 1 kg at 1/20 s once came back at
 2e10 m/s); or anything inside the step throws (a contact model's fault must not stop the physics of the bubble; a `try`
 costs nothing until it catches). The body's velocity is then handed back unchanged, the step reports `Failed` and counts
 it (`RoverState.FailedInRow`); after 10 in a row the adapter switches the rover off with a message.
@@ -510,6 +511,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Mass matrix, hinge bias | `y^T M y / 2` and `M y` match the bodies' kinetic energy and momentum; the bias is the gradient of the kinetic energy |
 | Rig input that cannot be used, or parts heavier than the craft | dropped or held with a warning each, finite steps; the mass clamp warns |
 | The solver's copy of the host's pose step against a line-by-line copy of Bepu's, 2000 random poses and rates | the same pose within 1e-6, the same rate within 1e-5 of itself |
+| Every ready-made rover on `earth` at 1 g, `mars` and `luna` at their own gravity: full throttle for 5 s, and dropped on flat ground at 5, 10, 20 and 30 m/s | no step throws or fails, finite, nothing leaves a landing faster than it came in. How deep the hubs sink is reported: a Moon Buggy at 30 m/s goes 0.3 m below the surface on `earth`, 1.4 m on `luna` (the soil's matter) |
 | Free flight through the host's pose step, 10 s at 1/60 s: one-wheeler, Hauler, Hauler with its wheels spinning, at 0.6, 2, 4 and 6 rad/s | spin momentum about the centre of mass within 0.5 %, linear within 0.05 %; energy never more than 1 % above the start; the rigid one-wheeler loses at most 1 % |
 | Full throttle in the air | chassis pitches nose up, by the spin momentum gained |
 | Drop from 2 m (Dune, Moon) | lands, settles within 3 s, suspension within limits |

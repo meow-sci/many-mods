@@ -23,6 +23,7 @@ internal static class SolverTests
         ("One_three_and_eight_wheels_settle", One_three_and_eight_wheels_settle),
         ("Wheel_mounted_upside_down_stays_finite", Wheel_mounted_upside_down_stays_finite),
         ("Zero_gravity_stays_finite", Zero_gravity_stays_finite),
+        ("Every_rover_drives_and_lands_on_every_soil", Every_rover_drives_and_lands_on_every_soil),
         ("Failed_step_restores_everything", Failed_step_restores_everything),
         ("Tread_torque_is_the_work_of_turning", Tread_torque_is_the_work_of_turning),
         ("Energy_never_rises_on_a_coasting_rover", Energy_never_rises_on_a_coasting_rover),
@@ -323,6 +324,56 @@ internal static class SolverTests
         for (int s = 0; s < 600; s++) run.Step(Drive(throttle: 1));
         Console.WriteLine($"     no gravity, driving: speed {run.Velocity.Length():F3} m/s, height {run.Position.X:F2} m, failures {run.Failures}");
         Check.True(run.AllFinite && run.Failures == 0, "finite");
+    }
+
+    /// <summary>
+    /// Every ready-made rover on every soil at its own gravity (1 g on earth): full throttle for 5 s, and dropped onto
+    /// flat ground at 5, 10, 20 and 30 m/s. No step throws or fails, everything stays finite, and nothing comes out of
+    /// a landing faster than it went in.
+    /// </summary>
+    private static void Every_rover_drives_and_lands_on_every_soil()
+    {
+        foreach (var (soil, g) in new[] { (Soils.Earth, EarthG), (Soils.Mars, MarsG), (Soils.Luna, MoonG) })
+        foreach (var (name, make) in new (string, Func<RoverRig>)[]
+                 {
+                     ("Hauler", () => TestRovers.Hauler(gravity: g)), ("Moon Buggy", () => TestRovers.MoonBuggy(gravity: g)),
+                     ("Dune Runner", () => TestRovers.DuneRunner(gravity: g)), ("Scout", () => TestRovers.Scout()),
+                     ("Surveyor", () => TestRovers.Surveyor()),
+                 })
+        {
+            var rig = make();
+            {
+                var solver = new RoverSolver(rig, soil);
+                var run = new TestRun(solver, Ground.Flat, gravity: g);
+                run.Settle(0.01f);
+                for (int s = 0; s < 300; s++) run.Step(Drive(throttle: 1));
+                Check.True(solver.LastThrow is null, $"{name} on {soil.Id}, full throttle: no step threw ({solver.LastThrow?.Message})");
+                Check.True(run.AllFinite && run.Failures == 0, $"{name} on {soil.Id}, full throttle: finite, no failed step ({run.Failures})");
+            }
+            float fastest = 0, sunk = float.MaxValue;
+            foreach (float speed in new[] { 5f, 10, 20, 30 })
+            {
+                var solver = new RoverSolver(rig, soil);
+                var run = new TestRun(solver, Ground.Flat, gravity: g);
+                run.Settle(0.3f);
+                run.Velocity = -speed * run.Up;
+                float after = 0, deepest = float.MaxValue;
+                for (int s = 0; s < 180; s++)
+                {
+                    run.Step(Drive());
+                    if (s > 30) after = MathF.Max(after, run.Velocity.Length());
+                    for (int i = 0; i < rig.WheelCount; i++) deepest = MathF.Min(deepest, run.Hub(i).X);
+                }
+                sunk = MathF.Min(sunk, deepest);
+                fastest = MathF.Max(fastest, after / speed);
+                Check.True(solver.LastThrow is null, $"{name} on {soil.Id} dropped at {speed} m/s: no step threw ({solver.LastThrow?.Message})");
+                Check.True(run.AllFinite && run.Failures == 0, $"{name} on {soil.Id} dropped at {speed} m/s: finite, no failed step ({run.Failures})");
+                Check.Below($"{name} on {soil.Id} dropped at {speed} m/s: speed after the landing over the speed before", after / speed, 1);
+            }
+            // How deep the soil lets a hard landing sink the hubs is the soil's matter (reported, not checked here).
+            Console.WriteLine($"     {name} on {soil.Id}: drove 5 s, landed at 5 to 30 m/s, fastest after a landing {fastest:P0} of the speed in, " +
+                $"lowest hub {sunk:F2} m from the surface");
+        }
     }
 
     /// <summary>A step given NaN is undone whole: the state after equals the state before, the tread's included.</summary>
