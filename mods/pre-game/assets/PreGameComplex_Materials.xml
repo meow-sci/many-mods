@@ -348,4 +348,14 @@
     <AoRoughMetal Ref="PreGameComplex_CrewMachines_ORM" />
     <Emissive Ref="PreGameComplex_CrewMachines_Emissive" />
   </PbrMaterial>
+  <Texture Id="PreGameComplex_AdminArt_Diffuse" Path="Textures/Complex_AdminArt_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_AdminArt_Normal" Path="Textures/Complex_AdminArt_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_AdminArt_ORM" Path="Textures/Complex_AdminArt_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_AdminArt_Emissive" Path="Textures/Complex_AdminArt_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_AdminArt">
+    <Diffuse Ref="PreGameComplex_AdminArt_Diffuse" />
+    <Normal Ref="PreGameComplex_AdminArt_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_AdminArt_ORM" />
+    <Emissive Ref="PreGameComplex_AdminArt_Emissive" />
+  </PbrMaterial>
 </Assets>

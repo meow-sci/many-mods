@@ -111,6 +111,7 @@ TABLE = {
     'VabCranes':     ('atlas', 2048, None, '#c9a227', .5, .3, ('emissive',)),   # vab: cranes, ring girder, hooks, door leaves, masts
     'VabDecals':     ('atlas', 2048, None, '#3a3632', .8, 0, ('alpha',)),       # vab: floor paint, numbers, tyre marks, drains (vab_textures.py)
     'CrewMachines':  ('atlas', 2048, None, '#d8d8d2', .5, .3, ('emissive',)),   # crew: centrifuge, capsule simulator, gimbal trainer
+    'AdminArt':      ('atlas', 2048, None, '#2c4a6a', .5, 0, ('emissive',)),     # admin: mission patches, exhibition panels (admin_art.py; cells below)
 }
 SHARED_ATLASES = ('Props', 'Screens', 'Signs', 'Foliage')
 
@@ -239,6 +240,28 @@ _FOLIAGE = [
 ]
 
 
+# AdminArt (2048, module admin's own, drawn by admin_art.py): 4 x 4 pictures of 512 px. Patches are round, on a
+# transparent-looking dark field (map them on discs); story panels are portrait exhibition panels.
+_ADMIN_ART = [
+    [_p('PatchWhiskerOne', 'WHISKER 1: first orbit, a kitten face over a ringed planet'),
+     _p('PatchPounce', 'POUNCE: the first landing, a paw print on a grey moon'),
+     _p('PatchNineLives', 'NINE LIVES: the crew rescue, nine stars round a capsule'),
+     _p('PatchYarnball', 'YARNBALL: the comms relay, a ball of yarn with radio rings')],
+    [_p('PatchTabby', 'TABBY: the weather satellite, striped orange planet'),
+     _p('PatchCatnip', 'CATNIP: the greenhouse probe, a leaf on a red planet'),
+     _p('PatchHighJump', 'HIGH JUMP: the heavy lifter, a rocket over a crescent'),
+     _p('PatchMoonbeam', 'MOONBEAM: the long night, a cat silhouette on a crescent moon')],
+    [_p('StoryPanel1', 'exhibition panel 1: the first launch, timeline'),
+     _p('StoryPanel2', 'exhibition panel 2: building the domes'),
+     _p('StoryPanel3', 'exhibition panel 3: the crews'),
+     _p('StoryPanel4', 'exhibition panel 4: the missions, patch row')],
+    [_p('WallCalendar', 'wall calendar: a cat photo over a month grid'),
+     _p('NamePlates', 'four desk name plates, one per quarter band'),
+     _p('KioskScreen', 'information kiosk screen: map of the center', glow='always'),
+     _p('SafetyPoster', 'office poster: KEEP YOUR WHISKERS CLEAR')],
+]
+
+
 def _cells():
     out = {a: {} for a in SHARED_ATLASES}
     _grid(out['Props'], 4096, 0, 0, 512, 512, _PROPS)
@@ -253,13 +276,15 @@ def _cells():
         for k, c in out[atlas].items():
             out[atlas][k] = c._replace(glow='always')
     _grid(out['Foliage'], 2048, 0, 0, 512, 512, _FOLIAGE)
+    out['AdminArt'] = {}
+    _grid(out['AdminArt'], 2048, 0, 0, 512, 512, _ADMIN_ART)
     return out
 
 
 CELLS = _cells()
 CELL_ATLAS = {name: atlas for atlas, cs in CELLS.items() for name in cs}
 assert len(CELL_ATLAS) == sum(len(c) for c in CELLS.values()), 'cell names must be unique over all atlases'
-DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'BlankPlate', 'Foliage': 'Moss'}
+DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'BlankPlate', 'Foliage': 'Moss', 'AdminArt': 'StoryPanel1'}
 
 
 # -- names --------------------------------------------------------------------------------------------------------------------------
