@@ -716,28 +716,28 @@ internal static class DriveTests
         Check.True(solver.Drive.Brake[0] == 1, "parked by the hold");
     }
 
-    /// <summary>The ramp of the keys: 4 s to top, at least 0.5 m/s2, three times with Shift, 0.25 s at zero either way, stays when released.</summary>
+    /// <summary>The ramp of the keys: at the motors' speed change, three times with Shift, 0.25 s at zero either way, stays when released.</summary>
     private static void Set_speed_ramp_follows_the_keys()
     {
         float pause = 0, v = 0, dt = 1 / 60f;
-        for (int s = 0; s < 120; s++) v = SetSpeed.Step(v, true, false, false, 8, dt, ref pause);
+        for (int s = 0; s < 120; s++) v = SetSpeed.Step(v, true, false, false, 8, 2, dt, ref pause);
         Check.Near("8 m/s top: after 2 s", v, 4, 1e-3);
-        for (int s = 0; s < 60; s++) v = SetSpeed.Step(v, false, false, false, 8, dt, ref pause);
+        for (int s = 0; s < 60; s++) v = SetSpeed.Step(v, false, false, false, 8, 0.5f, dt, ref pause);
         Check.Near("released, it stays", v, 4, 1e-3);
-        for (int s = 0; s < 600; s++) v = SetSpeed.Step(v, true, false, false, 8, dt, ref pause);
+        for (int s = 0; s < 600; s++) v = SetSpeed.Step(v, true, false, false, 8, 2, dt, ref pause);
         Check.Near("never past top", v, 8, 1e-6);
         v = 1; pause = 0;
         int down = 0;
-        while (v > 0 && down < 200) { v = SetSpeed.Step(v, false, true, true, 1, dt, ref pause); down++; }
+        while (v > 0 && down < 200) { v = SetSpeed.Step(v, false, true, true, 1, 0.5f, dt, ref pause); down++; }
         Check.Near("slow rover, Shift: 1.5 m/s2 brings 1 m/s to zero (s)", down * dt, 1 / 1.5f, 1.5 * dt);
         Check.Near("and stops there", v, 0, 0);
         int waited = 0;
-        while (v == 0 && waited < 200) { v = SetSpeed.Step(v, false, true, false, 1, dt, ref pause); waited++; }
+        while (v == 0 && waited < 200) { v = SetSpeed.Step(v, false, true, false, 1, 0.5f, dt, ref pause); waited++; }
         Console.WriteLine($"     waited {waited} steps at zero, then {v:F4} m/s");
         Check.Near("waits 0.25 s at zero", waited * dt, 0.25 + dt, dt);
         Check.True(v < 0, "then reverse");
         float p2 = 0, w = 0;
-        w = SetSpeed.Step(w, true, false, false, 8, dt, ref p2);
+        w = SetSpeed.Step(w, true, false, false, 8, 0.5f, dt, ref p2);
         Check.Above("from rest it starts at once", w, 0);
         Check.Near("Hauler top set speed (m/s)", SetSpeed.Top(ReadyMade.Hauler().Build(1.62f, [])),
             45 * 0.85f * ReadyMade.Hauler().Build(1.62f, []).Wheels[0].Wheel.Radius, 1e-3);

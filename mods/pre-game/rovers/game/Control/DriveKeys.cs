@@ -2,6 +2,9 @@ using MeowSci.PreGame.Rovers.Physics;
 
 namespace MeowSci.PreGame.Rovers;
 
+/// <summary>What A and D do, the player's choice in the rover window (saved with the rover).</summary>
+internal enum SteerKeys : byte { Steer, Crab, Spin }
+
 /// <summary>The drive keys held, as one set (docs/rovers/integration.md, "Keys").</summary>
 [Flags]
 internal enum DriveKey : ushort
@@ -44,7 +47,10 @@ internal sealed class DriveKeys
     /// <summary>Ride height moves this much of its range a second while I or K is held.</summary>
     public const float RideRate = 1f;
 
-    private float _pause, _steer, _crab, _ride;
+    private float _pause, _steer, _crab, _ride, _atZero;
+
+    /// <summary>Seconds the set speed last held at zero, W or S held, before it moved on.</summary>
+    public float LastZeroWait { get; private set; }
 
     /// <summary>The set speed, m/s along the rover, negative backward.</summary>
     public float SetSpeed { get; private set; }
@@ -116,7 +122,14 @@ internal sealed class DriveKeys
         float spin = Way(held, DriveKey.SpinRight, DriveKey.SpinLeft);
         if (brake || spin != 0) Zero();
         else
+        {
+            float before = SetSpeed;
             SetSpeed = StepAt(SetSpeed, (held & DriveKey.Up) != 0, (held & DriveKey.Down) != 0, fast, top, dt, change, ref _pause);
+            // How long the set speed last stayed at zero with W or S held (the wait at zero, checked in the game).
+            if (before == 0 && SetSpeed == 0 && (held & (DriveKey.Up | DriveKey.Down)) != 0) _atZero += dt;
+            else if (before == 0 && SetSpeed != 0) { LastZeroWait = _atZero; _atZero = 0; }
+            else if (SetSpeed != 0) _atZero = 0;
+        }
 
         float rate = dt / SteerSeconds;
         _steer = Toward(_steer, Way(held, DriveKey.Right, DriveKey.Left), rate);
@@ -130,21 +143,31 @@ internal sealed class DriveKeys
     }
 
     /// <summary>
-    /// <see cref="Physics.SetSpeed.Step"/> at the motors' speed change, m/s per second (NaN: its own 4 s rule): the ramp runs
-    /// on time scaled by change / rule, the wait at zero on real time. A set speed above a lowered top comes down at that change.
+    /// <see cref="Physics.SetSpeed.Step"/> at the motors' speed change, m/s per second (NaN: <see cref="Physics.SetSpeed.DefaultRate"/>);
+    /// the wait at zero on real time. A set speed above a lowered top comes down at that change.
     /// </summary>
     public static float StepAt(float current, bool up, bool down, bool fast, float top, float dt, float change, ref float pause)
     {
         top = MathF.Max(top, 0);
-        if (!float.IsFinite(change) || change <= 0) return Physics.SetSpeed.Step(current, up, down, fast, top, dt, ref pause);
-        float rule = MathF.Max(top / Physics.SetSpeed.SecondsToTop, Physics.SetSpeed.LeastRate);
+        if (!float.IsFinite(change) || change <= 0) change = Physics.SetSpeed.DefaultRate;
         if (MathF.Abs(current) > top)
         {
             float down1 = MathF.Max(MathF.Abs(current) - change * dt, top);
             return MathF.CopySign(down1, current);
         }
-        bool waiting = current == 0 && pause > 0;
-        return Physics.SetSpeed.Step(current, up, down, fast, top, waiting ? dt : dt * change / rule, ref pause);
+        return Physics.SetSpeed.Step(current, up, down, fast, top, change, dt, ref pause);
+    }
+
+    /// <summary>A and D as the chosen steering mode: crab (as Q and E) or turn on the spot (as J and L).</summary>
+    public static DriveKey MapSteer(DriveKey held, SteerKeys mode)
+    {
+        if (mode == SteerKeys.Steer) return held;
+        DriveKey left = mode == SteerKeys.Crab ? DriveKey.CrabLeft : DriveKey.SpinLeft;
+        DriveKey right = mode == SteerKeys.Crab ? DriveKey.CrabRight : DriveKey.SpinRight;
+        DriveKey mapped = held & ~(DriveKey.Left | DriveKey.Right);
+        if ((held & DriveKey.Left) != 0) mapped |= left;
+        if ((held & DriveKey.Right) != 0) mapped |= right;
+        return mapped;
     }
 
     private static float Way(DriveKey held, DriveKey plus, DriveKey minus) =>

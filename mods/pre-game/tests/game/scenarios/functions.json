@@ -1,0 +1,1668 @@
+{
+ "name": "functions",
+ "description": "Batch C functions on the Moon with the ready-made Hauler (features T1, K2-K5, H3, P8, W5, D3, B6): how long parking takes, J/L turn on the spot, I/K ride height, the 250 ms wait at zero both ways, dragging the HUD, a switched-off rover stays off when it loses a motor, losing a motor and a suspension, out of power and charged again, the boulder notice with clutter collisions off. Debug views off.",
+ "steps": [
+  {
+   "call": "editor.exit",
+   "optional": true
+  },
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "call": "ui.set",
+   "params": {
+    "visible": true
+   }
+  },
+  {
+   "log": "Hauler on the Moon: parking time, J/L, I/K, the wait at zero, HUD drag, losing parts, power"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Hauler",
+    "id": "FnHauler",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "FnHauler",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "FnHauler",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "FnHauler"
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "ready"
+  },
+  {
+   "expect": {
+    "path": "ready.rovers.0.wheels",
+    "equals": 6
+   }
+  },
+  {
+   "expect": {
+    "path": "ready.rovers.0.driven",
+    "equals": 6
+   }
+  },
+  {
+   "log": "Hauler: ${ready.rovers.0.mass} kg, ${ready.rovers.0.driven} of ${ready.rovers.0.wheels} wheels driven"
+  },
+  {
+   "log": "parking time: still for / on rails / parked steps / speed / situation, every 0.25 s"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p0"
+  },
+  {
+   "log": "t0.25: still ${p0.rovers.0.drive.stillFor} rails ${p0.rovers.0.drive.onRails} parked ${p0.rovers.0.drive.parkedSteps} v ${p0.rovers.0.drive.velocity} sit ${p0.rovers.0.drive.situation} wake ${p0.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p1"
+  },
+  {
+   "log": "t0.50: still ${p1.rovers.0.drive.stillFor} rails ${p1.rovers.0.drive.onRails} parked ${p1.rovers.0.drive.parkedSteps} v ${p1.rovers.0.drive.velocity} sit ${p1.rovers.0.drive.situation} wake ${p1.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p2"
+  },
+  {
+   "log": "t0.75: still ${p2.rovers.0.drive.stillFor} rails ${p2.rovers.0.drive.onRails} parked ${p2.rovers.0.drive.parkedSteps} v ${p2.rovers.0.drive.velocity} sit ${p2.rovers.0.drive.situation} wake ${p2.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p3"
+  },
+  {
+   "log": "t1.00: still ${p3.rovers.0.drive.stillFor} rails ${p3.rovers.0.drive.onRails} parked ${p3.rovers.0.drive.parkedSteps} v ${p3.rovers.0.drive.velocity} sit ${p3.rovers.0.drive.situation} wake ${p3.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p4"
+  },
+  {
+   "log": "t1.25: still ${p4.rovers.0.drive.stillFor} rails ${p4.rovers.0.drive.onRails} parked ${p4.rovers.0.drive.parkedSteps} v ${p4.rovers.0.drive.velocity} sit ${p4.rovers.0.drive.situation} wake ${p4.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p5"
+  },
+  {
+   "log": "t1.50: still ${p5.rovers.0.drive.stillFor} rails ${p5.rovers.0.drive.onRails} parked ${p5.rovers.0.drive.parkedSteps} v ${p5.rovers.0.drive.velocity} sit ${p5.rovers.0.drive.situation} wake ${p5.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p6"
+  },
+  {
+   "log": "t1.75: still ${p6.rovers.0.drive.stillFor} rails ${p6.rovers.0.drive.onRails} parked ${p6.rovers.0.drive.parkedSteps} v ${p6.rovers.0.drive.velocity} sit ${p6.rovers.0.drive.situation} wake ${p6.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p7"
+  },
+  {
+   "log": "t2.00: still ${p7.rovers.0.drive.stillFor} rails ${p7.rovers.0.drive.onRails} parked ${p7.rovers.0.drive.parkedSteps} v ${p7.rovers.0.drive.velocity} sit ${p7.rovers.0.drive.situation} wake ${p7.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p8"
+  },
+  {
+   "log": "t2.25: still ${p8.rovers.0.drive.stillFor} rails ${p8.rovers.0.drive.onRails} parked ${p8.rovers.0.drive.parkedSteps} v ${p8.rovers.0.drive.velocity} sit ${p8.rovers.0.drive.situation} wake ${p8.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p9"
+  },
+  {
+   "log": "t2.50: still ${p9.rovers.0.drive.stillFor} rails ${p9.rovers.0.drive.onRails} parked ${p9.rovers.0.drive.parkedSteps} v ${p9.rovers.0.drive.velocity} sit ${p9.rovers.0.drive.situation} wake ${p9.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p10"
+  },
+  {
+   "log": "t2.75: still ${p10.rovers.0.drive.stillFor} rails ${p10.rovers.0.drive.onRails} parked ${p10.rovers.0.drive.parkedSteps} v ${p10.rovers.0.drive.velocity} sit ${p10.rovers.0.drive.situation} wake ${p10.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p11"
+  },
+  {
+   "log": "t3.00: still ${p11.rovers.0.drive.stillFor} rails ${p11.rovers.0.drive.onRails} parked ${p11.rovers.0.drive.parkedSteps} v ${p11.rovers.0.drive.velocity} sit ${p11.rovers.0.drive.situation} wake ${p11.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p12"
+  },
+  {
+   "log": "t3.25: still ${p12.rovers.0.drive.stillFor} rails ${p12.rovers.0.drive.onRails} parked ${p12.rovers.0.drive.parkedSteps} v ${p12.rovers.0.drive.velocity} sit ${p12.rovers.0.drive.situation} wake ${p12.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p13"
+  },
+  {
+   "log": "t3.50: still ${p13.rovers.0.drive.stillFor} rails ${p13.rovers.0.drive.onRails} parked ${p13.rovers.0.drive.parkedSteps} v ${p13.rovers.0.drive.velocity} sit ${p13.rovers.0.drive.situation} wake ${p13.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p14"
+  },
+  {
+   "log": "t3.75: still ${p14.rovers.0.drive.stillFor} rails ${p14.rovers.0.drive.onRails} parked ${p14.rovers.0.drive.parkedSteps} v ${p14.rovers.0.drive.velocity} sit ${p14.rovers.0.drive.situation} wake ${p14.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p15"
+  },
+  {
+   "log": "t4.00: still ${p15.rovers.0.drive.stillFor} rails ${p15.rovers.0.drive.onRails} parked ${p15.rovers.0.drive.parkedSteps} v ${p15.rovers.0.drive.velocity} sit ${p15.rovers.0.drive.situation} wake ${p15.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p16"
+  },
+  {
+   "log": "t4.25: still ${p16.rovers.0.drive.stillFor} rails ${p16.rovers.0.drive.onRails} parked ${p16.rovers.0.drive.parkedSteps} v ${p16.rovers.0.drive.velocity} sit ${p16.rovers.0.drive.situation} wake ${p16.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p17"
+  },
+  {
+   "log": "t4.50: still ${p17.rovers.0.drive.stillFor} rails ${p17.rovers.0.drive.onRails} parked ${p17.rovers.0.drive.parkedSteps} v ${p17.rovers.0.drive.velocity} sit ${p17.rovers.0.drive.situation} wake ${p17.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p18"
+  },
+  {
+   "log": "t4.75: still ${p18.rovers.0.drive.stillFor} rails ${p18.rovers.0.drive.onRails} parked ${p18.rovers.0.drive.parkedSteps} v ${p18.rovers.0.drive.velocity} sit ${p18.rovers.0.drive.situation} wake ${p18.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p19"
+  },
+  {
+   "log": "t5.00: still ${p19.rovers.0.drive.stillFor} rails ${p19.rovers.0.drive.onRails} parked ${p19.rovers.0.drive.parkedSteps} v ${p19.rovers.0.drive.velocity} sit ${p19.rovers.0.drive.situation} wake ${p19.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p20"
+  },
+  {
+   "log": "t5.25: still ${p20.rovers.0.drive.stillFor} rails ${p20.rovers.0.drive.onRails} parked ${p20.rovers.0.drive.parkedSteps} v ${p20.rovers.0.drive.velocity} sit ${p20.rovers.0.drive.situation} wake ${p20.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p21"
+  },
+  {
+   "log": "t5.50: still ${p21.rovers.0.drive.stillFor} rails ${p21.rovers.0.drive.onRails} parked ${p21.rovers.0.drive.parkedSteps} v ${p21.rovers.0.drive.velocity} sit ${p21.rovers.0.drive.situation} wake ${p21.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p22"
+  },
+  {
+   "log": "t5.75: still ${p22.rovers.0.drive.stillFor} rails ${p22.rovers.0.drive.onRails} parked ${p22.rovers.0.drive.parkedSteps} v ${p22.rovers.0.drive.velocity} sit ${p22.rovers.0.drive.situation} wake ${p22.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p23"
+  },
+  {
+   "log": "t6.00: still ${p23.rovers.0.drive.stillFor} rails ${p23.rovers.0.drive.onRails} parked ${p23.rovers.0.drive.parkedSteps} v ${p23.rovers.0.drive.velocity} sit ${p23.rovers.0.drive.situation} wake ${p23.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p24"
+  },
+  {
+   "log": "t6.25: still ${p24.rovers.0.drive.stillFor} rails ${p24.rovers.0.drive.onRails} parked ${p24.rovers.0.drive.parkedSteps} v ${p24.rovers.0.drive.velocity} sit ${p24.rovers.0.drive.situation} wake ${p24.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p25"
+  },
+  {
+   "log": "t6.50: still ${p25.rovers.0.drive.stillFor} rails ${p25.rovers.0.drive.onRails} parked ${p25.rovers.0.drive.parkedSteps} v ${p25.rovers.0.drive.velocity} sit ${p25.rovers.0.drive.situation} wake ${p25.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p26"
+  },
+  {
+   "log": "t6.75: still ${p26.rovers.0.drive.stillFor} rails ${p26.rovers.0.drive.onRails} parked ${p26.rovers.0.drive.parkedSteps} v ${p26.rovers.0.drive.velocity} sit ${p26.rovers.0.drive.situation} wake ${p26.rovers.0.drive.wake}"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.25
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "p27"
+  },
+  {
+   "log": "t7.00: still ${p27.rovers.0.drive.stillFor} rails ${p27.rovers.0.drive.onRails} parked ${p27.rovers.0.drive.parkedSteps} v ${p27.rovers.0.drive.velocity} sit ${p27.rovers.0.drive.situation} wake ${p27.rovers.0.drive.wake}"
+  },
+  {
+   "expect": {
+    "path": "p27.rovers.0.drive.onRails",
+    "equals": true
+   }
+  },
+  {
+   "log": "L held 2 s: turns on the spot"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "TranslateRight",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "spin"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "TranslateRight",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "log": "spin: turn ${spin.rovers.0.drive.turnRate} rad/s, speed ${spin.rovers.0.drive.speed}, keys ${spin.rovers.0.drive.keys}"
+  },
+  {
+   "expect": {
+    "path": "spin.rovers.0.drive.turnRate",
+    "min": 0.05
+   }
+  },
+  {
+   "expect": {
+    "path": "spin.rovers.0.drive.speed",
+    "min": -0.3,
+    "max": 0.3
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "TranslateLeft",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "spinL"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "TranslateLeft",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "spinL.rovers.0.drive.turnRate",
+    "min": 0.05
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "FnHauler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "log": "I held 1.5 s: higher; K held 3 s: lower"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "ride0"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "TranslateUp",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1.5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "TranslateUp",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "rideUp"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "TranslateDown",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "TranslateDown",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "rideDown"
+  },
+  {
+   "log": "ride height ${ride0.rovers.0.drive.rideHeight} -> ${rideUp.rovers.0.drive.rideHeight} -> ${rideDown.rovers.0.drive.rideHeight}; joints ${ride0.rovers.0.drive.joints} -> ${rideUp.rovers.0.drive.joints} -> ${rideDown.rovers.0.drive.joints}"
+  },
+  {
+   "expect": {
+    "path": "rideUp.rovers.0.drive.rideHeight",
+    "min": 0.1
+   }
+  },
+  {
+   "expect": {
+    "path": "rideDown.rovers.0.drive.rideHeight",
+    "max": -0.1
+   }
+  },
+  {
+   "log": "wait at zero, forward to back and back to forward"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1.0
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "z0"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Backward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2.2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Backward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "z1"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1.6
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "z2"
+  },
+  {
+   "log": "set speed ${z0.rovers.0.drive.setSpeed} -> ${z1.rovers.0.drive.setSpeed} (wait ${z1.rovers.0.drive.lastZeroWait} s) -> ${z2.rovers.0.drive.setSpeed} (wait ${z2.rovers.0.drive.lastZeroWait} s)"
+  },
+  {
+   "expect": {
+    "path": "z0.rovers.0.drive.setSpeed",
+    "min": 0.2
+   }
+  },
+  {
+   "expect": {
+    "path": "z1.rovers.0.drive.setSpeed",
+    "max": -0.1
+   }
+  },
+  {
+   "expect": {
+    "path": "z1.rovers.0.drive.lastZeroWait",
+    "min": 0.2,
+    "max": 0.35
+   }
+  },
+  {
+   "expect": {
+    "path": "z2.rovers.0.drive.setSpeed",
+    "min": 0.05
+   }
+  },
+  {
+   "expect": {
+    "path": "z2.rovers.0.drive.lastZeroWait",
+    "min": 0.2,
+    "max": 0.35
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "FnHauler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "log": "HUD drag"
+  },
+  {
+   "call": "rover.hudReset",
+   "optional": true
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "h0"
+  },
+  {
+   "call": "ui.pointer",
+   "params": {
+    "x": "${h0.rovers.0.drive.hudGrip.0}",
+    "y": "${h0.rovers.0.drive.hudGrip.1}"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "ui.pointer",
+   "params": {
+    "x": "${h0.rovers.0.drive.hudGrip.0}",
+    "y": "${h0.rovers.0.drive.hudGrip.1}",
+    "down": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "ui.pointer",
+   "params": {
+    "x": "${h0.rovers.0.drive.hudGripTarget.0}",
+    "y": "${h0.rovers.0.drive.hudGripTarget.1}"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "ui.pointer",
+   "params": {
+    "x": "${h0.rovers.0.drive.hudGripTarget.0}",
+    "y": "${h0.rovers.0.drive.hudGripTarget.1}",
+    "down": false
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "ui.pointer",
+   "params": {
+    "x": 20,
+    "y": 20
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "h1"
+  },
+  {
+   "log": "HUD place ${h0.rovers.0.drive.hudPlace} -> ${h1.rovers.0.drive.hudPlace}, corner grip ${h0.rovers.0.drive.hudGrip} -> ${h1.rovers.0.drive.hudGrip}"
+  },
+  {
+   "expect": {
+    "path": "h1.rovers.0.drive.hudPlace",
+    "exists": true
+   }
+  },
+  {
+   "expect": {
+    "path": "h1.rovers.0.drive.hudGrip.0",
+    "max": "${h0.rovers.0.drive.hudGripLess100.0}"
+   }
+  },
+  {
+   "expect": {
+    "path": "h1.rovers.0.drive.hudGrip.1",
+    "max": "${h0.rovers.0.drive.hudGripLess100.1}"
+   }
+  },
+  {
+   "shot": "hud-dragged",
+   "ui": true
+  },
+  {
+   "call": "rover.hudReset",
+   "optional": true
+  },
+  {
+   "log": "T off, lose wheel 0's motor: stays off; T on, drives on five motors"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "ToggleStabilization",
+    "state": "tap",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "off"
+  },
+  {
+   "expect": {
+    "path": "off.rovers.0.drive.powerOn",
+    "equals": false
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  },
+  {
+   "call": "rover.dropWheel",
+   "params": {
+    "id": "FnHauler",
+    "wheel": 0,
+    "part": "motor"
+   },
+   "save": "lostMotor"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "offAfter"
+  },
+  {
+   "log": "lost ${lostMotor.dropped}: power ${offAfter.rovers.0.drive.powerOn}, motors ${offAfter.rovers.0.motors}, driven ${offAfter.rovers.0.driven}"
+  },
+  {
+   "expect": {
+    "path": "offAfter.rovers.0.drive.powerOn",
+    "equals": false
+   }
+  },
+  {
+   "expect": {
+    "path": "offAfter.rovers.0.driven",
+    "equals": 5
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "ToggleStabilization",
+    "state": "tap",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "FnHauler",
+    "name": "m0"
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "m1"
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "FnHauler",
+    "compare": "m0"
+   },
+   "save": "mDist"
+  },
+  {
+   "log": "five motors: ${mDist.distance} m in 3 s, faults ${m1.rovers.0.faults}"
+  },
+  {
+   "expect": {
+    "path": "mDist.distance",
+    "min": 0.5
+   }
+  },
+  {
+   "expect": {
+    "path": "m1.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "FnHauler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "log": "lose wheel 3's suspension (the corner and what hangs on it)"
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  },
+  {
+   "call": "rover.dropWheel",
+   "params": {
+    "id": "FnHauler",
+    "wheel": 3,
+    "part": "suspension"
+   },
+   "save": "lostCorner"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "c0"
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true
+   }
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "FnHauler",
+    "name": "c0"
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "c1"
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "FnHauler",
+    "compare": "c0"
+   },
+   "save": "cDist"
+  },
+  {
+   "log": "lost ${lostCorner.dropped}: ${c0.rovers.0.wheels} wheels, ${cDist.distance} m in 3 s, faults ${c1.rovers.0.faults}, powerOn ${c1.rovers.0.drive.powerOn}"
+  },
+  {
+   "expect": {
+    "path": "c0.rovers.0.wheels",
+    "max": 5
+   }
+  },
+  {
+   "expect": {
+    "path": "cDist.distance",
+    "min": 0.5
+   }
+  },
+  {
+   "expect": {
+    "path": "c1.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "FnHauler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "log": "out of power while driving, then charged"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2.5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "pw0"
+  },
+  {
+   "call": "rover.charge",
+   "params": {
+    "id": "FnHauler",
+    "fraction": 0
+   },
+   "save": "flat"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "pw1"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "pw2"
+  },
+  {
+   "shot": "out-of-power-hud",
+   "ui": true
+  },
+  {
+   "log": "before ${pw0.rovers.0.drive.speed} m/s set ${pw0.rovers.0.drive.setSpeed}; flat: out ${pw1.rovers.0.drive.powerOut} set ${pw1.rovers.0.drive.setSpeed}, W 2 s: speed ${pw2.rovers.0.drive.speed} set ${pw2.rovers.0.drive.setSpeed}"
+  },
+  {
+   "expect": {
+    "path": "pw0.rovers.0.drive.speed",
+    "min": 0.3
+   }
+  },
+  {
+   "expect": {
+    "path": "pw1.rovers.0.drive.powerOut",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "pw2.rovers.0.drive.powerOut",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "pw2.rovers.0.drive.speed",
+    "max": "${pw0.rovers.0.drive.speed}"
+   }
+  },
+  {
+   "call": "rover.charge",
+   "params": {
+    "id": "FnHauler",
+    "fraction": 1
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2.5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "pw3"
+  },
+  {
+   "log": "charged: out ${pw3.rovers.0.drive.powerOut}, speed ${pw3.rovers.0.drive.speed}"
+  },
+  {
+   "expect": {
+    "path": "pw3.rovers.0.drive.powerOut",
+    "equals": false
+   }
+  },
+  {
+   "expect": {
+    "path": "pw3.rovers.0.drive.speed",
+    "min": 0.3
+   }
+  },
+  {
+   "log": "boulder notice with ground clutter collisions off"
+  },
+  {
+   "call": "reflect.set",
+   "params": {
+    "path": "KSA.GameSettings.Current.Simulation.GroundClutterCollisions",
+    "value": false
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "bn0"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "FnHauler",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "FnHauler"
+   },
+   "save": "bn1"
+  },
+  {
+   "call": "rover.window",
+   "params": {
+    "open": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "boulder-notice-window",
+   "ui": true
+  },
+  {
+   "call": "rover.window",
+   "params": {
+    "collisionsOn": true,
+    "open": false
+   },
+   "save": "bnw"
+  },
+  {
+   "log": "notices ${bn0.boulderNotices} -> ${bn1.boulderNotices} (one a session); after the button: collisions ${bnw.collisions}, ${bnw.message}"
+  },
+  {
+   "expect": {
+    "path": "bn1.boulderNotices",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "bnw.collisions",
+    "equals": true
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "FnHauler"
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  }
+ ]
+}

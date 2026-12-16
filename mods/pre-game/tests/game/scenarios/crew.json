@@ -1,0 +1,741 @@
+{
+ "name": "crew",
+ "description": "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Wing Walker seats drives from the keyboard, its rig carries the crew's mass, and a kitten leaving its seat and boarding again does not move the parked rover (within 5 cm). Pictures of the crewed buggy, debug views off. Needs --mod pre-game,wing-walker.",
+ "steps": [
+  {
+   "call": "editor.exit",
+   "optional": true
+  },
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "log": "Moon Buggy with two kittens in its Wing Walker seats (item 2)"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Moon Buggy",
+    "id": "CrewBuggy",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "CrewBuggy",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "CrewBuggy",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "CrewBuggy"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "CrewBuggy",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "CrewBuggy"
+   },
+   "save": "c0"
+  },
+  {
+   "call": "wingwalker.assign",
+   "params": {
+    "vehicle": "CrewBuggy",
+    "seat": 0,
+    "kitten": "auto"
+   },
+   "save": "k0"
+  },
+  {
+   "call": "wingwalker.assign",
+   "params": {
+    "vehicle": "CrewBuggy",
+    "seat": 1,
+    "kitten": "auto"
+   },
+   "save": "k1"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "CrewBuggy"
+   },
+   "save": "c1"
+  },
+  {
+   "log": "empty ${c0.rovers.0.mass} kg (rig ${c0.rovers.0.rigMass}); crewed ${c1.rovers.0.mass} kg (rig ${c1.rovers.0.rigMass}, crew ${c1.rovers.0.crewKg} kg, off by ${c1.rovers.0.rigMassOff} kg); driven ${c1.rovers.0.driven} of ${c1.rovers.0.wheels}"
+  },
+  {
+   "expect": {
+    "path": "c1.rovers.0.crewKg",
+    "equals": 100
+   }
+  },
+  {
+   "expect": {
+    "path": "c1.rovers.0.rigMassOff",
+    "max": 1.0
+   }
+  },
+  {
+   "expect": {
+    "path": "c1.rovers.0.driven",
+    "equals": 4
+   }
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "CrewBuggy",
+    "name": "go"
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "CrewBuggy",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 4
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "CrewBuggy",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "CrewBuggy"
+   },
+   "save": "c2"
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "CrewBuggy",
+    "compare": "go"
+   },
+   "save": "goDist"
+  },
+  {
+   "log": "crewed, W 4 s: ${goDist.distance} m, speed ${c2.rovers.0.drive.speed}, takes keys ${c2.rovers.0.takesKeys}, faults ${c2.rovers.0.faults}"
+  },
+  {
+   "expect": {
+    "path": "goDist.distance",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "c2.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "CrewBuggy",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "CrewBuggy",
+    "frame": "Surface",
+    "azimuth": 230,
+    "elevation": 12,
+    "distance": 5.5
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "moon-buggy-crewed"
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "CrewBuggy",
+    "frame": "Surface",
+    "azimuth": 90,
+    "elevation": 5,
+    "distance": 5
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "moon-buggy-crewed-side"
+  },
+  {
+   "log": "parked (Space: set speed zero): a kitten leaves seat 0 and boards again; the rover stays where it is"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "CrewBuggy",
+    "action": "CameraUp",
+    "state": "tap",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 6
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "CrewBuggy"
+   },
+   "save": "c3"
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "CrewBuggy",
+    "name": "seat"
+   }
+  },
+  {
+   "call": "wingwalker.eva",
+   "params": {
+    "vehicle": "CrewBuggy",
+    "seat": 0
+   },
+   "save": "eva"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "CrewBuggy"
+   },
+   "save": "c4"
+  },
+  {
+   "call": "vehicle.list",
+   "save": "evaList"
+  },
+  {
+   "shot": "kitten-out-of-seat"
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "CrewBuggy",
+    "compare": "seat"
+   },
+   "save": "evaDist"
+  },
+  {
+   "call": "wingwalker.board",
+   "params": {
+    "vehicle": "CrewBuggy",
+    "seat": 0,
+    "approach": 1
+   },
+   "save": "board"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "CrewBuggy"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "CrewBuggy"
+   },
+   "save": "c5"
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "CrewBuggy",
+    "compare": "seat"
+   },
+   "save": "boardDist"
+  },
+  {
+   "log": "EVA ${eva.request}: moved ${evaDist.distance} m, speed ${c4.rovers.0.drive.velocity}, mass ${c4.rovers.0.mass}; boarded ${board}: moved ${boardDist.distance} m, speed ${c5.rovers.0.drive.velocity}, mass ${c5.rovers.0.mass}"
+  },
+  {
+   "expect": {
+    "path": "evaDist.distance",
+    "max": 0.05
+   }
+  },
+  {
+   "expect": {
+    "path": "boardDist.distance",
+    "max": 0.05
+   }
+  },
+  {
+   "expect": {
+    "path": "c4.rovers.0.crewKg",
+    "equals": 50
+   }
+  },
+  {
+   "expect": {
+    "path": "c5.rovers.0.crewKg",
+    "equals": 100
+   }
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "CrewBuggy",
+    "name": "again"
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "CrewBuggy",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 3
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "CrewBuggy",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "CrewBuggy",
+    "compare": "again"
+   },
+   "save": "againDist"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "CrewBuggy"
+   },
+   "save": "c6"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "CrewBuggy",
+    "action": "CameraUp",
+    "state": "tap",
+    "frames": 3
+   }
+  },
+  {
+   "log": "after boarding, W 3 s: ${againDist.distance} m, faults ${c6.rovers.0.faults}"
+  },
+  {
+   "expect": {
+    "path": "againDist.distance",
+    "min": 0.5
+   }
+  },
+  {
+   "call": "wingwalker.assign",
+   "params": {
+    "all": true
+   },
+   "optional": true
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "CrewBuggy"
+   }
+  },
+  {
+   "log": "Dune Runner with two kittens: weight, a short drive and pictures (kittens clear of the floor and roll hoop)"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Dune Runner",
+    "id": "CrewDune",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "CrewDune",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "CrewDune",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "CrewDune"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "CrewDune",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "wingwalker.assign",
+   "params": {
+    "vehicle": "CrewDune",
+    "seat": 0,
+    "kitten": "auto"
+   }
+  },
+  {
+   "call": "wingwalker.assign",
+   "params": {
+    "vehicle": "CrewDune",
+    "seat": 1,
+    "kitten": "auto"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "CrewDune"
+   },
+   "save": "dc"
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "CrewDune",
+    "name": "go"
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "CrewDune",
+    "action": "Forward",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 4
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "CrewDune",
+    "action": "Forward",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "CrewDune",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "CrewDune",
+    "compare": "go"
+   },
+   "save": "dDist"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "CrewDune"
+   },
+   "save": "dc2"
+  },
+  {
+   "log": "Dune Runner crewed: ${dc.rovers.0.mass} kg, crew ${dc.rovers.0.crewKg} kg, rig off by ${dc.rovers.0.rigMassOff}; W 4 s: ${dDist.distance} m, faults ${dc2.rovers.0.faults}"
+  },
+  {
+   "expect": {
+    "path": "dc.rovers.0.crewKg",
+    "equals": 100
+   }
+  },
+  {
+   "expect": {
+    "path": "dDist.distance",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "dc2.rovers.0.faults",
+    "equals": 0
+   }
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "CrewDune",
+    "frame": "Surface",
+    "azimuth": 230,
+    "elevation": 12,
+    "distance": 6
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "dune-runner-crewed"
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "CrewDune",
+    "frame": "Surface",
+    "azimuth": 90,
+    "elevation": 5,
+    "distance": 6
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "dune-runner-crewed-side"
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "CrewDune"
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  }
+ ]
+}

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using KSA;
 using MeowSci.PreGame.Rovers.Physics;
 
@@ -59,6 +60,8 @@ internal sealed class RoverRegistry(RoverPartList parts, PartCatalogue catalogue
         foreach (RoverInstance rover in Published) rover.SetSpacing(spacing);
     }
 
+    private const int RehashFrames = 30;
+
     /// <summary>Main thread, no solver running: rescans changed vehicles and publishes the rovers.</summary>
     public void Refresh()
     {
@@ -76,6 +79,18 @@ internal sealed class RoverRegistry(RoverPartList parts, PartCatalogue catalogue
                     _vehicles[vehicle] = entry;
                 }
                 entry.Seen = _frame;
+                // A vehicle outside every physics bubble cannot change its parts: hash it once, then only every
+                // RehashFrames frames (review 13), spread over the frames by its own hash.
+                bool inBubble = vehicle.TryGetClutterStatics(out _, out ConstraintSim? bubbleSim) && bubbleSim != null;
+                if (!inBubble && entry.Signature != long.MinValue && (_frame + (RuntimeHelpers.GetHashCode(vehicle) & 0xffff)) % RehashFrames != 0)
+                {
+                    if (entry.Rover is { } far)
+                    {
+                        far.UpdateState = null;
+                        _next.Add(far);
+                    }
+                    continue;
+                }
                 try
                 {
                     long signature = PartScan.Signature(vehicle);

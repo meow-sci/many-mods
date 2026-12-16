@@ -73,23 +73,132 @@ internal static partial class AgentCommands
     internal static string Trace() => _lastTrace?.ToJsonString() ?? "null";
 
     [AgentCommand("rover.dropWheel",
-        Summary = "Breaks one wheel part off a rover the way the game breaks parts (a test of a rover losing a wheel while it drives).",
-        Params = ["id:string - vehicle id (default: the controlled one)", "wheel:number - index into the rover's wheel list (default 0)"])]
+        Summary = "Breaks one wheel part off a rover the way the game breaks parts (a test of a rover losing a wheel while it drives); "
+            + "with part motor or suspension, that wheel's motor or the first joint part it hangs on (what hangs below goes with it).",
+        Params = ["id:string - vehicle id (default: the controlled one)", "wheel:number - index into the rover's wheel list (default 0)",
+            "part:string - wheel (default), motor or suspension",
+            "partId:string - instead: the first part of the vehicle with this template id (a craft breaking up, the rover set free)"])]
     internal static string DropWheel(string parameters)
     {
         using JsonDocument p = Parse(parameters);
         Vehicle vehicle = FindVehicle(p);
+        if (p.RootElement.TryGetProperty("partId", out JsonElement pid) && pid.GetString() is { } templateId)
+        {
+            foreach (Part any in vehicle.Parts.Parts)
+                if (any.Template.Id == templateId)
+                {
+                    new PartFailureEvent { FailedParts = [any], DestroyWholeVehicle = false }.Apply(vehicle);
+                    return new JsonObject { ["vehicle"] = vehicle.Id, ["dropped"] = templateId, ["partsLeft"] = vehicle.IsDisposed ? 0 : vehicle.Parts.Parts.Length }
+                        .ToJsonString();
+                }
+            throw new ArgumentException($"{vehicle.Id} has no part {templateId}");
+        }
         RoverInstance rover = RoverOf(vehicle);
         int index = (int)Number(p, "wheel", 0);
         if ((uint)index >= (uint)rover.Layout.Wheels.Length) throw new ArgumentException($"wheel must be 0 to {rover.Layout.Wheels.Length - 1}");
         ReadOnlySpan<Part> parts = vehicle.Parts.Parts;
         int partIndex = rover.Layout.Wheels[index].Part;
+        string kind = p.RootElement.TryGetProperty("part", out JsonElement k) ? k.GetString() ?? "wheel" : "wheel";
+        if (kind != "wheel")
+        {
+            RigLayout rl = rover.RigLayout ?? throw new InvalidOperationException("the rover has no rig yet");
+            int w = Array.IndexOf(rl.WheelParts, partIndex);
+            if (w < 0) throw new InvalidOperationException("that wheel is not in the rig");
+            partIndex = kind switch
+            {
+                "motor" => rl.MotorParts[w] >= 0 ? rl.MotorParts[w] : throw new InvalidOperationException("that wheel has no motor"),
+                "suspension" => rl.JointParts.Length > 0 && rover.Rig is { } rig && rig.Wheels[w].Joint >= 0 ? rl.JointParts[rig.Wheels[w].Joint]
+                    : throw new InvalidOperationException("that wheel hangs on no joint"),
+                _ => throw new ArgumentException("part must be wheel, motor or suspension"),
+            };
+        }
         if ((uint)partIndex >= (uint)parts.Length) throw new InvalidOperationException("the rover's parts changed; try again next frame");
         Part part = parts[partIndex];
         string template = part.Template.Id;
         new PartFailureEvent { FailedParts = [part], DestroyWholeVehicle = false }.Apply(vehicle);
         return new JsonObject { ["vehicle"] = vehicle.Id, ["dropped"] = template, ["partsLeft"] = vehicle.IsDisposed ? 0 : vehicle.Parts.Parts.Length }
             .ToJsonString();
+    }
+
+    [AgentCommand("rover.findRidge",
+        Summary = "Looks for a ridge crest near a point (terrain only): along 16 headings from a grid of start points, the ground rising at "
+            + "least minRise m over the last 20 m before a crest and falling at least minDrop m over the 20 m after it. Returns the "
+            + "best: a run-up start runUp m before the crest, the heading to drive, and the rise and drop (a jump test).",
+        Params = ["body:string - celestial id", "latitude:number - degrees", "longitude:number - degrees",
+            "radius:number - metres around the point to search (default 1500)", "runUp:number - metres of run-up (default 60)",
+            "minRise:number - default 1", "minDrop:number - default 1.5", "step:number - grid spacing of crest candidates, m (default 50)"])]
+    internal static string FindRidge(string parameters)
+    {
+        using JsonDocument p = Parse(parameters);
+        string bodyId = p.RootElement.GetProperty("body").GetString()!;
+        Celestial body = FindBody(bodyId)
+            ?? throw new ArgumentException($"no body {bodyId}");
+        double3 centre = body.GetDirCcfFromLatLon(Number(p, "latitude", 0), Number(p, "longitude", 0));
+        double radius = Number(p, "radius", 1500), runUp = Number(p, "runUp", 60), minRise = Number(p, "minRise", 1), minDrop = Number(p, "minDrop", 1.5);
+        double3 east = double3.Cross(new double3(0, 0, 1), centre).Normalized();
+        double3 north = double3.Cross(centre, east);
+        double R = body.MeanRadius;
+        double H(double3 at) => body.GetTerrainHeightFromDirCcf(at.Normalized());
+        double best = double.NegativeInfinity;
+        double3 bestStart = default;
+        double bestHeading = 0, bestRise = 0, bestDrop = 0, bestDist = 0;
+        double gridStep = Math.Max(Number(p, "step", 50), 5);
+        for (double x = -radius; x <= radius; x += gridStep)
+            for (double y = -radius; y <= radius; y += gridStep)
+                for (int k = 0; k < 16; k++)
+                {
+                    double a = k * Math.PI / 8;
+                    double3 fwd = north * Math.Cos(a) + east * Math.Sin(a);
+                    double3 crest = centre * R + east * x + north * y;
+                    double h0 = H(crest - fwd * 20), h1 = H(crest), h2 = H(crest + fwd * 20);
+                    double rise = h1 - h0, drop = h1 - h2;
+                    if (rise < minRise || drop < minDrop) continue;
+                    // The run-up must not climb more than the rise itself (a ramp, not a wall), and be fairly even.
+                    double hs = H(crest - fwd * runUp);
+                    if (h1 - hs > 2 * rise + 2 || hs - h0 > 2) continue;
+                    double score = drop + rise;
+                    if (score <= best) continue;
+                    best = score;
+                    bestStart = crest - fwd * runUp;
+                    bestHeading = a * 180 / Math.PI;
+                    bestRise = rise;
+                    bestDrop = drop;
+                    bestDist = Math.Sqrt(x * x + y * y);
+                }
+        if (!double.IsFinite(best)) throw new InvalidOperationException("no ridge found; try a larger radius or smaller minRise/minDrop");
+        return new JsonObject
+        {
+            ["body"] = body.Id,
+            ["latitude"] = Math.Round(Math.Asin(bestStart.Z / bestStart.Length()) * 180 / Math.PI, 8),
+            ["longitude"] = Math.Round(Math.Atan2(bestStart.Y, bestStart.X) * 180 / Math.PI, 8),
+            ["heading"] = Math.Round(bestHeading, 2),
+            ["rise"] = Math.Round(bestRise, 2),
+            ["drop"] = Math.Round(bestDrop, 2),
+            ["fromPoint"] = Math.Round(bestDist, 1),
+        }.ToJsonString();
+    }
+
+    private static readonly Dictionary<string, (string Body, double3 Ccf)> Marks = [];
+
+    [AgentCommand("rover.mark",
+        Summary = "Remembers where a vehicle is on its body under a name, or (with compare) gives how far it is from such a mark, m: "
+            + "a rover standing where it stood after a game is saved and loaded.",
+        Params = ["id:string - vehicle id (default: the controlled one)", "name:string - the mark to set", "compare:string - the mark to measure from"])]
+    internal static string Mark(string parameters)
+    {
+        using JsonDocument p = Parse(parameters);
+        Vehicle vehicle = FindVehicle(p);
+        if (vehicle.Parent is not Celestial body) throw new InvalidOperationException($"{vehicle.Id} is not near a body");
+        double3 here = vehicle.Orbit.StateVectors.PositionCci.Transform(body.GetCci2Ccf());
+        if (p.RootElement.TryGetProperty("compare", out JsonElement c) && c.GetString() is { } from)
+        {
+            if (!Marks.TryGetValue(from, out var mark) || mark.Body != body.Id) throw new InvalidOperationException($"no mark {from} on {body.Id}");
+            double d = (here - mark.Ccf).Length();
+            return new JsonObject { ["vehicle"] = vehicle.Id, ["mark"] = from, ["distance"] = Math.Round(d, 4) }.ToJsonString();
+        }
+        string name = p.RootElement.TryGetProperty("name", out JsonElement n) ? n.GetString() ?? vehicle.Id : vehicle.Id;
+        Marks[name] = (body.Id, here);
+        return new JsonObject { ["vehicle"] = vehicle.Id, ["mark"] = name }.ToJsonString();
     }
 
     [AgentCommand("rover.place",
@@ -281,6 +390,7 @@ internal static partial class AgentCommands
 
         /// <summary>True when the script is done.</summary>
         private int _rockSteps;
+        private double _airFrom = double.NaN, _airLongest, _airStartSpeed, _airTakeOff;
 
         public bool Step()
         {
@@ -311,6 +421,13 @@ internal static partial class AgentCommands
                 _maxStepMicros = Math.Max(_maxStepMicros, stepMicros);
                 _maxSpeed = Math.Max(_maxSpeed, Math.Abs(snap.ForwardSpeed));
                 _maxTouching = Math.Max(_maxTouching, snap.WheelsTouching);
+                // The longest flight: game seconds from the first step with no wheel touching to the next with one.
+                if (snap.WheelsTouching == 0) { if (double.IsNaN(_airFrom) && _maxTouching > 0) { _airFrom = now; _airStartSpeed = snap.Velocity.Length(); } }
+                else if (!double.IsNaN(_airFrom))
+                {
+                    if (now - _airFrom > _airLongest) { _airLongest = now - _airFrom; _airTakeOff = _airStartSpeed; }
+                    _airFrom = double.NaN;
+                }
                 // A wheel on a boulder: the proof a rover climbs a real rock (boulder scenario).
                 foreach (WheelReport w in snap.Wheels)
                     if (w.TouchingRock)
@@ -390,6 +507,8 @@ internal static partial class AgentCommands
                 ["fallbacks"] = rover.Fallbacks - _fallbacks0,
                 ["maxWheelsTouching"] = _maxTouching,
                 ["wheelOnRockSteps"] = _rockSteps,
+                ["takeOffSpeed"] = Math.Round(_airTakeOff, 2),
+                ["longestAirSeconds"] = Math.Round(double.IsNaN(_airFrom) ? _airLongest : Math.Max(_airLongest, Universe.GetElapsedSeconds() - _airFrom), 3),
                 ["stepMicrosMean"] = _steps > 0 ? Math.Round(_stepMicrosSum / _steps, 2) : null,
                 ["stepMicrosMax"] = Math.Round(_maxStepMicros, 1),
                 ["groundMicrosMax"] = Math.Round(_maxGroundMicros, 1),

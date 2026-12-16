@@ -10,14 +10,17 @@ a camera mast) and go on any body, a fuel tank, a panel or a strut as well as ou
 ## Driving
 
 - **W / S** set the speed up and down; let go and the rover keeps it. **Shift** changes it three times as fast, **X** brakes
-  to zero, **A / D** steer, **T** switches the rover on and off.
+  to zero, **A / D** steer, **Q / E** crab, **J / L** turn on the spot, **I / K** ride lower or higher, **Space** brakes,
+  **T** switches the rover on and off. On a rocket the rover leaves the rocket its keys until it stands on its own wheels.
 - The HUD beside the navball shows speed, set speed, turn and lamps for brake, slip, wheels in the air, power and the clock.
   Click or drag its bar to set a speed.
 - Wheels sink and slip in soft soil and climb what they can. A rover that loses wheels drives on with the rest.
 - **Mods > Pre-game: Rovers** opens the rover window: drive, motor settings, wheels and power while driving; in the editor
-  what the craft has and lacks as a rover, and ready-made rovers to load.
+  what the craft has and lacks as a rover, its forward arrow, and seven ready-made rovers to load (the Moon Buggy and the
+  Dune Runner seat two kittens and need the Wing Walker mod). Steering mode, driving aids, range and tipping angles too.
 - Each motor's top speed and how fast it speeds up can be set while driving and in the editor; they are kept in designs.
-  Power, limit, set speed and ride height are kept in your saves.
+  Power, limit, set speed, ride height, steering mode and aids are kept in your saves.
+- Kittens in the seats add their weight. Out of power a rover rolls to a stop and drives again once charged.
 - Boulders are only solid when the game's experimental Enable Collisions setting is on; the rover window shows it and can
   turn it on.
 

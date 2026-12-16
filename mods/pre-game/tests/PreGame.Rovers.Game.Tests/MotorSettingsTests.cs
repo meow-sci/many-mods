@@ -5,7 +5,7 @@ internal static class MotorSettingsTests
 {
     public static readonly (string, Action)[] All =
     [
-        ("Motor settings: W ramps at the speed change, Shift three times, the wait at zero stays 0.25 s, NaN keeps the 4 s rule", Ramp),
+        ("Motor settings: W ramps at the speed change, Shift three times, the wait at zero stays 0.25 s, NaN is the default 1 m/s2", Ramp),
         ("Motor settings: a maximum lowered below the set speed brings it down at the speed change", Lowered_top),
     ];
 
@@ -24,7 +24,7 @@ internal static class MotorSettingsTests
         Check.InRange("steps to reverse (0.2 s down, 0.25 s wait)", steps, 44, 48);
         v = 0; pause = 0;
         for (int i = 0; i < 30; i++) v = DriveKeys.StepAt(v, true, false, false, 10, 1 / 30f, float.NaN, ref pause);
-        Check.Near("NaN: the 4 s rule (2.5 m/s2)", v, 2.5, 1e-3);
+        Check.Near("NaN: the default 1 m/s2, no 4 s rule", v, 1, 1e-3);
     }
 
     private static void Lowered_top()

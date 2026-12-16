@@ -24,6 +24,9 @@ internal sealed partial class RoverInstance
         public readonly RoverSolver Solver = solver;
         public readonly StepReport Report = new(rig);
         public readonly RoverSnapshot[] Snapshots = [new(rig.WheelCount, rig.CoordCount), new(rig.WheelCount, rig.CoordCount)];
+
+        /// <summary>The main thread's copy of the latest step, taken while the workers are idle.</summary>
+        public readonly RoverSnapshot Shown = new(rig.WheelCount, rig.CoordCount);
         public readonly RigPose Pose = new(rig);
         public PosePlan? Looks;
         public readonly float TopSpeed = SetSpeed.Top(rig);
@@ -179,8 +182,28 @@ internal sealed partial class RoverInstance
     public RoverSolver? Solver => _rigged?.Solver;
     public IReadOnlyList<string> RigWarnings => _rigged?.Warnings ?? (IReadOnlyList<string>)[];
 
-    /// <summary>The last step's results, or null before the first solved step.</summary>
-    public RoverSnapshot? Latest => Volatile.Read(ref _latest);
+    /// <summary>
+    /// The last step's results as of this frame, or null before the first solved step: a copy taken in the
+    /// <c>ApplyVehicleSolvers</c> postfix while the workers are idle, so a worker's next steps never change it while the
+    /// HUD, window, looks and debug views read it (review 5). Main thread only.
+    /// </summary>
+    public RoverSnapshot? Latest => _shown;
+
+    private RoverSnapshot? _shown;
+
+    /// <summary>Copies the worker's latest snapshot for this frame's readers. Main thread, workers idle; allocates nothing.</summary>
+    public void ShowLatest()
+    {
+        RoverSnapshot? latest = Volatile.Read(ref _latest);
+        Rigged? rigged = _rigged;
+        if (latest == null || rigged == null || latest.Wheels.Length != rigged.Shown.Wheels.Length)
+        {
+            _shown = null;
+            return;
+        }
+        if (_shown != rigged.Shown || rigged.Shown.Step != latest.Step || rigged.Shown.Park != latest.Park) rigged.Shown.CopyAll(latest);
+        _shown = rigged.Shown;
+    }
 
     /// <summary>A rig exists and the rover is not switched off.</summary>
     public bool CanSolve => _rigged != null && !SwitchedOff;
@@ -222,8 +245,87 @@ internal sealed partial class RoverInstance
     public long SeenStep;
     public double SeenStepReal = double.NegativeInfinity;
 
+    /// <summary>
+    /// Standing on its own wheels: a step had a wheel touching, and no step since has been without one for longer than
+    /// <see cref="DriveRules.AirGrace"/> game seconds. Kept while parked on rails and in saves. Only such a rover takes
+    /// the keys and keeps a set speed; a rover carried by a larger craft, or flying, leaves the craft its keys.
+    /// </summary>
+    public bool OnWheels;
+
+    /// <summary>What A and D do (window, saved): steer, crab or turn on the spot.</summary>
+    public SteerKeys SteerKeys;
+
+    /// <summary>Driver aids on (window, saved); Shift still lifts the traction limit while held.</summary>
+    public DriveAids Aids = DriveAids.All;
+
+    /// <summary>Tipping angles at rest, degrees (side, along); NaN without a rig.</summary>
+    public (float Side, float Along) TipAngles => _rigged is { } r ? Stability.TipAngles(r.Rig) : (float.NaN, float.NaN);
+
+    /// <summary>The joints' angles and the wheels' steering, for a save; null without a rig. Main thread.</summary>
+    public float[]? SavedJoints()
+    {
+        if (_rigged is not { } r) return null;
+        RoverState s = r.Solver.State;
+        return [.. s.Q, .. s.Steer];
+    }
+
+    /// <summary>
+    /// Saved joints back into a rig of the same shape (a load), so the rover stands as it stood instead of settling from
+    /// its rest pose. False when there is no rig yet or the shape differs. Main thread, workers idle.
+    /// </summary>
+    public bool RestoreJoints(float[] joints)
+    {
+        if (_rigged is not { } r) return false;
+        RoverState s = r.Solver.State;
+        if (joints.Length != s.Q.Length + s.Steer.Length) return false;
+        var coords = r.Rig.Coords;
+        for (int c = 0; c < s.Q.Length; c++)
+            if (!coords[c].Locked && float.IsFinite(joints[c])) { s.Q[c] = Math.Clamp(joints[c], coords[c].Min, coords[c].Max); s.Qd[c] = 0; }
+        var wheels = r.Rig.Wheels;
+        for (int i = 0; i < s.Steer.Length; i++)
+        {
+            float v = joints[s.Q.Length + i];
+            if (float.IsFinite(v)) s.Steer[i] = Math.Clamp(v, -wheels[i].SteerLimit, wheels[i].SteerLimit);
+        }
+        return true;
+    }
+
+    /// <summary>Game time of the first step without a touching wheel since the last with one; NaN while touching.</summary>
+    public double AirSince = double.NaN;
+
     /// <summary>The command the worker uses at universe time <paramref name="time"/>.</summary>
     public DriveCommand CommandAt(double time) => time < _commandEnds ? _command : Parked;
+
+    /// <summary>
+    /// A seated kitten's mass, kg: the game's own figure for a kitten (Content/Core/PartGameData.xml, KittenBackPackSubPart,
+    /// <c>CustomMass</c> 50 kg). The game leaves seated crew out of a vehicle's mass; the rover counts them (item 2).
+    /// </summary>
+    public const float SeatedKittenKg = 50;
+
+    private float _crewKg;
+    private Matrix4x4 _crewInertia;
+
+    /// <summary>Seated kittens, as point masses at their seats about the vehicle's centre of mass (assembly axes). Main thread.</summary>
+    private void Crew(Vector3 com)
+    {
+        float kg = 0;
+        Matrix4x4 inertia = default;
+        foreach (IVASeat seat in Vehicle.Crew)
+        {
+            if (seat.AssignedKittenHash == default) continue;
+            Vector3 d = seat.PositionAsmb.ToBepu() - com;
+            float m = SeatedKittenKg, dd = d.LengthSquared();
+            kg += m;
+            inertia.M11 += m * (dd - d.X * d.X); inertia.M22 += m * (dd - d.Y * d.Y); inertia.M33 += m * (dd - d.Z * d.Z);
+            inertia.M12 -= m * d.X * d.Y; inertia.M13 -= m * d.X * d.Z; inertia.M23 -= m * d.Y * d.Z;
+        }
+        inertia.M21 = inertia.M12; inertia.M31 = inertia.M13; inertia.M32 = inertia.M23;
+        _crewKg = kg;
+        _crewInertia = inertia;
+    }
+
+    /// <summary>Seated crew counted in the rig, kg.</summary>
+    public float CrewKg => _crewKg;
 
     private void RigWanted()
     {
@@ -236,12 +338,21 @@ internal sealed partial class RoverInstance
     /// </summary>
     public void Prepare(PartCatalogue catalogue)
     {
-        if (UpdateState is not { } state) return;
-        ref readonly VehicleProperties props = ref state.GetReadOnlyProps();
+        // A rover parked on rails is in no simulation yet (a loaded game): within a bubble it gets its rig from the vehicle's
+        // own properties, so it can take keys and come off rails (review 4).
+        VehicleUpdateState? state = UpdateState;
+        if (state == null && !Vehicle.TryGetClutterStatics(out _, out _)) return;
+        ref readonly VehicleProperties props = ref state != null ? ref state.GetReadOnlyProps() : ref Vehicle.Props;
         Celestial? body = Vehicle.Parent as Celestial;
         Vector3 com = props.CenterOfMassAsmb.ToBepu();
         Rigged? rigged = _rigged;
-        bool rebuild = _rigWanted || (rigged != null && (Vector3.Distance(com, rigged.CentreOfMass) > 0.01f || rigged.Body != body));
+        Crew(com);
+        // A moved centre of mass alone waits until the rover is near ground: away from it the rig is not used, and a craft
+        // burning fuel would rebuild it every frame (review 8). Parts and body changes rebuild at once.
+        // Crew boarding or leaving changes the mass even where the centre of mass hardly moves: 0.5 % rebuilds too.
+        bool comMoved = rigged != null && NearGround && (Vector3.Distance(com, rigged.CentreOfMass) > 0.01f
+            || MathF.Abs(props.TotalMass + _crewKg - rigged.Rig.TotalMass) > 0.005f * rigged.Rig.TotalMass);
+        bool rebuild = _rigWanted || (rigged != null && (comMoved || rigged.Body != body));
         if (rebuild)
         {
             _rigWanted = false;
@@ -283,9 +394,9 @@ internal sealed partial class RoverInstance
         RigFault = null;
         try
         {
-            float mass = props.TotalMass;
+            float mass = props.TotalMass + _crewKg;
             ref readonly Symmetric3x3 i = ref props.TotalMassPropsAsmb.Props.Inertia;
-            Matrix4x4 inertia = HandOver.Symmetric(i.XX, i.YX, i.YY, i.ZX, i.ZY, i.ZZ);
+            Matrix4x4 inertia = HandOver.Symmetric(i.XX, i.YX, i.YY, i.ZX, i.ZY, i.ZZ) + _crewInertia;
             float gravity = body != null ? (float)(((IParentBody)body).Mu / (body.MeanRadius * body.MeanRadius)) : 9.81f;
             var warnings = new List<string>();
             RoverRig rig = RigBuilder.Build(catalogue, Layout.Parts, mass, inertia, com, gravity, warnings, out RigLayout layout, Layout.Core);
@@ -365,7 +476,7 @@ internal sealed partial class RoverInstance
         {
             ref Symmetric3x3 inv = ref inertia.InverseInertiaTensor;
             if (inertia.InverseMass > 0 && HandOver.InertiaFromInverse(HandOver.Symmetric(inv.XX, inv.YX, inv.YY, inv.ZX, inv.ZY, inv.ZZ), out Matrix4x4 own))
-                solver.SetMass(1 / inertia.InverseMass, HandOver.ToRoverAxes(own, rigged.Layout.Frame));
+                solver.SetMass(1 / inertia.InverseMass + _crewKg, HandOver.ToRoverAxes(own + _crewInertia, rigged.Layout.Frame));
             _givenInverseMass = inertia.InverseMass;
             _givenInverseInertia = inertia.InverseInertiaTensor;
         }
@@ -496,7 +607,7 @@ internal sealed partial class RoverInstance
             props.Situation = props.Situation.WithOnRails(isOnRails: true);
             ParkedSteps++;
         }
-        if (Latest is { } latest) latest.Park = Parking.State;
+        if (Volatile.Read(ref _latest) is { } latest) latest.Park = Parking.State;
         bool chassis = sim.BodyHasFreshTerrainContact.Contains(handle.Value);
         ChassisTouchedLastStep = chassis;
         if (chassis) ChassisContacts++;

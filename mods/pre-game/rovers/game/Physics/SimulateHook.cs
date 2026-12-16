@@ -80,6 +80,16 @@ internal static class SimulateHook
         }
     }
 
+    // The step the contact pass is for: DetectCollisions(dt) sets it just before it asks UpdateIsAnyConstrained, so it is the
+    // length of the step to come, which for a fast fall under time compression can be far longer than 1/60 s.
+    private static readonly HarmonyLib.AccessTools.FieldRef<ConstraintSim, float>? ContactPassDt = ContactDtField();
+
+    private static HarmonyLib.AccessTools.FieldRef<ConstraintSim, float>? ContactDtField()
+    {
+        try { return HarmonyLib.AccessTools.FieldRefAccess<ConstraintSim, float>("_contactPassDt"); }
+        catch (Exception) { return null; }
+    }
+
     /// <summary>Postfix on <c>UpdateIsAnyConstrained</c>: the contact step is needed while a rover is near ground.</summary>
     public static void ConstrainedPostfix(ConstraintSim __instance)
     {
@@ -87,10 +97,12 @@ internal static class SimulateHook
         {
             if (__instance.IsAnyConstrained) return;
             RoverInstance[] rovers = RoverRegistry.Published;
+            float dt = ContactPassDt is { } f ? f(__instance) : 0;
+            dt = float.IsFinite(dt) ? MathF.Max(dt, 1 / 60f) : 1 / 60f;
             for (int i = 0; i < rovers.Length; i++)
             {
                 RoverInstance rover = rovers[i];
-                if (!IsIn(rover, __instance, out VehicleUpdateState? state) || !rover.WantsContactStep(__instance, state)) continue;
+                if (!IsIn(rover, __instance, out VehicleUpdateState? state) || !rover.WantsContactStep(__instance, state, dt)) continue;
                 __instance.IsAnyConstrained = true;
                 ContactStepsAsked++;
                 return;

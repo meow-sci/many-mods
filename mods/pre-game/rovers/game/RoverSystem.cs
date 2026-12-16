@@ -74,6 +74,9 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
         }
         catch (Exception ex)
         {
+            // Every patch already in goes out again, so nothing runs for a system reported as off.
+            try { _harmony.UnpatchAll(HarmonyId); }
+            catch (Exception undo) { log("rovers: patches could not all be taken out: " + undo.Message); }
             _harmony = null;
             Problem = "Rovers could not hook into the game: " + ex.Message;
             throw;
@@ -89,6 +92,7 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
 
     public void Stop()
     {
+        DebugViews.Stop();
         if (_harmony != null)
         {
             RoverPatches.Remove(_harmony);

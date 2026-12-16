@@ -238,15 +238,20 @@ taken apart and changed like any craft.
 
 | Design | Build | Mass about |
 |---|---|---|
-| `Scout` (small, robotic) | `ChassisS`, `CoreS`, `BatteryS`, 2 rocker-bogies S, 6 `MotorS`, 6 `WheelScout`, 2 small solar panels | 90 kg |
-| `Surveyor` (medium, robotic) | `ChassisM`, `CoreM`, `BatteryM`, 2 rocker-bogies M, 6 `MotorM`, 6 `WheelFineTread`, mast, 4 solar panels | 430 kg |
+| `Scout` (small, robotic) | `ChassisS`, `CoreS`, `BatteryS`, 2 rocker-bogies S, 6 `MotorS`, 6 `WheelScout`, 2 small solar panels, 4 small stock radial batteries | 90 kg |
+| `Surveyor` (medium, robotic) | `ChassisM`, `CoreM`, `BatteryM`, 2 rocker-bogies M, 6 `MotorM`, 6 `WheelFineTread`, mast, 4 small solar panels, a medium stock radial battery | 430 kg |
 | `Hauler` (large, robotic) | `ChassisL`, `CoreM`, `BatteryL`, 6 `CornerL`, 6 `MotorL`, 6 `WheelMesh` | 330 kg |
 | `Moon Buggy` (large, two kittens) | `ChassisL`, `CoreM`, `BatteryL`, 2 External Seats, 4 `CornerL`, 4 `MotorL`, 4 `WheelMesh` | 260 kg and crew |
 | `Dune Runner` (large, fast, two kittens) | `ChassisDune`, `CoreM`, 2 `BatteryL`, 2 External Seats, 4 `CornerXL`, 4 `MotorXL`, 4 `WheelSpring` | 570 kg and crew |
-| `Tank Crawler` (custom body) | a stock fuel tank lying down, stock struts and panels, `CoreM`, `BatteryM`, 4 `CornerL`, 4 `MotorL`, 4 `WheelMesh`; nothing else of ours | as built |
+| `Tank Crawler` (custom body) | a stock 1 m fuel tank lying down, a stock 1 m strut node cube stacked on each end, `CoreM`, `BatteryM`, 4 `CornerL` low on the cubes' sides, 4 `MotorL`, 4 `WheelMesh`; nothing else of ours (stock panels attach by their edges only, so none) | as built |
 | `Plank` (custom body) | one stock panel, `CoreS`, `BatteryS`, 4 `MotorS` and 4 `WheelScout` straight on the panel | as built |
 
 The crewed ones need the Wing Walker mod for its seats; without it the window says so and they are not offered.
+
+`tools/make-ready-made.py` writes them into `assets/Vehicles/`. The stock radial batteries and panels of the Scout and
+Surveyor are the payload that brings them to the table's mass (the lab's payload box). The test craft `pg-on-tank`
+drives three of its four wheels by design: its fourth is a bare `WheelScout` on the tank's skin with no motor, to test
+an undriven wheel; the scan is right.
 
 The lab builds each of them from these parts (`rovers/lab/ReadyMade.cs`, kittens 100 kg and seats 15 kg each; mass the
 parts do not reach is one stock payload box) and drives them over every course in `rovers/lab/Courses`; each course file

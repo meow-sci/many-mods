@@ -121,16 +121,19 @@ game doubles its step every frame until it is back at the chosen speed: about 10
 | State | Meaning | Clock |
 |---|---|---|
 | Off | brakes hold, motors dead, keys go to the vehicle as usual | never held |
-| On, standing | brakes hold themselves; after 1 s the game puts it on rails | never held |
+| On, standing | brakes hold themselves; the game puts it on rails 3 to 4.3 s after it stands (the game's own rule, below) | never held |
 | On and in use near ground: drive keys held, a set speed kept (controlled or not), or still rolling at 0.5 m/s or more | simulated in full | at most 10x with keys held; at most 50x on cruise; less if the computer needs it. With several rovers the lowest counts; the hold's reason names the rover |
 | On, but not near ground (flown, carried, in orbit) | not simulated | never held |
 
 * At rest (all speeds below 0.02 m/s and 0.02 rad/s for 1 s, at least 3 wheels or 2 on a two-wheeler touching) the postfix sets
   `MotionlessTime` to 1 s and marks the situation on rails, as `ConstraintSim.ReadBackFromSim` does for a body Bepu put to sleep,
-  and the game puts it on rails as `Landed`. Seen 2026-12-16: something in the game's step sets the motionless time back to 0 before
-  its rails check every step (`rover.state` `motionlessBefore`), and the rover goes on rails about 3.4 s after it stands still; the
-  cause is not found yet. It keeps its pose to the last bit. Nothing moves, so
-  no physics is skipped.
+  and the game puts it on rails as `Landed`. It keeps its pose to the last bit. Nothing moves, so no physics is skipped.
+* Why 3 to 4.3 s and not 1 s (the game's rule, not worked around): after `Simulate`, `PhysicsBubble` (`PhysicsBubble.cs:2502`)
+  calls `ConstraintSim.ReadBackFromSim`, which for a body Bepu still keeps awake calls `VehicleProperties.WakeFromSim`
+  (`ConstraintSim.cs:436`, `VehicleProperties.cs:86-91`); that runs `SetOnRails(false)` and zeroes `MotionlessTime`
+  (`VehicleProperties.cs:81`). Bepu puts a body to sleep only after 255 steps under its 0.005 threshold
+  (`ConstraintSim.cs:248`, `new BodyActivityDescription(0.005f, byte.MaxValue)`); only then does the else branch put it on rails
+  (`ConstraintSim.cs:441-442`). Measured 2026-12-16: under 0.06 m/s at 1.0 s, still 1 s at 2.3 s, on rails at 4.0 to 4.25 s.
 * Switched off while rolling, it brakes. Touching ground at under 0.5 m/s for 10 s of game time it is parked even if it still creeps.
 * Only `On` rovers hold the clock. A rover nobody drives that rolls by itself (pushed, on a steep slope) while `Off` is treated by
   the game like any other craft that moves on the ground.
@@ -176,15 +179,28 @@ Bindings follow the player's own for the game's actions (Forward, Left, Roll, Tr
 direct. On the ground these never reach thrusters. With all wheels in the air, W, S, A, D, Q and E also go to the vehicle, so
 reaction wheels or thrusters can steer a jump. Steering and crab ramp over 0.25 s.
 
+A rover that is part of a larger craft (carried by a rocket, a lander's cargo) never takes that craft's keys while not all its own
+wheels can bear it: with no wheel touching, or the craft much heavier than what the wheels carry, W, S, A, D, Q, E and the throttle
+go to the craft as usual, on the pad, in flight and in orbit, and the clock is never held (`DriveRules.TakesKeys`; `carried`
+scenario). Once the rover stands on the ground by itself (separated) it takes the keys. In the air after a jump the set speed stays.
+
 A crewed rover needs an able kitten in a seat with control, a robotic one its powered core (the rover core counts as a probe core) and signal: the game's
 `IsControllable` decides, as for flying. A craft without a rover core does not take the keys at all.
+
+Seated kittens weigh on the rover: the game leaves crew out of a vehicle's mass, so the rig adds 50 kg per seated kitten (an EVA
+kitten's own mass, `Content/Core/PartGameData.xml`, KittenBackPackSubPart `CustomMass`) at its seat (`IVASeat.PositionAsmb`,
+`AssignedKittenHash`) as a point mass, to mass, inertia and the mass handed to the body (`RoverInstance.Solve.cs` `Crew`). A kitten
+leaving or boarding rebuilds the rig in place; the rover does not move (`crew`: 0.044 m and 0.022 m).
 
 # Power
 
 Each motor part has a `PowerConsumer`. Every frame its `RelaySwitch` is true, `IsRelaying` is whether it draws, and `Consumed`
 its share of electrical power from the last step, so the game's batteries, circuits and forecasts do the rest. If its state
 went inactive while it asked for power, the motor gets none until charge returns. Regeneration reduces the draw of the other
-motors in the same frame, never below zero.
+motors in the same frame, never below zero. A parked rover (its snapshot unchanged for 0.5 game seconds) draws nothing.
+
+Out of power the set speed goes to zero and the rover coasts and brakes to a stop as switched off; the HUD's power lamp and the
+window say so. Charged again, it takes the keys and drives (`functions`: 1.21 m/s after charging).
 
 # Looks
 
@@ -233,10 +249,12 @@ Motor settings (maximum and speed change for all its motors, back to the parts' 
 as text), Power (draw, charge, no charge reaching the motors, the solver having given up). In the editor: Setup (wheels found, in the
 rig and driven, cores, batteries, motors, suspensions; no core, no battery, one wheel, no motor, a lone rocker-bogie and the rig
 builder's warnings), motor settings for all motors of the craft, and the ready-made rovers (`Vehicles/` of the mod, loaded with
-`UncompressedVehicleSave.FromDirectory` in place of the craft). Always: whether boulders are solid (the game's [Experimental] Enable
-Collisions) and, when off, a button that turns it on and saves the settings; the mod never changes it by itself. `rover.window`
-drives all of it from the harness. Not built yet: a top view of the wheels, the core's forward arrow over the craft, track and
-tipping angle, steering mode and aids, range at this rate.
+`UncompressedVehicleSave.FromDirectory` in place of the craft). The Moon Buggy and the Dune Runner carry Wing Walker seats; without
+Wing Walker they are not offered and the window says so. In flight also: what A and D do (steer, crab or turn on the spot),
+driving aids (traction limit, steering limit, downhill hold, each on or off), range at the present draw, and the tipping angles forward, back and sideways from track, wheelbase and centre of mass
+height (`Stability.cs`). In the editor the core's forward arrow is drawn over the craft. Always: whether boulders are solid (the
+game's [Experimental] Enable Collisions) and, when off, a button that turns it on and saves the settings; the mod never changes it by
+itself. `rover.window` drives all of it from the harness. Wheels are listed as text; there is no top view of the wheels.
 
 # Motor settings
 
@@ -245,7 +263,8 @@ Two settings on every motor part, changed by the player in the editor and in fli
 * **Maximum speed**: from 0.1 m/s to what the part can do with the wheel it turns; kept as the motor's turning speed, shown in m/s at
   the tread and in rpm. Default: the part's own maximum.
 * **Speed change**: how much W and S change the set speed per second, 0.05 to 20 m/s per second; Shift three times that. Default: the
-  motor's `SpeedChange` in its part XML, gentle enough that a rover of its class pulls away on the Moon without much slip.
+  motor's `SpeedChange` in its part XML (S 0.25, M, L and XL 0.5 m/s per second, from the lab's slip-from-rest runs on every soil),
+  gentle enough that a rover of its class pulls away on the Moon without much slip.
 
 They are in the motor's own part window and, for all motors of the rover at once, in the rover window. The rover drives as one: the lowest
 maximum and the slowest change among its driven wheels count, for keys, speed bar and steps alike; the bar's ends are the maximum.
@@ -258,17 +277,20 @@ How (`Control/MotorSettings.cs`): the settings live per game `Part`; a postfix o
 `PartTree.ApplyModuleSaveData` reads and removes it before the game's modules see it, and a postfix on `PartCloner.ApplySaveData`
 copies it to clones (copies, symmetry). The element is known to the game's save reader through the same
 `XmlHelper.BuildAttributeOverrides` postfix as the part elements. Without pre-game the saves are read by a plain `XmlSerializer`,
-which skips the unknown element silently (read from `UniverseData`, not run). The ramp is `SetSpeed.Step` run on time scaled by
-change / its own rule (`DriveKeys.StepAt`; the rule itself is in `rovers/physics`). `rover.motorSettings` sets both for all motors
+which skips the unknown element silently (read from `UniverseData`, not run). The ramp is `SetSpeed.Step` at the motors' change
+rate (`SetSpeed.Rate`); the old rule "full speed in 4 s" is gone. `rover.motorSettings` sets both for all motors
 of a rover. The settings in part and rover windows come with the window (Task 10).
 
 # Saving
 
 `pre-game.json` beside the save, `{"schema": 1, "rovers": {"vehicles": [...]}}`, by vehicle id: power, limit, set speed, ride
-height and distance (`Saving/RoverSaveFile.cs`, `RoverSaves.cs`). Written after `UncompressedSave.Write` succeeded, read in a prefix
+height, distance, steering mode, aids and the joint coordinates (`Saving/RoverSaveFile.cs`, `RoverSaves.cs`). A rover that was on
+rails at save is loaded on rails, outside the solver; it still gets its rig from the vehicle's own properties, so its settings and
+joints are applied and it takes the keys (`saves`: steering mode and aids kept, 2 joints restored, 0 m moved; woken with W it stands
+within 0.0104 m of its saved place, joints settle in 0.15 s). Written after `UncompressedSave.Write` succeeded, read in a prefix
 on `UncompressedSave.ApplyLoaded`, and handed to each rover by vehicle id when it next shows up. A newer schema is kept untouched and
-not used; a damaged file leaves defaults and one log line. Motor settings travel in the part saves instead ("Motor settings").
-Not saved yet: steering mode, aids, joint coordinates and steering angles (the solver starts them fresh after a load).
+not used; a damaged file leaves defaults and one log line; a non-finite number refuses that rover's entry only. Motor settings
+travel in the part saves instead ("Motor settings"). Steering angles start fresh.
 
 # Failure
 
@@ -280,5 +302,6 @@ When the part tree changes (or the centre of mass moves, or the rover reaches an
 and the new solver takes over the old one's state (`RoverSolver.TakeOver`, physics.md "Hand-over (parts lost)"). Wheels are
 matched by their wheel part and coordinates by the first of their joints (its suspension part and place among that part's
 joints), all by the game's `Part.InstanceId` (`HandOver.Map`, `RoverLayout.Ids`); `rover.state` counts `handOvers`. Set speed,
-steering keys and the switched-off state belong to the rover's control and are kept. A piece that breaks off as a vehicle of its
+steering keys and the switched-off state belong to the rover's control and are kept: a switched-off rover that loses a part stays
+off (`functions`). The rig is also rebuilt in place when the mass changes by more than 0.5 % near ground (crew, cargo, fuel). A piece that breaks off as a vehicle of its
 own starts fresh.

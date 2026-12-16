@@ -74,5 +74,17 @@ internal sealed class RoverService(RoverRegistry registry) : IRoverService
             }
             _moving[id] = moving;
         }
+        // Forget rovers that are gone (review 13).
+        if (_moving.Count > registry.Rovers.Length)
+        {
+            _seen.Clear();
+            foreach (RoverInstance r in registry.Rovers) _seen.Add(r.Vehicle.Id);
+            _drop.Clear();
+            foreach (string id in _moving.Keys) if (!_seen.Contains(id)) _drop.Add(id);
+            foreach (string id in _drop) _moving.Remove(id);
+        }
     }
+
+    private readonly HashSet<string> _seen = new(StringComparer.Ordinal);
+    private readonly List<string> _drop = [];
 }

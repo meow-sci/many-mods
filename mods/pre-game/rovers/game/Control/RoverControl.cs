@@ -59,6 +59,16 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         KeyHooks.Clear();
     }
 
+    /// <summary>Lets go of the clock (Frame threw half-way, review 7): the next good frame takes a hold again if it needs one.</summary>
+    public void ReleaseClock()
+    {
+        _hold?.Dispose();
+        _hold = null;
+        _holdReason = null;
+        PaceReason = null;
+        Pace = double.PositiveInfinity;
+    }
+
     public void Stop()
     {
         _hold?.Dispose();
@@ -107,7 +117,8 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         _lastNow = now;
         foreach (RoverInstance rover in registry.Rovers)
         {
-            RoverSaves.ApplyPending(rover);
+            // Saved settings wait for the rig (a loaded rover has none until its bubble is built).
+            if (rover.CanSolve) RoverSaves.ApplyPending(rover);
             if (rover.Latest is { } seen && float.IsFinite(seen.ForwardSpeed)) rover.Distance += Math.Abs(seen.ForwardSpeed) * gameDt;
             bool mine = ReferenceEquals(rover.Vehicle, controlled);
             bool canDrive = rover.Layout.Core >= 0 && rover.CanSolve && !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable;
@@ -121,22 +132,29 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             }
 
             RoverSnapshot? snap = rover.Latest;
-            if (snap != null && snap.Step != rover.SeenStep)
+            bool newStep = snap != null && snap.Step != rover.SeenStep;
+            if (newStep)
             {
-                rover.SeenStep = snap.Step;
+                rover.SeenStep = snap!.Step;
                 rover.SeenStepReal = real;
             }
-            bool stepped = real - rover.SeenStepReal < StepRecent && rover.NearGround && !rover.Vehicle.Situation.IsOnRails();
-            bool inAir = snap != null && snap.WheelsTouching == 0 && !rover.Vehicle.Situation.IsOnRails() && stepped;
+            bool onRails = rover.Vehicle.Situation.IsOnRails();
+            // Off the ground for long (flying, in orbit, carried with its wheels in the air): the craft's keys are its own.
+            rover.OnWheels = DriveRules.OnWheels(rover.OnWheels, newStep ? snap!.WheelsTouching : -1, ref rover.AirSince, now, onRails,
+                real - rover.SeenStepReal, rover.NearGround);
+            bool stepped = real - rover.SeenStepReal < StepRecent && rover.NearGround && !onRails;
+            bool inAir = !onRails && (!stepped || snap == null || snap.WheelsTouching == 0);
 
-            // The set speed goes to zero only when the rover is off, loses power or control.
+            // The set speed goes to zero when the rover is off, loses power or control, or no longer stands on its wheels.
+            // A rover without a rig yet (just loaded) keeps it.
             bool on = rover.PowerOn && !power.Out;
-            if (!on || !canDrive) rover.Keys.Reset();
-            bool drives = on && canDrive;
+            bool lostControl = rover.Vehicle.IsDisposed || !rover.Vehicle.IsControllable || rover.Layout.Core < 0;
+            if (DriveRules.ResetSetSpeed(on, lostControl, rover.OnWheels, rover.CanSolve)) rover.Keys.Reset();
+            bool drives = on && canDrive && rover.OnWheels;
 
             bool scripted = rover.IsScripted(now);
-            bool keysHere = mine && canDrive && on;
-            if (mine && canDrive) current = new Controlled(rover, on, inAir);
+            bool keysHere = mine && canDrive && on && rover.OnWheels;
+            if (mine && canDrive && rover.OnWheels) current = new Controlled(rover, on, inAir);
             if (keysHere)
             {
                 if (zero) rover.Keys.Zero();
@@ -148,7 +166,8 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             if (!scripted)
             {
                 // Every switched-on rover keeps its set speed; only the controlled one takes keys (the others' steering centres).
-                DriveCommand command = drives ? rover.Keys.Command(keysHere ? held : DriveKey.None, dt, rover.TopSpeed, change: rover.SpeedChange) : RoverInstance.Parked;
+                DriveKey mine2 = keysHere ? DriveKeys.MapSteer(held, rover.SteerKeys) : DriveKey.None;
+                DriveCommand command = drives ? rover.Keys.Command(mine2, dt, rover.TopSpeed, rover.Aids, rover.SpeedChange) : RoverInstance.Parked;
                 rover.Submit(command, scripted: false);
                 rover.Driven = keysDrive || cruising;
             }
@@ -177,6 +196,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         }
         RoverHud.Clicked = null;
         Current = current;
+        BoulderNotice(current);
 
         // Rovers gone from the registry give their consumers back.
         _gone.Clear();
@@ -206,6 +226,25 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             _holdReason = null;
         }
     }
+
+    private bool _boulderNoticed;
+
+    /// <summary>
+    /// Once a session, the first time a rover is driven while the game's ground clutter collisions are off: boulders are
+    /// not solid for it, and where to switch them on. The mod never changes the setting itself.
+    /// </summary>
+    private void BoulderNotice(Controlled? current)
+    {
+        if (_boulderNoticed || current is not { On: true } || GameSettings.Current.Simulation.GroundClutterCollisions) return;
+        _boulderNoticed = true;
+        BoulderNotices++;
+        KSA.TimedAlert.Create("Boulders are not solid for rovers: the game's [Experimental] Enable Collisions is off. "
+            + "Switch it on in the game's settings or in Mods > Pre-game: Rovers.", new Brutal.Numerics.byte4(255, 200, 60, 255), 12);
+        Log("boulder collisions are off: told the player");
+    }
+
+    /// <summary>Times the boulder notice was shown (harness).</summary>
+    public static int BoulderNotices { get; private set; }
 
     private DrivePower PowerOf(RoverInstance rover)
     {

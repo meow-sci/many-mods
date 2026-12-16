@@ -105,9 +105,14 @@ public static class RoverPartXml
                             problems.Add($"{mod}: part {id} has no {missing} on its <{element.GetType().Name}> and is not a rover part");
                             continue;
                         }
-                        w.WriteStartObject(id);
-                        element.Write(w, mass);
-                        w.WriteEndObject();
+                        // Each part on its own first: a number that is not finite (INF, NaN) refuses that part only.
+                        if (PartJson.One(pw => element.Write(pw, mass)) is not { } one)
+                        {
+                            problems.Add($"{mod}: part {id} has a number that is not finite on its <{element.GetType().Name}> (or its mass) and is not a rover part");
+                            continue;
+                        }
+                        w.WritePropertyName(id);
+                        w.WriteRawValue(one, skipInputValidation: true);
                     }
                     w.WriteEndObject();
                 }
