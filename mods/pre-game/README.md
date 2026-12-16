@@ -17,10 +17,11 @@ a camera mast) and go on any body, a fuel tank, a panel or a strut as well as ou
 - Wheels sink and slip in soft soil and climb what they can. A rover that loses wheels drives on with the rest.
 - **Mods > Pre-game: Rovers** opens the rover window: drive, motor settings, wheels and power while driving; in the editor
   what the craft has and lacks as a rover, its forward arrow, and seven ready-made rovers to load (the Moon Buggy and the
-  Dune Runner seat two kittens and need the Wing Walker mod). Steering mode, driving aids, range and tipping angles too.
+  Dune Runner seat two kittens in their own rover seats). Steering mode, driving aids, range and tipping angles too.
 - Each motor's top speed and how fast it speeds up can be set while driving and in the editor; they are kept in designs.
   Power, limit, set speed, ride height, steering mode and aids are kept in your saves.
-- Kittens in the seats add their weight. Out of power a rover rolls to a stop and drives again once charged.
+- Two open rover seats in the Rovers category, a tube and webbing one and a bucket seat with a harness; kittens sit in
+  them in helmets. Kittens in the seats add their weight. Out of power a rover rolls to a stop and drives again once charged.
 - Boulders are only solid when the game's experimental Enable Collisions setting is on; the rover window shows it and can
   turn it on.
 

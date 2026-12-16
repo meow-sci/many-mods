@@ -246,13 +246,41 @@ dust on faces that look up and packed in corners.
   0.93 m on the actuator's flange: a yoke with the tilt actuator, the camera head with a wide stereo pair and a narrow
   navigation pair (barrels, sunshades, coated glass), heat-sink fins on top and its lead in a loop that takes the pan.
 
+## Seats
+
+`seats.py` builds both seats into the `Seats` set (one 1024 atlas, 2.6 MB: download size wins over texel density here, so
+they have 3 px/cm, under the 8 px/cm rule below; their atlas is 29 % used, the long thin webbing islands pack badly). They are
+**the one exception to the part axes**: Wing Walker's External Seat axes (+X forward, -Z up, mount 0.382 m below the origin;
+[parts.md](parts.md), "Seats"), so that they swap one for one with that seat. `seats.py` gives every point as forward,
+side and height above the mount (`W(x, y, u)`), and turns the objects upright in Blender only (an object turn, which
+export.py ignores; the bake's dust and the previews need it). The Door sub-part has no model, so `dims.json` lists only
+`Seat` and gives the door's place as `door`; picking meshes and colliders are the three hull boxes (`blockout.seat`).
+`check.py` holds them inside Wing Walker's chair. Mass centre and inertia come from mass spread over the model's surface
+(`seats.py` prints `INERTIA`).
+
+* **Rover Seat** (about 4 100 triangles), after the Lunar Roving Vehicle's seats: a pan frame and a hinged low back of
+  25 mm bare aluminium tube with rounded corners, five straps by four on the pan and four by three on the back, woven
+  over and under and sagging a little, four tube legs with an X brace on each side and braces front and back, cast foot
+  plates with two bolts each, a lap belt from anchors on the frame to a steel buckle on the pan.
+* **Rover Bucket Seat** (about 5 200 triangles), after off-road suspension seats: one cloth shell (a U section swept along
+  the side profile, bolsters rising at the sides, lower at the lip and the head) laced with black cord to a dark
+  powder-coated tube hoop, a head pad, a dull orange five-point harness lying on the back and pan (shoulder straps out of
+  slots under the pad, lap and crotch straps to a round buckle), on a welded plinth of square tube with diagonal braces,
+  struts up to the hoop and bolted foot plates.
+
+The weave is texture: `surfaces_seats.fabric` lays a wave pattern over the motors' builder, its pitch in metres on the
+part (it measures the atlas's scale from the meshes). A bake takes one sample per texel, so the pattern is a smooth wave
+at least four texels long: plain weave bumps 14 mm (webbing, belt, harness), mesh holes 16 mm. Both coarser than the real
+cloth; finer ones turned into blotches. No seat photographs are in `art/reference/` yet: the shapes follow the
+descriptions above.
+
 # What the game asks
 
 * One material and one primitive per mesh, no see-through, no double-sided faces, real geometry for open mesh and spokes.
 * Sub-part origin is the pivot; transforms applied; axes as in [parts.md](parts.md); glTF's axis turn undone by the exporter.
 * Bakes never carry occlusion across a moving joint.
 * Budgets (triangles): small wheel 12k, medium 25k, mesh wheel 60k, spring wheel 60k, motor 6k, corner 20k, rocker-bogie 25k,
-  chassis 30k, mast 10k, cores and batteries 6k. Picking meshes under 400.
+  chassis 30k, mast 10k, cores, batteries and seats 6k. Picking meshes under 400.
 * Textures per set: diffuse (sRGB), normal, ORM (occlusion, roughness, metal). Diffuse and normal 2048 for wheels,
   chassis, motors, `CornerXL`, `RockerBogieM` and cores, 1024 for the rest; ORM always 1024 (`ormSize` in a set of
   `dims.json`: bake.py averages it down, so it carries no fine noise). Texel density at least 8 px/cm on parts a player
@@ -271,7 +299,7 @@ dust on faces that look up and packed in corners.
   | WheelSpring | 6.8 | WheelChevron | 6.1 | Mast | 2.5 |
   | WheelMesh | 6.4 | WheelFineTread | 5.8 | RockerBogieS | 3.3 |
   | ChassisDune | 5.6 | Cores | 5.4 | ChassisL | 4.9 |
-  | ChassisM | 5.3 | WheelScout | 5.3 | | |
+  | ChassisM | 5.3 | WheelScout | 5.3 | Seats | 2.6 |
 
 | Set | Parts |
 |---|---|
@@ -283,6 +311,7 @@ dust on faces that look up and packed in corners.
 | `Mast` | the mast |
 | `Cores` | both cores, with the arrow and "FWD" mark |
 | `Batteries` | all three |
+| `Seats` | both seats |
 
 # Making it look real
 

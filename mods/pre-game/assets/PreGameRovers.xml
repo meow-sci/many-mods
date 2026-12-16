@@ -147,7 +147,14 @@
     <Normal Ref="PreGame_Rover_Mast_Normal" />
     <AoRoughMetal Ref="PreGame_Rover_Mast_ORM" />
   </PbrMaterial>
-
+  <Texture Id="PreGame_Rover_Seats_Diffuse" Path="Textures/PreGame_Rover_Seats_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Seats_Normal" Path="Textures/PreGame_Rover_Seats_Normal.png" Category="Vessel" />
+  <Texture Id="PreGame_Rover_Seats_ORM" Path="Textures/PreGame_Rover_Seats_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGame_Rover_Seats">
+    <Diffuse Ref="PreGame_Rover_Seats_Diffuse" />
+    <Normal Ref="PreGame_Rover_Seats_Normal" />
+    <AoRoughMetal Ref="PreGame_Rover_Seats_ORM" />
+  </PbrMaterial>
   <!-- Wheels. Origin on the mounting face; Wheel (and Inner) turn about +Y at the centre. Hub stacks on a
        motor's Outer; Surface puts a bare wheel straight on any body. The hub hull is 0.35 R: the simulation does the rest. -->
 
@@ -2513,4 +2520,182 @@
       </CustomMass>
     </InertMasses>
   </Part>
-</Assets>
+
+  <!-- Rover Seat: folding aluminium tube frame with nylon webbing, in Wing Walker's External Seat axes and place, so it takes the place of one. -->
+  <MeshAtlas Id="PreGame_Rover_Seat_Atlas" Path="Meshes/Seat.glb" />
+  <MeshAtlas Id="PreGame_Rover_Seat_CollisionAtlas" Path="Meshes/Seat_Collision.glb" HostOnly="true" />
+  <SubPart Id="PreGame_Rover_Seat_Seat">
+    <Components>
+      <PartModel Key="PreGame_Rover_Seat_Seat_Model">
+        <Internal>false</Internal>
+        <Mesh Ref="Seat_Seat" />
+        <Material Ref="PreGame_Rover_Seats" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="Seat_Seat_VM" />
+      </MeshView>
+      <Collider Key="PreGame_Rover_Seat_Seat_Collider">
+        <Colliders>
+          <ConvexHull Key="Pan"><Mesh Ref="_ColMesh_Seat_1" /></ConvexHull>
+          <ConvexHull Key="Back"><Mesh Ref="_ColMesh_Seat_2" /></ConvexHull>
+          <ConvexHull Key="Legs"><Mesh Ref="_ColMesh_Seat_3" /></ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <!-- No model: the place a kitten leaves the seat and boards it (Wing Walker's door offset). -->
+  <SubPart Id="PreGame_Rover_Seat_Door">
+    <Components><EVADoor Key="Door" SeatId="CrewSeat" /></Components>
+  </SubPart>
+  <Part Id="PreGame_Rover_Seat" DisplayName="Rover Seat">
+    <EditorTags>
+      <EditorTag Ref="Rovers" />
+    </EditorTags>
+    <!-- Wing Walker's External Seat axes (+X forward, -Z up), and its icon turn: upright, three-quarters on. -->
+    <ThumbnailRotation X="-1.5708" Y="-0.9599" Z="1.5708" />
+    <SubParts>
+      <SubPart Key="Seat" Ref="PreGame_Rover_Seat_Seat"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Door" Ref="PreGame_Rover_Seat_Door"><Transform><Position X="0.4" Y="0" Z="-0.25" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0.3821768" />
+          <Rotation X="0" Y="-1.5708" Z="0" />
+          <Scale X="0.2" Y="0.2" Z="0.2" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0.3821768" />
+          <Rotation X="0" Y="-1.5708" Z="0" />
+          <Scale X="0.2" Y="0.2" Z="0.2" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <!-- spread over the surface of the model (art/seats.py prints it) -->
+      <CustomMass>
+        <LocationAsmb X="-0.0115" Y="0" Z="0.0347" />
+        <Mass Kg="7" />
+        <MassSpecificInertia Ixx="0.05843" Iyy="0.04923" Izz="0.05364" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <!-- Open to space: kittens sit in helmets, on every craft and in the editor (making-parts.md, "PreGameSeat"). -->
+      <PreGameSeat Key="OpenSeat" />
+      <IVASeat Key="CrewSeat">
+        <Position X="0.01404" Y="0.00495" Z="-0.44326" />
+        <ForwardAxis X="1" /><UpAxis Z="-1" />
+      </IVASeat>
+      <!-- Four meals (about a day), as Wing Walker's seat. -->
+      <Habitat Key="RoverSeat" MaxMeals="4">
+        <HabitableVolume M3="0.1" /><StorageVolume M3="0.0105" />
+      </Habitat>
+      <!-- An able kitten controls the vessel only from a Control part's own habitat zone. -->
+      <Control />
+      <Tank Key="RoverSeatOxygen">
+        <SphericalTank>
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.068" /><WallThickness M="0.00323" /><RoleAffinity>Air</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+      <Tank Key="RoverSeatWater">
+        <SphericalTank>
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.0635" /><WallThickness M="0.001" /><RoleAffinity>Water</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+    </Components>
+  </Part>
+  <!-- Rover Bucket Seat: tube hoop with mesh cloth and a five-point harness on a welded plinth; the same axes and place. -->
+  <MeshAtlas Id="PreGame_Rover_SeatBucket_Atlas" Path="Meshes/SeatBucket.glb" />
+  <MeshAtlas Id="PreGame_Rover_SeatBucket_CollisionAtlas" Path="Meshes/SeatBucket_Collision.glb" HostOnly="true" />
+  <SubPart Id="PreGame_Rover_SeatBucket_Seat">
+    <Components>
+      <PartModel Key="PreGame_Rover_SeatBucket_Seat_Model">
+        <Internal>false</Internal>
+        <Mesh Ref="SeatBucket_Seat" />
+        <Material Ref="PreGame_Rover_Seats" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="SeatBucket_Seat_VM" />
+      </MeshView>
+      <Collider Key="PreGame_Rover_SeatBucket_Seat_Collider">
+        <Colliders>
+          <ConvexHull Key="Pan"><Mesh Ref="_ColMesh_SeatBucket_1" /></ConvexHull>
+          <ConvexHull Key="Back"><Mesh Ref="_ColMesh_SeatBucket_2" /></ConvexHull>
+          <ConvexHull Key="Plinth"><Mesh Ref="_ColMesh_SeatBucket_3" /></ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <!-- No model: the place a kitten leaves the seat and boards it (Wing Walker's door offset). -->
+  <SubPart Id="PreGame_Rover_SeatBucket_Door">
+    <Components><EVADoor Key="Door" SeatId="CrewSeat" /></Components>
+  </SubPart>
+  <Part Id="PreGame_Rover_SeatBucket" DisplayName="Rover Bucket Seat">
+    <EditorTags>
+      <EditorTag Ref="Rovers" />
+    </EditorTags>
+    <!-- Wing Walker's External Seat axes (+X forward, -Z up), and its icon turn: upright, three-quarters on. -->
+    <ThumbnailRotation X="-1.5708" Y="-0.9599" Z="1.5708" />
+    <SubParts>
+      <SubPart Key="Seat" Ref="PreGame_Rover_SeatBucket_Seat"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Door" Ref="PreGame_Rover_SeatBucket_Door"><Transform><Position X="0.4" Y="0" Z="-0.25" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0.3821768" />
+          <Rotation X="0" Y="-1.5708" Z="0" />
+          <Scale X="0.2" Y="0.2" Z="0.2" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0.3821768" />
+          <Rotation X="0" Y="-1.5708" Z="0" />
+          <Scale X="0.2" Y="0.2" Z="0.2" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <!-- spread over the surface of the model (art/seats.py prints it) -->
+      <CustomMass>
+        <LocationAsmb X="-0.0395" Y="0" Z="0.0282" />
+        <Mass Kg="14" />
+        <MassSpecificInertia Ixx="0.0709" Iyy="0.07411" Izz="0.04906" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <!-- Open to space: kittens sit in helmets, on every craft and in the editor (making-parts.md, "PreGameSeat"). -->
+      <PreGameSeat Key="OpenSeat" />
+      <IVASeat Key="CrewSeat">
+        <Position X="0.01404" Y="0.00495" Z="-0.44326" />
+        <ForwardAxis X="1" /><UpAxis Z="-1" />
+      </IVASeat>
+      <!-- Four meals (about a day), as Wing Walker's seat. -->
+      <Habitat Key="RoverSeat" MaxMeals="4">
+        <HabitableVolume M3="0.1" /><StorageVolume M3="0.0105" />
+      </Habitat>
+      <!-- An able kitten controls the vessel only from a Control part's own habitat zone. -->
+      <Control />
+      <Tank Key="RoverSeatOxygen">
+        <SphericalTank>
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.068" /><WallThickness M="0.00323" /><RoleAffinity>Air</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+      <Tank Key="RoverSeatWater">
+        <SphericalTank>
+          <Material Ref="Aluminum.2014" Phase="Solid" />
+          <OuterRadius M="0.0635" /><WallThickness M="0.001" /><RoleAffinity>Water</RoleAffinity>
+        </SphericalTank>
+      </Tank>
+    </Components>
+  </Part></Assets>
