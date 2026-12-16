@@ -26,6 +26,8 @@ namespace MeowSci.PreGame.Complex.Drawing;
 /// is in proportion to its opacity, reflections and highlights keep full strength, and what lies behind shows
 /// through. Other alpha materials (the stock pads' gravel edges) are untouched:
 /// dividing their diffuse light by alpha would harden their soft edges.</item>
+/// <item>glow decal: glass whose alpha map is 0 and that has an emissive map adds only its glow (lamp light pools,
+/// night only, nothing by day).</item>
 /// <item>cutout (leaves, grilles): a material with a <c>ThinFilm</c> map and no <c>Alpha</c> map; the ThinFilm map is
 /// the cut-out mask. Without an alpha map the game puts it in the Opaque bucket (depth writes, the normal pre-pass,
 /// our shadows), and the fragments under 0.5 are discarded there, in the colour pass and in the pre-pass (the pre-pass
@@ -65,12 +67,14 @@ internal static class StaticShader
     private const string Replacement = """
     // pre-game launch complex: glow and glass (mods/pre-game/complex/game/Drawing/StaticShader.cs)
 #ifndef SAMPLE_TERRAIN
+    vec3 pgGlow = vec3(0.0);
     if (drawData.emissiveTextureIndex >= 0)
     {
         vec4 pgEmissive = texture(sampler2D(globalTextures[drawData.emissiveTextureIndex], textureSampler), inUv);
         float pgSunHeight = dot(normalize(inWorldPosition - planetPos()), L);
         float pgNight = 1.0 - smoothstep(-0.06, 0.10, pgSunHeight);
-        lightColor += gammaToLinear(pgEmissive.rgb * EMISSIVE_MULTIPLIER) * mix(pgNight, 1.0, pgEmissive.a);
+        pgGlow = gammaToLinear(pgEmissive.rgb * EMISSIVE_MULTIPLIER) * mix(pgNight, 1.0, pgEmissive.a);
+        lightColor += pgGlow;
     }
     if (pgGlassAlpha > 0.004)
     {
@@ -78,6 +82,12 @@ internal static class StaticShader
         float pgAlpha = clamp(alpha + (1.0 - alpha) * pgFresnel, 0.004, 1.0);
         lightColor /= pgAlpha;
         alpha = pgAlpha;
+    }
+    else if (pgGlassAlpha >= 0.0 && drawData.emissiveTextureIndex >= 0)
+    {
+        // a glow decal: glass whose alpha map is 0 and that glows; only its glow is added to what lies behind
+        alpha = 0.004;
+        lightColor = pgGlow / alpha;
     }
 #endif
     outColor = vec4(lightColor, alpha);

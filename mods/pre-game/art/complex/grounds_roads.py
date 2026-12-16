@@ -314,8 +314,8 @@ def drains(M, net):
 
 PLATES = {   # branch index (layout spurs, then the hall path): the plates its sign post carries
     0: ['GroundStation'],
-    1: ['TestYard', 'Parking'],
-    2: ['TestYard', 'Danger'],
+    1: ['ProvingGrounds', 'Parking'],
+    2: ['EngineTest', 'Danger'],
     3: ['AstronautHall'],
 }
 

@@ -918,7 +918,7 @@ with apiece('Floodlights', 'Galvanised') as s:
         s.beam((x + side[0] * 1.9, y + side[1] * 1.9, 32.8), (x - side[0] * 1.9, y - side[1] * 1.9, 32.8), .12, .12)
         U.ladder(s, (x - f[0] * .45, y - f[1] * .45, zb + .5), (x - f[0] * .45, y - f[1] * .45, 30.4), (-f[0], -f[1]), rung=.4)
         M.collider_cylinder((x, y, zb), (x, y, 30.0), .45)
-        M.light('spot', (x + f[0], y + f[1], 31.5), dir=(-x, -y, -24), range=95, outer=42, inner=26, intensity=4000, when='night')
+        M.light('spot', (x + f[0], y + f[1], 31.5), dir=(-x, -y, -24), range=130, outer=42, inner=26, intensity=30000, when='night')
 
 # Perimeter lamps round the foot of the banks.
 with apiece('Lamps', 'DarkSteel', distance=MID) as s:
@@ -1117,3 +1117,48 @@ with M.piece('Decals', 'PadDecals', distance=MID) as s:
     decal_quad(s, 'LC1', (-24.0, -30.0, Z), (1, 0, 0), 15.0, 2.5, lift=.024)
 
 M.visit('pad', 'Launch pad LC-1', (0.0, -32.0, TOP), 90)
+
+# =====================================================================================================================
+# Night lighting (props and helpers of grounds_lights.py): floods on the service tower's south face at three levels
+# aimed at the deck and the craft, floods on the trench rim, tall street lamps up the ramp, bollards at the bank stairs,
+# two flood poles in the tank farm. The mast floods above are the deck's main light; the red obstruction lights stay.
+import grounds_lights as GL  # noqa: E402
+
+with M.piece('TowerFloods', 'Props', distance=MID) as s:
+    for z, aim in ((TOP + 18, TOP + 2), (TOP + 42, TOP + 30), (TOP + 66, TOP + 70)):
+        for sg in (-1, 1):
+            h = (TCX + sg * (HB - .6), TCY - HB - .7, z)
+            for t in ((0.0, 0.0, aim), (-sg * 7.0, -5.0, TOP)) if z == TOP + 18 else ((0.0, 0.0, aim),):
+                d = lay.norm(lay.sub(t, h))
+                side = lay.norm((-d[1], d[0], 0))
+                up = lay.cross(side, d)
+                c = lay.add(h, lay.mul(side, (t[0] - TCX) * .02))
+                with s.cell('PaintedGreyMetal'):
+                    s.obox(lay.sub(c, lay.mul(d, .14)), lay.mul(d, .14), lay.mul(side, .3), lay.mul(up, .22))
+                    s.box((c[0] - .05, c[1] + .1, c[2] - .3), (c[0] + .05, TCY - HB + .1, c[2] - .2))
+                with s.cell('LampGlow'):
+                    s.obox(lay.add(c, lay.mul(d, .01)), lay.mul(d, .012), lay.mul(side, .26), lay.mul(up, .18))
+                M.light('spot', lay.add(c, lay.mul(d, .1)), dir=d, range=75, outer=36, inner=20, color=GL.NEUTRAL, intensity=14000,
+                        when='night')
+# trench rim: a ground flood either side at the deck's edge, looking down the trench to its open end
+for sg in (-1, 1):
+    p = (X_TR - 2.0, sg * (TW + 2.4), TOP)
+    t = (TE - 8.0, 0.0, 0.0)
+    M.place('Uplight', p, math.degrees(math.atan2(t[1] - p[1], t[0] - p[0])))
+    M.light('spot', (p[0], p[1], TOP + .3), dir=lay.sub(t, (p[0], p[1], TOP + .3)), range=55, outer=40, inner=22, color=GL.NEUTRAL,
+            intensity=5000, when='night')
+# ramp: two tall street lamps beside its east wall, arms over the causeway
+rp = L['pad']['ramp']
+for y in (rp['from'] + 8.0, rp['from'] + 32.0):
+    GL.street_lamp(M, (rp['x'] + rp['width'] / 2 + 1.6, y, T0), 180.0, scale=1.35)
+# bank stairs: a bollard either side at the foot, one at the top
+for bot, top in BANK_STAIRS:
+    d = lay.norm((top[0] - bot[0], top[1] - bot[1], 0))
+    side = (-d[1], d[0])
+    for sg in (-1, 1):
+        GL.bollard(M, (bot[0] - d[0] * .6 + side[0] * 1.9 * sg, bot[1] - d[1] * .6 + side[1] * 1.9 * sg, ground_z(bot[0], bot[1])))
+    GL.bollard(M, (top[0] + d[0] * .8 + side[0] * 1.9, top[1] + d[1] * .8 + side[1] * 1.9, TOP))
+# tank farm: a flood pole south of each group of tanks
+for pos, aims in (((-77.0, 94.0), [(-62.0, 118.0, 5.0), (-92.0, 112.0, 4.0)]), ((40.0, 106.0), [(40.0, 124.0, 6.0), (28.0, 118.0, 1.0)])):
+    c = ((aims[0][0] + aims[1][0]) / 2, (aims[0][1] + aims[1][1]) / 2)
+    GL.flood_pole(M, (pos[0], pos[1], T0), math.degrees(math.atan2(c[1] - pos[1], c[0] - pos[0])), aims, intensity=9000, range_=60)

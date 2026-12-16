@@ -249,6 +249,19 @@
     <AoRoughMetal Ref="PreGameComplex_Foliage_ORM" />
     <ThinFilm Ref="PreGameComplex_Foliage_Alpha" />
   </PbrMaterial>
+  <Texture Id="PreGameComplex_LampPool_Diffuse" Path="Textures/Complex_LampPool_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_LampPool_Normal" Path="Textures/Complex_LampPool_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_LampPool_ORM" Path="Textures/Complex_LampPool_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_LampPool_Emissive" Path="Textures/Complex_LampPool_Emissive.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_LampPool_Alpha" Path="Textures/Complex_LampPool_Alpha.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_LampPool">
+    <Diffuse Ref="PreGameComplex_LampPool_Diffuse" />
+    <Normal Ref="PreGameComplex_LampPool_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_LampPool_ORM" />
+    <Emissive Ref="PreGameComplex_LampPool_Emissive" />
+    <Alpha Ref="PreGameComplex_LampPool_Alpha" />
+    <ThinFilm Ref="PreGameComplex_LampPool_Alpha" />
+  </PbrMaterial>
   <Texture Id="PreGameComplex_Builds_Diffuse" Path="Textures/Complex_Builds_Diffuse.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Builds_Normal" Path="Textures/Complex_Builds_Normal.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Builds_ORM" Path="Textures/Complex_Builds_ORM.png" Category="Vessel" />

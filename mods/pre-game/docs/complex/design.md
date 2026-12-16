@@ -114,7 +114,7 @@ with sliders, stow, and "track the craft on the platform". It turns at the real 
 
 # Carts and paths
 
-Asphalt paths 6 m wide after the mockup, kerbs level with the lawn where carts cross, low lamps. Marked bays with carts at the plaza, the Science
+Asphalt paths 6 m wide after the mockup, kerbs level with the lawn where carts cross, 6 m street lamps on alternating sides with warm pools that just touch, bollards at steps and ramps, the bubbles uplit from their rib feet, the far fields dark. Marked bays with carts at the plaza, the Science
 Center, the pad, the dish, the Astronaut Hall, the proving grounds and the engine test site; eleven carts for twenty-six bays.
 
 # Rover proving grounds

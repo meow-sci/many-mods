@@ -374,6 +374,14 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_TowerFloods">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_TowerFloods_Model">
+        <Mesh Ref="PreGameComplex_Pad_TowerFloods" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Pad_Pad0_Colliders">
     <Colliders>
       <Collider Key="Shapes">
@@ -1129,6 +1137,34 @@
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Pad_51" />
           </ConvexHull>
+          <Box Key="B67">
+            <LocationAsmb X="0.45" Y="-20.3184" Z="-23.3998" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="0.32" />
+            <LengthZ M="0.32" />
+          </Box>
+          <Box Key="B68">
+            <LocationAsmb X="0.45" Y="-18.5344" Z="-20.0446" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="0.32" />
+            <LengthZ M="0.32" />
+          </Box>
+          <Box Key="B69">
+            <LocationAsmb X="8.6" Y="5.7466" Z="-32.955" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="0.32" />
+            <LengthZ M="0.32" />
+          </Box>
+          <Box Key="B70">
+            <LocationAsmb X="4.35" Y="-31" Z="37.49" />
+            <Collider2Asmb X="1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="9" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
         </Colliders>
       </Collider>
     </Colliders>
@@ -1663,6 +1699,41 @@
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Pad_114" />
           </ConvexHull>
+          <Box Key="B95">
+            <LocationAsmb X="3.9" Y="-28.06" Z="-45.42" />
+            <Collider2Asmb X="3.14159" Y="-0.00000" Z="0.00000" />
+            <LengthX M="8.1" />
+            <LengthY M="0.459" />
+            <LengthZ M="0.459" />
+          </Box>
+          <Box Key="B96">
+            <LocationAsmb X="3.9" Y="-28.06" Z="-21.42" />
+            <Collider2Asmb X="3.14159" Y="-0.00000" Z="0.00000" />
+            <LengthX M="8.1" />
+            <LengthY M="0.459" />
+            <LengthZ M="0.459" />
+          </Box>
+          <Box Key="B97">
+            <LocationAsmb X="0.45" Y="21.1584" Z="25.4698" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="0.32" />
+            <LengthZ M="0.32" />
+          </Box>
+          <Box Key="B98">
+            <LocationAsmb X="0.45" Y="19.3744" Z="22.1146" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="0.32" />
+            <LengthZ M="0.32" />
+          </Box>
+          <Box Key="B99">
+            <LocationAsmb X="8.6" Y="-4.9066" Z="35.025" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="0.32" />
+            <LengthZ M="0.32" />
+          </Box>
         </Colliders>
       </Collider>
     </Colliders>
@@ -2120,6 +2191,13 @@
             <LengthY M="6.15" />
             <Radius M="0.12" />
           </Cylinder>
+          <Box Key="B76">
+            <LocationAsmb X="4.35" Y="-3.5" Z="56.9" />
+            <Collider2Asmb X="1.95130" Y="-0.00000" Z="0.00000" />
+            <LengthX M="9" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
         </Colliders>
       </Collider>
     </Colliders>

@@ -1,5 +1,5 @@
 """Module grounds: the cart roads (grounds_roads.py: asphalt, flush kerbs, junction mouths, paint, drains, sign posts),
-the plaza (grounds_plaza.py), parking rows with their carts (props of `cart`), charging posts and signs, path lamps,
+the plaza (grounds_plaza.py), parking rows with their carts (props of `cart`), charging posts and signs, the site's night lighting (grounds_lights.py),
 tree groups and the forest edge, and the props of the grounds (grounds_props.py).
 
 Roads and plaza are 0.3 m slabs with their top at z = 0, 0.15 m over the terrain. Trees stay off the line of sight from
@@ -17,17 +17,6 @@ TOP, BOT = 0.0, -.3
 # -- roads: asphalt, flush kerbs, mouths, paint, drains, sign posts (grounds_roads.py) -----------------------------------------
 import grounds_roads  # noqa: E402
 NET = grounds_roads.build(M, kit)
-lamps = []
-for pts, closed in lay.paths():
-    run, side = 0.0, 1
-    for a, b in zip(pts, pts[1:]):
-        run += math.dist(a, b)
-        if run >= 24:
-            run = 0.0
-            d = lay.norm((b[0] - a[0], b[1] - a[1], 0))
-            lamps.append((b[0] - d[1] * (W / 2 + .9) * side, b[1] + d[0] * (W / 2 + .9) * side))
-            side = -side
-
 # -- plaza: ear-clipped into triangles, one prism and hull collider each -----------------------------------------------------
 plaza = [tuple(p) for p in L['plaza']]
 if lay.poly_area(plaza) < 0:
@@ -37,6 +26,10 @@ with M.piece('Plaza', 'Paver', zone='grounds', interior=False) as s:
         tri = [plaza[i], plaza[j], plaza[l]]
         s.prism_z(tri, BOT + .01, TOP + .01)
         M.collider_hull([(x, y, z) for x, y in tri for z in (BOT, TOP + .01)])
+
+# -- night lighting: street and plaza lamps, bollards, entrance downlights, rib uplights, VAB floods, rail lamps (grounds_lights.py)
+import grounds_lights  # noqa: E402
+grounds_lights.build(M, NET, plaza)
 
 # -- parking: an asphalt pad under each row, white lines, the parked carts and their interactables --------------------------
 bw, bl = L['parking']['bay']
@@ -96,14 +89,6 @@ def free(p, margin):
         return False
     return all(math.dist(p, b['centre']) > 4 + margin for b in lay.bays())
 
-
-lamps = [p for p in lamps if not lay.inside_poly(p, plaza) and math.hypot(*p) > L['pad']['radius'] + 2
-         and not grounds_roads.near_mouth(p, NET, W / 2 + grounds_roads.FLARE + 3) and all(math.dist(p, b['centre']) > 3 for b in lay.bays())
-         and all(math.dist(p, b.c) > b.floor_r + 6 for b in lay.BUBBLES.values())]
-for p in lamps:
-    M.place('PathLamp', (p[0], p[1], T0), 0)
-for p in lamps[::3]:
-    M.light('point', (p[0], p[1], 1.2), range=10, intensity=120, when='night')
 
 rng = kit.random.Random(7)
 FL = L['flatten']

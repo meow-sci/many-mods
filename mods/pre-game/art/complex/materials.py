@@ -17,7 +17,8 @@ name: kind, texture size, metres per tile (tiling only), flat colour (sRGB hex),
 * NetGlass: one triangular pane of the bubbles with its bars (NET_UV below), drawn by surfaces/netglass.py.
 * extras: 'alpha' (Blended bucket, an Alpha map), 'glass' (also a <ThinFilm> marker naming the alpha map: drawn as glass
   by our static shader, integration.md "Glass and glow"), 'emissive' (an Emissive map; its alpha says when it glows: 1
-  always, 0 only after dusk), 'terrain' (Terrain bucket: samples the ground colour), 'open' (meshes brought from another
+  always, 0 only after dusk; glass with an alpha map of 0 and an emissive map is a glow decal that adds only its
+  glow: LampPool), 'terrain' (Terrain bucket: samples the ground colour), 'open' (meshes brought from another
   of our mods as they are, with open, one-sided faces where nothing looks: check.py skips the closed-shell test),
   'cutout' (alpha as a cut-out: an _Alpha map named by a <ThinFilm> and no <Alpha>: opaque bucket, texels under 0.5
   discarded, back faces culled, so cards are doubled with flipped normals; art.md "What the game asks"). Every plant
@@ -104,6 +105,7 @@ TABLE = {
     'Screens':       ('atlas', 2048, None, '#20303c', .3, 0, ('emissive',)),
     'Signs':         ('atlas', 2048, None, '#2c5f8a', .5, 0, ('emissive',)),
     'Foliage':       ('atlas', 2048, None, '#476b2e', .9, 0, ('cutout',)),
+    'LampPool':      ('atlas', 128, None, '#000000', 1., 0, ('alpha', 'glass', 'emissive')),   # glow decal: lamp light pools (grounds_lights.py)
     # Module atlases, baked by bake.py from named surfaces (or brought by the module).
     'Builds':        ('atlas', 4096, None, '#c9c2b4', .5, .3, ('emissive',)),     # science: rovers, probe, lander, chamber, lab machines
     'Machines':      ('atlas', 4096, None, '#d6a23a', .5, .3, ('emissive',)),
@@ -239,8 +241,8 @@ _PLATES = [
     [_p('Centrifuge', 'CENTRIFUGE'), _p('Pool', 'POOL'), _p('SuitUp', 'SUIT UP'), _p('CrewQuarters', 'CREW QUARTERS')],
     [_p('Kitchen', 'KITCHEN'), _p('LaunchPad', 'LAUNCH PAD LC-1'), _p('GroundStation', 'GROUND STATION'), _p('Railway', 'RAILWAY')],
     [_p('ToVabL', '< VAB'), _p('ToVabR', 'VAB >'), _p('ToMissionControlL', '< MISSION CONTROL'), _p('ToMissionControlR', 'MISSION CONTROL >')],
-    [_p('ToScienceL', '< SCIENCE CENTER'), _p('ToScienceR', 'SCIENCE CENTER >'), _p('ToAstronautL', '< ASTRONAUT HALL'),
-     _p('ToAstronautR', 'ASTRONAUT HALL >')],
+    [_p('ToScienceL', '< SCIENCE CENTER'), _p('ToScienceR', 'SCIENCE CENTER >'), _p('ProvingGrounds', 'PROVING GROUNDS'),
+     _p('EngineTest', 'ENGINE TEST')],
 ]
 
 # Foliage (2048): 4 x 4 cells of 512 px, cut-out cards (alpha) except the last row (opaque).
@@ -316,6 +318,8 @@ def _cells():
         for k, c in out[atlas].items():
             out[atlas][k] = c._replace(glow='always')
     _grid(out['Foliage'], 2048, 0, 0, 512, 512, _FOLIAGE)
+    out['LampPool'] = {}
+    _grid(out['LampPool'], 128, 0, 0, 128, 128, [[_p('LightPool', 'warm light pool, night only, nothing by day', 'night')]])
     out['AdminArt'] = {}
     _grid(out['AdminArt'], 2048, 0, 0, 512, 512, _ADMIN_ART)
     out['CrewArt'] = {}
@@ -326,7 +330,7 @@ def _cells():
 CELLS = _cells()
 CELL_ATLAS = {name: atlas for atlas, cs in CELLS.items() for name in cs}
 assert len(CELL_ATLAS) == sum(len(c) for c in CELLS.values()), 'cell names must be unique over all atlases'
-DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'BlankPlate', 'Foliage': 'Moss', 'AdminArt': 'StoryPanel1', 'CrewArt': 'Portrait01'}
+DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'BlankPlate', 'Foliage': 'Moss', 'AdminArt': 'StoryPanel1', 'LampPool': 'LightPool', 'CrewArt': 'Portrait01'}
 
 
 # -- names --------------------------------------------------------------------------------------------------------------------------

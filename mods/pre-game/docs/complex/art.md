@@ -47,7 +47,7 @@ Pieces are cut so that a frustum test is worth something: at most 40 m across in
 | `admin` | atrium, reception, offices, stair, second floor with ribs, tiers, gallery | 90 000 |
 | `science` | clean room, crane, labs, test yard, the builds | 80 000 |
 | `crew` | training, pool, centrifuge (arm as own piece), upper floor | 70 000 |
-| `grounds` | paths, plaza, kerbs, parking, lamps, planters, trees, signs, fences | 60 000 |
+| `grounds` | paths, plaza, kerbs, parking, the site's night lighting (`grounds_lights.py`), planters, trees, signs, fences | 60 000 |
 | `dish` | the Parkes meshes of The Dish, thinned for the distance they are seen from | 60 000 |
 | `props` | every repeated small thing, each once | see below |
 | `cart` | the golf cart: body, wheels, motors | 12 000 |
@@ -90,6 +90,17 @@ because its 64 cells hold pictures that must read at arm's length. A cell has `m
 none (a picture that fills its cell). Pieces map faces onto a cell with `with mesh.cell('Name', mode='fit'|'box') as c:`
 or `mesh.cell_faces(faces, 'Name')`; faces left unmapped on a shared atlas fall on its default cell (`DEFAULT_CELL`).
 Emissive alpha 1 glows always, 0 only after dusk (`LampGlow`).
+
+**Night lighting** (`grounds_lights.py`, the pad's own at the end of `m_pad.py`): props StreetLamp (6 m, arm, shielded head,
+160), PlazaLamp (5 m, two heads, 260), FloodPole (9 m, two floods, 200), Uplight (40), all on `Props` with `LampGlow` lenses;
+roads every 22 to 28 m on alternating sides 0.8 m off the kerb, always at junctions and spur ends; plaza edge, entrance
+bollards and canopy downlights, uplights at the bubbles' rib feet (found from `domes.Frame` like `domes.feet`), VAB apron
+floods and lettering floods, rail lamps every 30 m outside the platform's clearance; pad: tower floods at three levels, mast
+floods, trench rim, ramp, bank stairs, tank farm. Light pools: `LampPool` discs (glass, alpha 0, night-only emissive written
+by `grounds_lights.pool_textures`) under street and plaza lamps, a glow decal (integration.md "Glass and glow"). Colour 3000 K
+on paths, 3500 K on buildings; positions keep out of roads, the plaza, bays, the rail's and the craft's clearance and the line
+of sight from Mission Control to the pad. `preview.py --night` gives only lights of range 120 m and more a shadow (EEVEE's
+shadow pool overflows with 300 lights and lights without pages go black).
 
 Hero things get a **baked atlas of their module** (2048, two at most): `bake.py` turns the named surface of each face
 (`with mesh.surface('YellowPaint'):`, the names in `surfaces/library.py`) into maps, with occlusion in crevices, worn

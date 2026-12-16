@@ -137,6 +137,9 @@ def stage(a, scene):
             ld = bpy.data.lights.new(f'l{i}', kind)
             ld.color = l['color']
             ld.energy = l['intensity']
+            # with 300 and more lights EEVEE's shadow pool overflows and lights without pages go black: only the big
+            # floods cast shadows
+            ld.use_shadow = l['range'] >= 120
             try:
                 ld.use_custom_distance, ld.cutoff_distance = True, l['range']
             except AttributeError:
