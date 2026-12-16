@@ -8,7 +8,7 @@ shapes as convex polytopes). Checks:
   budgets    triangles per module (kit.BUDGETS) and per prop (kit.PROPS)
   pieces     indoor pieces at most 40 m across (shell sectors and outdoor pieces exempt)
   colliders  every collider touches something drawn (no invisible walls)
-  walk       a kitten (capsule r 0.35, clearance 1.8 m, steps up to 0.3 m) walks every route without bumping into a collider
+  walk       a kitten (capsule r 0.35, clearance 1.8 m, steps up to 0.03 m: joints must be flush or ramps) walks every route without bumping into a collider
              or a mesh and without falling more than a step: plaza, reception, the stair, Mission Control, the VAB
              gallery, VAB floor and gallery, the platform, Science Center, Astronaut Hall, the paths and the ramp to the pad
   craft      nothing drawn or colliding inside the largest craft's room (the platform outline up to 4 m above the deck,
@@ -349,8 +349,9 @@ def routes():
         'plaza to reception': [(-280.0, -75.0, 0.0), A.polar(70, ent, 0.0), A.polar(44, ent, F0), reception],
         'reception, stair, Mission Control': [reception, A.site(16, -12, F0)] + stair
         + [A.site(-20, -23, Z), A.site(MZ['frontU'] - .9, -23, Z), mc],
-        'Mission Control to the VAB gallery': [mc, A.site(MZ['frontU'] - .9, 16, Z),
-                                               A.site(MZ['frontU'] - .9, rg, Z), A.polar(rg, math.radians(85), Z), gallery_end],
+        'Mission Control to the VAB gallery': [mc, A.site(MZ['frontU'] - .9, 16, Z), A.site(MZ['frontU'] - .9, rg, Z)]
+        + [A.polar(rg, math.radians(a), Z) for a in range(int(math.degrees(math.atan2(rg, MZ['frontU'] - .9))) + 4, 86, 4)]
+        + [A.polar(rg, math.radians(85), Z), gallery_end],                 # along the gallery's arc, clear of its inner rail
         'atrium to the VAB floor': [stair[0], A.site(25, -12, F0), A.site(28, 12, F0), A.site(24, 30, F0)] + vab_door
         + [V.site(-6, -24, F0)],
         'VAB floor, gallery, platform': [V.site(-6, -24, F0), V.site(0, -(G['outer'] + 2 * run + 3.0), F0)] + vab_stair + [V.site(-2, -14, D), V.site(-2, -5, D), V.site(0, 0, D)],
