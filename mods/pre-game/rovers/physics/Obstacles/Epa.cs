@@ -29,7 +29,7 @@ internal static class Epa
         int count = start.Count;
         for (int i = 0; i < count; i++)
         {
-            w[i] = start.W[i];
+            w[i] = start.W(i);
             a[i] = start.A[i];
             b[i] = start.B[i];
         }

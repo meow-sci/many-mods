@@ -124,18 +124,20 @@ internal struct Floatx4
     private float _element;
 }
 
-/// <summary>Up to four points of the Minkowski difference (wheel minus shape) with the points they came from.</summary>
+/// <summary>Up to four points of the Minkowski difference (wheel minus shape), kept as the points they came from.</summary>
 internal struct Simplex
 {
-    public Vector3x4 W, A, B;
+    public Vector3x4 A, B;
     public Floatx4 Weight;
     public int Count;
+
+    /// <summary>Point <paramref name="i"/> of the difference, the same subtraction the search made.</summary>
+    public readonly Vector3 W(int i) => A[i] - B[i];
 
     public void Add(Vector3 a, Vector3 b)
     {
         A[Count] = a;
         B[Count] = b;
-        W[Count] = a - b;
         Count++;
     }
 
@@ -259,7 +261,7 @@ internal static class Gjk
     private static bool Contains(in Simplex s, Vector3 w)
     {
         for (int i = 0; i < s.Count; i++)
-            if (Vector3.DistanceSquared(s.W[i], w) <= 1e-14f) return true;
+            if (Vector3.DistanceSquared(s.W(i), w) <= 1e-14f) return true;
         return false;
     }
 
@@ -270,14 +272,12 @@ internal static class Gjk
         {
             case 1:
                 s.Weight[0] = 1;
-                return s.W[0];
+                return s.W(0);
             case 2:
                 return Segment(ref s);
             case 3:
-            {
-                Simplex source = s;
-                return Triangle(source, 0, 1, 2, ref s);
-            }
+                // In place: every write takes a slot at or below the one it reads, after that one is read.
+                return Triangle(s, 0, 1, 2, ref s);
             default:
                 return Tetrahedron(ref s);
         }
@@ -285,18 +285,18 @@ internal static class Gjk
 
     private static Vector3 Segment(ref Simplex s)
     {
-        Vector3 w0 = s.W[0], e = s.W[1] - w0;
+        Vector3 w0 = s.W(0), e = s.W(1) - w0;
         float ee = Vector3.Dot(e, e);
         float t = ee > 0 ? -Vector3.Dot(w0, e) / ee : 0;
         if (t <= 0)
         {
             Keep(ref s, 0);
-            return s.W[0];
+            return s.W(0);
         }
         if (t >= 1)
         {
             Keep(ref s, 1);
-            return s.W[0];
+            return s.W(0);
         }
         s.Weight[0] = 1 - t;
         s.Weight[1] = t;
@@ -305,7 +305,6 @@ internal static class Gjk
 
     private static void Keep(ref Simplex s, int i)
     {
-        s.W[0] = s.W[i];
         s.A[0] = s.A[i];
         s.B[0] = s.B[i];
         s.Weight[0] = 1;
@@ -314,7 +313,6 @@ internal static class Gjk
 
     private static void Set(ref Simplex r, in Simplex s, int slot, int i, float weight)
     {
-        r.W[slot] = s.W[i];
         r.A[slot] = s.A[i];
         r.B[slot] = s.B[i];
         r.Weight[slot] = weight;
@@ -323,7 +321,7 @@ internal static class Gjk
     /// <summary>Ericson's closest point on triangle (i, j, k) to the origin, written to <paramref name="r"/>.</summary>
     private static Vector3 Triangle(in Simplex s, int i, int j, int k, ref Simplex r)
     {
-        Vector3 a = s.W[i], b = s.W[j], c = s.W[k];
+        Vector3 a = s.W(i), b = s.W(j), c = s.W(k);
         Vector3 ab = b - a, ac = c - a;
         float d1 = -Vector3.Dot(ab, a), d2 = -Vector3.Dot(ac, a);
         if (d1 <= 0 && d2 <= 0) return Vertex(ref r, s, i);
@@ -364,7 +362,7 @@ internal static class Gjk
 
     private static Vector3 EdgeOf(ref Simplex r, in Simplex s, int i, int j)
     {
-        Vector3 a = s.W[i], e = s.W[j] - a;
+        Vector3 a = s.W(i), e = s.W(j) - a;
         float ee = Vector3.Dot(e, e);
         float t = ee > 0 ? Math.Clamp(-Vector3.Dot(a, e) / ee, 0, 1) : 0;
         return Edge(ref r, s, i, j, t);
@@ -372,17 +370,20 @@ internal static class Gjk
 
     private static Vector3 Vertex(ref Simplex r, in Simplex s, int i)
     {
+        Vector3 point = s.W(i);
         Set(ref r, s, 0, i, 1);
         r.Count = 1;
-        return s.W[i];
+        return point;
     }
 
     private static Vector3 Edge(ref Simplex r, in Simplex s, int i, int j, float t)
     {
+        // Before the writes: r may be s itself.
+        Vector3 a = s.W(i), point = a + t * (s.W(j) - a);
         Set(ref r, s, 0, i, 1 - t);
         Set(ref r, s, 1, j, t);
         r.Count = 2;
-        return s.W[i] + t * (s.W[j] - s.W[i]);
+        return point;
     }
 
     /// <summary>
@@ -392,7 +393,7 @@ internal static class Gjk
     private static Vector3 Tetrahedron(ref Simplex s)
     {
         Simplex source = s;
-        Vector3 a = s.W[0], b = s.W[1], c = s.W[2], d = s.W[3];
+        Vector3 a = s.W(0), b = s.W(1), c = s.W(2), d = s.W(3);
         float volume = Vector3.Dot(Vector3.Cross(b - a, c - a), d - a);
         float scale = MathF.Max(MathF.Max((b - a).LengthSquared(), (c - a).LengthSquared()), (d - a).LengthSquared());
         bool flat = MathF.Abs(volume) <= 1e-6f * scale * MathF.Sqrt(scale);
@@ -406,7 +407,7 @@ internal static class Gjk
         for (int f = 0; f < 16; f += 4)
         {
             int i = faces[f], j = faces[f + 1], k = faces[f + 2], o = faces[f + 3];
-            if (!flat && !Outside(source.W[i], source.W[j], source.W[k], source.W[o])) continue;
+            if (!flat && !Outside(source.W(i), source.W(j), source.W(k), source.W(o))) continue;
             any = true;
             Vector3 p = Triangle(source, i, j, k, ref candidate);
             float l = p.LengthSquared();

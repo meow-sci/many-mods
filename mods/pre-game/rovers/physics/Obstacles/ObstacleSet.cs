@@ -13,6 +13,7 @@ public sealed class ObstacleSet
     private readonly ConvexShape[] _shapes = new ConvexShape[MaxObstacles];
     private readonly Vector3[] _impulses = new Vector3[MaxObstacles];
     private readonly Vector3[] _angularImpulses = new Vector3[MaxObstacles];
+    private readonly float[] _vertexReach = new float[MaxObstacles];
     private Vector3[] _vertices = new Vector3[MaxObstacles * 32];
     // The same vertices as separate x, y and z rows, which a hull's support scans several at a time.
     private float[] _x = new float[MaxObstacles * 32], _y = new float[MaxObstacles * 32], _z = new float[MaxObstacles * 32];
@@ -32,6 +33,9 @@ public sealed class ObstacleSet
     internal float[] VertexX => _x;
     internal float[] VertexY => _y;
     internal float[] VertexZ => _z;
+
+    /// <summary>How far a hull's or triangle's farthest vertex lies from its origin, found once when it is added.</summary>
+    internal float VertexReach(int i) => _vertexReach[i];
 
     /// <summary>A hull's or triangle's vertices in its own axes (for a broad phase or a drawing); empty for other kinds.</summary>
     public ReadOnlySpan<Vector3> VerticesOf(in ConvexShape shape) =>
@@ -54,6 +58,10 @@ public sealed class ObstacleSet
         _shapes[Count].Orientation = Quaternion.Normalize(shape.Orientation);
         _impulses[Count] = default;
         _angularImpulses[Count] = default;
+        float most = 0;
+        if (shape.Kind is ShapeKind.Hull or ShapeKind.Triangle)
+            foreach (var v in _vertices.AsSpan(shape.FirstVertex, shape.VertexCount)) most = MathF.Max(most, v.LengthSquared());
+        _vertexReach[Count] = MathF.Sqrt(most);
         Count++;
         return true;
     }

@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: rovers/physics.md Obstacles: one rule for cores within 1 mm and overlapping (least clearance over directions), thin plates pushed back the side the wheel came from, contacts kept shape by shape (8 per wheel), the obstacle benchmark fails only at four times its target; Checks: pressing through the first overlap, plates, too few places.
 * 2026-12-16: rovers/physics.md: drivetrain as built (steering geometry, traction limit, downhill hold, steering limit, in the air), how the rig is built from parts, the anti-roll spring dropped, drive and course checks; parts.md: Motor S and Motor L retuned, how the ready-made rovers do on the courses; testing.md: the lab's drive, bench and sweep commands and the course files.
 * 2026-12-16: rovers/art.md: "Metal in the game's light" (how the game's shader lights metal, the stock textures, the rule `surfaces.for_game` applies, targets per material, the `game` preview light), texture sizes and the 110 MB budget with the cost per set; game-tests.md: the `parts-ground` shot list on the Moon.
 

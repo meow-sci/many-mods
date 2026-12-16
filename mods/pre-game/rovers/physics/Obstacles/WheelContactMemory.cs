@@ -4,8 +4,9 @@ namespace MeowSci.PreGame.Rovers.Physics;
 
 /// <summary>
 /// What one wheel's contact search remembers between calls: per obstacle (by <see cref="ConvexShape.Id"/>) the
-/// direction that separated the wheel from it last time, in the shape's own axes. It only decides where the search
-/// starts and which shapes are dropped early as clearly apart, so a stale or wrong entry costs time, never accuracy.
+/// direction that separated the wheel from it last time, in the shape's own axes (kept through an overlap). It decides
+/// where the search starts and which shapes are dropped early as clearly apart, which costs time, never accuracy; and
+/// a wheel pushed into a plate thinner than itself leaves on the side it came from.
 /// One per wheel, made once; nothing allocates afterwards.
 /// </summary>
 public sealed class WheelContactMemory
