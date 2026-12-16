@@ -121,19 +121,17 @@ game doubles its step every frame until it is back at the chosen speed: about 10
 | State | Meaning | Clock |
 |---|---|---|
 | Off | brakes hold, motors dead, keys go to the vehicle as usual | never held |
-| On, standing | brakes hold themselves; the game puts it on rails 3 to 4.3 s after it stands (the game's own rule, below) | never held |
+| On, standing | brakes hold themselves; it goes on rails about a second after it stands (below) | never held |
 | On and in use near ground: drive keys held, a set speed kept (controlled or not), or still rolling at 0.5 m/s or more | simulated in full | at most 10x with keys held; at most 50x on cruise; less if the computer needs it. With several rovers the lowest counts; the hold's reason names the rover |
 | On, but not near ground (flown, carried, in orbit) | not simulated | never held |
 
 * At rest (all speeds below 0.02 m/s and 0.02 rad/s for 1 s, at least 3 wheels or 2 on a two-wheeler touching) the postfix sets
   `MotionlessTime` to 1 s and marks the situation on rails, as `ConstraintSim.ReadBackFromSim` does for a body Bepu put to sleep,
   and the game puts it on rails as `Landed`. It keeps its pose to the last bit. Nothing moves, so no physics is skipped.
-* Why 3 to 4.3 s and not 1 s (the game's rule, not worked around): after `Simulate`, `PhysicsBubble` (`PhysicsBubble.cs:2502`)
-  calls `ConstraintSim.ReadBackFromSim`, which for a body Bepu still keeps awake calls `VehicleProperties.WakeFromSim`
-  (`ConstraintSim.cs:436`, `VehicleProperties.cs:86-91`); that runs `SetOnRails(false)` and zeroes `MotionlessTime`
-  (`VehicleProperties.cs:81`). Bepu puts a body to sleep only after 255 steps under its 0.005 threshold
-  (`ConstraintSim.cs:248`, `new BodyActivityDescription(0.005f, byte.MaxValue)`); only then does the else branch put it on rails
-  (`ConstraintSim.cs:441-442`). Measured 2026-12-16: under 0.06 m/s at 1.0 s, still 1 s at 2.3 s, on rails at 4.0 to 4.25 s.
+* The body is put to sleep with it (`Awake = false`, velocity 0): after `Simulate`, `ConstraintSim.ReadBackFromSim` runs
+  `WakeFromSim` for a body still awake, which takes it off rails and zeroes `MotionlessTime`. Bepu's own sleep needs a squared speed
+  under 0.005 for 255 steps, and a rover's body carries one step of gravity: 0.0007 on the Moon (slept after 4 s), 0.027 on Earth
+  (never slept: rovers never parked there and fast time stayed near 30x to 60x; found with eleven golf carts, 2026-12-16).
 * Switched off while rolling, it brakes. Touching ground at under 0.5 m/s for 10 s of game time it is parked even if it still creeps.
 * Only `On` rovers hold the clock. A rover nobody drives that rolls by itself (pushed, on a steep slope) while `Off` is treated by
   the game like any other craft that moves on the ground.

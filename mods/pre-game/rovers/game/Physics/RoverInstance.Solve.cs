@@ -605,6 +605,13 @@ internal sealed partial class RoverInstance
             // Something in the game's step zeroes the motionless time before its rails check sees it (found 2026-12-16), so
             // also do what the game does for a body Bepu put to sleep on the ground (ConstraintSim.ReadBackFromSim).
             props.Situation = props.Situation.WithOnRails(isOnRails: true);
+            // The game's read-back puts only a sleeping body on rails and wakes the rest. Bepu's own sleep needs a squared speed
+            // under 0.005, but the body carries one step of gravity (the wheels take it in the next step): 0.0007 on the Moon,
+            // 0.027 on Earth, where a parked rover therefore never slept and held fast time at about 30x. So it sleeps here.
+            BodyReference body = sim.Simulation.Bodies[handle];
+            body.Velocity.Linear = default;
+            body.Velocity.Angular = default;
+            if (body.Awake) body.Awake = false;
             ParkedSteps++;
         }
         if (Volatile.Read(ref _latest) is { } latest) latest.Park = Parking.State;
