@@ -41,7 +41,7 @@ gaps that needs. The first system is **rovers**.
 
 ## Working here
 
-- What a system must do is its feature set page (rovers: [docs/rovers/features.md](docs/rovers/features.md)). Every wish of the owner, also
+- What a system must do is its feature set page (rovers: [docs/features/rovers.md](docs/features/rovers.md)). Every wish of the owner, also
   one made in passing, gets its row there; no change may quietly drop one.
 - Commit scope: `pre-game`.
 - `rovers/physics/` is the game-free core, `rovers/game/` the KSA adapter, `src/` the entry point.
@@ -56,7 +56,7 @@ gaps that needs. The first system is **rovers**.
 
 | Change | Update in the same commit |
 |---|---|
-| A wish of the owner, or a feature that starts or stops working | its row in the system's feature set, [docs/rovers/features.md](docs/rovers/features.md) |
+| A wish of the owner, or a feature that starts or stops working | its row in the system's feature set, [docs/features/rovers.md](docs/features/rovers.md) |
 | A patch, typed game call, content id or lifecycle hook | its row in [docs/upgrade-ksa/mods/pre-game.md](../../docs/upgrade-ksa/mods/pre-game.md) |
 | A contract | [docs/contracts.md](docs/contracts.md) and every system page that provides or uses it |
 | Wheel, soil or solver behaviour | [docs/rovers/physics.md](docs/rovers/physics.md) and its tests |
