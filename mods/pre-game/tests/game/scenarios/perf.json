@@ -517,6 +517,9 @@
    "log": "hook ${b1.hook}"
   },
   {
+   "log": "ours allocated: worker hooks ${b0.hook.allocatedBytes} -> ${b1.hook.allocatedBytes}, main-thread frame ${b0.hook.frameAllocatedBytes} -> ${b1.hook.frameAllocatedBytes}"
+  },
+  {
    "log": "rover 0 (${b1.rovers.0.vehicle}): step ${b1.rovers.0.stepMicrosMean} us mean, ${b1.rovers.0.stepMicrosMax} max, solve ${b1.rovers.0.solveMicrosMean} us, ground ${b1.rovers.0.groundMicrosMean}, obstacles ${b1.rovers.0.obstacleMicrosMean}, steps ${b1.rovers.0.steps}, faults ${b1.rovers.0.faults}"
   },
   {

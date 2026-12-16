@@ -115,8 +115,12 @@ internal static class RoverPatches
         Poser.Frame(_registry, _registry.Catalogue);
     }
 
+    /// <summary>Managed bytes allocated by the main-thread frame work (registry, control, debug views), for P4.</summary>
+    public static long FrameAllocatedBytes;
+
     private static void AfterVehicleSolvers()
     {
+        long bytes = GC.GetAllocatedBytesForCurrentThread();
         try
         {
             _registry?.Refresh();
@@ -136,5 +140,6 @@ internal static class RoverPatches
             if (RefreshFaults++ == 0) _log?.Invoke($"rovers: refresh failed: {ex}");
             LastRefreshFault = ex.Message;
         }
+        FrameAllocatedBytes += GC.GetAllocatedBytesForCurrentThread() - bytes;
     }
 }

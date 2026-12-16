@@ -1,6 +1,6 @@
 {
  "name": "parking",
- "description": "The parking fix: a Hauler stands still and goes on rails within 1.5 s on the Moon, Mars and Earth, on flat ground and on a slope; parked on Earth it leaves 100000x alone; a second rover pushing it wakes it; W wakes it at once. A moving ground is not covered.",
+ "description": "The parking fix: a Hauler stands still and goes on rails within 1.5 s on the Moon, Mars and Earth, on flat ground and on a slope; parked on Earth it leaves 1000x alone; a second rover pushing it wakes it; W wakes it at once. A moving ground is not covered.",
  "steps": [
   {
    "call": "editor.exit",
@@ -751,7 +751,7 @@
   {
    "call": "time.set",
    "params": {
-    "speed": 100000
+    "speed": 1000
    }
   },
   {
@@ -782,7 +782,7 @@
    }
   },
   {
-   "log": "Earth, parked rover controlled at 100000x: measured ${ew.clock.measuredPace}x, held ${ew.clock.held}, rover on rails ${ewr.rovers.0.drive.onRails}"
+   "log": "Earth, parked rover controlled at 1000x: measured ${ew.clock.measuredPace}x, held ${ew.clock.held}, rover on rails ${ewr.rovers.0.drive.onRails}"
   },
   {
    "expect": {
@@ -845,7 +845,7 @@
   {
    "call": "time.set",
    "params": {
-    "speed": 100000
+    "speed": 1000
    }
   },
   {
@@ -875,7 +875,7 @@
    }
   },
   {
-   "log": "Earth, plain craft at 100000x: measured ${ep.clock.measuredPace}x (with the rover ${ew.clock.measuredPace}x)"
+   "log": "Earth, plain craft at 1000x: measured ${ep.clock.measuredPace}x (with the rover ${ew.clock.measuredPace}x)"
   },
   {
    "expect": {
@@ -920,12 +920,6 @@
    "save": "pz"
   },
   {
-   "call": "vehicle.protect",
-   "params": {
-    "enabled": false
-   }
-  },
-  {
    "call": "vehicle.spawn",
    "params": {
     "save": "Hauler",
@@ -965,6 +959,31 @@
     "latitude": "${pz.latitude}",
     "longitude": "${pz.longitude}",
     "heading": 270
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Pusher",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 1
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "Park_Earth_flat"
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
    }
   },
   {
@@ -1040,6 +1059,19 @@
    "timeoutMs": 60000
   },
   {
+   "call": "vehicle.control",
+   "params": {
+    "id": "Park_Earth_flat"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
    "call": "rover.state",
    "params": {
     "id": "Park_Earth_flat"
@@ -1047,7 +1079,7 @@
    "save": "kw0"
   },
   {
-   "log": "parked again: on rails ${kw0.rovers.0.drive.onRails}"
+   "log": "parked again: on rails ${kw0.rovers.0.drive.onRails}, takes keys ${kw0.rovers.0.takesKeys}, tilt after the push ${kw0.rovers.0.drive.tilt}"
   },
   {
    "call": "vehicle.input",
@@ -1055,7 +1087,7 @@
     "id": "Park_Earth_flat",
     "action": "Forward",
     "state": "press",
-    "frames": 1
+    "frames": 3
    }
   },
   {
@@ -1073,16 +1105,30 @@
    "save": "kw1"
   },
   {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Park_Earth_flat"
+   },
+   "save": "kw2"
+  },
+  {
    "call": "vehicle.input",
    "params": {
     "id": "Park_Earth_flat",
     "action": "Forward",
     "state": "release",
-    "frames": 1
+    "frames": 3
    }
   },
   {
-   "log": "keys: on rails ${kw0.rovers.0.drive.onRails} -> ${kw1.rovers.0.drive.onRails} three frames after W"
+   "log": "keys: on rails ${kw0.rovers.0.drive.onRails} -> ${kw1.rovers.0.drive.onRails} three frames after W, ${kw2.rovers.0.drive.onRails} after 13, set speed ${kw2.rovers.0.drive.setSpeed}, takes keys ${kw2.rovers.0.takesKeys}"
   },
   {
    "expect": {

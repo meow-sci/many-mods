@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Diagnostics;
 using KSA;
 
@@ -16,6 +17,8 @@ internal static class SimulateHook
     public static long Calls, CallsWithRovers, RoverSteps, NearGroundSteps, ContactStepsAsked;
     public static double LastMicros, MaxMicros, TotalMicros;
     public static int Faults;
+    // Managed bytes allocated inside our step hooks (worker threads), for the "nothing allocated per step" check (P4).
+    public static long AllocatedBytes;
 
     /// <summary>Hook time per call over all calls since the last reset (including calls with no rover in them).</summary>
     public static double MeanMicros => Calls == 0 ? 0 : TotalMicros / Calls;
@@ -25,11 +28,13 @@ internal static class SimulateHook
         Calls = CallsWithRovers = RoverSteps = NearGroundSteps = ContactStepsAsked = 0;
         LastMicros = MaxMicros = TotalMicros = 0;
         Faults = 0;
+        AllocatedBytes = 0;
     }
 
     public static void Prefix(ConstraintSim __instance, ref SimStep simStep)
     {
         long start = Stopwatch.GetTimestamp();
+        long bytes = GC.GetAllocatedBytesForCurrentThread();
         try
         {
             RoverInstance[] rovers = RoverRegistry.Published;
@@ -50,6 +55,7 @@ internal static class SimulateHook
         {
             Faults++;
         }
+        Interlocked.Add(ref AllocatedBytes, GC.GetAllocatedBytesForCurrentThread() - bytes);
         double micros = (Stopwatch.GetTimestamp() - start) * 1e6 / Stopwatch.Frequency;
         LastMicros = micros;
         TotalMicros += micros;
@@ -62,6 +68,7 @@ internal static class SimulateHook
     /// </summary>
     public static void Postfix(ConstraintSim __instance)
     {
+        long bytes = GC.GetAllocatedBytesForCurrentThread();
         try
         {
             RoverInstance[] rovers = RoverRegistry.Published;
@@ -78,6 +85,7 @@ internal static class SimulateHook
         {
             Faults++;
         }
+        Interlocked.Add(ref AllocatedBytes, GC.GetAllocatedBytesForCurrentThread() - bytes);
     }
 
     // The step the contact pass is for: DetectCollisions(dt) sets it just before it asks UpdateIsAnyConstrained, so it is the

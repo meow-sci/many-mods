@@ -74,6 +74,8 @@ internal static partial class AgentCommands
                 ["lastMicros"] = Round(SimulateHook.LastMicros, 2),
                 ["meanMicros"] = Round(SimulateHook.MeanMicros, 2),
                 ["maxMicros"] = Round(SimulateHook.MaxMicros, 2),
+                ["allocatedBytes"] = SimulateHook.AllocatedBytes,
+                ["frameAllocatedBytes"] = RoverPatches.FrameAllocatedBytes,
                 ["contactStepsAsked"] = SimulateHook.ContactStepsAsked,
             },
             ["count"] = rovers.Count,
