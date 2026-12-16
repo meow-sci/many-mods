@@ -88,6 +88,14 @@ internal sealed class DriveKeys
         _pause = 0;
     }
 
+    /// <summary>Settings from a save: set speed and ride height (integration.md, "Saving").</summary>
+    public void Restore(float setSpeed, float rideHeight)
+    {
+        SetSpeed = float.IsFinite(setSpeed) ? setSpeed : 0;
+        _ride = float.IsFinite(rideHeight) ? Math.Clamp(rideHeight, -1, 1) : 0;
+        _pause = 0;
+    }
+
     /// <summary>The HUD's bar: the speed clicked, at once and without the wait at zero.</summary>
     public void SetFromMouse(float speed, float motorTop)
     {

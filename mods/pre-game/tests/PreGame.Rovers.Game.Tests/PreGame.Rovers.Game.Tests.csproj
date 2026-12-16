@@ -23,6 +23,7 @@
     <Compile Include="../../rovers/game/Ui/HudText.cs" Link="Adapter/HudText.cs" />
     <Compile Include="../../rovers/game/Ui/HudPlace.cs" Link="Adapter/HudPlace.cs" />
     <Compile Include="../../rovers/game/Looks/PosePlan.cs" Link="Adapter/PosePlan.cs" />
+    <Compile Include="../../rovers/game/Saving/RoverSaveFile.cs" Link="Adapter/RoverSaveFile.cs" />
     <Compile Include="../../rovers/lab/ReadyMade.cs" Link="Lab/ReadyMade.cs" />
     <ProjectReference Include="../../rovers/physics/PreGame.Rovers.Physics.csproj" />
   </ItemGroup>

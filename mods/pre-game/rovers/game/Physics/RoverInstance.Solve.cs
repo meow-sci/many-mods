@@ -252,6 +252,9 @@ internal sealed partial class RoverInstance
         if (rigged != null && body != null) rigged.Solver.SetSoil(Soils.ForBody(body.Id, body.GetAtmosphereReference() != null));
     }
 
+    /// <summary>Distance driven, m, as the main thread sees the speed (window, saves, the rover service).</summary>
+    public double Distance;
+
     /// <summary>Times a new rig took over its predecessor's wheel spin, travel and steering (physics.md, "Hand-over").</summary>
     public int HandOvers;
 

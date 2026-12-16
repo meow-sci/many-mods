@@ -31,6 +31,9 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
     // Kept for the service to come; nothing is offered or held yet.
     internal IContractRegistry Contracts => contracts;
 
+    /// <summary>The rover service offered to the contract registry while running.</summary>
+    internal static RoverService? Service { get; private set; }
+
     internal IClockPace Clock => clock;
 
     /// <summary>The running system's registry, for the harness commands; null while stopped.</summary>
@@ -64,6 +67,7 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
         try
         {
             RoverPatches.Apply(_harmony, registry, clock, log);
+            RoverSaves.Apply(_harmony, log);
         }
         catch (Exception ex)
         {
@@ -73,6 +77,8 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
         }
         SimulateHook.Reset();
         Registry = registry;
+        Service = new RoverService(registry);
+        contracts.Offer<IRoverService>(Service);
         foreach (string problem in problems) log("rovers: " + problem);
         if (GameAccess.Problem != null) log("rovers: " + GameAccess.Problem);
         State = SystemState.Running;
@@ -83,8 +89,11 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
         if (_harmony != null)
         {
             RoverPatches.Remove(_harmony);
+            RoverSaves.Remove(_harmony);
             _harmony = null;
         }
+        if (Service != null) contracts.Withdraw<IRoverService>(Service);
+        Service = null;
         Registry?.Clear();
         Registry = null;
         // A failed start will stay Unavailable so the player sees why; only a running system goes back to Stopped.

@@ -80,6 +80,8 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
     public static Controlled? Taking(Vehicle vehicle) => Current is { } c && c.Rover.Vehicle == vehicle ? c : null;
 
     /// <summary>One frame: keys and HUD to commands, parking flags, power, and the clock's hold.</summary>
+    private double? _lastNow;
+
     public void Frame(RoverRegistry registry)
     {
         Vehicle? controlled = Program.ControlledVehicle;
@@ -100,8 +102,13 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         double pace = double.PositiveInfinity;
         RoverInstance? slowest = null;
 
+        RoverSystem.Service?.Frame();
+        double gameDt = _lastNow is double last && now > last ? Math.Min(now - last, 3600) : 0;
+        _lastNow = now;
         foreach (RoverInstance rover in registry.Rovers)
         {
+            RoverSaves.ApplyPending(rover);
+            if (rover.Latest is { } seen && float.IsFinite(seen.ForwardSpeed)) rover.Distance += Math.Abs(seen.ForwardSpeed) * gameDt;
             bool mine = ReferenceEquals(rover.Vehicle, controlled);
             bool canDrive = rover.Layout.Core >= 0 && rover.CanSolve && !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable;
             DrivePower power = PowerOf(rover);
