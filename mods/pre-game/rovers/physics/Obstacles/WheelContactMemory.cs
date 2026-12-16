@@ -14,7 +14,13 @@ public sealed class WheelContactMemory
     public const int Slots = 8;
 
     private readonly int[] _ids = new int[Slots];
-    private readonly Vector3[] _axes = new Vector3[Slots];
+    private readonly Vector3[] _axes = new Vector3[Slots], _hubs = new Vector3[Slots];
+
+    /// <summary>
+    /// The remembered side of a plate counts only if the hub moved less than this (m, in the shape's axes) since: a
+    /// step of a wheel pressed through it, not a jump to another pose, after which the least way out decides.
+    /// </summary>
+    public const float Step = 0.01f;
     private readonly uint[] _used = new uint[Slots];
     private uint _clock;
 
@@ -30,11 +36,12 @@ public sealed class WheelContactMemory
     {
         Array.Copy(other._ids, _ids, Slots);
         Array.Copy(other._axes, _axes, Slots);
+        Array.Copy(other._hubs, _hubs, Slots);
         Array.Copy(other._used, _used, Slots);
         _clock = other._clock;
     }
 
-    internal bool TryGet(int id, out Vector3 axis)
+    internal bool TryGet(int id, out Vector3 axis, out Vector3 hub)
     {
         for (int i = 0; i < Slots; i++)
         {
@@ -42,15 +49,16 @@ public sealed class WheelContactMemory
             {
                 _used[i] = ++_clock;
                 axis = _axes[i];
+                hub = _hubs[i];
                 return true;
             }
         }
-        axis = default;
+        axis = hub = default;
         return false;
     }
 
-    /// <summary>Keeps the axis for the shape; a new shape takes the slot used longest ago.</summary>
-    internal void Store(int id, Vector3 axis)
+    /// <summary>Keeps the axis and the hub (shape axes) for the shape; a new shape takes the slot used longest ago.</summary>
+    internal void Store(int id, Vector3 axis, Vector3 hub)
     {
         if (!float.IsFinite(axis.X + axis.Y + axis.Z) || axis == Vector3.Zero) return;
         int slot = 0;
@@ -65,6 +73,7 @@ public sealed class WheelContactMemory
         }
         _ids[slot] = id;
         _axes[slot] = axis;
+        _hubs[slot] = hub;
         _used[slot] = ++_clock;
     }
 }

@@ -321,14 +321,21 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
     as before, read the direction of the wrong feature near an edge: up to 2.5 mm too deep on rocks and 26 mm in the
     warm start check, and a warm and a cold search, with different polytopes, disagreed.) Depth is the clearance
     measured exactly along it (on a box cut
-    down to the cube, checked against the whole box so the wheel never leaves through a cut face). Deeper in a thick
-    hull or box, the remembered way out is kept while it stays within 45 degrees of the memory and is no more than 5 % and
-    2 mm deeper than the least, so a real switch between faces cannot chatter. The force acts at the shape's point
+    down to the cube, checked against the whole box so the wheel never leaves through a cut face). Deeper than 5 mm the
+    direction is settled on the sphere (a pattern search, then along the ridges square to the axle, a round shape's
+    axis and the edge between a polytope's two highest corners), since there the force's place hangs from it by the
+    wheel's whole reach. The least way out wins whatever the memory says: the former rule that kept a remembered way
+    out in a hull or box up to 5 % and 2 mm deeper made warm searches up to 34 mm deeper than the least. The force acts at the shape's point
     nearest the wheel's lowest one. Depth there is how far the wheel must move to be clear. Limit the push-out speed to
     2 m/s.
   * A plate thinner than the wheel (a triangle, or a box whose least half extent is below the inner radius) can be
     pressed past its middle; there the remembered direction says which side the wheel came from, and the push-out only
-    looks that way. Without a memory, or for thicker shapes, the least clearance decides alone.
+    looks that way. The memory decides only when all three hold: the hub is past the plate's middle plane from the
+    remembered side, the least way out goes through the plate (within 45 degrees of its far face's normal, not over an
+    edge), and the hub moved under 1 cm (`WheelContactMemory.Step`, in the shape's axes) since the memory was written,
+    a step of a wheel pressed through rather than a jump to another pose. A wheel crossing the middle faster than
+    1 cm per substep (over 7 m/s at 12 substeps) is pushed out the nearer way. Otherwise, and for thicker shapes, the
+    least clearance decides alone.
   * A sphere's core is its centre, a point: it is measured against the inner cylinder in closed form (nearest of side,
     caps and rim; inside, the nearer way out through side or caps), with no search and no memory.
   * `Triangle` is the game's terrain mesh: thin and two-sided.

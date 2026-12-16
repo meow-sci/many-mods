@@ -64,12 +64,16 @@ public static class WheelContact
             Vector3 start = -pair.Centre;
             // The last step's direction both starts the search (its first support pair proves most far shapes apart)
             // and, through an overlap, tells which side the wheel came from.
-            Vector3 came = memory != null && memory.TryGet(shape.Id, out Vector3 remembered) ? remembered : default;
+            // The side is known only if the hub moved a step since, not a jump (WheelContactMemory.Step).
+            Vector3 here = Vector3.Transform(hub - shape.Position, Quaternion.Conjugate(shape.Orientation));
+            Vector3 came = default, was = default;
+            if (memory != null && memory.TryGet(shape.Id, out Vector3 remembered, out Vector3 at)) (came, was) = (remembered, at);
+            bool sided = came != default && Vector3.DistanceSquared(here, was) < WheelContactMemory.Step * WheelContactMemory.Step;
             if (came.LengthSquared() > 1e-20f) start = came;
             if (!(start.LengthSquared() > 1e-20f)) start = Vector3.UnitY;
             float touch = tread.Rounding + pair.Rounding;
-            int n = Contact(tread, pair, start, came, touch, found.Slice(count), out cover[shapeCount], out Vector3 axis);
-            memory?.Store(shape.Id, axis);
+            int n = Contact(tread, pair, start, came, sided, touch, found.Slice(count), out cover[shapeCount], out Vector3 axis);
+            memory?.Store(shape.Id, axis, here);
             if (n == 0) continue;
             for (int k = 0; k < n; k++)
             {
@@ -225,11 +229,9 @@ public static class WheelContact
     /// <summary>Times the way out is lifted clear and its direction read from the cores' closest points.</summary>
     private const int Lifts = 1;
 
-    /// <summary>
-    /// Deep in a shape, the way out within this cosine (45 degrees) of the last one is kept while it is at most this
-    /// share and this depth (m) deeper than the least.
-    /// </summary>
-    private const float KeepCone = 0.7071f, KeepShare = 0.05f, KeepDepth = 0.002f;
+    /// <summary>Deeper than this (m) a smooth least is settled by <see cref="Settle"/>.</summary>
+    private const double DeepSettle = 0.005;
+
 
     /// <summary>
     /// Pieces of one floor (docs/rovers/physics.md, "Obstacles"): shape j lies in the plane of shape k's contact when
@@ -380,7 +382,7 @@ public static class WheelContact
     /// Contacts with one shape, in the pair's frame; returns 0, 1 or 2. <paramref name="cover"/> is the part of the
     /// width they carry (1 for a single contact), <paramref name="axis"/> the direction to start from next time.
     /// </summary>
-    private static int Contact(in Tread tread, in ShapePair pair, Vector3 start, Vector3 came, float touch, Span<WheelHit> hits,
+    private static int Contact(in Tread tread, in ShapePair pair, Vector3 start, Vector3 came, bool sided, float touch, Span<WheelHit> hits,
         out float cover, out Vector3 axis)
     {
         cover = 1;
@@ -407,7 +409,7 @@ public static class WheelContact
         if (!close) Polish(pair, simplex, ref g);
         if (close)
         {
-            if (!WayOut(tread, pair, g, came, out Vector3 dn, out Vector3 dq, out float dd))
+            if (!WayOut(tread, pair, g, came, sided, out Vector3 dn, out Vector3 dq, out float dd))
                 return 0;
             axis = dn;
             if (dd <= 0) return 0;
@@ -1258,7 +1260,7 @@ public static class WheelContact
         GjkResult g = Gjk.Distance(pair, -pair.Centre, out Simplex simplex);
         iterations = g.Iterations;
         bool close = g.Overlap || g.Lower < CoreTouch;
-        if (close && WayOut(tread, pair, g, default, out normal, out point, out depth))
+        if (close && WayOut(tread, pair, g, default, false, out normal, out point, out depth))
             return;
         Polish(pair, simplex, ref g);
         float core = g.Distance;
@@ -1276,7 +1278,7 @@ public static class WheelContact
     /// last one is kept until another is clearly shallower, so a face switch cannot chatter. False when the polytope
     /// could not be built; the caller then has no contact from this shape.
     /// </summary>
-    private static bool WayOut(in Tread tread, in ShapePair pair, in GjkResult first, Vector3 came, out Vector3 normal,
+    private static bool WayOut(in Tread tread, in ShapePair pair, in GjkResult first, Vector3 came, bool sided, out Vector3 normal,
         out Vector3 point, out float depth)
     {
         normal = point = default;
@@ -1287,31 +1289,23 @@ public static class WheelContact
         GjkResult g = Gjk.Distance(grown, hint.LengthSquared() > 1e-20f ? hint : -pair.Centre, out Simplex simplex);
         if (!g.Overlap) return false;
         Vector3 from = came.LengthSquared() > 1e-20f ? Vector3.Normalize(came) : default;
-        bool thin = Thin(pair) && from != default;
-        if (!Epa.WayOut(grown, simplex, hint, from, thin ? 0 : KeepCone, !thin, CoreGrow,
-                out Vector3 n, out float reach, out Vector3 local, out float localReach, out bool hasLocal))
+        Vector3 side = default;
+        bool thin = sided && Thin(pair) && from != default && PastMiddle(pair, from, out side);
+        if (!Epa.WayOut(grown, simplex, hint, thin ? from : default, 0, true, CoreGrow,
+                out Vector3 n, out _, out Vector3 local, out _, out bool hasLocal))
             return false;
+        // The memory picks the side only where the least way out goes through the plate to its far face; one over an
+        // edge leaves the plate as it is, and so does any way out of the side the wheel came from.
+        thin = thin && Vector3.Dot(n, side) < -ThroughCos;
         if (thin)
         {
             if (!hasLocal) return false;
             n = local;
         }
-        // Which directions may be taken: a thin plate is left only on the side the wheel came from, a kept way out
-        // stays within the cone of the last one.
-        Vector3 cone = default;
-        float coneCos = -2;
-        if (thin)
-        {
-            cone = from;
-            coneCos = 0;
-        }
-        else if (hasLocal && (pair.Kind == ShapeKind.Hull || pair.Kind == ShapeKind.Box) && reach > CoreGrow && Vector3.Dot(local, from) > KeepCone + 0.02f
-            && localReach <= reach * (1 + KeepShare) + KeepDepth)
-        {
-            n = local;
-            cone = from;
-            coneCos = KeepCone;
-        }
+        // Which directions may be taken: a plate pressed past its middle is left only on the side the wheel came
+        // from; everywhere else the least way out wins, whatever the memory says.
+        Vector3 cone = thin ? from : default;
+        float coneCos = thin ? 0 : -2;
         n = Sharpen(pair, n, cone, coneCos);
         float best = (float)ClearExact(pair, n);
         if (pair.Kind == ShapeKind.Box && WholeClear(pair, n) > best + 1e-4f)
@@ -1442,8 +1436,115 @@ public static class WheelContact
             Try(pair, apart.Normal, cone, coneCos, ref best, ref n, ref rough);
             if (n == before) break;
         }
+        if (best > DeepSettle) Settle(pair, cone, coneCos, ref best, ref n, ref rough);
         return n;
     }
+
+    /// <summary>
+    /// Deep in, the force's place hangs from the direction by the wheel's whole reach, and near the axle (the flat
+    /// side against the shape) by the reach over the little the direction leans off it: a lift leaves a least that is
+    /// flat to rounding off by up to 1e-3 rad, millimetres of place, and the warm and cold searches apart. A pattern
+    /// search on the sphere (eight directions, the step halved from 1e-3 to 1e-7 rad where none clears less) settles
+    /// it; it follows a ridge between features too, where a Newton step would not.
+    /// </summary>
+    private static void Settle(in ShapePair pair, Vector3 cone, float coneCos, ref double best, ref Vector3 n, ref bool rough)
+    {
+        for (int round = 0; round < 3; round++)
+        {
+            Vector3 before = n;
+            Compass(pair, cone, coneCos, ref best, ref n, ref rough);
+            // A least on a ridge between two features: followed along the great circle square to the edge that makes
+            // it (the axle's rims, a round shape's axis, the edge between a box's, triangle's or hull's top corners).
+            Along(pair, pair.Axle, cone, coneCos, ref best, ref n, ref rough);
+            switch (pair.Kind)
+            {
+                case ShapeKind.Capsule:
+                case ShapeKind.Cylinder:
+                    Along(pair, Vector3.UnitY, cone, coneCos, ref best, ref n, ref rough);
+                    break;
+                case ShapeKind.Box:
+                    for (int i = 0; i < 3; i++) Along(pair, Unit(i), cone, coneCos, ref best, ref n, ref rough);
+                    break;
+                case ShapeKind.Triangle:
+                {
+                    ReadOnlySpan<Vector3> v = pair.Vertices.AsSpan(pair.First, 3);
+                    for (int i = 0; i < 3; i++) Along(pair, v[(i + 1) % 3] - v[i], cone, coneCos, ref best, ref n, ref rough);
+                    break;
+                }
+                case ShapeKind.Hull:
+                {
+                    // The two corners standing highest along the way out.
+                    ReadOnlySpan<Vector3> v = pair.Vertices.AsSpan(pair.First, pair.Count);
+                    int a = -1, b = -1;
+                    float ha = float.MinValue, hb = float.MinValue;
+                    for (int i = 0; i < v.Length; i++)
+                    {
+                        float h = Vector3.Dot(v[i], n);
+                        if (h > ha) { b = a; hb = ha; a = i; ha = h; }
+                        else if (h > hb) { b = i; hb = h; }
+                    }
+                    if (b >= 0) Along(pair, v[a] - v[b], cone, coneCos, ref best, ref n, ref rough);
+                    break;
+                }
+            }
+            if (n == before) return;
+        }
+    }
+
+    /// <summary>The least along the great circle through <paramref name="n"/> square to <paramref name="edge"/>, searched close by.</summary>
+    private static void Along(in ShapePair pair, Vector3 edge, Vector3 cone, float coneCos, ref double best, ref Vector3 n, ref bool rough)
+    {
+        float length = edge.Length();
+        if (!(length > 1e-9f)) return;
+        Vector3 e = edge / length;
+        Vector3 on = n - Vector3.Dot(n, e) * e;
+        if (!(on.LengthSquared() > 1e-6f)) return;
+        on = Vector3.Normalize(on);
+        if ((on - n).LengthSquared() > 1e-4f) return;   // not on this ridge
+        Try(pair, on, cone, coneCos, ref best, ref n, ref rough);
+        Vector3 w = Vector3.Cross(e, on);
+        double t = 0;
+        for (double step = 1e-3; step > 1e-8;)
+        {
+            Vector3 before = n;
+            Vector3 lo = (float)Math.Cos(t - step) * on + (float)Math.Sin(t - step) * w;
+            Try(pair, lo, cone, coneCos, ref best, ref n, ref rough);
+            if (n != before) { t -= step; continue; }
+            Vector3 hi = (float)Math.Cos(t + step) * on + (float)Math.Sin(t + step) * w;
+            Try(pair, hi, cone, coneCos, ref best, ref n, ref rough);
+            if (n != before) { t += step; continue; }
+            step *= 0.5;
+        }
+    }
+
+    private static void Compass(in ShapePair pair, Vector3 cone, float coneCos, ref double best, ref Vector3 n, ref bool rough)
+    {
+        Vector3 u = Vector3.Normalize(Vector3.Cross(n, MathF.Abs(n.X) < 0.6f ? Vector3.UnitX : Vector3.UnitY));
+        Vector3 v = Vector3.Cross(n, u);
+        const float Diagonal = 0.70710678f;
+        int moves = 0;
+        for (float step = 1e-3f; step > 1e-7f && moves < SettleMoves;)
+        {
+            Vector3 before = n;
+            for (int k = 0; k < 8 && n == before; k++)
+            {
+                float a = (k & 1) == 0 ? 1 : Diagonal;
+                Vector3 d = k switch { 0 => u, 1 => u + v, 2 => v, 3 => v - u, 4 => -u, 5 => -u - v, 6 => -v, _ => u - v };
+                Try(pair, n + step * a * d, cone, coneCos, ref best, ref n, ref rough);
+            }
+            if (n == before) step *= 0.5f;
+            else
+            {
+                moves++;
+                // Keep the frame square to the new direction.
+                u = Vector3.Normalize(u - Vector3.Dot(u, n) * n);
+                v = Vector3.Cross(n, u);
+            }
+        }
+    }
+
+    /// <summary>Most moves <see cref="Settle"/> takes (each at most eight clearances).</summary>
+    private const int SettleMoves = 40;
 
     private static Vector3 Flip(Vector3 s, int axis) =>
         axis == 0 ? new Vector3(-s.X, s.Y, s.Z) : axis == 1 ? new Vector3(s.X, -s.Y, s.Z) : new Vector3(s.X, s.Y, -s.Z);
@@ -1507,6 +1608,34 @@ public static class WheelContact
     }
 
     private static Vector3 Unit(int axis) => axis == 0 ? Vector3.UnitX : axis == 1 ? Vector3.UnitY : Vector3.UnitZ;
+
+    /// <summary>
+    /// The hub lies beyond the plate's middle plane from the side <paramref name="from"/> (the remembered way out)
+    /// leaves by (<paramref name="side"/>, the plate's unit normal on that side): only then has the wheel been pressed
+    /// through the middle, and only then may the memory pick the side.
+    /// </summary>
+    private static bool PastMiddle(in ShapePair pair, Vector3 from, out Vector3 side)
+    {
+        Vector3 f, middle;
+        if (pair.Kind == ShapeKind.Triangle)
+        {
+            ReadOnlySpan<Vector3> v = pair.Vertices.AsSpan(pair.First, 3);
+            f = Vector3.Cross(v[1] - v[0], v[2] - v[0]);
+            middle = pair.Centre + v[0];
+        }
+        else
+        {
+            Vector3 h = pair.WholeHalf;
+            f = Unit(h.X <= h.Y && h.X <= h.Z ? 0 : h.Y <= h.Z ? 1 : 2);
+            middle = pair.WholeCentre;
+        }
+        f = Vector3.Normalize(f);
+        side = Vector3.Dot(from, f) < 0 ? -f : f;
+        return Vector3.Dot(pair.Offset - middle, side) < 0;
+    }
+
+    /// <summary>A way out within 45 degrees of straight through a plate goes through it rather than over an edge.</summary>
+    private const float ThroughCos = 0.7071f;
 
     /// <summary>A plate the wheel can be pressed past the middle of: a triangle, or a box thinner than the inner radius.</summary>
     private static bool Thin(in ShapePair pair) =>
