@@ -359,13 +359,16 @@ takes the motor it sits on and the suspension under that, whatever part those si
 pivot axis turned into the rover frame and its spring gives a 1.0 Hz ride against the load that corner carries at the
 body's gravity (loads shared so that they balance about the centre of mass); rocker-bogies pair across the core's middle
 plane within 0.25 m along and up, their friction is 0.0015 x side load x wheelbase, and one alone has its rocker locked.
-With no core the wheels roll and spring but have no motor and do not steer.
+With no core the wheels roll and spring but have no motor and do not steer. Steering belongs to the suspension: a wheel on
+a corner that can steer steers with or without a motor (`Steering.Steers`, used by planning and geometry alike).
 
 # Drivetrain
 
-* Motor at wheel `i`: torque demand `T` limited by the stall torque, by power `P_max / |s|`, by no-load speed
-  (linear fall over the last 15 %), and by what the battery can give. Electrical power
-  `P_e = T * s / eff + r_loss * T^2`; braking with the motor returns `0.6` of its power.
+* Motor at wheel `i`: `|T| <= min(stall, P / |s|)` in both directions, `P` the power share the battery gives it; with
+  the spin the torque also falls linearly over the last 15 % to no-load speed. Copper loss `r_loss * T^2` may never
+  exceed `P` either, so at standstill only the torque `sqrt(P / r_loss)` is there and a share of 0 gives no torque.
+  Electrical power `P_e = T * s / eff + r_loss * T^2` driving; braking against the spin returns
+  `min(0.6, eff)` of the mechanical power taken, less the copper loss, so what flows back never exceeds `eff` of it.
 * Brake: torque limit, as an implicit damper that holds at rest (angle spring up to the limit).
 * Rolling loss: `-Crr * N * R * tanh(s / 0.3)`, plus bearing drag.
 * Brake as built: an angle spring of full torque at 0.01 rad of windup and a damper of full torque at 0.05 rad/s; past the
@@ -375,7 +378,10 @@ With no core the wheels roll and spring but have no motor and do not steer.
   layout). Modes: front and rear opposite, front only, crab (all the same way), turn on the spot (steering corners
   tangent to the circle, or left against right when nothing steers).
 * Driver aids, each can be switched off: traction limit (hold slip under about 0.35), steering limit by speed (sideways
-  acceleration at most 0.7 of what tips the rover, from its track and centre height), downhill hold.
+  acceleration at most 0.7 of what tips the rover, from the support polygon and centre height), downhill hold.
+* Ride height (`DriveCommand.RideHeight`, -1 to 1): an offset on every sprung corner's spring rest angle, up to half the
+  droop travel (raise) or half the bump travel (lower), moved at a quarter of the travel per second; locked or springless
+  coordinates keep theirs. On the Hauler on `luna` -1, 0, 1 give 0.44, 0.50 and 0.58 m.
 
 As built (`Drive/`): `DriveControl` plans each step before the substeps: steering targets from `Steering` (the turning
 centre lies across the rover through the mean place of the wheels that do not steer, or the middle of the steered ones'
@@ -386,7 +392,11 @@ drives left against right. Crab turns every steered wheel by the same angle (the
 power are `MotorModel`. Traction limit: a share of the drive torque per wheel that falls at 6 per second per unit of slip
 over 0.3 and comes back at 2 per second below it; slip there is measured against at least 0.3 m/s, so a wheel starting from
 rest does not read as all slip. Downhill hold: full brake once there is no throttle, brake or turn and the rover moves
-slower than 0.3 m/s, kept until the driver asks for something (a rover that lurches while it settles stays parked).
+slower than 0.3 m/s, kept until the driver asks for something: throttle, brake, steer, crab or spin (a rover that lurches
+while it settles stays parked). The tipping reach of the steering limit is the distance, across the rover through the
+centre of mass, to the edge of the wheels' support polygon (convex hull of the hubs seen from above): half the track
+for four wheels in a box, half of it for a tricycle with its single wheel on the centre line, 0 when the centre of mass
+is outside the polygon or all wheels are on one line (then the limit allows no turn at speed).
 Steering limit: on the Moon it allows a radius of 11 m at 4 m/s and about 190 m at 16 m/s for the Moon Buggy; since grip,
 not tipping, gives out first on soil, what it really prevents is the spin-out a full turn at speed brings without it.
 In the air throttle and brakes still spin the wheels, and the body turns the other way: full throttle pitches the nose
@@ -532,7 +542,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | One wheel thrown at a 0.3 m rock at 5 to 60 m/s, 100 throws | its hub never inside the rock, also between step ends |
 | Boulder hit off-centre at 10 m/s, in flight | the rover's change of momentum equals the impulse on the boulder, reversed, within 1 % |
 | Floor of 2 m boxes side by side at 10 m/s | chassis vertical acceleration stays below 0.05 g at the seams |
-| Ramp box of 15 degrees, kerb of 0.12 m, stair of 0.10 m steps | driven up and down by every ready-made rover whose wheels are larger and whose motors can lift twice a wheel's share of the weight by grip (stall torque over radius); the Scout's Motor S cannot (46 N against 49 N on the Moon) and stalls at the stair's last step |
+| Ramp box of 15 degrees, kerb of 0.12 m, stair of 0.10 m steps | driven up and down by every ready-made rover whose wheels are larger and whose motors can lift twice a wheel's share of the weight by grip (stall torque over radius). Known: the Scout's Motor S can (76 N against 49 N on the Moon), yet it stalls with its rear wheels at the stair's first riser, so for it only the first step is required |
 | Loose boulder of 5 kg hit by a 700 kg rover | boulder moves away, rover barely slows |
 | Any convex shape against a brute force closest point search | distance within 1 mm over 10 000 random poses; normal within 1 degree where deeper than 5 mm |
 | Wheel flat on a face, rolling, tilting through 10 degrees, crossing an edge | two contacts sharing the depth evenly when level; force and moment continuous (a tenth of a step changes them by at most a third as much) |
@@ -551,19 +561,31 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Drop from 2 m (Dune, Moon) | lands, settles within 3 s, suspension within limits |
 | Rocker-bogie on level ground | with the centre of mass where parts.md says, every wheel carries 1/6 of the weight within 25 %; with one wheel raised 0.1 m within 40 % |
 | Corner suspension natural frequency and damping | within 10 % of the calculated value |
-| Part catalogue | every part read; a part listed twice, one with unusable numbers and an unreadable file each refused with a problem, good parts kept |
+| Part catalogue | every part read; each of these refused with a problem and the rest kept: a part listed twice in one file or across files, a null entry or section, a number outside the ranges in [parts](parts.md) (radius -1 and 50 m, spin inertia past `m r^2`, efficiency 1.5, steer limit past 90 degrees), a file that is not JSON, not an object or throws while read, no file at all; a null or unknown part id builds as empty |
 | Rig built from parts | the same rig on a foreign body, with corners on stock struts, with the whole craft or only its body turned 90 degrees about any axis; core turned round: wheels mirrored, drives the other way; corners leaning 20 degrees on a round tank stand still and drive; no core: rolls when pushed, its own throttle moves it under 5 cm; a second core can be chosen; rocker-bogies on different parts pair, 0.4 m apart they lock |
-| Motors S, M, L, XL | stall torque at rest, none at no-load speed, `P / s` in the power limit, copper loss at stall, braking charges unless the losses eat it |
-| Steering (Moon Buggy, Hauler, Surveyor) | every steered wheel within 0.01 degrees of `atan((z - zc) / (y - R))`; at full steer the inner wheel at its limit (at most 60 degrees) |
+| Motors S, M, L, XL at rest | stall torque, or less where copper loss would exceed the power share |
+| Motors S, M, L, XL at no-load speed | no torque driving on |
+| Motors S, M, L, XL in the power limit | `P / s` driving on, and braking against the spin `-min(stall, P / s)` |
+| Motors S, M, L, XL braking | charges at most `eff` of the mechanical power taken, unless the losses eat it |
+| Motors S, M, L, XL with no power share | no torque either way |
+| Motors S, M, L, XL over spins of -3 to 3 times no-load, demands -1 to 1, shares 0, 0.1, 0.5 and 1 | `|T s|`, the copper loss, and the power returned less `eff` of the mechanical power all stay within the share, to 1e-3 of peak power |
+| Steering (Moon Buggy, Hauler, Surveyor) | the turning centre itself where the rule puts it (along: the mean of the pivots that do not steer, or the middle of the steered ones; across: the pivots' mean); every steered wheel within 0.01 degrees of `atan((z - zc) / (y - R))`; at full steer the inner wheel at its limit (at most 60 degrees) |
+| A Hauler corner whose motor is unknown, its wheel on the corner | still steers (32 degrees at full steer); with no core nothing steers |
+| Support polygon: box, narrower at the back, tricycle, six wheels, all on one line, centre of mass outside, two wheels | tipping reach 0.6, 0.6, 0.3, 0.7, 0, 0, 0 m; the Hauler's is half its track |
+| Downhill hold | holds with nothing asked and keeps holding; lets go for throttle, brake, steer, spin, crab, or the aid switched off |
+| Ride height -1, 0, 1 (Hauler on `luna`) | body lower, at rest, higher |
+| Top speed on level at full throttle, every ready-made rover with aids off, mean of 9 to 12 s | the motors' torque at the measured spin, as a share of the weight, between the wheel's rolling resistance and 0.25; slip -0.02 to 0.15 (measured 0.02 to 0.17 of the weight, slip -0.008 to 0.13) |
+| Ballistic flight over `ridge-sharp`'s crest at 15 m/s (Hauler, Moon Buggy, Tank Crawler on `luna`) | in the air the centre of mass falls at g within 1e-3 g and keeps its speed along; the longest flight lasts within 15 % of the time ballistics give for the lowest wheel to come back to its take-off height, with the rover's turning as recorded (1.85 against 1.87 s, 1.00 against 1.07, 1.77 against 1.78) |
+| Sliding sideways into a kerb 0.2 m high (Dune Runner on `earth`, Moon Buggy and Hauler on `luna`) | at 0.6 of the rigid tipping speed `v^2 = 2 g (r - a) I / (m a^2)` it stays under 45 degrees, at 1.6 of it it rolls past 75 (measured: tips from about 0.9 to 1.0 of it) |
 | Turn on the spot (Surveyor, Scout, Plank) | a whole turn, centre wandering under 0.3 m |
 | Moon Buggy, full throttle from rest on `luna` | mean slip from 2 to 8 s under 0.4 with the traction limit, over 0.5 without |
 | Moon Buggy, full steer at 4, 8 and 16.6 m/s with the steering limit | tilt under 20 degrees, keeps 70 % of its speed, turns at least 40, 15 and 3 degrees in 6 s |
-| Braking from 5 m/s (Moon Buggy on `luna`, Dune Runner on `earth`) | stops within the distances of grip 1 and 0.2, straight within 5 degrees |
+| Braking from 5 m/s (Moon Buggy on `luna`, Dune Runner on `earth`, Hauler on `luna`) | deceleration over g between 0.9 `tan(phi)` and `tan(phi)` plus the cohesion's share `c b r / W` plus 0.1 (0.78, 0.90, 0.78 measured), straight within 5 degrees |
 | Hauler on `luna`, Surveyor on `mars`, 15 degree slope | brakes on, and downhill hold with no input: creeps under 5 mm in 20 s |
 | Dune Runner in the air | throttle pitches the nose up, brakes take it back, wheels stop, angular momentum kept |
 | Dune Runner landing at 15 m/s yawed 10 and rolled 5 degrees | worst tilt under 45 degrees, upright within 5 after 4 s, still over 5 m/s |
 | Driven stupidly (Moon Buggy) | full steer at 12 m/s without aids spins it out (heading past 90 degrees), with the steering limit it turns under 60; flat out over `ridge-sharp` it rolls, at 4 m/s it crosses |
-| Courses: every ready-made rover over every course | the verdict written in the course file; the whole suite in about a minute at most (fails at four times that) |
+| Courses: every ready-made rover over every course | the verdict written in the course file, with a physical reason written for every verdict but `pass`; `slope45` stops every rover (best drawbar pull over load 0.84, on `earth`, against the 1.0 it needs); the whole suite in about a minute at most (fails at four times that) |
 | Motor at stall, at no load, at power limit | torque and electrical power as defined |
 | 2, 4, 8, 12 substeps | same end position within 5 % over a 10 s drive over bumps |
 | Same input twice | bit-identical |
@@ -573,7 +595,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Any tread contact: all soils and wheels at 1 g, overlap from none to past the inner stop, slopes along and across, a pit, ruts shallower and deeper than the tread, every mix of unload shares, both ways | never throws, every result and state value finite |
 | Tread torque across the axle, tilted and steered, three wheels on `luna` and `earth` | within 5 % of `-dU/dangle`, `U` the work of pressing the wheel in at that angle |
 | Hauler coasting 40 s through a bumpy hollow, over a boulder and a floor edge | kinetic + potential + spring + tread `N^2 / 2k` never rises above its running minimum by more than 0.5 % of the drop's potential energy + 2 J |
-| Benchmark | budget above, reported, failing only at four times the target of 60 (240 microseconds), as a busy machine reads high; 0 bytes allocated; `TreadContact.Evaluate` target 1.0 microseconds per call on an idle AlexPC performance core (0.92 to 0.98 measured, 1.7 on an efficiency core), the test fails above 2.5 (best of 6 rounds, unpinned, so it reads higher while other work runs) |
+| Benchmark | budget above, reported, failing only at four times the target of 60 (240 microseconds), as a busy machine reads high; 0 bytes allocated (the lab's `bench` reports it per step); `TreadContact.Evaluate` target 1.0 microseconds per call on an idle AlexPC performance core (0.92 to 0.98 measured, 1.7 on an efficiency core), the test fails above 2.5 (best of 6 rounds, unpinned, so it reads higher while other work runs) |
 | Floor of 2 m tiles, two side by side and four at a corner, every wheel steered 0 to 90 degrees across the seams | total depth within 1 % of one floor's at every offset; force and moment continuous |
 | Floor beside a 3 cm kerb or a boulder | not merged: the same contacts as each alone |
 | Warm start, from a pose 2 cm and 5 degrees away and from another shape under the same id | contacts within 0.1 mm of a cold search (except a plate pressed deep with another shape's memory, whose side the memory decides) |

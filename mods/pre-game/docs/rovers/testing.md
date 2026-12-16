@@ -22,15 +22,16 @@ status: draft
 |---|---|
 | `wheel <wheel> <soil> [--load N] [--out dir]` | standing sinkage, towed resistance, then drawbar pull, torque, sinkage, contact length and mean pressure against slip from -30 % to 90 %, as CSV on the console and one SVG in `rovers-lab-out/` or `--out` |
 | `drive <course or file or all> [--rover name] [--out dir]` | drives each ready-made rover (or one) over a course, writes a compact trace CSV and an SVG with a top and a side view per run, and prints a one-line verdict (`pass`, `stuck`, `rolled`, `failed`) with distance, time, entry and top speed, worst tilt and slip, time in the air, energy and solver time per step; exits 1 when a verdict differs from the course file's |
-| `bench [--filter x]` | solver time per step for the ready-made rovers over `rocks-small`, best of three |
+| `bench [--filter x]` | solver time per step for the ready-made rovers over `rocks-small`, best of three, and the bytes the solver allocates per step (0 as built) |
 | `sweep <course> --param section.part.key=a..b:n [--rover name]` | one verdict line per value of one number in `rover-parts.json` (for example `motors.PreGame_Rover_MotorS.stallTorque=6..12:4`), for tuning |
 
 The lab reads the shipped `rover-parts.json`, so what is tuned is what ships.
 
 Courses are short JSON files in `rovers/lab/Courses` (terrain `flat`, `slope`, `ridge`, `bumps` or `crater`, seeded
-rocks, entry speed, run-up and finish distances, inputs by distance, and `expect`: the verdict for each ready-made rover).
-`level`, `slope15`, `slope25`, `rocks-small`, `rocks-big`, `ridge-jump`, `bumps-fast`, `crater-rim` and `ridge-sharp`
-(driven stupidly) are the suite. The rover enters at the course speed, capped at 0.9 of its top speed, with every aid on.
+rocks, entry speed, run-up and finish distances, inputs by distance, `expect`: the verdict for each ready-made rover, and
+`why`: the physical reason for each verdict other than `pass`, with the numbers, which the checks require).
+`level`, `slope15`, `slope25`, `slope45` (past what any soil holds: every rover stuck), `rocks-small`, `rocks-big`,
+`ridge-jump`, `bumps-fast`, `crater-rim` and `ridge-sharp` (driven stupidly) are the suite. The rover enters at the course speed, capped at 0.9 of its top speed, with every aid on.
 Stuck means under 0.25 m forward in 5 s, or the finish not reached in four times the time the course takes at its pace;
 rolled means tilted past 75 degrees. All of it runs headless in a few seconds (`CourseTests`).
 

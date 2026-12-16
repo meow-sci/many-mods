@@ -33,7 +33,19 @@ status: draft
 * Colliders: simple closed shapes on fixed sub-parts only. **Wheels have no collider of their own size**: a small hub
   cylinder (0.35 R) keeps kittens and wrecks out and lies clear of anything the wheel rolls over. The simulation does the rest.
 * Physics numbers are read from every `RoverParts/*.json` in the mod's folder (ours is `rover-parts.json`), so another pre-game system can
-  bring wheels, motors, suspensions and cores of its own by shipping a file in the same format. A part id listed twice is refused and logged.
+  bring wheels, motors, suspensions and cores of its own by shipping a file in the same format. Format: `schema` 1, then the sections
+  `wheels`, `motors`, `suspensions`, `cores`, `batteries` and `chassis`, each an object of part id to an object of numbers (SI units,
+  angles in radians, positions in part axes). Nothing in a file stops the others loading: an unreadable file, an entry that is not
+  an object, a part id listed twice (in one file or across files; the first stays) and a part with any number outside its range is
+  skipped and logged. Ranges: wheel radius 0.02 to 3 m, width 0.01 to 2 m, mass 0.05 to 5 000 kg, crown drop up to half the radius,
+  spin inertia above 0 and at most mass x radius^2, radial stiffness 100 to 1e8 N/m, stop travel up to the radius, stop stiffness up
+  to 1e9 N/m, 0 to 1 000 grousers of at most 0.1 m, rock grip 0 to 2, rolling resistance 0 to 0.5, centre within 2 m; motor stall
+  torque 0.01 to 1e5 N m, peak power 0.1 W to 10 MW, no-load speed 0.1 to 1 000 rad/s, efficiency 0.05 to 1, brake up to 1e6 N m,
+  copper loss up to 100 W/Nm2, mass 0.01 to 5 000 kg, length up to 5 m; corner mass 0.1 to 5 000 kg with the moving mass at most
+  that, travel 0.001 to 2 m each way, wheel rate 1 to 1e7 N/m (max not below min), damping ratios 0 to 3, steering limit at most
+  90 degrees and rate at most 20 rad/s; rocker-bogie masses 0.01 to 5 000 kg (base from 0), rocker and bogie limits above 0 and
+  at most 90 degrees, side `left` or `right`, wheelbase up to 10 m; every point within 10 m of the part's origin, pivot axes not
+  zero; cores, batteries and bodies 0.01 to 1e5 kg and at most 50 m a side.
 * Editor category: `Rovers` (`EditorTagDef`, `FaceSnapBlacklist`, root allowed because of the chassis).
 * Icons (`ThumbnailRotation`, XYZ radians): wheels and motors -0.61 about X, seen from outboard, ahead and above;
   corners -1.13 (from ahead, both wishbones); rocker-bogies -0.52 (Right) and -2.62 (Left), from outboard; cores and
@@ -234,5 +246,7 @@ The crewed ones need the Wing Walker mod for its seats; without it the window sa
 The lab builds each of them from these parts (`rovers/lab/ReadyMade.cs`, kittens 100 kg and seats 15 kg each; mass the
 parts do not reach is one stock payload box) and drives them over every course in `rovers/lab/Courses`; each course file
 holds the verdict each rover gets ([testing](testing.md)). All pass all courses except: the Scout and the Plank stop at
-the boulders of `rocks-big` (their 0.13 m wheels cannot climb a 0.5 m boulder), the Plank stops on `slope25`, and the
-Moon Buggy flips end over end flat out over `ridge-sharp`.
+the boulders of `rocks-big` (their 0.13 m wheels cannot climb a 0.5 m boulder), the Plank stops on `slope25` and among
+the stones of `rocks-small` (no suspension: a tall stone lifts its other wheels off), the Moon Buggy flips end over end
+flat out over `ridge-sharp`, and nothing climbs `slope45`, which is past what any soil holds. Each course file says why
+for every rover that does not pass.
