@@ -1,19 +1,76 @@
 ---
 type: Test Guide
 title: Testing pre-game in the game
-description: The harness layer, the pregame.* bridge commands, the test craft, and what each scenario and shot list proves.
+description: How to build and verify pre-game in Release, run its headless and KSA checks, and use its bridge commands, scenarios and shot lists.
 tags: [testing, harness, pre-game]
-generated: { by: claude-code, at: 2026-12-15T23:45:00Z }
+generated: { by: codex, at: 2026-12-16T21:54:30Z }
 status: stable
 ---
 
-How the harness works: [docs/test-harness.md](../../../docs/test-harness.md). This mod's layer is
-[../ksa-agent.json](../ksa-agent.json). Give pre-game its own instance so it does not unload another mod's game.
+# Running the checks
+
+Run these from the Many Mods repository root. The build uses the [pinned game assemblies](../../../build/ksa-game-assemblies.env).
+Compare the following headless and payload checks with the [pre-game CI workflow](../../../.github/workflows/pre-game.yml).
 
 ```sh
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game launch --build
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run smoke
+dotnet build mods/pre-game/PreGame.slnx -c Release
+dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Architecture.Tests
+dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Complex.Core.Tests
+dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Rovers.Game.Tests
+dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Rovers.Physics.Tests
+python mods/pre-game/tools/check-stage.py artifacts/stage/pre-game
+python mods/pre-game/tools/check-parts.py
 ```
+
+The physics suite can take several minutes. Read the count of known faults as well as the exit code.
+The [rover issues](rovers/known-issues.md#r2-two-contact-checks-miss-their-limits-deep-inside-a-rock) track the two contact checks.
+
+## Run in KSA
+
+Use the installed KSA version matching the assembly pin and a desktop session with GPU access. The shared
+[harness guide](../../../harness/docs/HARNESS.md) covers prerequisites and profiles. This mod's
+[harness layer](../ksa-agent.json) adds its test craft and asset-only fixtures. Use a dedicated instance name
+to keep its data and deployed mods separate from other tests. Run `setup` when creating the instance. It also
+deploys the current stage, so run `deploy` after a new Release build and before launching an existing instance.
+
+```sh
+dotnet build harness/Harness.slnx -c Release
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game setup
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game launch
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run smoke
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run complex-visit
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run complex-site
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run drive
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game stop
+```
+
+Each `run` prints its report path. The report has the observations and assertions, and the output directory holds
+any screenshots. Optional steps can fail while the scenario passes, as when a cleanup step closes an editor
+that is already closed. Use the scenario list below for coverage beyond these initial checks.
+
+## Validation on 2026-12-16
+
+Main commit `eb5940a`, Windows, .NET SDK 10.0.404, pinned KSA `2026.12.7.6067` and StarMap `0.5.4`. The game
+used the `low` harness profile in the dedicated `pre-game-codex` instance. The checked-in CLI and scenarios ran as written.
+Twelve of the 14 selected in-game scenarios passed all required steps.
+
+* `ManyMods.slnx` and `PreGame.slnx` built in Release with zero warnings and errors. On this Windows runner,
+  `-m:1 --disable-build-servers` let the solution builds complete.
+* Architecture passed 12/12, launch-complex core 41/41 and rover adapter 61/61. The payload and parts checks passed.
+* Rover physics reported 123/125 passed and the two known deep-contact faults in [R2](rovers/known-issues.md#r2-two-contact-checks-miss-their-limits-deep-inside-a-rock). There were zero unexpected failures.
+* The shared harness passed 603 checks. All 42 pre-game scenarios and 12 shot lists passed format validation.
+
+| In-game scenarios | Result |
+|---|---|
+| `smoke`, `drive` | Passed startup and clock hold/release. Driving checked the key actions, HUD, cruise, braking and parking. |
+| `parts`, `sample-wheel` | Passed loading the representative rover designs and driving on a wheel from the asset-only fixture. |
+| `ridge` | Passed with a 22.53 m/s takeoff, 6.084 s airborne and zero faults or fallbacks. See [R6](rovers/known-issues.md#r6-the-ridge-jump-sometimes-takes-off-below-20-ms) for earlier runs. |
+| `moon7` | The Scout stopped at a rock after 36.192 m (minimum 50 m). All six wheels drove with zero faults or fallbacks. The scenario stopped before the other six rovers. [R13](rovers/known-issues.md#r13-the-scout-stopped-at-a-rock-in-the-moon-distance-check) |
+| `crew` | The Moon Buggy moved 5.37 cm on boarding against the 5 cm limit. [R4](rovers/known-issues.md#r4-the-parked-moon-buggy-shifts-50-to-63-cm-when-a-kitten-climbs-out) |
+| `complex-visit`, `complex-site`, `complex-proving` | Passed visits, pad placement and clutter zones. The flattened ground was within 3.39 cm of its target and the 40 proving-ground samples were within 2.63 cm of their reference heights. |
+| `complex-carts`, `complex-switch` | Passed cart boarding, driving, return and save/load, and the complex's off/on cycle. |
+| `complex-rollout` | Passed all 113 steps. The platform carried the rocket and a walking kitten along the 341.2 m rail, handled an obstruction and running engines, and kept rolling empty after the rocket was destroyed. |
+| `complex-launch` | Passed the VAB editor and handoff checks, LC-1 launches with the platform at the VAB and while rolling, and liftoff from the pad to 1 km. |
 
 # Bridge commands
 

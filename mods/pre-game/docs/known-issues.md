@@ -20,7 +20,7 @@ For each point they name how to see it, what is known, the files and the next st
 
 | If you want to | Take |
 |---|---|
-| turn a red check green | R2 (headless, contacts), R4 (game, `crew`), R6 (game, `ridge`) |
+| turn a red check green | R2 (headless, contacts), R4 (game, `crew`), R6 (game, `ridge`), R13 (game, `moon7`) |
 | improve the rover physics | R1, with a patch to start from |
 | find out quickly whether something is still wrong | R5, R7 |
 | add something players see | dust and wheel tracks (rovers), the lights (launch complex) |

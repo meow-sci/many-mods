@@ -70,6 +70,7 @@ itself are in the [overview](../known-issues.md).
   three seconds after the kitten pushes off and stands still after about 7 s.
 * **Known**: red since the buggy carries our own seats and weighs 269 kg instead of 279 (it was 4.4 to 4.8 cm, measured while still
   rocking). The low seats changed nothing (6.2 cm). The kitten leaves by the game's own door code and pushes on the deck.
+  On main `eb5940a`, the first required failure was `boardDist.distance` at 5.37 cm.
 * **Not known**: whether the brakes slip, the soil shears or the springs settle at another height, and how much of it is only the mass
   centre moving as 50 kg leave, which is no movement of the wheels at all.
 * **Next**: `rover.trace` from before `rover.seatEva` to 10 s after, and compare the places of the wheels, not of the craft. If the wheels
@@ -86,13 +87,25 @@ itself are in the [overview](../known-issues.md).
 * **Next**: run `surveyor-mars` again. If it still stops, look whether the rock is simply higher than a 0.25 m wheel can climb
   (`rover.trace`, debug views).
 
-## R6. The ridge jump takes off at 18.8 to 22.2 m/s
+## R6. The ridge jump sometimes takes off below 20 m/s
 
-* **See**: scenario `ridge` wants 20 m/s or more at the crest; 4 of 6 runs passed. Flight and landing were right in all.
+* **See**: scenario `ridge` wants 20 m/s or more at the crest. Four of the first six runs passed, with speeds from 18.8 to 22.2 m/s.
+  Flight and landing worked in all six runs.
+  The run on main `eb5940a` passed at 22.53 m/s and spent 6.084 s airborne.
 * **Known**: the rover coasts up the run-up without power, so each bump on the way changes its speed. Whether the place it is set down
   differs was not checked.
 * **Next**: log the starting place and speed of several runs. If they are equal, drive the run-up at a set speed instead of coasting.
 * **Files**: `tests/game/scenarios/ridge.json`, `rover.findRidge` in `rovers/game/`.
+
+## R13. The Scout stopped at a rock in the Moon distance check
+
+* **See** in `moon7` on main `eb5940a` with solid boulders. The Scout starts at Luna latitude 0, longitude 26.15,
+  heading 90 degrees. The 50 m check stopped at 36.192 m after 153 s, before the other six rovers ran.
+* **Trace** shows the Scout at 1.358 m/s after 23.6 m. At 36 m it had one wheel on a rock, near-zero speed and
+  slip above 1, and stayed there to the end of the drive. All six wheels were driven with zero faults or fallbacks.
+* **Next** is to repeat that lane with the collision debug views and compare the rock height and hub clearance.
+  The earlier successful run still stands. If the rock is beyond what the Scout can climb, use a surveyed clear
+  lane for the distance check and leave rock climbing to the obstacle scenarios.
 
 # Not proven yet
 

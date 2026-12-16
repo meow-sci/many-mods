@@ -29,7 +29,7 @@ What the owner asked for and what must stay true, with state and proof. Read bef
 
 ## Testing
 
-* [Game tests](game-tests.md) - the harness layer, the bridge commands, the test craft, and what each scenario and shot list proves.
+* [Verification and game tests](game-tests.md) - Release build and headless checks, isolated KSA setup, validation results, bridge commands, scenarios and shot lists.
 * [Testing rovers](rovers/testing.md) - headless checks, the rovers-lab tool and the order to use them in.
 
 ## Rovers in depth

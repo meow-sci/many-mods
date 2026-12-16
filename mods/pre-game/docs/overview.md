@@ -30,10 +30,12 @@ them for as long as it must. Each is a **system** that can be taken out again (c
 
 # Systems
 
-| System | State (2026-12-16) | Must do | Open | How to remove it |
+| System | Implemented | Open | Feature set | How to remove it |
 |---|---|---|---|---|
-| Rovers | first version works; dust, tracks and the final art pass are left | [features](features/rovers.md) | [known issues](rovers/known-issues.md) | [stopgap](systems/rovers.md) |
-| Launch complex | first version works, art pass done once | [features](features/launch-complex.md) | [known issues](complex/known-issues.md) | [stopgap](systems/launch-complex.md) |
+| Rovers | Buildable wheel, suspension, motor and seat parts, ready-made craft, wheel and soil simulation, driving controls and HUD, parking and time compression | Parked-wheel sinkage, deep rock contact checks and in-game edge cases. Dust, tracks and final part art are postponed. [Known issues](rovers/known-issues.md) | [Features](features/rovers.md) | [Stopgap](systems/rovers.md) |
+| Launch complex | Meow Space Center, walkable rooms, golf carts, VAB editor, rollout platform and pad, dish, proving grounds and save support | Night lighting, art refinements and gaps in walking, editor and performance checks. Engine stands are scenery. [Known issues](complex/known-issues.md) | [Features](features/launch-complex.md) | [Stopgap](systems/launch-complex.md) |
+
+Missions, goals and unlocks are planned. The [test guide](game-tests.md) records how to verify the two implemented systems.
 
 # Startup
 
