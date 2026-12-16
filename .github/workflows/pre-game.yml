@@ -10,6 +10,8 @@ on:
       - '!mods/pre-game/docs/**'
       - '!mods/pre-game/art/**'
       - '!mods/pre-game/CHANGELOG.md'
+      - 'shared/ConsoleUi/**'
+      - 'shared/ExternalCrew/**'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

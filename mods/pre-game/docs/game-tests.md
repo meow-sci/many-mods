@@ -65,6 +65,7 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game ru
 | `rover.findRidge` | A ridge crest near a point on a body (terrain function only): rising `minRise` m over the 20 m before it and falling `minDrop` m after; returns a run-up start, heading, rise and drop for a jump test. `rover.trace` gives `takeOffSpeed` and `longestAirSeconds` |
 | `rover.mark` | Remembers a rover's place (`name`) or returns how far it is from a remembered one (`compare`) |
 | `rover.charge` | Empties or fills a rover's batteries, for the out-of-power check |
+| `rover.seats` | Open seats (parts with `PreGameSeat`): patches in and the problem, counters (`flightSeatSubmits`, `editorSeatSubmits`, `probeSeatSubmits`, `probeFaceSkips`, `appearances`, `editorCrewReleased`; `reset` zeroes them), per id in `parts` whether loaded, `hasSeat` and `open`, per vessel (or the editor) its open seats and kittens; `kitten` (roster name, `auto`, or empty) with `id` and `seat` seats or unseats a kitten as the Crew controls do, `all` empties every open seat. Works without Wing Walker |
 
 # Scenarios
 
@@ -99,6 +100,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `collide` | A Surveyor stand-in set down rolling at 25 m/s hits the side of a parked one, protection off: the game's own collision and breakage between the bodies, our wheels. The rammer must break into pieces; no fallbacks; then a piece with the core and wheels drives away (optional: the game decides what breaks). Seen 2026-12-16: at 7.6 to 20 m/s the rammer's wheels climb the other rover and nothing breaks, at 25 m/s parts break, at 30 m/s both shatter. Three pictures just after the hit |
 | `pullaway` | Hauler, Surveyor and Tank Crawler stand-ins each hold W for 8 s from rest on the Moon, state read every 0.25 s: speed, set speed and the largest wheel slip over time (feature D10); measured from the report, not checked |
 | `sample-wheel` | The part data line: `tests/game/mods/pre-game-sample-wheel`, an asset-only mod made from rovers/making-parts.md alone (deployed by ksa-agent.json, never shipped), gives `Sample_KnobblyWheel` with four attributes; the editor loads `pg-sample-wheel` (the Scout craft on those wheels), and on the Moon it is a 6-wheel rover that W drives faster than 0.3 m/s with no fallbacks; picture of it driving |
+| `open-seats` | Feature D15: the sample mod's `Sample_OpenSeat` (with `PreGameSeat`) is open and `Sample_ClosedSeat` (the same seat without it) is not; in the editor (`pg-open-seat`) the open seat is drawn with its kitten in a helmet (`editorSeatSubmits`, `appearances`); in flight a kitten in an open seat of a craft not controlled is drawn by pre-game (`flightSeatSubmits`) and both seated kittens take the helmet; two pictures. Without Wing Walker. On 2026-12-16 (KSA 6067): every required step passed (56), alone and with `--mod pre-game,wing-walker`; Wing Walker's `riders` and `editor` passed in the same game |
 | `motor-settings` | Feature D11: a Hauler stand-in's maximum 2 m/s and change 0.5 m/s2: W ramps at the change to the maximum, a maximum lowered to 1 brings the set speed down at the change, and 1.5 m/s and 0.7 survive a game save and load (`pg-motor-settings`) and a design saved in the editor and spawned again |
 | `damaged` | Feature P8: a Hauler stand-in driving on the Moon has a wheel deleted in the editor (in flight); back in flight it has one wheel less, the rig was handed over (`handOvers`), and it drives on more than 1 m in 5 s with no fallbacks |
 | `window` | Task 10: every ready-made rover loads from the window into the editor with at least four driven wheels; a Scout without its right rocker-bogie is named as lone; motor settings put on all motors in the editor travel with the saved design; picture of the window in flight |
@@ -153,6 +155,7 @@ flies with no wheel load from the first step.
 `tests/game/vehicles/pg-on-*`, written by `python3 tests/game/make-part-vehicles.py` from `assets/PreGameRovers.xml` (connector
 and sub-part order) and the stock parts' XML beside the repository. Run it again after changing a part's connectors or
 sub-parts. `ksa-agent.json` names the folder, so `deploy` installs them.
+`pg-open-seat` is written by hand, not by the script: the sample mod's `Sample_OpenSeat` alone as the root (the `open-seats` scenario).
 
 | Craft | Parts | Mass (kg) |
 |---|---|---|

@@ -1,0 +1,339 @@
+{
+ "name": "open-seats",
+ "description": "Open seats (feature D15, docs/game-tests.md \"Open seats\"): the sample mod's seat with PreGameSeat is recognised as open and the same seat without it is not; in the editor an open seat is drawn with its kitten in a helmet; in flight a kitten in an open seat of a craft the player does not control is drawn by pre-game (flightSeatSubmits) and every seated kitten takes the helmet. Needs pre-game-sample-wheel (in pre-game's harness layer); without Wing Walker.",
+ "steps": [
+  {
+   "call": "editor.exit",
+   "optional": true
+  },
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "ui.pointer",
+   "params": {
+    "down": false
+   },
+   "optional": true
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "log": "empty every open seat first, so removing a vessel below kills nobody (a failed earlier run leaves crew)"
+  },
+  {
+   "call": "rover.seats",
+   "params": {
+    "all": true
+   }
+  },
+  {
+   "call": "rover.seats",
+   "params": {
+    "parts": [
+     "Sample_OpenSeat",
+     "Sample_ClosedSeat",
+     "PreGame_Rover_Seat",
+     "PreGame_Rover_SeatBucket"
+    ]
+   },
+   "save": "ready"
+  },
+  {
+   "log": "patches in ${ready.applied} (${ready.problem}); parts ${ready.parts}"
+  },
+  {
+   "expect": {
+    "path": "ready.applied",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "ready.problem",
+    "equals": null
+   }
+  },
+  {
+   "expect": {
+    "path": "ready.parts.Sample_OpenSeat.loaded",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "ready.parts.Sample_OpenSeat.hasSeat",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "ready.parts.Sample_OpenSeat.open",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "ready.parts.Sample_ClosedSeat.loaded",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "ready.parts.Sample_ClosedSeat.hasSeat",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "ready.parts.Sample_ClosedSeat.open",
+    "equals": false
+   }
+  },
+  {
+   "log": "the editor: an open seat is drawn, its kitten in a helmet, and picking the seat up lets the kitten go"
+  },
+  {
+   "call": "editor.open"
+  },
+  {
+   "call": "editor.load",
+   "params": {
+    "name": "pg-open-seat"
+   }
+  },
+  {
+   "sleep": 1
+  },
+  {
+   "call": "rover.seats",
+   "params": {
+    "kitten": "auto",
+    "seat": 0
+   },
+   "save": "edCrew"
+  },
+  {
+   "expect": {
+    "path": "edCrew.result",
+    "equals": "Seated"
+   }
+  },
+  {
+   "call": "rover.seats",
+   "params": {
+    "reset": true
+   }
+  },
+  {
+   "sleep": 1
+  },
+  {
+   "call": "rover.seats",
+   "save": "ed"
+  },
+  {
+   "log": "editor over 1 s: ${ed.stats}"
+  },
+  {
+   "expect": {
+    "path": "ed.stats.editorSeatSubmits",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "ed.stats.appearances",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "ed.vessels.0.seats.0.renderable",
+    "equals": true
+   }
+  },
+  {
+   "call": "rover.seats",
+   "params": {
+    "kitten": "",
+    "seat": 0
+   }
+  },
+  {
+   "call": "editor.exit"
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "log": "flight: a kitten in an open seat of a craft the player does not control is drawn by pre-game, in a helmet"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-open-seat",
+    "id": "OpenSeatA",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "rover.seats",
+   "params": {
+    "id": "OpenSeatA",
+    "seat": 0,
+    "kitten": "auto"
+   },
+   "save": "aCrew"
+  },
+  {
+   "expect": {
+    "path": "aCrew.result",
+    "equals": "Seated"
+   }
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-open-seat",
+    "id": "OpenSeatB",
+    "replace": true,
+    "latitude": 28.6103,
+    "longitude": -80.60413
+   }
+  },
+  {
+   "call": "vehicle.place",
+   "params": {
+    "id": "OpenSeatB",
+    "latitude": 28.6083,
+    "longitude": -80.60395,
+    "altitude": 1.5,
+    "aboveTerrain": true,
+    "attitude": "up",
+    "hold": "state"
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "OpenSeatB"
+   }
+  },
+  {
+   "call": "rover.seats",
+   "params": {
+    "id": "OpenSeatB",
+    "seat": 0,
+    "kitten": "auto"
+   },
+   "save": "bCrew"
+  },
+  {
+   "expect": {
+    "path": "bCrew.result",
+    "equals": "Seated"
+   }
+  },
+  {
+   "call": "rover.seats",
+   "params": {
+    "reset": true
+   }
+  },
+  {
+   "sleep": 2
+  },
+  {
+   "call": "rover.seats",
+   "save": "fl"
+  },
+  {
+   "log": "flight over 2 s: ${fl.stats}"
+  },
+  {
+   "expect": {
+    "path": "fl.stats.flightSeatSubmits",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "fl.stats.appearances",
+    "min": 2
+   }
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "OpenSeatA",
+    "frame": "Chase",
+    "azimuth": 180,
+    "elevation": 20,
+    "distance": 2.2
+   }
+  },
+  {
+   "shot": "open-seat-not-controlled",
+   "warmFrames": 5
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "OpenSeatB",
+    "frame": "Chase",
+    "azimuth": 180,
+    "elevation": 20,
+    "distance": 2.2
+   }
+  },
+  {
+   "shot": "open-seat-controlled",
+   "warmFrames": 5
+  },
+  {
+   "log": "empty the seats again so the next run's vehicle.spawn replace kills nobody"
+  },
+  {
+   "call": "rover.seats",
+   "params": {
+    "all": true
+   }
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "OpenSeatA"
+   },
+   "optional": true
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "OpenSeatB"
+   },
+   "optional": true
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  }
+ ]
+}

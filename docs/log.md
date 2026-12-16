@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-16
+* **Add**: `shared/ExternalCrew` (helmeted crew in open seats, lifted out of Wing Walker for pre-game's rover seats): [Shared code](shared-code.md) lists it, [shared touchpoints](upgrade-ksa/mods/shared.md) gain its rows, [wing-walker](upgrade-ksa/mods/wing-walker.md) and [pre-game](upgrade-ksa/mods/pre-game.md) touchpoints point at it; both workflows list `shared/ExternalCrew/**` (pre-game's also `shared/ConsoleUi/**`, which it already compiled in).
+
 ## 2026-12-13
 * **Update**: [Game test harness](test-harness.md) adds shot lists (sets of pictures taken in one command); [CI workflows](ci-workflows.md): the `harness` workflow checks their format.
 

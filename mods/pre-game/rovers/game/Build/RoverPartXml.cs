@@ -20,7 +20,7 @@ public static class RoverPartXml
     private static readonly Type[] Elements =
     [
         typeof(PreGameWheel), typeof(PreGameMotor), typeof(PreGameCorner), typeof(PreGameRockerBogie), typeof(PreGameCore),
-        typeof(PreGameBattery), typeof(PreGameChassis),
+        typeof(PreGameBattery), typeof(PreGameChassis), typeof(PreGameSeat),
     ];
 
     private static readonly object Gate = new();
@@ -140,6 +140,15 @@ public sealed class PreGameVector
         w.WriteNumberValue(v.Z);
         w.WriteEndArray();
     }
+}
+
+/// <summary>
+/// A part whose crew seats are open to space (making-parts.md, "PreGameSeat"): its <c>IVASeat</c>s show their kittens in
+/// helmets, on every craft and in the editor (<see cref="OpenSeats"/>). Data only, no module, nothing in saves, not a rover
+/// part (it is not in the rover catalogue). Written <c>&lt;PreGameSeat Key="OpenSeat" /&gt;</c>.
+/// </summary>
+public sealed class PreGameSeat : ModuleBase.TemplateDataBase
+{
 }
 
 /// <summary>What all rover part elements share: data only, no module.</summary>

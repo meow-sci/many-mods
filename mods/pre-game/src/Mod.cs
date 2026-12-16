@@ -71,6 +71,9 @@ public sealed class Mod
                 Log($"clock pace not installed, the clock runs free: {ex.Message}");
             }
 
+            // Open seats stand apart from the systems: a failure is logged once and nothing else changes.
+            OpenSeats.Apply(Log);
+
             Host = new SystemHost([new RoverSystem(contracts, pace, Log), new LaunchComplexSystem(contracts, pace, Log)], Log);
             Host.StartAll();
             try { _menuItem = _menu?.AddModMenuItem(MenuLabel, LaunchComplexSystem.ToggleWindow); }
@@ -112,6 +115,8 @@ public sealed class Mod
         try { _menuItem?.Dispose(); _resetItem?.Dispose(); _stopItem?.Dispose(); _windowItem?.Dispose(); }
         catch (Exception ex) { Log($"Mods menu cleanup: {ex.Message}"); }
         _menuItem = _resetItem = _stopItem = _windowItem = null;
+        try { OpenSeats.Remove(); }
+        catch (Exception ex) { Log($"unpatch open seats: {ex}"); }
         try { Host?.StopAll(); }
         catch (Exception ex) { Log($"stop: {ex}"); }
         if (_harmony != null)
