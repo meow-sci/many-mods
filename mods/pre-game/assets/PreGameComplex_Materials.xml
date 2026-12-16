@@ -138,6 +138,14 @@
     <Normal Ref="PreGameComplex_RedSand_Normal" />
     <AoRoughMetal Ref="PreGameComplex_RedSand_ORM" />
   </PbrMaterial>
+  <Texture Id="PreGameComplex_EpoxyFloor_Diffuse" Path="Textures/Complex_EpoxyFloor_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_EpoxyFloor_Normal" Path="Textures/Complex_EpoxyFloor_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_EpoxyFloor_ORM" Path="Textures/Complex_EpoxyFloor_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_EpoxyFloor">
+    <Diffuse Ref="PreGameComplex_EpoxyFloor_Diffuse" />
+    <Normal Ref="PreGameComplex_EpoxyFloor_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_EpoxyFloor_ORM" />
+  </PbrMaterial>
   <Texture Id="PreGameComplex_Ballast_Diffuse" Path="Textures/Complex_Ballast_Diffuse.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Ballast_Normal" Path="Textures/Complex_Ballast_Normal.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Ballast_ORM" Path="Textures/Complex_Ballast_ORM.png" Category="Vessel" />
@@ -227,10 +235,12 @@
   <Texture Id="PreGameComplex_Builds_Diffuse" Path="Textures/Complex_Builds_Diffuse.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Builds_Normal" Path="Textures/Complex_Builds_Normal.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Builds_ORM" Path="Textures/Complex_Builds_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Builds_Emissive" Path="Textures/Complex_Builds_Emissive.png" Category="Vessel" />
   <PbrMaterial Id="PreGameComplex_Builds">
     <Diffuse Ref="PreGameComplex_Builds_Diffuse" />
     <Normal Ref="PreGameComplex_Builds_Normal" />
     <AoRoughMetal Ref="PreGameComplex_Builds_ORM" />
+    <Emissive Ref="PreGameComplex_Builds_Emissive" />
   </PbrMaterial>
   <Texture Id="PreGameComplex_Machines_Diffuse" Path="Textures/Complex_Machines_Diffuse.png" Category="Vessel" />
   <Texture Id="PreGameComplex_Machines_Normal" Path="Textures/Complex_Machines_Normal.png" Category="Vessel" />
@@ -327,5 +337,15 @@
     <Normal Ref="PreGameComplex_VabDecals_Normal" />
     <AoRoughMetal Ref="PreGameComplex_VabDecals_ORM" />
     <Alpha Ref="PreGameComplex_VabDecals_Alpha" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_CrewMachines_Diffuse" Path="Textures/Complex_CrewMachines_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewMachines_Normal" Path="Textures/Complex_CrewMachines_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewMachines_ORM" Path="Textures/Complex_CrewMachines_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewMachines_Emissive" Path="Textures/Complex_CrewMachines_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_CrewMachines">
+    <Diffuse Ref="PreGameComplex_CrewMachines_Diffuse" />
+    <Normal Ref="PreGameComplex_CrewMachines_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_CrewMachines_ORM" />
+    <Emissive Ref="PreGameComplex_CrewMachines_Emissive" />
   </PbrMaterial>
 </Assets>

@@ -87,6 +87,7 @@ TABLE = {
     'OakSlats':      ('tile', 2048, 2, '#a97a4c', .6, 0, ()),           # reception desk, benches, wall cladding
     'CeilingPanel':  ('tile', 2048, 2.4, '#e9e9e6', .8, 0, ()),         # 0.6 m mineral tiles in a white grid
     'RedSand':       ('tile', 2048, 4, '#a5583a', .95, 0, ()),          # test yard: Mars-like sand, pebbles, tracks
+    'EpoxyFloor':    ('tile', 2048, 4, '#e3e6e5', .22, 0, ()),          # clean room: glossy white epoxy, faint scuffs, tape residue
     'Ballast':       ('tile', 2048, 3, '#77736d', .95, 0, ()),          # crushed granite 30 to 60 mm
     'RailSteel':     ('tile', 2048, 2, '#6c625a', .4, .9, ()),          # rusty web and mill scale; no running band (UV direction is free)
     'Glass':         ('tile', 2048, 4, '#b8d4dc', .05, 0, ('alpha', 'glass')),   # plain glass: tint, smudges
@@ -98,7 +99,7 @@ TABLE = {
     'Signs':         ('atlas', 2048, None, '#2c5f8a', .5, 0, ('emissive',)),
     'Foliage':       ('atlas', 2048, None, '#476b2e', .9, 0, ('alpha',)),
     # Module atlases, baked by bake.py from named surfaces (or brought by the module).
-    'Builds':        ('atlas', 4096, None, '#c9c2b4', .5, .3, ()),
+    'Builds':        ('atlas', 4096, None, '#c9c2b4', .5, .3, ('emissive',)),     # science: rovers, probe, lander, chamber, lab machines
     'Machines':      ('atlas', 4096, None, '#d6a23a', .5, .3, ('emissive',)),
     'Cart':          ('atlas', 2048, None, '#e8e6e0', .4, .1, ()),
     'Dish':          ('atlas', 2048, None, '#d9d9d4', .5, .2, ()),

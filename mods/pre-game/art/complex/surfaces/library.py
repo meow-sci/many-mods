@@ -11,7 +11,7 @@ Keys (D holds the defaults): base, alt (second tone, default base), grime (dirt 
 mottle (0..1 tone variation), streak (rain streaks on walls), crevice (dirt in corners), edge (wear on convex edges),
 edge_colour, rust (rust blooms), bump (m), scale (bump/noise frequency per m), emit (0..1 glow of the base colour; 'night'
 glows only after dusk), alpha (0..1, atlases with an Alpha map), pattern (None, 'plates', 'tread', 'perforated', 'ribs',
-'hazard', 'weave', 'cells', 'slots'), pattern_size (m), stencil (a text drawn in a sparse grid, e.g. 'NO STEP'),
+'hazard', 'weave', 'cells', 'slots', 'crinkle': creased foil, every facet tilted its own way), pattern_size (m), stencil (a text drawn in a sparse grid, e.g. 'NO STEP'),
 stencil_colour, stencil_size (letter height, m).
 """
 
@@ -64,9 +64,10 @@ SURFACES = {
     'Concrete':       dict(base='#9a968e', alt='#8a867e', rough=.9, mottle=.6, streak=.45, crevice=.5, bump=.003, scale=14),
     'Wood':           dict(base='#9a7048', alt='#7f5a38', grime='#4a3a2a', rough=.7, mottle=.7, scale=1.5, pattern='grain'),
     'Canvas':         dict(base='#7d7a62', alt='#6f6c56', rough=.95, mottle=.5, pattern='weave', pattern_size=.004, bump=.0008),
-    'FoilGold':       dict(base='#c79a3c', alt='#a77a2a', grime='#5a4a30', rough=.25, rough_var=.2, metal=1., mottle=.8,
-                           bump=.002, scale=9, crevice=.2),
-    'FoilSilver':     dict(base='#c8cacb', alt='#aeb0b2', rough=.2, rough_var=.2, metal=1., mottle=.8, bump=.002, scale=9, crevice=.2),
+    'FoilGold':       dict(base='#c79a3c', alt='#9a6e22', grime='#5a4a30', rough=.16, rough_var=.12, metal=1., mottle=.8,
+                           bump=.0005, scale=9, crevice=.15, streak=0, pattern='crinkle', pattern_size=.05),
+    'FoilSilver':     dict(base='#c8cacb', alt='#9ea1a4', rough=.14, rough_var=.12, metal=1., mottle=.8, bump=.0005, scale=9,
+                           crevice=.15, streak=0, pattern='crinkle', pattern_size=.05),
     'SolarCells':     dict(base='#1c2a4a', alt='#22325a', rough=.2, metal=.3, mottle=.2, crevice=.1, pattern='cells', pattern_size=.156),
     'CarbonFibre':    dict(base='#1d1e20', alt='#2c2d30', rough=.3, metal=.2, mottle=.1, pattern='weave', pattern_size=.006),
     'Insulation':     dict(base='#d8d4c8', alt='#cdc8ba', grime='#8a8170', rough=.9, mottle=.4, bump=.004, scale=10, streak=.3),
@@ -81,6 +82,12 @@ SURFACES = {
     # cut-outs (atlases with an Alpha map)
     'Soot':           dict(base='#2a2622', alt='#3a342e', rough=.95, mottle=.8, alpha=.75, crevice=0, streak=0),
     'Paint':          dict(base='#e9e6dc', rough=.6, mottle=.2, alpha=.95, crevice=0, streak=0),
+    # appended later (indexes of the ones above stay put)
+    'GrowLight':      dict(base='#f4b8e8', rough=.2, mottle=.1, crevice=.1, streak=0, emit=1.),          # pink-white LED bars
+    'LeafGreen':      dict(base='#4d7a2e', alt='#6a9a3a', grime='#2e3a1e', rough=.6, mottle=.8, crevice=.6, streak=0, scale=12,
+                           bump=.002),
+    'Kapton':         dict(base='#b5701c', alt='#9a5a14', grime='#4a3018', rough=.2, rough_var=.1, metal=.2, mottle=.6, bump=.0004,
+                           crevice=.15, streak=0, pattern='crinkle', pattern_size=.03),                # amber polyimide tape
 }
 NAMES = list(SURFACES)          # the face layer 'surface' holds NAMES.index(name) + 1 (0: none)
 

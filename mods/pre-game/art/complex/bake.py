@@ -277,6 +277,23 @@ def build(mat, p):
         finger = n.mul(n.ramp(n.near_int(n.math('DIVIDE', b, .0025)), .08, .04), .35)
         col = n.mix(n.add(bus, finger, clamp=True), col, lin('#b9bcc0'))
         metal = n.lerp(bus, metal, .9)
+    elif pat == 'crinkle':
+        # Creased foil: Voronoi facets (two sizes) on warped coordinates, each a plane tilted its own way, so the baked
+        # normals glint facet by facet; a tone and roughness per facet.
+        warp = n.new('TexNoise', {'Vector': obj, 'Scale': .7 / s, 'Detail': 2.}).outputs['Color']
+        q = n.new('VectorMath', {0: obj, 1: n.new('VectorMath', {0: warp, 1: (s * .6,) * 3}, operation='MULTIPLY').outputs[0]},
+                  operation='ADD').outputs[0]
+        tone = None
+        for scale, tilt in ((1 / s, .3), (2.7 / s, .12)):
+            vor = n.new('TexVoronoi', {'Vector': q, 'Scale': scale}, feature='F1')
+            rel = n.new('VectorMath', {0: q, 1: vor.outputs['Position']}, operation='SUBTRACT').outputs[0]
+            tilt_dir = n.new('VectorMath', {0: vor.outputs['Color'], 1: (.5, .5, .5)}, operation='SUBTRACT').outputs[0]
+            h = n.new('VectorMath', {0: rel, 1: tilt_dir}, operation='DOT_PRODUCT').outputs['Value']
+            height = n.add(height, n.mul(h, tilt))
+            if tone is None:
+                tone = n.xyz(vor.outputs['Color'])[0]
+        col = n.mix(n.mul(n.ramp(tone, .2, .8), p['mottle']), col, lin(p['alt']))
+        rough = n.add(rough, n.mul(n.sub(tone, .5), .12))
     elif pat == 'grain':
         grain = n.new('TexWave', {'Vector': n.vec(n.mul(a, .15), n.add(b, n.mul(n.noise(obj, 2., 3.), .08))), 'Scale': 40.,
                                   'Distortion': 4., 'Detail': 3.}, wave_type='BANDS', bands_direction='Y').outputs['Fac']
