@@ -138,5 +138,5 @@ for z, r in ((30, 20), (70, 18), (110, 12)):
         M.light('point', B.point(V.a + math.pi / 4 + k * math.pi / 2, z, -6), range=45, intensity=6000, when='indoor')
 for sgn in (-1, 1):
     M.light('point', V.site(0, sgn * 14, D + 4), range=16, intensity=600, when='indoor')
-M.visit('vab-floor', 'VAB floor', V.site(-6, -24, F0), math.degrees(V.a) + 90)
+M.visit('vab-floor', 'VAB floor', V.site(-6, -24, F0), math.degrees(V.a) + 55)
 M.visit('vab-gallery', 'VAB gallery', V.site(-8, -14, D), math.degrees(V.a) + 90)
