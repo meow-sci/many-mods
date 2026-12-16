@@ -12,6 +12,8 @@ internal static class ReviewTests
         ("Review 9: a number that is not finite refuses that part only", Part_json),
         ("Review 11: the contact reach grows with the length of the step to come", Contact_reach),
         ("Review 14: a save right after a load keeps settings not taken yet; onWheels round trip, missing reads as null", Save_merge),
+        ("Steering modes: A/D steer, crab or spin; other keys untouched", Steer_modes),
+        ("Saves: steering mode, aids and joint positions round trip; an old file reads as Steer, all aids, no joints", Save_settings),
     ];
 
     private static void On_wheels()
@@ -71,5 +73,22 @@ internal static class ReviewTests
         Check.True(read["A"].OnWheels == true && read["B"].OnWheels == false, "onWheels round trip");
         read = RoverSaveFile.Read("{\"schema\":1,\"rovers\":{\"vehicles\":[{\"vehicle\":\"X\"}]}}", out _, out _);
         Check.True(read["X"].OnWheels == null, "a file from before: null, decided from the situation");
+    }
+
+    private static void Steer_modes()
+    {
+        DriveKey held = DriveKey.Left | DriveKey.Up;
+        Check.True(DriveKeys.MapSteer(held, SteerKeys.Steer) == held, "Steer: as pressed");
+        Check.True(DriveKeys.MapSteer(held, SteerKeys.Crab) == (DriveKey.CrabLeft | DriveKey.Up), "Crab: A crabs left, W kept");
+        Check.True(DriveKeys.MapSteer(DriveKey.Right, SteerKeys.Spin) == DriveKey.SpinRight, "Spin: D spins right");
+    }
+
+    private static void Save_settings()
+    {
+        RoverSaved a = new("A", true, 0, 1, 0, 0, true, 1, 5, [0.1f, -0.2f, 0.3f]);
+        var read = RoverSaveFile.Read(RoverSaveFile.Write([a]), out _, out _)["A"];
+        Check.True(read.Steer == 1 && read.Aids == 5 && read.Joints is { Length: 3 } j && MathF.Abs(j[1] + 0.2f) < 1e-6f, "steer, aids, joints back");
+        read = RoverSaveFile.Read("{\"schema\":1,\"rovers\":{\"vehicles\":[{\"vehicle\":\"X\"}]}}", out _, out _)["X"];
+        Check.True(read.Steer == 0 && read.Aids == 7 && read.Joints == null, "old file: defaults");
     }
 }

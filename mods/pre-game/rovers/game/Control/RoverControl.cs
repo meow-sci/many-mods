@@ -156,7 +156,8 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             if (!scripted)
             {
                 // Every switched-on rover keeps its set speed; only the controlled one takes keys (the others' steering centres).
-                DriveCommand command = drives ? rover.Keys.Command(keysHere ? held : DriveKey.None, dt, rover.TopSpeed, change: rover.SpeedChange) : RoverInstance.Parked;
+                DriveKey mine2 = keysHere ? DriveKeys.MapSteer(held, rover.SteerKeys) : DriveKey.None;
+                DriveCommand command = drives ? rover.Keys.Command(mine2, dt, rover.TopSpeed, rover.Aids, rover.SpeedChange) : RoverInstance.Parked;
                 rover.Submit(command, scripted: false);
                 rover.Driven = keysDrive || cruising;
             }
@@ -185,6 +186,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         }
         RoverHud.Clicked = null;
         Current = current;
+        BoulderNotice(current);
 
         // Rovers gone from the registry give their consumers back.
         _gone.Clear();
@@ -214,6 +216,25 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             _holdReason = null;
         }
     }
+
+    private bool _boulderNoticed;
+
+    /// <summary>
+    /// Once a session, the first time a rover is driven while the game's ground clutter collisions are off: boulders are
+    /// not solid for it, and where to switch them on. The mod never changes the setting itself.
+    /// </summary>
+    private void BoulderNotice(Controlled? current)
+    {
+        if (_boulderNoticed || current is not { On: true } || GameSettings.Current.Simulation.GroundClutterCollisions) return;
+        _boulderNoticed = true;
+        BoulderNotices++;
+        KSA.TimedAlert.Create("Boulders are not solid for rovers: the game's [Experimental] Enable Collisions is off. "
+            + "Switch it on in the game's settings or in Mods > Pre-game: Rovers.", new Brutal.Numerics.byte4(255, 200, 60, 255), 12);
+        Log("boulder collisions are off: told the player");
+    }
+
+    /// <summary>Times the boulder notice was shown (harness).</summary>
+    public static int BoulderNotices { get; private set; }
 
     private DrivePower PowerOf(RoverInstance rover)
     {

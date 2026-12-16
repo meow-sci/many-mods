@@ -189,6 +189,16 @@ internal static class RoverWindow
         ConsoleUi.Readout("Driven", ConsoleUi.Number(rover.Distance, 0, " m"));
         _limit = rover.Keys.Limit;
         if (ConsoleUi.DragRow("Limit", "pregame-rovers-limit", ref _limit, 0, 100, 0.05f, 2, " m/s", "0: none")) rover.Keys.Limit = MathF.Max(_limit, 0);
+        var (side, along) = rover.TipAngles;
+        ConsoleUi.Readout("Tips over at", float.IsFinite(side) ? $"{side:F0} deg sideways, {along:F0} deg along" : "-",
+            "Slope at rest past which the centre of mass passes the outer wheels");
+
+        ConsoleUi.Section("Steering and aids");
+        int mode = ConsoleUi.ActionRow("A and D", SteerNames[(int)rover.SteerKeys], "pregame-rovers-steer", SteerNames);
+        if (mode >= 0) rover.SteerKeys = (SteerKeys)mode;
+        Aid(rover, "Traction limit", "pregame-rovers-aid-traction", DriveAids.TractionLimit, "Motors back off before the wheels spin (Shift lifts it while held)");
+        Aid(rover, "Steering limit", "pregame-rovers-aid-steer", DriveAids.SteeringLimit, "Less steering at speed, so the rover does not tip in a turn");
+        Aid(rover, "Downhill hold", "pregame-rovers-aid-hold", DriveAids.DownhillHold, "Brakes hold the rover standing on a slope");
 
         ConsoleUi.Section("Motor settings");
         _maxSpeed = rover.TopSpeed;
@@ -204,20 +214,67 @@ internal static class RoverWindow
         ConsoleUi.Section("Wheels");
         if (snap == null) ConsoleUi.Hint("Not on the ground yet.");
         else
+        {
+            // Slip means nothing at rest: shown only while the rover or a tread moves, as the HUD's lamp.
+            ReadOnlySpan<WheelMount> mounts = rover.Rig is { } rig ? rig.Wheels : default;
             for (int i = 0; i < snap.Wheels.Length; i++)
             {
                 WheelReport w = snap.Wheels[i];
+                float tread = i < mounts.Length && i < snap.SpinRate.Length ? MathF.Abs(snap.SpinRate[i]) * mounts[i].Wheel.Radius : 0;
+                bool moving = MathF.Abs(snap.ForwardSpeed) >= SlipMinSpeed || tread >= SlipMinSpeed;
                 ConsoleUi.Readout($"Wheel {i + 1}", w.Load > 0
-                    ? $"{w.Load:F0} N, slip {w.Slip * 100:F0} %, sinks {w.Sinkage * 1000:F0} mm, {w.Torque:F0} N m"
+                    ? $"{w.Load:F0} N, {(moving ? $"slip {w.Slip * 100:F0} %, " : "")}sinks {w.Sinkage * 1000:F0} mm, {w.Torque:F0} N m"
                     : "in the air");
             }
+        }
 
         ConsoleUi.Section("Power");
         DrivePower? power = RoverControl.PowerOfRover(rover);
         ConsoleUi.Readout("Motors draw", ConsoleUi.Number(power?.Watts ?? 0, 0, " W"));
         ConsoleUi.Readout("Battery", power is { } p && float.IsFinite(p.Charge) ? ConsoleUi.Number(p.Charge * 100, 0, " %") : "none");
+        ConsoleUi.Readout("Range at this rate", Range(power, snap), "Distance the charge left lasts at the present draw and speed");
         if (power is { Out: true }) ConsoleUi.Warning("No charge reaches the motors.");
         if (rover.SwitchedOff) ConsoleUi.Warning("The simulation gave up on this rover: switch it off and on (T).");
+    }
+
+    private const float SlipMinSpeed = 0.1f;
+    private static readonly string[] SteerNames = ["Steer", "Crab", "Spin"];
+
+    private static void Aid(RoverInstance rover, string label, string id, DriveAids aid, string tip)
+    {
+        bool on = (rover.Aids & aid) != 0;
+        if (ConsoleUi.CheckboxRow(label, id, ref on, tip)) rover.Aids = on ? rover.Aids | aid : rover.Aids & ~aid;
+    }
+
+    /// <summary>How far the charge left lasts at the present draw and speed.</summary>
+    internal static string Range(DrivePower? power, RoverSnapshot? snap)
+    {
+        if (power == null || !double.IsFinite(power.Energy)) return "no battery";
+        float speed = MathF.Abs(snap?.ForwardSpeed ?? 0);
+        if (power.Watts < 1 || speed < 0.05f) return "-";
+        double metres = power.Energy / power.Watts * speed;
+        return metres >= 10000 ? $"{metres / 1000:F0} km" : metres >= 1000 ? $"{metres / 1000:F1} km" : $"{metres:F0} m";
+    }
+
+    /// <summary>The core's forward direction over the craft in the editor: an arrow from the core along its +Z.</summary>
+    private static void ForwardArrow(PartTree tree, int core)
+    {
+        if (core < 0 || core >= tree.Parts.Length || Program.Editor is not { } editor) return;
+        Part part = tree.Parts[core];
+        Camera camera = Program.MainViewport.GetCamera();
+        double4x4 space = editor.EditingSpace.GetMatrixAsmb2Ego(camera);
+        double4x4 toEgo = part.MatrixAsmb2Ego(in space);
+        float2 origin = ImGui.GetMainViewport().Pos;
+        float2 a = origin + camera.EgoToScreen(new double3(0, 0, 0).Transform(toEgo));
+        float2 b = origin + camera.EgoToScreen(new double3(0, 0, 1.5).Transform(toEgo));
+        if (!float.IsFinite(a.X) || !float.IsFinite(b.X) || float2.Distance(a, b) < 4) return;
+        ImDrawListPtr draw = ImGui.GetForegroundDrawList();
+        float2 d = (b - a) / float2.Distance(a, b), n = new(-d.Y, d.X);
+        const uint Colour = 0xFF30D0FF;   // amber, ABGR
+        draw.AddLine(in a, in b, Colour, 4f);
+        float2 l = b - d * 16 + n * 9, r = b - d * 16 - n * 9;
+        draw.AddTriangleFilled(in b, in l, in r, Colour);
+        draw.AddText(b + n * 12, Colour, "forward");
     }
 
     private static void DrawEditor()
@@ -225,6 +282,12 @@ internal static class RoverWindow
         ConsoleUi.Section("Setup", first: true);
         List<string> setup = EditorSetup(out int wheels, out int driven);
         foreach (string line in setup) ConsoleUi.Hint(line);
+        if (wheels > 0 && Program.Editor?.EditingSpace.Parts is { } arrowTree && RoverSystem.Registry is { } reg
+            && PartScan.Scan(arrowTree.Parts, reg.Parts) is { Core: >= 0 } arrowLayout)
+        {
+            ForwardArrow(arrowTree, arrowLayout.Core);
+            ConsoleUi.Hint("The amber arrow shows the core's forward: W drives that way.");
+        }
         if (wheels > 0 && driven > 0 && Program.Editor?.EditingSpace.Parts is { } tree)
         {
             ConsoleUi.Section("Motor settings (all motors)");

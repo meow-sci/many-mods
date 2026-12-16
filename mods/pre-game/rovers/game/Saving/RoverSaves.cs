@@ -44,7 +44,8 @@ internal static class RoverSaves
             var live = new List<RoverSaved>();
             foreach (RoverInstance r in registry.Rovers)
                 if (!r.Vehicle.IsDisposed)
-                    live.Add(new RoverSaved(r.Vehicle.Id, r.PowerOn, r.Keys.Limit, r.Keys.SetSpeed, r.Keys.RideHeight, r.Distance, r.OnWheels));
+                    live.Add(new RoverSaved(r.Vehicle.Id, r.PowerOn, r.Keys.Limit, r.Keys.SetSpeed, r.Keys.RideHeight, r.Distance, r.OnWheels,
+                        (int)r.SteerKeys, (int)r.Aids, r.SavedJoints()));
             List<RoverSaved> list = RoverSaveFile.Merge(live, _pending);
             string path = Path.Combine(__instance.Directory.FullName, RoverSaveFile.FileName);
             // A newer schema someone else wrote stays untouched.
@@ -81,6 +82,9 @@ internal static class RoverSaves
         }
     }
 
+    /// <summary>Rovers whose saved joints went back into their rig (for the harness).</summary>
+    public static int JointsRestored { get; private set; }
+
     /// <summary>A rover just loaded takes its saved settings. Main thread.</summary>
     public static void ApplyPending(RoverInstance rover)
     {
@@ -89,6 +93,9 @@ internal static class RoverSaves
         rover.Keys.Limit = s.Limit > 0 ? s.Limit : 0;
         rover.Keys.Restore(s.SetSpeed, s.RideHeight);
         rover.Distance = s.Distance;
+        rover.SteerKeys = (SteerKeys)s.Steer;
+        rover.Aids = (MeowSci.PreGame.Rovers.Physics.DriveAids)s.Aids;
+        if (s.Joints is { } joints) JointsRestored += rover.RestoreJoints(joints) ? 1 : 0;
         // Files from before onWheels was saved: a rover resting on the ground (on rails with surface contact) stands on it.
         rover.OnWheels = s.OnWheels ?? (rover.Vehicle.Situation.IsOnRails() && rover.Vehicle.Situation.GetSurfaceContact() != 0);
     }

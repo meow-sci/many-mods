@@ -22,6 +22,9 @@ internal sealed class DrivePower
     public float Watts { get; private set; }
     public float Charge { get; private set; } = float.NaN;
 
+    /// <summary>Charge left in the rover's batteries, J (NaN without batteries).</summary>
+    public double Energy { get; private set; } = double.NaN;
+
     /// <summary>Motors that have a consumer to draw through.</summary>
     public int Consumers { get; private set; }
 
@@ -32,7 +35,8 @@ internal sealed class DrivePower
         if (!ReferenceEquals(vehicle, _vehicle) || rover.Signature != _signature || _consumers.Length != (rover.RigLayout?.MotorParts.Length ?? 0))
             Find(rover);
         PartTree tree = vehicle.Parts;
-        Charge = ChargeOf(tree);
+        Charge = ChargeOf(tree, out double energy);
+        Energy = energy;
 
         RoverSnapshot? snap = rover.Latest;
         for (int i = 0; i < _watts.Length; i++) _watts[i] = snap != null && i < snap.Wheels.Length && rover.PowerOn ? snap.Wheels[i].Power : 0;
@@ -83,7 +87,7 @@ internal sealed class DrivePower
         }
     }
 
-    private static float ChargeOf(PartTree tree)
+    private static float ChargeOf(PartTree tree, out double energy)
     {
         double charge = 0, capacity = 0;
         ReadOnlySpan<Battery> modules = tree.Batteries.Modules;
@@ -93,6 +97,7 @@ internal sealed class DrivePower
             charge += states[i].Charge.Value();
             capacity += modules[i].MaximumCapacity.Value();
         }
+        energy = capacity > 0 ? charge : double.NaN;
         return capacity > 0 ? (float)(charge / capacity) : float.NaN;
     }
 }

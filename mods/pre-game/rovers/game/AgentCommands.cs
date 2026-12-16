@@ -56,6 +56,10 @@ internal static partial class AgentCommands
         return new JsonObject
         {
             ["ready"] = registry != null && RoverPatches.IsApplied,
+            ["boulderNotices"] = RoverControl.BoulderNotices,
+            // The whole process's managed allocations so far, bytes: compare over a run with and without rovers driving.
+            ["processAllocatedBytes"] = GC.GetTotalAllocatedBytes(false),
+            ["jointsRestored"] = RoverSaves.JointsRestored,
             ["faults"] = faults,
             ["partTypes"] = registry?.Parts.Count,
             ["spacing"] = registry?.Spacing,
@@ -330,7 +334,8 @@ internal static partial class AgentCommands
     [AgentCommand("rover.window",
         Summary = "The rover window: show or hide it, load a ready-made rover into the open editor, put motor settings on the editor's craft; "
             + "returns whether it is open, the ready-made rovers, the editor craft's setup lines, the boulder collision setting and the last message.",
-        Params = ["open:bool - show or hide", "load:string - a ready-made rover to load in the editor", "maxSpeed:number - editor: on all motors, m/s",
+        Params = ["open:bool - show or hide", "load:string - a ready-made rover to load in the editor",
+            "steer:string - flight: what A and D do for the controlled rover (Steer, Crab, Spin)", "aids:int - flight: driver aid flags (1 traction, 2 steering, 4 downhill)", "maxSpeed:number - editor: on all motors, m/s",
             "speedChange:number - editor: on all motors, m/s per second"])]
     internal static string WindowCommand(string parameters)
     {
@@ -338,6 +343,12 @@ internal static partial class AgentCommands
         JsonElement root = p.RootElement;
         if (root.TryGetProperty("open", out JsonElement o)) RoverWindow.Visible = o.ValueKind == JsonValueKind.True;
         if (root.TryGetProperty("load", out JsonElement l) && l.GetString() is { } name) RoverWindow.LoadReadyMade(name);
+        // In flight, for the controlled rover, as the window's Steering and aids section.
+        if (RoverControl.Current?.Rover is { } flying)
+        {
+            if (root.TryGetProperty("steer", out JsonElement st) && Enum.TryParse(st.GetString(), true, out SteerKeys mode)) flying.SteerKeys = mode;
+            if (root.TryGetProperty("aids", out JsonElement ai)) flying.Aids = (Physics.DriveAids)(ai.GetInt32() & 7);
+        }
         if (root.TryGetProperty("maxSpeed", out JsonElement m) && Program.Editor?.EditingSpace.Parts is { } tree)
             RoverWindow.SetEditorMotors(tree, m.GetSingle(), root.TryGetProperty("speedChange", out JsonElement c) ? c.GetSingle() : float.NaN);
         var setup = new JsonArray();
@@ -352,6 +363,28 @@ internal static partial class AgentCommands
             ["open"] = RoverWindow.Visible, ["readyMade"] = ready, ["notOffered"] = notOffered, ["setup"] = setup, ["wheels"] = wheels, ["driven"] = driven,
             ["collisions"] = GameSettings.Current.Simulation.GroundClutterCollisions, ["message"] = RoverWindow.Message,
             ["saves"] = RoverSaves.Status,
+        }.ToJsonString();
+    }
+
+    [AgentCommand("rover.charge",
+        Summary = "Sets every battery of a vehicle to a share of its capacity (out-of-power tests); returns the charge as the rover sees it.",
+        Params = ["id:string - vehicle id (default: controlled)", "fraction:number - 0 to 1"])]
+    internal static string ChargeCommand(string parameters)
+    {
+        using JsonDocument p = Parse(parameters);
+        Vehicle vehicle = FindVehicle(p);
+        float fraction = Math.Clamp(p.RootElement.TryGetProperty("fraction", out JsonElement f) ? f.GetSingle() : 1, 0, 1);
+        PartTree tree = vehicle.Parts;
+        var states = HarmonyLib.AccessTools.Field(tree.Batteries.GetType(), "_states")?.GetValue(tree.Batteries) as List<BatteryState>
+            ?? throw new InvalidOperationException("the game's battery states were not found");
+        ReadOnlySpan<Battery> modules = tree.Batteries.Modules;
+        for (int i = 0; i < modules.Length && i < states.Count; i++)
+            states[i] = states[i] with { Charge = new Joules((float)(modules[i].MaximumCapacity.Value() * fraction)) };
+        RoverInstance? rover = RoverSystem.Registry?.Find(vehicle);
+        return new JsonObject
+        {
+            ["batteries"] = Math.Min(modules.Length, states.Count),
+            ["out"] = rover != null && RoverControl.PowerOfRover(rover) is { Out: true },
         }.ToJsonString();
     }
 
@@ -474,6 +507,8 @@ internal static partial class AgentCommands
         {
             ["vehicle"] = vehicle.Id,
             ["parts"] = layout.Parts.Length,
+            ["mass"] = Round(vehicle.TotalMass, 1),
+            ["driven"] = rover.Rig is { } drivenRig ? CountDriven(drivenRig) : 0,
             ["wheels"] = layout.Wheels.Length,
             ["core"] = layout.Core >= 0 ? layout.Parts[layout.Core].PartId : null,
             ["cores"] = layout.Cores,
@@ -484,6 +519,14 @@ internal static partial class AgentCommands
             ["situation"] = vehicle.Situation.ToString(),
             ["inBubble"] = rover.UpdateState?.Bubble != null,
             ["nearGround"] = rover.NearGround,
+            ["onWheels"] = rover.OnWheels,
+            ["takesKeys"] = RoverControl.Current is { } taking && taking.Rover == rover,
+            ["steerKeys"] = rover.SteerKeys.ToString(),
+            ["aids"] = (int)rover.Aids,
+            ["tipSide"] = Round(rover.TipAngles.Side, 1),
+            ["tipAlong"] = Round(rover.TipAngles.Along, 1),
+            ["range"] = RoverWindow.Range(RoverControl.PowerOfRover(rover), rover.Latest),
+            ["powerOut"] = RoverControl.PowerOfRover(rover) is { Out: true },
             ["lowestWheelClearance"] = Round(rover.LowestWheelClearance, 3),
             ["steps"] = rover.Steps,
             ["sensed"] = rover.Sensed,
@@ -824,8 +867,15 @@ internal static partial class AgentCommands
     {
         DrivePower? power = RoverControl.PowerOfRover(rover);
         RoverControl.Controlled? current = RoverControl.Current;
+        RoverSnapshot? seen = rover.Latest;
         result["drive"] = new JsonObject
         {
+            ["speed"] = seen != null ? Round(seen.ForwardSpeed, 3) : null,
+            ["velocity"] = seen != null ? Round(seen.Velocity.Length(), 3) : null,
+            ["turnRate"] = seen != null ? Round(seen.AngularSpeed, 3) : null,
+            ["wheelsTouching"] = seen?.WheelsTouching,
+            ["rideHeight"] = Round(rover.Keys.RideHeight, 3),
+            ["joints"] = seen != null ? new JsonArray([.. seen.Q.Select(q => (JsonNode?)JsonValue.Create(Math.Round(q, 4)))]) : null,
             ["powerOn"] = rover.PowerOn,
             ["driven"] = rover.Driven,
             ["controlled"] = current?.Rover == rover,
@@ -858,6 +908,9 @@ internal static partial class AgentCommands
             ["posedItems"] = rover.Looks?.Items.Length,
             ["hudDrawn"] = RoverHud.Drawn,
             ["hudSize"] = new JsonArray(Round(RoverHud.LastSize.X, 1), Round(RoverHud.LastSize.Y, 1)),
+            // A point on the HUD away from the bar to drag it by, and one 300 px left and 200 px up of it (drag tests).
+            ["hudGrip"] = new JsonArray(Round(RoverHud.Corner.X + RoverHud.LastSize.X - 12, 1), Round(RoverHud.Corner.Y + 10, 1)),
+            ["hudGripTarget"] = new JsonArray(Round(RoverHud.Corner.X + RoverHud.LastSize.X - 312, 1), Round(RoverHud.Corner.Y - 190, 1)),
             ["hudPlace"] = float.IsFinite(RoverHud.PlaceX) ? new JsonArray(Round(RoverHud.PlaceX, 4), Round(RoverHud.PlaceY, 4)) : null,
             ["hudCorner"] = new JsonArray(Round(RoverHud.Corner.X, 1), Round(RoverHud.Corner.Y, 1)),
             ["hudMeasures"] = new JsonArray(Round(RoverHud.Measures.X, 2), Round(RoverHud.Measures.Y, 3), Round(RoverHud.Measures.Z, 2)),
@@ -938,6 +991,13 @@ internal static partial class AgentCommands
 
     private static bool Flag(JsonDocument p, string name) =>
         p.RootElement.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.True;
+
+    private static int CountDriven(RoverRig rig)
+    {
+        int n = 0;
+        foreach (var w in rig.Wheels) if (w.Motor is not null) n++;
+        return n;
+    }
 
     private static double? Round(double v, int digits) => double.IsFinite(v) ? Math.Round(v, digits) : null;
 

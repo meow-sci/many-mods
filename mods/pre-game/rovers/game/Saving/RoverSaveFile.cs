@@ -5,8 +5,10 @@ namespace MeowSci.PreGame.Rovers;
 
 /// <summary>One rover's settings as saved beside a game save (docs/rovers/integration.md, "Saving").</summary>
 /// <remarks><c>OnWheels</c> (added without a schema step: older files lack it and read as null) says the rover stood on its
-/// own wheels.</remarks>
-internal sealed record RoverSaved(string Vehicle, bool Power, float Limit, float SetSpeed, float RideHeight, double Distance, bool? OnWheels = null);
+/// own wheels. <c>Steer</c> (A and D: 0 steer, 1 crab, 2 spin), <c>Aids</c> (driver aid flags) and <c>Joints</c> (the
+/// solver's joint angles, then each wheel's steering) were added the same way; missing, they are the defaults and the rest pose.</remarks>
+internal sealed record RoverSaved(string Vehicle, bool Power, float Limit, float SetSpeed, float RideHeight, double Distance, bool? OnWheels = null,
+    int Steer = 0, int Aids = 7, float[]? Joints = null);
 
 /// <summary>
 /// <c>pre-game.json</c> beside a save: <c>{"schema": 1, "rovers": {"vehicles": [...]}}</c>. Game-free, so it is checked headless.
@@ -25,7 +27,8 @@ internal static class RoverSaveFile
             {
                 ["vehicle"] = r.Vehicle, ["power"] = r.Power, ["limit"] = Finite(r.Limit), ["setSpeed"] = Finite(r.SetSpeed),
                 ["rideHeight"] = Finite(r.RideHeight), ["distance"] = double.IsFinite(r.Distance) ? r.Distance : 0,
-                ["onWheels"] = r.OnWheels,
+                ["onWheels"] = r.OnWheels, ["steer"] = r.Steer, ["aids"] = r.Aids,
+                ["joints"] = r.Joints is { } j ? new JsonArray([.. j.Select(v => (JsonNode?)JsonValue.Create(Finite(v)))]) : null,
             });
         return new JsonObject { ["schema"] = Schema, ["rovers"] = new JsonObject { ["vehicles"] = list } }
             .ToJsonString(new JsonSerializerOptions { WriteIndented = true });
@@ -47,7 +50,9 @@ internal static class RoverSaveFile
             {
                 if (n?["vehicle"]?.GetValue<string>() is not { Length: > 0 } id) continue;
                 result[id] = new RoverSaved(id, n["power"]?.GetValue<bool>() ?? true, Num(n, "limit"), Num(n, "setSpeed"),
-                    Math.Clamp(Num(n, "rideHeight"), -1, 1), n["distance"]?.GetValue<double>() ?? 0, n["onWheels"]?.GetValue<bool>());
+                    Math.Clamp(Num(n, "rideHeight"), -1, 1), n["distance"]?.GetValue<double>() ?? 0, n["onWheels"]?.GetValue<bool>(),
+                    Math.Clamp(n["steer"]?.GetValue<int>() ?? 0, 0, 2), (n["aids"]?.GetValue<int>() ?? 7) & 7,
+                    n["joints"] is JsonArray ja ? [.. ja.Select(v => v?.GetValue<float>() ?? float.NaN)] : null);
             }
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException)

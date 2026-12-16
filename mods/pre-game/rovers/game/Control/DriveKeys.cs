@@ -2,6 +2,9 @@ using MeowSci.PreGame.Rovers.Physics;
 
 namespace MeowSci.PreGame.Rovers;
 
+/// <summary>What A and D do, the player's choice in the rover window (saved with the rover).</summary>
+internal enum SteerKeys : byte { Steer, Crab, Spin }
+
 /// <summary>The drive keys held, as one set (docs/rovers/integration.md, "Keys").</summary>
 [Flags]
 internal enum DriveKey : ushort
@@ -143,6 +146,18 @@ internal sealed class DriveKeys
             return MathF.CopySign(down1, current);
         }
         return Physics.SetSpeed.Step(current, up, down, fast, top, change, dt, ref pause);
+    }
+
+    /// <summary>A and D as the chosen steering mode: crab (as Q and E) or turn on the spot (as J and L).</summary>
+    public static DriveKey MapSteer(DriveKey held, SteerKeys mode)
+    {
+        if (mode == SteerKeys.Steer) return held;
+        DriveKey left = mode == SteerKeys.Crab ? DriveKey.CrabLeft : DriveKey.SpinLeft;
+        DriveKey right = mode == SteerKeys.Crab ? DriveKey.CrabRight : DriveKey.SpinRight;
+        DriveKey mapped = held & ~(DriveKey.Left | DriveKey.Right);
+        if ((held & DriveKey.Left) != 0) mapped |= left;
+        if ((held & DriveKey.Right) != 0) mapped |= right;
+        return mapped;
     }
 
     private static float Way(DriveKey held, DriveKey plus, DriveKey minus) =>

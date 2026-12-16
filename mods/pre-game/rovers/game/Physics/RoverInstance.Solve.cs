@@ -229,6 +229,44 @@ internal sealed partial class RoverInstance
     /// </summary>
     public bool OnWheels;
 
+    /// <summary>What A and D do (window, saved): steer, crab or turn on the spot.</summary>
+    public SteerKeys SteerKeys;
+
+    /// <summary>Driver aids on (window, saved); Shift still lifts the traction limit while held.</summary>
+    public DriveAids Aids = DriveAids.All;
+
+    /// <summary>Tipping angles at rest, degrees (side, along); NaN without a rig.</summary>
+    public (float Side, float Along) TipAngles => _rigged is { } r ? Stability.TipAngles(r.Rig) : (float.NaN, float.NaN);
+
+    /// <summary>The joints' angles and the wheels' steering, for a save; null without a rig. Main thread.</summary>
+    public float[]? SavedJoints()
+    {
+        if (_rigged is not { } r) return null;
+        RoverState s = r.Solver.State;
+        return [.. s.Q, .. s.Steer];
+    }
+
+    /// <summary>
+    /// Saved joints back into a rig of the same shape (a load), so the rover stands as it stood instead of settling from
+    /// its rest pose. False when there is no rig yet or the shape differs. Main thread, workers idle.
+    /// </summary>
+    public bool RestoreJoints(float[] joints)
+    {
+        if (_rigged is not { } r) return false;
+        RoverState s = r.Solver.State;
+        if (joints.Length != s.Q.Length + s.Steer.Length) return false;
+        var coords = r.Rig.Coords;
+        for (int c = 0; c < s.Q.Length; c++)
+            if (!coords[c].Locked && float.IsFinite(joints[c])) { s.Q[c] = Math.Clamp(joints[c], coords[c].Min, coords[c].Max); s.Qd[c] = 0; }
+        var wheels = r.Rig.Wheels;
+        for (int i = 0; i < s.Steer.Length; i++)
+        {
+            float v = joints[s.Q.Length + i];
+            if (float.IsFinite(v)) s.Steer[i] = Math.Clamp(v, -wheels[i].SteerLimit, wheels[i].SteerLimit);
+        }
+        return true;
+    }
+
     /// <summary>Game time of the first step without a touching wheel since the last with one; NaN while touching.</summary>
     public double AirSince = double.NaN;
 

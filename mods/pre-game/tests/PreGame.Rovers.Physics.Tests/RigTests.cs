@@ -9,6 +9,7 @@ internal static class RigTests
     public static readonly (string, Action)[] All =
     [
         ("Jacobians_match_finite_differences", Jacobians_match_finite_differences),
+        ("Tipping_angles_follow_track_and_height", Tipping_angles_follow_track_and_height),
         ("Mass_matrix_gives_energy_and_momentum", Mass_matrix_gives_energy_and_momentum),
         ("Hinge_bias_is_the_energy_gradient", Hinge_bias_is_the_energy_gradient),
         ("Clamped_mass_warns", Clamped_mass_warns),
@@ -259,6 +260,17 @@ internal static class RigTests
         run.Settle(-0.5f);
         for (int s = 0; s < 120; s++) run.Step(default);
         Check.True(run.AllFinite, "it still steps");
+    }
+
+    // The window's tipping angles (docs/rovers/integration.md, "Window"): wider than tall tips later, a raised mass sooner.
+    private static void Tipping_angles_follow_track_and_height()
+    {
+        RoverRig buggy = TestRovers.MoonBuggy();
+        var (side, along) = Stability.TipAngles(buggy);
+        Check.True(side > 20 && side < 80 && along > side, $"Moon Buggy tips at {side:F1} deg across, {along:F1} along (longer than wide)");
+        RoverRig high = TestRovers.Corners(TestRovers.CornerL, LabWheels.Mesh, TestRovers.MotorL, 0.16f, [1.15f, -1.15f], 0.5f, -0.3f, 700, new Vector3(0.6f, 1.0f, 3.1f), 1.62f, 1.0f, 0.4f);
+        var (highSide, _) = Stability.TipAngles(high);
+        Check.True(highSide < side, $"a mass carried higher tips sooner: {highSide:F1} < {side:F1}");
     }
 }
 
