@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Runtime.CompilerServices;
 
 namespace MeowSci.PreGame.Rovers.Physics;
 
@@ -38,34 +39,57 @@ public static class WheelContact
 
     /// <summary>
     /// Contacts of the wheel with the candidate obstacles: one per obstacle, two where the wheel stands on a face
-    /// (ordered along the axle, the end toward -axle first). When <paramref name="hits"/> is full, the deepest are kept.
+    /// (ordered along the axle, the end toward -axle first). Pieces of one floor (shapes whose surfaces meet in one
+    /// plane) together weigh like one floor. When <paramref name="hits"/> is full, the deepest are kept.
+    /// <paramref name="memory"/> is the wheel's own (null: search cold); it changes how fast, not what is found.
     /// </summary>
+    [SkipLocalsInit]
     public static int Find(WheelSpec wheel, Vector3 hub, Vector3 axle, ObstacleSet obstacles, ReadOnlySpan<int> candidates,
-        Span<WheelHit> hits)
+        Span<WheelHit> hits, WheelContactMemory? memory)
     {
         if (!Usable(hub, ref axle) || hits.Length == 0) return 0;
         var tread = new Tread(wheel);
         float reach = 3 * tread.Reach + 2 * tread.Rounding;
         int count = 0;
-        Span<WheelHit> found = stackalloc WheelHit[2];
+        Span<WheelHit> found = stackalloc WheelHit[2 * ObstacleSet.MaxObstacles];
+        Span<float> cover = stackalloc float[ObstacleSet.MaxObstacles];
+        Span<int> shapes = stackalloc int[ObstacleSet.MaxObstacles];
+        int shapeCount = 0;
         foreach (int index in candidates)
         {
-            if ((uint)index >= (uint)obstacles.Count) continue;
+            if ((uint)index >= (uint)obstacles.Count || count + 2 > found.Length) continue;
             ref ConvexShape shape = ref obstacles[index];
             if (!Prepare(tread, hub, axle, obstacles, index, Vector3.Zero, reach, tread.Reach + tread.Rounding, out ShapePair pair))
                 continue;
-            int n = Contact(tread, pair, found);
+            Vector3 start = -pair.Centre;
+            if (memory != null && memory.TryGet(shape.Id, out Vector3 remembered)) start = remembered;
+            if (!(start.LengthSquared() > 1e-20f)) start = Vector3.UnitY;
+            float touch = tread.Rounding + pair.Rounding;
+            // One support pair along the start direction proves most far shapes apart before any search.
+            Vector3 d = Vector3.Normalize(start);
+            if (Vector3.Dot(d, pair.WheelSupport(-d) - pair.ShapeSupport(d)) > touch) continue;
+            int n = Contact(tread, pair, start, touch, found.Slice(count), out cover[shapeCount], out Vector3 axis);
+            memory?.Store(shape.Id, axis);
+            if (n == 0) continue;
             for (int k = 0; k < n; k++)
             {
-                WheelHit hit = found[k];
+                ref WheelHit hit = ref found[count + k];
                 hit.Obstacle = index;
                 hit.Point = hub + Vector3.Transform(hit.Point, shape.Orientation);
                 hit.Normal = Vector3.Transform(hit.Normal, shape.Orientation);
-                Keep(hits, ref count, hit);
             }
+            shapes[shapeCount++] = count;
+            count += n;
         }
-        return count;
+        if (shapeCount > 1) Merge(tread, hub, axle, obstacles, reach, found.Slice(0, count), shapes.Slice(0, shapeCount), cover);
+        int kept = 0;
+        for (int k = 0; k < count; k++) Keep(hits, ref kept, found[k]);
+        return kept;
     }
+
+    /// <summary>Find without memory: every search starts cold.</summary>
+    public static int Find(WheelSpec wheel, Vector3 hub, Vector3 axle, ObstacleSet obstacles, ReadOnlySpan<int> candidates,
+        Span<WheelHit> hits) => Find(wheel, hub, axle, obstacles, candidates, hits, null);
 
     /// <summary>
     /// How far along <paramref name="motion"/> (0 to 1, 1 = free) the wheel can move before it first touches a candidate.
@@ -171,6 +195,9 @@ public static class WheelContact
             default:
             {
                 pair.Vertices = obstacles.Vertices;
+                pair.X = obstacles.VertexX;
+                pair.Y = obstacles.VertexY;
+                pair.Z = obstacles.VertexZ;
                 pair.First = shape.FirstVertex;
                 pair.Count = shape.VertexCount;
                 float most = 0;
@@ -182,16 +209,182 @@ public static class WheelContact
         return (pair.Centre - regionCentre).Length() - bound <= cull;
     }
 
-    /// <summary>Contacts with one shape, in the pair's frame; returns 0, 1 or 2.</summary>
-    private static int Contact(in Tread tread, in ShapePair pair, Span<WheelHit> hits)
+    /// <summary>Planes this close count as one; from here to <see cref="PlaneApart"/> the merge fades out.</summary>
+    private const float PlaneTogether = 0.002f, PlaneApart = 0.005f;
+    /// <summary>
+    /// A face lies flush in another's plane to this (50 um over the reach), so an edge tilted by its rounding does not;
+    /// an edge tilted less than this over the reach keeps its tilt, which is that small a force sideways.
+    /// </summary>
+    private const float PlaneExact = 0.00005f;
+    /// <summary>Every shape keeps this much weight however little of the width it carries, so its share never divides by nothing.</summary>
+    private const float CoverFloor = 0.02f;
+
+    /// <summary>
+    /// Pieces of one floor (docs/rovers/physics.md, "Obstacles"): shape j lies in the plane of shape k's contact when
+    /// its contact point is in that plane and nothing of it rises above it, which holds for a tile's face and for its
+    /// edge buried against the next tile, and fails for a kerb or a boulder. Such shapes share the largest one's
+    /// depth, each by its depth over the part of the width it carries, and take the normal of the floor they lie in,
+    /// so a buried edge's rounding pushes nothing sideways.
+    /// All weights fade over millimetres, so the forces change continuously while a wheel crosses a seam.
+    /// </summary>
+    [SkipLocalsInit]
+    private static void Merge(in Tread tread, Vector3 hub, Vector3 axle, ObstacleSet obstacles, float reach,
+        Span<WheelHit> found, ReadOnlySpan<int> starts, ReadOnlySpan<float> cover)
     {
-        GjkResult g = Gjk.Distance(pair, -pair.Centre, out Simplex simplex);
+        int n = starts.Length;
+        Span<float> total = stackalloc float[n], weight = stackalloc float[n], plane = stackalloc float[n];
+        Span<Vector3> normal = stackalloc Vector3[n], centre = stackalloc Vector3[n];
+        Span<float> within = stackalloc float[n * n], flush = stackalloc float[n * n], together = stackalloc float[n * n];
+        for (int j = 0; j < n; j++)
+        {
+            int end = j + 1 < n ? starts[j + 1] : found.Length;
+            float sum = 0;
+            Vector3 point = default;
+            for (int k = starts[j]; k < end; k++)
+            {
+                sum += found[k].Depth;
+                point += found[k].Depth * (found[k].Point - hub);
+            }
+            total[j] = sum;
+            centre[j] = sum > 0 ? point / sum : found[starts[j]].Point - hub;
+            normal[j] = found[starts[j]].Normal;
+            plane[j] = Vector3.Dot(normal[j], centre[j]);
+            weight[j] = sum * (cover[j] + CoverFloor);
+        }
+        // within[j, k]: shape j lies in the plane of k's contact.
+        bool any = false;
+        for (int j = 0; j < n; j++)
+        {
+            ref ConvexShape shape = ref obstacles[found[starts[j]].Obstacle];
+            Prepare(tread, hub, axle, obstacles, found[starts[j]].Obstacle, Vector3.Zero, reach, float.MaxValue, out ShapePair pair);
+            Quaternion toLocal = Quaternion.Conjugate(shape.Orientation);
+            for (int k = 0; k < n; k++)
+            {
+                float w = 0, exact = 0;
+                if (k != j)
+                {
+                    float gap = MathF.Abs(Vector3.Dot(normal[k], centre[j]) - plane[k]);
+                    if (gap < PlaneApart)
+                    {
+                        Vector3 d = Vector3.Transform(normal[k], toLocal);
+                        float top = Vector3.Dot(d, pair.ShapeSupport(d)) + pair.Rounding;
+                        w = Fade(gap) * Fade(MathF.Abs(top - plane[k]));
+                        exact = Fade(gap, PlaneExact) * Fade(MathF.Abs(top - plane[k]), PlaneExact);
+                    }
+                }
+                within[j * n + k] = w;
+                flush[j * n + k] = exact;
+                together[j * n + k] = j == k ? 1 : 0;
+                any |= w > 0;
+            }
+        }
+        if (!any) return;
+        for (int j = 0; j < n; j++)
+            for (int k = 0; k < n; k++)
+                if (j != k) together[j * n + k] = MathF.Max(within[j * n + k], within[k * n + j]);
+        // A floor of several tiles: a tile joined to a joined tile is joined (max-min closure, continuous).
+        for (int round = 0; round < n; round++)
+        {
+            bool changed = false;
+            for (int j = 0; j < n; j++)
+                for (int k = 0; k < n; k++)
+                    for (int l = 0; l < n; l++)
+                    {
+                        float via = MathF.Min(together[j * n + l], together[l * n + k]);
+                        if (via > together[j * n + k])
+                        {
+                            together[j * n + k] = via;
+                            changed = true;
+                        }
+                    }
+            if (!changed) break;
+        }
+
+        // The floor's normal at each piece: an edge buried beside a face (j lies in k's plane, k does not lie flush in
+        // j's, which its rounding tilts) takes the face's; faces lying flush in each other's planes keep their own.
+        Span<Vector3> floorNormal = stackalloc Vector3[n];
+        FloorNormals(n, within, flush, weight, normal, normal, floorNormal);
+        // A piece touched only at a buried edge or corner, its normal leaning away from the floor's, carries the
+        // floor beside the tread's line, which one floor does not count: its part of the width fades out as it leans.
+        for (int j = 0; j < n; j++)
+        {
+            float lean = MathF.Sqrt(MathF.Max(0, 1 - MathF.Min(1, Vector3.Dot(normal[j], floorNormal[j]) * Vector3.Dot(normal[j], floorNormal[j]))));
+            float t = Math.Clamp(lean / EvenSine, 0, 1);
+            weight[j] = total[j] * (cover[j] * (1 - t * t * (3 - 2 * t)) + CoverFloor);
+        }
+        // Again with the faces' normals as just found, so an edge tilted beside its own face does not tilt the
+        // normal it lends to a third piece.
+        Span<Vector3> first = stackalloc Vector3[n];
+        floorNormal.CopyTo(first);
+        FloorNormals(n, within, flush, weight, normal, first, floorNormal);
+        for (int j = 0; j < n; j++)
+        {
+            float largest = total[j], weights = 0;
+            for (int k = 0; k < n; k++)
+            {
+                float t = together[j * n + k];
+                largest = MathF.Max(largest, t * total[k] + (1 - t) * total[j]);
+                weights += t * weight[k];
+            }
+            float scale = total[j] > 0 && weights > 0 ? largest * weight[j] / (weights * total[j]) : 1;
+            int end = j + 1 < n ? starts[j + 1] : found.Length;
+            for (int k = starts[j]; k < end; k++)
+            {
+                found[k].Depth *= scale;
+                found[k].Normal = floorNormal[j];
+            }
+        }
+    }
+
+    /// <summary>1 up to <paramref name="together"/>, smoothly down to 0 at 2.5 times that.</summary>
+    /// <summary>Each piece's normal blended toward the faces it lies buried beside, weighted by their parts.</summary>
+    private static void FloorNormals(int n, ReadOnlySpan<float> within, ReadOnlySpan<float> flush, ReadOnlySpan<float> weight,
+        ReadOnlySpan<Vector3> normal, ReadOnlySpan<Vector3> faces, Span<Vector3> result)
+    {
+        for (int j = 0; j < n; j++)
+        {
+            float buried = 0;
+            Vector3 face = default;
+            for (int k = 0; k < n; k++)
+            {
+                if (k == j) continue;
+                float b = within[j * n + k] * (1 - flush[k * n + j]);
+                face += b * weight[k] * faces[k];
+                buried = MathF.Max(buried, b);
+            }
+            result[j] = buried > 0 && face.LengthSquared() > 0
+                ? Vector3.Normalize((1 - buried) * normal[j] + buried * Vector3.Normalize(face))
+                : normal[j];
+        }
+    }
+
+    private static float Fade(float gap, float together = PlaneTogether)
+    {
+        float t = Math.Clamp((gap - together) / (1.5f * together), 0, 1);
+        return 1 - t * t * (3 - 2 * t);
+    }
+
+    /// <summary>
+    /// Contacts with one shape, in the pair's frame; returns 0, 1 or 2. <paramref name="cover"/> is the part of the
+    /// width they carry (1 for a single contact), <paramref name="axis"/> the direction to start from next time.
+    /// </summary>
+    private static int Contact(in Tread tread, in ShapePair pair, Vector3 start, float touch, Span<WheelHit> hits,
+        out float cover, out Vector3 axis)
+    {
+        cover = 1;
+        GjkResult g = Gjk.Distance(pair, start, out Simplex simplex, touch);
+        axis = g.Overlap ? default : g.V;
+        if (g.Apart) return 0;
         if (g.Overlap)
         {
+            // Deep inside, the way out is ill-conditioned (depth hardly changes with direction), so it is always
+            // taken from the cold search's simplex: a remembered start must not move it.
+            if (start != -pair.Centre) Gjk.Distance(pair, -pair.Centre, out simplex);
             Deep(tread, pair, simplex, out hits[0].Normal, out hits[0].Point, out hits[0].Depth);
             return 1;
         }
         Polish(pair, simplex, ref g);
+        axis = g.V;
         float core = g.Distance;
         float depth = tread.Rounding - (core - pair.Rounding);
         if (depth <= 0) return 0;
@@ -203,7 +396,7 @@ public static class WheelContact
             hits[0] = new WheelHit { Point = q, Normal = n, Depth = depth };
             return 1;
         }
-        Flat(tread, pair, n, along, Vector3.Dot(pair.Axle, g.PointA), depth, hits);
+        cover = Flat(tread, pair, n, along, Vector3.Dot(pair.Axle, g.PointA), depth, hits);
         return 2;
     }
 
@@ -213,7 +406,7 @@ public static class WheelContact
     /// the width over the shape ends. The depth at the two marks, linear in between, gives a centre of pressure;
     /// the whole depth is split between the marks so that it acts there. Every step is continuous in the pose.
     /// </summary>
-    private static void Flat(in Tread tread, in ShapePair pair, Vector3 n, float along, float deepest, float depth,
+    private static float Flat(in Tread tread, in ShapePair pair, Vector3 n, float along, float deepest, float depth,
         Span<WheelHit> hits)
     {
         Vector3 a = pair.Axle;
@@ -247,6 +440,8 @@ public static class WheelContact
         float share = span > 1e-7f ? (centre - s0) / span : 0.5f;
         hits[0] = new WheelHit { Point = q0, Normal = n, Depth = depth * (1 - share) };
         hits[1] = new WheelHit { Point = q1, Normal = n, Depth = depth * share };
+        // The part of the width over the shape, reaching the whole width where one contact takes over.
+        return (1 - fade) * (h > 0 ? span / (2 * h) : 1) + fade;
     }
 
     /// <summary>The point of the shape's surface nearest <paramref name="p"/>, which lies outside the shape.</summary>
@@ -293,36 +488,393 @@ public static class WheelContact
     }
 
     /// <summary>
-    /// Alternating projections from the search's shape point: the inner cylinder's point nearest it, then the shape's
-    /// point nearest that. Both are exact, so the pair's direction is as good as the points, where the search's own
-    /// direction is only good to the square root of its tolerance on round and flat contacts alike. A hull is
-    /// projected on the feature the search ended on (its last support points), which costs no second search.
+    /// Refines the search's closest points, whose direction is only good to the square root of its tolerance. The
+    /// shape's exact point near the search's names the feature it lies on, and the pair is then found directly:
+    /// a point's nearest cylinder point; along a straight edge, the bisected slope of the distance; on a flat face,
+    /// the cylinder's farthest point toward it (the tread's line, bisected, when the face is under the tread, and the
+    /// cap's disc when it faces a side); around a cylinder's rim or side, the slope bisected along the circle. A hull's
+    /// feature comes from its own vertices, so the result does not depend on where the search ended. Taking turns
+    /// between nearest points is only the fallback where none of these applies.
     /// </summary>
     private static void Polish(in ShapePair pair, in Simplex simplex, ref GjkResult g)
+    {
+        Vector3 q = Near(pair, simplex, WheelNearest(pair, g.PointB), g.Normal);
+        Vector3 p = WheelNearest(pair, q);
+        if (p == q) return;   // the search's point is inside the inner cylinder: keep what it found
+        Vector3 pe, qe;
+        if (pair.Kind == ShapeKind.Hull)
+        {
+            if (!HullExact(pair, g.Normal, out pe, out qe)) return;
+            Set(ref g, pe, qe);
+            return;
+        }
+        switch (Feature(pair, simplex, q, p, out Vector3 a, out Vector3 b))
+        {
+            case 0:
+                pe = p;
+                qe = q;
+                break;
+            case 1:
+                OnSegment(pair, a, b, out pe, out qe);
+                break;
+            case 2:
+                if (!OnFace(pair, simplex, q, a, out pe, out qe)) goto default;
+                break;
+            case 4:
+                if (!OnRim(pair, q, out pe, out qe)) goto default;
+                break;
+            case 5:
+                if (!OnSide(pair, q, out pe, out qe)) goto default;
+                break;
+            default:
+                TakeTurns(pair, simplex, ref g);
+                return;
+        }
+        Vector3 v = pe - qe;
+        float distance = v.Length();
+        if (!(distance > 1e-6f) || distance > g.Distance + 1e-5f) return;
+        g.PointA = pe;
+        g.PointB = qe;
+        g.V = v;
+        g.Distance = distance;
+        g.Normal = v / distance;
+    }
+
+    private static void Set(ref GjkResult g, Vector3 pe, Vector3 qe)
+    {
+        Vector3 v = pe - qe;
+        float distance = v.Length();
+        if (!(distance > 1e-6f) || distance > g.Distance + 1e-5f) return;
+        g.PointA = pe;
+        g.PointB = qe;
+        g.V = v;
+        g.Distance = distance;
+        g.Normal = v / distance;
+    }
+
+    /// <summary>
+    /// A hull's exact closest pair, independent of where the search ended: the vertices standing highest toward the
+    /// wheel (those whose line to the top one is level within the search's direction error, so the true feature is
+    /// among them) and every point, segment and triangle among them. Each lies inside the hull, so the nearest
+    /// of them is the hull's nearest. False when none is clear of the inner cylinder.
+    /// </summary>
+    private static bool HullExact(in ShapePair pair, Vector3 n, out Vector3 pe, out Vector3 qe)
+    {
+        ReadOnlySpan<Vector3> v = pair.Vertices.AsSpan(pair.First, pair.Count);
+        Span<int> top = stackalloc int[HullTop];
+        Span<float> height = stackalloc float[HullTop];
+        int k = 0;
+        float spread = 0;
+        for (int i = 0; i < v.Length; i++)
+        {
+            spread = MathF.Max(spread, v[i].LengthSquared());
+            float h = Vector3.Dot(n, v[i]);
+            if (k == HullTop && h <= height[k - 1]) continue;
+            int at = k < HullTop ? k++ : k - 1;
+            while (at > 0 && height[at - 1] < h)
+            {
+                height[at] = height[at - 1];
+                top[at] = top[at - 1];
+                at--;
+            }
+            height[at] = h;
+            top[at] = i;
+        }
+        // A vertex below the top one can share its feature only if the line to it lies within the search's
+        // direction error of level.
+        float slack = 1e-4f * MathF.Sqrt(spread);
+        int kept = 1;
+        for (int i = 1; i < k; i++)
+            if (height[0] - height[i] <= HullLevel * (v[top[i]] - v[top[0]]).Length() + slack)
+                top[kept++] = top[i];
+        k = kept;
+        // In index order, so each edge is searched the same way whichever end stands higher.
+        for (int i = 1; i < k; i++)
+            for (int j = i; j > 0 && top[j - 1] > top[j]; j--)
+                (top[j - 1], top[j]) = (top[j], top[j - 1]);
+        pe = qe = default;
+        float best = float.MaxValue;
+        Vector3 c = pair.Centre;
+        if (k == 1)
+        {
+            Vector3 a = c + v[top[0]];
+            Consider(WheelNearest(pair, a), a, ref best, ref pe, ref qe);
+            return best > 1e-12f;
+        }
+        // Triangles first: one whose inside holds its nearest point covers its edges, and any edge covers its ends.
+        int covered = 0;
+        for (int i = 0; i < k; i++)
+            for (int j = i + 1; j < k; j++)
+                for (int l = j + 1; l < k; l++)
+                    if (OnTriangle(pair, c + v[top[i]], c + v[top[j]], c + v[top[l]], n, out Vector3 ps, out Vector3 qs, out bool whole))
+                    {
+                        Consider(ps, qs, ref best, ref pe, ref qe);
+                        if (whole) covered |= Edge(i, j) | Edge(j, l) | Edge(i, l);
+                    }
+        for (int i = 0; i < k; i++)
+            for (int j = i + 1; j < k; j++)
+                if ((covered & Edge(i, j)) == 0)
+                {
+                    OnSegment(pair, c + v[top[i]], c + v[top[j]], out Vector3 ps, out Vector3 qs);
+                    Consider(ps, qs, ref best, ref pe, ref qe);
+                }
+        return best > 1e-12f && best < float.MaxValue;
+    }
+
+    private static int Edge(int i, int j) => 1 << (i * HullTop + j);
+
+    private const int HullTop = 4;
+    private const float HullLevel = 1e-2f;
+
+    private static void Consider(Vector3 p, Vector3 q, ref float best, ref Vector3 pe, ref Vector3 qe)
+    {
+        float d = Vector3.DistanceSquared(p, q);
+        if (d < best)
+        {
+            best = d;
+            pe = p;
+            qe = q;
+        }
+    }
+
+    /// <summary>
+    /// The pair between the inner cylinder and the triangle's inside, when the cylinder's nearest point drops into it:
+    /// its farthest point toward the plane, or, for a plane along the axle, the lower end of the tread's line where it
+    /// stands over the triangle (the middle when level). False otherwise (the edges then hold the nearest); whole says
+    /// the pair is the nearest of the whole triangle.
+    /// </summary>
+    private static bool OnTriangle(in ShapePair pair, Vector3 a, Vector3 b, Vector3 c, Vector3 toward, out Vector3 pe, out Vector3 qe, out bool whole)
+    {
+        pe = qe = default;
+        whole = true;
+        Vector3 e0 = b - a, e1 = c - a, face = Vector3.Cross(e0, e1);
+        float ff = face.LengthSquared();
+        if (!(ff > 1e-8f * e0.LengthSquared() * e1.LengthSquared())) return false;
+        Vector3 nf = face / MathF.Sqrt(ff);
+        if (Vector3.Dot(nf, toward) < 0) nf = -nf;
+        float along = Vector3.Dot(nf, pair.Axle);
+        if (MathF.Abs(along) < FlatSine)
+        {
+            Vector3 down = along * pair.Axle - nf;
+            Vector3 rim = pair.Offset + pair.CoreRadius / down.Length() * down;
+            Vector3 x0 = rim - pair.CoreHalfWidth * pair.Axle, x1 = rim + pair.CoreHalfWidth * pair.Axle;
+            float lo = 0, hi = 1;
+            if (!Clip(a, e0, e1, face, ff, x0, x1, ref lo, ref hi)) return false;
+            float h0 = Vector3.Dot(nf, x0 - a), h1 = Vector3.Dot(nf, x1 - a);
+            float t = h0 < h1 ? lo : h1 < h0 ? hi : 0.5f * (lo + hi);
+            // Cut short by an edge, the line's lowest point need not be the nearest of the triangle.
+            whole = h0 < h1 ? lo == 0 : h1 < h0 ? hi == 1 : true;
+            pe = x0 + t * (x1 - x0);
+        }
+        else
+            pe = pair.WheelSupport(-nf);
+        float height = Vector3.Dot(nf, pe - a);
+        if (!(height > 0)) return false;
+        qe = pe - height * nf;
+        Vector3 aq = qe - a;
+        float u = Vector3.Dot(Vector3.Cross(aq, e1), face), w = Vector3.Dot(Vector3.Cross(e0, aq), face);
+        return u >= 0 && w >= 0 && u + w <= ff;
+    }
+
+    /// <summary>Clips the segment x0 x1, dropped onto the triangle's plane, to the triangle: [lo, hi] along it.</summary>
+    private static bool Clip(Vector3 a, Vector3 e0, Vector3 e1, Vector3 face, float ff, Vector3 x0, Vector3 x1, ref float lo, ref float hi)
+    {
+        // Barycentric weights are linear along the segment; dropping along the face normal leaves them unchanged.
+        Vector3 r0 = x0 - a, r1 = x1 - a;
+        float u0 = Vector3.Dot(Vector3.Cross(r0, e1), face), u1 = Vector3.Dot(Vector3.Cross(r1, e1), face);
+        float w0 = Vector3.Dot(Vector3.Cross(e0, r0), face), w1 = Vector3.Dot(Vector3.Cross(e0, r1), face);
+        return Narrow(u0, u1, ref lo, ref hi) && Narrow(w0, w1, ref lo, ref hi) && Narrow(ff - u0 - w0, ff - u1 - w1, ref lo, ref hi);
+    }
+
+    /// <summary>Narrows [lo, hi] to where f0 + t (f1 - f0) is not negative.</summary>
+    private static bool Narrow(float f0, float f1, ref float lo, ref float hi)
+    {
+        if (f0 < 0 && f1 < 0) return false;
+        if (f0 < 0) lo = MathF.Max(lo, f0 / (f0 - f1));
+        else if (f1 < 0) hi = MathF.Min(hi, f0 / (f0 - f1));
+        return lo <= hi;
+    }
+
+    /// <summary>
+    /// The feature the shape point q lies on: 0 a point, 1 a straight edge from a to b, 2 a flat face with outward
+    /// normal a (toward the wheel point p), 4 a cylinder's rim, 5 its side, 3 unknown.
+    /// </summary>
+    private static int Feature(in ShapePair pair, in Simplex simplex, Vector3 q, Vector3 p, out Vector3 a, out Vector3 b)
+    {
+        a = b = default;
+        Vector3 c = pair.Centre, rel = q - c;
+        switch (pair.Kind)
+        {
+            case ShapeKind.Sphere:
+                return 0;
+            case ShapeKind.Capsule:
+                a = c - new Vector3(0, pair.Half.Y, 0);
+                b = c + new Vector3(0, pair.Half.Y, 0);
+                return 1;
+            case ShapeKind.Box:
+            {
+                Vector3 h = pair.Half;
+                bool x = MathF.Abs(rel.X) >= h.X, y = MathF.Abs(rel.Y) >= h.Y, z = MathF.Abs(rel.Z) >= h.Z;
+                int bounds = (x ? 1 : 0) + (y ? 1 : 0) + (z ? 1 : 0);
+                if (bounds == 3) return 0;
+                if (bounds == 2)
+                {
+                    Vector3 free = !x ? new Vector3(h.X, 0, 0) : !y ? new Vector3(0, h.Y, 0) : new Vector3(0, 0, h.Z);
+                    Vector3 middle = q - (!x ? new Vector3(rel.X, 0, 0) : !y ? new Vector3(0, rel.Y, 0) : new Vector3(0, 0, rel.Z));
+                    a = middle - free;
+                    b = middle + free;
+                    return 1;
+                }
+                if (bounds == 0) return 3;
+                a = x ? new Vector3(MathF.Sign(rel.X), 0, 0) : y ? new Vector3(0, MathF.Sign(rel.Y), 0) : new Vector3(0, 0, MathF.Sign(rel.Z));
+                return 2;
+            }
+            case ShapeKind.Cylinder:
+            {
+                float radial = MathF.Sqrt(rel.X * rel.X + rel.Z * rel.Z);
+                bool side = radial >= pair.Half.X * (1 - 1e-6f), cap = MathF.Abs(rel.Y) >= pair.Half.Y;
+                if (side && cap) return 4;
+                if (side) return 5;
+                if (!cap) return 3;
+                a = new Vector3(0, MathF.Sign(rel.Y), 0);
+                return 2;
+            }
+            case ShapeKind.Triangle:
+            {
+                ReadOnlySpan<Vector3> v = pair.Vertices.AsSpan(pair.First, 3);
+                return TriangleFeature(c + v[0], c + v[1], c + v[2], q, p, out a, out b);
+            }
+            default:
+                return 3;
+        }
+    }
+
+    private static int TriangleFeature(Vector3 t0, Vector3 t1, Vector3 t2, Vector3 q, Vector3 p, out Vector3 a, out Vector3 b)
+    {
+        a = b = default;
+        float scale = 1e-6f * MathF.Max(1, MathF.Max((t1 - t0).Length(), (t2 - t0).Length()));
+        bool e01 = SegmentDistance(q, t0, t1) <= scale, e12 = SegmentDistance(q, t1, t2) <= scale, e20 = SegmentDistance(q, t2, t0) <= scale;
+        int edges = (e01 ? 1 : 0) + (e12 ? 1 : 0) + (e20 ? 1 : 0);
+        if (edges >= 2) return 0;
+        if (edges == 1)
+        {
+            (a, b) = e01 ? (t0, t1) : e12 ? (t1, t2) : (t2, t0);
+            return 1;
+        }
+        Vector3 n = Vector3.Cross(t1 - t0, t2 - t0);
+        float length = n.Length();
+        if (!(length > 0)) return 3;
+        a = n / length;
+        if (Vector3.Dot(a, p - q) < 0) a = -a;
+        b = t0;
+        return 2;
+    }
+
+    /// <summary>
+    /// The pair on a flat face through q with outward normal n: under the tread, the tread's line on the face's side
+    /// bisected over where the shape is; facing a cap, the disc; otherwise the cylinder's farthest point toward it.
+    /// False when that point is not over the face (an edge is then nearest).
+    /// </summary>
+    private static bool OnFace(in ShapePair pair, in Simplex simplex, Vector3 q, Vector3 n, out Vector3 pe, out Vector3 qe)
+    {
+        float along = Vector3.Dot(n, pair.Axle);
+        if (MathF.Abs(along) < FlatSine)
+        {
+            Vector3 down = along * pair.Axle - n;
+            Vector3 rim = pair.Offset + pair.CoreRadius / down.Length() * down;
+            float t = NearestAlongLine(pair, simplex, rim, n);
+            pe = rim + t * pair.Axle;
+        }
+        else if (MathF.Abs(along) > 0.9999f)
+        {
+            // Facing a cap: the disc's point over q.
+            Vector3 outward = along < 0 ? pair.Axle : -pair.Axle;
+            Vector3 rel = q - pair.Offset;
+            Vector3 across = rel - Vector3.Dot(rel, pair.Axle) * pair.Axle;
+            float length = across.Length();
+            if (length > pair.CoreRadius) across *= pair.CoreRadius / length;
+            pe = pair.Offset + pair.CoreHalfWidth * outward + across;
+        }
+        else
+            pe = pair.WheelSupport(-n);
+        float height = Vector3.Dot(n, pe - q);
+        qe = pe - height * n;
+        if (!(height > 0)) return false;
+        // Still on the shape: its exact point under pe is where pe dropped.
+        Vector3 check = Near(pair, simplex, pe, n);
+        return Vector3.DistanceSquared(check, qe) <= 1e-12f * MathF.Max(1, Vector3.Dot(qe - pair.Centre, qe - pair.Centre));
+    }
+
+    /// <summary>
+    /// The point of a cylinder's rim (the circle q lies on) nearest the wheel: the slope of the distance along the
+    /// circle bisected over a small arc around q, which the search's point lies well within. False when the arc does
+    /// not hold the minimum.
+    /// </summary>
+    private static bool OnRim(in ShapePair pair, Vector3 q, out Vector3 pe, out Vector3 qe)
+    {
+        Vector3 rel = q - pair.Centre;
+        Vector3 centre = pair.Centre + new Vector3(0, MathF.Sign(rel.Y) * pair.Half.Y, 0);
+        pe = qe = default;
+        if (!OnCircle(pair, centre, MathF.Atan2(rel.Z, rel.X), out float angle)) return false;
+        qe = centre + pair.Half.X * new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle));
+        pe = WheelNearest(pair, qe);
+        return true;
+    }
+
+    /// <summary>
+    /// The point of a cylinder's side nearest the wheel: around the circle at q's height, then along the side line
+    /// there, and again, as the side curves only one way.
+    /// </summary>
+    private static bool OnSide(in ShapePair pair, Vector3 q, out Vector3 pe, out Vector3 qe)
+    {
+        Vector3 rel = q - pair.Centre;
+        float angle = MathF.Atan2(rel.Z, rel.X), height = rel.Y;
+        pe = qe = default;
+        for (int round = 0; round < 3; round++)
+        {
+            if (!OnCircle(pair, pair.Centre + new Vector3(0, height, 0), angle, out angle)) return false;
+            Vector3 radial = pair.Half.X * new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle));
+            OnSegment(pair, pair.Centre + radial - new Vector3(0, pair.Half.Y, 0), pair.Centre + radial + new Vector3(0, pair.Half.Y, 0), out pe, out qe);
+            height = qe.Y - pair.Centre.Y;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// The angle on the shape's circle (radius Half.X about the local Y axis through centre) nearest the wheel: the
+    /// slope of the distance bisected over a small arc around the start, which the search's point lies well within.
+    /// </summary>
+    private static bool OnCircle(in ShapePair pair, Vector3 centre, float start, out float angle)
+    {
+        float lo = start - 0.2f, hi = start + 0.2f;
+        angle = start;
+        if (CircleSlope(pair, centre, lo) >= 0 || CircleSlope(pair, centre, hi) <= 0) return false;
+        for (int i = 0; i < 32; i++)
+        {
+            float mid = 0.5f * (lo + hi);
+            if (CircleSlope(pair, centre, mid) > 0) hi = mid;
+            else lo = mid;
+        }
+        angle = 0.5f * (lo + hi);
+        return true;
+    }
+
+    private static float CircleSlope(in ShapePair pair, Vector3 centre, float angle)
+    {
+        Vector3 x = centre + pair.Half.X * new Vector3(MathF.Cos(angle), 0, MathF.Sin(angle));
+        Vector3 tangent = new(-MathF.Sin(angle), 0, MathF.Cos(angle));
+        return Vector3.Dot(tangent, x - WheelNearest(pair, x));
+    }
+
+    /// <summary>Nearest points taken in turns, for the curves of a shape.</summary>
+    private static void TakeTurns(in ShapePair pair, in Simplex simplex, ref GjkResult g)
     {
         Vector3 q = g.PointB;
         for (int round = 0; round < 6; round++)
         {
-            Vector3 rel = q - pair.Offset;
-            float along = Vector3.Dot(rel, pair.Axle);
-            Vector3 across = rel - along * pair.Axle;
-            float acrossLength = across.Length();
-            if (MathF.Abs(along) <= pair.CoreHalfWidth && acrossLength <= pair.CoreRadius) return;   // inside: keep the search's
-            if (acrossLength > pair.CoreRadius) across *= pair.CoreRadius / acrossLength;
-            Vector3 p = pair.Offset + Math.Clamp(along, -pair.CoreHalfWidth, pair.CoreHalfWidth) * pair.Axle + across;
-            Vector3 next;
-            if (pair.Kind != ShapeKind.Hull)
-                next = CorePoint(pair, p, g.Normal);
-            else if (simplex.Count == 2 && acrossLength > pair.CoreRadius)
-            {
-                // An edge outside the tread: against the rim line on its side, both nearest points at once, since
-                // taking turns creeps when the two cross at a shallow angle.
-                Vector3 rim = pair.Offset + across;
-                SegmentToSegment(rim - pair.CoreHalfWidth * pair.Axle, rim + pair.CoreHalfWidth * pair.Axle,
-                    simplex.B[0], simplex.B[1], out p, out next);
-            }
-            else
-                next = OnFeature(simplex, p);
+            Vector3 p = WheelNearest(pair, q);
+            if (p == q) return;
+            Vector3 next = Near(pair, simplex, p, g.Normal);
             Vector3 v = p - next;
             float distance = v.Length();
             if (!(distance > 1e-6f) || distance > g.Distance + 1e-5f) return;
@@ -336,50 +888,92 @@ public static class WheelContact
         }
     }
 
-    /// <summary>Ericson's nearest points of two segments.</summary>
-    private static void SegmentToSegment(Vector3 p1, Vector3 q1, Vector3 p2, Vector3 q2, out Vector3 c1, out Vector3 c2)
+    private static Vector3 Near(in ShapePair pair, in Simplex simplex, Vector3 p, Vector3 toward) =>
+        pair.Kind == ShapeKind.Hull ? OnFeature(simplex, p) : CorePoint(pair, p, toward);
+
+    /// <summary>
+    /// Where along the tread's line (rim + t axle, |t| up to the half width) the shape is nearest. The squared
+    /// distance to a convex body is convex along a line, with slope 2 axle.(p - nearest point), so the slope's sign is
+    /// bisected: exact to float where the distance itself would only give the square root of float's precision.
+    /// </summary>
+    private static float NearestAlongLine(in ShapePair pair, in Simplex simplex, Vector3 rim, Vector3 toward)
     {
-        Vector3 d1 = q1 - p1, d2 = q2 - p2, r = p1 - p2;
-        float a = Vector3.Dot(d1, d1), e = Vector3.Dot(d2, d2), f = Vector3.Dot(d2, r);
-        float s, t;
-        if (a <= 1e-20f && e <= 1e-20f)
+        float lo = -pair.CoreHalfWidth, hi = pair.CoreHalfWidth;
+        if (Slope(pair, simplex, rim + lo * pair.Axle, toward) >= 0) return lo;
+        if (Slope(pair, simplex, rim + hi * pair.Axle, toward) <= 0) return hi;
+        for (int i = 0; i < 32 && hi - lo > 1e-7f; i++)
         {
-            c1 = p1;
-            c2 = p2;
-            return;
+            float mid = 0.5f * (lo + hi);
+            float slope = Slope(pair, simplex, rim + mid * pair.Axle, toward);
+            if (slope == 0) return mid;
+            if (slope > 0) hi = mid;
+            else lo = mid;
         }
-        if (a <= 1e-20f)
-        {
-            s = 0;
-            t = Math.Clamp(f / e, 0, 1);
-        }
+        return 0.5f * (lo + hi);
+    }
+
+    private static float Slope(in ShapePair pair, in Simplex simplex, Vector3 p, Vector3 toward) =>
+        Vector3.Dot(pair.Axle, p - Near(pair, simplex, p, toward));
+
+    /// <summary>The inner cylinder's point nearest x (x itself inside).</summary>
+    private static Vector3 WheelNearest(in ShapePair pair, Vector3 x)
+    {
+        Vector3 rel = x - pair.Offset;
+        float along = Vector3.Dot(rel, pair.Axle);
+        Vector3 across = rel - along * pair.Axle;
+        float length = across.Length();
+        if (length > pair.CoreRadius) across *= pair.CoreRadius / length;
+        return pair.Offset + Math.Clamp(along, -pair.CoreHalfWidth, pair.CoreHalfWidth) * pair.Axle + across;
+    }
+
+    private static float SegmentDistance(Vector3 x, Vector3 a, Vector3 b)
+    {
+        Vector3 ab = b - a;
+        float t = Math.Clamp(Vector3.Dot(x - a, ab) / MathF.Max(Vector3.Dot(ab, ab), 1e-30f), 0, 1);
+        return (a + t * ab - x).Length();
+    }
+
+    /// <summary>The point of segment ab nearest the cylinder, by bisecting the slope of the distance (convex along it).</summary>
+    private static bool OnSegment(in ShapePair pair, Vector3 a, Vector3 b, out Vector3 pe, out Vector3 qe)
+    {
+        Vector3 ab = b - a;
+        float lo = 0, hi = 1, s;
+        float flo = Vector3.Dot(ab, a - WheelNearest(pair, a)), fhi = Vector3.Dot(ab, b - WheelNearest(pair, b));
+        if (flo >= 0) s = 0;
+        else if (fhi <= 0) s = 1;
         else
         {
-            float c = Vector3.Dot(d1, r);
-            if (e <= 1e-20f)
+            // Regula falsi with the Illinois halving: the slope is smooth in pieces, so this takes a few steps
+            // where bisection takes thirty.
+            int side = 0;
+            s = 0.5f;
+            for (int i = 0; i < 40 && hi - lo > 1e-7f; i++)
             {
-                t = 0;
-                s = Math.Clamp(-c / a, 0, 1);
-            }
-            else
-            {
-                float b = Vector3.Dot(d1, d2), denom = a * e - b * b;
-                s = denom > 1e-12f * a * e ? Math.Clamp((b * f - c * e) / denom, 0, 1) : 0;
-                t = (b * s + f) / e;
-                if (t < 0)
+                s = Math.Clamp(lo - flo * (hi - lo) / (fhi - flo), lo, hi);
+                Vector3 x = a + s * ab;
+                float f = Vector3.Dot(ab, x - WheelNearest(pair, x));
+                if (f > 0)
                 {
-                    t = 0;
-                    s = Math.Clamp(-c / a, 0, 1);
+                    if (s == hi) break;
+                    hi = s;
+                    fhi = f;
+                    if (side == 1) flo *= 0.5f;
+                    side = 1;
                 }
-                else if (t > 1)
+                else if (f < 0)
                 {
-                    t = 1;
-                    s = Math.Clamp((b - c) / a, 0, 1);
+                    if (s == lo) break;
+                    lo = s;
+                    flo = f;
+                    if (side == -1) fhi *= 0.5f;
+                    side = -1;
                 }
+                else break;
             }
         }
-        c1 = p1 + s * d1;
-        c2 = p2 + t * d2;
+        qe = a + s * ab;
+        pe = WheelNearest(pair, qe);
+        return true;
     }
 
     /// <summary>The point nearest <paramref name="p"/> on the shape points of the simplex (a vertex, edge or face of a hull).</summary>

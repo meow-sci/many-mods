@@ -14,6 +14,8 @@ public sealed class ObstacleSet
     private readonly Vector3[] _impulses = new Vector3[MaxObstacles];
     private readonly Vector3[] _angularImpulses = new Vector3[MaxObstacles];
     private Vector3[] _vertices = new Vector3[MaxObstacles * 32];
+    // The same vertices as separate x, y and z rows, which a hull's support scans several at a time.
+    private float[] _x = new float[MaxObstacles * 32], _y = new float[MaxObstacles * 32], _z = new float[MaxObstacles * 32];
     private int _vertexCount;
 
     public int Count { get; private set; }
@@ -27,6 +29,9 @@ public sealed class ObstacleSet
 
     /// <summary>Hull and triangle vertices of every shape, in each shape's own axes.</summary>
     internal Vector3[] Vertices => _vertices;
+    internal float[] VertexX => _x;
+    internal float[] VertexY => _y;
+    internal float[] VertexZ => _z;
 
     /// <summary>A hull's or triangle's vertices in its own axes (for a broad phase or a drawing); empty for other kinds.</summary>
     public ReadOnlySpan<Vector3> VerticesOf(in ConvexShape shape) =>
@@ -58,8 +63,20 @@ public sealed class ObstacleSet
     {
         int first = _vertexCount;
         if (first + vertices.Length > _vertices.Length)
-            Array.Resize(ref _vertices, Math.Max(_vertices.Length * 2, first + vertices.Length));
+        {
+            int size = Math.Max(_vertices.Length * 2, first + vertices.Length);
+            Array.Resize(ref _vertices, size);
+            Array.Resize(ref _x, size);
+            Array.Resize(ref _y, size);
+            Array.Resize(ref _z, size);
+        }
         vertices.CopyTo(_vertices.AsSpan(first));
+        for (int i = 0; i < vertices.Length; i++)
+        {
+            _x[first + i] = vertices[i].X;
+            _y[first + i] = vertices[i].Y;
+            _z[first + i] = vertices[i].Z;
+        }
         _vertexCount += vertices.Length;
         return first;
     }

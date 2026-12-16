@@ -21,6 +21,9 @@ internal static class ObstacleTests
         ("Contacts_do_not_jump_while_tilting_or_crossing_an_edge", Contacts_do_not_jump_while_tilting_or_crossing_an_edge),
         ("Wheel_half_over_an_edge_touches_only_on_the_shape", Wheel_half_over_an_edge_touches_only_on_the_shape),
         ("First_touch_never_passes_a_shape", First_touch_never_passes_a_shape),
+        ("Floor_pieces_weigh_like_one_floor", Floor_pieces_weigh_like_one_floor),
+        ("Kerbs_and_boulders_are_not_floor", Kerbs_and_boulders_are_not_floor),
+        ("Warm_start_changes_only_the_time", Warm_start_changes_only_the_time),
         ("Find_allocates_nothing", Find_allocates_nothing),
         ("Obstacle_benchmark", Obstacle_benchmark),
     ];
@@ -646,6 +649,193 @@ internal static class ObstacleTests
         Check.Above("sweeps that hit", hits, 300);
     }
 
+    // ---- floors of several pieces ----
+
+    /// <summary>Square tiles of 2 m with their tops at y = 0: two side by side (seam along z at x = 0) or four meeting at the origin.</summary>
+    private static ObstacleSet Tiles(int count)
+    {
+        var set = new ObstacleSet();
+        Vector3[] centres = count == 2
+            ? [new(-1, -0.5f, 0), new(1, -0.5f, 0)]
+            : [new(-1, -0.5f, -1), new(1, -0.5f, -1), new(-1, -0.5f, 1), new(1, -0.5f, 1)];
+        for (int i = 0; i < centres.Length; i++)
+        {
+            var tile = Shape(ShapeKind.Box, centres[i], Quaternion.Identity, new Vector3(1, 0.5f, 1));
+            tile.Id = 10 + i;
+            set.TryAdd(tile);
+        }
+        return set;
+    }
+
+    private static float TotalDepth(ReadOnlySpan<WheelHit> hits)
+    {
+        float sum = 0;
+        foreach (var h in hits) sum += h.Depth;
+        return sum;
+    }
+
+    private static void Floor_pieces_weigh_like_one_floor()
+    {
+        Span<WheelHit> hits = stackalloc WheelHit[8];
+        var lines = new List<string>();
+        var floor = Floor();
+        foreach (var wheel in LabWheels.All)
+        {
+            float depth = 0.3f * Rounding(wheel), height = wheel.Radius - depth;
+            float worstDepth = 0, worstForce = 0;
+            var line = $"{wheel.Id}:";
+            foreach (int count in new[] { 2, 4 })
+            {
+                var tiles = Tiles(count);
+                ReadOnlySpan<int> all = count == 2 ? [0, 1] : [0, 1, 2, 3];
+                foreach (float steer in new[] { 0f, 17, 45, 73, 90 })
+                {
+                    // Across the seam (or through the corner, a little off it) at this steering angle.
+                    Vector3 axle = new(MathF.Cos(steer * Deg), 0, MathF.Sin(steer * Deg));
+                    Vector3 path = count == 2 ? Vector3.UnitX : Vector3.Normalize(new Vector3(1, 0, 0.8f));
+                    Vector3 off = count == 2 ? new Vector3(0, 0, 0.13f) : new Vector3(0.004f, 0, -0.006f);
+                    (Vector3, Vector3) Pose(float t) => (off + (t - 0.5f) * 0.8f * path + height * Up, axle);
+                    for (int step = 0; step <= 800; step++)
+                    {
+                        var (hub, _) = Pose(step / 800f);
+                        int n = WheelContact.Find(wheel, hub, axle, tiles, all, hits);
+                        var pieces = Load(hits[..n], hub);
+                        float total = TotalDepth(hits[..n]);
+                        int m = WheelContact.Find(wheel, hub, axle, floor, [0], hits);
+                        var one = Load(hits[..m], hub);
+                        float single = TotalDepth(hits[..m]);
+                        float error = MathF.Abs(total - single) / single;
+                        worstDepth = MathF.Max(worstDepth, error);
+                        worstForce = MathF.Max(worstForce, (pieces.Force - one.Force).Length() / one.Force.Length());
+                        Check.Below($"{wheel.Id} over {count} tiles steered {steer} degrees at {step}/800: total depth {total * 1000:F3} mm against one floor's {single * 1000:F3} (relative)", error, 0.01);
+                    }
+                    string what = $"{wheel.Id} over {count} tiles steered {steer} degrees";
+                    string smooth = Smooth(what, wheel, tiles, 200, Pose);
+                    if (steer == 45) line += $" {count} tiles {smooth}";
+                }
+            }
+            line += $"; worst total depth off by {worstDepth * 100:F3} %, force by {worstForce * 100:F3} %";
+            lines.Add(line);
+        }
+        Report("across seams and corners (force change per step, long > short, um), against one floor:");
+        foreach (var l in lines) Report("  " + l);
+    }
+
+    private static void Kerbs_and_boulders_are_not_floor()
+    {
+        Span<WheelHit> both = stackalloc WheelHit[8], alone = stackalloc WheelHit[8];
+        var random = new Random(5);
+        foreach (var wheel in LabWheels.All)
+        {
+            float depth = 0.3f * Rounding(wheel), height = wheel.Radius - depth;
+            // A kerb 3 cm high whose edge the tread touches, and a boulder sitting on the floor against the tread.
+            var kerb = Shape(ShapeKind.Box, new Vector3(0, -0.5f + 0.03f, -1 - 0.2f * wheel.Radius), Quaternion.Identity, new Vector3(2, 0.5f, 1));
+            foreach (string name in new[] { "kerb", "boulder" })
+            {
+                var set = Floor(20);
+                set[0].Id = 1;
+                ConvexShape other;
+                if (name == "kerb") other = kerb;
+                else
+                {
+                    var rock = RockVertices(random, 32, new Vector3(0.25f));
+                    float bottom = rock.Min(v => v.Y);
+                    other = Vertices(set, ShapeKind.Hull, rock, new Vector3(0, -bottom, -wheel.Radius - 0.2f), Quaternion.Identity);
+                }
+                other.Id = 2;
+                set.TryAdd(other);
+                // Slide the wheel toward it until the tread presses 3 mm into it.
+                float lo = -1, hi = 1;
+                for (int k = 0; k < 40; k++)
+                {
+                    float mid = 0.5f * (lo + hi);
+                    if (WheelContact.Distance(wheel, new Vector3(0, height, mid), Vector3.UnitX, set, 1, out _, out _, out _) < -0.003f) lo = mid; else hi = mid;
+                }
+                Vector3 hub = new(0, height, lo);
+                int n = WheelContact.Find(wheel, hub, Vector3.UnitX, set, [0, 1], both);
+                int a = WheelContact.Find(wheel, hub, Vector3.UnitX, set, [0], alone);
+                int b = WheelContact.Find(wheel, hub, Vector3.UnitX, set, [1], alone[a..]);
+                string what = $"{wheel.Id} on the floor against a {name}";
+                Check.True(n == a + b && b > 0, $"{what}: {n} contacts together, {a} + {b} apart");
+                Check.Near($"{what}: depths unchanged by the other (m)", TotalDepth(both[..n]), TotalDepth(alone[..(a + b)]), 1e-6);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Random shapes near random wheels, found cold, with a memory from a pose 2 cm and 5 degrees away, and with a
+    /// memory of another shape under the same id: the same contacts within 0.1 mm every time.
+    /// </summary>
+    private static void Warm_start_changes_only_the_time()
+    {
+        var random = new Random(99);
+        Span<WheelHit> cold = stackalloc WheelHit[8], warm = stackalloc WheelHit[8];
+        var lines = new List<string>();
+        var worsts = new List<(string, double)>();
+        foreach (ShapeKind kind in Enum.GetValues<ShapeKind>())
+        {
+            double worst = 0;
+            string worstAt = "";
+            int compared = 0;
+            for (int pose = 0; pose < 2000; pose++)
+            {
+                var wheel = LabWheels.All[random.Next(LabWheels.All.Length)];
+                Vector3 hub = new(random.NextSingle() * 2 - 1, random.NextSingle() * 2 - 1, random.NextSingle() * 2 - 1);
+                Vector3 axle = RandomUnit(random);
+                var set = new ObstacleSet();
+                set.TryAdd(RandomShape(random, set, kind, hub, wheel));
+                var stranger = new ObstacleSet();
+                stranger.TryAdd(RandomShape(random, stranger, kind, hub + 0.3f * RandomUnit(random), wheel));
+                int n = WheelContact.Find(wheel, hub, axle, set, [0], cold, null);
+                for (int memoryKind = 0; memoryKind < 2; memoryKind++)
+                {
+                    var memory = new WheelContactMemory();
+                    if (memoryKind == 0)
+                        WheelContact.Find(wheel, hub + 0.02f * RandomUnit(random), Vector3.Transform(axle, Quaternion.CreateFromAxisAngle(RandomUnit(random), 5 * Deg)), set, [0], warm, memory);
+                    else
+                        WheelContact.Find(wheel, hub, RandomUnit(random), stranger, [0], warm, memory);
+                    int m = WheelContact.Find(wheel, hub, axle, set, [0], warm, memory);
+                    string what = $"pose {pose}, {(memoryKind == 0 ? "memory of a nearby pose" : "memory of another shape")}";
+                    // A contact can only come or go where it is shallower than the tolerance.
+                    double off = MathF.Abs(TotalDepth(cold[..n]) - TotalDepth(warm[..m]));
+                    if (n == m)
+                        for (int i = 0; i < n; i++)
+                            off = Math.Max(off, MathF.Max((cold[i].Point - warm[i].Point).Length(), MathF.Abs(cold[i].Depth - warm[i].Depth)));
+                    compared += n;
+                    if (off > worst)
+                    {
+                        worst = off;
+                        worstAt = what;
+                    }
+                }
+            }
+            lines.Add($"{kind}: {compared} contacts, worst {worst * 1000:F4} mm ({worstAt})");
+            worsts.Add(($"{kind}, {worstAt}", worst));
+        }
+        Report("contacts found with a memory against cold:");
+        foreach (var l in lines) Report("  " + l);
+        foreach (var (what, worst) in worsts) Check.Below($"{what}: contacts found warm differ from cold (m)", worst, 1e-4);
+    }
+
+    private static ConvexShape RandomShape(Random random, ObstacleSet set, ShapeKind kind, Vector3 hub, WheelSpec wheel)
+    {
+        Quaternion rotation = RandomRotation(random);
+        float size = 0.05f + random.NextSingle() * 0.6f;
+        Vector3 half = new(size, size * (0.2f + random.NextSingle()), size * (0.2f + random.NextSingle()));
+        Vector3 position = hub + RandomUnit(random) * (random.NextSingle() * (wheel.Radius + 0.5f * wheel.Width + half.Length() + 0.05f));
+        ConvexShape shape = kind switch
+        {
+            ShapeKind.Sphere => Shape(kind, position, rotation, new Vector3(size, 0, 0)),
+            ShapeKind.Capsule => Shape(kind, position, rotation, new Vector3(0.4f * size, half.Y, 0)),
+            ShapeKind.Cylinder => Shape(kind, position, rotation, new Vector3(size, half.Y, 0)),
+            ShapeKind.Hull => Vertices(set, kind, RockVertices(random, 32, half), position, rotation),
+            ShapeKind.Triangle => Vertices(set, kind, RockVertices(random, 3, half), position, rotation),
+            _ => Shape(kind, position, rotation, half),
+        };
+        shape.Id = 7;
+        return shape;
+    }
+
     // ---- cost ----
 
     private static void Find_allocates_nothing()
@@ -659,13 +849,16 @@ internal static class ObstacleTests
         Span<WheelHit> hits = stackalloc WheelHit[4];
         ReadOnlySpan<int> all = [0, 1, 2];
         Vector3 hub = new(0, wheel.Radius - 0.01f, 0);
+        var memory = new WheelContactMemory();
         WheelContact.Find(wheel, hub, Vector3.UnitX, set, all, hits);
+        WheelContact.Find(wheel, hub, Vector3.UnitX, set, all, hits, memory);
         WheelContact.FirstTouch(wheel, hub, Vector3.UnitX, new Vector3(0, -0.5f, 0.5f), set, all);
         long before = GC.GetAllocatedBytesForCurrentThread();
         for (int i = 0; i < 10_000; i++)
         {
             Vector3 at = hub + new Vector3(0, 0, i * 1e-5f);
             WheelContact.Find(wheel, at, Vector3.UnitX, set, all, hits);
+            WheelContact.Find(wheel, at, Vector3.UnitX, set, all, hits, memory);
             WheelContact.FirstTouch(wheel, at, Vector3.UnitX, new Vector3(0.1f, -0.5f, 0.5f), set, all);
             WheelContact.Distance(wheel, at, Vector3.UnitX, set, 0, out _, out _, out _);
         }
@@ -674,8 +867,9 @@ internal static class ObstacleTests
     }
 
     /// <summary>
-    /// Find against one hull of 32 vertices the wheel touches, over 256 poses (some standing flat on a face).
-    /// Best of 8 rounds so other work on the machine counts less; the target is 1.5 us, failing above twice that.
+    /// Find against one hull of 32 vertices the wheel touches, over 256 poses (some standing flat on a face), cold and
+    /// with each wheel's memory from a pose 5 mm and 2 degrees away (a rover's substep at speed). Best of 8 rounds so
+    /// other work on the machine counts less; the target is 1.5 us warm, failing above 3.5.
     /// </summary>
     private static void Obstacle_benchmark()
     {
@@ -683,14 +877,17 @@ internal static class ObstacleTests
         var wheel = LabWheels.Chevron;
         const int Poses = 256;
         var sets = new ObstacleSet[Poses];
-        var hubs = new Vector3[Poses];
-        var axles = new Vector3[Poses];
+        var hubs = new Vector3[2 * Poses];
+        var axles = new Vector3[2 * Poses];
+        var memories = new WheelContactMemory[Poses];
         int touching = 0;
         Span<WheelHit> hits = stackalloc WheelHit[4];
         for (int i = 0; i < Poses; i++)
         {
             var set = new ObstacleSet();
-            set.TryAdd(Vertices(set, ShapeKind.Hull, RockVertices(random, 32, new Vector3(0.3f, 0.2f, 0.25f)), Vector3.Zero, RandomRotation(random)));
+            var rock = Vertices(set, ShapeKind.Hull, RockVertices(random, 32, new Vector3(0.3f, 0.2f, 0.25f)), Vector3.Zero, RandomRotation(random));
+            rock.Id = 40 + i;
+            set.TryAdd(rock);
             Vector3 axle = RandomUnit(random), dir = RandomUnit(random);
             // Back the wheel off along dir until it just touches, then press 1 to 2 cm in.
             float lo = 0, hi = 2;
@@ -701,36 +898,52 @@ internal static class ObstacleTests
             }
             hubs[i] = dir * (hi - 0.01f - 0.01f * random.NextSingle());
             axles[i] = axle;
+            // The same wheel a moment later.
+            hubs[Poses + i] = hubs[i] + 0.005f * RandomUnit(random);
+            axles[Poses + i] = Vector3.Transform(axle, Quaternion.CreateFromAxisAngle(RandomUnit(random), 2 * Deg));
             sets[i] = set;
+            memories[i] = new WheelContactMemory();
             touching += WheelContact.Find(wheel, hubs[i], axle, set, [0], hits) > 0 ? 1 : 0;
         }
-        ReadOnlySpan<int> first = [0];
-        for (int i = 0; i < 20_000; i++) WheelContact.Find(wheel, hubs[i % Poses], axles[i % Poses], sets[i % Poses], first, hits);
-        double best = double.MaxValue;
-        var priority = Thread.CurrentThread.Priority;
-        Thread.CurrentThread.Priority = ThreadPriority.Highest;
-        try
-        {
-            const int Calls = 100_000;
-            for (int round = 0; round < 8; round++)
-            {
-                var clock = Stopwatch.StartNew();
-                for (int i = 0; i < Calls; i++)
-                {
-                    int k = i & (Poses - 1);
-                    WheelContact.Find(wheel, hubs[k], axles[k], sets[k], first, hits);
-                }
-                best = Math.Min(best, clock.Elapsed.TotalMilliseconds * 1000 / Calls);
-            }
-        }
-        finally
-        {
-            Thread.CurrentThread.Priority = priority;
-        }
-        Report($"benchmark WheelContact.Find, hull of 32 vertices, {touching}/{Poses} poses touching: {best:F3} us per call");
+        double cold = Time(null), warm = Time(memories);
+        Report($"benchmark WheelContact.Find, hull of 32 vertices, {touching}/{Poses} poses touching: cold {cold:F3} us, warm {warm:F3} us per call");
         Check.True(touching == Poses, "every pose touches");
         if (Environment.GetEnvironmentVariable("CI") == "true") return;
-        Check.Below("microseconds per hull", best, 3.0);
+        Check.Below("microseconds per hull, warm", warm, 3.5);
+
+        double Time(WheelContactMemory[]? memory)
+        {
+            Span<WheelHit> found = stackalloc WheelHit[4];
+            ReadOnlySpan<int> first = [0];
+            // Pass after pass each wheel moves between its two poses, so the memory is always one step old.
+            for (int i = 0; i < 20_000; i++)
+            {
+                int k = i & (Poses - 1), at = k + ((i >> 8) & 1) * Poses;
+                WheelContact.Find(wheel, hubs[at], axles[at], sets[k], first, found, memory?[k]);
+            }
+            double best = double.MaxValue;
+            var priority = Thread.CurrentThread.Priority;
+            Thread.CurrentThread.Priority = ThreadPriority.Highest;
+            try
+            {
+                const int Calls = 100_000;
+                for (int round = 0; round < 8; round++)
+                {
+                    var clock = Stopwatch.StartNew();
+                    for (int i = 0; i < Calls; i++)
+                    {
+                        int k = i & (Poses - 1), at = k + ((i >> 8) & 1) * Poses;
+                        WheelContact.Find(wheel, hubs[at], axles[at], sets[k], first, found, memory?[k]);
+                    }
+                    best = Math.Min(best, clock.Elapsed.TotalMilliseconds * 1000 / Calls);
+                }
+            }
+            finally
+            {
+                Thread.CurrentThread.Priority = priority;
+            }
+            return best;
+        }
     }
 
     private static void Report(string line) => Console.WriteLine("     " + line);

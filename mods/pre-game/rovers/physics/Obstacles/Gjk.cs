@@ -19,6 +19,7 @@ internal struct ShapePair
     public Vector3 Half;
     public float Rounding;
     public Vector3[] Vertices;
+    public float[] X, Y, Z;
     public int First, Count;
     /// <summary>A box before it was cut down to the wheel's surroundings.</summary>
     public Vector3 WholeCentre, WholeHalf;
@@ -62,22 +63,52 @@ internal struct ShapePair
                 return Centre + p;
             }
             default:
+                return Centre + Vertices[First + Farthest(d)];
+        }
+    }
+
+    /// <summary>
+    /// Index of the hull vertex farthest along d, the first of equals. Several vertices at a time from the x, y, z rows;
+    /// every dot is summed in the same order as the scalar rest, so the answer does not depend on the vector width.
+    /// </summary>
+    private readonly int Farthest(Vector3 d)
+    {
+        ReadOnlySpan<float> x = X.AsSpan(First, Count), y = Y.AsSpan(First, Count), z = Z.AsSpan(First, Count);
+        int n = x.Length, i = 0, best = 0;
+        float bestDot = float.NegativeInfinity;
+        int width = Vector<float>.Count;
+        if (Vector.IsHardwareAccelerated && n >= width)
+        {
+            Vector<float> dx = new(d.X), dy = new(d.Y), dz = new(d.Z);
+            Vector<float> top = new(float.NegativeInfinity);
+            Vector<int> at = Vector<int>.Zero, lane = Vector<int>.Indices, step = new(width);
+            for (; i + width <= n; i += width)
             {
-                ReadOnlySpan<Vector3> vertices = Vertices.AsSpan(First, Count);
-                int best = 0;
-                float bestDot = Vector3.Dot(vertices[0], d);
-                for (int i = 1; i < vertices.Length; i++)
+                Vector<float> dot = new Vector<float>(x[i..]) * dx + new Vector<float>(y[i..]) * dy + new Vector<float>(z[i..]) * dz;
+                Vector<int> better = Vector.GreaterThan(dot, top);
+                top = Vector.ConditionalSelect(better, dot, top);
+                at = Vector.ConditionalSelect(better, lane, at);
+                lane += step;
+            }
+            for (int k = 0; k < width; k++)
+            {
+                if (top[k] > bestDot || (top[k] == bestDot && at[k] < best))
                 {
-                    float dot = Vector3.Dot(vertices[i], d);
-                    if (dot > bestDot)
-                    {
-                        bestDot = dot;
-                        best = i;
-                    }
+                    bestDot = top[k];
+                    best = at[k];
                 }
-                return Centre + vertices[best];
             }
         }
+        for (; i < n; i++)
+        {
+            float dot = x[i] * d.X + y[i] * d.Y + z[i] * d.Z;
+            if (dot > bestDot)
+            {
+                bestDot = dot;
+                best = i;
+            }
+        }
+        return best;
     }
 }
 
@@ -136,6 +167,8 @@ internal struct GjkResult
     public int Iterations;
     /// <summary>The cores touch or overlap; <see cref="V"/> is then not a direction.</summary>
     public bool Overlap;
+    /// <summary>The search stopped early: the cores are farther apart than asked about, by at least <see cref="Lower"/>.</summary>
+    public bool Apart;
 }
 
 /// <summary>
@@ -148,7 +181,12 @@ internal static class Gjk
     private const float RelativeGap = 1e-5f;
     private const float OverlapSquared = 1e-12f;
 
-    public static GjkResult Distance(in ShapePair pair, Vector3 start, out Simplex simplex)
+    /// <summary>
+    /// Distance between the cores, searched from direction <paramref name="start"/> (any direction works; a good one
+    /// saves iterations). Stops early, with <see cref="GjkResult.Apart"/>, once the cores are surely farther apart than
+    /// <paramref name="apart"/>.
+    /// </summary>
+    public static GjkResult Distance(in ShapePair pair, Vector3 start, out Simplex simplex, float apart = float.MaxValue)
     {
         simplex = default;
         Vector3 v = start;
@@ -164,6 +202,13 @@ internal static class Gjk
             Vector3 w = a - b;
             float vv = Vector3.Dot(v, v), vw = Vector3.Dot(v, w);
             if (vw > 0) lower = MathF.Max(lower, vw / MathF.Sqrt(vv));
+            if (lower > apart)
+            {
+                result.Apart = true;
+                if (simplex.Count == 0) simplex.Add(a, b);
+                v = Solve(ref simplex);
+                break;
+            }
             if (fromSimplex && (vv - vw <= RelativeGap * vv || Contains(simplex, w))) break;
 
             Simplex previous = simplex;
@@ -206,7 +251,7 @@ internal static class Gjk
         result.PointA = simplex.PointA();
         // From the wheel's side: its points are near the hub, so the weights cost no precision there.
         result.PointB = result.Overlap ? simplex.PointB() : result.PointA - v;
-        result.Lower = result.Overlap ? 0 : MathF.Min(lower, result.Distance);
+        result.Lower = result.Overlap ? 0 : result.Apart ? lower : MathF.Min(lower, result.Distance);
         result.Iterations = iteration;
         return result;
     }

@@ -248,8 +248,10 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
     point's nearest cylinder point; along a straight edge (a capsule's core, a box, hull or triangle edge, a cylinder's
     side), the bisected slope of the distance; on a flat face, the cylinder's farthest point toward it (under the tread
     the tread's line, bisected over where the shape is; facing a side, the cap's disc); on a cylinder's rim, the slope
-    around the circle. A hull's feature is the one the search ended on. On a large face points are dropped straight
-    onto its plane, because barycentric weights lose digits there.
+    around the circle. A hull's feature is found from its vertices, not from where the search ended: those standing
+    highest toward the wheel whose line to the top one is level within 1 % (the search's direction error is far
+    smaller), and the nearest of every point, segment and triangle among them (at most 4). On a large face points are
+    dropped straight onto its plane, because barycentric weights lose digits there.
   * Each wheel keeps a `WheelContactMemory`: per obstacle id, the direction that separated it from the wheel last time.
     A shape is first tested with one pair of support points along that direction (or the centre line), which proves
     most far shapes apart before any search; the search then starts from it and stops as soon as the shape is surely
@@ -285,8 +287,12 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
     edge buried against the next tile, false for a kerb or a boulder's side. Shapes joined that way (and through each
     other) share the largest one's total depth, each in proportion to its depth over the part of the width it carries
     (plus 2 % so the share never divides by nothing), so a piece being left fades out with its depth and width. An edge
-    buried beside a face (k does not lie flush in j's plane, to 0.2 mm, because j's rounding tilts it) takes the face's
-    normal, so seams push nothing sideways. Every weight fades over millimetres, so forces are continuous across seams
+    buried beside a face (k does not lie flush in j's plane, to 50 um over the reach, because j's rounding tilts it)
+    takes the face's normal, so seams push nothing sideways; the faces lend the normals they end with, so a buried edge
+    never tilts a third piece. A piece touched only at a buried edge or corner whose normal leans away from that floor
+    normal carries the floor beside the tread's line, which one floor does not count: its part of the width fades out
+    as it leans to 5 degrees, so a tile corner under the tread's shoulder does not take over the load as its own normal
+    swings. Every weight fades over millimetres, so forces are continuous across seams
     lengthways, sideways and at corners where four tiles meet. This happens in `Find` over all candidates, before the
     deepest contacts are kept; a corner of four tiles can give 8 contacts, so pass room for 8.
 * When there are more shapes than places, the nearest to the wheels are kept.
