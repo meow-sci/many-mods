@@ -249,54 +249,8 @@ M.place('Bin', A.site(-11.0, 21.0, F0), 0)
 M.place('Bin', A.site(-6.5, -6.0, F0), 0)
 
 # Props this module owns (kitten size: 0.65 of human).
-with M.prop('Mug', 'Props') as s:
-    s.cylinder((0, 0, 0), (0, 0, .07), .03, 8)
-with M.prop('PaperPad', 'Props') as s:
-    s.box((-.1, -.07, 0), (.1, .07, .01))
-with M.prop('Pen', 'Props') as s:
-    s.box((-.06, -.004, 0), (.06, .004, .008))
-with M.prop('Keyboard', 'Props') as s:
-    s.box((-.06, -.2, 0), (.06, .2, .02))
-with M.prop('Mouse', 'Props') as s:
-    s.box((-.04, -.025, 0), (.04, .025, .02))
-with M.prop('Monitor', 'Screens') as s:
-    s.box((-.05, -.3, .1), (0, .3, .45))
-    s.box((-.08, -.04, 0), (-.03, .04, .1))
-with M.prop('DeskPhone', 'Props') as s:
-    s.box((-.07, -.09, 0), (.07, .09, .05))
-with M.prop('Lamp', 'Props') as s:
-    s.cylinder((0, 0, 0), (0, 0, .3), .04, 8)
-with M.prop('Bin', 'Props') as s:
-    s.cylinder((0, 0, 0), (0, 0, .3), .14, 8)
-with M.prop('Chair', 'Props') as s:
-    s.box((-.25, -.25, .28), (.25, .25, .33))
-    s.box((-.3, -.25, .33), (-.25, .25, .7))
-    s.cylinder((0, 0, 0), (0, 0, .28), .04, 6)
-    s.box((-.25, -.03, 0), (.25, .03, .04))
-with M.prop('Cubicle', 'Props') as s:
-    s.box((-.8, -.8, .44), (.8, .8, .48))
-    s.box((.75, -.8, 0), (.8, .8, 1.1))
-    s.box((-.8, -.8, 0), (.75, -.75, 1.1))
-    s.box((-.8, .75, 0), (.75, .8, 1.1))
-with M.prop('Console', 'Props') as s:
-    s.box((-.4, -.78, 0), (.4, .78, .5))
-    s.hull([(x, y, z) for y in (-.78, .78) for x, z in ((-.4, .5), (.4, .5), (.25, .75), (.4, .75))])
-with M.prop('TheatreSeat', 'Props') as s:
-    s.box((-.25, -.3, .26), (.25, .3, .32))
-    s.box((-.3, -.3, .26), (-.25, .3, .72))
-    s.box((-.25, -.32, 0), (.25, -.28, .5))
-with M.prop('Sofa', 'Props') as s:
-    s.box((-.45, -1.0, 0), (.45, 1.0, .3))
-    s.box((-.45, -1.0, .3), (-.25, 1.0, .6))
-with M.prop('Table', 'Props') as s:
-    s.box((-.5, -.8, .42), (.5, .8, .47))
-    s.box((-.1, -.1, 0), (.1, .1, .42))
-for c in 'ABCD':
-    with M.prop(f'DeskCluster{c}', 'Props') as s:
-        s.cylinder((.05, .25, 0), (.05, .25, .07), .03, 8)
-        s.box((-.1, -.1, 0), (.1, .05, .01))
-        s.box((-.05, -.18, 0), (.07, -.17, .008))
-        s.box((.12, .05, 0), (.15, .12, .1))
+import admin_props  # noqa: E402
+admin_props.build(M)
 
 # Lights and visit places.
 for r, n, z in ((18, 6, 22), (34, 10, 12)):

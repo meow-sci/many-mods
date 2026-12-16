@@ -705,7 +705,7 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_Monitor_Model">
         <Mesh Ref="PreGameComplex_Prop_Monitor" />
-        <Material Ref="PreGameComplex_Screens" />
+        <Material Ref="PreGameComplex_Props" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
@@ -732,6 +732,33 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_Bin_Model">
         <Mesh Ref="PreGameComplex_Prop_Bin" />
+        <Material Ref="PreGameComplex_Props" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_Binder">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_Binder_Model">
+        <Mesh Ref="PreGameComplex_Prop_Binder" />
+        <Material Ref="PreGameComplex_Props" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_Headset">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_Headset_Model">
+        <Mesh Ref="PreGameComplex_Prop_Headset" />
+        <Material Ref="PreGameComplex_Props" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CatToy">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CatToy_Model">
+        <Mesh Ref="PreGameComplex_Prop_CatToy" />
         <Material Ref="PreGameComplex_Props" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
@@ -783,6 +810,30 @@
         <Mesh Ref="PreGameComplex_Prop_Table" />
         <Material Ref="PreGameComplex_Props" />
         <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_Stool">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_Stool_Model">
+        <Mesh Ref="PreGameComplex_Prop_Stool" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_FilingCabinet">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_FilingCabinet_Model">
+        <Mesh Ref="PreGameComplex_Prop_FilingCabinet" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_Jacket">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_Jacket_Model">
+        <Mesh Ref="PreGameComplex_Prop_Jacket" />
+        <Material Ref="PreGameComplex_Props" />
       </PartModel>
     </PartModels>
   </StaticObject>

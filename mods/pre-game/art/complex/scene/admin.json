@@ -1687,17 +1687,17 @@
    "name": "Mug",
    "object": "PreGameComplex_Prop_Mug",
    "material": "Props",
-   "height": 0.07000000029802322,
-   "sphere": 0.07615773133868008,
+   "height": 0.06400000303983688,
+   "sphere": 0.06985700027843501,
    "distance": 45,
-   "triangles": 28
+   "triangles": 60
   },
   {
    "name": "PaperPad",
    "object": "PreGameComplex_Prop_PaperPad",
    "material": "Props",
-   "height": 0.009999999776482582,
-   "sphere": 0.12247449025569966,
+   "height": 0.006000000052154064,
+   "sphere": 0.08623224591960463,
    "distance": 45,
    "triangles": 12
   },
@@ -1705,17 +1705,17 @@
    "name": "Pen",
    "object": "PreGameComplex_Prop_Pen",
    "material": "Props",
-   "height": 0.00800000037997961,
-   "sphere": 0.060663003116010895,
+   "height": 0.006000000052154064,
+   "sphere": 0.04509988972098414,
    "distance": 45,
-   "triangles": 12
+   "triangles": 8
   },
   {
    "name": "Keyboard",
    "object": "PreGameComplex_Prop_Keyboard",
    "material": "Props",
-   "height": 0.019999999552965164,
-   "sphere": 0.2097617762111962,
+   "height": 0.01600000075995922,
+   "sphere": 0.1535871038254561,
    "distance": 45,
    "triangles": 12
   },
@@ -1724,135 +1724,189 @@
    "object": "PreGameComplex_Prop_Mouse",
    "material": "Props",
    "height": 0.019999999552965164,
-   "sphere": 0.05123475376844874,
+   "sphere": 0.03498571063600792,
    "distance": 45,
    "triangles": 12
   },
   {
    "name": "Monitor",
    "object": "PreGameComplex_Prop_Monitor",
-   "material": "Screens",
-   "height": 0.44999998807907104,
-   "sphere": 0.5431390148462134,
+   "material": "Props",
+   "height": 0.3100000023841858,
+   "sphere": 0.36482873057755216,
    "distance": 45,
-   "triangles": 24
+   "triangles": 32
   },
   {
    "name": "DeskPhone",
    "object": "PreGameComplex_Prop_DeskPhone",
    "material": "Props",
-   "height": 0.05000000074505806,
-   "sphere": 0.12449899776774186,
+   "height": 0.07000000029802322,
+   "sphere": 0.12144957838299385,
    "distance": 45,
-   "triangles": 12
+   "triangles": 24
   },
   {
    "name": "Lamp",
    "object": "PreGameComplex_Prop_Lamp",
    "material": "Props",
-   "height": 0.30000001192092896,
-   "sphere": 0.302654924849835,
+   "height": 0.2787882387638092,
+   "sphere": 0.32665788039596416,
    "distance": 45,
-   "triangles": 28
+   "triangles": 60
   },
   {
    "name": "Bin",
    "object": "PreGameComplex_Prop_Bin",
    "material": "Props",
-   "height": 0.30000001192092896,
-   "sphere": 0.33105891289729206,
+   "height": 0.20000000298023224,
+   "sphere": 0.21931713105147435,
    "distance": 45,
-   "triangles": 28
+   "triangles": 24
+  },
+  {
+   "name": "Binder",
+   "object": "PreGameComplex_Prop_Binder",
+   "material": "Props",
+   "height": 0.02800000086426735,
+   "sphere": 0.13604778642276286,
+   "distance": 45,
+   "triangles": 12
+  },
+  {
+   "name": "Headset",
+   "object": "PreGameComplex_Prop_Headset",
+   "material": "Props",
+   "height": 0.07999999821186066,
+   "sphere": 0.0852525622809769,
+   "distance": 45,
+   "triangles": 50
+  },
+  {
+   "name": "CatToy",
+   "object": "PreGameComplex_Prop_CatToy",
+   "material": "Props",
+   "height": 0.03500000014901161,
+   "sphere": 0.4165139391700858,
+   "distance": 45,
+   "triangles": 34
   },
   {
    "name": "Chair",
    "object": "PreGameComplex_Prop_Chair",
    "material": "Props",
    "height": 0.699999988079071,
-   "sphere": 0.8015609666835701,
+   "sphere": 0.7576938516605001,
    "distance": 120,
-   "triangles": 56
+   "triangles": 172
   },
   {
    "name": "Cubicle",
    "object": "PreGameComplex_Prop_Cubicle",
    "material": "Props",
-   "height": 1.100000023841858,
-   "sphere": 1.5779733868277828,
+   "height": 1.0900001525878906,
+   "sphere": 1.5761187425093317,
    "distance": 120,
-   "triangles": 48
+   "triangles": 120
   },
   {
    "name": "Console",
    "object": "PreGameComplex_Prop_Console",
    "material": "Props",
-   "height": 0.75,
-   "sphere": 1.1536463665010184,
+   "height": 0.8899999856948853,
+   "sphere": 1.2619825565682523,
    "distance": 120,
-   "triangles": 24
+   "triangles": 168
   },
   {
    "name": "TheatreSeat",
    "object": "PreGameComplex_Prop_TheatreSeat",
    "material": "Props",
-   "height": 0.7200000286102295,
-   "sphere": 0.8357033089556157,
+   "height": 0.7400000095367432,
+   "sphere": 0.8367198064318344,
    "distance": 120,
-   "triangles": 36
+   "triangles": 96
   },
   {
    "name": "Sofa",
    "object": "PreGameComplex_Prop_Sofa",
    "material": "Props",
    "height": 0.6000000238418579,
-   "sphere": 1.25,
+   "sphere": 1.1186599098459211,
    "distance": 120,
-   "triangles": 24
+   "triangles": 144
   },
   {
    "name": "Table",
    "object": "PreGameComplex_Prop_Table",
    "material": "Props",
-   "height": 0.4699999988079071,
-   "sphere": 1.0539924309221689,
+   "height": 0.4699999690055847,
+   "sphere": 1.0539924167843433,
    "distance": 45,
-   "triangles": 24
+   "triangles": 60
+  },
+  {
+   "name": "Stool",
+   "object": "PreGameComplex_Prop_Stool",
+   "material": "Props",
+   "height": 0.5,
+   "sphere": 0.5192301996537356,
+   "distance": 120,
+   "triangles": 60
+  },
+  {
+   "name": "FilingCabinet",
+   "object": "PreGameComplex_Prop_FilingCabinet",
+   "material": "Props",
+   "height": 0.8500000238418579,
+   "sphere": 0.8883130176906088,
+   "distance": 120,
+   "triangles": 36
+  },
+  {
+   "name": "Jacket",
+   "object": "PreGameComplex_Prop_Jacket",
+   "material": "Props",
+   "height": 0.699999988079071,
+   "sphere": 0.7803204370697674,
+   "distance": 120,
+   "triangles": 36
   },
   {
    "name": "DeskClusterA",
    "object": "PreGameComplex_Prop_DeskClusterA",
    "material": "Props",
-   "height": 0.10000000149011612,
-   "sphere": 0.2929163723059848,
+   "height": 0.10999999940395355,
+   "sphere": 0.5810039562229757,
    "distance": 45,
-   "triangles": 64
+   "triangles": 116
   },
   {
    "name": "DeskClusterB",
    "object": "PreGameComplex_Prop_DeskClusterB",
    "material": "Props",
-   "height": 0.10000000149011612,
-   "sphere": 0.2929163723059848,
+   "height": 0.10999999940395355,
+   "sphere": 0.568155091399452,
    "distance": 45,
-   "triangles": 64
+   "triangles": 136
   },
   {
    "name": "DeskClusterC",
    "object": "PreGameComplex_Prop_DeskClusterC",
    "material": "Props",
    "height": 0.10000000149011612,
-   "sphere": 0.2929163723059848,
+   "sphere": 0.5654591303985066,
    "distance": 45,
-   "triangles": 64
+   "triangles": 144
   },
   {
    "name": "DeskClusterD",
    "object": "PreGameComplex_Prop_DeskClusterD",
    "material": "Props",
-   "height": 0.10000000149011612,
-   "sphere": 0.2929163723059848,
+   "height": 0.10999999940395355,
+   "sphere": 0.4998742134878338,
    "distance": 45,
-   "triangles": 64
+   "triangles": 128
   }
  ],
  "placements": [
@@ -3455,11 +3509,11 @@
    "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -337.08407056731386,
-    -92.15651016946215,
+    -337.145528528629,
+    -92.17241041257112,
     1.35
    ],
-   "yaw": 159.2148564013464,
+   "yaw": 176.51565524682456,
    "scale": 1.0
   },
   {
@@ -3474,14 +3528,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -337.0755260438247,
-    -88.69937479475577,
+    -337.10170061340284,
+    -88.73965414754308,
     1.35
    ],
-   "yaw": 202.93502425691187,
+   "yaw": 194.7453075249064,
    "scale": 1.0
   },
   {
@@ -3496,14 +3550,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -338.80982989508266,
-    -85.79008231484767,
+    -338.7683727627016,
+    -85.75507728330889,
     1.35
    ],
-   "yaw": 234.203454449121,
+   "yaw": 228.65231037975684,
    "scale": 1.0
   },
   {
@@ -3793,14 +3847,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -368.19002597613894,
-    -89.76881341226208,
+    -368.27008940098557,
+    -89.70986036076363,
     1.08
    ],
-   "yaw": 26.72611700945069,
+   "yaw": 6.299045776896682,
    "scale": 1.0
   },
   {
@@ -3837,14 +3891,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -368.67204032973905,
-    -87.938720026835,
+    -368.7051089673657,
+    -88.00981041661798,
     1.08
    ],
-   "yaw": 8.412983379504274,
+   "yaw": 23.503192246615555,
    "scale": 1.0
   },
   {
@@ -3884,11 +3938,11 @@
    "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -369.09847241290225,
-    -86.18853407031548,
+    -369.1633263641922,
+    -86.2384600940481,
     1.08
    ],
-   "yaw": 14.792168010150752,
+   "yaw": 16.100112719928134,
    "scale": 1.0
   },
   {
@@ -3925,14 +3979,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -364.1009454092236,
-    -105.15170965429371,
+    -364.09234190710055,
+    -105.13228885686286,
     1.08
    ],
-   "yaw": 186.84544123783496,
+   "yaw": 204.28011499578736,
    "scale": 1.0
   },
   {
@@ -3972,11 +4026,11 @@
    "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -363.6795318863271,
-    -106.94513764069343,
+    -363.64708516853375,
+    -106.97810147931361,
     1.08
    ],
-   "yaw": 206.71918343053008,
+   "yaw": 186.61739798181387,
    "scale": 1.0
   },
   {
@@ -4016,11 +4070,11 @@
    "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -363.18269258857254,
-    -108.67477308663916,
+    -363.2779337991791,
+    -108.7077009798468,
     1.08
    ],
-   "yaw": 182.9009516506276,
+   "yaw": 194.83378408317222,
    "scale": 1.0
   },
   {
@@ -4057,14 +4111,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -372.0593777412373,
-    -90.73240877704424,
+    -372.1115885195564,
+    -90.78552012261943,
     1.08
    ],
-   "yaw": 11.900779371642669,
+   "yaw": 26.615474984232634,
    "scale": 1.0
   },
   {
@@ -4104,11 +4158,11 @@
    "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -372.4783723292001,
-    -88.93805509744395,
+    -372.5315084847062,
+    -88.97204744105979,
     1.08
    ],
-   "yaw": 8.717964651791867,
+   "yaw": 18.856063835499455,
    "scale": 1.0
   },
   {
@@ -4145,14 +4199,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -372.98611490893285,
-    -87.22329769791325,
+    -372.9421688925509,
+    -87.267929564497,
     1.08
    ],
-   "yaw": 16.94506817594533,
+   "yaw": 4.1955772638848625,
    "scale": 1.0
   },
   {
@@ -4189,14 +4243,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -367.9502738717448,
-    -106.20301862794324,
+    -368.03997177862357,
+    -106.16074151563481,
     1.08
    ],
-   "yaw": 188.5746989471444,
+   "yaw": 190.74719257169014,
    "scale": 1.0
   },
   {
@@ -4233,14 +4287,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -367.5589275653359,
-    -107.94234368237481,
+    -367.5770608173329,
+    -107.90436053303068,
     1.08
    ],
-   "yaw": 191.08478180357918,
+   "yaw": 189.89811277103857,
    "scale": 1.0
   },
   {
@@ -4280,11 +4334,11 @@
    "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -367.0399578214817,
-    -109.67333073360552,
+    -367.0476958801163,
+    -109.66767445896535,
     1.08
    ],
-   "yaw": 198.8126767068679,
+   "yaw": 189.38467719259992,
    "scale": 1.0
   },
   {
@@ -4321,14 +4375,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -375.91410998271084,
-    -91.69974959850084,
+    -375.8936091633792,
+    -91.70759226220198,
     1.08
    ],
-   "yaw": 5.016378694930596,
+   "yaw": 20.999746231792834,
    "scale": 1.0
   },
   {
@@ -4365,14 +4419,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -376.4563739416233,
-    -90.03090223739042,
+    -376.4499977961127,
+    -90.04859766372749,
     1.08
    ],
-   "yaw": 14.653181310793135,
+   "yaw": 8.583492936139578,
    "scale": 1.0
   },
   {
@@ -4409,14 +4463,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -376.8896694755403,
-    -88.27560760932104,
+    -376.8776505977802,
+    -88.25774449746646,
     1.08
    ],
-   "yaw": 25.423813817543547,
+   "yaw": 9.423101638784622,
    "scale": 1.0
   },
   {
@@ -4453,14 +4507,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -371.86618991551245,
-    -107.21053978902748,
+    -371.81750659713913,
+    -107.26953834877445,
     1.08
    ],
-   "yaw": 186.75497976276313,
+   "yaw": 205.82180502436304,
    "scale": 1.0
   },
   {
@@ -4500,11 +4554,11 @@
    "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -371.3631456496012,
-    -108.98029505989037,
+    -371.42884774740844,
+    -108.93478238646301,
     1.08
    ],
-   "yaw": 182.9498247265399,
+   "yaw": 193.39465910635954,
    "scale": 1.0
   },
   {
@@ -4544,11 +4598,11 @@
    "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -370.9806088100907,
-    -110.71082170876336,
+    -370.9179854954168,
+    -110.65722695521521,
     1.08
    ],
-   "yaw": 193.43965162785352,
+   "yaw": 196.33376457772766,
    "scale": 1.0
   },
   {
@@ -4588,11 +4642,11 @@
    "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -379.81303846934406,
-    -92.77811025279004,
+    -379.87046990241265,
+    -92.74865909594762,
     1.08
    ],
-   "yaw": 13.410836193888398,
+   "yaw": 21.001768111775768,
    "scale": 1.0
   },
   {
@@ -4629,14 +4683,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterB",
    "zone": "admin",
    "pos": [
-    -380.27573617889885,
-    -91.07329840237439,
+    -380.24952939137233,
+    -91.00732026768272,
     1.08
    ],
-   "yaw": 14.653697332122496,
+   "yaw": 13.165702452367707,
    "scale": 1.0
   },
   {
@@ -4676,11 +4730,11 @@
    "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -380.7571934079159,
-    -89.27293753970054,
+    -380.7444332077793,
+    -89.24645722475067,
     1.08
    ],
-   "yaw": 14.000328166272864,
+   "yaw": 11.718333177532378,
    "scale": 1.0
   },
   {
@@ -4720,11 +4774,11 @@
    "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -375.7168426741529,
-    -108.25069415126065,
+    -375.779580341308,
+    -108.18673411569094,
     1.08
    ],
-   "yaw": 191.29591639815555,
+   "yaw": 188.5752280175203,
    "scale": 1.0
   },
   {
@@ -4761,14 +4815,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -375.25741324026455,
-    -110.02236799056189,
+    -375.299843142689,
+    -109.98333460852035,
     1.08
    ],
-   "yaw": 200.65770019191913,
+   "yaw": 190.083684948762,
    "scale": 1.0
   },
   {
@@ -4808,11 +4862,11 @@
    "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -374.8043719386698,
-    -111.71672297661361,
+    -374.7665063663624,
+    -111.68477072480172,
     1.08
    ],
-   "yaw": 196.47194387923636,
+   "yaw": 185.15948634747605,
    "scale": 1.0
   },
   {
@@ -4849,14 +4903,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -383.6761345975835,
-    -93.75762365789429,
+    -383.68019912606786,
+    -93.7977328709752,
     1.08
    ],
-   "yaw": 22.56647870981496,
+   "yaw": 12.665989175135046,
    "scale": 1.0
   },
   {
@@ -4893,14 +4947,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -384.1568334401411,
-    -92.05513245955,
+    -384.13793132159805,
+    -92.06860572595193,
     1.08
    ],
-   "yaw": 15.650725048619575,
+   "yaw": 7.108126556397147,
    "scale": 1.0
   },
   {
@@ -4940,11 +4994,11 @@
    "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -384.5825803463932,
-    -90.26413917644331,
+    -384.5471574615423,
+    -90.30755531122465,
     1.08
    ],
-   "yaw": 7.297106932050732,
+   "yaw": 16.35181030283194,
    "scale": 1.0
   },
   {
@@ -4981,14 +5035,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -379.572205388329,
-    -109.29568100957212,
+    -379.5810636386341,
+    -109.27584608066906,
     1.08
    ],
-   "yaw": 186.93127330795016,
+   "yaw": 191.4038891576292,
    "scale": 1.0
   },
   {
@@ -5025,14 +5079,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -379.1023850447746,
-    -111.03253651068654,
+    -379.13153835923316,
+    -111.00295040618579,
     1.08
    ],
-   "yaw": 193.4421205345911,
+   "yaw": 203.48432501836515,
    "scale": 1.0
   },
   {
@@ -5069,14 +5123,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterD",
+   "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -378.6636704049936,
-    -112.77018961041716,
+    -378.6590829639932,
+    -112.7182501148756,
     1.08
    ],
-   "yaw": 196.1851877409206,
+   "yaw": 202.75503470580747,
    "scale": 1.0
   },
   {
@@ -5116,11 +5170,11 @@
    "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -387.55810854957804,
-    -94.80788252457623,
+    -387.5190486005912,
+    -94.83302884838747,
     1.08
    ],
-   "yaw": 8.412948369708527,
+   "yaw": 22.02997239940872,
    "scale": 1.0
   },
   {
@@ -5157,14 +5211,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterB",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -387.9873551840972,
-    -93.08166682597052,
+    -387.9704509419634,
+    -93.01509680786022,
     1.08
    ],
-   "yaw": 20.884495602475923,
+   "yaw": 12.979009852190542,
    "scale": 1.0
   },
   {
@@ -5201,14 +5255,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterC",
+   "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -388.51973048703206,
-    -91.31992738014776,
+    -388.43585098956567,
+    -91.2998894942895,
     1.08
    ],
-   "yaw": 26.246261234855325,
+   "yaw": 11.43426577053687,
    "scale": 1.0
   },
   {
@@ -5248,11 +5302,11 @@
    "prop": "DeskClusterD",
    "zone": "admin",
    "pos": [
-    -383.4225653881791,
-    -110.32864287448704,
+    -383.4642844333435,
+    -110.25843676587928,
     1.08
    ],
-   "yaw": 201.68397171897703,
+   "yaw": 203.06065054315653,
    "scale": 1.0
   },
   {
@@ -5289,14 +5343,14 @@
    "scale": 1.0
   },
   {
-   "prop": "DeskClusterA",
+   "prop": "DeskClusterC",
    "zone": "admin",
    "pos": [
-    -382.96783873202975,
-    -111.96382447890228,
+    -383.0398631615162,
+    -112.04476242840369,
     1.08
    ],
-   "yaw": 193.12101377757259,
+   "yaw": 195.08340585969532,
    "scale": 1.0
   },
   {
@@ -5336,11 +5390,11 @@
    "prop": "DeskClusterA",
    "zone": "admin",
    "pos": [
-    -382.5634650808791,
-    -113.77996241486338,
+    -382.5853681254233,
+    -113.75586657545574,
     1.08
    ],
-   "yaw": 182.83922684451633,
+   "yaw": 197.48621113066736,
    "scale": 1.0
   },
   {
