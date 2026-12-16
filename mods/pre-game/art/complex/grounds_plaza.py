@@ -55,6 +55,7 @@ def on_road(p, net, margin):
 
 
 def build(M, net):
+    aprons(M)
     rings(M)
     emblem(M)
     flags(M)
@@ -63,6 +64,26 @@ def build(M, net):
     M.visit('plaza', 'Plaza', (-280.0, -75.0, TOP), 194)
     for p in ((-280, -75), (-245, -95), (-275, -130), (-235, -150)):
         M.light('point', (p[0], p[1], 5.0), range=18, intensity=500, when='night')
+
+
+def aprons(M):
+    """Paving from the foot of each dome's entrance (its steps and cart ramps) out to the plaza, 2 mm under the plaza's
+    top so the plaza wins where they overlap: no gap and no step between ramp, apron and plaza."""
+    ST = L['steps']
+    for name in ('admin', 'science'):
+        B = lay.BUBBLES[name]
+        a0, a1 = [math.radians(L['domes'][name]['axis'] + x) for x in L['domes'][name]['steps']]
+        r0 = B.floor_r + .6 + (ST['count'] - 1) * ST['tread'] - .1
+        r1 = r0 + 4.5
+        n = max(4, int((a1 - a0) * r1 / 2.0))
+        for i in range(n):
+            b0, b1 = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
+            quad = [P(B.c, r0, b0), P(B.c, r1, b0), P(B.c, r1, b1), P(B.c, r0, b1)]
+            if lay.poly_area(quad) < 0:
+                quad = quad[::-1]
+            with M.piece('Plaza', 'Paver', interior=False) as s:
+                s.prism_z(quad, -.3, TOP + .008)
+            M.collider_hull([(x, y, z) for x, y in quad for z in (-.3, TOP + .008)])
 
 
 def rings(M):

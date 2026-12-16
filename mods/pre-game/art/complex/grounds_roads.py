@@ -178,6 +178,14 @@ def build(M, kit):
             with M.piece('Mouths', 'Asphalt', interior=False) as s:
                 s.prism_z(outline, BOT, TOP - SINK)
             M.collider_hull([(x, y, z) for x, y in outline for z in (BOT, TOP - SINK)])
+    # the pad ramp's foot: road from the loop up to where the ramp starts, flush (the loop wins where they overlap)
+    (rx, ry0, rz0), _, rw = lay.pad_ramp()
+    lo = min(range(len(loop)), key=lambda i: math.dist(loop[i], (rx, ry0)))
+    y0 = loop[lo][1] - .5
+    outline = [(rx - rw / 2 - KERB, y0), (rx + rw / 2 + KERB, y0), (rx + rw / 2 + KERB, ry0 + .3), (rx - rw / 2 - KERB, ry0 + .3)]
+    with M.piece('Mouths', 'Asphalt', interior=False) as s:
+        s.prism_z(outline, BOT, TOP - SINK)
+    M.collider_hull([(x, y, z) for x, y in outline for z in (BOT, TOP - SINK)])
     paint(M, net)
     drains(M, net)
     signposts(M, net)

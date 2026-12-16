@@ -251,7 +251,7 @@ def cabbage_palm(M, rng):
             n = 18
             for k in range(n):
                 az = k * 2.39996 + rng.uniform(-.1, .1)
-                el = 1.0 - 1.45 * (k / (n - 1)) + rng.uniform(-.08, .08)          # upright young fans to hanging old ones
+                el = .72 - .95 * (k / (n - 1)) + rng.uniform(-.06, .06)          # rising young fans to hanging old ones
                 d = direction(az, el)
                 o = (head[0] + d[0] * .1, head[1] + d[1] * .1, head[2] - .3 + .4 * math.sin(el))
                 stalk = 1.0 + .6 * (k / n)
