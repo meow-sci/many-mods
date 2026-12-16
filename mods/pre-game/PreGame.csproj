@@ -33,6 +33,8 @@
     <ModContent Include="assets/PreGameRovers.xml" />
     <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
     <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
+    <!-- Texture manifests beside their pictures (the proving grounds' 16 bit height map, format = 70, R16_UNORM). -->
+    <ModContent Include="assets/Textures/*.toml" ModPath="Textures/%(Filename)%(Extension)" />
     <ModContent Include="rovers/game/Content/rover-parts.json" ModPath="Content/rover-parts.json" />
     <!-- The launch complex's site on Earth: two landmarks and the flattening decal (mod.toml `assets`). -->
     <ModContent Include="assets/PreGameComplexSite.xml" />

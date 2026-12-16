@@ -19,6 +19,9 @@
   so complex/game/ClutterZones.cs replaces it before any clutter data is built.
 -->
 <Assets>
+  <!-- The proving grounds' hills (art/complex/proving_terrain.md): 16 bit height map, kept full size on the GPU. -->
+  <Texture Id="PreGameComplex_ProvingHeight" Path="Textures/Complex_ProvingHeight.png" Category="TerrainHeight" />
+
   <StaticObject Id="PreGameComplex_Site_LC1">
     <GroundOffset M="0" />
     <SurfaceHeight M="8.15" />
@@ -68,6 +71,24 @@
             <Additive Value="false" />
 
             <HeightMap Ref="Circle" />
+          </Decal>
+          <!-- Added to the flat ground after it (Order 10000 > 9999); Earth's texture slot 15 of 16. -->
+          <Decal Key="PreGameComplex_ProvingGrounds">
+            <Amplitude Value="12" />
+            <Order Value="10000" />
+
+            <Radius Value="140" />
+            <Rotation Degrees="0" />
+            <Location Key="MeowSpaceCenterProvingGrounds">
+              <Latitude Degrees="28.67118734" />
+              <Longitude Degrees="-80.72337496" />
+            </Location>
+
+            <AltitudeOffset Km="0" />
+            <SmoothFactor Value="0.05" />
+            <Additive Value="true" />
+
+            <HeightMap Ref="PreGameComplex_ProvingHeight" />
           </Decal>
         </Modifiers>
       </ProceduralModifiers>

@@ -5,7 +5,8 @@ author = "meow sci"
 assets = [ "PreGameRovers.xml", "PreGameComplexSite.xml",
   "PreGameComplex_Materials.xml", "PreGameComplex_Shells.xml", "PreGameComplex_Vab.xml", "PreGameComplex_Admin.xml",
   "PreGameComplex_Science.xml", "PreGameComplex_Crew.xml", "PreGameComplex_Pad.xml", "PreGameComplex_Railway.xml",
-  "PreGameComplex_Dish.xml", "PreGameComplex_Grounds.xml", "PreGameComplex_Cart.xml" ]
+  "PreGameComplex_Dish.xml", "PreGameComplex_Grounds.xml", "PreGameComplex_Cart.xml", "PreGameComplex_Proving.xml",
+  "PreGameComplex_Engines.xml" ]
 
 [StarMap]
 EntryAssembly = "MeowSci.PreGame"
