@@ -161,6 +161,15 @@
    }
   },
   {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "sleep": 1
+  },
+  {
    "call": "complex.platform",
    "params": {
     "at": "vab"
