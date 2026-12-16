@@ -546,6 +546,8 @@ def split_indoor(name, bm):
     for k, key in enumerate(sorted(cells)):
         nb = bmesh.new()
         uv_dst = nb.loops.layers.uv.new('UVMap') if uv_src else None
+        for lay in bm.faces.layers.int.keys():                         # layers first: a new layer makes faces stale
+            nb.faces.layers.int.new(lay)
         vmap = {}
         for isl in cells[key]:
             for f in isl:
@@ -557,7 +559,7 @@ def split_indoor(name, bm):
                 nf = nb.faces.new(vs)
                 nf.smooth = f.smooth
                 for lay in bm.faces.layers.int.keys():             # cells, surfaces
-                    nf[nb.faces.layers.int.get(lay) or nb.faces.layers.int.new(lay)] = f[bm.faces.layers.int[lay]]
+                    nf[nb.faces.layers.int[lay]] = f[bm.faces.layers.int[lay]]
                 if uv_src:
                     for la, lb in zip(f.loops, nf.loops):
                         lb[uv_dst].uv = la[uv_src].uv
