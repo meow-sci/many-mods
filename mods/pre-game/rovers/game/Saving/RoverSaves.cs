@@ -41,10 +41,11 @@ internal static class RoverSaves
         if (!__result || RoverSystem.Registry is not { } registry) return;
         try
         {
-            var list = new List<RoverSaved>();
+            var live = new List<RoverSaved>();
             foreach (RoverInstance r in registry.Rovers)
                 if (!r.Vehicle.IsDisposed)
-                    list.Add(new RoverSaved(r.Vehicle.Id, r.PowerOn, r.Keys.Limit, r.Keys.SetSpeed, r.Keys.RideHeight, r.Distance));
+                    live.Add(new RoverSaved(r.Vehicle.Id, r.PowerOn, r.Keys.Limit, r.Keys.SetSpeed, r.Keys.RideHeight, r.Distance, r.OnWheels));
+            List<RoverSaved> list = RoverSaveFile.Merge(live, _pending);
             string path = Path.Combine(__instance.Directory.FullName, RoverSaveFile.FileName);
             // A newer schema someone else wrote stays untouched.
             if (File.Exists(path))
@@ -88,5 +89,7 @@ internal static class RoverSaves
         rover.Keys.Limit = s.Limit > 0 ? s.Limit : 0;
         rover.Keys.Restore(s.SetSpeed, s.RideHeight);
         rover.Distance = s.Distance;
+        // Files from before onWheels was saved: a rover resting on the ground (on rails with surface contact) stands on it.
+        rover.OnWheels = s.OnWheels ?? (rover.Vehicle.Situation.IsOnRails() && rover.Vehicle.Situation.GetSurfaceContact() != 0);
     }
 }

@@ -13,6 +13,7 @@ namespace MeowSci.PreGame.Rovers;
 /// </summary>
 public static class MotorSettings
 {
+    public const int SchemaNow = 1;
     public const float LeastSpeed = 0.1f, LeastChange = 0.05f, MostChange = 20;
 
     public sealed class Values
@@ -23,7 +24,10 @@ public static class MotorSettings
         /// <summary>m/s per second at the tread; NaN for the part's SpeedChange.</summary>
         public float SpeedChange = float.NaN;
 
-        public bool IsDefault => float.IsNaN(MaxTurn) && float.IsNaN(SpeedChange);
+        /// <summary>An element of a newer schema read from a save: not used, written back as it came (article 8).</summary>
+        public SaveData? Newer;
+
+        public bool IsDefault => float.IsNaN(MaxTurn) && float.IsNaN(SpeedChange) && Newer == null;
     }
 
     private static readonly ConditionalWeakTable<Part, Values> Table = new();
@@ -36,6 +40,7 @@ public static class MotorSettings
     public static void Set(Part part, float maxTurn, float speedChange)
     {
         Values v = Table.GetOrCreateValue(part);
+        v.Newer = null;   // the player chose: ours from now on
         v.MaxTurn = float.IsFinite(maxTurn) ? maxTurn : float.NaN;
         v.SpeedChange = float.IsFinite(speedChange) ? Math.Clamp(speedChange, LeastChange, MostChange) : float.NaN;
         Version++;
@@ -45,6 +50,8 @@ public static class MotorSettings
     [XmlType("PreGameMotorSettings")]
     public sealed class SaveData : ModuleBase.SaveDataBase
     {
+        /// <summary>1 now; 0 (missing) is the first version, written before the number was added, read as 1.</summary>
+        [XmlAttribute] public int Schema;
         [XmlAttribute] public float MaxTurn = float.NaN;
         [XmlAttribute] public float SpeedChange = float.NaN;
 
@@ -66,8 +73,8 @@ public static class MotorSettings
 
     private static void Write(Part __instance, PartInstance __result)
     {
-        if (Of(__instance) is { IsDefault: false } v)
-            __result.Components.Add(new SaveData { InstanceOf = "PreGameMotorSettings", MaxTurn = v.MaxTurn, SpeedChange = v.SpeedChange });
+        if (Of(__instance) is not { IsDefault: false } v) return;
+        __result.Components.Add(v.Newer ?? new SaveData { InstanceOf = "PreGameMotorSettings", Schema = SchemaNow, MaxTurn = v.MaxTurn, SpeedChange = v.SpeedChange });
     }
 
     // Takes ours out of the list, so the game does not warn that no module took it.
@@ -79,7 +86,8 @@ public static class MotorSettings
             if (e is SaveData s)
             {
                 rest ??= entries.Where(x => x is not SaveData).ToList();
-                Set(part, s.MaxTurn, s.SpeedChange);
+                if (s.Schema > SchemaNow) Table.GetOrCreateValue(part).Newer = s;
+                else Set(part, s.MaxTurn, s.SpeedChange);
             }
         if (rest != null) entries = rest;
     }
@@ -91,6 +99,10 @@ public static class MotorSettings
     {
         List<Part> sources = Sources(), clones = Clones();
         for (int i = 0; i < sources.Count && i < clones.Count; i++)
-            if (Of(sources[i]) is { IsDefault: false } v) Set(clones[i], v.MaxTurn, v.SpeedChange);
+            if (Of(sources[i]) is { IsDefault: false } v)
+            {
+                Set(clones[i], v.MaxTurn, v.SpeedChange);
+                Table.GetOrCreateValue(clones[i]).Newer = v.Newer;
+            }
     }
 }

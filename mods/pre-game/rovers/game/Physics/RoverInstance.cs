@@ -262,10 +262,10 @@ internal sealed partial class RoverInstance
     /// <summary>
     /// Whether the rover needs the game's contact step (the postfix on <c>UpdateIsAnyConstrained</c>): not on rails and
     /// near ground by the cheap tests of <see cref="SenseCore"/> (the highest terrain, then one sample), or near
-    /// something solid in the last step. Without it a rover whose wheels hold it off the ground has no Bepu contact,
+    /// something solid in the last step. <paramref name="dt"/> is the length of the step to come. Without it a rover whose wheels hold it off the ground has no Bepu contact,
     /// the game skips the contact step and the rover is never sensed. Never throws.
     /// </summary>
-    public bool WantsContactStep(ConstraintSim sim, VehicleUpdateState state)
+    public bool WantsContactStep(ConstraintSim sim, VehicleUpdateState state, float dt)
     {
         try
         {
@@ -276,7 +276,7 @@ internal sealed partial class RoverInstance
             doubleQuat bubToCcf = fixedFrame ? doubleQuat.Identity : body.GetCci2Ccf(state.Origin.Time);
             Vec3d roverCcf = ToCcf(state.Origin.PositionBub, rover.Pose.Position, bubToCcf, fixedFrame);
             double distance = roverCcf.Length();
-            float nearLimit = NearGroundMetres + 2 * rover.Velocity.Linear.Length() / 60f;
+            float nearLimit = DriveRules.ContactReach(rover.Velocity.Linear.Length(), dt);   // dt: the step to come
             if (distance - body.MaxTerrainRadius - _reachOfBody > nearLimit + 1) return false;
             return distance - new CelestialRadius(body).RadiusAt(roverCcf * (1 / distance)) - _reachOfBody <= nearLimit;
         }

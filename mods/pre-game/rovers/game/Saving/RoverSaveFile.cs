@@ -4,7 +4,9 @@ using System.Text.Json.Nodes;
 namespace MeowSci.PreGame.Rovers;
 
 /// <summary>One rover's settings as saved beside a game save (docs/rovers/integration.md, "Saving").</summary>
-internal sealed record RoverSaved(string Vehicle, bool Power, float Limit, float SetSpeed, float RideHeight, double Distance);
+/// <remarks><c>OnWheels</c> (added without a schema step: older files lack it and read as null) says the rover stood on its
+/// own wheels.</remarks>
+internal sealed record RoverSaved(string Vehicle, bool Power, float Limit, float SetSpeed, float RideHeight, double Distance, bool? OnWheels = null);
 
 /// <summary>
 /// <c>pre-game.json</c> beside a save: <c>{"schema": 1, "rovers": {"vehicles": [...]}}</c>. Game-free, so it is checked headless.
@@ -23,6 +25,7 @@ internal static class RoverSaveFile
             {
                 ["vehicle"] = r.Vehicle, ["power"] = r.Power, ["limit"] = Finite(r.Limit), ["setSpeed"] = Finite(r.SetSpeed),
                 ["rideHeight"] = Finite(r.RideHeight), ["distance"] = double.IsFinite(r.Distance) ? r.Distance : 0,
+                ["onWheels"] = r.OnWheels,
             });
         return new JsonObject { ["schema"] = Schema, ["rovers"] = new JsonObject { ["vehicles"] = list } }
             .ToJsonString(new JsonSerializerOptions { WriteIndented = true });
@@ -44,7 +47,7 @@ internal static class RoverSaveFile
             {
                 if (n?["vehicle"]?.GetValue<string>() is not { Length: > 0 } id) continue;
                 result[id] = new RoverSaved(id, n["power"]?.GetValue<bool>() ?? true, Num(n, "limit"), Num(n, "setSpeed"),
-                    Math.Clamp(Num(n, "rideHeight"), -1, 1), n["distance"]?.GetValue<double>() ?? 0);
+                    Math.Clamp(Num(n, "rideHeight"), -1, 1), n["distance"]?.GetValue<double>() ?? 0, n["onWheels"]?.GetValue<bool>());
             }
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException)
@@ -53,6 +56,19 @@ internal static class RoverSaveFile
             problem = "pre-game.json could not be read, rover settings start fresh: " + ex.Message;
         }
         return result;
+    }
+
+    /// <summary>
+    /// What a save writes: the rovers as they are, except those whose loaded settings they have not taken yet (no rig since
+    /// the load), which keep the loaded settings; loaded settings of rovers not built at all are kept too.
+    /// </summary>
+    public static List<RoverSaved> Merge(IEnumerable<RoverSaved> live, IReadOnlyDictionary<string, RoverSaved> pending)
+    {
+        var list = new List<RoverSaved>();
+        foreach (RoverSaved r in live) list.Add(pending.TryGetValue(r.Vehicle, out RoverSaved? waiting) ? waiting : r);
+        foreach (RoverSaved waiting in pending.Values)
+            if (!list.Exists(s => s.Vehicle == waiting.Vehicle)) list.Add(waiting);
+        return list;
     }
 
     private static float Finite(float v) => float.IsFinite(v) ? v : 0;

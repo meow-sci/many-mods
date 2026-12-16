@@ -107,7 +107,8 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         _lastNow = now;
         foreach (RoverInstance rover in registry.Rovers)
         {
-            RoverSaves.ApplyPending(rover);
+            // Saved settings wait for the rig (a loaded rover has none until its bubble is built).
+            if (rover.CanSolve) RoverSaves.ApplyPending(rover);
             if (rover.Latest is { } seen && float.IsFinite(seen.ForwardSpeed)) rover.Distance += Math.Abs(seen.ForwardSpeed) * gameDt;
             bool mine = ReferenceEquals(rover.Vehicle, controlled);
             bool canDrive = rover.Layout.Core >= 0 && rover.CanSolve && !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable;
@@ -121,22 +122,29 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             }
 
             RoverSnapshot? snap = rover.Latest;
-            if (snap != null && snap.Step != rover.SeenStep)
+            bool newStep = snap != null && snap.Step != rover.SeenStep;
+            if (newStep)
             {
-                rover.SeenStep = snap.Step;
+                rover.SeenStep = snap!.Step;
                 rover.SeenStepReal = real;
             }
-            bool stepped = real - rover.SeenStepReal < StepRecent && rover.NearGround && !rover.Vehicle.Situation.IsOnRails();
-            bool inAir = snap != null && snap.WheelsTouching == 0 && !rover.Vehicle.Situation.IsOnRails() && stepped;
+            bool onRails = rover.Vehicle.Situation.IsOnRails();
+            // Off the ground for long (flying, in orbit, carried with its wheels in the air): the craft's keys are its own.
+            rover.OnWheels = DriveRules.OnWheels(rover.OnWheels, newStep ? snap!.WheelsTouching : -1, ref rover.AirSince, now, onRails,
+                real - rover.SeenStepReal, rover.NearGround);
+            bool stepped = real - rover.SeenStepReal < StepRecent && rover.NearGround && !onRails;
+            bool inAir = !onRails && (!stepped || snap == null || snap.WheelsTouching == 0);
 
-            // The set speed goes to zero only when the rover is off, loses power or control.
+            // The set speed goes to zero when the rover is off, loses power or control, or no longer stands on its wheels.
+            // A rover without a rig yet (just loaded) keeps it.
             bool on = rover.PowerOn && !power.Out;
-            if (!on || !canDrive) rover.Keys.Reset();
-            bool drives = on && canDrive;
+            bool lostControl = rover.Vehicle.IsDisposed || !rover.Vehicle.IsControllable || rover.Layout.Core < 0;
+            if (DriveRules.ResetSetSpeed(on, lostControl, rover.OnWheels, rover.CanSolve)) rover.Keys.Reset();
+            bool drives = on && canDrive && rover.OnWheels;
 
             bool scripted = rover.IsScripted(now);
-            bool keysHere = mine && canDrive && on;
-            if (mine && canDrive) current = new Controlled(rover, on, inAir);
+            bool keysHere = mine && canDrive && on && rover.OnWheels;
+            if (mine && canDrive && rover.OnWheels) current = new Controlled(rover, on, inAir);
             if (keysHere)
             {
                 if (zero) rover.Keys.Zero();

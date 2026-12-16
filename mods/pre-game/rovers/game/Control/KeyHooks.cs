@@ -57,6 +57,12 @@ internal static class KeyHooks
             if (keyEvent.IsMouse || keyEvent.Action == GlfwKeyAction.Repeat) return true;
             if (RoverControl.Taking(__instance) is not { } taking) return true;
             bool press = keyEvent.Action == GlfwKeyAction.Press;
+            // In the air every key is the craft's; a release still clears what the rover held.
+            if (taking.InAir)
+            {
+                if (!press) foreach (var (action, key) in Bound) if (Input.Matches(in keyEvent, action)) Set(key, false);
+                return true;
+            }
             // Direct keys.
             switch (keyEvent.Key)
             {
@@ -106,6 +112,11 @@ internal static class KeyHooks
         {
             if (keyAction == GlfwKeyAction.Repeat || RoverControl.Taking(__instance) is not { } taking) return true;
             bool press = keyAction == GlfwKeyAction.Press;
+            if (taking.InAir)
+            {
+                if (!press) foreach (var (bound, key) in Bound) if (bound == action) Set(key, false);
+                return true;
+            }
             switch (action)
             {
                 case InputAction.ToggleStabilization:

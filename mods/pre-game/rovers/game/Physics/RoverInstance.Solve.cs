@@ -222,6 +222,16 @@ internal sealed partial class RoverInstance
     public long SeenStep;
     public double SeenStepReal = double.NegativeInfinity;
 
+    /// <summary>
+    /// Standing on its own wheels: a step had a wheel touching, and no step since has been without one for longer than
+    /// <see cref="DriveRules.AirGrace"/> game seconds. Kept while parked on rails and in saves. Only such a rover takes
+    /// the keys and keeps a set speed; a rover carried by a larger craft, or flying, leaves the craft its keys.
+    /// </summary>
+    public bool OnWheels;
+
+    /// <summary>Game time of the first step without a touching wheel since the last with one; NaN while touching.</summary>
+    public double AirSince = double.NaN;
+
     /// <summary>The command the worker uses at universe time <paramref name="time"/>.</summary>
     public DriveCommand CommandAt(double time) => time < _commandEnds ? _command : Parked;
 
