@@ -78,58 +78,58 @@ TABLE = {
     'CastConcrete':  ('tile', 2048, 4, '#a8a49c', .85, 0, ()),          # walls, plinths, trench: board marks, pores, streaks
     'FloorConcrete': ('tile', 2048, 6, '#9d9a94', .55, 0, ()),          # polished, saw-cut joints every 3 m, stains
     'PadConcrete':   ('tile', 2048, 8, '#8f8b84', .9, 0, ()),           # pad deck: slabs, scorch, rust bleed, stains
-    'Firebrick':     ('tile', 2048, 2, '#9a6a4c', .9, 0, ()),           # trench lining, stretcher bond, soot
+    'Firebrick':     ('tile', 1024, 2, '#9a6a4c', .9, 0, ()),           # trench lining, stretcher bond, soot
     'Paver':         ('tile', 2048, 3, '#b2aca2', .8, 0, ()),           # plaza: 0.6 x 0.3 m slabs, two tones
     'Asphalt':       ('tile', 2048, 5, '#3c3d3f', .9, 0, ()),           # paths and roads: aggregate, patches, cracks
-    'Kerb':          ('tile', 2048, 2, '#bdb9b1', .8, 0, ()),           # precast kerb units of 1 m
+    'Kerb':          ('tile', 1024, 2, '#bdb9b1', .8, 0, ()),           # precast kerb units of 1 m
     'Terrazzo':      ('tile', 2048, 3, '#d8d2c6', .35, 0, ()),          # atrium: chips in white cement, brass strip each 1.5 m
-    'CarpetTile':    ('tile', 2048, 2, '#4a5560', .95, 0, ()),          # offices: 0.5 m tiles laid quarter turned
-    'AdminCarpet':   ('tile', 2048, 2, '#2c3a52', .95, 0, ()),          # admin: Mission Control's navy carpet (admin_art.py recolours CarpetTile)
-    'PaintedWall':   ('tile', 2048, 4, '#e6e3dc', .8, 0, ()),           # plaster and paint, roller marks, scuffs low
-    'WhiteSteel':    ('tile', 2048, 3, '#eeeeea', .45, .1, ()),         # bubble structure, portal: white paint on steel
+    'CarpetTile':    ('tile', 1024, 2, '#4a5560', .95, 0, ()),          # offices: 0.5 m tiles laid quarter turned
+    'AdminCarpet':   ('tile', 1024, 2, '#2c3a52', .95, 0, ()),          # admin: Mission Control's navy carpet (admin_art.py recolours CarpetTile)
+    'PaintedWall':   ('tile', 1024, 4, '#e6e3dc', .8, 0, ()),           # plaster and paint, roller marks, scuffs low
+    'WhiteSteel':    ('tile', 1024, 3, '#eeeeea', .45, .1, ()),         # bubble structure, portal: white paint on steel
     'GreySteel':     ('tile', 2048, 2, '#7d8287', .5, .6, ()),          # decks, stairs, tower: grey paint worn to steel
-    'Grating':       ('tile', 2048, 1, '#9a9c98', .6, .8, ()),          # galvanised bar grating 30 x 100 mm
-    'HazardStripe':  ('tile', 2048, 1, '#e0b020', .6, 0, ()),           # yellow and black 45 degree bands, 0.25 m pitch
+    'Grating':       ('tile', 1024, 1, '#9a9c98', .6, .8, ()),          # galvanised bar grating 30 x 100 mm
+    'HazardStripe':  ('tile', 512, 1, '#e0b020', .6, 0, ()),           # yellow and black 45 degree bands, 0.25 m pitch
     'OakSlats':      ('tile', 2048, 2, '#a97a4c', .6, 0, ()),           # reception desk, benches, wall cladding
-    'CeilingPanel':  ('tile', 2048, 2.4, '#e9e9e6', .8, 0, ()),         # 0.6 m mineral tiles in a white grid
+    'CeilingPanel':  ('tile', 1024, 2.4, '#e9e9e6', .8, 0, ()),         # 0.6 m mineral tiles in a white grid
     'RedSand':       ('tile', 2048, 4, '#a5583a', .95, 0, ()),          # test yard: Mars-like sand, pebbles, tracks
     'EpoxyFloor':    ('tile', 2048, 4, '#e3e6e5', .22, 0, ()),          # clean room: glossy white epoxy, faint scuffs, tape residue
-    'Ballast':       ('tile', 2048, 3, '#77736d', .95, 0, ()),          # crushed granite 30 to 60 mm
+    'Ballast':       ('tile', 1024, 3, '#77736d', .95, 0, ()),          # crushed granite 30 to 60 mm
     'RailSteel':     ('tile', 2048, 2, '#6c625a', .4, .9, ()),          # rusty web and mill scale; no running band (UV direction is free)
-    'RailHead':      ('tile', 1024, 1, '#a6a49f', .25, .9, ()),         # polished running surface: give the rail head's top faces this
-    'Glass':         ('tile', 2048, 4, '#b8d4dc', .05, 0, ('alpha', 'glass')),   # plain glass: tint, smudges
+    'RailHead':      ('tile', 512, 1, '#a6a49f', .25, .9, ()),         # polished running surface: give the rail head's top faces this
+    'Glass':         ('tile', 512, 4, '#b8d4dc', .05, 0, ('alpha', 'glass')),   # plain glass: tint, smudges
     'NetGlass':      ('atlas', 2048, None, '#b8d4dc', .05, 0, ('alpha', 'glass')),   # one pane with its bars (NET_UV)
     'Lawn':          ('tile', 2048, 4, '#5f7d3e', .95, 0, ('terrain',)),
     # Shared atlases with named cells.
-    'Props':         ('atlas', 4096, None, '#8a8a8a', .6, 0, ('emissive',)),
+    'Props':         ('atlas', 2048, None, '#8a8a8a', .6, 0, ('emissive',)),
     'Screens':       ('atlas', 2048, None, '#20303c', .3, 0, ('emissive',)),
     'Signs':         ('atlas', 2048, None, '#2c5f8a', .5, 0, ('emissive',)),
     'Foliage':       ('atlas', 2048, None, '#476b2e', .9, 0, ('cutout',)),
     'LampPool':      ('atlas', 128, None, '#000000', 1., 0, ('alpha', 'glass', 'emissive')),   # glow decal: lamp light pools (grounds_lights.py)
     # Module atlases, baked by bake.py from named surfaces (or brought by the module).
-    'Builds':        ('atlas', 4096, None, '#c9c2b4', .5, .3, ('emissive',)),     # science: rovers, probe, lander, chamber, lab machines
-    'Machines':      ('atlas', 4096, None, '#d6a23a', .5, .3, ('emissive',)),
-    'Cart':          ('atlas', 2048, None, '#e8e6e0', .4, .1, ()),
+    'Builds':        ('atlas', 2048, None, '#c9c2b4', .5, .3, ('emissive',)),     # science: rovers, probe, lander, chamber, lab machines
+    'Machines':      ('atlas', 2048, None, '#d6a23a', .5, .3, ('emissive',)),
+    'Cart':          ('atlas', 1024, None, '#e8e6e0', .4, .1, ()),
     'Grounds':       ('atlas', 2048, None, '#e4e2da', .6, 0, ()),                # grounds: road paint, landmark rocket, flags, sign posts (baked)
     'Dish':          ('atlas', 2048, None, '#d9d9d4', .5, .2, ()),                # dish: fence, hut, cabinets (baked)
     'Proving':       ('atlas', 2048, None, '#b59c72', .7, .1, ('emissive',)),     # proving: boulders, tyres, posts, tent, gantry (baked)
     # dish: The Dish's own baked atlases (mods/the-dish/assets/Textures, our own art), copied at 2048 by dish_textures.py
-    'DishTower':     ('atlas', 2048, None, '#c9c5bb', .7, 0, ('open',)),
-    'DishMachinery': ('atlas', 2048, None, '#b9bbb8', .5, .4, ('open',)),
-    'DishReflector': ('atlas', 2048, None, '#dcdcd8', .4, .3, ('open',)),
+    'DishTower':     ('atlas', 1024, None, '#c9c5bb', .7, 0, ('open',)),
+    'DishMachinery': ('atlas', 1024, None, '#b9bbb8', .5, .4, ('open',)),
+    'DishReflector': ('atlas', 1024, None, '#dcdcd8', .4, .3, ('open',)),
     'DishSteel':     ('atlas', 1024, None, '#d6d6d2', .5, .3, ('open',)),               # tiling strips: UVs run past 0..1
-    'DishCabin':     ('atlas', 2048, None, '#e2e2de', .5, .2, ('open',)),
+    'DishCabin':     ('atlas', 1024, None, '#e2e2de', .5, .2, ('open',)),
     'Pad':           ('atlas', 2048, None, '#9c968c', .6, .2, ('emissive',)),
     'PadDecals':     ('atlas', 2048, None, '#3a3632', .8, 0, ('alpha',)),
     'Platform':      ('atlas', 2048, None, '#b9a57e', .6, .2, ('emissive',)),   # railway: the launch platform (own UVs, railway_bake.py)
     'Railway':       ('atlas', 2048, None, '#33475a', .5, .3, ('emissive',)),   # railway: locomotives, rails, track equipment
-    'VabMachines':   ('atlas', 4096, None, '#c9a227', .5, .3, ('emissive',)),   # vab: shop floor machines, rocket hardware, station
+    'VabMachines':   ('atlas', 2048, None, '#c9a227', .5, .3, ('emissive',)),   # vab: shop floor machines, rocket hardware, station
     'VabCranes':     ('atlas', 2048, None, '#c9a227', .5, .3, ('emissive',)),   # vab: cranes, ring girder, hooks, door leaves, masts
     'VabDecals':     ('atlas', 2048, None, '#3a3632', .8, 0, ('alpha',)),       # vab: floor paint, numbers, tyre marks, drains (vab_textures.py)
     'CrewMachines':  ('atlas', 2048, None, '#d8d8d2', .5, .3, ('emissive',)),   # crew: centrifuge, capsule simulator, gimbal trainer
     'AdminArt':      ('atlas', 2048, None, '#2c4a6a', .5, 0, ('emissive',)),     # admin: mission patches, exhibition panels (admin_art.py; cells below)
     'CrewArt':       ('atlas', 2048, None, '#d8d0c0', .55, 0, ('emissive',)),    # crew: portraits, crew pictures, posters, murals, station numbers (crew_art.py)
-    'CrewWater':     ('tile', 1024, 3.0, '#86c8dc', .04, 0, ('alpha',)),         # crew: the buoyancy tank's water, calm ripples (crew_art.py)
+    'CrewWater':     ('tile', 512, 3.0, '#86c8dc', .04, 0, ('alpha',)),         # crew: the buoyancy tank's water, calm ripples (crew_art.py)
 }
 SHARED_ATLASES = ('Props', 'Screens', 'Signs', 'Foliage')
 
@@ -166,7 +166,7 @@ def _p(name, note, glow=None):
     return (name, None, glow, note)
 
 
-# Props (4096): 8 x 8 cells of 512 px. Material cells hold `metres` of the material.
+# Props (2048 since the art pass; drawn on a 4096 grid of 8 x 8 cells of 512, so 256 px each): 8 x 8 cells. Material cells hold `metres` of the material.
 _PROPS = [
     [_m('Oak', 1.0, 'light oak veneer, grain along u'), _m('DarkWood', 1.0, 'walnut-dark stained wood, grain along u'),
      _m('Plywood', 1.0, 'birch plywood face, crates and benches'), _m('WhitePlastic', 1.0, 'white moulded plastic'),
@@ -331,6 +331,46 @@ CELLS = _cells()
 CELL_ATLAS = {name: atlas for atlas, cs in CELLS.items() for name in cs}
 assert len(CELL_ATLAS) == sum(len(c) for c in CELLS.values()), 'cell names must be unique over all atlases'
 DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'BlankPlate', 'Foliage': 'Moss', 'AdminArt': 'StoryPanel1', 'LampPool': 'LightPool', 'CrewArt': 'Portrait01'}
+
+
+# -- map sizes and shared files (art.md "Texture budget") -------------------------------------------------------------------------
+# TABLE's size is the Diffuse's. ORM is half of it, Emissive and Alpha at most 512, except where SIZE says otherwise (text,
+# sharp masks). surfaces/compact.py (run last) brings every map to its size, points flat maps (no content) at one tiny shared
+# file and maps equal to another material's at that file (SHARE, and any found equal), and writes the list to
+# surfaces/shared.json, which xml() reads: a shared file is one Texture that several materials name.
+SIZE = {('Screens', 'Emissive'): 2048, ('Signs', 'Emissive'): 2048, ('AdminArt', 'Emissive'): 1024, ('CrewArt', 'Emissive'): 1024,
+        ('Foliage', 'Alpha'): 1024, ('NetGlass', 'Alpha'): 1024, ('NetGlass', 'ORM'): 1024, ('VabDecals', 'Alpha'): 1024,
+        ('PadDecals', 'Alpha'): 1024, ('Signs', 'ORM'): 512, ('Screens', 'ORM'): 256}
+SHARE = {('AdminCarpet', 'Normal'): 'CarpetTile', ('AdminCarpet', 'ORM'): 'CarpetTile'}   # recoloured copies (admin_art.carpet)
+SHARED_JSON = Path(__file__).resolve().parent / 'surfaces' / 'shared.json'
+
+
+def map_size(name, which):
+    base = TABLE[name][1]
+    if (name, which) in SIZE:
+        return min(base, SIZE[name, which]) if which != 'Emissive' else SIZE[name, which]
+    if which == 'ORM':
+        return max(64, base // 2)
+    if which in ('Emissive', 'Alpha'):
+        return min(base, 512)
+    return base
+
+
+def shared():
+    """{'Name/Which': file stem} of the maps that use a shared file (surfaces/shared.json, written by compact.py)."""
+    import json
+    return json.loads(SHARED_JSON.read_text(encoding='utf-8')) if SHARED_JSON.exists() else {}
+
+
+def tex_file(name, which, table=None):
+    """The file stem a material's map is read from: its own, or a shared one."""
+    table = shared() if table is None else table
+    return table.get(f'{name}/{which}', tex_name(name, which))
+
+
+def tex_id(stem):
+    """Texture id of a file stem: Complex_X_Map -> PreGameComplex_X_Map (so a material's own file keeps its id)."""
+    return 'PreGame' + stem
 
 
 # -- names --------------------------------------------------------------------------------------------------------------------------
@@ -563,8 +603,11 @@ def placeholder(name, which):
 def textures(force=False):
     layout.TEXTURES.mkdir(parents=True, exist_ok=True)
     made = 0
+    sh = shared()
     for name in TABLE:
         for which in maps(name):
+            if f'{name}/{which}' in sh:
+                continue
             path = layout.TEXTURES / f'{tex_name(name, which)}.png'
             if force or not path.exists():
                 write_png(path, PLACEHOLDER, placeholder(name, which))
@@ -580,16 +623,20 @@ def xml():
            '       again as ThinFilm: our static shader then draws it as glass. Cut-outs name their mask as ThinFilm and',
            '       have no Alpha. -->']
     tags = {'Diffuse': 'Diffuse', 'Normal': 'Normal', 'ORM': 'AoRoughMetal', 'Emissive': 'Emissive', 'Alpha': 'Alpha'}
+    sh, written = shared(), set()
     for name in TABLE:
         for which in maps(name):
-            out.append(f'  <Texture Id="{mat_id(name)}_{which}" Path="Textures/{tex_name(name, which)}.png" Category="Vessel" />')
+            stem = tex_file(name, which, sh)
+            if stem not in written:                                # a shared file is one Texture, named by every user
+                written.add(stem)
+                out.append(f'  <Texture Id="{tex_id(stem)}" Path="Textures/{stem}.png" Category="Vessel" />')
         out.append(f'  <PbrMaterial Id="{mat_id(name)}">')
         for which in maps(name):
             if which == 'Alpha' and cutout(name):
                 continue                                           # a cut-out names its mask as ThinFilm only
-            out.append(f'    <{tags[which]} Ref="{mat_id(name)}_{which}" />')
+            out.append(f'    <{tags[which]} Ref="{tex_id(tex_file(name, which, sh))}" />')
         if glass(name) or cutout(name):
-            out.append(f'    <ThinFilm Ref="{mat_id(name)}_Alpha" />')
+            out.append(f'    <ThinFilm Ref="{tex_id(tex_file(name, "Alpha", sh))}" />')
         out.append('  </PbrMaterial>')
     out.append('</Assets>')
     path = layout.ASSETS / 'PreGameComplex_Materials.xml'

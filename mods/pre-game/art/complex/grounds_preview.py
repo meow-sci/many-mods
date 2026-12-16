@@ -66,7 +66,7 @@ def textured(name, night):
     b = nt.nodes['Principled BSDF']
     tex = {}
     for which in materials.maps(name):
-        path = lay.TEXTURES / f'{materials.tex_name(name, which)}.png'
+        path = lay.TEXTURES / f'{materials.tex_file(name, which)}.png'
         if not path.exists():
             return
         im = bpy.data.images.load(str(path), check_existing=True)

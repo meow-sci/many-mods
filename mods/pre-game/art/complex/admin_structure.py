@@ -190,7 +190,7 @@ def foot_grid():
     return feet, [A.local(p) for p in gal]
 
 
-def rib(s, f, m, top, w0=.46, d0=.62, taper=.62, n=16, p=2.1):
+def rib(s, f, m, top, w0=.46, d0=.62, taper=.62, n=10, p=2.1):
     """Half an arch from foot f (frame u, v at the floor) to crown point m (u, v at height top): vertical at the foot,
     leaning ever more toward m, meeting its twin there at a point. Chamfered box section that thins upward."""
     F = A.site(*f)

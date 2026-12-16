@@ -52,6 +52,12 @@ Pieces are cut so that a frustum test is worth something: at most 40 m across in
 | `props` | every repeated small thing, each once | see below |
 | `cart` | the golf cart: body, wheels, motors | 12 000 |
 
+**Triangles.** Round things get only the sides their size needs: the module kit (`kit.sides`, `SAG`) caps the sides of
+every cylinder, tube, ring, lathe and revolve so the silhouette strays at most 2.5 cm (6 sides at least, never more than
+asked), and smooth normals carry the round. The bubbles round each fork's fillet with 4 points (`domes.ARC`) and cut the
+glazing into panes of about 5.3 m (`frame.glazing.pane`); The Dish is thinned harder (decimate 0.13 to 0.22). Most of what
+is left are boxes (beams, treads, rails: 70 % of the VAB); their hidden faces stay because `check.py` wants closed shells.
+
 **Props** (triangles each): mug 60, paper pad 12, pen 12, keyboard 12, mouse 20, monitor 40, desk phone 40, lamp 60, bin 30, plant 150, chair 220,
 cubicle (panels and desk) 120, console 260, theatre seat 160, sofa 200, table 60, locker 24, bunk 120, tool chest 60, rack 40, bollard 40, path lamp 80,
 tree 600, shrub 200, cone 40, barrel 50, crate 12, extinguisher 60, suit 900. A desk's small things also exist as four ready-made **clusters**
@@ -62,17 +68,23 @@ tree 600, shrub 200, cone 40, barrel 50, crate 12, extinguisher 60, suit 900. A 
 `materials.py` is the one table: name, kind, texture size, metres per tile, preview colour, roughness, metal, and extras
 (`emissive`, `alpha`, `glass`, `terrain`). Names there are final; modules refer to them only by name.
 
-**Tiling**, 2048, procedural and seamless (`surfaces/tiles.py`, one function each), with metres per tile: cast concrete 4
+**Tiling**, procedural and seamless (`surfaces/tiles.py`, one function each), 2048 for the big surfaces seen close (concretes, paver,
+asphalt, terrazzo, oak, steel, sand, lawn, epoxy, rail steel), 1024 where the surface is small, plain or far (kerb, firebrick, carpets,
+painted wall, white steel, grating, hazard stripe, ceiling, ballast, rail head, glass), with metres per tile: cast concrete 4
 (form fins every 2 m, tie holes), floor concrete 6 (saw cuts every 3 m), pad concrete 8 (4 m slabs, fine stains, rust bleed,
 chipped joints; no scorch: the pad's decals carry it), firebrick 2, paver 3, asphalt 5, kerb 2, terrazzo 3 (brass strips every 1.5 m), carpet tile 2 (0.5 m tiles,
 quarter turned), painted wall 4, white steel 3, grey steel 2, grating 1, hazard stripe 1, oak slats 2 (0.1 m pitch),
-ceiling panel 2.4 (0.6 m grid), red sand 4, ballast 3, rail steel 2, rail head 1 (the polished running surface: give the rail head's top faces this,
+ceiling panel 2.4 (0.6 m grid), epoxy floor 4 (glossy, saw cuts, heel marks, tape ghosts), red sand 4, ballast 3, rail steel 2, rail head 1 (the polished running surface: give the rail head's top faces this,
 a tile cannot know where it is), glass 4 (alpha), lawn 4 (terrain). Every map has
 three scales: the tile's own blotches (never fewer than three across a tile, so nothing repeats once per tile), middle
 features (joints, stones, stains) and fine grain. Albedo is clamped to 0.035..0.72 linear; dark cracks and gaps come from
 the occlusion channel and the normal map. Every tile then gets light wear (`tiles.wear`, dose per material in `tiles.WEAR`,
 default 1, white steel 0.35, none on lawn, sand and ballast): handling smudges in the roughness, fine scratches, dust in the low parts,
-faint rust runs on steel, small oil drops and scuffs on floors; only small marks, all different, never a large stain. `tiles.py` prints each map's albedo (mean, 2nd and 98th percentile).
+faint rust runs on steel, small oil drops and scuffs on floors; only small marks, all different, never a large stain.
+**Nothing at the one-pixel scale**: fine detail is structure (aggregate, flecks, ribs, cracks, stains), never white noise, and
+`make` softens the height and the roughness by a pixel before the Normal and ORM maps are written; per-pixel noise shimmered in
+the game and is what makes a texture big after compression. A pattern finer than three pixels (carpet loops) is drawn as a
+coarser structure instead. `tiles.py` prints each map's albedo (mean, 2nd and 98th percentile).
 `surfaces/show.py` renders each one on a 12 m wall, a floor four tiles across, a sphere and from above (the repeat check),
 beside its reference photograph, into `out/surfaces/show/`. Previews (`kit.blender_material`) show the real maps
 once they exist.
@@ -82,21 +94,25 @@ normal map, a steel star in each corner) and the pane inside (faint tint and smu
 maps onto it (`NET_UV`, `net_uv(k)`), so the net costs no triangles and never flickers.
 
 **Shared atlases** with named cells (`materials.CELLS`, drawn by `surfaces/atlases.py` with the rasteriser in
-`surfaces/draw.py`, Blender's fonts for text): `Props` (4096, 8 x 8 cells of 512: woods, plastics, fabrics, paper and
+`surfaces/draw.py`, Blender's fonts for text): `Props` (2048, 8 x 8 cells of 256: woods, plastics, fabrics, paper and
 pictures, metals, safety colours, keyboards, panels, buttons, gauges, cables, suits, the emblem patch), `Screens` (2048,
 24 screens and 4 tickers, all glowing), `Signs` (2048: the Meow Space Center emblem and wordmark, 12 safety signs, 32 room
-and direction plates), `Foliage` (2048, cut-outs with alpha, plus bark, palm trunk, moss and hedge). Props stays at 4096
-because its 64 cells hold pictures that must read at arm's length. A cell has `metres` (a material at its real density) or
+and direction plates), `Foliage` (2048, cut-outs with alpha, plus bark, palm trunk, moss and hedge). No texture of the site is larger than 2048
+(Props went from 4096 to 2048 in the art pass; its pictures still read at arm's length). A cell has `metres` (a material at its real density) or
 none (a picture that fills its cell). Pieces map faces onto a cell with `with mesh.cell('Name', mode='fit'|'box') as c:`
 or `mesh.cell_faces(faces, 'Name')`; faces left unmapped on a shared atlas fall on its default cell (`DEFAULT_CELL`).
-Emissive alpha 1 glows always, 0 only after dusk (`LampGlow`).
+Emissive alpha 1 glows always, 0 only after dusk (`LampGlow`, at 0.45: at full strength the lenses bloomed into white discs).
+
+**Lamps near their fittings**: a point light within a metre of anything burns it to a white blob in the game. Lamps under a shade or
+a ceiling are spots aimed down (cone 150 degrees, starting below the fitting); a glow over a floor hangs well clear of its lamp head;
+lamps clamped to a frame start 1.5 m off it.
 
 **Night lighting** (`grounds_lights.py`, the pad's own at the end of `m_pad.py`): props StreetLamp (6 m, arm, shielded head,
 160), PlazaLamp (5 m, two heads, 260), FloodPole (9 m, two floods, 200), Uplight (40), all on `Props` with `LampGlow` lenses;
 roads every 22 to 28 m on alternating sides 0.8 m off the kerb, always at junctions and spur ends; plaza edge, entrance
-bollards and canopy downlights, uplights at the bubbles' rib feet (found from `domes.Frame` like `domes.feet`), VAB apron
-floods and lettering floods, rail lamps every 30 m outside the platform's clearance; pad: tower floods at three levels, mast
-floods, trench rim, ramp, bank stairs, tank farm. Light pools: `LampPool` discs (glass, alpha 0, night-only emissive written
+bollards and canopy downlights every 5 m over the steps, uplights at the bubbles' rib feet (found from `domes.Frame` like `domes.feet`), VAB apron
+floods and lettering floods, rail lamps every 30 m outside the platform's clearance; pad: tower floods at three levels (5500), mast
+floods (22000, range 170, so the pad reads from across the field), trench rim, ramp, bank stairs, tank farm. Light pools: `LampPool` discs (glass, alpha 0, night-only emissive written
 by `grounds_lights.pool_textures`) under street and plaza lamps, a glow decal (integration.md "Glass and glow"). Colour 3000 K
 on paths, 3500 K on buildings; positions keep out of roads, the plaza, bays, the rail's and the craft's clearance and the line
 of sight from Mission Control to the pad. `preview.py --night` gives only lights of range 120 m and more a shadow (EEVEE's
@@ -106,7 +122,7 @@ wall between the ribs, clear of the door, the masts and the admin portal, each a
 cone 18 to 52 degrees, 3000 K); 8 cooler lamps (`VabFrameLamps`) clamped to the frame at 62 m between the work decks, aimed
 up the wall to the crown; four broad fills 18 m over the floor.
 
-Hero things get a **baked atlas of their module** (2048, two at most): `bake.py` turns the named surface of each face
+Hero things get a **baked atlas of their module** (2048 at most, two at most; Builds and VabMachines were 4096 until the art pass): `bake.py` turns the named surface of each face
 (`with mesh.surface('YellowPaint'):`, the names in `surfaces/library.py`) into maps, with occlusion in crevices, worn
 edges, grime, streaks and stencils, as The Dish does, and light everyday wear (key `wear`, default 1: smudges, fine
 scratches, edge chips, dust on top, faint rust runs and oil on steel; 0.3 on flight hardware, 0 on leaves and soot; a module
@@ -121,6 +137,14 @@ mip-mapped by the game (the file must hold the chain), and that the static objec
 so colour is stored UNORM, never sRGB. A 2048 map with mips costs 22.4 MB as RGBA8 and 5.6 MB as BC7 or BC5.
 **Not yet tried in the game**: PNG stays the shipped form until the code side loads one test pair
 (`python compress.py --test`, into `art/complex/out/compress-test/`) and it looks right. Target 600 MB for the whole site.
+
+**Texture budget** (`materials.SIZE`, `map_size`, `SHARE`; `surfaces/compact.py` applies it, run it last after every
+generator, with Blender). TABLE's size is the Diffuse's: 2048 only for what the player stands close to or what covers large
+ground, 1024 or 512 for small, plain, distant or repeated surfaces. ORM is half the diffuse, Emissive and Alpha at most 512
+unless they carry text or sharp masks (screens, signs, decals, leaves). A map with no content (flat normal, black glow,
+plain ORM) points at one 4 px shared file (`Complex_Flat_*`), a map equal to another's or listed in `SHARE` points at that
+file; `surfaces/shared.json` lists the pointers and `materials.xml()` writes one Texture per file. Smooth pale surfaces
+are the costly case once compressed (they need the larger format), so keep subtle structure on them small.
 
 Large surfaces need **variation at three scales** or they look like a game from 2005: the tile itself, a second layer of geometry in the Blended bucket (stains, tyre marks, scorch, drips,
 painted lines) and edges that are modelled (joints, kerbs, trims, skirtings).

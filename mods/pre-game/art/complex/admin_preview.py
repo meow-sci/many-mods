@@ -199,7 +199,7 @@ def dress_atlases(night):
         atlas = next((x for x in materials.SHARED_ATLASES if m.name.split('.')[0] == materials.mat_id(x)), None)
         if atlas is None or not m.use_nodes:
             continue
-        diff = lay.TEXTURES / f'{materials.tex_name(atlas, "Diffuse")}.png'
+        diff = lay.TEXTURES / f'{materials.tex_file(atlas, "Diffuse")}.png'
         real = diff.exists() and bpy.data.images.load(str(diff), check_existing=True).size[0] > materials.PLACEHOLDER
         nt = m.node_tree
         b = nt.nodes['Principled BSDF']

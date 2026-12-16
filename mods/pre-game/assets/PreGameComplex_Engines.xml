@@ -1721,8 +1721,8 @@
             <LengthZ M="1.56" />
           </Box>
           <Box Key="B125">
-            <LocationAsmb X="0.35" Y="-9.7265" Z="25.1541" />
-            <Collider2Asmb X="-0.33784" Y="-0.00000" Z="0.00000" />
+            <LocationAsmb X="0.35" Y="-9.6864" Z="25.2399" />
+            <Collider2Asmb X="-0.18150" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.7" />
             <LengthY M="0.6" />
             <LengthZ M="0.6" />
@@ -1735,8 +1735,8 @@
             <LengthZ M="1.56" />
           </Box>
           <Box Key="B127">
-            <LocationAsmb X="0.35" Y="-8.1409" Z="28.5542" />
-            <Collider2Asmb X="-0.17078" Y="-0.00000" Z="0.00000" />
+            <LocationAsmb X="0.35" Y="-8.2509" Z="28.3183" />
+            <Collider2Asmb X="-0.57860" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.7" />
             <LengthY M="0.6" />
             <LengthZ M="0.6" />
@@ -1749,8 +1749,8 @@
             <LengthZ M="1.56" />
           </Box>
           <Box Key="B129">
-            <LocationAsmb X="0.35" Y="-6.9486" Z="31.1113" />
-            <Collider2Asmb X="-0.53783" Y="-0.00000" Z="0.00000" />
+            <LocationAsmb X="0.35" Y="-6.7368" Z="31.5655" />
+            <Collider2Asmb X="-0.28932" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.7" />
             <LengthY M="0.6" />
             <LengthZ M="0.6" />

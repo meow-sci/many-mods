@@ -1479,6 +1479,14 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_BackPendants">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_BackPendants_Model">
+        <Mesh Ref="PreGameComplex_Admin_BackPendants" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Admin_FdGlass">
     <PartModels>
       <PartModel Key="PreGameComplex_Admin_FdGlass_Model">
@@ -1629,7 +1637,6 @@
       <PartModel Key="PreGameComplex_Admin_ReceptionFlowers_Model">
         <Mesh Ref="PreGameComplex_Admin_ReceptionFlowers" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2555,7 +2562,6 @@
       <PartModel Key="PreGameComplex_Admin_IslandLeaves_Model">
         <Mesh Ref="PreGameComplex_Admin_IslandLeaves" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2564,7 +2570,6 @@
       <PartModel Key="PreGameComplex_Admin_IslandLeaves_2_Model">
         <Mesh Ref="PreGameComplex_Admin_IslandLeaves_2" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2573,7 +2578,6 @@
       <PartModel Key="PreGameComplex_Admin_IslandLeaves_3_Model">
         <Mesh Ref="PreGameComplex_Admin_IslandLeaves_3" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2582,7 +2586,6 @@
       <PartModel Key="PreGameComplex_Admin_IslandLeaves_4_Model">
         <Mesh Ref="PreGameComplex_Admin_IslandLeaves_4" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2591,7 +2594,6 @@
       <PartModel Key="PreGameComplex_Admin_IslandLeaves_5_Model">
         <Mesh Ref="PreGameComplex_Admin_IslandLeaves_5" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2600,7 +2602,6 @@
       <PartModel Key="PreGameComplex_Admin_IslandLeaves_6_Model">
         <Mesh Ref="PreGameComplex_Admin_IslandLeaves_6" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2609,7 +2610,6 @@
       <PartModel Key="PreGameComplex_Admin_IslandLeaves_7_Model">
         <Mesh Ref="PreGameComplex_Admin_IslandLeaves_7" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2747,7 +2747,6 @@
       <PartModel Key="PreGameComplex_Admin_LivingWall_Model">
         <Mesh Ref="PreGameComplex_Admin_LivingWall" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2844,7 +2843,6 @@
       <PartModel Key="PreGameComplex_Admin_FootIvy_Model">
         <Mesh Ref="PreGameComplex_Admin_FootIvy" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2853,7 +2851,6 @@
       <PartModel Key="PreGameComplex_Admin_FootIvy_2_Model">
         <Mesh Ref="PreGameComplex_Admin_FootIvy_2" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2862,7 +2859,6 @@
       <PartModel Key="PreGameComplex_Admin_FootIvy_3_Model">
         <Mesh Ref="PreGameComplex_Admin_FootIvy_3" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2871,7 +2867,6 @@
       <PartModel Key="PreGameComplex_Admin_FootIvy_4_Model">
         <Mesh Ref="PreGameComplex_Admin_FootIvy_4" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2880,7 +2875,6 @@
       <PartModel Key="PreGameComplex_Admin_FootIvy_5_Model">
         <Mesh Ref="PreGameComplex_Admin_FootIvy_5" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -2889,7 +2883,6 @@
       <PartModel Key="PreGameComplex_Admin_StairIvy_Model">
         <Mesh Ref="PreGameComplex_Admin_StairIvy" />
         <Material Ref="PreGameComplex_Foliage" />
-        <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>

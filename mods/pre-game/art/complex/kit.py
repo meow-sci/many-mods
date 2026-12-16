@@ -49,6 +49,7 @@ import contextlib
 import importlib
 import json
 import math
+import zlib
 import random
 import sys
 from pathlib import Path
@@ -142,6 +143,18 @@ class _Lazy:
     cls = None
 
 
+SAG = .025                # metres a round silhouette may stray from the true circle (seen from a walk away)
+
+
+def sides(n, r):
+    """Sides for a round of radius r asked with n: at most n, at least 6 (or n if lower), even, sagitta under SAG."""
+    if n <= 6 or r <= 0:
+        return n
+    need = math.ceil(math.pi / math.acos(max(-1., 1 - SAG / r))) if r > SAG else 6
+    need += need % 2
+    return max(6, min(n, need))
+
+
 def Mesh(pivot=(0, 0, 0)):
     """A geo.Shape that works in site metres as given (no part-axis swap)."""
     if _Lazy.cls is None:
@@ -161,6 +174,27 @@ def Mesh(pivot=(0, 0, 0)):
                     self.bm.faces.new([vmap[v] for v in f.verts]).smooth = f.smooth
                 other.free()
 
+            # Round things get as many sides as their size needs (art.md "Triangles"): no more than the caller asks, never
+            # fewer than 6, and enough that the silhouette strays at most SAG metres; smooth normals carry the rest.
+            def cylinder(self, p0, p1, r, n=24, r1=None, phase=0.0):
+                return super().cylinder(p0, p1, r, sides(n, max(r, r1 or 0)), r1, phase)
+
+            def tube(self, p0, p1, r_out, r_in, n=24):
+                return super().tube(p0, p1, r_out, r_in, sides(n, r_out))
+
+            def tube_path(self, path, r, n=10, cap=True, closed=False):
+                return super().tube_path(path, r, sides(n, r), cap, closed)
+
+            def revolve(self, loop, centre, axis, n=32, phase=0.0, a0=None, a1=None, uv=None):
+                if a0 is not None:
+                    n = max(2, round(n * sides(n, max(r for r, _ in loop)) / n))
+                else:
+                    n = sides(n, max(r for r, _ in loop))
+                return super().revolve(loop, centre, axis, n, phase, a0, a1, uv)
+
+            def lathe(self, profile, centre, axis, n=32, phase=0.0):
+                return super().lathe(profile, centre, axis, sides(n, max(r for r, _ in profile)), phase)
+
             def prism_z(self, outline, z0, z1):
                 """Vertical prism of a plan polygon [(x, y)] from z0 to z1."""
                 loops = [[(x, y, z) for x, y in outline] for z in (z0, z1)]
@@ -171,6 +205,7 @@ def Mesh(pivot=(0, 0, 0)):
 
             def ring(self, c, r0, r1, z0, z1, a0=None, a1=None, n=48):
                 """Annular solid (or sector a0..a1 radians) about a vertical axis through c."""
+                n = sides(n, max(r0, r1))
                 if a0 is None:
                     return self.revolve([(r0, z0), (r1, z0), (r1, z1), (r0, z1)], (c[0], c[1], 0), 'Z', n)
                 steps = max(2, int(math.ceil(abs(a1 - a0) / (math.tau / n))))
@@ -270,7 +305,7 @@ class Module:
         self.pieces, self.props = {}, {}
         self.placements, self.colliders, self.lights = [], [], []
         self.interactables, self.visits = [], []
-        self.rng = random.Random(hash(name) & 0xffff)
+        self.rng = random.Random(zlib.crc32(name.encode()) & 0xffff)   # not hash(): Python salts it per run
         REGISTRY.append(self)
 
     # pieces

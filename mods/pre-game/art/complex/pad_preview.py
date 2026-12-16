@@ -46,7 +46,7 @@ def textured(name, night):
     b = nt.nodes['Principled BSDF']
     tex = {}
     for which in materials.maps(name):
-        path = lay.TEXTURES / f'{materials.tex_name(name, which)}.png'
+        path = lay.TEXTURES / f'{materials.tex_file(name, which)}.png'
         im = bpy.data.images.load(str(path), check_existing=True)
         if which != 'Diffuse':
             im.colorspace_settings.name = 'Non-Color'

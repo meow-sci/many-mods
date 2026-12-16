@@ -283,7 +283,7 @@ class Frame:
         return min(count - 1, int(a / math.tau * count))
 
 
-ARC = 7                      # points round each fork's fillet
+ARC = 4                      # points round each fork's fillet (smooth normals carry the round; 7 cost 40 % more)
 SHOULDER = (.62, .62)        # the arm's section: shoulder this far out to the rim, this high of the spine's depth
 
 

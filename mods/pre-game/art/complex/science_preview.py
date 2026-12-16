@@ -65,7 +65,7 @@ def main():
     a = p.parse_args(argv)
     scene = json.loads(lay.SCENE.read_text(encoding='utf-8'))
     preview.load_site(scene)
-    builds = lay.TEXTURES / f'{materials.tex_name("Builds", "Diffuse")}.png'
+    builds = lay.TEXTURES / f'{materials.tex_file("Builds", "Diffuse")}.png'
     if builds.exists() and bpy.data.images.load(str(builds), check_existing=True).size[0] > materials.PLACEHOLDER:
         pad_preview.textured('Builds', a.night)
     try:

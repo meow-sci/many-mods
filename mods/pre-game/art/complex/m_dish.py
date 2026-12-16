@@ -28,11 +28,11 @@ OFF = (cx, cy, T0)
 # -- the telescope ---------------------------------------------------------------------------------------------------------------
 SRC = T.load()
 SETTINGS = {   # mesh: (piece, material, moves, drop (m), decimate ratio)
-    'TheDish_Tower': ('Tower', 'DishTower', None, .35, .3),
+    'TheDish_Tower': ('Tower', 'DishTower', None, .35, .22),
     'TheDish_Turret': ('Turret', 'DishMachinery', 'dish-turret', .3, .3),
     'TheDish_Hub': ('Hub', 'DishMachinery', 'dish-bowl', .35, .35),
-    'TheDish_Reflector': ('Reflector', 'DishReflector', 'dish-bowl', .6, .2),
-    'TheDish_BackStructure': ('BackStructure', 'DishSteel', 'dish-bowl', .45, .25),
+    'TheDish_Reflector': ('Reflector', 'DishReflector', 'dish-bowl', .6, .13),
+    'TheDish_BackStructure': ('BackStructure', 'DishSteel', 'dish-bowl', .45, .17),
     'TheDish_FocusCabin': ('FocusCabin', 'DishCabin', 'dish-bowl', .3, .3),
 }
 for src, (name, mat, moves, drop, ratio) in SETTINGS.items():
