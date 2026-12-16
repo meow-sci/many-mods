@@ -196,6 +196,79 @@ def carried():
           "its set speed. Debug views off.", s)
 
 
+def crew():
+    v = "CrewBuggy"
+    s = clean() + [log("Moon Buggy with two kittens in its Wing Walker seats (item 2)")]
+    s += spawn_rover("Moon Buggy", v, settle=2)
+    s += [state(v, "c0"), call("wingwalker.assign", {"vehicle": v, "seat": 0, "kitten": "auto"}, save="k0"),
+          call("wingwalker.assign", {"vehicle": v, "seat": 1, "kitten": "auto"}, save="k1"), wait(seconds=2), state(v, "c1"),
+          log("empty ${c0.rovers.0.mass} kg (rig ${c0.rovers.0.rigMass}); crewed ${c1.rovers.0.mass} kg (rig ${c1.rovers.0.rigMass}, "
+              "crew ${c1.rovers.0.crewKg} kg, off by ${c1.rovers.0.rigMassOff} kg); driven ${c1.rovers.0.driven} of ${c1.rovers.0.wheels}"),
+          expect("c1.rovers.0.crewKg", equals=100), expect("c1.rovers.0.rigMassOff", max=1.0),
+          expect("c1.rovers.0.driven", equals=4),
+          call("rover.mark", {"id": v, "name": "go"}), key(v, "Forward", "press", 3), wait(seconds=4), key(v, "Forward", "release", 3),
+          state(v, "c2"), call("rover.mark", {"id": v, "compare": "go"}, save="goDist"),
+          log("crewed, W 4 s: ${goDist.distance} m, speed ${c2.rovers.0.drive.speed}, takes keys ${c2.rovers.0.takesKeys}, faults ${c2.rovers.0.faults}"),
+          expect("goDist.distance", min=1), expect("c2.rovers.0.faults", equals=0),
+          call("rover.course", {"id": v, "legs": [{"brake": 1, "seconds": 2}]}, timeout=60000),
+          call("camera.orbit", {"target": v, "frame": "Surface", "azimuth": 230, "elevation": 12, "distance": 5.5}), wait(frames=10),
+          shot("moon-buggy-crewed"),
+          call("camera.orbit", {"target": v, "frame": "Surface", "azimuth": 90, "elevation": 5, "distance": 5}), wait(frames=10),
+          shot("moon-buggy-crewed-side"),
+          log("parked (Space: set speed zero): a kitten leaves seat 0 and boards again; the rover stays where it is"),
+          key(v, "CameraUp", "tap", 3), wait(seconds=6), state(v, "c3"),
+          call("rover.mark", {"id": v, "name": "seat"}),
+          call("wingwalker.eva", {"vehicle": v, "seat": 0}, save="eva"), wait(seconds=3), state(v, "c4"),
+          call("vehicle.list", save="evaList"), shot("kitten-out-of-seat"),
+          call("rover.mark", {"id": v, "compare": "seat"}, save="evaDist"),
+          call("wingwalker.board", {"vehicle": v, "seat": 0, "approach": 1}, save="board"), wait(seconds=3),
+          call("vehicle.control", {"id": v}), wait(seconds=1), state(v, "c5"),
+          call("rover.mark", {"id": v, "compare": "seat"}, save="boardDist"),
+          log("EVA ${eva.request}: moved ${evaDist.distance} m, speed ${c4.rovers.0.drive.velocity}, mass ${c4.rovers.0.mass}; "
+              "boarded ${board}: moved ${boardDist.distance} m, speed ${c5.rovers.0.drive.velocity}, mass ${c5.rovers.0.mass}"),
+          expect("evaDist.distance", max=0.05), expect("boardDist.distance", max=0.05),
+          expect("c4.rovers.0.crewKg", equals=50), expect("c5.rovers.0.crewKg", equals=100),
+          call("rover.mark", {"id": v, "name": "again"}), key(v, "Forward", "press", 3), wait(seconds=3), key(v, "Forward", "release", 3),
+          call("rover.mark", {"id": v, "compare": "again"}, save="againDist"), state(v, "c6"),
+          key(v, "CameraUp", "tap", 3),
+          log("after boarding, W 3 s: ${againDist.distance} m, faults ${c6.rovers.0.faults}"), expect("againDist.distance", min=0.5),
+          call("wingwalker.assign", {"all": True}, optional=True)]
+    s += [call("vehicle.destroy", {"id": v})] + finish()
+    write("crew", "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Wing Walker seats drives from the keyboard, its "
+          "rig carries the crew's mass, and a kitten leaving its seat and boarding again does not move the parked rover "
+          "(within 5 cm). Pictures of the crewed buggy, debug views off. Needs --mod pre-game,wing-walker.", s)
+
+
+def saves():
+    v = "SaveBuggy"
+    s = clean() + [log("save and load: steering mode, aids and joint positions kept; the rover stands within 5 cm and does not jump")]
+    s += spawn_rover("Hauler", v, settle=2)
+    s += [call("rover.window", {"steer": "Crab", "aids": 5}), key(v, "TranslateUp", "press", 3), wait(seconds=1),
+          key(v, "TranslateUp", "release", 3), wait(seconds=6), state(v, "b"), call("rover.mark", {"id": v, "name": "saved"}),
+          call("game.save", {"name": "pg-rover-batch-c"}), call("game.load", {"name": "pg-rover-batch-c"}, timeout=180000),
+          wait(seconds=1), call("vehicle.control", {"id": v}), wait(seconds=2), state(v, "a"), call("rover.state", save="top"),
+          call("rover.mark", {"id": v, "compare": "saved"}, save="moved"),
+          log("after load: steer ${b.rovers.0.steerKeys} -> ${a.rovers.0.steerKeys}, aids ${b.rovers.0.aids} -> ${a.rovers.0.aids}, "
+              "ride ${b.rovers.0.drive.rideHeight} -> ${a.rovers.0.drive.rideHeight}, joints restored ${top.jointsRestored}, "
+              "moved ${moved.distance} m, situation ${a.rovers.0.drive.situation}, takes keys ${a.rovers.0.takesKeys}"),
+          expect("a.rovers.0.steerKeys", equals="Crab"), expect("a.rovers.0.aids", equals=5), expect("top.jointsRestored", min=1),
+          expect("moved.distance", max=0.05), expect("a.rovers.0.takesKeys", equals=True),
+          log("woken by a short W: it comes off rails standing as it stood (no jump), then Space stops it"),
+          key(v, "Forward", "tap", 3), state(v, "w0"), wait(seconds=0.15), state(v, "w1"), wait(seconds=0.15), state(v, "w2"),
+          wait(seconds=0.2), state(v, "w3"), key(v, "CameraUp", "tap", 3), wait(seconds=2), state(v, "w4"),
+          call("rover.mark", {"id": v, "compare": "saved"}, save="woke"),
+          log("woken: joints ${b.rovers.0.drive.joints} saved, ${w1.rovers.0.drive.joints} after waking; speed "
+              "${w1.rovers.0.drive.velocity}, ${w2.rovers.0.drive.velocity}, ${w3.rovers.0.drive.velocity}, ${w4.rovers.0.drive.velocity}; "
+              "${woke.distance} m from where it was saved; situation ${w1.rovers.0.drive.situation}"),
+          expect("w1.rovers.0.drive.velocity", max=0.3), expect("w2.rovers.0.drive.velocity", max=0.3),
+          expect("w3.rovers.0.drive.velocity", max=0.3), expect("w4.rovers.0.drive.velocity", max=0.05), expect("woke.distance", max=0.3)]
+    s += [call("rover.window", {"steer": "Steer", "aids": 7}, optional=True), call("vehicle.destroy", {"id": v})] + finish()
+    write("saves", "Saves (feature L1, L3): steering mode, driver aids and joint positions survive a save and load; the rover "
+          "stands within 5 cm of where it stood and does not jump (surface speed under 0.05 m/s 2 s after the load).", s)
+
+
 if __name__ == "__main__":
     functions()
     carried()
+    crew()
+    saves()

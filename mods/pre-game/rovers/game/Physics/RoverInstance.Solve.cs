@@ -296,6 +296,37 @@ internal sealed partial class RoverInstance
     /// <summary>The command the worker uses at universe time <paramref name="time"/>.</summary>
     public DriveCommand CommandAt(double time) => time < _commandEnds ? _command : Parked;
 
+    /// <summary>
+    /// A seated kitten's mass, kg: the game's own figure for a kitten (Content/Core/PartGameData.xml, KittenBackPackSubPart,
+    /// <c>CustomMass</c> 50 kg). The game leaves seated crew out of a vehicle's mass; the rover counts them (item 2).
+    /// </summary>
+    public const float SeatedKittenKg = 50;
+
+    private float _crewKg;
+    private Matrix4x4 _crewInertia;
+
+    /// <summary>Seated kittens, as point masses at their seats about the vehicle's centre of mass (assembly axes). Main thread.</summary>
+    private void Crew(Vector3 com)
+    {
+        float kg = 0;
+        Matrix4x4 inertia = default;
+        foreach (IVASeat seat in Vehicle.Crew)
+        {
+            if (seat.AssignedKittenHash == default) continue;
+            Vector3 d = seat.PositionAsmb.ToBepu() - com;
+            float m = SeatedKittenKg, dd = d.LengthSquared();
+            kg += m;
+            inertia.M11 += m * (dd - d.X * d.X); inertia.M22 += m * (dd - d.Y * d.Y); inertia.M33 += m * (dd - d.Z * d.Z);
+            inertia.M12 -= m * d.X * d.Y; inertia.M13 -= m * d.X * d.Z; inertia.M23 -= m * d.Y * d.Z;
+        }
+        inertia.M21 = inertia.M12; inertia.M31 = inertia.M13; inertia.M32 = inertia.M23;
+        _crewKg = kg;
+        _crewInertia = inertia;
+    }
+
+    /// <summary>Seated crew counted in the rig, kg.</summary>
+    public float CrewKg => _crewKg;
+
     private void RigWanted()
     {
         _rigWanted = true;
@@ -307,16 +338,20 @@ internal sealed partial class RoverInstance
     /// </summary>
     public void Prepare(PartCatalogue catalogue)
     {
-        if (UpdateState is not { } state) return;
-        ref readonly VehicleProperties props = ref state.GetReadOnlyProps();
+        // A rover parked on rails is in no simulation yet (a loaded game): within a bubble it gets its rig from the vehicle's
+        // own properties, so it can take keys and come off rails (review 4).
+        VehicleUpdateState? state = UpdateState;
+        if (state == null && !Vehicle.TryGetClutterStatics(out _, out _)) return;
+        ref readonly VehicleProperties props = ref state != null ? ref state.GetReadOnlyProps() : ref Vehicle.Props;
         Celestial? body = Vehicle.Parent as Celestial;
         Vector3 com = props.CenterOfMassAsmb.ToBepu();
         Rigged? rigged = _rigged;
+        Crew(com);
         // A moved centre of mass alone waits until the rover is near ground: away from it the rig is not used, and a craft
         // burning fuel would rebuild it every frame (review 8). Parts and body changes rebuild at once.
         // Crew boarding or leaving changes the mass even where the centre of mass hardly moves: 0.5 % rebuilds too.
         bool comMoved = rigged != null && NearGround && (Vector3.Distance(com, rigged.CentreOfMass) > 0.01f
-            || MathF.Abs(props.TotalMass - rigged.Rig.TotalMass) > 0.005f * rigged.Rig.TotalMass);
+            || MathF.Abs(props.TotalMass + _crewKg - rigged.Rig.TotalMass) > 0.005f * rigged.Rig.TotalMass);
         bool rebuild = _rigWanted || (rigged != null && (comMoved || rigged.Body != body));
         if (rebuild)
         {
@@ -359,9 +394,9 @@ internal sealed partial class RoverInstance
         RigFault = null;
         try
         {
-            float mass = props.TotalMass;
+            float mass = props.TotalMass + _crewKg;
             ref readonly Symmetric3x3 i = ref props.TotalMassPropsAsmb.Props.Inertia;
-            Matrix4x4 inertia = HandOver.Symmetric(i.XX, i.YX, i.YY, i.ZX, i.ZY, i.ZZ);
+            Matrix4x4 inertia = HandOver.Symmetric(i.XX, i.YX, i.YY, i.ZX, i.ZY, i.ZZ) + _crewInertia;
             float gravity = body != null ? (float)(((IParentBody)body).Mu / (body.MeanRadius * body.MeanRadius)) : 9.81f;
             var warnings = new List<string>();
             RoverRig rig = RigBuilder.Build(catalogue, Layout.Parts, mass, inertia, com, gravity, warnings, out RigLayout layout, Layout.Core);
@@ -441,7 +476,7 @@ internal sealed partial class RoverInstance
         {
             ref Symmetric3x3 inv = ref inertia.InverseInertiaTensor;
             if (inertia.InverseMass > 0 && HandOver.InertiaFromInverse(HandOver.Symmetric(inv.XX, inv.YX, inv.YY, inv.ZX, inv.ZY, inv.ZZ), out Matrix4x4 own))
-                solver.SetMass(1 / inertia.InverseMass, HandOver.ToRoverAxes(own, rigged.Layout.Frame));
+                solver.SetMass(1 / inertia.InverseMass + _crewKg, HandOver.ToRoverAxes(own + _crewInertia, rigged.Layout.Frame));
             _givenInverseMass = inertia.InverseMass;
             _givenInverseInertia = inertia.InverseInertiaTensor;
         }
