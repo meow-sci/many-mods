@@ -177,7 +177,7 @@ def arcpts(a0, a1, z0, z1, n):
     return [A.polar(SR, a0 + (a1 - a0) * i / n, z0 + (z1 - z0) * i / n) for i in range(n + 1)]
 p1 = arcpts(SA0, SA0 - (half - land / 2), F0, (F0 + Z) / 2, 8)
 p2 = arcpts(SA0 - (half + land / 2), SA1, (F0 + Z) / 2, Z, 8)
-path = [A.polar(SR, SA0 + math.radians(3), F0)] + p1 + p2 + [A.polar(SR, SA1 - math.radians(4), Z)]
+path = [A.polar(SR, SA0 + math.radians(3), F0)] + p1 + p2 + [A.polar(SR, SA1 - math.radians(1.5), Z)]
 M.stair('Stair', path, SW, material='GreySteel')
 
 # Seven arched box-section ribs under the second floor.

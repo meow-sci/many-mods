@@ -472,7 +472,9 @@ def portal(M):
     """The deep white steel portal around the VAB opening, wholly outside the opening, and its colliders."""
     B = lay.BUBBLES['vab']
     path = arch_path()
-    ups = [B.normal(p) for p in path]
+    # depth along the VAB's axis (the way a craft travels), so the portal's inner face is the opening's outline
+    ax = (*B.frame.vec(1, 0), 0.0)
+    ups = [ax for p in path]
     # side = tangent x up; take the sign that points away from the opening.
     t = norm(sub(path[10], path[8]))
     side = norm(cross(t, ups[9]))
@@ -598,7 +600,12 @@ def wall_colliders(M, name, size=7.0):
                 hgt = max(dot(sub(p01, p00), up), dot(sub(p11, p10), up)) + .3
                 # centre the slab on the surface (the chord plane lies inside a convex shell)
                 sag = dot(sub(B.point((ra + rb) / 2, (qa + qb) / 2), c), nrm)
-                M.collider_box(add(c, mul(nrm, sag / 2)), (wdt, hgt, .4), rot=(tan, up, nrm), building=name)
+                cc = add(c, mul(nrm, sag / 2))
+                corners = [add(cc, add(add(mul(tan, sx * wdt / 2), mul(up, sy * hgt / 2)), mul(nrm, sz * .2)))
+                           for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
+                if min(lay.door_outside(name, q) for q in corners) < .05:
+                    continue                 # never reaches into an opening (the portal and the posts close the edge)
+                M.collider_box(cc, (wdt, hgt, .4), rot=(tan, up, nrm), building=name)
                 count += 1
     # the crown
     zc = bands[-1]

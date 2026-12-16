@@ -308,7 +308,8 @@ def routes():
     def arc(a0, a1, z0, z1, n):
         return [A.polar(SR, a0 + (a1 - a0) * i / n, z0 + (z1 - z0) * i / n) for i in range(n + 1)]
     stair = ([A.polar(SR, SA0 + math.radians(6), F0)] + arc(SA0, SA0 - (half - land / 2), F0, (F0 + Z) / 2, 8)
-             + arc(SA0 - (half + land / 2), SA1, (F0 + Z) / 2, Z, 8) + [A.polar(SR, SA1 - math.radians(5), Z)])
+             + arc(SA0 - (half + land / 2), SA1, (F0 + Z) / 2, Z, 8) + [A.polar(SR, SA1 - math.radians(12), Z)])
+    ent = math.radians(sum(L['domes']['admin']['steps']) / 2)              # the middle of the entrance (between posts)
     reception = A.site(L['admin']['reception']['u'] + L['admin']['reception']['radius'] + 2.0, 0, F0)
     mc = A.site(MZ['frontU'] - 4.6, 3.0, Z)
     # the gallery's end: 1.5 m short of the cut at the VAB wall, on the arc through its middle
@@ -339,14 +340,14 @@ def routes():
     ramp0, ramp1, _ = lay.pad_ramp()
     loop_part = loop[14 * 14:] + loop[:5 * 14 + 1]                           # (-214, -185) round the north to (12, -119)
     return {
-        'plaza to reception': [(-280.0, -75.0, 0.0), A.site(70, 0, 0.0), A.site(44, 0, F0), reception],
+        'plaza to reception': [(-280.0, -75.0, 0.0), A.polar(70, ent, 0.0), A.polar(44, ent, F0), reception],
         'reception, stair, Mission Control': [reception, A.site(16, -12, F0)] + stair
         + [A.site(-20, -23, Z), A.site(MZ['frontU'] - .9, -23, Z), A.site(MZ['frontU'] - .9, 15, Z), A.site(MZ['frontU'] - 4.6, 15, Z), mc],
         'Mission Control to the VAB gallery': [mc, A.site(MZ['frontU'] - 4.6, 15, Z), A.site(MZ['frontU'] - .9, 16, Z),
-                                               A.site(MZ['frontU'] - .9, 25, Z), A.polar(rg, math.radians(95), Z), gallery_end],
+                                               A.site(MZ['frontU'] - .9, rg, Z), A.polar(rg, math.radians(85), Z), gallery_end],
         'atrium to the VAB floor': [stair[0], A.site(25, -12, F0), A.site(28, 12, F0), A.site(24, 30, F0)] + vab_door
         + [V.site(-6, -24, F0)],
-        'VAB floor, gallery, platform': [V.site(-6, -24, F0)] + vab_stair + [V.site(-2, -14, D), V.site(-2, -5, D), V.site(0, 0, D)],
+        'VAB floor, gallery, platform': [V.site(-6, -24, F0), V.site(0, -(G['outer'] + 2 * run + 3.0), F0)] + vab_stair + [V.site(-2, -14, D), V.site(-2, -5, D), V.site(0, 0, D)],
         'atrium to the Science Center': [reception, A.site(26, -20, F0)] + sci_door
         + [S.site(-20, 9.8, F0), S.site(14, 9.8, F0), S.site(17, 2, F0)],
         'atrium, offices, Astronaut Hall': [reception, A.site(16, -12, F0), A.site(2, -6, F0), A.site(-8, -1, F0), A.site(-36, -1, F0)]

@@ -1979,16 +1979,16 @@
    "object": "PreGameComplex_Shells_VabPortal",
    "zone": "vab",
    "pos": [
-    -308.26,
-    -15.36,
-    0.31
+    -307.7,
+    -15.53,
+    0.23
    ],
    "yaw": 0.0,
    "sphere": [
-    -308.2628,
-    -15.3622,
-    64.0097,
-    65.9524
+    -307.7049,
+    -15.5287,
+    63.7174,
+    65.7858
    ],
    "distance": 20000,
    "shadow": true,
@@ -2151,18 +2151,18 @@
    "object": "PreGameComplex_Shells_Vab_Colliders",
    "zone": "vab",
    "pos": [
-    -339.47,
+    -339.29,
     -20.18,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -339.4727,
+    -339.2915,
     -20.1767,
     74.975,
-    84.0823
+    84.1599
    ],
-   "count": 1130
+   "count": 1118
   },
   {
    "object": "PreGameComplex_Shells_Admin_Colliders",
