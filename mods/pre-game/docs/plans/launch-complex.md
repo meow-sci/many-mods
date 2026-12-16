@@ -197,6 +197,16 @@ B9 `proving` (terrain script, track, obstacles, workshop). B10 `engines` (test s
 ## Last pass
 
 ### Task F1: Fidelity (planner's model)
+
+**On hold (2026-12-16) until every function works and the owner says go.** Open art points from the first versions:
+
+- Surfaces: asphalt, carpet pattern, blotches on rail steel up close, cast concrete plain from afar, firebrick too regular, EpoxyFloor still a stand-in; `RailHead` belongs on the rails' top faces (railway, pad).
+- Admin: living wall reads as a mosaic, path tone hard to see, back of Mission Control dark at night, chairs and sofas blocky (also used by the Astronaut Hall).
+- Astronaut Hall: water pale, suit gloves and boots blocky, walls need trim, station numbers and umbilicals never looked at.
+- Science Center: rocks pyramid-like, red sand looks like terrazzo, vacuum chamber faceted, Builds atlas to be baked again with `scuff` and `low`, no walk route through the airlock and labs in `check.py`.
+- Engine site: small piping and cables, soft berms instead of hard hulls, blast doors, darker than needed at night, no walk route to the deck of stand 1 or into the bunker.
+- Pad and bubbles: tower lacks clutter, caps of cut cells, slots in the forks.
+- Everywhere: interiors and dusk too dark in the game; wear as in [art](../complex/art.md).
 - [ ] The final list of the art page, room by room, from in-game pictures: day, dusk, night. Fix what fails in modules and surfaces, twice round.
 
 ### Task F2: Wrap up
