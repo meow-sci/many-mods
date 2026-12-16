@@ -14,6 +14,16 @@
         "resolved": "0.5.4",
         "contentHash": "1WJhk6EzPP+RGSmwOeW0IPwQACz4dQ/LBPIq7kcmAq2s22hNtJRSxhQ+A753hYBiLVvI2C2SZRd+hiYci94cxw=="
       },
+      "MeowSci.PreGame.Complex": {
+        "type": "Project",
+        "dependencies": {
+          "MeowSci.PreGame.Complex.Core": "[1.0.0, )",
+          "MeowSci.PreGame.Contracts": "[1.0.0, )"
+        }
+      },
+      "MeowSci.PreGame.Complex.Core": {
+        "type": "Project"
+      },
       "MeowSci.PreGame.Contracts": {
         "type": "Project"
       },

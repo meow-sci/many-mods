@@ -1,0 +1,469 @@
+<Assets>
+  <!-- pre-game launch complex: the shared materials (art/complex/materials.py writes this file).
+       Tiling materials are laid out in metres; atlases carry their own UVs. Glass names its alpha map
+       again as ThinFilm: our static shader then draws it as glass. Cut-outs name their mask as ThinFilm and
+       have no Alpha. -->
+  <Texture Id="PreGameComplex_CastConcrete_Diffuse" Path="Textures/Complex_CastConcrete_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CastConcrete_Normal" Path="Textures/Complex_CastConcrete_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CastConcrete_ORM" Path="Textures/Complex_CastConcrete_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_CastConcrete">
+    <Diffuse Ref="PreGameComplex_CastConcrete_Diffuse" />
+    <Normal Ref="PreGameComplex_CastConcrete_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_CastConcrete_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_FloorConcrete_Diffuse" Path="Textures/Complex_FloorConcrete_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_FloorConcrete_Normal" Path="Textures/Complex_FloorConcrete_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_FloorConcrete_ORM" Path="Textures/Complex_FloorConcrete_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_FloorConcrete">
+    <Diffuse Ref="PreGameComplex_FloorConcrete_Diffuse" />
+    <Normal Ref="PreGameComplex_FloorConcrete_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_FloorConcrete_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_PadConcrete_Diffuse" Path="Textures/Complex_PadConcrete_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_PadConcrete_Normal" Path="Textures/Complex_PadConcrete_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_PadConcrete_ORM" Path="Textures/Complex_PadConcrete_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_PadConcrete">
+    <Diffuse Ref="PreGameComplex_PadConcrete_Diffuse" />
+    <Normal Ref="PreGameComplex_PadConcrete_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_PadConcrete_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Firebrick_Diffuse" Path="Textures/Complex_Firebrick_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Firebrick_Normal" Path="Textures/Complex_Firebrick_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Firebrick_ORM" Path="Textures/Complex_Firebrick_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Firebrick">
+    <Diffuse Ref="PreGameComplex_Firebrick_Diffuse" />
+    <Normal Ref="PreGameComplex_Firebrick_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Firebrick_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Paver_Diffuse" Path="Textures/Complex_Paver_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Paver_Normal" Path="Textures/Complex_Paver_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Paver_ORM" Path="Textures/Complex_Paver_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Paver">
+    <Diffuse Ref="PreGameComplex_Paver_Diffuse" />
+    <Normal Ref="PreGameComplex_Paver_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Paver_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Asphalt_Diffuse" Path="Textures/Complex_Asphalt_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Asphalt_Normal" Path="Textures/Complex_Asphalt_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Asphalt_ORM" Path="Textures/Complex_Asphalt_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Asphalt">
+    <Diffuse Ref="PreGameComplex_Asphalt_Diffuse" />
+    <Normal Ref="PreGameComplex_Asphalt_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Asphalt_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Kerb_Diffuse" Path="Textures/Complex_Kerb_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Kerb_Normal" Path="Textures/Complex_Kerb_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Kerb_ORM" Path="Textures/Complex_Kerb_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Kerb">
+    <Diffuse Ref="PreGameComplex_Kerb_Diffuse" />
+    <Normal Ref="PreGameComplex_Kerb_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Kerb_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Terrazzo_Diffuse" Path="Textures/Complex_Terrazzo_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Terrazzo_Normal" Path="Textures/Complex_Terrazzo_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Terrazzo_ORM" Path="Textures/Complex_Terrazzo_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Terrazzo">
+    <Diffuse Ref="PreGameComplex_Terrazzo_Diffuse" />
+    <Normal Ref="PreGameComplex_Terrazzo_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Terrazzo_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_CarpetTile_Diffuse" Path="Textures/Complex_CarpetTile_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CarpetTile_Normal" Path="Textures/Complex_CarpetTile_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CarpetTile_ORM" Path="Textures/Complex_CarpetTile_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_CarpetTile">
+    <Diffuse Ref="PreGameComplex_CarpetTile_Diffuse" />
+    <Normal Ref="PreGameComplex_CarpetTile_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_CarpetTile_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_AdminCarpet_Diffuse" Path="Textures/Complex_AdminCarpet_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_AdminCarpet_Normal" Path="Textures/Complex_AdminCarpet_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_AdminCarpet_ORM" Path="Textures/Complex_AdminCarpet_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_AdminCarpet">
+    <Diffuse Ref="PreGameComplex_AdminCarpet_Diffuse" />
+    <Normal Ref="PreGameComplex_AdminCarpet_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_AdminCarpet_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_PaintedWall_Diffuse" Path="Textures/Complex_PaintedWall_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_PaintedWall_Normal" Path="Textures/Complex_PaintedWall_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_PaintedWall_ORM" Path="Textures/Complex_PaintedWall_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_PaintedWall">
+    <Diffuse Ref="PreGameComplex_PaintedWall_Diffuse" />
+    <Normal Ref="PreGameComplex_PaintedWall_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_PaintedWall_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_WhiteSteel_Diffuse" Path="Textures/Complex_WhiteSteel_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_WhiteSteel_Normal" Path="Textures/Complex_WhiteSteel_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_WhiteSteel_ORM" Path="Textures/Complex_WhiteSteel_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_WhiteSteel">
+    <Diffuse Ref="PreGameComplex_WhiteSteel_Diffuse" />
+    <Normal Ref="PreGameComplex_WhiteSteel_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_WhiteSteel_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_GreySteel_Diffuse" Path="Textures/Complex_GreySteel_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_GreySteel_Normal" Path="Textures/Complex_GreySteel_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_GreySteel_ORM" Path="Textures/Complex_GreySteel_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_GreySteel">
+    <Diffuse Ref="PreGameComplex_GreySteel_Diffuse" />
+    <Normal Ref="PreGameComplex_GreySteel_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_GreySteel_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Grating_Diffuse" Path="Textures/Complex_Grating_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Grating_Normal" Path="Textures/Complex_Grating_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Grating_ORM" Path="Textures/Complex_Grating_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Grating">
+    <Diffuse Ref="PreGameComplex_Grating_Diffuse" />
+    <Normal Ref="PreGameComplex_Grating_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Grating_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_HazardStripe_Diffuse" Path="Textures/Complex_HazardStripe_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_HazardStripe_Normal" Path="Textures/Complex_HazardStripe_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_HazardStripe_ORM" Path="Textures/Complex_HazardStripe_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_HazardStripe">
+    <Diffuse Ref="PreGameComplex_HazardStripe_Diffuse" />
+    <Normal Ref="PreGameComplex_HazardStripe_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_HazardStripe_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_OakSlats_Diffuse" Path="Textures/Complex_OakSlats_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_OakSlats_Normal" Path="Textures/Complex_OakSlats_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_OakSlats_ORM" Path="Textures/Complex_OakSlats_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_OakSlats">
+    <Diffuse Ref="PreGameComplex_OakSlats_Diffuse" />
+    <Normal Ref="PreGameComplex_OakSlats_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_OakSlats_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_CeilingPanel_Diffuse" Path="Textures/Complex_CeilingPanel_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CeilingPanel_Normal" Path="Textures/Complex_CeilingPanel_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CeilingPanel_ORM" Path="Textures/Complex_CeilingPanel_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_CeilingPanel">
+    <Diffuse Ref="PreGameComplex_CeilingPanel_Diffuse" />
+    <Normal Ref="PreGameComplex_CeilingPanel_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_CeilingPanel_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_RedSand_Diffuse" Path="Textures/Complex_RedSand_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_RedSand_Normal" Path="Textures/Complex_RedSand_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_RedSand_ORM" Path="Textures/Complex_RedSand_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_RedSand">
+    <Diffuse Ref="PreGameComplex_RedSand_Diffuse" />
+    <Normal Ref="PreGameComplex_RedSand_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_RedSand_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_EpoxyFloor_Diffuse" Path="Textures/Complex_EpoxyFloor_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_EpoxyFloor_Normal" Path="Textures/Complex_EpoxyFloor_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_EpoxyFloor_ORM" Path="Textures/Complex_EpoxyFloor_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_EpoxyFloor">
+    <Diffuse Ref="PreGameComplex_EpoxyFloor_Diffuse" />
+    <Normal Ref="PreGameComplex_EpoxyFloor_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_EpoxyFloor_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Ballast_Diffuse" Path="Textures/Complex_Ballast_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Ballast_Normal" Path="Textures/Complex_Ballast_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Ballast_ORM" Path="Textures/Complex_Ballast_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Ballast">
+    <Diffuse Ref="PreGameComplex_Ballast_Diffuse" />
+    <Normal Ref="PreGameComplex_Ballast_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Ballast_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_RailSteel_Diffuse" Path="Textures/Complex_RailSteel_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_RailSteel_Normal" Path="Textures/Complex_RailSteel_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_RailSteel_ORM" Path="Textures/Complex_RailSteel_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_RailSteel">
+    <Diffuse Ref="PreGameComplex_RailSteel_Diffuse" />
+    <Normal Ref="PreGameComplex_RailSteel_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_RailSteel_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_RailHead_Diffuse" Path="Textures/Complex_RailHead_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_RailHead_Normal" Path="Textures/Complex_RailHead_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_RailHead_ORM" Path="Textures/Complex_RailHead_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_RailHead">
+    <Diffuse Ref="PreGameComplex_RailHead_Diffuse" />
+    <Normal Ref="PreGameComplex_RailHead_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_RailHead_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Glass_Diffuse" Path="Textures/Complex_Glass_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Glass_Normal" Path="Textures/Complex_Glass_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Glass_ORM" Path="Textures/Complex_Glass_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Glass_Alpha" Path="Textures/Complex_Glass_Alpha.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Glass">
+    <Diffuse Ref="PreGameComplex_Glass_Diffuse" />
+    <Normal Ref="PreGameComplex_Glass_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Glass_ORM" />
+    <Alpha Ref="PreGameComplex_Glass_Alpha" />
+    <ThinFilm Ref="PreGameComplex_Glass_Alpha" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_NetGlass_Diffuse" Path="Textures/Complex_NetGlass_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_NetGlass_Normal" Path="Textures/Complex_NetGlass_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_NetGlass_ORM" Path="Textures/Complex_NetGlass_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_NetGlass_Alpha" Path="Textures/Complex_NetGlass_Alpha.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_NetGlass">
+    <Diffuse Ref="PreGameComplex_NetGlass_Diffuse" />
+    <Normal Ref="PreGameComplex_NetGlass_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_NetGlass_ORM" />
+    <Alpha Ref="PreGameComplex_NetGlass_Alpha" />
+    <ThinFilm Ref="PreGameComplex_NetGlass_Alpha" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Lawn_Diffuse" Path="Textures/Complex_Lawn_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Lawn_Normal" Path="Textures/Complex_Lawn_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Lawn_ORM" Path="Textures/Complex_Lawn_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Lawn">
+    <Diffuse Ref="PreGameComplex_Lawn_Diffuse" />
+    <Normal Ref="PreGameComplex_Lawn_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Lawn_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Props_Diffuse" Path="Textures/Complex_Props_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Props_Normal" Path="Textures/Complex_Props_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Props_ORM" Path="Textures/Complex_Props_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Props_Emissive" Path="Textures/Complex_Props_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Props">
+    <Diffuse Ref="PreGameComplex_Props_Diffuse" />
+    <Normal Ref="PreGameComplex_Props_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Props_ORM" />
+    <Emissive Ref="PreGameComplex_Props_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Screens_Diffuse" Path="Textures/Complex_Screens_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Screens_Normal" Path="Textures/Complex_Screens_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Screens_ORM" Path="Textures/Complex_Screens_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Screens_Emissive" Path="Textures/Complex_Screens_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Screens">
+    <Diffuse Ref="PreGameComplex_Screens_Diffuse" />
+    <Normal Ref="PreGameComplex_Screens_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Screens_ORM" />
+    <Emissive Ref="PreGameComplex_Screens_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Signs_Diffuse" Path="Textures/Complex_Signs_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Signs_Normal" Path="Textures/Complex_Signs_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Signs_ORM" Path="Textures/Complex_Signs_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Signs_Emissive" Path="Textures/Complex_Signs_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Signs">
+    <Diffuse Ref="PreGameComplex_Signs_Diffuse" />
+    <Normal Ref="PreGameComplex_Signs_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Signs_ORM" />
+    <Emissive Ref="PreGameComplex_Signs_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Foliage_Diffuse" Path="Textures/Complex_Foliage_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Foliage_Normal" Path="Textures/Complex_Foliage_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Foliage_ORM" Path="Textures/Complex_Foliage_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Foliage_Alpha" Path="Textures/Complex_Foliage_Alpha.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Foliage">
+    <Diffuse Ref="PreGameComplex_Foliage_Diffuse" />
+    <Normal Ref="PreGameComplex_Foliage_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Foliage_ORM" />
+    <ThinFilm Ref="PreGameComplex_Foliage_Alpha" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_LampPool_Diffuse" Path="Textures/Complex_LampPool_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_LampPool_Normal" Path="Textures/Complex_LampPool_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_LampPool_ORM" Path="Textures/Complex_LampPool_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_LampPool_Emissive" Path="Textures/Complex_LampPool_Emissive.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_LampPool_Alpha" Path="Textures/Complex_LampPool_Alpha.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_LampPool">
+    <Diffuse Ref="PreGameComplex_LampPool_Diffuse" />
+    <Normal Ref="PreGameComplex_LampPool_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_LampPool_ORM" />
+    <Emissive Ref="PreGameComplex_LampPool_Emissive" />
+    <Alpha Ref="PreGameComplex_LampPool_Alpha" />
+    <ThinFilm Ref="PreGameComplex_LampPool_Alpha" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Builds_Diffuse" Path="Textures/Complex_Builds_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Builds_Normal" Path="Textures/Complex_Builds_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Builds_ORM" Path="Textures/Complex_Builds_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Builds_Emissive" Path="Textures/Complex_Builds_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Builds">
+    <Diffuse Ref="PreGameComplex_Builds_Diffuse" />
+    <Normal Ref="PreGameComplex_Builds_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Builds_ORM" />
+    <Emissive Ref="PreGameComplex_Builds_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Machines_Diffuse" Path="Textures/Complex_Machines_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Machines_Normal" Path="Textures/Complex_Machines_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Machines_ORM" Path="Textures/Complex_Machines_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Machines_Emissive" Path="Textures/Complex_Machines_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Machines">
+    <Diffuse Ref="PreGameComplex_Machines_Diffuse" />
+    <Normal Ref="PreGameComplex_Machines_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Machines_ORM" />
+    <Emissive Ref="PreGameComplex_Machines_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Cart_Diffuse" Path="Textures/Complex_Cart_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Cart_Normal" Path="Textures/Complex_Cart_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Cart_ORM" Path="Textures/Complex_Cart_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Cart">
+    <Diffuse Ref="PreGameComplex_Cart_Diffuse" />
+    <Normal Ref="PreGameComplex_Cart_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Cart_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Grounds_Diffuse" Path="Textures/Complex_Grounds_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Grounds_Normal" Path="Textures/Complex_Grounds_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Grounds_ORM" Path="Textures/Complex_Grounds_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Grounds">
+    <Diffuse Ref="PreGameComplex_Grounds_Diffuse" />
+    <Normal Ref="PreGameComplex_Grounds_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Grounds_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Dish_Diffuse" Path="Textures/Complex_Dish_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Dish_Normal" Path="Textures/Complex_Dish_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Dish_ORM" Path="Textures/Complex_Dish_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Dish">
+    <Diffuse Ref="PreGameComplex_Dish_Diffuse" />
+    <Normal Ref="PreGameComplex_Dish_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Dish_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Proving_Diffuse" Path="Textures/Complex_Proving_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Proving_Normal" Path="Textures/Complex_Proving_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Proving_ORM" Path="Textures/Complex_Proving_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Proving_Emissive" Path="Textures/Complex_Proving_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Proving">
+    <Diffuse Ref="PreGameComplex_Proving_Diffuse" />
+    <Normal Ref="PreGameComplex_Proving_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Proving_ORM" />
+    <Emissive Ref="PreGameComplex_Proving_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_DishTower_Diffuse" Path="Textures/Complex_DishTower_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishTower_Normal" Path="Textures/Complex_DishTower_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishTower_ORM" Path="Textures/Complex_DishTower_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_DishTower">
+    <Diffuse Ref="PreGameComplex_DishTower_Diffuse" />
+    <Normal Ref="PreGameComplex_DishTower_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_DishTower_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_DishMachinery_Diffuse" Path="Textures/Complex_DishMachinery_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishMachinery_Normal" Path="Textures/Complex_DishMachinery_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishMachinery_ORM" Path="Textures/Complex_DishMachinery_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_DishMachinery">
+    <Diffuse Ref="PreGameComplex_DishMachinery_Diffuse" />
+    <Normal Ref="PreGameComplex_DishMachinery_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_DishMachinery_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_DishReflector_Diffuse" Path="Textures/Complex_DishReflector_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishReflector_Normal" Path="Textures/Complex_DishReflector_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishReflector_ORM" Path="Textures/Complex_DishReflector_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_DishReflector">
+    <Diffuse Ref="PreGameComplex_DishReflector_Diffuse" />
+    <Normal Ref="PreGameComplex_DishReflector_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_DishReflector_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_DishSteel_Diffuse" Path="Textures/Complex_DishSteel_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishSteel_Normal" Path="Textures/Complex_DishSteel_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishSteel_ORM" Path="Textures/Complex_DishSteel_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_DishSteel">
+    <Diffuse Ref="PreGameComplex_DishSteel_Diffuse" />
+    <Normal Ref="PreGameComplex_DishSteel_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_DishSteel_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_DishCabin_Diffuse" Path="Textures/Complex_DishCabin_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishCabin_Normal" Path="Textures/Complex_DishCabin_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_DishCabin_ORM" Path="Textures/Complex_DishCabin_ORM.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_DishCabin">
+    <Diffuse Ref="PreGameComplex_DishCabin_Diffuse" />
+    <Normal Ref="PreGameComplex_DishCabin_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_DishCabin_ORM" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Pad_Diffuse" Path="Textures/Complex_Pad_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Pad_Normal" Path="Textures/Complex_Pad_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Pad_ORM" Path="Textures/Complex_Pad_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Pad_Emissive" Path="Textures/Complex_Pad_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Pad">
+    <Diffuse Ref="PreGameComplex_Pad_Diffuse" />
+    <Normal Ref="PreGameComplex_Pad_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Pad_ORM" />
+    <Emissive Ref="PreGameComplex_Pad_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_PadDecals_Diffuse" Path="Textures/Complex_PadDecals_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_PadDecals_Normal" Path="Textures/Complex_PadDecals_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_PadDecals_ORM" Path="Textures/Complex_PadDecals_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_PadDecals_Alpha" Path="Textures/Complex_PadDecals_Alpha.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_PadDecals">
+    <Diffuse Ref="PreGameComplex_PadDecals_Diffuse" />
+    <Normal Ref="PreGameComplex_PadDecals_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_PadDecals_ORM" />
+    <Alpha Ref="PreGameComplex_PadDecals_Alpha" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Platform_Diffuse" Path="Textures/Complex_Platform_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Platform_Normal" Path="Textures/Complex_Platform_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Platform_ORM" Path="Textures/Complex_Platform_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Platform_Emissive" Path="Textures/Complex_Platform_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Platform">
+    <Diffuse Ref="PreGameComplex_Platform_Diffuse" />
+    <Normal Ref="PreGameComplex_Platform_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Platform_ORM" />
+    <Emissive Ref="PreGameComplex_Platform_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_Railway_Diffuse" Path="Textures/Complex_Railway_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Railway_Normal" Path="Textures/Complex_Railway_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Railway_ORM" Path="Textures/Complex_Railway_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_Railway_Emissive" Path="Textures/Complex_Railway_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_Railway">
+    <Diffuse Ref="PreGameComplex_Railway_Diffuse" />
+    <Normal Ref="PreGameComplex_Railway_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Railway_ORM" />
+    <Emissive Ref="PreGameComplex_Railway_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_VabMachines_Diffuse" Path="Textures/Complex_VabMachines_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_VabMachines_Normal" Path="Textures/Complex_VabMachines_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_VabMachines_ORM" Path="Textures/Complex_VabMachines_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_VabMachines_Emissive" Path="Textures/Complex_VabMachines_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_VabMachines">
+    <Diffuse Ref="PreGameComplex_VabMachines_Diffuse" />
+    <Normal Ref="PreGameComplex_VabMachines_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_VabMachines_ORM" />
+    <Emissive Ref="PreGameComplex_VabMachines_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_VabCranes_Diffuse" Path="Textures/Complex_VabCranes_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_VabCranes_Normal" Path="Textures/Complex_VabCranes_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_VabCranes_ORM" Path="Textures/Complex_VabCranes_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_VabCranes_Emissive" Path="Textures/Complex_VabCranes_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_VabCranes">
+    <Diffuse Ref="PreGameComplex_VabCranes_Diffuse" />
+    <Normal Ref="PreGameComplex_VabCranes_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_VabCranes_ORM" />
+    <Emissive Ref="PreGameComplex_VabCranes_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_VabDecals_Diffuse" Path="Textures/Complex_VabDecals_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_VabDecals_Normal" Path="Textures/Complex_VabDecals_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_VabDecals_ORM" Path="Textures/Complex_VabDecals_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_VabDecals_Alpha" Path="Textures/Complex_VabDecals_Alpha.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_VabDecals">
+    <Diffuse Ref="PreGameComplex_VabDecals_Diffuse" />
+    <Normal Ref="PreGameComplex_VabDecals_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_VabDecals_ORM" />
+    <Alpha Ref="PreGameComplex_VabDecals_Alpha" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_CrewMachines_Diffuse" Path="Textures/Complex_CrewMachines_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewMachines_Normal" Path="Textures/Complex_CrewMachines_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewMachines_ORM" Path="Textures/Complex_CrewMachines_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewMachines_Emissive" Path="Textures/Complex_CrewMachines_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_CrewMachines">
+    <Diffuse Ref="PreGameComplex_CrewMachines_Diffuse" />
+    <Normal Ref="PreGameComplex_CrewMachines_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_CrewMachines_ORM" />
+    <Emissive Ref="PreGameComplex_CrewMachines_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_AdminArt_Diffuse" Path="Textures/Complex_AdminArt_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_AdminArt_Normal" Path="Textures/Complex_AdminArt_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_AdminArt_ORM" Path="Textures/Complex_AdminArt_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_AdminArt_Emissive" Path="Textures/Complex_AdminArt_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_AdminArt">
+    <Diffuse Ref="PreGameComplex_AdminArt_Diffuse" />
+    <Normal Ref="PreGameComplex_AdminArt_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_AdminArt_ORM" />
+    <Emissive Ref="PreGameComplex_AdminArt_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_CrewArt_Diffuse" Path="Textures/Complex_CrewArt_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewArt_Normal" Path="Textures/Complex_CrewArt_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewArt_ORM" Path="Textures/Complex_CrewArt_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewArt_Emissive" Path="Textures/Complex_CrewArt_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_CrewArt">
+    <Diffuse Ref="PreGameComplex_CrewArt_Diffuse" />
+    <Normal Ref="PreGameComplex_CrewArt_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_CrewArt_ORM" />
+    <Emissive Ref="PreGameComplex_CrewArt_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_CrewWater_Diffuse" Path="Textures/Complex_CrewWater_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewWater_Normal" Path="Textures/Complex_CrewWater_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewWater_ORM" Path="Textures/Complex_CrewWater_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewWater_Alpha" Path="Textures/Complex_CrewWater_Alpha.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_CrewWater">
+    <Diffuse Ref="PreGameComplex_CrewWater_Diffuse" />
+    <Normal Ref="PreGameComplex_CrewWater_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_CrewWater_ORM" />
+    <Alpha Ref="PreGameComplex_CrewWater_Alpha" />
+  </PbrMaterial>
+</Assets>

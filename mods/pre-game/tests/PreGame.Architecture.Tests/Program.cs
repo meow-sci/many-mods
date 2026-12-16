@@ -10,6 +10,7 @@ internal static class Program
     [
         (nameof(ProjectRules.Contracts_reference_no_project), ProjectRules.Contracts_reference_no_project),
         (nameof(ProjectRules.Physics_references_nothing_of_ours_or_the_game), ProjectRules.Physics_references_nothing_of_ours_or_the_game),
+        (nameof(ProjectRules.Complex_core_references_nothing_of_ours_or_the_game), ProjectRules.Complex_core_references_nothing_of_ours_or_the_game),
         (nameof(ProjectRules.No_system_references_another_system), ProjectRules.No_system_references_another_system),
         (nameof(IsolationExamples.Isolation_rule_catches_every_bad_example), IsolationExamples.Isolation_rule_catches_every_bad_example),
         (nameof(ProjectRules.Every_system_has_an_exit_page), ProjectRules.Every_system_has_an_exit_page),

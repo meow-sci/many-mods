@@ -1,5 +1,6 @@
 using System;
 using HarmonyLib;
+using MeowSci.PreGame.Complex;
 using MeowSci.PreGame.Contracts;
 using MeowSci.PreGame.Rovers;
 using StarMap.API;
@@ -17,9 +18,11 @@ public sealed class Mod
 {
     private const string HarmonyId = "MeowSci.PreGame";
 
+    private const string MenuLabel = "Launch Complex";
+
+    private readonly IModMenuService? _menu;
     private Harmony? _harmony;
-    private readonly IModMenuService _menu;
-    private IDisposable? _menuItem, _stopItem, _windowItem;
+    private IDisposable? _menuItem, _resetItem, _stopItem, _windowItem;
 
     public Mod(IModMenuService menu) => _menu = menu;
 
@@ -68,13 +71,15 @@ public sealed class Mod
                 Log($"clock pace not installed, the clock runs free: {ex.Message}");
             }
 
-            Host = new SystemHost([new RoverSystem(contracts, pace, Log)], Log);
+            Host = new SystemHost([new RoverSystem(contracts, pace, Log), new LaunchComplexSystem(contracts, pace, Log)], Log);
             Host.StartAll();
-            try { _menuItem = _menu.AddModMenuItem("Pre-game: reset rover HUD position", RoverSystem.ResetHudPlace); }
+            try { _menuItem = _menu?.AddModMenuItem(MenuLabel, LaunchComplexSystem.ToggleWindow); }
             catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
-            try { _stopItem = _menu.AddModMenuItem("Pre-game: stop all rovers", RoverSystem.StopAllRovers); }
+            try { _resetItem = _menu?.AddModMenuItem("Pre-game: reset rover HUD position", RoverSystem.ResetHudPlace); }
             catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
-            try { _windowItem = _menu.AddModMenuItem("Pre-game: Rovers", RoverSystem.ToggleWindow); }
+            try { _stopItem = _menu?.AddModMenuItem("Pre-game: stop all rovers", RoverSystem.StopAllRovers); }
+            catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
+            try { _windowItem = _menu?.AddModMenuItem("Pre-game: Rovers", RoverSystem.ToggleWindow); }
             catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
         }
         catch (Exception ex)
@@ -84,13 +89,29 @@ public sealed class Mod
         }
     }
 
+    [StarMapAfterGui]
+    public void AfterGui(double dt)
+    {
+        try { LaunchComplexSystem.DrawWindow(); }
+        catch (Exception ex) { LogOnce("window", ex); }
+    }
+
+    private static bool _windowFailed;
+
+    private static void LogOnce(string what, Exception ex)
+    {
+        if (_windowFailed) return;
+        _windowFailed = true;
+        Log($"{what}: {ex}");
+    }
+
     [StarMapUnload]
     public void Unload()
     {
         AgentCommands.Reset();
-        try { _menuItem?.Dispose(); _stopItem?.Dispose(); _windowItem?.Dispose(); }
+        try { _menuItem?.Dispose(); _resetItem?.Dispose(); _stopItem?.Dispose(); _windowItem?.Dispose(); }
         catch (Exception ex) { Log($"Mods menu cleanup: {ex.Message}"); }
-        _menuItem = _stopItem = _windowItem = null;
+        _menuItem = _resetItem = _stopItem = _windowItem = null;
         try { Host?.StopAll(); }
         catch (Exception ex) { Log($"stop: {ex}"); }
         if (_harmony != null)

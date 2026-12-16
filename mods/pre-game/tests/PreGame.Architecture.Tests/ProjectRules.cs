@@ -30,6 +30,14 @@ internal static class ProjectRules
             OnlyBaseLibrary(dll);
     }
 
+    public static void Complex_core_references_nothing_of_ours_or_the_game()
+    {
+        string project = Path.Combine(Root.Value, "complex", "core", "PreGame.Complex.Core.csproj");
+        NoReferences(project);
+        foreach (string dll in Built(project, "MeowSci.PreGame.Complex.Core.dll"))
+            OnlyBaseLibrary(dll);
+    }
+
     public static void No_system_references_another_system()
     {
         Check.That(SystemIsolation.SystemFolders(Root.Value).Any(), "no system folder found: the scan is broken");
@@ -41,11 +49,17 @@ internal static class ProjectRules
     public static void Every_system_has_an_exit_page()
     {
         var declaration = new Regex(@"\bclass\s+\w+[^{;]*:[^{;]*\bISystem\b");
+        var idProperty = new Regex(@"\bstring\s+Id\s*=>\s*""([^""]+)""");
         var ids = new SortedSet<string>(StringComparer.Ordinal);
         foreach (string system in SystemIsolation.SystemFolders(Root.Value))
         foreach (string source in Directory.EnumerateFiles(system, "*.cs", SearchOption.AllDirectories).Where(NotBuildOutput))
-            if (declaration.IsMatch(File.ReadAllText(source)))
-                ids.Add(Path.GetFileName(system));
+        {
+            string text = File.ReadAllText(source);
+            if (!declaration.IsMatch(text)) continue;
+            // The page is named by the system's id ("launch-complex" lives in complex/); the folder when the id is not a literal.
+            var id = idProperty.Match(text);
+            ids.Add(id.Success ? id.Groups[1].Value : Path.GetFileName(system));
+        }
         Check.That(ids.Count > 0, "no ISystem found: the scan is broken");
         foreach (string id in ids)
         {

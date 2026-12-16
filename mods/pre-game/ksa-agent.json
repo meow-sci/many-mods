@@ -6,6 +6,12 @@
 {
   "mods": [
     { "id": "pre-game", "solution": "PreGame.slnx" },
+    // Data-only fixtures of the launch complex (docs/game-tests.md, complex-save): a hut added by XML, one mesh and one
+    // scene file, and a mod whose two scene files are broken or clash and must be skipped by name.
+    { "id": "complex-testmod", "stage": "tests/game/mods/complex-testmod",
+      "build": ["python", "mods/pre-game/tests/game/mods/complex-testmod/make_hut.py"] },
+    { "id": "complex-testmod-broken", "stage": "tests/game/mods/complex-testmod-broken",
+      "build": ["python", "-c", "pass"] },
     // An asset-only rover wheel made from docs/rovers/making-parts.md alone (the sample-wheel scenario), never shipped.
     { "id": "pre-game-sample-wheel", "stage": "tests/game/mods/pre-game-sample-wheel" }
   ],
@@ -39,6 +45,8 @@
   "launch": {
     "startup": [
       { "call": "bridge.rescan" },
+      // Sleeping steps watch things move (the platform, kittens, carts, rovers): not at the idle rate of 4 frames a second.
+      { "call": "bridge.pacing", "params": { "idleFps": 30 } },
       { "call": "rover.debugViews", "params": { "on": true }, "optional": true }
     ]
   }

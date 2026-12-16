@@ -1,0 +1,325 @@
+using System;
+using System.Diagnostics;
+using Brutal.Numerics;
+using KSA;
+using KSA.Rendering.Lighting;
+using MeowSci.PreGame.Complex.Core;
+
+namespace MeowSci.PreGame.Complex.Drawing;
+
+/// <summary>
+/// The site's lamps and room lights (docs/complex/integration.md, "Lights"), from scene.json's light table, handed to the
+/// game's clustered light system with <c>Program.LightSystem.CreateLightInstance</c> per viewport and frame, as
+/// <c>LightModule.UpdateRenderData</c> does for a part. Called from the renderer's postfix; allocates nothing per frame.
+/// <list type="bullet">
+/// <item>By day nothing outdoors is even looked at: one sun height check, and the night list is skipped whole. Each
+/// outdoor lamp has its own switch-on height (a photocell, 0.5 to 4 degrees) and comes up over the next 3 degrees.</item>
+/// <item>Indoor lights by day: only those of the building the camera is in or right beside (and room lights outside any
+/// bubble within <see cref="NearRoom"/>), at <see cref="IndoorByDay"/>. At dusk and night all compete, those of other
+/// buildings at <see cref="OtherBuilding"/> of their weight.</item>
+/// <item>The <see cref="MostLights"/> most important at the camera are sent: intensity x range² over distance², as the
+/// game ranks its own forward lights; a light already shining counts <see cref="Hold"/> times (hysteresis), and every light
+/// fades in and out over <see cref="FadeSeconds"/> instead of popping. All fade out between <see cref="FadeStart"/> and
+/// <see cref="FadeEnd"/> from the camera.</item>
+/// <item><see cref="ComplexOptions.OutdoorGain"/> and <see cref="ComplexOptions.IndoorGain"/> scale every light live.</item>
+/// </list>
+/// </summary>
+internal sealed class SiteLights
+{
+    // The clustered system takes 1024 a frame for everything (ClusteredLightSystem.MaxLights) and walks only the lights
+    // of each cluster; the forward list (other viewports) keeps 256 and shades the 8 to 16 strongest.
+    internal const int MostLights = 160;
+    internal const int Fading = 32;
+    internal const float IndoorByDay = 0.35f;
+    internal const double FadeStart = 1500, FadeEnd = 2500;
+    internal const double SwitchHigh = 4.0, SwitchLow = 0.5, SwitchRamp = 3.0;
+    internal const double NearRoom = 25, Beside = 12;
+    internal const float OtherBuilding = 0.3f, Hold = 1.3f, FadeSeconds = 0.6f;
+
+    private readonly SceneLight[] _lights;
+    private readonly double3[] _pos;
+    private readonly double3[] _dir;
+    private readonly float[] _outer, _inner;
+    // Per light: intensity x range², the sun height (degrees) at which a night lamp switches on, its building (-1: none).
+    private readonly double[] _weight;
+    private readonly double[] _switch;
+    private int[] _building;
+    private readonly int[] _night, _indoor, _always;
+    // Per light: fade (0..1), the factor and distance it was last scored with, the frame it was last chosen in.
+    private readonly float[] _shown, _factor;
+    private readonly double[] _distance;
+    private readonly int[] _chosenIn;
+    private int[] _active, _nextActive;
+    private int _activeCount;
+    private readonly int[] _heap = new int[MostLights];
+    private readonly double[] _heapScore = new double[MostLights];
+    private int _heapCount;
+    // Buildings: centre, radius, top (layout.json: the VAB and the domes), resolved at the first frame.
+    private double[] _bx = [], _by = [], _br = [], _btop = [];
+    private bool _resolved;
+    private int _frame;
+    private long _lastTicks;
+    // Lights on the platform ride it ("moves": "platform"): their place and direction at rest in the VAB.
+    private readonly int[] _platform;
+    private readonly double3[] _restPos, _restDir;
+
+    public SiteLights(SceneFile scene)
+    {
+        int n = scene.Lights.Count;
+        _lights = new SceneLight[n];
+        _pos = new double3[n];
+        _dir = new double3[n];
+        _outer = new float[n];
+        _inner = new float[n];
+        _weight = new double[n];
+        _switch = new double[n];
+        _building = new int[n];
+        _shown = new float[n];
+        _factor = new float[n];
+        _distance = new double[n];
+        _chosenIn = new int[n];
+        _active = new int[n];
+        _nextActive = new int[n];
+        int nights = 0, indoors = 0;
+        for (int i = 0; i < n; i++)
+        {
+            var l = scene.Lights[i];
+            _lights[i] = l;
+            _pos[i] = new double3(l.Position.X, l.Position.Y, l.Position.Z);
+            var d = new double3(l.Direction.X, l.Direction.Y, l.Direction.Z);
+            _dir[i] = d.Length() > 1e-9 ? d.Normalized() : new double3(0, 0, -1);
+            // scene.json: full cone angles in degrees (Blender's spot size); the game: half angles in radians.
+            _outer[i] = (float)(l.Outer * Math.PI / 360);
+            _inner[i] = (float)(l.Inner * Math.PI / 360);
+            _weight[i] = l.Intensity * (double)l.Range * l.Range;
+            // a fixed scatter from the lamp's place, so that the same lamp always switches at the same moment
+            uint h = (uint)(Math.Round(l.Position.X * 10) * 73856093) ^ (uint)(Math.Round(l.Position.Y * 10) * 19349663);
+            h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+            _switch[i] = SwitchLow + (SwitchHigh - SwitchLow) * (h & 0xffff) / 65535.0;
+            _building[i] = -1;
+            _chosenIn[i] = -1;
+            if (l.When == SceneLightWhen.Night) nights++;
+            else if (l.When == SceneLightWhen.Indoor) indoors++;
+        }
+        _night = new int[nights];
+        _indoor = new int[indoors];
+        _always = new int[n - nights - indoors];
+        int a = 0, b = 0, c = 0;
+        for (int i = 0; i < n; i++)
+        {
+            if (_lights[i].When == SceneLightWhen.Night) _night[a++] = i;
+            else if (_lights[i].When == SceneLightWhen.Indoor) _indoor[b++] = i;
+            else _always[c++] = i;
+        }
+        _platform = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(System.Linq.Enumerable.Range(0, n), i => _lights[i].Moves == "platform"));
+        _restPos = (double3[])_pos.Clone();
+        _restDir = (double3[])_dir.Clone();
+    }
+
+    /// <summary>Puts the platform's lights where the platform stands at rail distance <paramref name="distance"/>.</summary>
+    public void PlacePlatform(MovingPose moving, double distance)
+    {
+        foreach (int i in _platform)
+        {
+            var rest = _restPos[i];
+            var p = moving.PlatformPoint(distance, new System.Numerics.Vector3((float)rest.X, (float)rest.Y, (float)rest.Z));
+            moving.Platform(distance, System.Numerics.Vector3.Zero, 0, System.Numerics.Vector3.Zero, out _, out _, out _, out double turn);
+            double c = Math.Cos(turn), s = Math.Sin(turn);
+            var d = _restDir[i];
+            _pos[i] = new double3(p.X, p.Y, p.Z);
+            _dir[i] = new double3(c * d.X - s * d.Y, s * d.X + c * d.Y, d.Z);
+        }
+    }
+
+    public int Count => _lights.Length;
+
+    /// <summary>Lights sent last frame.</summary>
+    public int Sent { get; private set; }
+
+    /// <summary>Lights ranked last frame (0 outdoors by day).</summary>
+    public int Ranked { get; private set; }
+
+    /// <summary>The night factor last frame: 0 by day, 1 at night.</summary>
+    public float Night { get; private set; }
+
+    /// <summary>The sun's height at the site last frame, degrees.</summary>
+    public double SunHeight { get; private set; }
+
+    /// <summary>The building the camera is in or beside last frame (index into the layout's VAB and domes), or -1.</summary>
+    public int CameraBuilding { get; private set; } = -1;
+
+    public void Clear()
+    {
+        Sent = 0;
+        Ranked = 0;
+        _activeCount = 0;
+        Array.Clear(_shown);
+    }
+
+    private void Resolve()
+    {
+        _resolved = true;
+        var layout = LaunchComplexSystem.Current?.Layout;
+        if (layout == null) return;
+        int nb = 1 + layout.Domes.Count;
+        _bx = new double[nb]; _by = new double[nb]; _br = new double[nb]; _btop = new double[nb];
+        _bx[0] = layout.Vab.Centre.X; _by[0] = layout.Vab.Centre.Y; _br[0] = layout.Vab.BulgeRadius; _btop[0] = layout.Vab.TopZ;
+        int k = 1;
+        foreach (var d in layout.Domes.Values)
+        {
+            _bx[k] = d.Centre.X; _by[k] = d.Centre.Y; _br[k] = d.Radius; _btop[k] = d.SphereZ + d.Radius;
+            k++;
+        }
+        foreach (int i in _indoor) _building[i] = BuildingAt(_pos[i], 0.5);
+    }
+
+    private int BuildingAt(double3 p, double margin)
+    {
+        int best = -1;
+        double bestGap = double.MaxValue;
+        for (int b = 0; b < _bx.Length; b++)
+        {
+            if (p.Z > _btop[b]) continue;
+            double gap = Math.Sqrt((p.X - _bx[b]) * (p.X - _bx[b]) + (p.Y - _by[b]) * (p.Y - _by[b])) - _br[b];
+            if (gap < margin && gap < bestGap) { best = b; bestGap = gap; }
+        }
+        return best;
+    }
+
+    private void Offer(int i, double score)
+    {
+        if (_heapCount < MostLights)
+        {
+            int k = _heapCount++;
+            while (k > 0)
+            {
+                int parent = (k - 1) >> 1;
+                if (_heapScore[parent] <= score) break;
+                _heap[k] = _heap[parent]; _heapScore[k] = _heapScore[parent];
+                k = parent;
+            }
+            _heap[k] = i; _heapScore[k] = score;
+            return;
+        }
+        if (score <= _heapScore[0]) return;
+        int j = 0;
+        while (true)
+        {
+            int l = 2 * j + 1;
+            if (l >= MostLights) break;
+            int r = l + 1;
+            int m = r < MostLights && _heapScore[r] < _heapScore[l] ? r : l;
+            if (_heapScore[m] >= score) break;
+            _heap[j] = _heap[m]; _heapScore[j] = _heapScore[m];
+            j = m;
+        }
+        _heap[j] = i; _heapScore[j] = score;
+    }
+
+    private void Score(int i, double3 cameraSite, float factor, double weight)
+    {
+        double d = (_pos[i] - cameraSite).Length();
+        _distance[i] = d;
+        factor *= (float)Math.Clamp((FadeEnd - d) / (FadeEnd - FadeStart), 0.0, 1.0);
+        _factor[i] = factor;
+        if (factor <= 0.001f) return;
+        double score = _weight[i] * factor * weight / Math.Max(d * d, 1.0);
+        if (_shown[i] > 0) score *= Hold;
+        Offer(i, score);
+    }
+
+    public void Add(IViewport viewport, Camera camera, double3 cameraSite, double3 origin, double3 east, double3 north, double3 up)
+    {
+        Sent = 0;
+        if (_lights.Length == 0) return;
+        if (!_resolved) Resolve();
+        _frame++;
+        long now = Stopwatch.GetTimestamp();
+        float dt = _lastTicks == 0 ? 1f : (float)Math.Clamp((now - _lastTicks) / (double)Stopwatch.Frequency, 0.0, 0.25);
+        _lastTicks = now;
+        float step = dt / FadeSeconds;
+
+        double elevation = -90;
+        if (Universe.WorldSun != null)
+        {
+            double3 sun = camera.GetPositionEgo(Universe.WorldSun).Normalized();
+            elevation = Math.Asin(Math.Clamp(double3.Dot(sun, up), -1.0, 1.0)) * 180.0 / Math.PI;
+        }
+        SunHeight = elevation;
+        float night = (float)Math.Clamp((6.0 - elevation) / 10.0, 0.0, 1.0);
+        Night = night;
+        float outdoorGain = ComplexOptions.OutdoorGain, indoorGain = ComplexOptions.IndoorGain;
+
+        int inside = -1;
+        double nearest = double.MaxValue;
+        for (int b = 0; b < _bx.Length; b++)
+        {
+            if (cameraSite.Z > _btop[b]) continue;
+            double gap = Math.Sqrt((cameraSite.X - _bx[b]) * (cameraSite.X - _bx[b]) + (cameraSite.Y - _by[b]) * (cameraSite.Y - _by[b])) - _br[b];
+            if (gap < Beside && gap < nearest) { inside = b; nearest = gap; }
+        }
+        CameraBuilding = inside;
+
+        _heapCount = 0;
+        foreach (int i in _always) Score(i, cameraSite, 1f, outdoorGain);
+        float indoorFactor = IndoorByDay + (1 - IndoorByDay) * night;
+        foreach (int i in _indoor)
+        {
+            int b = _building[i];
+            bool own = b >= 0 ? b == inside : (_pos[i] - cameraSite).Length() < NearRoom;
+            if (!own && night <= 0) { _factor[i] = 0; continue; }       // by day: only the rooms the camera is at
+            Score(i, cameraSite, indoorFactor, own ? indoorGain : indoorGain * OtherBuilding);
+        }
+        if (elevation < SwitchHigh)                                    // by day the lamps are not even looked at
+            foreach (int i in _night)
+            {
+                float f = (float)Math.Clamp((_switch[i] - elevation) / SwitchRamp, 0.0, 1.0);
+                if (f <= 0) { _factor[i] = 0; continue; }
+                Score(i, cameraSite, f, outdoorGain);
+            }
+        Ranked = _heapCount;
+
+        // fade: the chosen come up, those that left go down and are sent until they are out
+        int next = 0;
+        for (int k = 0; k < _heapCount; k++)
+        {
+            int i = _heap[k];
+            _chosenIn[i] = _frame;
+            if (_shown[i] <= 0) _nextActive[next++] = i;
+            _shown[i] = Math.Min(1f, _shown[i] + step);
+        }
+        for (int k = 0; k < _activeCount; k++)
+        {
+            int i = _active[k];
+            if (_chosenIn[i] == _frame) { _nextActive[next++] = i; continue; }
+            _shown[i] = Math.Max(0f, _shown[i] - step);
+            if (_shown[i] > 0) _nextActive[next++] = i;
+        }
+        (_active, _nextActive) = (_nextActive, _active);
+        _activeCount = next;
+
+        int sent = 0, fading = 0;
+        for (int k = 0; k < _activeCount; k++)
+        {
+            int i = _active[k];
+            var l = _lights[i];
+            bool chosen = _chosenIn[i] == _frame;
+            if (!chosen && ++fading > Fading) continue;
+            float gain = l.When == SceneLightWhen.Indoor ? indoorGain : outdoorGain;
+            float intensity = l.Intensity * _factor[i] * _shown[i] * gain;
+            if (intensity <= 0.001f) continue;
+            double3 p = origin + east * _pos[i].X + north * _pos[i].Y + up * _pos[i].Z;
+            var color = new float3(l.Color.X, l.Color.Y, l.Color.Z);
+            Light light;
+            if (l.Kind == SceneLightKind.Spot)
+            {
+                double3 dir = east * _dir[i].X + north * _dir[i].Y + up * _dir[i].Z;
+                light = Light.CreateSpotLight(p, dir, l.Range, _outer[i], _inner[i], color, intensity, ELightFlags.None);
+            }
+            else light = Light.CreatePointLight(p, l.Range, color, intensity, ELightFlags.None);
+            Program.LightSystem.CreateLightInstance(light, viewport);
+            sent++;
+        }
+        Sent = sent;
+    }
+}

@@ -15,6 +15,20 @@ description: Entry point to what is known about the pre-game mod, its systems an
 ## Systems
 
 * [Rovers](systems/rovers.md) - what the game lacks, how to tell it has gained it, and how to remove ours.
+* [Launch complex](systems/launch-complex.md) - the same for the launch complex.
+
+## Feature sets
+
+What the owner asked for and what must stay true, with state and proof. Read before changing a system; keep current.
+
+* [Launch complex features](features/launch-complex.md) - every feature of the launch complex, its state, its specification and its proof.
+
+## Launch complex in depth
+
+* [The launch complex](complex/design.md) - the architecture of the site, its rooms, sizes, levels and what a player does there.
+* [The launch complex in the game](complex/integration.md) - site frame, drawing, glass, shadows, collision, platform, launch, editor, carts, saving, failure.
+* [Making the launch complex models](complex/art.md) - modules, shared materials, budgets, pipeline and how they are judged.
+* [Launch complex credits](complex/credits.md) - code adapted from other mods, with author, licence and what was taken.
 
 ## Feature sets
 
@@ -33,3 +47,4 @@ description: Entry point to what is known about the pre-game mod, its systems an
 ## Plans
 
 * [Rovers implementation plan](plans/rovers.md) - tasks, interfaces and acceptance for the first version.
+* [Launch complex implementation plan](plans/launch-complex.md) - tasks, interfaces and acceptance for the launch complex.

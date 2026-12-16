@@ -63,6 +63,6 @@ gaps that needs. The first system is **rovers**.
 | A part's size, mass, pivot or name | [docs/rovers/parts.md](docs/rovers/parts.md), the XML, then `tools/check-parts.py --write-json` |
 | An element or attribute of the part XML, or a sub-part or connector key code looks for | [docs/contracts.md](docs/contracts.md) "The part data line", the guide for part makers, the sample part mod |
 | A new system | `docs/systems/<id>.md`, [docs/overview.md](docs/overview.md), this file if the rules change |
-| A feature | its scenario in `tests/game/scenarios/` and [docs/game-tests.md](docs/game-tests.md) |
+| A feature, or any wish of the owner about one | its row in the feature set ([docs/features/](docs/features/launch-complex.md)), before or with the work; its scenario in `tests/game/scenarios/` and [docs/game-tests.md](docs/game-tests.md) |
 
 Every structural docs change gets a line in [docs/log.md](docs/log.md).

@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "about": "The one source of sizes and places for the launch complex. Read by art/complex/*.py, the colliders and the game code. Site frame: metres, x east, y north, z up, origin on the ground under the centre of the launch pad. z = 0 is the top of the paths; terrain lies at terrainZ. Angles are degrees counter-clockwise from east unless a building gives its own axis.",
+  "terrainZ": -0.15,
+  "flatten": { "about": "One terrain decal at one height: flat inside radius x (1 - smooth), back to the natural ground at radius. Ground clutter (trees, rocks) is kept out to clearRadius.", "centre": [-150, -190], "radius": 640, "smooth": 0.35, "clearRadius": 430 },
+  "floorZ": 0.6,
+  "deckZ": 8.0,
+  "rail": {
+    "topZ": 0.6, "trackSpacing": 14.0, "gauge": 1.435,
+    "behindVab": 27, "vab": [-340, -20], "axis": 8, "tangent": 60, "pad": [0, 0], "endX": 13
+  },
+  "platform": {
+    "length": 24.0, "width": 22.0, "gap": 0.3, "undersideZ": 5.8, "flameHole": 10.0,
+    "bogieX": [-8.0, 8.0], "speed": 2.0, "acceleration": 0.15
+  },
+  "vab": {
+    "centre": [-340, -20], "axis": 8, "baseRadius": 36, "bulgeRadius": 40, "bulgeZ": 50, "topZ": 150,
+    "door": { "azimuth": 0, "width": 30, "height": 124 }, "craftMaxHeight": 112, "craftMaxWidth": 26,
+    "gallery": { "z": 8.0, "inner": 11.3, "outer": 17.0, "west": -12.3 }
+  },
+  "domes": {
+    "admin":   { "title": "Mission Control", "centre": [-357, -94], "radius": 50, "sphereZ": 14, "axis": 14.75, "steps": [-25, 34] },
+    "science": { "title": "Science Center", "centre": [-296, -137], "radius": 36, "sphereZ": 9, "axis": 0, "steps": [-55, 45] },
+    "crew":    { "title": "Astronaut Hall", "centre": [-423, -118], "radius": 32, "sphereZ": 8, "axis": 270, "steps": [-30, 30] }
+  },
+  "steps": { "count": 5, "rise": 0.12, "tread": 1.1 },
+  "portals": [ ["vab", "admin"], ["admin", "science"], ["admin", "crew"] ],
+  "plinth": { "about": "Concrete ring at the foot of every bubble; the frame stands on its top.", "height": 0.5, "inside": 0.5, "outside": 1.1 },
+  "entrances": { "about": "Openings of the domes over their steps: clear height above the floor, the angle (degrees) the posts stand in from the ends of the steps, post spacing.", "height": 3.4, "inset": 2.0, "posts": 7.0 },
+  "portalWall": { "about": "The wall under the rib where two bubbles meet: top, thickness, one doorway in its middle; glass above it up to the rib where glassAbove lists the pair.", "top": 5.0, "thickness": 0.4, "doorWidth": 8.0, "doorHeight": 3.6, "rib": [0.9, 1.2], "glassAbove": [ ["vab", "admin"] ] },
+  "frame": { "about": "The bubbles in two layers. Structure: pentagon cells about `cell` metres across (the largest chord; the domes get the Spheres' own 60-cell pattern, the VAB 240), arms `arm` wide (half each side of the cell line), `depth` and `nodeDepth` (at the forks) deep per 0.5 m of arm width, corners rounded over `fillet` of the cell size; cut at the crown ring. Glazing: flat triangular panes (net glass) `offset` outside the structure, `gap` thick, no side longer than about `pane`. Crown: ring radius, section width and depth, inner ring radius. Ring beam on the plinth: inside, outside, height. Sectors per bubble.", "cell": { "vab": 25.0, "admin": 40.0, "science": 28.0, "crew": 25.0 }, "arm": { "vab": 1.3, "admin": 1.4, "science": 1.1, "crew": 1.0 }, "depth": 0.62, "nodeDepth": 0.9, "fillet": 0.2, "glazing": { "offset": 0.4, "gap": 0.04, "pane": 3.8 }, "crown": { "radius": { "vab": 10.0, "admin": 10.5, "science": 7.5, "crew": 6.8 }, "section": [1.5, 0.75], "inner": 0.42 }, "ringBeam": [0.45, 0.65, 0.45], "sectors": { "vab": 8, "admin": 8, "science": 6, "crew": 6 } },
+  "kitten": { "radius": 0.35, "height": 1.15, "clearance": 1.8, "step": 0.03, "slope": 35 },
+  "craft": { "about": "Envelope of the largest craft on the platform, for the clearance check: the lowest `skirt` metres stay within the deck, above that a cylinder of craftMaxWidth that keeps `margin` inside the VAB opening's arch, up to craftMaxHeight above the deck.", "skirt": 4.0, "margin": 0.5 },
+  "admin": {
+    "about": "Own axes: u toward the pad (axis), v to its left. Azimuths from u.",
+    "mezzanine": { "z": 14.6, "outer": 42, "frontU": -4, "backU": -36, "tiers": 3, "tierRise": 0.9, "tierDepth": 6.0 },
+    "gallery": { "z": 14.6, "inner": 34, "outer": 43.5, "azimuth": [40, 150] },
+    "stair": { "radius": 38, "width": 4.0, "azimuth": [-85, -140] },
+    "reception": { "u": 14, "radius": 7 },
+    "offices": { "uMax": -6 }
+  },
+  "pad": {
+    "radius": 48, "bermRadius": 72, "topZ": 8.0,
+    "bay": { "west": -64, "east": 12.3, "width": 22.6 },
+    "trench": { "width": 10.4, "east": 78 },
+    "ramp": { "x": 12, "width": 7, "from": -112, "to": -47 },
+    "serviceTower": { "centre": [0, 24], "height": 84 },
+    "lightning": { "radius": 66, "azimuths": [40, 140, 220, 320], "height": 118 },
+    "deluge": { "centre": [52, 62], "height": 56 },
+    "tanks": [ [-62, 118, 9], [-92, 112, 6], [40, 124, 9] ]
+  },
+  "dish": { "centre": [-85, -192], "clearRadius": 37, "towerRadius": 7.5 },
+  "paths": {
+    "width": 6,
+    "loop": [ [-236, -62], [-190, -50], [-140, -62], [-95, -88], [-45, -112], [12, -119], [62, -116], [98, -142], [104, -195], [78, -245], [15, -274], [-70, -280], [-150, -270], [-200, -232], [-214, -185], [-220, -135], [-232, -95] ],
+    "spurs": [ [ [-216, -165], [-170, -176], [-128, -190] ], [ [-200, -232], [-222, -246], [-240, -262] ], [ [15, -274], [36, -286], [48, -303] ] ],
+    "hall": [ [-424, -155], [-400, -178], [-340, -190], [-280, -186], [-214, -185] ]
+  },
+  "plaza": [ [-306, -50], [-250, -44], [-224, -58], [-216, -100], [-212, -150], [-240, -170], [-258, -160], [-250, -130], [-262, -108], [-304, -104] ],
+  "proving": {"about": "Rover proving grounds, west of south. Hills, dips and banked turns are real terrain (a decal with our own height map, art/complex/proving_terrain.py); boulders and obstacles are static objects standing on it. Semi-axes east and north; ground joins the flat site at the edge.", "centre": [-300, -345], "semi": [130, 95], "trackWidth": 7, "hillMax": 5.0, "dipMax": 1.5, "main": [[-302.3, -300.1], [-319.1, -296.2], [-339.2, -296.9], [-350.9, -301.1], [-366.0, -297.9], [-377.7, -300.1], [-397.8, -316.4], [-407.9, -329.4], [-399.5, -339.1], [-369.3, -357.0], [-359.3, -365.8], [-329.1, -365.1], [-319.1, -365.8], [-316.4, -376.5], [-304.0, -389.5], [-284.6, -401.6], [-268.8, -381.4], [-271.2, -358.6], [-263.8, -352.1], [-248.7, -345.6], [-231.0, -331.0], [-235.3, -316.4], [-248.7, -308.3], [-272.2, -299.2], [-285.6, -304.1]], "link": [[-344.2, -300.1], [-345.9, -326.1], [-337.5, -339.1], [-328.1, -357.0], [-329.1, -365.1]], "inner": [[-247.1, -344.4], [-257.1, -342.4], [-267.2, -334.3], [-282.2, -335.2], [-304.0, -343.1], [-309.0, -335.2]], "outer": [[-231.0, -332.0], [-205.2, -343.4], [-190.1, -343.4], [-181.7, -332.6], [-186.8, -319.6], [-198.5, -315.4], [-212.9, -314.8]], "gate": [-240, -262]},
+  "engineTest": {"about": "Engine testing site: visual models only for now (no firing). Semi-axes east and north.", "centre": [50, -385], "semi": [115, 85], "gate": [48, -303]},
+  "parking": {
+    "bay": [1.9, 3.2],
+    "rows": [
+      { "id": "admin", "from": [-262, -54], "heading": 270, "along": 0, "bays": 6, "carts": 3 },
+      { "id": "science", "from": [-224, -160], "heading": 180, "along": 90, "bays": 4, "carts": 2 },
+      { "id": "pad", "from": [-12, -108], "heading": 90, "along": 0, "bays": 4, "carts": 2 },
+      { "id": "dish", "from": [-131, -201], "heading": 90, "along": 0, "bays": 2, "carts": 1 },
+      { "id": "crew", "from": [-408, -170], "heading": 90, "along": 0, "bays": 3, "carts": 1 },
+      { "id": "proving", "from": [-232, -272], "heading": 90, "along": 0, "bays": 4, "carts": 1 },
+      { "id": "engines", "from": [56, -312], "heading": 90, "along": 0, "bays": 3, "carts": 1 }
+    ]
+  }
+}

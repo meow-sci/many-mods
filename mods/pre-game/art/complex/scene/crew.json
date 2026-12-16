@@ -1,0 +1,7313 @@
+{
+ "module": "crew",
+ "pieces": [
+  {
+   "object": "PreGameComplex_Crew_Floor",
+   "zone": "crew",
+   "pos": [
+    -446.82,
+    -135.64,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -446.8204,
+    -135.6391,
+    0.225,
+    9.5213
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 68
+  },
+  {
+   "object": "PreGameComplex_Crew_Floor_2",
+   "zone": "crew",
+   "pos": [
+    -447.65,
+    -117.6,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -447.6495,
+    -117.6,
+    0.225,
+    12.271
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 76
+  },
+  {
+   "object": "PreGameComplex_Crew_Floor_3",
+   "zone": "crew",
+   "pos": [
+    -446.68,
+    -99.96,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -446.6788,
+    -99.9609,
+    0.225,
+    9.1167
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 68
+  },
+  {
+   "object": "PreGameComplex_Crew_Floor_4",
+   "zone": "crew",
+   "pos": [
+    -427.08,
+    -138.57,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -427.0832,
+    -138.5663,
+    0.225,
+    17.6203
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 132
+  },
+  {
+   "object": "PreGameComplex_Crew_Floor_5",
+   "zone": "crew",
+   "pos": [
+    -429.58,
+    -117.6,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -429.5832,
+    -117.6,
+    0.225,
+    15.5815
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 144
+  },
+  {
+   "object": "PreGameComplex_Crew_Floor_6",
+   "zone": "crew",
+   "pos": [
+    -430.08,
+    -97.26,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -430.0832,
+    -97.2559,
+    0.225,
+    14.905
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 164
+  },
+  {
+   "object": "PreGameComplex_Crew_Floor_7",
+   "zone": "crew",
+   "pos": [
+    -425.6,
+    -87.83,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -425.6,
+    -87.8337,
+    0.225,
+    2.809
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 28
+  },
+  {
+   "object": "PreGameComplex_Crew_Floor_8",
+   "zone": "crew",
+   "pos": [
+    -408.26,
+    -137.74,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -408.2628,
+    -137.7373,
+    0.225,
+    17.6775
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 148
+  },
+  {
+   "object": "PreGameComplex_Crew_Floor_9",
+   "zone": "crew",
+   "pos": [
+    -407.97,
+    -117.6,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -407.9673,
+    -117.6,
+    0.225,
+    18.2934
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 188
+  },
+  {
+   "object": "PreGameComplex_Crew_Floor_10",
+   "zone": "crew",
+   "pos": [
+    -409.4,
+    -97.86,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -409.4,
+    -97.8628,
+    0.225,
+    13.4072
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 168
+  },
+  {
+   "object": "PreGameComplex_Crew_Floor_11",
+   "zone": "crew",
+   "pos": [
+    -418.0,
+    -87.83,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -418.0,
+    -87.8337,
+    0.225,
+    5.1163
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "FloorConcrete",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Crew_UpperSlab",
+   "zone": "crew",
+   "pos": [
+    -444.4,
+    -137.9,
+    4.55
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -444.4035,
+    -137.9026,
+    4.755,
+    3.9291
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CastConcrete",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_UpperSlab_2",
+   "zone": "crew",
+   "pos": [
+    -447.11,
+    -123.68,
+    4.55
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -447.1115,
+    -123.678,
+    4.755,
+    12.5735
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CastConcrete",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Crew_UpperSlab_3",
+   "zone": "crew",
+   "pos": [
+    -446.84,
+    -103.78,
+    4.55
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -446.8374,
+    -103.7754,
+    4.755,
+    9.9628
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CastConcrete",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Crew_UpperSlab_4",
+   "zone": "crew",
+   "pos": [
+    -436.37,
+    -140.71,
+    4.55
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -436.3705,
+    -140.712,
+    4.755,
+    7.8282
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CastConcrete",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Crew_UpperSlab_5",
+   "zone": "crew",
+   "pos": [
+    -436.37,
+    -123.68,
+    4.55
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -436.3705,
+    -123.678,
+    4.755,
+    12.5736
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CastConcrete",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_UpperSlab_6",
+   "zone": "crew",
+   "pos": [
+    -436.37,
+    -100.97,
+    4.55
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -436.3705,
+    -100.966,
+    4.755,
+    12.5735
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CastConcrete",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Crew_UpperCarpet",
+   "zone": "crew",
+   "pos": [
+    -444.4,
+    -137.9,
+    4.95
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -444.4035,
+    -137.9026,
+    4.975,
+    3.9238
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_UpperCarpet_2",
+   "zone": "crew",
+   "pos": [
+    -447.01,
+    -123.68,
+    4.95
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -447.0105,
+    -123.678,
+    4.975,
+    12.529
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 44
+  },
+  {
+   "object": "PreGameComplex_Crew_UpperCarpet_3",
+   "zone": "crew",
+   "pos": [
+    -446.84,
+    -103.78,
+    4.95
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -446.8374,
+    -103.7754,
+    4.975,
+    9.9608
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Crew_UpperCarpet_4",
+   "zone": "crew",
+   "pos": [
+    -436.37,
+    -140.71,
+    4.95
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -436.3705,
+    -140.712,
+    4.975,
+    7.8255
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Crew_UpperCarpet_5",
+   "zone": "crew",
+   "pos": [
+    -436.37,
+    -123.68,
+    4.95
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -436.3705,
+    -123.678,
+    4.975,
+    12.5719
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_UpperCarpet_6",
+   "zone": "crew",
+   "pos": [
+    -436.37,
+    -100.97,
+    4.95
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -436.3705,
+    -100.966,
+    4.975,
+    12.5719
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CarpetTile",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Crew_UpperTiles",
+   "zone": "crew",
+   "pos": [
+    -441.74,
+    -121.0,
+    4.95
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.741,
+    -121.0,
+    4.975,
+    12.5647
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Terrazzo",
+   "triangles": 76
+  },
+  {
+   "object": "PreGameComplex_Crew_Fascia",
+   "zone": "crew",
+   "pos": [
+    -449.5,
+    -126.9,
+    4.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -449.5038,
+    -126.9042,
+    4.68,
+    9.4188
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 20
+  },
+  {
+   "object": "PreGameComplex_Crew_Fascia_2",
+   "zone": "crew",
+   "pos": [
+    -449.5,
+    -109.08,
+    4.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -449.4994,
+    -109.0826,
+    4.68,
+    9.4188
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 20
+  },
+  {
+   "object": "PreGameComplex_Crew_Fascia_3",
+   "zone": "crew",
+   "pos": [
+    -438.74,
+    -139.3,
+    4.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -438.7423,
+    -139.3035,
+    4.68,
+    10.5629
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 32
+  },
+  {
+   "object": "PreGameComplex_Crew_Fascia_4",
+   "zone": "crew",
+   "pos": [
+    -430.98,
+    -117.99,
+    4.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -430.985,
+    -117.995,
+    4.68,
+    14.2074
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_Fascia_5",
+   "zone": "crew",
+   "pos": [
+    -438.74,
+    -96.69,
+    4.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -438.7378,
+    -96.6895,
+    4.68,
+    10.5576
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 32
+  },
+  {
+   "object": "PreGameComplex_Crew_DeckLights",
+   "zone": "crew",
+   "pos": [
+    -435.5,
+    -138.0,
+    4.5
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -435.5,
+    -138.0,
+    4.525,
+    3.8041
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Crew_DeckLights_2",
+   "zone": "crew",
+   "pos": [
+    -435.5,
+    -122.0,
+    4.5
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -435.5,
+    -122.0,
+    4.525,
+    11.1909
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 144
+  },
+  {
+   "object": "PreGameComplex_Crew_DeckLights_3",
+   "zone": "crew",
+   "pos": [
+    -435.5,
+    -102.0,
+    4.5
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -435.5,
+    -102.0,
+    4.525,
+    7.333
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 96
+  },
+  {
+   "object": "PreGameComplex_Crew_Ribs",
+   "zone": "crew",
+   "pos": [
+    -441.0,
+    -134.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.0,
+    -134.0,
+    2.225,
+    1.6473
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 44
+  },
+  {
+   "object": "PreGameComplex_Crew_Ribs_2",
+   "zone": "crew",
+   "pos": [
+    -441.0,
+    -119.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.0,
+    -119.0,
+    2.225,
+    5.458
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 88
+  },
+  {
+   "object": "PreGameComplex_Crew_Ribs_3",
+   "zone": "crew",
+   "pos": [
+    -441.0,
+    -104.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.0,
+    -104.0,
+    2.225,
+    1.6473
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 44
+  },
+  {
+   "object": "PreGameComplex_Crew_Ribs_4",
+   "zone": "crew",
+   "pos": [
+    -437.97,
+    -138.92,
+    0.55
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -437.967,
+    -138.9159,
+    2.5505,
+    10.9372
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 132
+  },
+  {
+   "object": "PreGameComplex_Crew_Ribs_5",
+   "zone": "crew",
+   "pos": [
+    -440.19,
+    -117.99,
+    0.55
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.1888,
+    -117.995,
+    2.5505,
+    16.993
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 264
+  },
+  {
+   "object": "PreGameComplex_Crew_Ribs_6",
+   "zone": "crew",
+   "pos": [
+    -438.56,
+    -97.28,
+    0.55
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -438.5582,
+    -97.2777,
+    2.5505,
+    12.3962
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 244
+  },
+  {
+   "object": "PreGameComplex_Crew_Balustrade",
+   "zone": "crew",
+   "pos": [
+    -444.52,
+    -136.88,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -444.5165,
+    -136.8756,
+    5.475,
+    6.3125
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Crew_Balustrade_2",
+   "zone": "crew",
+   "pos": [
+    -450.48,
+    -120.92,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -450.479,
+    -120.9162,
+    5.475,
+    11.4084
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 132
+  },
+  {
+   "object": "PreGameComplex_Crew_Balustrade_3",
+   "zone": "crew",
+   "pos": [
+    -445.74,
+    -102.04,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -445.7359,
+    -102.0366,
+    5.475,
+    9.3589
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 108
+  },
+  {
+   "object": "PreGameComplex_Crew_Balustrade_4",
+   "zone": "crew",
+   "pos": [
+    -435.62,
+    -138.42,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -435.6218,
+    -138.4203,
+    5.475,
+    9.1617
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 120
+  },
+  {
+   "object": "PreGameComplex_Crew_Balustrade_5",
+   "zone": "crew",
+   "pos": [
+    -430.88,
+    -120.42,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -430.88,
+    -120.4159,
+    5.475,
+    10.2246
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Crew_Balustrade_6",
+   "zone": "crew",
+   "pos": [
+    -435.62,
+    -100.0,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -435.6218,
+    -99.9957,
+    5.475,
+    11.292
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 144
+  },
+  {
+   "object": "PreGameComplex_Crew_HandRail",
+   "zone": "crew",
+   "pos": [
+    -444.51,
+    -136.87,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -444.5141,
+    -136.8729,
+    5.5125,
+    6.3536
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 156
+  },
+  {
+   "object": "PreGameComplex_Crew_HandRail_2",
+   "zone": "crew",
+   "pos": [
+    -450.48,
+    -120.92,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -450.4795,
+    -120.9172,
+    5.5125,
+    11.4121
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 252
+  },
+  {
+   "object": "PreGameComplex_Crew_HandRail_3",
+   "zone": "crew",
+   "pos": [
+    -445.73,
+    -102.04,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -445.7327,
+    -102.0412,
+    5.5125,
+    9.395
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 228
+  },
+  {
+   "object": "PreGameComplex_Crew_HandRail_4",
+   "zone": "crew",
+   "pos": [
+    -435.6,
+    -139.77,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -435.6046,
+    -139.7712,
+    5.5125,
+    8.0659
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 216
+  },
+  {
+   "object": "PreGameComplex_Crew_HandRail_5",
+   "zone": "crew",
+   "pos": [
+    -430.88,
+    -120.9,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -430.88,
+    -120.8968,
+    5.5125,
+    12.4541
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 180
+  },
+  {
+   "object": "PreGameComplex_Crew_HandRail_6",
+   "zone": "crew",
+   "pos": [
+    -435.6,
+    -99.13,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -435.6046,
+    -99.1313,
+    5.5125,
+    10.5362
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 264
+  },
+  {
+   "object": "PreGameComplex_Crew_Stair",
+   "zone": "crew",
+   "pos": [
+    -427.28,
+    -138.0,
+    0.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -427.2792,
+    -138.0,
+    3.0171,
+    4.8076
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 540
+  },
+  {
+   "object": "PreGameComplex_Crew_StairStringers",
+   "zone": "crew",
+   "pos": [
+    -427.28,
+    -138.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -427.2793,
+    -138.0,
+    2.825,
+    4.5545
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_CentrifugePit",
+   "zone": "crew",
+   "pos": [
+    -419.0,
+    -98.0,
+    -0.4
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -419.0,
+    -98.0,
+    0.16,
+    9.0274
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CastConcrete",
+   "triangles": 952
+  },
+  {
+   "object": "PreGameComplex_Crew_PitMarkings",
+   "zone": "crew",
+   "pos": [
+    -419.0,
+    -98.35,
+    -0.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -419.0,
+    -98.35,
+    0.313,
+    8.6919
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "HazardStripe",
+   "triangles": 404
+  },
+  {
+   "object": "PreGameComplex_Crew_PitRailing",
+   "zone": "crew",
+   "pos": [
+    -419.0,
+    -98.0,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -419.0,
+    -98.0,
+    0.7375,
+    8.8941
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 1596
+  },
+  {
+   "object": "PreGameComplex_Crew_PitSigns",
+   "zone": "crew",
+   "pos": [
+    -414.88,
+    -102.12,
+    1.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -414.88,
+    -102.12,
+    1.575,
+    6.6986
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Crew_CentrifugeHub",
+   "zone": "crew",
+   "pos": [
+    -419.05,
+    -94.38,
+    -0.02
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -419.0542,
+    -94.3761,
+    0.6901,
+    4.9409
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewMachines",
+   "triangles": 248
+  },
+  {
+   "object": "PreGameComplex_Crew_CentrifugeArm",
+   "zone": "crew",
+   "pos": [
+    -419.0,
+    -98.0,
+    1.4
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -416.0394,
+    -98.0,
+    1.21,
+    5.4972
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewMachines",
+   "triangles": 540,
+   "moves": "centrifuge",
+   "pivot": [
+    -419.0,
+    -98.0,
+    1.4
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ]
+  },
+  {
+   "object": "PreGameComplex_Crew_CentrifugeDesk",
+   "zone": "crew",
+   "pos": [
+    -411.2,
+    -105.8,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -411.1971,
+    -105.8029,
+    1.05,
+    1.4413
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 88
+  },
+  {
+   "object": "PreGameComplex_Crew_CentrifugeScreens",
+   "zone": "crew",
+   "pos": [
+    -411.36,
+    -105.64,
+    1.12
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -411.3562,
+    -105.6438,
+    1.3,
+    1.1148
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolLining",
+   "zone": "crew",
+   "pos": [
+    -418.02,
+    -123.02,
+    -0.4
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -418.0237,
+    -123.0246,
+    0.9,
+    4.9193
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "PaintedWall",
+   "triangles": 732
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolLines",
+   "zone": "crew",
+   "pos": [
+    -418.0,
+    -123.0,
+    -0.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -418.0,
+    -123.0,
+    -0.095,
+    3.8119
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolBand",
+   "zone": "crew",
+   "pos": [
+    -418.0,
+    -123.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -418.0,
+    -123.0,
+    1.35,
+    4.7813
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 640
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolLetters",
+   "zone": "crew",
+   "pos": [
+    -127.43,
+    1.96,
+    -419.99
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -127.4277,
+    1.9633,
+    -417.9454,
+    2.0578
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 960
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolPortholes",
+   "zone": "crew",
+   "pos": [
+    -418.29,
+    -123.01,
+    1.05
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -418.2902,
+    -123.0095,
+    1.4,
+    4.7301
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Crew_PortholeFrames",
+   "zone": "crew",
+   "pos": [
+    -418.31,
+    -123.01,
+    1.01
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -418.3103,
+    -123.0097,
+    1.4,
+    5.0725
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 192
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolDeck",
+   "zone": "crew",
+   "pos": [
+    -418.0,
+    -123.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -418.0,
+    -123.0,
+    1.44,
+    6.4649
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Terrazzo",
+   "triangles": 640
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolWater",
+   "zone": "crew",
+   "pos": [
+    -418.0,
+    -123.0,
+    -0.08
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -418.0,
+    -123.0,
+    0.985,
+    4.4691
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "CrewWater",
+   "triangles": 156
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolBottom",
+   "zone": "crew",
+   "pos": [
+    -418.0,
+    -123.0,
+    -0.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -418.0,
+    -123.0,
+    -0.096,
+    4.19
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewArt",
+   "triangles": 124
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolPuddles",
+   "zone": "crew",
+   "pos": [
+    -415.95,
+    -123.2,
+    0.62
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -415.9549,
+    -123.2,
+    0.618,
+    6.297
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 180
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolPlatform",
+   "zone": "crew",
+   "pos": [
+    -412.75,
+    -123.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -412.75,
+    -123.0,
+    1.7125,
+    2.0627
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 120
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolStair",
+   "zone": "crew",
+   "pos": [
+    -412.7,
+    -119.9,
+    0.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -412.7,
+    -119.9,
+    1.4186,
+    2.0039
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 216
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolRailing",
+   "zone": "crew",
+   "pos": [
+    -418.0,
+    -123.0,
+    2.28
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -418.0,
+    -123.0,
+    2.5612,
+    4.5736
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 560
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolLadders",
+   "zone": "crew",
+   "pos": [
+    -413.7,
+    -123.0,
+    1.05
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -413.7005,
+    -123.0,
+    1.9856,
+    1.6978
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 320
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolMockup",
+   "zone": "crew",
+   "pos": [
+    -417.97,
+    -123.42,
+    -0.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -417.97,
+    -123.4185,
+    0.625,
+    3.0116
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 296
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolCrane",
+   "zone": "crew",
+   "pos": [
+    -418.91,
+    -120.3,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -418.9129,
+    -120.3022,
+    3.2,
+    4.3194
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewMachines",
+   "triangles": 260
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolBench",
+   "zone": "crew",
+   "pos": [
+    -419.85,
+    -129.85,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -419.85,
+    -129.85,
+    0.75,
+    1.0812
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "OakSlats",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolKit",
+   "zone": "crew",
+   "pos": [
+    -418.83,
+    -130.07,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -418.83,
+    -130.07,
+    1.0,
+    1.5866
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 120
+  },
+  {
+   "object": "PreGameComplex_Crew_PoolSigns",
+   "zone": "crew",
+   "pos": [
+    -413.91,
+    -125.36,
+    1.85
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -413.9124,
+    -125.36,
+    1.99,
+    0.5293
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Crew_Simulator",
+   "zone": "crew",
+   "pos": [
+    -427.1,
+    -131.5,
+    0.59
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -427.103,
+    -131.5,
+    2.0452,
+    3.4644
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewMachines",
+   "triangles": 804
+  },
+  {
+   "object": "PreGameComplex_Crew_SimStair",
+   "zone": "crew",
+   "pos": [
+    -422.92,
+    -131.5,
+    0.25
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -422.925,
+    -131.5,
+    1.45,
+    2.091
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 300
+  },
+  {
+   "object": "PreGameComplex_Crew_SimGate",
+   "zone": "crew",
+   "pos": [
+    -424.59,
+    -131.5,
+    1.86
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -424.585,
+    -131.5,
+    2.135,
+    0.5817
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Crew_SimScreens",
+   "zone": "crew",
+   "pos": [
+    -425.5,
+    -134.53,
+    1.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -425.5,
+    -134.525,
+    1.275,
+    0.7422
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Crew_Gimbal",
+   "zone": "crew",
+   "pos": [
+    -424.0,
+    -114.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -424.0,
+    -114.0,
+    2.1405,
+    2.9762
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewMachines",
+   "triangles": 740
+  },
+  {
+   "object": "PreGameComplex_Crew_ClimbingTower",
+   "zone": "crew",
+   "pos": [
+    -428.17,
+    -109.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -428.175,
+    -109.0,
+    4.0,
+    4.1874
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 686
+  },
+  {
+   "object": "PreGameComplex_Crew_BayWalls",
+   "zone": "crew",
+   "pos": [
+    -442.25,
+    -138.8,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -442.25,
+    -138.8,
+    2.0,
+    4.7936
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "PaintedWall",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_BayWalls_2",
+   "zone": "crew",
+   "pos": [
+    -441.06,
+    -124.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.06,
+    -124.0,
+    2.0,
+    9.7117
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "PaintedWall",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_BayWalls_3",
+   "zone": "crew",
+   "pos": [
+    -442.25,
+    -104.65,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -442.25,
+    -104.65,
+    2.0,
+    9.1547
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "PaintedWall",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Crew_BayDoors",
+   "zone": "crew",
+   "pos": [
+    -440.97,
+    -140.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.97,
+    -140.0,
+    1.41,
+    1.0067
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Crew_BayDoors_2",
+   "zone": "crew",
+   "pos": [
+    -440.97,
+    -119.95,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.97,
+    -119.95,
+    1.41,
+    9.6741
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Crew_BayDoors_3",
+   "zone": "crew",
+   "pos": [
+    -440.97,
+    -105.5,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.97,
+    -105.5,
+    1.41,
+    5.1543
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Crew_BayCaps",
+   "zone": "crew",
+   "pos": [
+    -441.06,
+    -138.7,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.06,
+    -138.7,
+    2.03,
+    4.5424
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_BayCaps_2",
+   "zone": "crew",
+   "pos": [
+    -441.06,
+    -124.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.06,
+    -124.0,
+    2.03,
+    9.7163
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Crew_BayCaps_3",
+   "zone": "crew",
+   "pos": [
+    -441.06,
+    -104.8,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.06,
+    -104.8,
+    2.03,
+    8.9259
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Crew_Medical",
+   "zone": "crew",
+   "pos": [
+    -438.29,
+    -98.08,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -438.29,
+    -98.085,
+    2.575,
+    5.4164
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 748
+  },
+  {
+   "object": "PreGameComplex_Crew_MedicalScreens",
+   "zone": "crew",
+   "pos": [
+    -439.2,
+    -99.59,
+    1.62
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -439.2,
+    -99.59,
+    1.75,
+    0.2323
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Crew_MedicalSigns",
+   "zone": "crew",
+   "pos": [
+    -440.74,
+    -100.7,
+    2.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.74,
+    -100.7,
+    2.35,
+    0.293
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Crew_GymFloor",
+   "zone": "crew",
+   "pos": [
+    -436.1,
+    -113.9,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -436.1,
+    -113.9,
+    0.61,
+    10.6988
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_Weights",
+   "zone": "crew",
+   "pos": [
+    -436.93,
+    -118.6,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -436.93,
+    -118.6,
+    1.6,
+    5.8482
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 844
+  },
+  {
+   "object": "PreGameComplex_Crew_GymSigns",
+   "zone": "crew",
+   "pos": [
+    -440.98,
+    -109.2,
+    2.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.98,
+    -109.2,
+    2.9,
+    1.247
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Crew_GymScreens",
+   "zone": "crew",
+   "pos": [
+    -440.98,
+    -106.1,
+    2.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.98,
+    -106.1,
+    2.85,
+    1.0648
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Crew_SuitPanels",
+   "zone": "crew",
+   "pos": [
+    -436.98,
+    -129.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -436.975,
+    -129.0,
+    1.7,
+    6.2205
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 540
+  },
+  {
+   "object": "PreGameComplex_Crew_SuitSigns",
+   "zone": "crew",
+   "pos": [
+    -440.98,
+    -128.5,
+    2.75
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.98,
+    -128.5,
+    3.05,
+    1.247
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Crew_LockerBenches",
+   "zone": "crew",
+   "pos": [
+    -436.35,
+    -137.6,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -436.35,
+    -137.6,
+    0.755,
+    2.7465
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "OakSlats",
+   "triangles": 96
+  },
+  {
+   "object": "PreGameComplex_Crew_LockerThings",
+   "zone": "crew",
+   "pos": [
+    -436.32,
+    -137.68,
+    0.91
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -436.325,
+    -137.675,
+    1.005,
+    2.3111
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Crew_LockerSigns",
+   "zone": "crew",
+   "pos": [
+    -440.98,
+    -137.2,
+    2.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.98,
+    -137.2,
+    2.9,
+    1.247
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Crew_Walkway",
+   "zone": "crew",
+   "pos": [
+    -420.56,
+    -143.97,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -420.56,
+    -143.9727,
+    0.602,
+    4.1212
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 132
+  },
+  {
+   "object": "PreGameComplex_Crew_Walkway_2",
+   "zone": "crew",
+   "pos": [
+    -414.39,
+    -137.99,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -414.3904,
+    -137.9865,
+    0.602,
+    7.2651
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 288
+  },
+  {
+   "object": "PreGameComplex_Crew_Walkway_3",
+   "zone": "crew",
+   "pos": [
+    -407.29,
+    -121.2,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -407.2921,
+    -121.1978,
+    0.602,
+    11.8002
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 516
+  },
+  {
+   "object": "PreGameComplex_Crew_HallSignPosts",
+   "zone": "crew",
+   "pos": [
+    -411.6,
+    -127.95,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -411.6,
+    -127.95,
+    1.7,
+    16.4934
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Crew_HallSigns",
+   "zone": "crew",
+   "pos": [
+    -411.6,
+    -127.95,
+    1.91
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -411.6,
+    -127.95,
+    2.355,
+    16.5429
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 96
+  },
+  {
+   "object": "PreGameComplex_Crew_NoticeBoard",
+   "zone": "crew",
+   "pos": [
+    -429.5,
+    -144.52,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -429.5,
+    -144.5225,
+    1.425,
+    1.1456
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 96
+  },
+  {
+   "object": "PreGameComplex_Crew_RoomWalls",
+   "zone": "crew",
+   "pos": [
+    -443.51,
+    -103.01,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -443.5104,
+    -103.0131,
+    6.3,
+    13.7174
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "PaintedWall",
+   "triangles": 156
+  },
+  {
+   "object": "PreGameComplex_Crew_RoomTrim",
+   "zone": "crew",
+   "pos": [
+    -443.5,
+    -103.03,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -443.5004,
+    -103.0256,
+    6.33,
+    13.7362
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 108
+  },
+  {
+   "object": "PreGameComplex_Crew_RoomRails",
+   "zone": "crew",
+   "pos": [
+    -443.5,
+    -103.63,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -443.4954,
+    -103.635,
+    5.895,
+    13.2204
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 192
+  },
+  {
+   "object": "PreGameComplex_Crew_RoomPlates",
+   "zone": "crew",
+   "pos": [
+    -435.49,
+    -102.4,
+    6.9
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -435.4875,
+    -102.4,
+    7.01,
+    9.0607
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Crew_RoomNumbers",
+   "zone": "crew",
+   "pos": [
+    -103.17,
+    6.53,
+    -435.49
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -103.1716,
+    6.5279,
+    -435.484,
+    8.6434
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 324
+  },
+  {
+   "object": "PreGameComplex_Crew_Sconces",
+   "zone": "crew",
+   "pos": [
+    -435.43,
+    -103.0,
+    7.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -435.43,
+    -103.0,
+    7.25,
+    5.6313
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Crew_CorridorPhotos",
+   "zone": "crew",
+   "pos": [
+    -435.49,
+    -104.15,
+    6.62
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -435.4875,
+    -104.15,
+    6.8,
+    9.3492
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 192
+  },
+  {
+   "object": "PreGameComplex_Crew_CorridorPortraits",
+   "zone": "crew",
+   "pos": [
+    -435.47,
+    -104.15,
+    6.65
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -435.4725,
+    -104.15,
+    6.8,
+    9.3187
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewArt",
+   "triangles": 192
+  },
+  {
+   "object": "PreGameComplex_Crew_CorridorBench",
+   "zone": "crew",
+   "pos": [
+    -432.02,
+    -101.65,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -432.025,
+    -101.65,
+    5.155,
+    6.6641
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "OakSlats",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Crew_BunkLinen",
+   "zone": "crew",
+   "pos": [
+    -438.15,
+    -104.47,
+    5.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -438.15,
+    -104.465,
+    5.7427,
+    9.5981
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 1308
+  },
+  {
+   "object": "PreGameComplex_Crew_RoomRugs",
+   "zone": "crew",
+   "pos": [
+    -439.46,
+    -102.4,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -439.4566,
+    -102.4,
+    5.006,
+    10.5839
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Crew_RoomDesks",
+   "zone": "crew",
+   "pos": [
+    -443.65,
+    -107.5,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -443.6548,
+    -107.5,
+    5.75,
+    6.4598
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 252
+  },
+  {
+   "object": "PreGameComplex_Crew_RoomThings",
+   "zone": "crew",
+   "pos": [
+    -439.23,
+    -102.85,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -439.23,
+    -102.845,
+    5.205,
+    7.1619
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 192
+  },
+  {
+   "object": "PreGameComplex_Crew_RoomArt",
+   "zone": "crew",
+   "pos": [
+    -440.59,
+    -105.0,
+    6.05
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.5946,
+    -105.0,
+    6.65,
+    9.4895
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewArt",
+   "triangles": 144
+  },
+  {
+   "object": "PreGameComplex_Crew_CorpsWall",
+   "zone": "crew",
+   "pos": [
+    -442.0,
+    -114.19,
+    5.5
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -442.0,
+    -114.19,
+    6.5,
+    5.7001
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 144
+  },
+  {
+   "object": "PreGameComplex_Crew_CorpsPortraits",
+   "zone": "crew",
+   "pos": [
+    -442.0,
+    -114.11,
+    5.64
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -442.0,
+    -114.1125,
+    5.78,
+    4.7621
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewArt",
+   "triangles": 108
+  },
+  {
+   "object": "PreGameComplex_Crew_CorpsWall2",
+   "zone": "crew",
+   "pos": [
+    -441.95,
+    -114.19,
+    6.06
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.95,
+    -114.19,
+    6.28,
+    4.5154
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 786
+  },
+  {
+   "object": "PreGameComplex_Crew_CorpsPatches",
+   "zone": "crew",
+   "pos": [
+    -441.87,
+    -114.1,
+    6.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.87,
+    -114.0975,
+    6.875,
+    5.2119
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "AdminArt",
+   "triangles": 1024
+  },
+  {
+   "object": "PreGameComplex_Crew_CorpsTitle",
+   "zone": "crew",
+   "pos": [
+    -114.09,
+    7.34,
+    -443.28
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -114.095,
+    7.3438,
+    -441.9974,
+    1.2958
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 2152
+  },
+  {
+   "object": "PreGameComplex_Crew_KitchenUnits",
+   "zone": "crew",
+   "pos": [
+    -447.13,
+    -120.34,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -447.135,
+    -120.34,
+    6.05,
+    6.5088
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 852
+  },
+  {
+   "object": "PreGameComplex_Crew_KitchenSigns",
+   "zone": "crew",
+   "pos": [
+    -448.8,
+    -118.5,
+    6.75
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -448.805,
+    -118.5,
+    6.9,
+    1.1202
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Signs",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Crew_LongTable",
+   "zone": "crew",
+   "pos": [
+    -441.0,
+    -120.2,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.0,
+    -120.2,
+    5.33,
+    3.4658
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 244
+  },
+  {
+   "object": "PreGameComplex_Crew_TableGantry",
+   "zone": "crew",
+   "pos": [
+    -441.0,
+    -120.2,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.0,
+    -120.2,
+    6.125,
+    4.317
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Crew_TablePendants",
+   "zone": "crew",
+   "pos": [
+    -441.0,
+    -120.2,
+    6.42
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.0,
+    -120.2,
+    6.785,
+    2.4477
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 252
+  },
+  {
+   "object": "PreGameComplex_Crew_CommonRug",
+   "zone": "crew",
+   "pos": [
+    -438.3,
+    -132.0,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -438.3,
+    -132.0,
+    5.0075,
+    3.4928
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Crew_CommonFurniture",
+   "zone": "crew",
+   "pos": [
+    -440.0,
+    -132.0,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.0,
+    -132.0,
+    5.625,
+    2.8807
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 152
+  },
+  {
+   "object": "PreGameComplex_Crew_CommonScreen",
+   "zone": "crew",
+   "pos": [
+    -442.11,
+    -132.0,
+    5.4
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -442.115,
+    -132.0,
+    5.8,
+    1.2749
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Crew_Bookshelves",
+   "zone": "crew",
+   "pos": [
+    -443.5,
+    -127.46,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -443.5,
+    -127.46,
+    5.85,
+    2.5799
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 304
+  },
+  {
+   "object": "PreGameComplex_Crew_FishTankStand",
+   "zone": "crew",
+   "pos": [
+    -434.6,
+    -142.2,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -434.6,
+    -142.2,
+    5.58,
+    1.015
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 104
+  },
+  {
+   "object": "PreGameComplex_Crew_FishTankGlass",
+   "zone": "crew",
+   "pos": [
+    -434.6,
+    -142.2,
+    5.58
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -434.6,
+    -142.2,
+    5.85,
+    0.8372
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "Glass",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Crew_GamesTable",
+   "zone": "crew",
+   "pos": [
+    -439.4,
+    -138.2,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -439.4,
+    -138.2,
+    5.265,
+    0.6005
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 320
+  },
+  {
+   "object": "PreGameComplex_Crew_PingPong",
+   "zone": "crew",
+   "pos": [
+    -433.4,
+    -131.2,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -433.4,
+    -131.2,
+    5.29,
+    1.0589
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 204
+  },
+  {
+   "object": "PreGameComplex_Crew_ReadingCorner",
+   "zone": "crew",
+   "pos": [
+    -435.7,
+    -140.45,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -435.7,
+    -140.45,
+    5.235,
+    0.2776
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Crew_Telescope",
+   "zone": "crew",
+   "pos": [
+    -445.38,
+    -135.21,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -445.3795,
+    -135.2125,
+    5.6827,
+    0.8174
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 172
+  },
+  {
+   "object": "PreGameComplex_Crew_SunCushion",
+   "zone": "crew",
+   "pos": [
+    -440.6,
+    -140.0,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.6,
+    -140.0,
+    5.08,
+    0.5164
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 156
+  },
+  {
+   "object": "PreGameComplex_Crew_FloorLamps",
+   "zone": "crew",
+   "pos": [
+    -438.4,
+    -132.3,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -438.4,
+    -132.3,
+    5.9073,
+    4.8427
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 260
+  },
+  {
+   "object": "PreGameComplex_Crew_RoomLamps",
+   "zone": "crew",
+   "pos": [
+    -441.5,
+    -102.0,
+    5.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -441.5,
+    -102.0,
+    5.99,
+    9.5715
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 464
+  },
+  {
+   "object": "PreGameComplex_Crew_StationNumbers",
+   "zone": "crew",
+   "pos": [
+    -421.4,
+    -119.0,
+    0.62
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -421.4,
+    -119.0,
+    0.62,
+    15.1832
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewArt",
+   "triangles": 72
+  },
+  {
+   "object": "PreGameComplex_Crew_HallBand",
+   "zone": "crew",
+   "pos": [
+    -440.99,
+    -138.7,
+    3.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.994,
+    -138.7,
+    3.24,
+    4.3123
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewArt",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Crew_HallBand_2",
+   "zone": "crew",
+   "pos": [
+    -440.99,
+    -124.0,
+    3.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.994,
+    -124.0,
+    3.24,
+    9.611
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewArt",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_HallBand_3",
+   "zone": "crew",
+   "pos": [
+    -440.99,
+    -104.8,
+    3.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.994,
+    -104.8,
+    3.24,
+    8.8111
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewArt",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_HallPictures",
+   "zone": "crew",
+   "pos": [
+    -440.96,
+    -116.4,
+    1.55
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.96,
+    -116.4,
+    2.35,
+    5.469
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewArt",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Crew_ClockCase",
+   "zone": "crew",
+   "pos": [
+    -440.98,
+    -119.0,
+    2.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -440.98,
+    -119.0,
+    2.75,
+    0.972
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Crew_Murals",
+   "zone": "crew",
+   "pos": [
+    -430.92,
+    -118.4,
+    2.95
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -430.92,
+    -118.4,
+    3.7,
+    13.0316
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewArt",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Crew_MuralRods",
+   "zone": "crew",
+   "pos": [
+    -430.92,
+    -118.4,
+    2.91
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -430.92,
+    -118.4,
+    3.73,
+    13.0858
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 96
+  },
+  {
+   "object": "PreGameComplex_Crew_DiveStand",
+   "zone": "crew",
+   "pos": [
+    -419.4,
+    -129.0,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -419.4,
+    -129.0,
+    1.55,
+    1.5073
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Crew_DiveBoards",
+   "zone": "crew",
+   "pos": [
+    -419.4,
+    -129.0,
+    1.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -419.4,
+    -129.0,
+    1.7,
+    1.1535
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "CrewArt",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Crew_DiveRack",
+   "zone": "crew",
+   "pos": [
+    -413.1,
+    -127.6,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -413.1,
+    -127.6,
+    1.23,
+    1.0939
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 356
+  },
+  {
+   "object": "PreGameComplex_Crew_Umbilicals",
+   "zone": "crew",
+   "pos": [
+    -419.69,
+    -118.35,
+    0.63
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -419.6914,
+    -118.3542,
+    1.5211,
+    1.2366
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 204
+  },
+  {
+   "object": "PreGameComplex_Crew_CableTrays",
+   "zone": "crew",
+   "pos": [
+    -437.4,
+    -138.2,
+    4.13
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -437.4,
+    -138.2,
+    4.34,
+    3.945
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 240
+  },
+  {
+   "object": "PreGameComplex_Crew_CableTrays_2",
+   "zone": "crew",
+   "pos": [
+    -437.4,
+    -122.8,
+    4.13
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -437.4,
+    -122.795,
+    4.34,
+    10.8641
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 528
+  },
+  {
+   "object": "PreGameComplex_Crew_CableTrays_3",
+   "zone": "crew",
+   "pos": [
+    -437.4,
+    -104.0,
+    4.13
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -437.4,
+    -104.0,
+    4.34,
+    9.6642
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 432
+  },
+  {
+   "object": "PreGameComplex_Crew_Ducts",
+   "zone": "crew",
+   "pos": [
+    -439.8,
+    -138.2,
+    4.01
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -439.8,
+    -138.2,
+    4.28,
+    3.8196
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 80
+  },
+  {
+   "object": "PreGameComplex_Crew_Ducts_2",
+   "zone": "crew",
+   "pos": [
+    -439.8,
+    -122.8,
+    3.89
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -439.8,
+    -122.795,
+    4.22,
+    10.82
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 268
+  },
+  {
+   "object": "PreGameComplex_Crew_Ducts_3",
+   "zone": "crew",
+   "pos": [
+    -439.8,
+    -104.0,
+    3.89
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -439.8,
+    -104.0,
+    4.22,
+    9.6128
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 196
+  },
+  {
+   "object": "PreGameComplex_Crew_CableCovers",
+   "zone": "crew",
+   "pos": [
+    -431.23,
+    -118.5,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -431.2282,
+    -118.5027,
+    0.615,
+    17.2549
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Crew_MonitorStands",
+   "zone": "crew",
+   "pos": [
+    -419.43,
+    -120.67,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -419.4274,
+    -120.6656,
+    1.29,
+    16.7894
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 192
+  },
+  {
+   "object": "PreGameComplex_Crew_MonitorPictures",
+   "zone": "crew",
+   "pos": [
+    -419.48,
+    -120.62,
+    1.65
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -419.4762,
+    -120.6247,
+    1.8,
+    16.7279
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Crew_RackFronts",
+   "zone": "crew",
+   "pos": [
+    -419.56,
+    -119.75,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -419.5622,
+    -119.7461,
+    1.175,
+    18.945
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 192
+  },
+  {
+   "object": "PreGameComplex_Crew_MatStack",
+   "zone": "crew",
+   "pos": [
+    -429.96,
+    -105.36,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -429.9609,
+    -105.3626,
+    0.8,
+    0.9459
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Crew_LightMasts",
+   "zone": "crew",
+   "pos": [
+    -417.3,
+    -118.35,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -417.3,
+    -118.35,
+    4.8,
+    15.3545
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 180
+  },
+  {
+   "object": "PreGameComplex_Crew_MastLamps",
+   "zone": "crew",
+   "pos": [
+    -417.23,
+    -118.25,
+    8.2
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -417.233,
+    -118.2479,
+    8.4723,
+    14.9658
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 336
+  },
+  {
+   "object": "PreGameComplex_Crew_EdgeLamps",
+   "zone": "crew",
+   "pos": [
+    -431.1,
+    -111.5,
+    4.42
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -431.1,
+    -111.5,
+    4.485,
+    10.962
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 72
+  }
+ ],
+ "props": [
+  {
+   "name": "Locker",
+   "object": "PreGameComplex_Prop_Locker",
+   "material": "Props",
+   "height": 1.2999999523162842,
+   "sphere": 1.3275540723537198,
+   "distance": 120,
+   "triangles": 72
+  },
+  {
+   "name": "Bunk",
+   "object": "PreGameComplex_Prop_Bunk",
+   "material": "Props",
+   "height": 1.25,
+   "sphere": 1.5116216495290355,
+   "distance": 120,
+   "triangles": 360
+  },
+  {
+   "name": "Suit",
+   "object": "PreGameComplex_Prop_Suit",
+   "material": "Props",
+   "height": 1.2599999904632568,
+   "sphere": 1.2639620221588466,
+   "distance": 120,
+   "triangles": 1382
+  },
+  {
+   "name": "Recliner",
+   "object": "PreGameComplex_Prop_Recliner",
+   "material": "Props",
+   "height": 0.6600000262260437,
+   "sphere": 0.8388682777300002,
+   "distance": 120,
+   "triangles": 84
+  },
+  {
+   "name": "Treadmill",
+   "object": "PreGameComplex_Prop_Treadmill",
+   "material": "Props",
+   "height": 0.9200000166893005,
+   "sphere": 1.0585367391514535,
+   "distance": 120,
+   "triangles": 98
+  },
+  {
+   "name": "ExerciseBike",
+   "object": "PreGameComplex_Prop_ExerciseBike",
+   "material": "Props",
+   "height": 0.7599999904632568,
+   "sphere": 0.7889866904628828,
+   "distance": 120,
+   "triangles": 128
+  },
+  {
+   "name": "Helmet",
+   "object": "PreGameComplex_Prop_Helmet",
+   "material": "Props",
+   "height": 0.36000001430511475,
+   "sphere": 0.3736308392912811,
+   "distance": 45,
+   "triangles": 258
+  },
+  {
+   "name": "Boots",
+   "object": "PreGameComplex_Prop_Boots",
+   "material": "Props",
+   "height": 0.1599999964237213,
+   "sphere": 0.19551214623959445,
+   "distance": 45,
+   "triangles": 64
+  }
+ ],
+ "placements": [
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -410.1258098961088,
+    -106.02566196646731,
+    0.6
+   ],
+   "yaw": 507.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -410.97433803353266,
+    -106.87419010389117,
+    0.6
+   ],
+   "yaw": 487.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Headset",
+   "zone": "crew",
+   "pos": [
+    -411.36324676318526,
+    -106.06101730552665,
+    1.08
+   ],
+   "yaw": 525.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -411.8582215100159,
+    -106.69741340859454,
+    1.08
+   ],
+   "yaw": 495.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Binder",
+   "zone": "crew",
+   "pos": [
+    -410.26723125234616,
+    -105.17713382904346,
+    1.08
+   ],
+   "yaw": 503.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -420.8,
+    -130.6,
+    0.6
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -420.42,
+    -130.6,
+    0.6
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -420.04,
+    -130.6,
+    0.6
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -419.66,
+    -130.6,
+    0.6
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -419.28,
+    -130.6,
+    0.6
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -418.9,
+    -130.6,
+    0.6
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "crew",
+   "pos": [
+    -425.5,
+    -134.7,
+    0.6
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -425.7,
+    -135.6,
+    0.6
+   ],
+   "yaw": 456.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Monitor",
+   "zone": "crew",
+   "pos": [
+    -425.2,
+    -134.65,
+    1.08
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Headset",
+   "zone": "crew",
+   "pos": [
+    -425.9,
+    -134.9,
+    1.08
+   ],
+   "yaw": 490.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -424.95,
+    -134.95,
+    1.08
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Console",
+   "zone": "crew",
+   "pos": [
+    -421.0,
+    -112.6,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -420.05,
+    -112.6,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -438.6,
+    -100.2,
+    0.6
+   ],
+   "yaw": 430.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bin",
+   "zone": "crew",
+   "pos": [
+    -440.4,
+    -101.8,
+    0.6
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -440.5,
+    -102.6,
+    0.6
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Treadmill",
+   "zone": "crew",
+   "pos": [
+    -433.4,
+    -105.1,
+    0.6
+   ],
+   "yaw": 359.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Treadmill",
+   "zone": "crew",
+   "pos": [
+    -433.4,
+    -106.4,
+    0.6
+   ],
+   "yaw": 361.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Treadmill",
+   "zone": "crew",
+   "pos": [
+    -433.4,
+    -107.7,
+    0.6
+   ],
+   "yaw": 359.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Treadmill",
+   "zone": "crew",
+   "pos": [
+    -433.4,
+    -109.0,
+    0.6
+   ],
+   "yaw": 361.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ExerciseBike",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -105.4,
+    0.6
+   ],
+   "yaw": 358.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ExerciseBike",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -106.6,
+    0.6
+   ],
+   "yaw": 361.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ExerciseBike",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -107.8,
+    0.6
+   ],
+   "yaw": 359.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ExerciseBike",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -109.0,
+    0.6
+   ],
+   "yaw": 362.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ExerciseBike",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -110.2,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Recliner",
+   "zone": "crew",
+   "pos": [
+    -439.7,
+    -125.2,
+    0.6
+   ],
+   "yaw": 365.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Boots",
+   "zone": "crew",
+   "pos": [
+    -438.5,
+    -125.7,
+    0.6
+   ],
+   "yaw": 340.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Recliner",
+   "zone": "crew",
+   "pos": [
+    -439.7,
+    -127.4,
+    0.6
+   ],
+   "yaw": 352.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Boots",
+   "zone": "crew",
+   "pos": [
+    -438.5,
+    -127.9,
+    0.6
+   ],
+   "yaw": 370.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Recliner",
+   "zone": "crew",
+   "pos": [
+    -439.7,
+    -129.6,
+    0.6
+   ],
+   "yaw": 363.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Boots",
+   "zone": "crew",
+   "pos": [
+    -438.5,
+    -130.1,
+    0.6
+   ],
+   "yaw": 340.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Recliner",
+   "zone": "crew",
+   "pos": [
+    -439.7,
+    -131.8,
+    0.6
+   ],
+   "yaw": 356.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Boots",
+   "zone": "crew",
+   "pos": [
+    -438.5,
+    -132.3,
+    0.6
+   ],
+   "yaw": 370.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Suit",
+   "zone": "crew",
+   "pos": [
+    -434.0,
+    -125.0,
+    0.6
+   ],
+   "yaw": 356.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Suit",
+   "zone": "crew",
+   "pos": [
+    -434.0,
+    -126.35,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Suit",
+   "zone": "crew",
+   "pos": [
+    -434.0,
+    -127.7,
+    0.6
+   ],
+   "yaw": 364.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Suit",
+   "zone": "crew",
+   "pos": [
+    -434.0,
+    -129.05,
+    0.6
+   ],
+   "yaw": 356.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Suit",
+   "zone": "crew",
+   "pos": [
+    -434.0,
+    -130.4,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Suit",
+   "zone": "crew",
+   "pos": [
+    -434.0,
+    -131.75,
+    0.6
+   ],
+   "yaw": 364.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Helmet",
+   "zone": "crew",
+   "pos": [
+    -433.3,
+    -133.22,
+    1.63
+   ],
+   "yaw": 430.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Helmet",
+   "zone": "crew",
+   "pos": [
+    -433.82,
+    -133.22,
+    1.18
+   ],
+   "yaw": 453.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Helmet",
+   "zone": "crew",
+   "pos": [
+    -434.34,
+    -133.22,
+    1.63
+   ],
+   "yaw": 436.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Helmet",
+   "zone": "crew",
+   "pos": [
+    -434.86,
+    -133.22,
+    1.18
+   ],
+   "yaw": 459.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Helmet",
+   "zone": "crew",
+   "pos": [
+    -435.38,
+    -133.22,
+    1.63
+   ],
+   "yaw": 442.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Helmet",
+   "zone": "crew",
+   "pos": [
+    -435.9,
+    -133.22,
+    1.18
+   ],
+   "yaw": 465.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Helmet",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -133.22,
+    1.63
+   ],
+   "yaw": 448.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Helmet",
+   "zone": "crew",
+   "pos": [
+    -438.85,
+    -130.0,
+    1.22
+   ],
+   "yaw": 420.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Boots",
+   "zone": "crew",
+   "pos": [
+    -433.2,
+    -133.2,
+    0.6
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Boots",
+   "zone": "crew",
+   "pos": [
+    -434.1,
+    -133.2,
+    0.6
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Boots",
+   "zone": "crew",
+   "pos": [
+    -435.0,
+    -133.2,
+    0.6
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Boots",
+   "zone": "crew",
+   "pos": [
+    -435.9,
+    -133.2,
+    0.6
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -135.2,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -135.57999999999998,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -135.96,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -136.34,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -136.72,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -137.1,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -137.48,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -137.86,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -138.24,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -138.62,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -139.0,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -139.38,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -139.76,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -140.14,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -135.2,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -135.57999999999998,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -135.96,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -136.34,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -136.72,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -137.1,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -137.48,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -137.86,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -138.24,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -138.62,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -139.0,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -139.38,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -139.76,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -436.42,
+    -140.14,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -135.2,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -135.57999999999998,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -135.96,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -136.34,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -136.72,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -137.1,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -137.48,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -137.86,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -138.24,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -138.62,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -139.0,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -139.38,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -139.76,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -140.14,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Boots",
+   "zone": "crew",
+   "pos": [
+    -435.4,
+    -136.2,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Boots",
+   "zone": "crew",
+   "pos": [
+    -435.4,
+    -138.9,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -401.8,
+    -104.8,
+    0.6
+   ],
+   "yaw": 45.60000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -398.4,
+    -114.6,
+    0.6
+   ],
+   "yaw": 212.2,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -411.0,
+    -142.0,
+    0.6
+   ],
+   "yaw": 678.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -414.0,
+    -144.0,
+    0.6
+   ],
+   "yaw": 712.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Extinguisher",
+   "zone": "crew",
+   "pos": [
+    -406.0,
+    -108.0,
+    0.6
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bin",
+   "zone": "crew",
+   "pos": [
+    -406.0,
+    -108.6,
+    0.6
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Extinguisher",
+   "zone": "crew",
+   "pos": [
+    -416.5,
+    -134.0,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bin",
+   "zone": "crew",
+   "pos": [
+    -416.5,
+    -134.6,
+    0.6
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Extinguisher",
+   "zone": "crew",
+   "pos": [
+    -430.0,
+    -142.0,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bin",
+   "zone": "crew",
+   "pos": [
+    -430.0,
+    -142.6,
+    0.6
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -92.41806698581632,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -92.79806698581632,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -94.88,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -95.26,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -95.64,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -96.02000000000001,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -96.4,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -96.78,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -97.16,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -97.54,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -97.92,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -100.1,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -100.48,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -100.86,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -101.24000000000001,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -101.62,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -102.0,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -102.38,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -102.76,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -103.14,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -103.52,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -103.9,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -106.1,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -106.48,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -106.86,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -107.24,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -107.62,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -108.0,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -108.38,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -108.76,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -109.14,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -109.52,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -109.9,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -112.015,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -112.395,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -112.775,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -113.155,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -435.29,
+    -113.535,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -432.0,
+    -92.6,
+    5.0
+   ],
+   "yaw": -517.4,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -432.0,
+    -102.0,
+    5.0
+   ],
+   "yaw": -226.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -432.0,
+    -113.2,
+    5.0
+   ],
+   "yaw": 121.20000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bunk",
+   "zone": "crew",
+   "pos": [
+    -437.2,
+    -95.5,
+    5.0
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -436.34,
+    -95.8,
+    5.73
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bunk",
+   "zone": "crew",
+   "pos": [
+    -437.2,
+    -96.5,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CatToy",
+   "zone": "crew",
+   "pos": [
+    -436.9,
+    -96.6,
+    6.1
+   ],
+   "yaw": 477.7570615022995,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bunk",
+   "zone": "crew",
+   "pos": [
+    -439.1,
+    -96.5,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Boots",
+   "zone": "crew",
+   "pos": [
+    -439.5,
+    -97.15,
+    5.0
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bunk",
+   "zone": "crew",
+   "pos": [
+    -438.0,
+    -101.5,
+    5.0
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bunk",
+   "zone": "crew",
+   "pos": [
+    -437.2,
+    -102.5,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CatToy",
+   "zone": "crew",
+   "pos": [
+    -436.9,
+    -102.6,
+    6.1
+   ],
+   "yaw": 459.0707413721225,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -438.06,
+    -102.2,
+    5.73
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bunk",
+   "zone": "crew",
+   "pos": [
+    -439.1,
+    -102.5,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bunk",
+   "zone": "crew",
+   "pos": [
+    -437.2,
+    -107.5,
+    5.0
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Boots",
+   "zone": "crew",
+   "pos": [
+    -436.8,
+    -106.85,
+    5.0
+   ],
+   "yaw": 540.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bunk",
+   "zone": "crew",
+   "pos": [
+    -437.2,
+    -108.5,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CatToy",
+   "zone": "crew",
+   "pos": [
+    -436.9,
+    -108.6,
+    6.1
+   ],
+   "yaw": 372.45439155389374,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bunk",
+   "zone": "crew",
+   "pos": [
+    -439.1,
+    -108.5,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -439.96,
+    -108.2,
+    5.73
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bunk",
+   "zone": "crew",
+   "pos": [
+    -437.2,
+    -113.5,
+    5.0
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -443.4096808985963,
+    -102.15,
+    5.0
+   ],
+   "yaw": 435.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "zone": "crew",
+   "pos": [
+    -442.9596808985963,
+    -101.4,
+    5.48
+   ],
+   "yaw": 610.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Binder",
+   "zone": "crew",
+   "pos": [
+    -443.5096808985963,
+    -101.6,
+    5.48
+   ],
+   "yaw": 460.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -443.7096808985963,
+    -96.6,
+    5.0
+   ],
+   "yaw": 310.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Recliner",
+   "zone": "crew",
+   "pos": [
+    -442.9096808985963,
+    -98.6,
+    5.0
+   ],
+   "yaw": 155.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -442.0,
+    -96.27,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -442.38,
+    -96.27,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -444.1,
+    -108.15,
+    5.0
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "zone": "crew",
+   "pos": [
+    -443.65,
+    -107.4,
+    5.48
+   ],
+   "yaw": 610.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Binder",
+   "zone": "crew",
+   "pos": [
+    -444.2,
+    -107.6,
+    5.48
+   ],
+   "yaw": 470.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -447.8185463785795,
+    -102.6,
+    5.0
+   ],
+   "yaw": 350.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Recliner",
+   "zone": "crew",
+   "pos": [
+    -447.0185463785796,
+    -104.6,
+    5.0
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -442.4,
+    -102.27,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -442.78,
+    -102.27,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -444.1,
+    -114.15,
+    5.0
+   ],
+   "yaw": 465.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "zone": "crew",
+   "pos": [
+    -443.65,
+    -113.4,
+    5.48
+   ],
+   "yaw": 610.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Binder",
+   "zone": "crew",
+   "pos": [
+    -444.2,
+    -113.6,
+    5.48
+   ],
+   "yaw": 480.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -450.0785566820237,
+    -108.6,
+    5.0
+   ],
+   "yaw": 390.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Recliner",
+   "zone": "crew",
+   "pos": [
+    -449.2785566820237,
+    -110.6,
+    5.0
+   ],
+   "yaw": 205.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -442.8,
+    -108.27,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Locker",
+   "zone": "crew",
+   "pos": [
+    -443.18,
+    -108.27,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -445.0,
+    -114.56,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -440.0,
+    -114.56,
+    5.0
+   ],
+   "yaw": 340.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -437.0,
+    -114.56,
+    5.0
+   ],
+   "yaw": 410.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -114.55,
+    6.15
+   ],
+   "yaw": 330.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -114.81,
+    6.15
+   ],
+   "yaw": 377.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -115.07,
+    6.15
+   ],
+   "yaw": 364.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -115.33,
+    6.15
+   ],
+   "yaw": 351.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -115.59,
+    6.15
+   ],
+   "yaw": 338.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -115.85,
+    6.15
+   ],
+   "yaw": 385.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -116.11,
+    6.15
+   ],
+   "yaw": 372.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -116.37,
+    6.15
+   ],
+   "yaw": 359.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -116.63,
+    6.15
+   ],
+   "yaw": 346.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -114.65,
+    6.45
+   ],
+   "yaw": 333.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -114.91,
+    6.45
+   ],
+   "yaw": 380.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -115.17,
+    6.45
+   ],
+   "yaw": 367.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -115.43,
+    6.45
+   ],
+   "yaw": 354.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -115.69,
+    6.45
+   ],
+   "yaw": 341.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -115.95,
+    6.45
+   ],
+   "yaw": 388.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.72,
+    -116.21,
+    6.45
+   ],
+   "yaw": 375.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.68,
+    -119.6,
+    5.59
+   ],
+   "yaw": 350.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.6,
+    -120.2,
+    5.59
+   ],
+   "yaw": 380.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -448.65,
+    -122.4,
+    5.59
+   ],
+   "yaw": 490.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stool",
+   "zone": "crew",
+   "pos": [
+    -444.95,
+    -118.5,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stool",
+   "zone": "crew",
+   "pos": [
+    -444.95,
+    -119.5,
+    5.0
+   ],
+   "yaw": 295.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stool",
+   "zone": "crew",
+   "pos": [
+    -444.95,
+    -120.5,
+    5.0
+   ],
+   "yaw": 320.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stool",
+   "zone": "crew",
+   "pos": [
+    -444.95,
+    -121.5,
+    5.0
+   ],
+   "yaw": 345.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Stool",
+   "zone": "crew",
+   "pos": [
+    -444.95,
+    -122.5,
+    5.0
+   ],
+   "yaw": 370.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Mug",
+   "zone": "crew",
+   "pos": [
+    -445.8,
+    -119.0,
+    5.59
+   ],
+   "yaw": 290.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PaperPad",
+   "zone": "crew",
+   "pos": [
+    -445.7,
+    -121.3,
+    5.59
+   ],
+   "yaw": 350.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Bin",
+   "zone": "crew",
+   "pos": [
+    -447.4,
+    -126.9,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -443.75,
+    -121.15,
+    5.0
+   ],
+   "yaw": 454.1,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -443.62,
+    -119.25,
+    5.0
+   ],
+   "yaw": 274.1,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -442.65,
+    -121.15,
+    5.0
+   ],
+   "yaw": 446.8,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -442.52,
+    -119.25,
+    5.0
+   ],
+   "yaw": 266.8,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -441.55,
+    -121.15,
+    5.0
+   ],
+   "yaw": 455.5,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -441.42,
+    -119.25,
+    5.0
+   ],
+   "yaw": 275.5,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -440.45,
+    -121.15,
+    5.0
+   ],
+   "yaw": 448.2,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -440.32,
+    -119.25,
+    5.0
+   ],
+   "yaw": 268.2,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -439.35,
+    -121.15,
+    5.0
+   ],
+   "yaw": 456.9,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -439.22,
+    -119.25,
+    5.0
+   ],
+   "yaw": 276.9,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -438.25,
+    -121.15,
+    5.0
+   ],
+   "yaw": 449.6,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -438.12,
+    -119.25,
+    5.0
+   ],
+   "yaw": 269.6,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -440.6,
+    -120.2,
+    5.66
+   ],
+   "yaw": 360.0,
+   "scale": 0.35
+  },
+  {
+   "prop": "Sofa",
+   "zone": "crew",
+   "pos": [
+    -436.0,
+    -132.0,
+    5.0
+   ],
+   "yaw": 180.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sofa",
+   "zone": "crew",
+   "pos": [
+    -438.4,
+    -129.6,
+    5.0
+   ],
+   "yaw": 270.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Sofa",
+   "zone": "crew",
+   "pos": [
+    -438.4,
+    -134.4,
+    5.0
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -438.99899624001176,
+    -139.00572699127886,
+    5.0
+   ],
+   "yaw": 465.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -438.59427300872113,
+    -137.79899624001175,
+    5.0
+   ],
+   "yaw": 567.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -439.80100375998825,
+    -137.39427300872114,
+    5.0
+   ],
+   "yaw": 645.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Chair",
+   "zone": "crew",
+   "pos": [
+    -440.2057269912789,
+    -138.60100375998826,
+    5.0
+   ],
+   "yaw": 747.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Recliner",
+   "zone": "crew",
+   "pos": [
+    -435.9,
+    -139.6,
+    5.0
+   ],
+   "yaw": 170.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Recliner",
+   "zone": "crew",
+   "pos": [
+    -436.6,
+    -141.3,
+    5.0
+   ],
+   "yaw": 190.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Lamp",
+   "zone": "crew",
+   "pos": [
+    -435.65,
+    -140.32999999999998,
+    5.39
+   ],
+   "yaw": 470.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "CatToy",
+   "zone": "crew",
+   "pos": [
+    -440.05,
+    -140.45,
+    5.0
+   ],
+   "yaw": 340.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -434.0,
+    -128.2,
+    5.0
+   ],
+   "yaw": 402.6,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -433.0,
+    -144.2,
+    5.0
+   ],
+   "yaw": 610.5999999999999,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -445.4,
+    -130.0,
+    5.0
+   ],
+   "yaw": 426.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Plant",
+   "zone": "crew",
+   "pos": [
+    -444.4,
+    -137.4,
+    5.0
+   ],
+   "yaw": 522.2,
+   "scale": 1.0
+  },
+  {
+   "prop": "CableReel",
+   "zone": "crew",
+   "pos": [
+    -420.052120859954,
+    -117.36184427528455,
+    0.6
+   ],
+   "yaw": 560.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "crew",
+   "pos": [
+    -430.2,
+    -134.4,
+    0.6
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "crew",
+   "pos": [
+    -430.2,
+    -135.0,
+    0.6
+   ],
+   "yaw": 450.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "crew",
+   "pos": [
+    -409.0,
+    -105.1,
+    0.6
+   ],
+   "yaw": 500.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Rack",
+   "zone": "crew",
+   "pos": [
+    -409.5,
+    -104.6,
+    0.6
+   ],
+   "yaw": 500.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolTrolley",
+   "zone": "crew",
+   "pos": [
+    -421.8,
+    -135.6,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolTrolley",
+   "zone": "crew",
+   "pos": [
+    -426.4,
+    -111.0,
+    0.6
+   ],
+   "yaw": 290.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolTrolley",
+   "zone": "crew",
+   "pos": [
+    -422.2,
+    -126.6,
+    0.6
+   ],
+   "yaw": 570.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolTrolley",
+   "zone": "crew",
+   "pos": [
+    -411.0,
+    -103.4,
+    0.6
+   ],
+   "yaw": 410.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "ToolChest",
+   "zone": "crew",
+   "pos": [
+    -432.2,
+    -97.0,
+    0.6
+   ],
+   "yaw": 360.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Crate",
+   "zone": "crew",
+   "pos": [
+    -431.6,
+    -94.8,
+    0.6
+   ],
+   "yaw": 275.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Crate",
+   "zone": "crew",
+   "pos": [
+    -432.3,
+    -94.8,
+    0.6
+   ],
+   "yaw": 266.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Crate",
+   "zone": "crew",
+   "pos": [
+    -431.95,
+    -94.8,
+    1.0
+   ],
+   "yaw": 282.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Crate",
+   "zone": "crew",
+   "pos": [
+    -432.0,
+    -142.0,
+    0.6
+   ],
+   "yaw": 273.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Crate",
+   "zone": "crew",
+   "pos": [
+    -432.7,
+    -142.0,
+    0.6
+   ],
+   "yaw": 264.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "Whiteboard",
+   "zone": "crew",
+   "pos": [
+    -425.2,
+    -111.4,
+    0.6
+   ],
+   "yaw": 330.0,
+   "scale": 1.0
+  }
+ ],
+ "colliders": [
+  {
+   "object": "PreGameComplex_Crew_Crew_Colliders",
+   "zone": "crew",
+   "pos": [
+    -423.53,
+    -118.0,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -423.5337,
+    -118.0,
+    3.6,
+    32.3008
+   ],
+   "count": 449
+  },
+  {
+   "object": "PreGameComplex_Crew_Centrifuge_Colliders",
+   "zone": "crew",
+   "pos": [
+    -419.0,
+    -98.0,
+    1.4
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -412.0,
+    -98.0,
+    1.15,
+    2.1319
+   ],
+   "count": 1,
+   "moves": "centrifuge",
+   "pivot": [
+    -419.0,
+    -98.0,
+    1.4
+   ]
+  }
+ ],
+ "lights": [
+  {
+   "kind": "point",
+   "pos": [
+    -438.0,
+    -132.0,
+    6.8
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 15,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1.0,
+    0.82,
+    0.62
+   ],
+   "intensity": 1000,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -441.0,
+    -120.2,
+    6.35
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1.0,
+    0.82,
+    0.62
+   ],
+   "intensity": 650,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -447.5,
+    -120.2,
+    6.9
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 7,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1.0,
+    0.82,
+    0.62
+   ],
+   "intensity": 160,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -435.2,
+    -103.0,
+    7.25
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 12,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1.0,
+    0.82,
+    0.62
+   ],
+   "intensity": 380,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -441.0,
+    -99.0,
+    6.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 9,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1.0,
+    0.82,
+    0.62
+   ],
+   "intensity": 280,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -443.0,
+    -105.0,
+    6.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 9,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1.0,
+    0.82,
+    0.62
+   ],
+   "intensity": 280,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -444.0,
+    -111.0,
+    6.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 9,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1.0,
+    0.82,
+    0.62
+   ],
+   "intensity": 280,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -435.7,
+    -140.45,
+    5.75
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 5,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1.0,
+    0.82,
+    0.62
+   ],
+   "intensity": 120,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -439.0,
+    -93.0,
+    6.6
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 9,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1.0,
+    0.82,
+    0.62
+   ],
+   "intensity": 280,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -436.26,
+    -130.06,
+    6.3
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 9,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1.0,
+    0.82,
+    0.62
+   ],
+   "intensity": 300,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -440.54,
+    -134.54,
+    6.3
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 9,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1.0,
+    0.82,
+    0.62
+   ],
+   "intensity": 300,
+   "when": "indoor"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -426.2,
+    -107.2,
+    8.3
+   ],
+   "dir": [
+    0.5145877293869656,
+    0.6575287653277906,
+    -0.5503229883721725
+   ],
+   "range": 20,
+   "outer": 60,
+   "inner": 40,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 2200,
+   "when": "indoor"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -413.4,
+    -129.5,
+    8.3
+   ],
+   "dir": [
+    -0.41527477377552413,
+    0.5868013107697595,
+    -0.6951338604503305
+   ],
+   "range": 20,
+   "outer": 60,
+   "inner": 40,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 2200,
+   "when": "indoor"
+  },
+  {
+   "kind": "spot",
+   "pos": [
+    -408.4,
+    -116.0,
+    8.3
+   ],
+   "dir": [
+    0.4522643622423307,
+    -0.41114942022030276,
+    -0.7914626339240829
+   ],
+   "range": 20,
+   "outer": 60,
+   "inner": 40,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 2200,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -413.4,
+    -129.5,
+    7.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 20,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 1300,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -426.2,
+    -107.2,
+    7.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 20,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 1300,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -408.4,
+    -116.0,
+    7.2
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 20,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 1300,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -430.6,
+    -101.0,
+    4.25
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 15,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 1100,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -430.6,
+    -115.5,
+    4.25
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 15,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 1100,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -430.6,
+    -122.0,
+    4.25
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 15,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 1100,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -435.5,
+    -99.0,
+    2.9499999999999997
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 10,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 320,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -435.5,
+    -109.0,
+    2.9499999999999997
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 10,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 320,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -435.5,
+    -119.0,
+    2.9499999999999997
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 10,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 320,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -435.5,
+    -129.0,
+    2.9499999999999997
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 10,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 320,
+   "when": "indoor"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -435.5,
+    -140.0,
+    2.9499999999999997
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 10,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    0.86,
+    0.93,
+    1.0
+   ],
+   "intensity": 320,
+   "when": "indoor"
+  }
+ ],
+ "interactables": [],
+ "places": [
+  {
+   "id": "astronaut-hall",
+   "title": "Astronaut Hall",
+   "pos": [
+    -415.0,
+    -138.0,
+    0.6
+   ],
+   "yaw": 450.0
+  },
+  {
+   "id": "crew-quarters",
+   "title": "Crew Quarters",
+   "pos": [
+    -433.0,
+    -139.0,
+    5.0
+   ],
+   "yaw": 410.0
+  }
+ ]
+}

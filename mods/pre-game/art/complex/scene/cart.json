@@ -1,0 +1,74 @@
+{
+ "module": "cart",
+ "pieces": [],
+ "props": [
+  {
+   "name": "Cart",
+   "object": "PreGameComplex_Prop_Cart",
+   "material": "Cart",
+   "height": 1.3899999856948853,
+   "sphere": 1.7720045106305133,
+   "distance": 250,
+   "triangles": 2688
+  },
+  {
+   "name": "CartBlue",
+   "object": "PreGameComplex_Prop_CartBlue",
+   "material": "Cart",
+   "height": 1.3899999856948853,
+   "sphere": 1.7720045106305133,
+   "distance": 250,
+   "triangles": 2688
+  },
+  {
+   "name": "CartOrange",
+   "object": "PreGameComplex_Prop_CartOrange",
+   "material": "Cart",
+   "height": 1.3899999856948853,
+   "sphere": 1.7720045106305133,
+   "distance": 250,
+   "triangles": 2688
+  },
+  {
+   "name": "CartScreen",
+   "object": "PreGameComplex_Prop_CartScreen",
+   "material": "Glass",
+   "height": 1.25,
+   "sphere": 1.3788259390982744,
+   "distance": 120,
+   "triangles": 12
+  },
+  {
+   "name": "CartBody",
+   "object": "PreGameComplex_Prop_CartBody",
+   "material": "Cart",
+   "height": 1.3899999856948853,
+   "sphere": 1.7720045106305133,
+   "distance": 120,
+   "triangles": 1220
+  },
+  {
+   "name": "CartWheel",
+   "object": "PreGameComplex_Prop_CartWheel",
+   "material": "Cart",
+   "height": 0.18000000715255737,
+   "sphere": 0.1839673905242403,
+   "distance": 45,
+   "triangles": 336
+  },
+  {
+   "name": "CartAxle",
+   "object": "PreGameComplex_Prop_CartAxle",
+   "material": "Cart",
+   "height": 0.09132924675941467,
+   "sphere": 0.3823937371752219,
+   "distance": 45,
+   "triangles": 124
+  }
+ ],
+ "placements": [],
+ "colliders": [],
+ "lights": [],
+ "interactables": [],
+ "places": []
+}

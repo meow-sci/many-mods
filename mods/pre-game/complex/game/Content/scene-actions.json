@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "about": "What the site's interactables do, and the parked golf carts (craft, bay, colour, the props they stand in for; integration.md, \"Carts\") (docs/complex/integration.md, \"Extending with data\"). Read right after scene.json in the same schema: an interactable without a shape amends those with its id, or every id that starts with it when it ends in *. Moves to scene.json once the art export writes these fields itself.",
+  "interactables": [
+    {"id": "platform", "action": "platform", "title": "Launch platform", "moves": "platform"},
+    {"id": "rail-console", "action": "platform", "title": "Launch platform"},
+    {"id": "design-station", "action": "open-editor", "title": "Design station: vehicle editor"},
+    {"id": "dish", "action": "dish", "title": "Ground station dish"},
+    {"id": "cart-*", "action": "cart", "title": "Golf cart"},
+    {"id": "engine-stand-*", "action": "sign", "title": "Engine test stand", "text": "Engine tests come later; the stand is here to look at."}
+  ],
+  "carts": [
+    {"id": "admin-0", "craft": "Golf Cart", "bay": "admin-0", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},
+    {"id": "admin-1", "craft": "Golf Cart", "bay": "admin-1", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},
+    {"id": "admin-2", "craft": "Golf Cart", "bay": "admin-2", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue", "PreGameComplex_Prop_CartScreen"]},
+    {"id": "science-0", "craft": "Golf Cart", "bay": "science-0", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},
+    {"id": "science-1", "craft": "Golf Cart", "bay": "science-1", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},
+    {"id": "pad-0", "craft": "Golf Cart", "bay": "pad-0", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},
+    {"id": "pad-1", "craft": "Golf Cart", "bay": "pad-1", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},
+    {"id": "dish-0", "craft": "Golf Cart", "bay": "dish-0", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},
+    {"id": "crew-0", "craft": "Golf Cart", "bay": "crew-0", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},
+    {"id": "proving-0", "craft": "Golf Cart", "bay": "proving-0", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]},
+    {"id": "engines-0", "craft": "Golf Cart", "bay": "engines-0", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart", "PreGameComplex_Prop_CartScreen"]}
+  ]
+}
