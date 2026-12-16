@@ -61,8 +61,17 @@ tree 600, shrub 200, cone 40, barrel 50, crate 12, extinguisher 60, suit 900. A 
 
 Tiling, 2048, with metres per tile: cast concrete 4, floor concrete (polished, joints) 6, pad concrete (scorched, with a stain layer) 8, firebrick 2, paver 3,
 asphalt 5, kerb 2, terrazzo 3, carpet tile 2, painted wall 4, white steel 3, grey steel 2, galvanised grating 1, hazard stripe 1, oak slats 2, ceiling panel 2, red sand 4,
-ballast 3, rail steel 2, glass (tint, smudges, alpha) 4. Atlases: `Props` 4096, `Screens` 2048 (glowing), `Signs` 2048, `Foliage` 2048, `Builds` 4096 (rovers, probe, stages, suits), `Machines` 4096
-(locomotive, cranes, tower fittings), `Cart` 2048, and those of The Dish.
+ballast 3, rail steel 2, plain glass (tint, smudges, alpha) 4.
+
+**Net glass** is one texture that holds one triangular pane with its grey bars along the edges (alpha 1, rounded in the normal map, a steel star in each corner)
+and the pane inside (faint tint and smudges, low alpha). Every pane of the bubbles maps onto it, so the net costs no triangles and never flickers.
+
+Shared atlases, 2048, with named cells (`materials.CELLS`): `Props` (wood, plastics, fabrics, paper, metals, buttons), `Screens` (glowing), `Signs`, `Foliage`.
+
+Hero things get a **baked atlas of their module** (2048, two at most): `bake.py` turns the named surface of each material slot (`<Atlas>_<Surface>`: paint, rust, rubber ... with
+occlusion in crevices, worn edges, grime, drips, stencils) into maps, as The Dish does. Parts that move against each other are baked apart.
+
+Textures ship block-compressed with mips if the game takes them (BC7 colour, BC5 or BC7 normal), else PNG: an uncompressed 4096 map costs 85 MB of video memory. Target 600 MB for the whole site.
 
 Large surfaces need **variation at three scales** or they look like a game from 2005: the tile itself, a second layer of geometry in the Blended bucket (stains, tyre marks, scorch, drips,
 painted lines) and edges that are modelled (joints, kerbs, trims, skirtings).
