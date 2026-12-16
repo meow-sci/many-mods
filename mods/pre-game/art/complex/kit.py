@@ -92,6 +92,7 @@ PROPS = {   # name: (owner module, triangles)
     'Cart': ('cart', 4000), 'CartBlue': ('cart', 4000), 'CartOrange': ('cart', 4000), 'CartScreen': ('cart', 40),
     'CartBody': ('cart', 3200), 'CartWheel': ('cart', 400), 'CartAxle': ('cart', 400),   # parts of the drivable cart
     'Sleeper': ('railway', 160), 'TrackBox': ('railway', 300), 'RailFloodlight': ('railway', 400),
+    'EngHut': ('engines', 420), 'EngCamBox': ('engines', 160), 'EngBeacon': ('engines', 260), 'EngSmall': ('engines', 700),
 }
 # Furniture over 0.4 m gets one box collider wherever it is placed: full sizes (along the prop's x, y, z), centred over
 # its origin. Not the cart (a parked cart turns into a vehicle) and not things that stand on other furniture.
@@ -104,6 +105,7 @@ PROP_BOX = {
     'Whiteboard': (.4, 1.6, 1.4), 'FumeHood': (.75, 1.3, 1.5), 'LabIsland': (1.0, 2.2, .62), 'Rock': (.8, .7, .45),
     'Cone': (.3, .3, .45), 'Bollard': (.24, .24, .8), 'PathLamp': (.32, .32, 1.2), 'Shrub': (1.6, 1.6, 1.2),
     'ParkBench': (.55, 1.25, .55), 'ChargePost': (.3, .36, 1.05), 'LitterBin': (.42, .42, .62),
+    'EngHut': (3.2, 3.2, 2.9), 'EngCamBox': (.9, .9, 1.5), 'EngBeacon': (.3, .3, 5.0),
     'TrackBox': (.7, 1.0, 1.5), 'RailFloodlight': (.4, .4, 11.5), 'Stool': (.32, .32, .5), 'FilingCabinet': (.42, .3, .85),
 }
 SMALL_PROP = .5          # props lower than this (m) are drawn within 45 m and cast no shadow; others within 120 m
