@@ -10,6 +10,7 @@ status: draft
 # Order
 
 1. `dotnet run -c Release --project mods/pre-game/tests/PreGame.Rovers.Physics.Tests` (seconds). Add a name to run only matching checks.
+   The game-free parts of the adapter (height cache, nearest obstacles) have their own: `dotnet run -c Release --project mods/pre-game/tests/PreGame.Rovers.Game.Tests`.
 2. `rovers-lab` for anything that needs looking at.
 3. The game, scripted.
 
