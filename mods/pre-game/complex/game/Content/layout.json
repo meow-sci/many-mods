@@ -2,7 +2,7 @@
   "schema": 1,
   "about": "The one source of sizes and places for the launch complex. Read by art/complex/*.py, the colliders and the game code. Site frame: metres, x east, y north, z up, origin on the ground under the centre of the launch pad. z = 0 is the top of the paths; terrain lies at terrainZ. Angles are degrees counter-clockwise from east unless a building gives its own axis.",
   "terrainZ": -0.15,
-  "flatten": { "centre": [-170, -95], "radius": 520, "smooth": 0.35 },
+  "flatten": { "about": "One terrain decal at one height: flat inside radius x (1 - smooth), back to the natural ground at radius. Ground clutter (trees, rocks) is kept out to clearRadius.", "centre": [-170, -95], "radius": 520, "smooth": 0.35, "clearRadius": 350 },
   "floorZ": 0.6,
   "deckZ": 8.0,
   "rail": {

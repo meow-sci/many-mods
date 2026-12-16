@@ -34,6 +34,8 @@
     <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
     <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
     <ModContent Include="rovers/game/Content/rover-parts.json" ModPath="Content/rover-parts.json" />
+    <!-- The launch complex's site on Earth: two landmarks and the flattening decal (mod.toml `assets`). -->
+    <ModContent Include="assets/PreGameComplexSite.xml" />
     <!-- The launch complex's sizes, and its scene once the art export has written one (the system idles without it). -->
     <ModContent Include="complex/game/Content/layout.json" ModPath="Content/layout.json" />
     <ModContent Include="complex/game/Content/scene.json" ModPath="Content/scene.json" Condition="Exists('complex/game/Content/scene.json')" />

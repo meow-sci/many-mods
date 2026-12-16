@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: launch complex site: integration page records the landmarks, the decal and its measured flatness, and how ground clutter is kept off the site; game tests list `complex.zones`, `complex.ground` and the `complex-site` scenario.
 * 2026-12-16: launch complex system: integration page gains the surveyed site with its numbers; game tests list `complex.state`, `complex.survey` and the `complex-survey` shot list; contracts gain the launch complex records as files.
 * 2026-12-15: launch complex core: integration page says what the core holds, how to run its checks and the exact meaning of every scene.json field.
 * 2026-12-15: launch complex: design, integration and art pages, exit page, contract and plan added; sizes live in `complex/game/Content/layout.json`.

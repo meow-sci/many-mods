@@ -51,14 +51,31 @@ Chosen by `complex.survey` over 28.4 to 28.75 N, 80.75 to 80.5 W: a 25 m height 
 (95 550), of which 4 met the rule. This one has the smallest range at 5 m sampling. **Second: 28.74444 N, 80.70289 W**: range
 1.94 m (5 m samples), 0.043 degrees, decal range 4.09 m, Grass, sea 6.5 km, LC-39A 17.9 km. Third: 28.61674 N, 80.73362 W, range
 1.99 m. All are knife-edge: a candidate 100 m away already exceeds 2 m, so do not move the site without surveying again.
-Pictures: shot list `complex-survey`. The landmark's `SurfaceHeight` and the decal's height come from these numbers (Task 3).
+Pictures: shot list `complex-survey`. The landmark's `SurfaceHeight` and the decal's height come from these numbers.
 
 Asset axes of static objects: +X up, +Y east, +Z north; site (x, y, z) is asset (z, x, y).
 
-**Trap**: `GroundClutterPlacementData.PopulateLaunchPadExclusionZones` throws from the seventh location after six pads on, when ground
-clutter is on. A prefix, installed before any clutter data is built, fills the six zones with the pads nearest the main camera, ours with the
-radius of the whole site, and refreshes when that choice changes. Without this patch the system must not add its
-landmarks: they are XML, so the prefix is installed first and reported loudly when it fails.
+**Ground and landmarks (Task 3, measured in the game).** `assets/PreGameComplexSite.xml`: LC-1 at 28.67429, -80.72030; VAB landmark
+at 28.67411009, -80.72378509 (site -340, -20); both `SurfaceHeight` 8.15 m, `FootprintRadius` 20 m. One decal centred on `flatten.centre`
+(28.67343563, -80.72204254), radius 520 m, smooth 0.35, so flat inside 338 m, at one height: 80.10 m over the mean radius, the mean of the
+natural ground over the 350 m disc. The paths' z = 0 is then 80.25 m over the mean radius. `complex.ground` at 5 m (14 350 samples over
+the flat core): terrain z from -0.1723 to -0.15 m, worst 0.022 m off `terrainZ` at (-463, -263), the edge of the core farthest from the pad,
+which is the curve of the Earth under the site's plane (d^2 / 2R). The layout reaches 312 m from `flatten.centre` (the pad's eastern tank),
+inside the flat 338 m.
+
+**Clutter.** `GroundClutterPlacementData.PopulateLaunchPadExclusionZones` throws from the seventh launch pad, and Earth has six stock pads
+before ours. The six zones feed both the drawn clutter (`Generate.comp`) and the colliding clutter (`GenerateCollision.comp`), through
+`BuildEcotypeData`, tested per instance. `ClutterZones` (installed first in `Start`, before the game builds any clutter data, and never
+removed, since the landmarks stay) skips the game's fill and writes, in a last postfix, the six pads nearest the main camera: our site as
+one zone of `flatten.clearRadius` (350 m) around the decal's centre, the VAB landmark inside it, the others as the game makes them
+(footprint + 50 m). A clean circular clearing 350 m across, trees resuming on the decal's outer slope. When the camera moves so that the six
+nearest change (only on a body with more than six pads, checked every 30 frames after 20 km of camera travel), the zones are uploaded again
+for the drawn and the colliding clutter and both regenerate, as the game's own clutter panel does. From Florida the pad left out is Mahia
+LC-1A; near Mahia it gets its zone back and Baikonur drops out. Another mod's fill for the same throw (KSA-AndoyaSpaceport returns false
+and writes the first six in list order) may run before ours or be skipped: our postfix always writes last, so the result is the same six
+valid entries (proved with a stand-in rival, `complex.zones rival=first|last`). With ground clutter off the game builds no clutter data
+and nothing is patched at run time; switching it on later builds it through our fill. If the install fails the system is Unavailable
+with the advice to switch ground clutter off. Scenario `complex-site`.
 
 # The core
 

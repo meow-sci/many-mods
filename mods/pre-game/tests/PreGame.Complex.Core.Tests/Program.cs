@@ -43,6 +43,10 @@ internal static class Program
         (nameof(RayTests.Cylinder_side_and_cap), RayTests.Cylinder_side_and_cap),
         (nameof(RayTests.Nearest_target_unless_blocked), RayTests.Nearest_target_unless_blocked),
         (nameof(RayTests.Random_rays_agree_with_marching), RayTests.Random_rays_agree_with_marching),
+        (nameof(ZoneChoiceTests.Nearest_six_of_eight_in_list_order), ZoneChoiceTests.Nearest_six_of_eight_in_list_order),
+        (nameof(ZoneChoiceTests.Fewer_than_six_are_all_chosen), ZoneChoiceTests.Fewer_than_six_are_all_chosen),
+        (nameof(ZoneChoiceTests.Ties_and_unknown_distances_keep_the_list_order), ZoneChoiceTests.Ties_and_unknown_distances_keep_the_list_order),
+        (nameof(ZoneChoiceTests.Choosing_allocates_nothing), ZoneChoiceTests.Choosing_allocates_nothing),
     ];
 
     private static int Main(string[] args)

@@ -12,6 +12,8 @@ internal static class LayoutTests
         Check.Near(8.0, layout.DeckZ, 0, "deckZ");
         Check.Equal(new SitePoint(-170, -95), layout.Flatten.Centre, "flatten.centre");
         Check.Near(520, layout.Flatten.Radius, 0, "flatten.radius");
+        Check.Near(338, layout.Flatten.FlatRadius, 1e-9, "flat core: radius x (1 - smooth)");
+        Check.Near(350, layout.Flatten.ClearRadius, 0, "flatten.clearRadius");
         Check.Near(60, layout.Rail.Tangent, 0, "rail.tangent");
         Check.Near(8, layout.Rail.Axis, 0, "rail.axis");
         Check.Equal(new SitePoint(-340, -20), layout.Rail.Vab, "rail.vab");
@@ -50,6 +52,8 @@ internal static class LayoutTests
             (j => Obj(Obj(j, "vab"), "door")["width"] = 0, "vab.door.width"),
             (j => Obj(j, "flatten")["radius"] = "abc", "flatten.radius"),
             (j => Obj(j, "flatten")["smooth"] = 2, "flatten.smooth"),
+            (j => Obj(j, "flatten")["clearRadius"] = 300, "flatten.clearRadius"),
+            (j => Obj(j, "flatten")["clearRadius"] = 600, "flatten.clearRadius"),
             (j => Obj(Obj(j, "domes"), "admin")["radius"] = 0, "domes.admin.radius"),
             (j => ((JsonObject)Obj(j, "parking")["rows"]![2]!)["carts"] = 9, "parking.rows[2].carts"),
             (j => ((JsonObject)Obj(j, "parking")["rows"]![1]!)["id"] = "admin", "parking.rows[1].id"),

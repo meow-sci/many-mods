@@ -64,6 +64,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
     public void Start()
     {
         Problem = null;
+        Exception? layoutError = null;
         try
         {
             string layoutPath = Path.Combine(ContentFolder, "layout.json");
@@ -75,9 +76,29 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         }
         catch (Exception ex)
         {
-            Problem = "Launch complex switched off: " + ex.Message;
+            layoutError = ex;
+        }
+
+        // First and whatever else fails: the landmarks are XML and load anyway, and without this patch the game stops
+        // while it builds the ground clutter (eight pads on Earth, room for six).
+        try
+        {
+            ClutterZones.Install(Layout?.Flatten, log);
+        }
+        catch (Exception ex)
+        {
+            Problem = "Launch complex switched off: its ground clutter patch failed (" + ex.Message + "). Switch ground clutter off "
+                + "in the graphics settings, or the game cannot load Earth with this mod.";
             State = SystemState.Unavailable;
+            log("launch-complex: !!! " + Problem);
             throw;
+        }
+
+        if (layoutError != null)
+        {
+            Problem = "Launch complex switched off: " + layoutError.Message;
+            State = SystemState.Unavailable;
+            throw layoutError;
         }
 
         LoadScene();
@@ -85,7 +106,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         contracts.Offer<ILaunchComplexService>(_service);
         Current = this;
         State = SystemState.Running;
-        log($"launch-complex: rail {Rail.Length:F1} m, {(Scene == null ? SceneProblem : $"{Scene.Pieces.Count} pieces, {Scene.Places.Count} places")}");
+        log($"launch-complex: rail {Rail!.Length:F1} m, {(Scene == null ? SceneProblem : $"{Scene.Pieces.Count} pieces, {Scene.Places.Count} places")}");
     }
 
     public void Stop()

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  pre-game launch complex: the site on Earth (docs/complex/integration.md, "Where it stands" and "The site").
+
+  Two launch-pad landmarks and one terrain decal, patched into the stock Earth row with Modify="Extend", which keeps
+  every stock entry. The landmarks' static objects have no model and no collider: the launch-complex system draws and
+  collides the site itself. They only give the game what its launch menu, editor launch panel, spawn height and
+  checks need: GroundOffset 0, SurfaceHeight 8.15 m (deck at site z = 8.0 over terrain at z = -0.15) and a
+  FootprintRadius that does not reach the other landmark (342 m apart).
+
+  LC-1 is the site origin (layout.json pad [0, 0]); the VAB landmark is the platform's place in the VAB, site
+  (-340, -20). The decal is centred on layout.json flatten.centre (-170, -95), radius 520 m, smooth 0.35, so the
+  ground is flat inside 338 m. Its one height, 80.10 m over Earth's mean radius, is the mean of the natural ground
+  over the 350 m disc (complex.survey, build 2026.12.7.6067), so cut and fill stay within about 1 m.
+  AltitudeOffset carries the attribute Km, but the terrain code reads the number as metres.
+
+  Earth has six stock pads; these make eight. The game's PopulateLaunchPadExclusionZones throws from the seventh pad on,
+  so complex/game/ClutterZones.cs replaces it before any clutter data is built.
+-->
+<Assets>
+  <StaticObject Id="PreGameComplex_Site_LC1">
+    <GroundOffset M="0" />
+    <SurfaceHeight M="8.15" />
+    <FootprintRadius M="20" />
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Site_VAB">
+    <GroundOffset M="0" />
+    <SurfaceHeight M="8.15" />
+    <FootprintRadius M="20" />
+  </StaticObject>
+
+  <AtmosphericBody Id="Earth" Modify="Patch">
+    <Locations Modify="Extend">
+      <Landmark Key="Meow Space Center LC-1" IsLaunchPad="true">
+        <Latitude Degrees="28.67429" />
+        <Longitude Degrees="-80.72030" />
+        <StaticObject Ref="PreGameComplex_Site_LC1" />
+        <GroundStation>
+          <RangePower Km="250000000" />
+        </GroundStation>
+      </Landmark>
+      <Landmark Key="Meow Space Center VAB" IsLaunchPad="true">
+        <Latitude Degrees="28.67411009" />
+        <Longitude Degrees="-80.72378509" />
+        <StaticObject Ref="PreGameComplex_Site_VAB" />
+        <GroundStation>
+          <RangePower Km="250000000" />
+        </GroundStation>
+      </Landmark>
+    </Locations>
+    <Terrain Modify="Patch">
+      <ProceduralModifiers Modify="Patch">
+        <Modifiers Modify="Extend">
+          <Decal Key="LaunchSite_MeowSpaceCenter">
+            <Amplitude Value="0" />
+            <Order Value="9999" />
+
+            <Radius Value="520" />
+            <Rotation Degrees="0" />
+            <Location Key="MeowSpaceCenter">
+              <Latitude Degrees="28.67343563" />
+              <Longitude Degrees="-80.72204254" />
+            </Location>
+
+            <AltitudeOffset Km="80.10" />
+            <SmoothFactor Value="0.35" />
+            <Additive Value="false" />
+
+            <HeightMap Ref="Circle" />
+          </Decal>
+        </Modifiers>
+      </ProceduralModifiers>
+    </Terrain>
+  </AtmosphericBody>
+</Assets>

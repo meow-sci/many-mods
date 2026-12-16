@@ -8,7 +8,15 @@ namespace MeowSci.PreGame.Complex.Core;
 /// <summary>A point on the site plan: metres east and north of the pad's centre.</summary>
 public readonly record struct SitePoint(double X, double Y);
 
-public sealed record FlattenLayout(SitePoint Centre, double Radius, double Smooth);
+/// <summary>
+/// The flattening decal: flat inside <see cref="FlatRadius"/>, blending back to the natural ground at <see cref="Radius"/>.
+/// Ground clutter is kept out to <see cref="ClearRadius"/>, which lies between the two.
+/// </summary>
+public sealed record FlattenLayout(SitePoint Centre, double Radius, double Smooth, double ClearRadius)
+{
+    /// <summary>Radius x (1 - smooth), as the game's decal computes its flat core.</summary>
+    public double FlatRadius => Radius * (1 - Smooth);
+}
 
 /// <summary>The railway's centre line (docs/complex/design.md "Railway and platform"); angles in degrees.</summary>
 public sealed record RailLayout(
@@ -102,7 +110,12 @@ public sealed class SiteLayout
         }
     }
 
-    private static FlattenLayout ReadFlatten(JsonFields f) => new(f.Point("centre"), f.Positive("radius"), f.Between("smooth", 0, 1));
+    private static FlattenLayout ReadFlatten(JsonFields f)
+    {
+        double radius = f.Positive("radius"), smooth = f.Between("smooth", 0, 1);
+        double clear = f.Between("clearRadius", radius * (1 - smooth), radius);
+        return new(f.Point("centre"), radius, smooth, clear);
+    }
 
     private static RailLayout ReadRail(JsonFields f)
     {

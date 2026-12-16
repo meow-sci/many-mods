@@ -1,6 +1,8 @@
 using System;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Brutal.Numerics;
+using HarmonyLib;
 using KSA;
 using MeowSci.PreGame.Contracts;
 
@@ -30,6 +32,10 @@ internal static class AgentCommands
             }
             : null;
         var scene = system.Scene;
+        var pads = new JsonArray();
+        if (Universe.CurrentSystem?.Get(LaunchComplexSystem.EarthId) is Celestial earth && earth.BodyTemplate is { } template)
+            foreach (var location in template.Locations)
+                if (location is LandmarkReference { IsLaunchPad: true } pad) pads.Add(pad.Key);
         var status = system.Contracts.Find<ILaunchComplexService>()?.Status;
         return new JsonObject
         {
@@ -44,6 +50,12 @@ internal static class AgentCommands
                 },
             ["site"] = site,
             ["siteReason"] = system.SiteReason,
+            ["earthLaunchPads"] = pads,
+            ["clutterZones"] = new JsonObject
+            {
+                ["installed"] = ClutterZones.Installed, ["refreshing"] = ClutterZones.Refreshing,
+                ["refreshes"] = ClutterZones.Refreshes, ["problem"] = ClutterZones.Problem,
+            },
             ["platform"] = new JsonObject
             {
                 ["state"] = system.Run?.State.ToString(),
@@ -86,6 +98,179 @@ internal static class AgentCommands
         }
         return SiteSurvey.Place(earth, system.Layout!, Number(p, "latitude"), Number(p, "longitude"), radius, Number(p, "step", 25),
             Number(p, "seaSearch", 6000)).ToJsonString();
+    }
+
+    [AgentCommand("complex.zones",
+        Summary = "Ground clutter exclusion zones on Earth: whether the fill is in place and follows the camera, how often it was uploaded "
+            + "again, the pads competing for the six zones, the six chosen (pad, radius in metres), and what the game's clutter data of each "
+            + "ecotype holds now (null with ground clutter off; the six are then chosen for the camera on each call). With rival first or last, a copy of another mod's fill (one that returns "
+            + "false and writes the first six pads in list order, as KSA-AndoyaSpaceport's does) is patched in before or after ours for the "
+            + "one read, then removed.",
+        Params = ["rival:string - first or last (none)"])]
+    internal static string Zones(string parameters)
+    {
+        if (Universe.CurrentSystem?.Get(LaunchComplexSystem.EarthId) is not Celestial earth)
+            throw new InvalidOperationException("no Earth in the loaded solar system");
+        using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
+        string? rival = document.RootElement.TryGetProperty("rival", out var r) ? r.GetString() : null;
+        if (rival is not (null or "first" or "last")) throw new ArgumentException("rival is first or last");
+
+        var clutter = Program.GetPlanetRenderer()?.GroundClutterRenderer;
+        if (clutter == null) ClutterZones.ChooseForCamera(earth);
+        var ours = new JsonArray();
+        foreach (var (pad, radius) in ClutterZones.Describe(earth)) ours.Add(new JsonObject { ["pad"] = pad, ["radius"] = Math.Round(radius, 1) });
+        JsonNode? game = null;
+        bool? agree = null;
+        bool rivalRan = false;
+        if (clutter != null && clutter.PlanetPlacementData.TryGetValue(earth.Hash, out var placements))
+        {
+            Harmony? rivalHarmony = null;
+            if (rival != null)
+            {
+                rivalHarmony = new Harmony("MeowSci.PreGame.Complex.RivalTest");
+                rivalHarmony.Patch(AccessTools.Method(typeof(GroundClutterPlacementData), "PopulateLaunchPadExclusionZones"),
+                    prefix: new HarmonyMethod(typeof(AgentCommands), nameof(RivalFill)) { priority = rival == "first" ? Priority.First + 1 : Priority.Last - 1 });
+                _rivalRan = false;
+            }
+            try
+            {
+                var ecotypes = new JsonArray();
+                agree = true;
+                foreach (var placement in placements)
+                {
+                    var zones = placement.BuildEcotypeData().Placement.ExclusionZones;
+                    var list = new JsonArray();
+                    for (int i = 0; i < 6; i++)
+                    {
+                        var zone = zones[i];
+                        string? pad = zone.W > 0 ? ClutterZones.PadOf(earth, zone) ?? "(unknown)" : null;
+                        list.Add(pad == null ? null : new JsonObject { ["pad"] = pad, ["radius"] = Math.Round(zone.W * earth.MeanRadius, 1) });
+                        if (pad != (i < ours.Count ? (string?)ours[i]!["pad"] : null)) agree = false;
+                    }
+                    ecotypes.Add(list);
+                }
+                game = ecotypes;
+            }
+            finally
+            {
+                rivalRan = _rivalRan;
+                rivalHarmony?.UnpatchAll("MeowSci.PreGame.Complex.RivalTest");
+            }
+        }
+        return new JsonObject
+        {
+            ["installed"] = ClutterZones.Installed,
+            ["refreshing"] = ClutterZones.Refreshing,
+            ["refreshes"] = ClutterZones.Refreshes,
+            ["problem"] = ClutterZones.Problem,
+            ["groundClutter"] = clutter != null,
+            ["candidates"] = ClutterZones.CandidateCount(earth),
+            ["ours"] = ours,
+            ["game"] = game,
+            ["gameAgrees"] = agree,
+            ["rival"] = rival,
+            ["rivalRan"] = rival == null ? null : rivalRan,
+            // Everything as it should be, with ground clutter on or off.
+            ["ok"] = ClutterZones.Installed && ClutterZones.Problem == null && ours.Count > 0 && (game == null || agree == true),
+        }.ToJsonString();
+    }
+
+    private static bool _rivalRan;
+
+    // A stand-in for another mod's answer to the same throw, written like KSA-AndoyaSpaceport's: the first six pads in list
+    // order, the rest dropped, and false so the game's fill is skipped.
+    private static bool RivalFill(ref GroundClutterGpuResources.ExclusionZoneArray zones, Celestial ____celestial)
+    {
+        _rivalRan = true;
+        int i = 0;
+        foreach (var location in ____celestial.BodyTemplate?.Locations ?? [])
+        {
+            if (i >= 6) break;
+            if (location is not LandmarkReference { IsLaunchPad: true } pad || pad.GetStaticObject() is not { FootprintRadius: > 0 } so) continue;
+            zones[i++] = new float4(float3.Pack(pad.ForwardCcf), (float)((so.FootprintRadius + LocationReference.CLUTTER_CLEARANCE_METERS) / ____celestial.MeanRadius));
+        }
+        for (; i < 6; i++) zones[i] = float4.Zero;
+        return false;
+    }
+
+    [AgentCommand("complex.ground",
+        Summary = "Measures the flattened ground in the site frame: terrain z every step metres over the decal's flat core (radius x (1 - "
+            + "smooth) around flatten.centre), against the layout's terrainZ; the worst point; and how far the layout and the scene reach "
+            + "from flatten.centre (pieces' spheres, domes, VAB, pad, tanks, dish, paths, plaza, parking bays), against the flat core.",
+        Params = ["step:number - between samples, metres (5)"])]
+    internal static string Ground(string parameters)
+    {
+        var system = LaunchComplexSystem.Current ?? throw new InvalidOperationException("the launch complex is not running");
+        if (!system.TryGetSite(out SiteFrame site)) throw new InvalidOperationException(system.SiteObstacle);
+        using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
+        double step = Number(document.RootElement, "step", 5);
+        if (!(step >= 0.5)) throw new ArgumentException("step is 0.5 m or more");
+        var layout = system.Layout!;
+        var flatten = layout.Flatten;
+        double flat = flatten.FlatRadius, cx = flatten.Centre.X, cy = flatten.Centre.Y;
+        double worst = -1, worstX = 0, worstY = 0, low = double.MaxValue, high = double.MinValue, sum = 0;
+        int count = 0;
+        for (double y = -flat; y <= flat; y += step)
+        for (double x = -flat; x <= flat; x += step)
+        {
+            if (x * x + y * y > flat * flat) continue;
+            double z = TerrainZ(site, cx + x, cy + y);
+            low = Math.Min(low, z);
+            high = Math.Max(high, z);
+            sum += z;
+            count++;
+            double off = Math.Abs(z - layout.TerrainZ);
+            if (off > worst) { worst = off; worstX = cx + x; worstY = cy + y; }
+        }
+
+        // How far the site reaches from the decal's centre, and with what.
+        double reach = 0;
+        string reachBy = "";
+        void Reach(string what, double x, double y, double radius)
+        {
+            double d = Math.Sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy)) + radius;
+            if (d > reach) { reach = d; reachBy = what; }
+        }
+        foreach (var (name, dome) in layout.Domes) Reach("dome " + name, dome.Centre.X, dome.Centre.Y, dome.Radius);
+        Reach("vab", layout.Vab.Centre.X, layout.Vab.Centre.Y, layout.Vab.BulgeRadius);
+        Reach("pad berm", 0, 0, layout.Pad.BermRadius);
+        foreach (var tank in layout.Pad.Tanks) Reach("pad tank", tank.Centre.X, tank.Centre.Y, tank.Radius);
+        Reach("dish", layout.Dish.Centre.X, layout.Dish.Centre.Y, layout.Dish.ClearRadius);
+        foreach (var p in layout.Paths.Loop) Reach("path loop", p.X, p.Y, layout.Paths.Width / 2);
+        foreach (var p in layout.Paths.Hall) Reach("path hall", p.X, p.Y, layout.Paths.Width / 2);
+        foreach (var spur in layout.Paths.Spurs) foreach (var p in spur) Reach("path spur", p.X, p.Y, layout.Paths.Width / 2);
+        foreach (var p in layout.Plaza) Reach("plaza", p.X, p.Y, 0);
+        foreach (var bay in system.Bays!.All) Reach("parking bay " + bay.Row + bay.Index, bay.Centre.X, bay.Centre.Y, layout.Parking.BayLength / 2);
+        if (system.Scene != null)
+            foreach (var piece in system.Scene.Pieces) Reach(piece.Object, piece.SphereCentre.X, piece.SphereCentre.Y, piece.SphereRadius);
+
+        return new JsonObject
+        {
+            ["terrainZ"] = layout.TerrainZ,
+            ["samples"] = count,
+            ["step"] = step,
+            ["flatRadius"] = Math.Round(flat, 2),
+            ["low"] = Math.Round(low, 4),
+            ["high"] = Math.Round(high, 4),
+            ["mean"] = Math.Round(sum / count, 4),
+            ["worst"] = Math.Round(worst, 4),
+            ["worstAt"] = new JsonArray(Math.Round(worstX, 1), Math.Round(worstY, 1)),
+            ["terrainUnderPad"] = Math.Round(TerrainZ(site, 0, 0), 4),
+            ["terrainUnderVab"] = Math.Round(TerrainZ(site, layout.Vab.Centre.X, layout.Vab.Centre.Y), 4),
+            ["originHeight"] = Math.Round(site.OriginHeight, 3),
+            ["reach"] = Math.Round(reach, 1),
+            ["reachBy"] = reachBy,
+            ["clearRadius"] = flatten.ClearRadius,
+            ["withinFlat"] = reach <= flat,
+        }.ToJsonString();
+    }
+
+    // The terrain's height in the site frame under a site point: z of the ground point, so the curve of the body counts.
+    private static double TerrainZ(SiteFrame site, double x, double y)
+    {
+        double3 direction = site.ToCcf(new double3(x, y, 0)).Normalized();
+        double height = site.TerrainHeight(x, y);
+        return site.FromCcf(direction * (site.Body.MeanRadius + height)).Z;
     }
 
     private static double Number(JsonElement p, string name, double? fallback = null)
