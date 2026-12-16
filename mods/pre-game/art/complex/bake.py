@@ -338,6 +338,33 @@ def build(mat, p):
         rough = n.add(rough, n.mul(smudge, .35 * p['scuff']), n.mul(polish, -.18 * p['scuff']), clamp=True)
     if p['edge'] and p['metal'] < .5:          # bare steel shows through paint: metallic there
         metal = n.add(metal, n.mul(worn, .8), clamp=True)
+    # light wear by default (art.md "Wear"), strength p['wear']: smudges and fine scratches in the roughness, small chips
+    # on edges, dust on faces that look up; on steel faint rust runs and oil. Nothing large: big stains are decals.
+    w = p['wear']
+    if w:
+        rough = n.add(rough, n.mul(n.sub(n.noise(obj, 14., 3., .6), .5), .2 * w), clamp=True)
+        sparse = n.ramp(n.noise(obj, 2.2, 3.), .45, .62)
+        scratch = n.math('MAXIMUM', n.ramp(n.noise(n.vec(n.mul(a, 90.), n.mul(b, 2.5)), 1., 2.), .66, .7),
+                         n.ramp(n.noise(n.vec(n.mul(a, 2.5), n.mul(b, 90.)), 1., 2.), .66, .7))
+        scratch = n.mul(n.mul(scratch, sparse), min(1., w))
+        steel = p['metal'] >= .5
+        rough = n.add(rough, n.mul(scratch, -.18 if steel else .06), clamp=True)
+        col = n.mix(n.mul(scratch, .15), col, lin('#d8d8d4'))
+        chip = n.mul(n.mul(n.ramp(curv, .02, .08), n.ramp(n.noise(obj, 22., 4., .65), .64, .7)), min(1., .6 * w))
+        col = n.mix(chip, col, lin(library.BARE if not steel else '#3c3a37'))
+        if not steel:
+            metal = n.add(metal, n.mul(chip, .7), clamp=True)
+        rough = n.add(rough, n.mul(chip, -.08), clamp=True)
+        dust = n.mul(n.mul(n.math('MAXIMUM', up, 0.), n.ramp(n.noise(obj, 3.5, 4.), .4, .75)), .25 * w)
+        col = n.mix(dust, col, lin('#9d968a'))
+        rough = n.add(rough, n.mul(dust, .25), clamp=True)
+        if steel or p['edge'] or p['rust']:  # steel, bare or under paint
+            runs = n.mul(n.ramp(n.noise(n.new('VectorMath', {0: obj, 1: (30., 30., .6)}, operation='MULTIPLY').outputs[0], 1., 3.), .72, .8),
+                         n.mul(side, n.ramp(n.noise(obj, 1.5, 3.), .55, .7)))
+            col = n.mix(n.mul(runs, .3 * w), col, lin('#7a4a2e'))
+            oil = n.mul(n.ramp(n.noise(obj, 6., 3., .6), .7, .76), .2 * w)
+            col = n.mix(oil, col, lin('#26241f'))
+            rough = n.add(rough, n.mul(oil, -.15), clamp=True)
     metal = n.mul(metal, n.sub(1., n.add(dirt, rust), clamp=True), clamp=True)
     height = n.add(height, n.mul(rust, .0004))
 

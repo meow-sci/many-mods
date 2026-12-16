@@ -13,12 +13,14 @@ edge_colour, rust (rust blooms), bump (m), scale (bump/noise frequency per m), e
 glows only after dusk), alpha (0..1, atlases with an Alpha map), pattern (None, 'plates', 'tread', 'perforated', 'ribs',
 'hazard', 'weave', 'cells', 'slots', 'crinkle': creased foil, every facet tilted its own way), pattern_size (m), stencil (a text drawn in a sparse grid, e.g. 'NO STEP'),
 stencil_colour, stencil_size (letter height, m), low (0..1 dust along the lower edge, rising to low_height m above the
-object's z = 0, the ground for props), scuff (0..1 handling marks in the roughness: smudges, polish on faces that look up).
+object's z = 0, the ground for props), scuff (0..1 handling marks in the roughness: smudges, polish on faces that look up),
+wear (light everyday wear, default 1: smudges, fine scratches, edge chips, dust on top, on steel faint rust runs and oil;
+0.3 for flight hardware and clean-room white, 0 for living or burnt things; raise it in a module for hard-used kit).
 """
 
 D = dict(base='#8a8a8a', alt=None, grime='#4f4a42', rough=.55, rough_var=.08, metal=0., mottle=.3, streak=.25, crevice=.45,
          edge=0., edge_colour='#c4c4c0', rust=0., bump=.0015, scale=3.0, emit=0., alpha=1., pattern=None, pattern_size=1.0,
-         stencil=None, stencil_colour='#1c1c1c', stencil_size=.12)
+         stencil=None, stencil_colour='#1c1c1c', stencil_size=.12, wear=1.)
 
 BARE = '#a9abad'        # steel under paint
 SURFACES = {
@@ -135,6 +137,14 @@ SURFACES = {
                            low=.7, low_height=.35, bump=.001, scale=8),
 }
 NAMES = list(SURFACES)          # the face layer 'surface' holds NAMES.index(name) + 1 (0: none)
+
+
+LOW_WEAR = {'FlightWhite': .3, 'FlightAluminium': .3, 'FlightPlates': .3, 'WhitePaint': .5, 'PlasticWhite': .5,
+            'ScreenGlow': .3, 'LampAlways': .4, 'WarningLight': .4, 'GrowLight': .4, 'LampLens': .5, 'DarkGlass': .6,
+            'LeafGreen': 0, 'Soot': 0, 'Basalt': 0, 'BurntSteel': .5, 'SolarCells': .4, 'FoilGold': .4, 'FoilSilver': .4}
+for _k, _v in LOW_WEAR.items():
+    if _k in SURFACES:
+        SURFACES[_k].setdefault('wear', _v)
 
 
 def get(name):
