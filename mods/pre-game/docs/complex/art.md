@@ -59,19 +59,47 @@ tree 600, shrub 200, cone 40, barrel 50, crate 12, extinguisher 60, suit 900. A 
 
 # Materials
 
-Tiling, 2048, with metres per tile: cast concrete 4, floor concrete (polished, joints) 6, pad concrete (scorched, with a stain layer) 8, firebrick 2, paver 3,
-asphalt 5, kerb 2, terrazzo 3, carpet tile 2, painted wall 4, white steel 3, grey steel 2, galvanised grating 1, hazard stripe 1, oak slats 2, ceiling panel 2, red sand 4,
-ballast 3, rail steel 2, plain glass (tint, smudges, alpha) 4.
+`materials.py` is the one table: name, kind, texture size, metres per tile, preview colour, roughness, metal, and extras
+(`emissive`, `alpha`, `glass`, `terrain`). Names there are final; modules refer to them only by name.
 
-**Net glass** is one texture that holds one triangular pane with its grey bars along the edges (alpha 1, rounded in the normal map, a steel star in each corner)
-and the pane inside (faint tint and smudges, low alpha). Every pane of the bubbles maps onto it, so the net costs no triangles and never flickers.
+**Tiling**, 2048, procedural and seamless (`surfaces/tiles.py`, one function each), with metres per tile: cast concrete 4
+(form fins every 2 m, tie holes), floor concrete 6 (saw cuts every 3 m), pad concrete 8 (4 m slabs, scorch, rust bleed,
+spalls), firebrick 2, paver 3, asphalt 5, kerb 2, terrazzo 3 (brass strips every 1.5 m), carpet tile 2 (0.5 m tiles,
+quarter turned), painted wall 4, white steel 3, grey steel 2, grating 1, hazard stripe 1, oak slats 2 (0.1 m pitch),
+ceiling panel 2.4 (0.6 m grid), red sand 4, ballast 3, rail steel 2, glass 4 (alpha), lawn 4 (terrain). Every map has
+three scales: the tile's own blotches (never fewer than three across a tile, so nothing repeats once per tile), middle
+features (joints, stones, stains) and fine grain. Albedo is clamped to 0.035..0.72 linear; dark cracks and gaps come from
+the occlusion channel and the normal map. `tiles.py` prints each map's albedo (mean, 2nd and 98th percentile).
+`surfaces/show.py` renders each one on a 12 m wall, a floor four tiles across, a sphere and from above (the repeat check),
+beside its reference photograph, into `out/surfaces/show/`.
 
-Shared atlases, 2048, with named cells (`materials.CELLS`): `Props` (wood, plastics, fabrics, paper, metals, buttons), `Screens` (glowing), `Signs`, `Foliage`.
+**Net glass** is one texture that holds one triangular pane with its grey bars along the edges (alpha 1, rounded in the
+normal map, a steel star in each corner) and the pane inside (faint tint and smudges, low alpha). Every pane of the bubbles
+maps onto it (`NET_UV`, `net_uv(k)`), so the net costs no triangles and never flickers.
 
-Hero things get a **baked atlas of their module** (2048, two at most): `bake.py` turns the named surface of each material slot (`<Atlas>_<Surface>`: paint, rust, rubber ... with
-occlusion in crevices, worn edges, grime, drips, stencils) into maps, as The Dish does. Parts that move against each other are baked apart.
+**Shared atlases** with named cells (`materials.CELLS`, drawn by `surfaces/atlases.py` with the rasteriser in
+`surfaces/draw.py`, Blender's fonts for text): `Props` (4096, 8 x 8 cells of 512: woods, plastics, fabrics, paper and
+pictures, metals, safety colours, keyboards, panels, buttons, gauges, cables, suits, the emblem patch), `Screens` (2048,
+24 screens and 4 tickers, all glowing), `Signs` (2048: the Meow Space Center emblem and wordmark, 12 safety signs, 32 room
+and direction plates), `Foliage` (2048, cut-outs with alpha, plus bark, palm trunk, moss and hedge). Props stays at 4096
+because its 64 cells hold pictures that must read at arm's length. A cell has `metres` (a material at its real density) or
+none (a picture that fills its cell). Pieces map faces onto a cell with `with mesh.cell('Name', mode='fit'|'box') as c:`
+or `mesh.cell_faces(faces, 'Name')`; faces left unmapped on a shared atlas fall on its default cell (`DEFAULT_CELL`).
+Emissive alpha 1 glows always, 0 only after dusk (`LampGlow`).
 
-Textures ship block-compressed with mips if the game takes them (BC7 colour, BC5 or BC7 normal), else PNG: an uncompressed 4096 map costs 85 MB of video memory. Target 600 MB for the whole site.
+Hero things get a **baked atlas of their module** (2048, two at most): `bake.py` turns the named surface of each face
+(`with mesh.surface('YellowPaint'):`, the names in `surfaces/library.py`) into maps, with occlusion in crevices, worn
+edges, grime, streaks and stencils, as The Dish does. UVs are unwrapped and packed once at the model stage
+(`bake.unwrap`), so the bake can run again. Parts that move against each other are baked apart.
+`blender ... --python bake.py -- --example` bakes and renders a test machine.
+
+**Texture compression** (`compress.py`, numpy only): PNG in, KTX2 out with every mip level: BC7 (mode 6) for diffuse,
+ORM and emissive, BC5 for normals, BC4 for alpha. The decompiled game shows that the extension picks the loader (.ktx2 to
+libktx), that a plain (not Basis) KTX2 keeps its BC format on the GPU, that block-compressed textures are never
+mip-mapped by the game (the file must hold the chain), and that the static object shader linearises the diffuse by hand,
+so colour is stored UNORM, never sRGB. A 2048 map with mips costs 22.4 MB as RGBA8 and 5.6 MB as BC7 or BC5.
+**Not yet tried in the game**: PNG stays the shipped form until the code side loads one test pair
+(`python compress.py --test`, into `art/complex/out/compress-test/`) and it looks right. Target 600 MB for the whole site.
 
 Large surfaces need **variation at three scales** or they look like a game from 2005: the tile itself, a second layer of geometry in the Blended bucket (stains, tyre marks, scorch, drips,
 painted lines) and edges that are modelled (joints, kerbs, trims, skirtings).

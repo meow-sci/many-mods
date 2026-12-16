@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16: launch complex materials: art page lists the tiling materials and their scales, the shared atlases and their cells, the bake, and the texture compression tool with what the game takes (not yet tried in the game).
 * 2026-12-16: launch complex views: game tests list `complex.sun` and the `complex` shot list; integration page gains the drawing's measured costs.
 * 2026-12-16: launch complex lights: integration page records how the light table becomes game lights and what was seen.
 * 2026-12-16: launch complex shadows: integration page records the depth pass and its checks; `complex/credits.md` added for adapted code.
