@@ -88,6 +88,8 @@ SURFACES = {
                            bump=.002),
     'Kapton':         dict(base='#b5701c', alt='#9a5a14', grime='#4a3018', rough=.2, rough_var=.1, metal=.2, mottle=.6, bump=.0004,
                            crevice=.15, streak=0, pattern='crinkle', pattern_size=.03),                # amber polyimide tape
+    'Basalt':         dict(base='#4a3b33', alt='#6b4c3a', grime='#8a5a3e', rough=.9, mottle=.8, crevice=.7, streak=.2, bump=.006,
+                           scale=7),                                                                    # dark vesicular rock, red dust
 }
 NAMES = list(SURFACES)          # the face layer 'surface' holds NAMES.index(name) + 1 (0: none)
 
