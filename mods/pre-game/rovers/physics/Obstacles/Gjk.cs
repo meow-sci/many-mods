@@ -23,6 +23,11 @@ internal struct ShapePair
     public int First, Count;
     /// <summary>A box before it was cut down to the wheel's surroundings.</summary>
     public Vector3 WholeCentre, WholeHalf;
+    /// <summary>
+    /// The inner cylinder grown by a ball of this radius (0: not). Every direction's clearance drops by the same
+    /// amount, so cores just apart overlap and the way out is still their separating direction.
+    /// </summary>
+    public float Grow;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public readonly Vector3 WheelSupport(Vector3 d)
@@ -36,6 +41,11 @@ internal struct ShapePair
         if (acrossLength > 1e-7f * MathF.Abs(along)) p += across * (CoreRadius / acrossLength);
         if (along > 0) p += CoreHalfWidth * Axle;
         else if (along < 0) p -= CoreHalfWidth * Axle;
+        if (Grow > 0)
+        {
+            float length = d.Length();
+            if (length > 0) p += Grow / length * d;
+        }
         return p;
     }
 
@@ -63,6 +73,7 @@ internal struct ShapePair
                 return Centre + p;
             }
             default:
+                SearchCount.Supports++;
                 return Centre + Vertices[First + Farthest(d)];
         }
     }
@@ -255,6 +266,7 @@ internal static class Gjk
         result.PointB = result.Overlap ? simplex.PointB() : result.PointA - v;
         result.Lower = result.Overlap ? 0 : result.Apart ? lower : MathF.Min(lower, result.Distance);
         result.Iterations = iteration;
+        SearchCount.Searches++;
         return result;
     }
 
@@ -433,4 +445,13 @@ internal static class Gjk
         float origin = -Vector3.Dot(n, a), other = Vector3.Dot(n, opposite - a);
         return origin * other < 0;
     }
+}
+
+/// <summary>
+/// How many searches and hull supports the contact code ran, for the tests that hold its cost by counts rather than
+/// time. Only read by tests; it changes no result.
+/// </summary>
+internal static class SearchCount
+{
+    public static long Searches, Supports;
 }

@@ -287,20 +287,21 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
     last time, kept through an overlap. The search starts from it (or the centre line); its first pair of support points
     proves most far shapes apart, and it stops as soon as the shape is surely out of reach. Otherwise the memory only
     changes time: results agree with a cold search within 0.1 mm. The one exception is below.
-  * Cores closer than 1 mm, or overlapping (the inner cylinder inside the shape's core: after a teleport or a missed
+  * Cores closer than 20 um, or overlapping (the inner cylinder inside the shape's core: after a teleport or a missed
     step, or pressed on after first touch stopped it at contact), take one rule on both sides of touching, so depth and
-    normal go on smoothly as the cores meet. The clearance along a direction `n` is the support of the cores'
-    difference, `n . (S_shape(n) + r n - S_wheel(-n))`; least over all directions it is minus the distance when apart
-    and the depth of overlap when not. It is minimised from candidates (a box's axes, the axle, crosses of the two, a
-    triangle's normal, the centre line, EPA's way out, the line from the shape's point nearest the axle to the axle, the
-    search's direction) by steepest descent on the sphere, each step's line search bisecting the slope read from support
-    points, and once more around the circle across the axle, where the cylinder's own edge puts a ridge. Overlapping, the
-    least clearance is the push-out depth and its direction the normal (on a box cut down to the cube, checked against the
-    whole box so the wheel never leaves through a cut face). Apart, its direction picks the shape's point nearest the
-    wheel's lowest one, polished as above; the normal there comes from the axle (the line from it, or along it for a flat
-    side), since points this close give their direction only to about 1e-8 m over their distance. The force acts at the
-    shape's point nearest the wheel's lowest one (a flat side's centre where the normal is along the axle), the same on
-    both sides. Depth there is how far the wheel must move to be clear. Limit the push-out speed to 2 m/s.
+    normal go on smoothly as the cores meet. Farther apart the polished closest points give the normal exactly. The
+    clearance along a direction `n` is `n . (S_shape(n) + r n - S_wheel(-n))`; least over all directions it is minus the
+    distance when apart and the depth of overlap when not. The inner cylinder is grown by a 5 mm ball, which lowers every
+    clearance alike, so the least is in the same direction and the cores surely overlap; EPA, started from the
+    remembered direction, expands the cores' difference until its nearest face is within 1 um of the true clearance (a
+    point the polytope cannot take marks that face with its exact clearance instead of ending the search). Its
+    direction is then sharpened once: the wheel is lifted clear along it to a 20 um gap and the polished closest points
+    there give the direction, taken when within 6 degrees. Depth is the clearance measured exactly along it (on a box cut
+    down to the cube, checked against the whole box so the wheel never leaves through a cut face). Deeper in a thick
+    shape, the remembered way out is kept while it stays within 45 degrees of the memory and is no more than 5 % and
+    2 mm deeper than the least, so a real switch between faces cannot chatter. The force acts at the shape's point
+    nearest the wheel's lowest one. Depth there is how far the wheel must move to be clear. Limit the push-out speed to
+    2 m/s.
   * A plate thinner than the wheel (a triangle, or a box whose least half extent is below the inner radius) can be
     pressed past its middle; there the remembered direction says which side the wheel came from, and the push-out only
     looks that way. Without a memory, or for thicker shapes, the least clearance decides alone.
@@ -563,6 +564,8 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Fewer places than contacts: a wheel flat on a floor against a deeper rock | the rock's pair first; the floor's pair kept whole or as one at its centre of pressure (same force and moment), never one of the two alone |
 | Wheel at 5 to 60 m/s against a 0.3 m rock | contact found every time, for 1 000 random offsets |
 | Rig Jacobians (hauler, dune, scout, surveyor, one wheel; random states) | body, column, joint and wheel rows within 1e-3 of central differences |
+| Rocks near first overlap: 200 seeded hulls of 32 vertices per wheel, each wheel pressed from 3 mm short of core touch to 3 mm past it in 10 um steps, with its memory | the depth-weighted normal sum changes by under 1 mm per step except at a real switch of face deeper than 1 mm of overlap, counted. Not met yet: one Scout rock jumps 1.2 mm at 0.77 mm of overlap; no counted switches |
+| Cost near first overlap: 50 rocks per wheel, 0.5 mm either side of core touch, with memory | under 3 distance searches and 150 hull supports per `Find` on average. Not met yet: 2.9 to 3.35 searches (most 6) and 30 to 35 supports (most 103) |
 | Mass matrix, hinge bias | `y^T M y / 2` and `M y` match the bodies' kinetic energy and momentum; the bias is the gradient of the kinetic energy |
 | Rig input that cannot be used, or parts heavier than the craft | dropped or held with a warning each, finite steps; the mass clamp warns |
 | The solver's copy of the host's pose step against a line-by-line copy of Bepu's, 2000 random poses and rates | the same pose within 1e-6, the same rate within 1e-5 of itself |
@@ -609,5 +612,5 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Benchmark | budget above, reported, failing only at four times the target of 60 (240 microseconds), as a busy machine reads high; 0 bytes allocated (the lab's `bench` reports it per step); `TreadContact.Evaluate` target 1.0 microseconds per call on an idle AlexPC performance core (0.92 to 0.98 measured, 1.7 on an efficiency core), the test fails above 2.5 (best of 6 rounds, unpinned, so it reads higher while other work runs) |
 | Floor of 2 m tiles, two side by side and four at a corner, every wheel steered 0 to 90 degrees across the seams | total depth within 1 % of one floor's at every offset; force and moment continuous |
 | Floor beside a 3 cm kerb or a boulder | not merged: the same contacts as each alone |
-| Warm start, from a pose 2 cm and 5 degrees away and from another shape under the same id | contacts within 0.1 mm of a cold search (except a plate pressed deep with another shape's memory, whose side the memory decides) |
-| Obstacle benchmark | `WheelContact.Find` on a hull of 32 vertices, touching, with the wheel's memory one step old: reports cold and warm against a target of 1.5 microseconds per call on AlexPC; fails only at four times that (6), as a busy machine reads high; skipped on CI |
+| Warm start, from a pose 2 cm and 5 degrees away and from another shape under the same id | contacts within 0.1 mm of a cold search (except a thin plate, as the way-out rule calls it, pressed deep with another shape's memory, whose side the memory decides) |
+| Obstacle benchmark | `WheelContact.Find` on a hull of 32 vertices, touching, with the wheel's memory one step old: reports cold and warm per call (no target; fails only above 6 microseconds, as a busy machine reads high); skipped on CI |

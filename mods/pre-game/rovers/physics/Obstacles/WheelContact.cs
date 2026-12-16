@@ -215,10 +215,23 @@ public static class WheelContact
     /// <summary>Every shape keeps this much weight however little of the width it carries, so its share never divides by nothing.</summary>
     private const float CoverFloor = 0.02f;
     /// <summary>
-    /// Cores nearer than this (m) have their direction found again (<see cref="Reseed"/>): the search's degrades as its
-    /// distance shrinks toward the rounding of its points.
+    /// Cores nearer than this (m), or overlapping, take <see cref="WayOut"/>; farther apart the polished search's
+    /// direction is exact, and the way out lifts the wheel to this same gap to read its own direction.
     /// </summary>
-    private const float CoreTouch = 1e-3f;
+    private const float CoreTouch = 2e-5f;
+    /// <summary>How far the inner cylinder is grown for <see cref="WayOut"/>, so its polytope starts well clear of the origin.</summary>
+    private const float CoreGrow = 0.005f;
+
+    /// <summary>Times the way out is lifted clear and its direction read from the cores' closest points.</summary>
+    private const int Lifts = 1;
+
+    /// <summary>The lifted direction is taken only this close to the polytope's (about 6 degrees).</summary>
+    private const float LiftCosine = 0.995f;
+    /// <summary>
+    /// Deep in a shape, the way out within this cosine (45 degrees) of the last one is kept while it is at most this
+    /// share and this depth (m) deeper than the least.
+    /// </summary>
+    private const float KeepCone = 0.7071f, KeepShare = 0.05f, KeepDepth = 0.002f;
 
     /// <summary>
     /// Pieces of one floor (docs/rovers/physics.md, "Obstacles"): shape j lies in the plane of shape k's contact when
@@ -337,7 +350,6 @@ public static class WheelContact
         }
     }
 
-    /// <summary>1 up to <paramref name="together"/>, smoothly down to 0 at 2.5 times that.</summary>
     /// <summary>Each piece's normal blended toward the faces it lies buried beside, weighted by their parts.</summary>
     private static void FloorNormals(int n, ReadOnlySpan<float> within, ReadOnlySpan<float> flush, ReadOnlySpan<float> weight,
         ReadOnlySpan<Vector3> normal, ReadOnlySpan<Vector3> faces, Span<Vector3> result)
@@ -359,6 +371,7 @@ public static class WheelContact
         }
     }
 
+    /// <summary>1 up to <paramref name="together"/>, smoothly down to 0 at 2.5 times that.</summary>
     private static float Fade(float gap, float together = PlaneTogether)
     {
         float t = Math.Clamp((gap - together) / (1.5f * together), 0, 1);
@@ -374,29 +387,22 @@ public static class WheelContact
     {
         cover = 1;
         GjkResult g = Gjk.Distance(pair, start, out Simplex simplex, touch);
-        axis = g.Overlap ? default : g.V;
+        axis = g.Overlap ? start : g.V;
         if (g.Apart) return 0;
         if (g.Overlap || g.Distance < CoreTouch)
         {
-            // Inside, or so near that the search's direction (and even its verdict) is lost in rounding: the clearance
-            // minimised over directions decides, the same function on both sides of touching. The polytope's way out
-            // (one of its candidates) comes from the cold search, so a remembered start does not move it; the memory
-            // only says which side the wheel came from.
-            if (g.Overlap && start != -pair.Centre) Gjk.Distance(pair, -pair.Centre, out simplex);
-            Deep(tread, pair, simplex, came, g.Overlap ? default : g.V, out Vector3 dn, out Vector3 dq, out float dd);
-            if (dd >= tread.Rounding + pair.Rounding)
+            if (!WayOut(tread, pair, g, came, out Vector3 dn, out Vector3 dq, out float dd))
+                return 0;
+            axis = dn;
+            if (dd <= 0) return 0;
+            float dAlong = Vector3.Dot(pair.Axle, dn);
+            if (MathF.Abs(dAlong) >= FlatSine)
             {
-                axis = default;
-                float dAlong = Vector3.Dot(pair.Axle, dn);
-                if (MathF.Abs(dAlong) >= FlatSine)
-                {
-                    hits[0] = new WheelHit { Point = dq, Normal = dn, Depth = dd };
-                    return 1;
-                }
-                cover = Flat(tread, pair, dn, dAlong, Vector3.Dot(pair.Axle, pair.WheelSupport(-dn)), dd, hits);
-                return 2;
+                hits[0] = new WheelHit { Point = dq, Normal = dn, Depth = dd };
+                return 1;
             }
-            Reseed(pair, simplex, dn, ref g);
+            cover = Flat(tread, pair, dn, dAlong, Vector3.Dot(pair.Axle, pair.WheelSupport(-dn)), dd, hits);
+            return 2;
         }
         else Polish(pair, simplex, ref g);
         axis = g.V;
@@ -1117,13 +1123,9 @@ public static class WheelContact
     {
         GjkResult g = Gjk.Distance(pair, -pair.Centre, out Simplex simplex);
         iterations = g.Iterations;
-        if (g.Overlap || g.Distance < CoreTouch)
-        {
-            Deep(tread, pair, simplex, default, g.Overlap ? default : g.V, out normal, out point, out depth);
-            if (depth >= tread.Rounding + pair.Rounding) return;
-            Reseed(pair, simplex, normal, ref g);
-        }
-        else Polish(pair, simplex, ref g);
+        if ((g.Overlap || g.Distance < CoreTouch) && WayOut(tread, pair, g, default, out normal, out point, out depth))
+            return;
+        Polish(pair, simplex, ref g);
         float core = g.Distance;
         normal = g.Normal;
         point = g.PointB + pair.Rounding * normal;
@@ -1131,158 +1133,83 @@ public static class WheelContact
     }
 
     /// <summary>
-    /// Cores this near have lost the search's direction in rounding. From the direction that minimises the clearance
-    /// (<paramref name="n"/>), the shape's nearest point is taken and that pair polished.
+    /// Cores overlapping or within <see cref="CoreTouch"/> (docs/rovers/physics.md, "Obstacles"): the inner cylinder is
+    /// grown by <see cref="CoreGrow"/>, which lowers every direction's clearance alike, so the cores overlap and the
+    /// expanding polytope finds the least way out, the same function on both sides of touching. Depth is the clearance
+    /// measured exactly along that direction. With a memory (<paramref name="came"/>, the last normal): a plate thinner
+    /// than the wheel is left only on the side the wheel came from; deeper in any other shape the way out near the
+    /// last one is kept until another is clearly shallower, so a face switch cannot chatter. False when the polytope
+    /// could not be built; the caller then has no contact from this shape.
     /// </summary>
-    private static void Reseed(in ShapePair pair, in Simplex simplex, Vector3 n, ref GjkResult g)
+    private static bool WayOut(in Tread tread, in ShapePair pair, in GjkResult first, Vector3 came, out Vector3 normal,
+        out Vector3 point, out float depth)
     {
-        Vector3 q = CorePoint(pair, WheelLowest(pair, n), n);
-        Vector3 p = WheelNearest(pair, q);
-        GjkResult seeded = g;
-        seeded.PointA = p;
-        seeded.PointB = q;
-        seeded.V = p - q;
-        seeded.Distance = float.MaxValue;
-        seeded.Normal = n;
-        Polish(pair, simplex, ref seeded);
-        if (seeded.Distance == float.MaxValue)
+        normal = point = default;
+        depth = 0;
+        ShapePair grown = pair;
+        grown.Grow = CoreGrow;
+        Vector3 hint = came.LengthSquared() > 1e-20f ? came : first.Overlap ? default : first.V;
+        GjkResult g = Gjk.Distance(grown, hint.LengthSquared() > 1e-20f ? hint : -pair.Centre, out Simplex simplex);
+        if (!g.Overlap) return false;
+        Vector3 from = came.LengthSquared() > 1e-20f ? Vector3.Normalize(came) : default;
+        bool thin = Thin(pair) && from != default;
+        if (!Epa.WayOut(grown, simplex, hint, from, thin ? 0 : KeepCone, !thin, CoreGrow,
+                out Vector3 n, out float reach, out Vector3 local, out float localReach, out bool hasLocal))
+            return false;
+        if (thin)
         {
-            // Touching to within rounding: no pair to polish, and the minimising direction is the normal.
-            seeded.Distance = (p - q).Length();
-            seeded.Normal = n;
+            if (!hasLocal) return false;
+            n = local;
         }
-        // Both are upper bounds of the true distance; the search's can be off by rounding (some 30 um), a misread
-        // feature by more, and then the search's own polished pair is kept.
-        if (seeded.Distance <= g.Distance + 1e-4f) g = seeded;
-        else
+        else if (hasLocal && reach > CoreGrow && Vector3.Dot(local, from) > KeepCone + 0.02f
+            && localReach <= reach * (1 + KeepShare) + KeepDepth)
+            n = local;
+        // The polytope's facets leave the direction rough. Lifted clear along it, the cores' closest points give the
+        // way out exactly for faces and nearly so on curves, the error shrinking with depth over curvature.
+        for (int i = 0; i < Lifts; i++)
         {
-            Polish(pair, simplex, ref g);
-            if (!(g.Distance > 1e-7f)) g.Normal = n;
+            ShapePair lifted = pair;
+            lifted.Offset = pair.Offset + (Clear(pair, n) + CoreTouch) * n;
+            GjkResult apart = Gjk.Distance(lifted, n, out Simplex near);
+            if (apart.Overlap || !(apart.Distance > 0)) break;
+            Polish(lifted, near, ref apart);
+            if (thin && Vector3.Dot(apart.Normal, from) < 0) break;
+            // Far off, the lift reached another feature's region (a polytope corner), not a sharper reading of this one.
+            if (Vector3.Dot(apart.Normal, n) < LiftCosine) break;
+            n = apart.Normal;
         }
-        // Points this close give their direction only to some 1e-8 m over their distance. On the inner cylinder's
-        // side (or flat side) the normal is the line from the axle (or the axle), known to the width of the wheel.
-        float along = Vector3.Dot(g.PointA - pair.Offset, pair.Axle);
-        Vector3 radial = g.PointB - pair.Offset - Vector3.Dot(g.PointB - pair.Offset, pair.Axle) * pair.Axle;
-        float radius = radial.Length();
-        if (MathF.Abs(along) < pair.CoreHalfWidth - 1e-6f && radius > pair.CoreRadius)
-            g.Normal = -radial / radius;
-        else if (radius < pair.CoreRadius - 1e-6f && MathF.Abs(along) >= pair.CoreHalfWidth - 1e-6f)
-            g.Normal = along > 0 ? -pair.Axle : pair.Axle;
-    }
-
-    /// <summary>The least clearance over directions (on the side of <paramref name="from"/> when sided) and its direction.</summary>
-    private static float WayOut(in ShapePair pair, in Simplex simplex, Vector3 hint, Vector3 from, bool sided, out Vector3 normal)
-    {
-        float best = float.MaxValue;
-        normal = default;
-        Vector3 a = pair.Axle;
-        if (pair.Kind == ShapeKind.Box)
-            for (int k = 0; k < 7; k++)
-            {
-                Vector3 axis = k switch
-                {
-                    0 => Vector3.UnitX,
-                    1 => Vector3.UnitY,
-                    2 => Vector3.UnitZ,
-                    3 => a,
-                    4 => Vector3.Cross(a, Vector3.UnitX),
-                    5 => Vector3.Cross(a, Vector3.UnitY),
-                    _ => Vector3.Cross(a, Vector3.UnitZ),
-                };
-                Candidate(pair, axis, from, sided, ref best, ref normal);
-                Candidate(pair, -axis, from, sided, ref best, ref normal);
-            }
-        else
-        {
-            Candidate(pair, a, from, sided, ref best, ref normal);
-            Candidate(pair, -a, from, sided, ref best, ref normal);
-        }
-        if (pair.Kind == ShapeKind.Triangle)
-        {
-            ReadOnlySpan<Vector3> v = pair.Vertices.AsSpan(pair.First, 3);
-            Vector3 face = Direction(Vector3.Cross(v[1] - v[0], v[2] - v[0]), Vector3.UnitY);
-            if (sided ? Vector3.Dot(face, from) < 0 : Vector3.Dot(face, -(pair.Centre + v[0])) < 0) face = -face;
-            Candidate(pair, face, from, sided, ref best, ref normal);
-        }
-        Candidate(pair, -pair.Centre, from, sided, ref best, ref normal);
-        Candidate(pair, hint, from, sided, ref best, ref normal);
-        if (sided) Candidate(pair, from, from, sided, ref best, ref normal);
-        if (Epa.Penetration(pair, simplex, out Vector3 outward, out _, out _, out _))
-            Candidate(pair, -outward, from, sided, ref best, ref normal);
-        // The line from the shape's point nearest the axle to the axle: the touching normal where the tread meets it.
-        Vector3 near = NearAxle(pair, out Vector3 onAxle);
-        Vector3 radial = onAxle - near;
-        Candidate(pair, radial - Vector3.Dot(radial, a) * a, from, sided, ref best, ref normal);
-        if (best == float.MaxValue)
-        {
-            normal = sided ? from : Vector3.UnitY;
-            best = Clear(pair, normal);
-        }
-
-        Refine(pair, from, sided, ref normal, ref best);
-        // The cylinder's own edge, a straight rim seen side on, puts a ridge in the clearance at directions across the
-        // axle, where a wheel stands on a face; descent stops on it, so the line across the axle is searched apart.
-        Vector3 across = normal - Vector3.Dot(normal, a) * a;
-        if (across.LengthSquared() > 0.5f)
-        {
-            Vector3 flat = Vector3.Normalize(across);
-            float flatBest = Clear(pair, flat);
-            RefineAcross(pair, from, sided, ref flat, ref flatBest);
-            if (flatBest <= best + 1e-7f * MathF.Max(1, MathF.Abs(best)) && (!sided || Vector3.Dot(flat, from) >= 0))
-            {
-                best = flatBest;
-                normal = flat;
-            }
-        }
-        if (pair.Kind == ShapeKind.Box)
+        float best = Clear(pair, n);
+        if (pair.Kind == ShapeKind.Box && WholeClear(pair, n) > best + 1e-4f)
         {
             // The box was cut down around the wheel; a wheel deep inside a large one must not leave through a cut face.
-            float whole = WholeClear(pair, normal);
-            if (whole > best + 1e-4f)
+            best = float.MaxValue;
+            for (int k = 0; k < 6; k++)
             {
-                best = float.MaxValue;
-                for (int k = 0; k < 3; k++)
-                    for (int side = -1; side <= 1; side += 2)
-                    {
-                        Vector3 axis = side * (k == 0 ? Vector3.UnitX : k == 1 ? Vector3.UnitY : Vector3.UnitZ);
-                        if (sided && Vector3.Dot(axis, from) < 0) continue;
-                        float clear = WholeClear(pair, axis);
-                        if (clear < best)
-                        {
-                            best = clear;
-                            normal = axis;
-                        }
-                    }
+                Vector3 axis = (k & 1) == 0 ? Unit(k >> 1) : -Unit(k >> 1);
+                if (thin && Vector3.Dot(axis, from) < 0) continue;
+                float clear = WholeClear(pair, axis);
+                if (clear < best)
+                {
+                    best = clear;
+                    n = axis;
+                }
             }
         }
-        return best;
-    }
-
-    /// <summary>
-    /// Cores overlapping or within <see cref="CoreTouch"/>: the least clearance over directions (docs/rovers/physics.md,
-    /// "Obstacles"), the depth of overlap or minus the distance, so it continues the touching normal as the overlap
-    /// starts. A plate thinner than the wheel that the wheel came at from one side (<paramref name="came"/>, its last
-    /// separating direction) is left on that side, so it never pushes through.
-    /// </summary>
-    private static void Deep(in Tread tread, in ShapePair pair, in Simplex simplex, Vector3 came, Vector3 hint,
-        out Vector3 normal, out Vector3 point, out float depth)
-    {
-        float best = WayOut(pair, simplex, hint, default, false, out normal);
-        // Only a plate thinner than the wheel can be pushed through, and only an overlap: the memory then keeps the
-        // wheel on the side it came from. Otherwise it plays no part, so results do not depend on it.
-        bool thin = pair.Kind == ShapeKind.Triangle
-            || pair.Kind == ShapeKind.Box && MathF.Min(pair.WholeHalf.X, MathF.Min(pair.WholeHalf.Y, pair.WholeHalf.Z)) < pair.CoreRadius;
-        if (thin && best >= 0 && came.LengthSquared() > 1e-20f)
-        {
-            Vector3 from = Vector3.Normalize(came);
-            if (Vector3.Dot(normal, from) < 0) best = WayOut(pair, simplex, hint, from, true, out normal);
-        }
-        // Negative when the cores are just apart: then it is minus their distance, as the search would give.
+        normal = n;
+        // Negative when the cores are just apart: then it is minus their distance, as the search gives.
         depth = tread.Rounding + best;
         // The force acts at the shape's point nearest the wheel's lowest one: where touching cores meet, so it moves
         // on smoothly as they overlap.
-        point = CorePoint(pair, WheelLowest(pair, normal), normal) + pair.Rounding * normal;
+        point = CorePoint(pair, WheelLowest(pair, n), n) + pair.Rounding * n;
+        return true;
     }
+
+    private static Vector3 Unit(int axis) => axis == 0 ? Vector3.UnitX : axis == 1 ? Vector3.UnitY : Vector3.UnitZ;
+
+    /// <summary>A plate the wheel can be pressed past the middle of: a triangle, or a box thinner than the inner radius.</summary>
+    private static bool Thin(in ShapePair pair) =>
+        pair.Kind == ShapeKind.Triangle
+        || pair.Kind == ShapeKind.Box && MathF.Min(pair.WholeHalf.X, MathF.Min(pair.WholeHalf.Y, pair.WholeHalf.Z)) < pair.CoreRadius;
 
     /// <summary>Beyond this the normal is along the axle: the flat side faces the shape and touches all over.</summary>
     private const float AxialCosine = 0.999999f;
@@ -1292,33 +1219,6 @@ public static class WheelContact
     {
         float along = Vector3.Dot(n, pair.Axle);
         return MathF.Abs(along) > AxialCosine ? pair.Offset - MathF.Sign(along) * pair.CoreHalfWidth * pair.Axle : pair.WheelSupport(-n);
-    }
-
-    /// <summary>The shape's core point nearest the axle between the inner cylinder's ends, and that axle point.</summary>
-    private static Vector3 NearAxle(in ShapePair pair, out Vector3 onAxle)
-    {
-        onAxle = pair.Offset;
-        Vector3 near = default;
-        for (int round = 0; round < 4; round++)
-        {
-            near = CorePoint(pair, onAxle, -pair.Centre);
-            onAxle = pair.Offset + Math.Clamp(Vector3.Dot(near - pair.Offset, pair.Axle), -pair.CoreHalfWidth, pair.CoreHalfWidth) * pair.Axle;
-        }
-        return near;
-    }
-
-    private static void Candidate(in ShapePair pair, Vector3 axis, Vector3 from, bool sided, ref float best, ref Vector3 normal)
-    {
-        float length = axis.Length();
-        if (!(length > 1e-6f)) return;
-        axis /= length;
-        if (sided && Vector3.Dot(axis, from) < 0) return;
-        float clear = Clear(pair, axis);
-        if (clear < best)
-        {
-            best = clear;
-            normal = axis;
-        }
     }
 
     /// <summary>How far the wheel must move along <paramref name="n"/> to clear the shape (negative: already clear).</summary>
@@ -1332,80 +1232,6 @@ public static class WheelContact
     private static float WholeClear(in ShapePair pair, Vector3 n) =>
         Vector3.Dot(n, pair.WholeCentre) + Vector3.Dot(Vector3.Abs(n), pair.WholeHalf) + pair.Rounding
         - Vector3.Dot(n, pair.WheelSupport(-n));
-
-    /// <summary>
-    /// Steepest descent of the clearance over directions, each step to the lowest point along its great circle. The
-    /// slope there is read from support points (bisected on its sign), not from differences of clearances, which
-    /// would lose half the digits; so the direction ends as exact as the supports.
-    /// </summary>
-    private static void Refine(in ShapePair pair, Vector3 from, bool sided, ref Vector3 normal, ref float best)
-    {
-        for (int round = 0; round < 30; round++)
-        {
-            Vector3 p = Lowest(pair, normal);
-            Vector3 slope = p - Vector3.Dot(p, normal) * normal;
-            float length = slope.Length();
-            if (!(length > 1e-7f * MathF.Max(p.Length(), 1e-3f))) return;
-            Vector3 t = -slope / length;
-            float lo = 0, hi = 1e-3f;
-            while (hi < 1.5f && Turn(pair, normal, t, hi) < 0)
-            {
-                lo = hi;
-                hi *= 2;
-            }
-            hi = MathF.Min(hi, 1.5f);
-            for (int k = 0; k < 40 && hi - lo > 1e-9f; k++)
-            {
-                float mid = 0.5f * (lo + hi);
-                if (Turn(pair, normal, t, mid) < 0) lo = mid;
-                else hi = mid;
-            }
-            if (!(lo > 0)) return;
-            Vector3 next = Vector3.Normalize(MathF.Cos(lo) * normal + MathF.Sin(lo) * t);
-            if (sided && Vector3.Dot(next, from) < 0) return;
-            float clear = Clear(pair, next);
-            if (!(clear <= best + 1e-6f * MathF.Max(MathF.Abs(best), 1e-3f))) return;
-            best = MathF.Min(best, clear);
-            normal = next;
-        }
-    }
-
-    /// <summary>The least clearance over directions across the axle, found by bisecting its slope around that circle.</summary>
-    private static void RefineAcross(in ShapePair pair, Vector3 from, bool sided, ref Vector3 normal, ref float best)
-    {
-        Vector3 side = Vector3.Cross(pair.Axle, normal);
-        float slope = Vector3.Dot(side, Lowest(pair, normal));
-        if (slope == 0) return;
-        if (slope > 0) side = -side;
-        float lo = 0, hi = 1e-3f;
-        while (hi < 3f && Turn(pair, normal, side, hi) < 0)
-        {
-            lo = hi;
-            hi *= 2;
-        }
-        hi = MathF.Min(hi, 3f);
-        for (int k = 0; k < 40 && hi - lo > 1e-9f; k++)
-        {
-            float mid = 0.5f * (lo + hi);
-            if (Turn(pair, normal, side, mid) < 0) lo = mid;
-            else hi = mid;
-        }
-        Vector3 next = Vector3.Normalize(MathF.Cos(lo) * normal + MathF.Sin(lo) * side);
-        if (sided && Vector3.Dot(next, from) < 0) return;
-        float clear = Clear(pair, next);
-        if (clear < best)
-        {
-            best = clear;
-            normal = next;
-        }
-    }
-
-    /// <summary>The slope of the clearance along the great circle from n toward t, at angle theta.</summary>
-    private static float Turn(in ShapePair pair, Vector3 n, Vector3 t, float theta)
-    {
-        float c = MathF.Cos(theta), s = MathF.Sin(theta);
-        return Vector3.Dot(c * t - s * n, Lowest(pair, c * n + s * t));
-    }
 
     /// <summary>Conservative advancement: steps of the gap over the closing speed never pass the first touch.</summary>
     private static float Advance(in Tread tread, ShapePair pair, Vector3 motion, float limit)

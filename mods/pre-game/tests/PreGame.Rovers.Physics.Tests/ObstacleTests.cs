@@ -22,6 +22,8 @@ internal static class ObstacleTests
         ("Contacts_do_not_jump_as_the_core_first_overlaps", Contacts_do_not_jump_as_the_core_first_overlaps),
         ("Thin_plates_push_back_the_way_the_wheel_came", Thin_plates_push_back_the_way_the_wheel_came),
         ("Too_few_places_keep_a_flat_pair_whole", Too_few_places_keep_a_flat_pair_whole),
+        ("Rock_contacts_do_not_jump_near_core_touch", Rock_contacts_do_not_jump_near_core_touch),
+        ("Near_core_touch_costs_few_searches", Near_core_touch_costs_few_searches),
         ("Wheel_half_over_an_edge_touches_only_on_the_shape", Wheel_half_over_an_edge_touches_only_on_the_shape),
         ("First_touch_never_passes_a_shape", First_touch_never_passes_a_shape),
         ("Floor_pieces_weigh_like_one_floor", Floor_pieces_weigh_like_one_floor),
@@ -586,6 +588,105 @@ internal static class ObstacleTests
         foreach (var l in lines) Report("  " + l);
     }
 
+    /// <summary>One rock of 32 vertices, a wheel heading at it and where their inner cylinders just touch.</summary>
+    private static (ObstacleSet Set, Vector3 Way, Vector3 Axle, float Touch) RockApproach(Random random, WheelSpec wheel, int id)
+    {
+        var set = new ObstacleSet();
+        var rock = Vertices(set, ShapeKind.Hull, RockVertices(random, 32, new Vector3(0.3f, 0.2f, 0.25f)), Vector3.Zero, RandomRotation(random));
+        rock.Id = id;
+        set.TryAdd(rock);
+        Vector3 axle = RandomUnit(random), way = RandomUnit(random);
+        float m = Rounding(wheel), near = 0, far = 3;
+        for (int k = 0; k < 50; k++)
+        {
+            float mid = 0.5f * (near + far);
+            if (WheelContact.Distance(wheel, mid * way, axle, set, 0, out _, out _, out _) < -m) near = mid; else far = mid;
+        }
+        return (set, way, axle, 0.5f * (near + far));
+    }
+
+    /// <summary>
+    /// Wheels pressed into rocks, 200 per wheel, in 10 um steps from 3 mm before their inner cylinders touch to 3 mm
+    /// past, each with its memory as in a rover: the force (depth times normal, summed) never changes by 1 mm in a step,
+    /// except where the overlap is deep enough for the least way out to pass to another face (counted).
+    /// </summary>
+    private static void Rock_contacts_do_not_jump_near_core_touch()
+    {
+        const float Step = 10e-6f, Jump = 1e-3f, SwitchOverlap = 1e-3f;
+        Span<WheelHit> hits = stackalloc WheelHit[8];
+        var lines = new List<string>();
+        foreach (var wheel in LabWheels.All)
+        {
+            var random = new Random(23);
+            float m = Rounding(wheel);
+            int switches = 0;
+            double worst = 0;
+            for (int pose = 0; pose < 200; pose++)
+            {
+                var (set, way, axle, touch) = RockApproach(random, wheel, 50 + pose);
+                var memory = new WheelContactMemory();
+                Vector3 before = default;
+                for (int i = 0; i <= 600; i++)
+                {
+                    float s = touch + 0.003f - i * Step;
+                    int n = WheelContact.Find(wheel, s * way, axle, set, [0], hits, memory);
+                    Vector3 force = default;
+                    for (int k = 0; k < n; k++) force += hits[k].Depth * hits[k].Normal;
+                    float change = (force - before).Length();
+                    before = force;
+                    if (i == 0 || change <= Jump) continue;
+                    float overlap = TotalDepth(hits[..n]) - m;
+                    if (overlap > SwitchOverlap)
+                    {
+                        switches++;
+                        continue;
+                    }
+                    worst = Math.Max(worst, change);
+                    Check.Below($"{wheel.Id} rock {pose}, step {i} (inner cylinders overlapping by {overlap * 1000:F3} mm): force change in one step (m)", change, Jump);
+                }
+            }
+            lines.Add($"{wheel.Id}: largest change below {SwitchOverlap * 1000:F0} mm of overlap {worst * 1000:F3} mm; {switches} passes to another face deeper");
+        }
+        Report("200 rocks per wheel through the inner cylinders' touch, 10 um steps:");
+        foreach (var l in lines) Report("  " + l);
+    }
+
+    /// <summary>
+    /// Near and through the inner cylinders' touch (which first touch makes routine), a wheel on a rock costs few
+    /// searches: on average at most 3 distance searches and 150 hull supports per Find (counts, not time).
+    /// </summary>
+    private static void Near_core_touch_costs_few_searches()
+    {
+        Span<WheelHit> hits = stackalloc WheelHit[8];
+        foreach (var wheel in LabWheels.All)
+        {
+            var random = new Random(29);
+            long calls = 0, searches = 0, supports = 0;
+            long worstSearches = 0, worstSupports = 0;
+            for (int pose = 0; pose < 50; pose++)
+            {
+                var (set, way, axle, touch) = RockApproach(random, wheel, 50 + pose);
+                var memory = new WheelContactMemory();
+                for (int i = 0; i <= 100; i++)
+                {
+                    float s = touch + 0.0005f - i * 1e-5f;
+                    long s0 = SearchCount.Searches, p0 = SearchCount.Supports;
+                    WheelContact.Find(wheel, s * way, axle, set, [0], hits, memory);
+                    long ds = SearchCount.Searches - s0, dp = SearchCount.Supports - p0;
+                    calls++;
+                    searches += ds;
+                    supports += dp;
+                    worstSearches = Math.Max(worstSearches, ds);
+                    worstSupports = Math.Max(worstSupports, dp);
+                }
+            }
+            double meanSearches = (double)searches / calls, meanSupports = (double)supports / calls;
+            Report($"{wheel.Id}: per Find {meanSearches:F2} searches (most {worstSearches}), {meanSupports:F0} hull supports (most {worstSupports})");
+            Check.Below($"{wheel.Id}: distance searches per Find near the inner cylinders' touch", meanSearches, 3);
+            Check.Below($"{wheel.Id}: hull supports per Find near the inner cylinders' touch", meanSupports, 150);
+        }
+    }
+
     /// <summary>
     /// With fewer places than hits, the deepest shape comes first and a wheel standing on a face never loses one of
     /// its two hits alone: in the last place they become one at their centre of pressure, same force, same moment.
@@ -927,9 +1028,11 @@ internal static class ObstacleTests
                         WheelContact.Find(wheel, hub, RandomUnit(random), stranger, [0], warm, memory);
                     int m = WheelContact.Find(wheel, hub, axle, set, [0], warm, memory);
                     string what = $"pose {pose}, {(memoryKind == 0 ? "memory of a nearby pose" : "memory of another shape")}";
-                    // Deep in a plate, the memory says which side the wheel came from (Thin_plates_push_back_the_way_the_wheel_came);
+                    // Deep in a plate thinner than the wheel (the contact's own test), the memory says which side the wheel came from (Thin_plates_push_back_the_way_the_wheel_came);
                     // a slot of another shape says it wrongly, which is no longer a matter of time.
-                    bool plate = kind is ShapeKind.Triangle or ShapeKind.Box;
+                    Vector3 half = set[0].HalfSize;
+                    bool plate = kind == ShapeKind.Triangle
+                        || kind == ShapeKind.Box && MathF.Min(half.X, MathF.Min(half.Y, half.Z)) < wheel.Radius - Rounding(wheel);
                     bool deep = TotalDepth(cold[..n]) >= Rounding(wheel);
                     if (memoryKind == 1 && plate && deep) continue;
                     // A contact can only come or go where it is shallower than the tolerance.
