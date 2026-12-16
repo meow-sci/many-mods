@@ -1,0 +1,457 @@
+{
+  "name": "parts-ground",
+  "description": "The four rover test craft standing on the Moon at longitude 26.15 (Luna's noon at 61.15), sun 55 degrees up in the east, from four sides and low down. Written by tests/game/make-close-shots.py --luna-noon.",
+  "defaults": {
+    "warmFrames": 60
+  },
+  "stopOnError": false,
+  "shots": [
+    {
+      "name": "start",
+      "picture": false,
+      "calls": [
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "vehicle.protect",
+          "params": {
+            "enabled": true,
+            "clear": true
+          }
+        },
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-s-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-s",
+            "id": "GroundTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.land",
+          "params": {
+            "id": "GroundTest",
+            "body": "Luna",
+            "latitude": 0,
+            "longitude": 26.15
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-s-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -22,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-s-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -22,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-s-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -22,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-s-other-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 305,
+            "elevation": -22,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-s-low",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 80,
+            "elevation": -6,
+            "distance": 2.2
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-m-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-m",
+            "id": "GroundTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.land",
+          "params": {
+            "id": "GroundTest",
+            "body": "Luna",
+            "latitude": 0,
+            "longitude": 26.15
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-m-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -22,
+            "distance": 3.4
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-m-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -22,
+            "distance": 3.4
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-m-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -22,
+            "distance": 3.4
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-m-other-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 305,
+            "elevation": -22,
+            "distance": 3.4
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-m-low",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 80,
+            "elevation": -6,
+            "distance": 3.4
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-l-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-l",
+            "id": "GroundTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.land",
+          "params": {
+            "id": "GroundTest",
+            "body": "Luna",
+            "latitude": 0,
+            "longitude": 26.15
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-l-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -22,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-l-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -22,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-l-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -22,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-l-other-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 305,
+            "elevation": -22,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-l-low",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 80,
+            "elevation": -6,
+            "distance": 4.0
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-dune-place",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "pg-on-chassis-dune",
+            "id": "GroundTest",
+            "replace": true,
+            "clearSite": true
+          }
+        },
+        {
+          "call": "vehicle.land",
+          "params": {
+            "id": "GroundTest",
+            "body": "Luna",
+            "latitude": 0,
+            "longitude": 26.15
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-dune-ahead",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 35,
+            "elevation": -22,
+            "distance": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-dune-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 125,
+            "elevation": -22,
+            "distance": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-dune-behind",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 215,
+            "elevation": -22,
+            "distance": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-dune-other-side",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 305,
+            "elevation": -22,
+            "distance": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "ground-chassis-dune-low",
+      "calls": [
+        {
+          "call": "camera.orbit",
+          "params": {
+            "target": "GroundTest",
+            "frame": "Surface",
+            "azimuth": 80,
+            "elevation": -6,
+            "distance": 4.5
+          }
+        }
+      ]
+    },
+    {
+      "name": "end",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.release",
+          "optional": true
+        }
+      ]
+    }
+  ]
+}

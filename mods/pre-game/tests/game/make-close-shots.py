@@ -3,14 +3,20 @@
 250 km over Earth by day and seen from 1.6 to 5 m, to judge the finished models in the game's light against the
 renders in art/out/previews and art/out/day.
 
-    python3 mods/pre-game/tests/game/make-close-shots.py
+    python3 mods/pre-game/tests/game/make-close-shots.py [--luna-noon <longitude>]
     harness/ksa-agent --mod pre-game --instance pre-game --profile high shots mods/pre-game/tests/game/shots/parts-close.json --sheet
+
+--luna-noon also writes parts-ground.json: the four rover test craft standing on the Moon by day (the longitude where
+the Sun stands overhead on the Moon right now: `ksa-agent call game.bodies`, Luna's subsolar longitude), sun from the
+east at about 55 degrees, each from four sides and from low down. On airless ground nothing lights the shadow side, so
+these show how the parts read in sun alone.
 
 Views (the Surface frame; elevation counts down from the horizon, so -25 looks down with Earth behind):
 every part from ahead (azimuth 35), from the side (125) and from behind (215); bodies also from above (-75); cores
 also on the night side, where only their nose lamp lights them; both hands of each rocker-bogie, also from 1.6 m on
 either side, to see whether the mirrored left's bumps look inside out.
 """
+import argparse
 import json
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -45,7 +51,44 @@ def view(name, azimuth, elevation, metres):
         'target': 'CloseTest', 'frame': 'Surface', 'azimuth': azimuth, 'elevation': elevation, 'distance': metres}}]}
 
 
+def ground(noon):
+    """The four rover test craft on the Moon by day (sun 55 degrees up in the east)."""
+    shots = [{'name': 'start', 'picture': False, 'calls': [
+        {'call': 'time.set', 'params': {'speed': 1}},
+        {'call': 'vehicle.protect', 'params': {'enabled': True, 'clear': True}},
+        {'call': 'ui.set', 'params': {'visible': False}}]}]
+    for craft, metres in (('chassis-s', 2.2), ('chassis-m', 3.4), ('chassis-l', 4.0), ('chassis-dune', 4.5)):
+        shots.append({'name': f'ground-{craft}-place', 'picture': False, 'calls': [
+            {'call': 'vehicle.release', 'optional': True},
+            {'call': 'vehicle.spawn', 'params': {'save': f'pg-on-{craft}', 'id': 'GroundTest', 'replace': True,
+                                                 'clearSite': True}},
+            {'call': 'vehicle.land', 'params': {'id': 'GroundTest', 'body': 'Luna', 'latitude': 0,
+                                                'longitude': round(noon - 35, 2)}}]})
+        for label, az, el in (('ahead', 35, -22), ('side', 125, -22), ('behind', 215, -22), ('other-side', 305, -22),
+                              ('low', 80, -6)):
+            shots.append({'name': f'ground-{craft}-{label}', 'calls': [{'call': 'camera.orbit', 'params': {
+                'target': 'GroundTest', 'frame': 'Surface', 'azimuth': az, 'elevation': el, 'distance': metres}}]})
+    shots.append({'name': 'end', 'picture': False, 'calls': [{'call': 'vehicle.release', 'optional': True}]})
+    return {
+        'name': 'parts-ground',
+        'description': f'The four rover test craft standing on the Moon at longitude {round(noon - 35, 2)} (Luna\'s '
+                       f'noon at {noon}), sun 55 degrees up in the east, from four sides and low down. Written by '
+                       'tests/game/make-close-shots.py --luna-noon.',
+        'defaults': {'warmFrames': 60},
+        'stopOnError': False,
+        'shots': shots,
+    }
+
+
 def main():
+    a = argparse.ArgumentParser()
+    a.add_argument('--luna-noon', type=float, help="Luna's subsolar longitude now (game.bodies)")
+    a = a.parse_args()
+    if a.luna_noon is not None:
+        doc = ground(a.luna_noon)
+        out = MOD / 'tests/game/shots/parts-ground.json'
+        out.write_text(json.dumps(doc, indent=2) + '\n', newline='\n')
+        print(f'{out.name}: {sum(1 for s in doc["shots"] if s.get("picture", True))} pictures')
     names = [p.get('Id')[len(R):] for p in ET.parse(MOD / 'assets/PreGameRovers.xml').getroot().iter('Part')]
     shots = [{'name': 'start', 'picture': False, 'calls': [
         {'call': 'time.set', 'params': {'speed': 1}},
