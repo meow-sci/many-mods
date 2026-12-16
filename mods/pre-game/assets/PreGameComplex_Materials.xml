@@ -414,4 +414,24 @@
     <AoRoughMetal Ref="PreGameComplex_AdminArt_ORM" />
     <Emissive Ref="PreGameComplex_AdminArt_Emissive" />
   </PbrMaterial>
+  <Texture Id="PreGameComplex_CrewArt_Diffuse" Path="Textures/Complex_CrewArt_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewArt_Normal" Path="Textures/Complex_CrewArt_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewArt_ORM" Path="Textures/Complex_CrewArt_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewArt_Emissive" Path="Textures/Complex_CrewArt_Emissive.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_CrewArt">
+    <Diffuse Ref="PreGameComplex_CrewArt_Diffuse" />
+    <Normal Ref="PreGameComplex_CrewArt_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_CrewArt_ORM" />
+    <Emissive Ref="PreGameComplex_CrewArt_Emissive" />
+  </PbrMaterial>
+  <Texture Id="PreGameComplex_CrewWater_Diffuse" Path="Textures/Complex_CrewWater_Diffuse.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewWater_Normal" Path="Textures/Complex_CrewWater_Normal.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewWater_ORM" Path="Textures/Complex_CrewWater_ORM.png" Category="Vessel" />
+  <Texture Id="PreGameComplex_CrewWater_Alpha" Path="Textures/Complex_CrewWater_Alpha.png" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_CrewWater">
+    <Diffuse Ref="PreGameComplex_CrewWater_Diffuse" />
+    <Normal Ref="PreGameComplex_CrewWater_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_CrewWater_ORM" />
+    <Alpha Ref="PreGameComplex_CrewWater_Alpha" />
+  </PbrMaterial>
 </Assets>

@@ -121,6 +121,8 @@ TABLE = {
     'VabDecals':     ('atlas', 2048, None, '#3a3632', .8, 0, ('alpha',)),       # vab: floor paint, numbers, tyre marks, drains (vab_textures.py)
     'CrewMachines':  ('atlas', 2048, None, '#d8d8d2', .5, .3, ('emissive',)),   # crew: centrifuge, capsule simulator, gimbal trainer
     'AdminArt':      ('atlas', 2048, None, '#2c4a6a', .5, 0, ('emissive',)),     # admin: mission patches, exhibition panels (admin_art.py; cells below)
+    'CrewArt':       ('atlas', 2048, None, '#d8d0c0', .55, 0, ('emissive',)),    # crew: portraits, crew pictures, posters, murals, station numbers (crew_art.py)
+    'CrewWater':     ('tile', 1024, 3.0, '#86c8dc', .04, 0, ('alpha',)),         # crew: the buoyancy tank's water, calm ripples (crew_art.py)
 }
 SHARED_ATLASES = ('Props', 'Screens', 'Signs', 'Foliage')
 
@@ -270,6 +272,30 @@ _ADMIN_ART = [
      _p('SafetyPoster', 'office poster: KEEP YOUR WHISKERS CLEAR')],
 ]
 
+# CrewArt (2048, module crew's own, drawn by crew_art.py): pictures only. Portraits 256 px square, crew pictures and the
+# schedule 512 x 256, posters 256 x 512 (portrait), station numbers and bands 256 px, murals 1024 x 256.
+_CREW_PORTRAITS = [[_p(f'Portrait{8 * r + c + 1:02d}', 'crew portrait of an invented kitten, name on the frame') for c in range(8)] for r in range(2)]
+_CREW_WIDE = [[_p('CrewGroup1', 'crew picture'), _p('CrewGroup2', 'crew picture'), _p('CrewGroup3', 'crew picture'), _p('CrewGroup4', 'crew picture')],
+              [_p('CrewGroup5', 'crew picture'), _p('CrewGroup6', 'crew picture'), _p('TrainingSchedule', 'week training schedule'),
+               _p('PlanBoard', 'whiteboard with a drawn plan of a dive')]]
+_CREW_POSTERS = [[_p('PosterNap', 'poster: REST IS TRAINING'), _p('PosterFloat', 'poster: FLOAT LIKE A FEATHER'),
+                  _p('PosterHydrate', 'poster: DRINK YOUR WATER'), _p('PosterTogether', 'poster: NINE LIVES, ONE CREW')]]
+_CREW_SQUARES = [[_p('Station1', 'station number 1'), _p('Station2', 'station number 2'), _p('Station3', 'station number 3'), _p('Station4', 'station number 4')],
+                 [_p('Station5', 'station number 5'), _p('Station6', 'station number 6'), _p('HazardBand', 'yellow and black stripes'),
+                  _p('BlueBand', 'blue and white wall stripes')]]
+_CREW_MURALS = [[_p('MuralTraining', 'training hall mural: big title, stripes, a kitten in a suit')], [_p('MuralCorps', 'corps mural: crews and capsules')]]
+_CREW_MISC = [[_p('MissionClock', 'mission clock face', glow='always'), _p('PoolCaustics', 'tank bottom: tiles under light')],
+              [_p('WaterWindow', 'water seen through a porthole'), _p('DiveBoard', 'dive log board')]]
+
+
+def _crew_art(c):
+    _grid(c, 2048, 0, 0, 256, 256, _CREW_PORTRAITS)
+    _grid(c, 2048, 0, 512, 512, 256, _CREW_WIDE)
+    _grid(c, 2048, 0, 1024, 256, 512, _CREW_POSTERS)
+    _grid(c, 2048, 1024, 1024, 256, 256, _CREW_SQUARES)
+    _grid(c, 2048, 0, 1536, 1024, 256, _CREW_MURALS)
+    _grid(c, 2048, 1024, 1536, 512, 256, _CREW_MISC)
+
 
 def _cells():
     out = {a: {} for a in SHARED_ATLASES}
@@ -287,13 +313,15 @@ def _cells():
     _grid(out['Foliage'], 2048, 0, 0, 512, 512, _FOLIAGE)
     out['AdminArt'] = {}
     _grid(out['AdminArt'], 2048, 0, 0, 512, 512, _ADMIN_ART)
+    out['CrewArt'] = {}
+    _crew_art(out['CrewArt'])
     return out
 
 
 CELLS = _cells()
 CELL_ATLAS = {name: atlas for atlas, cs in CELLS.items() for name in cs}
 assert len(CELL_ATLAS) == sum(len(c) for c in CELLS.values()), 'cell names must be unique over all atlases'
-DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'BlankPlate', 'Foliage': 'Moss', 'AdminArt': 'StoryPanel1'}
+DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'BlankPlate', 'Foliage': 'Moss', 'AdminArt': 'StoryPanel1', 'CrewArt': 'Portrait01'}
 
 
 # -- names --------------------------------------------------------------------------------------------------------------------------
