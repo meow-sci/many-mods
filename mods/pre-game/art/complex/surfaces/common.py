@@ -254,10 +254,8 @@ def read_png(path):
         f, line = raw[y, 0], raw[y, 1:].astype(np.int32)
         if f == 0:
             cur = line
-        elif f == 1:
-            cur = line.copy()
-            for x in range(c, w * c, c):          # slow path only for odd files; ours use numpy below
-                cur[x:x + c] = (cur[x:x + c] + cur[x - c:x]) & 255
+        elif f == 1:                              # sub: a running sum per channel (what write_png writes)
+            cur = np.cumsum(line.reshape(w, c), axis=0).reshape(-1) & 255
         elif f == 2:
             cur = (line + prev) & 255
         else:

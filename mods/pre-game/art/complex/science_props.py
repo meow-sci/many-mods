@@ -148,15 +148,16 @@ def build(M):
     with M.prop('GrowRack', 'Builds') as s:                               # plant growth rack, 1.4 long (y), lit pink
         _grow_rack(s, M.rng)
     with M.prop('Rock', 'Builds') as s:                                   # a basalt boulder, 0.8 x 0.7 x 0.45
-        with s.surface('Basalt'):
-            r = M.rng
+        with s.surface('Basalt'):                                        # a lumpy hull of about 60 faces: rounded
+            r = M.rng                                                    # mass, a few flat fractures, flat bottom
             pts = []
-            for i in range(12):
-                a = math.tau * i / 12 + r.uniform(-.2, .2)
-                z = r.choice((0, .08, .2, .3))
-                rad = (1 - z / .55) * r.uniform(.85, 1)
-                pts.append((.4 * rad * math.cos(a), .35 * rad * math.sin(a), z))
-            pts += [(.05, -.06, .45), (-.12, .04, .42), (.1, .08, .38)]
+            for i in range(30):
+                zf = 1 - 2 * (i + .5) / 30                               # Fibonacci points over an ellipsoid
+                ring = math.sqrt(1 - zf * zf)
+                a = i * 2.39996 + r.uniform(-.15, .15)
+                k = r.uniform(.82, 1.0) * (1 - .12 * max(0.0, math.cos(a - 1.1)) ** 6)     # one flatter face
+                z = max(0.0, (zf * .5 + .5) * .45 * k + r.uniform(-.02, .02))
+                pts.append((.4 * ring * k * math.cos(a), .35 * ring * k * math.sin(a), z if zf > -.6 else 0.0))
             s.hull(pts)
 
 

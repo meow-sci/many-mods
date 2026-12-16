@@ -90,10 +90,12 @@ def build(M):
                 s.hull([(c[0] - .02, c[1] - .02, .032), (c[0] + .02, c[1] - .02, .032), (c[0], c[1] + .02, .032), (c[0], c[1], 0)])
         with s.cell('Chrome'):
             s.cylinder((0, 0, .06), (0, 0, .25), .025, 6)
-        s.hull([(x, y, z) for x in (-.2, .2) for y in (-.21, .21) for z in (.25, .3)] +
-               [(x, y, .31) for x in (-.18, .18) for y in (-.19, .19)])                           # seat
-        s.hull([(x, y, z) for x, z in ((-.22, .36), (-.27, .66), (-.25, .36), (-.3, .66)) for y in (-.18, .18)] +
-               [(-.24, 0, .7), (-.29, 0, .7)])                                                    # back
+        with s.bent((0, 0, .2), .55):                                                              # seat: soft by its normals
+            s.hull([(x, y, z) for x in (-.2, .2) for y in (-.21, .21) for z in (.25, .3)] +
+                   [(x, y, .31) for x in (-.18, .18) for y in (-.19, .19)])
+        with s.bent((-.2, 0, .51), .55):                                                           # back
+            s.hull([(x, y, z) for x, z in ((-.22, .36), (-.27, .66), (-.25, .36), (-.3, .66)) for y in (-.18, .18)] +
+                   [(-.24, 0, .7), (-.29, 0, .7)])
         with s.cell('BlackPlastic'):
             s.beam((-.22, 0, .25), (-.24, 0, .38), .05, .02, up=(1, 0, 0))                       # back post
             for sg in (-1, 1):
@@ -142,8 +144,10 @@ def build(M):
         with s.cell('Vents', axis=(1, 0, 0)):
             s.box((D, -W + .1, .08), (D + .005, W - .1, .3))
     with M.prop('TheatreSeat', 'Props', cell='FabricRed') as s:           # tip-up seat, seat .3, back .72
-        s.hull([(x, y, z) for x in (-.22, .2) for y in (-.25, .25) for z in (.25, .32)])
-        s.hull([(x, y, z) for y in (-.25, .25) for x, z in ((-.24, .34), (-.31, .72), (-.18, .34), (-.25, .72))])
+        with s.bent((0, 0, .22), .5):
+            s.hull([(x, y, z) for x in (-.22, .2) for y in (-.25, .25) for z in (.25, .32)])
+        with s.bent((-.15, 0, .53), .5):
+            s.hull([(x, y, z) for y in (-.25, .25) for x, z in ((-.24, .34), (-.31, .72), (-.18, .34), (-.25, .72))])
         with s.cell('DarkWood'):
             s.box((-.3, -.25, .7), (-.22, .25, .74))
         with s.cell('PaintedGreyMetal'):
@@ -159,12 +163,17 @@ def build(M):
                 for y in (-.9, .9):
                     s.box((x - .03, y - .03, 0), (x + .03, y + .03, .08))
         s.box((-.45, -.92, .08), (.45, .92, .2))
-        for y0, y1 in ((-.84, 0), (0, .84)):
-            s.hull([(x, y, z) for x in (-.27, .45) for y in (y0 + .01, y1 - .01) for z in (.2, .3)] + [(.45, (y0 + y1) / 2, .31)])
-            s.hull([(x, y, z) for y in (y0 + .01, y1 - .01) for x, z in ((-.45, .2), (-.28, .2), (-.45, .6), (-.38, .6))])
+        for y0, y1 in ((-.84, 0), (0, .84)):                                    # cushions, soft by their normals
+            ym = (y0 + y1) / 2
+            with s.bent((.08, ym, .2), .6):
+                s.hull([(x, y, z) for x in (-.27, .45) for y in (y0 + .01, y1 - .01) for z in (.2, .3)] + [(.45, ym, .31), (.1, ym, .32)])
+            with s.bent((-.38, ym, .38), .6):
+                s.hull([(x, y, z) for y in (y0 + .01, y1 - .01) for x, z in ((-.45, .2), (-.28, .2), (-.45, .6), (-.38, .6))] +
+                       [(-.4, ym, .62)])
         for sg in (-1, 1):
-            s.hull([(x, sg * .92 + d, z) for x in (-.45, .45) for d in (0, -sg * .08) for z in (.08, .42)] +
-                   [(x, sg * .92 - sg * .04, .45) for x in (-.43, .43)])
+            with s.bent((0, sg * .88, .25), .45):
+                s.hull([(x, sg * .92 + d, z) for x in (-.45, .45) for d in (0, -sg * .08) for z in (.08, .42)] +
+                       [(x, sg * .92 - sg * .04, .45) for x in (-.43, .43)])
     with M.prop('Table', 'Props', cell='Oak') as s:                      # 1.0 x 1.6, top .47
         s.box((-.5, -.8, .44), (.5, .8, .47))
         with s.cell('BrushedSteel'):

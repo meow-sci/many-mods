@@ -588,6 +588,40 @@ with apiece('Tower', 'WhitePaint') as s:
         for z in LEV[1:]:
             if z < top:
                 s.box((TCX + dx - .06, TCY + HB, z - .3), (TCX + dx + .06, TCY + HB + .45, z - .2))
+    # clutter: a cable tray and conduits up the east face, junction boxes on the legs, and on some floors an electrical
+    # cabinet, a hose reel, gas bottles and a toolbox, so the tower reads as worked on (small, low poly, baked with the rest)
+    import random as _r
+    cr = _r.Random(77)
+    with surf(s, 'Galvanised'):
+        s.box((TCX + HB + .05, TCY - 1.3, TOP + .4), (TCX + HB + .14, TCY - .7, ZT - .2))                  # cable tray
+    with surf(s, 'Cable'):
+        for dy in (-.5, -.35, -.2):
+            s.cylinder((TCX + HB + .1, TCY + dy, TOP + .4), (TCX + HB + .1, TCY + dy, ZT - .3), .025, 5)    # conduits
+    with surf(s, 'Galvanised'):
+        for z in LEV[1:]:
+            s.box((TCX + HB, TCY - 1.35, z - .45), (TCX + HB + .2, TCY - .1, z - .38))                     # brackets
+    for z in LEV[1:-1]:
+        with surf(s, 'GreyPaint'):
+            for (x, y) in corners(z):
+                if cr.random() < .55:
+                    sx, sy = (1 if x > TCX else -1), (1 if y > TCY else -1)
+                    s.box((x - sx * .55 - .15, y - sy * .4 - .1, z + 1.1), (x - sx * .55 + .15, y - sy * .4 + .1, z + 1.45))
+        if cr.random() < .5:                                                                                # cabinet
+            with surf(s, 'GreyPaint'):
+                s.box((TCX - 1.6, TCY - HB + .45, z + .3), (TCX - .4, TCY - HB + .85, z + 2.2))
+            with surf(s, 'Hazard'):
+                s.box((TCX - 1.2, TCY - HB + .42, z + 1.6), (TCX - .8, TCY - HB + .45, z + 1.9))
+        if cr.random() < .45:                                                                               # hose reel
+            with surf(s, 'RedPaint'):
+                s.cylinder((TCX - HB + .45, TCY - .6, z + 1.2), (TCX - HB + .75, TCY - .6, z + 1.2), .35, 10)
+        if cr.random() < .35:                                                                               # gas bottles
+            with surf(s, 'BlueSteel'):
+                for k in range(cr.randint(2, 3)):
+                    s.cylinder((TCX + 2.0 + k * .32, TCY + HB - .6, z + .3), (TCX + 2.0 + k * .32, TCY + HB - .6, z + 1.75), .12, 8)
+        if cr.random() < .4:                                                                                # toolbox
+            with surf(s, 'RedPaint'):
+                bx, by = TCX + cr.uniform(-2.5, 2.5), TCY + cr.uniform(-1.5, 1.5)
+                s.box((bx - .3, by - .15, z + .3), (bx + .3, by + .15, z + .6))
     # aircraft warning lights at the roof's corners and half way up
     with surf(s, 'RedLamp'):
         for x, y in corners(ZT):
@@ -692,7 +726,7 @@ with apiece('Lightning', 'WhitePaint') as s:
             for cx_, cy_ in cs(zb):
                 s.box((cx_ - .8, cy_ - .8, zb - 1.2), (cx_ + .8, cy_ + .8, zb + .6))
         with surf(s, 'Galvanised'):
-            U.lattice(s, cs, lv, leg=.36, girt=.2, brace=.14, x_brace=True)
+            U.lattice(s, cs, lv, leg=.36, girt=.2, brace=.14, x_brace=False)
             s.box((x - 1.6, y - 1.6, zl), (x + 1.6, y + 1.6, zl + .12))
             ring = [(px, py, zl + .12) for px, py in [(x - 1.5, y - 1.5), (x + 1.5, y - 1.5), (x + 1.5, y + 1.5), (x - 1.5, y + 1.5), (x - 1.5, y - 1.5)]]
             railing(s, ring, h=1.0, post=1.5)
@@ -918,7 +952,7 @@ with apiece('Floodlights', 'Galvanised') as s:
         s.beam((x + side[0] * 1.9, y + side[1] * 1.9, 32.8), (x - side[0] * 1.9, y - side[1] * 1.9, 32.8), .12, .12)
         U.ladder(s, (x - f[0] * .45, y - f[1] * .45, zb + .5), (x - f[0] * .45, y - f[1] * .45, 30.4), (-f[0], -f[1]), rung=.4)
         M.collider_cylinder((x, y, zb), (x, y, 30.0), .45)
-        M.light('spot', (x + f[0], y + f[1], 31.5), dir=(-x, -y, -24), range=130, outer=42, inner=26, intensity=14000, when='night')
+        M.light('spot', (x + f[0], y + f[1], 31.5), dir=(-x, -y, -24), range=170, outer=42, inner=26, intensity=22000, when='night')
 
 # Perimeter lamps round the foot of the banks.
 with apiece('Lamps', 'DarkSteel', distance=MID) as s:
@@ -1138,7 +1172,7 @@ with M.piece('TowerFloods', 'Props', distance=MID) as s:
                     s.box((c[0] - .05, c[1] + .1, c[2] - .3), (c[0] + .05, TCY - HB + .1, c[2] - .2))
                 with s.cell('LampGlow'):
                     s.obox(lay.add(c, lay.mul(d, .01)), lay.mul(d, .012), lay.mul(side, .26), lay.mul(up, .18))
-                M.light('spot', lay.add(c, lay.mul(d, .1)), dir=d, range=75, outer=40, inner=22, color=GL.NEUTRAL, intensity=3500,
+                M.light('spot', lay.add(c, lay.mul(d, .1)), dir=d, range=90, outer=40, inner=22, color=GL.NEUTRAL, intensity=5500,
                         when='night')
 # trench rim: a ground flood either side at the deck's edge, looking down the trench to its open end
 for sg in (-1, 1):

@@ -576,7 +576,7 @@ def chamber(shell, parts, rng, R=2.0, L=5.6, door_open=105):
     # shell: a closed solid of revolution (open at the door end, domed back)
     loop = [(.2, -L - .35), (R * .55, -L - .3), (R * .85, -L - .18), (R + t, -L), (R + t, 0), (R - .01, 0), (R - .01, -L + .02),
             (R * .84 - t, -L - .14), (R * .55 - t, -L - .25), (.2, -L - .29)]
-    shell.revolve(loop, (0, 0, zc), (1, 0, 0), 28)
+    shell.revolve(loop, (0, 0, zc), (1, 0, 0), 48)        # 48 sides: round at arm's length
     # door: dished, swung open about the hinge
     h = (0, R + .35)
     a = math.radians(door_open)
@@ -590,18 +590,18 @@ def chamber(shell, parts, rng, R=2.0, L=5.6, door_open=105):
     from mathutils import Matrix
     import kit
     d = kit.Mesh()
-    d.revolve(dloop, (0, 0, zc), (1, 0, 0), 28)
+    d.revolve(dloop, (0, 0, zc), (1, 0, 0), 48)
     m = Matrix.Translation((h[0], h[1], 0)) @ Matrix.Rotation(a, 4, 'Z') @ Matrix.Translation((-h[0], -h[1], 0))
     shell.merge(d.bm.copy(), m)
     d.bm.free()
     with parts.surface('Stainless'):
-        parts.revolve([(R - .02, -.02), (R + .2, -.02), (R + .2, .1), (R - .02, .1)], (0, 0, zc), (1, 0, 0), 28)   # flange
+        parts.revolve([(R - .02, -.02), (R + .2, -.02), (R + .2, .1), (R - .02, .1)], (0, 0, zc), (1, 0, 0), 48)   # flange
         ring = kit.Mesh()
-        ring.revolve([(R - .05, .1), (R + .18, .1), (R + .18, .14), (R - .05, .14)], (0, 0, zc), (1, 0, 0), 28)
+        ring.revolve([(R - .05, .1), (R + .18, .1), (R + .18, .14), (R - .05, .14)], (0, 0, zc), (1, 0, 0), 48)
         parts.merge(ring.bm.copy(), m)
         ring.bm.free()
     with parts.surface('BlackPaint'):                                             # thermal shroud and its tubes, inside
-        parts.revolve([(R - .2, -L + .1), (R - .12, -L + .1), (R - .12, -.15), (R - .2, -.15)], (0, 0, zc), (1, 0, 0), 20)
+        parts.revolve([(R - .2, -L + .1), (R - .12, -L + .1), (R - .12, -.15), (R - .2, -.15)], (0, 0, zc), (1, 0, 0), 32)
     with parts.surface('Copper'):
         for k in range(10):
             ang = TAU * k / 10

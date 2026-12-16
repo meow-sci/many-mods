@@ -400,7 +400,7 @@ def main():
 
 
 def water():
-    """CrewWater: light blue, see-through, calm ripples that tile (whole waves across the texture)."""
+    """CrewWater: teal, see-through, calm ripples that tile (whole waves across the texture)."""
     n = materials.TABLE['CrewWater'][1]
     ys, xs = np.mgrid[0:n, 0:n].astype(np.float32) / n * math.tau
     hgt = np.zeros((n, n), np.float32)
@@ -413,8 +413,9 @@ def water():
     hgt *= .0025
     normal = C.normal_from_height(hgt, materials.TABLE['CrewWater'][2] / n, wrap=True)
     shade = (hgt - hgt.min()) / (np.ptp(hgt) + 1e-6)
-    col = C.hexc('#4eaed2') * (.9 + .2 * shade[..., None])
-    alpha = .5 + .1 * shade
+    # deep enough to read as water and not as tinted glass: a teal that darkens in the troughs, more opaque there
+    col = C.hexc('#1e7fa4') * (.8 + .35 * shade[..., None])
+    alpha = .66 + .1 * (1 - shade)
     C.install('CrewWater', dict(Diffuse=col.astype(np.float32), Normal=normal, ORM=C.orm(np.ones((n, n), np.float32), np.full((n, n), .04, np.float32), 0.0),
                                 Alpha=alpha.astype(np.float32)))
 

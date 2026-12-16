@@ -204,20 +204,23 @@ def living_wall(M):
         with s.cell('Moss', axis=nv):
             ybox(s, site((u0 + u1) / 2, V + .03, F0 + .4 + (H - .4) / 2), (u1 - u0, .02, H - .4), 0)
         cells = ['Fern', 'Ivy', 'BroadLeaves', 'Monstera', 'Bromeliad', 'Boxwood', 'Fern', 'Ivy']
-        nu, nz = int((u1 - u0) / .5), int((H - .4) / .48)
-        for i in range(nu):
-            for j in range(nz):
-                u = u0 + .25 + i * (u1 - u0 - .5) / max(1, nu - 1) + RNG.uniform(-.12, .12)
-                z = F0 + .55 + j * (H - .7) / max(1, nz - 1) + RNG.uniform(-.1, .1)
-                band = (i // 5 + j // 3) % len(cells)                 # drifts of one kind, as planted
-                cell = cells[band] if RNG.random() < .8 else cells[RNG.randrange(len(cells))]
-                c = site(u, V - .05 - RNG.uniform(.05, .3), z)
-                tilt = RNG.uniform(-.6, .6)
-                down = .5 if cell == 'Ivy' else -.15
-                along = lay.norm((ex[0] * tilt + nv[0] * .25, ex[1] * tilt + nv[1] * .25, 1 if cell != 'Ivy' else -1))
-                along = lay.mul(along, .36 if cell != 'Ivy' else .5)
-                across = lay.mul(lay.norm(lay.cross(along, nv)), .3)
-                leaf_card(s, cell, (c[0], c[1], c[2] + down * .2), along, across)
+        # planted in flowing drifts, as such walls are designed: the kind follows waves across the wall, not a grid, and
+        # cards of every size overlap at random places and depths (a grid of cards read as a mosaic)
+        for k in range(330):
+            u = RNG.uniform(u0 + .12, u1 - .12)
+            z = RNG.uniform(F0 + .5, F0 + H - .12)
+            zz = z - F0
+            wave = math.sin(u * .55 + zz * .8 + .9 * math.sin(u * .9 - zz * .4)) + .35 * math.sin(u * 1.7 + 2.0)
+            band = int((wave + 1.35) / 2.7 * 6 + RNG.uniform(-.35, .35)) % len(cells)
+            cell = cells[band] if RNG.random() < .85 else cells[RNG.randrange(len(cells))]
+            c = site(u, V - .05 - RNG.uniform(.04, .34), z)
+            tilt = RNG.uniform(-.7, .7)
+            down = .5 if cell == 'Ivy' else -.15
+            size = RNG.uniform(.7, 1.3)
+            along = lay.norm((ex[0] * tilt + nv[0] * .3, ex[1] * tilt + nv[1] * .3, 1 if cell != 'Ivy' else -1))
+            along = lay.mul(along, (.36 if cell != 'Ivy' else .5) * size)
+            across = lay.mul(lay.norm(lay.cross(along, nv)), .3 * size)
+            leaf_card(s, cell, (c[0], c[1], c[2] + down * .2), along, across)
     with M.piece('LivingWallLamp', 'Props', interior=True, cell='BrushedAluminium') as s:
         ybox(s, site((u0 + u1) / 2, V - .5, F0 + H + .1), (u1 - u0, .12, .08), 0)
         with s.cell('LampGlow', axis=(0, 0, -1)):
