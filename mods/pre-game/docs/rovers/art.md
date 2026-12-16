@@ -140,6 +140,16 @@ into one atlas, then cut into one `out/<Name>.blend` each.
   its serpentine coolant pipe on the back; a stiffened belly. The deck (insert grid at 100 mm) keeps everything below
   its top: harnesses run in troughs along both edges and the differential bar lies across a lowered shelf at the back,
   on a central pivot with rod ends. CoreM goes on the front of the deck, BatteryM behind it, the mast at Y 0.35, Z 0.75.
+* **ChassisL** (15 632 triangles): the Lunar Roving Vehicle's frame. Each side rail is a welded truss of two box chords,
+  posts and diagonals in grey-blue paint, with brushed plates bolted on where the corners mount (Z -1.1, 0 and 1.1,
+  flat at Y +-0.50); round cross tubes with flat gussets, end beams, and hinge knuckles at Z +-0.6 where the real frame
+  folded for the lander. Bare beaded aluminium floors cover the rear deck and the crew area; two seats stand on the
+  crew floor (tie-down plates at Z -0.42 and 0.12), with a lowered foot well and two angled toe boards with raised
+  tread in front of them (Z 0.4 to 0.8). In front, an open bay between two channels (Y +-0.25, Z 0.84 to 1.50) with a
+  beaded tray at X -0.068, rubber pads, drain holes and a connector on its back wall takes a BatteryL; cables run from
+  it along both rails to the rear deck in P-clamps. Its colliders leave the bay open (dims.json), so a battery snaps
+  onto the tray. A seat is about 0.62 m wide with its armrests, so two side by side overhang the rails by a few
+  centimetres each side, as on the real rover. CoreM goes on the rear deck.
 
 ## Motors, suspensions and the mast
 

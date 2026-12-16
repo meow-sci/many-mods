@@ -193,11 +193,16 @@
       "hulls": [{"on": "Body", "box": {"min": [-0.21, -0.55, -0.90], "max": [0.21, 0.55, 0.90]}}]
     },
     "ChassisL": {
-      "family": "chassis", "set": "ChassisL", "budget": 30000, "size": [0.16, 1.00, 3.10],
+      "family": "chassis", "model": "chassis", "set": "ChassisL", "budget": 30000, "size": [0.16, 1.00, 3.10],
+      "note": "Hulls leave the battery bay open (Y -0.25..0.25, Z 0.84..1.50): a BatteryL snaps onto its floor at X -0.068.",
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Top": {"at": [0.08, 0, 0], "faces": "+X"}, "Bottom": {"at": [-0.08, 0, 0], "faces": "-X"},
                      "Front": {"at": [0, 0, 1.55], "faces": "+Z"}, "Rear": {"at": [0, 0, -1.55], "faces": "-Z"}},
-      "hulls": [{"on": "Body", "box": {"min": [-0.08, -0.50, -1.55], "max": [0.08, 0.50, 1.55]}}]
+      "hulls": [{"on": "Body", "box": {"min": [-0.08, -0.50, -1.55], "max": [0.08, 0.50, 0.84]}},
+                {"on": "Body", "box": {"min": [-0.08, -0.50, 1.505], "max": [0.08, 0.50, 1.55]}},
+                {"on": "Body", "box": {"min": [-0.08, 0.25, 0.84], "max": [0.08, 0.50, 1.505]}},
+                {"on": "Body", "box": {"min": [-0.08, -0.50, 0.84], "max": [0.08, -0.25, 1.505]}},
+                {"on": "Body", "box": {"min": [-0.08, -0.25, 0.84], "max": [-0.068, 0.25, 1.505]}}]
     },
     "ChassisDune": {
       "family": "chassis", "set": "ChassisDune", "budget": 30000, "size": [0.35, 1.20, 3.40], "hoopTop": 1.175,

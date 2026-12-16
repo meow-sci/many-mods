@@ -12,6 +12,9 @@ BOLT = dict(base='#a6a8ab', alt='#9a9c9f', metal=1., rough=.32, finish='cast', b
 WHITE = dict(base='#e3e1db', alt='#cdc9bf', metal=0., rough=.55, rough_var=.09, finish='paint', edge=.5, chips=.3,
              dust=.55, up_dust=.3, film=.06, streaks=.55, low_dust=.45, low_z=(-.21, -.08))
 
+FRAME_L = dict(base='#5d6b78', alt='#54606c', metal=.15, rough=.55, rough_var=.08, finish='paint', bare='#b9bbbe',
+               edge=.55, chips=.35, dust=.5, up_dust=.4, film=.06, streaks=.3, low_dust=.35, low_z=(-.08, .0))
+
 SURFACES = {
     # ChassisS: gold blanket, carbon deck, bare inserts.
     'ChassisS_Foil': S(base='#d6ad55', alt='#a87a2c', metal=1., rough=.14, rough_var=.12, finish='foil', bare='#e2cd88',
@@ -65,4 +68,29 @@ SURFACES = {
     'ChassisM_Radiator': S(base='#eeece6', alt='#e4e1da', metal=0., rough=.35, finish='paint', edge=.25, dust=.4,
                            streaks=.3),
     'ChassisM_Pipe': S(base='#b8babd', alt='#aeb0b3', metal=1., rough=.25, finish='brushed', brush=1, edge=.2, dust=.4),
+
+    # ChassisL: grey-blue painted aluminium frame, bare beaded floors.
+    'ChassisL_Frame': S(**FRAME_L),
+    'ChassisL_Gusset': S(**dict(FRAME_L, edge=.6)),
+    'ChassisL_Plate': S(base='#a9acaf', alt='#9ea1a4', metal=1., rough=.36, finish='brushed', brush=2, edge=.35, dust=.5,
+                        up_dust=.35, low_dust=.35, low_z=(-.08, .02)),
+    'ChassisL_Floor': S(base='#c9c9c6', alt='#b9b8b3', metal=.85, rough=.5, rough_var=.1, finish='brushed', brush=0,
+                        edge=.3, dust=.55, up_dust=.5, film=.07),
+    'ChassisL_Tread': S(base='#8e9093', alt='#86888b', metal=1., rough=.45, finish='cast', edge=.6, dust=.5, up_dust=.4),
+    'ChassisL_Bay': S(base='#a3a5a8', alt='#999b9e', metal=1., rough=.45, finish='brushed', brush=1, edge=.3, dust=.6,
+                      up_dust=.55),
+    'ChassisL_Bumper': S(base='#232425', alt='#2a2b2c', metal=0., rough=.8, finish='rubber', edge=.0, dust=.5),
+    'ChassisL_Bolt': S(**BOLT),
+    'ChassisL_Rivet': S(base='#b9bbbd', alt='#adafb1', metal=1., rough=.35, finish='cast', edge=.5, dust=.5,
+                        corner_d=.003),
+    'ChassisL_Hinge': S(base='#8d8f92', alt='#85878a', metal=1., rough=.35, finish='cast', bare='#c9cbcd', edge=.55,
+                        dust=.5),
+    'ChassisL_Cable': S(base='#e1ddd2', alt='#d3cdbf', metal=0., rough=.55, finish='plastic', edge=.0, dust=.5,
+                        up_dust=.4),
+    'ChassisL_Clamp': S(base='#6d6f72', alt='#76787b', metal=.8, rough=.4, finish='cast', edge=.4, dust=.5),
+    'ChassisL_Connector': S(base='#5b583c', alt='#66623f', metal=.75, rough=.45, finish='cast', bare='#a7a9ab', edge=.6,
+                            dust=.45),
+    'ChassisL_Hole': S(base='#151617', alt='#1b1c1d', metal=.6, rough=.6, finish='cast', edge=.0, dust=.6),
+    'ChassisL_Fitting': S(base='#9a9c9f', alt='#909295', metal=1., rough=.33, finish='anodised', brush=0, edge=.5,
+                          dust=.5),
 }

@@ -440,14 +440,189 @@ class ChassisM:
         return s
 
 
-BODIES = {'ChassisS': ChassisS, 'ChassisM': ChassisM}
+# -- ChassisL: the Lunar Roving Vehicle's frame ------------------------------------------------------------------------
+def beaded(paint, lo, hi, pitch=.075, bead=.016, h=.0045, along='Y', slot='Floor'):
+    """A beaded aluminium floor panel: a sheet from lo to hi (part X is its thickness) with pressed ribs on top, one every
+    'pitch', running along 'along' ('Y' across the body, 'Z' fore and aft)."""
+    lo, hi = Vector(lo), Vector(hi)
+    with paint(slot) as s:
+        s.rbox(lo, hi, .0015, 1)
+        k, o = (2, 1) if along == 'Y' else (1, 2)     # the axis the beads step along, the one they run along
+        u = Vector((0, 0, 0))
+        u[k] = 1
+        n_ = u.cross(Vector((1, 0, 0)))
+        a, b = lo[o] + .02, hi[o] - .02
+        t0, t1 = (a, b) if n_[o] > 0 else (-b, -a)
+        span = hi[k] - lo[k]
+        n = max(1, int(span / pitch))
+        outline = [(-bead / 2, 0), (bead / 2, 0), (bead * .28, h), (-bead * .28, h)]
+        for i in range(n):
+            origin = Vector((hi.x - .0005, 0, 0))
+            origin[k] = lo[k] + span * (i + .5) / n
+            s.prism(outline, origin, u, (1, 0, 0), t0, t1)
+
+
+class ChassisL:
+    SURFACES = ['Frame', 'Gusset', 'Plate', 'Floor', 'Tread', 'Bay', 'Bumper', 'Bolt', 'Rivet', 'Hinge', 'Cable',
+                'Clamp', 'Connector', 'Hole', 'Fitting']
+
+    def __init__(self, p, slots):
+        self.p, self.slots = p, slots
+        self.x, self.y, self.z = p['size']
+
+    def build(self):
+        s = Shape()
+        paint = Painter(s, self.slots)
+        X, Y, Z = self.x / 2, self.y / 2, self.z / 2           # .08, .50, 1.55
+        ri = Y - .05                                           # side rails' inner face
+        bw = .25                                               # half width of the battery bay
+        zb0, zb1 = .84, Z - .05                                # the bay, front to back
+        mounts = (-1.1, 0., 1.1)                               # where the corners bolt on (dims, ready-made rovers)
+        ml = .16                                               # half length of a mounting plate
+        floor = X - .006                                       # floor sheets' top; beads reach the top
+        # Side rails: a welded truss of two box chords, posts and diagonals, with thick plates where corners mount.
+        with paint('Frame') as s:
+            for sy in (-1, 1):
+                lo, hi = sorted((sy * ri, sy * Y))
+                s.rbox((X - .03, lo, -Z), (X, hi, Z), .003, 1)             # top chord
+                s.rbox((-X, lo, -Z), (-X + .03, hi, Z), .003, 1)           # bottom chord
+                lo, hi = sorted((sy * (ri + .005), sy * (Y - .005)))
+                posts = [-Z + .05, -1.36, -.84, -.6, -.32, .3, .6, .84, 1.36, Z - .05]
+                for zz in posts:
+                    s.rbox((-X + .028, lo, zz - .0125), (X - .028, hi, zz + .0125), .002, 1)
+                for a, b in zip(posts, posts[1:]):
+                    if any(a - .01 < m - ml and b + .01 > m + ml or abs((a + b) / 2 - m) < ml for m in mounts):
+                        continue
+                    up = (X - .03, sy * (Y - .025), b - .012)
+                    dn = (-X + .03, sy * (Y - .025), a + .012)
+                    if posts.index(a) % 2:
+                        up, dn = (X - .03, sy * (Y - .025), a + .012), (-X + .03, sy * (Y - .025), b - .012)
+                    s.beam(dn, up, .036, .022, (0, sy, 0))
+        with paint('Plate') as s:                              # corner mounting plates, flat at Y +-0.50
+            for sy in (-1, 1):
+                for m in mounts:
+                    lo, hi = sorted((sy * (ri + .004), sy * (Y - .001)))
+                    s.rbox((-X + .002, lo, m - ml), (X - .002, hi, m + ml), .004, 1)
+        with paint('Bolt') as s:
+            for sy in (-1, 1):
+                for m in mounts:
+                    for xx in (-X + .03, 0, X - .03):
+                        for dz in (-ml + .03, -ml * .35, ml * .35, ml - .03):
+                            s.bolt((xx, sy * (Y - .0045), m + dz), (0, sy, 0), .0045, 'hex', 6)
+        # End beams and cross tubes: round tube across, welded into the rails with gussets at the corners.
+        with paint('Frame') as s:
+            for sz in (-1, 1):
+                lo, hi = sorted((sz * (Z - .045), sz * Z))
+                s.rbox((-X + .004, -ri - .001, lo), (X - .004, ri + .001, hi), .004, 1)
+            s.rbox((-X + .004, -ri - .001, zb0 - .04), (X - .004, ri + .001, zb0), .004, 1)   # the bay's back wall
+            crosses = [-1.25, -.9, -.6, -.25, .1]
+            for zz in crosses:
+                s.cylinder((.035, -ri - .002, zz), (.035, ri + .002, zz), .022, 14)
+            for zz in (.43, .76):                              # under the foot well
+                s.cylinder((-.012, -ri - .002, zz), (-.012, ri + .002, zz), .02, 14)
+            for sy in (-1, 1):                                 # bay walls: channels from the back wall to the nose
+                lo, hi = sorted((sy * bw, sy * (bw + .03)))
+                s.rbox((-X + .004, lo, zb0 - .001), (X - .004, hi, Z - .044), .003, 1)
+                s.cylinder((.035, sy * (bw + .03), 1.17), (.035, sy * (ri + .002), 1.17), .02, 14)
+        with paint('Gusset') as s:                             # flat gussets where the cross tubes meet the rails
+            for sy in (-1, 1):
+                for zz in crosses:
+                    for sz in (-1, 1):
+                        s.prism([(0, 0), (.06, 0), (0, .06)], (.054, sy * (ri - .001), zz + sz * .02), (0, -sy, 0),
+                                (0, 0, sz), -.002, .002)
+        # Hinges where the frame folded for the trip in the lander's bay: knuckles on the top chords, pins through them.
+        with paint('Hinge') as s:
+            for sy in (-1, 1):
+                for sz in (-1, 1):
+                    zz = sz * .6
+                    for dz in (-.03, 0., .03):
+                        s.cylinder((X - .014, sy * (ri - .006), zz + dz - .013), (X - .014, sy * (ri - .006), zz + dz + .013),
+                                   .013, 12)
+                    s.cylinder((X - .014, sy * (ri - .006), zz - .05), (X - .014, sy * (ri - .006), zz + .05), .005, 8)
+        # Floors: beaded sheets over the rear deck, the crew area and the side decks beside the bay.
+        beaded(paint, (floor - .004, -ri, -Z + .046), (floor, ri, -.62), along='Y')
+        beaded(paint, (floor - .004, -ri, -.58), (floor, ri, .38), along='Y')
+        for sy in (-1, 1):
+            lo, hi = sorted((sy * (bw + .031), sy * ri))
+            beaded(paint, (floor - .004, lo, zb0 + .001), (floor, hi, Z - .046), pitch=.09, along='Z')
+        # Foot rests: a lowered foot well and an angled toe board for each of the two seats, with a raised tread.
+        with paint('Floor') as s:
+            s.rbox((.012, -ri, .4), (.017, ri, zb0 - .041), .0015, 1)
+        d = V(.058, 0, .12).normalized()                   # toe boards rise toward the front
+        nrm = d.cross(V(0, 1, 0)).normalized()
+        if nrm.x < 0:
+            nrm = -nrm
+        with paint('Plate') as s:
+            for sy in (-1, 1):
+                s.obox(V(.046, sy * .245, .72), nrm * .0025, V(0, .19, 0), d * .067)
+        with paint('Tread') as s:
+            for sy in (-1, 1):
+                for i in range(5):
+                    for j in range(9):
+                        p = V(.046, sy * .245, .72) + d * (-.05 + .025 * i) + V(0, -.16 + .04 * j, 0) + nrm * .0025
+                        s.bolt(p, nrm, .0045, 'button', 6)
+        with paint('Fitting') as s:                            # seat tie-down plates, flush on the crew floor
+            for sy in (-1, 1):
+                for zz in (-.42, .12):
+                    for yy in (.08, .42):
+                        s.rbox((floor - .001, sy * yy - .025, zz - .03), (floor + .002, sy * yy + .025, zz + .03),
+                               .002, 1)
+            for i in range(3):                                 # cargo tie-down rings on the rear deck
+                for sy in (-1, 1):
+                    zz = -1.4 + .35 * i
+                    s.tube((floor - .001, sy * .4, zz), (floor + .002, sy * .4, zz), .018, .011, 12)
+        with paint('Bolt') as s:
+            for sy in (-1, 1):
+                for zz in (-.42, .12):
+                    for yy in (.08, .42):
+                        for dz in (-.018, .018):
+                            s.bolt((floor + .002, sy * yy, zz + dz), (1, 0, 0), .004, 'socket', 6)
+        # The battery bay: a beaded tray low between the channels, rubber pads, drain holes, a connector on its back.
+        beaded(paint, (-X, -bw, zb0), (-X + .012, bw, Z - .045), pitch=.1, along='Y', slot='Bay')
+        with paint('Bumper') as s:
+            for sy in (-1, 1):
+                for zz in (zb0 + .12, Z - .17):
+                    lo, hi = sorted((sy * bw, sy * (bw - .008)))
+                    s.rbox((-X + .03, lo, zz - .05), (X - .03, hi, zz + .05), .002, 1)
+        with paint('Hole') as s:
+            for yy in (-.18, .18):
+                for zz in (zb0 + .05, Z - .1):
+                    s.cylinder((-X + .0115, yy, zz), (-X + .0125, yy, zz), .01, 10)
+        with paint('Connector') as s:
+            s.rbox((-.03, -.06, zb0 - .001), (.04, .06, zb0 + .012), .003, 1)
+            for yy in (-.03, .03):
+                cores.knurled(s, (.005, yy, zb0 + .012), (.005, yy, zb0 + .026), .016, 24, .0006)
+        with paint('Bolt') as s:
+            for sy in (-1, 1):
+                for zz in (zb0 + .1, 1.17, Z - .1):
+                    s.bolt((0, sy * bw, zz), (0, -sy, 0), .004, 'socket', 6)
+        # Cable runs: from the bay's connector along the inner faces of the rails to the rear deck, in P-clamps.
+        for sy in (-1, 1):
+            path = [(.005 + .0, sy * .03, zb0 - .002), (.005, sy * .03, zb0 - .06), (-.02, sy * .2, zb0 - .1),
+                    (-.03, sy * (ri - .02), zb0 - .2), (-.03, sy * (ri - .02), -1.3), (-.01, sy * (ri - .02), -1.42),
+                    (floor - .01, sy * (ri - .02), -1.46)]
+            with paint('Cable') as s:
+                s.tube_path(geo.smooth_path(path, 4), .009, 8)
+            with paint('Clamp') as s:
+                for zz in (-1.1, -.75, -.4, .0, .35):
+                    clamp_band(s, (-.03, sy * (ri - .02), zz), (0, 0, 1), .009, .012, .0016, 8)
+                    lo, hi = sorted((sy * (ri - .009), sy * (ri + .001)))
+                    s.box((-.04, lo, zz - .006), (-.02, hi, zz + .006))
+        with paint('Rivet') as s:                              # floor sheets riveted to the rails' top chords
+            for a, b in ((-Z + .07, -.62), (-.58, .38)):
+                for yy in (ri - .012, -(ri - .012)):
+                    rivet_row(s, (floor, yy, a + .02), (floor, yy, b - .02), (1, 0, 0), .06, .0026)
+        return s
+
+
+BODIES = {'ChassisS': ChassisS, 'ChassisM': ChassisM, 'ChassisL': ChassisL}
 
 
 def vm(name, p, coll, mat):
     """The picking mesh: the collider boxes, so a held part snaps where it will rest."""
     s = Shape(p['subparts'][0]['pivot'])
-    for h in p['hulls']:
-        s.box(h['box']['min'], h['box']['max'])
+    for h in p['hulls']:                   # each a hair smaller, so boxes that touch share no edge
+        s.box([v + .0003 for v in h['box']['min']], [v - .0003 for v in h['box']['max']])
     geo.to_object(spec.mesh_name(name, 'Body') + '_VM', s.finish(), p['subparts'][0]['pivot'], coll, mat)
 
 
