@@ -34,6 +34,8 @@ internal static class KittenWalker
     private static bool _sprint;
     private static double _nextSample;
 
+    private static double _stuckSeconds = StuckSeconds;
+
     public static bool Running { get; private set; }
 
     public static string? Outcome { get; private set; }
@@ -52,9 +54,11 @@ internal static class KittenWalker
     /// <summary>Waypoints in the platform's own axes (along its heading, to its left, floor height), carried with it as it rolls.</summary>
     public static bool OnPlatform { get; private set; }
 
-    public static void Start(KittenEva kitten, (double X, double Y, double Z)[] route, bool sprint, double footOffset, bool onPlatform = false)
+    public static void Start(KittenEva kitten, (double X, double Y, double Z)[] route, bool sprint, double footOffset, bool onPlatform = false,
+        double stuckSeconds = StuckSeconds)
     {
         Stop("restarted");
+        _stuckSeconds = stuckSeconds;
         OnPlatform = onPlatform;
         _route = route;
         _next = 0;
@@ -149,7 +153,7 @@ internal static class KittenWalker
             _lastProgressPos = new double3(p.X, p.Y, p.Z);
             _lastProgressTime = now;
         }
-        else if (now - _lastProgressTime > StuckSeconds)
+        else if (now - _lastProgressTime > _stuckSeconds)
         {
             Stop($"stuck at ({p.X:F2}, {p.Y:F2}), feet at z {feet:F2}, on the way to waypoint {_next} ({target.X:F1}, {target.Y:F1}, {target.Z:F1})");
             return;

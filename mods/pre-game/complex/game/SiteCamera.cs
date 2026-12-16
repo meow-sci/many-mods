@@ -24,6 +24,16 @@ internal static class SiteCamera
         var target = AccessTools.Method(typeof(OrbitController), nameof(OrbitController.OnFrame), [typeof(IViewport), typeof(double)])
             ?? throw new MissingMethodException("OrbitController.OnFrame(IViewport, double) is gone");
         harmony.Patch(target, postfix: new HarmonyMethod(typeof(SiteCamera), nameof(AfterOrbitFrame)));
+        // The joint walk makes and moves kittens: at the simulation's safe point (where the agent bridge runs commands), not in drawing.
+        var input = AccessTools.Method(typeof(InputEvents), nameof(InputEvents.ApplyInputEvents))
+            ?? throw new MissingMethodException("InputEvents.ApplyInputEvents is gone");
+        harmony.Patch(input, postfix: new HarmonyMethod(typeof(SiteCamera), nameof(AfterInputEvents)));
+    }
+
+    private static void AfterInputEvents()
+    {
+        try { JointWalk.Tick(); }
+        catch (Exception ex) { JointWalk.Fail(ex.Message); }
     }
 
     internal static void Hold(double3 position, double3 target, float? fov)
