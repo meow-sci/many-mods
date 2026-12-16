@@ -92,8 +92,14 @@ internal sealed partial class RoverInstance
     public StepFallback LastFallback;
     public Exception? LastSolverException;
 
-    /// <summary>The solver failed <see cref="FailuresToSwitchOff"/> steps in a row: the game's own contact carries the rover until its parts change.</summary>
+    /// <summary>
+    /// The solver failed <see cref="FailuresToSwitchOff"/> steps in a row: the game's own contact carries the rover until the
+    /// player switches it off and on again. A rebuilt rig (a part lost) does not bring it back by itself.
+    /// </summary>
     public bool SwitchedOff { get; private set; }
+
+    /// <summary>The player switched the rover on again: it may try the solver once more. Main thread.</summary>
+    public void ClearFault() => SwitchedOff = false;
 
     /// <summary>Why no rig could be made from the parts, or null.</summary>
     public string? RigFault { get; private set; }
@@ -152,7 +158,6 @@ internal sealed partial class RoverInstance
     private void RigWanted()
     {
         _rigWanted = true;
-        SwitchedOff = false;
     }
 
     /// <summary>
@@ -178,7 +183,6 @@ internal sealed partial class RoverInstance
     private Rigged? Build(PartCatalogue catalogue, in VehicleProperties props, Vector3 com, Celestial? body)
     {
         RigFault = null;
-        SwitchedOff = false;
         try
         {
             float mass = props.TotalMass;
@@ -306,11 +310,14 @@ internal sealed partial class RoverInstance
         body.Velocity.Angular = report.AngularVelocity;
         if (!body.Awake) body.Awake = true;
         snapshot.Solved = true;
-        snapshot.Velocity = report.Velocity;
-        snapshot.ForwardSpeed = Vector3.Dot(report.Velocity, Vector3.Transform(Vector3.UnitZ, orientation));
-        snapshot.AngularSpeed = report.AngularVelocity.Length();
+        // The rover's own velocity is the handed-back one plus what the game's step adds (gravity, thrust): read without
+        // it, a rover standing on the Moon seemed to move at g dt, 0.018 to 0.027 m/s, and never parked.
+        Vector3 linear = report.Velocity + acceleration * dt, angular = report.AngularVelocity + angularAcceleration * dt;
+        snapshot.Velocity = linear;
+        snapshot.ForwardSpeed = Vector3.Dot(linear, Vector3.Transform(Vector3.UnitZ, orientation));
+        snapshot.AngularSpeed = angular.Length();
         snapshot.CopyPose(solver.State);
-        _speed = report.Velocity.Length();
+        _speed = linear.Length();
         _angularSpeed = snapshot.AngularSpeed;
         _touching = report.WheelsTouching;
         _stepDt = dt;

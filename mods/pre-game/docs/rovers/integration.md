@@ -99,7 +99,8 @@ postfix leaves the flag and the accumulated impulse alone, so the game's frictio
 Errors are caught inside the hook, counted and shown. A step the solver refuses (physics.md, "Failed steps") or that
 throws leaves the body untouched: the game's own contact carries the rover for that step, and `rover.state` counts it
 (`fallbacks`, `lastFallback`: `SolverFailed`, `Threw`). After 10 failed steps in a row the rover is switched off
-(`SwitchedOff`) until its rig is rebuilt. Never a throw.
+(`SwitchedOff`) until the player switches it off and on again (T); a rig rebuilt after a lost part does not switch it
+back on. Never a throw.
 
 The rig is built on the main thread in the registry refresh (`RoverInstance.Prepare`): again when the part tree changes,
 when the centre of mass moves more than 1 cm, or when the rover changes body (soil, gravity). A rig with no wheel, or a
@@ -133,8 +134,10 @@ game doubles its step every frame until it is back at the chosen speed: about 10
 * Driving keys on a rover that is on and on rails: `Vehicle.TakeOffRails()`, `MotionlessTime = 0`.
 * **Cruise** is driving at a kept set speed with no key held (the key table: released, the set speed stays); X, Space or the HUD
   end it. T is the main switch (the key table); an earlier line here gave T to cruise as well, and one key cannot do both.
-* A rover standing with no input never holds the clock, even while its body still trembles above the 0.02 m/s rest limit; the
-  10 s creep rule then parks it. (Seen in the game 2026-12-16: a braked Surveyor on the Moon trembles at 0.018 to 0.027 m/s.)
+* A rover standing with no input never holds the clock; one that still creeps is parked by the 10 s rule.
+* Speeds for parking, the HUD and the window are the rover's own: the velocity handed to the body plus what the game's step
+  adds (gravity, thrust). The handed-back velocity alone is short by g dt, which made a braked Surveyor on the Moon seem to
+  tremble at 0.018 to 0.027 m/s (seen 2026-12-16) and never park by the 1 s rule.
 * The game drops held vehicle keys above 30x chosen speed, so `DriveKeys` keeps its own record of pressed keys from `OnKey`.
 * Told to the player: the window's clock line ("Time 1 000x, 12x while driving") and one game alert per drive.
 * The pace limits are settings; the 60 Hz contact step is not.
