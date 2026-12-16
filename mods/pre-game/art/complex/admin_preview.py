@@ -54,6 +54,17 @@ def views():
         'gallery-vab': (A.polar(38.5, math.radians(80), Z + E), lay.VAB.site(0, 0, 20), 20),
         'deck-air': (A.site(30, -30, 30), A.site(-18, 4, 12), 22),
         'section': (A.site(40, -2, 20), A.site(-20, 0, 9), 26),
+        'garden': (A.site(26, 4, F0 + E), A.site(36, 16, 3.0), 18),
+        'garden-right': (A.site(24, -8, F0 + E), A.site(38, -22, 3.5), 18),
+        'basin': (A.site(36.5, -5, F0 + E), A.site(41, -11, F0), 22),
+        'living-wall': (A.site(8, 18, F0 + E), A.site(3, 31, 2.6), 18),
+        'exhibit': (A.site(20, 4.5, F0 + E), A.site(20, 13, 1.0), 20),
+        'deck-edge': (A.site(14, -16, F0 + E), A.site(-2, -20, 12), 16),
+        'banks-back': (A.site(32, 3, F0 + E), A.site(11, 0, 20), 20),
+        'fd-office': (A.site(-12, 20, Z + E), A.site(-24, 28, Z + 1.0), 20),
+        'backroom': (A.site(-6, -20, Z + E), A.site(-14, -31, Z + .8), 20),
+        'cube-farm': (A.site(-7, -2, F0 + 1.6), A.site(-20, 20, F0 + .3), 20),
+        'nap': (A.site(-28, 13, F0 + E), A.site(-33, 18, F0 + .2), 24),
     }
     return v
 

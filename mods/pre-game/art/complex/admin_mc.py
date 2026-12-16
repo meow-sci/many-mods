@@ -13,6 +13,8 @@ import admin_props as P
 from admin_common import (A, Z, TR, GA, YAW, RNG, SCREEN_CELLS, site, polar, place, axes, ybox, local_pt, lit_slab,
                           screen_box, ring_hull_colliders)
 
+from admin_atrium import PATCHES, monitor_screen  # noqa: E402
+
 FOCUS = 34.0
 R1, R2 = 42.0, 44.6                 # console centres of rows 1 and 2
 T1, T2, T3 = 44.2, 50.2, 52.6       # fronts of tier 1, tier 2 (viewing) and its back step
@@ -44,7 +46,7 @@ def sector(s, r0, r1, z0, z1, phi0=-PHI_T, phi1=PHI_T, n=None):
 
 def tiers(M):
     for name, p0, p1 in (('TiersR', -PHI_T, 0), ('TiersL', 0, PHI_T)):        # in halves: pieces stay under 40 m
-        with M.piece(name, 'CarpetTile', interior=True) as s:
+        with M.piece(name, 'AdminCarpet', interior=True) as s:
             sector(s, T1, TB, Z, Z + TR, p0, p1, 60)
             sector(s, T2, TB, Z + TR, Z + 2 * TR, p0, p1, 60)
             sector(s, T3, TB, Z + 2 * TR, Z + 2 * TR + SUB, p0, p1, 60)
@@ -61,7 +63,7 @@ def tiers(M):
         prof = [(42.4, Z), (T1, Z), (T1 + 1.7, Z + TR), (T2, Z + TR), (T2 + 1.7, Z + 2 * TR), (T3, Z + 2 * TR), (T3 + .8, Z + 2 * TR + SUB), (TB, Z + 2 * TR + SUB)]
         pts = [at(R, phi, z) for R, z in prof]
         w = 2.1
-        with M.piece('Aisles', 'CarpetTile', interior=True) as s:
+        with M.piece('Aisles', 'AdminCarpet', interior=True) as s:
             for a, b in zip(pts, pts[1:]):
                 rise = b[2] - a[2]
                 d = lay.norm((b[0] - a[0], b[1] - a[1], 0))
@@ -212,7 +214,28 @@ def banks(M):
                     c = lay.add((*c0, z + H / 2), lay.mul(ey, j * (W + .1)))
                     screen_box(scr, cells[row * 3 + int(j + 1.5)], lay.add(c, lay.mul(ex, .03)), W, H, yaw, t=.02)
             back = (*c0, 18.5 + H + .05)
-            fr.obox(lay.add(back, lay.mul(ex, -.1)), lay.mul(ex, .1), lay.mul(ey, W + .25), (0, 0, H + .2))
+            fr.obox(lay.add(back, lay.mul(ex, -.04)), lay.mul(ex, .04), lay.mul(ey, W + .25), (0, 0, H + .2))     # bezel frame
+            with fr.cell('GreyPlastic'):                                                     # the housing behind, seen from the atrium
+                fr.obox(lay.add(back, lay.mul(ex, -.26)), lay.mul(ex, .18), lay.mul(ey, W + .1), (0, 0, H + .05))
+            with fr.cell('Vents', axis=lay.mul(ex, -1)):
+                for j in (-.5, .5):
+                    for zz in (-H / 2 - .05, H / 2 + .05):
+                        q = lay.add(lay.add(back, lay.mul(ey, j * (W + .1))), (0, 0, zz))
+                        fr.obox(lay.add(q, lay.mul(ex, -.45)), lay.mul(ex, .01), lay.mul(ey, W / 2 - .2), (0, 0, H / 2 - .25))
+            with fr.cell('PaintedGreyMetal'):                                                # frame: top beam, posts, struts
+                top = lay.add(back, (0, 0, H + .25))
+                fr.obox(lay.add(top, lay.mul(ex, -.25)), lay.mul(ex, .12), lay.mul(ey, W + .45), (0, 0, .08))
+                for j in (-1, 1):
+                    p0 = lay.add(lay.add(top, lay.mul(ey, j * (W + .35))), lay.mul(ex, -.25))
+                    fr.beam(p0, (p0[0], p0[1], p0[2] - 2 * H - .6), .1, .1)
+                    fr.beam(lay.add(p0, lay.mul(ex, -.05)), lay.add(lay.add(back, lay.mul(ey, j * (W * .3))), lay.mul(ex, -.46)), .06, .06)
+            with fr.cell('BlackPlastic'):                                                    # cable looms to the steel above
+                for j, dz in ((-.35, 0), (0, .2), (.35, .1)):
+                    q0 = lay.add(lay.add(back, lay.mul(ey, j * W)), lay.add(lay.mul(ex, -.46), (0, 0, H * .3)))
+                    q1 = lay.add(q0, lay.add(lay.mul(ex, -.55), (0, 0, -.6 - dz)))
+                    q2 = lay.add(q0, lay.add(lay.mul(ex, -.8), (0, 0, H + 1.2)))
+                    q3 = lay.add(q2, (0, 0, 2.5))
+                    fr.tube_path([q0, q1, lay.lerp(q1, q2, .5), q2, q3], .045, n=5)
             # a row of clocks (several places) above, tickers below
             for j in range(3):
                 c = lay.add((*c0, 18.5 + 2 * H + .55), lay.mul(ey, (j - 1) * 2.5))
@@ -243,8 +266,8 @@ BANNERS = [  # (u, v, stripe cells)
 
 def banners(M):
     """Banners of invented missions: three stripes and the mission patch, on a rod hung from the steel."""
-    with M.piece('Banners', 'Props', interior=True, cell='Chrome') as s:
-        for u, v, stripes in BANNERS:
+    with M.piece('Banners', 'Props', interior=True, cell='Chrome') as s, M.piece('BannerPatches', 'AdminArt', interior=True) as art:
+        for bi, (u, v, stripes) in enumerate(BANNERS):
             yaw = math.degrees(math.atan2(0 - v, -15 - u))
             ex, ey = axes(yaw)
             c = site(u, v)
@@ -254,8 +277,8 @@ def banners(M):
                 with s.cell(cell):
                     s.obox(cc, lay.mul(ex, .01), lay.mul(ey, .25), (0, 0, (z1 - z0) / 2))
             pc = (*c, z1 - 1.1)
-            with s.cell('EmblemPatch', axis=ex):
-                s.cylinder(lay.add(pc, lay.mul(ex, .01)), lay.add(pc, lay.mul(ex, .03)), .55, 10)
+            with art.cell(PATCHES[(bi * 3 + 1) % len(PATCHES)], axis=ex):
+                art.cylinder(lay.add(pc, lay.mul(ex, .01)), lay.add(pc, lay.mul(ex, .03)), .55, 16)
             s.cylinder(lay.add((*c, z1 + .05), lay.mul(ey, -.85)), lay.add((*c, z1 + .05), lay.mul(ey, .85)), .03, 5)
             rr = math.hypot(u, v)
             zt = 14 + math.sqrt(max(0, 50 ** 2 - rr ** 2)) - 2.5
@@ -267,8 +290,8 @@ def banners(M):
 def patches(M):
     """Mission patches round the back of the viewing tier, a sign in the middle; the back zone's lounge."""
     zt = Z + 2 * TR + SUB
-    with M.piece('Patches', 'Props', interior=True, cell='EmblemPatch') as s:
-        rims = ['SafetyRed', 'SafetyBlue', 'Brass', 'SafetyOrange', 'PaintedGreenMetal', 'Chrome', 'SafetyYellow']
+    with M.piece('Patches', 'Props', interior=True, cell='Brass') as s, M.piece('PatchArt', 'AdminArt', interior=True) as art:
+        rims = ['Brass', 'Chrome', 'DarkWood']
         k = 0
         for phi in [x * 2.1 for x in range(-9, 10)]:
             if abs(phi) < 2.5:
@@ -276,8 +299,8 @@ def patches(M):
             k += 1
             c = at(TB + .01, phi, Z + 1.1 + (.25 if k % 2 else -.15))
             n = lay.norm((c[0] - FC[0], c[1] - FC[1], 0))
-            with s.cell('EmblemPatch', axis=n):
-                s.cylinder(lay.add(c, lay.mul(n, .03)), lay.add(c, lay.mul(n, .05)), .26, 10)
+            with art.cell(PATCHES[k % len(PATCHES)], axis=n):
+                art.cylinder(lay.add(c, lay.mul(n, .03)), lay.add(c, lay.mul(n, .05)), .26, 14)
             with s.cell(rims[k % len(rims)]):
                 s.cylinder(c, lay.add(c, lay.mul(n, .03)), .31, 10)
     with M.piece('BackSign', 'Signs', interior=True) as s:
@@ -360,7 +383,123 @@ def pendants(M):
                 rr = math.hypot(u, v)
                 zt = 14 + math.sqrt(max(0, 50 ** 2 - rr ** 2)) - 2.5
                 s.cylinder((c[0], c[1], z + .5), (c[0], c[1], zt), .015, 4)
-            M.light('point', (c[0], c[1], z - .3), range=16, intensity=700, color=(1, .82, .6))
+            M.light('point', (c[0], c[1], z - .3), range=20, intensity=3000, color=(1, .82, .6))
+
+
+def ends(M):
+    """The deck's two ends beside the tiers. Left (toward the VAB): the flight director's glass office, a plotting
+    table with a globe, standing desks. Right (by the stair's arrival): the back room's two rows of consoles."""
+    # the flight director's office
+    u0, u1, v0, v1 = -27.0, -20.0, 24.0, 30.0
+    H = 2.3
+    door = -21.2
+    with M.piece('FdGlass', 'Glass', interior=True, smooth=None) as g:
+        kit.glass_wall(M, g, site(u1, v0), site(u1, v1), Z, Z + H, t=.02, pane=2.0)
+        kit.glass_wall(M, g, site(u0, v1), site(u1, v1), Z, Z + H, t=.02, pane=2.0)
+        kit.glass_wall(M, g, site(u0, v0), site(door - .55, v0), Z, Z + H, t=.02, pane=2.0)
+        kit.glass_wall(M, g, site(door + .55, v0), site(u1, v0), Z, Z + H, t=.02, pane=2.0)
+    with M.piece('FdWall', 'PaintedWall', interior=True) as s:
+        ybox(s, site(u0 - .06, (v0 + v1) / 2, Z + H / 2), (.12, v1 - v0, H), 0, collider=True, M=M)
+    with M.piece('FdFrame', 'Props', interior=True, cell='BrushedAluminium') as s:
+        for (a_, b_) in (((u0, v0), (u1, v0)), ((u1, v0), (u1, v1)), ((u1, v1), (u0, v1))):
+            n = max(1, int(math.dist(a_, b_) / 2.0))
+            for i in range(n + 1):
+                q = (a_[0] + (b_[0] - a_[0]) * i / n, a_[1] + (b_[1] - a_[1]) * i / n)
+                if abs(q[1] - v0) < .01 and abs(q[0] - door) < .5:
+                    continue
+                ybox(s, site(q[0], q[1], Z + H / 2), (.05, .05, H), 0)
+        ybox(s, site(door, v0, Z + 2.0), (1.16, .06, .06), 0)
+        with s.cell('PaintedWhiteMetal'):
+            ybox(s, site((u0 + u1) / 2, (v0 + v1) / 2, Z + H + .04), (u1 - u0 + .06, v1 - v0 + .06, .08), 0)
+        with s.cell('LampGlow', axis=(0, 0, -1)):
+            ybox(s, site((u0 + u1) / 2, (v0 + v1) / 2, Z + H - .005), (3.0, .5, .01), 0)
+        with s.cell('Corkboard'):
+            ybox(s, site(u0 + .02, 27.0, Z + 1.2), (.03, 1.8, .9), 0)
+    with M.piece('FdPatches', 'AdminArt', interior=True) as art:
+        ex, _ = axes(0)
+        for i in range(4):
+            c = site(u0 + .03, 25.0 + i * .5 + (1.3 if i > 1 else 0), Z + 1.75)
+            with art.cell(PATCHES[(i * 2 + 1) % len(PATCHES)], axis=ex):
+                art.cylinder(c, lay.add(c, lay.mul(ex, .015)), .2, 14)
+    place(M, 'Table', -25.6, 27.0, Z, 0)
+    place(M, 'Chair', -26.5, 27.0, Z, 0)
+    place(M, 'Monitor', -25.4, 26.8, Z + .47, 180)
+    place(M, 'Monitor', -25.4, 27.25, Z + .47, 195)
+    place(M, 'DeskPhone', -25.3, 27.65, Z + .47, 190)
+    place(M, 'Mug', -25.8, 26.5, Z + .47, 30)
+    place(M, 'Binder', -25.9, 27.5, Z + .47, 80)
+    place(M, 'Sofa', -21.2, 28.9, Z, -90, scale=.8)
+    place(M, 'Plant', -26.4, 29.4, Z, 0, scale=1.4)
+    # a plotting table with a globe
+    c = site(-11.5, 28.0)
+    with M.piece('PlotTable', 'Props', interior=True, cell='DarkWood') as s:
+        s.cylinder((c[0], c[1], Z), (c[0], c[1], Z + .05), .45, 10)
+        s.cylinder((c[0], c[1], Z + .05), (c[0], c[1], Z + .5), .1, 8)
+        s.cylinder((c[0], c[1], Z + .5), (c[0], c[1], Z + .56), 1.0, 20)
+        with s.cell('PrintedPaper', axis=(0, 0, 1)):
+            for i in range(3):
+                q = site(-11.5 + (i - 1) * .45, 28.0 + (i % 2) * .3 - .15)
+                ybox(s, (q[0], q[1], Z + .563), (.42, .3, .004), 15 * i - 10)
+        with s.cell('Brass'):
+            s.cylinder((c[0] + .3, c[1] - .3, Z + .56), (c[0] + .3, c[1] - .3, Z + .6), .12, 8)
+            s.revolve([(.001, 0), (.04, .0), (.015, .02), (.015, .14), (.001, .14)], (c[0] + .3, c[1] - .3, Z + .6), 'Z', 6)
+        with s.cell('PaintedBlueMetal'):
+            g0 = (c[0] + .3, c[1] - .3, Z + .99)
+            s.revolve([(math.sin(a) * .25 + .001, .25 - math.cos(a) * .25) for a in [i * math.pi / 8 for i in range(9)]], (g0[0], g0[1], g0[2] - .25), 'Z', 14)
+        M.collider_cylinder((c[0], c[1], Z), (c[0], c[1], Z + .56), 1.0)
+    for a in (40, 160, 280):
+        q = A.local(c)
+        place(M, 'Stool', q[0] + 1.35 * math.cos(math.radians(a)), q[1] + 1.35 * math.sin(math.radians(a)), Z, a)
+    # standing desks along the gallery side
+    with M.piece('StandDesks', 'Props', interior=True, cell='Laminate') as s:
+        for i in range(3):
+            u = -13.0 - i * 2.0
+            q = site(u, 33.0)
+            ybox(s, (q[0], q[1], Z + .74), (1.4, .7, .04), 0)
+            with s.cell('PaintedGreyMetal'):
+                for dv in (-.55, .55):
+                    ybox(s, site(u + dv, 33.0, Z + .37), (.06, .5, .72), 0)
+            M.collider_box(site(u, 33.0, Z + .38), (1.4, .7, .76), yaw=YAW)
+    with M.piece('StandScreens', 'Screens', interior=True) as scr:
+        for i in range(3):
+            u = -13.0 - i * 2.0
+            pos = site(u, 33.25, Z + .76)
+            M.place('Monitor', pos, YAW - 90)
+            monitor_screen(scr, pos, YAW - 90, ['Weather', 'GroundTrack', 'CommsLink'][i])
+            M.place('Keyboard', site(u, 32.9, Z + .76), YAW + 90)
+    # the back room: two rows of consoles facing the pad, by the stair's arrival
+    with M.piece('BackScreens', 'Screens', interior=True) as scr:
+        k = 100
+        for u in (-11.5, -15.0):
+            for i in range(4):
+                v = -27.6 - i * 1.6
+                pos = site(u, v, Z)
+                M.place('Console', pos, YAW)
+                console_dressing(M, scr, pos, YAW, k)
+                k += 1
+    with M.piece('BackRoomSign', 'Signs', interior=True) as s:
+        ex, ey = axes(0)
+        with s.cell('FlightControl', axis=lay.mul(ex, -1)):
+            s.obox(site(-11.5 + .43, -30.0, Z + .66), lay.mul(ex, .01), lay.mul(ey, .7), (0, 0, .17))
+
+
+def tier_lamps(M):
+    """Soft lamps along the tiers: short brass posts with a frosted globe at the ends of each tier and the aisles' tops,
+    and low light from them, aimed at the floor, so the room is lit at night without glare on the dome."""
+    spots = []
+    for R, z in ((T1 - .35, Z + TR), (T2 - .35, Z + 2 * TR), (TB - .4, Z + 2 * TR + SUB)):
+        for phi in (-PHI_T + .8, PHI_T - .8):
+            spots.append(at(R, phi, z))
+    with M.piece('TierLamps', 'Props', interior=True, cell='Brass') as s:
+        for p in spots:
+            s.cylinder(p, (p[0], p[1], p[2] + .03), .08, 8)
+            s.cylinder((p[0], p[1], p[2] + .03), (p[0], p[1], p[2] + .55), .018, 5)
+            with s.cell('LampGlow', axis=(0, 0, 1)):
+                s.revolve([(.001, 0), (.07, .02), (.09, .1), (.06, .18), (.001, .2)], (p[0], p[1], p[2] + .55), 'Z', 8)
+            M.collider_cylinder(p, (p[0], p[1], p[2] + .75), .1)
+    for k in (0, 1, 4, 5):
+        p = spots[k]
+        M.light('point', (p[0], p[1], p[2] + .5), range=10, intensity=400, color=(1, .8, .55))
 
 
 def build(M):
@@ -372,3 +511,5 @@ def build(M):
     patches(M)
     gallery(M)
     pendants(M)
+    ends(M)
+    tier_lamps(M)

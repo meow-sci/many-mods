@@ -8,6 +8,8 @@ from kit import layout as lay
 import admin_props as P
 from admin_common import A, F0, RC, YAW, RNG, SCREEN_CELLS, site, place, axes, ybox, local_pt, lit_slab, screen_box
 
+PATCHES = ['PatchWhiskerOne', 'PatchPounce', 'PatchNineLives', 'PatchYarnball', 'PatchTabby', 'PatchCatnip', 'PatchHighJump',
+           'PatchMoonbeam']
 RCU = RC['u']
 RCR = RC['radius']
 DESK_A = 65.0                         # half angle of the reception desk's arc
@@ -132,18 +134,16 @@ def emblem_wall(M):
             s.obox(site(u1 + .12, 0, F0 + 1.85), lay.mul(ex, .03), lay.mul(ey, 2.2), (0, 0, .55))
         with s.cell('Reception', axis=ex):
             s.obox(site(u1 + .1, -4.6, F0 + .95), lay.mul(ex, .02), lay.mul(ey, .8), (0, 0, .2))
-    with M.piece('WallPatches', 'Props', interior=True, cell='EmblemPatch') as s:
+    with M.piece('WallPatches', 'Props', interior=True, cell='Brass') as s, M.piece('WallPatchArt', 'AdminArt', interior=True) as art:
         ex, _ = axes(0)
-        rims = ['SafetyRed', 'SafetyBlue', 'Brass', 'SafetyOrange', 'PaintedGreenMetal', 'Chrome']
         k = 0
         for sg in (-1, 1):
             for dv, z in ((3.0, 4.6), (4.4, 3.9), (5.6, 4.7), (3.4, 2.9), (4.9, 2.6), (5.8, 3.5)):
                 c = site(u1 + .06, sg * dv, F0 + z)
                 r = .32 + .06 * (k % 3)
-                with s.cell(rims[k % len(rims)]):
-                    s.cylinder(c, lay.add(c, lay.mul(ex, .03)), r + .05, 12)
-                with s.cell('EmblemPatch', axis=ex):
-                    s.cylinder(lay.add(c, lay.mul(ex, .03)), lay.add(c, lay.mul(ex, .045)), r, 12)
+                s.cylinder(c, lay.add(c, lay.mul(ex, .03)), r + .04, 16)
+                with art.cell(PATCHES[k % len(PATCHES)], axis=ex):
+                    art.cylinder(lay.add(c, lay.mul(ex, .03)), lay.add(c, lay.mul(ex, .045)), r, 16)
                 k += 1
 
 
@@ -171,7 +171,7 @@ def lounge(M):
         with s.cell('LampGlow', axis=(1, 0, 0)):
             s.cylinder((c[0], c[1], F0 + 1.2), (c[0], c[1], F0 + 1.55), .22, 10, r1=.18)
         M.collider_cylinder((c[0], c[1], F0), (c[0], c[1], F0 + 1.5), .22)
-        M.light('point', (c[0], c[1], F0 + 1.3), range=7, intensity=120, color=(1, .85, .65))
+        M.light('point', (c[0], c[1], F0 + 1.3), range=7, intensity=300, color=(1, .85, .65))
 
 
 def coffee(M):
@@ -206,7 +206,7 @@ def coffee(M):
             with s.cell('BlackPlastic'):
                 s.cylinder((c[0], c[1], F0 + 2.45), (c[0], c[1], 13.5), .012, 4)
             pend.append(c)
-        M.light('point', site(2.4, 24.5, F0 + 2.0), range=8, intensity=180, color=(1, .82, .6))
+        M.light('point', site(2.4, 24.5, F0 + 2.0), range=10, intensity=600, color=(1, .82, .6))
     with M.piece('PastryCase', 'Glass', interior=True, smooth=None) as s:
         ybox(s, site(3.05, 25.9, F0 + .82), (.5, 1.0, .26), 0)
     for dv in (-1.8, -.9, .2, 1.1):
@@ -353,7 +353,7 @@ def capsule(M):
 
 def totems(M):
     """Direction totems: blue steel slabs carrying sign plates on both faces."""
-    T = [((39.0, -5.0), 0, ['ToMissionControlL', 'Reception', 'ToVabR', 'ToScienceL', 'AstronautHall']),
+    T = [((36.0, -5.6), 0, ['ToMissionControlL', 'Reception', 'ToVabR', 'ToScienceL', 'AstronautHall']),
          ((15.5, -30.5), 40, ['MissionControl', 'ViewingGallery', 'FlightControl', 'CoffeeCorner']),
          ((-2.8, 3.0), 0, ['Offices', 'MeetingRoom', 'AstronautHall', 'ToVabL'])]
     with M.piece('Totems', 'Props', interior=True, cell='PaintedBlueMetal') as s, M.piece('TotemSigns', 'Signs', interior=True) as sg:
@@ -403,7 +403,78 @@ def lights(M):
             for k in range(3):
                 p = pts[k * 10 + 2]
                 s.cylinder(p, (c[0], c[1], 40.0), .012, 4)
-    M.light('point', (c[0], c[1], z - .4), range=14, intensity=900, color=(1, .88, .7))
+    M.light('point', (c[0], c[1], z - .4), range=18, intensity=3000, color=(1, .88, .7))
+
+
+def visitors(M):
+    """Seats round the capsule, a second lounge by the stair's island, the information kiosk by the entrance, and a
+    small exhibition: rocket models in glass cases and the story of the center on four panels."""
+    c = site(31.0, -14.0)
+    with M.piece('CapsuleSeatBase', 'CastConcrete', interior=True) as s, M.piece('CapsuleSeats', 'OakSlats', interior=True) as o:
+        for k in range(4):
+            a0 = A.a + math.radians(k * 90 + 20)
+            a1 = a0 + math.radians(60)
+            s.ring(c, 2.6, 3.05, F0, F0 + .25, a0, a1, n=12)
+            o.ring(c, 2.57, 3.08, F0 + .25, F0 + .3, a0, a1, n=12)
+            for j in range(4):
+                b0 = a0 + (a1 - a0) * j / 4
+                b1 = a0 + (a1 - a0) * (j + 1) / 4
+                M.collider_hull([(c[0] + r * math.cos(b), c[1] + r * math.sin(b), z) for b in (b0, b1) for r in (2.6, 3.05) for z in (F0, F0 + .3)])
+    # the second lounge
+    with M.piece('Rugs2', 'Props', interior=True, cell='CarpetEdge') as s:
+        ybox(s, site(8.5, -15.5, F0 + .006), (3.4, 4.4, .012), 0)
+    place(M, 'Sofa', 8.5, -17.5, F0, 90, scale=.85)
+    place(M, 'Sofa', 8.5, -13.5, F0, -90, scale=.85)
+    place(M, 'Table', 8.5, -15.5, F0, 90, scale=.5)
+    place(M, 'PaperPad', 8.4, -15.4, F0 + .235, 40, scale=1.4)
+    place(M, 'Mug', 8.7, -15.7, F0 + .235, 120)
+    # the information kiosk
+    k = site(36.0, 6.2)
+    yaw = 180
+    ex, ey = axes(yaw)
+    with M.piece('Kiosk', 'Props', interior=True, cell='WhitePlastic') as s:
+        s.hull([lay.add((k[0], k[1], F0), lay.add(lay.mul(ex, x), lay.mul(ey, y))) for x in (-.25, .25) for y in (-.3, .3)]
+               + [lay.add((k[0], k[1], F0 + .75), lay.add(lay.mul(ex, x), lay.mul(ey, y))) for x in (-.2, .1) for y in (-.28, .28)]
+               + [lay.add((k[0], k[1], F0 + .95), lay.add(lay.mul(ex, x), lay.mul(ey, y))) for x in (-.05, .1) for y in (-.28, .28)])
+        with s.cell('PaintedBlueMetal'):
+            ybox(s, (k[0], k[1], F0 + .03), (.62, .72, .06), yaw)
+        M.collider_box((k[0], k[1], F0 + .5), (.5, .6, 1.0), yaw=YAW + yaw)
+    with M.piece('KioskScreen', 'AdminArt', interior=True) as s:
+        n = lay.norm((ex[0] * .7, ex[1] * .7, .7))
+        up = lay.norm(lay.cross(ey, n))
+        mid = lay.add((k[0], k[1], F0 + .85), lay.mul(ex, -.08))
+        with s.cell('KioskScreen', axis=n):
+            s.obox(lay.add(mid, lay.mul(n, .01)), lay.mul(n, .005), lay.mul(ey, .26), lay.mul(up, .13))
+    # the exhibition: three cases with rocket models, four story panels behind them
+    cases = [(17.6, 10.6, 'SafetyRed', 1.0), (20.2, 10.0, 'SafetyOrange', 1.25), (22.6, 10.9, 'SafetyBlue', .8)]
+    with M.piece('CaseGlass', 'Glass', interior=True, smooth=None) as g, M.piece('CaseBases', 'Props', interior=True, cell='DarkWood') as s:
+        for u, v, fin, h in cases:
+            c = site(u, v)
+            ybox(s, (c[0], c[1], F0 + .3), (.7, .7, .6), 0, collider=True, M=M)
+            ybox(g, (c[0], c[1], F0 + .6 + .45 * h + .05), (.62, .62, .9 * h + .1), 0)
+            with s.cell('PaintedWhiteMetal'):
+                b = (c[0], c[1], F0 + .62)
+                s.revolve([(.001, 0), (.06, 0), (.06, .62 * h), (.045, .72 * h), (.001, .82 * h)], b, 'Z', 8)
+            with s.cell(fin):
+                for kf in range(3):
+                    a = kf * math.tau / 3
+                    d = (math.cos(a), math.sin(a), 0)
+                    s.hull([(b[0] + d[0] * r, b[1] + d[1] * r, b[2] + z) for r in (.05, .14) for z in (0, .14 * h)]
+                           + [(b[0] + d[0] * .05 + dx, b[1] + d[1] * .05 + dy, b[2] + .26 * h) for dx, dy in ((-d[1] * .005, d[0] * .005), (d[1] * .005, -d[0] * .005))])
+                s.cylinder((b[0], b[1], b[2] + .45 * h), (b[0], b[1], b[2] + .5 * h), .062, 8)
+    with M.piece('StoryStands', 'Props', interior=True, cell='BrushedAluminium') as s, M.piece('StoryPanels', 'AdminArt', interior=True) as art:
+        for i, (u, v) in enumerate(((16.6, 14.6), (19.1, 14.9), (21.6, 14.9), (24.1, 14.6))):
+            yaw = -90 + (i - 1.5) * 6
+            ex, ey = axes(yaw)
+            c = site(u, v)
+            for dy in (-.52, .52):
+                q = lay.add(c, lay.mul(ey, dy))
+                s.cylinder((q[0], q[1], F0), (q[0], q[1], F0 + 1.45), .02, 5)
+            ybox(s, (c[0], c[1], F0 + .03), (.3, 1.1, .06), yaw)
+            ybox(s, (c[0], c[1], F0 + .9), (.03, 1.04, 1.04), yaw)
+            with art.cell(f'StoryPanel{i + 1}', axis=ex):
+                art.obox(lay.add((c[0], c[1], F0 + .9), lay.mul(ex, .02)), lay.mul(ex, .003), lay.mul(ey, .5), (0, 0, .5))
+            M.collider_box((c[0], c[1], F0 + .7), (.3, 1.1, 1.4), yaw=YAW + yaw)
 
 
 def build(M):
@@ -412,9 +483,9 @@ def build(M):
     emblem_wall(M)
     lounge(M)
     coffee(M)
-    beds(M)
     satellite(M)
     capsule(M)
     totems(M)
     countdown(M)
     lights(M)
+    visitors(M)

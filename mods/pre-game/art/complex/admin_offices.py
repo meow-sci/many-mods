@@ -10,7 +10,9 @@ import admin_props as P
 from admin_atrium import monitor_screen
 from admin_common import A, F0, YAW, RNG, site, place, axes, ybox, local_pt
 
-CLUSTERS = [(u, v) for u in (-9.6, -14.4, -24.0, -28.8) for v in (9.0, -9.0)]
+CLUSTERS = ([(u, v) for u in (-9.6, -14.4, -24.0, -28.8) for v in (9.0, -9.0, 27.0)]
+            + [(u, -27.0) for u in (-9.6, -14.4)])                              # 14 clusters of four: 56 desks
+NAMES = 4                                                                        # name plates: bands of NamePlates
 OFFICE_CELLS = ['CodeEditor', 'CadRover', 'Manifest', 'Checklist', 'TextConsole', 'Spectrum', 'Weather', 'IdleLogo',
                 'OrbitMap', 'GroundTrack', 'ScreenDark', 'PowerGrid']
 
@@ -38,7 +40,8 @@ def carpet(M):
 
 
 def cubicles(M):
-    with M.piece('OfficeScreens', 'Screens', interior=True) as scr:
+    with M.piece('OfficeScreens', 'Screens', interior=True) as scr, M.piece('CubeDecor', 'Props', interior=True, cell='PrintedPaper') as dec, \
+            M.piece('CubeArt', 'AdminArt', interior=True) as art:
         k = 0
         for cu, cv in CLUSTERS:
             for dx, dy, yaw in ((-.8, -.8, 0), (-.8, .8, 0), (.8, -.8, 180), (.8, .8, 180)):
@@ -74,7 +77,96 @@ def cubicles(M):
                     M.place('Jacket', chair, cy, collider=False)
                 if RNG.random() < .18:
                     M.place('CatToy', lp(-.6, RNG.uniform(-.5, .5), 0), RNG.uniform(0, 360))
+                decorate(dec, art, lp, yaw, k)
+                if RNG.random() < .3:
+                    M.place('Plant', lp(.775, RNG.uniform(-.5, .5), 1.09), RNG.uniform(0, 360), scale=.3, collider=False)
                 k += 1
+
+
+def decorate(dec, art, lp, yaw, k):
+    """A cubicle's own things: papers and notes pinned to the back panel, a calendar or a poster on a side panel, a
+    photo on the desk, a name plate outside by the opening."""
+    for i in range(RNG.randint(1, 4)):
+        y, z = RNG.uniform(-.65, .65), RNG.uniform(.62, .98)
+        cell = RNG.choice(['PrintedPaper', 'PrintedPaper', 'StickyNotes', 'PhotoFrame', 'Paper'])
+        w = .05 if cell == 'StickyNotes' else (.1 if cell == 'PhotoFrame' else .15)
+        with dec.cell(cell, axis=axes(yaw + 180)[0]):
+            ybox(dec, lp(.743, y, z), (.004, w, w * 1.35), yaw)
+    side = 1 if k % 2 else -1
+    if RNG.random() < .55:
+        cell = 'WallCalendar' if RNG.random() < .7 else 'SafetyPoster'
+        with art.cell(cell, axis=axes(yaw - 90 * side)[0]):
+            ybox(art, lp(RNG.uniform(-.2, .3), side * .744, .8), (.004, .26, .3), yaw + 90)
+    if RNG.random() < .6:
+        with dec.cell('PhotoFrame', axis=axes(yaw + 180)[0]):
+            ybox(dec, lp(.62, RNG.uniform(-.6, -.35), P.DESK_Z + .07), (.015, .1, .13), yaw + RNG.uniform(-25, 25))
+    with art.cell('NamePlates', axis=axes(yaw + 90 * side)[0], sub=(k % NAMES, NAMES)):
+        ybox(art, lp(-.5, side * .806, .95), (.004, .28, .07), yaw + 90)
+
+
+def string_lights(M):
+    """Strings of little lights along the top of a few clusters' panels."""
+    with M.piece('StringLights', 'Props', interior=True, cell='BlackPlastic') as s:
+        for cu, cv in CLUSTERS[1::4]:
+            a, b = site(cu, cv - 1.6, F0 + 1.1), site(cu, cv + 1.6, F0 + 1.1)
+            pts = [lay.lerp(a, b, i / 10) for i in range(11)]
+            pts = [(p[0], p[1], p[2] - .12 * math.sin(math.pi * i / 10)) for i, p in enumerate(pts)]
+            s.tube_path(pts, .006, n=3)
+            with s.cell('LampGlow', axis=(0, 0, -1)):
+                for p in pts[1:-1]:
+                    s.cylinder((p[0], p[1], p[2] - .035), (p[0], p[1], p[2] - .005), .014, 4)
+
+
+def extras(M):
+    """Lockers, a library shelf, a phone booth and a nap corner with cat baskets, at the back."""
+    for i in range(6):
+        place(M, 'Locker', -35.6, 9.4 + i * .42, F0, 0)
+    with M.piece('Library', 'Props', interior=True, cell='Oak') as s:
+        u, v0, v1 = -35.6, -11.6, -6.2
+        ybox(s, site(u, (v0 + v1) / 2, F0 + .85), (.36, v1 - v0, .04), 0)
+        for z in (.02, .45, .88, 1.31, 1.7):
+            ybox(s, site(u, (v0 + v1) / 2, F0 + z), (.36, v1 - v0, .03), 0)
+        for v in (v0, (v0 + v1) / 2, v1):
+            ybox(s, site(u, v, F0 + .87), (.36, .03, 1.74), 0)
+        with s.cell('BookSpines', axis=axes(0)[0]):
+            for z in (.04, .47, .9, 1.33):
+                for v in (v0 + .03, (v0 + v1) / 2 + .02):
+                    ybox(s, site(u + .02, v + (v1 - v0) / 4 - .02, F0 + z + .16), (.28, (v1 - v0) / 2 - .1, .3), 0)
+        M.collider_box(site(u, (v0 + v1) / 2, F0 + .87), (.4, v1 - v0, 1.74), yaw=YAW)
+    place(M, 'Chair', -34.0, -9.0, F0, 200)
+    place(M, 'Lamp', -34.5, -7.0, F0, 0, scale=1.6, collider=False)
+    # the phone booth: felt-lined glass box, a stool and a shelf
+    bu, bv = -31.0, 3.6
+    with M.piece('BoothGlass', 'Glass', interior=True, smooth=None) as g:
+        kit.glass_wall(M, g, site(bu + .55, bv - .55), site(bu + .55, bv + .55), F0, F0 + 1.8, t=.02, pane=1.2)
+    with M.piece('Booth', 'Props', interior=True, cell='FabricGreen') as s:
+        for dv in (-.55, .55):
+            ybox(s, site(bu, bv + dv, F0 + .9), (1.1, .05, 1.8), 0, collider=True, M=M)
+        ybox(s, site(bu - .55, bv, F0 + .9), (.05, 1.1, 1.8), 0, collider=True, M=M)
+        with s.cell('PaintedWhiteMetal'):
+            ybox(s, site(bu, bv, F0 + 1.83), (1.16, 1.16, .06), 0)
+        with s.cell('LampGlow', axis=(0, 0, -1)):
+            ybox(s, site(bu, bv, F0 + 1.795), (.5, .5, .01), 0)
+        with s.cell('Oak'):
+            ybox(s, site(bu - .4, bv, F0 + .7), (.25, .8, .03), 0)
+    place(M, 'Stool', bu - .05, bv + .1, F0, 30)
+    place(M, 'DeskPhone', bu - .42, bv - .15, F0 + .715, 90)
+    # nap corner: a rug, cat baskets with cushions, a blanket, a low lamp
+    nu, nv = -33.0, 18.0
+    with M.piece('NapRug', 'Props', interior=True, cell='CarpetEdge') as s:
+        s.cylinder(site(nu, nv, F0), site(nu, nv, F0 + .012), 1.9, 20)
+    with M.piece('Baskets', 'Props', interior=True, cell='Plywood') as s:
+        for k, (du, dv) in enumerate(((-.9, -.8), (.6, -.9), (-.2, .9), (1.0, .5))):
+            c = site(nu + du, nv + dv, F0 + .012)
+            s.revolve([(.30, 0), (.36, .02), (.4, .2), (.34, .22), (.3, .06), (.001, .06), (.001, 0)], c, 'Z', 12)
+            with s.cell(['FabricMustard', 'FabricRed', 'FabricBlue', 'FabricGreen'][k]):
+                s.revolve([(.001, .06), (.29, .06), (.27, .12), (.001, .14)], c, 'Z', 10)
+            M.collider_cylinder((c[0], c[1], F0), (c[0], c[1], F0 + .22), .4)
+        with s.cell('FabricGrey'):
+            ybox(s, site(nu + .3, nv + .1, F0 + .03), (.8, .6, .03), 25)
+    place(M, 'Lamp', nu - 1.4, nv + .2, F0, 0, scale=1.3, collider=False)
+    place(M, 'CatToy', nu + .1, nv - .2, F0 + .012, 40)
+    M.light('point', site(nu - 1.2, nv + .2, F0 + .9), range=6, intensity=150, color=(1, .78, .55))
 
 
 def lights(M):
@@ -90,9 +182,8 @@ def lights(M):
                 for d in (-1.1, 1.1):
                     p = lay.add(c, lay.mul(ex, d))
                     s.cylinder((p[0], p[1], c[2] + .035), (p[0], p[1], 13.95), .01, 4)
-    for u in (-12.0, -26.4):
-        for v in (9.0, -9.0):
-            M.light('point', site(u, v, F0 + 2.8), range=10, intensity=260, color=(1, .92, .8))
+    for u, v in ((-12.0, 9.0), (-12.0, -9.0), (-26.4, 9.0), (-26.4, -9.0), (-19.2, 27.0), (-12.0, -27.0)):
+        M.light('point', site(u, v, F0 + 2.8), range=14, intensity=1500, color=(1, .92, .8))
 
 
 def glass_room(M, name, u0, u1, v0, v1, door_u, wall_side, tables):
@@ -267,3 +358,5 @@ def build(M):
     kitchen(M)
     printing(M)
     back(M)
+    string_lights(M)
+    extras(M)

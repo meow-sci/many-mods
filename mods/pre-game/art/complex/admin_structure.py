@@ -62,7 +62,7 @@ def floors(M):
             site = to_admin_side(site)
             if len(site) < 3 or abs(lay.poly_area(site)) < .05:
                 continue
-            with M.piece(f'Deck{part}{int(a0) // 20}', 'CarpetTile', interior=True) as s:
+            with M.piece(f'Deck{part}{int(a0) // 20}', 'AdminCarpet', interior=True) as s:
                 s.prism_z(site, UNDER, Z)
             M.collider_hull([(x, y, z) for x, y in site for z in (UNDER, Z)])
             DECK.append((site, 'deck'))
