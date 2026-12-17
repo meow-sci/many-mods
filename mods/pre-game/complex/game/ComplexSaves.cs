@@ -11,7 +11,7 @@ namespace MeowSci.PreGame.Complex;
 
 /// <summary>
 /// Saving (docs/complex/integration.md, "Saving"): section <c>launchComplex</c> of <c>pre-game.json</c> in a save's folder, written
-/// after the game wrote the save and read when that save's world is in place, by four postfixes as The Dish does it
+/// after the game wrote the save and read when that save's world is in place, through the game save hooks
 /// (<c>UncompressedSave.Write</c>, <c>Universe.CreateSystem</c>, <c>Universe.DeserializeSave</c>, <c>UncompressedSave.ApplyLoaded</c>).
 /// Loading sets the platform first: put at its distance, and rolling on with the craft standing on it if it was rolling. A save
 /// without the section starts as a new game: platform in the VAB, dish stowed. Main thread.
@@ -27,15 +27,17 @@ internal static class ComplexSaves
     {
         Patch(harmony, AccessTools.Method(typeof(UncompressedSave), nameof(UncompressedSave.Write), Type.EmptyTypes), nameof(AfterWrite));
         Patch(harmony, AccessTools.Method(typeof(Universe), nameof(Universe.CreateSystem), [typeof(string)]), nameof(AfterWorldReplaced));
-        Patch(harmony, AccessTools.Method(typeof(Universe), nameof(Universe.DeserializeSave), [typeof(UniverseData)]), nameof(AfterWorldLoaded));
+        Patch(harmony, AccessTools.Method(typeof(Universe), nameof(Universe.DeserializeSave), [typeof(UniverseData)]),
+            nameof(AfterWorldLoaded), nameof(BeforeWorldLoaded));
         Patch(harmony, AccessTools.Method(typeof(UncompressedSave), "ApplyLoaded", Type.EmptyTypes), nameof(AfterApplyLoaded));
         Installed = true;
     }
 
-    private static void Patch(Harmony harmony, MethodInfo? target, string postfix)
+    private static void Patch(Harmony harmony, MethodInfo? target, string postfix, string? prefix = null)
     {
         if (target == null) throw new MissingMethodException("save hook for " + postfix + " is gone");
-        harmony.Patch(target, postfix: new HarmonyMethod(typeof(ComplexSaves), postfix));
+        harmony.Patch(target, prefix: prefix == null ? null : new HarmonyMethod(typeof(ComplexSaves), prefix),
+            postfix: new HarmonyMethod(typeof(ComplexSaves), postfix));
     }
 
     private static void AfterWrite(UncompressedSave __instance, bool __result)
@@ -45,6 +47,8 @@ internal static class ComplexSaves
     }
 
     private static void AfterWorldReplaced() => Guard("new world", Reset);
+
+    private static void BeforeWorldLoaded(UniverseData __0) => Guard("restore cart liveries", () => Carts.CartFleet.RestoreLegacyLiveries(__0));
 
     private static void AfterWorldLoaded(UniverseData __0)
     {

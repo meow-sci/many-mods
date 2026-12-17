@@ -131,6 +131,14 @@ records the geometry and texture budgets.
 | `complex-cart-obstacles` | All 100 steps passed. Hunter crossed both rail beds. Polaris reached the upper landing of the grand staircase, 14 m above the start. Both drives had zero solver fallbacks. |
 | `complex-walk` | All 44 steps passed before and after the asset pass. Real input crossed the route joints in the buildings and on the way to the pad. |
 
+## Plaza parking and the McDEANS stand
+
+On KSA `2026.12.7.6067`, the `plaza-bay-order` picture shows Hunter, Polaris and Banjo starting from the parking sign.
+A test save edited to carry the eight legacy body assignments loaded with all eleven carts in the expected liveries,
+with their IDs, positions and the seated driver preserved. `complex-cart-obstacles` passed all 103 steps, including
+the three bay positions and both obstacle drives with zero solver fallbacks. The six `complex-mcdeans` pictures cover
+the placement, all six tins, and the sign in daylight and at night. `complex-visit` passed all 64 steps with the stand installed.
+
 ## Per-cascade shadow culling
 
 Launch in the `perf` profile and run `shots complex-shadow-cascades --sheet`. The shot list alternates between the site-wide
@@ -225,7 +233,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `complex-dish` | Right clicks by the harness pointer open the menus of dish, platform, rail console, design station and a cart; the kitten's hint and F; the dish turns to 90/45 through 100x, stows, tracks a rocket on LC-1. Pictures of a menu and the dish. About 3 minutes |
 | `complex-editor` | The editor opened from the VAB floor stands in the VAB (camera kept inside when pulled out to 100 m), with a fixed room origin while the assembly bounds change. With the option off the stock room appears. Horizontal lays the first tank and a held tank along north, a rover core stays as built, and a horizontal launch stands on its side at deck height. Pictures of a rocket and a rover in the VAB |
 | `complex-platform-edit` | Roll a capsule and tank on the platform to LC-1, close the stock editor without changes, then reopen it and attach an engine with the editor snap. Measure the new underside at deck clearance and light the engine in flight. |
-| `complex-cart-obstacles` | Board a fleet cart and drive across both running rails and up the grand staircase. Measures progress, upright angle and whether the wheel solver used fallback steps. |
+| `complex-cart-obstacles` | Check the models and world positions in the three plaza bays, then drive fleet carts across both running rails and up the grand staircase. Measures progress, upright angle and whether the wheel solver used fallback steps. |
 | `quick-vessel-switch` | Use the dropdown and its keyboard filter to add fleet carts. Follow an unchecked vessel by clicking its name with the shortcut toggle on and off. Exercise both native bracket shortcuts, live removal, and stock behavior when disabled. |
 | `complex-render-diagnostics` | Check live KSA timings and submitted scene work, click Capture, compare hidden layers, switch between orbit and free-flight capture, and verify the HUD and cleanup. |
 | `complex-admin-lights` | Move the camera between the Admin interior and outside after dark. Check light counts on the first frame and after fades in each direction. |
@@ -340,7 +348,7 @@ point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swappe
 | `complex-asset-perf` | Matched visual and performance samples at 11 fixed views. Launch with `--profile perf`. Pauses at solar hour 12.5 and records two 220-frame uncapped windows and two 180-frame GPU samples at each view. Then releases the camera and restores 1x. |
 | `complex-shadow-cascades` | Compares site-wide and per-cascade shadow culling at eleven midday and late-afternoon views. Captures matched images, native GPU timing, frame timing and submitted caster counts in the `perf` profile. |
 | `complex-mcdeans` | Shows the McDEANS stand in the plaza, the six stock packages in the recessed well, and matched daytime and nighttime views of the marquee. |
-| `complex-cart-liveries` | The three Admin carts posed together in the plaza at 14.3 h, driver's side lit by the sun. Check the names, race numbers, tread, front springs, rear lamps and the seated kitten's helmet and feet. All 12 pictures captured on 2026-12-16 with the high profile. |
+| `complex-cart-liveries` | The plaza row from the parking sign side, then the three carts posed in the plaza at 14.3 h. Check the bay order, names, race numbers, tread, front springs, rear lamps and the seated kitten's helmet and feet. |
 | `parts-close` | Written by `tests/game/make-close-shots.py`. Every part alone (`pg-show-*`) from 1.6 to 5 m by day, from ahead, side and behind; bodies also from above; cores also on the night side; both hands of each rocker-bogie also from 1.6 m on either side. Then six test craft from 1.8 to 4 m, five views each (119 pictures, about a minute). Use `--profile high` on `launch`. A part alone shows its bare metal far darker than the same part on a craft (seen 2026-12-16, with and without vessel cubemap reflections): judge metal on the `on-*` pictures, shapes and paint on the single ones |
 | `parts-ground` | Written by `tests/game/make-close-shots.py --luna-noon <longitude>`. The four rover test craft standing on the Moon, sun 55 degrees up in the east, from four sides and from low down (20 pictures). The game starts every launch at the same moment, when Luna's noon (`call game.bodies`, Luna's `subsolar`) is at longitude 61.15. Nothing lights a shadow on airless ground, so these show how paint and metal read in sun alone |
 | `wheels-ground` | The Surveyor and Dune stand-ins set down with `rover.place` on the Moon at latitude 0, longitude 26.15 (low sun at the game's start moment), braked 20 s, from low and close (8 pictures): every wheel on the visible ground, at most 3 cm off beyond the sinkage `rover.state` reports |

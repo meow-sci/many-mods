@@ -63,6 +63,36 @@ internal static class CartFleet
     private const string VehiclePrefix = "Golf Cart ";
     public static string VehicleId(SceneCart cart) => VehiclePrefix + cart.Id;
 
+    /// <summary>Update the old fleet's paint before KSA constructs the saved vehicles, retaining the saved part state.</summary>
+    internal static void RestoreLegacyLiveries(UniverseData saved)
+    {
+        if (LaunchComplexSystem.Current?.Scene is not { } scene || saved.CelestialSystems.Count == 0) return;
+        foreach (VehicleData vehicle in saved.CelestialSystems[0].Vehicles)
+        {
+            if (vehicle.RootPartInstance is not { } root || CartIdOf(vehicle.Id) is not { } id) continue;
+            foreach (var cart in scene.Carts)
+            {
+                if (cart.Id != id) continue;
+                string? suffix = (id, root.InstanceOf, cart.Craft) switch
+                {
+                    ("admin-2", "PreGame_Cart_BodyBlue", "Golf Cart Pink") => "Pink",
+                    ("admin-0" or "science-0" or "pad-0" or "dish-0" or "crew-0" or "proving-0" or "engines-0",
+                        "PreGame_Cart_Body", "Golf Cart Blue") => "Blue",
+                    _ => null,
+                };
+                if (suffix == null) break;
+                string body = "PreGame_Cart_Body" + suffix;
+                if (ModLibrary.Get<PartTemplate>(body).LoadFailed) break;
+                string oldFrame = root.InstanceOf == "PreGame_Cart_BodyBlue" ? "PreGame_Cart_Body_FrameBlue" : "PreGame_Cart_Body_Frame";
+                root.InstanceOf = body;
+                if (root.SubPartInstances != null)
+                    foreach (var part in root.SubPartInstances)
+                        if (part.InstanceOf == oldFrame) part.InstanceOf = "PreGame_Cart_Body_Frame" + suffix;
+                break;
+            }
+        }
+    }
+
     /// <summary>
     /// Old carts had a second seat. Only an explicit passenger record on one of those bodies can recover crew.
     /// The native loader already restored whichever kitten owned the driver's seat.
@@ -72,7 +102,7 @@ internal static class CartFleet
         if (Universe.CurrentSystem is not { } world || saved.CelestialSystems.Count == 0) return;
         foreach (VehicleData entry in saved.CelestialSystems[0].Vehicles)
         {
-            if (entry.RootPartInstance is not { InstanceOf: "PreGame_Cart_Body" or "PreGame_Cart_BodyBlue" } root) continue;
+            if (entry.RootPartInstance is not { InstanceOf: "PreGame_Cart_Body" or "PreGame_Cart_BodyBlue" or "PreGame_Cart_BodyPink" } root) continue;
             foreach (ModuleBase.SaveDataBase component in root.Components)
             {
                 if (component is not IVASeat.SaveData { InstanceOf: "PreGame_Cart_SeatPassenger" } passenger) continue;

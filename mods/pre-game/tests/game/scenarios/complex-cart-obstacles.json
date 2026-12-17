@@ -36,6 +36,9 @@
     "equals": 11
    }
   },
+  {"expect": {"path": "fleet.carts.0.pos.0", "min": -261.4, "max": -260.7}},
+  {"expect": {"path": "fleet.carts.1.pos.0", "min": -259.5, "max": -258.8}},
+  {"expect": {"path": "fleet.carts.2.pos.0", "min": -257.6, "max": -256.9}},
   {
    "expect": {
     "path": "fleet.carts.0.colour",

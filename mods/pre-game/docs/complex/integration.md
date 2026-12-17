@@ -445,6 +445,9 @@ and craft paths `Golf Cart Blue` and `Golf Cart` now carry Hunter and Polaris re
 The scene's `carts` list (`scene-actions.json`, merged like every scene list) names each cart: `id`, `craft`, a `bay`
 (`row-index` of `layout.json`'s parking rows) or `pos`, `yaw`, `colour` and `replaces` (prop objects within 1 m of its
 place that stop being drawn once it stands there). The parked props use those same craft assignments and bay headings.
+The three plaza bays start at the parking sign with Hunter, then Polaris, then Banjo. Loading a world with the old
+factory liveries updates the saved body templates for the affected fleet carts before KSA reconstructs them. Cart
+locations, occupants and the rest of their saved part data stay with the same vehicles.
 `Carts/CartFleet.cs`, at the input stage (`SiteCamera`'s postfix on
 `InputEvents.ApplyInputEvents`):
 

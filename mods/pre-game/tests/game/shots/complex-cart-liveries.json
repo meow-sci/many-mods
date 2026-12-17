@@ -73,6 +73,16 @@
    }
   },
   {
+   "name": "plaza-bay-order",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {"pos": [-264.5, -63, 6.5], "at": [-259.6, -55.6, 0.8], "fov": 43}
+    }
+   ],
+   "record": {"fleet": {"call": "complex.carts"}}
+  },
+  {
    "name": "arrange",
    "picture": false,
    "calls": [
