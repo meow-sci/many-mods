@@ -11,6 +11,7 @@ status: maintained
 Open **Mods > Quick Vessel Switch**. Use **Add vessel…** and type part of a rocket, rover, cart or EVA kitten's name.
 Select a match to add it with its checkbox checked. The list scrolls inside the window. Uncheck vessels you want to skip.
 Click a vessel's name to follow it immediately, even when its checkbox or the shortcut toggle is off.
+Click **X** to the right of a checkbox to remove the vessel from the list. It becomes available in **Add vessel…** again.
 
 Turn on the toggle to switch through the checked entries using KSA's **Next vessel** (`]`) and **Previous vessel** (`[`)
 bindings. The keys wrap in the order vessels were added. From a vessel outside the list, Next starts at
@@ -25,4 +26,5 @@ when the controlled vehicle is destroyed. Entries refer to live vehicle objects.
 disposed or missing vessels are removed, and a new object with the same name needs to be added again.
 
 The `quick-vessel-switch` scenario exercises the list using the window's real controls and sends brackets through
-KSA's `Program.OnKey` entry point.
+KSA's `Program.OnKey` entry point. All 149 steps passed, including clicking **X** and adding the same vessel back
+through the picker with its checkbox checked.

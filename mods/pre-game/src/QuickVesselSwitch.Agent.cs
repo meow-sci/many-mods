@@ -47,6 +47,7 @@ internal static partial class QuickVesselSwitch
                 ["included"] = entry.Included,
                 ["label"] = ControlPoint($"quick-vessel-switch-focus-{i}"),
                 ["checkbox"] = ControlPoint($"quick-vessel-switch-entry-{i}"),
+                ["remove"] = ControlPoint($"quick-vessel-switch-remove-{i}"),
             });
         }
         var result = new JsonObject
@@ -54,6 +55,7 @@ internal static partial class QuickVesselSwitch
             ["available"] = _dispatch != null,
             ["open"] = _open,
             ["enabled"] = _enabled,
+            ["entryCount"] = Entries.Count,
             ["entries"] = rows,
             ["controlled"] = Program.ControlledVehicle?.Id,
             ["following"] = Program.IsLoaded && Program.HoveredViewport.BaseCamera.Following is Vehicle vessel ? vessel.Id : null,

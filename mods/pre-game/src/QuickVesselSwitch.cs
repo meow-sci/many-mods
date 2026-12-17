@@ -119,9 +119,14 @@ internal static partial class QuickVesselSwitch
             var vehicle = Entries[i].Vehicle;
             int index = vehicle.LookupIndex;
             if (!vehicle.IsDisposed && (uint)index < (uint)live.Length && ReferenceEquals(live[index], vehicle)) continue;
-            Listed.Remove(vehicle);
-            Entries.RemoveAt(i);
+            RemoveEntry(i);
         }
+    }
+
+    private static void RemoveEntry(int index)
+    {
+        Listed.Remove(Entries[index].Vehicle);
+        Entries.RemoveAt(index);
     }
 
     public static void Draw()
@@ -169,21 +174,25 @@ internal static partial class QuickVesselSwitch
         }
 
         var flags = ImGuiTableFlags.ScrollY | ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.BordersInnerH;
-        if (!ImGui.BeginTable("##quick-vessels"u8, 2, flags, new float2(0f, Math.Max(1f, ImGui.GetContentRegionAvail().Y)))) return;
+        if (!ImGui.BeginTable("##quick-vessels"u8, 3, flags, new float2(0f, Math.Max(1f, ImGui.GetContentRegionAvail().Y)))) return;
+        int remove = -1;
         try
         {
             ImGui.TableSetupColumn("Vessel"u8, ImGuiTableColumnFlags.WidthStretch);
             ImGui.TableSetupColumn("Included"u8, ImGuiTableColumnFlags.WidthFixed, ImGui.GetFrameHeight());
+            ImGui.TableSetupColumn("Remove"u8, ImGuiTableColumnFlags.WidthFixed, ImGui.GetFrameHeight());
             ImGuiListClipper clipper = default;
             clipper.Begin(Entries.Count);
             while (clipper.Step())
-                for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++) DrawEntry(i);
+                for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
+                    if (DrawEntry(i)) remove = i;
             clipper.End();
         }
         finally { ImGui.EndTable(); }
+        if (remove >= 0) RemoveEntry(remove);
     }
 
-    private static void DrawEntry(int index)
+    private static bool DrawEntry(int index)
     {
         var entry = Entries[index];
         ImGui.PushID(index);
@@ -199,10 +208,19 @@ internal static partial class QuickVesselSwitch
                 if (ConsoleTrace.Enabled)
                     ConsoleTrace.Record($"quick-vessel-switch-focus-{index}", ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
             }
-            if (!ImGui.TableNextColumn()) return;
-            ImGui.Checkbox("##include"u8, ref entry.Included);
+            if (ImGui.TableNextColumn())
+            {
+                ImGui.Checkbox("##include"u8, ref entry.Included);
+                if (ConsoleTrace.Enabled)
+                    ConsoleTrace.Record($"quick-vessel-switch-entry-{index}", ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+            }
+            if (!ImGui.TableNextColumn()) return false;
+            float height = ImGui.GetFrameHeight();
+            bool remove = ImGui.Button("X##remove"u8, new float2(height, height));
             if (ConsoleTrace.Enabled)
-                ConsoleTrace.Record($"quick-vessel-switch-entry-{index}", ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+                ConsoleTrace.Record($"quick-vessel-switch-remove-{index}", ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+            if (ImGui.IsItemHovered()) ImGui.SetTooltip("Remove from switch list"u8);
+            return remove;
         }
         finally { ImGui.PopID(); }
     }
