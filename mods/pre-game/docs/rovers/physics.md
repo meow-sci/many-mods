@@ -490,7 +490,8 @@ centre lies across the rover through the mean place of the wheels that do not st
 wheelbase when all steer; the tightest turn is where the first inner wheel reaches its limit, at most 60 degrees), angles
 moved toward them at each wheel's rate, and per wheel a throttle in its own spin sense and a brake share. Turn on the spot
 aims every steered wheel through the middle of the wheels and drives each along the circle; a rig where nothing steers
-drives left against right. Crab turns every steered wheel by the same angle (the smallest limit). The motor's torque and
+drives left against right. Crab turns every steered wheel by the same angle (the smallest limit). The HUD crab assist
+uses the velocity projected along this common wheel direction in its speed feedback. The motor's torque and
 power are `MotorModel`. Traction limit: a share of the drive torque per wheel that falls at 6 per second per unit of slip
 over 0.3 (with a set speed over 0.5, as the spin target holds the slip and the share only catches a wheel the target
 cannot hold, over a rock) and comes back at 2 per second below it; slip there is measured against at least 0.3 m/s, so a wheel starting from

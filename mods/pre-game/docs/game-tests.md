@@ -293,6 +293,11 @@ resize grips and checks that the controls still work at the changed scales.
 with the brake, and reloads the throttle setting and individual wheel modes.
 `rover-hotkeys` opens the guide from the driving HUD, takes a screenshot, drives with it open, and closes it both
 through the guide's own button and through the HUD toggle.
+`rover-crab-assist` holds the left and right claw buttons, verifies alignment and creep, and measures forward and
+sideways motion. It checks that W cannot change the command during the hold and that release or a hidden HUD ends
+the maneuver. It tries a disabled steering actuator, a Freespin wheel, and a Locked wheel.
+On KSA `2026.12.7.6067`, it passed 109 steps on the four-wheel MoonBuggy and six-wheel Hauler. It verified that
+re-enabling steering during the same hold does not restart a cancelled maneuver.
 
 Release verification on KSA `2026.12.7.6067` passed all six scenarios covering the wheel menus, editor, mixed
 configurations, HUD resizing, Car controls and telemetry. The stock drive, motor settings and HUD reset scenarios

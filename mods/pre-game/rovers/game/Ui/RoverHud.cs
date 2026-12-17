@@ -24,6 +24,7 @@ internal static class RoverHud
     public static float2 ResetCentre;
     public static float2 TelemetryCentre;
     public static float2 InfoCentre;
+    public static float2 CrabLeftCentre, CrabRightCentre;
     public static bool ResetVisible;
 
     /// <summary>Times the HUD was drawn, for tests.</summary>
@@ -119,8 +120,9 @@ internal static class RoverHud
             Corner = corner - viewport.Pos;
             if (_placeDirty && !ImGui.IsMouseDown(ImGuiMouseButton.Left)) SavePlace();
             RoverSnapshot? snap = rover.Latest;
+            int assist = CrabAssist.Direction(rover);
             float top = rover.Keys.Top(rover.TopSpeed);
-            float set = rover.Keys.SetSpeed;
+            float set = assist == 0 ? rover.Keys.SetSpeed : CrabAssist.Speed(rover);
             float speed = snap?.ForwardSpeed ?? 0;
             float motor = MotorSpeed(rig, snap, out float rpm);
 
@@ -129,23 +131,30 @@ internal static class RoverHud
             var body = origin + new float2(layout.BarWidth + layout.Gap, 0);
             var accent = set < 0 ? Reverse : Forward;
             Throttle(draw, origin, layout, viewport.Pos, top, set, motor, accent);
-            Readouts(draw, body, layout, rover, why, speed, set, rpm, accent);
+            Readouts(draw, body, layout, rover, why, speed, set, rpm, accent, assist);
             Lamps(draw, body + new float2(0, 4 * em), layout, rover, snap);
 
             bool brake = (KeyHooks.Held & DriveKey.Brake) != 0 || (!rover.Coasting && set == 0 && snap?.Park != ParkState.Moving);
             var actions = body + new float2(0, layout.BodyHeight - layout.ButtonHeight);
+            float actionGap = .25f * em, clawSize = layout.ButtonHeight;
+            float actionWidth = (layout.BodyWidth - 3 * actionGap - 2 * clawSize) * .5f;
             ImGui.SetCursorScreenPos(actions);
-            if (ActionButton(draw, viewport.Pos, layout, layout.Column, brake, "##pregame_rover_brake"u8,
+            if (ActionButton(draw, viewport.Pos, layout, actionWidth, brake, "##pregame_rover_brake"u8,
                     "BRAKE"u8, "Set speed to zero"u8, out BrakeCentre))
                 Clicked = 0;
             ResetVisible = rover.Recovery.CanReset(rover);
             if (ResetVisible)
             {
-                ImGui.SetCursorScreenPos(actions + new float2(layout.Column + layout.Gap, 0));
-                if (ActionButton(draw, viewport.Pos, layout, layout.Column, false, "##pregame_rover_reset"u8,
+                ImGui.SetCursorScreenPos(actions + new float2(actionWidth + actionGap, 0));
+                if (ActionButton(draw, viewport.Pos, layout, actionWidth, false, "##pregame_rover_reset"u8,
                         "RESET"u8, "Choose where to drop the rover back onto its wheels"u8, out ResetCentre))
                     RoverResetPopup.Open(rover.Vehicle);
             }
+            var claws = actions + new float2(2 * (actionWidth + actionGap), 0);
+            ImGui.SetCursorScreenPos(claws);
+            CrabButton(draw, viewport.Pos, clawSize, rover, -1, "##crab_left"u8, out CrabLeftCentre);
+            ImGui.SetCursorScreenPos(claws + new float2(clawSize + actionGap, 0));
+            CrabButton(draw, viewport.Pos, clawSize, rover, 1, "##crab_right"u8, out CrabRightCentre);
             RoverTelemetryHud.DrawForceSummary(draw, body + new float2(layout.ForceOffset, 0), em);
             DrawGrip(draw, body + new float2(layout.ForceOffset + layout.ForceWidth - .12f * em, 0), em);
             var utilities = actions + new float2(layout.ForceOffset, 0);
@@ -261,26 +270,27 @@ internal static class RoverHud
     }
 
     private static void Readouts(ImDrawListPtr draw, float2 at, HudText.Layout layout, RoverInstance rover,
-        HudText.Blocked why, float speed, float set, float rpm, ImColor8 accent)
+        HudText.Blocked why, float speed, float set, float rpm, ImColor8 accent, int assist)
     {
         float em = layout.Em;
         var font = ImGui.GetFont();
         var second = at + new float2(layout.Column + layout.Gap, 0);
         var offset = new float2(0, layout.Small);
         draw.AddText(font, layout.Small, at, Muted, HudText.SpeedLabel);
-        if (rover.Coasting) draw.AddText(font, layout.Small, second, Muted, "COAST"u8);
+        if (assist != 0) draw.AddText(font, layout.Small, second, accent, "CRAB m/s"u8);
+        else if (rover.Coasting) draw.AddText(font, layout.Small, second, Muted, "COAST"u8);
         else if (rover.DriveMode == DriveMode.Car) draw.AddText(font, layout.Small, second, accent, "CAR m/s"u8);
         else draw.AddText(font, layout.Small, second, accent, HudText.SetLabel);
         draw.AddText(font, layout.Large, at + offset, Ink, HudText.Speed(speed));
-        if (rover.Coasting) draw.AddText(font, layout.Large, second + offset, Muted, "—"u8);
+        if (assist == 0 && rover.Coasting) draw.AddText(font, layout.Large, second + offset, Muted, "—"u8);
         else draw.AddText(font, layout.Large, second + offset, accent, HudText.Speed(set));
         offset.Y = 2.55f * em;
         if (why != HudText.Blocked.None)
             draw.AddText(font, layout.Small, at + offset, Bad, HudText.Reason(why));
         else
         {
-            float steer = rover.Keys.Steer, crab = rover.Keys.Crab;
-            DriveKey held = DriveKeys.MapSteer(KeyHooks.Held, rover.SteerKeys);
+            float steer = assist == 0 ? rover.Keys.Steer : 0, crab = assist == 0 ? rover.Keys.Crab : assist;
+            DriveKey held = assist == 0 ? DriveKeys.MapSteer(KeyHooks.Held, rover.SteerKeys) : DriveKey.None;
             float spin = ((held & DriveKey.SpinRight) != 0 ? 1 : 0) - ((held & DriveKey.SpinLeft) != 0 ? 1 : 0);
             draw.AddText(font, layout.Small, at + offset, Muted, HudText.Rpm(rpm));
             SteeringArc(draw, second + offset, em, spin != 0 ? spin : steer != 0 ? steer : crab);
@@ -346,6 +356,46 @@ internal static class RoverHud
         var textSize = font.CalcTextSizeA(fontSize, float.MaxValue, 0, label);
         draw.AddText(font, fontSize, at + (size - textSize) * .5f, lit ? Lit : Ink, label);
         return clicked;
+    }
+
+    private static void CrabButton(ImDrawListPtr draw, float2 viewportPos, float side, RoverInstance rover,
+        int direction, ImString id, out float2 centre)
+    {
+        var at = ImGui.GetCursorScreenPos();
+        var size = new float2(side);
+        var mid = at + size * .5f;
+        centre = mid - viewportPos;
+        int crab = CrabAssist.Direction(rover);
+        bool enabled = crab == direction || (crab == 0 && CrabAssist.Ready(rover));
+        ImGui.BeginDisabled(!enabled);
+        ImGui.InvisibleButton(id, size);
+        bool hovered = ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled);
+        bool held = enabled && ImGui.IsItemActive() && ImGui.IsMouseDown(ImGuiMouseButton.Left);
+        if (held) CrabAssist.Hold(rover, direction, hovered && ImGui.IsItemActivated());
+        ImGui.EndDisabled();
+        bool lit = held && CrabAssist.Direction(rover) == direction;
+        if (hovered && enabled) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+        if (!held && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled | ImGuiHoveredFlags.ForTooltip))
+        {
+            if (ImGui.BeginTooltip())
+            {
+                ImGui.Text(direction < 0 ? "Crab left"u8 : "Crab right"u8);
+                ImGui.Text(enabled
+                    ? "Hold to creep diagonally forward."u8
+                    : "Needs a stopped rover with all wheels grounded and steerable, no locks, and drive available."u8);
+                ImGui.EndTooltip();
+            }
+        }
+        draw.AddRectFilled(at, at + size, lit ? new ImColor8(255, 196, 65, 70)
+            : enabled && hovered ? Track : ButtonFill, 4);
+        if (enabled && hovered) draw.AddRect(at, at + size, lit ? Lit : Muted, 4);
+        var ink = lit ? Lit : enabled ? Ink : Dim;
+        float scale = .77f * side, stroke = MathF.Max(1, .068f * side);
+        float2 P(float x, float y) => mid + new float2(direction * x, y) * scale;
+        draw.AddBezierCubic(P(.38f, -.40f), P(-.48f, -.68f), P(-.63f, .26f), P(-.23f, .42f), ink, stroke);
+        draw.AddBezierCubic(P(-.23f, .42f), P(.12f, .58f), P(.46f, .23f), P(.43f, -.08f), ink, stroke);
+        draw.AddBezierCubic(P(.43f, -.08f), P(.30f, .08f), P(.13f, .17f), P(-.06f, .18f), ink, stroke);
+        draw.AddBezierCubic(P(-.06f, .18f), P(-.04f, -.05f), P(.12f, -.30f), P(.38f, -.40f), ink, stroke);
     }
 
     // Keep this area free of widgets so the window background receives the drag.

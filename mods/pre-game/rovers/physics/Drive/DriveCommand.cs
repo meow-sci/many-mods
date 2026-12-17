@@ -50,4 +50,7 @@ public readonly record struct DriveCommand(float Throttle, float Brake, float St
     /// Disengages motor targets and downhill hold. Steering, wheel locks and explicit braking still apply.
     /// </summary>
     public bool Coast { get; init; }
+
+    /// <summary>For assisted crab steering, measure target speed along the common wheel direction.</summary>
+    public bool CrabPathSpeed { get; init; }
 }

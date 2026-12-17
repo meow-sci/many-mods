@@ -189,6 +189,11 @@ public sealed class DriveControl
             way = steerAmount;
         }
         Geometry.Targets(mode, Curvature, crab, way, _targets, _drive);
+        if (command.CrabPathSpeed && mode == SteerMode.Crab)
+        {
+            var (sin, cos) = MathF.SinCos(_targets[0]);
+            speed = velocity.Z * cos - velocity.Y * sin;
+        }
 
         // Set speed (not while turning on the spot): each wheel the speed its place in the turn needs.
         bool setSpeed = _setSpeed = !command.Coast && command.HasTargetSpeed && !turningInPlace;

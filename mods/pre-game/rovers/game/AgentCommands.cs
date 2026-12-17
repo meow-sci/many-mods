@@ -1191,6 +1191,16 @@ internal static partial class AgentCommands
                 ? Point(RoverHotkeys.CloseCentre) : null,
             ["hudBrake"] = RoverControl.Showing?.Rover == rover && RoverHud.Drawn > 0
                 ? new JsonArray(Round(RoverHud.BrakeCentre.X, 1), Round(RoverHud.BrakeCentre.Y, 1)) : null,
+            ["hudCrab"] = showHud ? new JsonObject
+            {
+                ["left"] = Point(RoverHud.CrabLeftCentre),
+                ["right"] = Point(RoverHud.CrabRightCentre),
+                ["ready"] = CrabAssist.Ready(rover),
+                ["direction"] = CrabAssist.Direction(rover),
+                ["target"] = Round(CrabAssist.Speed(rover), 3),
+                ["forward"] = Round(rover.Latest?.ForwardSpeed ?? 0, 3),
+                ["side"] = Round(rover.Latest?.SideSpeed ?? 0, 3),
+            } : null,
             ["hudReset"] = RoverControl.Showing?.Rover == rover && RoverHud.ResetVisible
                 ? new JsonArray(Round(RoverHud.ResetCentre.X, 1), Round(RoverHud.ResetCentre.Y, 1)) : null,
             ["hudResetPopup"] = RoverControl.Showing?.Rover == rover && RoverResetPopup.Visible ? new JsonObject

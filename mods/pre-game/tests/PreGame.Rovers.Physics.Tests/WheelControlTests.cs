@@ -9,6 +9,7 @@ internal static class WheelControlTests
     [
         ("Wheel_controls_default_to_the_parts", Defaults),
         ("Wheel_controls_select_steering_axles", SteeringAxles),
+        ("Wheel_controls_crab_assist_measures_speed_along_the_treads", CrabPathSpeed),
         ("Wheel_controls_limit_each_motor_in_both_directions", TorqueCaps),
         ("Wheel_controls_bound_set_speed_under_load", SetSpeedUnderLoad),
         ("Wheel_controls_freespin_keeps_the_friction_brake", Freespin),
@@ -116,6 +117,28 @@ internal static class WheelControlTests
             }
         }
         Check.True(host.Failures == 0, "mixed motors solved");
+    }
+
+    private static void CrabPathSpeed()
+    {
+        const float target = .2f;
+        var rig = ReadyMade.MoonBuggy().Build(MoonG, []);
+        var drive = new DriveControl(rig);
+        var angles = new float[rig.WheelCount];
+        foreach (int direction in new[] { -1, 1 })
+        {
+            var command = Full with { Crab = direction, TargetSpeed = target };
+            drive.Plan(command, default, MoonG, 3, angles);
+            var (sin, cos) = MathF.SinCos(angles[0]);
+            var matched = target * new Vector3(0, -sin, cos);
+
+            drive.Plan(command with { CrabPathSpeed = true }, matched, MoonG, .1f, angles);
+            for (int i = 0; i < rig.WheelCount; i++)
+                Check.Near("articulated wheels maintain matched tread speed", MathF.Abs(drive.SpinTarget[i]) * rig.Wheels[i].Wheel.Radius, target, 1e-6);
+
+            drive.Plan(command, matched, MoonG, .1f, angles);
+            Check.Above("manual Q/E still regulates forward speed", MathF.Abs(drive.SpinTarget[0]) * rig.Wheels[0].Wheel.Radius, target);
+        }
     }
 
     private static void SetSpeedUnderLoad()

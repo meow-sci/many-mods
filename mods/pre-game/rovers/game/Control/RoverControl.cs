@@ -27,6 +27,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
     /// <summary>Every rover's set speed to zero (the Mods menu's "Stop all rovers").</summary>
     public static void StopAll()
     {
+        CrabAssist.Clear();
         if (RoverSystem.Registry is not { } registry) return;
         foreach (RoverInstance rover in registry.Rovers)
         {
@@ -74,6 +75,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
     /// <summary>Lets go of the clock (Frame threw half-way, review 7): the next good frame takes a hold again if it needs one.</summary>
     public void ReleaseClock()
     {
+        CrabAssist.Clear();
         _hold?.Dispose();
         _hold = null;
         _holdReason = null;
@@ -83,6 +85,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
 
     public void Stop()
     {
+        CrabAssist.Clear();
         _hold?.Dispose();
         _hold = null;
         _holdReason = null;
@@ -112,9 +115,15 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         {
             // Another vehicle taken: held keys end; the rover left behind keeps its set speed (integration.md, "Keys").
             KeyHooks.Clear();
+            CrabAssist.Clear();
             _controlled = controlled;
         }
-        if (!KeyHooks.CanDrive) KeyHooks.Clear();
+        bool inputAllowed = KeyHooks.CanDrive;
+        if (!inputAllowed)
+        {
+            KeyHooks.Clear();
+            CrabAssist.Clear();
+        }
 
         float dt = (float)Math.Clamp(Program.GetPlayerDeltaTime(), 0, 0.25);
         double now = Universe.GetElapsedSeconds();
@@ -138,7 +147,8 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             DrivePower power = PowerOf(rover);
             power.Frame(rover);
             // T works on a rover the solver gave up on, too: off and on again lets it try once more.
-            if (mine && toggle && rover.Layout.Core >= 0 && !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable && (canDrive || rover.SwitchedOff))
+            if (mine && toggle && CrabAssist.Direction(rover) == 0 && rover.Layout.Core >= 0
+                && !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable && (canDrive || rover.SwitchedOff))
             {
                 rover.PowerOn = !rover.PowerOn;
                 if (rover.PowerOn) rover.ClearFault();
@@ -185,23 +195,25 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
                 showing = new Shown(rover, HudText.Why(power.Out, signalLost, rover.Vehicle.IsControllable,
                     rover.PowerOn && !rover.SwitchedOff, rover.OnWheels));
             }
-            if (keysHere)
+            DriveKey held = keysHere && !inAir ? KeyHooks.Held : DriveKey.None;
+            DriveCommand? crab = mine ? CrabAssist.Frame(rover, keysHere && inputAllowed && !scripted && Universe.SimulationSpeed > 0,
+                onRails || stepped, held, dt) : null;
+            if (keysHere && crab == null)
             {
                 if (zero) rover.Keys.Zero();
                 if (steps != 0) rover.Keys.Step(steps, rover.TopSpeed);
                 if (RoverHud.Clicked is { } clicked) rover.Keys.SetFromMouse(clicked, rover.TopSpeed);
             }
             if (mine && !keysHere) KeyHooks.Clear();
-            DriveKey held = keysHere && !inAir ? KeyHooks.Held : DriveKey.None;
-            bool keysDrive = (held & DriveKey.Driving) != 0;
+            bool keysDrive = crab != null || (held & DriveKey.Driving) != 0;
             bool cruising = false;
             if (!scripted)
             {
                 // Only the controlled rover takes keys. Sticky keeps its target when switching vessels, Car coasts.
                 DriveKey mine2 = DriveKeys.MapSteer(held, rover.SteerKeys);
-                DriveCommand command = drives
+                DriveCommand command = crab ?? (drives
                     ? rover.Keys.Command(mine2, dt, rover.TopSpeed, rover.Aids, rover.SpeedChange, snap?.ForwardSpeed ?? 0)
-                    : RoverInstance.Parked;
+                    : RoverInstance.Parked);
                 rover.Submit(command, scripted: false);
                 cruising = command.HasTargetSpeed && command.TargetSpeed != 0;
                 rover.Driven = keysDrive || cruising;
@@ -226,12 +238,15 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             // Keys on a rover that has not stepped yet (just off rails): held from this frame, so no step runs unheld.
             if (keysDrive || (cruising && !stepped && rover.Vehicle.HasPhysicsBubble))
                 own = Math.Min(own, keysDrive ? DrivePace.KeysPace : DrivePace.CruisePace);
+            // Fine parking needs the same creep speed on screen even if the player left time compression selected.
+            if (crab != null) own = Math.Min(own, 1);
             if (own < pace)
             {
                 pace = own;
                 slowest = rover;
             }
         }
+        if (current == null) CrabAssist.Clear();
         RoverHud.Clicked = null;
         Current = current;
         Showing = showing;

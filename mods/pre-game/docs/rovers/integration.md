@@ -282,6 +282,11 @@ keep their places when the numbers change.
   the left sets the drop height from 0.1 to 10 m. They return to 1 m and 0.5 m respectively every time the popup opens. The selected button
   rights the rover, rebuilds wheel and suspension state, and clears set speed and motion. The rover keeps its parts, crew and drive power selection.
   The button works near the ground while paused and after the mod's wheel solver has suspended itself. Resume time to let the rover settle.
+* **Crab claws** creep diagonally forward left or right while held. They become available at rest with zero drive demand,
+  all wheels grounded and steerable, no locked wheels, and at least one driven wheel with torque available. The helper
+  brakes while the steering aligns, then ramps up to at most 0.20 m/s along the wheels. It uses the existing steering
+  and motor controls and respects the per-wheel settings. Ordinary driving input resumes on release. Hiding the HUD,
+  losing control or losing support cancels the hold.
 * **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
   around the window). Drag by the dots at the top right or anywhere outside the controls. The Mods menu can reset the HUD position.
 * **Size**: drag the lower-right grip to scale the whole HUD, including text and controls. Right-click the grip to return

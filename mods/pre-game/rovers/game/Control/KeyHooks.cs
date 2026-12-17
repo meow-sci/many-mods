@@ -55,7 +55,11 @@ internal static class KeyHooks
 
     public static void BeforeFocus(GlfwFocusEvent focusEvent)
     {
-        if (focusEvent == GlfwFocusEvent.LostFocus) Clear();
+        if (focusEvent == GlfwFocusEvent.LostFocus)
+        {
+            Clear();
+            CrabAssist.Clear();
+        }
     }
 
     /// <summary>Observe both edges before KSA checks ImGui capture. Always leave the event to KSA and its UI.</summary>
