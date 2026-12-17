@@ -523,6 +523,11 @@ solve ended with (implicit). Past the inner stop the rim is on the rock: the dam
 one substep, so no speed drives a hub into a rock. Loose obstacles move and turn inside the step and are put back afterwards.
 Host acceleration enters as `M [a, alpha, 0]`.
 
+For the controlled rover shown on the driving HUD, the solver reports the final substep's net wheel force. It
+subtracts the linear momentum that the host and hinge bias would produce from the solved linear momentum and
+divides by the substep length. This includes the implicit wheel forces in the solve. The main thread projects
+that force and gravity onto the driving direction in the contact plane estimated from the loaded wheels.
+
 **Substeps** per 1/60 s: `N = clamp(ceil(v_max * dt / (0.12 * R_min)), 4, 12)`, `v_max` the fastest wheel hub or tread speed
 relative to anything it could touch; 2 when every wheel is clear of everything for the whole step. A longer step gets
 as many per second: 4, 12 and 2 are multiplied by `ceil(dt * 60)` (12 to 36 at 1/20 s). (Applied per step regardless

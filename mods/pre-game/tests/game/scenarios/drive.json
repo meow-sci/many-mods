@@ -644,26 +644,27 @@
    "save": "hud720"
   },
   {
-   "log": "at 1280x720: HUD at ${hud720.rovers.0.drive.hudCorner.0}, ${hud720.rovers.0.drive.hudCorner.1}, size ${hud720.rovers.0.drive.hudSize.0} x ${hud720.rovers.0.drive.hudSize.1}"
+   "log": "at 1280x720: the wider driving HUD sits above the navball at ${hud720.rovers.0.drive.hudCorner.0}, ${hud720.rovers.0.drive.hudCorner.1}, size ${hud720.rovers.0.drive.hudSize.0} x ${hud720.rovers.0.drive.hudSize.1}"
   },
   {
    "expect": {
     "path": "hud720.rovers.0.drive.hudCorner.0",
-    "min": 105,
-    "max": 125
+    "min": 7,
+    "max": 23
    }
   },
   {
    "expect": {
     "path": "hud720.rovers.0.drive.hudCorner.1",
-    "min": 530,
-    "max": 585
+    "min": 400,
+    "max": 475
    }
   },
   {
    "expect": {
     "path": "hud720.rovers.0.drive.hudSize.0",
-    "max": 300
+    "min": 360,
+    "max": 425
    }
   },
   {

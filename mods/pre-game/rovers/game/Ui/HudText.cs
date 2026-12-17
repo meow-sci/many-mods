@@ -74,15 +74,17 @@ internal static class HudText
 
     private static float Clamp(float value, float limit) => float.IsFinite(value) ? Math.Clamp(value, -limit, limit) : 0;
 
-    /// <summary>Two speed columns, a shared status row and a full-height throttle target. All sizes in pixels.</summary>
+    /// <summary>Two speed columns, a force column, status row and a full-height throttle target. All sizes in pixels.</summary>
     public readonly record struct Layout(float Em, float Small, float Large, float Column, float[] LampWidths)
     {
         public float Gap => .45f * Em;
         public float BarWidth => 1.5f * Em;
         public float BodyWidth => 2 * Column + Gap;
+        public float ForceOffset => BodyWidth + Gap;
+        public float ForceWidth => 5.3f * Em;
         public float BodyHeight => 6.65f * Em;
         public float ButtonHeight => 1.45f * Em;
-        public float Width => MathF.Ceiling(BarWidth + BodyWidth + 3 * Gap);
+        public float Width => MathF.Ceiling(BarWidth + ForceOffset + ForceWidth + 3 * Gap);
         public float Height => MathF.Ceiling(BodyHeight + 2 * Gap);
     }
 

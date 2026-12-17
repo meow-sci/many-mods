@@ -149,13 +149,16 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             {
                 rover.SeenStep = snap!.Step;
                 rover.SeenStepReal = real;
+                rover.WakeInputUntil = double.NegativeInfinity;
             }
             bool onRails = rover.Vehicle.Situation.IsOnRails();
             // Off the ground for long (flying, in orbit, carried with its wheels in the air): the craft's keys are its own.
             rover.OnWheels = DriveRules.OnWheels(rover.OnWheels, newStep ? snap!.WheelsTouching : -1, ref rover.AirSince, now, onRails,
                 real - rover.SeenStepReal, rover.NearGround);
             bool stepped = real - rover.SeenStepReal < StepRecent && rover.NearGround && !onRails;
-            bool inAir = !onRails && (!stepped || snap == null || snap.WheelsTouching == 0);
+            // A deliberate wake can precede the first fresh ground sample by a frame at high time compression.
+            bool waking = real < rover.WakeInputUntil;
+            bool inAir = !onRails && (snap == null || snap.WheelsTouching == 0 || (!stepped && !waking));
 
             // The set speed goes to zero when the rover is off, loses power or control, or no longer stands on its wheels.
             // A rover without a rig yet (just loaded) keeps it.
@@ -204,6 +207,8 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             {
                 rover.Vehicle.TakeOffRails();
                 rover.Parking.Reset();
+                rover.SeenStepReal = real;
+                rover.WakeInputUntil = real + StepRecent;
             }
 
             // In use: driven (keys, a set speed, a test) or still rolling at creep speed or more. A rover left standing

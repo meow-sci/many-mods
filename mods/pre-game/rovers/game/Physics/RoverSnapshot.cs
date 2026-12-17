@@ -34,6 +34,9 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
 
     /// <summary>Where parking stood after this step (integration.md, "Parking and time compression").</summary>
     public ParkState Park;
+    public bool HasForces, ChassisContact;
+    public Vector3 WheelForce, Gravity, Forward;
+    public float Weight, DriveDemand;
 
     /// <summary>Per rig wheel, as the solver reported its last substep.</summary>
     public readonly WheelReport[] Wheels = new WheelReport[wheels];
@@ -63,6 +66,13 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
         SideSpeed = o.SideSpeed;
         AngularSpeed = o.AngularSpeed;
         Park = o.Park;
+        HasForces = o.HasForces;
+        ChassisContact = o.ChassisContact;
+        WheelForce = o.WheelForce;
+        Gravity = o.Gravity;
+        Forward = o.Forward;
+        Weight = o.Weight;
+        DriveDemand = o.DriveDemand;
         o.Wheels.AsSpan(0, Math.Min(o.Wheels.Length, Wheels.Length)).CopyTo(Wheels);
         o.Q.AsSpan(0, Math.Min(o.Q.Length, Q.Length)).CopyTo(Q);
         o.Steer.AsSpan(0, Math.Min(o.Steer.Length, Steer.Length)).CopyTo(Steer);

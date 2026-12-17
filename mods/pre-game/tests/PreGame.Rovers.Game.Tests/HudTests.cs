@@ -43,7 +43,8 @@ internal static class HudTests
             Check.True(layout.LampWidths.Sum() + 3 * layout.Gap <= layout.BodyWidth + .001f, "status row fits");
             foreach (HudText.Blocked why in HudText.AllBlocked)
                 Check.True(Small(HudText.Reason(why)) <= layout.BodyWidth, $"reason '{HudText.Reason(why)}' fits");
-            Check.True(layout.Width <= 15 * em && layout.Height <= 8 * em, "compact fixed overlay");
+            Check.True(Small("TELEM") + layout.Gap <= layout.ForceWidth, "telemetry button fits the force column");
+            Check.True(layout.Width <= 21 * em && layout.Height <= 8 * em, "compact fixed overlay with forces");
             var again = HudText.Measure(Width, em);
             Check.True(again.Width == layout.Width && again.Height == layout.Height, "the layout depends on the font only");
         }
@@ -55,9 +56,11 @@ internal static class HudTests
         foreach (var (width, height) in new[] { (1280, 720), (1920, 1080) })
         {
             var (x, y) = HudPlace.DefaultCorner(0, 26, width, height - 26, layout.Width, layout.Height, height, .5f, layout.Em);
-            Check.True(x > HudPlace.NavballRight1080 * height / 1080 * .5f, $"{height}p clears navball");
+            float gaugeScale = height / 1080f * .5f;
+            Check.True(x > HudPlace.NavballRight1080 * gaugeScale
+                || y + layout.Height < height - HudPlace.NavballTop1080 * gaugeScale, $"{height}p clears navball");
             Check.True(x + layout.Width <= width / 2f - HudPlace.RoverHalfWidth * height, $"{height}p clears rover");
-            Check.True(y + layout.Height <= height && y + layout.Height > height - 10, $"{height}p bottom edge");
+            Check.True(y + layout.Height <= height && y >= 26, $"{height}p stays on screen");
         }
     }
 

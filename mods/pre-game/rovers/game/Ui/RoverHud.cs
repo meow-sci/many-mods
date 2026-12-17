@@ -22,6 +22,7 @@ internal static class RoverHud
     /// <summary>The brake button's centre relative to the main window, for pointer tests.</summary>
     public static float2 BrakeCentre;
     public static float2 ResetCentre;
+    public static float2 TelemetryCentre;
     public static bool ResetVisible;
 
     /// <summary>Times the HUD was drawn, for tests.</summary>
@@ -29,10 +30,10 @@ internal static class RoverHud
 
     internal static readonly ImColor8 Panel = new(0, 0, 0, 158), Track = new(228, 236, 244, 62),
         ButtonFill = new(255, 255, 255, 24), Ink = new(250, 252, 255, 255),
-        Muted = new(203, 215, 225, 255), Forward = new(99, 233, 209, 255);
+        Muted = new(203, 215, 225, 255), Forward = new(99, 233, 209, 255),
+        Lit = new(255, 210, 90, 255), Dim = new(186, 200, 212, 155);
 
-    private static readonly ImColor8 Dim = new(186, 200, 212, 155), Reverse = new(255, 186, 100, 255),
-        Lit = new(255, 210, 90, 255), Bad = new(255, 148, 124, 255);
+    private static readonly ImColor8 Reverse = new(255, 186, 100, 255), Bad = new(255, 148, 124, 255);
 
     private static RoverRig? _rigFor;
     private static float _maxCurvature;
@@ -44,8 +45,14 @@ internal static class RoverHud
         {
             ResetVisible = false;
             RoverResetPopup.Visible = false;
-            if (RoverControl.Showing is not { } shown || shown.Rover.Rig is not { } rig) return;
+            if (RoverControl.Showing is not { } shown || shown.Rover.Rig is not { } rig)
+            {
+                if (RoverTelemetryHud.Displayed != null) RoverTelemetryHud.ResetReadings();
+                return;
+            }
+            RoverTelemetryHud.UpdateFor(shown.Rover, rig);
             DrawFor(shown.Rover, rig, shown.Why);
+            RoverTelemetryHud.Draw(shown.Rover, rig);
         }
         catch (Exception ex)
         {
@@ -130,18 +137,25 @@ internal static class RoverHud
             Lamps(draw, body + new float2(0, 4 * em), layout, rover, snap);
 
             bool brake = (KeyHooks.Held & DriveKey.Brake) != 0 || (set == 0 && snap?.Park != ParkState.Moving);
-            ImGui.SetCursorScreenPos(body + new float2(0, layout.BodyHeight - layout.ButtonHeight));
-            if (ActionButton(draw, viewport.Pos, layout, brake, "##pregame_rover_brake"u8,
+            var actions = body + new float2(0, layout.BodyHeight - layout.ButtonHeight);
+            ImGui.SetCursorScreenPos(actions);
+            if (ActionButton(draw, viewport.Pos, layout, layout.Column, brake, "##pregame_rover_brake"u8,
                     "BRAKE"u8, "Set speed to zero"u8, out BrakeCentre))
                 Clicked = 0;
             ResetVisible = rover.Recovery.CanReset(rover);
             if (ResetVisible)
             {
-                ImGui.SameLine(0, layout.Gap);
-                if (ActionButton(draw, viewport.Pos, layout, false, "##pregame_rover_reset"u8,
+                ImGui.SetCursorScreenPos(actions + new float2(layout.Column + layout.Gap, 0));
+                if (ActionButton(draw, viewport.Pos, layout, layout.Column, false, "##pregame_rover_reset"u8,
                         "RESET"u8, "Choose where to drop the rover back onto its wheels"u8, out ResetCentre))
                     RoverResetPopup.Open(rover.Vehicle);
             }
+            RoverTelemetryHud.DrawForceSummary(draw, body + new float2(layout.ForceOffset, 0), em);
+            DrawGrip(draw, body + new float2(layout.ForceOffset + layout.ForceWidth - .12f * em, 0), em);
+            ImGui.SetCursorScreenPos(actions + new float2(layout.ForceOffset, 0));
+            if (ActionButton(draw, viewport.Pos, layout, layout.ForceWidth, RoverTelemetryHud.Visible, "##pregame_rover_telem"u8,
+                    "TELEM"u8, "Toggle the rover telemetry HUD"u8, out TelemetryCentre))
+                RoverTelemetryHud.Toggle();
             RoverResetPopup.Draw(rover, viewport, ResetCentre.X + viewport.Pos.X, ImGui.GetWindowPos(), LastSize.Y);
             LastReason = why;
         }
@@ -238,10 +252,6 @@ internal static class RoverHud
         draw.AddText(font, layout.Small, second, accent, HudText.SetLabel);
         draw.AddText(font, layout.Large, at + offset, Ink, HudText.Speed(speed));
         draw.AddText(font, layout.Large, second + offset, accent, HudText.Speed(set));
-        // Leave these dots free of widgets so the player can drag the overlay here.
-        for (int i = 0; i < 6; i++)
-            draw.AddCircleFilled(at + new float2(layout.BodyWidth - (i % 2) * .23f * em, (.13f + i / 2 * .22f) * em), .06f * em, Dim);
-
         offset.Y = 2.55f * em;
         if (why != HudText.Blocked.None)
             draw.AddText(font, layout.Small, at + offset, Bad, HudText.Reason(why));
@@ -293,11 +303,11 @@ internal static class RoverHud
     private const float SlipOn = 0.3f, SlipOff = 0.2f, SlipMinSpeed = 0.1f;
     private static bool _slipLit;
 
-    private static bool ActionButton(ImDrawListPtr draw, float2 viewportPos, HudText.Layout layout, bool lit,
+    private static bool ActionButton(ImDrawListPtr draw, float2 viewportPos, HudText.Layout layout, float width, bool lit,
         ImString id, ImString label, ImString tooltip, out float2 centre)
     {
         var at = ImGui.GetCursorScreenPos();
-        var size = new float2(layout.Column, layout.ButtonHeight);
+        var size = new float2(width, layout.ButtonHeight);
         centre = at + size * 0.5f - viewportPos;
         bool clicked = ImGui.InvisibleButton(id, size);
         bool hovered = ImGui.IsItemHovered();
@@ -310,6 +320,13 @@ internal static class RoverHud
         var textSize = font.CalcTextSizeA(layout.Small, float.MaxValue, 0, label);
         draw.AddText(font, layout.Small, at + (size - textSize) * .5f, lit ? Lit : Ink, label);
         return clicked;
+    }
+
+    // Keep this area free of widgets so the window background receives the drag.
+    internal static void DrawGrip(ImDrawListPtr draw, float2 at, float em)
+    {
+        for (int i = 0; i < 6; i++)
+            draw.AddCircleFilled(at + new float2(-(i % 2) * .23f, .13f + i / 2 * .22f) * em, .06f * em, Dim);
     }
 
     private static void Lamps(ImDrawListPtr draw, float2 at, HudText.Layout layout, RoverInstance rover, RoverSnapshot? snap)

@@ -156,6 +156,8 @@ game doubles its step every frame until it is back at the chosen speed: about 10
 * Only `On` rovers hold the clock. A rover nobody drives that rolls by itself (pushed, on a steep slope) while `Off` is treated by
   the game like any other craft that moves on the ground.
 * Driving keys on a rover that is on and on rails: `Vehicle.TakeOffRails()`, `MotionlessTime = 0`.
+  The last grounded sample keeps drive input and clock pacing active for up to half a real second while the rover
+  waits for its first fresh wheel step after waking.
 * **Cruise** is driving at a kept set speed with no key held (the key table: released, the set speed stays); X, Space or the HUD
   end it. T is the main switch (the key table); an earlier line here gave T to cruise as well, and one key cannot do both.
 * A rover standing with no input never holds the clock; one that still creeps is parked by the 10 s rule.
@@ -282,6 +284,26 @@ keep their places when the numbers change.
   The button works near the ground while paused and after the mod's wheel solver has suspended itself. Resume time to let the rover settle.
 * **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
   around the window). Drag by the dots at the top right or anywhere outside the controls. The Mods menu can reset the HUD position.
+
+# Rover Telemetry
+
+Toggle the separate overlay with **TELEM** on the driving HUD. Its button lights gold while the overlay is open.
+Drag the dots in the overlay's upper-right corner to move it. The overlay follows the controlled rover.
+The forward arrow and numbered plan view identify the wheel cards. Each card shows actual motor torque in N·m, its
+active limit as a tick, tread speed in m/s, and contact load in N. The soil, rock, mixed or air label describes the
+wheel's contact. Gold on a wheel marks high longitudinal slip on soil. The window adds a row for each pair of wheels.
+The large **Contact** number is green with all wheels grounded, orange with some grounded, and red at zero.
+A white dash indicates that the solver has yet to report wheel contacts.
+
+Both HUDs show the same vehicle force bars on a shared scale. **Push** is the net wheel contact force along the supported surface and in the
+commanded direction. **Gravity** is the opposing component of gravity along that line, so it reads negative when
+gravity assists the selected direction. When there is no drive command the bars use the forward direction. Dashes
+mean there is no current surface reading. The solver collects contact force for the controlled rover shown on the driving HUD.
+
+**Chassis Contact** lights when native contact is detected on the chassis. **Grade Limit** lights when the rover is
+driving uphill at low speed and its sustained wheel push is close to or below the force of gravity. A chassis contact
+takes precedence over the grade warning. The force comparison measures progress along the slope. When wedged,
+the chassis lamp identifies the extra contact.
 
 # Rover Physics Tuning
 

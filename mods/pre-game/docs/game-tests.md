@@ -271,11 +271,17 @@ the placement, all six tins, and the sign in daylight and at night. `complex-vis
 On KSA `2026.12.7.6067`, `drive` passed all 219 steps. Holding A through mouse-down on the HUD brake and pressing W
 while ImGui owned the keyboard produced full left steering and a 1.366 m/s command. Releasing both under Shift
 cleared the held keys. The brake click set zero, and W and D immediately selected 1.70 m/s and full right steering.
-The compact HUD measured 282 × 151 pixels and sat next to the navball at 1920 × 1080 and 1280 × 720.
+With the force column, the driving HUD measured 397 × 151 pixels. It sat beside the navball at 1920 × 1080 and
+above it at 1280 × 720.
 `rover-hud-vehicle-reset` passed all 73 steps, including a directional drop with both sliders adjusted, and drove the
 buggy after it settled. `rover-hud-reset-solver-off` passed all 33 steps, including **Same** while paused.
 `functions` passed all 261 steps, including the neutral dwell in both directions, dragging the HUD, switching power,
 and continuing to drive after part loss.
+
+`rover-telemetry` clicks **TELEM** on a Moon Buggy on Earth, verifies measured wheel torque, tread speed, load and
+forward force, and checks both lamps stay off on a normal drive. It then checks that closing telemetry leaves the main
+force readout available and that the Hauler opens with six wheel cards and a taller layout. It drags the telemetry
+window by its dotted handle and closes it through the driving HUD.
 
 ## Direct rover launch
 

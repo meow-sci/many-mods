@@ -22,6 +22,47 @@ internal static partial class AgentCommands
 {
     private static readonly string[] KindNames = ["sphere", "capsule", "box", "cylinder", "hull", "triangle"];
 
+    [AgentCommand("rover.telemetry", Summary = "Inspect the rover telemetry readings and the TELEM button's position.")]
+    internal static string Telemetry()
+    {
+        RoverInstance? rover = RoverTelemetryHud.Displayed;
+        var forces = RoverTelemetryHud.Forces;
+        var wheels = new JsonArray();
+        if (rover?.Latest is { Solved: true } snap && rover.Rig is { } rig)
+        {
+            for (int i = 0; i < snap.Wheels.Length; i++)
+            {
+                WheelReport w = snap.Wheels[i];
+                wheels.Add(new JsonObject
+                {
+                    ["torque"] = Round(MathF.Abs(w.MotorTorque), 1),
+                    ["limit"] = Round(w.MotorTorqueLimit, 1),
+                    ["tread"] = Round(MathF.Abs(snap.SpinRate[i]) * rig.Wheels[i].Wheel.Radius, 3),
+                    ["load"] = Round(w.Load, 1), ["soil"] = w.TouchingSoil, ["rock"] = w.TouchingRock,
+                });
+            }
+        }
+        return new JsonObject
+        {
+            ["visible"] = RoverTelemetryHud.Visible,
+            ["button"] = RoverControl.Showing != null && RoverHud.Drawn > 0
+                ? new JsonArray(Round(RoverHud.TelemetryCentre.X, 1), Round(RoverHud.TelemetryCentre.Y, 1)) : null,
+            ["vehicle"] = rover?.Vehicle.Id,
+            ["hasForces"] = forces.Available,
+            ["push"] = forces.Available ? Round(forces.Push, 1) : null,
+            ["gravity"] = forces.Available ? Round(forces.Gravity, 1) : null,
+            ["grounded"] = rover?.Latest is { Solved: true } sample ? sample.WheelsTouching : null,
+            ["chassisContact"] = RoverTelemetryHud.ChassisContact,
+            ["gradeLimit"] = RoverTelemetryHud.GradeLimit,
+            ["size"] = new JsonArray(Round(RoverTelemetryHud.Size.X, 1), Round(RoverTelemetryHud.Size.Y, 1)),
+            ["grip"] = RoverTelemetryHud.Visible
+                ? new JsonArray(Round(RoverTelemetryHud.Grip.X, 1), Round(RoverTelemetryHud.Grip.Y, 1)) : null,
+            ["dragX"] = RoverTelemetryHud.Visible ? Round(RoverTelemetryHud.Grip.X - 120, 1) : null,
+            ["gripLeft"] = RoverTelemetryHud.Visible ? Round(RoverTelemetryHud.Grip.X - 80, 1) : null,
+            ["wheels"] = wheels,
+        }.ToJsonString();
+    }
+
     [AgentCommand("rover.physicsTuning", Summary = "Inspect the live rover tuning window, its controls, or toggle it as the Mods menu does.",
         Params = ["toggle:bool - click the window's Mods menu action"])]
     internal static string PhysicsTuning(string parameters)

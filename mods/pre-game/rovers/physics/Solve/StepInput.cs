@@ -27,4 +27,7 @@ public struct StepInput
 
     /// <summary>Surface gravity, m/s2, for the soil's weight.</summary>
     public float Gravity;
+
+    /// <summary>Report the net wheel contact force for the live telemetry HUD.</summary>
+    public bool MeasureForces;
 }

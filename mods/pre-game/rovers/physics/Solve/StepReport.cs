@@ -16,6 +16,8 @@ public struct WheelReport
 
     /// <summary>Torque of motor and brake on the wheel about its axle, N m.</summary>
     public float Torque;
+    /// <summary>Motor torque and the magnitude of its active limit at the start of the substep, N m.</summary>
+    public float MotorTorque, MotorTorqueLimit;
 
     /// <summary>Electrical power the motor draws, W; negative while it charges the battery.</summary>
     public float Power;
@@ -37,6 +39,9 @@ public sealed class StepReport
     /// adds itself (<see cref="StepInput.Acceleration"/> times dt).
     /// </summary>
     public Vector3 Velocity, AngularVelocity;
+    /// <summary>Net wheel contact force in the final substep, N, when requested by the host.</summary>
+    public Vector3 WheelForce;
+    public float Weight;
 
     public int Substeps, WheelsTouching;
 

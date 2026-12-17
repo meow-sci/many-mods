@@ -244,6 +244,8 @@ public sealed class RoverSolver
     {
         report.Failed = report.Regularised = report.Explicit = false;
         report.Substeps = report.WheelsTouching = 0;
+        report.WheelForce = default;
+        report.Weight = input.MeasureForces ? _totalMass * input.Gravity : 0;
         Array.Clear(report.Wheels);
         int obstacleCount = _obstacleCount = obstacles.Count;
         _movingCount = 0;
@@ -319,10 +321,16 @@ public sealed class RoverSolver
             f.Slice(0, _n).Clear();
             AddHostAcceleration(input.Acceleration, input.AngularAcceleration);
             _kin.AddHingeBias(f);
+            // The first three momentum rows are total linear momentum. Take out the non-contact force already
+            // assembled in those rows to recover what the wheel solve actually applied, including implicit grip.
+            bool measure = last && input.MeasureForces;
+            double baselineX = measure ? p[0] + h * f[0] : 0;
+            double baselineY = measure ? p[1] + h * f[1] : 0;
+            double baselineZ = measure ? p[2] + h * f[2] : 0;
             AddSuspension(h);
             for (int i = 0; i < _wheels; i++)
             {
-                AddWheel(i, ground, obstacles, command, input.Gravity, h, last, step > 0);
+                AddWheel(i, ground, obstacles, command, input.Gravity, h, step > 0, ref report.Wheels[i].MotorTorqueLimit);
             }
 
             // y' = A^-1 (p + h f).
@@ -339,6 +347,9 @@ public sealed class RoverSolver
             ApplyRockReactions(obstacles, h, last, pieces == 1, report);
 
             Multiply(m, yNew, p);
+            if (measure)
+                report.WheelForce = new Vector3((float)((p[0] - baselineX) / h),
+                    (float)((p[1] - baselineY) / h), (float)((p[2] - baselineZ) / h));
             Advance(yNew, h, ref orientation, ref origin);
             if (ClampCoordinates(yNew)) KeepMomentumAtStops(yNew);
             // The angular rows are about the reference point, which moved: carry them to its new place.
@@ -839,8 +850,8 @@ public sealed class RoverSolver
     }
 
     /// <summary>Soil, rocks, motor, brake and rolling loss on one wheel.</summary>
-    private void AddWheel(int i, GroundPatch ground, ObstacleSet obstacles, in DriveCommand command, float gravity, float h, bool last,
-        bool integrated)
+    private void AddWheel(int i, GroundPatch ground, ObstacleSet obstacles, in DriveCommand command, float gravity, float h,
+        bool integrated, ref float motorLimit)
     {
         var mount = _rig.Wheels[i];
         var spec = mount.Wheel;
@@ -901,7 +912,7 @@ public sealed class RoverSolver
             Linearised(row, scale / RollingSpeed * (1 - t * t), h);
         }
 
-        AddDrive(i, mount, command, spin, h);
+        AddDrive(i, mount, command, spin, h, ref motorLimit);
     }
 
     /// <summary>
@@ -1182,6 +1193,7 @@ public sealed class RoverSolver
             wheel.Axle = _kin.Axle[i];
             float spin = (float)_yNew[6 + _free + i];
             if (_motorGain[i] > 0) _motorTorque[i] = _motorGain[i] * (_motorTarget[i] - spin);
+            wheel.MotorTorque = _motorTorque[i];
             float torque = _motorTorque[i] + _brakeTorque[i];
             wheel.Torque = torque;
             wheel.Power = MotorModel.Power(_rig.Wheels[i].Motor, _motorTorque[i], spin);
@@ -1230,9 +1242,10 @@ public sealed class RoverSolver
     /// <summary>Set speed: the speed off its target, as a share of the no-load speed, at which a motor gives its stall torque.</summary>
     public const float SpeedBand = 0.02f;
 
-    private void AddDrive(int i, in WheelMount mount, in DriveCommand command, float spin, float h)
+    private void AddDrive(int i, in WheelMount mount, in DriveCommand command, float spin, float h, ref float motorLimit)
     {
         _motorTorque[i] = _brakeTorque[i] = _brakeLimit[i] = _motorGain[i] = 0;
+        motorLimit = 0;
         var motor = mount.Motor;
         if (motor is null) return;
         int row = SingleRow(6 + _free + i);
@@ -1250,6 +1263,7 @@ public sealed class RoverSolver
             // While the rover is short of its set speed no wheel holds back (in a turn that slides wider than steered,
             // the inner wheels would otherwise brake): it rolls free.
             if (_drive.Behind && want * target < 0) limit = 0;
+            motorLimit = MathF.Abs(limit);
             if (want != 0 && MathF.Abs(want) < MathF.Abs(limit))
             {
                 Damp(row, gain, target, h);
@@ -1281,6 +1295,7 @@ public sealed class RoverSolver
             if (command.SpeedLimit > 0) topSpeed = MathF.Min(topSpeed, command.SpeedLimit / mount.Wheel.Radius);
             float power = motor.PeakPower * Math.Clamp(command.PowerShare, 0, 1);
             float torque = MotorModel.Torque(motor, throttle, spin, topSpeed, power, out float slope);
+            motorLimit = MathF.Abs(torque);
             _motorTorque[i] = torque;
             Push(row, torque);
             if (slope < 0) Linearised(row, -slope, h);

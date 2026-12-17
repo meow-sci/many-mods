@@ -194,6 +194,7 @@ internal sealed partial class RoverInstance
         Ground = new GroundMaps(Ground.Spacing);
         Obstacles.Clear();
         _shown = null;
+        WakeInputUntil = double.NegativeInfinity;
         Volatile.Write(ref _latest, null);
         PosedStep = -1;
 
@@ -281,6 +282,7 @@ internal sealed partial class RoverInstance
     /// <summary>The last snapshot step the main thread saw, and when (real seconds): a rover stepped lately is in use.</summary>
     public long SeenStep;
     public double SeenStepReal = double.NegativeInfinity;
+    public double WakeInputUntil = double.NegativeInfinity;
 
     /// <summary>
     /// Standing on its own wheels: a step had a wheel touching, and no step since has been without one for longer than
@@ -474,6 +476,7 @@ internal sealed partial class RoverInstance
         snapshot.Solved = false;
         snapshot.Fallback = StepFallback.None;
         snapshot.Substeps = 0;
+        snapshot.HasForces = snapshot.ChassisContact = false;
         try
         {
             Solve(sim, state, rigged, (float)dt, time, snapshot);
@@ -548,6 +551,7 @@ internal sealed partial class RoverInstance
             AngularAcceleration = angularAcceleration,
             Up = _upPhys,
             Gravity = (float)disturbances.GravitationMagnitude,
+            MeasureForces = ReferenceEquals(RoverControl.Showing?.Rover, this),
         };
         StepReport report = rigged.Report;
         solver.Step(input, Patch, Obstacles, command, report);
@@ -587,6 +591,16 @@ internal sealed partial class RoverInstance
         snapshot.AngularSpeed = angular.Length();
         snapshot.CopyPose(solver.State);
         snapshot.CopyFrom(report);
+        if (input.MeasureForces)
+        {
+            snapshot.HasForces = true;
+            snapshot.WheelForce = report.WheelForce;
+            snapshot.Forward = Vector3.Transform(Vector3.UnitZ, orientation);
+            snapshot.Weight = report.Weight;
+            snapshot.Gravity = -input.Up * snapshot.Weight;
+            snapshot.DriveDemand = command.Brake > 0 || command.Spin != 0 ? 0
+                : command.HasTargetSpeed ? command.TargetSpeed : command.Throttle;
+        }
         SoftWheelLooks.Fill(snapshot, rigged.Rig, _pose.Orientation);
 
         body.Velocity = new BodyVelocity(report.Velocity, report.AngularVelocity);
@@ -710,8 +724,12 @@ internal sealed partial class RoverInstance
             props.Situation = props.Situation.WithOnRails(isOnRails: true);
             ParkedSteps++;
         }
-        if (Volatile.Read(ref _latest) is { } latest) latest.Park = Parking.State;
         bool chassis = sim.BodyHasFreshTerrainContact.Contains(handle.Value);
+        if (Volatile.Read(ref _latest) is { } latest)
+        {
+            latest.Park = Parking.State;
+            latest.ChassisContact = chassis;
+        }
         ChassisTouchedLastStep = chassis;
         if (chassis) ChassisContacts++;
         else
