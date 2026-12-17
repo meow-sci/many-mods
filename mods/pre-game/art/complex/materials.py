@@ -110,6 +110,7 @@ TABLE = {
     'Builds':        ('atlas', 2048, None, '#c9c2b4', .5, .3, ('emissive',)),     # science: rovers, probe, lander, chamber, lab machines
     'Machines':      ('atlas', 2048, None, '#d6a23a', .5, .3, ('emissive',)),
     'Cart':          ('atlas', 2048, None, '#e8e6e0', .4, .1, ()),
+    'McDeans':       ('atlas', 2048, None, '#339e98', .6, 0, ('emissive',)),   # hand-laid siding, counter and channel letters
     'Grounds':       ('atlas', 2048, None, '#e4e2da', .6, 0, ()),                # grounds: road paint, landmark rocket, flags, sign posts (baked)
     'Dish':          ('atlas', 2048, None, '#d9d9d4', .5, .2, ()),                # dish: fence, hut, cabinets (baked)
     'Proving':       ('atlas', 2048, None, '#b59c72', .7, .1, ('emissive',)),     # proving: boulders, tyres, posts, tent, gantry (baked)
@@ -339,6 +340,7 @@ DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'Blank
 # file and maps equal to another material's at that file (SHARE, and any found equal), and writes the list to
 # surfaces/shared.json, which xml() reads: a shared file is one Texture that several materials name.
 SIZE = {('Screens', 'Emissive'): 2048, ('Signs', 'Emissive'): 2048, ('AdminArt', 'Emissive'): 1024, ('CrewArt', 'Emissive'): 1024,
+        ('McDeans', 'Emissive'): 128, ('McDeans', 'Normal'): 1024,
         ('Foliage', 'Alpha'): 1024, ('NetGlass', 'Alpha'): 1024, ('NetGlass', 'ORM'): 1024, ('VabDecals', 'Alpha'): 1024,
         ('PadDecals', 'Alpha'): 1024, ('Signs', 'ORM'): 512, ('Screens', 'ORM'): 256,
         # The decal finishes are constant within each rectangle. Keep the cart's fine tyre and vinyl roughness.

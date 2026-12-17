@@ -1,0 +1,44 @@
+<Assets>
+  <!-- The Core atlas supplies two Dean's Sardines meshes. Six fixed placements fit the stand's food well. -->
+  <StaticSubObject Id="PreGameComplex_McDeansTinA">
+    <PartModels>
+      <PartModel Key="PreGameComplex_McDeansTinA_Model">
+        <Mesh Ref="CoreIVAPropA_Subpart_DeanSardineA" />
+        <Material Ref="CoreIVAPropA_Material" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticSubObject>
+  <StaticSubObject Id="PreGameComplex_McDeansTinB">
+    <PartModels>
+      <PartModel Key="PreGameComplex_McDeansTinB_Model">
+        <Mesh Ref="CoreIVAPropA_Subpart_DeanSardineB" />
+        <Material Ref="CoreIVAPropA_Material" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticSubObject>
+  <StaticObject Id="PreGameComplex_McDeansStock">
+    <!-- X is up. The food well floor is 0.610 m above the stand origin. -->
+    <SubObjects>
+      <SubObject Key="Tin1" Ref="PreGameComplex_McDeansTinB">
+        <Transform><Position X="0.63120" Y="-0.24387" Z="-0.12193" /><Rotation X="4.71577" /></Transform>
+      </SubObject>
+      <SubObject Key="Tin2" Ref="PreGameComplex_McDeansTinA">
+        <Transform><Position X="0.63463" Y="0.23970" Z="-0.08589" /><Rotation X="1.80876" /></Transform>
+      </SubObject>
+      <SubObject Key="Tin3" Ref="PreGameComplex_McDeansTinA">
+        <Transform><Position X="0.63463" Y="-0.06184" Z="0.05121" /><Rotation X="2.09373" /></Transform>
+      </SubObject>
+      <SubObject Key="Tin4" Ref="PreGameComplex_McDeansTinB">
+        <Transform><Position X="0.63120" Y="0.06305" Z="-0.04750" /><Rotation X="5.12700" /></Transform>
+      </SubObject>
+      <SubObject Key="Tin5" Ref="PreGameComplex_McDeansTinB">
+        <Transform><Position X="0.63120" Y="-0.24691" Z="0.03137" /><Rotation X="2.17136" /></Transform>
+      </SubObject>
+      <SubObject Key="Tin6" Ref="PreGameComplex_McDeansTinA">
+        <Transform><Position X="0.63463" Y="0.24288" Z="0.07218" /><Rotation X="1.20564" /></Transform>
+      </SubObject>
+    </SubObjects>
+  </StaticObject>
+</Assets>

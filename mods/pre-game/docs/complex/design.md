@@ -73,6 +73,10 @@ above that, up to 49 m; the others stay open above the doorways.
 
 Enter from the east over the wide curved steps.
 
+**McDEANS** stands on the outdoor plaza between the Mission Control approach and the cart bays. Its open back faces the
+plaza, and the service side angles toward the entrance and carts. An overhead yellow and black marquee sits above the
+stainless counter. Two weathered arrow boards on a post read QUALITY and SARDINES.
+
 * **Atrium**: open to the crown. Terrazzo with an inlaid ring, a grand curved reception desk with the Meow Space Center emblem
   behind it, lounge groups, planter islands as in the Spheres, a probe model hanging from the steel, signs to each bubble.
 * **Offices**: under the second floor at the back: a cube farm of about 36 cubicles in rows that follow the curve, two glass meeting rooms,

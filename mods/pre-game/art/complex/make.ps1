@@ -30,7 +30,7 @@ Set-Location $PSScriptRoot
 $B = if ($env:BLENDER) { $env:BLENDER } else { 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' }
 $PY = Join-Path (Split-Path $B) '5.3\python\bin\python.exe'
 if (-not (Test-Path $PY)) { $PY = (Get-ChildItem (Split-Path $B) -Recurse -Filter python.exe | Select-Object -First 1).FullName }
-$all = @('shells', 'vab', 'railway', 'pad', 'admin', 'science', 'crew', 'grounds', 'dish', 'cart', 'proving', 'engines') | Where-Object { Test-Path "m_$_.py" }   # modules not started yet are left out
+$all = @('shells', 'vab', 'railway', 'pad', 'admin', 'science', 'crew', 'grounds', 'dish', 'cart', 'proving', 'engines', 'mcdeans') | Where-Object { Test-Path "m_$_.py" }   # modules not started yet are left out
 $mods = if ($Module.Count) { $Module } else { $all }
 $run = { param($s) $Stage -contains 'all' -or $Stage -contains $s }
 

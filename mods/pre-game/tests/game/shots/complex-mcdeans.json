@@ -1,0 +1,18 @@
+{
+  "name": "complex-mcdeans",
+  "description": "McDEANS in the Mission Control plaza, the recessed well and stock tins, and the night-only marquee bulbs.",
+  "defaults": {"warmFrames": 40},
+  "shots": [
+    {"name": "prepare", "picture": false, "calls": [{"call": "bridge.rescan"}, {"call": "ui.set", "params": {"visible": false}}, {"call": "rover.debugViews", "params": {"on": false}}, {"call": "complex.options", "params": {"draw": true, "lights": true, "shadows": true}}, {"call": "time.set", "params": {"speed": 1}}]},
+    {"name": "midday", "picture": false, "calls": [{"call": "complex.sun", "params": {"hours": 12.5}}], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}},
+    {"name": "day-plaza", "calls": [{"call": "complex.camera", "params": {"pos": [-244, -82, 6], "at": [-281, -66, 2], "fov": 58}}], "record": {"drawing": {"call": "complex.options"}}},
+    {"name": "day-stand", "calls": [{"call": "complex.camera", "params": {"pos": [-256.884, -74.012, 0.91], "at": [-252.862, -75.216, 1.06], "fov": 40}}]},
+    {"name": "day-well", "calls": [{"call": "complex.camera", "params": {"pos": [-253.688, -74.484, 1.40], "at": [-253, -75, 0.648], "fov": 40}}]},
+    {"name": "afternoon", "picture": false, "calls": [{"call": "complex.sun", "params": {"hours": 16}}], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}},
+    {"name": "afternoon-stand", "calls": [{"call": "complex.camera", "params": {"pos": [-256.884, -74.012, 0.91], "at": [-252.862, -75.216, 1.06], "fov": 40}}]},
+    {"name": "night", "picture": false, "calls": [{"call": "complex.sun", "params": {"hours": 21}}], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}},
+    {"name": "night-stand", "calls": [{"call": "complex.camera", "params": {"pos": [-256.884, -74.012, 0.91], "at": [-252.862, -75.216, 1.06], "fov": 40}}], "record": {"drawing": {"call": "complex.options"}}},
+    {"name": "night-lettering", "calls": [{"call": "complex.camera", "params": {"pos": [-254.65, -74.06, 1.59], "at": [-253, -75, 1.66], "fov": 47}}]},
+    {"name": "release", "picture": false, "calls": [{"call": "complex.camera", "params": {"release": true}}, {"call": "time.set", "params": {"speed": 1}}]}
+  ]
+}

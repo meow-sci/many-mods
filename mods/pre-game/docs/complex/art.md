@@ -57,6 +57,7 @@ Pieces are cut so that a frustum test is worth something: at most 40 m across in
 | `dish` | the Parkes meshes of The Dish, thinned for the distance they are seen from | 60 000 |
 | `props` | every repeated small thing, each once | see below |
 | `cart` | the golf cart: body, wheels, motors | 12 000 |
+| `mcdeans` | the plaza sardine stand with a pressed steel counter, recessed well, raised marquee and skewed boards | 4 000 |
 
 **Triangles.** Round things get only the sides their size needs: the module kit (`kit.sides`, `SAG`) caps the sides of
 every cylinder, tube, ring, lathe and revolve so the silhouette strays at most 2.5 cm (6 sides at least, never more than
@@ -174,6 +175,16 @@ red and blue stripes, and Banjo's burgundy dashes, including all three names on 
 stage draws the three masters automatically. The [cart model guide](../../art/complex/cart_parts.md) covers the
 UVs, model axes, rebuild, budget and Blender Lab MCP preview loop. The `complex-cart-liveries` shot list checks
 all three designs, the suspension and the seated kitten in KSA.
+
+**McDEANS.** `m_mcdeans.py`, `mcdeans_sign.py`, and `mcdeans_art.py` build the plaza stand and its maps. Individual marquee letters
+have raised dark sides and recessed yellow faces. Painted wear, bolt marks, wood grain, and brushed steel come from the atlas and
+normal map. The bulbs use the complex shader's night-only emissive alpha, and the two nearby lights are marked `night`.
+The stand uses one material and 3,496 triangles. Its 2048 color atlas, 1024 normal and finish maps, and 128 emissive map
+add about 8.02 MiB of GPU texture blocks with the full mip chains. The six packages reuse the stock atlas and submit 1,716
+triangles across two static model batches within 25 m.
+The well's clear floor is 0.82 × 0.34 m, 0.61 m above the stand origin. Its stock contents use the same site pose in
+`scene-actions.json`, with local placements defined by `PreGameComplex_McDeansStock.xml`. Preserve that alignment when moving the stand.
+Use `make.ps1 -Module mcdeans -Stage model,surfaces,export,textures,check` and the `complex-mcdeans` day and night shots.
 
 Hero things get a **baked atlas of their module** (2048 at most, two at most; Builds and VabMachines were 4096 until the art pass): `bake.py` turns the named surface of each face
 (`with mesh.surface('YellowPaint'):`, the names in `surfaces/library.py`) into maps, with occlusion in crevices, worn

@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 import layout  # noqa: E402
 import materials  # noqa: E402
 
-KIT_MODULES = ['shells', 'vab', 'railway', 'pad', 'admin', 'science', 'crew', 'grounds', 'dish', 'cart', 'proving', 'engines']
+KIT_MODULES = ['shells', 'vab', 'railway', 'pad', 'admin', 'science', 'crew', 'grounds', 'dish', 'cart', 'proving', 'engines', 'mcdeans']
 
 
 def asset(v):

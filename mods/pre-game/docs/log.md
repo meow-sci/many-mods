@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16 — The [launch complex art guide](complex/art.md) records the McDEANS plaza stand and its stock sardine packs. The [test guide](game-tests.md) lists the day and night views.
 * 2026-12-16 — [Render Diagnostics](complex/render-diagnostics.md) documents the live HUD, held camera, and layer comparisons. [Quick Vessel Switch](quick-vessel-switch.md) documents clicking a vessel name to follow it.
 * 2026-12-16 — The [launch complex integration guide](complex/integration.md#drawing) records per-cascade shadow bounds and measurements. The [test guide](game-tests.md#per-cascade-shadow-culling) covers the paired site-wide and per-cascade sweep.
 * 2026-12-16 — The launch complex [art](complex/art.md) and [integration](complex/integration.md#drawing) guides cover reused meshes, texture targets and Blender authoring. The [test guide](game-tests.md) records the matching KSA views and native GPU measurements.

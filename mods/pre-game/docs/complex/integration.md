@@ -101,8 +101,8 @@ Schema 1, site frame (metres, x east, y north, z up), yaw in degrees counter-clo
 | `places` | `id` (unique), `title`, `pos` (feet on the floor), `yaw` (the way the kitten faces) |
 | `colliders` | `object` (collider-only static object), `zone`, `pos`, `yaw`, `sphere` (holding all its shapes); `moves` and `pivot` as for pieces |
 
-Loading order: `Content/scene.json` (the art export's), then `Content/scene-actions.json` (ours, hand-written: the actions, titles and texts
-of the export's interactables, as amendments, so the export never has to know them), then `ComplexScenes/*.json` of every enabled mod in
+Loading order: `Content/scene.json` (the art export's), then `Content/scene-actions.json` (the hand-written interactable amendments,
+parked cart assignments, and the stock meshes used by the McDEANS stand), then `ComplexScenes/*.json` of every enabled mod in
 the manifest's order, files by name. A later file adds to the lists; an interactable or place id that is already taken refuses the whole
 file (`SceneFile.Merge`).
 

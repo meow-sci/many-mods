@@ -1,5 +1,8 @@
 {
   "schema": 1,
+  "pieces": [
+    {"object": "PreGameComplex_McDeansStock", "zone": "grounds", "pos": [-253, -75, 0.01], "yaw": 233.1301, "sphere": [-253, -75, 0.648, 0.45], "distance": 25, "shadow": false}
+  ],
   "about": "What the site's interactables do, and the parked golf carts (craft, bay, colour, the props they stand in for; integration.md, \"Carts\") (docs/complex/integration.md, \"Extending with data\"). Read right after scene.json in the same schema: an interactable without a shape amends those with its id, or every id that starts with it when it ends in *. Moves to scene.json once the art export writes these fields itself.",
   "interactables": [
     {"id": "platform", "action": "platform", "title": "Launch platform", "moves": "platform"},

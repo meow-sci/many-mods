@@ -67,7 +67,7 @@ L = layout.L
 
 BUDGETS = {'shells': 220000, 'vab': 90000, 'railway': 70000, 'pad': 120000, 'admin': 90000, 'science': 80000,
            'crew': 70000, 'grounds': 60000, 'dish': 60000, 'cart': 12000,
-           'proving': 60000, 'engines': 60000}
+           'proving': 60000, 'engines': 60000, 'mcdeans': 4000}
 MODULES = list(BUDGETS)
 
 PROPS = {   # name: (owner module, triangles)
@@ -99,6 +99,7 @@ PROPS = {   # name: (owner module, triangles)
     'Shrub': ('grounds', 300), 'TreePalm': ('grounds', 900), 'PlantPalm': ('grounds', 150), 'PlantFern': ('grounds', 150),
     'ParkBench': ('grounds', 220), 'BikeRack': ('grounds', 120), 'ChargePost': ('grounds', 140), 'LitterBin': ('grounds', 100),
     'FlagPole': ('grounds', 140),
+    'McDeans': ('mcdeans', 4000),
     'StreetLamp': ('grounds', 160), 'PlazaLamp': ('grounds', 260), 'FloodPole': ('grounds', 200), 'Uplight': ('grounds', 40),
     'Cart': ('cart', 9000), 'CartBlue': ('cart', 9000), 'CartOrange': ('cart', 9000),
     'CartBody': ('cart', 2500), 'CartBodyBlue': ('cart', 2500), 'CartBodyPink': ('cart', 2500),
