@@ -380,7 +380,9 @@ inlined; the call made for each vehicle on the main thread before its worker cop
 * Refused, with one line for the player: engines running (`Vehicle.ComputeLiveThrust` above 0), a craft wider or taller than the VAB's door
   allows (`vab.craftMaxWidth`, `craftMaxHeight`, judged from its bounding box), a vehicle under deck height in the outline swept between
   here and the target. Rolling, the rail is watched every step for the braking distance plus 3 m: a vehicle there stops it (measured:
-  stopped with its edge 8 m short of a kitten put 50 m from the pad). Engines lit while it rolls: the craft is let go and it brakes.
+  stopped with its edge 8 m short of a kitten put 50 m from the pad). Positive thrust releases a held craft and brakes the
+  crawler at its current point on the rail. A crawler stopped outside the VAB already lets stock physics handle the craft.
+  Either can lift off before LC-1. The mod does not block ignition inside the building, where the craft can hit the structure.
 * The craft lost (destroyed, recovered) while it rolls: it rolls on empty. A craft more than its radius plus 5 m over the deck has lifted off.
   Each raises the contract's events.
 * A launch or `complex.platform {at}` that puts the platform somewhere at once is a jump: nothing rides it.

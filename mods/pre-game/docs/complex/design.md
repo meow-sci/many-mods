@@ -206,7 +206,7 @@ launch selections and saved locations usable.
 | Build | In the VAB: "Open the vehicle editor" (key or right click at the design station, button in the window). The editor opens with the VAB around the craft |
 | Launch from the VAB | Location **Meow Space Center VAB** in the editor's launch panel or the game's launch menu. The craft stands on the platform in the VAB, with the game's own checks and crew. Leaving the editor by the launch button returns control to the kitten who opened it, standing in the VAB; a button switches to the craft |
 | Roll out, roll back | Window, or right click on the platform or the console in mission control |
-| Launch | As any craft, from the pad, the platform under it. Igniting in the VAB is not prevented |
+| Lift off | Once the entire platform clears the VAB, take control of the rocket and ignite as usual. Use Stop to launch from a stationary deck, or ignite while rolling and let the crawler brake automatically. LC-1 arrival is optional. |
 | Launch the old way | Location **Meow Space Center LC-1**: the platform is already there |
 | Launch a rover directly | Choose **Meow Space Center Rover Proving Grounds** under Earth in the editor's launch panel |
 | Drive | Walk to a parked cart, press the game's Board key, drive |
