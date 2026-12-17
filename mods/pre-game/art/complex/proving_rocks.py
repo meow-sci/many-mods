@@ -10,11 +10,14 @@ the lowest ground under it (proving_terrain.height), so nothing floats on a slop
 terrain, leaving a low driveable cap.
 Colliders: one hull per boulder of 0.15 m and more (the coordinator's rover rules: at most about 20 in any 6 m circle,
 checked by count_crowding)."""
+import json
 import math
 import random
+import struct
+from collections import deque
 
 import proving_terrain as PT
-from kit import layout as lay
+from kit import layout as lay, prop_id
 
 T0 = lay.TERRAIN
 
@@ -105,6 +108,70 @@ def build_props(M):
         with M.prop(name, 'Proving', distance=400) as s:
             with s.surface(sh['surface']):
                 s.merge(bm)
+
+
+def _index_lists(raw):
+    """Views into Blender's GLB. Require dedicated, tightly packed triangle lists in the binary chunk."""
+    import numpy as np
+    magic, version, size, length, kind = struct.unpack_from('<4sIII4s', raw)
+    binary_size, binary_kind = struct.unpack_from('<I4s', raw, 20 + length)
+    start = 28 + length
+    if ((magic, version, size, kind, binary_kind) != (b'glTF', 2, len(raw), b'JSON', b'BIN\0')
+            or start + binary_size != len(raw)):
+        raise ValueError('expected GLB 2 with JSON and binary chunks')
+    doc = json.loads(raw[20:20 + length])
+    if doc.get('extensionsUsed') or len(doc['buffers']) != 1 or 'uri' in doc['buffers'][0]:
+        raise ValueError('expected a single embedded buffer without extensions')
+    meshes = {m['name']: m['primitives'] for m in doc['meshes']}
+    indices = [p.get('indices') for primitives in meshes.values() for p in primitives]
+    views = [a['bufferView'] for a in doc['accessors']]
+    ranges = [(v.get('byteOffset', 0), v.get('byteOffset', 0) + v['byteLength']) for v in doc['bufferViews']]
+    for name in SHAPES:
+        prim, = meshes[prop_id(name)]
+        index = prim['indices']
+        acc = doc['accessors'][index]
+        key = acc['bufferView']
+        view = doc['bufferViews'][key]
+        lo, hi = ranges[key]
+        if (prim.get('mode', 4) != 4 or indices.count(index) != 1 or views.count(key) != 1 or 'sparse' in acc
+                or acc['componentType'] != 5123 or acc['type'] != 'SCALAR' or acc.get('byteOffset', 0)
+                or view['buffer'] != 0 or view.get('target') != 34963 or 'byteStride' in view
+                or lo < 0 or hi > binary_size or hi - lo != acc['count'] * 2
+                or any(i != key and a < hi and lo < b for i, (a, b) in enumerate(ranges))):
+            raise ValueError(f'{name}: expected a dedicated 16-bit triangle index buffer')
+        yield np.frombuffer(raw, '<u2', acc['count'], start + lo).reshape(-1, 3)
+
+
+def order_indices(path):
+    """Keep adjacent opaque rock triangles together after glTF splits the UVs and normals at seams."""
+    raw = bytearray(path.read_bytes())
+    try:
+        lists = list(_index_lists(raw))
+    except (KeyError, IndexError, ValueError, TypeError, struct.error) as error:
+        print(f'WARN {path}: leaving boulder index order unchanged ({error})', flush=True)
+        return
+    for tris in lists:
+        # Breadth-first walk from each island's first face. Never rotate or reverse a triangle.
+        adjacent = {}
+        for face, row in enumerate(tris):
+            for vertex in row:
+                adjacent.setdefault(vertex, []).append(face)
+        seen, order = set(), []
+        for start in range(len(tris)):
+            if start in seen:
+                continue
+            queue = deque([start])
+            seen.add(start)
+            while queue:
+                face = queue.popleft()
+                order.append(face)
+                for vertex in tris[face]:
+                    for neighbour in adjacent.pop(vertex, ()):
+                        if neighbour not in seen:
+                            queue.append(neighbour)
+                            seen.add(neighbour)
+        tris[:] = tris[order]
+    path.write_bytes(raw)
 
 
 # -- placing ---------------------------------------------------------------------------------------------------------------------

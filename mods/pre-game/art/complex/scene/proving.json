@@ -20,7 +20,7 @@
    "shadow": true,
    "interior": false,
    "material": "Proving",
-   "triangles": 8808
+   "triangles": 6184
   },
   {
    "object": "PreGameComplex_Proving_StartLine",
@@ -41,7 +41,7 @@
    "shadow": false,
    "interior": false,
    "material": "Proving",
-   "triangles": 480
+   "triangles": 248
   },
   {
    "object": "PreGameComplex_Proving_Boards",
@@ -778,7 +778,7 @@
    "height": 1.0,
    "sphere": 1.000071997410733,
    "distance": 150,
-   "triangles": 72
+   "triangles": 56
   },
   {
    "name": "TyreStack",
@@ -787,7 +787,7 @@
    "height": 0.8600000143051147,
    "sphere": 0.8603632969913891,
    "distance": 200,
-   "triangles": 532
+   "triangles": 436
   },
   {
    "name": "SpareWheel",
@@ -796,7 +796,7 @@
    "height": 0.6136085987091064,
    "sphere": 0.6222383124074113,
    "distance": 120,
-   "triangles": 332
+   "triangles": 300
   },
   {
    "name": "FloodMast",

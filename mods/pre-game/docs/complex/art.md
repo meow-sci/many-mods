@@ -153,6 +153,35 @@ along the surface normal from 2.2 m inside to 1.5 m outside, against the whole s
 can close the joint. All 825,798 samples hit the model. The previous export missed 1,044, mostly at openings.
 The [sightline check](#judging) separately verifies that the pad is visible through glass from the deck.
 
+## Whole-complex export audit
+
+The audit after the dome redesign covered the 13 site render GLBs. The exporter removes exactly coincident,
+opposite-facing caps from 22 opaque meshes in the railway, pad, grounds and proving grounds. It does this on the
+temporary export mesh after unwrap, so the authoring models can still be baked. Keep the explicit list in `export.py`.
+Only closed solids with hard edges at the contact qualify. A smoothed joint stays intact to preserve its normals.
+
+| Module | Stored triangles saved | Triangles saved across placements |
+|---|---:|---:|
+| Proving grounds | 3,000 | 3,464 |
+| Pad | 1,324 | 1,324 |
+| Railway | 424 | 424 |
+| Grounds | 124 | 124 |
+| Total | 4,872 | 5,336 |
+
+The site now has 597,078 stored triangles and 1,171,850 across placements. The four GLBs save 7,096 exported
+vertices and 256,316 bytes. The retained triangles have identical winding, positions, normals and UVs. The
+combined exteriors have no additional open edges, and the collision files, bounds and placements match the baseline.
+
+The five instanced proving-grounds rocks now group triangles by shared exported vertex. A breadth-first walk runs
+after glTF export, when the UV and normal splits already exist, and only changes the order of whole index triples.
+The same 230 placements went from 187,712 to 97,828 misses in a simulated 32-entry FIFO vertex cache. Treat this
+as a locality measure. The hardware cache and shader workload depend on the GPU and camera.
+
+Of the 5,377 placements, 4,170 already share 116 repeated model keys. Assigning more keys to common cart details
+would add model batches for the parked versions, and the drivable versions already share their wheel and suspension
+models. The remaining near-identical architecture groups offer little reuse and some have distinct texture placement
+or shadow bounds. The audit also retained the foliage cards, road marking profiles and smooth dome joints.
+
 # Materials
 
 `materials.py` is the one table: name, kind, texture size, metres per tile, preview colour, roughness, metal, and extras
@@ -310,20 +339,25 @@ The compactor averages glow in linear light and preserves the alpha scale. The s
 
 | Family | Complex maps | Bytes per 4×4 block |
 |---|---|---|
-| 2 · BC1 | 36 diffuse and 28 ORM | 8 |
+| 2 · BC1 | 38 diffuse and 30 ORM | 8 |
 | 4 · BC4 | Glass and CrewWater masks sampled through red | 8 |
 | 5 · BC5 | 40 normals, with Basis colour and alpha supplying X and Y | 16 |
-| 6 · BC7 | 58 remaining maps, including lettering, emission, foliage and sharp masks | 16 |
+| 6 · BC7 | 54 remaining maps, including lettering, emission and sharp masks | 16 |
 
-These figures compare the 164 material textures immediately before and after the 2026-12-17 pass and sum the stored mips
-at or below the game's vessel texture cap. They match libktx's full transcode sizes before driver alignment.
+These figures compare the 164 material textures over the two 2026-12-17 passes and sum the stored mips at or below
+the game's vessel texture cap. They match libktx's full transcode sizes before driver alignment.
 The separate proving ground height map and rover parts are excluded. All 219 KTX2 files in the mod total 73.2 MB on disk.
 
-| Vessel cap | Before | After |
-|---|---:|---:|
-| 2048 or higher | 357.71 MiB | 323.58 MiB |
-| 1024 | 143.71 MiB | 131.58 MiB |
-| 512 | 43.21 MiB | 39.58 MiB |
+| Vessel cap | Original | First pass | Whole-complex audit |
+|---|---:|---:|---:|
+| 2048 or higher | 357.71 MiB | 323.58 MiB | 316.92 MiB |
+| 1024 | 143.71 MiB | 131.58 MiB | 128.92 MiB |
+| 512 | 43.21 MiB | 39.58 MiB | 38.92 MiB |
+
+The new BC1 maps are CrewMachines and Foliage diffuse and Lawn and VabCranes ORM. Their texel dimensions and
+mip levels are identical to the original. The four RGB maps differ from BC7 by 0.80 to 1.44 levels out of 255 RMS
+over their stored mips. Foliage still uses a separate alpha mask. Repeating materials and sparsely occupied baked
+atlases need the original resolutions for texel density. The on-disk KTX2 payload stays byte-for-byte identical.
 
 Large surfaces need **variation at three scales** or they look like a game from 2005: the tile itself, a second layer of geometry in the Blended bucket (stains, tyre marks, scorch, drips,
 painted lines) and edges that are modelled (joints, kerbs, trims, skirtings).

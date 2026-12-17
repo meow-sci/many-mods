@@ -409,6 +409,27 @@ The six other cameras used the close-up list's shrubs, palms, chairs, two fence 
 at solar hour 12.5. The fence retained its hard highlights and shadow. The shrub core and integrated chair
 feet were discernible up close. No profiler samples were dropped and no static objects were missing.
 
+### Whole-complex export audit
+
+The [export audit](complex/art.md#whole-complex-export-audit) compared `f0c9056` with the internal cap, boulder
+index and texture changes in the 1920×1080 `perf` profile. Both ran `complex-hotspots` and `complex-hotspot-closeups`
+on KSA `2026.12.7.6067`, StarMap `0.5.4`.
+
+| Mean per camera | 41 site views before | After | 20 close-ups before | After |
+|---|---:|---:|---:|---:|
+| Camera triangles | 349,252 | 348,062 | 255,346 | 253,744 |
+| Cascaded shadow triangles | 494,195 | 493,473 | 496,945 | 495,081 |
+| Static model batches | 667.88 | 667.88 | 575.50 | 575.50 |
+| Referenced image allocations, MiB | 235.09 | 229.97 | 198.54 | 193.58 |
+| GPU frame, ms | 3.484 | 3.413 | 3.434 | 3.390 |
+
+The 23 cameras referencing all four changed maps saved 6.67 MiB of measured image allocations. The timings show
+the result of one matched sweep for each build. Median screenshot SSIM was 0.999453 for the site views and
+0.999482 for the late close-ups. Inspect the silhouettes and shadows at the rail platform, pad and proving
+grounds and the finishes around the centrifuge and cranes. Separate matched close views covered the tire walls,
+start line and slalom post. No new missing meshes or visible seams appeared. The site passed the full Blender mesh,
+collider, eight walking route and rocket clearance checks, and `complex-visit` passed 72 of 72 steps.
+
 ### What the held views showed
 
 The 2026-12-17 test on KSA `2026.12.7.6067`, StarMap `0.5.4`, used the 1920×1080 `perf` profile. The five camera

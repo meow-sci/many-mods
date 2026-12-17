@@ -146,7 +146,7 @@
    "shadow": true,
    "interior": false,
    "material": "CastConcrete",
-   "triangles": 984
+   "triangles": 668
   },
   {
    "object": "PreGameComplex_Pad_Railings",
@@ -209,7 +209,7 @@
    "shadow": true,
    "interior": false,
    "material": "CastConcrete",
-   "triangles": 408
+   "triangles": 296
   },
   {
    "object": "PreGameComplex_Pad_Apron",
@@ -272,7 +272,7 @@
    "shadow": true,
    "interior": false,
    "material": "Firebrick",
-   "triangles": 240
+   "triangles": 176
   },
   {
    "object": "PreGameComplex_Pad_TrenchPipes",
@@ -314,7 +314,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 7204
+   "triangles": 6664
   },
   {
    "object": "PreGameComplex_Pad_Bay",
@@ -461,7 +461,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 4380
+   "triangles": 4172
   },
   {
    "object": "PreGameComplex_Pad_TowerFloors",
@@ -776,7 +776,7 @@
    "shadow": true,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 108
+   "triangles": 80
   },
   {
    "object": "PreGameComplex_Pad_RampWalls",
@@ -797,7 +797,7 @@
    "shadow": true,
    "interior": false,
    "material": "CastConcrete",
-   "triangles": 832
+   "triangles": 776
   },
   {
    "object": "PreGameComplex_Pad_Bunker",

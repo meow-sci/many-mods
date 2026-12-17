@@ -20,7 +20,7 @@
    "shadow": true,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 732
+   "triangles": 724
   },
   {
    "object": "PreGameComplex_Grounds_Road1",
@@ -41,7 +41,7 @@
    "shadow": true,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 732
+   "triangles": 724
   },
   {
    "object": "PreGameComplex_Grounds_Road2",
@@ -62,7 +62,7 @@
    "shadow": true,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 472
+   "triangles": 468
   },
   {
    "object": "PreGameComplex_Grounds_Kerb0",
@@ -83,7 +83,7 @@
    "shadow": true,
    "interior": false,
    "material": "Kerb",
-   "triangles": 1520
+   "triangles": 1500
   },
   {
    "object": "PreGameComplex_Grounds_Kerb1",
@@ -104,7 +104,7 @@
    "shadow": true,
    "interior": false,
    "material": "Kerb",
-   "triangles": 1784
+   "triangles": 1760
   },
   {
    "object": "PreGameComplex_Grounds_Kerb2",
@@ -125,7 +125,7 @@
    "shadow": true,
    "interior": false,
    "material": "Kerb",
-   "triangles": 1512
+   "triangles": 1508
   },
   {
    "object": "PreGameComplex_Grounds_Spur0",
@@ -230,7 +230,7 @@
    "shadow": true,
    "interior": false,
    "material": "Kerb",
-   "triangles": 1108
+   "triangles": 1100
   },
   {
    "object": "PreGameComplex_Grounds_Spur3",
@@ -440,7 +440,7 @@
    "shadow": false,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 3028
+   "triangles": 2980
   },
   {
    "object": "PreGameComplex_Grounds_Emblem",
