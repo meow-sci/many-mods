@@ -42,6 +42,12 @@ built by `make.ps1`; after a texture change run `make.ps1 -Stage textures`.
 * **Flat paint**: white steel and painted walls have no relief, the maps were too faint to keep. Next: stronger orange peel and weld seams in
   `surfaces/`, 1024 px, then take them out of `surfaces/shared.json`.
 * **Admin**: the darker path in the atrium floor can hardly be seen (`admin_art.py`).
+* **Other directional textures.** The garden island seats (`admin_garden.py`) and outdoor benches along the
+  domes (`shells_entrance.py`) still use site axes. Inspect the long edges from close up before adapting
+  `kit.oak_boards` to these curved pieces. Check the changing width of the elliptical seats at the joints.
+  The VAB gallery and lower tower landings also show an 8° grating offset in the mesh. Compare a view at
+  the gallery rail and one at the transition to the repeated tower flights before extending the local projection
+  in `m_vab.py`. The repeated flights already use local axes.
 * **Astronaut Hall**: walls have no trim; station numbers and umbilicals were never judged in a picture (`crew_*.py`).
 * **Science Center**: the Builds atlas was not baked again with the `scuff` and `low` surfaces, so the half-built rovers look too clean (`bake.py`).
 * **Engine site** (`day-engines`): no small piping, cables or blast doors; the bunker's berms are hard hulls (`m_engines.py`).

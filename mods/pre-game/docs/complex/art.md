@@ -309,6 +309,19 @@ raises or lowers it with a variant in `surfaces/library.py` (like the `Used...` 
 (`bake.unwrap`), so the bake can run again. Parts that move against each other are baked apart.
 `blender ... --python bake.py -- --example` bakes and renders a test machine.
 
+## Surface alignment
+
+By default `kit.finish` projects along the site axes. On the curved grand stair this put the oak grooves up to
+36° across the nosings. `kit.oak_boards` follows each tread, landing and straight span of the capsule and Science
+Center seats. The grain runs lengthwise on the top and the leading edge, with an 8 cm board and 2 cm gap. The
+VAB's two gallery stairs use `kit.project_tiles(..., local=True)` before the building's 8° turn. Both helpers
+mark the mapped faces so the final site projection leaves them alone.
+
+Use `complex-uv` for the six daylight views. For a UV-only edit, compare position and normal at each triangle
+corner. A mitre can split a vertex at a UV seam. A full VAB rebuild can also group unrelated mast pieces into
+neighbouring cells. To preserve culling, copy just the changed UV loops onto the corresponding meshes in the
+existing `.blend` after checking vertex positions and loop order, then re-export and compare the scene and colliders.
+
 ## Texture budget
 
 After drawing or baking maps, run `blender --background --factory-startup --python surfaces/compact.py` from

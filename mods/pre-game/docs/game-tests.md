@@ -461,6 +461,15 @@ The camera scenario opens four live windows with the picker, checks the shared l
 and cycles through all eight presets in the same slot. It tests closing and reclaiming a window while preserving
 main control. The final image shows Mission Control and Parkes at night with independent light histories.
 
+## Stair and bench texture alignment
+
+Run `shots complex-uv --sheet` on a fresh `perf` launch. The list pauses at solar hour 12.5 and takes matched
+views from the top, middle and bottom of the Mission Control grand staircase, then the south VAB stair and
+two oak seating areas. The boards should follow the tread nosings and bench edges. The grating should sit
+square to the VAB steps. All six matched views passed visual review on KSA v2026.12.7.6067. A comparison of
+747 meshes across the three exports found nine UV edits. Triangle positions, normals, colliders and culling
+groups matched, with 24 additional split vertices at the capsule seat seams. The full art check passed.
+
 ## Mission Control observation bay
 
 Run `shots complex-mission-dome --sheet --out .harness/out/dome-before` after a fresh `perf` launch with an

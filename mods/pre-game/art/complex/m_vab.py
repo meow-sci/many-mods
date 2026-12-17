@@ -245,6 +245,8 @@ with piece(M, 'Stairs', 'GreySteel', interior=True) as t, piece(M, 'StairTreads'
                 x = ua + w * (STAIR_W / 2 - .05)
                 t.beam((x, va, za - .15), (x, vb, zb - .15), .1, .35, up=(0, 0, 1))
                 railing(t, [(x, va, za), (x, vb, zb)], toe=False, post=1.6)
+    # Lay the grating in the VAB frame before the gallery stairs turn with the building.
+    kit.project_tiles(g.bm, 'Grating', local=True)
 
 # =====================================================================================================================
 # Design station beside the south stair: a long desk, three screens on arms and a big one behind on a frame, a drawing

@@ -316,6 +316,14 @@ def stair_path():
     return [A.polar(SR, SA0 + math.radians(3), F0)] + p1 + p2 + [A.polar(SR, SA1 - math.radians(1.5), Z)]
 
 
+def oak_tread(tr, corners, z0, z1):
+    """The two long edges are single oak boards. Keep their grain parallel to the nosing."""
+    kit.materials.ensure_layers(tr.bm)
+    bottom, top = tr.prism_z(corners, z0, z1)
+    cuts = [(bottom[i], bottom[j], top[j], top[i]) for i, j in ((0, 1), (3, 2))]
+    kit.oak_boards(tr, cuts, board=round(z1 / kit.STEP_RISE))
+
+
 def stair(M):
     """Open oak treads on two white steel stringers, a steel landing half way on a post, frameless glass with a steel
     hand rail on both sides; one ramp collider per 3 m."""
@@ -332,7 +340,7 @@ def stair(M):
                 # rides just above the adjoining tread and deck where the curved edges meet.
                 if a[2] > F0:
                     corners = [(c[0] + side[0] * w, c[1] + side[1] * w) for c, w in ((a, -SW / 2), (b, -SW / 2), (b, SW / 2), (a, SW / 2))]
-                    tr.prism_z(corners, a[2] - .05, a[2] + .008)
+                    oak_tread(tr, corners, a[2] - .05, a[2] + .008)
                     st.prism_z(corners, a[2] - .3, a[2] - .05)
             else:
                 n = max(1, round(abs(rise) / rise_))
@@ -341,7 +349,7 @@ def stair(M):
                     z = a[2] + rise * t1
                     c0, c1 = lay.lerp(a, b, t0 - .02), lay.lerp(a, b, t1)
                     corners = [(c[0] + side[0] * w, c[1] + side[1] * w) for c, w in ((c0, -SW / 2 + .05), (c1, -SW / 2 + .05), (c1, SW / 2 - .05), (c0, SW / 2 - .05))]
-                    tr.prism_z(corners, z - .05, z)
+                    oak_tread(tr, corners, z - .05, z)
             for k, w in enumerate((-SW / 2, SW / 2)):
                 p = (a[0] + side[0] * w, a[1] + side[1] * w, a[2])
                 q = (b[0] + side[0] * w, b[1] + side[1] * w, b[2])

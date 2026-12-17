@@ -51,6 +51,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | R11 | The P05 Navy Porcelain compass seal reads upright from the atrium entrance, with its top toward reception and the three brass orbits passing behind it | asked | works in matched KSA views | `complex-branding` shots `from-entrance` and `medallion-detail`, [art](../complex/art.md) |
 | R12 | Planetary Science & Space Propulsion Systems appears on the main seal and official sign. Other facility text uses PSSPS, including raised metal letters on the VAB | asked | works in KSA | `complex-branding`, `complex-visit`, [design](../complex/design.md#facility-signs) |
 | R13 | A clear view from the upper Mission Control deck to LC-1 through a wide glazed bay that follows the dome's steelwork | asked | all 19,930 rays from five deck positions passed through glass clear of steel, wires and painted bars | [Observation bay](../game-tests.md#mission-control-observation-bay), `admin_rays.py` |
+| R14 | Align the wood grain with the grand stair and bench edges, and the grating with the VAB stairs | asked | aligned on 112 oak treads, two landings, both gallery stairs, the capsule seats and three Science Center benches | `complex-uv`, [art](../complex/art.md) |
 
 # Railway, platform, launching
 

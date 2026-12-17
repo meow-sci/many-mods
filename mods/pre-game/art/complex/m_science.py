@@ -607,7 +607,12 @@ for u, v, yaw, _ in BOARDS:
 with M.piece('Benches', 'OakSlats', interior=True) as s:
     for u, v, yaw in ((24.8, 4.2, 90), (21.0, 16.8, 0), (27.6, 7.0, 15)):
         with sk.local(s, u, v, F0, yaw) as q:
+            kit.materials.ensure_layers(q.bm)
             q.box((-.25, -.9, .3), (.25, .9, .36))
+            # The two vertical cuts at the ends of the seat, before its placement and turn.
+            corners = {(v.co.x > 0, v.co.y > 0, v.co.z > .33): v for v in q.bm.verts}
+            cuts = [[corners[x, y, z] for x, z in ((0, 0), (1, 0), (1, 1), (0, 1))] for y in (0, 1)]
+            kit.oak_boards(q, cuts)
 with M.piece('BenchFeet', 'CastConcrete', interior=True) as s:
     for u, v, yaw in ((24.8, 4.2, 90), (21.0, 16.8, 0), (27.6, 7.0, 15)):
         with sk.local(s, u, v, F0, yaw) as q:

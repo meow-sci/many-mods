@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-17 — Added [stair and bench texture alignment checks](game-tests.md#stair-and-bench-texture-alignment) for local-grain and grating UVs.
+
 * 2026-12-17 — The [launch complex HUD](complex/design.md#playing-from-the-launch-complex-hud) starts with its launcher visible and has a shortcut to the shared Parkes controls.
 
 * 2026-12-17 — Added the [launch complex HUD and cameras](complex/design.md#playing-from-the-launch-complex-hud), with the map, kitten selection, site controls and vantage windows.

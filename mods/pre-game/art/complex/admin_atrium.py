@@ -4,6 +4,7 @@ patches, the waiting lounge, the coffee bar, planting beds full of big leaves as
 the crown, a historic capsule on a plinth, direction totems, the countdown board under the deck's edge; their lights."""
 import math
 
+import kit
 from kit import layout as lay
 import admin_props as P
 from admin_common import A, F0, RC, INLAY_U, INLAY_RADIUS, YAW, RNG, SCREEN_CELLS, site, place, axes, ybox, local_pt, lit_panel, screen_box
@@ -416,11 +417,13 @@ def visitors(M):
     small exhibition: rocket models in glass cases and the story of the center on four panels."""
     c = site(31.0, -14.0)
     with M.piece('CapsuleSeatBase', 'CastConcrete', interior=True) as s, M.piece('CapsuleSeats', 'OakSlats', interior=True) as o:
+        kit.materials.ensure_layers(o.bm)
         for k in range(4):
             a0 = A.a + math.radians(k * 90 + 20)
             a1 = a0 + math.radians(60)
             s.ring(c, 2.6, 3.05, F0, F0 + .25, a0, a1, n=12)
-            o.ring(c, 2.57, 3.08, F0 + .25, F0 + .3, a0, a1, n=12)
+            cuts = o.ring(c, 2.57, 3.08, F0 + .25, F0 + .3, a0, a1, n=12)
+            kit.oak_boards(o, cuts, board=5 * k)
             for j in range(4):
                 b0 = a0 + (a1 - a0) * j / 4
                 b1 = a0 + (a1 - a0) * (j + 1) / 4

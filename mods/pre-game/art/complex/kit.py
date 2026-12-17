@@ -683,13 +683,66 @@ def finish(bm, material, smooth, cell=None):
         return                                      # a shared atlas piece: faces on cells, the rest on its default cell
     if not materials.is_tiling(material) and bm.loops.layers.uv.active is not None:
         return                                      # an atlas piece that brings its own UVs keeps them
-    uv = bm.loops.layers.uv.verify()
+    project_tiles(bm, material)
+
+
+def oak_boards(s, sections, board=0):
+    """Run OakSlats along each straight span, keeping the 10 cm pitch at mitred joins.
+
+    Sections are the four corners of a vertical cut, lower near/far then upper far/near.
+    Make the UV layers before building them, since adding a layer invalidates BMesh handles.
+    """
+    uv = s.bm.loops.layers.uv.active
+    mark = s.bm.faces.layers.int[materials.MAPPED]
+    tile = materials.tile('OakSlats')
+    start = (board % 20) * .1 + .02                    # cut into the 8 cm board, clear of its 2 cm gap
+    run = 0.
+    for a, b in zip(sections, sections[1:]):
+        along = (b[0].co - a[0].co).normalized()
+        across = (a[1].co - a[0].co)
+        across = (across - across.dot(along) * along).normalized()
+        verts = set(a + b)
+        for f in {face for v in verts for face in v.link_faces}:
+            if f[mark] or not all(v in verts for v in f.verts):
+                continue
+            # A long edge shows a single board, grain still lengthwise. At either
+            # cross-cut the grooves continue down from the top.
+            end = all(v in a for v in f.verts) or all(v in b for v in f.verts)
+            edge = not end and any(all(v in side for v in f.verts) for side in
+                                   ((a[0], a[3], b[0], b[3]), (a[1], a[2], b[1], b[2])))
+            for loop in f.loops:
+                p = loop.vert.co
+                u = start + (p - a[0].co).dot(across)
+                v = run + (p - a[0].co).dot(along)
+                if edge:
+                    u = math.floor(u / .1) * .1 + .04 + p.z - (a[0].co.z + a[3].co.z) / 2
+                if end:
+                    cut = a if loop.vert in a else b
+                    u = start + (cut[1].co - cut[0].co).length if loop.vert in cut[1:3] else start
+                    v = p.z
+                loop[uv].uv = (u / tile, v / tile)
+            f[mark] = 1
+        run += (b[0].co - a[0].co).length
+
+
+def project_tiles(bm, material, local=False):
+    """Project in site metres, or before placement for pieces with their own tile axes."""
+    if local:
+        bm.normal_update()
+        uv, mark = materials.ensure_layers(bm)
+    else:
+        uv = bm.loops.layers.uv.verify()
+        mark = bm.faces.layers.int.get(materials.MAPPED)
     t = materials.tile(material) if materials.is_tiling(material) else None
     for f in bm.faces:
+        if mark is not None and f[mark]:
+            continue
         k = max(range(3), key=lambda i: abs(f.normal[i]))
         a, b = [(1, 2), (0, 2), (0, 1)][k]
         for lp in f.loops:
             lp[uv].uv = (lp.vert.co[a] / t, lp.vert.co[b] / t) if t else (.5, .5)
+        if local:
+            f[mark] = 1
 
 
 MAX_INDOOR, SPLIT_CELL = 40.0, 22.0
