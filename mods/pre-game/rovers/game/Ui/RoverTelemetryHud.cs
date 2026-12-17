@@ -28,7 +28,7 @@ internal static partial class RoverTelemetryHud
     private static float _gradeTime;
     private static int _direction;
     private static readonly ImColor8 Grounded = new(127, 234, 148, 255), Partial = new(255, 171, 93, 255),
-        Airborne = new(255, 112, 104, 255);
+        Airborne = new(255, 112, 104, 255), LockedFill = new(255, 166, 161, 244), LockedOutline = new(65, 20, 25, 255);
 
     internal readonly record struct Reading(bool Available, float Push, float Gravity, float Weight);
 
@@ -269,13 +269,32 @@ internal static partial class RoverTelemetryHud
             float across = maxY - minY > .01f ? (hub.Y - minY) / (maxY - minY) : .5f;
             float along = maxZ - minZ > .01f ? (maxZ - hub.Z) / (maxZ - minZ) : .5f;
             float2 p = at + new float2(.68f + across * 2.58f, 1.19f + along * (height - 1.58f)) * em;
-            bool air = IsAirborne(snap, i);
+            var setting = rover.GetWheelControl(i);
+            ImColor8 fill = setting.Mode switch
+            {
+                WheelMode.Drive => ActiveFill,
+                WheelMode.Locked => LockedFill,
+                _ => Track,
+            };
+            bool airborne = IsAirborne(snap, i);
             var half = new float2(.39f, .4f) * em;
-            draw.AddRectFilled(p - half, p + half, air ? new ImColor8(83, 17, 18, 230) : Track, .13f * em);
-            if (air) draw.AddRect(p - half, p + half, Airborne, .13f * em);
-            var ink = air ? Airborne : snap != null && snap.Wheels[i].Load > 1 ? Forward : Ink;
-            Center(draw, p - new float2(0, .28f * em), .55f * em, ink, $"{i + 1}");
-            DrawSteeringArc(draw, p, em, across, along, rover.GetWheelControl(i).Steering ? Lit : Dim);
+            draw.AddRectFilled(p - half, p + half, fill, .13f * em);
+            if (airborne) draw.AddRect(p - half, p + half, Airborne, .13f * em);
+            ImColor8 ink = snap == null ? Ink : airborne ? Airborne : Grounded;
+            var label = p - new float2(0, .28f * em);
+            float size = .55f * em;
+            ImString number = $"{i + 1}";
+            if (setting.Mode == WheelMode.Locked)
+            {
+                // A dark contour keeps both contact colors readable against the light locked fill.
+                float edge = MathF.Max(1, .055f * em);
+                Center(draw, label - new float2(edge, 0), size, LockedOutline, number);
+                Center(draw, label + new float2(edge, 0), size, LockedOutline, number);
+                Center(draw, label - new float2(0, edge), size, LockedOutline, number);
+                Center(draw, label + new float2(0, edge), size, LockedOutline, number);
+            }
+            Center(draw, label, size, ink, number);
+            DrawSteeringArc(draw, p, em, across, along, setting.Steering ? Lit : Dim);
         }
     }
 

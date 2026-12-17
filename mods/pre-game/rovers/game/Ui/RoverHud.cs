@@ -31,7 +31,7 @@ internal static class RoverHud
     public static long Drawn;
 
     internal static readonly ImColor8 Panel = new(0, 0, 0, 158), Track = new(228, 236, 244, 62),
-        ButtonFill = new(255, 255, 255, 24), Ink = new(250, 252, 255, 255),
+        ButtonFill = new(255, 255, 255, 24), ActiveFill = new(255, 196, 65, 44), Ink = new(250, 252, 255, 255),
         Muted = new(203, 215, 225, 255), Forward = new(99, 233, 209, 255),
         Lit = new(255, 210, 90, 255), Dim = new(186, 200, 212, 155);
 
@@ -355,7 +355,7 @@ internal static class RoverHud
         bool hovered = ImGui.IsItemHovered();
         if (hovered) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
         if (!tooltip.IsEmpty) ImGui.SetItemTooltip(tooltip);
-        var fill = lit ? new ImColor8(255, 196, 65, 44) : ButtonFill;
+        var fill = lit ? ActiveFill : ButtonFill;
         draw.AddRectFilled(at, at + size, hovered ? Track : fill, 4);
         if (hovered) draw.AddRect(at, at + size, Muted, 4);
         var font = ImGui.GetFont();

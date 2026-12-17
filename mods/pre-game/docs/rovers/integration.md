@@ -328,7 +328,9 @@ Drag the dots in the overlay's upper-right corner to move it. The overlay follow
 The forward arrow and numbered plan view identify the wheel cards. Each card shows actual motor torque in N·m, its
 active limit as a tick, tread speed in m/s, and contact load in N. The soil, rock, mixed or air label describes the
 wheel's contact. Gold on a wheel marks high longitudinal slip on soil. The window adds a row for each pair of wheels.
-An airborne wheel's diagram marker and labels turn red, including in the expanded **LIMITS** panel.
+In the diagram, green numbers indicate ground contact and red numbers and borders mark airborne wheels. The tile
+background shows drive mode. Gray means **Freespin**, translucent gold means **Drive**, and light red means **Locked**.
+An airborne wheel's other labels also turn red, including in the expanded **LIMITS** panel.
 Curved arrows around each diagram wheel show its steering setting. Gold means enabled and gray means disabled or fixed.
 The side arrows sit vertically centered beside middle wheels.
 Below the rover diagram, the large **Contact** number is green with all wheels grounded, orange with some grounded, and red at zero.

@@ -285,7 +285,8 @@ window by its dotted handle and closes it through the driving HUD. A paused drop
 in the regular view and the expanded LIMITS panel.
 
 `rover-wheel-controls` turns steering off in KSA's wheel menu, re-enables it from LIMITS, and reads it back through
-the paired motor menu. It also exercises shared drive modes and torque caps. `rover-telemetry` toggles a wheel in the
+the paired motor menu. It also exercises shared drive modes and torque caps. The two scenarios capture all three
+drive-mode background colors with grounded and airborne numerals. `rover-telemetry` also toggles a wheel in the
 second row of the six-wheel LIMITS view and captures the diagram with steering arcs and the contact count below.
 `rover-wheel-editor` clicks the editor part controls, uses undo and redo, and spawns a copy of the saved design.
 `rover-wheel-configurations` drives front, rear and all-wheel steering, measures mixed drive, coast, lock and capped
