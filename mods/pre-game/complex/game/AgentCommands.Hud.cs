@@ -92,6 +92,7 @@ internal static class ComplexHudAgentCommands
             ["vab"] = Point(ComplexHud.VabCentre),
             ["pad"] = Point(ComplexHud.PadCentre),
             ["stop"] = Point(ComplexHud.StopCentre),
+            ["dish"] = ComplexHud.Expanded ? Point(ComplexHud.DishCentre) : null,
             ["settings"] = Point(ComplexHud.SettingsCentre),
             ["settingsOpen"] = ComplexWindow.Open,
             ["message"] = ComplexHud.Message,

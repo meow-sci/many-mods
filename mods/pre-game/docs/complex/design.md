@@ -26,8 +26,8 @@ site layout and its collision geometry. See the [art guide](art.md) for authorin
 
 # Playing from the launch complex HUD
 
-**Mods → Launch Complex** shows a floating site button. Drag it to where you want it and click it to open or
-collapse the HUD. Drag the HUD's lower corner to grow the map and its labels. The action buttons keep their
+The floating site button is visible at startup. **Mods → Launch Complex** toggles it. Drag it to where you
+want it and click it to open or collapse the HUD. Drag the HUD's lower corner to grow the map and its labels. The action buttons keep their
 standard size as the map grows. The line map is north-up and follows the site plan. A kitten outline switches
 control and brings the main camera to that kitten
 or the vehicle it is riding in. Car outlines do the same for rovers, and an open-canopy outline identifies golf
@@ -38,7 +38,8 @@ stay available on the map. **Build Rover** and **Build Rocket** open a new craft
 horizontal and upright building respectively. The platform controls send the crawler to the VAB or LC-1 or
 brake it in place. The existing platform safety checks apply.
 
-**Cameras** opens individual live views of the complex. The previous and next chevrons step through the presets
+**Dish** opens the Parkes controls beside the map. Aim by altitude and azimuth, choose **Stow** or **Track**,
+or switch the observatory's night lights. **Cameras** opens individual live views of the complex. The previous and next chevrons step through the presets
 from inside each window while you keep control of your vessel. **Site Controls** opens the console for the dish,
 returning golf carts to their bays, moving a visitor and changing site options.
 

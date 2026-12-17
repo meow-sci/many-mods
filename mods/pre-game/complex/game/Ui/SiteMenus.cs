@@ -11,7 +11,7 @@ using MeowSci.Ui;
 namespace MeowSci.PreGame.Complex.Ui;
 
 /// <summary>
-/// Right click menus and kitten hints on the site's interactables (docs/complex/integration.md, "Pointing and menus"):
+/// Context controls and kitten hints on the site's interactables (docs/complex/integration.md, "Pointing and menus"):
 /// <list type="bullet">
 /// <item>A right click without a drag, not over a window and not on something the game picks (a part, a body, an orbit
 /// point): a ray from the camera through the pointer, in the site frame, against scene.json's boxes and cylinders (the
@@ -19,6 +19,7 @@ namespace MeowSci.PreGame.Complex.Ui;
 /// at the pointer.</item>
 /// <item>A controlled kitten within <see cref="HintReach"/> of one sees a one-line hint at the bottom of the screen; F
 /// opens the same menu.</item>
+/// <item>The Launch Complex HUD's Dish button opens Parkes' menu from anywhere in flight.</item>
 /// </list>
 /// Drawn after the game's interface each frame (<see cref="LaunchComplexSystem.DrawWindow"/>). Main thread.
 /// </summary>
@@ -27,10 +28,10 @@ internal static class SiteMenus
     public const float Reach = 400;
     public const double HintReach = 3;
     public const string Signature = "PSSPS";
+    internal const string DishId = "dish";
 
     private static RayShape[] _shapes = [];
     private static string[] _ids = [];
-    private static SceneInteractable[] _items = [];
     private static readonly string[] GoButton = ["Go"];
     private static string? _open;
     private static float2 _openAt, _pressAt;
@@ -68,13 +69,12 @@ internal static class SiteMenus
         {
             _shapes = new RayShape[list.Count];
             _ids = new string[list.Count];
-            _items = new SceneInteractable[list.Count];
-            for (int i = 0; i < list.Count; i++) { _ids[i] = list[i].Id; _items[i] = list[i]; }
         }
         double distance = system.Run == null ? 0 : Platform.PlatformCarrier.DrawnDistance(system, site);
         for (int i = 0; i < list.Count; i++)
         {
             var it = list[i];
+            _ids[i] = it.Id;
             var centre = it.Position;
             float yaw = it.Yaw;
             if (it.Moves == "platform" && system.Moving is { } moving)
@@ -95,9 +95,11 @@ internal static class SiteMenus
     /// <summary>Metres to the site collider that hid the last picked interactable, or null.</summary>
     public static float? LastBlockedAt { get; private set; }
 
-    private static SceneInteractable? Item(string id)
+    internal static SceneInteractable? Item(LaunchComplexSystem system, string id)
     {
-        for (int i = 0; i < _ids.Length; i++) if (_ids[i] == id) return _items[i];
+        if (system.Scene is { } scene)
+            foreach (var item in scene.Interactables)
+                if (item.Id == id) return item;
         return null;
     }
 
@@ -184,7 +186,7 @@ internal static class SiteMenus
             }
         }
         if (HintId == null) return;
-        Hint = $"F  {Title(HintId)}";
+        Hint = $"F  {Item(system, HintId)?.Label ?? HintId}";
         if (!io.WantCaptureKeyboard && ImGui.IsKeyPressed(ImGuiKey.F, false) && _open != HintId)
             Open(HintId, new float2(io.DisplaySize.X * 0.5f, io.DisplaySize.Y * 0.6f));
         ImGui.SetNextWindowPos(new float2(io.DisplaySize.X * 0.5f, io.DisplaySize.Y - 90), ImGuiCond.Always, new float2(0.5f, 1f));
@@ -212,12 +214,10 @@ internal static class SiteMenus
         return Math.Sqrt(ox * ox + oy * oy + oz * oz);
     }
 
-    /// <summary>The menu's title: the scene file's <c>title</c>, else the id.</summary>
-    public static string Title(string id) => Item(id)?.Label ?? id;
-
     private static void DrawMenu(LaunchComplexSystem system)
     {
         if (_open is not { } id) return;
+        var item = Item(system, id);
         bool open = true;
         if (_placeMenu)
         {
@@ -225,7 +225,7 @@ internal static class SiteMenus
             _placeMenu = false;
         }
         var (size, condition) = Fit.Next(ConsoleUi.InitialSize(24, 10));
-        if (!ConsoleStyle.BeginWindow("pre-game-complex-menu", Title(id).ToUpperInvariant(), Signature, ref open, size,
+        if (!ConsoleStyle.BeginWindow("pre-game-complex-menu", (item?.Label ?? id).ToUpperInvariant(), Signature, ref open, size,
                 ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse, condition))
         {
             if (!open) _open = null;
@@ -239,7 +239,6 @@ internal static class SiteMenus
             try
             {
                 // What it does comes from its action in the scene file, never from its id.
-                var item = Item(id);
                 switch (item?.Action)
                 {
                     case "platform":

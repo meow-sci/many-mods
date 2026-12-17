@@ -2,6 +2,7 @@ using Brutal.ImGuiApi;
 using Brutal.ImGuiApi.Internal;
 using Brutal.Numerics;
 using KSA;
+using MeowSci.Ui;
 
 namespace MeowSci.PreGame.Complex.Ui;
 
@@ -14,7 +15,7 @@ internal static partial class ComplexHud
         Muted = new(203, 215, 225, 255), Mint = new(99, 233, 209, 255), Gold = new(255, 210, 90, 255),
         Dim = new(186, 200, 212, 155), Bad = new(255, 148, 124, 255);
 
-    internal static bool Visible { get; private set; }
+    internal static bool Visible { get; private set; } = true;
     internal static bool Expanded { get; private set; }
     internal static float Scale { get; private set; } = 1;
     internal static string? Message { get; private set; }
@@ -27,7 +28,7 @@ internal static partial class ComplexHud
 
     // The harness clicks the actual controls. All positions in pixels from the main viewport's top left.
     internal static long Drawn { get; private set; }
-    internal static float2 LauncherCentre, LauncherSize, Corner, Size, DragCentre, ResizeGrip, SettingsCentre;
+    internal static float2 LauncherCentre, LauncherSize, Corner, Size, DragCentre, ResizeGrip, SettingsCentre, DishCentre;
     internal static float2 MapSize, ActionButtonSize;
     internal static float ActionEm;
     internal static float2 SpawnCentre, ViewsCentre, RoverCentre, RocketCentre, VabCentre, PadCentre, StopCentre;
@@ -49,7 +50,7 @@ internal static partial class ComplexHud
 
     internal static void Reset()
     {
-        Show(false, false);
+        Show(true, false);
         _panel = _launcher = null;
         _pending = null;
         Scale = 1;
@@ -153,8 +154,9 @@ internal static partial class ComplexHud
             Corner = ImGui.GetWindowPos() - viewport.Pos;
             Size = ImGui.GetWindowSize();
             var hud = new Canvas(ImGui.GetWindowDrawList(), ImGui.GetWindowPos(), ActionEm, viewport.Pos);
-            Header(hud);
             string? problem = !system.TryGetSite(out _) ? system.SiteObstacle : system.SceneProblem;
+            bool canAimDish = problem == null && !Program.IsEditorOpen && SiteMenus.Item(system, SiteMenus.DishId)?.Action == "dish";
+            Header(hud, viewport, canAimDish);
             // Anchor the map below the title and keep the controls centred on the bottom edge.
             var map = hud with { At = hud.At + new float2(.45f, 1.95f) * (ActionEm - mapEm), Em = mapEm };
             if (problem == null) Map(map, system);
@@ -208,15 +210,30 @@ internal static partial class ComplexHud
         return click && !_dragged;
     }
 
-    private static void Header(Canvas h)
+    private static void Header(Canvas h, ImGuiViewportPtr viewport, bool canAimDish)
     {
-        var titleSize = new float2(Size.X - 4 * h.Em, 1.9f * h.Em);
+        var titleSize = new float2(Size.X - 8 * h.Em, 1.9f * h.Em);
         DragCentre = Corner + titleSize / 2;
         Drag("##move"u8, h.At, titleSize, Corner, ref _panel);
         for (int i = 0; i < 6; i++)
             h.Draw.AddCircleFilled(h.P(.6f + i % 2 * .23f, .72f + i / 2 * .23f), .06f * h.Em, Dim);
         h.Text(1.35f, .95f, 1.04f, Ink, "LAUNCH COMPLEX"u8);
         h = h with { At = h.At + new float2(Size.X - PanelUnits.X * h.Em, 0) };
+        bool dishOpen = SiteMenus.OpenId == SiteMenus.DishId;
+        if (h.Button(10.2f, .24f, 3.9f, "##dish"u8, "DISH"u8, "Aim Parkes or switch its night lights"u8,
+                out DishCentre, dishOpen, canAimDish))
+        {
+            if (dishOpen) SiteMenus.Close();
+            else
+            {
+                var menuSize = ConsoleUi.InitialSize(24, 10);
+                float gap = .35f * h.Em;
+                float right = Corner.X + Size.X + gap;
+                float x = right + menuSize.X <= viewport.WorkPos.X - viewport.Pos.X + viewport.WorkSize.X
+                    ? right : Corner.X - menuSize.X - gap;
+                SiteMenus.Open(SiteMenus.DishId, viewport.Pos + Clamp(new float2(x, Corner.Y), menuSize, viewport));
+            }
+        }
         if (h.Button(14.35f, .24f, 1.45f, "##settings"u8, ""u8, "Site controls, carts, dish and options"u8,
                 out SettingsCentre, ComplexWindow.Open))
             ComplexWindow.Toggle();

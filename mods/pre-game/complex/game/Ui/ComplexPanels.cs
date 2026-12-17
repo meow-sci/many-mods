@@ -79,8 +79,8 @@ internal static class ComplexPanels
     {
         var dish = system.Dish;
         var motion = dish.Motion;
-        ConsoleUi.Readout("Pointing", $"Altitude {motion.Altitude:F1}°, Azimuth {motion.Azimuth:F1}°" +
-            (dish.Tracking ? ", tracking" : motion.IsMoving ? ", turning" : ""));
+        string motionLabel = dish.Tracking ? "Tracking" : motion.IsMoving ? "Turning" : "Pointing";
+        ConsoleUi.Readout(motionLabel, $"Altitude {motion.Altitude:F1}°, Azimuth {motion.Azimuth:F1}°");
         float altitude = (float)motion.TargetAltitude, azimuth = (float)motion.TargetAzimuth;
         if (ConsoleUi.SliderRow("Altitude", "complex-dish-alt", ref altitude, (float)DishMotion.MinimumAltitude, 90, 0))
             dish.AimAltitude(altitude, motion.TargetAzimuth);

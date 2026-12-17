@@ -1,10 +1,12 @@
 using System;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Complex.Launch;
 using MeowSci.PreGame.Complex.Ui;
+using MeowSci.Ui;
 using Carrier = MeowSci.PreGame.Complex.Platform.PlatformCarrier;
 
 namespace MeowSci.PreGame.Complex;
@@ -96,12 +98,13 @@ internal static class LaunchAgentCommands
     [AgentCommand("complex.menu",
         Summary = "The right click menus and hints: locate gives an interactable's centre on the screen (window pixels) for ui.pointer; "
             + "open opens its menu as a right click on it does; close closes it. Returns the open menu, what the last right click picked, "
-            + "the kitten's hint and its interactable.",
-        Params = ["locate:string - an interactable id", "open:string - an interactable id", "close:boolean",
+            + "the kitten's hint, its interactable and the dish controls when trace is enabled.",
+        Params = ["locate:string - an interactable id", "open:string - an interactable id", "close:boolean", "trace:boolean",
             "pick:string - an interactable id: what a right click at its centre would pick now (picked)"])]
     internal static string Menu(string parameters)
     {
         var p = Parse(parameters);
+        if (Flag(p, "trace") is { } trace) ConsoleTrace.Enabled = trace;
         var system = System();
         if (!system.TryGetSite(out SiteFrame site)) throw new InvalidOperationException(system.SiteObstacle);
         JsonArray? screen = null;
@@ -132,7 +135,23 @@ internal static class LaunchAgentCommands
             ["blockedAt"] = SiteMenus.LastBlockedAt,
             ["hint"] = SiteMenus.Hint,
             ["hintId"] = SiteMenus.HintId,
+            ["dishControls"] = SiteMenus.OpenId == SiteMenus.DishId && ConsoleTrace.Enabled ? new JsonObject
+            {
+                ["altitude"] = ControlPoint("complex-dish-alt"),
+                ["azimuth"] = ControlPoint("complex-dish-az"),
+                ["stow"] = ControlPoint("complex-dish-0"),
+                ["track"] = ControlPoint("complex-dish-1"),
+                ["lights"] = ControlPoint("complex-dish-lights"),
+            } : null,
         }.ToJsonString();
+    }
+
+    private static JsonArray? ControlPoint(string id)
+    {
+        if (!ConsoleTrace.Controls.TryGetValue(id, out var rect) || !rect.Visible || rect.Frame < ImGui.GetFrameCount() - 2)
+            return null;
+        var point = (rect.Min + rect.Max) * .5f - ImGui.GetMainViewport().Pos;
+        return new JsonArray(point.X, point.Y);
     }
 
     [AgentCommand("complex.dish",

@@ -444,6 +444,8 @@ A click queues its action for the input-stage join before the physics workers ru
 The platform commands go through the existing rail service. Editor shortcuts choose the build direction when
 opening the same native vehicle editor the VAB design station uses. Spawning uses the roster and scene floor
 positions from the existing Visit action, with a separate spawn path that keeps current visitors in place.
+The HUD's **Dish** button opens the scene's existing Parkes interactable menu. The shortcut and the right-click
+menu share the same angle, tracking and light controls even when the player's camera is far from the site.
 
 Preset cameras use the game's shared secondary viewport registry. Each owned camera gets its pose in the Earth
 site frame, with its own console window, target and resize state. Cycling changes the preset in the same slot.
