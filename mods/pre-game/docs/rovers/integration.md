@@ -474,7 +474,8 @@ Console style (`shared/ConsoleUi`), signature `MSC-PGR`, Mods menu "Pre-game: Ro
 Motor settings (maximum and speed change for all its motors, back to the parts' own), Wheels (load, slip, sinkage, torque per wheel,
 as text), Power (draw, charge, no charge reaching the motors, the solver having given up). In the editor: Setup (wheels found, in the
 rig and driven, cores, batteries, motors, suspensions; no core, no battery, one wheel, no motor, a lone rocker-bogie and the rig
-builder's warnings), motor settings for all motors of the craft, and the ready-made rovers (`Vehicles/` of the mod, loaded with
+builder's warnings). The preview uses the assembled craft's mass properties, including loaded propellant, as KSA does at launch.
+The window also shows motor settings for all motors of the craft and the ready-made rovers (`Vehicles/` of the mod, loaded with
 `UncompressedVehicleSave.FromDirectory` in place of the craft). A ready-made rover whose parts the game lacks is not offered, and the
 window names the parts. In flight also: what A and D do (steer, crab or turn on the spot),
 driving aids (traction limit, steering limit, downhill hold, each on or off), range at the present draw, and the tipping angles forward, back and sideways from track, wheelbase and centre of mass

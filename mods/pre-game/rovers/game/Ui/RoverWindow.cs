@@ -1,4 +1,3 @@
-using System.Numerics;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
@@ -95,16 +94,14 @@ internal static class RoverWindow
         RoverLayout? layout = PartScan.Scan(tree.Parts, registry.Parts);
         if (layout == null) { lines.Add("No rover wheel on this craft."); return lines; }
         var warnings = new List<string>();
-        RoverRig rig = RigBuilder.Build(registry.Catalogue, layout.Parts, 100, Matrix4x4.Identity, Vector3.Zero, 9.81f, warnings,
-            out RigLayout rigLayout, layout.Core);
+        RoverRig rig = PartScan.PreviewRig(tree, registry.Catalogue, layout, warnings, out _);
         wheels = rig.WheelCount;
         foreach (var w in rig.Wheels) if (w.Motor is not null) driven++;
         lines.Add($"{layout.Wheels.Length} wheels found, {wheels} in the rig, {driven} driven; {layout.Cores} cores, {layout.Batteries} batteries, "
             + $"{layout.Motors} motors, {layout.Suspensions} suspensions.");
-        if (layout.Cores == 0) lines.Add("No rover core: nothing drives or steers.");
-        if (layout.Batteries == 0) lines.Add("No battery: the core's own charge only.");
+        if (layout.Cores > 0 && layout.Batteries == 0) lines.Add("No battery: the core's own charge only.");
         if (wheels == 1) lines.Add("One wheel only: it will not stand.");
-        if (driven == 0 && wheels > 0) lines.Add("No wheel has a motor: it rolls but cannot drive.");
+        if (layout.Cores > 0 && driven == 0 && wheels > 0) lines.Add("No wheel has a motor: it rolls but cannot drive.");
         int rockers = 0;
         foreach (PlacedPart p in layout.Parts)
             if (registry.Catalogue.Suspension(p.PartId) is { Kind: SuspensionKind.RockerBogie }) rockers++;
@@ -315,8 +312,7 @@ internal static class RoverWindow
     {
         if (RoverSystem.Registry is not { } registry || PartScan.Scan(tree.Parts, registry.Parts) is not { } layout) return "No rover here.";
         var warnings = new List<string>();
-        RoverRig rig = RigBuilder.Build(registry.Catalogue, layout.Parts, 100, Matrix4x4.Identity, Vector3.Zero, 9.81f, warnings,
-            out RigLayout rigLayout, layout.Core);
+        RoverRig rig = PartScan.PreviewRig(tree, registry.Catalogue, layout, warnings, out RigLayout rigLayout);
         ReadOnlySpan<Part> parts = tree.Parts;
         int n = 0, i = 0;
         foreach (var w in rig.Wheels)

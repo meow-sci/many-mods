@@ -47,6 +47,16 @@ internal static class PartScan
     /// <summary>The vehicle's parts and its rover parts, or null when it has no wheel from the list.</summary>
     public static RoverLayout? Scan(Vehicle vehicle, RoverPartList list) => Scan(vehicle.Parts.Parts, list);
 
+    /// <summary>Builds a preview from the same craft mass properties the editor uses for launch.</summary>
+    public static RoverRig PreviewRig(PartTree tree, PartCatalogue catalogue, RoverLayout parts, List<string> warnings,
+        out RigLayout layout)
+    {
+        OffsetMassProperties mass = tree.ComputeInertMassPropertiesAsmb() + tree.ComputePropellantMassPropertiesAsmb();
+        var i = mass.Props.Inertia;
+        return RigBuilder.Build(catalogue, parts.Parts, mass.Props.Mass, HandOver.Symmetric(i.XX, i.YX, i.YY, i.ZX, i.ZY, i.ZZ),
+            mass.Offset.ToBepu(), 9.81f, warnings, out layout, parts.Core);
+    }
+
     /// <summary>The same for any part tree (the editor's craft).</summary>
     public static RoverLayout? Scan(ReadOnlySpan<Part> tree, RoverPartList list)
     {

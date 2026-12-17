@@ -1,4 +1,3 @@
-using System.Numerics;
 using System.Runtime.CompilerServices;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
@@ -42,8 +41,7 @@ internal static class WheelPartMenu
         if (signature == preview.Signature) return preview.Built;
         if (PartScan.Scan(tree.Parts, registry.Parts) is { } scan)
         {
-            var rig = RigBuilder.Build(registry.Catalogue, scan.Parts, 100, Matrix4x4.Identity,
-                Vector3.Zero, 9.81f, [], out var map, scan.Core);
+            var rig = PartScan.PreviewRig(tree, registry.Catalogue, scan, [], out var map);
             preview.Built = (rig, map);
         }
         else preview.Built = null;
