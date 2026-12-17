@@ -12,6 +12,7 @@
 import math
 import random
 
+from interior_panels import panel
 from crew_geo import F0, UZ, Fr, LS, ROOT, C, place, col_box, col_cyl, solid
 
 FRONT = -12.5                       # the bunk rooms' front wall
@@ -156,6 +157,15 @@ def rooms(M):
             if k % 4 == 0:
                 place(M, 'Mug', f, -.3, -.86, UZ + .73, collider=False)
 
+    with M.prop('CrewDesk', 'Props', structure='interior', cell='Oak') as s:
+        s.box((-.3, -.55, .45), (.3, .55, .48))
+        for b in (-.5, .5):
+            s.box((-.28, b - .03, 0), (.28, b + .03, .45))
+        with s.cell('Corkboard', axis=(-1, 0, 0)):
+            s.box((.38, -.5, .9), (.4, .5, 1.5))
+        for b, z, name in ((-.3, 1.3, 'PrintedPaper'), (.15, 1.25, 'PhotoFrame'), (.3, 1.05, 'StickyNotes')):
+            panel(s, name, (.37, b, z + .01), (0, -.1, 0), (0, 0, .11))
+
     # in each room: a rug, a desk with a lamp and a chair, a poster, a plant
     for k, (u0, u1) in enumerate(((-26.4, -22.0), (-22.0, -16.0), (-16.0, -10.0), (-10.0, -4.0))):
         uc = (u0 + u1) / 2
@@ -167,16 +177,7 @@ def rooms(M):
             continue
         dv = max(deep + 1.0, -21.0)
         fr = Fr(u1 - .45, dv, 180)                                   # desk against the room's east wall
-        with M.piece('RoomDesks', 'Props', interior=True, cell='Oak') as s:
-            ls = LS(s, fr)
-            ls.box((-.3, -.55, UZ + .45), (.3, .55, UZ + .48))
-            for b in (-.5, .5):
-                ls.box((-.28, b - .03, UZ), (.28, b + .03, UZ + .45))
-            with ls.cell('Corkboard', axis=(-1, 0, 0)):
-                ls.box((.38, -.5, UZ + .9), (.4, .5, UZ + 1.5))
-            for i, (b, z, name) in enumerate(((-.3, 1.3, 'PrintedPaper'), (.15, 1.25, 'PhotoFrame'), (.3, 1.05, 'StickyNotes'))):
-                with ls.cell(name, axis=(-1, 0, 0)):
-                    ls.box((.37, b - .1, UZ + z - .1), (.38, b + .1, UZ + z + .12))
+        place(M, 'CrewDesk', fr, 0, 0, UZ)
         col_box(M, fr, (-.3, -.55, UZ), (.3, .55, UZ + .48))
         place(M, 'Chair', fr, -.6, .1, UZ, 15 * (k - 2))
         place(M, 'Lamp', fr, .15, -.35, UZ + .48, 160)

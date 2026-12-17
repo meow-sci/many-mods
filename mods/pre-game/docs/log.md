@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16 — The launch complex [art](complex/art.md) and [integration](complex/integration.md#drawing) guides cover reused meshes, texture targets and Blender authoring. The [test guide](game-tests.md) records the matching KSA views and native GPU measurements.
 * 2026-12-16 — [Quick Vessel Switch](quick-vessel-switch.md) documents the vessel shortlist, stock keyboard routing and the in-game scenario.
 * 2026-12-16 — The launch complex feature set and test guide cover the floating VAB editor, deck clearance after live edits, Mission Control lighting and art fixes, and the three lifted golf carts. The rover feature set adds the clickable brake and half-second pause at zero.
 * 2026-12-16 — The rover physics guide now records the parked sinkage and pressure-continuity regressions and the contact verification results. The game guide documents wheel-footprint marks and body-fixed course telemetry.

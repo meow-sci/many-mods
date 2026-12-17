@@ -758,237 +758,6 @@
    "triangles": 108
   },
   {
-   "object": "PreGameComplex_Admin_Fascia",
-   "zone": "admin",
-   "pos": [
-    -396.64,
-    -82.28,
-    13.98
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -396.6382,
-    -82.2809,
-    14.305,
-    8.4219
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 84
-  },
-  {
-   "object": "PreGameComplex_Admin_Fascia_2",
-   "zone": "admin",
-   "pos": [
-    -382.35,
-    -118.83,
-    13.98
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -382.3538,
-    -118.8325,
-    14.305,
-    12.4432
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 144
-  },
-  {
-   "object": "PreGameComplex_Admin_Fascia_3",
-   "zone": "admin",
-   "pos": [
-    -392.72,
-    -99.91,
-    13.98
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -392.722,
-    -99.9121,
-    14.305,
-    9.7909
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 36
-  },
-  {
-   "object": "PreGameComplex_Admin_Fascia_4",
-   "zone": "admin",
-   "pos": [
-    -392.98,
-    -69.96,
-    13.98
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -392.9764,
-    -69.959,
-    14.305,
-    5.0064
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 84
-  },
-  {
-   "object": "PreGameComplex_Admin_Fascia_5",
-   "zone": "admin",
-   "pos": [
-    -382.16,
-    -59.9,
-    13.98
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -382.1591,
-    -59.9012,
-    14.305,
-    10.1207
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 180
-  },
-  {
-   "object": "PreGameComplex_Admin_Fascia_6",
-   "zone": "admin",
-   "pos": [
-    -363.13,
-    -117.69,
-    13.98
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -363.1312,
-    -117.6854,
-    14.305,
-    16.3404
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 300
-  },
-  {
-   "object": "PreGameComplex_Admin_Fascia_7",
-   "zone": "admin",
-   "pos": [
-    -360.48,
-    -97.03,
-    13.98
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -360.4845,
-    -97.0328,
-    14.305,
-    9.5053
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 192
-  },
-  {
-   "object": "PreGameComplex_Admin_Fascia_8",
-   "zone": "admin",
-   "pos": [
-    -366.03,
-    -75.22,
-    13.98
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -366.0277,
-    -75.2249,
-    14.305,
-    13.5906
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 72
-  },
-  {
-   "object": "PreGameComplex_Admin_Fascia_9",
-   "zone": "admin",
-   "pos": [
-    -362.79,
-    -56.44,
-    13.98
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -362.7945,
-    -56.4428,
-    14.305,
-    12.7054
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 384
-  },
-  {
-   "object": "PreGameComplex_Admin_Fascia_10",
-   "zone": "admin",
-   "pos": [
-    -350.7,
-    -133.68,
-    13.98
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -350.7002,
-    -133.6831,
-    14.305,
-    2.0202
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 36
-  },
-  {
-   "object": "PreGameComplex_Admin_Fascia_11",
-   "zone": "admin",
-   "pos": [
-    -341.69,
-    -58.54,
-    13.98
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -341.6927,
-    -58.5433,
-    14.305,
-    12.5817
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 336
-  },
-  {
    "object": "PreGameComplex_Admin_Balustrade",
    "zone": "admin",
    "pos": [
@@ -1220,193 +989,424 @@
    "triangles": 336
   },
   {
+   "object": "PreGameComplex_Admin_Fascia",
+   "zone": "admin",
+   "pos": [
+    -396.64,
+    -85.04,
+    13.98
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -396.6375,
+    -85.04,
+    14.305,
+    5.723
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Admin_Fascia_2",
+   "zone": "admin",
+   "pos": [
+    -384.43,
+    -122.1,
+    13.98
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -384.4271,
+    -122.0988,
+    14.305,
+    7.5539
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 68
+  },
+  {
+   "object": "PreGameComplex_Admin_Fascia_3",
+   "zone": "admin",
+   "pos": [
+    -391.86,
+    -103.18,
+    13.98
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -391.862,
+    -103.1784,
+    14.305,
+    13.167
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 24
+  },
+  {
+   "object": "PreGameComplex_Admin_Fascia_4",
+   "zone": "admin",
+   "pos": [
+    -394.94,
+    -73.69,
+    13.98
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -394.9443,
+    -73.6897,
+    14.305,
+    6.7136
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 84
+  },
+  {
+   "object": "PreGameComplex_Admin_Fascia_5",
+   "zone": "admin",
+   "pos": [
+    -381.87,
+    -60.47,
+    13.98
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -381.8687,
+    -60.4663,
+    14.305,
+    12.4688
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 160
+  },
+  {
+   "object": "PreGameComplex_Admin_Fascia_6",
+   "zone": "admin",
+   "pos": [
+    -364.37,
+    -117.68,
+    13.98
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -364.3711,
+    -117.6846,
+    14.305,
+    17.2264
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 236
+  },
+  {
+   "object": "PreGameComplex_Admin_Fascia_7",
+   "zone": "admin",
+   "pos": [
+    -360.82,
+    -95.26,
+    13.98
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -360.8198,
+    -95.2569,
+    14.305,
+    11.3072
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 60
+  },
+  {
+   "object": "PreGameComplex_Admin_Fascia_8",
+   "zone": "admin",
+   "pos": [
+    -366.54,
+    -73.26,
+    13.98
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -366.5441,
+    -73.261,
+    14.305,
+    11.5606
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 48
+  },
+  {
+   "object": "PreGameComplex_Admin_Fascia_9",
+   "zone": "admin",
+   "pos": [
+    -358.73,
+    -56.44,
+    13.98
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -358.7304,
+    -56.4435,
+    14.305,
+    14.0015
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 252
+  },
+  {
+   "object": "PreGameComplex_Admin_Fascia_10",
+   "zone": "admin",
+   "pos": [
+    -350.7,
+    -133.68,
+    13.98
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -350.7002,
+    -133.6831,
+    14.305,
+    2.0202
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 36
+  },
+  {
+   "object": "PreGameComplex_Admin_Fascia_11",
+   "zone": "admin",
+   "pos": [
+    -344.05,
+    -59.13,
+    13.98
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -344.0479,
+    -59.1334,
+    14.305,
+    12.3171
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "WhiteSteel",
+   "triangles": 244
+  },
+  {
    "object": "PreGameComplex_Admin_Handrails",
    "zone": "admin",
    "pos": [
     -396.53,
-    -82.97,
+    -85.01,
     14.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -396.5322,
-    -82.9719,
+    -396.5311,
+    -85.012,
     15.045,
-    7.6896
+    5.7011
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 144
+   "triangles": 24
   },
   {
    "object": "PreGameComplex_Admin_Handrails_2",
    "zone": "admin",
    "pos": [
-    -382.28,
-    -118.78,
+    -384.42,
+    -122.05,
     14.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -382.2785,
-    -118.7808,
+    -384.4225,
+    -122.0471,
     15.045,
-    12.3752
+    7.4514
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 288
+   "triangles": 136
   },
   {
    "object": "PreGameComplex_Admin_Handrails_3",
    "zone": "admin",
    "pos": [
-    -392.62,
-    -99.88,
+    -391.76,
+    -103.15,
     14.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -392.6156,
-    -99.8841,
+    -391.7556,
+    -103.1504,
     15.045,
-    9.7656
+    13.1405
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 72
+   "triangles": 48
   },
   {
    "object": "PreGameComplex_Admin_Handrails_4",
    "zone": "admin",
    "pos": [
-    -393.22,
-    -70.7,
+    -394.85,
+    -73.74,
     14.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -393.2224,
-    -70.6991,
+    -394.8508,
+    -73.7403,
     15.045,
-    5.7239
+    6.6714
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 192
+   "triangles": 168
   },
   {
    "object": "PreGameComplex_Admin_Handrails_5",
    "zone": "admin",
    "pos": [
-    -382.1,
-    -59.98,
+    -381.81,
+    -60.55,
     14.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -382.0966,
-    -59.9843,
+    -381.8074,
+    -60.5473,
     15.045,
-    10.068
+    12.4083
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 360
+   "triangles": 320
   },
   {
    "object": "PreGameComplex_Admin_Handrails_6",
    "zone": "admin",
    "pos": [
-    -363.13,
+    -364.37,
     -117.65,
     14.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -363.135,
-    -117.6529,
+    -364.3701,
+    -117.6526,
     15.045,
-    16.2642
+    17.1446
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 600
+   "triangles": 472
   },
   {
    "object": "PreGameComplex_Admin_Handrails_7",
    "zone": "admin",
    "pos": [
-    -360.57,
-    -97.07,
+    -360.93,
+    -95.27,
     14.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -360.5719,
-    -97.0668,
+    -360.9262,
+    -95.2667,
     15.045,
-    9.4294
+    11.2581
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 384
+   "triangles": 120
   },
   {
    "object": "PreGameComplex_Admin_Handrails_8",
    "zone": "admin",
    "pos": [
-    -366.13,
-    -75.25,
+    -366.65,
+    -73.3,
     14.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -366.134,
-    -75.2529,
+    -366.6461,
+    -73.3025,
     15.045,
-    13.564
+    11.5513
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 144
+   "triangles": 96
   },
   {
    "object": "PreGameComplex_Admin_Handrails_9",
    "zone": "admin",
    "pos": [
-    -362.78,
+    -358.73,
     -56.44,
     14.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -362.7786,
-    -56.4421,
+    -358.7251,
+    -56.4424,
     15.045,
-    12.6018
+    13.9065
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 768
+   "triangles": 504
   },
   {
    "object": "PreGameComplex_Admin_Handrails_10",
@@ -1433,22 +1433,22 @@
    "object": "PreGameComplex_Admin_Handrails_11",
    "zone": "admin",
    "pos": [
-    -341.72,
-    -58.55,
+    -344.08,
+    -59.14,
     14.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -341.7209,
-    -58.5529,
+    -344.0845,
+    -59.1431,
     15.045,
-    12.4809
+    12.2397
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 672
+   "triangles": 488
   },
   {
    "object": "PreGameComplex_Admin_Ceiling",
@@ -1661,508 +1661,25 @@
    "triangles": 108
   },
   {
-   "object": "PreGameComplex_Admin_Downlights",
+   "object": "PreGameComplex_Admin_GalleryRibs",
    "zone": "admin",
    "pos": [
-    -396.42,
-    -79.77,
-    13.99
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -396.4226,
-    -79.7681,
-    14.015,
-    0.1522
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 40
-  },
-  {
-   "object": "PreGameComplex_Admin_Downlights_2",
-   "zone": "admin",
-   "pos": [
-    -381.1,
-    -118.84,
-    13.99
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -381.0982,
-    -118.8416,
-    14.015,
-    9.2475
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 400
-  },
-  {
-   "object": "PreGameComplex_Admin_Downlights_3",
-   "zone": "admin",
-   "pos": [
-    -384.56,
-    -99.04,
-    13.99
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -384.5608,
-    -99.0393,
-    14.015,
-    13.628
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 680
-  },
-  {
-   "object": "PreGameComplex_Admin_Downlights_4",
-   "zone": "admin",
-   "pos": [
-    -385.11,
-    -77.48,
-    13.99
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -385.1105,
-    -77.4767,
-    14.015,
-    13.2011
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 960
-  },
-  {
-   "object": "PreGameComplex_Admin_Downlights_5",
-   "zone": "admin",
-   "pos": [
-    -379.87,
-    -61.27,
-    13.99
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -379.8697,
-    -61.2696,
-    14.015,
-    6.0601
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 280
-  },
-  {
-   "object": "PreGameComplex_Admin_Downlights_6",
-   "zone": "admin",
-   "pos": [
-    -365.15,
-    -119.69,
-    13.99
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -365.1537,
-    -119.689,
-    14.015,
-    11.4286
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 560
-  },
-  {
-   "object": "PreGameComplex_Admin_Downlights_7",
-   "zone": "admin",
-   "pos": [
-    -371.51,
-    -97.82,
-    13.99
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -371.5057,
-    -97.819,
-    14.015,
-    6.9455
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 80
-  },
-  {
-   "object": "PreGameComplex_Admin_Downlights_8",
-   "zone": "admin",
-   "pos": [
-    -370.9,
-    -72.89,
-    13.99
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -370.8973,
-    -72.8938,
-    14.015,
-    7.1141
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 160
-  },
-  {
-   "object": "PreGameComplex_Admin_Downlights_9",
-   "zone": "admin",
-   "pos": [
-    -360.72,
-    -55.23,
-    13.99
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -360.7198,
-    -55.2337,
-    14.015,
-    7.9902
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 280
-  },
-  {
-   "object": "PreGameComplex_Admin_Downlights_10",
-   "zone": "admin",
-   "pos": [
-    -343.03,
-    -57.23,
-    13.99
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -343.0323,
-    -57.2268,
-    14.015,
-    8.7457
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 320
-  },
-  {
-   "object": "PreGameComplex_Admin_Ribs",
-   "zone": "admin",
-   "pos": [
-    -380.17,
-    -98.96,
+    -353.49,
+    -60.07,
     0.59
    ],
    "yaw": 0.0,
    "sphere": [
-    -380.1655,
-    -98.9647,
-    7.1153,
-    13.7612
+    -353.4915,
+    -60.0703,
+    7.3442,
+    18.4246
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 2116
-  },
-  {
-   "object": "PreGameComplex_Admin_Ribs_2",
-   "zone": "admin",
-   "pos": [
-    -377.08,
-    -82.79,
-    0.59
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -377.0751,
-    -82.7927,
-    7.1153,
-    10.3277
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 972
-  },
-  {
-   "object": "PreGameComplex_Admin_Ribs_3",
-   "zone": "admin",
-   "pos": [
-    -363.27,
-    -116.87,
-    0.59
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -363.2711,
-    -116.8724,
-    7.1153,
-    15.3508
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 1772
-  },
-  {
-   "object": "PreGameComplex_Admin_Ribs_4",
-   "zone": "admin",
-   "pos": [
-    -365.87,
-    -99.52,
-    0.59
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -365.8736,
-    -99.5229,
-    7.1153,
-    17.2351
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 1888
-  },
-  {
-   "object": "PreGameComplex_Admin_Ribs_5",
-   "zone": "admin",
-   "pos": [
-    -369.05,
-    -75.51,
-    0.59
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -369.0497,
-    -75.5078,
-    7.1153,
-    13.8642
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 1316
-  },
-  {
-   "object": "PreGameComplex_Admin_Ribs_6",
-   "zone": "admin",
-   "pos": [
-    -362.37,
-    -60.05,
-    0.59
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -362.3654,
-    -60.0462,
-    7.1098,
-    11.3091
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 1028
-  },
-  {
-   "object": "PreGameComplex_Admin_Ribs_7",
-   "zone": "admin",
-   "pos": [
-    -345.29,
-    -58.58,
-    0.59
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -345.2941,
-    -58.5769,
-    7.1098,
-    11.3654
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 628
-  },
-  {
-   "object": "PreGameComplex_Admin_TieBeams",
-   "zone": "admin",
-   "pos": [
-    -382.38,
-    -96.4,
-    13.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -382.385,
-    -96.3957,
-    13.8,
-    11.8203
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 60
-  },
-  {
-   "object": "PreGameComplex_Admin_TieBeams_2",
-   "zone": "admin",
-   "pos": [
-    -374.45,
-    -79.6,
-    13.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -374.4456,
-    -79.597,
-    13.8,
-    9.6375
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 24
-  },
-  {
-   "object": "PreGameComplex_Admin_TieBeams_3",
-   "zone": "admin",
-   "pos": [
-    -362.92,
-    -116.87,
-    13.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -362.9243,
-    -116.8656,
-    13.8,
-    13.0356
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 60
-  },
-  {
-   "object": "PreGameComplex_Admin_TieBeams_4",
-   "zone": "admin",
-   "pos": [
-    -367.44,
-    -101.36,
-    13.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -367.4431,
-    -101.3555,
-    13.8,
-    11.8983
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 60
-  },
-  {
-   "object": "PreGameComplex_Admin_TieBeams_5",
-   "zone": "admin",
-   "pos": [
-    -370.88,
-    -77.76,
-    13.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -370.8802,
-    -77.7643,
-    13.8,
-    15.5311
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 48
-  },
-  {
-   "object": "PreGameComplex_Admin_TieBeams_6",
-   "zone": "admin",
-   "pos": [
-    -359.19,
-    -59.96,
-    13.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -359.1894,
-    -59.9642,
-    13.8,
-    11.7516
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 36
-  },
-  {
-   "object": "PreGameComplex_Admin_TieBeams_7",
-   "zone": "admin",
-   "pos": [
-    -342.51,
-    -58.58,
-    13.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -342.508,
-    -58.5769,
-    13.8,
-    6.0819
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "WhiteSteel",
-   "triangles": 12
+   "triangles": 1360
   },
   {
    "object": "PreGameComplex_Admin_StairTreads",
@@ -2867,16 +2384,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -364.2753,
+    -364.2766,
     -96.152,
     15.725,
-    13.5486
+    13.5481
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 1152
+   "triangles": 384
   },
   {
    "object": "PreGameComplex_Admin_DirectorThings",
@@ -3980,8 +3497,8 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -379.9696,
-    -65.671,
+    -379.9692,
+    -65.6725,
     15.55,
     2.1865
    ],
@@ -3989,7 +3506,7 @@
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 36
+   "triangles": 12
   },
   {
    "object": "PreGameComplex_Admin_BackScreens",
@@ -4001,16 +3518,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -362.0188,
-    -126.3437,
+    -362.0203,
+    -126.344,
     15.275,
-    3.606
+    3.6053
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 288
+   "triangles": 96
   },
   {
    "object": "PreGameComplex_Admin_BackRoomSign",
@@ -4190,16 +3707,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -338.34,
-    -89.0975,
+    -338.3415,
+    -89.0981,
     1.27,
-    3.0135
+    3.0124
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 36
+   "triangles": 12
   },
   {
    "object": "PreGameComplex_Admin_ReceptionThings",
@@ -5241,15 +4758,15 @@
    "yaw": 0.0,
    "sphere": [
     -382.2318,
-    -110.8773,
+    -110.8763,
     1.27,
-    0.4968
+    0.4975
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 36
+   "triangles": 12
   },
   {
    "object": "PreGameComplex_Admin_OfficeScreens_2",
@@ -5262,15 +4779,15 @@
    "yaw": 0.0,
    "sphere": [
     -382.4078,
-    -100.1262,
+    -100.1252,
     1.27,
-    11.1454
+    11.1456
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 252
+   "triangles": 84
   },
   {
    "object": "PreGameComplex_Admin_OfficeScreens_3",
@@ -5283,15 +4800,15 @@
    "yaw": 0.0,
    "sphere": [
     -384.7617,
-    -73.4064,
+    -73.4055,
     1.27,
-    7.5513
+    7.551
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 180
+   "triangles": 60
   },
   {
    "object": "PreGameComplex_Admin_OfficeScreens_4",
@@ -5312,7 +4829,7 @@
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 96
+   "triangles": 32
   },
   {
    "object": "PreGameComplex_Admin_OfficeScreens_5",
@@ -5325,15 +4842,15 @@
    "yaw": 0.0,
    "sphere": [
     -368.6012,
-    -97.6993,
+    -97.6983,
     1.27,
-    10.9315
+    10.93
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 252
+   "triangles": 84
   },
   {
    "object": "PreGameComplex_Admin_OfficeScreens_6",
@@ -5346,15 +4863,15 @@
    "yaw": 0.0,
    "sphere": [
     -370.948,
-    -78.3107,
+    -78.3097,
     1.27,
-    9.4522
+    9.4519
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 108
+   "triangles": 36
   },
   {
    "object": "PreGameComplex_Admin_CubeDecor",
@@ -5366,16 +4883,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -379.932,
+    -379.9301,
     -110.8206,
     1.3537,
-    2.5334
+    2.5316
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 36
+   "triangles": 12
   },
   {
    "object": "PreGameComplex_Admin_CubeDecor_2",
@@ -5390,13 +4907,13 @@
     -382.5799,
     -99.9714,
     1.3829,
-    11.1499
+    11.1492
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 504
+   "triangles": 240
   },
   {
    "object": "PreGameComplex_Admin_CubeDecor_3",
@@ -5408,16 +4925,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -384.859,
+    -384.861,
     -73.3945,
     1.3815,
-    7.6446
+    7.6464
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 504
+   "triangles": 224
   },
   {
    "object": "PreGameComplex_Admin_CubeDecor_4",
@@ -5429,16 +4946,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -361.7323,
+    -361.7342,
     -123.1543,
     1.383,
-    2.8913
+    2.8927
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 312
+   "triangles": 144
   },
   {
    "object": "PreGameComplex_Admin_CubeDecor_5",
@@ -5451,15 +4968,15 @@
    "yaw": 0.0,
    "sphere": [
     -368.5883,
-    -97.8662,
+    -97.8668,
     1.3804,
-    11.0182
+    11.0186
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 480
+   "triangles": 224
   },
   {
    "object": "PreGameComplex_Admin_CubeDecor_6",
@@ -5471,8 +4988,8 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -371.0453,
-    -78.6579,
+    -371.0472,
+    -78.6584,
     1.3493,
     9.3021
    ],
@@ -5480,7 +4997,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 168
+   "triangles": 64
   },
   {
    "object": "PreGameComplex_Admin_CubeArt",
@@ -5501,7 +5018,7 @@
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 48
+   "triangles": 16
   },
   {
    "object": "PreGameComplex_Admin_CubeArt_2",
@@ -5516,34 +5033,34 @@
     -381.4368,
     -100.0065,
     1.4175,
-    11.8828
+    11.8804
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 288
+   "triangles": 96
   },
   {
    "object": "PreGameComplex_Admin_CubeArt_3",
    "zone": "admin",
    "pos": [
     -383.7,
-    -78.43,
+    -78.42,
     1.25
    ],
    "yaw": 0.0,
    "sphere": [
     -383.6987,
-    -78.4263,
+    -78.4244,
     1.4175,
-    13.2797
+    13.2811
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 264
+   "triangles": 88
   },
   {
    "object": "PreGameComplex_Admin_CubeArt_4",
@@ -5556,15 +5073,15 @@
    "yaw": 0.0,
    "sphere": [
     -361.934,
-    -123.4655,
+    -123.4675,
     1.4175,
-    4.1341
+    4.1347
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 144
+   "triangles": 48
   },
   {
    "object": "PreGameComplex_Admin_CubeArt_5",
@@ -5585,7 +5102,7 @@
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 180
+   "triangles": 60
   },
   {
    "object": "PreGameComplex_Admin_CubeArt_6",
@@ -5597,142 +5114,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -369.9557,
+    -369.9552,
     -78.7064,
     1.4175,
-    9.1201
+    9.12
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "AdminArt",
-   "triangles": 72
-  },
-  {
-   "object": "PreGameComplex_Admin_OfficePendants",
-   "zone": "admin",
-   "pos": [
-    -382.56,
-    -110.04,
-    3.55
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -382.5595,
-    -110.0359,
-    8.7525,
-    5.3834
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 36
-  },
-  {
-   "object": "PreGameComplex_Admin_OfficePendants_2",
-   "zone": "admin",
-   "pos": [
-    -381.39,
-    -99.5,
-    3.55
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -381.3911,
-    -99.4994,
-    8.7525,
-    13.5367
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 168
-  },
-  {
-   "object": "PreGameComplex_Admin_OfficePendants_3",
-   "zone": "admin",
-   "pos": [
-    -383.65,
-    -73.12,
-    3.55
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -383.653,
-    -73.1204,
-    8.7525,
-    11.075
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 156
-  },
-  {
-   "object": "PreGameComplex_Admin_OfficePendants_4",
-   "zone": "admin",
-   "pos": [
-    -361.73,
-    -123.17,
-    3.55
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -361.7303,
-    -123.1655,
-    8.7525,
-    6.4407
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 96
-  },
-  {
-   "object": "PreGameComplex_Admin_OfficePendants_5",
-   "zone": "admin",
-   "pos": [
-    -368.6,
-    -97.4,
-    3.55
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -368.6046,
-    -97.3975,
-    8.7525,
-    11.3628
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 144
-  },
-  {
-   "object": "PreGameComplex_Admin_OfficePendants_6",
-   "zone": "admin",
-   "pos": [
-    -370.87,
-    -79.04,
-    3.55
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -370.8665,
-    -79.0374,
-    8.7525,
-    10.5435
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 72
+   "triangles": 24
   },
   {
    "object": "PreGameComplex_Admin_MeetingGlass",
@@ -7163,216 +6554,6 @@
    "triangles": 48
   },
   {
-   "object": "PreGameComplex_Admin_FootPlanters",
-   "zone": "admin",
-   "pos": [
-    -354.57,
-    -121.28,
-    0.6
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -354.5742,
-    -121.2814,
-    0.81,
-    5.3511
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "CastConcrete",
-   "triangles": 224
-  },
-  {
-   "object": "PreGameComplex_Admin_FootPlanters_2",
-   "zone": "admin",
-   "pos": [
-    -360.3,
-    -99.52,
-    0.6
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -360.3027,
-    -99.5229,
-    0.81,
-    9.8481
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "CastConcrete",
-   "triangles": 336
-  },
-  {
-   "object": "PreGameComplex_Admin_FootPlanters_3",
-   "zone": "admin",
-   "pos": [
-    -366.03,
-    -77.76,
-    0.6
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -366.0312,
-    -77.7643,
-    0.81,
-    5.3511
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "CastConcrete",
-   "triangles": 224
-  },
-  {
-   "object": "PreGameComplex_Admin_FootPlanters_4",
-   "zone": "admin",
-   "pos": [
-    -365.15,
-    -60.05,
-    0.6
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -365.1516,
-    -60.0462,
-    0.81,
-    7.6555
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "CastConcrete",
-   "triangles": 336
-  },
-  {
-   "object": "PreGameComplex_Admin_FootPlanters_5",
-   "zone": "admin",
-   "pos": [
-    -342.51,
-    -58.58,
-    0.6
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -342.508,
-    -58.5769,
-    0.81,
-    6.915
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "CastConcrete",
-   "triangles": 224
-  },
-  {
-   "object": "PreGameComplex_Admin_FootSoil",
-   "zone": "admin",
-   "pos": [
-    -354.57,
-    -121.28,
-    0.6
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -354.5742,
-    -121.2814,
-    0.78,
-    5.1347
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 192
-  },
-  {
-   "object": "PreGameComplex_Admin_FootSoil_2",
-   "zone": "admin",
-   "pos": [
-    -360.3,
-    -99.52,
-    0.6
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -360.3027,
-    -99.5229,
-    0.78,
-    9.632
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 288
-  },
-  {
-   "object": "PreGameComplex_Admin_FootSoil_3",
-   "zone": "admin",
-   "pos": [
-    -366.03,
-    -77.76,
-    0.6
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -366.0312,
-    -77.7643,
-    0.78,
-    5.1347
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 192
-  },
-  {
-   "object": "PreGameComplex_Admin_FootSoil_4",
-   "zone": "admin",
-   "pos": [
-    -365.15,
-    -60.05,
-    0.6
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -365.1516,
-    -60.0462,
-    0.78,
-    7.4316
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 288
-  },
-  {
-   "object": "PreGameComplex_Admin_FootSoil_5",
-   "zone": "admin",
-   "pos": [
-    -342.51,
-    -58.58,
-    0.6
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -342.508,
-    -58.5769,
-    0.78,
-    6.709
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 192
-  },
-  {
    "object": "PreGameComplex_Admin_FootIvy",
    "zone": "admin",
    "pos": [
@@ -7528,7 +6709,7 @@
    "height": 0.06400000303983688,
    "sphere": 0.06985700027843501,
    "distance": 45,
-   "triangles": 60
+   "triangles": 36
   },
   {
    "name": "PaperPad",
@@ -7573,7 +6754,7 @@
    "height": 0.3100000023841858,
    "sphere": 0.36482873057755216,
    "distance": 45,
-   "triangles": 32
+   "triangles": 24
   },
   {
    "name": "DeskPhone",
@@ -7642,10 +6823,10 @@
    "name": "Cubicle",
    "object": "PreGameComplex_Prop_Cubicle",
    "material": "Props",
-   "height": 1.0900001525878906,
-   "sphere": 1.5761187425093317,
+   "height": 1.090000033378601,
+   "sphere": 1.5761187046919745,
    "distance": 120,
-   "triangles": 120
+   "triangles": 100
   },
   {
    "name": "Console",
@@ -7654,7 +6835,7 @@
    "height": 0.8899999856948853,
    "sphere": 1.2619825565682523,
    "distance": 120,
-   "triangles": 168
+   "triangles": 144
   },
   {
    "name": "TheatreSeat",
@@ -7717,7 +6898,7 @@
    "height": 0.10999999940395355,
    "sphere": 0.5810039562229757,
    "distance": 45,
-   "triangles": 116
+   "triangles": 92
   },
   {
    "name": "DeskClusterB",
@@ -7726,7 +6907,7 @@
    "height": 0.10999999940395355,
    "sphere": 0.568155091399452,
    "distance": 45,
-   "triangles": 136
+   "triangles": 112
   },
   {
    "name": "DeskClusterC",
@@ -7735,7 +6916,7 @@
    "height": 0.10000000149011612,
    "sphere": 0.5654591303985066,
    "distance": 45,
-   "triangles": 144
+   "triangles": 96
   },
   {
    "name": "DeskClusterD",
@@ -7744,10 +6925,1631 @@
    "height": 0.10999999940395355,
    "sphere": 0.4998742134878338,
    "distance": 45,
-   "triangles": 128
+   "triangles": 104
+  },
+  {
+   "name": "AdminDownlight",
+   "object": "PreGameComplex_Prop_AdminDownlight",
+   "material": "Props",
+   "height": 0.05000000074505806,
+   "sphere": 0.14866068885017789,
+   "distance": 900,
+   "interior": true,
+   "shadow": true,
+   "bounds": [
+    0.0,
+    0.0,
+    0.025,
+    0.1522
+   ],
+   "triangles": 40
+  },
+  {
+   "name": "AdminArch",
+   "object": "PreGameComplex_Prop_AdminArch",
+   "material": "WhiteSteel",
+   "height": 13.5,
+   "sphere": 14.231387845211739,
+   "distance": 900,
+   "interior": true,
+   "shadow": true,
+   "bounds": [
+    0.0,
+    0.0,
+    6.7445,
+    8.2863
+   ],
+   "triangles": 292
+  },
+  {
+   "name": "AdminArchRear",
+   "object": "PreGameComplex_Prop_AdminArchRear",
+   "material": "WhiteSteel",
+   "height": 13.5,
+   "sphere": 15.094532122621105,
+   "distance": 900,
+   "interior": true,
+   "shadow": true,
+   "bounds": [
+    0.0,
+    0.0,
+    6.7436,
+    9.7652
+   ],
+   "triangles": 356
+  },
+  {
+   "name": "AdminArchLong",
+   "object": "PreGameComplex_Prop_AdminArchLong",
+   "material": "WhiteSteel",
+   "height": 13.5,
+   "sphere": 15.420275568997596,
+   "distance": 900,
+   "interior": true,
+   "shadow": true,
+   "bounds": [
+    0.0,
+    0.0,
+    6.7429,
+    10.2818
+   ],
+   "triangles": 356
+  },
+  {
+   "name": "AdminArchFoot",
+   "object": "PreGameComplex_Prop_AdminArchFoot",
+   "material": "WhiteSteel",
+   "height": 0.8999999761581421,
+   "sphere": 0.9693296375027656,
+   "distance": 900,
+   "interior": true,
+   "shadow": true,
+   "bounds": [
+    0.0,
+    0.0,
+    0.45,
+    0.7761
+   ],
+   "triangles": 56
+  },
+  {
+   "name": "OfficePendant",
+   "object": "PreGameComplex_Prop_OfficePendant",
+   "material": "Props",
+   "height": 10.350000381469727,
+   "sphere": 10.409316996380207,
+   "distance": 900,
+   "interior": true,
+   "shadow": true,
+   "bounds": [
+    0.0,
+    0.0,
+    5.1525,
+    5.3834
+   ],
+   "triangles": 48
+  },
+  {
+   "name": "AdminPlanter",
+   "object": "PreGameComplex_Prop_AdminPlanter",
+   "material": "CastConcrete",
+   "height": 0.41999998688697815,
+   "sphere": 0.9481033946488211,
+   "distance": 900,
+   "interior": true,
+   "shadow": true,
+   "bounds": [
+    0.0,
+    0.0,
+    0.21,
+    0.8856
+   ],
+   "triangles": 112
+  },
+  {
+   "name": "AdminSoil",
+   "object": "PreGameComplex_Prop_AdminSoil",
+   "material": "Props",
+   "height": 0.36000001430511475,
+   "sphere": 0.7343024004904773,
+   "distance": 900,
+   "interior": true,
+   "shadow": true,
+   "bounds": [
+    0.0,
+    0.0,
+    0.18,
+    0.6748
+   ],
+   "triangles": 96
   }
  ],
  "placements": [
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -334.91379482377204,
+    -60.05829201537492,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -337.8149326405139,
+    -60.8220978599915,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -340.13114817278364,
+    -57.91604458999238,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -343.03228598952546,
+    -58.679850434608966,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -345.34850152179513,
+    -55.77379716460986,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -348.24963933853695,
+    -56.537603009226444,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -351.1507771552788,
+    -57.30140885384303,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -350.5658548708067,
+    -53.631549739227324,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -353.4669926875485,
+    -54.39535558384391,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -356.3681305042903,
+    -55.15916142846049,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -358.68434603656004,
+    -52.25310815846137,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -362.17040613777397,
+    -56.68677311769366,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -364.4866216700437,
+    -53.78071984769454,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -367.3877594867855,
+    -54.544525692311126,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -367.97268177125767,
+    -58.214384806926816,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -356.4620249267654,
+    -125.50112034230811,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -360.5095337068327,
+    -116.0191546876942,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -359.9246114223606,
+    -112.34929557307848,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -368.58107766134856,
+    -79.46973365000443,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -370.8972931936182,
+    -76.56368038000531,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -372.04366415694375,
+    -66.3179088807748,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -374.3598796892134,
+    -63.41185561077569,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -376.091172937011,
+    -56.83594322616088,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -361.6793782757769,
+    -123.35887291692559,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -361.09445599130487,
+    -119.68901380230989,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -373.21350872588795,
+    -73.65762711000619,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -375.52972425815767,
+    -70.75157384000708,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -376.67609522148314,
+    -60.50580234077657,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -362.26430056024907,
+    -127.02873203154128,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -366.3118093403164,
+    -117.54676637692734,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -369.7743958359116,
+    -104.39494160769772,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -373.23698233150674,
+    -91.2431168384681,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -376.6995688271019,
+    -78.09129206923848,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -377.8459397904274,
+    -67.84552057000796,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -380.1621553226971,
+    -64.93946730000884,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -367.4816539092607,
+    -124.88648460615875,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -366.8967316247885,
+    -121.21662549154306,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -368.6280248725861,
+    -114.64071310692825,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -377.284491111574,
+    -81.76115118385417,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -379.0157843593716,
+    -75.18523879923936,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -381.3319998916413,
+    -72.27918552924024,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -383.06329313943894,
+    -65.70327314462543,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -382.4783708549668,
+    -62.03341403000974,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -370.38279172600244,
+    -125.65029045077533,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -372.11408497380006,
+    -119.0743780661605,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -373.8453782215976,
+    -112.4984656815457,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -380.770551212788,
+    -86.19481614308646,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -382.5018444605856,
+    -79.61890375847165,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -384.2331377083832,
+    -73.04299137385682,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -383.64821542391104,
+    -69.37313225924113,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -385.3795086717086,
+    -62.79721987462632,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -372.69900725827216,
+    -122.74423718077622,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -374.4303005060697,
+    -116.16832479616141,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -376.1615937538673,
+    -109.59241241154659,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -378.4778092861371,
+    -106.68635914154747,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -381.9403957817322,
+    -93.53453437231785,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -381.3554734972601,
+    -89.86467525770216,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -383.0867667450577,
+    -83.28876287308734,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -384.81805999285524,
+    -76.71285048847253,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -386.54935324065286,
+    -70.13693810385772,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -388.8655687729226,
+    -67.2308848338586,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -377.9163606072837,
+    -120.60198975539367,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -377.33143832281155,
+    -116.93213064077798,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -379.6476538550813,
+    -114.02607737077886,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -381.3789471028789,
+    -107.45016498616405,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -384.84153359847403,
+    -94.29834021693443,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -386.57282684627165,
+    -87.72242783231962,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -385.9879045617995,
+    -84.05256871770393,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -388.3041200940692,
+    -81.14651544770481,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -387.71919780959706,
+    -77.47665633308911,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -390.03541334186684,
+    -74.57060306308999,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -380.81749842402553,
+    -121.36579560001027,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -382.5487916718231,
+    -114.78988321539545,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -384.2800849196207,
+    -108.21397083078064,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -383.6951626351486,
+    -104.54411171616495,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -385.4264558829462,
+    -97.96819933155014,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -387.74267141521585,
+    -95.06214606155102,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -389.4739646630135,
+    -88.48623367693621,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -391.20525791081104,
+    -81.91032129232138,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -392.9365511586086,
+    -75.33440890770657,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -392.35162887413657,
+    -71.66454979309088,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -381.4024207084977,
+    -125.03565471462596,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -385.4499294885649,
+    -115.55368906001203,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -386.59630045189044,
+    -105.30791756078152,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -388.327593699688,
+    -98.73200517616671,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -392.3751024797553,
+    -89.2500395215528,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -393.52147344308077,
+    -79.00426802232226,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -386.0348517730371,
+    -119.22354817462772,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -387.76614502083464,
+    -112.64763579001291,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -389.49743826863227,
+    -106.0717234053981,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -391.22873151642983,
+    -99.4958110207833,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -392.96002476422746,
+    -92.91989863616848,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -394.691318012025,
+    -86.34398625155367,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminDownlight",
+   "zone": "admin",
+   "pos": [
+    -396.4226112598226,
+    -79.76807386693885,
+    13.99
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArch",
+   "zone": "admin",
+   "pos": [
+    -354.5741587174549,
+    -121.28140931242189,
+    0.6
+   ],
+   "yaw": 104.7500000000001,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArch",
+   "zone": "admin",
+   "pos": [
+    -356.8655762513047,
+    -112.57799586219639,
+    0.6
+   ],
+   "yaw": 104.74999999999979,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArch",
+   "zone": "admin",
+   "pos": [
+    -359.1569937851544,
+    -103.87458241197092,
+    0.6
+   ],
+   "yaw": 104.75000000000013,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArch",
+   "zone": "admin",
+   "pos": [
+    -361.44841131900415,
+    -95.17116896174542,
+    0.6
+   ],
+   "yaw": 104.7500000000001,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArch",
+   "zone": "admin",
+   "pos": [
+    -363.7398288528539,
+    -86.46775551151993,
+    0.6
+   ],
+   "yaw": 104.75000000000013,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArch",
+   "zone": "admin",
+   "pos": [
+    -366.03124638670363,
+    -77.76434206129446,
+    0.6
+   ],
+   "yaw": 104.74999999999979,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArch",
+   "zone": "admin",
+   "pos": [
+    -368.3226639205534,
+    -69.06092861106896,
+    0.6
+   ],
+   "yaw": 104.7500000000001,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArch",
+   "zone": "admin",
+   "pos": [
+    -371.2745607411224,
+    -116.37156489045876,
+    0.6
+   ],
+   "yaw": 104.74999999999979,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArch",
+   "zone": "admin",
+   "pos": [
+    -373.5659782749721,
+    -107.66815144023329,
+    0.6
+   ],
+   "yaw": 104.75000000000013,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArch",
+   "zone": "admin",
+   "pos": [
+    -375.8573958088219,
+    -98.96473799000779,
+    0.6
+   ],
+   "yaw": 104.7500000000001,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArch",
+   "zone": "admin",
+   "pos": [
+    -378.14881334267164,
+    -90.2613245397823,
+    0.6
+   ],
+   "yaw": 104.75000000000013,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArch",
+   "zone": "admin",
+   "pos": [
+    -380.44023087652135,
+    -81.55791108955682,
+    0.6
+   ],
+   "yaw": 104.74999999999979,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArch",
+   "zone": "admin",
+   "pos": [
+    -388.9125159841601,
+    -102.40186429078241,
+    0.6
+   ],
+   "yaw": 104.7500000000001,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchLong",
+   "zone": "admin",
+   "pos": [
+    -362.92435972928865,
+    -118.82648710144032,
+    0.6
+   ],
+   "yaw": 14.750000000000053,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchLong",
+   "zone": "admin",
+   "pos": [
+    -365.21577726313836,
+    -110.12307365121484,
+    0.6
+   ],
+   "yaw": 14.750000000000053,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchRear",
+   "zone": "admin",
+   "pos": [
+    -381.23924712956614,
+    -105.03500786550785,
+    0.6
+   ],
+   "yaw": 14.749999999999998,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchLong",
+   "zone": "admin",
+   "pos": [
+    -367.50719479698813,
+    -101.41966020098936,
+    0.6
+   ],
+   "yaw": 14.750000000000053,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchRear",
+   "zone": "admin",
+   "pos": [
+    -383.5306646634159,
+    -96.33159441528235,
+    0.6
+   ],
+   "yaw": 14.749999999999998,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchLong",
+   "zone": "admin",
+   "pos": [
+    -369.7986123308379,
+    -92.71624675076386,
+    0.6
+   ],
+   "yaw": 14.750000000000053,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchLong",
+   "zone": "admin",
+   "pos": [
+    -372.09002986468766,
+    -84.01283330053838,
+    0.6
+   ],
+   "yaw": 14.750000000000053,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchLong",
+   "zone": "admin",
+   "pos": [
+    -374.3814473985374,
+    -75.30941985031289,
+    0.6
+   ],
+   "yaw": 14.750000000000053,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -353.42844995053,
+    -125.63311603753463,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -355.7198674843798,
+    -116.92970258730914,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -358.0112850182295,
+    -108.22628913708365,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -360.30270255207927,
+    -99.52287568685817,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -362.59412008592903,
+    -90.81946223663267,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -364.8855376197788,
+    -82.11604878640719,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -367.1769551536285,
+    -73.41263533618171,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -369.4683726874783,
+    -64.70922188595621,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -370.1288519741975,
+    -120.7232716155715,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -372.4202695080472,
+    -112.01985816534602,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -374.711687041897,
+    -103.31644471512054,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -377.00310457574676,
+    -94.61303126489504,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -379.2945221095965,
+    -85.90961781466956,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -381.58593964344624,
+    -77.20620436444408,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -387.7668072172352,
+    -106.75357101589516,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -390.058224751085,
+    -98.05015756566966,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -336.8975362462798,
+    -60.872165011423334,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -348.1184848517564,
+    -56.28155373465763,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -360.2088180410979,
+    -55.38308677821177,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminArchFoot",
+   "zone": "admin",
+   "pos": [
+    -370.0942728226289,
+    -57.529429408815645,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
   {
    "prop": "Console",
    "zone": "admin",
@@ -18496,6 +19298,160 @@
    "scale": 1.0
   },
   {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -368.5750585474236,
+    -87.74076525254758,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -363.9922234797241,
+    -105.14759215299854,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -373.1578936151231,
+    -70.3339383520966,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -373.21687905421055,
+    -88.96285460393412,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -368.634043986511,
+    -106.36968150438508,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -377.79971412191003,
+    -71.55602770348314,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -382.5005200677844,
+    -91.40703330670718,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -377.9176850000849,
+    -108.81386020715814,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -387.0833551354839,
+    -74.0002064062562,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -387.14234057457134,
+    -92.6291226580937,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -382.5595055068718,
+    -110.03594955854467,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -391.7251756422708,
+    -75.22229575764273,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -359.4093884120246,
+    -122.55441905344952,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
+   "prop": "OfficePendant",
+   "zone": "admin",
+   "pos": [
+    -364.05120891881154,
+    -123.77650840483606,
+    3.6
+   ],
+   "yaw": 14.750000000000002,
+   "scale": 1.0
+  },
+  {
    "prop": "Table",
    "zone": "admin",
    "pos": [
@@ -19462,6 +20418,270 @@
    ],
    "yaw": 271.43596779038046,
    "scale": 0.7
+  },
+  {
+   "prop": "AdminPlanter",
+   "zone": "admin",
+   "pos": [
+    -353.42844995053,
+    -125.63311603753463,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminSoil",
+   "zone": "admin",
+   "pos": [
+    -353.42844995053,
+    -125.63311603753463,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminPlanter",
+   "zone": "admin",
+   "pos": [
+    -355.7198674843798,
+    -116.92970258730914,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminSoil",
+   "zone": "admin",
+   "pos": [
+    -355.7198674843798,
+    -116.92970258730914,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminPlanter",
+   "zone": "admin",
+   "pos": [
+    -358.0112850182295,
+    -108.22628913708365,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminSoil",
+   "zone": "admin",
+   "pos": [
+    -358.0112850182295,
+    -108.22628913708365,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminPlanter",
+   "zone": "admin",
+   "pos": [
+    -360.30270255207927,
+    -99.52287568685817,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminSoil",
+   "zone": "admin",
+   "pos": [
+    -360.30270255207927,
+    -99.52287568685817,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminPlanter",
+   "zone": "admin",
+   "pos": [
+    -362.59412008592903,
+    -90.81946223663267,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminSoil",
+   "zone": "admin",
+   "pos": [
+    -362.59412008592903,
+    -90.81946223663267,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminPlanter",
+   "zone": "admin",
+   "pos": [
+    -364.8855376197788,
+    -82.11604878640719,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminSoil",
+   "zone": "admin",
+   "pos": [
+    -364.8855376197788,
+    -82.11604878640719,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminPlanter",
+   "zone": "admin",
+   "pos": [
+    -367.1769551536285,
+    -73.41263533618171,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminSoil",
+   "zone": "admin",
+   "pos": [
+    -367.1769551536285,
+    -73.41263533618171,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminPlanter",
+   "zone": "admin",
+   "pos": [
+    -369.4683726874783,
+    -64.70922188595621,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminSoil",
+   "zone": "admin",
+   "pos": [
+    -369.4683726874783,
+    -64.70922188595621,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminPlanter",
+   "zone": "admin",
+   "pos": [
+    -336.8975362462798,
+    -60.872165011423334,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminSoil",
+   "zone": "admin",
+   "pos": [
+    -336.8975362462798,
+    -60.872165011423334,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminPlanter",
+   "zone": "admin",
+   "pos": [
+    -348.1184848517564,
+    -56.28155373465763,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminSoil",
+   "zone": "admin",
+   "pos": [
+    -348.1184848517564,
+    -56.28155373465763,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminPlanter",
+   "zone": "admin",
+   "pos": [
+    -360.2088180410979,
+    -55.38308677821177,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminSoil",
+   "zone": "admin",
+   "pos": [
+    -360.2088180410979,
+    -55.38308677821177,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminPlanter",
+   "zone": "admin",
+   "pos": [
+    -370.0942728226289,
+    -57.529429408815645,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "AdminSoil",
+   "zone": "admin",
+   "pos": [
+    -370.0942728226289,
+    -57.529429408815645,
+    0.6
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
   },
   {
    "prop": "PlantFern",

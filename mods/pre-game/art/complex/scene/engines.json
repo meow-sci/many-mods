@@ -419,7 +419,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 1512
+   "triangles": 1440
   },
   {
    "object": "PreGameComplex_Engines_Stand1StairFrame",
@@ -503,7 +503,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 1824
+   "triangles": 1812
   },
   {
    "object": "PreGameComplex_Engines_Stand1Water",
@@ -881,7 +881,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 1252
+   "triangles": 1216
   },
   {
    "object": "PreGameComplex_Engines_BurnPond",
@@ -986,7 +986,7 @@
    "shadow": true,
    "interior": false,
    "material": "GreySteel",
-   "triangles": 8364
+   "triangles": 6524
   },
   {
    "object": "PreGameComplex_Engines_Gate",

@@ -417,38 +417,6 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Science_Monitors">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Science_Monitors_Model">
-        <Mesh Ref="PreGameComplex_Science_Monitors" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Science_Monitors_2">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Science_Monitors_2_Model">
-        <Mesh Ref="PreGameComplex_Science_Monitors_2" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Science_Monitors_3">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Science_Monitors_3_Model">
-        <Mesh Ref="PreGameComplex_Science_Monitors_3" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Science_Monitors_4">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Science_Monitors_4_Model">
-        <Mesh Ref="PreGameComplex_Science_Monitors_4" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
   <StaticObject Id="PreGameComplex_Science_Screens">
     <PartModels>
       <PartModel Key="PreGameComplex_Science_Screens_Model">
@@ -493,14 +461,6 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Science_Screens_6_Model">
         <Mesh Ref="PreGameComplex_Science_Screens_6" />
-        <Material Ref="PreGameComplex_Screens" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Science_Screens_7">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Science_Screens_7_Model">
-        <Mesh Ref="PreGameComplex_Science_Screens_7" />
         <Material Ref="PreGameComplex_Screens" />
       </PartModel>
     </PartModels>
@@ -796,6 +756,22 @@
         <Mesh Ref="PreGameComplex_Prop_Rock" />
         <Material Ref="PreGameComplex_Builds" />
         <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_RollingMonitor">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_RollingMonitor_Model">
+        <Mesh Ref="PreGameComplex_Prop_RollingMonitor" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_BenchMonitor">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_BenchMonitor_Model">
+        <Mesh Ref="PreGameComplex_Prop_BenchMonitor" />
+        <Material Ref="PreGameComplex_Props" />
       </PartModel>
     </PartModels>
   </StaticObject>

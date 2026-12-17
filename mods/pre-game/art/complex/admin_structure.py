@@ -137,29 +137,58 @@ def exterior_edges():
     return [(a, b, n) for a, b, n in out if math.dist(a, b) > .05]
 
 
+def trim_runs(edges):
+    """Join the short chords in each run of fascia or handrail. Leave hard corners,
+    stair gaps and separate culling sections. The glass and its colliders stay pane by pane."""
+    pending = list(edges)
+    while pending:
+        run = [pending.pop()]
+        length = math.dist(*run[0][:2])
+        for reverse in (False, True):
+            while True:
+                a, b, n = run[0 if reverse else -1]
+                end = a if reverse else b
+                nxt = next((i for i, (p, q, m) in enumerate(pending)
+                            if math.dist(end, q if reverse else p) < 1e-5 and lay.dot(n, m) > .998), None)
+                if nxt is None:
+                    break
+                length += math.dist(*pending[nxt][:2])
+                if length > 14:
+                    break
+                run.insert(0 if reverse else len(run), pending.pop(nxt))
+        yield run
+
+
+def trim(s, run, section, overlap):
+    """Sweep once with a mitre at each bend and end caps only at the two ends."""
+    a, _, n = run[0]
+    rings = [(lay.add(a, lay.mul((n[1], -n[0]), overlap)), n)]
+    for p, _, m in run[1:]:
+        dot = lay.dot(n, m)
+        if dot < 1 - 1e-9:                        # a straight joint needs no extra loop
+            rings.append((p, lay.mul(lay.add(n, m), 1 / (1 + dot))))
+        n = m
+    _, b, n = run[-1]
+    rings.append((lay.add(b, lay.mul((-n[1], n[0]), overlap)), n))
+    s.rings([[(*lay.add(p, lay.mul(out, w)), z) for w, z in section] for p, out in rings])
+
+
 def edges(M):
     """Fascia (white steel band round the deck's edge), balustrade glass with a base shoe and steel cap."""
     G_TOP = Z + .86
-    for a, b, n in exterior_edges():
-        L_ = math.dist(a, b)
-        d = ((b[0] - a[0]) / L_, (b[1] - a[1]) / L_, 0)
-        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        with M.piece('Fascia', 'WhiteSteel', interior=True) as s:          # a thin nose: 0.1 deep, tapered below
-            c = (mid[0] + n[0] * .05, mid[1] + n[1] * .05)
-            pts = []
-            for t in (-L_ / 2 - .05, L_ / 2 + .05):
-                q = (c[0] + d[0] * t, c[1] + d[1] * t)
-                for off, z in ((-.05, Z + .03), (.05, Z + .03), (.05, UNDER - .05), (-.05, UNDER - .12)):
-                    pts.append((q[0] + n[0] * off, q[1] + n[1] * off, z))
-            s.hull(pts)
-        with M.piece('Balustrade', 'Glass', interior=True, smooth=None) as s:
+    perimeter = exterior_edges()
+    with M.piece('Balustrade', 'Glass', interior=True, smooth=None) as s:
+        for a, b, n in perimeter:
             p = (a[0] - n[0] * .06, a[1] - n[1] * .06)
             q = (b[0] - n[0] * .06, b[1] - n[1] * .06)
             kit.glass_wall(M, s, p, q, Z + .06, G_TOP, t=.02)
-        with M.piece('Handrails', 'Props', interior=True, cell='BrushedSteel') as s:
-            for off, z0, z1, w in ((.06, Z, Z + .08, .07), (.06, G_TOP - .01, G_TOP + .03, .06)):
-                c = (mid[0] - n[0] * off, mid[1] - n[1] * off)
-                s.obox((c[0], c[1], (z0 + z1) / 2), (d[0] * (L_ / 2 + .02), d[1] * (L_ / 2 + .02), 0), (n[0] * w / 2, n[1] * w / 2, 0), (0, 0, (z1 - z0) / 2))
+    with M.piece('Fascia', 'WhiteSteel', interior=True) as fascia, \
+            M.piece('Handrails', 'Props', interior=True, cell='BrushedSteel') as rails:
+        for run in trim_runs(perimeter):
+            trim(fascia, run, [(0, Z + .03), (.1, Z + .03), (.1, UNDER - .05), (0, UNDER - .12)], .05)
+            for z0, z1, w in ((Z, Z + .08, .07), (G_TOP - .01, G_TOP + .03, .06)):
+                lo, hi = -.06 - w / 2, -.06 + w / 2
+                trim(rails, run, [(lo, z0), (hi, z0), (hi, z1), (lo, z1)], .02)
 
 
 def underside(M):
@@ -167,16 +196,16 @@ def underside(M):
     for poly, _ in DECK:
         with M.piece('Ceiling', 'OakSlats', interior=True) as s:
             s.prism_z(poly, UNDER - .06, UNDER)
-    with M.piece('Downlights', 'Props', interior=True, cell='BrushedAluminium') as s:
-        for i in range(-12, 14):
-            for j in range(-12, 14):
-                u, v = -6.0 - i * 3.0 + (1.5 if j % 2 else 0), j * 3.4
-                p = A.site(u, v)
-                if not inside_deck(p, 1.2):
-                    continue
-                s.cylinder((p[0], p[1], UNDER - .1), (p[0], p[1], UNDER - .06), .14, 6)
-                with s.cell('LampGlow', axis=(0, 0, -1)):
-                    s.cylinder((p[0], p[1], UNDER - .11), (p[0], p[1], UNDER - .1), .1, 6)
+    with M.prop('AdminDownlight', 'Props', structure='interior', cell='BrushedAluminium') as s:
+        s.cyl_z((0, 0), .14, .01, .05, 6)
+        with s.cell('LampGlow', axis=(0, 0, -1)):
+            s.cyl_z((0, 0), .1, 0, .01, 6)
+    for i in range(-12, 14):
+        for j in range(-12, 14):
+            u, v = -6.0 - i * 3.0 + (1.5 if j % 2 else 0), j * 3.4
+            p = A.site(u, v)
+            if inside_deck(p, 1.2):
+                M.place('AdminDownlight', (*p, UNDER - .11))
 
 
 # -- ribs ---------------------------------------------------------------------------------------------------------------------------
@@ -190,23 +219,20 @@ def foot_grid():
     return feet, [A.local(p) for p in gal]
 
 
-def rib(s, f, m, top, w0=.46, d0=.62, taper=.62, n=10, p=2.1):
-    """Half an arch from foot f (frame u, v at the floor) to crown point m (u, v at height top): vertical at the foot,
-    leaning ever more toward m, meeting its twin there at a point. Chamfered box section that thins upward."""
-    F = A.site(*f)
-    Mm = A.site(*m)
-    hd = (Mm[0] - F[0], Mm[1] - F[1])
+def rib(s, F, m, top, w0=.46, d0=.62, taper=.62, n=10, p=2.1):
+    """Half an arch from a foot at F to the midspan m, with a tapered chamfered box section."""
+    hd = (m[0] - F[0], m[1] - F[1])
     dist = math.hypot(*hd)
     if dist < .1:
         return
     dh = (hd[0] / dist, hd[1] / dist)
     across = (-dh[1], dh[0], 0.0)
-    H = top - F0
+    H = top - F[2]
     pts = []
     for i in range(n + 1):
         t = i / n
         h = dist * t ** p
-        pts.append((F[0] + dh[0] * h, F[1] + dh[1] * h, F0 + H * t))
+        pts.append((F[0] + dh[0] * h, F[1] + dh[1] * h, F[2] + H * t))
     loops = []
     for i, q in enumerate(pts):
         a, b = pts[max(i - 1, 0)], pts[min(i + 1, n)]
@@ -220,10 +246,21 @@ def rib(s, f, m, top, w0=.46, d0=.62, taper=.62, n=10, p=2.1):
     s.rings(loops)
 
 
+def arch(s, a, b):
+    """Both halves and the tie beam. A short span needs eight steps: max chord error
+    for x(t) = halfspan * t**2.1 is at most halfspan * 2.1 * 1.1 / (8 * n**2)."""
+    m = lay.lerp(a, b, .5)
+    top = a[2] + Z - BEAM - F0
+    n = 8 if math.dist(a, b) <= 10 else 10
+    rib(s, a, m, top, n=n)
+    rib(s, b, m, top, n=n)
+    h = UNDER - (Z - BEAM)
+    s.beam((*a[:2], top + h / 2), (*b[:2], top + h / 2), .36, h, up=(0, 0, 1))
+
+
 def ribs(M):
     feet, gal = foot_grid()
     FEET.extend(feet + gal)
-    top = Z - BEAM                                           # the ribs meet under the tie beams
     pairs = []
     rows = {}
     for u, v in feet:
@@ -237,24 +274,27 @@ def ribs(M):
     for v, us in cols.items():
         us.sort()
         pairs += [((a, v), (b, v)) for a, b in zip(us, us[1:])]
-    pairs += list(zip(gal, gal[1:]))
-    pairs.append((gal[-1], (-4.6, 31.5)))
-    with M.piece('Ribs', 'WhiteSteel', interior=True, smooth=50) as s:
-        for f, g in pairs:
-            m = ((f[0] + g[0]) / 2, (f[1] + g[1]) / 2)
-            ztop = top if not (f in gal or g in gal) else UNDER - .6
-            rib(s, f, m, ztop)
-            rib(s, g, m, ztop)
-        for f in FEET:
-            c = A.site(*f)
-            s.cylinder((c[0], c[1], F0), (c[0], c[1], F0 + .06), .62, 8)
-            s.cylinder((c[0], c[1], F0 + .06), (c[0], c[1], F0 + .9), .5, 8, r1=.36)
-            M.collider_cylinder((c[0], c[1], F0), (c[0], c[1], F0 + 2.4), .5)
-    with M.piece('TieBeams', 'WhiteSteel', interior=True) as s:      # where the arches land: box beams under the ceiling
-        for f, g in pairs:
-            a, b = A.site(*f), A.site(*g)
-            zb = top if not (f in gal or g in gal) else UNDER - .6
-            s.beam((a[0], a[1], (zb + UNDER) / 2), (b[0], b[1], (zb + UNDER) / 2), .36, UNDER - zb, up=(0, 0, 1))
+    # One local mesh for each span in the rectangular grid. The irregular gallery stays in site metres.
+    lengths = sorted({round(math.dist(f, g), 6) for f, g in pairs})
+    spans = dict(zip(lengths, ('AdminArch', 'AdminArchRear', 'AdminArchLong'), strict=True))
+    for length, name in spans.items():
+        with M.prop(name, 'WhiteSteel', structure='interior', smooth=50) as s:
+            arch(s, (-length / 2, 0, 0), (length / 2, 0, 0))
+    for f, g in pairs:
+        a, b = A.site(*f, F0), A.site(*g, F0)
+        M.place(spans[round(math.dist(f, g), 6)], lay.lerp(a, b, .5), math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])))
+    gallery = list(zip(gal, gal[1:] + [(-4.6, 31.5)]))
+    with M.piece('GalleryRibs', 'WhiteSteel', interior=True, smooth=50) as s:
+        for f, g in gallery:
+            arch(s, A.site(*f, F0), A.site(*g, F0))
+    pairs += gallery
+    with M.prop('AdminArchFoot', 'WhiteSteel', structure='interior', smooth=50) as s:
+        s.cyl_z((0, 0), .62, 0, .06, 8)
+        s.cylinder((0, 0, .06), (0, 0, .9), .5, 8, r1=.36)
+    for f in FEET:
+        c = A.site(*f, F0)
+        M.place('AdminArchFoot', c)
+        M.collider_cylinder(c, (*c[:2], F0 + 2.4), .5)
     return pairs
 
 

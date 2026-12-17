@@ -779,6 +779,28 @@ def rib_section(A, Bn, p):
     return norm(add(snormal(A, p), snormal(Bn, p)))
 
 
+def rib_loops(loops, tolerance=.025):
+    """Keep the longest spans whose edges follow every sampled profile point within tolerance.
+    Test the full section since it turns with the curve. The fine curve still defines glass and collision."""
+    def fits(a, b):
+        for p, q, *inside in zip(loops[a], loops[b], *loops[a + 1:b]):
+            delta = sub(q, p)
+            length2 = max(dot(delta, delta), 1e-12)
+            for v in inside:
+                t = max(0, min(1, dot(sub(v, p), delta) / length2))
+                if math.dist(v, lerp(p, q, t)) > tolerance:
+                    return False
+        return True
+
+    kept = [loops[0]]
+    start = 0
+    for end in range(2, len(loops)):
+        if not fits(start, end):
+            start = end - 1
+            kept.append(loops[start])
+    return kept + [loops[-1]]
+
+
 def portal_wall(M, a, b):
     """Where bubbles a and b meet: a heavy arched rib of round section along the true intersection, standing on two
     footings; below portalWall.top a wall with one wide doorway, its leaves slid open; clear glass up to the rib (large
@@ -802,7 +824,7 @@ def portal_wall(M, a, b):
             outw = norm(sub(outw, mul(tan, dot(outw, tan))))
             acr = norm(cross(tan, outw))
             loops.append([add(p, add(mul(outw, x), mul(acr, y))) for x, y in prof])
-        s.rings(loops)
+        s.rings(rib_loops(loops))
         # footings: a cast shoe on a concrete block at each foot
     for p in (curve[0], curve[-1]):
         with M.piece(f'Rib{tag}', 'WhiteSteel', zone=a, smooth=60) as s:

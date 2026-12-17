@@ -186,9 +186,10 @@ with M.prop('Sleeper', 'Railway') as s:
         for sg in (-1, 1):
             for side in (-1, 1):
                 y = sg * RC + side * .1
-                s.box((-.045, y - .025, seat - .01), (.045, y + .025, seat + .045))                  # cast shoulder
-                ya, yb = sorted((y - side * .03, y - side * .075))
-                s.box((-.06, ya, seat + .008), (.06, yb, seat + .026))                             # spring clip on the foot
+                # One tapered clamp: a cast shoulder embedded in the sleeper and a wider, thinner
+                # toe bearing on the rail foot. Both ends still use the small Rust swatch.
+                s.rings([[(x * w, y + side * offset, seat + z) for x, z in ((-1, lo), (1, lo), (1, hi), (-1, hi))]
+                         for offset, w, lo, hi in ((.025, .045, -.01, .045), (-.075, .06, .008, .026))])
 sleepers = []
 for tv in (-HALF, HALF):
     t = S_OUT + .3
@@ -351,6 +352,7 @@ DT = D - .025                                        # top of the steelwork unde
 RIM = HOLE + .4
 EDGE = .25                                           # the hazard band round the deck
 rng = M.rng
+rng.seed(48837)    # Keep the original deck plate variants and UV windows from before the stable kit seed.
 WEBS = ('Web0', 'Web1')
 
 

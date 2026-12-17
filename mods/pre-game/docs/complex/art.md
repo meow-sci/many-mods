@@ -9,14 +9,13 @@ status: stable
 
 # Principle
 
-Large things get **tiling materials** laid out in metres and shared by the whole site; small things share a few **atlases**. So the site needs
-about 20 materials, stays sharp at a kitten's eye and loads fast. Curves come from normals: a 12-sided column
-with smooth normals, not a 48-sided one. Photographs in `art/reference/complex/` guide the eye; none of their
-pixels go into a texture. Sizes come from `layout.json`, never typed twice.
+Large surfaces share **tiling materials** laid out in metres. Small things share **atlases**. The 52 materials
+in `materials.py` cover the site, its interiors and the carts. Smooth normals let a 12-sided column look round.
+Photographs in `art/reference/complex/` guide the eye. All texture artwork is original. Sizes come from `layout.json`.
 
 # Pipeline (`art/complex/`)
 
-Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|check|preview]`. It may import `art/geo.py`
+Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|textures|check|preview]`. It may import `art/geo.py`
 (`Shape`: boxes, lathes, sweeps, tubes) but not change it.
 
 | File | Does |
@@ -26,12 +25,19 @@ Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|c
 | `domes.py` | the pentagon frame and panes on any surface of revolution |
 | `materials.py` | the material table: metres per tile, preview shader, texture ids |
 | `surfaces/*.py` | makes the tiling maps and atlases, procedurally, straight to `art/textures/Complex_<Name>_{Diffuse,Normal,ORM,Emissive,Alpha}.png` |
+| `surfaces/compact.py` | applies the per-map sizes and records shared masters in `surfaces/shared.json` and `assets/PreGameComplex_Materials.xml` |
+| `basis.py` | encodes the masters, refreshes the block format in each sidecar and reports the full-resolution texture budget |
 | `m_<module>.py` | one module each, listed below; a module never edits another's file |
 | `export.py` | `assets/Meshes/Complex/<Module>.glb`, `assets/PreGameComplex_<Module>.xml`, and the merged `complex/game/Content/scene.json` |
 | `check.py` | closed shells, winding, one material per mesh, budgets, kitten clearances (doors, stairs, gaps over 0.3 m at floor level), colliders against meshes, nothing in the craft's way |
 | `preview.py` | fixed views in daylight and at night, at kitten height and from the air; a sheet beside photographs |
 
 `.blend` files with the built modules stay in `art/complex/`; `out/` is scratch.
+
+For close inspection, open the affected module in the [Blender Lab MCP scratch loop](../../art/complex/cart_parts.md#fast-blender-reviews)
+and use the same camera and material settings for each revision. The site pass used Blender 5.3.1 to check mesh silhouettes,
+normals, linked textures and repeat placements. Check final glass, emission and shadows in KSA, particularly when EEVEE reports
+a full shadow buffer in a complex preview.
 
 Blender holds the site upright as it is (x east, y north, z up); the exporter turns it into the game's asset frame (+X up, +Y east, +Z north).
 Pieces are cut so that a frustum test is worth something: at most 40 m across indoors, each building's shell in 4 to 8 sectors.
@@ -55,13 +61,35 @@ Pieces are cut so that a frustum test is worth something: at most 40 m across in
 **Triangles.** Round things get only the sides their size needs: the module kit (`kit.sides`, `SAG`) caps the sides of
 every cylinder, tube, ring, lathe and revolve so the silhouette strays at most 2.5 cm (6 sides at least, never more than
 asked), and smooth normals carry the round. The bubbles round each fork's fillet with 4 points (`domes.ARC`) and cut the
-glazing into panes of about 5.3 m (`frame.glazing.pane`); The Dish is thinned harder (decimate 0.13 to 0.22). Most of what
-is left are boxes (beams, treads, rails: 70 % of the VAB); their hidden faces stay because `check.py` wants closed shells.
+glazing into panes of about 5.3 m (`frame.glazing.pane`). The Dish uses decimation ratios of 0.13 to 0.22.
+At the portal ribs, `domes.rib_loops` keeps the full cross-section within 25 mm of the sampled curve. Glass and
+collision still use every sample. The plaza rings follow the original endpoints and stay within 10 mm of the circle.
+Entrance and pad rails share posts at joints. The engine fence has four continuous rails capped at the gate.
+Every sleeper uses four tapered clamps and takes 84 triangles, down from 132. Each appears only within the 45 m
+draw range of its cell. Keep the explicit random seeds in `m_railway.py` and `m_engines.py` to reproduce the
+original deck plate UVs, decal placement and bunker chair colliders.
+
+Across all twelve site render GLBs, the asset pass reduced stored triangles from 679,165 to 613,769 (9.6%)
+and file size from 40.21 MiB to 36.65 MiB. Counting every placement before culling gives 1,282,371 to
+1,198,387 triangles (6.5%). The rail sleepers account for 50,784 of those saved placed triangles.
+Runtime culling determines how many of those instances reach the GPU in a given view. The [drawing measurements](integration.md#drawing)
+use fixed KSA views.
 
 **Props** (triangles each): mug 60, paper pad 12, pen 12, keyboard 12, mouse 20, monitor 40, desk phone 40, lamp 60, bin 30, plant 150, chair 220,
 cubicle (panels and desk) 120, console 260, theatre seat 160, sofa 200, table 60, locker 24, bunk 120, tool chest 60, rack 40, bollard 40, path lamp 80,
 tree 600, shrub 200, cone 40, barrel 50, crate 12, extinguisher 60, suit 900. A desk's small things also exist as four ready-made **clusters**
 (mug, pad, pens, sticky notes, photo frame in one mesh), so one instance dresses a desk.
+
+**Repeated structures.** Use `M.prop(..., structure='interior')` or `structure='exterior'` for fixed architecture
+such as the VAB lift frames and stair flights, pad service stairs, rainbirds and lightning tower lattices. Build the
+mesh once, then call `M.place` for each position and yaw at unit scale. Set `distance` or `shadow` on the model
+to override the usual piece defaults. Model each collider at its actual site position.
+
+The art fragment holds one mesh with a local bounding sphere. During the scene merge, `export.py` rotates that
+sphere's centre about the model origin and translates it for each placement. The resulting scene pieces share
+one StaticObject and retain individual culling and offscreen shadow casting. `check.py` counts the mesh once
+against the module budget and checks the geometry at every placement. Each visible instance still contributes
+its full triangle count to the frame.
 
 # Materials
 
@@ -127,6 +155,18 @@ Honed terrazzo roughness spreads reflections from spill light. The wooden grand 
 at a seam, and the sofa arms and bases have separate exposed surfaces. The Admin collision meshes are shared with the previous
 layout. `complex-admin-polish` captures the stairs, sofas, atrium, offices and gallery in the game's lighting.
 
+**Interior meshes.** Each Admin grid span shares its arch and tie beam. Keep the chamfers smooth at 50° and use
+eight sections per half on short spans, ten on longer spans. The fascia and handrails continue through chord joints
+without internal caps. Each glass pane retains its original collider. The Astronaut Hall reuses desks, cable trays,
+hangers and instrument stands. Science shares the two sizes of monitor housing. For thin printed labels, floor paint
+and screen images, `interior_panels.panel` maps the existing atlas cell onto the exposed plane. Both sides use the
+same diagonal and opposite normals. Keep the underlying furniture solid.
+
+The Science Center's original layout used a process-dependent random seed. `m_science.py` pins the recovered value
+`27905` so the rock and plant geometry, packed `Builds` UVs and test-yard collider rotations reproduce the shipped
+layout. A geometry change to a baked object can move the UVs of every object in its atlas. Check those UVs against
+the previous GLB before reusing the textures.
+
 The cart's 2048-pixel atlas uses hand-laid UVs shared by the parked and drivable meshes, with dedicated texel density for the
 tires, alloy rims, stitched upholstery and floor. Each wheel has an explicit 40-section rounded carcass, raised tread and spokes.
 The normal map carries tread cuts and other shallow relief. `cart_liveries.py` draws Hunter's orange bands, Polaris's layered
@@ -143,17 +183,48 @@ raises or lowers it with a variant in `surfaces/library.py` (like the `Used...` 
 (`bake.unwrap`), so the bake can run again. Parts that move against each other are baked apart.
 `blender ... --python bake.py -- --example` bakes and renders a test machine.
 
-**Texture compression** (`basis.py`; `make.ps1 -Stage textures`): the PNG masters in `art/textures` (the rovers' too) are not
-shipped. `basis.py --all` writes each changed one to `assets/Textures/<name>.ktx2` (Basis Universal, every mip level, encoded by
-the libktx that comes with Blender) with a `<name>.toml`, and records it in `art/textures/encoded.json`; `tools/check-stage.py`
-fails when a master changed without it. 2026-12-16: 218 textures, 70 MB (the PNGs were 471 MB before they were made smaller).
-Seen in the game: the extension picks the loader; the `.toml` (`scblockformatfamily` 6 = BC7, 5 = BC5 for normals, which takes
-Basis' colour as red and its alpha as green) says what the file is unpacked to at load. **Without the `.toml` it becomes RGBA8
-and takes four times the video memory.** 24 textures at 2048 and 4096 took about 670 MB less; loading took as long as before.
-The game never makes mip levels for compressed textures, so the file holds them. The shader linearises the diffuse itself, so
-colour is stored UNORM. The small format (ETC1S) rounds a block's colour to 5 bits per channel, which gave pale concrete pink
-and green clouds: diffuse maps get a random offset per block first, and a texture that still drifts takes the larger UASTC.
-Two things stay cheap: grain at the one-pixel scale kept small, and sizes by use ("Texture budget").
+## Texture budget
+
+After drawing or baking maps, run `blender --background --factory-startup --python surfaces/compact.py` from
+`art/complex` (append `-- --dry` to inspect the changes). It resizes the PNGs in `art/textures`, removes redundant
+masters and gives each remaining file one XML `Texture` id. Rebuild affected models so their Blender previews
+pick up the shared images. Save promoted `.blend` files with `relative_remap=True` as in the [cart guide](../../art/complex/cart_parts.md).
+
+* The screen artwork and always-on glow have identical pixels. Both slots use the same 2048 atlas. A night-only
+  glow has different alpha and must keep its own image. The Admin and Crew artwork share a 4×4 swatch for
+  occlusion, roughness and metalness (ORM). Opaque black also supplies the lamp pools' zero red-channel mask.
+* `materials.SIZE` keeps the artwork and UVs at their original density. Only the low-relief normal maps on
+  floor concrete, epoxy and terrazzo drop to 1024. The two carpets share a 512 normal, and dish machinery
+  also uses 512. Each reduction gave under 0.5° RMS change in the decoded normals with bilinear upsampling.
+  The VAB and pad decals each use a 256 ORM because each rectangle has one finish. The cart's three maps stay at 2048.
+
+Run `make.ps1 -Stage textures` after compaction. `basis.py --all` encodes changed masters with Blender's libktx
+as Basis Universal KTX2, records them in `art/textures/encoded.json` and refreshes the `.toml` even when only
+the GPU format changed. `tools/check-stage.py` checks the PNG hashes and the presence of the sidecars. The KTX2
+stores mips down to 4×4 because KSA does not generate compressed mips. The shader linearises diffuse colour,
+so the format is UNORM. ETC1S can shift pale colours. The encoder dithers diffuse blocks and falls back to UASTC
+when the mean colour of 32-pixel squares drifts too far.
+
+KSA's `scblockformatfamily` selects the GPU format. Without the sidecar KSA uses RGBA8, costing four to eight
+times as much. Only the tested ETC1S maps listed in `basis.py` use the smaller formats. The full mip chains
+of the 29 BC1 colour maps differed from their BC7 equivalents by at most 1.50/255 RMS per map.
+
+| Family | Complex maps | Bytes per 4×4 block |
+|---|---|---|
+| 2 · BC1 | 29 diffuse and 11 ORM | 8 |
+| 4 · BC4 | Glass and CrewWater masks sampled through red | 8 |
+| 5 · BC5 | 39 normals, with Basis colour and alpha supplying X and Y | 16 |
+| 6 · BC7 | 79 remaining maps, including lettering, emission, foliage and sharp masks | 16 |
+
+The 2026-12-16 pass reduced the complex from 163 to 160 material textures. These figures sum the stored mips
+at or below the game's vessel texture cap. They match libktx's full transcode sizes before driver alignment.
+The separate proving ground height map and rover parts are excluded. All 215 KTX2 files in the mod total 69.6 MB on disk.
+
+| Vessel cap | Before | After |
+|---|---:|---:|
+| 2048 or higher | 413.35 MiB | 340.69 MiB |
+| 1024 | 169.35 MiB | 138.69 MiB |
+| 512 | 50.35 MiB | 42.19 MiB |
 
 Large surfaces need **variation at three scales** or they look like a game from 2005: the tile itself, a second layer of geometry in the Blended bucket (stains, tyre marks, scorch, drips,
 painted lines) and edges that are modelled (joints, kerbs, trims, skirtings).

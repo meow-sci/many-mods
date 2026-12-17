@@ -6,7 +6,7 @@ import math
 
 from kit import layout as lay
 import admin_props as P
-from admin_common import A, F0, RC, YAW, RNG, SCREEN_CELLS, site, place, axes, ybox, local_pt, lit_slab, screen_box
+from admin_common import A, F0, RC, YAW, RNG, SCREEN_CELLS, site, place, axes, ybox, local_pt, lit_panel, screen_box
 
 PATCHES = ['PatchWhiskerOne', 'PatchPounce', 'PatchNineLives', 'PatchYarnball', 'PatchTabby', 'PatchCatnip', 'PatchHighJump',
            'PatchMoonbeam']
@@ -17,9 +17,7 @@ DESK_A = 65.0                         # half angle of the reception desk's arc
 
 def monitor_screen(scr, pos, yaw_w, cell):
     """A lit picture over a Monitor prop placed at pos with world yaw yaw_w."""
-    pts = [(x, y, z) for x in (.005, .008) for y in (-P.MON_W / 2 + .006, P.MON_W / 2 - .006)
-           for z in (P.MON_Z0 + .006, P.MON_Z0 + P.MON_H - .006)]
-    lit_slab(scr, cell, pts, pos, yaw_w, (1, 0, 0))
+    lit_panel(scr, cell, pos, yaw_w, (.008, 0, P.MON_Z0 + P.MON_H / 2), P.MON_W - .012, (0, 0, P.MON_H / 2 - .006))
 
 
 def inlay(M):

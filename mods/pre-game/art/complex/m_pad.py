@@ -428,23 +428,24 @@ M.collider_box((9.7, BW + 1.95, TOP + .8), (1.4, .7, 1.6))
 # =====================================================================================================================
 # Rainbirds: four water towers round the stop that flood the deck at ignition, numbered.
 RAINBIRDS = [(-16.5, 16.5, 1), (16.5, 16.5, 2), (16.5, -16.5, 3), (-16.5, -16.5, 4)]
-with apiece('Rainbirds', 'WhitePaint', distance=MID) as s:
-    for x, y, num in RAINBIRDS:
-        with surf(s, 'Concrete'):
-            s.box((x - 1.1, y - 1.1, TOP), (x + 1.1, y + 1.1, TOP + .35))
-        s.cylinder((x, y, TOP + .35), (x, y, TOP + 6.3), .55, 12)
-        s.cylinder((x, y, TOP + .35), (x, y, TOP + .9), .75, 12)
-        with surf(s, 'GreyPaint'):
-            s.lathe([(0, 0), (.55, 0), (.9, .5), (.95, .9), (.5, 1.1), (0, 1.12)], (x, y, TOP + 6.3), (0, 0, 1), n=12)
-            s.box((x - 1.6, y - 1.6, TOP + 5.3), (x + 1.6, y + 1.6, TOP + 5.42))
-            for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
-                s.beam((x + dx * 1.4, y + dy * 1.4, TOP + 5.3), (x + dx * .5, y + dy * .5, TOP + 4.0), .1, .1)
-        with surf(s, 'Galvanised'):
-            ring = [(x - 1.55, y - 1.55, TOP + 5.42), (x + 1.55, y - 1.55, TOP + 5.42), (x + 1.55, y + 1.55, TOP + 5.42),
-                    (x - 1.55, y + 1.55, TOP + 5.42), (x - 1.55, y - 1.0, TOP + 5.42)]
-            railing(s, ring, h=1.0, post=1.6)
-            U.ladder(s, (x, y - .55, TOP + .35), (x, y - .55, TOP + 5.42), (0, -1), width=.42, rung=.36)
-        M.collider_cylinder((x, y, TOP), (x, y, TOP + 7.4), .8)
+with M.prop('PadRainbird', 'Pad', distance=MID, structure='exterior') as s, surf(s, 'WhitePaint'):
+    with surf(s, 'Concrete'):
+        s.box((-1.1, -1.1, TOP), (1.1, 1.1, TOP + .35))
+    s.cylinder((0, 0, TOP + .35), (0, 0, TOP + 6.3), .55, 12)
+    s.cylinder((0, 0, TOP + .35), (0, 0, TOP + .9), .75, 12)
+    with surf(s, 'GreyPaint'):
+        s.lathe([(0, 0), (.55, 0), (.9, .5), (.95, .9), (.5, 1.1), (0, 1.12)], (0, 0, TOP + 6.3), (0, 0, 1), n=12)
+        s.box((-1.6, -1.6, TOP + 5.3), (1.6, 1.6, TOP + 5.42))
+        for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            s.beam((dx * 1.4, dy * 1.4, TOP + 5.3), (dx * .5, dy * .5, TOP + 4.0), .1, .1)
+    with surf(s, 'Galvanised'):
+        ring = [(-1.55, -1.55, TOP + 5.42), (1.55, -1.55, TOP + 5.42), (1.55, 1.55, TOP + 5.42),
+                (-1.55, 1.55, TOP + 5.42), (-1.55, -1.0, TOP + 5.42)]
+        railing(s, ring, h=1.0, post=1.6)
+        U.ladder(s, (0, -.55, TOP + .35), (0, -.55, TOP + 5.42), (0, -1), width=.42, rung=.36)
+for x, y, num in RAINBIRDS:
+    M.place('PadRainbird', (x, y, 0))
+    M.collider_cylinder((x, y, TOP), (x, y, TOP + 7.4), .8)
 with M.piece('RainbirdDecks', 'Grating', distance=MID) as s:
     for x, y, num in RAINBIRDS:
         s.box((x - 1.58, y - 1.58, TOP + 5.42), (x + 1.58, y + 1.58, TOP + 5.47))
@@ -540,6 +541,29 @@ ZT = TOP + H
 HB = 5.0                                              # half its side
 LEV = [TOP + 6 * k for k in range(int(H / 6) + 1)]
 corners = lambda z: [(TCX - HB, TCY - HB), (TCX + HB, TCY - HB), (TCX + HB, TCY + HB), (TCX - HB, TCY + HB)]
+with M.prop('PadTowerStairs', 'Pad', structure='exterior') as s:
+    sx0, sx1 = .4, HB - .6
+    for k, (ya, yb, xa, xb) in enumerate(((-HB + .4, -HB + 1.5, sx0, sx1), (-HB + 1.7, -HB + 2.8, sx1, sx0))):
+        za, zb = 3 * k, 3 * (k + 1)
+        n = 16
+        with surf(s, 'GreyPaint'):
+            prof = []
+            for i in range(n):
+                xi, xj = xa + (xb - xa) * i / n, xa + (xb - xa) * (i + 1) / n
+                zi = za + (zb - za) * (i + 1) / n
+                prof += [(xi, zi), (xj, zi)]
+            prof += [(xb, zb - .35), (xa, za - .35 + (zb - za) / n)]
+            if xb < xa:
+                prof = prof[::-1]
+            s.prism([(x, z) for x, z in prof], (0, yb, 0), (1, 0, 0), (0, 0, 1), 0, yb - ya)
+        with surf(s, 'Galvanised'):
+            s.beam((xa, ya - .02, za + 1.0), (xb, ya - .02, zb + 1.0), .05, .05, up=(0, 0, 1))
+            s.beam((xa, yb + .02, za + 1.0), (xb, yb + .02, zb + 1.0), .05, .05, up=(0, 0, 1))
+    with surf(s, 'GreyPaint'):
+        s.box((sx1, -HB + .4, 2.9), (sx1 + .5, -HB + 2.8, 3.0))
+    with surf(s, 'Galvanised'):
+        w = HB - .1
+        railing(s, [(x, y, 6.3) for x, y in ((-w, -w), (w, -w), (w, w), (-w, w), (-w, -w))], h=1.1, post=2.5)
 with apiece('Tower', 'WhitePaint') as s:
     with surf(s, 'Concrete'):
         s.box((TCX - HB - .6, TCY - HB - .6, TOP), (TCX + HB + .6, TCY + HB + .6, TOP + .35))
@@ -553,33 +577,10 @@ with apiece('Tower', 'WhitePaint') as s:
     with surf(s, 'BlueSteel'):
         for z in LEV[1:-1]:
             s.box((lx0 + .7, ly0 - .03, z + .45), (lx1 - .7, ly0, z + 2.6))
-    # stair: two flights a level, up the south-east quarter
-    sx0, sx1 = TCX + .4, TCX + HB - .6
-    for z0 in LEV[:-1]:
-        for k, (ya, yb, xa, xb) in enumerate(((TCY - HB + .4, TCY - HB + 1.5, sx0, sx1), (TCY - HB + 1.7, TCY - HB + 2.8, sx1, sx0))):
-            za, zb = z0 + 3 * k, z0 + 3 * (k + 1)
-            n = 16
-            with surf(s, 'GreyPaint'):
-                prof = []
-                for i in range(n):
-                    xi, xj = xa + (xb - xa) * i / n, xa + (xb - xa) * (i + 1) / n
-                    zi = za + (zb - za) * (i + 1) / n
-                    prof += [(xi, zi), (xj, zi)]
-                prof += [(xb, zb - .35), (xa, za - .35 + (zb - za) / n)]
-                if xb < xa:
-                    prof = prof[::-1]
-                s.prism([(x, z) for x, z in prof], (0, yb, 0), (1, 0, 0), (0, 0, 1), 0, yb - ya)
-            with surf(s, 'Galvanised'):
-                s.beam((xa, ya - .02, za + 1.0), (xb, ya - .02, zb + 1.0), .05, .05, up=(0, 0, 1))
-                s.beam((xa, yb + .02, za + 1.0), (xb, yb + .02, zb + 1.0), .05, .05, up=(0, 0, 1))
-        with surf(s, 'GreyPaint'):
-            s.box((sx1, TCY - HB + .4, z0 + 2.9), (sx1 + .5, TCY - HB + 2.8, z0 + 3.0))
-    # railings round every floor
-    with surf(s, 'Galvanised'):
-        for z in LEV[1:]:
-            ring = [(TCX - HB + .1, TCY - HB + .1, z + .3), (TCX + HB - .1, TCY - HB + .1, z + .3), (TCX + HB - .1, TCY + HB - .1, z + .3),
-                    (TCX - HB + .1, TCY + HB - .1, z + .3), (TCX - HB + .1, TCY - HB + .1, z + .3)]
-            railing(s, ring, h=1.1, post=2.5)
+    # The two flights in the south-east quarter and the floor's perimeter rail repeat every six metres.
+    # The lift, utilities, clutter and warning lamps stay unique to each level.
+    for z in LEV[:-1]:
+        M.place('PadTowerStairs', (TCX, TCY, z))
     # pipes up the south face: propellants, water and gas
     for k, (dx, r_, sf) in enumerate(((-4.2, .26, 'Frost'), (-3.5, .2, 'Stainless'), (-2.9, .14, 'YellowPaint'), (-2.4, .16, 'RedPaint'))):
         with surf(s, sf):
@@ -707,26 +708,38 @@ for z, frac in ((TOP + 34, .5), (TOP + 62, .6)):
 # Lightning towers on the banks: tapering lattices with a white mast on top, joined by catenary wires, each guyed out.
 LT = P['lightning']
 LTS = []
+zb = berm_z(LT['radius'])
+zl = LT['height'] - 24.0
+lv, z, h = [zb + .6], zb + .6, 9.0
+while z < zl - .5:
+    z = min(zl, z + h)
+    lv.append(z)
+    h = max(5.0, h * .92)
+
+
+def lightning_corners(z, x, y, u, v):
+    half = 4.2 + (1.0 - 4.2) * (z - zb) / (zl - zb)
+    return [(x + (u[0] * i + v[0] * j) * half, y + (u[1] * i + v[1] * j) * half)
+            for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+
+
+# Model the east-facing lattice once, rotating it about the pad centre. The square footings,
+# head platforms and warning lights keep their original site alignment, as do the guy wires.
+with M.prop('PadLightningFrame', 'Pad', structure='exterior') as s, surf(s, 'Galvanised'):
+    U.lattice(s, lambda z: lightning_corners(z, LT['radius'], 0, (1, 0), (0, 1)), lv,
+              leg=.36, girt=.2, brace=.14, x_brace=False)
+
 with apiece('Lightning', 'WhitePaint') as s:
     for az in LT['azimuths']:
         a = math.radians(az)
         x, y = lay.polar((0, 0), LT['radius'], a)
-        zb = berm_z(LT['radius'])
-        zl = LT['height'] - 24.0
         u, v = (math.cos(a), math.sin(a)), (-math.sin(a), math.cos(a))
-        hw = lambda z: 4.2 + (1.0 - 4.2) * (z - zb) / (zl - zb)
-        cs = lambda z: [(x + (u[0] * i + v[0] * j) * hw(z), y + (u[1] * i + v[1] * j) * hw(z))
-                        for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        lv, z, h = [zb + .6], zb + .6, 9.0
-        while z < zl - .5:
-            z = min(zl, z + h)
-            lv.append(z)
-            h = max(5.0, h * .92)
+        cs = lambda z: lightning_corners(z, x, y, u, v)
+        M.place('PadLightningFrame', (0, 0, 0), az)
         with surf(s, 'Concrete'):
             for cx_, cy_ in cs(zb):
                 s.box((cx_ - .8, cy_ - .8, zb - 1.2), (cx_ + .8, cy_ + .8, zb + .6))
         with surf(s, 'Galvanised'):
-            U.lattice(s, cs, lv, leg=.36, girt=.2, brace=.14, x_brace=False)
             s.box((x - 1.6, y - 1.6, zl), (x + 1.6, y + 1.6, zl + .12))
             ring = [(px, py, zl + .12) for px, py in [(x - 1.5, y - 1.5), (x + 1.5, y - 1.5), (x + 1.5, y + 1.5), (x - 1.5, y + 1.5), (x - 1.5, y - 1.5)]]
             railing(s, ring, h=1.0, post=1.5)

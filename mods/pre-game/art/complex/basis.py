@@ -4,7 +4,7 @@ with Blender (no other tool needed).
     blender's python basis.py [PNG ...] --out DIR [--mode auto|etc1s|uastc] [--quality N] [--size MAX] [--check]
 
 The game transcodes a Basis KTX2 at load to what the sidecar `<name>.toml` asks for (`scblockformatfamily`);
-without the sidecar it becomes RGBA32 and costs four times the video memory. So every .ktx2 is written with its .toml.
+without the sidecar it becomes RGBA32 and costs four to eight times the video memory. Every .ktx2 gets its .toml.
 
 ETC1S files are a third of the size of UASTC, but store a block's colour in 5 bits per channel: fine grain hides that, smooth pale
 surfaces (cast concrete) get faint pink and green clouds. So diffuse maps get a little random offset per 4 x 4 block and channel
@@ -36,8 +36,45 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / 'surfaces'))
 import common  # noqa: E402  (read_png)
 
-BC5, BC7, RGBA32 = 5, 6, 13
-NAMES = {BC5: 'Bc5Rg', BC7: 'Bc7Rgba'}
+BC1, BC4, BC5, BC7, RGBA32 = 2, 4, 5, 6, 13
+
+# These opaque ETC1S maps were checked against the BC7 transcode at every mip. BC1 keeps their
+# full texel density in half the bytes. New art, UASTC, lettering, cutouts and glow stay on BC7.
+BC1_DIFFUSE = {
+    'AdminCarpet', 'Asphalt', 'Ballast', 'CarpetTile', 'CastConcrete', 'CeilingPanel', 'CrewWater',
+    'Dish', 'DishCabin', 'DishMachinery', 'DishReflector', 'DishSteel', 'DishTower', 'EpoxyFloor',
+    'Firebrick', 'FloorConcrete', 'Glass', 'GreySteel', 'Kerb', 'Lawn', 'NetGlass', 'OakSlats',
+    'PadConcrete', 'PaintedWall', 'Paver', 'RailHead', 'RailSteel', 'RedSand', 'WhiteSteel',
+}
+BC1_ORM = {
+    'CastConcrete', 'CeilingPanel', 'DishSteel', 'Firebrick', 'FloorConcrete', 'Kerb',
+    'Pad', 'PadConcrete', 'Paver', 'RailSteel', 'RedSand',
+}
+
+
+def block_format(name, scheme):
+    if name.endswith('_Normal'):
+        return BC5
+    if name.startswith('Complex_') and scheme == 1:  # KTX_SS_BASIS_LZ (ETC1S)
+        surface, _, channel = name.removeprefix('Complex_').rpartition('_')
+        if (channel == 'Diffuse' and surface in BC1_DIFFUSE) or (channel == 'ORM' and surface in BC1_ORM):
+            return BC1
+        if channel == 'Alpha' and surface in ('Glass', 'CrewWater'):
+            return BC4  # StaticObject.frag samples red only. Keep sharp masks on their original format.
+    return BC7
+
+
+def sidecar(path):
+    """Refresh the transcode target independently of the Basis payload. Return full-resolution block bytes."""
+    with path.open('rb') as f:
+        width, height, _, _, _, levels, scheme = struct.unpack_from('<7I', f.read(48), 20)
+    target = block_format(path.stem, scheme)
+    manifest = path.with_suffix('.toml')
+    text = f'scblockformatfamily = {target}\n'
+    if not manifest.exists() or manifest.read_text(encoding='utf-8') != text:
+        manifest.write_text(text, encoding='utf-8', newline='\n')
+    block = 8 if target in (BC1, BC4) else 16
+    return sum(block * ((max(1, width >> i) + 3) // 4) * ((max(1, height >> i) + 3) // 4) for i in range(levels))
 
 
 class Params(C.Structure):
@@ -188,8 +225,7 @@ def encode(png, out_dir, mode=None, quality=None, size=0, check=False, lib=None)
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     path = Path(out_dir) / f'{name}.ktx2'
     must(lib.ktxTexture2_WriteToNamedFile(tex, str(path).encode()), 'writing')
-    target = BC5 if normal else BC7
-    (Path(out_dir) / f'{name}.toml').write_text(f'scblockformatfamily = {target}\n', encoding='utf-8', newline='\n')
+    sidecar(path)
     report = dict(name=name, mode=mode, png=Path(png).stat().st_size, ktx2=path.stat().st_size, side=chain[0].shape[0])
     if check:
         t2 = C.c_void_p()
@@ -227,6 +263,9 @@ def convert_all(jobs):
             print((done.stdout or done.stderr).strip(), flush=True)
             if done.returncode:
                 raise SystemExit(f'{p.name} failed')
+    resident = {n: sidecar(OUT / f'{n}.ktx2') for n in pngs}
+    site = [size for n, size in resident.items() if n.startswith('Complex_')]
+    print(f'Complex: {len(site)} textures, {sum(site) / 2**20:.2f} MiB in BC blocks at full resolution including stored mips')
     book.write_text(json.dumps(new, indent=1) + '\n', encoding='utf-8', newline='\n')
     print(len(todo), 'converted,', len(pngs), 'textures,', round(sum((OUT / f'{n}.ktx2').stat().st_size for n in pngs) / 1e6, 1), 'MB')
 

@@ -140,14 +140,6 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Pad_Rainbirds">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Pad_Rainbirds_Model">
-        <Mesh Ref="PreGameComplex_Pad_Rainbirds" />
-        <Material Ref="PreGameComplex_Pad" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
   <StaticObject Id="PreGameComplex_Pad_RainbirdDecks">
     <PartModels>
       <PartModel Key="PreGameComplex_Pad_RainbirdDecks_Model">
@@ -379,6 +371,30 @@
       <PartModel Key="PreGameComplex_Pad_TowerFloods_Model">
         <Mesh Ref="PreGameComplex_Pad_TowerFloods" />
         <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_PadRainbird">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_PadRainbird_Model">
+        <Mesh Ref="PreGameComplex_Prop_PadRainbird" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_PadTowerStairs">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_PadTowerStairs_Model">
+        <Mesh Ref="PreGameComplex_Prop_PadTowerStairs" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_PadLightningFrame">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_PadLightningFrame_Model">
+        <Mesh Ref="PreGameComplex_Prop_PadLightningFrame" />
+        <Material Ref="PreGameComplex_Pad" />
       </PartModel>
     </PartModels>
   </StaticObject>

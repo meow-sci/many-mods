@@ -113,6 +113,9 @@ One postfix on `Universe.UpdateRenderData(IViewport, int)`, and one in the edito
 
 * `complex/game/Content/scene.json` (written by the art export) lists **pieces** (a static object, its place, a bounding sphere, a zone, a
   draw distance) and **props** (a static object and many places in a compact array).
+* Repeated architecture exports one `StaticObject` per shared model and uses its ID in multiple `pieces` entries. Each placement
+  has its own rotated bounding sphere and retains piece draw distance and shadow behavior. KSA batches the transforms for a shared
+  `StaticObjectModel` in one indirect draw command per viewport and pass when the model has visible instances.
 * Per viewport: nothing when the camera is over 60 km away; pieces by sphere against the frustum and by distance; interiors within 900 m;
   props within 120 m of the camera, small ones within 45 m. Prop lists are chunked by 12 m cells; chunk results are kept until the camera moves 2 m or turns.
   No allocation per frame.
@@ -135,6 +138,21 @@ The static objects are looked up once, at the first frame; one that is not loade
 `drawing.missingObjects`, `firstMissing`). `Camera.GetFieldOfView()` gives radians although `SetFieldOfView` takes degrees. Three throws
 in the frame switch drawing off (`drawing.problem`). The whole site is drawn wherever Earth is drawn within 60 km, also behind the
 editor's own scene (Task 7 decides what the editor shows).
+
+**Asset pass measurements (build 6067, RTX 5090).** `complex-asset-perf` captured the same eleven indoor and outdoor views on the
+benchmark commit `efbcd02` and with the revised assets, at 1920×1080 in the `perf` profile with vsync off and time paused at local solar
+12:30. Each view used two sets of 180 native GPU timestamps. The table averages the two medians per view, then weights the views equally.
+
+| Vulkan timing | Before | After | Change |
+|---|---:|---:|---:|
+| Static-object opaque color | 0.3331 ms | 0.3278 ms | −1.6% |
+| Cascaded shadows | 0.1802 ms | 0.1766 ms | −2.0% |
+| Entire GPU frame | 3.7141 ms | 3.7094 ms | −0.1% |
+
+The full-frame difference was below the roughly 0.012 ms average gap between repeat medians. Astronaut Hall's static opaque pass
+went from 0.351 ms to 0.330 ms and Mission Control's from 0.481 ms to 0.467 ms. The registered site shadow-caster model keys fell from
+1,180 to 1,150. Both sweeps reported zero missing objects and zero dropped profiler zones and frames. See the [art guide](art.md) for
+triangle counts and texture storage, and the [test guide](../game-tests.md#launch-complex-asset-pass) for the benchmark command.
 
 **Switches and fixed cameras (harness).** `complex.options` reads and sets `draw`, `shader`, `shadows`, `lights`, the gains `outdoorGain` and `indoorGain` and resets the drawing's
 counters. `complex.camera` holds the main camera at a site position looking at a site point (or at a scene place, at eye height, along its

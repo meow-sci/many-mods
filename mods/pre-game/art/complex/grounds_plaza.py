@@ -107,13 +107,13 @@ def rings(M):
 
 
 def band(s, c, r, angles):
-    pts = [P(c, r, a) for a in angles]
-    loops = []
-    for a in angles:
-        loops.append([(*P(c, rr, a), z) for rr, z in ((r - .225, TOP + .004), (r + .225, TOP + .004), (r + .225, TOP + .016),
-                                                      (r - .225, TOP + .016))])
-    s.rings(loops, close_u=True, cap0=True, cap1=True)
-    del pts
+    # Keep the exact ends found by the half-degree clearance scan. Chords of the outer edge may
+    # fall at most 1 cm inside the circle, even on the longest bands under the camera.
+    start, end = angles[0], angles[-1]
+    step = 2 * math.acos(1 - .01 / (r + .225))
+    n = math.ceil((end - start) / step)
+    profile = ((r - .225, TOP + .004), (r + .225, TOP + .004), (r + .225, TOP + .016), (r - .225, TOP + .016))
+    s.rings([[(*P(c, rr, start + (end - start) * i / n), z) for rr, z in profile] for i in range(n + 1)])
 
 
 def emblem(M):

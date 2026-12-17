@@ -22,6 +22,8 @@ Site frame throughout: metres, x east, y north, z up (layout.py). Every size com
         s.box((-.25, -.4, 0), (.25, .4, 1.3))
     M.place('Rack', (x, y, z), yaw=90)            # yaw in degrees counter-clockwise from east; scale optional
     M.desk((x, y, z_top), yaw=0)                  # one of the four desk clusters (mug, pad, pens, notes, frame)
+    # Repeated architecture: prop(..., structure='interior' or 'exterior'), then place at scale 1. Each placement
+    # becomes a scene piece with its own culling sphere and offscreen shadows, all sharing one mesh and model.
 
     # Colliders (boxes, cylinders, convex hulls only), grouped per building into collider-only static objects.
     M.collider_box(centre, (sx, sy, sz), yaw=0)   # or rot=((ax), (ay), (az)) for tilted boxes
@@ -77,11 +79,17 @@ PROPS = {   # name: (owner module, triangles)
     'DeskClusterD': ('admin', 160),
     'Headset': ('admin', 60), 'Binder': ('admin', 12), 'Jacket': ('admin', 60), 'CatToy': ('admin', 40),
     'Stool': ('admin', 60), 'FilingCabinet': ('admin', 36),
+    'AdminArch': ('admin', 296), 'AdminArchLong': ('admin', 360), 'AdminArchRear': ('admin', 360),
+    'AdminArchFoot': ('admin', 56), 'AdminDownlight': ('admin', 40), 'OfficePendant': ('admin', 48),
+    'AdminPlanter': ('admin', 112), 'AdminSoil': ('admin', 96),
     'Locker': ('crew', 80), 'Bunk': ('crew', 600), 'Suit': ('crew', 1400), 'Recliner': ('crew', 260),
     'Treadmill': ('crew', 220), 'ExerciseBike': ('crew', 200), 'Helmet': ('crew', 400), 'Boots': ('crew', 80),
+    'CrewDesk': ('crew', 84), 'CrewRackFace': ('crew', 48), 'CrewMonitor': ('crew', 64),
+    'CrewDeckLight': ('crew', 12), 'CrewCableTray': ('crew', 40), 'CrewShortTray': ('crew', 40), 'CrewTrayHanger': ('crew', 60),
     'ToolChest': ('vab', 60), 'Cone': ('vab', 40), 'Barrel': ('vab', 50), 'Crate': ('vab', 12),
     'Extinguisher': ('vab', 60),
     'Rack': ('science', 40), 'Workbench': ('science', 60),
+    'BenchMonitor': ('science', 36), 'RollingMonitor': ('science', 84),
     'ToolTrolley': ('science', 160), 'PartTray': ('science', 40), 'CableReel': ('science', 120), 'CompCase': ('science', 40),
     'CleanSuit': ('science', 160), 'Glassware': ('science', 160), 'Microscope': ('science', 120), 'CamTripod': ('science', 120),
     'GrowRack': ('science', 600), 'Printer3D': ('science', 120), 'Whiteboard': ('science', 80), 'FumeHood': ('science', 160),
@@ -101,6 +109,10 @@ PROPS = {   # name: (owner module, triangles)
     'Boulder1': ('proving', 700), 'Boulder2': ('proving', 700), 'Boulder3': ('proving', 700), 'Boulder4': ('proving', 700),
     'Boulder5': ('proving', 700), 'MarkerPost': ('proving', 80), 'TyreStack': ('proving', 700), 'SlalomPost': ('proving', 80),
     'SpareWheel': ('proving', 500), 'FloodMast': ('proving', 600),
+    'VabLiftFrame': ('vab', 420),
+    'VabStairFrameN': ('vab', 600), 'VabStairFrameS': ('vab', 600),
+    'VabStairGrateN': ('vab', 240), 'VabStairGrateS': ('vab', 240),
+    'PadLightningFrame': ('pad', 2400), 'PadTowerStairs': ('pad', 640), 'PadRainbird': ('pad', 760),
     'EngHut': ('engines', 420), 'EngCamBox': ('engines', 160), 'EngBeacon': ('engines', 260), 'EngSmall': ('engines', 700),
 }
 # Furniture over 0.4 m gets one box collider wherever it is placed: full sizes (along the prop's x, y, z), centred over
@@ -326,12 +338,17 @@ class Module:
         yield p['mesh']
 
     @contextlib.contextmanager
-    def prop(self, name, material, distance=None, cell=None):
+    def prop(self, name, material, distance=None, cell=None, smooth=35, structure=None, shadow=None):
         assert name in PROPS, f'{name}: not in kit.PROPS'
         assert PROPS[name][0] == self.name, f'{name} belongs to module {PROPS[name][0]}'
         p = self.props.get(name)
         if p is None:
-            p = self.props[name] = dict(name=name, mesh=Mesh(), material=material, distance=distance, cell=cell)
+            p = self.props[name] = dict(name=name, mesh=Mesh(), material=material, distance=distance, cell=cell, smooth=smooth)
+            if structure is not None:
+                assert structure in ('interior', 'exterior'), f'{name}: unknown structure type {structure}'
+                p['interior'] = structure == 'interior'
+                p['distance'] = distance or (DIST_INTERIOR if p['interior'] else DIST_EXTERIOR)
+                p['shadow'] = not materials.blended(material) if shadow is None else shadow
         yield p['mesh']
 
     def place(self, prop, pos, yaw=0.0, scale=1.0, zone=None, collider=True, building=None):
@@ -533,20 +550,22 @@ def blender_material(name):
 
 
 def textured_preview(m, name):
-    """Wire the material's real maps (art/textures) into the preview shader once they exist and are larger than a
-    placeholder: diffuse (sRGB), normal (OpenGL, as Blender), ORM (rough in G, metal in B), emissive and alpha (.r).
+    """Wire the material's own or shared maps into the preview shader when the masters are ready:
+    diffuse (sRGB), normal (OpenGL, as Blender), ORM (rough in G, metal in B), emissive and alpha (.r).
     Images load lazily, so a build that never renders pays nothing."""
     import bpy
     nt = m.node_tree
     b = nt.nodes['Principled BSDF']
-    images = {}
+    images, shared = {}, materials.shared()
     for which in materials.maps(name):
         path = layout.TEXTURES / f'{materials.tex_name(name, which)}.png'
+        if not path.exists():                             # a freshly drawn master wins until compact.py runs again
+            path = layout.TEXTURES / f'{materials.tex_file(name, which, shared)}.png'
         if not path.exists():
             return
         with open(path, 'rb') as f:                       # width from the PNG header: img.size would decode the file
             width = int.from_bytes(f.read(24)[16:20], 'big')
-        if width <= materials.PLACEHOLDER:
+        if width == materials.PLACEHOLDER and not path.stem.startswith('Complex_Flat_'):
             return
         img = bpy.data.images.load(str(path), check_existing=True)
         img.colorspace_settings.name = 'sRGB' if which in ('Diffuse', 'Emissive') else 'Non-Color'
@@ -766,7 +785,7 @@ def build(module):
     for p in M.props.values():
         bm = p['mesh'].bm
         name = prop_id(p['name'])
-        finish(bm, p['material'], 35, p.get('cell'))
+        finish(bm, p['material'], p['smooth'], p.get('cell'))
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me)
         bend_normals(me, p['mesh'].__dict__.get('bents'))
@@ -775,8 +794,11 @@ def build(module):
         cr.objects.link(ob)
         h = max((v.co.z for v in me.vertices), default=0)
         rad = max((v.co.length for v in me.vertices), default=.1)
-        meta['props'].append(dict(name=p['name'], object=name, material=p['material'], height=h, sphere=rad,
-                                  distance=p['distance'] or (45 if h < SMALL_PROP else 120)))
+        prop = dict(name=p['name'], object=name, material=p['material'], height=h, sphere=rad,
+                    distance=p['distance'] or (45 if h < SMALL_PROP else 120))
+        if 'interior' in p:
+            prop.update(interior=p['interior'], shadow=p['shadow'])
+        meta['props'].append(prop)
     # Module atlas pieces with named surfaces (s.surface) get packed UVs over their whole atlas; bake.py paints them.
     if any('surface' in o.data.attributes for c in (cp, cr) for o in c.objects):
         import bake

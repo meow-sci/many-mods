@@ -21,6 +21,7 @@ import zlib
 
 import kit
 import layout as lay
+import materials
 from kit import L
 import domes
 import grounds_roads
@@ -118,6 +119,9 @@ def pool_textures():
     n = 128
     flat = {'Diffuse': (0, 0, 0, 255), 'Normal': (128, 128, 255, 255), 'ORM': (255, 255, 0, 255), 'Alpha': (0, 0, 0, 255)}
     for which, c in flat.items():
+        # A grounds model rebuild must not reintroduce four private copies of the shared swatches.
+        if (lay.TEXTURES / f'{materials.tex_file("LampPool", which)}.png').exists():
+            continue
         _png(lay.TEXTURES / f'Complex_LampPool_{which}.png', n, lambda x, y, c=c: c)
 
     def glow(x, y):

@@ -235,15 +235,15 @@ def living_wall(M):
 def climbers(M):
     """Ivy climbing the ribs' feet in the atrium (under the deck's front edge and along the gallery) from round planters."""
     feet = [f for f in S.FEET if f[0] > -6.0]
-    with M.piece('FootPlanters', 'CastConcrete', interior=True) as s:
-        for u, v in feet:
-            c = site(u, v)
-            s.ring(c, .62, .85, F0, F0 + .42, n=16)
-            M.collider_cylinder((c[0], c[1], F0), (c[0], c[1], F0 + .45), .85)
-    with M.piece('FootSoil', 'Props', interior=True, cell='Soil') as s:
-        for u, v in feet:
-            c = site(u, v)
-            s.ring(c, .5, .64, F0, F0 + .36, n=12)
+    with M.prop('AdminPlanter', 'CastConcrete', structure='interior') as s:
+        s.ring((0, 0), .62, .85, 0, .42, n=16)
+    with M.prop('AdminSoil', 'Props', structure='interior', cell='Soil') as s:
+        s.ring((0, 0), .5, .64, 0, .36, n=12)
+    for u, v in feet:
+        c = site(u, v, F0)
+        M.place('AdminPlanter', c)
+        M.place('AdminSoil', c)
+        M.collider_cylinder(c, (*c[:2], F0 + .45), .85)
     with M.piece('FootIvy', 'Foliage', interior=True) as s:
         for fi, (u, v) in enumerate(feet):
             c = site(u, v)

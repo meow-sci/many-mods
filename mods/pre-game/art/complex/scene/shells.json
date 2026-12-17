@@ -1028,7 +1028,7 @@
    "shadow": true,
    "interior": false,
    "material": "GreySteel",
-   "triangles": 1440
+   "triangles": 576
   },
   {
    "object": "PreGameComplex_Shells_AdminEntrance",
@@ -1658,7 +1658,7 @@
    "shadow": true,
    "interior": false,
    "material": "GreySteel",
-   "triangles": 1440
+   "triangles": 576
   },
   {
    "object": "PreGameComplex_Shells_ScienceEntrance",
@@ -2288,7 +2288,7 @@
    "shadow": true,
    "interior": false,
    "material": "GreySteel",
-   "triangles": 1440
+   "triangles": 576
   },
   {
    "object": "PreGameComplex_Shells_CrewEntrance",
@@ -2672,22 +2672,22 @@
    "object": "PreGameComplex_Shells_RibVabAdmin",
    "zone": "vab",
    "pos": [
-    -347.03,
+    -347.04,
     -52.63,
     0.27
    ],
    "yaw": 0.0,
    "sphere": [
-    -347.034,
+    -347.04,
     -52.6304,
     24.8683,
-    31.3706
+    31.367
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "WhiteSteel",
-   "triangles": 3932
+   "triangles": 1484
   },
   {
    "object": "PreGameComplex_Shells_RibVabAdminFooting",
@@ -2855,7 +2855,7 @@
    "shadow": true,
    "interior": false,
    "material": "WhiteSteel",
-   "triangles": 2540
+   "triangles": 1484
   },
   {
    "object": "PreGameComplex_Shells_RibAdminScienceFooting",
@@ -2972,7 +2972,7 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -399.5683,
+    -399.5682,
     -109.5988,
     15.6446,
     24.4753
@@ -2981,7 +2981,7 @@
    "shadow": true,
    "interior": false,
    "material": "WhiteSteel",
-   "triangles": 2444
+   "triangles": 1436
   },
   {
    "object": "PreGameComplex_Shells_RibAdminCrewFooting",

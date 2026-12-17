@@ -20,6 +20,10 @@ All sizes live in [`layout.json`](../../complex/game/Content/layout.json), drawn
 are 1.15 m tall** (the game's capsule), so furniture is 0.65 of human size, doors are 1.8 m or more, risers 0.12 m.
 Structures keep real size: the rockets are real size.
 
+Repeated fittings, furniture and structural assemblies share render models and material maps. Broad curves keep smooth shading,
+with hard edges on steel flanges and flat normals on the faceted glazing. The placement of floors, stairs and rail beds follows the
+site layout and its collision geometry. See the [art guide](art.md) for authoring and render budgets.
+
 # Added to what was asked
 
 * **Astronaut Hall**, a fourth bubble west of Mission Control, because the mockup has no place for the astronaut corps.

@@ -8,6 +8,7 @@ stands, trolleys, crates. Pictures are module crew's own atlas CrewArt (crew_art
 import math
 
 from crew_geo import F0, UZ, ROOT, Fr, LS, place, col_box, col_cyl
+from interior_panels import panel
 from crew_training import BACK, PC, POOL_R, TANK_Z, WATER_Z
 
 SLAB = .45
@@ -134,24 +135,34 @@ def pool_side(M):
 def services(M):
     top = UZ - SLAB
     spans = [(-23.6, -14.4), (-13.6, -4.4), (-3.6, 5.6), (6.4, 15.6), (16.4, 24.0)]
-    with M.piece('CableTrays', 'Props', interior=True, cell='BrushedSteel') as s:
-        ls = LS(s)
-        for a, b in spans:
-            for v in (-15.2, -13.6):
-                ls.box((a, v - .2, top - .42), (b, v + .2, top - .4))                                    # tray floor
-                for side in (-.2, .19):
-                    ls.box((a, v + side, top - .42), (b, v + side + .01, top - .33))
-                with ls.cell('Cables', axis=(0, 0, 1)):
-                    ls.box((a + .05, v - .17, top - .4), (b - .05, v + .17, top - .36))
-                for u in range(int(a) + 1, int(b), 3):
-                    ls.box((u - .01, v - .21, top - .42), (u + .01, v - .2, top))                        # hangers
-                    ls.box((u - .01, v + .2, top - .42), (u + .01, v + .21, top))
+    # A single U-shaped channel replaces three overlapping plates. Only the
+    # final bay is shorter. The two trays and neighbouring duct share hangers.
+    trays = (-15.2, -13.6)
+    duct = -16.8
+    section = [(-.2, -.42), (.2, -.42), (.2, -.33), (.19, -.33),
+               (.19, -.4), (-.19, -.4), (-.19, -.33), (-.2, -.33)]
+    for name, (a, b) in (('CrewCableTray', spans[0]), ('CrewShortTray', spans[-1])):
+        length = b - a
+        with M.prop(name, 'Props', structure='interior', cell='BrushedSteel') as s:
+            s.prism(section, (0, 0, 0), (0, 1, 0), (0, 0, 1), 0, length)
+            with s.cell('Cables', axis=(0, 0, 1)):
+                s.box((.05, -.17, -.4), (length - .05, .17, -.36))
+    with M.prop('CrewTrayHanger', 'Props', structure='interior', cell='BrushedSteel') as s:
+        for v in trays:
+            d = v - duct
+            s.box((-.01, d - .21, -.42), (.01, d - .2, 0))
+            s.box((-.01, d + .2, -.42), (.01, d + .21, 0))
+        with s.cell('PaintedWhiteMetal'):
+            s.box((-.01, -.01, -.1), (.01, .01, 0))
     with M.piece('Ducts', 'Props', interior=True, cell='PaintedWhiteMetal') as s:
         ls = LS(s)
         for a, b in spans:
-            ls.cyl((a, -16.8, top - .32), (b, -16.8, top - .32), .22, 12)
+            name = 'CrewShortTray' if (a, b) == spans[-1] else 'CrewCableTray'
+            for v in trays:
+                place(M, name, ROOT, a, v, top)
+            ls.cyl((a, duct, top - .32), (b, duct, top - .32), .22, 12)
             for u in range(int(a) + 1, int(b), 3):
-                ls.box((u - .01, -16.8 - .01, top - .1), (u + .01, -16.8 + .01, top))
+                place(M, 'CrewTrayHanger', ROOT, u, duct, top)
         for u in (-9.0, 1.0, 11.0):                                                                     # vents down into the bays
             ls.box((u - .25, -16.8 - .25, top - .66), (u + .25, -16.8 + .25, top - .5))
             ls.cyl((u, -16.8, top - .5), (u, -16.8, top - .32), .14, 10)
@@ -167,36 +178,29 @@ def services(M):
 
 # -- racks, monitors on stands, trolleys, crates, mats, a whiteboard ---------------------------------------------------------------
 def clutter(M):
-    with M.piece('MonitorStands', 'Props', interior=True, cell='BlackPlastic') as s:
-        for (u, v, yaw) in ((15.8, -6.4, 150), (-10.4, 13.6, 250), (-6.4, 1.2, 200)):
-            f = Fr(u, v, yaw)
-            ls = LS(s, f)
-            ls.cyl((0, 0, F0), (0, 0, F0 + .03), .22, 8)
-            ls.box((-.025, -.025, F0), (.025, .025, F0 + 1.05))
-            ls.box((-.03, -.3, F0 + 1.02), (.02, .3, F0 + 1.38))
-            with ls.cell('ScreenOff', axis=(1, 0, 0)):
-                ls.box((.02, -.28, F0 + 1.04), (.025, .28, F0 + 1.36))
+    with M.prop('CrewMonitor', 'Props', structure='interior', cell='BlackPlastic') as s:
+        s.cyl_z((0, 0), .22, 0, .03, 8)
+        s.box((-.025, -.025, 0), (.025, .025, 1.05))
+        s.box((-.03, -.3, 1.02), (.02, .3, 1.38))
+        panel(s, 'ScreenOff', (.025, 0, 1.2), (0, .28, 0), (0, 0, .16))
     with M.piece('MonitorPictures', 'Screens', interior=True) as s:
-        for k, (u, v, yaw) in enumerate(((15.8, -6.4, 150), (-10.4, 13.6, 250), (-6.4, 1.2, 200))):
-            ls = LS(s, Fr(u, v, yaw))
-            with ls.cell(('CrewFeed', 'KittenMedical', 'Trajectory')[k], axis=(1, 0, 0)):
-                ls.box((.025, -.27, F0 + 1.05), (.03, .27, F0 + 1.35))
-    for (u, v, yaw) in ((15.8, -6.4, 150), (-10.4, 13.6, 250), (-6.4, 1.2, 200)):
-        col_cyl(M, ROOT, (u, v, F0), (u, v, F0 + 1.4), .25)
+        for u, v, yaw, cell in ((15.8, -6.4, 150, 'CrewFeed'), (-10.4, 13.6, 250, 'KittenMedical'), (-6.4, 1.2, 200, 'Trajectory')):
+            place(M, 'CrewMonitor', ROOT, u, v, F0, yaw)
+            f = Fr(u, v, yaw)
+            panel(s, cell, f.p((.03, 0, F0 + 1.2)), f.d((0, .27, 0)), (0, 0, .15))
+            col_cyl(M, ROOT, (u, v, F0), (u, v, F0 + 1.4), .25)
     # instrument racks
-    for (u, v, yaw) in ((16.4, -7.2, 180), (17.0, -7.2, 180), (-12.9, 14.0, 230), (-13.4, 13.5, 230)):
+    racks = ((16.4, -7.2, 180), (17.0, -7.2, 180), (-12.9, 14.0, 230), (-13.4, 13.5, 230))
+    with M.prop('CrewRackFace', 'Props', structure='interior', cell='PaintedGreyMetal') as s:
+        s.box((-.22, -.26, 0), (.2, .26, 1.15))
+        for cell, z0, z1 in (('ControlPanel', .7, 1.1), ('Gauges', .35, .65), ('Vents', .05, .3)):
+            with s.cell(cell, axis=(1, 0, 0)):
+                s.box((.2, -.24, z0), (.21, .24, z1))
+    for u, v, yaw in racks:
         place(M, 'Rack', ROOT, u, v, F0, yaw)
-    with M.piece('RackFronts', 'Props', interior=True, cell='PaintedGreyMetal') as s:
-        for (u, v, yaw) in ((16.4, -7.2, 180), (17.0, -7.2, 180), (-12.9, 14.0, 230), (-13.4, 13.5, 230)):
-            ls = LS(s, Fr(u, v, yaw))
-            ls.box((-.22, -.26, F0), (.2, .26, F0 + 1.15))
-            with ls.cell('ControlPanel', axis=(1, 0, 0)):
-                ls.box((.2, -.24, F0 + .7), (.21, .24, F0 + 1.1))
-            with ls.cell('Gauges', axis=(1, 0, 0)):
-                ls.box((.2, -.24, F0 + .35), (.21, .24, F0 + .65))
-            with ls.cell('Vents', axis=(1, 0, 0)):
-                ls.box((.2, -.24, F0 + .05), (.21, .24, F0 + .3))
-            col_box(M, Fr(u, v, yaw), (-.22, -.26, F0), (.21, .26, F0 + 1.15))
+    for u, v, yaw in racks:
+        place(M, 'CrewRackFace', ROOT, u, v, F0, yaw)
+        col_box(M, Fr(u, v, yaw), (-.22, -.26, F0), (.21, .26, F0 + 1.15))
     # trolleys and tool chests by the machines
     for (u, v, yaw) in ((17.6, 1.2, 90), (-7.0, -3.4, 20), (8.6, 0.8, 300), (-14.6, 12.0, 140)):
         place(M, 'ToolTrolley', ROOT, u, v, F0, yaw)

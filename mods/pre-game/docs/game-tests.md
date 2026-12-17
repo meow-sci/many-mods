@@ -106,6 +106,31 @@ instance. All 128 rover physics checks, 61 rover adapter checks, 41 complex-core
 | `complex-carts`, `complex-rollout` | All 103 fleet steps and 113 rollout steps passed. The cart reached Z 8.347 m up the pad ramp, peaked at 7.8° tilt in a full-speed turn, and the 11 carts passed save/load, 1000x and return. The revised rail colliders also allowed the loaded platform to complete its 341.204 m rollout. |
 | `quick-vessel-switch` | All 116 steps passed. Added an EVA kitten and two carts using the actual dropdown and keyboard filter. Both brackets wrapped and skipped unchecked vessels. A destroyed cart disappeared, an empty enabled selection held focus, and disabling matched stock cycling. The StarMap menu entry was clicked separately. |
 
+## Launch complex asset pass
+
+The Release stage passed the payload and part checks. Architecture passed 12/12, complex core 41/41 and the rover adapter 61/61.
+The Blender checks passed the mesh, collider, walk and craft-clearance tests. The 82 scene collider placements, collision GLBs and
+collider XML definitions match the baseline. All linked textures resolved in the twelve saved Blender models.
+
+With KSA `2026.12.7.6067` and StarMap `0.5.4`, `complex-asset-perf` captured all eleven matched daylight views and the GPU pass
+timings. Eight additional matched night views covered glass, screens and interior fittings. Run the same shot list on the baseline
+commit `efbcd02` and the optimized build on the same GPU. Start each sweep from a fresh launch.
+
+```sh
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-complex-assets launch --profile perf --deploy
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-complex-assets shots complex-asset-perf --sheet
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-complex-assets stop
+```
+
+The [integration guide](complex/integration.md#drawing) records the camera sweep results and the [art guide](complex/art.md)
+records the geometry and texture budgets.
+
+| In-game scenario | Result |
+|---|---|
+| `complex-site`, `complex-visit` | All 59 site and 64 visit steps passed. Terrain and clutter checks passed, and the visiting kitten stood on the expected floors. |
+| `complex-cart-obstacles` | All 100 steps passed. Hunter crossed both rail beds. Polaris reached the upper landing of the grand staircase, 14 m above the start. Both drives had zero solver fallbacks. |
+| `complex-walk` | All 44 steps passed before and after the asset pass. Real input crossed the route joints in the buildings and on the way to the pad. |
+
 # Bridge commands
 
 | Command | What it does |

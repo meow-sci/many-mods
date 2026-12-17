@@ -340,7 +340,12 @@ DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'Blank
 # surfaces/shared.json, which xml() reads: a shared file is one Texture that several materials name.
 SIZE = {('Screens', 'Emissive'): 2048, ('Signs', 'Emissive'): 2048, ('AdminArt', 'Emissive'): 1024, ('CrewArt', 'Emissive'): 1024,
         ('Foliage', 'Alpha'): 1024, ('NetGlass', 'Alpha'): 1024, ('NetGlass', 'ORM'): 1024, ('VabDecals', 'Alpha'): 1024,
-        ('PadDecals', 'Alpha'): 1024, ('Signs', 'ORM'): 512, ('Screens', 'ORM'): 256}
+        ('PadDecals', 'Alpha'): 1024, ('Signs', 'ORM'): 512, ('Screens', 'ORM'): 256,
+        # The decal finishes are constant within each rectangle. Keep the cart's fine tyre and vinyl roughness.
+        ('PadDecals', 'ORM'): 256, ('VabDecals', 'ORM'): 256, ('Cart', 'ORM'): 2048,
+        # Low relief only. Keep the full colour density, every UV and the strong normals on edges and fittings.
+        ('FloorConcrete', 'Normal'): 1024, ('EpoxyFloor', 'Normal'): 1024, ('Terrazzo', 'Normal'): 1024,
+        ('CarpetTile', 'Normal'): 512, ('AdminCarpet', 'Normal'): 512, ('DishMachinery', 'Normal'): 512}
 SHARE = {('AdminCarpet', 'Normal'): 'CarpetTile', ('AdminCarpet', 'ORM'): 'CarpetTile'}   # recoloured copies (admin_art.carpet)
 SHARED_JSON = Path(__file__).resolve().parent / 'surfaces' / 'shared.json'
 

@@ -180,6 +180,10 @@ def check_meshes(frags, glbs, modules):
                 fail(f'{p["object"]}: {io} shells inside out')
         for p in fr['props']:
             owned[p['name']] = m
+            if 'bounds' in p:   # a repeated structure contributes one mesh to the module budget
+                total += p['triangles']
+                if p['interior'] and p['bounds'][3] * 2 > 40.5:
+                    fail(f'{p["object"]}: indoor structure {p["bounds"][3] * 2:.1f} m across (at most 40)')
             budget = kit.PROPS[p['name']][1]
             if p['triangles'] > budget:
                 fail(f'prop {p["name"]}: {p["triangles"]} triangles, budget {budget}')

@@ -46,14 +46,11 @@ built by `make.ps1`; after a texture change run `make.ps1 -Stage textures`.
 * **Science Center**: the Builds atlas was not baked again with the `scuff` and `low` surfaces, so the half-built rovers look too clean (`bake.py`).
 * **Engine site** (`day-engines`): no small piping, cables or blast doors; the bunker's berms are hard hulls (`m_engines.py`).
 * **Bubbles**: caps of cut cells and slots where three members meet (`m_shells.py`).
-* **Triangles**: 693,000 over all models, 13 % less than before; the owner asked for less where it does not show. Most are boxes (beams, treads, rails):
-  their hidden faces stay because `check.py` wants closed shells. Next: let `check.py` accept open shells for named static members, or merge members.
 
 ## Function and proof
 
 * **No walk route is tested** through the Science Center's airlock and labs, up to the deck of engine stand 1 or into its bunker. Next: add routes to
   `check.py` and `complex-walk-full`, run `tests/game/walk-joints.py`.
-* **Frame cost after the art pass was not measured.** Next: `complex-night` and `complex-vab-night` record frame times; write them into the art page.
 * **No engine smoke in the flame trench**, accepted by the owner for now. **Engine testing** is scenery; stands have the places `engine-stand-1` to `-3`.
 * **A system without Earth is untested**: KSA 2026.12.7.6067 itself stops at the start when no body has an ocean (`OceanRenderer.CreateCullingIndexBuffers`).
   Our answer there is "no site" (`LaunchComplexSystem.TryGetSite`).

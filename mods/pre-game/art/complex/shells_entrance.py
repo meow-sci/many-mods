@@ -3,7 +3,6 @@ hand rails, the white lintel and round posts of the low opening with glass doors
 canopy on branching white columns; round the rest of the plinth, planting beds (shrubs of `grounds`) and oak benches."""
 import math
 
-import kit
 import layout as lay
 from layout import add, sub, mul, norm, lerp
 import domes
@@ -62,8 +61,13 @@ def steps(M, name):
         for a in angles:
             pts = [polar(B, rs[0] - .5, a, lay.FLOOR)] + [polar(B, rs[k_ - 1] + ST['tread'] / 2, a, lay.FLOOR - k_ * ST['rise'])
                                                           for k_ in range(1, ST['count'])] + [polar(B, rs[-1] + .3, a, 0.0)]
-            kit.rail_line(s, pts, height=.62, post=1.3, w=.045)
-            kit.rail_line(s, pts, height=.32, post=99, w=.03)
+            # One upright at each tread supports both rails. The middle run has a constant slope.
+            for x, y, z in pts:
+                s.box((x - .0225, y - .0225, z), (x + .0225, y + .0225, z + .62))
+            for height, w in ((.62, .045), (.32, .03)):
+                path = [(x, y, z + height) for x, y, z in (pts[0], pts[1], pts[-2], pts[-1])]
+                for p, q in zip(path, path[1:]):
+                    s.beam(p, q, w, 1.6 * w, up=(0, 0, 1))
     n = max(2, int(math.ceil((a1 - a0) * rf / 5)))
     for i in range(n):
         c0, c1 = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n

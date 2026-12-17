@@ -215,12 +215,11 @@
   </PbrMaterial>
   <Texture Id="PreGameComplex_Screens_Diffuse" Path="Textures/Complex_Screens_Diffuse.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_Screens_ORM" Path="Textures/Complex_Screens_ORM.ktx2" Category="Vessel" />
-  <Texture Id="PreGameComplex_Screens_Emissive" Path="Textures/Complex_Screens_Emissive.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGameComplex_Screens">
     <Diffuse Ref="PreGameComplex_Screens_Diffuse" />
     <Normal Ref="PreGameComplex_Flat_Normal" />
     <AoRoughMetal Ref="PreGameComplex_Screens_ORM" />
-    <Emissive Ref="PreGameComplex_Screens_Emissive" />
+    <Emissive Ref="PreGameComplex_Screens_Diffuse" />
   </PbrMaterial>
   <Texture Id="PreGameComplex_Signs_Diffuse" Path="Textures/Complex_Signs_Diffuse.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_Signs_ORM" Path="Textures/Complex_Signs_ORM.ktx2" Category="Vessel" />
@@ -244,14 +243,13 @@
   <Texture Id="PreGameComplex_Flat_Diffuse_000000ff" Path="Textures/Complex_Flat_Diffuse_000000ff.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_Flat_ORM_ffff00ff" Path="Textures/Complex_Flat_ORM_ffff00ff.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_LampPool_Emissive" Path="Textures/Complex_LampPool_Emissive.ktx2" Category="Vessel" />
-  <Texture Id="PreGameComplex_Flat_Alpha_000000ff" Path="Textures/Complex_Flat_Alpha_000000ff.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGameComplex_LampPool">
     <Diffuse Ref="PreGameComplex_Flat_Diffuse_000000ff" />
     <Normal Ref="PreGameComplex_Flat_Normal" />
     <AoRoughMetal Ref="PreGameComplex_Flat_ORM_ffff00ff" />
     <Emissive Ref="PreGameComplex_LampPool_Emissive" />
-    <Alpha Ref="PreGameComplex_Flat_Alpha_000000ff" />
-    <ThinFilm Ref="PreGameComplex_Flat_Alpha_000000ff" />
+    <Alpha Ref="PreGameComplex_Flat_Diffuse_000000ff" />
+    <ThinFilm Ref="PreGameComplex_Flat_Diffuse_000000ff" />
   </PbrMaterial>
   <Texture Id="PreGameComplex_Builds_Diffuse" Path="Textures/Complex_Builds_Diffuse.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_Builds_Normal" Path="Textures/Complex_Builds_Normal.ktx2" Category="Vessel" />
@@ -265,12 +263,11 @@
   </PbrMaterial>
   <Texture Id="PreGameComplex_Flat_Diffuse_d6a23a" Path="Textures/Complex_Flat_Diffuse_d6a23a.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_Flat_ORM_ff804d" Path="Textures/Complex_Flat_ORM_ff804d.ktx2" Category="Vessel" />
-  <Texture Id="PreGameComplex_Flat_Emissive_000000" Path="Textures/Complex_Flat_Emissive_000000.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGameComplex_Machines">
     <Diffuse Ref="PreGameComplex_Flat_Diffuse_d6a23a" />
     <Normal Ref="PreGameComplex_Flat_Normal" />
     <AoRoughMetal Ref="PreGameComplex_Flat_ORM_ff804d" />
-    <Emissive Ref="PreGameComplex_Flat_Emissive_000000" />
+    <Emissive Ref="PreGameComplex_Flat_Diffuse_000000ff" />
   </PbrMaterial>
   <Texture Id="PreGameComplex_Cart_Diffuse" Path="Textures/Complex_Cart_Diffuse.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_Cart_Normal" Path="Textures/Complex_Cart_Normal.ktx2" Category="Vessel" />
@@ -425,12 +422,12 @@
     <Emissive Ref="PreGameComplex_CrewMachines_Emissive" />
   </PbrMaterial>
   <Texture Id="PreGameComplex_AdminArt_Diffuse" Path="Textures/Complex_AdminArt_Diffuse.ktx2" Category="Vessel" />
-  <Texture Id="PreGameComplex_AdminArt_ORM" Path="Textures/Complex_AdminArt_ORM.ktx2" Category="Vessel" />
+  <Texture Id="PreGameComplex_Flat_ORM_ff8c00" Path="Textures/Complex_Flat_ORM_ff8c00.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_AdminArt_Emissive" Path="Textures/Complex_AdminArt_Emissive.ktx2" Category="Vessel" />
   <PbrMaterial Id="PreGameComplex_AdminArt">
     <Diffuse Ref="PreGameComplex_AdminArt_Diffuse" />
     <Normal Ref="PreGameComplex_Flat_Normal" />
-    <AoRoughMetal Ref="PreGameComplex_AdminArt_ORM" />
+    <AoRoughMetal Ref="PreGameComplex_Flat_ORM_ff8c00" />
     <Emissive Ref="PreGameComplex_AdminArt_Emissive" />
   </PbrMaterial>
   <Texture Id="PreGameComplex_CrewArt_Diffuse" Path="Textures/Complex_CrewArt_Diffuse.ktx2" Category="Vessel" />
@@ -438,7 +435,7 @@
   <PbrMaterial Id="PreGameComplex_CrewArt">
     <Diffuse Ref="PreGameComplex_CrewArt_Diffuse" />
     <Normal Ref="PreGameComplex_Flat_Normal" />
-    <AoRoughMetal Ref="PreGameComplex_AdminArt_ORM" />
+    <AoRoughMetal Ref="PreGameComplex_Flat_ORM_ff8c00" />
     <Emissive Ref="PreGameComplex_CrewArt_Emissive" />
   </PbrMaterial>
   <Texture Id="PreGameComplex_CrewWater_Diffuse" Path="Textures/Complex_CrewWater_Diffuse.ktx2" Category="Vessel" />

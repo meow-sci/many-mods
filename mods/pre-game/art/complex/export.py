@@ -101,6 +101,8 @@ def export_module():
     props = []
     for p in meta['props']:
         src = bpy.data.objects[p['object']]
+        if 'interior' in p:   # repeated architecture has a tight, possibly off-centre sphere
+            p['bounds'] = sphere([tuple(v.co) for v in src.data.vertices])
         objs.append(game_copy(src, (0, 0, 0), 0.0))
         props.append(dict(p, triangles=sum(len(f.vertices) - 2 for f in src.data.polygons)))
 
@@ -349,6 +351,17 @@ def merge():
         for p in fr['pieces']:
             scene['pieces'].append({k: p[k] for k in p if k != 'triangles'})
         for pl in fr['placements']:
+            model = owned.get(pl['prop'])
+            if model and 'bounds' in model:
+                if pl['scale'] != 1:
+                    raise ValueError(f'{pl["prop"]}: a structural piece must be placed at scale 1')
+                pos, yaw = [r4(x) for x in pl['pos']], r4(pl['yaw'])
+                centre = layout.add(pos, rz(model['bounds'][:3], yaw))
+                scene['pieces'].append(dict(object=model['object'], zone=pl['zone'], pos=pos, yaw=yaw,
+                                            sphere=[r4(x) for x in centre] + [model['bounds'][3]],
+                                            distance=model['distance'], shadow=model['shadow'],
+                                            interior=model['interior'], material=model['material']))
+                continue
             grouped.setdefault((pl['prop'], pl['zone']), []).extend(
                 [r4(pl['pos'][0]), r4(pl['pos'][1]), r4(pl['pos'][2]), r4(pl['yaw']), r4(pl['scale'])])
         scene['lights'] += fr['lights']
