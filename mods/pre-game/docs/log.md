@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-17 — The [rover parts guide](rovers/parts.md#building-a-rover-in-the-editor) and [test guide](game-tests.md#in-the-editor) cover assembly from an empty editor, stock structural parts and proving-grounds drives.
+
 * 2026-12-17 — Added [inspection cameras](rovers/integration.md#inspection-cameras) and their [game tests](game-tests.md#rover-controls-and-hud).
 
 * 2026-12-17 — The [facility signs](complex/design.md#facility-signs), [art guide](complex/art.md) and [test guide](game-tests.md) cover the PSSPS seal, site lettering and matched game views.

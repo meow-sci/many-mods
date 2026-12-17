@@ -52,6 +52,18 @@ status: stable
   `tools/check-parts.py --write-json` writes them to `rovers/game/Content/rover-parts.json` for the lab and the physics tests, and
   `tools/check-parts.py` compares both with this page's tables and with the meshes.
 
+# Building a rover in the editor
+
+1. Start with **Build New Vehicle**. Place a rover body or a stock root part that accepts surface mounts, such as a
+   structural strut cube, panel or tank.
+2. Add a rover core with its **FWD** arrow pointing toward the intended nose, and fit a battery. Use **Mods > Pre-game: Rovers**
+   to check the core direction, number of driven wheels, and any setup warnings.
+3. Attach corner suspensions to the sides of the body. The mounting face points toward the body and each hub points
+   outboard. Snap a hub motor's inner connector to the suspension hub and a wheel to the motor's outer connector.
+   An unpowered wheel can attach directly to a suspension hub. Hub motors can also mount directly to the body.
+4. Name the vehicle without spaces. Choose Earth and **Meow Space Center Rover Proving Grounds** in the editor's
+   launch controls. After launch, let the rover settle before testing **W**, **A/D**, and **Space**.
+
 # Names
 
 Part `PreGame_Rover_<Name>`, sub-part `PreGame_Rover_<Name>_<Sub>`, mesh `<Name>_<Sub>`, picking mesh `<Name>_<Sub>_VM`,

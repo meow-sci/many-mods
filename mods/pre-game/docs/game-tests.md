@@ -653,10 +653,29 @@ dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game sh
 
 # In the editor
 
-`complex-editor` covers building in the VAB and `window` loading the ready-made rovers. No scenario covers picking up and attaching
-every rover part: that was checked once, on 2026-12-15, by hand through the bridge (`editor.open`, `editor.load`,
-`ui.pointer` with `game: true`, `editor.parts`), and it found every part in the Rovers category with an icon, and every
-family attaching to our chassis and to a stock tank, panel and strut (`editor.parts` gives each the body as parent).
+The following scenarios start with an empty editor, add one part at a time, launch the new assembly at the Earth proving
+grounds, and drive and brake it. They check wheel contacts and rover physics faults in flight, steering on the suspended
+builds, and reversing on the direct-mounted build.
+
+| Scenario | Assembly | Editor interaction |
+|---|---|---|
+| [`rover-editor-four`](../tests/game/scenarios/rover-editor-four.json) | Mod chassis, four wishbone corners, hub motors and wheels, plus a stock spotlight | Catalogue click and native snap placement assisted by `editor.place` |
+| [`rover-editor-six`](../tests/game/scenarios/rover-editor-six.json) | Stock structural strut cube, paired rocker-bogies and six driven Chevron wheels | Native snap placement assisted by `editor.place` |
+| [`rover-editor-catalogue`](../tests/game/scenarios/rover-editor-catalogue.json) | Stock truss cubes with direct-mounted hub motors and four Spring wheels | Catalogue and canvas mouse events, editor rotation keys, and the editor launch button |
+
+On 2026-12-17, all 130 four-wheel, 127 six-wheel, and 428 catalogue scenario steps passed in KSA. The suspended builds
+traveled 10.2 m and 8.1 m. TrussBug traveled 14.8 m forward and 14.9 m in reverse. All three stopped with every wheel in contact.
+
+`editor.place` supplies the camera and cursor position for KSA's snap preview, then accepts that preview through the
+editor's drop action. The catalogue scenario sends mouse and key events through the game, including the editor's camera
+controls. Use the viewport size and HUD scale in each scenario description so the catalogue clicks land on the correct icons.
+Pass the scenario name to `ksa-agent run` with the pre-game mod and a prepared instance, as in [Run in KSA](#run-in-ksa).
+For a windowed `low` session, use `call window.set width=1920 height=1080` before the catalogue run.
+
+`complex-editor` covers the VAB room and `window` covers loading the ready-made rovers. The broader manual catalogue
+check on 2026-12-15 found icons for every rover part family and checked attachment to the mod chassis and stock tank, panel
+and strut parts.
+
 Things to know for the next one:
 
 * The game can stop with `Collection was modified` in `SequencePerformanceList.Compute` (seen twice on 2026-12-16, opening the
