@@ -111,12 +111,16 @@ internal static class HudTests
         Check.True(x2 == 0 && y2 == 0, $"clamped to {x2}, {y2}");
         // Saved and loaded.
         place.From(810, 440, 0, 0, 1920, 1080, 300, 200);
+        place.Scale = 1.45f;
+        place.TelemetryScale = .8f;
         string file = Path.Combine(Path.GetTempPath(), "pregame-hud-" + Guid.NewGuid().ToString("N"), "settings.json");
         place.Save(file);
         HudPlace loaded = HudPlace.Load(file);
         Check.True(loaded.Chosen, "a chosen place is kept");
         Check.Near("loaded X", loaded.X, place.X, 1e-6);
         Check.Near("loaded Y", loaded.Y, place.Y, 1e-6);
+        Check.Near("driving HUD scale", loaded.Scale, 1.45f, 1e-6);
+        Check.Near("telemetry HUD scale", loaded.TelemetryScale, .8f, 1e-6);
         // Another resolution and a larger interface: still fully on screen, in the same proportion.
         var (x3, y3) = loaded.Corner(0, 0, 1280, 720, 450, 300, byDefault);
         Check.True(x3 >= 0 && y3 >= 0 && x3 + 450 <= 1280 && y3 + 300 <= 720, $"on a smaller screen at {x3}, {y3}");
@@ -125,6 +129,11 @@ internal static class HudTests
         Check.True(x4 == 0 && y4 == 0, $"oversized at {x4}, {y4}");
         // Missing or broken files give the default.
         Check.True(!HudPlace.Load(file + ".missing").Chosen, "missing file: default");
+        File.WriteAllText(file, """{"HudX":0.2,"HudY":0.35}""");
+        HudPlace legacy = HudPlace.Load(file);
+        Check.True(legacy.Chosen && legacy.Scale == 1 && legacy.TelemetryScale == 1, "legacy settings keep position at default scale");
+        Check.Near("minimum scale", HudPlace.ClampScale(.25f), .6f, 1e-6);
+        Check.Near("maximum scale", HudPlace.ClampScale(2f), 1.8f, 1e-6);
         File.WriteAllText(file, "{ not json");
         Check.True(!HudPlace.Load(file).Chosen, "broken file: default");
         loaded.Reset();

@@ -434,6 +434,18 @@ a corner that can steer steers with or without a motor (`Steering.Steers`, used 
 
 # Drivetrain
 
+Each wheel has independent drive mode, torque percentage and steering enable. A wheel in **Freespin**, or in
+**Drive** at 0%, contributes no motor drive or regeneration. Its fitted friction brake can still engage.
+**Locked** uses a zero-spin constraint. Engaging it transfers the wheel's angular momentum through the rig,
+and the wheel holds its angle while the chassis and ground contacts continue to move and slip.
+
+The torque percentage caps the motor's nameplate stall torque in either direction. Power, spin speed and the
+traction aid can reduce the delivered torque further. The speed controller respects the cap in its implicit solve.
+Turning geometry and path ratios use the enabled steering actuators. Disabled actuators slew to straight ahead,
+and a layout with all actuators disabled can steer differentially through its powered wheels.
+Car mode can temporarily coast with the steering actuators active. A coasting command removes motor torque,
+regeneration and automatic downhill hold while keeping explicit friction braking and the wheel's spin constraint.
+
 * Motor at wheel `i`: `|T| <= min(stall, P / |s|)` in both directions, `P` the power share the battery gives it; with
   the spin the torque also falls linearly over the last 15 % to no-load speed. Copper loss `r_loss * T^2` may never
   exceed `P` either, so at standstill only the torque `sqrt(P / r_loss)` is there and a share of 0 gives no torque.

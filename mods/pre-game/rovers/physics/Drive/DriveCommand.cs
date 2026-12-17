@@ -44,4 +44,10 @@ public readonly record struct DriveCommand(float Throttle, float Brake, float St
 
     /// <summary>Whether a set speed drives the motors.</summary>
     public bool HasTargetSpeed => _hasTarget;
+
+    /// <summary>
+    /// Let driven wheels roll freely for this command, including during skid steering and turns on the spot.
+    /// Disengages motor targets and downhill hold. Steering, wheel locks and explicit braking still apply.
+    /// </summary>
+    public bool Coast { get; init; }
 }

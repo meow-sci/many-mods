@@ -1,0 +1,159 @@
+using Brutal.ImGuiApi;
+using Brutal.Numerics;
+using MeowSci.PreGame.Rovers.Physics;
+using static MeowSci.PreGame.Rovers.RoverHud;
+
+namespace MeowSci.PreGame.Rovers;
+
+internal static partial class RoverTelemetryHud
+{
+    internal static bool LimitsVisible { get; private set; }
+
+    // Hit targets relative to the main viewport for pointer tests. Wheel indices match the rig, not display order.
+    internal static float2 LimitsCentre;
+    internal static float2[] ModeCentres { get; private set; } = [];
+    internal static float2[] TorqueTops { get; private set; } = [];
+    internal static float2[] TorqueBottoms { get; private set; } = [];
+    internal static readonly float2[] ModeChoices = new float2[3];
+
+    private const int MaxColumns = 6;
+    private const float RowHeight = 4.65f;
+    private static float LimitsHeight(int wheels) => 1.48f + RowHeight * ((wheels + MaxColumns - 1) / MaxColumns);
+
+    private static void DrawLimits(ImDrawListPtr draw, float2 at, float em, float expansion, float2 viewport,
+        RoverInstance rover, RoverRig rig, RoverSnapshot? snap)
+    {
+        int count = rig.WheelCount;
+        if (ModeCentres.Length != count)
+        {
+            ModeCentres = new float2[count];
+            TorqueTops = new float2[count];
+            TorqueBottoms = new float2[count];
+        }
+        Array.Fill(ModeChoices, new float2(float.NaN));
+        Text(draw, at + new float2(0, .16f * em), .67f * em, Muted, "MAX TORQUE  N·m"u8);
+        bool limited = false;
+        int columns = count > MaxColumns ? (count + 1) / 2 : Math.Max(4, count);
+        float pitch = 23.1f / columns;
+        for (int slot = 0; slot < count; slot++)
+        {
+            int i = _order[slot], row = slot / columns;
+            float inset = (columns - Math.Min(columns, count - row * columns)) * .5f;
+            var pos = at + new float2((slot % columns + inset) * pitch, 1.13f + row * RowHeight) * em;
+            // A rebuild or vehicle switch must not hand an open popup or an active drag to a different wheel.
+            ImGui.PushID(HashCode.Combine(rig, i));
+            try
+            {
+                var original = rover.GetWheelControl(i);
+                var setting = original;
+                var motor = rig.Wheels[i].Motor;
+                float width = (pitch - .2f) * em;
+                var wheelInk = IsAirborne(snap, i) ? Airborne : Muted;
+                if (motor != null)
+                {
+                    float percent = TorqueSlider(draw, pos, em, viewport, width, i, setting.TorquePercent);
+                    bool capped = percent < 100;
+                    limited |= capped;
+                    var label = pos + new float2(width * .67f, .17f * em);
+                    Center(draw, label, .67f * em, wheelInk, $"W{i + 1}");
+                    if (capped) draw.AddCircleFilled(label + new float2(-.82f, .34f) * em, .12f * em, Lit);
+                    Center(draw, label + new float2(0, .78f * em), .89f * em, capped ? Lit : Ink, $"{percent:0}%");
+                    Center(draw, label + new float2(0, 1.81f * em), .69f * em, Muted, $"{motor.StallTorque * percent / 100:0.#}");
+                    if (percent != setting.TorquePercent) setting = setting with { TorquePercent = percent };
+                }
+                else
+                {
+                    TorqueTops[i] = TorqueBottoms[i] = new float2(float.NaN);
+                    Center(draw, pos + new float2(width * .5f, .17f * em), .67f * em, wheelInk, $"W{i + 1}");
+                    Center(draw, pos + new float2(width * .5f, 1.3f * em), .65f * em, Dim, "NO MOTOR"u8);
+                }
+
+                ImGui.SetCursorScreenPos(pos + new float2(0, 3.03f * em));
+                if (ActionButton(draw, viewport, new float2(width, 1.23f * em), .71f * em, setting.Mode == WheelMode.Locked,
+                        "##mode"u8, Label(setting.Mode), "Choose the wheel mode"u8, out ModeCentres[i]))
+                    ImGui.OpenPopup("##modes"u8);
+                if (ImGui.IsPopupOpen("##modes"u8))
+                    setting = setting with { Mode = PickMode(setting.Mode, motor != null, viewport, em) };
+                if (setting != original && rover.Vehicle.IsControllable) rover.SetWheelControl(i, setting);
+            }
+            finally { ImGui.PopID(); }
+        }
+        Lamp(draw, at + new float2(17.2f, .16f) * em, em, limited, "OVERRIDE"u8);
+        var rule = at + new float2(0, expansion - .53f * em);
+        draw.AddLine(rule, rule + new float2(22.9f * em, 0), Track);
+    }
+
+    private static float TorqueSlider(ImDrawListPtr draw, float2 at, float em, float2 viewport, float width, int i, float percent)
+    {
+        var size = new float2(.34f * width, 2.91f * em);
+        // Leave room past both ends, and align the extreme positions to reachable pointer pixels.
+        float x = at.X + size.X * .5f;
+        float top = MathF.Round(at.Y + .2f * em), bottom = MathF.Round(at.Y + size.Y - .2f * em);
+        TorqueTops[i] = new float2(x, top) - viewport;
+        TorqueBottoms[i] = new float2(x, bottom) - viewport;
+        ImGui.SetCursorScreenPos(at);
+        ImGui.InvisibleButton("##torque"u8, size);
+        bool hovered = ImGui.IsItemHovered(), active = ImGui.IsItemActive();
+        var io = ImGui.GetIO();
+        if (active && ImGui.IsMouseDown(ImGuiMouseButton.Left))
+            percent = Math.Clamp(MathF.Round(100 * (bottom - io.MousePos.Y) / (bottom - top)), 0, 100);
+        else if (hovered && ImGui.IsMouseClicked(ImGuiMouseButton.Right)) percent = 100;
+        else if (hovered && io.MouseWheel != 0) percent = Math.Clamp(percent + MathF.Sign(io.MouseWheel), 0, 100);
+        if (hovered || active)
+        {
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            draw.AddRectFilled(at, at + size, ButtonFill, 4);
+        }
+        ImGui.SetItemTooltip("Maximum motor torque in Drive. Drag or scroll to adjust. Right-click for full torque."u8);
+        float y = bottom - percent * .01f * (bottom - top);
+        ImColor8 color = percent < 100 ? Lit : Forward;
+        draw.AddRectFilled(new float2(x - .15f * em, top), new float2(x + .15f * em, bottom), Track, 2);
+        draw.AddRectFilled(new float2(x - .15f * em, y), new float2(x + .15f * em, bottom), color, 2);
+        var half = new float2(.46f, .1f) * em;
+        draw.AddRectFilled(new float2(x, y) - half, new float2(x, y) + half, color, 2);
+        return percent;
+    }
+
+    private static ImString Label(WheelMode mode) => mode switch
+    {
+        WheelMode.Freespin => "Freespin"u8,
+        WheelMode.Locked => "Locked"u8,
+        _ => "Drive"u8
+    };
+
+    private static WheelMode PickMode(WheelMode current, bool powered, float2 viewport, float em)
+    {
+        ImGui.PushStyleColor(ImGuiCol.PopupBg, new ImColor8(18, 21, 23, 246));
+        ImGui.PushStyleColor(ImGuiCol.Text, Ink);
+        ImGui.PushStyleColor(ImGuiCol.Header, ButtonFill);
+        ImGui.PushStyleColor(ImGuiCol.HeaderHovered, Track);
+        ImGui.PushStyleColor(ImGuiCol.HeaderActive, Track);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(.43f * em));
+        ImGui.PushStyleVar(ImGuiStyleVar.PopupRounding, .3f * em);
+        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new float2(.35f * em));
+        HudResize.PushFont(.9f * em);
+        bool open = ImGui.BeginPopup("##modes"u8);
+        try
+        {
+            if (open)
+            {
+                for (int index = 0; index < ModeChoices.Length; index++)
+                {
+                    var mode = (WheelMode)index;
+                    bool disabled = mode == WheelMode.Drive && !powered;
+                    if (ImGui.Selectable(Label(mode), current == mode, disabled ? ImGuiSelectableFlags.Disabled : 0))
+                        current = mode;
+                    ModeChoices[index] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * .5f - viewport;
+                }
+            }
+        }
+        finally
+        {
+            if (open) ImGui.EndPopup();
+            ImGui.PopFont();
+            ImGui.PopStyleVar(3);
+            ImGui.PopStyleColor(5);
+        }
+        return current;
+    }
+}

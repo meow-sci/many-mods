@@ -10,6 +10,8 @@ namespace MeowSci.PreGame.Rovers.Physics;
 public sealed class DriveControl
 {
     private readonly RoverRig _rig;
+    private readonly WheelControl[] _wheelControls;
+    internal bool AnyLocked { get; private set; }
     private readonly float[] _targets, _drive, _traction;
     private readonly float[] _savedTraction, _savedRideOffset;
     private bool _savedHolding, _savedSetSpeed, _savedBehind;
@@ -32,6 +34,9 @@ public sealed class DriveControl
 
     public Steering Geometry { get; }
 
+    /// <summary>Controls in rig order, restricted to each mount's motor and steering capabilities.</summary>
+    public ReadOnlySpan<WheelControl> WheelControls => _wheelControls;
+
     /// <summary>Half the track and the centre of mass's height over the ground, standing, m.</summary>
     public float HalfTrack { get; }
     public float Height { get; }
@@ -49,6 +54,7 @@ public sealed class DriveControl
     {
         _rig = rig;
         int n = rig.WheelCount;
+        _wheelControls = new WheelControl[n];
         _targets = new float[n];
         _drive = new float[n];
         _traction = new float[n];
@@ -69,11 +75,28 @@ public sealed class DriveControl
         for (int i = 0; i < n; i++)
         {
             var w = rig.Wheels[i];
+            _wheelControls[i] = default(WheelControl).ForMount(w);
             ground = MathF.Min(ground, w.Hub.X - w.Wheel.Radius);
             feet[i] = new Vector2(w.Hub.Y, w.Hub.Z);
         }
         HalfTrack = DriverAids.SidewaysReach(feet);
         Height = n > 0 ? MathF.Max(-ground, 0) : 0;
+    }
+
+    /// <summary>
+    /// Copies the controls between steps. Missing entries take the part's defaults. A disabled actuator returns
+    /// to centre at its own rate. Wheel settings remain in force across resets and rejected steps.
+    /// </summary>
+    public void SetWheelControls(ReadOnlySpan<WheelControl> controls)
+    {
+        AnyLocked = false;
+        for (int i = 0; i < _wheelControls.Length; i++)
+        {
+            var control = (i < controls.Length ? controls[i] : default).ForMount(_rig.Wheels[i]);
+            _wheelControls[i] = control;
+            AnyLocked |= control.Mode == WheelMode.Locked;
+        }
+        Geometry.Configure(_rig.Wheels, _wheelControls);
     }
 
     public void Reset()
@@ -101,14 +124,21 @@ public sealed class DriveControl
     }
 
     /// <summary>
-    /// Takes over <paramref name="old"/>'s traction shares, ride height, parking and set-speed mode, mapped as
+    /// Takes over <paramref name="old"/>'s wheel controls, traction shares, ride height, parking and set-speed mode, mapped as
     /// <see cref="RoverState.TakeOver"/> maps wheels and coordinates. Allocates nothing.
     /// </summary>
     public void TakeOver(DriveControl old, ReadOnlySpan<int> wheelFrom, ReadOnlySpan<int> coordFrom)
     {
         Reset();
+        Array.Clear(_wheelControls);
         for (int i = 0; i < _traction.Length && i < wheelFrom.Length; i++)
-            if (wheelFrom[i] >= 0 && wheelFrom[i] < old._traction.Length) _traction[i] = old._traction[wheelFrom[i]];
+        {
+            int k = wheelFrom[i];
+            if (k < 0 || k >= old._traction.Length) continue;
+            _traction[i] = old._traction[k];
+            _wheelControls[i] = old._wheelControls[k];
+        }
+        SetWheelControls(_wheelControls);
         for (int c = 0; c < RideOffset.Length && c < coordFrom.Length; c++)
             if (coordFrom[c] >= 0 && coordFrom[c] < old.RideOffset.Length) RideOffset[c] = old.RideOffset[coordFrom[c]];
         _holding = old._holding;
@@ -135,7 +165,8 @@ public sealed class DriveControl
         SteerMode mode;
         float way = 0;
         Curvature = 0;
-        if (MathF.Abs(spin) > 0.01f)
+        bool turningInPlace = MathF.Abs(spin) > 0.01f;
+        if (turningInPlace)
         {
             mode = Geometry.AnySteers ? SteerMode.Spin : SteerMode.Skid;
             way = spin;
@@ -160,7 +191,7 @@ public sealed class DriveControl
         Geometry.Targets(mode, Curvature, crab, way, _targets, _drive);
 
         // Set speed (not while turning on the spot): each wheel the speed its place in the turn needs.
-        bool setSpeed = _setSpeed = command.HasTargetSpeed && mode != SteerMode.Spin;
+        bool setSpeed = _setSpeed = !command.Coast && command.HasTargetSpeed && !turningInPlace;
         float pathCurvature = mode == SteerMode.Ackermann ? Curvature : 0;
         if (setSpeed && mode == SteerMode.Skid)
         {
@@ -213,6 +244,16 @@ public sealed class DriveControl
             }
             else steer[i] = 0;
 
+            var control = _wheelControls[i];
+            Brake[i] = w.Motor is null || control.Mode == WheelMode.Locked ? 0 : brake;
+            float cap = control.TorquePercent / 100;
+            if (command.Coast || w.Motor is null || control.Mode != WheelMode.Drive || cap == 0)
+            {
+                SpinTarget[i] = float.NaN;
+                Throttle[i] = 0;
+                continue;
+            }
+
             float t = mode switch
             {
                 SteerMode.Spin => MathF.Abs(way) * _drive[i],
@@ -221,7 +262,7 @@ public sealed class DriveControl
             };
             if (setSpeed)
             {
-                float top = w.Motor is null ? 0 : w.Motor.NoLoadSpeed * (1 - MotorModel.NoLoadFall);
+                float top = w.Motor.NoLoadSpeed * (1 - MotorModel.NoLoadFall);
                 float ratio = Geometry.PathRatio(i, pathCurvature);
                 float wheelSpeed = setTarget * ratio / w.Wheel.Radius;
                 // The traction limit keeps the tread within the best-pulling slip of the ground under it, so a set speed
@@ -231,15 +272,13 @@ public sealed class DriveControl
                     float tread = DriverAids.TreadLimit(speed * MathF.Sign(setTarget) * ratio) / w.Wheel.Radius;
                     wheelSpeed = Math.Clamp(wheelSpeed, -tread, tread);
                 }
-                SpinTarget[i] = w.Motor is null ? float.NaN : Math.Clamp(wheelSpeed, -top, top) * _rig.ForwardSpin[i];
-                Throttle[i] = w.Motor is null ? 0 : traction ? _traction[i] : 1;
-                Brake[i] = w.Motor is null ? 0 : brake;
+                SpinTarget[i] = Math.Clamp(wheelSpeed, -top, top) * _rig.ForwardSpin[i];
+                Throttle[i] = traction ? MathF.Min(_traction[i], cap) : cap;
                 continue;
             }
             SpinTarget[i] = float.NaN;
             if (traction) t *= _traction[i];
-            Throttle[i] = w.Motor is null ? 0 : t * _rig.ForwardSpin[i];
-            Brake[i] = w.Motor is null ? 0 : brake;
+            Throttle[i] = Math.Clamp(t, -cap, cap) * _rig.ForwardSpin[i];
         }
     }
 

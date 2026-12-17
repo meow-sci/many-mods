@@ -20,18 +20,18 @@ public sealed class Steering
     private readonly Vector2[] _place;    // steering pivot (Y, Z) per wheel
     private readonly float[] _limit;      // largest angle, 0 for a wheel that does not steer
     private readonly float[] _side;       // +1 right of the middle, -1 left
-    private readonly float _crabLimit;    // the smallest limit, so that every steered wheel turns alike
+    private float _crabLimit;             // the smallest limit, so that every steered wheel turns alike
 
     /// <summary>Along the rover, where the turning centre lies, m.</summary>
-    public float CentreZ { get; }
+    public float CentreZ { get; private set; }
 
     /// <summary>Across, the middle of the wheels (turning on the spot), m.</summary>
     public float CentreY { get; }
 
     /// <summary>Largest curvature of an Ackermann turn, 1/m; 0 when nothing steers.</summary>
-    public float MaxCurvature { get; }
+    public float MaxCurvature { get; private set; }
 
-    public bool AnySteers { get; }
+    public bool AnySteers { get; private set; }
 
     /// <summary>
     /// Whether a wheel steers: its suspension can turn it (the actuator belongs to the suspension, so a wheel without a
@@ -45,17 +45,32 @@ public sealed class Steering
         _place = new Vector2[n];
         _limit = new float[n];
         _side = new float[n];
-        float fixedZ = 0, steerMin = float.MaxValue, steerMax = float.MinValue, sumY = 0;
-        int fixedCount = 0;
+        float sumY = 0;
         for (int i = 0; i < n; i++)
         {
             var w = wheels[i];
             _place[i] = new Vector2(w.SteerPivot.Y, w.SteerPivot.Z);
-            _limit[i] = Steers(w) ? w.SteerLimit : 0;
             sumY += w.SteerPivot.Y;
-            if (Steers(w))
+        }
+        CentreY = n > 0 ? sumY / n : 0;
+        for (int i = 0; i < n; i++) _side[i] = _place[i].X >= CentreY ? 1 : -1;
+        Configure(wheels, default);
+    }
+
+    // Disabling an actuator changes the common turning centre and path speeds for every wheel.
+    internal void Configure(ReadOnlySpan<WheelMount> wheels, ReadOnlySpan<WheelControl> controls)
+    {
+        int n = wheels.Length;
+        float fixedZ = 0, steerMin = float.MaxValue, steerMax = float.MinValue;
+        int fixedCount = 0;
+        _crabLimit = float.MaxValue;
+        for (int i = 0; i < n; i++)
+        {
+            var w = wheels[i];
+            _limit[i] = Steers(w) && (controls.IsEmpty || controls[i].Steering) ? w.SteerLimit : 0;
+            if (_limit[i] > 0)
             {
-                AnySteers = true;
+                _crabLimit = MathF.Min(_crabLimit, _limit[i]);
                 steerMin = MathF.Min(steerMin, w.SteerPivot.Z);
                 steerMax = MathF.Max(steerMax, w.SteerPivot.Z);
             }
@@ -65,10 +80,7 @@ public sealed class Steering
                 fixedCount++;
             }
         }
-        CentreY = n > 0 ? sumY / n : 0;
-        _crabLimit = float.MaxValue;
-        for (int i = 0; i < n; i++) if (_limit[i] > 0) _crabLimit = MathF.Min(_crabLimit, _limit[i]);
-        for (int i = 0; i < n; i++) _side[i] = _place[i].X >= CentreY ? 1 : -1;
+        AnySteers = fixedCount < n;
         CentreZ = fixedCount > 0 && AnySteers ? fixedZ / fixedCount : AnySteers ? 0.5f * (steerMin + steerMax) : 0;
 
         // Tightest radius: where the first steered wheel on the inside reaches its limit, turning either way.

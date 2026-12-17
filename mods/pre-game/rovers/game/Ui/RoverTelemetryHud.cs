@@ -6,8 +6,8 @@ using static MeowSci.PreGame.Rovers.RoverHud;
 
 namespace MeowSci.PreGame.Rovers;
 
-/// <summary>Live measurements for the controlled rover, drawn with the driving HUD palette.</summary>
-internal static class RoverTelemetryHud
+/// <summary>Live measurements and wheel controls for the controlled rover, drawn with the driving HUD palette.</summary>
+internal static partial class RoverTelemetryHud
 {
     internal static bool Visible;
     internal static RoverInstance? Displayed { get; private set; }
@@ -16,9 +16,14 @@ internal static class RoverTelemetryHud
     internal static bool ChassisContact { get; private set; }
     internal static float2 Size { get; private set; }
     internal static float2 Grip { get; private set; }
+    internal static float2 ResizeGrip => _resize?.Grip ?? default;
+    internal static float Scale => _resize?.Scale ?? RoverHud.TelemetryScale;
 
     private static RoverRig? _rig;
     private static int[] _order = [];
+    private static HudResize? _resize;
+    private static float2? _corner;
+    private static float? _lift;
     private static long _step = -1;
     private static float _gradeTime;
     private static int _direction;
@@ -35,6 +40,8 @@ internal static class RoverTelemetryHud
     internal static void Reset()
     {
         Visible = false;
+        LimitsVisible = false;
+        _resize = null;
         ResetReadings();
         _rig = null;
         _order = [];
@@ -75,13 +82,37 @@ internal static class RoverTelemetryHud
         if (!Visible) return;
         RoverSnapshot? snap = rover.Latest is { Solved: true } solved ? solved : null;
         var view = ImGui.GetMainViewport();
+        var resize = _resize ??= new(RoverHud.TelemetryScale);
         int rows = Math.Max(1, (rig.WheelCount + 1) / 2);
         float height = 3.55f + Math.Max(5.55f, rows * 2.75f);
-        float em = MathF.Min(ImGui.GetFontSize(), MathF.Min(view.WorkSize.X / 24.5f, view.WorkSize.Y / (height + 1)));
-        var size = new float2(24f, height) * em;
-        float right = MathF.Max(size.X, view.WorkSize.X - 6.5f * em);
-        var corner = view.WorkPos + new float2(right, view.WorkSize.Y * .27f);
-        ImGui.SetNextWindowPos(corner, ImGuiCond.FirstUseEver, new float2(1, 0));
+        float extra = LimitsVisible ? LimitsHeight(rig.WheelCount) : 0;
+        float em = MathF.Min(ImGui.GetFontSize() * resize.Scale,
+            MathF.Min(view.WorkSize.X / 24.5f, view.WorkSize.Y / (height + extra + 1)));
+        if (em < 1) return;
+        float expansion = MathF.Round(extra * em);
+        var size = new float2(24f * em, height * em + expansion);
+        // A saved window on a different monitor may be almost entirely outside the current work area.
+        var end = view.WorkPos + view.WorkSize;
+        float2 previousCentre = _corner.GetValueOrDefault() + Size * .5f;
+        if (_corner is { } corner && previousCentre.X >= view.WorkPos.X && previousCentre.X <= end.X
+            && previousCentre.Y >= view.WorkPos.Y && previousCentre.Y <= end.Y)
+        {
+            // Lift the top only when opening LIMITS. Resizing grows from the top left.
+            var pos = corner;
+            if (LimitsVisible && !_lift.HasValue) pos.Y -= expansion;
+            if (!LimitsVisible) pos.Y += _lift ?? 0;
+            float2 last = end - size;
+            pos.X = Math.Clamp(pos.X, view.WorkPos.X, last.X);
+            pos.Y = Math.Clamp(pos.Y, view.WorkPos.Y, last.Y);
+            if (pos != corner) ImGui.SetNextWindowPos(pos, ImGuiCond.Always);
+        }
+        else
+        {
+            // An explicit top left avoids a deferred pivot position being clamped on the second frame.
+            float left = MathF.Max(0, view.WorkSize.X - 6.5f * em - size.X);
+            float top = Math.Clamp(view.WorkSize.Y * .27f - expansion, 0, view.WorkSize.Y - size.Y);
+            ImGui.SetNextWindowPos(view.WorkPos + new float2(left, top), _corner.HasValue ? ImGuiCond.Always : ImGuiCond.FirstUseEver);
+        }
         ImGui.SetNextWindowSize(size, ImGuiCond.Always);
         ImGui.PushStyleColor(ImGuiCol.WindowBg, Panel);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(.55f * em));
@@ -94,8 +125,28 @@ internal static class RoverTelemetryHud
         try
         {
             if (!shown) return;
+            // Restore even a position with too little space above, unless the player moved or resized it.
+            var current = ImGui.GetWindowPos();
+            if (!LimitsVisible) _lift = null;
+            else if (!_lift.HasValue && _corner is { } old) _lift = old.Y - current.Y;
+            else if (_corner?.Y != current.Y || Size != size) _lift = expansion;
             Size = size;
-            DrawPanel(rig, snap, em, height);
+            _corner = current;
+            var draw = ImGui.GetWindowDrawList();
+            var at = ImGui.GetCursorScreenPos();
+            var grip = at + new float2(22.77f * em, 0);
+            DrawGrip(draw, grip, em);
+            Grip = grip + new float2(-.115f, .35f) * em - view.Pos;
+            if (LimitsVisible)
+            {
+                bool canEdit = rover.Vehicle.IsControllable;
+                if (!canEdit) Text(draw, at + new float2(9.5f, .16f) * em, .67f * em, Dim, "READ ONLY"u8);
+                ImGui.BeginDisabled(!canEdit);
+                try { DrawLimits(draw, at, em, expansion, view.Pos, rover, rig, snap); }
+                finally { ImGui.EndDisabled(); }
+            }
+            DrawPanel(draw, at + new float2(0, expansion), rig, snap, em, height);
+            if (resize.Draw(draw, em, view.Pos)) RoverHud.SaveTelemetryScale(resize.Scale);
         }
         finally { ImGui.End(); }
     }
@@ -150,14 +201,9 @@ internal static class RoverTelemetryHud
         GradeLimit = false;
     }
 
-    private static void DrawPanel(RoverRig rig, RoverSnapshot? snap, float em, float height)
+    private static void DrawPanel(ImDrawListPtr draw, float2 at, RoverRig rig, RoverSnapshot? snap, float em, float height)
     {
-        var draw = ImGui.GetWindowDrawList();
-        var at = ImGui.GetCursorScreenPos();
         float footer = height - 2.15f;
-        float2 grip = at + new float2(22.77f * em, 0);
-        DrawGrip(draw, grip, em);
-        Grip = grip + new float2(-.115f, .35f) * em - ImGui.GetMainViewport().Pos;
         DrawContactCount(draw, at + new float2(2.12f, -.15f) * em, em, rig.WheelCount, snap);
         Center(draw, at + new float2(2.12f, 2.26f) * em, .56f * em, Muted, "FORWARD"u8);
         Text(draw, at + new float2(4.55f, .16f) * em, .67f * em, Muted, "WHEEL TORQUE  N·m"u8);
@@ -178,6 +224,10 @@ internal static class RoverTelemetryHud
         draw.AddLine(at + new float2(0, footer) * em, at + new float2(22.9f, footer) * em, Track);
         Lamp(draw, at + new float2(.13f, footer + .41f) * em, em, ChassisContact, "CHASSIS CONTACT"u8);
         Lamp(draw, at + new float2(8.15f, footer + .41f) * em, em, GradeLimit, "GRADE LIMIT"u8);
+        ImGui.SetCursorScreenPos(at + new float2(16.25f, footer + .15f) * em);
+        if (ActionButton(draw, ImGui.GetMainViewport().Pos, new float2(5.7f, 1.25f) * em, .8f * em, LimitsVisible,
+                "##limits"u8, "LIMITS"u8, "Show or hide wheel modes and torque limits"u8, out LimitsCentre))
+            LimitsVisible = !LimitsVisible;
     }
 
     private static void DrawContactCount(ImDrawListPtr draw, float2 at, float em, int total, RoverSnapshot? snap)
@@ -191,6 +241,10 @@ internal static class RoverTelemetryHud
         }
         Center(draw, at + new float2(0, 1.55f * em), .64f * em, Muted, "CONTACT"u8);
     }
+
+    // Use the same contacts as the solver's WheelsTouching count. A light load or no sample is not an AIR report.
+    internal static bool IsAirborne(RoverSnapshot? snap, int i) =>
+        snap is { Solved: true } && !snap.Wheels[i].TouchingSoil && !snap.Wheels[i].TouchingRock;
 
     private static void DrawMap(ImDrawListPtr draw, float2 at, float em, float height, RoverRig rig, RoverSnapshot? snap)
     {
@@ -214,9 +268,12 @@ internal static class RoverTelemetryHud
             float across = maxY - minY > .01f ? (hub.Y - minY) / (maxY - minY) : .5f;
             float along = maxZ - minZ > .01f ? (maxZ - hub.Z) / (maxZ - minZ) : .5f;
             float2 p = at + new float2(.68f + across * 2.58f, 1.19f + along * (height - 1.58f)) * em;
-            bool grounded = snap != null && snap.Wheels[i].Load > 1;
-            draw.AddRectFilled(p - new float2(.39f, .4f) * em, p + new float2(.39f, .4f) * em, Track, .13f * em);
-            Center(draw, p - new float2(0, .28f * em), .55f * em, grounded ? Forward : Ink, $"{i + 1}");
+            bool air = IsAirborne(snap, i);
+            var half = new float2(.39f, .4f) * em;
+            draw.AddRectFilled(p - half, p + half, air ? new ImColor8(83, 17, 18, 230) : Track, .13f * em);
+            if (air) draw.AddRect(p - half, p + half, Airborne, .13f * em);
+            var ink = air ? Airborne : snap != null && snap.Wheels[i].Load > 1 ? Forward : Ink;
+            Center(draw, p - new float2(0, .28f * em), .55f * em, ink, $"{i + 1}");
         }
     }
 
@@ -228,7 +285,8 @@ internal static class RoverTelemetryHud
         bool slip = wheel.TouchingSoil && MathF.Abs(wheel.Slip) > .35f;
         ImColor8 color = slip ? Lit : Forward;
         var label = at + new float2(.99f, .21f) * em;
-        Text(draw, label, .61f * em, slip ? Lit : Muted, $"W{i + 1}  {Contact(in wheel, snap != null)}");
+        Text(draw, label, .61f * em, IsAirborne(snap, i) ? Airborne : slip ? Lit : Muted,
+            $"W{i + 1}  {Contact(in wheel, snap != null)}");
         if (snap != null && mount.Motor is { } motor)
         {
             Bar(draw, at + new float2(.31f, .31f) * em, new float2(.34f, 1.91f) * em,

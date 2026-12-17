@@ -5,6 +5,9 @@ namespace MeowSci.PreGame.Rovers;
 /// <summary>What A and D do, the player's choice in the rover window (saved with the rover).</summary>
 internal enum SteerKeys : byte { Steer, Crab, Spin }
 
+/// <summary>Sticky holds the W/S target. Car disengages the motors when the keys are released.</summary>
+internal enum DriveMode : byte { Sticky, Car }
+
 /// <summary>The drive keys held, as one set (docs/rovers/integration.md, "Keys").</summary>
 [Flags]
 internal enum DriveKey : ushort
@@ -62,8 +65,8 @@ internal sealed class HeldDriveKeys
 /// <summary>
 /// One rover's driving state from the keys and the HUD: the set speed (docs/rovers/integration.md, "Keys"), steering,
 /// crab, turning on the spot and ride height ramped as the keys are held, turned into a <see cref="DriveCommand"/>
-/// every frame. The set speed belongs to the rover: it stays when the keys are let go, with the map open and under
-/// time compression, and goes to zero through <see cref="Zero"/>. Game free; main thread.
+/// every frame. The set speed belongs to the rover. In Car the W/S target lasts only as long as either key
+/// is held. Explicit speed-bar, H/N and stop commands still work until W/S takes over. Game free, main thread.
 /// </summary>
 internal sealed class DriveKeys
 {
@@ -80,6 +83,21 @@ internal sealed class DriveKeys
     public const float RideRate = 1f;
 
     private float _pause, _steer, _crab, _ride, _atZero;
+    private bool _pedal, _explicitTarget;
+    private DriveMode _mode;
+
+    public DriveMode Mode
+    {
+        get => _mode;
+        set
+        {
+            if (_mode == value) return;
+            _mode = value;
+            ClearSpeed();
+        }
+    }
+
+    public bool Coasting { get; private set; }
 
     /// <summary>Seconds the set speed last held at zero, W or S held, before it moved on.</summary>
     public float LastZeroWait { get; private set; }
@@ -100,61 +118,82 @@ internal sealed class DriveKeys
     /// <summary>The highest set speed allowed: what the motors turn the wheels at, or the window's limit.</summary>
     public float Top(float motorTop) => Limit > 0 ? MathF.Min(motorTop, Limit) : MathF.Max(motorTop, 0);
 
-    /// <summary>Set speed to zero and all ramps back (X, Space, power off, control lost, another vehicle taken).</summary>
-    public void Zero()
+    private void ClearSpeed()
     {
         SetSpeed = 0;
-        _pause = 0;
+        _pause = _atZero = 0;
+        _pedal = _explicitTarget = Coasting = false;
+    }
+
+    /// <summary>An explicit stop (X or Stop All) also holds in Car until W or S is pressed.</summary>
+    public void Zero()
+    {
+        ClearSpeed();
+        _explicitTarget = true;
     }
 
     /// <summary>Everything back to rest: set speed, steering, crab (keeps the ride height, which is a setting).</summary>
     public void Reset()
     {
-        Zero();
+        ClearSpeed();
         _steer = _crab = 0;
     }
 
     /// <summary>H (+1) or N (-1): the next step of 0.5 m/s that way; it stops at zero on the way through.</summary>
     public void Step(int way, float motorTop)
     {
-        float top = Top(motorTop);
         float current = SetSpeed;
         float next = way > 0 ? MathF.Floor(current / SpeedStep + 1e-3f) * SpeedStep + SpeedStep
             : MathF.Ceiling(current / SpeedStep - 1e-3f) * SpeedStep - SpeedStep;
         if (current != 0 && MathF.Sign(next) != MathF.Sign(current)) next = 0;
-        SetSpeed = Math.Clamp(next, -top, top);
-        _pause = 0;
+        SetFromMouse(next, motorTop);
     }
 
     /// <summary>Settings from a save: set speed and ride height (integration.md, "Saving").</summary>
     public void Restore(float setSpeed, float rideHeight)
     {
-        SetSpeed = float.IsFinite(setSpeed) ? setSpeed : 0;
+        ClearSpeed();
+        if (Mode == DriveMode.Sticky && float.IsFinite(setSpeed)) SetSpeed = setSpeed;
         _ride = float.IsFinite(rideHeight) ? Math.Clamp(rideHeight, -1, 1) : 0;
-        _pause = 0;
     }
 
     /// <summary>The HUD's bar or brake button: apply the requested speed immediately.</summary>
     public void SetFromMouse(float speed, float motorTop)
     {
         float top = Top(motorTop);
+        ClearSpeed();
+        _explicitTarget = true;
         SetSpeed = float.IsFinite(speed) ? Math.Clamp(speed, -top, top) : 0;
-        _pause = 0;
     }
 
     /// <summary>
     /// Moves the ramps by <paramref name="dt"/> real seconds with <paramref name="held"/> and gives the command for the
     /// next physics steps. <paramref name="motorTop"/> is <see cref="SetSpeed.Top"/> of the rover's rig.
     /// </summary>
-    public DriveCommand Command(DriveKey held, float dt, float motorTop, DriveAids aids = DriveAids.All, float change = float.NaN)
+    public DriveCommand Command(DriveKey held, float dt, float motorTop, DriveAids aids = DriveAids.All,
+        float change = float.NaN, float forwardSpeed = 0)
     {
         float top = Top(motorTop);
         bool fast = (held & DriveKey.Fast) != 0;
         bool brake = (held & DriveKey.Brake) != 0;
         float spin = Way(held, DriveKey.SpinRight, DriveKey.SpinLeft);
-        if (brake || spin != 0) Zero();
+        bool pedal = Mode == DriveMode.Car && (held & (DriveKey.Up | DriveKey.Down)) != 0;
+        if (brake || spin != 0) ClearSpeed();
+        else if (Mode == DriveMode.Car && !pedal && !_explicitTarget)
+        {
+            ClearSpeed();
+            Coasting = true;
+        }
         else
         {
+            if (pedal && !_pedal)
+            {
+                // Re-engage at the actual speed, so S after a forward coast slows the rover before reversing.
+                ClearSpeed();
+                if (float.IsFinite(forwardSpeed) && MathF.Abs(forwardSpeed) >= Parking.StillSpeed)
+                    SetSpeed = Math.Clamp(forwardSpeed, -top, top);
+            }
+            _pedal = pedal;
             float before = SetSpeed;
             SetSpeed = StepAt(SetSpeed, (held & DriveKey.Up) != 0, (held & DriveKey.Down) != 0, fast, top, dt, change, ref _pause);
             // How long the set speed last stayed at zero with W or S held (the wait at zero, checked in the game).
@@ -171,7 +210,8 @@ internal sealed class DriveKeys
 
         // Left Shift: full power with the traction limit off, wheelspin allowed (integration.md, "Keys").
         if (fast) aids &= ~DriveAids.TractionLimit;
-        return new DriveCommand(0, brake ? 1 : 0, _steer, _crab, spin, _ride, Limit, fast ? 1 : NormalPower, aids, SetSpeed);
+        return new DriveCommand(0, brake ? 1 : 0, _steer, _crab, spin, _ride, Limit, fast ? 1 : NormalPower,
+            aids, Coasting ? float.NaN : SetSpeed) { Coast = Coasting };
     }
 
     /// <summary>

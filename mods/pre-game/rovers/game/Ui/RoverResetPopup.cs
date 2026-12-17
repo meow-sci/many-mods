@@ -34,11 +34,11 @@ internal static class RoverResetPopup
         ImGui.OpenPopup("Reset rover"u8);
     }
 
-    internal static void Draw(RoverInstance rover, ImGuiViewportPtr viewport, float resetX, float2 hudTop, float hudHeight)
+    internal static void Draw(RoverInstance rover, ImGuiViewportPtr viewport, float resetX, float2 hudTop, float hudHeight, float em)
     {
         if (!ImGui.IsPopupOpen("Reset rover"u8)) return;
 
-        float em = ImGui.GetFontSize();
+        HudResize.PushFont(em);
         float gap = .25f * em, padding = .45f * em;
         float side = 2.8f * em, grid = 3 * side + 2 * gap, left = 3.5f * em;
         float width = left + gap + grid;
@@ -117,6 +117,7 @@ internal static class RoverResetPopup
             if (open) ImGui.EndPopup();
             ImGui.PopStyleColor(10);
             ImGui.PopStyleVar(6);
+            ImGui.PopFont();
         }
     }
 

@@ -14,6 +14,8 @@ internal static class ControlTests
         ("Pressed drive keys survive other releases and clear on focus loss", Held_movement),
         ("W and S use the faster motor defaults with the same reversal wait and player override", Keyboard_rates),
         ("W ramps the set speed at the default speed change (1 m/s2, no 4 s rule) and it stays when W is let go", Ramps_and_stays),
+        ("Car: releasing W or S coasts and steering works, pressing again ramps from the measured speed", Car_coasting),
+        ("Car: brake, spin, speed bar, steps and stop still work, reset and load clear the temporary target", Car_commands),
         ("Through zero the set speed waits 500 ms both ways, then changes direction", Waits_at_zero_both_ways),
         ("Shift ramps three times as fast and gives full power", Shift_fast_and_full_power),
         ("X, Space, turning on the spot and Reset set the speed to zero", Zero_on_keys),
@@ -83,6 +85,7 @@ internal static class ControlTests
     private static void Ramps_and_stays()
     {
         var keys = new DriveKeys();
+        Check.True(keys.Mode == DriveMode.Sticky, "Sticky is the default");
         Run(keys, DriveKey.Up, 2);
         Check.Near("set speed after 2 s of W", keys.SetSpeed, 2, 0.05);
         Run(keys, DriveKey.Up, 2.5f);
@@ -90,8 +93,56 @@ internal static class ControlTests
         Run(keys, DriveKey.None, 5);
         Check.Near("set speed 5 s after W was let go", keys.SetSpeed, Top, 1e-4);
         DriveCommand c = keys.Command(DriveKey.None, Dt, Top);
+        Check.True(!c.Coast && !keys.Coasting, "Sticky holds the target");
         Check.Near("command's target speed", c.TargetSpeed, Top, 1e-4);
         Check.Near("command's throttle (unused with a set speed)", c.Throttle, 0, 0);
+    }
+
+    private static void Car_coasting()
+    {
+        var keys = new DriveKeys();
+        Run(keys, DriveKey.Up, 1);
+        keys.Mode = DriveMode.Car;
+        DriveCommand c = keys.Command(DriveKey.None, Dt, Top);
+        Check.True(c.Coast && !c.HasTargetSpeed && keys.SetSpeed == 0, "switching to Car releases Sticky");
+        c = keys.Command(DriveKey.Up, .1f, Top, change: 2, forwardSpeed: 2);
+        Check.True(!c.Coast && c.HasTargetSpeed, "W drives");
+        Check.Near("W starts at actual speed", c.TargetSpeed, 2.2, 1e-5);
+        c = keys.Command(DriveKey.Right, .1f, Top);
+        Check.True(c.Coast && keys.Coasting && !c.HasTargetSpeed && c.Brake == 0 && c.Steer > 0, "release W and steer while coasting");
+        c = keys.Command(DriveKey.Down, .1f, Top, change: 2, forwardSpeed: 1.5f);
+        Check.True(!c.Coast && c.HasTargetSpeed, "S drives again");
+        Check.Near("S slows from actual speed", c.TargetSpeed, 1.3, 1e-5);
+        c = keys.Command(DriveKey.Down, .1f, Top, change: 2, forwardSpeed: 1.48f);
+        Check.Near("only seed once per press", c.TargetSpeed, 1.1, 1e-5);
+        c = keys.Command(DriveKey.None, Dt, Top);
+        Check.True(c.Coast && !c.HasTargetSpeed && c.Brake == 0, "release S to coast");
+        c = keys.Command(DriveKey.Up, .1f, Top, forwardSpeed: -1);
+        Check.Near("W slows from reverse", c.TargetSpeed, -.9, 1e-5);
+        keys.Mode = DriveMode.Sticky;
+        Run(keys, DriveKey.Down, 1);
+        c = keys.Command(DriveKey.None, Dt, Top);
+        Check.True(!c.Coast && c.TargetSpeed < 0, "Sticky holds reverse again");
+    }
+
+    private static void Car_commands()
+    {
+        var keys = new DriveKeys { Mode = DriveMode.Car };
+        DriveCommand Next(DriveKey key = DriveKey.None) => keys.Command(key, Dt, Top);
+        Check.True(Next(DriveKey.Brake).Brake == 1 && Next().Coast, "Space brakes until released");
+        Check.True(Next(DriveKey.SpinLeft) is { Coast: false, Spin: -1 } && Next().Coast, "J commands a turn until released");
+        keys.SetFromMouse(2, Top);
+        Check.True(Next().TargetSpeed == 2, "bar target holds");
+        keys.Step(-1, Top);
+        Check.True(Next().TargetSpeed == 1.5f, "N adjusts the target");
+        keys.Zero();
+        Check.True(Next() is { Coast: false, TargetSpeed: 0 }, "X commands stop");
+        Check.True(Next(DriveKey.Up).TargetSpeed > 0 && Next().Coast, "W cancels the explicit stop");
+        keys.Step(1, Top);
+        keys.Reset();
+        Check.True(keys.Mode == DriveMode.Car && Next().Coast, "reset keeps Car and cancels the override");
+        keys.Restore(2, .4f);
+        Check.True(Next() is { Coast: true, RideHeight: .4f } && keys.SetSpeed == 0, "a load never simulates holding W");
     }
 
     private static void Waits_at_zero_both_ways()

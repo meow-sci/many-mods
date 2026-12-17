@@ -90,7 +90,7 @@ internal static class HudText
 
     public static Layout Measure(Func<string, float, float> width, float em)
     {
-        float small = MathF.Round(.85f * em), large = MathF.Round(1.5f * em);
+        float small = .85f * em, large = 1.5f * em;
         float W(string text) => width(text, small);
         float[] lamps = [W("PWR 100%"), W("SLIP"), W("AIR 88"), W("8888x") + em];
         float column = MathF.Max(width("-888.88", large), MathF.Max(W(SpeedLabel), W(SetLabel) + em));

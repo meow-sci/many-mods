@@ -38,6 +38,10 @@ internal static class RoverPatches
             ?? throw new MissingMethodException(typeof(Vehicle).FullName, nameof(Vehicle.PrepareWorker));
         MethodBase drawUi = AccessTools.Method(typeof(Program), "OnDrawUiViewports")
             ?? throw new MissingMethodException(typeof(Program).FullName, "OnDrawUiViewports");
+        MethodBase partMenu = AccessTools.Method(typeof(Part), nameof(Part.ShowContextMenu), [typeof(Vehicle), typeof(Vehicle)])
+            ?? throw new MissingMethodException(typeof(Part).FullName, nameof(Part.ShowContextMenu));
+        MethodBase partInfo = AccessTools.Method(typeof(Part), nameof(Part.DrawPartInfo), [])
+            ?? throw new MissingMethodException(typeof(Part).FullName, nameof(Part.DrawPartInfo));
         MethodBase simulate = AccessTools.Method(typeof(ConstraintSim), nameof(ConstraintSim.Simulate))
             ?? throw new MissingMethodException(typeof(ConstraintSim).FullName, nameof(ConstraintSim.Simulate));
         MethodBase constrained = AccessTools.Method(typeof(ConstraintSim), nameof(ConstraintSim.UpdateIsAnyConstrained))
@@ -63,6 +67,8 @@ internal static class RoverPatches
             Patch(harmony, prepareWorker, nameof(KeyHooks.BeforePrepareWorker), typeof(KeyHooks), prefix: true);
             Patch(harmony, drawUi, nameof(RoverHud.Draw), typeof(RoverHud), prefix: false);
             Patch(harmony, drawUi, nameof(RoverWindow.DrawSafe), typeof(RoverWindow), prefix: false);
+            Patch(harmony, partMenu, nameof(WheelPartMenu.AfterMenu), typeof(WheelPartMenu), prefix: false);
+            Patch(harmony, partInfo, nameof(WheelPartMenu.BeforeInfo), typeof(WheelPartMenu), prefix: true);
             _control = new RoverControl(clock, log);
             _control.Start();
         }

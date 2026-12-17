@@ -28,7 +28,11 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
     public static void StopAll()
     {
         if (RoverSystem.Registry is not { } registry) return;
-        foreach (RoverInstance rover in registry.Rovers) rover.Keys.Reset();
+        foreach (RoverInstance rover in registry.Rovers)
+        {
+            rover.Keys.Reset();
+            rover.Keys.Zero();
+        }
     }
     private Vehicle? _controlled;
     private readonly Dictionary<RoverInstance, DrivePower> _power = new(ReferenceEqualityComparer.Instance);
@@ -190,13 +194,16 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             if (mine && !keysHere) KeyHooks.Clear();
             DriveKey held = keysHere && !inAir ? KeyHooks.Held : DriveKey.None;
             bool keysDrive = (held & DriveKey.Driving) != 0;
-            bool cruising = drives && rover.Keys.SetSpeed != 0;
+            bool cruising = false;
             if (!scripted)
             {
-                // Every switched-on rover keeps its set speed; only the controlled one takes keys (the others' steering centres).
+                // Only the controlled rover takes keys. Sticky keeps its target when switching vessels, Car coasts.
                 DriveKey mine2 = DriveKeys.MapSteer(held, rover.SteerKeys);
-                DriveCommand command = drives ? rover.Keys.Command(mine2, dt, rover.TopSpeed, rover.Aids, rover.SpeedChange) : RoverInstance.Parked;
+                DriveCommand command = drives
+                    ? rover.Keys.Command(mine2, dt, rover.TopSpeed, rover.Aids, rover.SpeedChange, snap?.ForwardSpeed ?? 0)
+                    : RoverInstance.Parked;
                 rover.Submit(command, scripted: false);
+                cruising = command.HasTargetSpeed && command.TargetSpeed != 0;
                 rover.Driven = keysDrive || cruising;
             }
             else rover.Driven = rover.ScriptDrives(now);

@@ -62,7 +62,7 @@ public sealed class RoverSolver
     private readonly float[] _savedRockEnergy;
     private readonly float[] _motorTorque, _brakeTorque, _brakeLimit, _rockLoad, _rockEnergy;
 
-    // Set speed: per wheel the speed law's gain while it is inside the motor's limits (0 otherwise) and its target spin.
+    // Implicit motor terms: speed law toward the target, or a throttle's slope about the initial spin.
     private readonly float[] _motorGain, _motorTarget;
 
     // Obstacles as the adapter gave them; loose ones are moved inside the step and put back.
@@ -135,7 +135,7 @@ public sealed class RoverSolver
     /// Hand-over after the craft lost parts (docs/rovers/physics.md, "Hand-over"): this solver, built for the new rig,
     /// starts where <paramref name="old"/> left off. <paramref name="wheelFrom"/>[i] is the old index of new wheel i and
     /// <paramref name="coordFrom"/>[c] the old index of new coordinate c (-1 for one that is new); the surviving wheels
-    /// keep their spin, steering, soil and rock memory and traction share, the surviving coordinates their angle and
+    /// keep their controls, spin, steering, soil and rock memory and traction share, the surviving coordinates their angle and
     /// rate, and the rut field is taken whole. The body's pose and velocity stay with the host. Allocates nothing.
     /// </summary>
     public void TakeOver(RoverSolver old, ReadOnlySpan<int> wheelFrom, ReadOnlySpan<int> coordFrom)
@@ -285,13 +285,15 @@ public sealed class RoverSolver
         Span<double> y = _y, yNew = _yNew, p = _momentum, f = _force, m = _mass, a = _system;
         LoadUnknowns(input.Velocity, input.AngularVelocity, y);
         _kin.Update(_masses, _state.Q, _state.Steer, orientation, origin);
+        _kin.BuildMass(m, _n);
+        Multiply(m, y, p);
+        // A newly locked wheel gives its momentum to the rest of the rover before the tread meets the ground.
+        if (_drive.AnyLocked && StopLockedWheels(y)) KeepMomentumAtStops(y);
         _kin.ComputeVelocities(y);
         BroadPhase(obstacles, dt);
         int substeps = ForcedSubsteps > 0 ? ForcedSubsteps : CountSubsteps(ground, obstacles, dt);
         float hBase = dt / substeps;
 
-        _kin.BuildMass(m, _n);
-        Multiply(m, y, p);
         double startRock = 0;
         for (int i = 0; i < _wheels; i++) startRock += _rockEnergy[i];
         _metRockEnergy = 0;
@@ -334,7 +336,6 @@ public sealed class RoverSolver
             }
 
             // y' = A^-1 (p + h f).
-            for (int k = 0; k < _n; k++) yNew[k] = p[k] + h * f[k];
             if (!SolveSystem(yNew, h, report))
             {
                 LastFailure = StepFailure.Solve;
@@ -374,6 +375,7 @@ public sealed class RoverSolver
         _kin.Update(_masses, _state.Q, _state.Steer, orientation, origin);
         _kin.BuildMass(m, _n);
         m.Slice(0, _n * _n).CopyTo(a);
+        if (_drive.AnyLocked) ConstrainWheelSpins(a, p);
         if (!LinearSolve.Factor(a, _n))
         {
             LastFailure = StepFailure.Solve;
@@ -695,11 +697,37 @@ public sealed class RoverSolver
         }
     }
 
+    // A locked wheel still contributes its mass, contact and axle inertia to the chassis. Replace only its
+    // relative spin equation by s = 0, including in the final solve that maps momentum back to the host's pose.
+    private void ConstrainWheelSpins(Span<double> a, Span<double> rhs)
+    {
+        for (int i = 0; i < _wheels; i++)
+        {
+            if (_drive.WheelControls[i].Mode != WheelMode.Locked) continue;
+            int u = 6 + _free + i;
+            for (int k = 0; k < _n; k++) a[k * _n + u] = a[u * _n + k] = 0;
+            a[u * _n + u] = 1;
+            rhs[u] = 0;
+        }
+    }
+
+    private bool SolveSystem(Span<double> b, float h, StepReport report)
+    {
+        while (true)
+        {
+            for (int k = 0; k < _n; k++) b[k] = _momentum[k] + h * _force[k];
+            if (_drive.AnyLocked) ConstrainWheelSpins(_system, b);
+            if (!SolveLinearSystem(b, report)) return false;
+            if (!SaturateMotors(b, h, report)) return true;
+            _systemCopy.CopyTo(_system, 0);
+        }
+    }
+
     /// <summary>
     /// Solves A y' = b in place in <paramref name="b"/>. A pivot that is not positive gets 1e-3 trace / n on the
     /// diagonal and one more try; then the stiffness is dropped (explicit forces) and flagged.
     /// </summary>
-    private bool SolveSystem(Span<double> b, float h, StepReport report)
+    private bool SolveLinearSystem(Span<double> b, StepReport report)
     {
         Span<double> a = _system, copy = _systemCopy;
         int n = _n;
@@ -717,6 +745,7 @@ public sealed class RoverSolver
             {
                 report.Explicit = true;
                 _mass.AsSpan(0, n * n).CopyTo(a);
+                if (_drive.AnyLocked) ConstrainWheelSpins(a, b);
                 if (!LinearSolve.Factor(a, n)) return false;
             }
         }
@@ -1192,7 +1221,7 @@ public sealed class RoverSolver
             wheel.Hub = hub;
             wheel.Axle = _kin.Axle[i];
             float spin = (float)_yNew[6 + _free + i];
-            if (_motorGain[i] > 0) _motorTorque[i] = _motorGain[i] * (_motorTarget[i] - spin);
+            if (_motorGain[i] > 0) _motorTorque[i] = ImplicitTorque(i, spin);
             wheel.MotorTorque = _motorTorque[i];
             float torque = _motorTorque[i] + _brakeTorque[i];
             wheel.Torque = torque;
@@ -1298,7 +1327,12 @@ public sealed class RoverSolver
             motorLimit = MathF.Abs(torque);
             _motorTorque[i] = torque;
             Push(row, torque);
-            if (slope < 0) Linearised(row, -slope, h);
+            if (slope < 0)
+            {
+                Linearised(row, -slope, h);
+                _motorGain[i] = -slope;
+                _motorTarget[i] = spin;
+            }
         }
 
         float brake = _drive.Brake[i] * motor.BrakeTorque;
@@ -1324,6 +1358,37 @@ public sealed class RoverSolver
                 _brakeTorque[i] = -MathF.Sign(spin) * brake;
             }
         }
+    }
+
+    private float ImplicitTorque(int i, float spin)
+    {
+        float torque = _motorGain[i] * (_motorTarget[i] - spin);
+        return float.IsNaN(_drive.SpinTarget[i]) ? _motorTorque[i] + torque : torque;
+    }
+
+    // The speed law's damper can pull harder than its initial torque if a contact pushes the wheel away from
+    // its target. Replace an over-limit motor by its constant bounded torque and solve the coupled system again.
+    // Each retry removes at least one damper. Contacts and their history are evaluated only once.
+    private bool SaturateMotors(ReadOnlySpan<double> y, float h, StepReport report)
+    {
+        bool changed = false;
+        for (int i = 0; i < _wheels; i++)
+        {
+            float gain = _motorGain[i];
+            if (gain <= 0) continue;
+            int u = 6 + _free + i;
+            float torque = ImplicitTorque(i, (float)y[u]);
+            float limit = report.Wheels[i].MotorTorqueLimit;
+            if (MathF.Abs(torque) <= limit) continue;
+            _systemCopy[u * _n + u] -= (double)h * gain;
+            _force[u] -= gain * _motorTarget[i];
+            if (float.IsNaN(_drive.SpinTarget[i])) _force[u] -= _motorTorque[i];
+            _motorTorque[i] = MathF.CopySign(limit, torque);
+            _force[u] += _motorTorque[i];
+            _motorGain[i] = 0;
+            changed = true;
+        }
+        return changed;
     }
 
     /// <summary>
@@ -1378,8 +1443,21 @@ public sealed class RoverSolver
         }
     }
 
+    private bool StopLockedWheels(Span<double> y)
+    {
+        bool moving = false;
+        for (int i = 0; i < _wheels; i++)
+        {
+            if (_drive.WheelControls[i].Mode != WheelMode.Locked) continue;
+            int u = 6 + _free + i;
+            moving |= y[u] != 0;
+            y[u] = 0;
+        }
+        return moving;
+    }
+
     /// <summary>
-    /// After <see cref="ClampCoordinates"/>: the stop's push is internal, so every other row keeps its momentum and the
+    /// A suspension stop or wheel lock is internal, so every other row keeps its momentum and the
     /// rest of the rover takes the stopped link's: y_F = M_FF^-1 (p_F - M_FC y_C). Only the stopped rows' momentum changes.
     /// </summary>
     private void KeepMomentumAtStops(Span<double> y)
@@ -1387,6 +1465,8 @@ public sealed class RoverSolver
         int n = _n, free = 0;
         Span<double> reduced = _systemCopy, rhs = _force, m = _mass, p = _momentum;
         Span<int> index = _freeIndex;
+        if (_drive.AnyLocked)
+            for (int i = 0; i < _wheels; i++) _stopped[6 + _free + i] = _drive.WheelControls[i].Mode == WheelMode.Locked;
         for (int i = 0; i < n; i++) if (!_stopped[i]) index[free++] = i;
         for (int r = 0; r < free; r++)
         {

@@ -39,6 +39,7 @@ internal static partial class AgentCommands
                     ["limit"] = Round(w.MotorTorqueLimit, 1),
                     ["tread"] = Round(MathF.Abs(snap.SpinRate[i]) * rig.Wheels[i].Wheel.Radius, 3),
                     ["load"] = Round(w.Load, 1), ["soil"] = w.TouchingSoil, ["rock"] = w.TouchingRock,
+                    ["airborne"] = RoverTelemetryHud.IsAirborne(snap, i),
                 });
             }
         }
@@ -59,8 +60,134 @@ internal static partial class AgentCommands
                 ? new JsonArray(Round(RoverTelemetryHud.Grip.X, 1), Round(RoverTelemetryHud.Grip.Y, 1)) : null,
             ["dragX"] = RoverTelemetryHud.Visible ? Round(RoverTelemetryHud.Grip.X - 120, 1) : null,
             ["gripLeft"] = RoverTelemetryHud.Visible ? Round(RoverTelemetryHud.Grip.X - 80, 1) : null,
+            ["scale"] = Round(RoverTelemetryHud.Scale, 3),
+            ["resizeGrip"] = RoverTelemetryHud.Visible ? Point(RoverTelemetryHud.ResizeGrip) : null,
+            ["resizeGrow"] = RoverTelemetryHud.Visible ? Point(RoverTelemetryHud.ResizeGrip + RoverTelemetryHud.Size * .33f) : null,
+            ["resizeShrink"] = RoverTelemetryHud.Visible ? Point(RoverTelemetryHud.ResizeGrip - RoverTelemetryHud.Size * .4f) : null,
+            ["limitsVisible"] = RoverTelemetryHud.Visible && RoverTelemetryHud.LimitsVisible,
+            ["limits"] = RoverTelemetryHud.Visible ? Point(RoverTelemetryHud.LimitsCentre) : null,
+            ["modeButtons"] = Points(RoverTelemetryHud.ModeCentres),
+            ["torqueTops"] = Points(RoverTelemetryHud.TorqueTops),
+            ["torqueBottoms"] = Points(RoverTelemetryHud.TorqueBottoms),
+            ["modeChoices"] = Points(RoverTelemetryHud.ModeChoices),
             ["wheels"] = wheels,
         }.ToJsonString();
+
+        static JsonArray Points(float2[] points) => new(points.Select(point =>
+            float.IsFinite(point.X) && float.IsFinite(point.Y) ? (JsonNode?)Point(point) : null).ToArray());
+    }
+
+    private static JsonArray Point(float2 point) => new(Round(point.X, 1), Round(point.Y, 1));
+
+    [AgentCommand("rover.wheelControls",
+        Summary = "Inspect per-wheel settings and actual wheel responses, change one wheel, or open its stock part popup.",
+        Params = ["id:string - rover id", "wheel:int - zero-based rig wheel index", "mode:string - Drive, Freespin or Locked",
+            "torquePercent:number - 0 to 100", "steering:bool - enable the steering actuator",
+            "partMenu:string - open the wheel or motor popup", "inspectPart:string - read controls from the wheel or motor popup"])]
+    internal static string WheelControlsCommand(string parameters)
+    {
+        using JsonDocument p = Parse(parameters);
+        Vehicle vehicle = FindVehicle(p);
+        RoverInstance rover = RoverOf(vehicle);
+        RoverRig rig = rover.Rig ?? throw new InvalidOperationException("the rover has no rig yet");
+        int selected = (int)Number(p, "wheel", 0);
+        if ((uint)selected >= (uint)rig.WheelCount) throw new ArgumentOutOfRangeException(nameof(selected));
+        WheelControl setting = rover.GetWheelControl(selected);
+        JsonElement options = p.RootElement;
+        if (options.TryGetProperty("mode", out JsonElement mode))
+        {
+            if (!Enum.TryParse(mode.GetString(), true, out WheelMode value) || !Enum.IsDefined(value))
+                throw new ArgumentException("mode must be Drive, Freespin or Locked");
+            setting = setting with { Mode = value };
+        }
+        if (options.TryGetProperty("torquePercent", out JsonElement torque))
+            setting = setting with { TorquePercent = Math.Clamp(torque.GetSingle(), 0, 100) };
+        if (options.TryGetProperty("steering", out JsonElement steering))
+            setting = setting with { Steering = steering.GetBoolean() };
+        if (setting != rover.GetWheelControl(selected)) rover.SetWheelControl(selected, setting);
+
+        string? menu = options.TryGetProperty("partMenu", out JsonElement pick) ? pick.GetString() : null;
+        string? inspect = options.TryGetProperty("inspectPart", out JsonElement read) ? read.GetString() : menu;
+        var controls = new JsonObject();
+        if (menu != null)
+        {
+            ConsoleTrace.Enabled = true;
+            SelectWheelPart(rover, vehicle, selected, menu).PartClicked = true;
+        }
+        if (inspect != null)
+        {
+            Part part = SelectWheelPart(rover, vehicle, selected, inspect);
+            foreach (string name in new[] { "drive", "freespin", "locked", "torque", "steering" })
+                controls[name] = TuningControlRect(WheelPartMenu.ControlId(part, name));
+        }
+
+        RoverSnapshot? snap = rover.Latest is { Solved: true } state ? state : null;
+        var wheels = new JsonArray();
+        int driven = 0;
+        for (int i = 0; i < rig.WheelCount; i++)
+        {
+            WheelControl current = rover.GetWheelControl(i);
+            WheelMount mount = rig.Wheels[i];
+            if (mount.Motor is not null && current.Mode == WheelMode.Drive && current.TorquePercent > 0) driven++;
+            WheelReport w = snap?.Wheels[i] ?? default;
+            wheels.Add(new JsonObject
+            {
+                ["mode"] = current.Mode.ToString(),
+                ["torquePercent"] = Round(current.TorquePercent, 2),
+                ["maxTorque"] = Round((mount.Motor?.StallTorque ?? 0) * current.TorquePercent / 100, 2),
+                ["steering"] = current.Steering,
+                ["steerable"] = mount.SteerLimit > 0 && mount.SteerRate > 0,
+                ["x"] = Round(mount.Hub.Y, 3), ["forward"] = Round(mount.Hub.Z, 3),
+                ["powered"] = mount.Motor is not null,
+                ["torque"] = snap == null ? null : Round(MathF.Abs(w.MotorTorque), 2),
+                ["tread"] = snap == null ? null : Round(MathF.Abs(snap.SpinRate[i]) * mount.Wheel.Radius, 4),
+                ["steer"] = snap == null ? null : Round(snap.Steer[i], 4),
+            });
+        }
+        return new JsonObject
+        {
+            ["id"] = vehicle.Id, ["wheels"] = wheels, ["driven"] = driven, ["grounded"] = snap?.WheelsTouching,
+            ["speed"] = snap == null ? null : Round(snap.ForwardSpeed, 3),
+            ["driveMode"] = rover.DriveMode.ToString(), ["coasting"] = rover.Coasting, ["setSpeed"] = Round(rover.Keys.SetSpeed, 3),
+            ["fallbacks"] = rover.Fallbacks, ["solverThrows"] = rover.SolverThrows,
+            ["partControls"] = controls,
+        }.ToJsonString();
+    }
+
+    [AgentCommand("rover.throttleMode", Summary = "Inspect the rover's Sticky/Car setting and click targets in the Rover window.")]
+    internal static string ThrottleModeCommand()
+    {
+        ConsoleTrace.Enabled = true;
+        RoverInstance? rover = RoverControl.Showing?.Rover;
+        return new JsonObject
+        {
+            ["mode"] = rover?.DriveMode.ToString(), ["coasting"] = rover?.Coasting,
+            ["sticky"] = TuningControlRect(RoverWindow.DriveModeId + "-0"),
+            ["car"] = TuningControlRect(RoverWindow.DriveModeId + "-1"),
+        }.ToJsonString();
+    }
+
+    private static Part SelectWheelPart(RoverInstance rover, Vehicle vehicle, int wheel, string kind)
+    {
+        RigLayout layout = rover.RigLayout ?? throw new InvalidOperationException("the rover has no rig layout yet");
+        int part = kind switch
+        {
+            "wheel" => layout.WheelParts[wheel],
+            "motor" => layout.MotorParts[wheel],
+            _ => throw new ArgumentException("part type must be wheel or motor"),
+        };
+        if (part < 0) throw new ArgumentException("this wheel has no motor");
+        return vehicle.Parts.Parts[part];
+    }
+
+    private static JsonArray? TuningControlRect(string id)
+    {
+        if (!ConsoleTrace.Controls.TryGetValue(id, out var rect) || !rect.Visible || rect.Frame != ImGui.GetFrameCount())
+            return null;
+        float2 origin = ImGui.GetMainViewport().Pos;
+        return new JsonArray(Round((rect.Min.X + rect.Max.X) * .5f - origin.X, 1),
+            Round((rect.Min.Y + rect.Max.Y) * .5f - origin.Y, 1), Round(rect.Min.X - origin.X, 1),
+            Round(rect.Max.X - origin.X, 1));
     }
 
     [AgentCommand("rover.physicsTuning", Summary = "Inspect the live rover tuning window, its controls, or toggle it as the Mods menu does.",
@@ -1046,6 +1173,10 @@ internal static partial class AgentCommands
             ["hudDrawn"] = RoverHud.Drawn,
             ["hudReason"] = RoverHud.LastReason.ToString(),
             ["hudSize"] = new JsonArray(Round(RoverHud.LastSize.X, 1), Round(RoverHud.LastSize.Y, 1)),
+            ["hudScale"] = Round(RoverHud.Scale, 3),
+            ["hudResize"] = Point(RoverHud.ResizeGrip),
+            ["hudResizeGrow"] = Point(RoverHud.ResizeGrip + RoverHud.LastSize * .33f),
+            ["hudResizeShrink"] = Point(RoverHud.ResizeGrip - RoverHud.LastSize * .4f),
             // A point on the HUD away from the bar to drag it by, and one 300 px left and 200 px up of it (drag tests).
             ["hudGrip"] = new JsonArray(Round(RoverHud.Corner.X + RoverHud.LastSize.X - 12, 1), Round(RoverHud.Corner.Y + 10, 1)),
             ["hudGripLess100"] = new JsonArray(Round(RoverHud.Corner.X + RoverHud.LastSize.X - 112, 1), Round(RoverHud.Corner.Y - 90, 1)),

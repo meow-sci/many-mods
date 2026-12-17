@@ -15,6 +15,8 @@ namespace MeowSci.PreGame.Rovers;
 internal static class RoverWindow
 {
     private const string Id = "pregame-rovers", Signature = "MSC-PGR";
+    internal const string DriveModeId = "pregame-rovers-drive-mode";
+    private static readonly string[] DriveModes = ["Sticky", "Car"];
 
     public static bool Visible { get; set; }
 
@@ -185,7 +187,11 @@ internal static class RoverWindow
         if (ConsoleUi.CheckboxRow("Power", "pregame-rovers-power", ref on, "T"))
             RoverSystem.Service?.TrySetPower(rover.Vehicle.Id, on ? Contracts.RoverPower.On : Contracts.RoverPower.Off);
         ConsoleUi.Readout("Drives", HudText.ReasonLine(why), "Why the keys do nothing: power, signal, crew, switch, wheels");
-        ConsoleUi.Readout("Set speed", ConsoleUi.Number(rover.Keys.SetSpeed, 2, " m/s"));
+        int driveMode = (int)rover.DriveMode;
+        if (ConsoleUi.ChoiceRow("Drive mode", DriveModeId, DriveModes, ref driveMode,
+            "Sticky holds the speed you set with W or S. Car coasts when you release both keys. H, N and the speed bar set a target in either mode."))
+            rover.DriveMode = (DriveMode)driveMode;
+        ConsoleUi.Readout("Set speed", rover.Coasting ? "Coasting" : ConsoleUi.Number(rover.Keys.SetSpeed, 2, " m/s"));
         ConsoleUi.Readout("Speed", ConsoleUi.Number(snap?.ForwardSpeed ?? 0, 2, " m/s"));
         ConsoleUi.Readout("Top", ConsoleUi.Number(rover.Keys.Top(rover.TopSpeed), 2, " m/s"));
         ConsoleUi.Readout("Driven", ConsoleUi.Number(rover.Distance, 0, " m"));

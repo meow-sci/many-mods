@@ -42,6 +42,10 @@ internal sealed class HudPlace
 
     public float X { get; private set; } = float.NaN;
     public float Y { get; private set; } = float.NaN;
+    public float Scale { get; set; } = 1;
+    public float TelemetryScale { get; set; } = 1;
+
+    public static float ClampScale(float scale) => float.IsFinite(scale) ? Math.Clamp(scale, .6f, 1.8f) : 1;
 
     /// <summary>Set by a drag or a reset; the window takes it on the next frame.</summary>
     public bool Moved { get; set; } = true;
@@ -71,7 +75,7 @@ internal sealed class HudPlace
 
     private static float Fraction(float offset, float room) => room > 0 && float.IsFinite(offset) ? Math.Clamp(offset / room, 0, 1) : 0;
 
-    private sealed record Saved(float? HudX, float? HudY);
+    private sealed record Saved(float? HudX, float? HudY, float? HudScale, float? TelemetryScale);
 
     /// <summary>Reads the place from the settings file; the default when it is missing, unset or unreadable.</summary>
     public static HudPlace Load(string path)
@@ -81,6 +85,8 @@ internal sealed class HudPlace
         {
             if (!File.Exists(path)) return place;
             Saved? saved = JsonSerializer.Deserialize<Saved>(File.ReadAllText(path));
+            place.Scale = ClampScale(saved?.HudScale ?? 1);
+            place.TelemetryScale = ClampScale(saved?.TelemetryScale ?? 1);
             if (saved is { HudX: float x, HudY: float y } && float.IsFinite(x) && float.IsFinite(y))
             {
                 place.X = Math.Clamp(x, 0, 1);
@@ -98,6 +104,6 @@ internal sealed class HudPlace
     public void Save(string path)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, JsonSerializer.Serialize(Chosen ? new Saved(X, Y) : new Saved(null, null)));
+        File.WriteAllText(path, JsonSerializer.Serialize(new Saved(Chosen ? X : null, Chosen ? Y : null, Scale, TelemetryScale)));
     }
 }

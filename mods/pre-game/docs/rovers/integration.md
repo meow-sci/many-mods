@@ -284,6 +284,8 @@ keep their places when the numbers change.
   The button works near the ground while paused and after the mod's wheel solver has suspended itself. Resume time to let the rover settle.
 * **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
   around the window). Drag by the dots at the top right or anywhere outside the controls. The Mods menu can reset the HUD position.
+* **Size**: drag the lower-right grip to scale the whole HUD, including text and controls. Right-click the grip to return
+  to 100%. The driving and telemetry HUDs each keep their own size in `pre-game/settings.json`.
 
 # Rover Telemetry
 
@@ -292,6 +294,7 @@ Drag the dots in the overlay's upper-right corner to move it. The overlay follow
 The forward arrow and numbered plan view identify the wheel cards. Each card shows actual motor torque in N·m, its
 active limit as a tick, tread speed in m/s, and contact load in N. The soil, rock, mixed or air label describes the
 wheel's contact. Gold on a wheel marks high longitudinal slip on soil. The window adds a row for each pair of wheels.
+An airborne wheel's diagram marker and labels turn red, including in the expanded **LIMITS** panel.
 The large **Contact** number is green with all wheels grounded, orange with some grounded, and red at zero.
 A white dash indicates that the solver has yet to report wheel contacts.
 
@@ -304,6 +307,43 @@ mean there is no current surface reading. The solver collects contact force for 
 driving uphill at low speed and its sustained wheel push is close to or below the force of gravity. A chassis contact
 takes precedence over the grade warning. The force comparison measures progress along the slope. When wedged,
 the chassis lamp identifies the extra contact.
+
+Click **LIMITS** at the lower right to expand the window upwards. The settings rows use the same wheel numbers as the
+diagram. Each wheel's mode button opens a choice of **Drive**, **Freespin**, and **Locked**. On a powered wheel, drag
+the vertical torque slider from 0% to 100%. Gold identifies an override and the readout gives the cap in N·m.
+The bottom-right grip scales the expanded controls along with the rest of the HUD.
+Scroll the torque slider to adjust the cap by one point. Right-click the slider to restore 100%.
+
+## Per-wheel controls
+
+Right-click a wheel or its paired motor for the three drive-mode buttons, a torque slider with the maximum in N·m,
+and the steering setting for an adjustable wheel. Changing a setting here updates **LIMITS** immediately.
+
+- **Drive** uses the fitted motor subject to the configured torque cap, available power and traction.
+- **Freespin** leaves the wheel free to roll and removes motor drive and regeneration. The rover can still apply the
+  friction brake on a wheel fitted with a motor.
+- **Locked** holds the wheel's spin angle. It also works on an unpowered wheel. The tire can slide on the ground.
+
+The torque slider is a percentage of the fitted motor's nameplate stall torque. A cap of 35% on a 160 N·m motor
+gives a 56 N·m maximum. Actual torque can be lower while driving. Steering can be disabled independently of the
+drive mode. The wheel centers at its actuator rate and the rover recalculates the turning center around the enabled
+wheels. This allows front, rear, all-wheel and mixed arrangements without swapping parts.
+
+Settings are stored on each physical wheel in game saves and designs. Older wheels use their factory drive and
+steering capabilities at 100% torque. The remaining wheels keep their own settings when a rover loses parts.
+
+## Sticky and Car
+
+In **Mods > Pre-game: Rovers**, choose **Sticky** or **Car** under the driving controls. Sticky is the default
+and holds the set speed after W or S is released. Car starts from the rover's measured speed when W or S is
+pressed. W increases the target and S reduces it with motor torque, including the normal wait at zero.
+Releasing W/S coasts, and the driving HUD changes the speed target readout to **COAST**. The saved wheel modes
+stay in place, so a **Locked** wheel stays locked and a **Freespin** wheel remains unpowered the next time you
+press W or S.
+
+The steering actuators still respond while coasting. Space applies the rover's friction brakes while held.
+Dedicated turn-on-the-spot keys still drive and a click on the speed gauge deliberately sets a held target.
+The selected throttle mode is kept in the game save.
 
 # Rover Physics Tuning
 

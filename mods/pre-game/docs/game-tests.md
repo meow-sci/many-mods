@@ -281,7 +281,20 @@ and continuing to drive after part loss.
 `rover-telemetry` clicks **TELEM** on a Moon Buggy on Earth, verifies measured wheel torque, tread speed, load and
 forward force, and checks both lamps stay off on a normal drive. It then checks that closing telemetry leaves the main
 force readout available and that the Hauler opens with six wheel cards and a taller layout. It drags the telemetry
-window by its dotted handle and closes it through the driving HUD.
+window by its dotted handle and closes it through the driving HUD. A paused drop captures red wheel markers and labels
+in the regular view and the expanded LIMITS panel.
+
+`rover-wheel-controls` opens KSA's wheel and motor menus and changes the same settings through TELEM.
+`rover-wheel-editor` clicks the editor part controls, uses undo and redo, and spawns a copy of the saved design.
+`rover-wheel-configurations` drives front, rear and all-wheel steering, measures mixed drive, coast, lock and capped
+torque on four- and six-wheel rovers, and reloads the wheel settings from a save. `rover-hud-scale` drags both HUD
+resize grips and checks that the controls still work at the changed scales.
+`rover-car-controls` uses the in-game Sticky/Car selector, holds and releases W and S, steers while coasting, stops
+with the brake, and reloads the throttle setting and individual wheel modes.
+
+Release verification on KSA `2026.12.7.6067` passed all six scenarios covering the wheel menus, editor, mixed
+configurations, HUD resizing, Car controls and telemetry. The stock drive, motor settings and HUD reset scenarios
+also passed. A fresh `proving-fleet` run drove the three rovers together with all eleven carts present.
 
 ## Direct rover launch
 
@@ -443,6 +456,8 @@ on an unchecked vessel name while bracket filtering was on and while it was off.
 | `rover.spotNear` | Latitude and longitude of a point `east` and `north` metres from a vehicle |
 | `rover.hudReset` | Puts the drive HUD back in its default place, as the Mods menu entry does |
 | `rover.physicsTuning` | Reports the selected terrain profile, current tuning values and click targets for the real window controls. `toggle` runs the menu action. `rover.state` reports what each solver received. |
+| `rover.wheelControls` | Reads or changes one wheel's drive mode, cap and steering setting. Reports resolved settings, actual motor torque, tread speed and steering angle across the rover. `partMenu` opens the stock wheel or motor popup. `inspectPart` reports its control positions. |
+| `rover.throttleMode` | Reports the selected Sticky/Car mode, whether the rover is coasting and the selector positions in the Rover window. |
 | `rover.stopAll` | Every rover's set speed to zero, as "Pre-game: stop all rovers" in the Mods menu |
 | `rover.clear` | Removes every rover but those in `keep` (no explosion); rover scenarios start and end with it, so no rover from an earlier run stands in the way |
 | `rover.pieces` | The rovers whose id starts with `prefix` (a broken craft's pieces are named after it): parts, wheels, core; `withCore` is the piece with a core and the most parts |

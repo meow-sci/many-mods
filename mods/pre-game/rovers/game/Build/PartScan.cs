@@ -34,9 +34,10 @@ internal sealed class RoverLayout(PlacedPart[] parts, RoverWheel[] wheels, int c
 internal static class PartScan
 {
     /// <summary>Changes when parts are added, removed or replaced, or the vehicle gets a new tree.</summary>
-    public static long Signature(Vehicle vehicle)
+    public static long Signature(Vehicle vehicle) => Signature(vehicle.Parts);
+
+    public static long Signature(PartTree tree)
     {
-        PartTree tree = vehicle.Parts;
         ReadOnlySpan<Part> parts = tree.Parts;
         long hash = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(tree) * 31L + parts.Length;
         foreach (Part part in parts) hash = hash * 1_000_003L + part.InstanceId + (part.TreeParent?.InstanceId ?? 0) * 7919L;

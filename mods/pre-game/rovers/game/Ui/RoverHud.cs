@@ -35,9 +35,6 @@ internal static class RoverHud
 
     private static readonly ImColor8 Reverse = new(255, 186, 100, 255), Bad = new(255, 148, 124, 255);
 
-    private static RoverRig? _rigFor;
-    private static float _maxCurvature;
-
     /// <summary>Postfix on <c>Program.OnDrawUiViewports</c> (after the game's interface, only while it is drawn).</summary>
     public static void Draw()
     {
@@ -62,14 +59,12 @@ internal static class RoverHud
 
     private static void DrawFor(RoverInstance rover, RoverRig rig, HudText.Blocked why)
     {
-        if (!ReferenceEquals(rig, _rigFor))
-        {
-            _rigFor = rig;
-            _maxCurvature = new Steering(rig.Wheels).MaxCurvature;
-        }
-        float em = ImGui.GetFontSize();
         ImGuiViewportPtr viewport = ImGui.GetMainViewport();
-        // A fixed size, measured once per font size: values change, the window does not.
+        HudPlace place = Place;
+        var resize = _resize ??= new HudResize(place.Scale);
+        float em = MathF.Min(ImGui.GetFontSize() * resize.Scale,
+            MathF.Min(viewport.WorkSize.X / 21f, viewport.WorkSize.Y / 8f));
+        // Values share one layout until the player resizes the HUD or changes interface scale.
         if (em != _layoutFont)
         {
             _layout = HudText.Measure(static (text, size) => ImGui.GetFont().CalcTextSizeA(size, float.MaxValue, 0, text).X, em);
@@ -77,7 +72,6 @@ internal static class RoverHud
         }
         HudText.Layout layout = _layout;
         var windowSize = new float2(layout.Width, layout.Height);
-        HudPlace place = Place;
         float2 area = viewport.WorkPos, room = viewport.WorkSize;
         var byDefault = HudPlace.DefaultCorner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y, viewport.Size.Y, GameSettings.GetGaugeScale(), em);
         Measures = new float3(viewport.Size.Y, GameSettings.GetGaugeScale(), em);
@@ -111,7 +105,7 @@ internal static class RoverHud
             var (cx, cy) = place.Corner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y, byDefault);
             // Only a real move (more than the window's pixel snapping) changes the kept place.
             // A drag needs the mouse held: a new screen size moves the default place, not the player.
-            if (ImGui.IsMouseDown(ImGuiMouseButton.Left) && (MathF.Abs(cx - corner.X) > 1 || MathF.Abs(cy - corner.Y) > 1)
+            if (!resize.Dragging && ImGui.IsMouseDown(ImGuiMouseButton.Left) && (MathF.Abs(cx - corner.X) > 1 || MathF.Abs(cy - corner.Y) > 1)
                 && place.From(corner.X, corner.Y, area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y))
             {
                 _placeDirty = true;
@@ -136,7 +130,7 @@ internal static class RoverHud
             Readouts(draw, body, layout, rover, why, speed, set, rpm, accent);
             Lamps(draw, body + new float2(0, 4 * em), layout, rover, snap);
 
-            bool brake = (KeyHooks.Held & DriveKey.Brake) != 0 || (set == 0 && snap?.Park != ParkState.Moving);
+            bool brake = (KeyHooks.Held & DriveKey.Brake) != 0 || (!rover.Coasting && set == 0 && snap?.Park != ParkState.Moving);
             var actions = body + new float2(0, layout.BodyHeight - layout.ButtonHeight);
             ImGui.SetCursorScreenPos(actions);
             if (ActionButton(draw, viewport.Pos, layout, layout.Column, brake, "##pregame_rover_brake"u8,
@@ -153,10 +147,15 @@ internal static class RoverHud
             RoverTelemetryHud.DrawForceSummary(draw, body + new float2(layout.ForceOffset, 0), em);
             DrawGrip(draw, body + new float2(layout.ForceOffset + layout.ForceWidth - .12f * em, 0), em);
             ImGui.SetCursorScreenPos(actions + new float2(layout.ForceOffset, 0));
-            if (ActionButton(draw, viewport.Pos, layout, layout.ForceWidth, RoverTelemetryHud.Visible, "##pregame_rover_telem"u8,
+            if (ActionButton(draw, viewport.Pos, layout, layout.ForceWidth - em, RoverTelemetryHud.Visible, "##pregame_rover_telem"u8,
                     "TELEM"u8, "Toggle the rover telemetry HUD"u8, out TelemetryCentre))
                 RoverTelemetryHud.Toggle();
-            RoverResetPopup.Draw(rover, viewport, ResetCentre.X + viewport.Pos.X, ImGui.GetWindowPos(), LastSize.Y);
+            if (resize.Draw(draw, em, viewport.Pos))
+            {
+                place.Scale = resize.Scale;
+                SavePlace();
+            }
+            RoverResetPopup.Draw(rover, viewport, ResetCentre.X + viewport.Pos.X, ImGui.GetWindowPos(), LastSize.Y, em);
             LastReason = why;
         }
         finally
@@ -167,12 +166,22 @@ internal static class RoverHud
 
     private static float _layoutFont = -1;
     private static HudPlace? _place;
+    private static HudResize? _resize;
     private static bool _placeDirty;
 
     /// <summary>The settings file the HUD's place is kept in.</summary>
     public static string SettingsPath => Path.Combine(KSA.Constants.DocumentsFolderPath, "pre-game", "settings.json");
 
     private static HudPlace Place => _place ??= HudPlace.Load(SettingsPath);
+    internal static float TelemetryScale => Place.TelemetryScale;
+    internal static float Scale => _resize?.Scale ?? Place.Scale;
+    internal static float2 ResizeGrip => _resize?.Grip ?? default;
+
+    internal static void SaveTelemetryScale(float scale)
+    {
+        Place.TelemetryScale = scale;
+        SavePlace();
+    }
 
     /// <summary>The place last drawn at, as fractions of the screen's room (tests).</summary>
     public static float PlaceX = float.NaN, PlaceY = float.NaN;
@@ -249,9 +258,12 @@ internal static class RoverHud
         var second = at + new float2(layout.Column + layout.Gap, 0);
         var offset = new float2(0, layout.Small);
         draw.AddText(font, layout.Small, at, Muted, HudText.SpeedLabel);
-        draw.AddText(font, layout.Small, second, accent, HudText.SetLabel);
+        if (rover.Coasting) draw.AddText(font, layout.Small, second, Muted, "COAST"u8);
+        else if (rover.DriveMode == DriveMode.Car) draw.AddText(font, layout.Small, second, accent, "CAR m/s"u8);
+        else draw.AddText(font, layout.Small, second, accent, HudText.SetLabel);
         draw.AddText(font, layout.Large, at + offset, Ink, HudText.Speed(speed));
-        draw.AddText(font, layout.Large, second + offset, accent, HudText.Speed(set));
+        if (rover.Coasting) draw.AddText(font, layout.Large, second + offset, Muted, "—"u8);
+        else draw.AddText(font, layout.Large, second + offset, accent, HudText.Speed(set));
         offset.Y = 2.55f * em;
         if (why != HudText.Blocked.None)
             draw.AddText(font, layout.Small, at + offset, Bad, HudText.Reason(why));
@@ -262,8 +274,9 @@ internal static class RoverHud
             float spin = ((held & DriveKey.SpinRight) != 0 ? 1 : 0) - ((held & DriveKey.SpinLeft) != 0 ? 1 : 0);
             draw.AddText(font, layout.Small, at + offset, Muted, HudText.Rpm(rpm));
             SteeringArc(draw, second + offset, em, spin != 0 ? spin : steer != 0 ? steer : crab);
+            float maxCurvature = rover.Solver?.Drive.Geometry.MaxCurvature ?? 0;
             draw.AddText(font, layout.Small, second + offset + new float2(1.6f * em, 0), Muted,
-                HudText.Turn(spin != 0, steer * _maxCurvature, crab));
+                HudText.Turn(spin != 0, steer * maxCurvature, crab));
         }
         draw.AddLine(at + new float2(0, 3.7f * em), at + new float2(layout.BodyWidth, 3.7f * em), Track);
     }
@@ -304,21 +317,24 @@ internal static class RoverHud
     private static bool _slipLit;
 
     private static bool ActionButton(ImDrawListPtr draw, float2 viewportPos, HudText.Layout layout, float width, bool lit,
+        ImString id, ImString label, ImString tooltip, out float2 centre) =>
+        ActionButton(draw, viewportPos, new float2(width, layout.ButtonHeight), layout.Small, lit, id, label, tooltip, out centre);
+
+    internal static bool ActionButton(ImDrawListPtr draw, float2 viewportPos, float2 size, float fontSize, bool lit,
         ImString id, ImString label, ImString tooltip, out float2 centre)
     {
         var at = ImGui.GetCursorScreenPos();
-        var size = new float2(width, layout.ButtonHeight);
         centre = at + size * 0.5f - viewportPos;
         bool clicked = ImGui.InvisibleButton(id, size);
         bool hovered = ImGui.IsItemHovered();
         if (hovered) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-        ImGui.SetItemTooltip(tooltip);
+        if (!tooltip.IsEmpty) ImGui.SetItemTooltip(tooltip);
         var fill = lit ? new ImColor8(255, 196, 65, 44) : ButtonFill;
         draw.AddRectFilled(at, at + size, hovered ? Track : fill, 4);
         if (hovered) draw.AddRect(at, at + size, Muted, 4);
         var font = ImGui.GetFont();
-        var textSize = font.CalcTextSizeA(layout.Small, float.MaxValue, 0, label);
-        draw.AddText(font, layout.Small, at + (size - textSize) * .5f, lit ? Lit : Ink, label);
+        var textSize = font.CalcTextSizeA(fontSize, float.MaxValue, 0, label);
+        draw.AddText(font, fontSize, at + (size - textSize) * .5f, lit ? Lit : Ink, label);
         return clicked;
     }
 
