@@ -310,50 +310,13 @@ internal static partial class AgentCommands
             double heading = Number(p, "heading", 0) * Math.PI / 180;
             double clearance = Math.Clamp(Number(p, "clearance", 0.05), 0, 5);
             double speed = Math.Clamp(Number(p, "speed", 0), -100, 100);
-            InputEvents.TeleportInputBuffer.Add(PlaceOnWheels(vehicle, rig, frame, body, up, heading, clearance, speed));
+            double3 north = RoverPlacement.North(up);
+            double3 forward = north * Math.Cos(heading) + double3.Cross(north, up) * Math.Sin(heading);
+            InputEvents.TeleportInputBuffer.Add(RoverPlacement.OnWheels(vehicle, rig, frame, body, up, forward, clearance, speed));
         }
         // The game applies teleports at the start of the next frame.
         yield return null;
         yield return null;
-    }
-
-    private static InputEvents.TeleportInputData PlaceOnWheels(Vehicle vehicle, RoverRig rig, Quaternion frame, Celestial body, double3 up,
-        double heading, double clearance, double speed = 0)
-    {
-        UniverseTime time = Universe.GetNextSimStep().NextTime;
-        double3 east = double3.Cross(new double3(0, 0, 1), up).Normalized();
-        double3 north = double3.Cross(up, east);
-        double3 forward = north * Math.Cos(heading) + east * Math.Sin(heading);
-        double3 right = double3.Cross(forward, up);
-        // Rover frame (+X up, +Y right, +Z forward) to the body-fixed frame.
-        double3 RoverToCcf(Vector3 v) => up * v.X + right * v.Y + forward * v.Z;
-
-        // The centre of mass so high that no wheel's bottom is below the ground (or pad) under that wheel.
-        double height = double.NegativeInfinity;
-        foreach (WheelMount w in rig.Wheels)
-        {
-            double3 hub = up * body.MeanRadius + RoverToCcf(w.Hub);
-            double3 dir = hub.Normalized();
-            double ground = body.GetTerrainHeightFromDirCcf(dir) + PadHeight(body, dir);
-            height = Math.Max(height, ground - (w.Hub.X - w.Wheel.Radius));
-        }
-        if (!double.IsFinite(height)) throw new InvalidOperationException("no ground height there");
-        double3 centreCcf = up * (body.MeanRadius + height + clearance);
-
-        // The vehicle's axes (+X nose, +Z down in the game's body frame) in the body-fixed frame, through the rover frame.
-        Quaternion toRover = Quaternion.Inverse(frame);
-        double3 noseCcf = RoverToCcf(Vector3.Transform(Vector3.UnitX, toRover));
-        double3 downCcf = RoverToCcf(Vector3.Transform(Vector3.UnitZ, toRover));
-        doubleQuat ccf2Cce = body.GetCcf2Cce(time);
-        doubleQuat body2Cce = Vehicle.ComputeBody2Cce(noseCcf.Transform(ccf2Cce), (-downCcf).Transform(ccf2Cce));
-
-        doubleQuat ccf2Cci = body.GetCcf2Cci(time);
-        double3 positionCci = centreCcf.Transform(ccf2Cci);
-        double3 spinCci = ((IParentBody)body).GetAngularVelocityCci();
-        double3 velocityCci = double3.Cross(spinCci, positionCci) + forward.Transform(ccf2Cci) * speed;
-        double3 bodyRates = spinCci.Transform(body.GetCci2Cce()).Transform(body2Cce.Inverse());
-        Orbit orbit = Orbit.CreateFromStateCci(body, time, positionCci, velocityCci, vehicle.Orbit.OrbitLineColor);
-        return new InputEvents.TeleportInputData { Vehicle = vehicle, Orbit = orbit, Body2Cce = body2Cce, BodyRates = bodyRates };
     }
 
     private static Celestial? FindBody(string id)
@@ -362,16 +325,6 @@ internal static partial class AgentCommands
             foreach (Celestial c in system.All.OfType<Celestial>())
                 if (c.Id == id) return c;
         return null;
-    }
-
-    private static System.Reflection.MethodInfo? _padHeight;
-
-    // The game's own launch-pad top under a direction (private Vehicle.GetLaunchPadHeightAtDirCcf); 0 when it is gone.
-    private static double PadHeight(Celestial body, double3 dirCcf)
-    {
-        _padHeight ??= typeof(Vehicle).GetMethod("GetLaunchPadHeightAtDirCcf",
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-        return _padHeight?.Invoke(null, [body, dirCcf]) is double h ? h : 0;
     }
 
     private static RoverInstance RoverOf(Vehicle vehicle)

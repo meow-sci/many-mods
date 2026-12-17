@@ -61,6 +61,7 @@ internal sealed partial class RoverInstance
 
     /// <summary>The game's per-vehicle worker state, looked up at every refresh (main thread).</summary>
     public VehicleUpdateState? UpdateState { get; set; }
+    internal RoverRecovery Recovery { get; } = new();
 
     public GroundMaps Ground { get; private set; }
     public HeightTiles Tiles => Ground.Current;

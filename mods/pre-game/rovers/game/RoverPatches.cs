@@ -1,4 +1,5 @@
 using System.Reflection;
+using BepuPhysics;
 using HarmonyLib;
 using KSA;
 using MeowSci.PreGame.Contracts;
@@ -68,12 +69,45 @@ internal static class RoverPatches
             throw;
         }
         ApplyMarkers(harmony);
+        ApplyRecovery(harmony);
+        try
+        {
+            var readImpulse = AccessTools.Method(typeof(Solver), nameof(Solver.GetAccumulatedImpulseMagnitudeSquared),
+                [typeof(ConstraintHandle)]) ?? throw new MissingMethodException(typeof(Solver).FullName,
+                    nameof(Solver.GetAccumulatedImpulseMagnitudeSquared));
+            Patch(harmony, readImpulse, nameof(ContactImpulseGuard.BeforeRead), typeof(ContactImpulseGuard), prefix: true);
+        }
+        catch (Exception ex)
+        {
+            _log?.Invoke("rovers: cached contact impulse guard unavailable: " + ex.Message);
+        }
         SoftWheelLooks.Apply(harmony, registry, (target, patch) => Applied.Add((target, patch)));
         if (SoftWheelLooks.Problem != null) _log?.Invoke("rovers: " + SoftWheelLooks.Problem);
     }
 
     /// <summary>Why the probe's markers cannot be drawn, or null. A test aid: its failure never stops the rovers.</summary>
     public static string? MarkersProblem { get; private set; }
+
+    private static void ApplyRecovery(Harmony harmony)
+    {
+        try
+        {
+            var readback = AccessTools.Method(typeof(ConstraintSim), nameof(ConstraintSim.ReadBackFromSim))
+                ?? throw new MissingMethodException(typeof(ConstraintSim).FullName, nameof(ConstraintSim.ReadBackFromSim));
+            var observe = AccessTools.Method(typeof(RoverRecovery), nameof(RoverRecovery.ObserveReadback));
+            harmony.Patch(readback, finalizer: new HarmonyMethod(observe));
+            Applied.Add((readback, observe));
+#if RECOVERY_TEST
+            var inject = AccessTools.Method(typeof(RecoveryTestProbe), nameof(RecoveryTestProbe.BeforeReadback));
+            harmony.Patch(readback, prefix: new HarmonyMethod(inject));
+            Applied.Add((readback, inject));
+#endif
+        }
+        catch (Exception ex)
+        {
+            _log?.Invoke("rovers: native physics recovery unavailable: " + ex.Message);
+        }
+    }
 
     private static void ApplyMarkers(Harmony harmony)
     {
@@ -100,6 +134,7 @@ internal static class RoverPatches
         _control = null;
         _registry = null;
         ProbeMarkers.Clear();
+        RoverRecovery.ClearSharedFault();
     }
 
     private static void Patch(Harmony harmony, MethodBase target, string name, Type owner, bool prefix, int priority = Priority.Normal)
@@ -125,11 +160,22 @@ internal static class RoverPatches
         long bytes = GC.GetAllocatedBytesForCurrentThread();
         try
         {
+            var reset = RoverHud.ResetRequested;
+            RoverHud.ResetRequested = null;
+            if (reset != null && reset == Program.ControlledVehicle && _registry?.Find(reset) is { } requested)
+                requested.Recovery.ResetAtCurrentLocation(requested);
+            if (_registry != null)
+                foreach (RoverInstance rover in _registry.Rovers) rover.Recovery.Apply(rover);
+            RoverRecovery.ApplySharedFault();
             _registry?.Refresh();
             if (_registry != null)
             {
                 // The snapshots the main thread reads this frame, copied while the workers are idle (review 5).
-                foreach (RoverInstance rover in _registry.Rovers) rover.ShowLatest();
+                foreach (RoverInstance rover in _registry.Rovers)
+                {
+                    rover.ShowLatest();
+                    rover.Recovery.Capture(rover);
+                }
                 _control?.Frame(_registry);
                 try { DebugViews.Frame(_registry); }
                 catch (Exception ex) { RoverControl.Fault(ex); }

@@ -15,12 +15,15 @@ internal static class RoverHud
 {
     /// <summary>The set speed requested by the bar or brake button this frame, for <see cref="RoverControl"/>.</summary>
     public static float? Clicked;
+    public static Vehicle? ResetRequested;
 
     /// <summary>Where the bar was last drawn (from the main window's corner: top and bottom row and its x middle) and its range, for tests; NaN before.</summary>
     public static float BarTop = float.NaN, BarBottom = float.NaN, BarX = float.NaN, BarRange = float.NaN;
 
     /// <summary>The brake button's centre relative to the main window, for pointer tests.</summary>
     public static float2 BrakeCentre;
+    public static float2 ResetCentre;
+    public static bool ResetVisible;
 
     /// <summary>Times the HUD was drawn, for tests.</summary>
     public static long Drawn;
@@ -37,6 +40,7 @@ internal static class RoverHud
     {
         try
         {
+            ResetVisible = false;
             if (RoverControl.Showing is not { } shown || shown.Rover.Rig is not { } rig) return;
             DrawFor(shown.Rover, rig, shown.Why);
         }
@@ -64,7 +68,10 @@ internal static class RoverHud
         HudText.Layout layout = _layout;
         ImGuiStylePtr style = ImGui.GetStyle();
         var barSize = new float2(1.8f * em, 9 * em);
-        float content = MathF.Max(MathF.Max(barSize.X + em + layout.TextWidth, layout.LampsWidth), layout.ReasonWidth);
+        float resetLabel = ImGui.CalcTextSize("RESET"u8).X;
+        float resetWidth = resetLabel + layout.Gap * 0.4f;
+        float content = MathF.Max(MathF.Max(barSize.X + em + layout.TextWidth, layout.LampsWidth),
+            layout.ReasonWidth + layout.Gap + resetWidth);
         float line = ImGui.GetTextLineHeightWithSpacing();
         var windowSize = new float2(content + 2 * style.WindowPadding.X, barSize.Y + 2 * line + style.ItemSpacing.Y + 2 * style.WindowPadding.Y);
         HudPlace place = Place;
@@ -152,10 +159,21 @@ internal static class RoverHud
             var lamps = new float2(min.X, max.Y + style.ItemSpacing.Y);
             ImGui.SetCursorScreenPos(lamps);
             bool brake = (KeyHooks.Held & DriveKey.Brake) != 0 || (set == 0 && snap?.Park != ParkState.Moving);
-            BrakeButton(draw, lamps, viewport.Pos, layout, brake);
+            float pad = layout.Gap * 0.2f;
+            if (ActionButton(draw, viewport.Pos, layout.LampWidths[0], pad, brake, "##pregame_rover_brake"u8,
+                    "BRAKE"u8, "Set speed to zero"u8, out BrakeCentre))
+                Clicked = 0;
             Lamps(draw, lamps, layout, rover, snap);
             // Why it does not drive, on its own line under the lamps, kept free when it does.
             if (why != HudText.Blocked.None) draw.AddText(new float2(lamps.X, lamps.Y + line), Bad, HudText.Reason(why));
+            ResetVisible = rover.Recovery.CanReset(rover);
+            if (ResetVisible)
+            {
+                ImGui.SetCursorScreenPos(new float2(lamps.X + content - resetWidth, lamps.Y + line));
+                if (ActionButton(draw, viewport.Pos, resetLabel, pad, false, "##pregame_rover_reset"u8,
+                        "RESET"u8, "Clear the rover's drive state and drop it back onto its wheels"u8, out ResetCentre))
+                    ResetRequested = rover.Vehicle;
+            }
             LastReason = why;
             ImGui.SetCursorScreenPos(lamps);
             ImGui.Dummy(new float2(content, 2 * line));
@@ -250,18 +268,20 @@ internal static class RoverHud
     private const float SlipOn = 0.3f, SlipOff = 0.2f, SlipMinSpeed = 0.1f;
     private static bool _slipLit;
 
-    private static void BrakeButton(ImDrawListPtr draw, float2 at, float2 viewportPos, HudText.Layout layout, bool lit)
+    private static bool ActionButton(ImDrawListPtr draw, float2 viewportPos, float labelWidth, float pad, bool lit,
+        ImString id, ImString label, ImString tooltip, out float2 centre)
     {
-        float pad = layout.Gap * 0.2f;
-        var size = new float2(layout.LampWidths[0] + 2 * pad, ImGui.GetTextLineHeight());
-        BrakeCentre = at + size * 0.5f - viewportPos;
-        if (ImGui.InvisibleButton("##pregame_rover_brake"u8, size)) Clicked = 0;
+        float2 at = ImGui.GetCursorScreenPos();
+        var size = new float2(labelWidth + 2 * pad, ImGui.GetTextLineHeight());
+        centre = at + size * 0.5f - viewportPos;
+        bool clicked = ImGui.InvisibleButton(id, size);
         bool hovered = ImGui.IsItemHovered();
         if (hovered) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-        ImGui.SetItemTooltip("Set speed to zero"u8);
+        ImGui.SetItemTooltip(tooltip);
         draw.AddRectFilled(at, at + size, Back, 3);
         draw.AddRect(at, at + size, hovered ? Notch : Rim, 3);
-        draw.AddText(at + new float2(pad, 0), lit ? Lit : Notch, "BRAKE"u8);
+        draw.AddText(at + new float2(pad, 0), lit ? Lit : Notch, label);
+        return clicked;
     }
 
     private static void Lamps(ImDrawListPtr draw, float2 at, HudText.Layout layout, RoverInstance rover, RoverSnapshot? snap)

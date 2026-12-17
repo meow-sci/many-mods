@@ -14,6 +14,7 @@ a camera mast) and go on any body, a fuel tank, a panel or a strut as well as ou
   **T** switches the rover on and off. On a rocket the rover leaves the rocket its keys until it stands on its own wheels.
 - The HUD beside the navball shows speed, set speed, turn and lamps for brake, slip, wheels in the air, power and the clock.
   Click or drag its bar to set a speed. Click **Brake** on the gauge to set it to zero.
+- **Reset** in the rover HUD clears stuck wheel and drive state, lifts the rover about half a metre and lets it settle back onto its wheels.
 - Wheels sink and slip in soft soil and climb what they can. A rover that loses wheels drives on with the rest.
 - **Mods > Pre-game: Rovers** opens the rover window: drive, motor settings, wheels and power while driving; in the editor
   what the craft has and lacks as a rover, its forward arrow, and seven ready-made rovers to load (the Moon Buggy and the

@@ -84,6 +84,15 @@ itself are in the [overview](../known-issues.md).
   The checked-in scenario keeps the original lane and the 50 m limit.
 * **Next** is to use the stopped pose to reproduce the native invalid state and capture the velocities handed back
   by the rover solver alongside KSA's first invalid readback. A repeatable alternate lane needs to pass the full scenario.
+  A Moon Buggy encounter on the same KSA build produced the same readback error. Two isolated Moon Buggy crawls
+  had valid pose updates throughout, including 958 steps of wheel contact while stalled on a larger rock. Native
+  recovery is tested with an injected fault. The original rock failure still needs a reproducible pose.
+
+  A separate report on Earth at the Rover Proving Grounds involved Moon Buggy `bug2`. The last game log entries
+  show Bepu readback failures in a 15-vehicle group. The Windows dump identifies an access violation in Bepu's cached
+  contact impulse lookup. A bounds guard now covers that read and passes an injected invalid-batch test. The original
+  Earth sequence still needs a reproduction to identify how the invalid location entered the cache, and the earlier
+  `RunUnconstrainedVehicleStep` index error also needs a reproduction.
 
 ## R14. The in-game stand check still misses load, sinkage and timing limits
 

@@ -19,7 +19,7 @@ Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
 | `Vehicle.OnKey(GlfwKeyEvent)` | prefix | main | record the drive keys in our own key record (the game drops held vehicle keys above 30x); a press that drives the rover is not passed on |
 | `Vehicle.ProcessInput(InputAction, GlfwKeyAction, GlfwModifier)` | prefix | main | the same by action, for keys the vehicle takes another way and a test's `vehicle.input` |
 | `Vehicle.PrepareWorker(SimStep)` | prefix | main | take drive keys' thruster flags out of `_manualControlInputs` while the rover drives on the ground |
-| `Universe.ApplyVehicleSolvers()` | postfix | main | refresh the registry, then turn keys and the HUD into each rover's drive command, power, and the clock's hold for the next step |
+| `Universe.ApplyVehicleSolvers()` | postfix | main | apply a requested Reset or pending native recovery after the workers join, refresh the registry, then prepare controls and clock hold for the next step |
 | `Program.PrepareImGui(double)` | postfix | main | pose sub-parts every frame, interface shown or not, before render data is gathered |
 | `Program.OnDrawUiViewports(double)` | postfix | main | the HUD, after the game's interface (so hidden with it) |
 
@@ -247,6 +247,9 @@ interface. It reads the snapshot and the set speed only, and costs nothing when 
 * **Why it does not drive**: a line of its own under the lamps, empty while the rover drives, else the first of: no power (battery
   flat), no signal (out of comms range, attitude only), no crew able to drive (no able kitten, no powered core), switched off (T),
   wheels off the ground. The rover window's "Drives" row says the same. `rover.state` gives it as `blocked` and the HUD's last as `hudReason`.
+* **Reset** rights the controlled rover at its current location and heading, lifts it about 0.5 m and lets it settle under normal gravity.
+  It rebuilds wheel and suspension state, clears the set speed and motion, and retains the rover's parts, crew and drive power selection.
+  The button works near the ground while paused and after the mod's wheel solver has suspended itself. Resume time to let the rover settle.
 * **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
   around the window). Drag by an area outside the controls. The Mods menu has a reset for the HUD position.
 
@@ -267,6 +270,29 @@ unload. If the game changed and a patch cannot go in, every patch of it comes ou
 Wing Walker can be loaded too: each mod has its own copy of the module, its own Harmony id and claims only its own seats
 (Wing Walker its two part ids, pre-game parts with `PreGameSeat`), so no seat is drawn twice, and unloading one leaves the
 other working.
+
+# Native physics recovery
+
+When KSA rejects a rover's Bepu readback with a NaN, the readback finalizer flags that rover and leaves the native
+exception in place. KSA aborts the step. After the workers join, pre-game resets the drive command and turns off
+drive power. For a rover alone in its physics bubble, it tries a recent body-fixed checkpoint where all wheels
+had solid ground support without rock or chassis contact. It checks that the checkpoint is nearby and clear of other
+vehicles. KSA's normal teleport detaches the old body and sets the rover down at the checkpoint at rest relative to
+the ground. Press T to drive again.
+
+If there is no suitable checkpoint, the bubble contains other vehicles, or the teleport fails, the game pauses
+and offers KSA's Recover action for the rover whose readback failed. A second fault within ten simulation seconds of
+an automatic recovery takes the same path. Cancel to try the rover HUD's Reset or load a save.
+
+When a non-rover body fails readback in a shared rover bubble, the game pauses and names the failing vessel so the
+player can load a save. The worker reports the fault without altering physics. The teleport, alert and prompt
+run after `Universe.ApplyVehicleSolvers`. This recovery path requires the game process to stay running long enough
+to reach the joined frame. A process-level access violation can end the game before that point.
+
+The Proving Grounds crash dump put the access violation inside Bepu's `Solver.GetAccumulatedImpulseMagnitudeSquared`.
+KSA asked for a cached impulse during manifold handling and Bepu dereferenced an invalid batch address. The prefix validates
+the handle, set, batch and constraint mapping before Bepu reads the unmanaged buffers. For an invalid entry it gives KSA
+zero previous impulse. KSA still processes the current contact.
 
 # Window
 

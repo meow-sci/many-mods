@@ -6,6 +6,10 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16 — The [rover integration guide](rovers/integration.md) documents the HUD Reset, shared physics pause and cached-impulse check. The [rover issues](rovers/known-issues.md) record the Proving Grounds access violation.
+
+* 2026-12-16 — The [rover integration guide](rovers/integration.md#native-physics-recovery) documents the native NaN recovery prototype and the [test guide](game-tests.md#native-rover-recovery) lists the fault-injection cases.
+
 * 2026-12-16 — The launch complex [design](complex/design.md) and [integration guide](complex/integration.md) document the proving grounds launch location. The [test guide](game-tests.md) covers an editor launch with the crawler occupied.
 
 * 2026-12-16 — The [launch complex art guide](complex/art.md) records the McDEANS plaza stand and its stock sardine packs. The [test guide](game-tests.md) lists the day and night views.

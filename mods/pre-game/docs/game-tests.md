@@ -48,6 +48,33 @@ Each `run` prints its report path. The report has the observations and assertion
 any screenshots. Optional steps can fail while the scenario passes, as when a cleanup step closes an editor
 that is already closed. Use the scenario list below for coverage beyond these initial checks.
 
+## Native rover recovery
+
+Build the recovery test version in an isolated checkout and deploy it to a separate KSA test instance.
+
+```sh
+dotnet build mods/pre-game/PreGame.slnx -c Release -p:DefineConstants=RECOVERY_TEST
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-native-recovery launch --deploy
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-native-recovery run rover-native-recovery
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-native-recovery run rover-native-recovery-fallback
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-native-recovery stop
+```
+
+The first scenario injects a NaN before the Moon Buggy's native readback and verifies the rover comes to rest with
+all parts present. An unrelated Earth vessel continues its descent and both vehicles survive a save and reload.
+The second scenario keeps injecting after the automatic retry to exercise the paused Recover prompt. The
+`rover.recoveryTest` command is compiled only with `RECOVERY_TEST`.
+
+On KSA `2026.12.7.6067` the single-fault scenario passed 41 checks with one native NaN in the log. The repeated-fault
+scenario passed 31 checks with two native NaNs. The Recover action removed the test rover, after which the Earth
+vessel resumed flight within the same session.
+
+Use a fresh test instance per scenario for `rover-native-shared-recovery`, `rover-native-contact-impulse-guard` and
+`rover-hud-reset-solver-off`. A bad shared-bubble readback paused the game for both a stock rocket and the Moon Buggy
+in the 57-step test. The 28-step contact test injected an invalid batch index into the cached impulse read and verified
+the buggy still drove 4 m. The paused solver-off HUD test passed 28 steps. `rover-hud-vehicle-reset` also runs on a
+normal Release build and checks the lift, settling, intact craft and resumed driving using a real HUD click.
+
 ## Validation on 2026-12-16
 
 Main commit `eb5940a`, Windows, .NET SDK 10.0.404, pinned KSA `2026.12.7.6067` and StarMap `0.5.4`. The game

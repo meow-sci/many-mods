@@ -171,6 +171,39 @@ internal sealed partial class RoverInstance
     /// <summary>The player switched the rover on again: it may try the solver once more. Main thread.</summary>
     public void ClearFault() => SwitchedOff = false;
 
+    /// <summary>Discards transient wheel and drive state after a successful main-thread reposition.</summary>
+    internal void ResetPhysics()
+    {
+        EndScript();
+        Keys.Reset();
+        Parking.Reset();
+        ClearFault();
+        Driven = false;
+        OnWheels = false;
+        AirSince = double.NaN;
+        _speed = _angularSpeed = 0;
+        _touching = _hitCount = 0;
+        _touchingThisStep = _solvedThisStep = ChassisTouchedLastStep = false;
+        LastFallback = StepFallback.None;
+        LastSolverException = null;
+        LastFault = null;
+        Ground = new GroundMaps(Ground.Spacing);
+        Obstacles.Clear();
+        _shown = null;
+        Volatile.Write(ref _latest, null);
+        PosedStep = -1;
+
+        if (_rigged is not { } current) return;
+        SoilDef soil = current.Body is { } body ? Soils.ForBody(body.Id, body.GetAtmosphereReference() != null) : Soils.Luna;
+        _rigged = new Rigged(current.Rig, current.Layout, new RoverSolver(current.Rig, soil), current.CentreOfMass,
+            current.Body, current.Warnings, current.Ids) { Looks = current.Looks };
+        _givenInverseMass = float.NaN;
+    }
+
+#if RECOVERY_TEST
+    internal void SuspendSolverForTest() => SwitchedOff = true;
+#endif
+
     /// <summary>The game's motionless time found when the last parked step set it (diagnostics: under 1 s means the game reset it).</summary>
     public float MotionlessBefore;
 
