@@ -396,7 +396,7 @@ internal static class RoverHud
             : enabled && hovered ? Track : ButtonFill, 4);
         if (enabled && hovered) draw.AddRect(at, at + size, lit ? Lit : Muted, 4);
         var ink = lit ? Lit : enabled ? Ink : Dim;
-        float scale = .77f * side, stroke = MathF.Max(1, .068f * side);
+        float scale = .70f * side, stroke = MathF.Max(1, .068f * side);
         float2 P(float x, float y) => mid + new float2(direction * x, y) * scale;
         draw.AddBezierCubic(P(.38f, -.40f), P(-.48f, -.68f), P(-.63f, .26f), P(-.23f, .42f), ink, stroke);
         draw.AddBezierCubic(P(-.23f, .42f), P(.12f, .58f), P(.46f, .23f), P(.43f, -.08f), ink, stroke);

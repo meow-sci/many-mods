@@ -74,6 +74,7 @@ internal static partial class RoverViews
         ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, .2f * em);
         ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new float2(gap));
         ImGui.PushStyleVar(ImGuiStyleVar.ButtonTextAlign, new float2(0, .5f));
+        ImGui.PushStyleVarX(ImGuiStyleVar.FramePadding, ImGui.CalcTextSize("0"u8).X);
         ImGui.PushStyleColor(ImGuiCol.PopupBg, Panel);
         ImGui.PushStyleColor(ImGuiCol.Text, Ink);
         ImGui.PushStyleColor(ImGuiCol.Button, ButtonFill);
@@ -135,7 +136,7 @@ internal static partial class RoverViews
         {
             if (open) ImGui.EndPopup();
             ImGui.PopStyleColor(5);
-            ImGui.PopStyleVar(6);
+            ImGui.PopStyleVar(7);
             ImGui.PopFont();
         }
     }
