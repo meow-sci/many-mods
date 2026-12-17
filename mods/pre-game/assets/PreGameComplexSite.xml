@@ -7,7 +7,7 @@
   collides the site itself. They only give the game what its launch menu, editor launch panel, spawn height and
   checks need: GroundOffset 0, SurfaceHeight 8.15 m (deck at site z = 8.0 over terrain at z = -0.15) and a
   FootprintRadius for the two platform stops. The proving grounds launch directly onto the terrain near the workshop,
-  at site (-258, -286), with no added height.
+  at site (-258, -286), with 0.2 m of clearance above the game's sampled terrain.
 
   LC-1 is the site origin (layout.json pad [0, 0]); the VAB landmark is the platform's place in the VAB, site
   (-340, -20). The decal is centred on layout.json flatten.centre (-150, -190), radius 640 m, smooth 0.35, so the
@@ -35,7 +35,7 @@
   </StaticObject>
   <StaticObject Id="PreGameComplex_Site_ProvingGrounds">
     <GroundOffset M="0" />
-    <SurfaceHeight M="0" />
+    <SurfaceHeight M="0.2" />
     <FootprintRadius M="8" />
   </StaticObject>
 
@@ -85,7 +85,7 @@
           </Decal>
           <!-- Added to the flat ground after it (Order 10000 > 9999); Earth's texture slot 15 of 16. -->
           <Decal Key="PreGameComplex_ProvingGrounds">
-            <Amplitude Value="12" />
+            <Amplitude Value="20" />
             <Order Value="10000" />
 
             <Radius Value="140" />

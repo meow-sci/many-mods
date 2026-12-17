@@ -160,10 +160,10 @@ internal static class RoverPatches
         long bytes = GC.GetAllocatedBytesForCurrentThread();
         try
         {
-            var reset = RoverHud.ResetRequested;
-            RoverHud.ResetRequested = null;
-            if (reset != null && reset == Program.ControlledVehicle && _registry?.Find(reset) is { } requested)
-                requested.Recovery.ResetAtCurrentLocation(requested);
+            var reset = RoverResetPopup.Pending;
+            RoverResetPopup.Pending = null;
+            if (reset is { } choice && choice.Vehicle == Program.ControlledVehicle && _registry?.Find(choice.Vehicle) is { } requested)
+                requested.Recovery.Reset(requested, choice.Forward, choice.Right, choice.Height);
             if (_registry != null)
                 foreach (RoverInstance rover in _registry.Rovers) rover.Recovery.Apply(rover);
             RoverRecovery.ApplySharedFault();

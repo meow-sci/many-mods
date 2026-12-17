@@ -39,20 +39,20 @@ in Python (`verify()`); nothing here has been run in the game yet.
 |---|---|
 | File | `assets/Textures/Complex_ProvingHeight.png`: 2048 x 2048, 16 bit greyscale, red channel, with `Complex_ProvingHeight.toml` (`format = 70`, `mipMaps = false`) |
 | Decal | centre = layout `proving.centre` (-300, -345), `Radius` 140 m: the map covers 280 m square, 0.137 m a texel |
-| Values | `texel = round(32767.5 + h / 12 * 65535)`: `Amplitude` 12 m, h from -1.23 to +5.71 m uses 95 % of the range |
+| Values | `texel = round(32767.5 + h / 20 * 65535)` at 20 m amplitude. Heights span −3.63 to +9.22 m. |
 | Feather | `SmoothFactor` 0.05: full strength out to 133 m from the centre; h is already zero, with zero slope, outside the ellipse (130 x 95 m) |
-| Zero level | texel 32768 = 0.5 + 7.6e-6, so ground outside the ellipse is raised 0.09 mm |
+| Zero level | Texel 32768 is 0.15 mm above the zero level before feathering. |
 
 Measured against h at 200 000 random points in the ellipse (`--verify`):
 
 | Map, positions | max error | rms | flat ground (< 2 deg) | slopes over 10 deg |
 |---|---|---|---|---|
-| 16 bit, exact positions | 1.5 mm | 0.12 mm | 0.17 mm | 1.5 mm |
-| 16 bit, float32 as the game computes them | 175 mm | 11 mm | 31 mm | 175 mm |
-| 8 bit, exact positions | 23.5 mm | 14 mm | 23.5 mm (the zero level alone is 23.5 mm off: 128/255) | 23 mm |
-| 8 bit, float32 as the game | 175 mm | 18 mm | 32 mm | 175 mm |
+| 16 bit, exact positions | 2.15 mm | 0.25 mm | 0.24 mm | 2.15 mm |
+| 16 bit, float32 positions | 363 mm | 17.8 mm | 31 mm | 363 mm |
+| 8 bit, exact positions | 39.2 mm | 23.8 mm | 39.2 mm | 38.3 mm |
+| 8 bit, float32 positions | 374 mm | 29.6 mm | 46 mm | 374 mm |
 
-**The 8 bit step is 47 mm** (12 m / 255): terraces on every gentle slope. Use the 16 bit map.
+The 16-bit map keeps each height increment near 0.31 mm. An 8-bit map at this amplitude has increments of 78 mm.
 
 **The game's own float32 is the larger error.** `Evaluate` works with `TextureNormal` (the direction as float3) times
 the radius in metres, about 6.4e6: the sampled point is off by up to 0.15 m east-west and 0.46 m north-south (rms 0.04
@@ -74,7 +74,7 @@ A texture entry beside the static objects, and a second decal after the site dec
 
 ```xml
           <Decal Key="PreGameComplex_ProvingGrounds">
-            <Amplitude Value="12" />
+            <Amplitude Value="20" />
             <Order Value="10000" />
 
             <Radius Value="140" />
@@ -115,14 +115,15 @@ All in `proving_terrain.py`; h is metres above `terrainZ`, zero with zero slope 
   tan(bank), inner edge 0.5 x 3.5 m x tan lower: water runs to the inside, along the low edge, and out where the bank
   ends. Main loop banks reach 14.4 deg, the link 11.3 deg.
 * **Whoops**: seven waves of 0.3 m, 4.5 m long, from (-306, -300) westward on the north straight (steepest 12 deg).
-* **Link hill** (-342, -333): top 4.9 m, flat for 9 m around, flanks of 19 deg; to the west a steeper sector is the
-  **hill-climb lane** (from (-367, -333) up to (-351, -333)), up to 32.8 deg, the only ground over 30 deg (29.6 deg is
-  the steepest anywhere else).
+* The **link hill** tops out at 4.9 m at (-342, -333). The marked west climb from (-367, -333) to (-351, -333)
+  reaches 33°. The **southwest hill** sits at (-385, -379) with a rounded summit, a steep southwest face, and other
+  approaches. The tallest point on the course reaches 9.22 m and the steepest local slope reaches 50°.
 * **Summit** (-306, -337.5), 3.1 m, flat-topped: the inner spur ends on it (flag).
 * Crests on the north straight (-366, -298.5, 2 m) and the east climb (-270, -371, 2.1 m); a rise under the south
   hairpin; a **dip** of 1.2 m on the middle straight at (-349, -366).
-* Craters (rim radius, depth): west (-380, -323) 5 m, 1 m; south (-330, -392) 6.5 m, 1.1 m; infield (-284, -318) 4 m,
-  0.9 m. Spoil heaps 1.2 to 1.6 m at (-222, -372), (-212, -383), (-412, -360).
+* Smaller craters sit west, south and in the infield. The **impact crater** at (-237, -380) has a 15.5 m nominal rim
+  radius, a 3.7 m depression and roughly 1.1 m of raised rim. A lowered northwest rim and broader inner slope provide an
+  entry. Spoil heaps sit at (-222, -372), (-212, -383) and (-412, -360).
 * Relief between the tracks: value noise of 0.2 m at 30 m, 0.08 m at 11 m, 0.03 m at 4.5 m.
 * Flat (h = 0): the gate compound (discs at (-246, -272) r 16, (-263, -288) r 14, (-250, -295) r 10) and the skills
   lane of the outer spur ((-203, -328) r 27).

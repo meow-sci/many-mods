@@ -450,7 +450,8 @@
     0.05
    ],
    "intensity": 80,
-   "when": "night"
+   "when": "night",
+   "switchGroup": "dish"
   },
   {
    "kind": "point",
@@ -473,7 +474,8 @@
     0.6
    ],
    "intensity": 90,
-   "when": "night"
+   "when": "night",
+   "switchGroup": "dish"
   },
   {
    "kind": "spot",
@@ -496,7 +498,8 @@
     0.65
    ],
    "intensity": 260,
-   "when": "night"
+   "when": "night",
+   "switchGroup": "dish"
   }
  ],
  "interactables": [

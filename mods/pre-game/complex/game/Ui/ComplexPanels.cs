@@ -79,14 +79,20 @@ internal static class ComplexPanels
     {
         var dish = system.Dish;
         var motion = dish.Motion;
-        ConsoleUi.Readout("Pointing", $"azimuth {motion.Azimuth:F1}, zenith {motion.Zenith:F1}" + (dish.Tracking ? ", tracking" : motion.IsMoving ? ", turning" : ""));
-        float azimuth = (float)motion.TargetAzimuth, zenith = (float)motion.TargetZenith;
-        if (ConsoleUi.SliderRow("Azimuth", "complex-dish-az", ref azimuth, 0, 360, 0)) dish.Aim(azimuth, motion.TargetZenith);
-        if (ConsoleUi.SliderRow("Zenith", "complex-dish-zen", ref zenith, 0, (float)DishMotion.MaximumZenith, 0)) dish.Aim(motion.TargetAzimuth, zenith);
+        ConsoleUi.Readout("Pointing", $"Altitude {motion.Altitude:F1}°, Azimuth {motion.Azimuth:F1}°" +
+            (dish.Tracking ? ", tracking" : motion.IsMoving ? ", turning" : ""));
+        float altitude = (float)motion.TargetAltitude, azimuth = (float)motion.TargetAzimuth;
+        if (ConsoleUi.SliderRow("Altitude", "complex-dish-alt", ref altitude, (float)DishMotion.MinimumAltitude, 90, 0))
+            dish.AimAltitude(altitude, motion.TargetAzimuth);
+        if (ConsoleUi.SliderRow("Azimuth", "complex-dish-az", ref azimuth, 0, 360, 0))
+            dish.AimAltitude(motion.TargetAltitude, azimuth);
         int pressed = ConsoleUi.ActionRow("Dish", "", "complex-dish", DishButtons,
             tip: "Stow points it straight up; Track follows the craft you control while it is above the horizon.");
         if (pressed == 0) { dish.Stow(); Say("The dish stows.", false); }
         else if (pressed == 1) { dish.Track(true); Say("The dish tracks the controlled craft.", false); }
+        bool lights = dish.LightsEnabled;
+        if (ConsoleUi.CheckboxRow("Lights", "complex-dish-lights", ref lights, tip: "Switches the observatory's night lights."))
+            dish.LightsEnabled = lights;
     }
 
     private static string Say(string text, bool error)

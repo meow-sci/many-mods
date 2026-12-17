@@ -136,6 +136,8 @@ internal sealed class SiteLights
     /// <summary>Lights sent last frame.</summary>
     public int Sent { get; private set; }
 
+    public int DishLightsSent { get; private set; }
+
     /// <summary>Lights ranked last frame (0 outdoors by day).</summary>
     public int Ranked { get; private set; }
 
@@ -151,6 +153,7 @@ internal sealed class SiteLights
     public void Clear()
     {
         Sent = 0;
+        DishLightsSent = 0;
         Ranked = 0;
         _activeCount = 0;
         Array.Clear(_shown);
@@ -233,9 +236,10 @@ internal sealed class SiteLights
         Offer(i, score);
     }
 
-    public void Add(IViewport viewport, Camera camera, double3 cameraSite, double3 origin, double3 east, double3 north, double3 up)
+    public void Add(IViewport viewport, Camera camera, double3 cameraSite, double3 origin, double3 east, double3 north, double3 up, bool dishLights)
     {
         Sent = 0;
+        DishLightsSent = 0;
         if (_lights.Length == 0) return;
         if (!_resolved) Resolve();
         _frame++;
@@ -279,6 +283,7 @@ internal sealed class SiteLights
         if (elevation < SwitchHigh)                                    // by day the lamps are not even looked at
             foreach (int i in _night)
             {
+                if (!dishLights && _lights[i].SwitchGroup == "dish") continue;
                 float f = (float)Math.Clamp((_switch[i] - elevation) / SwitchRamp, 0.0, 1.0);
                 if (f <= 0) continue;
                 Score(i, cameraSite, f, outdoorGain, roomPriority);
@@ -311,6 +316,8 @@ internal sealed class SiteLights
         {
             int i = _active[k];
             var l = _lights[i];
+            bool dish = l.SwitchGroup == "dish";
+            if (dish && !dishLights) continue;
             float gain = l.When == SceneLightWhen.Indoor ? indoorGain : outdoorGain;
             float intensity = l.Intensity * _submittedFactor[i] * _shown[i] * gain;
             if (intensity <= 0.001f) continue;
@@ -326,6 +333,7 @@ internal sealed class SiteLights
             else light = Light.CreatePointLight(p, l.Range, color, intensity, ELightFlags.None);
             Program.LightSystem.CreateLightInstance(light, viewport);
             sent++;
+            if (dish) DishLightsSent++;
         }
         Sent = sent;
     }

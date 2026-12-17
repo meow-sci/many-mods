@@ -18,6 +18,14 @@ itself are in the [overview](../known-issues.md).
 
 # Faults
 
+## Native physics faults while driving in a shared proving grounds bubble
+
+An in-game report recorded KSA rejecting a shared Bepu step while Hauler was driving with another rover and the
+complex's carts nearby. Readback order identified a parked cart in the popup. The shared error now pauses
+without offering to remove any vessel. The report establishes a failed native step but lacks the starting pose and
+contact history needed to isolate its trigger. Reproduce with scripted single- and multi-rover drives at the proving
+grounds and capture the last valid step before readback fails.
+
 ## R3. Thin-plate entry can be ambiguous between host physics calls
 
 * **Covered** by the headless plate checks: continuous substeps inside the solver keep the entry side even if the

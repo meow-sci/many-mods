@@ -2,6 +2,7 @@ using System;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using KSA;
+using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Complex.Launch;
 using MeowSci.PreGame.Complex.Ui;
 using Carrier = MeowSci.PreGame.Complex.Platform.PlatformCarrier;
@@ -135,30 +136,38 @@ internal static class LaunchAgentCommands
     }
 
     [AgentCommand("complex.dish",
-        Summary = "The ground station dish as its sliders and buttons do: azimuth and zenith (degrees) aim it, stow points it up, track follows "
-            + "the controlled vehicle. Returns its angles now, its targets, whether it turns or tracks.",
-        Params = ["azimuth:number", "zenith:number", "stow:boolean", "track:boolean"])]
+        Summary = "Aim the ground station dish by altitude above the horizon and azimuth clockwise from north. Stow points it up. "
+            + "Track follows the controlled vehicle. Lights switches the observatory's night fixtures.",
+        Params = ["altitude:number", "azimuth:number", "zenith:number - legacy angle from vertical", "stow:boolean", "track:boolean", "lights:boolean"])]
     internal static string Dish(string parameters)
     {
         var p = Parse(parameters);
         var dish = System().Dish;
         var m = dish.Motion;
-        if (p.TryGetProperty("azimuth", out var az) || p.TryGetProperty("zenith", out _))
+        bool hasAltitude = p.TryGetProperty("altitude", out var alt);
+        bool hasAzimuth = p.TryGetProperty("azimuth", out var az);
+        bool hasZenith = p.TryGetProperty("zenith", out var zen);
+        if (hasAltitude || hasAzimuth || hasZenith)
         {
-            double a = p.TryGetProperty("azimuth", out az) ? az.GetDouble() : m.TargetAzimuth;
-            double z = p.TryGetProperty("zenith", out var zen) ? zen.GetDouble() : m.TargetZenith;
-            dish.Aim(a, z);
+            double azimuth = hasAzimuth ? az.GetDouble() : m.TargetAzimuth;
+            double altitude = hasAltitude ? alt.GetDouble() : hasZenith ? 90 - zen.GetDouble() : m.TargetAltitude;
+            dish.AimAltitude(altitude, azimuth);
         }
         if (Flag(p, "stow") == true) dish.Stow();
         if (Flag(p, "track") is { } track) dish.Track(track);
+        if (Flag(p, "lights") is { } lights) dish.LightsEnabled = lights;
         return new JsonObject
         {
+            ["altitude"] = Math.Round(m.Altitude, 3),
             ["azimuth"] = Math.Round(m.Azimuth, 3),
             ["zenith"] = Math.Round(m.Zenith, 3),
+            ["targetAltitude"] = Math.Round(m.TargetAltitude, 3),
             ["targetAzimuth"] = Math.Round(m.TargetAzimuth, 3),
             ["targetZenith"] = Math.Round(m.TargetZenith, 3),
             ["moving"] = m.IsMoving,
             ["tracking"] = dish.Tracking,
+            ["lights"] = dish.LightsEnabled,
+            ["lightsRendered"] = SiteRenderer.Current?.Lights.DishLightsSent ?? 0,
         }.ToJsonString();
     }
 

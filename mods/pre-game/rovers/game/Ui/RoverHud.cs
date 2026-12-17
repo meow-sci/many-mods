@@ -15,7 +15,6 @@ internal static class RoverHud
 {
     /// <summary>The set speed requested by the bar or brake button this frame, for <see cref="RoverControl"/>.</summary>
     public static float? Clicked;
-    public static Vehicle? ResetRequested;
 
     /// <summary>Where the bar was last drawn (from the main window's corner: top and bottom row and its x middle) and its range, for tests; NaN before.</summary>
     public static float BarTop = float.NaN, BarBottom = float.NaN, BarX = float.NaN, BarRange = float.NaN;
@@ -41,6 +40,7 @@ internal static class RoverHud
         try
         {
             ResetVisible = false;
+            RoverResetPopup.Visible = false;
             if (RoverControl.Showing is not { } shown || shown.Rover.Rig is not { } rig) return;
             DrawFor(shown.Rover, rig, shown.Why);
         }
@@ -171,9 +171,10 @@ internal static class RoverHud
             {
                 ImGui.SetCursorScreenPos(new float2(lamps.X + content - resetWidth, lamps.Y + line));
                 if (ActionButton(draw, viewport.Pos, resetLabel, pad, false, "##pregame_rover_reset"u8,
-                        "RESET"u8, "Clear the rover's drive state and drop it back onto its wheels"u8, out ResetCentre))
-                    ResetRequested = rover.Vehicle;
+                        "RESET"u8, "Choose where to drop the rover back onto its wheels"u8, out ResetCentre))
+                    RoverResetPopup.Open(rover.Vehicle);
             }
+            RoverResetPopup.Draw(rover, viewport, ResetCentre);
             LastReason = why;
             ImGui.SetCursorScreenPos(lamps);
             ImGui.Dummy(new float2(content, 2 * line));

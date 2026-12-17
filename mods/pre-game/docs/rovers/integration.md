@@ -247,8 +247,9 @@ interface. It reads the snapshot and the set speed only, and costs nothing when 
 * **Why it does not drive**: a line of its own under the lamps, empty while the rover drives, else the first of: no power (battery
   flat), no signal (out of comms range, attitude only), no crew able to drive (no able kitten, no powered core), switched off (T),
   wheels off the ground. The rover window's "Drives" row says the same. `rover.state` gives it as `blocked` and the HUD's last as `hudReason`.
-* **Reset** rights the controlled rover at its current location and heading, lifts it about 0.5 m and lets it settle under normal gravity.
-  It rebuilds wheel and suspension state, clears the set speed and motion, and retains the rover's parts, crew and drive power selection.
+* **Reset** opens a nine-position grid. Pick the same spot or move the rover 1 m in any of eight directions relative to
+  its heading, including diagonals. The drop height starts at 0.5 m and can be set from 0.1 m to 10 m. The selected box
+  rights the rover, rebuilds wheel and suspension state, and clears set speed and motion. The rover keeps its parts, crew and drive power selection.
   The button works near the ground while paused and after the mod's wheel solver has suspended itself. Resume time to let the rover settle.
 * **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
   around the window). Drag by an area outside the controls. The Mods menu has a reset for the HUD position.
@@ -294,12 +295,12 @@ had solid ground support without rock or chassis contact. It checks that the che
 vehicles. KSA's normal teleport detaches the old body and sets the rover down at the checkpoint at rest relative to
 the ground. Press T to drive again.
 
-If there is no suitable checkpoint, the bubble contains other vehicles, or the teleport fails, the game pauses
-and offers KSA's Recover action for the rover whose readback failed. A second fault within ten simulation seconds of
-an automatic recovery takes the same path. Cancel to try the rover HUD's Reset or load a save.
+For an isolated rover without a usable checkpoint, or if its teleport fails, the game pauses and offers KSA's Recover action.
+A second fault within ten simulation seconds of an automatic recovery takes the same path. Cancel to try the rover HUD's Reset or load a save.
 
-When a non-rover body fails readback in a shared rover bubble, the game pauses and names the failing vessel so the
-player can load a save. The worker reports the fault without altering physics. The teleport, alert and prompt
+For any bad readback in a shared rover bubble, the game pauses and identifies the vessel whose state was being read.
+That vessel may be a bystander. Closing the shared error popup leaves every craft in place. The worker reports the fault
+without altering physics. The teleport, alert and prompt
 run after `Universe.ApplyVehicleSolvers`. This recovery path requires the game process to stay running long enough
 to reach the joined frame. A process-level access violation can end the game before that point.
 

@@ -62,7 +62,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | L8 | Launching straight from the pad stays possible (location LC-1) | ours | works | `complex-launch` |
 | L9 | Kittens ride and walk on the rolling platform | ours | works | `complex-rollout` |
 | L10 | Editing a landed craft on the platform can add an engine below the original assembly without leaving the engine through the deck on return to flight | asked | works: stock editor fit an engine after rollout. The underside cleared the deck by 2 cm and the craft climbed past 30 m under thrust | `complex-platform-edit`, [integration](../complex/integration.md) |
-| L11 | Launch a rover directly from the vehicle editor to the Rover Proving Grounds | asked | works | `complex-proving-launch`, [integration](../complex/integration.md#launch-and-editor) |
+| L11 | Launch a rover directly from the vehicle editor to the Rover Proving Grounds | asked | Spawns with terrain clearance and checks whether another vessel occupies the launch point | `complex-proving-launch`, `complex-proving-hauler`, [integration](../complex/integration.md#launch-and-editor) |
 
 # Building craft
 
@@ -78,9 +78,9 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | No. | Feature | By | State | Where, proof |
 |---|---|---|---|---|
 | U1 | Golf carts parked round the site that kittens get in and drive like rovers, and that just work | asked | works: 11 carts, native boarding and exit, pad ramp, full-speed turn with 7.8° peak tilt, save and load, 1000x parked, return and charge | `complex-carts`, integration "Carts" |
-| U2 | The Parkes telescope as a ground station: scenery, not a part; right click turns its two axes, no power needed | asked | works (no daylight picture yet) | design "Ground station", `complex-dish` |
+| U2 | Right-click Parkes to aim it by Altitude and Azimuth or switch its night fixtures | asked | Altitude is measured from the local horizon. The dish retains its 30–90° travel. | design "Ground station", `complex-dish` |
 | U3 | A window that puts a kitten at any place on the site | ours | works | `complex-visit` |
-| U4 | Rover proving grounds: little hills, boulders, banked turns, whoops, skills lane | asked | works: hills from our height map within 2.6 cm at 40 points | `complex-proving` |
+| U4 | Rover proving grounds with banked turns, whoops, a skills lane, a steeper hill, an impact crater and a consolidated boulder field | asked | Terrain decal, 230 boulders and four partly buried rocks | `complex-proving`, `complex-proving-launch` |
 | U5 | Engine testing site: bunkers and stands to look at; real engine testing comes later | asked | built | design "Engine testing site" |
 | U6 | Lifted golf carts have one centred seat with the kitten sitting on the bench, an open front, working rover suspension, large round rubber tires with their own tread, 20% higher top speed, and can cross the railway and drive up the grand staircase | asked | works: rail and stair courses passed with zero fallbacks, the commanded speed cap rose from 6.197 to 7.436 m/s, and KSA close-ups show the kitten on the center bench | `complex-cart-obstacles`, `complex-cart-liveries` |
 | U7 | All carts use one of three liveries with the kittenaut's name on the left. Each parking area repeats Hunter in Gulf-inspired blue and orange, Polaris in Martini-inspired stripes, then Banjo in Pink Pig-inspired pink with dashed markings. | asked | works: all 11 spawned body templates match the parking order, and the three left-side names are visible in game | `complex-cart-obstacles`, `complex-cart-liveries`, [art](../complex/art.md) |

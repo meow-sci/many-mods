@@ -50,7 +50,8 @@ for src, (name, mat, moves, drop, ratio) in SETTINGS.items():
 
 M.collider_cylinder((cx, cy, T0 - .3), (cx, cy, T0 + 10.7), 7.0)
 M.interactable('dish', 'cylinder', (cx, cy, 25.0), (64.0, 64.0, 50.0), 0)
-M.light('point', (cx, cy, T0 + 58.8), range=6, intensity=80, color=(1, .1, .05), when='night')    # aircraft warning lamp
+M.light('point', (cx, cy, T0 + 58.8), range=6, intensity=80, color=(1, .1, .05), when='night',
+        switch_group='dish')    # aircraft warning lamp
 M.visit('dish', 'Ground station', (-128.0, -190.0, 0.0), 0)
 
 import dish_yard  # noqa: E402

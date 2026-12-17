@@ -3,7 +3,7 @@
 The ground itself is a terrain height decal (proving_terrain.py: hills, banked turns, whoops, a dip, the hill-climb lane,
 craters, spoil heaps; the XML for assets/PreGameComplexSite.xml is in proving_terrain.md). This module stands things on
 it, each on proving_terrain.height:
-  proving_rocks.py   five boulder shapes (props), the boulder garden on the inner spur, strewn boulders, gravel
+  proving_rocks.py   five boulder shapes (props), the boulder field and embedded ramps on the inner spur, gravel
   proving_track.py   delineator posts, the chicane's tyre walls, the start line, station boards, the hill-climb marks,
                      the skills lane on the outer spur (steps, side slope, ramp, slalom, stop box), the summit flag
   proving_gate.py    the lane from the grounds' path, the workshop tent, the timing gantry, the stand, the map sign,
@@ -24,7 +24,7 @@ T.build_props(M)
 G.build_props(M)
 
 rng = random.Random(9)
-R.garden(M, rng, LINES['inner'])
+R.garden(M, rng, LINES)
 T.delineators(M, LINES)
 T.chicane(M, LINES)
 T.start_line(M, LINES)
@@ -33,10 +33,8 @@ T.hill_climb(M)
 T.skills_lane(M, LINES)
 T.summit_flag(M)
 G.build(M, LINES)
-R.strewn(M, rng, LINES)
 R.gravel(M, rng, LINES)
 
-print(f'PROVING boulders {len(R.PLACED)}, with colliders {sum(1 for p in R.PLACED if p[3])}, '
-      f'most colliders in a 6 m circle {R.count_crowding()}', flush=True)
+print(f'PROVING boulders {len(R.PLACED)}, most colliders in a 6 m circle {R.count_crowding()}', flush=True)
 
 M.visit('proving', 'Rover proving grounds', (G.GX - 1.0, G.GY - 3.0, 0.0), 200.0)

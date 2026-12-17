@@ -168,6 +168,11 @@ The Science Center's original layout used a process-dependent random seed. `m_sc
 layout. A geometry change to a baked object can move the UVs of every object in its atlas. Check those UVs against
 the previous GLB before reusing the textures.
 
+The proving grounds use one 2048-pixel height decal for the southwest hill and impact crater. Height, props and collision
+hulls come from the same site coordinates. The rock field uses five source meshes, placed as Blender instances and in
+KSA's prop table. Bake the `Proving` atlas from the original pieces and source props so each set of UVs is painted once.
+The dish's hut window and lamp use one glow piece. The three local light emitters carry the `dish` switch group.
+
 The cart's 2048-pixel atlas uses hand-laid UVs shared by the parked and drivable meshes, with dedicated texel density for the
 tires, alloy rims, stitched upholstery and floor. Each wheel has an explicit 40-section rounded carcass, raised tread and spokes.
 The normal map carries tread cuts and other shallow relief. `cart_liveries.py` draws Hunter's orange bands, Polaris's layered

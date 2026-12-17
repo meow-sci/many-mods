@@ -16,6 +16,8 @@ internal sealed class DishControl
 {
     public DishMotion Motion { get; } = new();
 
+    public bool LightsEnabled { get; set; } = true;
+
     /// <summary>Follows the controlled vehicle while it is in sight above the horizon.</summary>
     public bool Tracking { get; private set; }
 
@@ -27,6 +29,8 @@ internal sealed class DishControl
         Tracking = false;
         Motion.Aim(azimuth, zenith);
     }
+
+    public void AimAltitude(double altitude, double azimuth) => Aim(azimuth, 90 - altitude);
 
     /// <summary>Straight up, as the real telescope parks.</summary>
     public void Stow() => Aim(Motion.Azimuth, 0);

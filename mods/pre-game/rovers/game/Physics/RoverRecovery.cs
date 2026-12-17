@@ -32,7 +32,7 @@ internal sealed class RoverRecovery
         !rover.Vehicle.IsDisposed && rover.Vehicle.Parent is Celestial && rover.Rig != null
         && (rover.NearGround || rover.Vehicle.Situation.HasTerrainContact() || _awaitingPlayer);
 
-    internal void ResetAtCurrentLocation(RoverInstance rover)
+    internal void Reset(RoverInstance rover, int forwardStep, int rightStep, float dropHeight)
     {
         Vehicle vehicle = rover.Vehicle;
         if (!CanReset(rover) || vehicle.Parent is not Celestial body || rover.Rig is not { } rig
@@ -54,8 +54,16 @@ internal sealed class RoverRecovery
             double length = forward.Length();
             forward = double.IsFinite(length) && length > 0.001 ? forward / length : RoverPlacement.North(up);
 
+            if (forwardStep != 0 || rightStep != 0)
+            {
+                double3 right = double3.Cross(forward, up);
+                double3 offset = (forward * forwardStep + right * rightStep).Normalized();
+                up = (position + offset).Normalized();
+                forward = (forward - up * double3.Dot(forward, up)).Normalized();
+            }
+
             // Keep the current deck or ground beneath the rover. The terrain height supplies a lower bound if it sank.
-            var pose = RoverPlacement.OnWheels(vehicle, rig, layout.Frame, body, up, forward, 0.5,
+            var pose = RoverPlacement.OnWheels(vehicle, rig, layout.Frame, body, up, forward, dropHeight,
                 minimumCentreHeight: radius - body.MeanRadius);
             if (!Teleport(pose)) throw new InvalidOperationException("KSA refused the new rover pose.");
             rover.ResetPhysics();
@@ -86,8 +94,13 @@ internal sealed class RoverRecovery
         {
             if (ReferenceEquals(rover.Vehicle, vehicle))
             {
-                Interlocked.Exchange(ref rover.Recovery._pending, bubble?.NumVehicles == 1 ? 1 : 2);
-                return;
+                if (bubble?.NumVehicles == 1)
+                {
+                    Interlocked.Exchange(ref rover.Recovery._pending, 1);
+                    return;
+                }
+                sharesRoverBubble = true;
+                break;
             }
             sharesRoverBubble |= bubble != null && ReferenceEquals(rover.UpdateState?.Bubble, bubble);
         }
@@ -104,9 +117,9 @@ internal sealed class RoverRecovery
         Universe.SetSimulationSpeed(0);
         if (ReferenceEquals(_reportedSharedFault, vehicle)) return;
         _reportedSharedFault = vehicle;
-        Console.WriteLine($"pre-game: paused after Bepu rejected {vehicle.Id} in a shared rover physics group.");
+        Console.WriteLine($"pre-game: paused after a shared rover physics step failed while reading {vehicle.Id}.");
         ConfirmActionPopup.Create(null, "SHARED PHYSICS ERROR",
-            $"{vehicle.Id} hit a physics error in a shared group. The game is paused. Load a save to restore the group.");
+            $"A shared physics step failed while reading {vehicle.Id}. The game is paused. Close this message to use Reset on your rover, or load a save to restore the group.");
     }
 
     internal static void ClearSharedFault()

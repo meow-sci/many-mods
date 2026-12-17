@@ -117,8 +117,9 @@ the bay with stairs and swing arms held clear of the craft; scorched concrete, r
 
 # Ground station
 
-The Parkes dish of *The Dish* at full size (64 m), as scenery. Right click: azimuth 0 to 360 and zenith angle 0 to 60 degrees,
-with sliders, stow, and "track the craft on the platform". It turns at the real telescope's ease sped up four times.
+Right-click the full-size 64 m Parkes dish for Altitude, Azimuth, Stow, Track, and Lights. Altitude measures up from the
+local horizon and the dish moves between 30° and 90°. Azimuth increases clockwise from north. The Lights switch controls
+the observatory's night fixtures.
 
 # Carts and paths
 
@@ -134,12 +135,15 @@ South-west of the domes, 260 by 190 m, joined to the loop road by a spur. **The 
 wheels, soil, carts, kittens and craft need nothing special. Tracks after Alex's drawing (`layout.json` `proving`):
 
 * **Main loop**: banked turns (8 to 15 degrees), two crests, a dip, a straight with whoops (a row of 0.3 m waves), a chicane between tyre stacks.
-* **Link**: climbs over the highest hill (5 m).
-* **Inner spur**: boulder garden ending on a summit with a flag.
+* **Link** climbs over the original 5 m hill on the marked climb.
+* **Inner spur** runs through a single field of 230 solid boulders and ends at the summit flag. Five rock shapes span
+  0.18–4.6 m. Four of the largest sit partly underground with low tops a rover can climb. The running lane has room to bypass them.
 * **Outer spur**: skills lane: step blocks of 0.1, 0.2 and 0.3 m, a side slope, a see-saw-like ramp (fixed), slalom posts, a stop box.
-* Ground in sandy colours, unlike the lawn; boulders in five shapes from 0.3 to 3 m, solid; craters; track edges by low posts, cones and painted tyres.
+* The southwest hill rises about 9 m with a steeper southwest face and gentler approaches on the other sides. The southeast
+  impact crater has a 31 m raised rim, a depression about 3.6 m below grade, and a lower entry on the northwest rim.
 * At the gate: a workshop tent with two bays and a jack, a timing gantry with a clock, a small stand for spectators, a sign with the map, flood lights.
-* The **Meow Space Center Rover Proving Grounds** launch location places craft on level ground between the workshop and the start of the course.
+* The **Meow Space Center Rover Proving Grounds** launch location sets craft just above level ground between the workshop
+  and the start of the course. Move any craft out of the launch area before launching another.
 
 # Engine testing site
 

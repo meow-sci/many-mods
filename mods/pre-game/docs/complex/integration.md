@@ -273,13 +273,15 @@ Not for rover parts (editor tag `Rovers`, or an id listed in any `RoverParts/*.j
 # Proving grounds
 
 As built (Task 8c): a second decal in `assets/PreGameComplexSite.xml`, `PreGameComplex_ProvingGrounds`: order 10000 (after the flat
-one), additive, amplitude 12 m, radius 140 m, at the proving grounds' centre, with our height map (`Textures/Complex_ProvingHeight.png`,
+one), additive, amplitude 20 m, radius 140 m, at the proving grounds' centre, with our height map (`Textures/Complex_ProvingHeight.png`,
 category `TerrainHeight`, made by `art/complex/proving_terrain.py`). The PNG is 16-bit grey and **needs its `.toml` manifest**
 (`format = 70`, R16UNorm, staged by `PreGame.csproj`): without it the game loads it as RGBA16, which its CPU height sampling cannot read,
 and the game crashes at the first height asked for there. No sandy biome: a decal has no biome of its own (a colour mask was not tried).
 The script's height function is the one truth: it also writes `proving_heights.json` for placing boulders and posts. Checked with
-`complex.heights` (game height above the flat ground, `SiteFrame.TerrainHeight` - origin height - the flat ground's z) at 40 points:
-20 obstacles and the joints of every track (scenario `complex-proving`).
+`complex.heights` (game height above the flat ground, `SiteFrame.TerrainHeight` less the origin height and the flat ground's z).
+The `complex-proving` scenario samples every track, the southwest hill, and the impact crater floor, rim and entry.
+The embedded boulders reuse the same model and collision hull as the other boulders. `proving_rocks.py` sinks each
+obstacle to a specified height above the local terrain and keeps the adjoining courses clear.
 The rovers read heights through `GetTerrainHeightFromDirCcf` on a 0.5 m grid, so waves are at least 3 m long and every sharp edge is a box or hull; at most 24 obstacles near one rover. Compare with `rover.probe` once both branches meet.
 If the terrain's own mesh is too coarse for the 0.3 m whoops, those become static hulls.
 
@@ -380,7 +382,9 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
   `Program.Editor = new VehicleEditor(kitten, newVehicle: true)`, `ControlledVehicle = null`, `EditorFlag = true`, as the game's menu does.
   A postfix on `VehicleEditor.Dispose` (every way out ends there) gives control and both cameras back to that kitten if it still lives, and
   remembers the launched craft for the window's Switch button. Only sessions we opened are touched.
-* KSA lists all three locations under Earth. The proving grounds use the game's terrain spawn and leave the crawler and its payload in place.
+* KSA lists all three locations under Earth. The proving grounds use the game's terrain spawn with 0.2 m clearance.
+  `LaunchCheck.Run` checks the craft's footprint for nearby vehicles and kittens before launch confirmation and again at
+  launch. Move any obstruction clear before retrying. The crawler and its payload stay in place.
 * **Editing an existing craft on the platform** (`Platform/PlatformEdits.cs`). The editor's Build prefix remembers the
   oriented spawn bounds for an eligible parked craft at the pad or VAB. After Dispose updates its configuration, the
   first carrier prepare checks the newly extended underside against deck height and lifts it to 2 cm clear if needed.
@@ -423,7 +427,8 @@ at the site; only when there is none does a free roster kitten (not aboard, not 
 the game's EVA door makes one. A later visit moves it (`Vehicle.Teleport`), never makes a second; a kitten flying elsewhere is never taken.
 No free kitten: one line saying so.
 
-Window: `shared/ConsoleUi`, signature `MSC-LCX`, sections Visit, Platform (state, roll to pad or VAB, stop, the vehicle editor, switch to the launched craft), Dish (azimuth and zenith sliders, Stow, Track), Options (solid, kittens on craft, VAB in the editor, VAB at every site; lines for a failed editor, save or extension). Mods menu entry.
+The Mods menu opens the `MSC-LCX` console with Visit, Platform, Dish and Options. The Dish section shares the Altitude and
+Azimuth sliders, Stow, Track and Lights controls with the right-click menu.
 
 # Dish
 
@@ -432,7 +437,9 @@ Meshes of *The Dish* are copied into this mod (our own work; mods stay independe
 zenith 0 to 60, eased speed. At rest it points at the zenith with the turret facing north; the turret turns by -azimuth about up, the bowl
 first tips north by the zenith angle (about east), then turns with the turret. Stepped with the simulation (from the platform's step), so
 a jump of time compression ends where the dish would be and it stays there. Stow: zenith 0. Track: the controlled vehicle from the bowl's
-pivot, zenith held at 60. Colliders only for the tower.
+pivot, zenith held at 60. Colliders only for the tower. The menu converts to altitude above the horizon as 90° minus zenith.
+The `dish` switch group covers the point and spot lights at the observatory. The switch also hides the window and lamp glow
+and is saved per world. The enabled fixtures come on at dusk.
 
 # Carts
 

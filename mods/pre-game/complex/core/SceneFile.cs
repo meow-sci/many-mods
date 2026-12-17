@@ -23,7 +23,7 @@ public enum SceneLightWhen { Always, Night, Indoor }
 /// <summary>A light. <see cref="Outer"/> and <see cref="Inner"/>: full cone angles of a spot in degrees, as Blender's spot size.</summary>
 public sealed record SceneLight(
     SceneLightKind Kind, Vector3 Position, Vector3 Direction, float Range, float Outer, float Inner, Vector3 Color, float Intensity, SceneLightWhen When,
-    string? Moves = null);
+    string? Moves = null, string? SwitchGroup = null);
 
 /// <summary>Something to point at: a box or upright cylinder centred on <see cref="Position"/>, <see cref="Size"/> its full extents.</summary>
 public sealed record SceneInteractable(string Id, RayShapeKind Shape, Vector3 Position, Vector3 Size, float Yaw)
@@ -220,7 +220,7 @@ public sealed class SceneFile
         var color = f.Vector("color");
         if (color.X < 0 || color.Y < 0 || color.Z < 0) throw f.Bad("color", "red, green and blue must be 0 or more");
         return new SceneLight(kind, f.Vector("pos"), direction, (float)f.Positive("range"), outer, inner, color, (float)f.NotNegative("intensity"), when,
-            f.OptionalText("moves"));
+            f.OptionalText("moves"), f.OptionalText("switchGroup"));
     }
 
     private static List<JsonFields> Shaped(JsonFields root, bool shaped) =>

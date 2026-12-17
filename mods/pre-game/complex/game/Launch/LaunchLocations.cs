@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
 using MeowSci.PreGame.Complex.Platform;
@@ -7,8 +8,7 @@ using MeowSci.PreGame.Complex.Platform;
 namespace MeowSci.PreGame.Complex.Launch;
 
 /// <summary>
-/// The game's own launch menus at our two platform stops (docs/complex/integration.md, "Launch and editor"; design.md, "What the
-/// player does"):
+/// Launch checks for the platform stops and the rover proving grounds.
 /// <list type="bullet">
 /// <item><c>LaunchCheck.Run(PartTree, Action, LaunchFixes)</c>, prefix: when the location chosen in the editor or the launch
 /// menu is ours and a craft stands on the platform, the player chooses first: recover that craft and launch, or cancel.</item>
@@ -61,15 +61,24 @@ internal static class LaunchLocations
         action();
     }
 
-    private static bool BeforeLaunchCheck(PartTree tree, Action launch, LaunchFixes fixes)
+    private static bool BeforeLaunchCheck(PartTree tree, ref Action launch, LaunchFixes fixes)
     {
         try
         {
-            if (_asking || LaunchComplexSystem.Current is not { } system || ChosenLocation() is not { } key
-                || key is not (LaunchComplexSystem.VabLandmark or LaunchComplexSystem.PadLandmark)) return true;
+            if (_asking || LaunchComplexSystem.Current is not { } system || ChosenLocation() is not { } key) return true;
+            if (key == LaunchComplexSystem.ProvingLandmark && system.TryGetSite(out SiteFrame grounds))
+            {
+                if (!ProvingLaunchClear(tree, grounds)) return false;
+                Action proceed = launch;
+                // Crew and supplies confirmations can leave the launch pending while traffic moves.
+                launch = () => { if (ProvingLaunchClear(tree, grounds)) proceed(); };
+                return true;
+            }
+            if (key is not (LaunchComplexSystem.VabLandmark or LaunchComplexSystem.PadLandmark)) return true;
             if (!system.TryGetSite(out SiteFrame site) || system.Run is not { } run || system.Layout is not { } layout || system.Moving is not { } moving) return true;
             var craft = PlatformCarrier.Craft ?? PlatformCarrier.FindCraft(site, layout, moving, run.Distance);
             if (craft == null) return true;
+            Action launchAfterRecovery = launch;
             ConfirmActionPopup.Create(() =>
             {
                 Recover(craft);
@@ -78,7 +87,7 @@ internal static class LaunchLocations
                 _pending = () =>
                 {
                     _asking = true;
-                    try { LaunchCheck.Run(tree, launch, fixes); }
+                    try { LaunchCheck.Run(tree, launchAfterRecovery, fixes); }
                     finally { _asking = false; }
                 };
                 _pendingFrames = 3;
@@ -90,6 +99,32 @@ internal static class LaunchLocations
             Console.WriteLine("pre-game: launch-complex: launch question failed, the game's launch goes on: " + ex.Message);
             return true;
         }
+    }
+
+    private static bool ProvingLaunchClear(PartTree tree, SiteFrame site)
+    {
+        if (site.Body.GetLocation(LaunchComplexSystem.ProvingLandmark) is not { } location
+            || Universe.CurrentSystem is not { } universe) return true;
+        double3 direction = site.Body.GetDirCcfFromLatLon(location.Latitude.ToDegrees(), location.Longitude.ToDegrees());
+        double3 spawn = site.FromCcf(direction * (site.Body.MeanRadius + site.Body.GetTerrainHeightFromDirCcf(direction)));
+        var (min, max) = tree.ComputeSpawnBoundingBoxAsmb();
+        double width = max.Y - min.Y, length = max.Z - min.Z;
+        double footprint = 0.5 * Math.Sqrt(width * width + length * length);
+        foreach (Vehicle vehicle in universe.All.OfType<Vehicle>())
+        {
+            if (vehicle.IsDisposed || !ReferenceEquals(vehicle.Parent, site.Body)
+                || ReferenceEquals(vehicle, Program.Editor?.ExistingVehicle)) continue;
+            double3 delta = SiteProbe.Position(vehicle, site) - spawn;
+            double other = vehicle.BoundingSphereRadiusBody;
+            if (delta.Z < -other || delta.Z > max.X - min.X + other + 0.5) continue;
+            double reach = footprint + other + 0.25;
+            if (delta.X * delta.X + delta.Y * delta.Y >= reach * reach) continue;
+            Last = $"launch blocked at {LaunchComplexSystem.ProvingLandmark} by {vehicle.Id}";
+            ConfirmActionPopup.Create(null, "PROVING GROUNDS OCCUPIED",
+                $"{vehicle.Id} is in the launch area. Move it clear before launching.");
+            return false;
+        }
+        return true;
     }
 
     private static void BeforeInitialState(Celestial celestial, double latitude, double longitude)

@@ -993,6 +993,13 @@ internal static partial class AgentCommands
                 ? new JsonArray(Round(RoverHud.BrakeCentre.X, 1), Round(RoverHud.BrakeCentre.Y, 1)) : null,
             ["hudReset"] = RoverControl.Showing?.Rover == rover && RoverHud.ResetVisible
                 ? new JsonArray(Round(RoverHud.ResetCentre.X, 1), Round(RoverHud.ResetCentre.Y, 1)) : null,
+            ["hudResetPopup"] = RoverControl.Showing?.Rover == rover && RoverResetPopup.Visible ? new JsonObject
+            {
+                ["height"] = Round(RoverResetPopup.Height, 2),
+                ["slider"] = new JsonArray(Round(RoverResetPopup.HeightSlider.X, 1), Round(RoverResetPopup.HeightSlider.Y, 1)),
+                ["buttons"] = new JsonArray(RoverResetPopup.Buttons
+                    .Select(p => (JsonNode)new JsonArray(Round(p.X, 1), Round(p.Y, 1))).ToArray()),
+            } : null,
             ["manualResets"] = rover.Recovery.ManualResets,
             ["nativeRecoveries"] = rover.Recovery.Recovered,
             ["nativeRecoveryPaused"] = rover.Recovery.AwaitingPlayer,

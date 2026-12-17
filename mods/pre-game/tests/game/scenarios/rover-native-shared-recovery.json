@@ -1,6 +1,6 @@
 {
   "name": "rover-native-shared-recovery",
-  "description": "Test build with RECOVERY_TEST. Bad stock and rover readbacks in a shared bubble both pause the game. The stock fault preserves both vessels and allows reloading.",
+  "description": "Test build with RECOVERY_TEST. Bad stock and rover readbacks in a shared bubble pause the game and leave both vessels intact after the popup is confirmed.",
   "steps": [
     {"call": "bridge.rescan"},
     {"call": "time.set","params": {"speed": 1}},
@@ -54,9 +54,13 @@
     {"expect": {"path": "pausedForRover.speed", "equals": 0}},
     {"call": "rover.recoveryTest", "params": {"id": "bug2", "stop": true}, "save": "failedRover"},
     {"expect": {"path": "failedRover.recovered", "equals": 0}},
-    {"expect": {"path": "failedRover.needsPlayer", "equals": true}},
+    {"expect": {"path": "failedRover.needsPlayer", "equals": false}},
     {"call": "ui.popups", "save": "roverPopup"},
     {"expect": {"path": "roverPopup.open.0", "equals": "ConfirmActionPopup"}},
+    {"call": "complex.editor", "params": {"confirm": true}},
+    {"call": "bridge.wait", "params": {"frames": 10}},
+    {"call": "vehicle.info", "params": {"id": "bug2"}, "save": "protectedRover"},
+    {"expect": {"path": "protectedRover.parts", "equals": "${beforeRover.parts}"}},
     {"call": "vehicle.info", "params": {"id": "SharedRocket"}, "save": "protectedRocket"},
     {"expect": {"path": "protectedRocket.parts", "equals": "${beforeRocket.parts}"}}
   ]

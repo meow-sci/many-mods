@@ -41,6 +41,7 @@ internal sealed class SiteRenderer
     private double _platformDistance;
     // Pieces of the dish, turned by DishControl whenever its angles change.
     private readonly int[] _dishPieces;
+    private readonly int _dishGlowPiece;
     private double _dishAzimuth = double.NaN, _dishZenith = double.NaN;
 
     /// <summary>The site's lights, handed to the game's light system each frame.</summary>
@@ -64,9 +65,11 @@ internal sealed class SiteRenderer
         _pieceNorth = new double3[n];
         _pieceUp = new double3[n];
         _piecePos = new double3[n];
+        _dishGlowPiece = -1;
         for (int i = 0; i < n; i++)
         {
             var piece = scene.Pieces[i];
+            if (piece.Object == "PreGameComplex_Dish_Glow") _dishGlowPiece = i;
             Axes(piece.Yaw, 1, out _pieceEast[i], out _pieceNorth[i]);
             _pieceUp[i] = new double3(0, 0, 1);
             _piecePos[i] = new double3(piece.Position.X, piece.Position.Y, piece.Position.Z);
@@ -216,12 +219,14 @@ internal sealed class SiteRenderer
             collect = RenderDiagnostics.BeginGeometry(viewport);
             bool filtering = RenderDiagnostics.HideGlass || RenderDiagnostics.HiddenZone != null;
             bool shadows = ComplexOptions.Shadows && SiteShadows.Installed && !RenderDiagnostics.HideShadows;
+            bool dishLights = _system.Dish.LightsEnabled;
             var shadowBounds = shadows ? SiteShadows.NoteSite(viewport, frameIndex, origin, east, north, up) : null;
 
             int pieces = 0;
             foreach (int i in _culler.Pieces)
             {
                 _drawn[i] = true;
+                if (!dishLights && i == _dishGlowPiece) continue;
                 if (_pieceObjects[i] is not { } so) continue;
                 var piece = _scene.Pieces[i];
                 if (filtering && RenderDiagnostics.Hidden(so, piece.Zone)) continue;
@@ -242,6 +247,7 @@ internal sealed class SiteRenderer
                 for (int i = 0; i < all.Count; i++)
                 {
                     if (_drawn[i] || !all[i].Shadow || _pieceObjects[i] is not { } so) continue;
+                    if (!dishLights && i == _dishGlowPiece) continue;
                     var c = _culler.PieceCentre(i);
                     if (Vector3.Distance(c, cameraPos) - all[i].SphereRadius > ShadowReach) continue;
                     if (filtering && RenderDiagnostics.Hidden(so, all[i].Zone)) continue;
@@ -257,7 +263,7 @@ internal sealed class SiteRenderer
             ShadowOnlyPieces = casters;
 
             if (ComplexOptions.Lights && !RenderDiagnostics.HideLights && CameraDistance < SiteLights.FadeEnd)
-                Lights.Add(viewport, camera, cameraSite, origin, east, north, up);
+                Lights.Add(viewport, camera, cameraSite, origin, east, north, up, dishLights);
             else Lights.Clear();
 
             int props = 0;

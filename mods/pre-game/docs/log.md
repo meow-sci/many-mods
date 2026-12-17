@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-16 — The [complex design](complex/design.md) records the proving grounds terrain, embedded rocks and Parkes controls. The [rover integration guide](rovers/integration.md) records the reset grid and shared physics pause.
+
 * 2026-12-16 — The [rover integration](rovers/integration.md#rover-physics-tuning) and [physics](rovers/physics.md#live-terrain-tuning) guides record the live terrain tuning window and its effect on the solver.
 
 * 2026-12-16 — The [rover integration guide](rovers/integration.md) documents the HUD Reset, shared physics pause and cached-impulse check. The [rover issues](rovers/known-issues.md) record the Proving Grounds access violation.

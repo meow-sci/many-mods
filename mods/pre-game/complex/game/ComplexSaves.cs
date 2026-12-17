@@ -80,6 +80,7 @@ internal static class ComplexSaves
         save.Options["shader"] = ComplexOptions.Shader;
         save.Options["shadows"] = ComplexOptions.Shadows;
         save.Options["lights"] = ComplexOptions.Lights;
+        save.Options["dishLights"] = dish.LightsEnabled;
         save.Options["collide"] = ComplexOptions.Collide;
         save.Options["kittensOnVehicles"] = ComplexOptions.KittensOnVehicles;
         save.Options["editorRoom"] = ComplexOptions.EditorRoom;
@@ -139,6 +140,7 @@ internal static class ComplexSaves
 
         Carts.CartFleet.Restore(save.CartsPlaced);
         var dish = system.Dish;
+        dish.LightsEnabled = !save.Options.TryGetValue("dishLights", out bool lights) || lights;
         dish.Motion.Azimuth = save.DishAzimuth;
         dish.Motion.Zenith = save.DishZenith;
         dish.Aim(save.DishTargetAzimuth, save.DishTargetZenith);
@@ -169,6 +171,7 @@ internal static class ComplexSaves
         Carts.CartFleet.Reset();
         if (system.Run != null) PlatformCarrier.Place(system, 0);
         system.Dish.Track(false);
+        system.Dish.LightsEnabled = true;
         system.Dish.Motion.Azimuth = 0;
         system.Dish.Motion.Zenith = 0;
         system.Dish.Aim(0, 0);

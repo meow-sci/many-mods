@@ -20,6 +20,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
     public const string EarthId = "Earth";
     public const string PadLandmark = "Meow Space Center LC-1";
     public const string VabLandmark = "Meow Space Center VAB";
+    public const string ProvingLandmark = "Meow Space Center Rover Proving Grounds";
     private const string LandmarkPrefix = "Meow Space Center";
 
     private const string HarmonyId = "MeowSci.PreGame.Complex";

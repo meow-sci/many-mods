@@ -1,5 +1,4 @@
-"""Rocks of the proving grounds (module proving): five boulder shapes (props Boulder1..5), the boulder garden along the
-inner spur, boulders strewn round craters, heaps and track sides, slabs, and gravel.
+"""Rocks of the proving grounds: five reusable boulder shapes, a rock field along the inner spur, and gravel.
 
 A boulder is a convex body (a jittered superellipsoid, convex hull) cut by its beds: every bedding plane, tilted a few
 degrees, is a groove 12 mm deep at 1 m size, and a crack runs down one side, 16 mm deep. So its convex hull, the
@@ -7,7 +6,8 @@ collider, stands at most 16 mm off the drawn rock at 1 m, 48 mm at 3 m; the bake
 beds (surface 'Sandstone' or 'Limestone', pattern 'strata') and the dust settled on top.
 
 Every prop is built at 1 m: its longest side is 1. Placed with `scale` = its size in metres, sunk by a tenth of it below
-the lowest ground under it (proving_terrain.height), so nothing floats on a slope.
+the lowest ground under it (proving_terrain.height), so nothing floats on a slope. Embedded ramps sit deeper in the
+terrain, leaving a low driveable cap.
 Colliders: one hull per boulder of 0.15 m and more (the coordinator's rover rules: at most about 20 in any 6 m circle,
 checked by count_crowding)."""
 import math
@@ -27,6 +27,13 @@ SHAPES = {
     'Boulder5': dict(dims=(1.0, .92, .66), block=2.2, beds=4, dip=4, surface='Limestone', seed=15),    # rounded erratic
 }
 GROOVE, CRACK = .012, .016
+ROCK_RAMPS = (
+    # Shape, distance along the inner spur, lateral offset, size, exposed height.
+    ('Boulder2', 30.0, -1.3, 4.6, .28),
+    ('Boulder4', 19.0, 7.2, 3.7, .38),
+    ('Boulder5', 43.0, -6.1, 4.2, .40),
+    ('Boulder2', 51.0, 5.9, 4.0, .35),
+)
 
 
 def _superellipsoid(rng, dims, e, n=74):
@@ -109,112 +116,69 @@ def ground_under(x, y, r):
     return min(hs)
 
 
-def place(M, name, x, y, size, yaw, collider=None):
-    """A boulder of `size` (its longest side, m) on the ground, sunk by a tenth of its size."""
+def place(M, name, x, y, size, yaw, exposed_height=None):
+    """Place a boulder and its matching solid hull. Size is the longest side in metres."""
     sh = SHAPES[name]
-    z = T0 + ground_under(x, y, .35 * size) - .1 * size
+    if exposed_height is None:
+        z = T0 + ground_under(x, y, .35 * size) - .1 * size
+    else:
+        z = T0 + PT.height(x, y) + exposed_height - sh['height'] * size
     M.place(name, (x, y, z), yaw, size, collider=False)
-    col = size >= .15 if collider is None else collider
-    if col:
-        c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
-        M.collider_hull([(x + size * (p[0] * c - p[1] * s_), y + size * (p[0] * s_ + p[1] * c), z + size * p[2]) for p in sh['hull']],
-                        building='proving')
-    PLACED.append((x, y, size, col))
+    c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    M.collider_hull([(x + size * (p[0] * c - p[1] * s_), y + size * (p[0] * s_ + p[1] * c), z + size * p[2]) for p in sh['hull']],
+                    building='proving')
+    PLACED.append((x, y, size))
 
 
 def _free(x, y, r, gap=.15):
-    return all(math.hypot(x - a, y - b) > (r + s / 2 * .9 + gap) for a, b, s, _ in PLACED)
+    return all(math.hypot(x - a, y - b) > (r + s / 2 * .9 + gap) for a, b, s in PLACED)
 
 
-def garden(M, rng, line, s0=8.0, s1=55.0):
-    """The boulder garden along the inner spur from s0 to s1 (m along it): a few big ones beside the lane, gathered
-    smaller ones in their lee (east, the side the old flood came from), size falling off like nature's (many small, few
-    big), long sides along the flow, and rover obstacles of 0.3 to 0.6 m in the lane itself, staggered."""
+def garden(M, rng, lines):
+    """Concentrate obstacles along the inner spur while keeping the other courses open."""
+    line = lines['inner']
+    other_tracks = [point for name, track in lines.items() if name != 'inner' for point in track.q[::4]]
+
     def at(t, off):
         x, y, h = line.at(t, off)
         return x, y, math.degrees(h)
 
-    kinds = ['Boulder1', 'Boulder3', 'Boulder4', 'Boulder5', 'Boulder1', 'Boulder4']
-    flow = 15.0                                       # long sides lie roughly east-west
-    bigs = []
-    for t, off, size in ((10, 7.5, 2.6), (17, -6.8, 1.9), (26, 8.5, 3.0), (31, -9.0, 2.2), (41, 6.4, 1.7), (47, -7.4, 2.8),
-                         (53, 8.8, 1.5)):
-        x, y, _ = at(t, off)
-        place(M, kinds[len(bigs) % len(kinds)], x, y, size, flow + rng.uniform(-25, 25))
-        bigs.append((x, y, size))
-    # gathered smaller ones in the lee of each big one
-    for x, y, size in bigs:
-        for _ in range(rng.randint(3, 6)):
-            r = rng.uniform(.6, 1.5) * size
-            a = rng.uniform(-1.2, 1.2)                # mostly to the east
-            sz = min(size * .6, .25 + rng.paretovariate(2.2) * .25)
-            px, py = x + r * math.cos(a), y + r * math.sin(a)
-            if _free(px, py, sz / 2) and _lane_clear(line, px, py, sz):
-                place(M, rng.choice(kinds), px, py, sz, flow + rng.uniform(-40, 40))
-    # obstacles in the lane, staggered: the rover chooses a line or climbs
-    t = s0 + 2.0
-    side = 1
-    while t < s1:
-        sz = rng.uniform(.3, .6)
-        x, y, h = at(t, side * rng.uniform(.6, 2.4))
-        if _free(x, y, sz / 2, .6):
-            place(M, rng.choice(['Boulder1', 'Boulder2', 'Boulder5']), x, y, sz, h + rng.uniform(-30, 30))
-        t += rng.uniform(3.2, 4.6)
-        side = -side
-    # scattered middle and small ones over the garden's width
-    for _ in range(70):
-        t = rng.uniform(s0, s1)
-        off = rng.choice((-1, 1)) * rng.uniform(4.2, 13.0)
-        sz = min(1.4, .2 + rng.paretovariate(2.0) * .18)
-        x, y, _ = at(t, off)
-        if _free(x, y, sz / 2):
-            place(M, rng.choice(kinds), x, y, sz, flow + rng.uniform(-50, 50))
+    def clear(x, y, size):
+        return all(math.hypot(x - a, y - b) > PT.WR + 1.0 + size / 2 for a, b in other_tracks)
 
+    for kind, t, off, size, exposed in ROCK_RAMPS:
+        x, y, yaw = at(t, off)
+        if not clear(x, y, size):
+            raise ValueError(f'Embedded ramp at {t} m obstructs another course')
+        place(M, kind, x, y, size, yaw, exposed)
 
-def _lane_clear(line, x, y, size):
-    q = line.q
-    d = min(math.hypot(x - a, y - b) for a, b in q[::4])
-    return d > PT.WR + size / 2 or size < .6
+    # Stagger small lane obstacles and leave a straight approach to the first slab.
+    for i, t in enumerate((11, 15, 19, 36, 40, 44, 48, 52, 56, 60)):
+        off = (-1 if i % 2 else 1) * rng.uniform(1.2, 2.2)
+        size = rng.uniform(.3, .55)
+        x, y, yaw = at(t, off)
+        if clear(x, y, size) and _free(x, y, size / 2, .6):
+            place(M, rng.choice(('Boulder1', 'Boulder2', 'Boulder5')), x, y, size, yaw)
 
-
-def strewn(M, rng, lines):
-    """Boulders where nature and the builders left them: blocks thrown out of the craters onto their rims, rubble at the
-    foot of the spoil heaps, a few along the track sides and at the foot of the link hill, the edges of the grounds."""
-    allq = [p for ln in lines.values() for p in ln.q[::6]]
-
-    def clear(x, y, sz):
-        return min(math.hypot(x - a, y - b) for a, b in allq) > PT.WR + 2.0 + sz and PT.ellipse(x, y) < .93 \
-            and PT.flat_mask(x, y) < .05
-
-    for _, c, r, _ in PT.CRATERS:
-        for _ in range(9):
-            a = rng.uniform(0, math.tau)
-            rr = r * rng.uniform(1.0, 1.9)
-            sz = min(1.1, .25 + rng.paretovariate(2.4) * .2)
-            x, y = c[0] + rr * math.cos(a), c[1] + rr * math.sin(a)
-            if clear(x, y, sz) and _free(x, y, sz / 2):
-                place(M, rng.choice(list(SHAPES)), x, y, sz, math.degrees(a) + rng.uniform(-30, 30))
-    for _, c, h, a_, b_, yaw in PT.HEAPS:
-        for _ in range(7):
-            a = rng.uniform(0, math.tau)
-            x, y = c[0] + a_ * 1.05 * math.cos(a), c[1] + b_ * 1.05 * math.sin(a)
-            sz = rng.uniform(.3, .9)
-            if clear(x, y, sz) and _free(x, y, sz / 2):
-                place(M, rng.choice(['Boulder1', 'Boulder4', 'Boulder2']), x, y, sz, rng.uniform(0, 360))
-    for _ in range(60):
-        th = rng.uniform(0, math.tau)
-        e = rng.uniform(.35, .9)
-        x, y = PT.CX + PT.SA * e * math.cos(th), PT.CY + PT.SB * e * math.sin(th)
-        sz = min(2.2, .3 + rng.paretovariate(1.8) * .3)
-        if clear(x, y, sz) and _free(x, y, sz / 2, 1.0):
-            place(M, rng.choice(list(SHAPES)), x, y, sz, rng.uniform(0, 360))
+    # Use all five shapes, with more small rocks than large blocks and broad, irregular shoulders.
+    for count, low, high, gap in ((9, 1.6, 3.5, 1.5), (52, .55, 1.45, .65), (155, .18, .55, .38)):
+        left = count
+        for _ in range(count * 30):
+            size = rng.uniform(low, high)
+            off = rng.choice((-1, 1)) * rng.uniform(PT.WR + size / 2, 14.0)
+            x, y, _ = at(rng.uniform(8, 61), off)
+            if clear(x, y, size) and _free(x, y, size / 2, gap):
+                place(M, rng.choice(tuple(SHAPES)), x, y, size, rng.uniform(-45, 65))
+                left -= 1
+                if not left:
+                    break
+        if left:
+            raise ValueError(f'Could not fit {left} of {count} rocks of size {low}–{high} m')
 
 
 def gravel(M, rng, lines):
     """Stones under 0.15 m (no colliders) as one piece per area: along the garden, on the shoulders of the main loop,
     round the boulders, flat slabs half buried on the link's south side."""
-    import bmesh
-
     def stone(s, x, y, sz):
         k = rng.randint(6, 8)
         z0 = T0 + PT.height(x, y)
@@ -227,7 +191,7 @@ def gravel(M, rng, lines):
         s.hull(pts)
 
     with M.piece('Gravel', 'Proving', interior=False, distance=150, shadow=False) as s, s.surface('Sandstone'):
-        for x, y, size, _ in list(PLACED):
+        for x, y, size in PLACED:
             for _ in range(int(min(6, 1 + size * 2.5))):
                 a = rng.uniform(0, math.tau)
                 r = size * rng.uniform(.5, 1.0)
@@ -247,5 +211,5 @@ def gravel(M, rng, lines):
 
 def count_crowding(r=3.0):
     """The most colliding boulders in any circle of radius r (6 m across) around a boulder."""
-    cols = [(x, y) for x, y, _, c in PLACED if c]
+    cols = [(x, y) for x, y, _ in PLACED]
     return max((sum(1 for a, b in cols if math.hypot(a - x, b - y) < r) for x, y in cols), default=0)
