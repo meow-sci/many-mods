@@ -35,8 +35,8 @@ SURFACES = {
     'OrangePaint':    dict(base='#c8571e', alt='#b44d1a', rough=.5, edge=.3, edge_colour=BARE, rust=.08),
     'BlackPaint':     dict(base='#232426', alt='#2b2c2e', grime='#6b655b', rough=.55, edge=.35, edge_colour=BARE, rust=.06),
     'HazardPaint':    dict(base='#c9a227', alt='#bb9420', rough=.5, edge=.35, edge_colour=BARE, pattern='hazard', pattern_size=.25),
-    'StencilYellow':  dict(base='#c9a227', alt='#bb9420', rough=.5, edge=.3, edge_colour=BARE, stencil='MSC  480V', stencil_size=.08),
-    'StencilWhite':   dict(base='#cfcfca', alt='#c3c2bc', rough=.45, edge=.15, edge_colour=BARE, stencil='MEOW SPACE CENTER',
+    'StencilYellow':  dict(base='#c9a227', alt='#bb9420', rough=.5, edge=.3, edge_colour=BARE, stencil='PSSPS  480V', stencil_size=.08),
+    'StencilWhite':   dict(base='#cfcfca', alt='#c3c2bc', rough=.45, edge=.15, edge_colour=BARE, stencil='PSSPS',
                            stencil_colour='#25313f', stencil_size=.25),
     'StencilGrey':    dict(base='#7c8186', alt='#71767b', rough=.5, edge=.3, edge_colour=BARE, stencil='NO STEP',
                            stencil_colour='#d9d2b8', stencil_size=.06),
@@ -97,9 +97,9 @@ SURFACES = {
     'VinylSeat':      dict(base='#c9b48a', alt='#bca67b', grime='#6a5c46', rough=.5, mottle=.3, crevice=.55, streak=0,
                            pattern='ribs', pattern_size=.07, scuff=.5),                                # tan pleated vinyl
     'CartLivery':     dict(base='#1f4f8f', alt='#1c4782', rough=.4, mottle=.15, crevice=.3, streak=.05,
-                           stencil='MEOW SPACE CENTER', stencil_colour='#f1efe8', stencil_size=.045),   # canopy fascia
+                           stencil='PSSPS', stencil_colour='#f1efe8', stencil_size=.045),   # canopy fascia
     'NumberPlate':    dict(base='#e9e6dc', alt='#dedbd0', rough=.4, mottle=.1, crevice=.4, streak=0, edge=.2,
-                           stencil='MSC 07', stencil_colour='#1c1c1c', stencil_size=.03),
+                           stencil='PSSPS 07', stencil_colour='#1c1c1c', stencil_size=.03),
     # proving grounds: bedded rock with dust on top, a workshop tent's PVC
     'Sandstone':      dict(base='#b28f63', alt='#94734f', grime='#54412f', rough=.92, mottle=.55, crevice=.65, streak=.2,
                            bump=.005, scale=5, pattern='strata', pattern_size=.11, wear=0),
@@ -139,7 +139,7 @@ SURFACES = {
     'LinePaint':      dict(base='#e6e4dc', alt='#d2d0c7', grime='#4a4a48', rough=.6, mottle=.6, crevice=.2, streak=0, scuff=.6,
                            bump=.0005, scale=6),
     'FlagMeow':       dict(base='#1f4f8f', alt='#1c4782', rough=.75, mottle=.2, crevice=.1, streak=0, pattern='weave',
-                           pattern_size=.004, stencil='MEOW SPACE CENTER', stencil_colour='#f1efe8', stencil_size=.16),
+                           pattern_size=.004, stencil='PSSPS', stencil_colour='#f1efe8', stencil_size=.16),
     'RenderWall':     dict(base='#d8d5cc', alt='#ccc8be', grime='#6f6656', rough=.8, mottle=.4, crevice=.45, streak=.35,
                            low=.7, low_height=.35, bump=.001, scale=8),
 }

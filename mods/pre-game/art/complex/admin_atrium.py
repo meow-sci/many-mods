@@ -21,18 +21,12 @@ def monitor_screen(scr, pos, yaw_w, cell):
 
 
 def inlay(M):
-    """Brass rings, three crossing orbit lines and the emblem in blue enamel, flush in the terrazzo."""
+    """Brass rings, three crossing orbit lines and the PSSPS compass seal, flush in the terrazzo."""
     c = site(INLAY_U, 0.0)
     z0, z1 = F0, F0 + .006
     with M.piece('Inlay', 'Props', interior=True, cell='Brass') as s:
         for r0, r1 in ((INLAY_RADIUS - .15, INLAY_RADIUS), (2.95, 3.05)):
             s.ring(c, r0, r1, z0, z1, n=64)
-        with s.cell('PaintedBlueMetal'):
-            # Run under the patch edge so the two different polygon counts leave no slivers of terrazzo.
-            s.ring(c, 1.72, 2.95, z0, z1 - .002, n=48)
-        # Readable on entry, with the top toward the desk along the building's negative u axis.
-        with s.cell('EmblemPatch', axis=(0, 0, 1), up=axes(180)[0]):
-            s.cylinder((c[0], c[1], z0), (c[0], c[1], z1), 1.75, 24)
         for k, tilt in enumerate((0, 60, 120)):
             a = A.a + math.radians(tilt + 15)
             pts = []
@@ -40,7 +34,7 @@ def inlay(M):
                 t = math.tau * i / 48
                 x, y = 5.0 * math.cos(t), 1.9 * math.sin(t)
                 pts.append((c[0] + x * math.cos(a) - y * math.sin(a), c[1] + x * math.sin(a) + y * math.cos(a), z0))
-            # The brass orbits cross the enamel and its edging. Give them their own depth.
+            # The brass passes behind the raised seal, clear of its face.
             s.sweep(pts, [(-.035, 0), (.035, 0), (.035, .008), (-.035, .008)], (0, 0, 1), closed=True)
             p = pts[(k * 17 + 6) % 48]                       # a little planet on each orbit
             s.cylinder((p[0], p[1], z0), (p[0], p[1], z0 + .010), .16, 10)
@@ -127,6 +121,13 @@ def emblem_wall(M):
         ybox(s, site((u0 + u1) / 2 + .03, 0, F0 + H + .06), (u1 - u0 + .14, 2 * V + .1, .12), 0)
         ybox(s, site((u0 + u1) / 2 + .03, 0, F0 + .05), (u1 - u0 + .14, 2 * V + .1, .1), 0)
     with M.piece('EmblemSigns', 'Signs', interior=True) as s:
+        # Reuse the reception Signs mesh and its 1024 px atlas cell. The entire 2.949 m radius
+        # face sits above the brass (10 mm maximum), upright on approach from the entrance.
+        with s.cell('Emblem', axis=(0, 0, 1), up=axes(180)[0]):
+            c = site(INLAY_U, 0)
+            outline = [(c[0] + 2.949 * math.cos(a), c[1] + 2.949 * math.sin(a))
+                       for a in (math.tau * i / 96 for i in range(96))]
+            s.prism_z(outline, F0 + .012, F0 + .016)
         ex, ey = axes(0)
         c = site(u1 + .16, 0, F0 + 3.7)
         with s.cell('Emblem', axis=ex):

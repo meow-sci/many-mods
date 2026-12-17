@@ -156,7 +156,7 @@ maps onto it (`NET_UV`, `net_uv(k)`), so the net costs no triangles and never fl
 **Shared atlases** with named cells (`materials.CELLS`, drawn by `surfaces/atlases.py` with the rasteriser in
 `surfaces/draw.py`, Blender's fonts for text): `Props` (2048, 8 x 8 cells of 256: woods, plastics, fabrics, paper and
 pictures, metals, safety colours, keyboards, panels, buttons, gauges, cables, suits, the emblem patch), `Screens` (2048,
-24 screens and 4 tickers, all glowing), `Signs` (2048: the Meow Space Center emblem and wordmark, 12 safety signs, 32 room
+24 screens and 4 tickers, all glowing), `Signs` (2048: the PSSPS seal and official sign, 12 safety signs, 32 room
 and direction plates), `Foliage` (2048, cut-outs with alpha, plus bark, palm trunk, moss and hedge). No texture of the site is larger than 2048
 (Props went from 4096 to 2048 in the art pass; its pictures still read at arm's length). A cell has `metres` (a material at its real density) or
 none (a picture that fills its cell). Pieces map faces onto a cell with `with mesh.cell('Name', mode='fit'|'box') as c:`
@@ -187,12 +187,22 @@ Honed terrazzo roughness spreads reflections from spill light. The wooden grand 
 at a seam, and the sofa arms and bases have separate exposed surfaces. The Admin collision meshes are shared with the previous
 layout. `complex-admin-polish` captures the stairs, sofas, atrium, offices and gallery in the game's lighting.
 
+**PSSPS identity.** The approved P05 Navy Porcelain compass and lettering live in
+[`NavyPorcelain.svg`](../../art/complex/surfaces/branding/NavyPorcelain.svg). Its cropped 1536 px PNG next to it
+is the common source for `surfaces/branding.py`. The shared atlas generator and `railway_bake.py` sample that
+same disc with premultiplied alpha. The 1024 px Signs cell serves the atrium, plaza and VAB. It has no glow,
+so the flat enamel takes the room lighting. The official sign spells out Planetary Science & Space Propulsion
+Systems. Other text, including the small mark on direction plates, uses PSSPS. Retain safety pictograms and
+the individual cart liveries. The five 8 m raised VAB letters in `shells_vab.py` each follow a tangent to the
+shell and share one mesh and painted metal cell.
+
 **Reception floor.** The brass ring in front of the desk has a radius of 5.5 m. Its centre and radius in
 `admin_common.py` guide both the inlay and the concrete paths. The entrance path stops at the emblem and resumes
 on the desk side. The paths to the VAB and oak also stop outside the ring. Keep the terrazzo border clear across
 the full width of each path. The exported meshes leave at least 27 cm between the paths and the brass.
-The blue enamel sits 4 mm above the slab, the emblem and edging 6 mm, the brass orbits 8 mm and the planets 10 mm.
-The top of the centre patch points toward the desk, along the building's negative u axis, so the lettering
+The brass rings rise 6 mm above the slab, the orbits 8 mm and their planets 10 mm. The 5.898 m seal occupies
+the former blue disc. Its flat face is 16 mm above the slab and its underside clears the brass at 12 mm.
+It shares the reception wall's `EmblemSigns` mesh. Its top points toward the desk along negative u so the lettering
 reads upright from the entrance. The slab carries the original walk surface. Check the ring and all three orbits with
 `admin_preview.py -- --views floor-emblem,entrance`.
 

@@ -37,11 +37,13 @@ Not finished yet: dust, wheel tracks and the final art of the parts. Faults we k
 
 ## Launch complex
 
-- The Meow Space Center stands near Cape Canaveral. It has Mission Control, Astronaut Hall, Science Center, a VAB, launch pad LC-1,
+- The **Planetary Science & Space Propulsion Systems** (PSSPS) complex stands near Cape Canaveral.
+  It has Mission Control, Astronaut Hall, Science Center, a VAB, launch pad LC-1,
   a ground station, rover proving grounds and an engine test site. Kittens can walk the grounds and drive the lifted golf carts
   parked at each facility in Hunter, Polaris and Banjo liveries.
 - Build a craft floating inside the VAB. Launch it onto the crawler platform to roll it to the pad, at any time compression.
 - To launch a rover near the test track, choose **Meow Space Center Rover Proving Grounds** under Earth in the editor's launch panel.
+  The native menus still use the original Meow Space Center location names for compatibility with saves.
 - **Mods > Launch Complex** opens its window: visit its places, roll the platform, turn the dish, or switch the whole complex off.
 
 ## Time compression

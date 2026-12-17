@@ -15,7 +15,7 @@ namespace MeowSci.PreGame.Complex.Ui;
 /// </summary>
 internal static class ComplexWindow
 {
-    public const string Signature = "MSC-LCX";
+    public const string Signature = "PSSPS";
     private static readonly ConsoleWindowFit Fit = new() { MinHeightEm = 12f };
     private static readonly string[] VisitButton = ["Visit"];
     private static bool _open;

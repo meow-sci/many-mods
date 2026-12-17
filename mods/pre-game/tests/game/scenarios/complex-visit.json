@@ -72,7 +72,8 @@
     {"expect": {"path": "dish.id", "equals": "${plaza.id}"}},
     {"expect": {"path": "dish.evaKittens.1", "exists": false}},
 
-    {"call": "complex.window", "params": {"open": true}},
+    {"call": "complex.window", "params": {"open": true}, "save": "window"},
+    {"expect": {"path": "window.signature", "equals": "PSSPS"}},
     {"sleep": 1},
     {"shot": "window-visit", "ui": true},
     {"call": "complex.window", "params": {"open": false}}

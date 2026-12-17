@@ -54,7 +54,7 @@ internal static class EditorVisit
         Program.EditorFlag = true;
         _opener = kitten;
         Launched = null;
-        return $"{kitten.Id} opened the vehicle editor; launches go to {LaunchLocations.ChosenLocation()}.";
+        return $"{kitten.Id} opened the vehicle editor; launches go to {LaunchLocations.DisplayName(LaunchLocations.ChosenLocation())}.";
     }
 
     /// <summary>Gives control to the launched craft (the window's button).</summary>

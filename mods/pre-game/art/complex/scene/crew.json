@@ -1276,15 +1276,15 @@
    "object": "PreGameComplex_Crew_PoolLetters",
    "zone": "crew",
    "pos": [
+    -417.95,
     -127.43,
-    1.96,
-    -419.99
+    1.9
    ],
    "yaw": 0.0,
    "sphere": [
+    -417.9454,
     -127.4277,
     1.9633,
-    -417.9454,
     2.0578
    ],
    "distance": 900,
@@ -2389,15 +2389,15 @@
    "object": "PreGameComplex_Crew_RoomNumbers",
    "zone": "crew",
    "pos": [
+    -435.48,
     -103.17,
-    6.53,
-    -435.49
+    6.45
    ],
    "yaw": 0.0,
    "sphere": [
+    -435.484,
     -103.1716,
     6.5279,
-    -435.484,
     8.6434
    ],
    "distance": 900,
@@ -2662,22 +2662,22 @@
    "object": "PreGameComplex_Crew_CorpsTitle",
    "zone": "crew",
    "pos": [
-    -114.09,
-    7.34,
-    -443.28
+    -442.0,
+    -114.1,
+    7.35
    ],
    "yaw": 0.0,
    "sphere": [
-    -114.095,
-    7.3438,
-    -441.9974,
-    1.2958
+    -441.9976,
+    -114.096,
+    7.3938,
+    0.792
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 2152
+   "triangles": 1672
   },
   {
    "object": "PreGameComplex_Crew_KitchenUnits",

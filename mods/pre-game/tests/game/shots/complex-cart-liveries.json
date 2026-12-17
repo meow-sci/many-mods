@@ -218,6 +218,27 @@
    ]
   },
   {
+   "name": "polaris-front-hub",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -266.82,
+       -79.72,
+       0.52
+      ],
+      "at": [
+       -266.82,
+       -78.54,
+       0.38
+      ],
+      "fov": 33
+     }
+    }
+   ]
+  },
+  {
    "name": "banjo-driver-side",
    "calls": [
     {

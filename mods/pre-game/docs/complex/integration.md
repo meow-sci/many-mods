@@ -27,6 +27,11 @@ with a footprint and spawn height, with the two platform stops at 8.15 m above t
 The game's own launch menus, checks, crew assignment and placement use these landmarks. The flattening and proving grounds
 terrain decals provide the ground.
 
+KSA presents each location by its key. Keep the three original Meow Space Center keys in
+`PreGameComplexSite.xml`, `LaunchComplexSystem`, the editor selection and bridge payloads.
+`LaunchLocations.DisplayName` supplies PSSPS names for the mod's own recovery question and editor result.
+Other locations pass through unchanged.
+
 `SiteFrame` gives site to Ccf, Cce, Ecl and Ego, and back. Place, height and slope are chosen with the `complex.survey` bridge
 command: flat within 2 m over 350 m before the decal, on grass, at least 3 km from a stock pad, over 3 m above the sea.
 
@@ -441,7 +446,7 @@ at the site; only when there is none does a free roster kitten (not aboard, not 
 the game's EVA door makes one. A later visit moves it (`Vehicle.Teleport`), never makes a second; a kitten flying elsewhere is never taken.
 No free kitten: one line saying so.
 
-The Mods menu opens the `MSC-LCX` console with Visit, Platform, Dish and Options. The Dish section shares the Altitude and
+The Mods menu opens the `PSSPS` console with Visit, Platform, Dish and Options. The Dish section shares the Altitude and
 Azimuth sliders, Stow, Track and Lights controls with the right-click menu.
 
 # Dish

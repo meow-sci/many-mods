@@ -1,5 +1,5 @@
 """The VAB's face: the deep white portal round the 30 x 124 m opening (stepped, ribbed, on footings), the door leaves
-stacked in its head, amber warning lights up both jambs, and the Meow Space Center emblem and lettering on the egg,
+stacked in its head, amber warning lights up both jambs, and the PSSPS emblem and lettering on the egg,
 big enough to read from the pad."""
 import math
 
@@ -104,7 +104,7 @@ def emblem(M):
     c, n, tv = on_egg(v, z, domes.G['offset'] + 1.6)
     up = norm(cross(n, tv))
     with M.piece('VabEmblem', 'Signs', zone='vab') as s:
-        with s.cell('Emblem'):
+        with s.cell('Emblem', axis=n, up=up):
             loops = [[add(add(c, mul(n, t)), add(mul(tv, math.cos(a) * R), mul(up, math.sin(a) * R)))
                       for a in (math.tau * i / 48 for i in range(48))] for t in (-.1, .1)]
             s.rings(loops)
@@ -122,35 +122,26 @@ def emblem(M):
             s.cylinder(sub(p0, mul(n, .3)), sub(q, mul(n, .1)), .14, 8)
 
 
-WIDE = {'M': 1.3, 'W': 1.3, 'I': .55}
-
-
 def lettering(M):
-    """MEOW SPACE CENTER in navy enamel letters on the egg left of the portal, each letter square to the surface where it
-    stands, held off the glass."""
-    import geo
+    """Five raised enamel letters, each tangent to the curved glass left of the VAB portal."""
+    z, height, advance = 62.0, 8.0, 6.5
+    centre = -26.0
+    vax = (*B.frame.vec(0, 1), 0.0)
 
     def site_to_part(p):
-        return (p[2], p[0], p[1])                       # geo.Shape.text works in part axes (P: part -> Blender)
+        return (p[2], p[0], p[1])
 
-    lines = [('MEOW', 70.0, 7.0, 5.4), ('SPACE', 62.5, 3.8, 3.1), ('CENTER', 57.0, 3.8, 3.1)]
-    centre = -26.0
-    with M.piece('VabLettering', 'Props', zone='vab') as s:
-        with s.cell('PaintedBlueMetal'):
-            for text, z, h, adv in lines:
-                ws = [adv * WIDE.get(ch, 1.0) for ch in text]
-                vax = (*B.frame.vec(0, 1), 0.0)
+    def walk(v, d):
+        # Measure letter spacing on the shell, rather than projecting the whole sign onto one flat plane.
+        for _ in range(8):
+            _, _, tv = on_egg(v, z)
+            v += d / 8 * max(abs(dot(tv, vax)), .2)
+        return v
 
-                def walk(v, d):                  # lateral offset d metres further along the surface from v
-                    for _ in range(8):
-                        _, _, tv = on_egg(v, z)
-                        v += d / 8 * max(abs(dot(tv, vax)), .2)
-                    return v
-                v = walk(centre, -sum(ws) / 2)
-                for ch, w_ in zip(text, ws):     # seen from the pad, +v is to the right: read along +tv
-                    p, n, tv = on_egg(walk(v, w_ / 2), z, domes.G['offset'] + .5)
-                    s.text(ch, site_to_part(p), site_to_part(tv), site_to_part((0, 0, 1)), h, .35)
-                    v = walk(v, w_)
+    with M.piece('VabLettering', 'Props', zone='vab', cell='PaintedBlueMetal') as s:
+        for i, ch in enumerate('PSSPS'):
+            p, n, tv = on_egg(walk(centre, (i - 2) * advance), z, domes.G['offset'] + .5)
+            s.text(ch, site_to_part(p), site_to_part(tv), site_to_part((0, 0, 1)), height, .35)
 
 
 def build(M):

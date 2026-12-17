@@ -201,7 +201,7 @@ _PROPS = [
     [_m('SuitWhite', .5, 'white suit fabric, ripstop weave'), _m('SuitOrange', .5, 'orange launch suit fabric'),
      _p('SuitDetails', 'suit details: emblem patch, mission patch, name tape, zip'), _p('Visor', 'gold visor reflection'),
      _m('NetMesh', .25, 'black open mesh'), _m('Mattress', .5, 'quilted blue mattress'),
-     _m('Towel', .5, 'white terry towel'), _p('EmblemPatch', 'round Meow Space Center emblem patch')],
+     _m('Towel', .5, 'white terry towel'), _p('EmblemPatch', 'round PSSPS emblem patch')],
 ]
 
 # Screens (2048): 4 x 6 screens of 512 x 320 px (16:10), then four tickers of 512 x 128. All glow always.
@@ -219,8 +219,8 @@ _SCREENS = [
     [_p('Radar', 'range radar sweep and a track'), _p('CodeEditor', 'code in an editor, dark theme'),
      _p('Checklist', 'checklist with ticks'), _p('ScreenDark', 'screen on, showing nothing: very dark blue')],
 ]
-_TICKERS = [[_p('TickerGo', 'MEOW SPACE CENTER - ALL STATIONS GO'), _p('TickerWeather', 'weather, wind, launch window'),
-             _p('TickerStatus', 'platform position and status'), _p('TickerWelcome', 'WELCOME TO MEOW SPACE CENTER')]]
+_TICKERS = [[_p('TickerGo', 'PSSPS - ALL STATIONS GO'), _p('TickerWeather', 'weather, wind, launch window'),
+             _p('TickerStatus', 'platform position and status'), _p('TickerWelcome', 'WELCOME TO PSSPS')]]
 
 # Signs (2048): emblem 1024 square at top left; wordmark 1024 x 256 and twelve 256 px squares at top right; 32 plates of
 # 512 x 128 below. Direction plates: To<Place>L points left, To<Place>R right. Signs are back-lit: they glow always.
@@ -311,8 +311,8 @@ def _cells():
     _grid(out['Screens'], 2048, 0, 0, 512, 320, _SCREENS)
     _grid(out['Screens'], 2048, 0, 1920, 512, 128, _TICKERS)
     s = out['Signs']
-    _grid(s, 2048, 0, 0, 1024, 1024, [[_p('Emblem', 'Meow Space Center emblem: kitten head over a rocket in a ring')]])
-    _grid(s, 2048, 1024, 0, 1024, 256, [[_p('Wordmark', 'MEOW SPACE CENTER wordmark with the small emblem')]])
+    _grid(s, 2048, 0, 0, 1024, 1024, [[_p('Emblem', 'PSSPS Polaris compass rose with the facility name')]])
+    _grid(s, 2048, 1024, 0, 1024, 256, [[_p('Wordmark', 'PSSPS wordmark with the small emblem')]])
     _grid(s, 2048, 1024, 256, 256, 256, _SIGN_SQUARES)
     _grid(s, 2048, 0, 1024, 512, 128, _PLATES)
     for atlas in ('Screens', 'Signs'):

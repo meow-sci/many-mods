@@ -1,5 +1,5 @@
 """Draws module admin's own atlas AdminArt (materials.py, _ADMIN_ART): eight mission patches of invented missions, four
-exhibition panels on the story of the Meow Space Center, a wall calendar, desk name plates, the information kiosk's
+exhibition panels on the story of PSSPS, a wall calendar, desk name plates, the information kiosk's
 screen and an office poster. Procedural (surfaces/draw.py, Blender's free fonts), no photograph pixels.
 
     blender --background --factory-startup --python admin_art.py"""

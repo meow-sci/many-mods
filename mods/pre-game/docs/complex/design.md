@@ -77,7 +77,7 @@ Enter from the east over the wide curved steps.
 plaza, and the service side angles toward the entrance and carts. An overhead yellow and black marquee sits above the
 stainless counter. Two weathered arrow boards on a post read QUALITY and SARDINES.
 
-* **Atrium**: open to the crown. Terrazzo with an inlaid ring, a grand curved reception desk with the Meow Space Center emblem
+* **Atrium**: open to the crown. Terrazzo with an inlaid ring, a grand curved reception desk with the PSSPS compass seal
   behind it, lounge groups, planter islands as in the Spheres, a probe model hanging from the steel, signs to each bubble.
 * **Offices**: under the second floor at the back: a cube farm of about 36 cubicles in rows that follow the curve, two glass meeting rooms,
   coffee corner, copier, and the corridor through to the Astronaut Hall.
@@ -163,7 +163,18 @@ game's menu. A switch brings back the stock room, which is also used for in-plac
 A toggle in the editor's toolbar, **VERTICAL / HORIZONTAL**, sets how a new part lies in the hand: upright as the game does it, or lying along the craft's forward direction (+Z), for
 rovers. Up stays up, so a rover launches the right way round; parts made for rovers already lie right and are left alone. Snapping to a connector still decides when there is one.
 
+# Facility signs
+
+The name **Planetary Science & Space Propulsion Systems** runs around the navy band of the compass seal
+and appears beside it on official signs. The VAB has five raised metal letters spelling **PSSPS** on the
+left of the portal with the large seal on the right. Direction plates, console signatures, vehicle markings
+and equipment use the short name. In the atrium the seal faces the entrance and covers the middle of each
+brass orbit. All three arcs continue outside it.
+
 # What the player does
+
+The game's launch menus still show the original Meow Space Center landmark keys. This keeps existing
+launch selections and saved locations usable.
 
 | Wish | How |
 |---|---|

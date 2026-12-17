@@ -1096,7 +1096,7 @@ with apiece('SignLetters', 'SignBlue') as s:
     U.letters(s, 'LC-1', SF.site(0, .5, 1.7), uu, (0, 0, 1), 6.0, 1.0)
     with surf(s, 'SignWhite'):
         o = SF.site(0, -1.21, .45)
-        U.letters(s, 'MEOW SPACE CENTER', o, uu, (0, 0, 1), .62, .06)
+        U.letters(s, 'PSSPS', o, uu, (0, 0, 1), .62, .06)
 kit.lcollider(M, SF, (-9.0, -.5, 1.7), (9.0, .5, 7.7))
 for sg in (-1, 1):
     p = SF.site(sg * 7.0, -9.0, 0.3)

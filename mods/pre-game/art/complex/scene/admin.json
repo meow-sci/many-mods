@@ -3632,7 +3632,7 @@
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 1976
+   "triangles": 1692
   },
   {
    "object": "PreGameComplex_Admin_ReceptionDesk",
@@ -3806,22 +3806,22 @@
    "object": "PreGameComplex_Admin_EmblemSigns",
    "zone": "admin",
    "pos": [
-    -349.63,
-    -93.71,
-    1.35
+    -337.34,
+    -90.28,
+    0.61
    ],
    "yaw": 0.0,
    "sphere": [
-    -349.6251,
-    -93.7103,
-    3.45,
-    4.3539
+    -337.3398,
+    -90.2762,
+    3.081,
+    14.3024
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Signs",
-   "triangles": 84
+   "triangles": 464
   },
   {
    "object": "PreGameComplex_Admin_WallPatches",

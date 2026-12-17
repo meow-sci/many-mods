@@ -7,7 +7,7 @@
 * Plaza: PlazaLamp posts (5 m, two heads) round its edge; PathLamps as bollards beside every dome's entrance steps and
   ramps; downlights under every entrance canopy.
 * Buildings: Uplights on the ground at the feet of the bubbles' white steel ribs, so the glass glows softly from below;
-  FloodPoles either side of the VAB's apron (door and apron), two ground floods on the MEOW SPACE CENTER lettering.
+  FloodPoles either side of the VAB's apron (door and apron), two ground floods on the PSSPS lettering.
 * Railway: PathLamps along the slab every 30 m or so, outside the platform's clearance.
 * The pad's own (tower, masts, trench, ramp, stairs, tank farm) are in m_pad.py with these props.
 * Far fields stay dark.

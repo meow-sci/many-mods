@@ -47,7 +47,8 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | R8 | Kittens can walk on and in everything | asked | works | `complex-visit`, `complex-walk` |
 | R9 | Kittens can also stand and walk on landed craft | asked | works | integration "Collision" |
 | R10 | The bottom landing of the grand staircase and the atrium couches render without flickering as the camera moves | asked | works in matched day and night views after removing the overlapping faces | `complex-admin-polish`, [art](../complex/art.md) |
-| R11 | The Meow Space Center floor emblem reads upright from the entrance, with its top toward reception and all brass orbits visible | asked | works in three KSA views, including the entrance approach | `complex-admin-polish` shots `day-atrium-seal`, `day-atrium-seal-oblique` and `day-atrium-seal-from-entrance`, [art](../complex/art.md) |
+| R11 | The P05 Navy Porcelain compass seal reads upright from the atrium entrance, with its top toward reception and the three brass orbits passing behind it | asked | works in matched KSA views | `complex-branding` shots `from-entrance` and `medallion-detail`, [art](../complex/art.md) |
+| R12 | Planetary Science & Space Propulsion Systems appears on the main seal and official sign. Other facility text uses PSSPS, including raised metal letters on the VAB | asked | works in KSA | `complex-branding`, `complex-visit`, [design](../complex/design.md#facility-signs) |
 
 # Railway, platform, launching
 

@@ -43,6 +43,15 @@ internal static class LaunchLocations
         Installed = true;
     }
 
+    // Native launch menus and saves use these exact landmark keys. Only translate them for our own UI.
+    internal static string? DisplayName(string? key) => key switch
+    {
+        LaunchComplexSystem.PadLandmark => "PSSPS LC-1",
+        LaunchComplexSystem.VabLandmark => "PSSPS VAB",
+        LaunchComplexSystem.ProvingLandmark => "PSSPS Rover Proving Grounds",
+        _ => key
+    };
+
     /// <summary>The landmark chosen in the open editor or launch menu, or null.</summary>
     internal static string? ChosenLocation()
     {
@@ -91,7 +100,7 @@ internal static class LaunchLocations
                     finally { _asking = false; }
                 };
                 _pendingFrames = 3;
-            }, "PLATFORM OCCUPIED", $"{craft.Id} stands on the launch platform. Recover it and launch the new craft at {key}?");
+            }, "PLATFORM OCCUPIED", $"{craft.Id} stands on the launch platform. Recover it and launch the new craft at {DisplayName(key)}?");
             return false;
         }
         catch (Exception ex)

@@ -179,7 +179,7 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Grounds_Emblem_Model">
         <Mesh Ref="PreGameComplex_Grounds_Emblem" />
-        <Material Ref="PreGameComplex_Props" />
+        <Material Ref="PreGameComplex_Signs" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>

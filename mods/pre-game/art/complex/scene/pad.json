@@ -902,7 +902,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 944
+   "triangles": 492
   },
   {
    "object": "PreGameComplex_Pad_SignLamps",

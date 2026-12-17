@@ -25,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import common as C  # noqa: E402
 import draw  # noqa: E402
+from branding import emblem  # noqa: E402
 from common import materials  # noqa: E402
 
 G = materials.GUTTER
@@ -286,7 +287,7 @@ def paper(c, colour='#e4e2da'):
 def printed(c):
     paper(c)
     m = c.S(.08)
-    c.col.text('MEOW SPACE CENTER', c.X(.08), c.Y(.1), c.S(.05), '#1d3a66', font='bold')
+    c.col.text('PSSPS', c.X(.08), c.Y(.1), c.S(.05), '#1d3a66', font='bold')
     c.col.line([(c.X(.08), c.Y(.13)), (c.X(.92), c.Y(.13))], 2 * c.scale, '#1d3a66')
     c.col.text('Flight Readiness Review', c.X(.08), c.Y(.2), c.S(.055), '#222222', font='bold')
     p_text_lines(c, c.X(.08), c.Y(.26), c.cw * .84, 9, c.S(.03), '#55555a', 1, 2 * c.scale)
@@ -528,7 +529,7 @@ def suit_details(c):
     emblem(c.col, c.X(.25), c.Y(.25), c.S(.2))
     c.col.circle(c.X(.72), c.Y(.25), c.S(.2), '#2a4a7a')
     c.col.circle(c.X(.72), c.Y(.25), c.S(.2), '#d8b040', width=4 * c.scale)
-    c.col.text('MSC-1', c.X(.72), c.Y(.29), c.S(.09), '#f0f0f0', font='bold', align='center')
+    c.col.text('PSSPS-1', c.X(.72), c.Y(.29), c.S(.09), '#f0f0f0', font='bold', align='center')
     c.col.rect(c.X(.08), c.Y(.56), c.cw * .5, c.ch * .1, '#2a4a7a')
     c.col.text('WHISKERS', c.X(.33), c.Y(.64), c.ch * .07, '#f0f0f0', font='bold', align='center')
     c.col.rect(c.X(.75), c.Y(.5), c.cw * .04, c.ch * .48, '#8a8a8a')
@@ -589,27 +590,6 @@ def rocket(cv, cx, cy, h, body='#e8e8e2', fin='#c0392b', flame=True):
     cv.circle(cx, cy - h * .05, w * .22, '#c9ccd0', width=w * .06)
 
 
-def emblem(cv, cx, cy, r):
-    """The Meow Space Center emblem: navy disc, gold ring with the name, an orbit, a rocket and a kitten's head."""
-    cv.circle(cx, cy, r, '#14284a')
-    cv.circle(cx, cy, r * .98, '#d8b040', width=r * .04)
-    cv.circle(cx, cy, r * .72, '#d8b040', width=r * .025)
-    cv.circle(cx, cy, r * .71, '#1d3a66')
-    if r > 40:
-        cv.text_arc('MEOW SPACE CENTER', cx, cy, r * .78, 90, r * .17, '#f2e6c0', font='bold', spacing=.06)
-        for a in (200, 340):
-            star(cv, cx + r * .84 * math.cos(math.radians(a)), cy - r * .84 * math.sin(math.radians(a)), r * .06, '#f2e6c0')
-        cv.text_arc('AD ASTRA PER FELES', cx, cy, r * .78 - r * .14, 270, r * .095, '#f2e6c0', font='sans', spacing=.04, inside=True)
-    pts = [(cx + r * .62 * math.cos(a), cy - r * .22 * math.sin(a) + r * .05) for a in np.linspace(0, math.tau, 90)]
-    rot = math.radians(-20)
-    pts = [(cx + (x - cx) * math.cos(rot) - (y - cy) * math.sin(rot), cy + (x - cx) * math.sin(rot) + (y - cy) * math.cos(rot)) for x, y in pts]
-    cv.line(pts, max(1.5, r * .025), '#8fc8ff')
-    rocket(cv, cx + r * .22, cy - r * .05, r * .62)
-    kitten(cv, cx - r * .2, cy + r * .2, r * .22, '#e0a050')
-    for k, (sx, sy) in enumerate(((-.4, -.4), (.45, -.45), (-.5, .05), (.42, .12), (-.1, -.55))):
-        star(cv, cx + r * sx, cy + r * sy, r * (.03 + .01 * (k % 2)), '#ffffff')
-
-
 def star(cv, cx, cy, r, colour):
     pts = []
     for k in range(10):
@@ -640,7 +620,7 @@ def screen_base(c, title, colour=CYAN):
     c.col.gradient(c.x0, c.y0, c.cw, c.ch, '#0b1a2a', '#050b12')
     c.col.rect(c.x0, c.y0, c.cw, c.ch * .1, PANEL)
     c.col.text(title, c.X(.02), c.Y(.075), c.ch * .06, colour, font='bold')
-    c.col.text('MSC', c.X(.98), c.Y(.075), c.ch * .06, '#7f97ad', font='bold', align='right')
+    c.col.text('PSSPS', c.X(.98), c.Y(.075), c.ch * .06, '#7f97ad', font='bold', align='right')
     c.paint_map(c.glow, 1.0)
     c.paint_map(c.rough, .15)
 
@@ -767,7 +747,7 @@ def s_idle(c):
     c.col.fill('#0b1a30')
     c.col.gradient(c.x0, c.y0, c.cw, c.ch, '#13284a', '#060d18')
     emblem(c.col, c.X(.5), c.Y(.46), c.S(.36))
-    c.col.text('MEOW SPACE CENTER', c.X(.5), c.Y(.95), c.ch * .065, '#c9d6e4', font='bold', align='center')
+    c.col.text('PSSPS', c.X(.5), c.Y(.95), c.ch * .065, '#c9d6e4', font='bold', align='center')
     c.paint_map(c.glow, 1.0)
 
 
@@ -851,7 +831,7 @@ def s_vab_camera(c):
     c.col.rect(c.X(.25), c.Y(.8), c.cw * .5, c.ch * .08, '#7a7e82')
     c.col.rect(c.X(.43), c.Y(.18), c.cw * .14, c.ch * .62, '#e0ded8')
     c.col.rect(c.X(.43), c.Y(.4), c.cw * .14, c.ch * .03, '#1a1a1a')
-    c.col.text('MSC', c.X(.5), c.Y(.33), c.ch * .05, '#1d3a66', font='bold', align='center')
+    c.col.text('PSSPS', c.X(.5), c.Y(.33), c.ch * .05, '#1d3a66', font='bold', align='center')
     c.col.text('CAM 02  VAB HIGH BAY', c.X(.03), c.Y(.07), c.ch * .05, '#ffffff', font='mono')
     c.paint_map(c.glow, 1.0)
 
@@ -891,17 +871,17 @@ def s_clocks(c):
 
 def s_manifest(c):
     screen_base(c, 'LAUNCH MANIFEST')
-    rows = [('MSC-1', 'ROVER PATHFINDER', 'LC-1', 'GO'), ('MSC-2', 'COMSAT KIT-1', 'LC-1', 'NET'), ('MSC-3', 'CREW TEST', 'VAB', 'TBD'),
-            ('MSC-4', 'DISH CALIBRATION', '-', 'DONE'), ('MSC-5', 'MOON PROBE', 'LC-1', 'TBD'), ('MSC-6', 'ORBITAL CATNIP', 'LC-1', 'TBD')]
+    rows = [('PSSPS-1', 'ROVER PATHFINDER', 'LC-1', 'GO'), ('PSSPS-2', 'COMSAT KIT-1', 'LC-1', 'NET'), ('PSSPS-3', 'CREW TEST', 'VAB', 'TBD'),
+            ('PSSPS-4', 'DISH CALIBRATION', '-', 'DONE'), ('PSSPS-5', 'MOON PROBE', 'LC-1', 'TBD'), ('PSSPS-6', 'ORBITAL CATNIP', 'LC-1', 'TBD')]
     for k, hdr in enumerate(('FLIGHT', 'PAYLOAD', 'PAD', 'STATUS')):
-        c.col.text(hdr, c.X((.03, .2, .66, .8)[k]), c.Y(.2), c.ch * .05, '#7f97ad', font='bold')
+        c.col.text(hdr, c.X((.03, .24, .66, .8)[k]), c.Y(.2), c.ch * .05, '#7f97ad', font='bold')
     for i, r in enumerate(rows):
         y = c.Y(.3 + i * .115)
         if i % 2 == 0:
             c.col.rect(c.X(.02), y - c.ch * .07, c.cw * .96, c.ch * .1, '#0d1d2e')
         for k, v in enumerate(r):
             col = {'GO': GREEN, 'DONE': '#7f97ad', 'NET': AMBER}.get(v, WHITE)
-            c.col.text(v, c.X((.03, .2, .66, .8)[k]), y, c.ch * .055, col, font='mono' if k != 1 else 'sans')
+            c.col.text(v, c.X((.03, .24, .66, .8)[k]), y, c.ch * .055, col, font='mono' if k != 1 else 'sans')
 
 
 def s_power(c):
@@ -990,10 +970,10 @@ SCREENS = {'LaunchTelemetry': s_telemetry, 'OrbitMap': s_orbit, 'Countdown': s_c
            'GoNoGo': s_gonogo, 'VabCamera': s_vab_camera, 'CadRover': s_cad, 'Spectrum': s_spectrum, 'Clocks': s_clocks,
            'Manifest': s_manifest, 'PowerGrid': s_power, 'CrewFeed': s_crew_feed, 'Radar': s_radar, 'CodeEditor': s_code,
            'Checklist': s_checklist, 'ScreenDark': s_dark,
-           'TickerGo': ticker('MEOW SPACE CENTER  -  ALL STATIONS GO  -  T-00:09:12'),
+           'TickerGo': ticker('PSSPS  -  ALL STATIONS GO  -  T-00:09:12'),
            'TickerWeather': ticker('WX GO  WIND 12 KT 090  WINDOW 14:40 - 15:10 UTC', GREEN),
            'TickerStatus': ticker('PLATFORM AT PAD  CLAMPS ON  LOX 82 %  RP-1 97 %', CYAN),
-           'TickerWelcome': ticker('WELCOME TO MEOW SPACE CENTER  -  PLEASE KEEP PAWS INSIDE', WHITE)}
+           'TickerWelcome': ticker('WELCOME TO PSSPS  -  PLEASE KEEP PAWS INSIDE', WHITE)}
 
 
 # -- Signs -----------------------------------------------------------------------------------------------------------------------------
@@ -1012,7 +992,10 @@ def sign_plate(text):
         if right:
             arrow(c.col, c.X(.935), c.Y(.5), c.ch * .42, 1)
             x1 = c.X(.87)
-        c.col.text(body, (x0 + x1) / 2, c.Y(.68), c.ch * .5, '#f2f5f8', font='bold', align='center', max_width=x1 - x0)
+        # Short facility mark inset into the top rule, leaving the destination and arrows at full size.
+        c.col.rect(c.X(.403), c.Y(.02), c.cw * .194, c.ch * .205, '#1f4470', r=c.S(.04))
+        c.col.text('PSSPS', c.X(.5), c.Y(.19), c.ch * .145, '#f3cf83', font='bold', align='center', spacing=.12)
+        c.col.text(body, (x0 + x1) / 2, c.Y(.71), c.ch * .49, '#f2f5f8', font='bold', align='center', max_width=x1 - x0)
         c.paint_map(c.glow, .55)
         c.paint_map(c.rough, .35)
     return f
@@ -1133,18 +1116,17 @@ def sq_high_voltage(c):
 
 
 def g_emblem(c):
-    c.col.fill('#0e1a2c')
-    emblem(c.col, c.X(.5), c.Y(.5), c.S(.48))
-    c.paint_map(c.glow, .7)
-    c.paint_map(c.rough, .35)
+    # This cell also supplies the floor. Keep the seal matte, with no light of its own.
+    c.col.fill('#f8f0da')
+    emblem(c.col, c.X(.5), c.Y(.5), c.S(.5) - materials.INSET)
+    c.paint_map(c.rough, .70)
 
 
 def g_wordmark(c):
-    c.col.fill('#14284a')
-    emblem(c.col, c.X(.11), c.Y(.5), c.S(.42))
-    c.col.text('MEOW SPACE CENTER', c.X(.6), c.Y(.62), c.ch * .36, '#f2f5f8', font='bold', align='center', max_width=c.cw * .74)
-    c.col.rect(c.X(.24), c.Y(.74), c.cw * .72, c.ch * .03, '#d8b040')
-    c.col.text('AD ASTRA PER FELES', c.X(.6), c.Y(.9), c.ch * .11, '#d8b040', align='center')
+    c.col.fill('#112e4b')
+    emblem(c.col, c.X(.12), c.Y(.5), c.S(.41))
+    for y, line in ((.43, 'Planetary Science &'), (.74, 'Space Propulsion Systems')):
+        c.col.text(line, c.X(.60), c.Y(y), c.ch * .23, '#f8f0da', font='bold', align='center', max_width=c.cw * .74)
     c.paint_map(c.glow, .7)
 
 

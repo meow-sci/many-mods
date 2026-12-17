@@ -1,0 +1,69 @@
+{
+  "name": "complex-branding",
+  "description": "The PSSPS compass seal from the entrance, official reception sign, wayfinding, raised VAB letters, hardware and crew wall by daylight.",
+  "defaults": {"warmFrames": 60},
+  "shots": [
+    {
+      "name": "day-start", "picture": false,
+      "calls": [
+        {"call": "ui.set", "params": {"visible": false}},
+        {"call": "bridge.rescan"},
+        {"call": "complex.options", "params": {"lights": true}},
+        {"call": "complex.sun", "params": {"hours": 12.5}}
+      ],
+      "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}
+    },
+    {
+      "name": "from-entrance",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-319.33, -83.9, 9.6], "at": [-327.022, -86.107, 0.6], "fov": 59}}]
+    },
+    {
+      "name": "medallion-detail",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-324.33, -85.33, 8.7], "at": [-327.022, -86.107, 0.6], "fov": 56}}]
+    },
+    {
+      "name": "entrance-kitten-height",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-319.3, -83.9, 1.25], "at": [-344, -91, 2.4], "fov": 65}}]
+    },
+    {
+      "name": "reception-wall-seal",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-340, -91, 2.1], "at": [-349.63, -93.71, 3.1], "fov": 48}}]
+    },
+    {
+      "name": "wayfinding-totem",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-317.3, -90.3, 1.5], "at": [-320.76, -90.25, 2.04], "fov": 42}}]
+    },
+    {
+      "name": "vab-facade-from-promenade",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-180, -54, 13], "at": [-335, -20, 69], "fov": 56}}]
+    },
+    {
+      "name": "vab-from-lc1",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-14, -3, 10], "at": [-336, -19, 69], "fov": 40}}]
+    },
+    {
+      "name": "vab-metal-lettering",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-259, -63, 52], "at": [-307.73, -40.75, 68], "fov": 33}}]
+    },
+    {
+      "name": "vab-official-seal",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-267, 41, 57], "at": [-312.89, 11.39, 66.1], "fov": 34}}]
+    },
+    {
+      "name": "lc1-approach-sign",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-98, -31, 1.4], "at": [-86.13, -26.48, 3.15], "fov": 48}}]
+    },
+    {
+      "name": "engine-test-sign",
+      "calls": [{"call": "complex.camera", "params": {"pos": [34.97, -302.5, 1.4], "at": [34.97, -309.75, 0.97], "fov": 48}}]
+    },
+    {
+      "name": "astronaut-corps-wall",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-442, -118.3, 6.65], "at": [-442, -114.1, 6.45], "fov": 53}}]
+    },
+    {
+      "name": "release", "picture": false,
+      "calls": [{"call": "complex.camera", "params": {"release": true}}]
+    }
+  ]
+}

@@ -26,7 +26,7 @@ internal static class SiteMenus
 {
     public const float Reach = 400;
     public const double HintReach = 3;
-    public const string Signature = "MSC-LCX";
+    public const string Signature = "PSSPS";
 
     private static RayShape[] _shapes = [];
     private static string[] _ids = [];

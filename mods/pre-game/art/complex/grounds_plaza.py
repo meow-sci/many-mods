@@ -119,7 +119,8 @@ def band(s, c, r, angles):
 def emblem(M):
     """The emblem, 7 m across, inlaid 2 mm proud on the axis toward the pad, a brass ring round it."""
     c = P(ADMIN['centre'], lay.BUBBLES['admin'].floor_r + STEPS_OUT + 17.5, AX)
-    with M.piece('Emblem', 'Props', interior=False, shadow=False) as s, s.cell('EmblemPatch', axis=(0, 0, 1)):
+    up = (math.cos(AX), math.sin(AX), 0)
+    with M.piece('Emblem', 'Signs', interior=False, shadow=False) as s, s.cell('Emblem', axis=(0, 0, 1), up=up):
         s.cylinder((c[0], c[1], TOP + .004), (c[0], c[1], TOP + .014), 3.5, 48)
     with M.piece('PlazaRings', 'Asphalt', interior=False, shadow=False) as s:
         s.ring(c, 3.5, 4.1, TOP + .004, TOP + .016, n=48)

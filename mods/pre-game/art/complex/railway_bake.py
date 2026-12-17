@@ -26,6 +26,7 @@ import materials  # noqa: E402
 import railway_kit as rk  # noqa: E402
 sys.path.insert(0, str(HERE / 'surfaces'))
 import draw  # noqa: E402
+from branding import emblem  # noqa: E402
 
 N = rk.ATLAS
 CACHE = lay.OUT / 'railway-bake'
@@ -122,25 +123,6 @@ def normals_from_height(h, mpp, strength=1.0):
 
 
 # -- lettering and the emblem with surfaces/draw.py ----------------------------------------------------------------------------------
-def _signs():
-    """The emblem and its pictures, taken from surfaces/atlases.py (that file runs on import, so only its functions)."""
-    import ast
-    src = (HERE / 'surfaces' / 'atlases.py').read_text(encoding='utf-8')
-    keep = [n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name in ('emblem', 'rocket', 'kitten', 'star')]
-    ns = {'math': math, 'np': np, 'draw': draw}
-    exec(compile(ast.Module(body=keep, type_ignores=[]), 'atlases.py', 'exec'), ns)
-    return ns
-
-
-SIGNS = None
-
-
-def emblem(cv, cx, cy, r):
-    global SIGNS
-    SIGNS = SIGNS or _signs()
-    SIGNS['emblem'](cv, cx, cy, r)
-
-
 def _resample(a, h, w):
     """Linear resample of a (H, W, C) array to (h, w, C)."""
     H, W = a.shape[:2]
@@ -339,7 +321,7 @@ def platform_cells():
     c = Canvas(w, h, 4.8, 2.1, '#8f918c', .6, 0)
     web(c, 22)
     big = drawn(c, lambda cv, k: stencil(cv, 'MLP-1', cv.w / 2, 1.12 * k, .78 * k, '#ffffff'))
-    name = drawn(c, lambda cv, k: stencil(cv, 'MEOW SPACE CENTER', cv.w / 2, 1.5 * k, .2 * k, '#ffffff'))
+    name = drawn(c, lambda cv, k: stencil(cv, 'PSSPS', cv.w / 2, 1.5 * k, .2 * k, '#ffffff'))
     warn = drawn(c, lambda cv, k: stencil(cv, 'KEEP CLEAR WHEN MOVING', cv.w / 2, 1.76 * k, .11 * k, '#ffffff'))
     sprayed(c, big, '#e9e4d6', 70)
     sprayed(c, name, '#e9e4d6', 71)
@@ -478,7 +460,7 @@ def hood_cell():
     def art(cv, k):
         cv.rect(.02 * k, .02 * k, cv.w - .04 * k, cv.h - .04 * k, '#d9ccaa', width=.012 * k, r=.03 * k)
         emblem(cv, .36 * k, cv.h / 2, .23 * k)
-        cv.text('MEOW SPACE CENTER', .72 * k, .355 * k, .2 * k, '#e2d6b4', font='bold', spacing=.04)
+        cv.text('PSSPS', 2.55 * k, .395 * k, .32 * k, '#f8f0da', font='bold', align='center', spacing=.34)
     drawn_paint(c, drawn(c, art))
     c.rivets((.05, c.mw - .05), (.05, c.mh - .05), .01, .004)
     c.weather(65, rust=.08, grime=.35, chips=.15)
@@ -491,7 +473,7 @@ def number_cell(name, num):
 
     def art(cv, k):
         cv.rect(.02 * k, .02 * k, cv.w - .04 * k, cv.h - .04 * k, '#d9ccaa', width=.015 * k, r=.03 * k)
-        cv.text(f'MSC {num:02d}', cv.w / 2, .31 * k, .23 * k, '#e2d6b4', font='bold', align='center', spacing=.03)
+        cv.text(f'PSSPS {num:02d}', cv.w / 2, .31 * k, .23 * k, '#e2d6b4', font='bold', align='center', spacing=.03, max_width=cv.w * .86)
     drawn_paint(c, drawn(c, art))
     c.rivets((.04, c.mw - .04), (.04, c.mh - .04), .009, .004)
     c.weather(66 + num, rust=.08, grime=.3, chips=.15)
@@ -499,7 +481,7 @@ def number_cell(name, num):
 
 
 def emblem_cell():
-    """The Meow Space Center emblem on a navy plate."""
+    """The PSSPS emblem on a navy plate."""
     x, y, w, h = rk.CELLS['Railway']['Emblem']
     c = Canvas(w, h, .7, .6, '#243552', .42, 0)
     drawn_paint(c, drawn(c, lambda cv, k: emblem(cv, cv.w / 2, cv.h / 2, .28 * k)))
@@ -814,4 +796,5 @@ def main():
         save(atlas, maps)
 
 
-main()
+if __name__ == '__main__':
+    main()

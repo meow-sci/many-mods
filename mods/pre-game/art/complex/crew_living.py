@@ -264,7 +264,7 @@ def corps_wall(M):
     with M.piece('CorpsPatches', 'AdminArt', interior=True) as s:
         ls = LS(s, f)
         k = 0
-        for row, z in enumerate((UZ + 1.45, UZ + 1.8, UZ + 2.13)):
+        for row, z in enumerate((UZ + 1.42, UZ + 1.73, UZ + 2.04)):
             n = 8 - (row % 2)
             for i in range(n):
                 b = -4.9 + 7.0 * (i + .5 * (row % 2)) / 7.5
@@ -275,7 +275,7 @@ def corps_wall(M):
             ls.box((.03, 3.4, UZ + 1.3), (.045, 5.3, UZ + 2.45))
     with M.piece('CorpsTitle', 'Props', interior=True, cell='Brass') as s:
         ls = LS(s, f)
-        ls.text('MEOW SPACE CENTER  ASTRONAUT CORPS', (.03, 0, UZ + 2.3), (0, 1, 0), (0, 0, 1), .09, .01)
+        ls.text('PSSPS  ASTRONAUT CORPS', (.031, 0, UZ + 2.35), (0, 1, 0), (0, 0, 1), .09, .01)
     for i, b in enumerate((-4.0, 1.0, 4.0)):
         place(M, 'Plant', f, .5, b + 1.0, UZ, i * 70)
 

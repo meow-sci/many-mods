@@ -1049,7 +1049,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 1488
+   "triangles": 1036
   },
   {
    "object": "PreGameComplex_Engines_SafetySigns",
