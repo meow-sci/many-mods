@@ -90,6 +90,9 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | U7 | All carts use one of three liveries with the kittenaut's name on the left. Each parking area repeats Hunter in Gulf-inspired blue and orange, Polaris in Martini-inspired stripes, then Banjo in Pink Pig-inspired pink with dashed markings. | asked | works: all 11 spawned body templates match the parking order, and the three left-side names are visible in game | `complex-cart-obstacles`, `complex-cart-liveries`, [art](../complex/art.md) |
 | U8 | The carts have a clean low-poly model with rounded fenders and tire silhouettes, normal-map relief and consistent, unstretched textures across parked and drivable assemblies | asked | works in Blender and KSA profile and three-quarter views. All cart meshes passed the art checks. | `complex-cart-liveries`, [art](../complex/art.md) |
 | U9 | A permanent weathered McDEANS sardine stand in the Mission Control plaza, with a recessed stainless food well, crooked boards, and dim amber marquee bulbs at night | asked | works | `complex-mcdeans`, [art](../complex/art.md) |
+| U10 | Mods > Launch Complex toggles a draggable icon. It opens a rover-styled site map with distinct kitten, rover and golf cart markers that switch control and camera focus. The map grows when resized and the action buttons keep their standard size | asked | works | `complex-hud` |
+| U11 | The HUD can spawn a roster kitten at a site location, send the platform to the VAB or LC-1, and open the VAB editor ready to build a rover horizontally or a rocket vertically | asked | works | `complex-hud` |
+| U12 | Independent, resizable camera windows offer preset site views and previous/next controls, sharing the game's viewport limit with rover cameras | asked | works | `complex-cameras` |
 
 # Light
 

@@ -449,6 +449,18 @@ The site submission loop averaged 0.1467 ms of CPU time without the offscreen ra
 using the surrounding reference windows. This excludes diagnostic collection frames and does not measure the
 entire game thread.
 
+## Launch Complex HUD and viewpoint cameras
+
+Run `complex-hud` and `complex-cameras` in separate fresh `perf` launches. The first uses pointer clicks and
+drags for the launcher, map resize, kitten spawn and control, platform rollout and return, VAB build directions
+and rover and cart switching. The screenshots `map-standard` and `map-large` hold the same scene. At 1920×1080
+the map grew from 342×250 to 538×393 px and the Spawn Kitten button measured 168×29 px in both. The test
+also checks the camera follows the rover or cart selected and clears a recovered rover's marker.
+
+The camera scenario opens four live windows with the picker, checks the shared limit, drags and resizes a view,
+and cycles through all eight presets in the same slot. It tests closing and reclaiming a window while preserving
+main control. The final image shows Mission Control and Parkes at night with independent light histories.
+
 ## Mission Control observation bay
 
 Run `shots complex-mission-dome --sheet --out .harness/out/dome-before` after a fresh `perf` launch with an
@@ -515,7 +527,9 @@ on an unchecked vessel name while bracket filtering was on and while it was off.
 | `complex.carts` | The golf carts: per cart `id`, `colour`, `placed`, `home`, `vehicle`, `pos`, `offBay`, `speed`, `seated`, `controlled`, `charge`, `axesUp`, `tiltDeg`, `situation`, actual root body and seat geometry; counts `vehicles`, `placed`, `stoodUp`, `switchedOn`, `charged`, `held`, `doublesRemoved`. `do`: `return`, `board`/`leave` (`cart`), `move` (`cart`, `at`, `yaw` degrees, a test jump), `reset` (removes them all and forgets they were made) |
 | `complex.dish` | Aim with `altitude` and `azimuth` in degrees. Accepts `stow`, `track`, and `lights`. Returns current and target angles, motion, tracking, and the count of dish lights submitted. |
 | `complex.physics` | Collision: installed, colliders, missing objects, simulations and statics now, counts (`syncs`, `added`, `removed`, `failures`, kitten-on-vehicle contacts); `collide`, `kittensOnVehicles` switch those; `measure` times the contact passes per frame from now on; `debug` lists each simulation's bodies and statics |
-| `complex.window` | Opens or closes the launch complex window (`open`) |
+| `complex.window` | Opens or closes Site Controls (`open`) |
+| `complex.hud` | Invokes the launcher's Mods menu toggle or reads the launcher, scale and real ImGui control centres for pointer tests |
+| `complex.cameras` | Reports the site's secondary views, their shared capacity, ownership, render state and window controls |
 | `complex.walk.joints` | `hops` [[[x, y, z], ...], ...] starts the joint walk inside the game (kittens made and moved at the simulation's safe point); without: `running`, `done`, `hopsDone`, `hops`, `seconds`, `worstDip`, `failed`, `failures` [[hop, x, y, z, what], ...]; `stop` ends it |
 | `rover.state` | (`id`: only that vehicle's rover) The rovers system (with `drive`: power switch, set speed, keys, parking, clock pace, motor watts and charge, posing counts, HUD size and place): ready, faults, the physics hook's calls and time (`hook.meanMicros` per call, `reset` zeroes it), and per rover its parts (`parts: true` lists them as written down for the rig, with wheel hubs), near ground or not, microseconds per step for ground and for obstacles, obstacle counts by shape kind |
 | `rover.probe` | Runs one rover's ground and obstacle search now (also for a rover standing on rails): patch heights (`heights: true`), `compare` (heights between grid points against the terrain function, grid points and cell centres against the game's contact ground by a ray), obstacles with kind, source, distance, size and clutter id, `sources.padColliders` (must be 1 on a pad), and the game's own nearest clutter with the obstacle each matched (`clutter.matched`). `spacing` sets the grid for every rover; `reach` looks further out for this probe only; `markers: true` draws the sampled heights cyan and the contact ground red |
@@ -558,6 +572,8 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `smoke` | The mod loads, every system runs (`rovers: Running`), the pace patch is in and time compression is free: with no hold the clock runs at the chosen 100x; held at 5x only the pace drops (measured 5x, chosen still 100x); let go, it returns to 100x by itself |
 | `complex-site` | The site: all three landmarks among Earth's pads, the ground at `terrainZ` within 0.1 m (worst point logged), the clutter zones ours with and without a rival fill, the far stock pad Mahia LC-1A getting its zone back when the camera is there; at noon with the camera outdoors no light of the site sent or even ranked; pictures of the clearing. Run it with profiles `low` and `high` (clutter on) and with clutter off (a local profile setting `graphics.groundClutter` false); the game's clutter collisions are off by default (`simulation.groundClutterCollisions`) |
 | `complex-visit` | One visiting kitten at every scene place: made once from a free roster kitten, then moved; upright (`axesUp` z under -0.98), centre of mass 0.40 m over each floor (plaza, reception, Mission Control at 14.6, VAB gallery at 8, VAB floor, Science Center, Astronaut Hall, the LC-1 deck, the ground station), one EVA kitten in all. Checks for missing objects from the upper deck and captures Mission Control, the observation bay and the window. Run it right after launch. |
+| `complex-hud` | Drag and click the launcher, resize the map HUD, spawn two kittens at separate places and click a map marker to take control. Roll the platform both ways, open the two build modes, select a rover and cart from their markers, and verify marker cleanup on recovery. Run on a fresh `perf` launch. |
+| `complex-cameras` | Open and cycle live secondary views, verify slot ownership and resize/close controls, and confirm that the main camera and controlled vessel stay put. |
 | `complex-walk` | The fast walk, about 95 s: `complex.walk.joints` runs 28 hops inside the game, one across each joint of the full walk's routes (a change of floor height: ramp and stair ends, steps; joints within 2 m are one hop), from 1 m before to 1.5 m past, by real input; a hop ends on arrival or after 2 s without headway. Hops come from `tests/game/walk-joints.py` (run it after a route changes). Known failure: the last hop on the pad stair, stuck at (12.0, -47.3). |
 | `complex-walk-full` | For releases only (about 20 minutes, 1056 s of sleeps). A kitten walks the eight routes of `art/complex/check.py` (`tests/game/complex/routes.json`, written by `dump_routes.py` with Blender's Python) by real input, each ending `arrived` and never more than 0.35 m under the floor hints. The four stops measured on 2026-12-16 (both ramp feet, the VAB stair head, the gallery balustrade) are fixed in the models and the route. About 20 minutes |
 | `complex-rollout` | The platform with the default Rocket rolls to the pad (a kitten walks on the rolling deck, then 1000x), stops at the pad with the craft 0 m and 0 degrees off; engines running and a kitten on the rail refuse a roll; a kitten put on the rail ahead stops it; the rocket destroyed while rolling leaves it rolling empty. Pictures from Mission Control and at the pad. About 6 minutes |

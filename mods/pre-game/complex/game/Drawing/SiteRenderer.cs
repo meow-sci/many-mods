@@ -264,9 +264,10 @@ internal sealed class SiteRenderer
             foreach (int i in _culler.Pieces) _drawn[i] = false;
             ShadowOnlyPieces = casters;
 
+            var lights = SiteViews.LightsFor(viewport) ?? Lights;
             if (ComplexOptions.Lights && !RenderDiagnostics.HideLights && CameraDistance < SiteLights.FadeEnd)
-                Lights.Add(viewport, camera, cameraSite, origin, east, north, up, dishLights);
-            else Lights.Clear();
+                lights.Add(viewport, camera, cameraSite, origin, east, north, up, dishLights);
+            else lights.Clear();
 
             int props = 0;
             var cells = _culler.AllCells;

@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-17 — Added the [launch complex HUD and cameras](complex/design.md#playing-from-the-launch-complex-hud), with the map, kitten selection, site controls and vantage windows.
+
 * 2026-12-17 — The [whole-complex export audit](complex/art.md#whole-complex-export-audit) covers internal caps, rock index order, existing mesh reuse and texture compression.
 
 * 2026-12-17 — The [complex design](complex/design.md#mission-control) and [art guide](complex/art.md) cover the larger dome panes and Mission Control's pad-facing observation bay.

@@ -44,6 +44,7 @@ internal static class SiteCamera
 
     private static void AfterInputEvents()
     {
+        if (LaunchComplexSystem.Current is { } system) Ui.ComplexHud.ApplyPending(system);
         try { JointWalk.Tick(); }
         catch (Exception ex) { JointWalk.Fail(ex.Message); }
         try { Carts.CartFleet.Tick(); }

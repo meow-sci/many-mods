@@ -9,7 +9,7 @@ using MeowSci.Ui;
 namespace MeowSci.PreGame.Complex.Ui;
 
 /// <summary>
-/// The launch complex's window (Mods > Launch Complex), in the console look of every meow sci window: the places a
+/// Site controls opened from the launch complex HUD, in the console look of every meow sci window: the places a
 /// kitten can visit, each with a Visit button (<see cref="KittenVisits"/>), the platform (roll, the vehicle editor), the
 /// dish, and the system's switches. Drawn after the game's interface each frame while open; the harness opens it with <c>complex.window</c>.
 /// </summary>
@@ -59,7 +59,7 @@ internal static class ComplexWindow
         if (!_open || LaunchComplexSystem.Current is not { } system) return;
         bool open = true;
         var (size, condition) = Fit.Next(ConsoleUi.InitialSize(30, 40));
-        if (!ConsoleStyle.BeginWindow("pre-game-complex", "LAUNCH COMPLEX", Signature, ref open, size,
+        if (!ConsoleStyle.BeginWindow("pre-game-complex", "SITE CONTROLS", Signature, ref open, size,
                 ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse, condition))
         {
             _open = open;

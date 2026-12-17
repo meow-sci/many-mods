@@ -194,7 +194,7 @@ internal static class PhysicsAgentCommands
     }
 
     [AgentCommand("complex.window",
-        Summary = "Opens or closes the launch complex window (Mods > Launch Complex), whose Visit list sends a kitten to each place.",
+        Summary = "Opens or closes Site Controls, whose Visit list moves a kitten to each place. complex.hud describes the launcher and map.",
         Params = ["open:boolean - default true"])]
     internal static string Window(string parameters)
     {

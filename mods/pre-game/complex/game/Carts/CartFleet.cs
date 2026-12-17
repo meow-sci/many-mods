@@ -40,6 +40,7 @@ internal static class CartFleet
     private static readonly HashSet<string> Placed = new(StringComparer.Ordinal);
     private static readonly HashSet<string> Made = new(StringComparer.Ordinal);
     private static Vehicle? _lastControlled;
+    private static KeyHash _driver;
     private static double _nextCharge;
     private static bool _hiddenDirty = true;
     private static SiteRenderer? _hiddenFor;
@@ -145,6 +146,7 @@ internal static class CartFleet
         Placed.Clear();
         Made.Clear();
         _lastControlled = null;
+        _driver = KeyHash.Zero;
         _hiddenDirty = true;
         Message = null;
     }
@@ -174,14 +176,20 @@ internal static class CartFleet
     /// <summary>The cart id of a cart vehicle's id, without the suffixes the game adds to a taken id; null for other vehicles.</summary>
     internal static string? CartIdOf(string? vehicleId)
     {
-        if (vehicleId == null || !vehicleId.StartsWith(VehiclePrefix, StringComparison.Ordinal)) return null;
-        string id = vehicleId.Substring(VehiclePrefix.Length);
+        var id = CartIdSpan(vehicleId);
+        return id.IsEmpty ? null : id.ToString();
+    }
+
+    private static ReadOnlySpan<char> CartIdSpan(string? vehicleId)
+    {
+        if (vehicleId == null || !vehicleId.StartsWith(VehiclePrefix, StringComparison.Ordinal)) return default;
+        var id = vehicleId.AsSpan(VehiclePrefix.Length);
         while (true)
         {
             int at = id.LastIndexOf('_');
             if (at <= 0 || at == id.Length - 1) return id;
             for (int i = at + 1; i < id.Length; i++) if (!char.IsDigit(id[i])) return id;
-            id = id.Substring(0, at);
+            id = id[..at];
         }
     }
 
@@ -217,8 +225,13 @@ internal static class CartFleet
     /// <summary>Whether a vehicle is one of the site's carts.</summary>
     public static bool IsCart(Vehicle? vehicle, LaunchComplexSystem system)
     {
-        if (vehicle == null || system.Scene == null) return false;
-        foreach (var cart in system.Scene.Carts) if (vehicle.Id == VehicleId(cart)) return true;
+        // The HUD asks for every rover each frame. Match the scene id without allocating vehicle names.
+        if (vehicle == null || system.Scene?.Carts is not { } carts) return false;
+        var id = CartIdSpan(vehicle.Id);
+        if (id.IsEmpty) return false;
+        var exact = vehicle.Id.AsSpan(VehiclePrefix.Length);
+        for (int i = 0; i < carts.Count; i++)
+            if (exact.SequenceEqual(carts[i].Id) || (id.Length != exact.Length && id.SequenceEqual(carts[i].Id))) return true;
         return false;
     }
 
@@ -437,9 +450,17 @@ internal static class CartFleet
     {
         if (ReferenceEquals(controlled, _lastControlled)) return;
         var before = _lastControlled;
+        var previousDriver = _driver;
         _lastControlled = controlled;
-        if (controlled != null && IsCart(controlled, system) && controlled.Id is { } id && rovers.TrySetPower(id, RoverPower.On)) SwitchedOn++;
-        if (controlled is KittenEva kitten && before is { IsDisposed: false } cart && IsCart(cart, system)
+        _driver = KeyHash.Zero;
+        if (controlled is { IsDisposed: false } && IsCart(controlled, system))
+        {
+            _driver = controlled.GetFirstOccupiedSeat()?.AssignedKittenHash ?? KeyHash.Zero;
+            if (rovers.TrySetPower(controlled.Id, RoverPower.On)) SwitchedOn++;
+        }
+        // Switching from the cart to a different kitten nearby is not the driver getting out.
+        if (controlled is KittenEva { IsDisposed: false } kitten && before is { IsDisposed: false } cart
+            && previousDriver != KeyHash.Zero && kitten.Hash == previousDriver
             && (SiteProbe.Position(kitten, site) - SiteProbe.Position(cart, site)).Length() < 6)
         {
             StandBeside(site, kitten, cart);

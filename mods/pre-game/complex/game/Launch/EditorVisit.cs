@@ -1,6 +1,7 @@
 using System;
 using HarmonyLib;
 using KSA;
+using MeowSci.PreGame.Complex.Editor;
 
 namespace MeowSci.PreGame.Complex.Launch;
 
@@ -36,15 +37,54 @@ internal static class EditorVisit
     /// <summary>Opens the editor for the controlled kitten at the site; the result line, or throws with why not.</summary>
     public static string Open(LaunchComplexSystem system, string location = LaunchComplexSystem.VabLandmark)
     {
-        if (!Installed) throw new InvalidOperationException("The editor visit is off: " + system.LaunchProblem);
-        if (Program.Editor != null) throw new InvalidOperationException("The vehicle editor is open already.");
-        if (Program.ControlledVehicle is not KittenEva kitten || !system.TryGetSite(out SiteFrame site) || !ReferenceEquals(kitten.Parent, site.Body))
+        CheckEditor(system);
+        if (Program.ControlledVehicle is not KittenEva { IsDisposed: false } kitten
+            || !system.TryGetSite(out SiteFrame site) || !ReferenceEquals(kitten.Parent, site.Body))
             throw new InvalidOperationException("A kitten at the complex opens the vehicle editor.");
+        OpenNew(location, kitten, site);
+        return $"{kitten.Id} opened the vehicle editor; launches go to {LaunchLocations.DisplayName(LaunchLocations.ChosenLocation())}.";
+    }
+
+    /// <summary>The HUD also works without an EVA kitten. In that case KSA handles control on exit as usual.</summary>
+    internal static string Build(LaunchComplexSystem system, bool horizontal)
+    {
+        CheckEditor(system);
+        if (!system.TryGetSite(out SiteFrame site)) throw new InvalidOperationException(system.SiteObstacle);
+        if (horizontal && (!BuildDirection.Installed || BuildDirection.Problem != null))
+            throw new InvalidOperationException(BuildDirection.Problem ?? system.EditorProblem ?? "Horizontal building is unavailable.");
+        if (site.Body.GetLocation(LaunchComplexSystem.VabLandmark) == null)
+            throw new InvalidOperationException("The VAB launch location is unavailable.");
+
+        SiteCamera.Release();
+        Program.MainViewport.SetCameraMode(CameraMode.Orbit);
+        var opener = Program.ControlledVehicle is KittenEva kitten && KittenVisits.AtSite(kitten, site, out _) ? kitten : null;
+        OpenNew(LaunchComplexSystem.VabLandmark, opener, site);
+        BuildDirection.Horizontal = horizontal;
+        return horizontal ? "Building a rover horizontally." : "Building a rocket vertically.";
+    }
+
+    private static void CheckEditor(LaunchComplexSystem system)
+    {
+        if (!Installed) throw new InvalidOperationException("The editor visit is off: " + system.LaunchProblem);
+        if (Program.IsEditorOpen) throw new InvalidOperationException("The vehicle editor is open already.");
+    }
+
+    private static void OpenNew(string location, KittenEva? opener, SiteFrame site)
+    {
         string before = VehicleEditor.StartingLocation;
+        var controlled = Program.ControlledVehicle is { IsDisposed: false } live ? live : null;
         VehicleEditor.StartingLocation = location;
         try
         {
-            Program.Editor = new VehicleEditor(kitten, newVehicle: true);
+            // The native editor prefers the controlled vehicle's parent. Fall back to the home body for a remote craft.
+            if (controlled == null || !ReferenceEquals(controlled.Parent, site.Body))
+                Program.ControlledVehicle = null;
+            Program.Editor = new VehicleEditor(Program.ControlledVehicle, newVehicle: true);
+        }
+        catch
+        {
+            Program.ControlledVehicle = controlled;
+            throw;
         }
         finally
         {
@@ -52,9 +92,8 @@ internal static class EditorVisit
         }
         Program.ControlledVehicle = null;
         Program.EditorFlag = true;
-        _opener = kitten;
+        _opener = opener;
         Launched = null;
-        return $"{kitten.Id} opened the vehicle editor; launches go to {LaunchLocations.DisplayName(LaunchLocations.ChosenLocation())}.";
     }
 
     /// <summary>Gives control to the launched craft (the window's button).</summary>
@@ -72,7 +111,7 @@ internal static class EditorVisit
         {
             var opener = _opener;
             _opener = null;
-            if (opener is not { IsDisposed: false }) return;
+            if (opener is not { IsDisposed: false } || !ReferenceEquals(opener.System, Universe.CurrentSystem)) return;
             if (__instance.ExistingVehicle is { IsDisposed: false } launched && !ReferenceEquals(launched, opener)) Launched = launched;
             Program.ControlledVehicle = opener;
             Program.MainViewport.MapCamera.SetFollow(opener, tidalLocking: false, changeControl: true, alert: false);

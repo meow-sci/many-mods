@@ -140,6 +140,8 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
 
     public void Stop()
     {
+        Ui.ComplexHud.Reset();
+        SiteViews.Clear();
         Ui.RenderDiagnosticsWindow.Close();
         SiteRenderer.Current = null;
         SiteCamera.Release();
@@ -246,12 +248,17 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         }
         try { RenderDiagnostics.Install(_harmony); }
         catch (Exception ex) { log("launch-complex: render diagnostic profiler hooks unavailable: " + ex.Message); }
+        try { SiteViews.Install(_harmony); }
+        catch (Exception ex) { log("launch-complex: camera windows unavailable: " + ex.Message); }
         try { SiteCamera.InstallFlyCapture(_harmony); }
         catch (Exception ex) { log("launch-complex: free-flight capture unavailable: " + ex.Message); }
     }
 
-    /// <summary>Opens or closes the window (Mods > Launch Complex).</summary>
-    public static void ToggleWindow() => Ui.ComplexWindow.Toggle();
+    /// <summary>Shows or hides the floating launcher (Mods > Launch Complex).</summary>
+    public static void ToggleWindow()
+    {
+        if (Current is { State: SystemState.Running }) Ui.ComplexHud.Toggle();
+    }
 
     public static void ToggleRenderDiagnostics()
     {
@@ -264,6 +271,8 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         if (Current is not { State: SystemState.Running } system) return;
         Ui.SiteMenus.Draw(system);
         if (system.TryGetSite(out SiteFrame site)) Launch.KittenVisits.CatchFall(site);
+        Ui.ComplexHud.Draw(system);
+        SiteViews.Draw();
         Ui.ComplexWindow.Draw();
         try { Ui.RenderDiagnosticsWindow.Draw(); }
         catch

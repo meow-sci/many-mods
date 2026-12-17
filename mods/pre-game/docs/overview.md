@@ -33,7 +33,7 @@ them for as long as it must. Each is a **system** that can be taken out again (c
 | System | Implemented | Open | Feature set | How to remove it |
 |---|---|---|---|---|
 | Rovers | Buildable wheel, suspension, motor and seat parts, ready-made craft, wheel and soil simulation, driving controls and HUD, parking and time compression | Rover movement during crew changes, difficult rock contacts and coverage at high speeds. Dust, tracks and final part art are postponed. [Known issues](rovers/known-issues.md) | [Features](features/rovers.md) | [Stopgap](systems/rovers.md) |
-| Launch complex | PSSPS launch site, walkable rooms, golf carts, VAB editor, rollout platform and pad, dish, proving grounds and save support | Night lighting, art refinements and gaps in walking, editor and performance checks. Engine stands are scenery. [Known issues](complex/known-issues.md) | [Features](features/launch-complex.md) | [Stopgap](systems/launch-complex.md) |
+| Launch complex | PSSPS launch site, map HUD and site cameras, walkable rooms, golf carts, VAB editor, rollout platform and pad, dish, proving grounds and save support | Night lighting, art refinements and gaps in walking, editor and performance checks. Engine stands are scenery. [Known issues](complex/known-issues.md) | [Features](features/launch-complex.md) | [Stopgap](systems/launch-complex.md) |
 
 Missions, goals and unlocks are planned. The [test guide](game-tests.md) records how to verify the two implemented systems.
 The mod also provides [Quick Vessel Switch](quick-vessel-switch.md) for cycling through selected vessels with the game's shortcuts.

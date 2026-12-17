@@ -432,6 +432,25 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
   connector's own turn). The choice is kept for the session and in the save (`options.buildHorizontal`), not per design: the editor
   gives every new craft the same id (`NewRocket_1`). A launch takes the craft as built, so a horizontal craft stands on its side, wheels down.
 
+# Player HUD and cameras
+
+`ComplexHud` draws the floating launcher and the scaled map during the same StarMap GUI hook as Site Controls.
+Map coordinates use `SiteLayout` and `RailPath`, and spawn choices come from the merged `SceneFile.Places`.
+The panel looks up the current EVA vessels, occupied roster seats and live rover IDs each time it draws. It uses
+the site frame to locate them and resolves the vessel again when the player clicks a marker. Hull position
+represents a seated kitten. `IRoverService` identifies rovers across the system boundary, including carts.
+A click queues its action for the input-stage join before the physics workers run.
+
+The platform commands go through the existing rail service. Editor shortcuts choose the build direction when
+opening the same native vehicle editor the VAB design station uses. Spawning uses the roster and scene floor
+positions from the existing Visit action, with a separate spawn path that keeps current visitors in place.
+
+Preset cameras use the game's shared secondary viewport registry. Each owned camera gets its pose in the Earth
+site frame, with its own console window, target and resize state. Cycling changes the preset in the same slot.
+Closing a window releases its slot so rover inspection cameras and other viewport users can claim it. The site
+views keep their own light-selection histories and leave the main view and control with the player. Folding the
+map leaves camera windows open. Entering the editor, hiding the game interface or changing the loaded site closes them.
+
 # Pointing and menus
 
 Right click without a drag (6 pixels), not over a window and not on something the game picks (`CursorTarget.Current` other than a

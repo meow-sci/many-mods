@@ -139,7 +139,8 @@
         "- Launch rovers from the vehicle editor directly to the Rover Proving Grounds",
         "- Kittens walk the site and drive lifted golf carts with off-road suspension in Hunter, Polaris and Banjo liveries",
         "- Lit at night, saved with the game, and other mods can add pieces of site with data alone",
-        "- Mods > Launch Complex window for the platform, the dish and the carts",
+        "- Mods > Launch Complex opens a draggable map with kitten switching, spawn locations, platform controls and VAB build shortcuts",
+        "- Watch the pad, Mission Control, the dish and other site locations in independent camera windows",
         "- Mods > Quick Vessel Switch lets the bracket keys cycle through the vessels you choose"
     ],
       "tags": ["parts", "rovers", "gameplay", "kittens"],

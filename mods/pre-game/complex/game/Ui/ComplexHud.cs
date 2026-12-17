@@ -1,0 +1,312 @@
+using Brutal.ImGuiApi;
+using Brutal.ImGuiApi.Internal;
+using Brutal.Numerics;
+using KSA;
+
+namespace MeowSci.PreGame.Complex.Ui;
+
+/// <summary>A draggable launcher and a site map that grows above a compact set of controls.</summary>
+internal static partial class ComplexHud
+{
+    // Same glass, readouts, active switches and move/resize grips as the rover instruments.
+    private static readonly ImColor8 Glass = new(0, 0, 0, 158), Track = new(228, 236, 244, 62),
+        Idle = new(255, 255, 255, 24), Active = new(255, 196, 65, 44), Ink = new(250, 252, 255, 255),
+        Muted = new(203, 215, 225, 255), Mint = new(99, 233, 209, 255), Gold = new(255, 210, 90, 255),
+        Dim = new(186, 200, 212, 155), Bad = new(255, 148, 124, 255);
+
+    internal static bool Visible { get; private set; }
+    internal static bool Expanded { get; private set; }
+    internal static float Scale { get; private set; } = 1;
+    internal static string? Message { get; private set; }
+    internal static bool MessageIsError { get; private set; }
+    private static long _messageAt;
+    private static float2? _launcher, _panel;
+    private static float2 _pressAt, _originalSize;
+    private static readonly float2 PanelUnits = new(18, 23), MapUnits = new(17.1f, 12.5f);
+    private static bool _dragged;
+
+    // The harness clicks the actual controls. All positions in pixels from the main viewport's top left.
+    internal static long Drawn { get; private set; }
+    internal static float2 LauncherCentre, LauncherSize, Corner, Size, DragCentre, ResizeGrip, SettingsCentre;
+    internal static float2 MapSize, ActionButtonSize;
+    internal static float ActionEm;
+    internal static float2 SpawnCentre, ViewsCentre, RoverCentre, RocketCentre, VabCentre, PadCentre, StopCentre;
+    private static readonly Dictionary<string, float2> Markers = [], Rovers = [], Places = [];
+    private static readonly Dictionary<int, float2> Cameras = [];
+    internal static IReadOnlyDictionary<string, float2> MarkerCentres => Markers;
+    internal static IReadOnlyDictionary<string, float2> RoverMarkerCentres => Rovers;
+    internal static IReadOnlyDictionary<string, float2> SpawnChoices => Places;
+    internal static IReadOnlyDictionary<int, float2> ViewChoices => Cameras;
+    internal static ImGuiWindowPtr CameraPicker { get; private set; }
+
+    internal static void Toggle() => Show(!Visible, false);
+
+    internal static void Show(bool visible, bool expanded)
+    {
+        Visible = visible;
+        Expanded = visible && expanded;
+    }
+
+    internal static void Reset()
+    {
+        Show(false, false);
+        _panel = _launcher = null;
+        _pending = null;
+        Scale = 1;
+        Message = null;
+        MessageIsError = false;
+        Markers.Clear();
+        Rovers.Clear();
+        Places.Clear();
+        Cameras.Clear();
+    }
+
+    // A click is consumed once at the input join. A load can replace the roster without changing the solar system.
+    private enum Command { Switch, SwitchRover, Spawn, Rover, Rocket, Vab, Pad, Stop }
+    private static (Command Action, string Id, KittenRosterData Roster)? _pending;
+
+    private static void Request(Command action, string id = "") => _pending = (action, id, Universe.KittenRoster);
+
+    internal static void ApplyPending(LaunchComplexSystem system)
+    {
+        if (_pending is not { } click) return;
+        _pending = null;
+        if (!ReferenceEquals(click.Roster, Universe.KittenRoster)) return;
+        try
+        {
+            string message;
+            bool success;
+            switch (click.Action)
+            {
+                case Command.Switch: success = ComplexActions.TrySwitch(system, click.Id, out message); break;
+                case Command.SwitchRover: success = ComplexActions.TrySwitchRover(system, click.Id, out message); break;
+                case Command.Spawn: success = ComplexActions.TrySpawn(system, click.Id, out message); break;
+                case Command.Rover:
+                case Command.Rocket: success = ComplexActions.TryBuild(system, click.Action == Command.Rover, out message); break;
+                case Command.Stop:
+                    message = ComplexPanels.Roll(system, 2);
+                    success = !ComplexPanels.MessageIsError;
+                    break;
+                default: success = ComplexActions.TryRoll(system, click.Action == Command.Pad, out message); break;
+            }
+            Message = message;
+            MessageIsError = !success;
+        }
+        catch (Exception ex)
+        {
+            Message = ex.Message;
+            MessageIsError = true;
+        }
+        _messageAt = Environment.TickCount64;
+    }
+
+    internal static void Draw(LaunchComplexSystem system)
+    {
+        CameraPicker = default;
+        Markers.Clear();
+        Rovers.Clear();
+        Places.Clear();
+        Cameras.Clear();
+        if (!Visible) return;
+
+        var viewport = ImGui.GetMainViewport();
+        var room = viewport.WorkSize;
+        if (room.X < 64 || room.Y < 64) return;
+        var area = viewport.WorkPos - viewport.Pos;
+        float font = ImGui.GetFontSize();
+        LauncherSize = new float2(2.15f * font);
+        // Keep the launcher clear of the staging strip and the pitch and resources readouts above it.
+        float2 icon = Clamp(_launcher ?? area + new float2(.07f * room.X, .22f * room.Y), LauncherSize, viewport);
+        if (Begin("##complex-launcher"u8, viewport, icon, LauncherSize, font))
+        {
+            try
+            {
+                Drawn++;
+                var at = ImGui.GetWindowPos();
+                LauncherCentre = at + LauncherSize / 2 - viewport.Pos;
+                if (Drag("##site"u8, at, LauncherSize, icon, ref _launcher)) Expanded = !Expanded;
+                var draw = ImGui.GetWindowDrawList();
+                bool hover = ImGui.IsItemHovered();
+                draw.AddRectFilled(at, at + LauncherSize, hover ? Track : Expanded ? Active : Idle, .35f * font);
+                Rocket(draw, at + LauncherSize / 2, 1.45f * font, Expanded ? Gold : Ink);
+                if (!ImGui.IsItemActive()) ImGui.SetItemTooltip("Launch Complex   •   Click to toggle, drag to move"u8);
+            }
+            finally { ImGui.End(); }
+        }
+        if (!Expanded) return;
+        // At normal size the map and controls share one scale. Beyond that the map gets all extra space.
+        float standard = MathF.Min(font, MathF.Min(room.X / PanelUnits.X, room.Y / PanelUnits.Y));
+        float2 trim = PanelUnits - MapUnits;
+        float2 available = room - trim * standard;
+        float maxScale = MathF.Min(1.8f, MathF.Min(available.X / MapUnits.X, available.Y / MapUnits.Y) / standard);
+        float mapEm = standard * MathF.Min(Scale, maxScale);
+        ActionEm = MathF.Min(standard, mapEm);
+        MapSize = MapUnits * mapEm;
+        Size = MapSize + trim * ActionEm;
+        float gap = .35f * font;
+        float x = icon.X + LauncherSize.X + gap;
+        if (x + Size.X > area.X + room.X) x = icon.X - gap - Size.X;
+        Corner = Clamp(_panel ?? new float2(x, icon.Y), Size, viewport);
+        if (!Begin("##complex-hud"u8, viewport, Corner, Size, ActionEm)) return;
+        try
+        {
+            Corner = ImGui.GetWindowPos() - viewport.Pos;
+            Size = ImGui.GetWindowSize();
+            var hud = new Canvas(ImGui.GetWindowDrawList(), ImGui.GetWindowPos(), ActionEm, viewport.Pos);
+            Header(hud);
+            string? problem = !system.TryGetSite(out _) ? system.SiteObstacle : system.SceneProblem;
+            // Anchor the map below the title and keep the controls centred on the bottom edge.
+            var map = hud with { At = hud.At + new float2(.45f, 1.95f) * (ActionEm - mapEm), Em = mapEm };
+            if (problem == null) Map(map, system);
+            else map.Text(9, 8, .95f, Muted, "SITE UNAVAILABLE"u8, centred: true);
+            float2 extra = Size - PanelUnits * ActionEm;
+            Controls(hud with { At = hud.At + new float2(extra.X / 2, extra.Y) }, system, problem);
+            Resize(hud, standard, maxScale);
+            Pickers(system, viewport, ActionEm);
+        }
+        finally { ImGui.End(); }
+    }
+
+    private static float2 Clamp(float2 at, float2 size, ImGuiViewportPtr viewport)
+    {
+        var min = viewport.WorkPos - viewport.Pos;
+        var max = min + viewport.WorkSize - size;
+        return new(Math.Clamp(at.X, min.X, Math.Max(min.X, max.X)), Math.Clamp(at.Y, min.Y, Math.Max(min.Y, max.Y)));
+    }
+
+    private static bool Begin(ImString name, ImGuiViewportPtr viewport, float2 corner, float2 size, float em)
+    {
+        ImGui.SetNextWindowViewport(viewport.ID);
+        ImGui.SetNextWindowPos(viewport.Pos + corner);
+        ImGui.SetNextWindowSize(size);
+        ImGui.PushStyleColor(ImGuiCol.WindowBg, Glass);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(0));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowMinSize, new float2(1));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, .35f * em);
+        bool open = ImGui.Begin(name, ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoScrollWithMouse
+            | ImGuiWindowFlags.NoMove | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoDocking | ImGuiWindowFlags.NoFocusOnAppearing);
+        ImGui.PopStyleVar(4);
+        ImGui.PopStyleColor();
+        if (!open) ImGui.End();
+        return open;
+    }
+
+    // The launcher is itself the drag target. Suppress the release click even if it ends back at the press point.
+    private static bool Drag(ImString id, float2 at, float2 size, float2 origin, ref float2? position)
+    {
+        ImGui.SetCursorScreenPos(at);
+        bool click = ImGui.InvisibleButton(id, size);
+        if (ImGui.IsItemActivated()) { _pressAt = origin; _dragged = false; }
+        if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
+        {
+            position = _pressAt + ImGui.GetMouseDragDelta();
+            _dragged = true;
+        }
+        if (ImGui.IsItemHovered() || ImGui.IsItemActive())
+            ImGui.SetMouseCursor(ImGui.IsItemActive() ? ImGuiMouseCursor.ResizeAll : ImGuiMouseCursor.Hand);
+        return click && !_dragged;
+    }
+
+    private static void Header(Canvas h)
+    {
+        var titleSize = new float2(Size.X - 4 * h.Em, 1.9f * h.Em);
+        DragCentre = Corner + titleSize / 2;
+        Drag("##move"u8, h.At, titleSize, Corner, ref _panel);
+        for (int i = 0; i < 6; i++)
+            h.Draw.AddCircleFilled(h.P(.6f + i % 2 * .23f, .72f + i / 2 * .23f), .06f * h.Em, Dim);
+        h.Text(1.35f, .95f, 1.04f, Ink, "LAUNCH COMPLEX"u8);
+        h = h with { At = h.At + new float2(Size.X - PanelUnits.X * h.Em, 0) };
+        if (h.Button(14.35f, .24f, 1.45f, "##settings"u8, ""u8, "Site controls, carts, dish and options"u8,
+                out SettingsCentre, ComplexWindow.Open))
+            ComplexWindow.Toggle();
+        for (int i = 0; i < 3; i++)
+        {
+            float y = .68f + .29f * i;
+            h.Draw.AddLine(h.P(14.67f, y), h.P(15.48f, y), Muted, h.Stroke);
+            h.Draw.AddCircleFilled(h.P(i == 1 ? 15.26f : 14.9f, y), .1f * h.Em, Ink);
+        }
+        if (h.Button(16.1f, .24f, 1.45f, "##collapse"u8, ""u8, "Collapse to launcher"u8, out _))
+            Expanded = false;
+        h.Draw.AddLine(h.P(16.48f, 1), h.P(17.17f, 1), Muted, h.Stroke);
+    }
+
+    private static void Resize(Canvas h, float standard, float maxScale)
+    {
+        var side = new float2(.94f * h.Em);
+        var edge = h.At + Size - new float2(.12f * h.Em);
+        ResizeGrip = edge - side / 2 - h.Viewport;
+        ImGui.SetCursorScreenPos(edge - side);
+        ImGui.InvisibleButton("##resize"u8, side);
+        if (ImGui.IsItemActivated())
+        {
+            _pressAt = ImGui.GetMousePos();
+            _originalSize = Size;
+            _panel = Corner;
+        }
+        if (ImGui.IsItemActive())
+        {
+            // Follow the map diagonal above standard size and the entire panel diagonal when shrinking it.
+            float2 d = _originalSize + (ImGui.GetMousePos() - _pressAt) - PanelUnits * standard;
+            float2 axis = (d.X * MapUnits.X + d.Y * MapUnits.Y > 0 ? MapUnits : PanelUnits) * standard;
+            Scale = Math.Clamp(1 + (d.X * axis.X + d.Y * axis.Y) / (axis.X * axis.X + axis.Y * axis.Y), .6f, maxScale);
+        }
+        bool hot = ImGui.IsItemActive() || ImGui.IsItemHovered();
+        if (hot && ImGui.IsMouseClicked(ImGuiMouseButton.Right)) Scale = 1;
+        if (hot) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeNWSE);
+        ImGui.SetItemTooltip("Drag to resize. Right-click to reset."u8);
+        edge -= new float2(.14f * h.Em);
+        for (int i = 0; i < 3; i++)
+        {
+            float arm = (.24f + .17f * i) * h.Em;
+            h.Draw.AddLine(edge - new float2(0, arm), edge - new float2(arm, 0), hot ? Ink : Dim, h.Stroke);
+        }
+    }
+
+    private readonly record struct Canvas(ImDrawListPtr Draw, float2 At, float Em, float2 Viewport)
+    {
+        internal float Stroke => Math.Max(1, .075f * Em);
+        internal float2 P(float x, float y) => At + new float2(x, y) * Em;
+
+        internal void Text(float x, float y, float size, ImColor8 colour, ImString text, bool centred = false)
+        {
+            var font = ImGui.GetFont();
+            float px = size * Em;
+            float dx = centred ? font.CalcTextSizeA(px, float.MaxValue, 0, text).X / 2 : 0;
+            Draw.AddText(font, px, P(x, y) - new float2(dx, px / 2), colour, text);
+        }
+
+        internal bool Button(float x, float y, float width, ImString id, ImString label, ImString tip,
+            out float2 centre, bool lit = false, bool enabled = true)
+        {
+            var p = P(x, y);
+            var size = new float2(width, 1.45f) * Em;
+            centre = p + size / 2 - Viewport;
+            ImGui.SetCursorScreenPos(p);
+            ImGui.BeginDisabled(!enabled);
+            bool clicked = ImGui.InvisibleButton(id, size);
+            bool hover = ImGui.IsItemHovered();
+            if (hover) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled | ImGuiHoveredFlags.ForTooltip)) ImGui.SetTooltip(tip);
+            ImGui.EndDisabled();
+            Draw.AddRectFilled(p, p + size, hover ? Track : lit ? Active : Idle, .2f * Em);
+            if (hover) Draw.AddRect(p, p + size, Muted, .2f * Em);
+            Text(x + width / 2, y + .725f, .84f, lit ? Gold : enabled ? Ink : Dim, label, centred: true);
+            return clicked;
+        }
+    }
+
+    private static void Rocket(ImDrawListPtr draw, float2 centre, float size, ImColor8 ink)
+    {
+        float2 P(float x, float y) => centre + new float2(x, y) * size;
+        float stroke = MathF.Max(1, size * .064f);
+        Span<float2> body = stackalloc float2[]
+        {
+            P(0, -.5f), P(.14f, -.28f), P(.14f, .02f), P(.31f, .21f), P(.31f, .35f),
+            P(.12f, .23f), P(-.12f, .23f), P(-.31f, .35f), P(-.31f, .21f), P(-.14f, .02f), P(-.14f, -.28f)
+        };
+        draw.AddPolyline(body, ink, ImDrawFlags.Closed, stroke);
+        draw.AddCircleFilled(P(0, -.15f), size * .055f, ink);
+        draw.AddLine(P(0, .32f), P(0, .5f), Mint, stroke);
+    }
+}

@@ -116,6 +116,43 @@ internal sealed class SiteLights
         _restDir = (double3[])_dir.Clone();
     }
 
+    /// <summary>Share the lamps and their moving positions, but keep ranking and fade history per site camera.
+    /// Otherwise a distant main camera clears another view's lights on every frame.</summary>
+    internal SiteLights ForCamera()
+    {
+        if (!_resolved) Resolve();
+        return new SiteLights(this);
+    }
+
+    private SiteLights(SiteLights source)
+    {
+        _lights = source._lights;
+        _pos = source._pos;
+        _dir = source._dir;
+        _outer = source._outer;
+        _inner = source._inner;
+        _weight = source._weight;
+        _switch = source._switch;
+        _building = source._building;
+        _night = source._night;
+        _indoor = source._indoor;
+        _always = source._always;
+        _platform = source._platform;
+        _restPos = source._restPos;
+        _restDir = source._restDir;
+        _bx = source._bx;
+        _by = source._by;
+        _br = source._br;
+        _btop = source._btop;
+        _resolved = true;
+        _shown = new float[Count];
+        _scoredFactor = new float[Count];
+        _submittedFactor = new float[Count];
+        _chosenIn = new int[Count];
+        _active = new int[Count];
+        _nextActive = new int[Count];
+    }
+
     /// <summary>Puts the platform's lights where the platform stands at rail distance <paramref name="distance"/>.</summary>
     public void PlacePlatform(MovingPose moving, double distance)
     {

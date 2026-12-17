@@ -1,0 +1,108 @@
+using System;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Brutal.Numerics;
+using KSA;
+using MeowSci.PreGame.Complex.Ui;
+
+namespace MeowSci.PreGame.Complex;
+
+internal static class ComplexHudAgentCommands
+{
+    [AgentCommand("complex.hud",
+        Summary = "Launch Complex launcher and HUD state, with kitten and rover markers and screen points for real clicks and drags. Toggle invokes the Mods menu action.",
+        Params = ["toggle:boolean", "visible:boolean", "rover:string - return a marker for this exact id"])]
+    internal static string Hud(string parameters)
+    {
+        using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
+        JsonElement args = document.RootElement;
+        if (args.TryGetProperty("toggle", out var toggle) && toggle.ValueKind == JsonValueKind.True)
+            LaunchComplexSystem.ToggleWindow();
+        if (args.TryGetProperty("visible", out var visible) && visible.ValueKind is JsonValueKind.True or JsonValueKind.False)
+            ComplexHud.Show(visible.GetBoolean(), false);
+
+        var markers = new JsonArray();
+        JsonNode? inactiveMarker = null;
+        var roverMarkers = new JsonObject();
+        if (ComplexHud.Expanded && LaunchComplexSystem.Current is { } system)
+        {
+            foreach (var kitten in ComplexActions.Kittens(system))
+                if (ComplexHud.MarkerCentres.TryGetValue(kitten.Name, out float2 centre))
+                {
+                    var marker = new JsonObject
+                    {
+                        ["name"] = kitten.Name,
+                        ["controlled"] = kitten.Controlled,
+                        ["aboard"] = kitten.Aboard,
+                        ["position"] = new JsonArray(kitten.Position.X, kitten.Position.Y, kitten.Position.Z),
+                        ["point"] = Point(centre),
+                    };
+                    markers.Add(marker);
+                    if (!kitten.Controlled) inactiveMarker ??= marker.DeepClone();
+                }
+            foreach (var rover in ComplexActions.Rovers(system))
+                if (ComplexHud.RoverMarkerCentres.TryGetValue(rover.Id, out float2 centre))
+                    roverMarkers[rover.Id] = new JsonObject
+                    {
+                        ["kind"] = rover.IsCart ? "cart" : "rover",
+                        ["controlled"] = rover.Controlled,
+                        ["position"] = new JsonArray(rover.Position.X, rover.Position.Y, rover.Position.Z),
+                        ["point"] = Point(centre),
+                    };
+        }
+
+        var spawns = new JsonObject();
+        foreach (var (place, centre) in ComplexHud.SpawnChoices)
+            spawns[place] = Point(centre);
+        var views = new JsonObject();
+        foreach (var (index, centre) in ComplexHud.ViewChoices)
+            views[index.ToString(System.Globalization.CultureInfo.InvariantCulture)] = Point(centre);
+
+        var launcher = ComplexHud.LauncherCentre;
+        return new JsonObject
+        {
+            ["visible"] = ComplexHud.Visible,
+            ["expanded"] = ComplexHud.Expanded,
+            ["drawn"] = ComplexHud.Drawn,
+            ["scale"] = Round(ComplexHud.Scale),
+            ["launcher"] = ComplexHud.Visible ? Point(launcher) : null,
+            ["launcherDrag"] = Point(launcher + new float2(launcher.X > 240 ? -95 : 95, 0)),
+            ["corner"] = Point(ComplexHud.Corner),
+            ["size"] = Point(ComplexHud.Size),
+            ["mapSize"] = Point(ComplexHud.MapSize),
+            ["actionButtonSize"] = Point(ComplexHud.ActionButtonSize),
+            ["drag"] = Point(ComplexHud.DragCentre),
+            ["resize"] = Point(ComplexHud.ResizeGrip),
+            ["resizeGrow"] = Point(ComplexHud.ResizeGrip + new float2(90, 65)),
+            ["resizeShowcase"] = Point(ComplexHud.ResizeGrip + new float2(195, 145)),
+            ["resizeShrink"] = Point(ComplexHud.ResizeGrip - new float2(115, 82)),
+            ["spawn"] = Point(ComplexHud.SpawnCentre),
+            ["spawns"] = spawns,
+            ["markers"] = markers,
+            ["markerCount"] = markers.Count,
+            ["inactiveMarker"] = inactiveMarker,
+            ["roverMarkers"] = roverMarkers,
+            ["roverMarkerCount"] = roverMarkers.Count,
+            ["targetRover"] = args.TryGetProperty("rover", out var target) && target.GetString() is { } id
+                ? roverMarkers[id]?.DeepClone() : null,
+            ["cameras"] = Point(ComplexHud.ViewsCentre),
+            ["views"] = views,
+            ["rover"] = Point(ComplexHud.RoverCentre),
+            ["rocket"] = Point(ComplexHud.RocketCentre),
+            ["vab"] = Point(ComplexHud.VabCentre),
+            ["pad"] = Point(ComplexHud.PadCentre),
+            ["stop"] = Point(ComplexHud.StopCentre),
+            ["settings"] = Point(ComplexHud.SettingsCentre),
+            ["settingsOpen"] = ComplexWindow.Open,
+            ["message"] = ComplexHud.Message,
+            ["messageIsError"] = ComplexHud.MessageIsError,
+            ["controlled"] = Program.ControlledVehicle?.Id,
+            ["following"] = Program.MainViewport.BaseCamera.Following?.Id,
+        }.ToJsonString();
+    }
+
+    private static JsonNode? Point(float2 value) => float.IsFinite(value.X) && float.IsFinite(value.Y)
+        ? new JsonArray(Round(value.X), Round(value.Y)) : null;
+
+    private static double? Round(float value) => float.IsFinite(value) ? Math.Round(value, 3) : null;
+}
