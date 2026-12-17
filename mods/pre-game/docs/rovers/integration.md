@@ -295,6 +295,30 @@ keep their places when the numbers change.
   and throttle bar controls. Its A/D description follows the rover's steering mode. The guide stays open while
   driving and closes with its **×** button or another click on **(i)**.
 
+# Inspection cameras
+
+Click the eye beside **RESET**. The left column lists wheels from front to back with the numbers used by
+**TELEM**. The right column lists each suspension assembly once, including a whole rocker and bogie together.
+A direct wheel mount has no suspension button. Toggle as many views as KSA has spare camera slots. Gold means open.
+The last line shows remaining capacity or explains that a camera must be closed. Click outside to dismiss the picker.
+
+Drag a title bar to move a window, or its corner to resize it. A left drag on the image looks around from a fixed
+point on the chassis. The **×** and the gold toggle both close a view. Opening it again restores the default angle.
+KSA renders secondary cameras without its main view's deferred shading and shadows, so lighting can differ.
+
+`InspectionView` computes each mount once from the rest hubs, dimensions and pivots in the immutable rig.
+It transforms the sightline and position into assembly space with `RigLayout.Frame` and the stored rig centre of
+mass. The wheel shot looks diagonally across the tread. A corner shot looks between the tire and deck at the
+arms and spring. A rocker shot spans the pivots and all the hubs it carries. The existing poser animates these
+parts. Camera code never reads the worker's live solver state or writes part transforms.
+
+`RoverViews` claims one `ViewportRegistry` secondary viewport per open window. Optional prefixes replace
+`FixedController.OnFrame` and `GameViewport.DrawImGui` only while the registry still maps that exact camera to
+our owner. The first uses the vehicle's current render matrix before the game bakes the camera matrices. The
+second leaves the texture to `RoverViewWindow`, which requests a new surface after ten stable frames.
+The main thread checks ownership and the HUD's rover after the solver join, even with the interface hidden.
+Hiding the HUD, leaving the rover, a solver fault, reset, rig replacement or unloading the mod releases the views.
+
 # Rover Telemetry
 
 Toggle the separate overlay with **TELEM** on the driving HUD. Its button lights gold while the overlay is open.

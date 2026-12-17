@@ -78,6 +78,7 @@ internal static class RoverPatches
             throw;
         }
         ApplyMarkers(harmony);
+        ApplyViews(harmony);
         ApplyRecovery(harmony);
         try
         {
@@ -144,6 +145,24 @@ internal static class RoverPatches
         }
     }
 
+    private static void ApplyViews(Harmony harmony)
+    {
+        try
+        {
+            MethodBase fixedFrame = AccessTools.Method(typeof(FixedController), nameof(FixedController.OnFrame),
+                [typeof(IViewport), typeof(double)]) ?? throw new MissingMethodException("FixedController.OnFrame");
+            MethodBase draw = AccessTools.Method(typeof(GameViewport), nameof(GameViewport.DrawImGui), [])
+                ?? throw new MissingMethodException("GameViewport.DrawImGui");
+            Patch(harmony, fixedFrame, nameof(RoverViews.BeforeFixed), typeof(RoverViews), prefix: true);
+            Patch(harmony, draw, nameof(RoverViews.BeforeDraw), typeof(RoverViews), prefix: true);
+            RoverViews.Available = true;
+        }
+        catch (Exception ex)
+        {
+            _log?.Invoke("rovers: inspection cameras unavailable: " + ex.Message);
+        }
+    }
+
     private static void ApplyMarkers(Harmony harmony)
     {
         MarkersProblem = null;
@@ -163,6 +182,9 @@ internal static class RoverPatches
 
     public static void Remove(Harmony harmony)
     {
+        RoverViews.Clear();
+        RoverViews.Available = false;
+        AgentCommands.ReleaseCameraProbe();
         foreach (var (target, patch) in Applied) harmony.Unpatch(target, patch);
         Applied.Clear();
         _control?.Stop();
@@ -212,12 +234,14 @@ internal static class RoverPatches
                 // Rover poses are also collider transforms. PrepareImGui runs after the next worker dispatch.
                 Poser.Frame(_registry, _registry.Catalogue);
                 _control?.Frame(_registry);
+                RoverViews.Update();
                 try { DebugViews.Frame(_registry); }
                 catch (Exception ex) { RoverControl.Fault(ex); }
             }
         }
         catch (Exception ex)
         {
+            RoverViews.Clear();
             try { _control?.ReleaseClock(); } catch { }
 
             if (RefreshFaults++ == 0) _log?.Invoke($"rovers: refresh failed: {ex}");

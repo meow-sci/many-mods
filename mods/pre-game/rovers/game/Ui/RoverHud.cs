@@ -53,9 +53,11 @@ internal static class RoverHud
             DrawFor(shown.Rover, rig, shown.Why);
             RoverTelemetryHud.Draw(shown.Rover, rig);
             RoverHotkeys.Draw(shown.Rover.SteerKeys, Corner, LastSize, Measures.Z);
+            RoverViews.DrawWindows();
         }
         catch (Exception ex)
         {
+            RoverViews.Clear();
             RoverControl.Fault(ex);
         }
     }
@@ -137,7 +139,7 @@ internal static class RoverHud
             bool brake = (KeyHooks.Held & DriveKey.Brake) != 0 || (!rover.Coasting && set == 0 && snap?.Park != ParkState.Moving);
             var actions = body + new float2(0, layout.BodyHeight - layout.ButtonHeight);
             float actionGap = .25f * em, clawSize = layout.ButtonHeight;
-            float actionWidth = (layout.BodyWidth - 3 * actionGap - 2 * clawSize) * .5f;
+            float actionWidth = (layout.BodyWidth - 4 * actionGap - 3 * clawSize) * .5f;
             ImGui.SetCursorScreenPos(actions);
             if (ActionButton(draw, viewport.Pos, layout, actionWidth, brake, "##pregame_rover_brake"u8,
                     "BRAKE"u8, "Set speed to zero"u8, out BrakeCentre))
@@ -150,7 +152,10 @@ internal static class RoverHud
                         "RESET"u8, "Choose where to drop the rover back onto its wheels"u8, out ResetCentre))
                     RoverResetPopup.Open(rover.Vehicle);
             }
-            var claws = actions + new float2(2 * (actionWidth + actionGap), 0);
+            var eye = actions + new float2(2 * (actionWidth + actionGap), 0);
+            ImGui.SetCursorScreenPos(eye);
+            RoverViews.Eye(draw, viewport.Pos, clawSize, rover);
+            var claws = eye + new float2(clawSize + actionGap, 0);
             ImGui.SetCursorScreenPos(claws);
             CrabButton(draw, viewport.Pos, clawSize, rover, -1, "##crab_left"u8, out CrabLeftCentre);
             ImGui.SetCursorScreenPos(claws + new float2(clawSize + actionGap, 0));
@@ -175,6 +180,7 @@ internal static class RoverHud
                 SavePlace();
             }
             RoverResetPopup.Draw(rover, viewport, ResetCentre.X + viewport.Pos.X, ImGui.GetWindowPos(), LastSize.Y, em);
+            RoverViews.DrawPopup(rover, viewport, ImGui.GetWindowPos(), LastSize.Y, em);
             LastReason = why;
         }
         finally

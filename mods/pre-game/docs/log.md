@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-17 — Added [inspection cameras](rovers/integration.md#inspection-cameras) and their [game tests](game-tests.md#rover-controls-and-hud).
+
 * 2026-12-17 — The [facility signs](complex/design.md#facility-signs), [art guide](complex/art.md) and [test guide](game-tests.md) cover the PSSPS seal, site lettering and matched game views.
 
 * 2026-12-17 — The [rover controls](rovers/integration.md#keys-while-a-rover-is-controlled-switched-on-controllable-and-the-map-is-not-open) and [test guide](game-tests.md#rover-controls-and-hud) record the input capture fix, faster speed commands and compact HUD.
