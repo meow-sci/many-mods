@@ -28,6 +28,38 @@ internal enum DriveKey : ushort
 }
 
 /// <summary>
+/// A key-up ends the action its physical key started, even after Shift, the binding or UI focus has changed.
+/// KSA action events (including vehicle.input) can also hold a command independently of a physical key.
+/// </summary>
+internal sealed class HeldDriveKeys
+{
+    private readonly Dictionary<int, DriveKey> _pressed = new(12);
+    private DriveKey _actions;
+
+    public DriveKey Held
+    {
+        get
+        {
+            DriveKey held = _actions;
+            foreach (var pair in _pressed) held |= pair.Value;
+            return held;
+        }
+    }
+
+    public void Press(int key, DriveKey command) => _pressed[key] = command;
+    public void Release(int key) => _pressed.Remove(key);
+    public bool Has(int key) => _pressed.ContainsKey(key);
+    public void Action(DriveKey command, bool press) =>
+        _actions = press ? _actions | command : _actions & ~command;
+
+    public void Clear()
+    {
+        _pressed.Clear();
+        _actions = DriveKey.None;
+    }
+}
+
+/// <summary>
 /// One rover's driving state from the keys and the HUD: the set speed (docs/rovers/integration.md, "Keys"), steering,
 /// crab, turning on the spot and ride height ramped as the keys are held, turned into a <see cref="DriveCommand"/>
 /// every frame. The set speed belongs to the rover: it stays when the keys are let go, with the map open and under

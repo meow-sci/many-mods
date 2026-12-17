@@ -11,6 +11,8 @@ internal static class ControlTests
     public static (string, Action)[] All =>
     [
         ("W drives with the traction limit on, Left Shift turns it off", Shift_turns_traction_limit_off),
+        ("Pressed drive keys survive other releases and clear on focus loss", Held_movement),
+        ("W and S use the faster motor defaults with the same reversal wait and player override", Keyboard_rates),
         ("W ramps the set speed at the default speed change (1 m/s2, no 4 s rule) and it stays when W is let go", Ramps_and_stays),
         ("Through zero the set speed waits 500 ms both ways, then changes direction", Waits_at_zero_both_ways),
         ("Shift ramps three times as fast and gives full power", Shift_fast_and_full_power),
@@ -29,6 +31,53 @@ internal static class ControlTests
     private static void Run(DriveKeys keys, DriveKey held, float seconds, float top = Top)
     {
         for (int i = 0; i < (int)MathF.Round(seconds / Dt); i++) keys.Command(held, Dt, top);
+    }
+
+    private static void Held_movement()
+    {
+        var keys = new HeldDriveKeys();
+        const int forward = 100, left = 101, shift = 102;
+        keys.Press(forward, DriveKey.Up);
+        keys.Press(left, DriveKey.Left);
+        keys.Release(999);
+        Check.True(keys.Held == (DriveKey.Up | DriveKey.Left), "unrelated release preserves both keys");
+        keys.Press(shift, DriveKey.Fast);
+        keys.Release(left);
+        Check.True(keys.Held == (DriveKey.Up | DriveKey.Fast), "A released while Shift held");
+        keys.Action(DriveKey.Up, true);
+        keys.Release(forward);
+        Check.True(keys.Held == (DriveKey.Up | DriveKey.Fast), "action still holds forward");
+        keys.Press(left, DriveKey.Right);
+        keys.Action(DriveKey.Up, false);
+        Check.True(keys.Held == (DriveKey.Right | DriveKey.Fast), "new binding after release");
+        keys.Action(DriveKey.Fast, true);
+        keys.Action(DriveKey.Brake, true);
+        keys.Action(DriveKey.Fast, false);
+        keys.Action(DriveKey.Brake, false);
+        Check.True(keys.Held == (DriveKey.Right | DriveKey.Fast), "action releases leave the physical Shift held");
+        keys.Release(shift);
+        Check.True(keys.Held == DriveKey.Right, "neither boost nor brake stuck");
+        keys.Action(DriveKey.Brake, true);
+        keys.Clear();
+        Check.True(keys.Held == DriveKey.None && !keys.Has(left), "focus lost clears physical keys and actions");
+    }
+
+    private static void Keyboard_rates()
+    {
+        foreach (var (name, expected) in new[] { ("S", 1f), ("M", 2f), ("L", 4f), ("XL", 6f) })
+        {
+            float rate = Lab.LabParts.Catalogue.Motor("PreGame_Rover_Motor" + name)!.SpeedChange;
+            var keys = new DriveKeys();
+            for (int i = 0; i < 30; i++) keys.Command(DriveKey.Up, Dt, 10, change: rate);
+            Check.Near(name + " W after 500 ms", keys.SetSpeed, expected / 2, 1e-4);
+            for (int i = 0; i < 55; i++) keys.Command(DriveKey.Down, Dt, 10, change: rate);
+            Check.Near(name + " S stays at neutral", keys.SetSpeed, 0, 0);
+            for (int i = 0; i < 35; i++) keys.Command(DriveKey.Down, Dt, 10, change: rate);
+            Check.Near(name + " reaches reverse after dwell", keys.SetSpeed, -expected / 2, expected * Dt + 1e-4);
+            keys.Zero();
+            keys.Command(DriveKey.Down, .2f, 10, change: .5f);
+            Check.Near(name + " honours a slower setting", keys.SetSpeed, -.1, 1e-5);
+        }
     }
 
     private static void Ramps_and_stays()

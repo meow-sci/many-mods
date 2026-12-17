@@ -121,6 +121,7 @@ itself are in the [overview](../known-issues.md).
 | R11 | Pre-game's parts in a game without pre-game's code: read from the game's sources (unknown elements are skipped), never run | a test game with the XML and meshes only |
 | R12 | The fallback to the game's own physics after ten failed solver steps: unit logic only | a harness command that makes the solver fail |
 | R15 | The parked Dune Runner wakes when pushed. At 9% throttle it moved 46 mm with one pusher and 11 mm with two opposing pushers, below the 100 mm check. At 32% with one pusher it moved 192 mm. All three tests had finite motion, intact craft and zero fallbacks. | Repeat [`parked` and `pinched`](../game-tests.md#proving-grounds-stress-drives) at 9% and compare push force with the target's brake and soil forces to establish expected displacement. |
+| R16 | [`drive`](../game-tests.md) injects movement through KSA's `Program.OnKey` with the default bindings. The OS focus event, typing and custom movement bindings still need a live check. | Remap Forward and hold it through a HUD click. Switch away from the game, release it, then return. The set speed should stop changing. Type the rebound key in a text box and check that driving resumes only on a fresh press outside it. |
 
 # Postponed work
 

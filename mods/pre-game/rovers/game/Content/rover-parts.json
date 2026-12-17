@@ -9,10 +9,10 @@
     "PreGame_Rover_WheelSpring": {"mass": 15.0, "radius": 0.45, "width": 0.32, "crownDrop": 0.015, "spinInertia": 2.1263, "radialStiffness": 45000, "stopTravel": 0.11, "stopStiffness": 250000, "grousers": 72, "grouserHeight": 0.003, "rockGrip": 0.8, "rollingResistance": 0.02, "centreY": -0.03}
   },
   "motors": {
-    "PreGame_Rover_MotorS": {"mass": 1.2, "stallTorque": 10, "peakPower": 40, "noLoadSpeed": 12, "efficiency": 0.7, "brakeTorque": 20, "copperLoss": 0.35, "diameter": 0.1, "length": 0.12, "speedChange": 0.25},
-    "PreGame_Rover_MotorM": {"mass": 7.0, "stallTorque": 250, "peakPower": 400, "noLoadSpeed": 8, "efficiency": 0.75, "brakeTorque": 500, "copperLoss": 0.004, "diameter": 0.19, "length": 0.2, "speedChange": 0.5},
-    "PreGame_Rover_MotorL": {"mass": 9.0, "stallTorque": 160, "peakPower": 3000, "noLoadSpeed": 45, "efficiency": 0.8, "brakeTorque": 400, "copperLoss": 0.012, "diameter": 0.24, "length": 0.16, "speedChange": 0.5},
-    "PreGame_Rover_MotorXL": {"mass": 24.0, "stallTorque": 900, "peakPower": 22000, "noLoadSpeed": 90, "efficiency": 0.88, "brakeTorque": 1800, "copperLoss": 0.002, "diameter": 0.3, "length": 0.22, "speedChange": 0.5}
+    "PreGame_Rover_MotorS": {"mass": 1.2, "stallTorque": 10, "peakPower": 40, "noLoadSpeed": 12, "efficiency": 0.7, "brakeTorque": 20, "copperLoss": 0.35, "diameter": 0.1, "length": 0.12, "speedChange": 1},
+    "PreGame_Rover_MotorM": {"mass": 7.0, "stallTorque": 250, "peakPower": 400, "noLoadSpeed": 8, "efficiency": 0.75, "brakeTorque": 500, "copperLoss": 0.004, "diameter": 0.19, "length": 0.2, "speedChange": 2},
+    "PreGame_Rover_MotorL": {"mass": 9.0, "stallTorque": 160, "peakPower": 3000, "noLoadSpeed": 45, "efficiency": 0.8, "brakeTorque": 400, "copperLoss": 0.012, "diameter": 0.24, "length": 0.16, "speedChange": 4},
+    "PreGame_Rover_MotorXL": {"mass": 24.0, "stallTorque": 900, "peakPower": 22000, "noLoadSpeed": 90, "efficiency": 0.88, "brakeTorque": 1800, "copperLoss": 0.002, "diameter": 0.3, "length": 0.22, "speedChange": 6}
   },
   "suspensions": {
     "PreGame_Rover_CornerL": {"kind": "corner", "mass": 11.0, "travelUp": 0.13, "travelDown": 0.15, "wheelRateMin": 2000, "wheelRateMax": 16000, "dampingBump": 0.3, "dampingRebound": 0.5, "steerMax": 0.558505, "steerRate": 1.047198, "hubConnector": "Hub", "massMoving": 5.5, "hub": [-0.16, 0.42, 0], "pivot": [0, -0.25, 0], "pivotAxis": [0, 0, 1], "steerPivot": [-0.16, 0.34, 0], "steerAxis": [1, 0, 0], "massCentreMoving": [-0.123918, 0.305067, 0], "tieOuter": [-0.1, 0.34, 0.14]},

@@ -265,6 +265,16 @@ with their IDs, positions and the seated driver preserved. `complex-cart-obstacl
 the three bay positions and both obstacle drives with zero solver fallbacks. The six `complex-mcdeans` pictures cover
 the placement, all six tins, and the sign in daylight and at night. `complex-visit` passed all 64 steps with the stand installed.
 
+## Rover controls and HUD
+
+On KSA `2026.12.7.6067`, `drive` passed all 219 steps. Holding A through mouse-down on the HUD brake and pressing W
+while ImGui owned the keyboard produced full left steering and a 1.366 m/s command. Releasing both under Shift
+cleared the held keys. The brake click set zero, and W and D immediately selected 1.70 m/s and full right steering.
+The compact HUD measured 282 × 151 pixels and sat next to the navball at 1920 × 1080 and 1280 × 720. A separate `rover-hud-vehicle-reset`
+run passed all 57 steps and drove the buggy after the reset.
+`functions` passed all 261 steps, including the neutral dwell in both directions, dragging the HUD, switching power,
+and continuing to drive after part loss.
+
 ## Direct rover launch
 
 On KSA `2026.12.7.6067`, `complex-site` passed all 60 steps with the new landmark. `complex-proving-launch` passed
@@ -428,6 +438,7 @@ on an unchecked vessel name while bracket filtering was on and while it was off.
 | `rover.stopAll` | Every rover's set speed to zero, as "Pre-game: stop all rovers" in the Mods menu |
 | `rover.clear` | Removes every rover but those in `keep` (no explosion); rover scenarios start and end with it, so no rover from an earlier run stands in the way |
 | `rover.pieces` | The rovers whose id starts with `prefix` (a broken craft's pieces are named after it): parts, wheels, core; `withCore` is the piece with a core and the most parts |
+| `rover.key` | Sends a press or release through `Program.OnKey` (`key` W, A, S, D or LeftShift, `down` true or false, optional `shift` modifier). Returns `captured`, `typing` and `held`. Pair each press with a release. Use `vehicle.input` for direct game actions. |
 | `rover.motorSettings` | The player's motor settings of a rover: `maxSpeed` (m/s) and `speedChange` (m/s per second) on all its driven motors, `reset` back to the parts' own; returns top speed, speed change and set speed |
 | `rover.window` | The rover window: `open`, `load` a ready-made rover into the open editor, `maxSpeed`/`speedChange` on all motors of the editor's craft; returns open, ready-made rovers, the editor craft's setup lines with wheels and driven wheels, the boulder collision setting, the last message and the last save outcome |
 | `rover.debugViews` | Collision debug views for wheel tests, on (default) or off: the game's physics terrain mesh (`Program.ShowPhysicsDebug`, `Vehicle._showTerrain`, `BubbleTerrainBlocks.DebugDraw`; only in the controlled vehicle's bubble, and with the interface shown it opens the craft's Physics window), boulder colliders (`ClutterEcotypePhysicalData.DebugDrawColliders`), and our layer over the controlled rover: the height grid its wheels use (cyan), contact points (red, magenta on rock) and normals (yellow). Every pre-game launch turns it on (`ksa-agent.json` `launch.startup`); scenarios that time steps or judge looks turn it off and say so |
@@ -473,7 +484,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `surveyor-mars` | The Surveyor stands below 30° tilt at five Mars sites, then drives a measured 50 m under power at latitude 18°, longitude 77° with solid boulders enabled. Braking is a separate leg. The old drive at 4°, −12° remains a [large-boulder reproduction](rovers/known-issues.md#r5-the-original-mars-lane-jams-the-surveyor-on-a-large-boulder). |
 | `roll` | The Surveyor, Tank Crawler and Plank stand-ins each roll 50 m on the Moon and brake; two Surveyors drive side by side 4 m apart; a Surveyor loses a wheel while rolling and drives on with five; no step left to the game |
 | `boulder` | Each stand-in is set down (`rover.place` `onWheel`) with its right-hand wheels in line with, and 2 m East of, a Moon boulder of 0.3 to 0.6 m (`rover.findBoulder` `maxSize`), checked within 3.5 m of it after the move, and drives 7 m West: a wheel stands on the rock (`wheelOnRockSteps`), it tilts as it climbs, and no step is left to the game. Before 2026-12-16 the rock passed between the wheel tracks under the body; pictures: the rock ahead, then a wheel on it, with collision meshes and contacts (debug views), before the measured drive from the same place |
-| `drive` | The Surveyor stand-in on the Moon drives with the game's key actions. The scenario checks speed setting, steering, power, time compression and parking. It drives again after a real pointer click on the HUD brake sets the speed to zero. The speed bar, HUD size and wheel poses are also checked. |
+| `drive` | Start at 1920×1080 with default movement bindings. The lunar Surveyor checks set speed, steering, power, time compression, parking, wheel poses and HUD size at 1080p and 720p. It holds A through mouse-down on BRAKE, presses W while ImGui captures the keyboard, releases both keys under Shift and checks the brake on mouse-up. W and D work immediately after the click. A Shift-first S press tests the reverse modifier order. |
 | `rover-physics-tuning` | Click all three live tuning sliders and verify their values reach a Moon Buggy on Earth. Drive a turn, switch to the Moon profile, close and reopen the window, then reset Earth and verify the solver defaults. |
 | `multi` | Two Surveyor stand-ins at set speeds 0.5 and 1 m/s (H), control switched between them and to a rover core alone: both keep their set speed and drive within 5 % of it, no faults; `rover.stopAll` zeroes both; then one drives on while control goes to the Rocket on Earth, logging what the game does with a rover outside the controlled bubble |
 | `collide` | A Surveyor stand-in set down rolling at 25 m/s hits the side of a parked one, protection off: the game's own collision and breakage between the bodies, our wheels. The rammer must break into pieces; no fallbacks; then a piece with the core and wheels drives away (optional: the game decides what breaks). Seen 2026-12-16: at 7.6 to 20 m/s the rammer's wheels climb the other rover and nothing breaks, at 25 m/s parts break, at 30 m/s both shatter. Three pictures just after the hit |

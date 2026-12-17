@@ -9,23 +9,21 @@ namespace MeowSci.PreGame.Rovers;
 /// </summary>
 internal static class HudText
 {
-    public const string SpeedLabel = "Speed", SetLabel = "Set", MotorLabel = "Motor", TurnLabel = "Turn";
+    public const string SpeedLabel = "SPEED m/s", SetLabel = "SET m/s";
 
-    /// <summary>The widest value of each row and the widest lamp texts.</summary>
-    public static readonly string[] WidestValues = ["-888.88 m/s", "-88888 rpm", "8888.8 m right", "straight", "spot"];
-    public static readonly string[] Lamps = ["BRAKE", "SLIP", "AIR 88", "PWR 100%", "CLOCK 8888x"];
-
-    public static string Speed(float metresPerSecond) => Clamp(metresPerSecond, 888.88f).ToString("0.00", CultureInfo.InvariantCulture) + " m/s";
+    public static string Speed(float metresPerSecond) => MathF.Abs(metresPerSecond) < .005f
+        ? "0.00" : Clamp(metresPerSecond, 888.88f).ToString("0.00", CultureInfo.InvariantCulture);
 
     public static string Rpm(float rpm) => Clamp(rpm, 88888).ToString("0", CultureInfo.InvariantCulture) + " rpm";
 
-    /// <summary>The turn: "spot" on the spot, "straight" above 500 m radius, else the radius and side.</summary>
-    public static string Turn(bool spot, float curvature)
+    /// <summary>What the steering input does, with a radius for ordinary turns up to 500 m.</summary>
+    public static string Turn(bool spot, float curvature, float crab = 0)
     {
-        if (spot) return "spot";
-        if (!float.IsFinite(curvature) || MathF.Abs(curvature) < 1 / 500f) return "straight";
+        if (spot) return "Pivot";
+        if (!float.IsFinite(curvature) || MathF.Abs(curvature) < 1 / 500f)
+            return crab > 0 ? "Crab R" : crab < 0 ? "Crab L" : "Straight";
         float radius = MathF.Min(1 / MathF.Abs(curvature), 500);
-        return radius.ToString("0.0", CultureInfo.InvariantCulture) + (curvature > 0 ? " m right" : " m left");
+        return (curvature > 0 ? "R " : "L ") + radius.ToString("0.0", CultureInfo.InvariantCulture) + " m";
     }
 
     public static string Air(int wheelsOff) => wheelsOff > 0 ? "AIR " + Math.Min(wheelsOff, 88).ToString(CultureInfo.InvariantCulture) : "AIR";
@@ -48,13 +46,13 @@ internal static class HudText
         : !onWheels ? Blocked.WheelsUp
         : Blocked.None;
 
-    /// <summary>The HUD's text for a reason, upper case like the lamps; empty when the rover drives.</summary>
+    /// <summary>The message that takes the place of motor speed and steering when the rover cannot drive.</summary>
     public static string Reason(Blocked why) => why switch
     {
-        Blocked.NoPower => "NO POWER: BATTERY FLAT",
-        Blocked.NoSignal => "NO SIGNAL: OUT OF COMMS RANGE",
-        Blocked.NoDriver => "NO CREW ABLE TO DRIVE",
-        Blocked.SwitchedOff => "SWITCHED OFF: T TO START",
+        Blocked.NoPower => "NO POWER  Battery empty",
+        Blocked.NoSignal => "NO SIGNAL  Out of range",
+        Blocked.NoDriver => "NO DRIVER OR ACTIVE CORE",
+        Blocked.SwitchedOff => "OFF  Press T to start",
         Blocked.WheelsUp => "WHEELS OFF THE GROUND",
         _ => "",
     };
@@ -72,23 +70,31 @@ internal static class HudText
 
     public static readonly Blocked[] AllBlocked = Enum.GetValues<Blocked>();
 
-    public static string Clock(double pace) => double.IsFinite(pace) ? $"CLOCK {Math.Min(pace, 8888):0}x" : "CLOCK";
+    public static string Clock(double pace) => double.IsFinite(pace) ? $"{Math.Clamp(pace, 0, 8888):0}x" : "";
 
     private static float Clamp(float value, float limit) => float.IsFinite(value) ? Math.Clamp(value, -limit, limit) : 0;
 
-    /// <summary>The fixed layout for a font: label column, value column, and one slot per lamp, all in pixels.</summary>
-    public readonly record struct Layout(float LabelWidth, float ValueWidth, float[] LampWidths, float Gap, float ReasonWidth)
+    /// <summary>Two speed columns, a shared status row and a full-height throttle target. All sizes in pixels.</summary>
+    public readonly record struct Layout(float Em, float Small, float Large, float Column, float[] LampWidths)
     {
-        public float TextWidth => LabelWidth + Gap + ValueWidth;
-        public float LampsWidth => LampWidths.Sum() + Gap * (LampWidths.Length - 1);
+        public float Gap => .45f * Em;
+        public float BarWidth => 1.5f * Em;
+        public float BodyWidth => 2 * Column + Gap;
+        public float BodyHeight => 6.65f * Em;
+        public float ButtonHeight => 1.45f * Em;
+        public float Width => MathF.Ceiling(BarWidth + BodyWidth + 3 * Gap);
+        public float Height => MathF.Ceiling(BodyHeight + 2 * Gap);
     }
 
-    public static Layout Measure(Func<string, float> width, float gap)
+    public static Layout Measure(Func<string, float, float> width, float em)
     {
-        float label = new[] { SpeedLabel, SetLabel, MotorLabel, TurnLabel }.Max(width);
-        float value = WidestValues.Max(width);
-        float[] lamps = Lamps.Select(width).ToArray();
-        float reason = AllBlocked.Select(Reason).Max(width);
-        return new Layout(label, value, lamps, gap, reason);
+        float small = MathF.Round(.85f * em), large = MathF.Round(1.5f * em);
+        float W(string text) => width(text, small);
+        float[] lamps = [W("PWR 100%"), W("SLIP"), W("AIR 88"), W("8888x") + em];
+        float column = MathF.Max(width("-888.88", large), MathF.Max(W(SpeedLabel), W(SetLabel) + em));
+        column = MathF.Max(column, MathF.Max(W("-88888 rpm"), MathF.Max(W("R 888.8 m"), W("Straight")) + 1.6f * em));
+        column = MathF.Max(column, AllBlocked.Select(Reason).Max(W) / 2);
+        column = MathF.Max(column, (lamps.Sum() + .9f * em) / 2);
+        return new Layout(em, small, large, MathF.Ceiling(column), lamps);
     }
 }

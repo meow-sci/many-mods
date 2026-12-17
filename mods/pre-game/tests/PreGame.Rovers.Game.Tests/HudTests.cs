@@ -5,41 +5,59 @@ internal static class HudTests
 {
     public static readonly (string, Action)[] All =
     [
-        ("HUD columns hold every value from empty to extreme, at two font sizes", Columns_hold_every_value),
+        ("HUD columns hold every value from empty to extreme at three font sizes", Columns_hold_every_value),
+        ("Compact HUD clears the navball and rover at 720p and 1080p", Compact_hud_clears_rover),
         ("HUD says why the rover does not drive: the first of no power, no signal, no crew, switched off, wheels up", Reason_is_chosen_in_order),
         ("HUD place: dragged off screen it is clamped fully visible, saved and loaded, kept on screen at another resolution", Place_clamps_saves_and_loads),
     ];
 
     private static void Columns_hold_every_value()
     {
-        foreach (float charWidth in new[] { 7f, 13.5f })
+        foreach (float em in new[] { 16f, 20f, 28f })
         {
-            // Monospace stand-in for the font: width by characters.
-            float Width(string t) => t.Length * charWidth;
-            HudText.Layout layout = HudText.Measure(Width, charWidth);
+            // Monospaced stand-in for KSA's font.
+            static float Width(string text, float size) => text.Length * size * .45f;
+            var layout = HudText.Measure(Width, em);
+            float Small(string text) => Width(text, layout.Small);
             float[] speeds = [0, -0f, 0.004f, -0.004f, 1.7f, -1.7f, 12.345f, -888.88f, 888.88f, 5000, -5000, float.NaN, float.PositiveInfinity];
             foreach (float v in speeds)
             {
-                Check.True(Width(HudText.Speed(v)) <= layout.ValueWidth, $"speed {v}: '{HudText.Speed(v)}' fits");
-                Check.True(Width(HudText.Rpm(v * 100)) <= layout.ValueWidth, $"rpm {v * 100}: '{HudText.Rpm(v * 100)}' fits");
+                Check.True(Width(HudText.Speed(v), layout.Large) <= layout.Column, $"speed {v} fits");
+                Check.True(Small(HudText.Rpm(v * 100)) <= layout.Column, $"rpm {v * 100} fits");
             }
+            Check.True(HudText.Speed(-.004f) == "0.00", "no flickering minus at rest");
             foreach (float c in new[] { 0f, 1e-4f, -1e-4f, 0.0021f, -0.0021f, 0.5f, -3f, 1000f, float.NaN })
                 foreach (bool spot in new[] { false, true })
-                    Check.True(Width(HudText.Turn(spot, c)) <= layout.ValueWidth, $"turn {c}: '{HudText.Turn(spot, c)}' fits");
+                    Check.True(Small(HudText.Turn(spot, c)) + 1.6f * em <= layout.Column, $"turn {c} and dial fit");
+            Check.True(HudText.Turn(false, 0, -1) == "Crab L" && HudText.Turn(true, 0) == "Pivot", "special steering modes");
             string[][] lamps =
             [
-                ["BRAKE"], ["SLIP"],
-                [HudText.Air(0), HudText.Air(1), HudText.Air(88), HudText.Air(500)],
                 [HudText.Power(float.NaN), HudText.Power(0), HudText.Power(0.5f), HudText.Power(1), HudText.Power(7)],
+                ["SLIP"],
+                [HudText.Air(0), HudText.Air(1), HudText.Air(88), HudText.Air(500)],
                 [HudText.Clock(double.NaN), HudText.Clock(10), HudText.Clock(50), HudText.Clock(8888), HudText.Clock(1e6)],
             ];
             for (int slot = 0; slot < lamps.Length; slot++)
-                foreach (string t in lamps[slot]) Check.True(Width(t) <= layout.LampWidths[slot], $"lamp '{t}' fits slot {slot}");
+                foreach (string t in lamps[slot])
+                    Check.True(Small(t) + (slot == 3 ? em : 0) <= layout.LampWidths[slot], $"lamp '{t}' fits slot {slot}");
+            Check.True(layout.LampWidths.Sum() + 3 * layout.Gap <= layout.BodyWidth + .001f, "status row fits");
             foreach (HudText.Blocked why in HudText.AllBlocked)
-                Check.True(Width(HudText.Reason(why)) <= layout.ReasonWidth && layout.ReasonWidth <= layout.LampsWidth + layout.TextWidth,
-                    $"reason '{HudText.Reason(why)}' fits its line");
-            HudText.Layout again = HudText.Measure(Width, charWidth);
-            Check.True(again.TextWidth == layout.TextWidth && again.LampsWidth == layout.LampsWidth, "the layout depends on the font only");
+                Check.True(Small(HudText.Reason(why)) <= layout.BodyWidth, $"reason '{HudText.Reason(why)}' fits");
+            Check.True(layout.Width <= 15 * em && layout.Height <= 8 * em, "compact fixed overlay");
+            var again = HudText.Measure(Width, em);
+            Check.True(again.Width == layout.Width && again.Height == layout.Height, "the layout depends on the font only");
+        }
+    }
+
+    private static void Compact_hud_clears_rover()
+    {
+        var layout = HudText.Measure(static (text, size) => text.Length * size * .45f, 20);
+        foreach (var (width, height) in new[] { (1280, 720), (1920, 1080) })
+        {
+            var (x, y) = HudPlace.DefaultCorner(0, 26, width, height - 26, layout.Width, layout.Height, height, .5f, layout.Em);
+            Check.True(x > HudPlace.NavballRight1080 * height / 1080 * .5f, $"{height}p clears navball");
+            Check.True(x + layout.Width <= width / 2f - HudPlace.RoverHalfWidth * height, $"{height}p clears rover");
+            Check.True(y + layout.Height <= height && y + layout.Height > height - 10, $"{height}p bottom edge");
         }
     }
 
@@ -69,8 +87,7 @@ internal static class HudTests
     private static void Place_clamps_saves_and_loads()
     {
         var place = new HudPlace();
-        // The default at 1920x1080 with the harness's gauge scale 0.5: on the bottom edge right of the navball (155 px), left
-        // of the rover in the middle. At 1280x720 the HUD (same pixels) does not fit there: on top of the navball instead.
+        // A deliberately oversized interface still needs the fallback above the navball at 1280x720.
         var d1 = HudPlace.DefaultCorner(0, 20, 1920, 1060, 408, 224, 1080, 0.5f, 20);
         Check.True(d1.X >= 155 && d1.X < 175 && d1.Y + 224 <= 1080 && d1.Y + 224 > 1060, $"1920x1080: right of the navball, bottom edge: {d1}");
         Check.True(d1.X + 408 <= 960 - 0.25f * 1080, "1920x1080: left of the rover");

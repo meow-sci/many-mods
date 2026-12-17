@@ -16,8 +16,9 @@ Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
 | `ConstraintSim.Simulate(double, ref readonly SimStep)` | prefix | solver worker | solve every rover in this simulation, write body velocities, push boulders |
 | the same | postfix | solver worker | report wheel contact to the game, parking |
 | `ConstraintSim.UpdateIsAnyConstrained()` | postfix | worker | wheels are not Bepu contacts, so say "constrained" while an active rover is in the bubble; otherwise the game skips the contact step |
-| `Vehicle.OnKey(GlfwKeyEvent)` | prefix | main | record the drive keys in our own key record (the game drops held vehicle keys above 30x); a press that drives the rover is not passed on |
-| `Vehicle.ProcessInput(InputAction, GlfwKeyAction, GlfwModifier)` | prefix | main | the same by action, for keys the vehicle takes another way and a test's `vehicle.input` |
+| `Program.OnKey` and `Program.OnFocus` | prefixes | main | observe movement before KSA dispatches keys to the UI and clear held keys on focus loss. Both original handlers still run |
+| `Vehicle.OnKey(GlfwKeyEvent)` | prefix | main | handle the brake and single presses, and keep ground movement presses away from thrusters |
+| `Vehicle.ProcessInput(InputAction, GlfwKeyAction, GlfwModifier)` | prefix | main | handle drive actions independently of physical keys, including a test's `vehicle.input` |
 | `Vehicle.PrepareWorker(SimStep)` | prefix | main | take drive keys' thruster flags out of `_manualControlInputs` while the rover drives on the ground |
 | `Universe.ApplyVehicleSolvers()` | postfix | main | apply Reset or native recovery, refresh the registry and poses with workers joined, then prepare controls and clock hold for the next step |
 | `Program.OnDrawUiViewports(double)` | postfix | main | the HUD, after the game's interface (so hidden with it) |
@@ -193,9 +194,17 @@ rover starts at zero after a game is loaded. "Pre-game: stop all rovers" in the 
 outside the controlled vehicle's physics bubble is not simulated by the game (it stays on rails where it is); it is not taken
 off rails until it is back in a bubble.
 
-Bindings follow the player's own for the game's actions (Forward, Left, Roll, Translate...); only Space, Shift, T, X, H and N are
-direct. On the ground these never reach thrusters. With all wheels in the air, W, S, A, D, Q and E also go to the vehicle, so
-reaction wheels or thrusters can steer a jump. Steering and crab ramp over 0.25 s.
+Movement follows the player's bindings for Forward, Left, Roll, Translate and the other directions. Space, Left Shift,
+T, X, H and N are direct. Exact modifier bindings take priority, then Left Shift can boost an unmodified movement key.
+Steering and crab ramp over 0.25 s. On the ground the rover keeps drive keys away from the thrusters. In the air
+the vehicle can steer a jump with the reaction wheels or thrusters.
+
+A click or drag on the HUD or another UI control can make ImGui capture the keyboard. KSA then skips
+`Vehicle.OnKey`, even for a release. `KeyHooks` observes movement presses in `Program.OnKey` before this check,
+without consuming the event. `HeldDriveKeys` remembers the action by physical key until release, even when a
+modifier or binding changes. This also keeps an independent record above 30× when KSA drops held vehicle keys.
+Opening a text field, the console, editor or map, losing window focus, or leaving the rover clears held controls.
+The set speed stays until changed by the driver or reset by the power and control rules above.
 
 A rover that is part of a larger craft (carried by a rocket, a lander's cargo) never takes that craft's keys while not all its own
 wheels can bear it: with no wheel touching, or the craft much heavier than what the wheels carry, W, S, A, D, Q, E and the throttle
@@ -249,33 +258,29 @@ rut field as projected decals. Both can be switched off.
 
 # HUD (while a rover is controlled on or near the ground)
 
-Its size is fixed: each text has a column as wide as its longest value, each lamp its own place, so nothing shifts when values change.
+The HUD is a translucent black overlay beside the navball, away from the rover in a centred view. It moves above the navball
+if space runs short and hides with the game's interface. Its size follows the interface font. Speed, status lights and buttons
+keep their places when the numbers change.
 
-A small overlay of our own. Until the player drags it, it stands on the bottom edge just right of the game's navball, clear of the
-rover in the middle of a centred view, the flight panel and the FPS display; on a screen too narrow for that (the HUD keeps its pixel
-size, the game's gauges grow with screen height and gauge scale) it stands on top of the navball at the left edge instead. It is dragged
-anywhere; its place (as a fraction of the screen, always fully visible) and visibility are kept in the mod's settings; hidden with the
-interface. It reads the snapshot and the set speed only, and costs nothing when no rover is controlled.
-
-* **Set speed bar**: vertical, zero in the middle (a wider notch there), filling up for forward and down for reverse, to the rover's
-  top speed or its limit at the ends. A second mark shows the motors' true speed, so falling behind on a hill is visible.
-  Click or drag anywhere on it to set the speed; it snaps to zero within 4 % of the notch, the mouse wheel steps 0.5 m/s, a
-  right click sets zero. Pointer controls set speed immediately. The **Brake** button sets the target to zero and shows brake status.
-* **Numbers**: true speed and set speed (m/s), motor rpm.
-* **Steering**: an arc with the steering angle, what the steering limit allows now, and the turn radius in metres ("straight" beyond
-  500 m, "spot" when turning on the spot), the side it turns to.
-* **Lamps**: brake or hold, wheels slipping, wheels off the ground, power and charge, clock slowed by this rover. Slip lights above
-  0.3 and goes out below 0.2, and only while the rover or a wheel moves at 0.1 m/s or more (at rest the slip ratio means
-  nothing). The clock lamp lights only while the rovers' hold is below the speed the player chose.
-* **Why it does not drive**: a line of its own under the lamps, empty while the rover drives, else the first of: no power (battery
-  flat), no signal (out of comms range, attitude only), no crew able to drive (no able kitten, no powered core), switched off (T),
-  wheels off the ground. The rover window's "Drives" row says the same. `rover.state` gives it as `blocked` and the HUD's last as `hudReason`.
+* **Speed** shows actual forward speed in white. **Set** shows the command in metres per second. W and S change it by default.
+  The coloured throttle at the left fills up for forward and down for reverse. The white pointer shows motor tread speed.
+* **Throttle** accepts clicks and drags across the full strip, including the ends. It snaps to zero within 4% of each
+  half's travel from the middle notch. Scrolling steps by 0.5 m/s. Right-click or press **Brake** to set the command
+  to zero. The brake button lights while braking or holding still.
+* **Motor and steering** show rpm, the steering input on a small dial and the turn direction and radius in metres.
+  The turn reads Straight beyond 500 m, Pivot for a turn on the spot and Crab L or Crab R for sideways steering.
+* **Status lights** show battery charge, slip, the number of wheels off the ground and clock limiting. Slip lights above
+  0.3 and goes out below 0.2, only while a wheel or the rover moves at 0.1 m/s or more. The clock lights and shows the
+  effective limit when the player has selected a faster clock.
+* **Why it cannot drive** replaces the motor and steering line with the first applicable reason, in order of flat battery,
+  lost signal, no driver or powered core, power switched off (T), and wheels off the ground. The rover window's Drives row
+  shows the same reason. `rover.state` reports it as `blocked` and the last displayed value as `hudReason`.
 * **Reset** opens a nine-position grid. Pick the same spot or move the rover 1 m in any of eight directions relative to
   its heading, including diagonals. The drop height starts at 0.5 m and can be set from 0.1 m to 10 m. The selected box
   rights the rover, rebuilds wheel and suspension state, and clears set speed and motion. The rover keeps its parts, crew and drive power selection.
   The button works near the ground while paused and after the mod's wheel solver has suspended itself. Resume time to let the rover settle.
 * **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
-  around the window). Drag by an area outside the controls. The Mods menu has a reset for the HUD position.
+  around the window). Drag by the dots at the top right or anywhere outside the controls. The Mods menu can reset the HUD position.
 
 # Rover Physics Tuning
 
@@ -385,9 +390,10 @@ Two settings on every motor part, changed by the player in the editor and in fli
 
 * **Maximum speed**: from 0.1 m/s to what the part can do with the wheel it turns; kept as the motor's turning speed, shown in m/s at
   the tread and in rpm. Default: the part's own maximum.
-* **Speed change**: how much W and S change the set speed per second, 0.05 to 20 m/s per second; Shift three times that. Default: the
-  motor's `SpeedChange` in its part XML (S 0.25, M, L and XL 0.5 m/s per second, from the lab's slip-from-rest runs on every soil),
-  gentle enough that a rover of its class pulls away on the Moon without much slip.
+* **Speed change** controls how fast W and S adjust the set speed, from 0.05 to 20 m/s per second. Left Shift triples
+  this rate. The XML defaults are 1 for S, 2 for M, 4 for L, 6 for XL and 6 for the golf cart. For example, holding W
+  for half a second from rest sets a Surveyor to 1 m/s. Saved motor settings still override these defaults.
+  Actual acceleration depends on traction, power and terrain.
 
 They are in the motor's own part window and, for all motors of the rover at once, in the rover window. The rover drives as one: the lowest
 maximum and the slowest change among its driven wheels count, for keys, speed bar and steps alike; the bar's ends are the maximum.

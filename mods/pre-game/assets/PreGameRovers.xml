@@ -575,7 +575,7 @@
       <PowerConsumer Key="Drive">
         <Consumed W="40" />
       </PowerConsumer>
-      <PreGameMotor StallTorque="10" PeakPower="40" NoLoadSpeed="12" Efficiency="0.7" BrakeTorque="20" CopperLoss="0.35" Diameter="0.1" Length="0.12" SpeedChange="0.25" />
+      <PreGameMotor StallTorque="10" PeakPower="40" NoLoadSpeed="12" Efficiency="0.7" BrakeTorque="20" CopperLoss="0.35" Diameter="0.1" Length="0.12" SpeedChange="1" />
     </Components>
   </Part>
 
@@ -655,7 +655,7 @@
       <PowerConsumer Key="Drive">
         <Consumed W="400" />
       </PowerConsumer>
-      <PreGameMotor StallTorque="250" PeakPower="400" NoLoadSpeed="8" Efficiency="0.75" BrakeTorque="500" CopperLoss="0.004" Diameter="0.19" Length="0.2" SpeedChange="0.5" />
+      <PreGameMotor StallTorque="250" PeakPower="400" NoLoadSpeed="8" Efficiency="0.75" BrakeTorque="500" CopperLoss="0.004" Diameter="0.19" Length="0.2" SpeedChange="2" />
     </Components>
   </Part>
 
@@ -735,7 +735,7 @@
       <PowerConsumer Key="Drive">
         <Consumed W="3000" />
       </PowerConsumer>
-      <PreGameMotor StallTorque="160" PeakPower="3000" NoLoadSpeed="45" Efficiency="0.8" BrakeTorque="400" CopperLoss="0.012" Diameter="0.24" Length="0.16" SpeedChange="0.5" />
+      <PreGameMotor StallTorque="160" PeakPower="3000" NoLoadSpeed="45" Efficiency="0.8" BrakeTorque="400" CopperLoss="0.012" Diameter="0.24" Length="0.16" SpeedChange="4" />
     </Components>
   </Part>
 
@@ -815,7 +815,7 @@
       <PowerConsumer Key="Drive">
         <Consumed W="22000" />
       </PowerConsumer>
-      <PreGameMotor StallTorque="900" PeakPower="22000" NoLoadSpeed="90" Efficiency="0.88" BrakeTorque="1800" CopperLoss="0.002" Diameter="0.3" Length="0.22" SpeedChange="0.5" />
+      <PreGameMotor StallTorque="900" PeakPower="22000" NoLoadSpeed="90" Efficiency="0.88" BrakeTorque="1800" CopperLoss="0.002" Diameter="0.3" Length="0.22" SpeedChange="6" />
     </Components>
   </Part>
 

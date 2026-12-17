@@ -1,4 +1,3 @@
-using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.PreGame.Contracts;
 using MeowSci.PreGame.Rovers.Physics;
@@ -111,13 +110,12 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             KeyHooks.Clear();
             _controlled = controlled;
         }
-        if (!Program.IsControlledVehicleActive || ImGui.GetIO().WantCaptureKeyboard) KeyHooks.Clear();
+        if (!KeyHooks.CanDrive) KeyHooks.Clear();
 
         float dt = (float)Math.Clamp(Program.GetPlayerDeltaTime(), 0, 0.25);
         double now = Universe.GetElapsedSeconds();
         double real = System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
         var (toggle, zero, steps) = KeyHooks.TakeOneShots();
-        DriveKey held = KeyHooks.Held;
         Controlled? current = null;
         Shown? showing = null;
         double pace = double.PositiveInfinity;
@@ -186,12 +184,14 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
                 if (steps != 0) rover.Keys.Step(steps, rover.TopSpeed);
                 if (RoverHud.Clicked is { } clicked) rover.Keys.SetFromMouse(clicked, rover.TopSpeed);
             }
-            bool keysDrive = keysHere && (held & DriveKey.Driving) != 0;
+            if (mine && !keysHere) KeyHooks.Clear();
+            DriveKey held = keysHere && !inAir ? KeyHooks.Held : DriveKey.None;
+            bool keysDrive = (held & DriveKey.Driving) != 0;
             bool cruising = drives && rover.Keys.SetSpeed != 0;
             if (!scripted)
             {
                 // Every switched-on rover keeps its set speed; only the controlled one takes keys (the others' steering centres).
-                DriveKey mine2 = keysHere ? DriveKeys.MapSteer(held, rover.SteerKeys) : DriveKey.None;
+                DriveKey mine2 = DriveKeys.MapSteer(held, rover.SteerKeys);
                 DriveCommand command = drives ? rover.Keys.Command(mine2, dt, rover.TopSpeed, rover.Aids, rover.SpeedChange) : RoverInstance.Parked;
                 rover.Submit(command, scripted: false);
                 rover.Driven = keysDrive || cruising;

@@ -445,7 +445,7 @@
       <PowerConsumer Key="Drive">
         <Consumed W="2800" />
       </PowerConsumer>
-      <PreGameMotor StallTorque="215" PeakPower="2800" NoLoadSpeed="29.16" Efficiency="0.85" BrakeTorque="210" CopperLoss="0.01" Diameter="0.16" Length="0.02" SpeedChange="2" />
+      <PreGameMotor StallTorque="215" PeakPower="2800" NoLoadSpeed="29.16" Efficiency="0.85" BrakeTorque="210" CopperLoss="0.01" Diameter="0.16" Length="0.02" SpeedChange="6" />
     </Components>
   </Part>
 

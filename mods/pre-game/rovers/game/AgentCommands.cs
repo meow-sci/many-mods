@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using BepuPhysics;
 using BepuPhysics.Collidables;
 using BepuPhysics.Trees;
+using Brutal.GlfwApi;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
@@ -371,6 +372,29 @@ internal static partial class AgentCommands
                 if (core && parts > bestParts) { best = rover.Vehicle.Id; bestParts = parts; }
             }
         return new JsonObject { ["withCore"] = best, ["pieces"] = list, ["count"] = list.Count }.ToJsonString();
+    }
+
+    [AgentCommand("rover.key",
+        Summary = "Send a movement key through Program.OnKey so a test exercises KSA's UI capture and key dispatch.",
+        Params = ["key:string! - W, A, S, D or LeftShift", "down:bool! - press or release", "shift:bool - Shift modifier on this event"])]
+    internal static string MovementKey(string parameters)
+    {
+        using var p = Parse(parameters);
+        var key = p.RootElement.GetProperty("key").GetString() switch
+        {
+            "W" => GlfwKey.W, "A" => GlfwKey.A, "S" => GlfwKey.S, "D" => GlfwKey.D,
+            "LeftShift" => GlfwKey.LeftShift,
+            _ => throw new ArgumentException("Use W, A, S, D or LeftShift."),
+        };
+        bool down = p.RootElement.GetProperty("down").GetBoolean();
+        var mods = Flag(p, "shift") ? GlfwModifier.Shift : default;
+        Program.Instance.OnKey(Program.GetWindow(), key, 0, down ? GlfwKeyAction.Press : GlfwKeyAction.Release, mods);
+        return new JsonObject
+        {
+            ["captured"] = ImGui.GetIO().WantCaptureKeyboard,
+            ["typing"] = ImGui.GetIO().WantTextInput,
+            ["held"] = KeyHooks.Held.ToString(),
+        }.ToJsonString();
     }
 
     [AgentCommand("rover.motorSettings",

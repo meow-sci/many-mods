@@ -26,6 +26,10 @@ internal static class RoverPatches
 
     public static void Apply(Harmony harmony, RoverRegistry registry, IClockPace clock, Action<string> log)
     {
+        MethodBase windowKey = AccessTools.Method(typeof(Program), nameof(Program.OnKey))
+            ?? throw new MissingMethodException(typeof(Program).FullName, nameof(Program.OnKey));
+        MethodBase focus = AccessTools.Method(typeof(Program), nameof(Program.OnFocus))
+            ?? throw new MissingMethodException(typeof(Program).FullName, nameof(Program.OnFocus));
         MethodBase onKey = AccessTools.Method(typeof(Vehicle), nameof(Vehicle.OnKey))
             ?? throw new MissingMethodException(typeof(Vehicle).FullName, nameof(Vehicle.OnKey));
         MethodBase processInput = AccessTools.Method(typeof(Vehicle), nameof(Vehicle.ProcessInput))
@@ -52,6 +56,8 @@ internal static class RoverPatches
             // First, so the registry is fresh before another postfix on the same point (the clock pace) reads it.
             Patch(harmony, applySolvers, nameof(AfterVehicleSolvers), typeof(RoverPatches), prefix: false, Priority.First);
             // Driving (docs/rovers/integration.md, "Keys"), the looks and the HUD.
+            Patch(harmony, windowKey, nameof(KeyHooks.BeforeWindowKey), typeof(KeyHooks), prefix: true);
+            Patch(harmony, focus, nameof(KeyHooks.BeforeFocus), typeof(KeyHooks), prefix: true);
             Patch(harmony, onKey, nameof(KeyHooks.BeforeOnKey), typeof(KeyHooks), prefix: true);
             Patch(harmony, processInput, nameof(KeyHooks.BeforeProcessInput), typeof(KeyHooks), prefix: true);
             Patch(harmony, prepareWorker, nameof(KeyHooks.BeforePrepareWorker), typeof(KeyHooks), prefix: true);

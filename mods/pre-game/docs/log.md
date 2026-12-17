@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-17 — The [rover controls](rovers/integration.md#keys-while-a-rover-is-controlled-switched-on-controllable-and-the-map-is-not-open) and [test guide](game-tests.md#rover-controls-and-hud) record the input capture fix, faster speed commands and compact HUD.
+
 * 2026-12-17 — The [art guide](complex/art.md), [render diagnostics](complex/render-diagnostics.md), and [test guide](game-tests.md#launch-complex-hotspot-survey) document the launch complex hotspot survey, targeted geometry and texture changes, and held-view comparisons.
 
 * 2026-12-17 — The [rover integration guide](rovers/integration.md#native-physics-recovery) records the collider transform race and recovery safeguards. The [test guide](game-tests.md#proving-grounds-stress-drives) adds repeatable single-rover and shared-physics drives.
