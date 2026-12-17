@@ -11,7 +11,7 @@ internal static partial class AgentCommands
     private static readonly CameraProbe OtherCamera = new();
     internal static void ReleaseCameraProbe() => ViewportRegistry.ReleaseSecondaryViewport(OtherCamera);
 
-    [AgentCommand("rover.cameras", Summary = "Inspect the HUD eye, camera toggles, leases and mounted views.",
+    [AgentCommand("rover.cameras", Summary = "Inspect the HUD camera button, view toggles, leases and mounted views.",
         Params = ["toggle:int - press a zero-based view toggle after opening the popup",
             "reassign:int - simulate KSA reclaiming one of this rover's cameras and giving it to a different owner",
             "release:bool - return the test owner's camera"])]
@@ -43,6 +43,7 @@ internal static partial class AgentCommands
                 ["eye"] = Vec(view.Mount.Eye, 5), ["direction"] = Vec(direction, 5),
                 ["yaw"] = Round(view.Yaw, 3), ["pitch"] = Round(view.Pitch, 3),
                 ["picture"] = Point(view.Picture), ["close"] = Point(view.CloseButton), ["grip"] = Point(view.Grip),
+                ["previous"] = Point(view.PreviousView), ["next"] = Point(view.NextView),
                 ["title"] = Point(view.Title), ["size"] = Point(view.Size),
                 ["pixels"] = viewport == null ? null : new JsonArray(viewport.Size.X, viewport.Size.Y),
                 ["slot"] = viewport?.ShaderSlot,

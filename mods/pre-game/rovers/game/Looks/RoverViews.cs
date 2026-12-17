@@ -82,6 +82,22 @@ internal static partial class RoverViews
         RoverControl.Fault(ex);
     }
 
+    private static void Cycle(RoverView view, int direction)
+    {
+        int index = Array.IndexOf(Choices, view);
+        if (index < 0 || view.Viewport is not { } viewport || !view.Owns(viewport)) return;
+        for (int next = (index + direction + Choices.Length) % Choices.Length;
+             next != index; next = (next + direction + Choices.Length) % Choices.Length)
+        {
+            var nextView = Choices[next];
+            if (nextView.Viewport != null) continue;
+            // Keep the same owner, window ID and lease. The picker stays in mount order.
+            view.ExchangeMount(nextView, viewport);
+            (Choices[index], Choices[next]) = (nextView, view);
+            return;
+        }
+    }
+
     private static RoverView? Owned(IViewport viewport)
     {
         foreach (var view in Choices)
@@ -108,8 +124,8 @@ internal static partial class RoverViews
 /// <summary>A single selectable camera and its KSA secondary viewport while open.</summary>
 internal sealed partial class RoverView(InspectionView mount) : IViewportOwner
 {
-    internal readonly InspectionView Mount = mount;
-    private readonly string _title = ((mount.Suspension ? "Suspension   " : "") + mount.Label).ToUpperInvariant();
+    internal InspectionView Mount { get; private set; } = mount;
+    private string _title = ((mount.Suspension ? "Suspension   " : "") + mount.Label).ToUpperInvariant();
     internal IGameViewport? Viewport { get; private set; }
     internal int Slot { get; private set; }
     internal float Yaw, Pitch;
@@ -119,6 +135,15 @@ internal sealed partial class RoverView(InspectionView mount) : IViewportOwner
 
     internal bool Owns(IViewport viewport) => ReferenceEquals(viewport, Viewport)
         && ViewportRegistry.TryGetOwned(this, out var owned) && ReferenceEquals(owned, viewport);
+
+    internal void ExchangeMount(RoverView other, IGameViewport viewport)
+    {
+        viewport.SetName(other._title);
+        (Mount, other.Mount) = (other.Mount, Mount);
+        (_title, other._title) = (other._title, _title);
+        (Button, other.Button) = (other.Button, Button);
+        Yaw = Pitch = 0;
+    }
 
     internal bool Open(Vehicle vehicle, int slot)
     {

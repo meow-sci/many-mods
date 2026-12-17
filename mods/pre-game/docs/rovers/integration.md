@@ -297,13 +297,15 @@ keep their places when the numbers change.
 
 # Inspection cameras
 
-Click the eye beside **RESET**. The left column lists wheels from front to back with the numbers used by
+Click the camera icon beside **RESET**. The left column lists wheels from front to back with the numbers used by
 **TELEM**. The right column lists each suspension assembly once, including a whole rocker and bogie together.
 A direct wheel mount has no suspension button. Toggle as many views as KSA has spare camera slots. Gold means open.
 The last line shows remaining capacity or explains that a camera must be closed. Click outside to dismiss the picker.
 
 Drag a title bar to move a window, or its corner to resize it. A left drag on the image looks around from a fixed
 point on the chassis. The **×** and the gold toggle both close a view. Opening it again restores the default angle.
+The footer chevrons cycle through the picker in order, skipping views already open in another window. Cycling restores
+the selected view's default angle in the same window.
 KSA renders secondary cameras without its main view's deferred shading and shadows, so lighting can differ.
 
 `InspectionView` computes each mount once from the rest hubs, dimensions and pivots in the immutable rig.

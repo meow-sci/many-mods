@@ -299,14 +299,15 @@ the maneuver. It tries a disabled steering actuator, a Freespin wheel, and a Loc
 On KSA `2026.12.7.6067`, it passed 109 steps on the four-wheel MoonBuggy and six-wheel Hauler. It verified that
 re-enabling steering during the same hold does not restart a cancelled maneuver.
 
-`rover-cameras` starts with the four shared secondary camera slots free. It opens the eye and both columns of the
+`rover-cameras` starts with the four shared secondary camera slots free. It opens the camera picker and both columns of the
 picker with the pointer, fills the pool and checks the fixed-size error line. It drives the MoonBuggy with two
 cameras open, drags the image, closes and reopens the feed, then drags the resize grip and title bar. A test owner
 reclaims one viewport and keeps it when hiding the HUD closes the rover's other camera. At 960×540 the Scout
 has six wheel and two rocker-bogie toggles. Reset and switching vehicles must return all slots. The scenario
 restores the original window size. Inspect the wheel and spring in `wheel-and-suspension-in-motion` and the
 three-wheel linkage in `scout-rocker`. Headless `InspectionTests` check the seven designs and rotated core frames.
-The Release run on KSA `2026.12.7.6067` passed 186 steps at 1920×1080 and 960×540. The four occupied slots
+The footer test clicks both chevrons and verifies that cycling preserves the window size, position and viewport slot.
+The Release run on KSA `2026.12.7.6067` passed 204 steps at 1920×1080 and 960×540. The four occupied slots
 survived a fifth request, the popup stayed 391×220, and a drag changed only one camera's yaw and pitch.
 
 Release verification on KSA `2026.12.7.6067` passed all six scenarios covering the wheel menus, editor, mixed
@@ -475,7 +476,7 @@ on an unchecked vessel name while bracket filtering was on and while it was off.
 | `rover.dropWheel` | Breaks one wheel part off (the game's own `PartFailureEvent`; refused while `vehicle.protect` is on) |
 | `rover.spotNear` | Latitude and longitude of a point `east` and `north` metres from a vehicle |
 | `rover.hudReset` | Puts the drive HUD back in its default place, as the Mods menu entry does |
-| `rover.cameras` | Reads the HUD eye, popup, toggles, window positions, slot counts, camera mounts and angles. `toggle` takes a zero-based view index. `reassign` simulates KSA giving a rover's camera to another owner. `release: true` returns the test owner's slot. |
+| `rover.cameras` | Reads the HUD camera button, picker, toggles, window positions, chevrons, slot counts, camera mounts and angles. `toggle` takes a zero-based view index. `reassign` simulates KSA giving a rover's camera to another owner. `release: true` returns the test owner's slot. |
 | `rover.physicsTuning` | Reports the selected terrain profile, current tuning values and click targets for the real window controls. `toggle` runs the menu action. `rover.state` reports what each solver received. |
 | `rover.wheelControls` | Reads or changes one wheel's drive mode, cap and steering setting. Reports resolved settings, actual motor torque, tread speed and steering angle across the rover. `partMenu` opens the stock wheel or motor popup. `inspectPart` reports its control positions. |
 | `rover.throttleMode` | Reports the selected Sticky/Car mode, whether the rover is coasting and the selector positions in the Rover window. |

@@ -27,9 +27,13 @@ internal static partial class RoverViews
         var ink = lit ? Lit : Ink;
         float stroke = MathF.Max(1, .068f * side);
         float2 P(float x, float y) => centre + new float2(x, y) * side;
-        draw.AddBezierCubic(P(-.41f, 0), P(-.17f, -.33f), P(.17f, -.33f), P(.41f, 0), ink, stroke);
-        draw.AddBezierCubic(P(-.41f, 0), P(-.17f, .33f), P(.17f, .33f), P(.41f, 0), ink, stroke);
-        draw.AddCircle(centre, side * .124f, ink, 20, stroke);
+        Span<float2> outline = stackalloc float2[]
+        {
+            P(-.31f, -.15f), P(-.15f, -.15f), P(-.10f, -.23f), P(.09f, -.23f),
+            P(.14f, -.15f), P(.31f, -.15f), P(.31f, .19f), P(-.31f, .19f),
+        };
+        draw.AddPolyline(outline, ink, ImDrawFlags.Closed, stroke);
+        draw.AddCircle(P(0, .02f), side * .096f, ink, 20, stroke);
     }
 
     internal static void DrawPopup(RoverInstance rover, ImGuiViewportPtr viewport, float2 hudTop, float hudHeight, float em)
@@ -69,6 +73,7 @@ internal static partial class RoverViews
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0);
         ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, .2f * em);
         ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new float2(gap));
+        ImGui.PushStyleVar(ImGuiStyleVar.ButtonTextAlign, new float2(0, .5f));
         ImGui.PushStyleColor(ImGuiCol.PopupBg, Panel);
         ImGui.PushStyleColor(ImGuiCol.Text, Ink);
         ImGui.PushStyleColor(ImGuiCol.Button, ButtonFill);
@@ -130,18 +135,32 @@ internal static partial class RoverViews
         {
             if (open) ImGui.EndPopup();
             ImGui.PopStyleColor(5);
-            ImGui.PopStyleVar(5);
+            ImGui.PopStyleVar(6);
             ImGui.PopFont();
         }
     }
 
     internal static void DrawWindows()
     {
+        bool canCycle = Array.Exists(Choices, view => view.Viewport == null);
+        RoverView? cycling = null;
+        int direction = 0;
         foreach (var view in Choices)
         {
             if (view.Viewport is not { } viewport || !view.Owns(viewport)) continue;
-            try { view.Draw(viewport, _picker); }
+            try
+            {
+                int step = view.Draw(viewport, _picker, canCycle);
+                if (step == 0) continue;
+                cycling = view;
+                direction = step;
+            }
             catch (Exception ex) { Failed(view, ex); }
+        }
+        if (cycling != null)
+        {
+            try { Cycle(cycling, direction); }
+            catch (Exception ex) { Failed(cycling, ex); }
         }
         _picker = default;
     }

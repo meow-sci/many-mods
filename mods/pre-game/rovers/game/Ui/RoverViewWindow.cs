@@ -12,9 +12,9 @@ internal sealed partial class RoverView
     private bool _justOpened;
     private int2 _pending;
     private int _stableFrames;
-    internal float2 Button, Picture, CloseButton, Grip, Title, Size;
+    internal float2 Button, Picture, CloseButton, Grip, Title, Size, PreviousView, NextView;
 
-    internal void Draw(IGameViewport viewport, ImGuiWindowPtr picker)
+    internal int Draw(IGameViewport viewport, ImGuiWindowPtr picker, bool canCycle)
     {
         var main = ImGui.GetMainViewport();
         var work = main.WorkSize;
@@ -44,6 +44,7 @@ internal sealed partial class RoverView
             ImGui.SetNextWindowPos(main.WorkPos + new float2(x, y), ImGuiCond.Always);
         }
         bool open = true;
+        int direction = 0;
         const ImGuiWindowFlags flags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse
             | ImGuiWindowFlags.NoDocking | ImGuiWindowFlags.NoFocusOnAppearing;
         if (ConsoleStyle.BeginWindow(_id, _title, "PSSPS", ref open, initial, flags,
@@ -68,13 +69,57 @@ internal sealed partial class RoverView
                     finally { ConsoleStyle.EndBody(); }
                 }
                 ConsoleStyle.BeginFooter();
-                ConsoleStyle.FooterStatus("Drag to look around", pending: false);
-                ConsoleStyle.EndFooter();
+                try { direction = DrawFooter(main.Pos, open && canCycle); }
+                finally { ConsoleStyle.EndFooter(); }
             }
             finally { ConsoleStyle.EndWindow(); }
             _justOpened = false;
         }
         if (!open) Close();
+        return direction;
+    }
+
+    private int DrawFooter(float2 origin, bool canCycle)
+    {
+        float side = ConsoleWidgets.ButtonHeight;
+        bool previous = Chevron(-1, side, origin, canCycle, out PreviousView);
+        ImGui.SameLine(0, .16f * side);
+        bool next = Chevron(1, side, origin, canCycle, out NextView);
+
+        const string hint = "Drag to look around";
+        ConsoleStyle.PushValueFont();
+        float width = ImGui.CalcTextSize(hint).X;
+        ConsoleStyle.PopFont();
+        var footer = ConsoleStyle.CurrentLayout;
+        float room = footer.FooterPos.X + footer.FooterSize.X - ConsoleStyle.FooterHorizontalPaddingPx
+            - ImGui.GetItemRectMax().X - .25f * side;
+        if (room >= width)
+        {
+            ConsoleStyle.FooterRightAlign(width);
+            ConsoleStyle.FooterStatus(hint, pending: false);
+        }
+        return previous ? -1 : next ? 1 : 0;
+    }
+
+    private static bool Chevron(int direction, float side, float2 origin, bool enabled, out float2 button)
+    {
+        ImGui.BeginDisabled(!enabled);
+        bool clicked = ConsoleWidgets.Button("", direction < 0 ? "previous-camera" : "next-camera", new float2(side));
+        var centre = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * .5f;
+        button = centre - origin;
+        bool hovered = enabled && ImGui.IsItemHovered();
+        if (hovered) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+        var color = enabled ? (hovered ? RoverHud.Lit : RoverHud.Ink) : RoverHud.Dim;
+        float x = direction * .14f * side;
+        float y = .20f * side;
+        Span<float2> points = stackalloc float2[]
+        {
+            centre + new float2(-x, -y), centre + new float2(x, 0), centre + new float2(-x, y),
+        };
+        ImGui.GetWindowDrawList().AddPolyline(points, color, ImDrawFlags.None, MathF.Max(1, .07f * side));
+        ImGui.EndDisabled();
+        ConsoleWidgets.ItemTooltip(direction < 0 ? "Previous camera view" : "Next camera view");
+        return clicked;
     }
 
     private void DrawPicture(IGameViewport viewport, float2 origin)
