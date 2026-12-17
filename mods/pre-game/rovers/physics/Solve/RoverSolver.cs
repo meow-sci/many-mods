@@ -34,7 +34,8 @@ public sealed class RoverSolver
 
     private readonly RoverRig _rig;
     private readonly Kinematics _kin;
-    private readonly RoverState _state, _saved;
+    private readonly RoverState _state;
+    private readonly RoverState.Checkpoint _saved;
     private readonly int _n, _wheels, _free;
     private SoilDef _soil;
     private PressureTable[] _tables;
@@ -95,7 +96,7 @@ public sealed class RoverSolver
         _soil = soil;
         _kin = new Kinematics(rig);
         _state = new RoverState(rig);
-        _saved = new RoverState(rig);
+        _saved = new RoverState.Checkpoint(rig);
         _n = rig.Unknowns;
         _wheels = rig.WheelCount;
         _free = rig.FreeCoords;
@@ -268,7 +269,7 @@ public sealed class RoverSolver
             Fail(input, report);
             return;
         }
-        _state.CopyTo(_saved);
+        _saved.Save(_state);
         _drive.Mark();
         _tread.CopyTo(_savedTread, 0);
         _rockEnergy.CopyTo(_savedRockEnergy, 0);
@@ -422,7 +423,7 @@ public sealed class RoverSolver
     {
         ClearImpulses(obstacles, _obstacleCount);
         PutBack(obstacles);
-        _saved.CopyTo(_state);
+        _saved.Restore(_state);
         _drive.Undo();
         _savedTread.CopyTo(_tread, 0);
         _savedRockEnergy.CopyTo(_rockEnergy, 0);
@@ -799,7 +800,11 @@ public sealed class RoverSolver
         {
             double gr = scale * _rowValue[r];
             int row = _rowIndex[r] * n;
-            for (int c = 0; c < count; c++) a[row + _rowIndex[c]] += gr * _rowValue[c];
+            // Factor reads only the lower triangle. A single-entry row updates its own diagonal.
+            // A wheel row starts with chassis indices 0..5 in order. Joint indices may be
+            // unsorted, so keep their full rows.
+            int columns = r < 6 ? r + 1 : count;
+            for (int c = 0; c < columns; c++) a[row + _rowIndex[c]] += gr * _rowValue[c];
         }
     }
 
@@ -893,8 +898,8 @@ public sealed class RoverSolver
         // Soil: evaluated once per substep with dt = h, which advances the tread's state by the slip of the velocity
         // the last substep solved; the solve then sees the force linearised in the new velocity.
         ref TreadResult tread = ref _tread[i];
-        bool near = NearGround(ground, hub, spec, hubVelocity.Length() * h);
-        if (near || _treadTouching[i])
+        // An existing contact always needs evaluation, including the first substep off the ground.
+        if (_treadTouching[i] || NearGround(ground, hub, spec, hubVelocity.Length() * h))
         {
             TreadContact.Evaluate(spec, _soil, _tables[i], ground, _state.Ruts, hub, axle, hubVelocity, omega, gravity, h,
                 ref _state.Shear[i], out tread, Tuning.LateralGrip, Tuning.LateralResponse);

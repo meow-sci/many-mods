@@ -4,8 +4,8 @@ namespace MeowSci.PreGame.Rovers.Physics;
 internal static class LinearSolve
 {
     /// <summary>
-    /// Factors the n x n row-major matrix into its lower triangle (A = L L^T). False when a pivot is not positive;
-    /// the matrix is then partly overwritten.
+    /// Factors the n x n row-major matrix in place (A = L L^T). Only the lower triangle is supplied and read.
+    /// Returns false when a pivot is nonpositive, leaving the matrix partly overwritten.
     /// </summary>
     public static bool Factor(Span<double> a, int n)
     {

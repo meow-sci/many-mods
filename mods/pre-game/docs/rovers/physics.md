@@ -3,7 +3,7 @@ type: Design
 title: Rover physics design
 description: How the rover simulation works - soil, wheels, boulders, suspension, drivetrain, the implicit solver, its equations, numbers, limits, performance budget and the checks that prove it.
 tags: [rovers, physics, terramechanics, suspension, solver]
-generated: { by: codex, at: 2026-12-16T22:43:18Z }
+generated: { by: codex, at: 2026-12-17T22:15:52Z }
 status: stable
 ---
 
@@ -516,8 +516,12 @@ contacts by stiffness `K`, dampers, shear states, brakes by damping `C` (all sym
 * Contact normal: `Kn`, damping `Cn`. Shear: along and across, `C = G h + D` from the tread's result (its tangent
   stiffness and damping), constant part the shear force the call returned.
 * External acceleration (gravity, thrust, drag: what the game will add during its own step) is part of `F0`.
-* Solve by dense Cholesky on stack memory. If a pivot is not positive, add `1e-3 * trace / n` to the diagonal and retry
-  once; then fall back to the explicit forces without stiffness and flag it.
+* Solve by dense Cholesky in reusable arrays. Factorisation and substitution read only the lower triangle. In
+  `AddOuter`, each wheel row starts with chassis indices 0 through 5 in order, followed by indices at least 6.
+  In those six chassis rows only columns up to the diagonal need updating. Joint indices can be out of order,
+  so the remaining rows keep every column. This preserves the operation order in each entry the solve reads.
+  Single-entry rows still update their diagonal. If a pivot is nonpositive, add `1e-3 * trace / n` to the diagonal
+  and retry once. On a second failure, fall back to the explicit forces without stiffness and flag it.
 * Afterwards: `q += h qd`, clamp to limits (the stop's push is internal: every other row keeps its momentum, only the
   stopped link's changes), spin angle, chassis pose, shear states, `Dig`.
 * Contact forces for the report and the obstacle impulses are the linearised forces at `y'`: the ones the solve used, so
@@ -525,11 +529,12 @@ contacts by stiffness `K`, dampers, shear states, brakes by damping `C` (all sym
 
 As built (`Solve/RoverSolver.cs`): the momentum `p = M y` is carried from substep to substep, its angular part moved with
 the reference point (`p_w -= h v' x P`), and the velocity handed back is chosen so that the host's own pose step turns it
-back into that momentum (below). The tread is evaluated once
-per wheel per substep, at the substep's start with `dt = h`, and linearised from there; a wheel clear of the ground (its
-hub further than radius + travel + 2 cm above the highest ground around it) is not evaluated at all. Rocks: each
-obstacle within reach of a hub sphere is measured once per step with the exact distance and searched each substep only
-if the step's travel could close the gap. The rock normal force is `k` times the whole depth with its inner stop,
+back into that momentum (below). The solver evaluates a touching tread once per substep, at the start with `dt = h`,
+and linearises from there. This includes the first substep off the ground. Only a wheel already out of contact needs
+the preliminary terrain check. It skips evaluation if its hub is more than the radius plus travel plus 2 cm above
+the highest ground around it. The solver measures the exact distance to each obstacle within reach of a hub sphere
+once per step. It searches that obstacle each substep only if the step's travel could close the gap.
+The rock normal force is `k` times the whole depth with its inner stop,
 split over the hits by depth; its damper (ratio 0.25 against the wheel's unsprung mass) never pulls; grip is an
 elastic-plastic held force per hit, stiff at `mu N / 4 mm`, yielding at `mu N`, and the held force kept is the one the
 solve ended with (implicit). Past the inner stop the rim is on the rock: the damper then takes the whole closing speed in
@@ -617,6 +622,9 @@ The solver checks the final velocities after subtracting the host's acceleration
 every body. If the adapter cannot apply all of them safely, it calls `RejectHandoff` before writing any native
 velocity. This rolls back the latest solve once, clears all reactions and counts a failure. The saved state
 includes traction, ride height, brake hold, previous tread results and elastic energy at rock contacts.
+`RoverState.Checkpoint` copies the suspension, wheel motion, steering, shear, grip, brake anchors and failure count.
+The live rut field has its own undo journal. Failure clears the live contact search memory because its sweeps no
+longer describe the restored pose. Neither cache needs a duplicate in the checkpoint.
 
 # State that persists
 
@@ -748,7 +756,8 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | One, three and eight wheels; wheels on the roof and lying flat; no gravity | settle (below 10 mm/s after 5 s) or stay finite, never fail |
 | Hauler's parts on a craft of 1 kg, 30 kg and 50 t, at 1/60 and 1/20 s, driving and steering over bumps at 1 g for 10 s | finite, nothing thrown, below 20 m/s (50 t: 25, it bottoms the wheels and bounces off the rims: 21 at 1/60 s; at 1/20 s 26 m/s and 26 rad/s with the rim's give, not met yet) and 20 rad/s, at most 1 % of the steps failed (1 kg: 2 of 599) |
 | Dune Runner at 20 and 30 m/s on `mars` into a loose rock of 5, 50 and 500 kg | no failed step; rover and rock momentum add up within 2 % in every step |
-| Step given NaN; a step that throws after its state has moved | `Failed`, the body keeps its velocity, state bit-identical to before |
+| Step given NaN, a throw after movement or rejection by the host | `Failed`, the body keeps its velocity and all eight checkpoint arrays match bit for bit. The failure count advances once. |
+| Cholesky factorisation and substitution with NaN above the diagonal | The exact solution is independent of upper entries. |
 | Any tread contact: all soils and wheels at 1 g, overlap from none to past the inner stop, slopes along and across, a pit, ruts shallower and deeper than the tread, every mix of unload shares, both ways | never throws, every result and state value finite |
 | Tread torque across the axle, tilted and steered, three wheels on `luna` and `earth` | within 5 % of `-dU/dangle`, `U` the work of pressing the wheel in at that angle |
 | Hauler coasting 40 s through a bumpy hollow, over a boulder and a floor edge | kinetic + potential + spring + tread `N^2 / 2k` never rises above its running minimum by more than 0.5 % of the drop's potential energy + 2 J |
@@ -762,6 +771,35 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 In the isolated soil benchmark on the same host and with the same obstacle code, the slowest tread case went from
 1.908 to 2.095 µs and the typical four-substep rover step went from 97.2 to 106.4 µs. Both stayed within the existing
 test limits of 2.5 and 240 µs. These results leave the original 1 and 60 µs performance targets open.
+
+## Solver performance check
+
+On 2026-12-17, a Release comparison with `378ce10` ran all seven lab rovers on all eleven courses. Across
+31,559 steps and 140,224 substeps the per-course SHA-256 digests matched for step reports, wheel and suspension
+state, contact caches, rut journals and obstacle impulses. A separate instrumented replay matched all
+23,501,211 lower-triangle entries passed to 213,252 factorisations bit for bit. Both versions evaluated the
+tread 600,313 times. Preliminary terrain checks fell from 694,791 to 142,633 and `AddOuter` matrix updates
+from 169,610,840 to 99,250,466.
+
+All 143 headless physics checks passed. A separate rollback probe applied 5,400 deliberate double handoff
+rejections, including 1,717 rejected compound pushes. Every following accepted step matched its control run.
+
+For timing, each pair ran the same course with both builds on one logical processor, alternating order after five
+warm-up pairs. The median reduction in solver time per step was 7.1% over 136 pairs and 9.3% over 152 pairs with the
+build order reversed. The eight cases covered the Hauler on `level`, `rocks-small` and `ridge-jump`, Moon Buggy on
+`level`, Dune Runner on `bumps-fast`, Scout on `rocks-big`, Surveyor on `slope15` and Tank Crawler on `rocks-small`.
+These are headless solver timings. Whole-frame cost is tracked separately in [R7](known-issues.md#not-proven-yet).
+
+With the rig already built, constructing a Hauler solver allocated 203,872 bytes, down from 371,592. Removing
+the unused backup caches saved 167,720 bytes per six-wheel solver and 166,504 per four-wheel solver. The solver
+allocated zero bytes per step in these runs. Preparing an unusually large obstacle set can still grow the vertex
+buffers before the solve ([R17](known-issues.md#r17-obstacle-vertex-buffers-can-grow-on-a-worker)).
+
+All 143 physics checks passed. With other work running, the six-wheel benchmark measured 98.1 µs for four
+substeps and 266.7 and 136.3 µs for the two 12-piece cases. These passed the regression thresholds. The 60 and
+250 µs design goals remain open. A separate rollback check across three rovers, three soils and three step lengths
+rejected 5,400 trial steps, including 1,717 with a nonzero compound reaction. All 5,400 subsequent accepted
+steps matched a control solver that had never seen those trials.
 
 ## Contact verification
 

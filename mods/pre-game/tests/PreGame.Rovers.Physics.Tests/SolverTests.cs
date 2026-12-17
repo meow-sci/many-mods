@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using MeowSci.PreGame.Rovers.Lab;
 
 namespace MeowSci.PreGame.Rovers.Physics.Tests;
@@ -13,6 +14,7 @@ internal static class SolverTests
     public static readonly (string, Action)[] All =
     [
         ("Host_pose_step_is_Bepus", Host_pose_step_is_Bepus),
+        ("Cholesky_reads_only_the_lower_triangle", Cholesky_reads_only_the_lower_triangle),
         ("Free_flight_keeps_momentum", Free_flight_keeps_momentum),
         ("Full_throttle_in_the_air_pitches_nose_up", Full_throttle_in_the_air_pitches_nose_up),
         ("Drop_from_2_m_lands_and_settles", Drop_from_2_m_lands_and_settles),
@@ -41,6 +43,16 @@ internal static class SolverTests
 
     private static DriveCommand Drive(float throttle = 0, float brake = 0, float speedLimit = 0, float steer = 0) =>
         new(throttle, brake, steer, 0, 0, 0, speedLimit, 1, DriveAids.None);
+
+    private static void Cholesky_reads_only_the_lower_triangle()
+    {
+        // AddOuter leaves upper entries stale. Poison them so any use during either pass is visible.
+        double[] matrix = [4, double.NaN, -2, 5];
+        double[] rhs = [2, 11];
+        Check.True(LinearSolve.Factor(matrix, 2), "factor using only the lower triangle");
+        LinearSolve.Solve(matrix, 2, rhs);
+        Check.True(rhs[0] == 2 && rhs[1] == 3, "solve using only the lower triangle");
+    }
 
     /// <summary>The solver's prediction of the host (<see cref="HostPose"/>) against the line-by-line copy of Bepu.</summary>
     private static void Host_pose_step_is_Bepus()
@@ -747,13 +759,10 @@ internal static class SolverTests
 
     private static string Snapshot(RoverState s)
     {
-        var parts = new List<string>();
-        foreach (var v in s.Q) parts.Add(BitConverter.SingleToInt32Bits(v).ToString());
-        foreach (var v in s.Qd) parts.Add(BitConverter.SingleToInt32Bits(v).ToString());
-        foreach (var v in s.Spin) parts.Add(BitConverter.SingleToInt32Bits(v).ToString());
-        foreach (var v in s.Shear) parts.Add($"{v}");
-        foreach (var v in s.Grip) parts.Add(v.Held.ToString());
-        return string.Join(",", parts);
+        // Check every copied array bit for bit. The failure counter advances and is checked separately.
+        static string Bits<T>(T[] values) where T : unmanaged => Convert.ToHexString(MemoryMarshal.AsBytes(values.AsSpan()));
+        return Bits(s.Q) + Bits(s.Qd) + Bits(s.Spin) + Bits(s.SpinAngle) + Bits(s.Steer)
+            + Bits(s.Shear) + Bits(s.Grip) + Bits(s.BrakeAnchor);
     }
 
     /// <summary>
@@ -926,8 +935,8 @@ internal static class SolverTests
         run.AddShape(Boulder(2, new Vector3(0.05f, -1.06f, 0.75f), 0.15f));
         run.Settle(0.01f);
         for (int s = 0; s < 120; s++) run.Step(Drive(brake: 1));
-        var saved = new RoverState(solver.Rig);
-        solver.State.CopyTo(saved);
+        var saved = new RoverState.Checkpoint(solver.Rig);
+        saved.Save(solver.State);
         var (position, velocity, angular, orientation) = (run.Position, run.Velocity, run.AngularVelocity, run.Orientation);
         // Tiered compilation only optimises code that has run for a while: warm up for a second first.
         int onRock = 0;
@@ -939,7 +948,7 @@ internal static class SolverTests
 
         double Round(int steps)
         {
-            saved.CopyTo(solver.State);
+            saved.Restore(solver.State);
             (run.Position, run.Velocity, run.AngularVelocity, run.Orientation) = (position, velocity, angular, orientation);
             var clock = new Stopwatch();
             for (int s = 0; s < steps; s++)
@@ -973,14 +982,14 @@ internal static class SolverTests
             // Pressed: timed from the hit itself, before the rims have pushed the rover off.
             int steps = pressed ? 5 : 50;
             if (!pressed) for (int s = 0; s < 30; s++) hardRun.Step(Drive(brake: 1));
-            var hardSaved = new RoverState(rig);
-            hard.State.CopyTo(hardSaved);
+            var hardSaved = new RoverState.Checkpoint(rig);
+            hardSaved.Save(hard.State);
             var pose = (hardRun.Position, hardRun.Velocity, hardRun.AngularVelocity, hardRun.Orientation);
             double hardBest = double.MaxValue;
             long queries = 0;
             for (int round = 0; round < 6; round++)
             {
-                hardSaved.CopyTo(hard.State);
+                hardSaved.Restore(hard.State);
                 (hardRun.Position, hardRun.Velocity, hardRun.AngularVelocity, hardRun.Orientation) = pose;
                 hard.ContactQueries = 0;
                 var clock = new Stopwatch();

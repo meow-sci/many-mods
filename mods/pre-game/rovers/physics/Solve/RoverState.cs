@@ -112,17 +112,43 @@ public sealed class RoverState
         Ruts.CopyFrom(old.Ruts);
     }
 
-    /// <summary>Copies everything but the rut field (which only ever records finite depths).</summary>
-    internal void CopyTo(RoverState other)
+    /// <summary>
+    /// Only the state copied on every step. Ruts have their own undo journal and failed steps invalidate
+    /// the contact search, so the checkpoint needs neither a second rut field nor contact caches.
+    /// </summary>
+    internal sealed class Checkpoint(RoverRig rig)
     {
-        Q.CopyTo(other.Q, 0);
-        Qd.CopyTo(other.Qd, 0);
-        Spin.CopyTo(other.Spin, 0);
-        SpinAngle.CopyTo(other.SpinAngle, 0);
-        Steer.CopyTo(other.Steer, 0);
-        Shear.CopyTo(other.Shear, 0);
-        Grip.CopyTo(other.Grip, 0);
-        BrakeAnchor.CopyTo(other.BrakeAnchor, 0);
-        other.FailedInRow = FailedInRow;
+        private readonly float[] _q = new float[rig.CoordCount], _qd = new float[rig.CoordCount];
+        private readonly float[] _spin = new float[rig.WheelCount], _angle = new float[rig.WheelCount];
+        private readonly float[] _steer = new float[rig.WheelCount], _brake = new float[rig.WheelCount];
+        private readonly ShearState[] _shear = new ShearState[rig.WheelCount];
+        private readonly GripState[] _grip = new GripState[rig.WheelCount * GripSlots];
+        private int _failedInRow;
+
+        public void Save(RoverState state)
+        {
+            state.Q.CopyTo(_q, 0);
+            state.Qd.CopyTo(_qd, 0);
+            state.Spin.CopyTo(_spin, 0);
+            state.SpinAngle.CopyTo(_angle, 0);
+            state.Steer.CopyTo(_steer, 0);
+            state.Shear.CopyTo(_shear, 0);
+            state.Grip.CopyTo(_grip, 0);
+            state.BrakeAnchor.CopyTo(_brake, 0);
+            _failedInRow = state.FailedInRow;
+        }
+
+        public void Restore(RoverState state)
+        {
+            _q.CopyTo(state.Q, 0);
+            _qd.CopyTo(state.Qd, 0);
+            _spin.CopyTo(state.Spin, 0);
+            _angle.CopyTo(state.SpinAngle, 0);
+            _steer.CopyTo(state.Steer, 0);
+            _shear.CopyTo(state.Shear, 0);
+            _grip.CopyTo(state.Grip, 0);
+            _brake.CopyTo(state.BrakeAnchor, 0);
+            state.FailedInRow = _failedInRow;
+        }
     }
 }

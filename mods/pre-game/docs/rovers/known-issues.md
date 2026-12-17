@@ -3,7 +3,7 @@ type: Known Issues
 title: Rover known issues
 description: Open faults, unproven behaviour and postponed work of the rovers, each with how to see it, what is known and tried, the files and the next step.
 tags: [rovers, issues, pre-game]
-generated: { by: codex, at: 2026-12-16T22:43:18Z }
+generated: { by: codex, at: 2026-12-17T22:15:52Z }
 status: stable
 ---
 
@@ -109,6 +109,19 @@ itself are in the [overview](../known-issues.md).
   12.5–22.2 mm. Both runs had only two trace snapshots and one solved sample before parking on rails, and both missed the timing limit.
 * **Next** is to reproduce the standing measurements across placements with the same terrain pose, then separate the step
   cost of sustained active simulation from the single step immediately before parking. Keep the original assertions.
+
+## R17. Obstacle vertex buffers can grow on a worker
+
+* **Reproduce headless** by adding 23 hulls of 33 vertices each to a fresh `ObstacleSet`. Clear the set and
+  add 24 such hulls. Passing the initial 768 vertices causes `AddVertices` to resize four arrays. The first
+  792-vertex fill allocated 36,960 bytes on .NET 10. Repeating it after `Clear` allocated zero.
+* **Impact** is a possible allocation during `ObstacleGather.TryHandOver`, before `RoverSolver.Step`. Both
+  `378ce10` and the revised solver showed this in the synthetic test. Whether actual game scenes reach the
+  threshold is unproven.
+* **Next** is to record peak vertex counts during boulder and vehicle contact in KSA. Use those data to size
+  reusable storage on the main thread. Preserve every selected hull and vertex. Reserving 24 hulls of 4,096
+  vertices up front would cost 2.25 MiB of vertex data per rover.
+* **Files** are `rovers/game/Physics/ObstacleGather.cs` and `rovers/physics/Obstacles/ObstacleSet.cs`.
 
 # Not proven yet
 
