@@ -75,9 +75,9 @@ internal static class CartFleet
                 if (cart.Id != id) continue;
                 string? suffix = (id, root.InstanceOf, cart.Craft) switch
                 {
-                    ("admin-2", "PreGame_Cart_BodyBlue", "Golf Cart Pink") => "Pink",
+                    ("admin-2", "PreGame_Cart_BodyBlue", "GolfCartPink") => "Pink",
                     ("admin-0" or "science-0" or "pad-0" or "dish-0" or "crew-0" or "proving-0" or "engines-0",
-                        "PreGame_Cart_Body", "Golf Cart Blue") => "Blue",
+                        "PreGame_Cart_Body", "GolfCartBlue") => "Blue",
                     _ => null,
                 };
                 if (suffix == null) break;

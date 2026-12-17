@@ -6,7 +6,7 @@
     {"call": "time.set", "params": {"speed": 1}},
     {"call": "rover.debugViews", "params": {"on": false}},
     {"call": "vehicle.protect", "params": {"enabled": true, "clear": true}},
-    {"call": "vehicle.spawn", "params": {"save": "Moon Buggy", "id": "bug2", "replace": true, "clearSite": true, "body": "Luna", "latitude": 0, "longitude": 26.15}},
+    {"call": "vehicle.spawn", "params": {"save": "MoonBuggy", "id": "bug2", "replace": true, "clearSite": true, "body": "Luna", "latitude": 0, "longitude": 26.15}},
     {"call": "rover.place", "params": {"id": "bug2", "body": "Luna", "latitude": 0, "longitude": 26.15, "heading": 90}},
     {"call": "vehicle.control", "params": {"id": "bug2"}},
     {"call": "rover.course", "params": {"id": "bug2", "legs": [{"brake": 1, "seconds": 2}]}},

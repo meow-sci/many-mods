@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<VehicleSaveData Id="Tank Crawler" ActiveSequence="0">
+<VehicleSaveData Id="TankCrawler" ActiveSequence="0">
   <RootPartRef InstanceOf="CoreFuelTankA_Prefab_LF1W1HA" LocalInstanceId="1" Stage="0">
     <Transform>
       <Position X="0" Y="0" Z="0" />

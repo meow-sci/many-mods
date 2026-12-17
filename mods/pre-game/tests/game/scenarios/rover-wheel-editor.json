@@ -7,7 +7,7 @@
     {"call":"time.set","params":{"speed":1}},
     {"call":"vehicle.saves","params":{"refresh":true}},
     {"call":"editor.open"},
-    {"call":"editor.load","params":{"name":"Moon Buggy"}},
+    {"call":"editor.load","params":{"name":"MoonBuggy"}},
     {"call":"bridge.wait","params":{"frames":10}},
     {"call":"rover.wheelEditor","params":{"open":true}},
     {"call":"bridge.wait","params":{"frames":8}},

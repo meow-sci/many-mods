@@ -5,7 +5,7 @@
     {"call": "bridge.rescan"},
     {"call": "time.set", "params": {"speed": 1}},
     {"call": "rover.debugViews", "params": {"on": false}},
-    {"call": "vehicle.spawn", "params": {"save": "Moon Buggy", "id": "HandoffBuggy", "replace": true, "clearSite": true, "body": "Luna", "latitude": 0, "longitude": 26.15}},
+    {"call": "vehicle.spawn", "params": {"save": "MoonBuggy", "id": "HandoffBuggy", "replace": true, "clearSite": true, "body": "Luna", "latitude": 0, "longitude": 26.15}},
     {"call": "rover.place", "params": {"id": "HandoffBuggy", "body": "Luna", "latitude": 0, "longitude": 26.15, "heading": 90}},
     {"call": "vehicle.control", "params": {"id": "HandoffBuggy"}},
     {"call": "rover.course", "params": {"id": "HandoffBuggy", "legs": [{"brake": 1, "seconds": 2}]}},

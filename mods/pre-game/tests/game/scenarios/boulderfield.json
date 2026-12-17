@@ -219,7 +219,7 @@
   {
    "call": "vehicle.spawn",
    "params": {
-    "save": "Moon Buggy",
+    "save": "MoonBuggy",
     "id": "BF_MoonBuggy",
     "replace": true,
     "clearSite": true

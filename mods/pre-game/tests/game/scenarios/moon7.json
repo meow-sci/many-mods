@@ -617,7 +617,7 @@
   {
    "call": "vehicle.spawn",
    "params": {
-    "save": "Moon Buggy",
+    "save": "MoonBuggy",
     "id": "M7_MoonBuggy",
     "replace": true,
     "clearSite": true
@@ -805,7 +805,7 @@
   {
    "call": "vehicle.spawn",
    "params": {
-    "save": "Dune Runner",
+    "save": "DuneRunner",
     "id": "M7_DuneRunner",
     "replace": true,
     "clearSite": true
@@ -993,7 +993,7 @@
   {
    "call": "vehicle.spawn",
    "params": {
-    "save": "Tank Crawler",
+    "save": "TankCrawler",
     "id": "M7_TankCrawler",
     "replace": true,
     "clearSite": true
@@ -1369,7 +1369,7 @@
   {
    "call": "vehicle.spawn",
    "params": {
-    "save": "Tank Crawler",
+    "save": "TankCrawler",
     "id": "M7_TankPull",
     "replace": true,
     "clearSite": true

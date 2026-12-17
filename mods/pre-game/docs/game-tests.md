@@ -300,6 +300,9 @@ also passed. A fresh `proving-fleet` run drove the three rovers together with al
 
 ## Direct rover launch
 
+`ready-made-launch-names` launches all six renamed designs from the stock save list with the suggested name.
+It checks the chosen design and the launched vessel ID for each.
+
 On KSA `2026.12.7.6067`, `complex-site` passed all 60 steps with the new landmark. `complex-proving-launch` passed
 all 48 steps in an instance whose stock vehicle-save directory started empty. Dune Runner loaded from the mod,
 landed on all four wheels at the proving grounds, and drove away with zero solver fallbacks. The VAB rocket stayed

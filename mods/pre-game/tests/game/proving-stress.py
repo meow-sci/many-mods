@@ -15,7 +15,7 @@ LANES = [
     # Inner spur slab, north straight whoops, west hill climb. Metres east/north of the pad, heading from north.
     (-270.075, -332.479, 266.4833), (-287, -303, 280), (-366, -333, 90),
 ]
-TRIO = ["Moon Buggy", "Hauler", "Dune Runner"]
+TRIO = ["MoonBuggy", "Hauler", "DuneRunner"]
 APPROACH = [(-253, -286, 270), (-263, -286, 90), (-258, -286, 90)]
 PUSH_TESTS = ("parked", "pinched")
 APPROACH_TESTS = ("contact", *PUSH_TESTS)
@@ -26,8 +26,8 @@ CASES = {
     "pair": (TRIO[:2], LANES[:2]),
     "trio": (TRIO, LANES),
     # The small Scout wheels stop against the slab. Keep that lane for the tank's large mesh wheels.
-    "alternates": (["Tank Crawler", "Scout", "Surveyor"], LANES),
-    "scout-slab": (["Scout", "Surveyor", "Tank Crawler"], LANES),
+    "alternates": (["TankCrawler", "Scout", "Surveyor"], LANES),
+    "scout-slab": (["Scout", "Surveyor", "TankCrawler"], LANES),
     "convoy": (TRIO, [(-253, -286, 180), (-263, -286, 180), (-258, -286, 180)]),
     # Two approaching one another at the launch apron. The parked third rover stands in the middle.
     "contact": (TRIO, APPROACH),
@@ -49,7 +49,7 @@ def stage(vid, lane):
 def launch(i, design, lane, vid):
     # The two stock roots lie on their sides (vehicle.xml rotates each 90 degrees about Y).
     axes = f"landed{i}.axesUp."
-    upright = {"Tank Crawler": expect(axes + "2", max=-0.98), "Plank": expect(axes + "2", min=0.98)}
+    upright = {"TankCrawler": expect(axes + "2", max=-0.98), "Plank": expect(axes + "2", min=0.98)}
     return [
         call("complex.editor", {"open": True, "location": SITE}),
         call("rover.window", {"load": design}, f"design{i}"),

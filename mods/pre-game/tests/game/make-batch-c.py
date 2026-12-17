@@ -199,7 +199,7 @@ def carried():
 def crew():
     v = "CrewBuggy"
     s = clean() + [log("Moon Buggy with two kittens in its Rover Seats (item 2)")]
-    s += spawn_rover("Moon Buggy", v, settle=2)
+    s += spawn_rover("MoonBuggy", v, settle=2)
     s += [state(v, "c0"), call("rover.seats", {"id": v, "seat": 0, "kitten": "auto"}, save="k0"),
           call("rover.seats", {"id": v, "seat": 1, "kitten": "auto"}, save="k1"), wait(seconds=2), state(v, "c1"),
           log("empty ${c0.rovers.0.mass} kg (rig ${c0.rovers.0.rigMass}); crewed ${c1.rovers.0.mass} kg (rig ${c1.rovers.0.rigMass}, "
@@ -244,7 +244,7 @@ def crew():
     s += [call("vehicle.destroy", {"id": v})]
     d = "CrewDune"
     s += [log("Dune Runner with two kittens: weight, a short drive and pictures (kittens clear of the floor and roll hoop)")]
-    s += spawn_rover("Dune Runner", d, settle=2)
+    s += spawn_rover("DuneRunner", d, settle=2)
     s += [call("rover.seats", {"id": d, "seat": 0, "kitten": "auto"}), call("rover.seats", {"id": d, "seat": 1, "kitten": "auto"}),
           wait(seconds=2), state(d, "dc"), call("rover.mark", {"id": d, "name": "go"}), key(d, "Forward", "press", 3), wait(seconds=4),
           key(d, "Forward", "release", 3), call("rover.course", {"id": d, "legs": [{"brake": 1, "seconds": 2}]}, timeout=60000),
@@ -296,7 +296,7 @@ LAB_TANK_8S = 3.65      # rovers-lab slip, Tank Crawler, Luna, traction limit on
 LAB_TOLERANCE = 0.20    # the game within 20 % of the lab
 JUMP_SPEED = 20         # Dune Runner leaves a ridge at 20 m/s or more and flies (no wheel touching) at least 0.5 s
 WARP_SHARE = 0.9        # with a parked rover the orbiting craft's measured pace is at least 90 % of the pace without
-SEVEN = ["Scout", "Surveyor", "Hauler", "Moon Buggy", "Dune Runner", "Tank Crawler", "Plank"]
+SEVEN = ["Scout", "Surveyor", "Hauler", "MoonBuggy", "DuneRunner", "TankCrawler", "Plank"]
 
 
 def drive_50(design, vid, body="Luna", lat=0.0, lon=26.15, heading=90):
@@ -336,7 +336,7 @@ def moon7():
     for i, d in enumerate(SEVEN):
         s += drive_50(d, "M7_" + d.replace(" ", ""), lat=MOON7_LATITUDE.get(d, 0.0), lon=26.15 + 0.01 * i)
     v = "M7_TankPull"
-    s += spawn_rover("Tank Crawler", v, settle=2)
+    s += spawn_rover("TankCrawler", v, settle=2)
     s += [key(v, "Forward", "press", 3), wait(seconds=8), state(v, "tp"), key(v, "Forward", "release", 3),
           log(f"Tank Crawler after 8 s of W: ${{tp.rovers.0.drive.speed}} m/s (lab {LAB_TANK_8S}), set ${{tp.rovers.0.drive.setSpeed}}"),
           expect("tp.rovers.0.drive.speed", min=round(LAB_TANK_8S * (1 - LAB_TOLERANCE), 2), max=round(LAB_TANK_8S * (1 + LAB_TOLERANCE), 2)),
@@ -350,7 +350,7 @@ def moon7():
 def boulder_field():
     s = clean() + [call("reflect.set", {"path": "KSA.GameSettings.Current.Simulation.GroundClutterCollisions", "value": True}),
                    log("Task 11: Surveyor and Moon Buggy cross boulders (clutter collisions on)")]
-    for d in ("Surveyor", "Moon Buggy"):
+    for d in ("Surveyor", "MoonBuggy"):
         v = "BF_" + d.replace(" ", "")
         s += spawn_rover(d, v, settle=0, control=True)
         # As the boulder scenario: a boulder with room around it, the rover set down east of it with its right-hand wheels on its line.
@@ -381,7 +381,7 @@ def ridge():
     s += [call("rover.findRidge", {"body": "Luna", "latitude": 0, "longitude": 26.15, "radius": 3000, "step": 60, "runUp": 80,
                                    "minRise": 1, "minDrop": 2}, save="r", timeout=60000),
           log("ridge: rise ${r.rise} m, drop ${r.drop} m, heading ${r.heading}, ${r.fromPoint} m from the point")]
-    s += spawn_rover("Dune Runner", v, "Luna", "${r.latitude}", "${r.longitude}", "${r.heading}", settle=0)
+    s += spawn_rover("DuneRunner", v, "Luna", "${r.latitude}", "${r.longitude}", "${r.heading}", settle=0)
     s += [call("rover.place", {"id": v, "body": "Luna", "latitude": "${r.latitude}", "longitude": "${r.longitude}",
                                "heading": "${r.heading}", "speed": 25}),
           call("rover.course", {"id": v, "legs": [{"throttle": 1, "power": 0, "seconds": 8}, {"brake": 1, "seconds": 6}], "sample": 0.1},
@@ -406,7 +406,7 @@ def ridge():
 def planets():
     s = clean() + [log("Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth")]
     for body, lat, lon in (("Mars", 18, 77), ("Earth", 20, -100)):
-        for d in ("Surveyor", "Dune Runner"):
+        for d in ("Surveyor", "DuneRunner"):
             s += drive_50(d, f"{body[:2]}_{d.replace(' ', '')}", body, lat, lon)
     s += finish()
     write("planets", f"Task 11: the Surveyor and the Dune Runner drive {DRIVE_M} m on Mars and on Earth with no fallback and no fault. "
@@ -414,7 +414,7 @@ def planets():
 
 
 def perf():
-    five = ["Scout", "Surveyor", "Hauler", "Tank Crawler", "Plank"]
+    five = ["Scout", "Surveyor", "Hauler", "TankCrawler", "Plank"]
     s = clean() + [call("ui.set", {"visible": True}), call("bridge.pacing", save="pace"),
                    log("performance: frame caps ${pace} (vsync from the launch profile: --profile perf sets it off)")]
     s += spawn_rover("Scout", "PerfAnchor", settle=1)

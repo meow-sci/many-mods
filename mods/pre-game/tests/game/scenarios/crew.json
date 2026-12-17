@@ -46,7 +46,7 @@
   {
    "call": "vehicle.spawn",
    "params": {
-    "save": "Moon Buggy",
+    "save": "MoonBuggy",
     "id": "CrewBuggy",
     "replace": true,
     "clearSite": true
@@ -519,7 +519,7 @@
   {
    "call": "vehicle.spawn",
    "params": {
-    "save": "Dune Runner",
+    "save": "DuneRunner",
     "id": "CrewDune",
     "replace": true,
     "clearSite": true

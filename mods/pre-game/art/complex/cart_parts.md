@@ -3,7 +3,7 @@
 The three carts use the same lifted single-seat chassis and running gear. Hunter uses powder blue and orange, Polaris
 uses pearl white with navy, light blue and red, and Banjo uses muted pink and burgundy. The driver name is on the left.
 `cart_model.py` builds the shared geometry and `cart_liveries.py` supplies the paint. The ready craft folders are
-`Golf Cart Blue` (Hunter), `Golf Cart` (Polaris) and `Golf Cart Pink` (Banjo).
+`GolfCartBlue` (Hunter), `GolfCart` (Polaris) and `GolfCartPink` (Banjo).
 
 `m_cart.py` exports the parked props and drivable part meshes to `assets/Meshes/Complex/Cart.glb` as
 `PreGameComplex_Prop_<Name>`. All use the shared `PreGameComplex_Cart` atlas. Parked prop meshes are the fallback when the

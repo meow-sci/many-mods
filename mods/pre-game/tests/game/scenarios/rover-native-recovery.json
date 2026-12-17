@@ -8,7 +8,7 @@
     {"call": "vehicle.protect", "params": {"enabled": true, "clear": true}},
     {"call": "vehicle.spawn", "params": {"save": "Rocket", "id": "RecoveryWitness", "replace": true, "clearSite": true}},
     {"call": "vehicle.place", "params": {"id": "RecoveryWitness", "body": "Earth", "latitude": 0, "longitude": -40, "altitude": 60000, "speed": 1600, "flightPathAngle": -5}},
-    {"call": "vehicle.spawn", "params": {"save": "Moon Buggy", "id": "RecoveryBuggy", "replace": true, "clearSite": true, "body": "Luna", "latitude": 0, "longitude": 26.15}},
+    {"call": "vehicle.spawn", "params": {"save": "MoonBuggy", "id": "RecoveryBuggy", "replace": true, "clearSite": true, "body": "Luna", "latitude": 0, "longitude": 26.15}},
     {"call": "rover.place", "params": {"id": "RecoveryBuggy", "body": "Luna", "latitude": 0, "longitude": 26.15, "heading": 90}},
     {"call": "vehicle.control", "params": {"id": "RecoveryBuggy"}},
     {"call": "rover.course", "params": {"id": "RecoveryBuggy", "legs": [{"throttle": 0.25, "metres": 8}, {"brake": 1, "seconds": 1}], "maxSeconds": 18}, "timeoutMs": 45000},

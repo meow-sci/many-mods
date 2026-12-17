@@ -463,7 +463,7 @@ side, Habitat and Control so a kitten drives it, a 40 MJ battery and the rover c
 use the rover's spring and damper animation. Four 2.8 kW motors on 0.30 m tires give a commanded speed cap of 7.436 m/s.
 The battery mass sits low under the footwell, and the increased suspension damping limits roll. `tools/make-cart-craft.py`
 writes the three ready craft. The existing body IDs
-and craft paths `Golf Cart Blue` and `Golf Cart` now carry Hunter and Polaris respectively. `Golf Cart Pink` carries Banjo.
+and craft paths `GolfCartBlue` and `GolfCart` now carry Hunter and Polaris respectively. `GolfCartPink` carries Banjo.
 
 The scene's `carts` list (`scene-actions.json`, merged like every scene list) names each cart: `id`, `craft`, a `bay`
 (`row-index` of `layout.json`'s parking rows) or `pos`, `yaw`, `colour` and `replaces` (prop objects within 1 m of its

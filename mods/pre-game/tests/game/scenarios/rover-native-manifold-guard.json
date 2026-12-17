@@ -14,7 +14,7 @@
     {"expect": {"path": "test.rejectedManifolds", "equals": 4}},
     {"expect": {"path": "test.rejectedContacts", "equals": 6}},
     {"call": "vehicle.protect", "params": {"enabled": true, "clear": true}},
-    {"call": "vehicle.spawn", "params": {"save": "Moon Buggy", "id": "GuardBuggy", "replace": true, "clearSite": true, "body": "Luna", "latitude": 0, "longitude": 26.15}},
+    {"call": "vehicle.spawn", "params": {"save": "MoonBuggy", "id": "GuardBuggy", "replace": true, "clearSite": true, "body": "Luna", "latitude": 0, "longitude": 26.15}},
     {"call": "rover.place", "params": {"id": "GuardBuggy", "body": "Luna", "latitude": 0, "longitude": 26.15, "heading": 90}},
     {"call": "vehicle.control", "params": {"id": "GuardBuggy"}},
     {"call": "rover.course", "params": {"id": "GuardBuggy", "legs": [{"brake": 1, "seconds": 2}]}},

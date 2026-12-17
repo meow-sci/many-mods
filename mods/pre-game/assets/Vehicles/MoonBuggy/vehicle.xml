@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<VehicleSaveData Id="Moon Buggy" ActiveSequence="0">
+<VehicleSaveData Id="MoonBuggy" ActiveSequence="0">
   <RootPartRef InstanceOf="PreGame_Rover_ChassisL" LocalInstanceId="1" Stage="0">
     <Transform>
       <Position X="0" Y="0" Z="0" />

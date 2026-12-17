@@ -60,7 +60,7 @@
     {
      "call": "vehicle.spawn",
      "params": {
-      "save": "Moon Buggy",
+      "save": "MoonBuggy",
       "id": "SoftBuggy",
       "replace": true,
       "clearSite": true
@@ -239,7 +239,7 @@
     {
      "call": "vehicle.spawn",
      "params": {
-      "save": "Moon Buggy",
+      "save": "MoonBuggy",
       "id": "SoftBuggy",
       "replace": true,
       "clearSite": true

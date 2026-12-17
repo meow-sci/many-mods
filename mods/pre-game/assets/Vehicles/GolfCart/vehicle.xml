@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<VehicleSaveData Id="Golf Cart Blue" ActiveSequence="0">
-  <RootPartRef InstanceOf="PreGame_Cart_BodyBlue" LocalInstanceId="1" Stage="0">
+<VehicleSaveData Id="GolfCart" ActiveSequence="0">
+  <RootPartRef InstanceOf="PreGame_Cart_Body" LocalInstanceId="1" Stage="0">
     <Transform>
       <Position X="0" Y="0" Z="0" />
       <Rotation X="0" Y="0" Z="0" />
       <Scale X="1" Y="1" Z="1" />
     </Transform>
-    <SubPartRef InstanceOf="PreGame_Cart_Body_FrameBlue" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="PreGame_Cart_Body_Frame" LocalInstanceId="2" Stage="0" />
     <SubPartRef InstanceOf="PreGame_Cart_Body_Axle" LocalInstanceId="3" Stage="0" />
     <SubPartRef InstanceOf="PreGame_Cart_Body_Screen" LocalInstanceId="4" Stage="0" />
     <SubPartRef InstanceOf="PreGame_Cart_DoorDriver" LocalInstanceId="5" Stage="0" />

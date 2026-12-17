@@ -71,7 +71,7 @@
   {
    "call": "vehicle.spawn",
    "params": {
-    "save": "Dune Runner",
+    "save": "DuneRunner",
     "id": "RidgeDune",
     "replace": true,
     "clearSite": true
