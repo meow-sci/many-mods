@@ -27,6 +27,7 @@ internal sealed class SiteRenderer
     private readonly ZoneCuller _culler;
     private readonly StaticObject?[] _pieceObjects;
     private readonly StaticObject?[] _propObjects;
+    private int[][] _pieceCasters = [], _propCasters = [];
     // Per piece and per prop place: the asset axes and origin in the site frame (x east, y north, z up).
     private readonly double3[] _pieceEast, _pieceNorth, _pieceUp, _piecePos;
     private readonly double3[] _placeEast, _placeNorth, _placePos;
@@ -211,6 +212,9 @@ internal sealed class SiteRenderer
             SiteFrustum.FromCamera(cameraPos, forwardF, upF, fov, aspect, camera.NearPlane, ZoneCuller.SiteRange, _planes);
             _culler.Cull(cameraPos, forwardF, _planes);
 
+            bool shadows = ComplexOptions.Shadows && SiteShadows.Installed;
+            var shadowBounds = shadows ? SiteShadows.NoteSite(viewport, frameIndex, origin, east, north, up) : null;
+
             int pieces = 0;
             foreach (int i in _culler.Pieces)
             {
@@ -218,23 +222,26 @@ internal sealed class SiteRenderer
                 if (_pieceObjects[i] is not { } so) continue;
                 var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], _pieceUp[i], 1, _piecePos[i]);
                 so.UpdateRenderData(viewport, frameIndex, in m);
+                if (shadowBounds != null)
+                    SiteShadows.AddBounds(shadowBounds, _pieceCasters[i], _culler.PieceCentre(i), _scene.Pieces[i].SphereRadius);
                 pieces++;
             }
 
             // Casters out of view can still throw a shadow into it: with shadows on, casting pieces within
             // ShadowReach of the camera are handed over too (the GPU clips them from the colour pass).
             int casters = 0;
-            if (ComplexOptions.Shadows && SiteShadows.Installed)
+            if (shadows)
             {
-                SiteShadows.NoteSite(viewport, origin, east, north, up);
                 var all = _scene.Pieces;
                 for (int i = 0; i < all.Count; i++)
                 {
                     if (_drawn[i] || !all[i].Shadow || _pieceObjects[i] is not { } so) continue;
-                    var c = all[i].SphereCentre;
+                    var c = _culler.PieceCentre(i);
                     if (Vector3.Distance(c, cameraPos) - all[i].SphereRadius > ShadowReach) continue;
                     var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], _pieceUp[i], 1, _piecePos[i]);
                     so.UpdateRenderData(viewport, frameIndex, in m);
+                    if (shadowBounds != null)
+                        SiteShadows.AddBounds(shadowBounds, _pieceCasters[i], c, all[i].SphereRadius);
                     casters++;
                 }
             }
@@ -250,11 +257,15 @@ internal sealed class SiteRenderer
             {
                 var cell = cells[c];
                 if (_propObjects[cell.Group] is not { } so) continue;
+                var group = _scene.Props[cell.Group];
                 for (int k = cell.Start; k < cell.Start + cell.Count; k++)
                 {
                     if (_placeHidden[k]) continue;
                     var m = Matrix(origin, east, north, up, _placeEast[k], _placeNorth[k], new double3(0, 0, 1), _placeScale[k], _placePos[k]);
                     so.UpdateRenderData(viewport, frameIndex, in m);
+                    if (shadowBounds != null)
+                        SiteShadows.AddBounds(shadowBounds, _propCasters[cell.Group], _culler.Places[k].Position,
+                            group.Sphere * _culler.Places[k].Scale);
                     props++;
                 }
             }
@@ -335,7 +346,7 @@ internal sealed class SiteRenderer
             if (_propObjects[g] == null) { missing++; FirstMissing ??= _scene.Props[g].Object; }
         }
         MissingObjects = missing;
-        SiteShadows.ResolveModels(_scene, _pieceObjects, _propObjects);
+        SiteShadows.ResolveModels(_scene, _pieceObjects, _propObjects, out _pieceCasters, out _propCasters);
         if (missing > 0) Console.WriteLine($"pre-game: launch-complex: {missing} static objects of scene.json are not loaded, first {FirstMissing}");
     }
 

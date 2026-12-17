@@ -131,6 +131,18 @@ records the geometry and texture budgets.
 | `complex-cart-obstacles` | All 100 steps passed. Hunter crossed both rail beds. Polaris reached the upper landing of the grand staircase, 14 m above the start. Both drives had zero solver fallbacks. |
 | `complex-walk` | All 44 steps passed before and after the asset pass. Real input crossed the route joints in the buildings and on the way to the pad. |
 
+## Per-cascade shadow culling
+
+Launch in the `perf` profile and run `shots complex-shadow-cascades --sheet`. The shot list alternates between the site-wide
+and per-cascade modes at the same eleven camera views. It captures each pair with KSA paused and records two windows of 180
+native GPU times and two windows of 220 uncapped frame times per mode. `drawing.shadows` records the tested and skipped batches and
+instances across cascades, and the filter's CPU time. The run restores per-cascade culling and releases the camera and clock.
+The [integration guide](complex/integration.md#drawing) records the timing and screenshot comparison on KSA `2026.12.7.6067`.
+
+With per-cascade culling enabled, `complex-rollout`, `complex-editor` and `complex-dish` passed all 113, 133 and 114 required steps.
+The editor's optional cleanup call found the editor already closed. The Release build, 114 headless architecture, complex-core and
+rover-adapter checks, and the staged payload check also passed.
+
 # Bridge commands
 
 | Command | What it does |
@@ -143,7 +155,7 @@ records the geometry and texture budgets.
 | `complex.survey` | Earth's ground for the complex. `latitude`, `longitude` (the pad), `radius` (350), `step` (25), `seaSearch` (6000): the flat disc around the layout's `flatten.centre` from the pad (range, slope, plane residuals), the decal's disc, the sea, biomes, the nearest stock pads and the site rule. `south`, `north`, `west`, `east`, `spacing` (500), `step` (50), `top` (10): every candidate pad in an area from one height grid, best first (Cape Canaveral at 25 m and 100 m spacing: 1.6 M samples, 3 s) |
 | `complex.zones` | Ground clutter exclusion zones on Earth: the fill installed and following the camera, uploads so far, the pads competing, the six chosen (pad, radius) and what every ecotype's clutter data holds (null with clutter off). `rival` `first` or `last` patches a stand-in for another mod's fill (KSA-AndoyaSpaceport's kind) before or after ours for that one read. `ok` sums it up |
 | `complex.ground` | The flattened ground in the site frame: terrain z every `step` (5) metres over the decal's flat core against `terrainZ` (the proving grounds' hill decal left out: `provingSkipped`), the worst point, and how far the layout and scene reach from `flatten.centre` against the flat core |
-| `complex.options` | The launch complex's drawing switches: `draw`, `shader`, `shadows`, `lights` (each alone, so pictures with and without compare), `resetCounters`; returns them with what was drawn last frame (pieces, props, prop cells), CPU time per frame and bytes allocated per frame since the reset, missing static objects and any problem (the same block is `complex.state` `drawing`) |
+| `complex.options` | The launch complex's drawing switches include `draw`, `shader`, `shadows`, `lights` and `cascadeCulling`. `resetCounters` restarts site-renderer timing and allocation totals. The reply includes scene submission, shadow culling and failure counters, also available under `complex.state` `drawing`. |
 | `complex.sun` | Local solar time at the site (12: sun on the meridian) and the sun's height there; `hours` runs the clock to that solar time, fast and slowing as it nears, then puts the speed back; `running` false when there (a shot list settles on it). `warp` (3000) the fastest speed used |
 | `complex.camera` | Holds the main camera at `pos` [x, y, z] in the site frame looking at `at`, or at scene place `place` at eye height along its yaw; `fov` in degrees; `release` true gives the camera back. For fixed views that follow the layout |
 | `complex.visit` | Sends the visiting kitten to a scene place (`place`) or, for tests, to `at` [x, y, zFloor] facing `yaw` degrees: the controlled or last visiting EVA kitten at the site is moved; only when there is none a free roster kitten comes out. Returns the result line, the visitor and the roster |
@@ -317,6 +329,7 @@ point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swappe
 | `complex-art` | The art pass views (art.md, "Judging"): by day (12.5 h) the site from the air, plaza, carts in their bays, VAB floor, atrium, Mission Control, Science Center, Astronaut Hall, crew quarters, pad from above and on its deck, railway, engine site and asphalt up close; at dusk (17.6 h) plaza, atrium, VAB and site; at night (21 h) the VAB floor, crown and door, Mission Control's steps and back, atrium, control room, Astronaut Hall outside and in, Science Center, carts, the pad from across the field and the site from 400 m (36 shots, about 4 minutes). Look for surfaces that do not repeat or shimmer, light wear, lamps without white blobs, rooms readable at dusk |
 | `complex-admin-polish` | Matched daylight and night views of the grand staircase landings, lounge sofas, office cubicles, Mission Control seating and the viewing gallery. Nearby viewpoints exercise the surfaces as the camera moves. |
 | `complex-asset-perf` | Matched visual and performance samples at 11 fixed views. Launch with `--profile perf`. Pauses at solar hour 12.5 and records two 220-frame uncapped windows and two 180-frame GPU samples at each view. Then releases the camera and restores 1x. |
+| `complex-shadow-cascades` | Compares site-wide and per-cascade shadow culling at eleven midday and late-afternoon views. Captures matched images, native GPU timing, frame timing and submitted caster counts in the `perf` profile. |
 | `complex-cart-liveries` | The three Admin carts posed together in the plaza at 14.3 h, driver's side lit by the sun. Check the names, race numbers, tread, front springs, rear lamps and the seated kitten's helmet and feet. All 12 pictures captured on 2026-12-16 with the high profile. |
 | `parts-close` | Written by `tests/game/make-close-shots.py`. Every part alone (`pg-show-*`) from 1.6 to 5 m by day, from ahead, side and behind; bodies also from above; cores also on the night side; both hands of each rocker-bogie also from 1.6 m on either side. Then six test craft from 1.8 to 4 m, five views each (119 pictures, about a minute). Use `--profile high` on `launch`. A part alone shows its bare metal far darker than the same part on a craft (seen 2026-12-16, with and without vessel cubemap reflections): judge metal on the `on-*` pictures, shapes and paint on the single ones |
 | `parts-ground` | Written by `tests/game/make-close-shots.py --luna-noon <longitude>`. The four rover test craft standing on the Moon, sun 55 degrees up in the east, from four sides and from low down (20 pictures). The game starts every launch at the same moment, when Luna's noon (`call game.bodies`, Luna's `subsolar`) is at longitude 61.15. Nothing lights a shadow on airless ground, so these show how paint and metal read in sun alone |

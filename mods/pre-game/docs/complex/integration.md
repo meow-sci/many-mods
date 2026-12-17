@@ -211,6 +211,21 @@ a depth-only pipeline (vertex shader compiled from text), when the casters' boun
 shade that cascade. Casters: opaque-bucket models of pieces marked `shadow` and of props whose bounding radius is at least 0.5 m; glass
 (blended) and lawns (terrain bucket) cast nothing. A piece out of view can still throw a shadow into it, so with shadows on, casting
 pieces within 500 m of the camera that the frustum dropped are handed over too (`drawing.shadows.shadowOnlyPieces`, 41 at the plaza).
+For each cascade, the renderer bounds the placements submitted for each shared model. It projects those bounds into the cascade's
+light space and keeps batches overlapping the cascade's sides and receiver-side depth boundary. The sun-facing side stays open so a
+caster beyond the cascade can still project a shadow into it. Rotated and moving pieces use their current bounds. All instances in
+a shared indirect command stay together. If the mod's count differs from the game's submitted instance count, the batch keeps its
+previous shadow behavior. The game still receives offscreen casters in its static-object batch. The finer test applies when recording
+shadow draws. `complex.options cascadeCulling` compares this with the site-wide test alone.
+
+**Per-cascade benchmark (build 6067, RTX 5090, 1080p).** `complex-shadow-cascades` compared both modes within one run at eleven
+fixed views, seven at midday and four with the sun 11° above the horizon. Across the views, the finer culling rejected 72% of
+candidate model batches and 60% of candidate instances summed over the cascades. The GPU shadow pass fell from 0.236 to 0.179 ms
+on average (24%). The full GPU frame fell from 3.879 to 3.826 ms, and the uncapped wall-clock median averaged 3.927 to 3.873 ms.
+Site render submission averaged 0.012 ms more CPU time, and filtering the cascades averaged another 0.026 ms.
+The biggest shadow-time savings were 0.131 ms at the crew quarters in late afternoon and 0.095 ms at the engine stands at
+midday. All paired screenshots scored at least 0.99999 SSIM. See the [test guide](../game-tests.md#per-cascade-shadow-culling).
+
 Three faults or a pipeline that does not build: shadows off, `drawing.shadows.problem`. *Run in the game* (low profile, clear afternoon,
 `complex.options shadows` on and off, paused): the dome frames shade the dome floors and each other, the plaza slab shades its edge, the
 cone trees cast; 6 % of the picture changes from the VAB side, nothing between two pictures with shadows on. Seen meanwhile: with our

@@ -106,6 +106,8 @@ public sealed class ZoneCuller
 
     public ReadOnlySpan<CellPlace> Places => _places;
 
+    public Vector3 PieceCentre(int piece) => _centre[piece];
+
     /// <summary>Whether the last cull kept the prop cells of an earlier one because the camera hardly moved.</summary>
     public bool PropCellsReused { get; private set; }
 

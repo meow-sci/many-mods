@@ -328,6 +328,12 @@ internal static class AgentCommands
                 ["sphereRadius"] = Math.Round(SiteShadows.SphereRadius, 1),
                 ["cascadesDrawn"] = SiteShadows.CascadesDrawn,
                 ["shadowOnlyPieces"] = r?.ShadowOnlyPieces,
+                ["cascadeCulling"] = SiteShadows.CullPerCascade,
+                ["testedBatches"] = SiteShadows.TestedBatches,
+                ["rejectedBatches"] = SiteShadows.RejectedBatches,
+                ["testedInstances"] = SiteShadows.TestedInstances,
+                ["rejectedInstances"] = SiteShadows.RejectedInstances,
+                ["cascadeCullMs"] = Math.Round(SiteShadows.CullMilliseconds, 4),
                 ["problem"] = SiteShadows.Problem,
             },
             ["shader"] = new JsonObject
@@ -355,8 +361,8 @@ internal static class AgentCommands
     [AgentCommand("complex.options",
         Summary = "The launch complex's drawing switches, each alone, so pictures with and without can be compared: site (the whole complex), draw (pieces and props), "
             + "shader (glow and glass), shadows, lights; outdoorGain and indoorGain scale the outdoor lamps and the room lights live. Sets those given, returns all. resetCounters true starts the drawing's time and "
-            + "allocation counters (complex.state drawing) afresh.",
-        Params = ["site:boolean", "draw:boolean", "shader:boolean", "shadows:boolean", "lights:boolean", "outdoorGain:number", "indoorGain:number", "resetCounters:boolean"])]
+            + "allocation counters (complex.state drawing) afresh. cascadeCulling compares per-cascade shadow bounds with site-wide bounds.",
+        Params = ["site:boolean", "draw:boolean", "shader:boolean", "shadows:boolean", "lights:boolean", "outdoorGain:number", "indoorGain:number", "resetCounters:boolean", "cascadeCulling:boolean"])]
     internal static string SetOptions(string parameters)
     {
         using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
@@ -375,6 +381,7 @@ internal static class AgentCommands
             ComplexOptions.Shadows = shadows;
         }
         if (Flag(p, "lights") is { } lights) ComplexOptions.Lights = lights;
+        if (Flag(p, "cascadeCulling") is { } culling) SiteShadows.CullPerCascade = culling;
         if (p.TryGetProperty("outdoorGain", out var og)) ComplexOptions.OutdoorGain = (float)Math.Clamp(og.GetDouble(), 0, 100);
         if (p.TryGetProperty("indoorGain", out var ig)) ComplexOptions.IndoorGain = (float)Math.Clamp(ig.GetDouble(), 0, 100);
         if (Flag(p, "resetCounters") == true) SiteRenderer.Current?.ResetCounters();
