@@ -1,6 +1,6 @@
 {
   "name": "complex-admin-polish",
-  "description": "Mission Control's grand stair, lounge furniture and interior lighting at kitten height by day and at night.",
+  "description": "Mission Control's atrium seal, grand stair, lounge furniture and interior lighting by day and at night.",
   "defaults": {"warmFrames": 60},
   "shots": [
     {
@@ -12,6 +12,18 @@
         {"call": "complex.sun", "params": {"hours": 12.5}}
       ],
       "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}
+    },
+    {
+      "name": "day-atrium-seal",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-319.49, -87.23, 10.6], "at": [-327.022, -86.107, 0.6], "fov": 68}}]
+    },
+    {
+      "name": "day-atrium-seal-oblique",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-329.5, -80, 11], "at": [-327.022, -86.107, 0.6], "fov": 68}}]
+    },
+    {
+      "name": "day-atrium-seal-from-entrance",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-319.33, -83.9, 9.6], "at": [-327.022, -86.107, 0.6], "fov": 65}}]
     },
     {
       "name": "day-stair-foot",

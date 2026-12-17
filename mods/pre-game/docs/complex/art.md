@@ -187,6 +187,15 @@ Honed terrazzo roughness spreads reflections from spill light. The wooden grand 
 at a seam, and the sofa arms and bases have separate exposed surfaces. The Admin collision meshes are shared with the previous
 layout. `complex-admin-polish` captures the stairs, sofas, atrium, offices and gallery in the game's lighting.
 
+**Reception floor.** The brass ring in front of the desk has a radius of 5.5 m. Its centre and radius in
+`admin_common.py` guide both the inlay and the concrete paths. The entrance path stops at the emblem and resumes
+on the desk side. The paths to the VAB and oak also stop outside the ring. Keep the terrazzo border clear across
+the full width of each path. The exported meshes leave at least 27 cm between the paths and the brass.
+The blue enamel sits 4 mm above the slab, the emblem and edging 6 mm, the brass orbits 8 mm and the planets 10 mm.
+The top of the centre patch points toward the desk, along the building's negative u axis, so the lettering
+reads upright from the entrance. The slab carries the original walk surface. Check the ring and all three orbits with
+`admin_preview.py -- --views floor-emblem,entrance`.
+
 **Interior meshes.** Each Admin grid span shares its arch and tie beam. Keep the chamfers smooth at 50° and use
 eight sections per half on short spans, ten on longer spans. The fascia and handrails continue through chord joints
 without internal caps. Each glass pane retains its original collider. The Astronaut Hall reuses desks, cable trays,

@@ -33,6 +33,7 @@ def views():
     v = {
         'entrance': (A.site(44, 4, F0 + E), A.site(0, 0, 10), 18),
         'reception': (A.site(26, -3, F0 + E), A.site(10, 0, 3.5), 20),
+        'floor-emblem': (A.site(38, -3, F0 + 10), A.site(31, 0, F0), 20),
         'desk': (A.site(19.5, 5, F0 + E), A.site(14, -2, .6), 22),
         'lounge': (A.site(4, 12, F0 + E), A.site(14, 26, 1.0), 20),
         'coffee': (A.site(20, 14, F0 + E), A.site(8, 24, 1.0), 22),

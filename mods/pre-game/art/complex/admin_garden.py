@@ -10,7 +10,7 @@ import kit
 from kit import layout as lay
 import materials
 import admin_structure as S
-from admin_common import A, F0, SW, RNG, site, place, axes, ybox
+from admin_common import A, F0, INLAY_U, INLAY_RADIUS, SW, RNG, site, place, axes, ybox
 
 # Islands: centre (u, v), radii along their own axes, rotation (degrees, from u), bench arcs (parameter angles, degrees),
 # trees [(prop, du, dv, scale)].
@@ -307,20 +307,28 @@ def floor(M):
                                        + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t ** 3) for j in range(2)))
         out.append(pts[-1])
         return out
+    def approach(degrees):
+        # Stop the paths on a narrow terrazzo margin around the reception emblem.
+        r, a = INLAY_RADIUS + .3, math.radians(degrees)
+        return INLAY_U + r * math.cos(a), r * math.sin(a)
+
     PATHS = [
-        ([(46.5, 3.2), (36, 2.6), (27, 1.0), (21.5, 0)], 2.0),                   # entrance to reception (the axis)
-        ([(27.0, 1.5), (28.2, 12), (26.5, 22), (23.5, 31), (21.5, 37)], 1.25),   # to the VAB
+        ([(46.5, 3.2), (40.5, 2.3), approach(12)], 2.0),                         # entrance to emblem
+        ([approach(115), (27.8, 7.5), (28.2, 12), (26.5, 22), (23.5, 31), (21.5, 37)], 1.25),  # to the VAB
         ([(22, -3), (24.5, -12), (26.5, -22), (28.0, -32)], 1.2),                # to the Science Center
         ([(17.5, -9), (14.5, -17), (11.5, -27), (8.5, -35)], 1.2),              # to the stair
         ([(16, -8), (8, -6.6), (2, -4.8), (-4, -1.0)], 1.2),                     # to the offices
-        ([(33, 4), (34.5, 8.5), (31, 12.2), (29, 13)], .8),                     # a loop by the oak's island
+        ([approach(65), (34.5, 8.5), (31, 12.2), (29, 13)], .8),                 # a loop by the oak's island
     ]
     for k, (pts, w) in enumerate(PATHS):
         with M.piece(f'Path{k}', 'FloorConcrete', interior=True) as s:
             pts = [A.site(u, v) for u, v in pts]
             line = smooth(pts)
             dz = .007 + .0008 * k
-            s.sweep([(x, y, F0) for x, y in line], [(-w, 0), (w, 0), (w, dz), (-w, dz)], (0, 0, 1))
+            profile = [(-w, 0), (w, 0), (w, dz), (-w, dz)]
+            s.sweep([(x, y, F0) for x, y in line], profile, (0, 0, 1))
+            if k == 0:  # Resume the entrance path on the desk side of the emblem.
+                s.sweep([A.site(*approach(180), F0), A.site(21.5, 0, F0)], profile, (0, 0, 1))
     with M.piece('EntranceMat', 'Props', interior=True, cell='CarpetEdge') as s:
         ybox(s, site(44.0, 3.5, F0 + .006), (4.2, 8.0, .012), 4.5)
 

@@ -47,6 +47,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | R8 | Kittens can walk on and in everything | asked | works | `complex-visit`, `complex-walk` |
 | R9 | Kittens can also stand and walk on landed craft | asked | works | integration "Collision" |
 | R10 | The bottom landing of the grand staircase and the atrium couches render without flickering as the camera moves | asked | works in matched day and night views after removing the overlapping faces | `complex-admin-polish`, [art](../complex/art.md) |
+| R11 | The Meow Space Center floor emblem reads upright from the entrance, with its top toward reception and all brass orbits visible | asked | works in three KSA views, including the entrance approach | `complex-admin-polish` shots `day-atrium-seal`, `day-atrium-seal-oblique` and `day-atrium-seal-from-entrance`, [art](../complex/art.md) |
 
 # Railway, platform, launching
 

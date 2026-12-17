@@ -3625,7 +3625,7 @@
    "sphere": [
     -327.0216,
     -86.1073,
-    0.6035,
+    0.605,
     5.51
    ],
    "distance": 900,
@@ -5633,43 +5633,43 @@
    "object": "PreGameComplex_Admin_Path0",
    "zone": "admin",
    "pos": [
-    -324.65,
-    -83.75,
+    -324.4,
+    -83.84,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -324.6529,
-    -83.7476,
+    -324.3952,
+    -83.8413,
     0.6035,
-    13.0114
+    13.1094
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "FloorConcrete",
-   "triangles": 148
+   "triangles": 112
   },
   {
    "object": "PreGameComplex_Admin_Path1",
    "zone": "admin",
    "pos": [
-    -338.35,
-    -68.94,
+    -338.21,
+    -67.24,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -338.3524,
-    -68.9402,
+    -338.2118,
+    -67.2415,
     0.6039,
-    18.5714
+    16.5233
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "FloorConcrete",
-   "triangles": 196
+   "triangles": 244
   },
   {
    "object": "PreGameComplex_Admin_Path2",
@@ -5738,16 +5738,16 @@
    "object": "PreGameComplex_Admin_Path5",
    "zone": "admin",
    "pos": [
-    -328.52,
-    -77.53,
+    -328.5,
+    -76.88,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -328.5202,
-    -77.5332,
+    -328.5027,
+    -76.8801,
     0.6055,
-    5.7017
+    5.2399
    ],
    "distance": 900,
    "shadow": true,

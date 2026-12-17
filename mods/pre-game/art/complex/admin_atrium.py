@@ -6,7 +6,7 @@ import math
 
 from kit import layout as lay
 import admin_props as P
-from admin_common import A, F0, RC, YAW, RNG, SCREEN_CELLS, site, place, axes, ybox, local_pt, lit_panel, screen_box
+from admin_common import A, F0, RC, INLAY_U, INLAY_RADIUS, YAW, RNG, SCREEN_CELLS, site, place, axes, ybox, local_pt, lit_panel, screen_box
 
 PATCHES = ['PatchWhiskerOne', 'PatchPounce', 'PatchNineLives', 'PatchYarnball', 'PatchTabby', 'PatchCatnip', 'PatchHighJump',
            'PatchMoonbeam']
@@ -22,14 +22,16 @@ def monitor_screen(scr, pos, yaw_w, cell):
 
 def inlay(M):
     """Brass rings, three crossing orbit lines and the emblem in blue enamel, flush in the terrazzo."""
-    c = site(31.0, 0.0)
+    c = site(INLAY_U, 0.0)
     z0, z1 = F0, F0 + .006
     with M.piece('Inlay', 'Props', interior=True, cell='Brass') as s:
-        for r0, r1 in ((5.35, 5.5), (2.95, 3.05)):
+        for r0, r1 in ((INLAY_RADIUS - .15, INLAY_RADIUS), (2.95, 3.05)):
             s.ring(c, r0, r1, z0, z1, n=64)
         with s.cell('PaintedBlueMetal'):
-            s.ring(c, 1.75, 2.95, z0, z1 - .001, n=48)
-        with s.cell('EmblemPatch', axis=(0, 0, 1)):
+            # Run under the patch edge so the two different polygon counts leave no slivers of terrazzo.
+            s.ring(c, 1.72, 2.95, z0, z1 - .002, n=48)
+        # Readable on entry, with the top toward the desk along the building's negative u axis.
+        with s.cell('EmblemPatch', axis=(0, 0, 1), up=axes(180)[0]):
             s.cylinder((c[0], c[1], z0), (c[0], c[1], z1), 1.75, 24)
         for k, tilt in enumerate((0, 60, 120)):
             a = A.a + math.radians(tilt + 15)
@@ -38,9 +40,10 @@ def inlay(M):
                 t = math.tau * i / 48
                 x, y = 5.0 * math.cos(t), 1.9 * math.sin(t)
                 pts.append((c[0] + x * math.cos(a) - y * math.sin(a), c[1] + x * math.sin(a) + y * math.cos(a), z0))
-            s.sweep(pts, [(-.035, 0), (.035, 0), (.035, .005), (-.035, .005)], (0, 0, 1), closed=True)
+            # The brass orbits cross the enamel and its edging. Give them their own depth.
+            s.sweep(pts, [(-.035, 0), (.035, 0), (.035, .008), (-.035, .008)], (0, 0, 1), closed=True)
             p = pts[(k * 17 + 6) % 48]                       # a little planet on each orbit
-            s.cylinder((p[0], p[1], z0), (p[0], p[1], z1 + .001), .16, 10)
+            s.cylinder((p[0], p[1], z0), (p[0], p[1], z0 + .010), .16, 10)
 
 
 def reception(M):

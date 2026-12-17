@@ -13,6 +13,7 @@ F0 = lay.FLOOR
 MZ = L['admin']['mezzanine']
 GA = L['admin']['gallery']
 RC = L['admin']['reception']
+INLAY_U, INLAY_RADIUS = 31.0, 5.5           # centre on the reception axis and outside edge of the brass ring
 Z = MZ['z']
 TR, TD = MZ['tierRise'], MZ['tierDepth']
 SR, SW, SA0, SA1 = lay.stair_arc()
