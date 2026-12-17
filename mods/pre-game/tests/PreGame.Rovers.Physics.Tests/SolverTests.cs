@@ -28,6 +28,9 @@ internal static class SolverTests
         ("Absurd_mass_and_long_steps_stay_sane", Absurd_mass_and_long_steps_stay_sane),
         ("Grip_follows_the_nearest_contact", Grip_follows_the_nearest_contact),
         ("Loose_long_box_turns_about_its_own_axes", Loose_long_box_turns_about_its_own_axes),
+        ("Compound_contact_uses_parent_mass_and_spin", Compound_contact_uses_parent_mass_and_spin),
+        ("Compound_children_share_one_reaction", Compound_children_share_one_reaction),
+        ("Rejected_handoff_undoes_only_the_latest_step", Rejected_handoff_undoes_only_the_latest_step),
         ("Failed_step_restores_everything", Failed_step_restores_everything),
         ("Tread_torque_is_the_work_of_turning", Tread_torque_is_the_work_of_turning),
         ("Energy_never_rises_on_a_coasting_rover", Energy_never_rises_on_a_coasting_rover),
@@ -509,6 +512,133 @@ internal static class SolverTests
         Console.WriteLine($"     pole pushed at its end: turns at {pole.AngularVelocity.Length():F3} rad/s, expected {expected.Length():F3}");
         Check.Below("turn rate against its own axes (rad/s)", (pole.AngularVelocity - expected).Length(), 1e-4 * expected.Length());
         Check.Below("speed against impulse over mass (m/s)", (pole.Velocity - impulse / mass).Length(), 1e-6);
+    }
+
+    // A 10 kg body with 0.5 kg m² about X, struck along Z two metres from its centre. Treating the child
+    // as a separate body gives 0.1 / kg instead of 8.1 / kg and misses the 4 m/s due to the parent's spin.
+    private static void Compound_contact_uses_parent_mass_and_spin()
+    {
+        var child = Boulder(4, new Vector3(10, 2, 0), 0.1f);
+        child.BodyId = 1;
+        child.BodyOffset = 2 * Vector3.UnitY;
+        child.Velocity = -Vector3.UnitZ;
+        child.AngularVelocity = 2 * Vector3.UnitX;
+        child.InverseMass = 0.1f;
+        child.InverseInertia = Matrix4x4.CreateScale(2, 0.5f, 0.4f);
+        Vector3 point = child.Position;
+        Check.Near("point speed (m/s)", child.VelocityAt(point).Z, 3, 1e-6);
+        Check.Near("effective inverse mass (1/kg)", RoverSolver.LooseInverseMass(child, point, Vector3.UnitZ), 8.1, 1e-6);
+        float dt = MathF.PI / 4;
+        Vector3 travel = child.Travel(dt, out _, out Vector3 offset);
+        Check.Below("arm after a quarter turn (m)", (offset - 2 * Vector3.UnitZ).Length(), 1e-5);
+        Check.Below("centre follows linear motion (m)", (child.Position + travel - offset - (child.BodyCentre + dt * child.Velocity)).Length(), 1e-5);
+        RoverSolver.PushLoose(ref child, point, 3 * Vector3.UnitZ);
+        Check.Near("spin after 6 N m s (rad/s)", child.AngularVelocity.X, 14, 1e-6);
+        Check.Near("contact speed after push (m/s)", child.VelocityAt(point).Z, 3 + 3 * 8.1, 1e-5);
+
+        var obstacles = new ObstacleSet();
+        Check.True(obstacles.TryAdd(child), "valid dynamic shape");
+        Check.True(!obstacles.TryAdd(child with { AngularVelocity = new Vector3(float.NaN) }), "reject invalid spin");
+        Check.True(!obstacles.TryAdd(child with { BodyOffset = new Vector3(float.PositiveInfinity) }), "reject invalid lever arm");
+        Check.True(!obstacles.TryAdd(child with { InverseMass = float.NaN }), "reject invalid mass");
+        Check.True(!obstacles.TryAdd(child with { InverseInertia = Matrix4x4.CreateScale(float.NaN) }), "reject invalid inertia");
+    }
+
+    // The same front face on both wheels, first a single box, then two boxes carried by one rigid body.
+    // A third piece away from the wheels is first in the set, so it has to receive both wheels' impulses.
+    private static void Compound_children_share_one_reaction()
+    {
+        var rig = TestRovers.Hauler();
+        var front = rig.Wheels[0];
+        float side = front.Hub.Y;
+        var input = new StepInput { Dt = 1 / 60f, Orientation = Quaternion.Identity, Up = Vector3.UnitX };
+        foreach (float mass in new[] { 5f, 50f, 500f })
+        foreach (float speed in new[] { 2f, 10f, 30f })
+        foreach (float spin in new[] { -0.5f, 0.5f })
+        {
+            input.Velocity = speed * Vector3.UnitZ;
+            var box = new ConvexShape
+            {
+                Kind = ShapeKind.Box, HalfSize = new Vector3(1, 2 * side, 0.2f), Orientation = Quaternion.Identity,
+                Position = new Vector3(front.Hub.X, 0, front.Hub.Z + front.Wheel.Radius + 0.19f),
+                InverseMass = 1 / mass, InverseInertia = Matrix4x4.CreateScale(1 / mass), AngularVelocity = spin * Vector3.UnitX,
+                Grip = 1, Id = 1,
+            };
+            var single = new TestRun(new RoverSolver(rig, Soils.Luna), Ground.Level(-5), 0);
+            var split = new TestRun(new RoverSolver(rig, Soils.Luna), Ground.Level(-5), 0);
+            single.Prepare();
+            split.Prepare();
+            Check.True(single.Obstacles.TryAdd(box), "single box");
+            foreach (float y in new[] { 0.25f * side, side, -side })
+            {
+                var offset = Vector3.UnitY * y;
+                Check.True(split.Obstacles.TryAdd(box with
+                {
+                    BodyId = 1, BodyOffset = offset, Position = box.Position + offset,
+                    HalfSize = new Vector3(1, split.Obstacles.Count == 0 ? 0.1f : 0.5f * side, 0.2f), Id = split.Obstacles.Count + 1
+                }), "compound child");
+            }
+            single.Solver.Step(input, single.Patch, single.Obstacles, default, single.Report);
+            split.Solver.Step(input, split.Patch, split.Obstacles, default, split.Report);
+            Check.True(!single.Report.Failed && !split.Report.Failed, "both steps solved");
+            float impulse = single.Obstacles.ImpulseOn(0).Length();
+            Check.Above("contact impulse (N s)", impulse, 0.1);
+            Check.Below("linear impulse difference (share)", (split.Obstacles.ImpulseOn(0) - single.Obstacles.ImpulseOn(0)).Length() / impulse, 0.002);
+            Check.Below("angular impulse difference per linear impulse (m)", (split.Obstacles.AngularImpulseOn(0) - single.Obstacles.AngularImpulseOn(0)).Length() / impulse, 0.002);
+            for (int i = 1; i <= 2; i++)
+            {
+                ref var child = ref split.Obstacles[i];
+                Check.True(split.Obstacles.ImpulseOn(i) == default && split.Obstacles.AngularImpulseOn(i) == default, "one push per body");
+                Check.True(child.BodyOffset == Vector3.UnitY * (i == 1 ? side : -side) && child.BodyCentre == box.Position
+                    && child.AngularVelocity == box.AngularVelocity && child.Velocity == box.Velocity && child.Orientation == box.Orientation,
+                    "each child's pose and motion are restored");
+            }
+        }
+    }
+
+    private static void Rejected_handoff_undoes_only_the_latest_step()
+    {
+        var rig = TestRovers.Hauler();
+        var solver = new RoverSolver(rig, Soils.Luna);
+        var run = new TestRun(solver, Ground.Level(-5), 0);
+        var front = rig.Wheels[0];
+        var rock = Boulder(1, front.Hub + (front.Wheel.Radius + 0.13f) * Vector3.UnitZ, 0.15f) with
+        {
+            BodyId = 3, BodyOffset = Vector3.UnitY, AngularVelocity = 0.1f * Vector3.UnitX,
+            InverseMass = 0.01f, InverseInertia = Matrix4x4.CreateScale(0.01f)
+        };
+        run.AddShape(rock);
+        run.Prepare();
+        var input = new StepInput { Dt = run.Dt, Velocity = Vector3.UnitZ, Orientation = Quaternion.Identity, Up = run.Up };
+        var command = Drive(1, steer: 0.2f) with { RideHeight = 1, Aids = DriveAids.All };
+        string before = Snapshot(solver.State);
+        double stored = solver.SpringEnergy();
+        Vector3 first = default;
+        for (int i = 1; i <= 10; i++)
+        {
+            solver.Step(input, run.Patch, run.Obstacles, command, run.Report);
+            Check.True(!run.Report.Failed && run.Obstacles.ImpulseOn(0) != default, "a solved step with a reaction");
+            if (i == 1) first = run.Report.Velocity;
+            Check.True(first == run.Report.Velocity, "retry starts with the same drive and wheel state");
+            solver.RejectHandoff(input, run.Obstacles, new StepReport(rig));
+            Check.True(!run.Report.Failed, "unrelated report cannot undo this step");
+            solver.RejectHandoff(input, run.Obstacles, run.Report);
+            solver.RejectHandoff(input, run.Obstacles, run.Report);
+            Check.True(run.Report.Failed && solver.LastFailure == StepFailure.Handoff && solver.State.FailedInRow == i, "counted exactly once");
+            Check.True(run.Report.Velocity == input.Velocity && run.Report.AngularVelocity == input.AngularVelocity, "no host motion changed");
+            Check.True(run.Obstacles.ImpulseOn(0) == default && run.Obstacles.AngularImpulseOn(0) == default, "no reaction survives");
+            Check.True(Snapshot(solver.State) == before && solver.SpringEnergy() == stored && solver.Drive.Curvature == 0, "wheel, drive and spring state restored");
+        }
+        solver.Step(input, run.Patch, run.Obstacles, command, run.Report);
+        Check.True(!run.Report.Failed && solver.State.FailedInRow == 0, "accepted solve resets failure streak");
+
+        solver.ThrowMidStepForCheck = true;
+        solver.Step(input, run.Patch, run.Obstacles, command, run.Report);
+        Check.True(run.Report.Failed && solver.LastFailure == StepFailure.Threw, "injected failure after moving obstacle");
+        ref var restored = ref run.Obstacles[0];
+        Check.True(restored.Position == rock.Position && restored.Orientation == rock.Orientation && restored.BodyOffset == rock.BodyOffset
+            && restored.Velocity == rock.Velocity && restored.AngularVelocity == rock.AngularVelocity, "restore moving obstacle after throw");
+        Check.True(run.Obstacles.ImpulseOn(0) == default && run.Obstacles.AngularImpulseOn(0) == default, "no impulse after throw");
     }
 
     /// <summary>

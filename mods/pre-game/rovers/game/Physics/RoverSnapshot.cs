@@ -4,7 +4,7 @@ using MeowSci.PreGame.Rovers.Physics;
 namespace MeowSci.PreGame.Rovers;
 
 /// <summary>Why a rover's step was left to the game's own contact (docs/rovers/integration.md, "Failure").</summary>
-internal enum StepFallback : byte { None, SolverFailed, Threw, SwitchedOff }
+internal enum StepFallback : byte { None, SolverFailed, Threw, SwitchedOff, NativeHandoff }
 
 /// <summary>
 /// What one physics step of a rover gave, for the main thread (docs/rovers/integration.md, "Threads and data"): the

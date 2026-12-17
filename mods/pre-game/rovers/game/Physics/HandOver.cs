@@ -48,9 +48,9 @@ internal static class HandOver
         angular = Vector3.Transform(Vector3.Transform(torqueBody, inverseInertiaBody), bodyToPhys);
     }
 
-    /// <summary>An angular impulse given about <paramref name="point"/>, moved to act about <paramref name="centre"/>.</summary>
-    public static Vector3 AboutCentre(Vector3 angularAboutPoint, Vector3 point, Vector3 centre, Vector3 impulse) =>
-        angularAboutPoint + Vector3.Cross(point - centre, impulse);
+    /// <summary>The magnitude calculations used by Bepu must remain finite before KSA's readback clamp runs.</summary>
+    public static bool ValidNativeVelocity(Vector3 linear, Vector3 angular) =>
+        float.IsFinite(linear.LengthSquared() + angular.LengthSquared());
 
     /// <summary>
     /// The kinetic energy a rover hitting a fixed boulder reports, as <c>ConstraintSim.ComputeImpactKineticEnergy</c>

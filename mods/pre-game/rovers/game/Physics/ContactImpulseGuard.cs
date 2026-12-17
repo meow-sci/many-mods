@@ -1,12 +1,23 @@
 using BepuPhysics;
+using BepuPhysics.CollisionDetection;
 
 namespace MeowSci.PreGame.Rovers;
 
-/// <summary>Checks the cached constraint before Bepu reads its impulse through unmanaged buffers.</summary>
+/// <summary>Protects terrain-contact storage and reads of Bepu's pooled constraint buffers.</summary>
 internal static class ContactImpulseGuard
 {
     private static int _rejected;
     internal static int Rejected => Volatile.Read(ref _rejected);
+
+    // AddVehicle runs on the bubble owner before dispatch. The new handle is either recycled or the next
+    // sequential id. KSA immediately indexes the impulse array and later adds terrain flags from manifold
+    // workers. Reserve both here so no worker can grow the shared bit set through the simulation's pool.
+    internal static void BeforeAddVehicle(KSA.ConstraintSim __instance)
+    {
+        int capacity = __instance.Simulation.Bodies.HandlePool.HighestPossiblyClaimedId + 2;
+        __instance.BodyHasFreshTerrainContact.EnsureCapacity(capacity, __instance.BufferPool);
+        __instance.BodyTerrainAccumulatedImpulse.EnsureBodyCapacity(capacity);
+    }
 
     internal static bool BeforeRead(Solver __instance, ConstraintHandle constraintHandle, ref float __result)
     {
@@ -26,7 +37,25 @@ internal static class ContactImpulseGuard
         return false;
     }
 
-    private static bool IsLive(Solver solver, ConstraintHandle handle, ConstraintLocation location)
+    // Setting Awake to false traverses every constraint and sleeps the entire connected component.
+    // Only a live contact with a static can support the rover without involving another body.
+    internal static bool CanSleepAlone(Solver solver, BodyReference body)
+    {
+        var constraints = body.Constraints;
+        var locations = solver.HandleToConstraint;
+        for (int i = 0; i < constraints.Count; i++)
+        {
+            var handle = constraints[i].ConnectingConstraintHandle;
+            if (!locations.Allocated || (uint)handle.Value >= (uint)locations.Length) return false;
+            var location = locations[handle.Value];
+            if (location.SetIndex != 0 || !IsLive(solver, handle, location)
+                || !NarrowPhase.IsContactConstraintType(location.TypeId)
+                || solver.TypeProcessors[location.TypeId].BodiesPerConstraint != 1) return false;
+        }
+        return true;
+    }
+
+    internal static bool IsLive(Solver solver, ConstraintHandle handle, ConstraintLocation location)
     {
         if (!solver.Sets.Allocated || (uint)location.SetIndex >= (uint)solver.Sets.Length) return false;
         ref var set = ref solver.Sets[location.SetIndex];

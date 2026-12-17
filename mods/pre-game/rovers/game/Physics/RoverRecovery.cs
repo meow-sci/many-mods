@@ -89,6 +89,9 @@ internal sealed class RoverRecovery
         if (__exception?.Message != NativeNaN) return;
         Vehicle vehicle = vehicleState.ReadOnlyVehicle;
         var bubble = vehicleState.Bubble;
+        if (bubble?.ConstraintSim is { } sim)
+            NativeRoverTrace.Sample(sim, NativeRoverTrace.Point.FailedReadback,
+                sim.SimStep.PreviousTime.Seconds(), sim.SimStep.DeltaTime, vehicleState);
         bool sharesRoverBubble = false;
         foreach (RoverInstance rover in RoverRegistry.Published)
         {

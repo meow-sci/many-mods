@@ -78,9 +78,8 @@ public static class WheelContact
                 Vector3 next = here;
                 if (duration > 0 && Thin(pair))
                 {
-                    Quaternion end = shape.InverseMass > 0 && shape.AngularVelocity != Vector3.Zero
-                        ? HostPose.Turn(shape.Orientation, shape.AngularVelocity, duration) : shape.Orientation;
-                    next = Vector3.Transform(relative + duration * (hubVelocity - shape.Velocity), Quaternion.Conjugate(end));
+                    Vector3 travel = shape.Travel(duration, out Quaternion end, out _);
+                    next = Vector3.Transform(relative + duration * hubVelocity - travel, Quaternion.Conjugate(end));
                 }
                 memory.Store(shape.Id, axis, here, next);
             }
@@ -212,7 +211,7 @@ public static class WheelContact
                 pair.Z = obstacles.VertexZ;
                 pair.First = shape.FirstVertex;
                 pair.Count = shape.VertexCount;
-                bound = obstacles.VertexReach(index);
+                bound = obstacles.Radius(index);
                 break;
             }
         }

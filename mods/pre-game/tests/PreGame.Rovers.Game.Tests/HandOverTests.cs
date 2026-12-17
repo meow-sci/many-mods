@@ -11,7 +11,7 @@ internal static class HandOverTests
         ("The rover frame reaches the physics frame through the vehicle's", Rover_frame_through_vehicle),
         ("Inertia comes back from the body's inverse and turns as the rig builder turns it", Inertia_round_trip),
         ("Body force and torque become the accelerations the game's callback adds", Accelerations_as_the_game),
-        ("A loose body's angular impulse moves from the piece to the body's centre", Angular_impulse_moves_to_centre),
+        ("Velocities that would overflow Bepu's motion calculation are rejected", Native_velocity_is_representable),
         ("A boulder hit reports the closing speed's energy, and nothing when moving away", Hit_energy),
         ("A test drive ends legs by time or by distance", Drive_legs),
         ("Turning back before the hand-over drops the half-made next map", Turn_back_drops_next_map),
@@ -62,12 +62,11 @@ internal static class HandOverTests
         Check.Near("angular about Z", angular.Z, 1, 1e-5);
     }
 
-    private static void Angular_impulse_moves_to_centre()
+    private static void Native_velocity_is_representable()
     {
-        // A push of 1 N s along X at a piece 2 m above the body's centre: about the centre it turns the body about -Z.
-        Vector3 about = HandOver.AboutCentre(Vector3.Zero, new Vector3(0, 2, 0), Vector3.Zero, new Vector3(1, 0, 0));
-        Check.Near("angular impulse about Z", about.Z, -2, 1e-6);
-        Check.Near("nothing else", about.X * about.X + about.Y * about.Y, 0, 1e-12);
+        Check.True(HandOver.ValidNativeVelocity(new Vector3(0, 0, 16), new Vector3(8, 0, 0)), "ordinary motion");
+        Check.True(!HandOver.ValidNativeVelocity(Vector3.Zero, new Vector3(float.NaN, 0, 0)), "NaN angular rate");
+        Check.True(!HandOver.ValidNativeVelocity(new Vector3(float.MaxValue, 0, 0), Vector3.Zero), "finite but unrepresentable speed squared");
     }
 
     private static void Hit_energy()

@@ -19,11 +19,24 @@ Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
 | `Vehicle.OnKey(GlfwKeyEvent)` | prefix | main | record the drive keys in our own key record (the game drops held vehicle keys above 30x); a press that drives the rover is not passed on |
 | `Vehicle.ProcessInput(InputAction, GlfwKeyAction, GlfwModifier)` | prefix | main | the same by action, for keys the vehicle takes another way and a test's `vehicle.input` |
 | `Vehicle.PrepareWorker(SimStep)` | prefix | main | take drive keys' thruster flags out of `_manualControlInputs` while the rover drives on the ground |
-| `Universe.ApplyVehicleSolvers()` | postfix | main | apply a requested Reset or pending native recovery after the workers join, refresh the registry, then prepare controls and clock hold for the next step |
-| `Program.PrepareImGui(double)` | postfix | main | pose sub-parts every frame, interface shown or not, before render data is gathered |
+| `Universe.ApplyVehicleSolvers()` | postfix | main | apply Reset or native recovery, refresh the registry and poses with workers joined, then prepare controls and clock hold for the next step |
 | `Program.OnDrawUiViewports(double)` | postfix | main | the HUD, after the game's interface (so hidden with it) |
+| `ConstraintSim.AddVehicle(VehicleUpdateState)` | prefix | bubble owner | reserve contact flags and terrain impulses before any parallel manifold callbacks |
+| `NarrowPhase<KSA.NarrowPhaseCallbacks>.UpdateConstraintsForPair<T>` | prefix | collision worker | validate the reduced convex and nonconvex contacts before KSA accepts a pair |
+| `Simulation.Solve(float, IThreadDispatcher)` | transpiler | bubble owner | optional harness snapshots before and after the velocity solve and after integration |
 
-All patches go in together or not at all.
+The driving hooks install together. Recovery, contact storage, manifold and impulse checks and diagnostics install independently.
+
+KSA assigns each vehicle a recycled body handle or the next sequential one. Before registration, the upper bound on
+the required capacity is `Bodies.HandlePool.HighestPossiblyClaimedId + 2`. This also covers a vehicle joining a bubble
+after clutter bodies. KSA indexes the impulse array on registration and writes terrain flags from parallel contact
+callbacks. Reserving space here keeps the shared buffer pool out of those callbacks. It does not serialize contact
+reports or change which collisions KSA accepts.
+
+Before a new constraint reaches Bepu, the manifold guard checks the offset between two bodies and each contact's
+normal, offset and depth. A nonfinite pair offset invalidates all points on a two-body constraint. A single bad
+point drops out of a mixed manifold. The remaining points keep their feature IDs so Bepu can match previous impulses.
+A fully rejected pair receives no new constraint and its previous entry expires normally.
 
 # Threads and data
 
@@ -78,13 +91,16 @@ own. Within 30 m more of the limit a rover coming down fills the ground it will 
    Collisions" setting (`simulation.groundClutterCollisions`, off by default): without it rovers drive through them as
    every craft does.
 5. `RoverSolver.Step`.
-6. `StepReport.Velocity` and `AngularVelocity` to the body (awake) as they are. The solver has taken off what Bepu's
+6. Prepare `StepReport.Velocity` and `AngularVelocity` for the native chassis. The solver has taken off what Bepu's
    velocity callback adds (the disturbances, given to it as `StepInput.Acceleration` and `AngularAcceleration`) and has
    chosen the rate so that Bepu's own pose and gyroscopic step (`ConserveMomentumWithGyroscopicTorque`, no substeps for
    a body without constraints) lands on the momentum the step ended with: physics.md, "Handing the velocity back". So
-   nothing else is subtracted, and `RoverSolver.SetMass` must get the body's own inertia, in rover axes about the
-   reference point. `BodyTerrainAccumulatedImpulse` of the body is set to 0 while no
-   chassis contact exists, so the game's own contact friction stays out. Loose bodies: `ApplyImpulse` and wake. Fixed boulders: remembered
+   nothing else is subtracted. `RoverSolver.SetMass` takes a copy of the body's inertia before any wake can move its native storage.
+   For a moving compound obstacle, child shapes share the parent's motion and contribute one reaction about its centre of mass.
+   Calculate the resulting velocity of every recipient before writing any of them. Reject the whole handoff and roll back the solver
+   if a target vanished or the resulting motion cannot be represented safely in Bepu. Valid velocities are committed and the affected
+   bodies are woken. `BodyTerrainAccumulatedImpulse` is set to 0 while no chassis contact exists, so the game's own contact friction
+   stays out. Fixed boulder hits are remembered
    for the postfix, with the kinetic energy along the contact normal, computed as `HandleManifoldForVehicle` does.
 
 Postfix: `ClutterStatics.ReportHit(0, ...)` for the remembered hits, then `ApplyPendingHits(sim)` (the pass start inside
@@ -132,15 +148,19 @@ game doubles its step every frame until it is back at the chosen speed: about 10
   `WakeFromSim` for a body still awake, which takes it off rails and zeroes `MotionlessTime`. Bepu's own sleep needs a squared speed
   under 0.005 for 255 steps, and a rover's body carries one step of gravity: 0.0007 on the Moon (slept after 4 s), 0.027 on Earth
   (never slept: rovers never parked there and fast time stayed near 30x to 60x; found with eleven golf carts, 2026-12-16).
-* Switched off while rolling, it brakes. Touching ground at under 0.5 m/s for 10 s of game time it is parked even if it still creeps.
+* Switched off while rolling, it brakes. A creeping rover parks after 10 s of ground contact below 0.5 m/s and 0.02 rad/s.
+* Bepu sleeps every body connected by constraints. The mod can put a rover to sleep only if it has no constraints or
+  only live one-body contacts against statics. A contact with another body, an unverified handle or a pending boulder
+  displacement leaves sleep to Bepu. A bad pose or velocity stays visible to KSA's readback.
 * Only `On` rovers hold the clock. A rover nobody drives that rolls by itself (pushed, on a steep slope) while `Off` is treated by
   the game like any other craft that moves on the ground.
 * Driving keys on a rover that is on and on rails: `Vehicle.TakeOffRails()`, `MotionlessTime = 0`.
 * **Cruise** is driving at a kept set speed with no key held (the key table: released, the set speed stays); X, Space or the HUD
   end it. T is the main switch (the key table); an earlier line here gave T to cruise as well, and one key cannot do both.
 * A rover standing with no input never holds the clock; one that still creeps is parked by the 10 s rule.
-* Speeds for parking, the HUD and the window are the rover's own: the velocity handed to the body plus what the game's step
-  adds (gravity, thrust). The handed-back velocity alone is short by g dt, which made a braked Surveyor on the Moon seem to
+* The HUD and window use the velocity handed to the body plus what the game's step adds (gravity, thrust).
+  Parking takes the higher of these predicted speeds and the actual linear and angular speeds after Bepu contacts.
+  A last-step push therefore interrupts parking. The handed-back velocity alone is short by g dt, which made a braked Surveyor on the Moon seem to
   tremble at 0.018 to 0.027 m/s (seen 2026-12-16) and never park by the 1 s rule.
 * The game drops held vehicle keys above 30x chosen speed, so `DriveKeys` keeps its own record of pressed keys from `OnKey`.
 * Told to the player: the window's clock line ("Time 1 000x, 12x while driving") and one game alert per drive.
@@ -207,8 +227,11 @@ window say so. Charged again, it takes the keys and drives (`functions`: 1.21 m/
 From the latest snapshot, not interpolated (the body is drawn at its last step too, so the two agree): sub-parts of wheels, motors and suspensions get
 `PositionParentAsmb` and `Asmb2ParentAsmb`. A wheel and its motor are parts of their own hanging on the suspension: the part
 stays where it was built, its sub-parts are drawn where the suspension carries them. Parts themselves are never moved (that
-would rebuild aerodynamics). Posed in a postfix on `Program.PrepareImGui`, every frame, interface shown or not, before the render data is gathered. A
-rover whose snapshot did not change (at rest, on rails) is not written. Which sub-parts move is found by the part's family
+would rebuild aerodynamics). The joined `Universe.ApplyVehicleSolvers` hook writes the poses and populates KSA's collider
+transform caches before the next worker dispatch. The pose setters invalidate these caches with NaNs. A render-time write
+can place a sentinel between the native collider updater's cache check and its read, so the worker can put a NaN into a
+compound collider even when the rover's body pose and its wheel solver outputs are finite.
+A rover whose snapshot did not change (at rest, on rails) is not written. Which sub-parts move is found by the part's family
 and the sub-part's `Key` only, never by part id: `Wheel`, `Inner` (wheels) and `Rotor` (motors) spin; `Upright`, `SteerFront`,
 `SteerRear` ride with the nearest steered wheel; `Rocker`, `Bogie` follow the joint whose pivot is nearest; `UpperArm`, `LowerArm`
 swing to the upright's ball joints; `SpringUpper`, `Coil` and `SpringLower` aim at each other; `TieRod` aims at the catalogue's
@@ -287,6 +310,33 @@ Wing Walker can be loaded too: each mod has its own copy of the module, its own 
 other working.
 
 # Native physics recovery
+
+On KSA `2026.12.7.6067`, the failing proving grounds replay had finite body poses and velocities before the native
+solve. Collision detection had already generated 74 pairs with 296 invalid contact points involving one Moon Buggy,
+including carts over 200 m away. The solve left 14 of 15 active bodies with invalid motion. KSA could report the first cart it read
+back as the failed vessel. The same fault occurred with the complex's static colliders disabled. On the pinned Bepu
+assemblies an isolated five-child compound reproduced the distant pairs and invalid velocities with a single NaN child
+transform. All 45 malformed trials had invalid motion without the manifold guard and retained finite motion with it.
+All 15 healthy trials matched. Joining native workers before posing the rover removes the concurrent cache reset described in [Looks](#looks).
+The [stress scenarios](../game-tests.md#proving-grounds-stress-drives) replay the same shared contact route.
+
+`rover.nativeTrace` can capture the same bubble before rover processing, before and after KSA's constraint step,
+and after the rover postfix. The recorder keeps the first failed readback and its recent step history. It samples only when
+armed by the game harness, with fixed storage and no logging from physics workers.
+
+`rover.contactTrace` records the same step in more detail. Arm with `{"start":true}` before a drive and read
+`{"stop":true,"tail":9}` afterwards. The three points are `BeforeSolve` (collision detection has finished),
+`AfterSolve` (constraint velocities and impulses are final), and `AfterIntegration` (the poses have advanced).
+The trace freezes on the first invalid body, contact or constraint mapping. Check `badBodies`, `badContacts`,
+`invalidHandles` and the first bad stage. Compare body constraints against `pairCount`, then inspect contact
+handles, static shapes, normals, offsets, depths, impulse components, local and world inertia, and the inputs
+KSA gives its velocity callback. Each body includes its shape, broad-phase bounds, child count and first malformed
+child transform if there is one. The ring holds 128 stages, up to 24 active bodies and 128 contact points per stage.
+Counts include any entries beyond those limits. The diagnostic only reads the solver between worker batches.
+
+`checkedConvex` and `checkedNonconvex` count nonempty manifolds across KSA while recording. Their sum is
+`checkedManifolds`. Even with recording off, `guardInstalled`, `rejectedManifolds` and `rejectedContacts` report
+whether both prefixes installed and how many manifolds and points have been affected since startup.
 
 When KSA rejects a rover's Bepu readback with a NaN, the readback finalizer flags that rover and leaves the native
 exception in place. KSA aborts the step. After the workers join, pre-game resets the drive command and turns off

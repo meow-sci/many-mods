@@ -403,9 +403,14 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
 * When there are more shapes than places, the nearest to the wheels are kept.
 * Soil and rocks add up: a wheel can press into dirt and against a boulder at once. Elements of the soil contact that lie
   inside an obstacle are not skipped; they carry what they carry.
-* The opposite impulse is summed per obstacle and returned. The adapter pushes loose boulders with it and reports hits on
-  fixed ones so the game can knock them loose by its own rule. Inside the step a loose shape moves and turns with each
-  push; its `InverseInertia` is in the solver's (world) axes, which the adapter turns it into.
+* The adapter reports hits on fixed boulders so the game can knock them loose by its own rule. For a loose body,
+  each convex child keeps its own contact id. The children share a `BodyId`, linear velocity at the centre of mass,
+  spin and inverse inertia in world axes. `BodyOffset` runs from the centre of mass to the child's origin.
+  At contact point `p`, the arm `r = p - (Position - BodyOffset)` gives point velocity `v + w × r` and inverse mass
+  along a direction `n` of `1/m + (r × n) · I^-1 (r × n)`. Every substep sums impulses and moments about the
+  centre of mass on the first child, updates the whole body's motion, then turns each child around that centre.
+  The solver restores the input poses and velocities before returning one linear and angular impulse per body.
+  The adapter applies each pair once. The incoming energy allowance also counts each moving body once.
 
 # Suspension forces
 
@@ -588,7 +593,12 @@ the springs', rock contacts' and treads' (`N^2 / 2 k`), a rock overlap or tread 
 motors' peak power over the step, and the ground's work against the host's acceleration), plus that of 1 m/s (a finite but absurd solve: 1 kg at 1/20 s once came back at
 2e10 m/s); or anything inside the step throws (a contact model's fault must not stop the physics of the bubble; a `try`
 costs nothing until it catches). The body's velocity is then handed back unchanged, the step reports `Failed` and counts
-it (`RoverState.FailedInRow`); after 10 in a row the adapter switches the rover off with a message.
+it (`RoverState.FailedInRow`). After 10 in a row the adapter switches the rover off with a message.
+
+The solver checks the final velocities after subtracting the host's acceleration and checks both impulses for
+every body. If the adapter cannot apply all of them safely, it calls `RejectHandoff` before writing any native
+velocity. This rolls back the latest solve once, clears all reactions and counts a failure. The saved state
+includes traction, ride height, brake hold, previous tread results and elastic energy at rock contacts.
 
 # State that persists
 
@@ -658,6 +668,9 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Ramp box of 15 degrees, kerb of 0.12 m, stair of four 0.10 m steps 0.45 m long | driven up and down by every ready-made rover whose wheels are larger and whose motors can lift twice a wheel's share of the weight by grip (stall torque over radius; that leaves out the push the other wheels must give a wheel at a riser). 0.45 m lies off every wheel spacing of the ready-made rovers by at least 0.1 m, so one wheel a side meets a riser at a time |
 | The Scout on the same stair with 0.6 m steps | stalls on the first step (under 0.2 m risen): its wheels are 0.595 and 1.25 m apart, about one and two steps, so two wheels a side stand against risers at once and only one, with about 16 N on it, pushes from a flat step |
 | Loose boulder of 5 kg hit by a 700 kg rover | boulder moves away, rover barely slows |
+| Off-centre child on a spinning 10 kg body, arm 2 m, inertia 0.5 kg m² about X | effective inverse mass 8.1/kg, 3 N s adds 12 rad/s, child follows a quarter turn |
+| Hauler strikes a single box or separate faces attached to one rigid body, 5 to 500 kg, 2 to 30 m/s, spin ±0.5 rad/s | one reaction per body, linear impulses agree within 0.2 %, difference in angular impulse divided by linear impulse below 2 mm |
+| Adapter rejects the same contact step 10 times, then accepts it | identical retries, no residual impulses, one failure per rejection, count resets on acceptance |
 | Any convex shape against a brute force closest point search | distance within 1 mm over 10 000 random poses; normal within 1 degree where deeper than 5 mm |
 | Wheel flat on a face, rolling, tilting through 10 degrees, crossing an edge | two contacts sharing the depth evenly when level; force and moment continuous (a tenth of a step changes them by at most a third as much) |
 | Inner cylinder deep inside any shape | finite push-out out of the shape; moving by the depth clears it |

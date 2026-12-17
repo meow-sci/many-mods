@@ -1,3 +1,4 @@
+using System.Numerics;
 using MeowSci.PreGame.Rovers.Physics;
 
 namespace MeowSci.PreGame.Rovers.Game.Tests;
@@ -19,6 +20,7 @@ internal static class ControlTests
         ("The set speed is kept however long no key is held (map open, clock compressed)", Kept_without_keys),
         ("The window's limit caps the set speed", Limit_caps),
         ("A still rover parks after 1 s, a creeping one after 10 s, a driven one never", Parking_states),
+        ("Parking checks the body's motion and pose after contacts", Parking_after_contacts),
         ("The clock is held to 10x with keys, 50x on cruise, never off, standing or in the air", Pace_rules),
         ("Regeneration lowers the others' draw, never below zero", Power_split),
         ("The bar maps rows to speeds and back, snapping to zero at the notch", Speed_bar),
@@ -176,6 +178,29 @@ internal static class ControlTests
         for (int i = 0; i < 120; i++) any |= park.Update(new ParkingInput(true, false, 0, 0, 2, 6, Dt));
         Check.True(!any, "two of six wheels touching is not standing");
         Check.True(Parking.Needed(2) == 2 && Parking.Needed(6) == 3, "a two-wheeler stands on two");
+    }
+
+    private static void Parking_after_contacts()
+    {
+        var park = new Parking();
+        var still = new ParkingInput(true, false, 0, 0, 6, 6, Dt);
+        for (int i = 0; i < 59; i++)
+            Check.True(!park.UpdateAfterStep(still, default, Quaternion.Identity, default, default), "waiting for one second");
+        Check.True(!park.UpdateAfterStep(still, default, Quaternion.Identity, Vector3.UnitX, default), "pushed on the last step");
+        Check.True(park.StillFor == 0 && park.State == ParkState.Moving, "push resets the still time");
+        for (int i = 0; i < 660; i++)
+            Check.True(!park.UpdateAfterStep(still, default, Quaternion.Identity, default, Vector3.UnitY), "a spinning body cannot creep to rest");
+        bool parked = false;
+        for (int i = 0; i < 62; i++) parked = park.UpdateAfterStep(still, default, Quaternion.Identity, default, default);
+        Check.True(parked, "parks again after settling");
+
+        var invalid = new Vector3(float.NaN);
+        var elapsed = still with { Dt = Parking.CreepSeconds };
+        Check.True(!park.UpdateAfterStep(elapsed, default, Quaternion.Identity, invalid, default), "bad linear velocity remains visible");
+        Check.True(!park.UpdateAfterStep(elapsed, default, Quaternion.Identity, default, invalid), "bad spin remains visible");
+        Check.True(!park.UpdateAfterStep(elapsed, invalid, Quaternion.Identity, default, default), "bad position remains visible");
+        Check.True(!park.UpdateAfterStep(elapsed, default, default, default, default), "zero rotation quaternion");
+        Check.True(!park.UpdateAfterStep(elapsed, default, new Quaternion(invalid, 1), default, default), "bad orientation remains visible");
     }
 
     private static void Pace_rules()

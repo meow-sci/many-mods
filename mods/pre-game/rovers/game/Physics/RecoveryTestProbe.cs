@@ -1,8 +1,10 @@
 #if RECOVERY_TEST
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Numerics;
 using BepuPhysics;
 using KSA;
+using MeowSci.PreGame.Rovers.Physics;
 
 namespace MeowSci.PreGame.Rovers;
 
@@ -11,6 +13,7 @@ internal static class RecoveryTestProbe
     private static RecoveryRequest? _armed;
     private static Solver? _impulseSolver;
     private static int _invalidImpulsesInjected;
+    private static Vehicle? _invalidHandoff;
     private sealed record RecoveryRequest(Vehicle Vehicle, bool KeepInjecting);
 
     [AgentCommand("rover.recoveryTest",
@@ -19,7 +22,8 @@ internal static class RecoveryTestProbe
             "repeat:bool - continue injecting to exercise the paused fallback", "stop:bool - disarm injection",
             "suspendSolver:bool - leave this rover in its solver-faulted state",
             "nativeTarget:string - inject the readback fault into a stock vehicle instead",
-            "invalidImpulse:bool - invalidate the next cached constraint location read for this rover's solver"])]
+            "invalidImpulse:bool - invalidate the next cached constraint location read for this rover's solver",
+            "invalidHandoff:bool - inject a bad rover velocity before the native body is changed"])]
     internal static string Command(string parameters)
     {
         using var json = JsonDocument.Parse(parameters);
@@ -47,6 +51,8 @@ internal static class RecoveryTestProbe
                 ?? throw new InvalidOperationException($"No native solver for {id}.");
             Volatile.Write(ref _impulseSolver, solver);
         }
+        if (p.TryGetProperty("invalidHandoff", out var handoff) && handoff.GetBoolean())
+            Volatile.Write(ref _invalidHandoff, rover.Vehicle);
         return new JsonObject
         {
             ["checkpoint"] = rover.Recovery.HasCheckpoint,
@@ -66,6 +72,13 @@ internal static class RecoveryTestProbe
             || Interlocked.CompareExchange(ref _impulseSolver, null, solver) != solver) return;
         location.BatchIndex = int.MaxValue;
         Interlocked.Increment(ref _invalidImpulsesInjected);
+    }
+
+    internal static void BeforeHandoff(Vehicle vehicle, StepReport report)
+    {
+        if (report.Failed || !ReferenceEquals(Volatile.Read(ref _invalidHandoff), vehicle)
+            || !ReferenceEquals(Interlocked.CompareExchange(ref _invalidHandoff, null, vehicle), vehicle)) return;
+        report.AngularVelocity = new Vector3(float.NaN, 0, 0);
     }
 
     internal static void BeforeReadback(ConstraintSim __instance, VehicleUpdateState vehicleState)

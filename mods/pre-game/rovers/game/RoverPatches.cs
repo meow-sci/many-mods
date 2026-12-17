@@ -32,8 +32,6 @@ internal static class RoverPatches
             ?? throw new MissingMethodException(typeof(Vehicle).FullName, nameof(Vehicle.ProcessInput));
         MethodBase prepareWorker = AccessTools.Method(typeof(Vehicle), nameof(Vehicle.PrepareWorker))
             ?? throw new MissingMethodException(typeof(Vehicle).FullName, nameof(Vehicle.PrepareWorker));
-        MethodBase prepareImGuiLooks = AccessTools.Method(typeof(Program), "PrepareImGui")
-            ?? throw new MissingMethodException(typeof(Program).FullName, "PrepareImGui");
         MethodBase drawUi = AccessTools.Method(typeof(Program), "OnDrawUiViewports")
             ?? throw new MissingMethodException(typeof(Program).FullName, "OnDrawUiViewports");
         MethodBase simulate = AccessTools.Method(typeof(ConstraintSim), nameof(ConstraintSim.Simulate))
@@ -57,7 +55,6 @@ internal static class RoverPatches
             Patch(harmony, onKey, nameof(KeyHooks.BeforeOnKey), typeof(KeyHooks), prefix: true);
             Patch(harmony, processInput, nameof(KeyHooks.BeforeProcessInput), typeof(KeyHooks), prefix: true);
             Patch(harmony, prepareWorker, nameof(KeyHooks.BeforePrepareWorker), typeof(KeyHooks), prefix: true);
-            Patch(harmony, prepareImGuiLooks, nameof(PoseFrame), typeof(RoverPatches), prefix: false);
             Patch(harmony, drawUi, nameof(RoverHud.Draw), typeof(RoverHud), prefix: false);
             Patch(harmony, drawUi, nameof(RoverWindow.DrawSafe), typeof(RoverWindow), prefix: false);
             _control = new RoverControl(clock, log);
@@ -72,6 +69,22 @@ internal static class RoverPatches
         ApplyRecovery(harmony);
         try
         {
+            NativeContactTrace.Install(harmony, (target, patch) => Applied.Add((target, patch)));
+        }
+        catch (Exception ex)
+        {
+            _log?.Invoke("rovers: native contact trace unavailable: " + ex.Message);
+        }
+        try
+        {
+            NativeManifoldGuard.Install(harmony, (target, patch) => Applied.Add((target, patch)));
+        }
+        catch (Exception ex)
+        {
+            _log?.Invoke("rovers: native manifold guard unavailable: " + ex.Message);
+        }
+        try
+        {
             var readImpulse = AccessTools.Method(typeof(Solver), nameof(Solver.GetAccumulatedImpulseMagnitudeSquared),
                 [typeof(ConstraintHandle)]) ?? throw new MissingMethodException(typeof(Solver).FullName,
                     nameof(Solver.GetAccumulatedImpulseMagnitudeSquared));
@@ -80,6 +93,16 @@ internal static class RoverPatches
         catch (Exception ex)
         {
             _log?.Invoke("rovers: cached contact impulse guard unavailable: " + ex.Message);
+        }
+        try
+        {
+            var addVehicle = AccessTools.Method(typeof(ConstraintSim), nameof(ConstraintSim.AddVehicle), [typeof(VehicleUpdateState)])
+                ?? throw new MissingMethodException(typeof(ConstraintSim).FullName, nameof(ConstraintSim.AddVehicle));
+            Patch(harmony, addVehicle, nameof(ContactImpulseGuard.BeforeAddVehicle), typeof(ContactImpulseGuard), prefix: true);
+        }
+        catch (Exception ex)
+        {
+            _log?.Invoke("rovers: native terrain capacity reservation unavailable: " + ex.Message);
         }
         SoftWheelLooks.Apply(harmony, registry, (target, patch) => Applied.Add((target, patch)));
         if (SoftWheelLooks.Problem != null) _log?.Invoke("rovers: " + SoftWheelLooks.Problem);
@@ -146,12 +169,6 @@ internal static class RoverPatches
         Applied.Add((target, method));
     }
 
-    private static void PoseFrame()
-    {
-        if (_registry == null) return;
-        Poser.Frame(_registry, _registry.Catalogue);
-    }
-
     /// <summary>Managed bytes allocated by the main-thread frame work (registry, control, debug views), for P4.</summary>
     public static long FrameAllocatedBytes;
 
@@ -177,6 +194,8 @@ internal static class RoverPatches
                     rover.ShowLatest();
                     rover.Recovery.Capture(rover);
                 }
+                // Rover poses are also collider transforms. PrepareImGui runs after the next worker dispatch.
+                Poser.Frame(_registry, _registry.Catalogue);
                 _control?.Frame(_registry);
                 try { DebugViews.Frame(_registry); }
                 catch (Exception ex) { RoverControl.Fault(ex); }

@@ -5,12 +5,15 @@ namespace MeowSci.PreGame.Rovers.Physics;
 /// <summary>
 /// Turns the driver's command into what each wheel gets in one step: a steering angle that follows its target at the
 /// wheel's rate, a throttle in the wheel's own spin sense and a brake share, with the aids applied. One per solver;
-/// allocates nothing per step. The traction limit's per-wheel shares are its only memory.
+/// allocates nothing per step.
 /// </summary>
 public sealed class DriveControl
 {
     private readonly RoverRig _rig;
     private readonly float[] _targets, _drive, _traction;
+    private readonly float[] _savedTraction, _savedRideOffset;
+    private bool _savedHolding, _savedSetSpeed, _savedBehind;
+    private float _savedCurvature;
 
     /// <summary>
     /// Per wheel, this step: throttle in [-1, 1] in the wheel's own spin sense (with a set speed, the share of the
@@ -49,6 +52,8 @@ public sealed class DriveControl
         _targets = new float[n];
         _drive = new float[n];
         _traction = new float[n];
+        _savedTraction = new float[n];
+        _savedRideOffset = new float[rig.CoordCount];
         Throttle = new float[n];
         Brake = new float[n];
         SpinTarget = new float[n];
@@ -79,6 +84,21 @@ public sealed class DriveControl
     }
 
     private bool _holding;
+
+    // Plan and Observe both change what the next step will do. Save the persistent part before either runs.
+    internal void Mark()
+    {
+        _traction.CopyTo(_savedTraction, 0);
+        RideOffset.CopyTo(_savedRideOffset, 0);
+        (_savedHolding, _savedSetSpeed, _savedBehind, _savedCurvature) = (_holding, _setSpeed, Behind, Curvature);
+    }
+
+    internal void Undo()
+    {
+        _savedTraction.CopyTo(_traction, 0);
+        _savedRideOffset.CopyTo(RideOffset, 0);
+        (_holding, _setSpeed, Behind, Curvature) = (_savedHolding, _savedSetSpeed, _savedBehind, _savedCurvature);
+    }
 
     /// <summary>
     /// Takes over <paramref name="old"/>'s traction shares, ride height, parking and set-speed mode, mapped as

@@ -69,11 +69,110 @@ On KSA `2026.12.7.6067` the single-fault scenario passed 41 checks with one nati
 scenario passed 31 checks with two native NaNs. The Recover action removed the test rover, after which the Earth
 vessel resumed flight within the same session.
 
-Use a fresh test instance per scenario for `rover-native-shared-recovery`, `rover-native-contact-impulse-guard` and
-`rover-hud-reset-solver-off`. A bad shared-bubble readback paused the game for both a stock rocket and the Moon Buggy
+Use a fresh test instance per scenario for `rover-native-shared-recovery`, `rover-native-contact-impulse-guard`,
+`rover-native-manifold-guard` and `rover-hud-reset-solver-off`. A bad shared-bubble readback paused the game for both a stock rocket and the Moon Buggy
 in the 57-step test. The 28-step contact test injected an invalid batch index into the cached impulse read and verified
 the buggy still drove 4 m. The paused solver-off HUD test passed 28 steps. `rover-hud-vehicle-reset` also runs on a
 normal Release build and checks the lift, settling, intact craft and resumed driving using a real HUD click.
+On the final Release build, the 5 m lunar drop settled below 0.2 m/s in both graphics profiles after about 6.2
+simulation seconds. The test waits for that speed within a bounded settling period and verifies all wheels touch
+with no native recovery. The cart obstacle, proving grounds slab and Hauler launch scenarios also passed.
+
+`rover-native-handoff` rejected an injected nonfinite angular velocity, then drove the Moon Buggy over 4 m with all
+18 parts intact and finite native motion. `rover-native-manifold-guard` passed 33 steps. The synthetic cases removed
+six bad points across four manifolds and preserved the valid feature IDs. The live drive checked 346 more manifolds,
+rejected none, and drove 5.585 m with zero fallbacks.
+
+## Proving grounds stress drives
+
+Build Release and the harness as above. From the repository root, set up the dedicated instance once. Each Python
+invocation deploys the current stage, starts KSA with the `perf` profile and stops it after one scenario.
+
+```sh
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-rover-stress setup
+python mods/pre-game/tests/game/proving-stress.py solo --cycles 8
+python mods/pre-game/tests/game/proving-stress.py pair --cycles 4 --native-trace --contact-trace
+python mods/pre-game/tests/game/proving-stress.py trio
+python mods/pre-game/tests/game/proving-stress.py convoy --cycles 30 --native-trace --contact-trace
+python mods/pre-game/tests/game/proving-stress.py contact --cycles 30 --native-trace --contact-trace
+python mods/pre-game/tests/game/proving-stress.py parked --cycles 2 --push 0.32 --native-trace --contact-trace
+```
+
+Each rover launches from the editor at **Meow Space Center Rover Proving Grounds**. The script checks its spawn
+and moves it to its test lane before launching the next. It keeps the eleven carts and leaves part damage enabled.
+The drivers start together. Repeating a cycle keeps each rover where the previous cycle ended, so heading and
+position can drift. The script measures travel and time moving together to catch a stalled drive.
+For the three approach cases, `--push` sets Hauler's forward throttle. It defaults to 0.09.
+
+| Case | Drive |
+|---|---|
+| `solo`, `restart`, `plank` | Hauler on the north straight's bumps, short starts and reversals on the same slope, or Plank on the straight |
+| `pair`, `trio` | Moon Buggy crosses the inner spur's buried slab while Hauler drives the bumps. The third driver takes Dune Runner up the west climb. |
+| `alternates`, `scout-slab` | Tank Crawler on the slab, Scout on the bumps and Surveyor on the hill. The second diagnostic puts Scout on the slab where its small wheels can stop against the rock. |
+| `convoy` | All three drive forward and reverse side by side near the launch apron. |
+| `contact` | Moon Buggy and Hauler approach an idle Dune Runner from opposite sides, brake and reverse. Thirty cycles command 255 game seconds. |
+| `parked`, `pinched` | Wait for Dune Runner to go on rails. Hauler approaches while Moon Buggy either passes 5 m to one side or pushes from the opposite side. Check that the target wakes, resumes solving and moves at least 10 cm horizontally. |
+| `impact` | Three faster, parallel passes through the boulder field and track markers. This destructive diagnostic reports part loss as a failure. |
+
+The output under `.harness/out/proving-*/` includes the exact scenario, report, game and stdout logs, process status
+and `summary.json`. The runner reports scenario success separately from a clean run with no guard rejections.
+Use `--check` to validate a generated scenario offline, `--no-deploy` to repeat on a staged instance, or
+`--no-collide` to isolate the complex's static colliders. The latter disables the slab check for this control.
+
+For timing, leave both trace flags off and run one game at a time. The drive uncaps the bridge and records
+wall-clock frame intervals. `allStepMicrosMean` uses every rover sensing and solve attempt during the drive.
+`allSolveMicrosMean` excludes sensing. `sampledStepMicrosP95` and `sampledSubstepsMean` use the latest distinct
+published step each frame. The global hook mean covers all bubbles, including parked and unrelated vehicles.
+For a failure, inspect the first log error, `saved.native.tail` and `saved.contacts.tail` in the report. The latter
+shows whether malformed contacts preceded the native solve. The first vehicle in a shared readback can be a bystander.
+
+For `contact`, `parked`, `pinched` and `convoy` the runner also requires at least 0.1 s per cycle with **every driver moving
+in the same bubble**. It bounds this time from below by adding the duration of simultaneous movement to the time
+in one bubble, then subtracting the drive duration. When the bubble stays together, this measures the overlap exactly.
+
+### Stress results on 2026-12-17
+
+On KSA `2026.12.7.6067` the earlier build at `6e60aa4` with diagnostics paused on the contact drive after 17.42 s.
+The last trace before Bepu solved had 296 invalid contact points across 74 pairs while body motion was still finite.
+The shared convoy also paused after 36.30 s. On the updated Release build, the following drives ran with both
+traces enabled. The eleven carts remained on rails with zero additional rover solves. No rover lost parts, fell
+back to stock physics, entered native recovery or rejected a contact, cached impulse or handoff.
+
+| Case | Cycles | Drive (s) | All moving (s) | Same bubble (s) | Driver distance (m) | Manifolds checked |
+|---|---:|---:|---:|---:|---|---:|
+| Hauler | 8 | 102.423 | 84.166 | — | 316.389 | 516 |
+| Pair | 4 | 59.979 | 37.509 | 0 | 154.458, 160.487 | 58 |
+| Trio | 1 | 16.121 | 8.644 | 0 | 38.335, 40.361, 41.746 | 15 |
+| Convoy | 8 | 75.831 | 15.488 | 75.831 | 51.743, 49.346, 57.819 | 87 |
+| Convoy, final Release | 30 | 282.656 | 57.630 | 282.656 | 194.015, 192.560, 216.696 | 345 |
+| Contact | 30 | 255.808 | 98.338 | 255.808 | 52.763, 76.632 | 13,731 |
+| Tank Crawler, Scout, Surveyor | 1 | 22.026 | 10.885 | 0 | 39.250, 28.273, 28.752 | 139 |
+| Plank | 1 | 22.019 | 19.424 | — | 30.513 | 1 |
+| Parked, Hauler at 0.32 throttle | 2 | 17.086 | 5.235 | 17.086 | 9.960, 6.164 | 716 |
+
+With `parked --cycles 2 --push 0.32`, Dune Runner started on rails, woke for 925 solves and moved 0.192 m.
+Hauler and Moon Buggy each completed 1,556 solves. The final Release repeat moved Dune Runner 0.209 m and checked
+649 convex and 59 nonconvex manifolds. Both runs passed without a fallback or guard rejection.
+
+Both low-throttle parking diagnostics missed the 0.1 m displacement check over two cycles at `--push 0.09`.
+The opposing pushes in `pinched` woke Dune Runner for 723 solves and moved it 0.011 m. The one-sided push in
+`parked` woke it for 618 solves and moved it 0.046 m. The guard checked 901 and 422 manifolds respectively
+and rejected none.
+
+For timing, one uncapped `trio` replay per build ran in isolation with native and contact traces off. Both runs
+lasted about 16 s. The course sampled positions every 0.25 s before and 0.2 s after. Distances differed by less
+than 0.1 m per rover. These single runs show comparable costs and cannot establish a speedup.
+
+| Metric | Earlier | Updated |
+|---|---:|---:|
+| Frame interval, median / p95 (ms) | 11.57 / 15.01 | 11.64 / 15.37 |
+| Mean rover hook (µs) | 144.74 | 142.29 |
+| Hook calls / bytes allocated | 3,990 / 1,224 | 3,903 / 1,224 |
+| Mean step, Moon Buggy / Hauler / Dune Runner (µs) | 149.85 / 156.65 / 107.28 | 149.43 / 159.64 / 111.64 |
+| Sampled p95 step in the same order (µs) | 205.7 / 200.5 / 140.3 | 208.7 / 198.3 / 142.8 |
+
+The headless suites passed all 248 checks, including 133 wheel physics tests. The six-wheel headless benchmark
+measured 121.3 µs per step before the changes and 118.0 µs afterwards against the existing 60 µs goal.
 
 ## Validation on 2026-12-16
 
@@ -232,7 +331,8 @@ on an unchecked vessel name while bracket filtering was on and while it was off.
 | `rover.softWheels` | Task 9c, on by default: soft wheels drawn flattened with the game's part dents (`on`, `reset`); reports frames with dents, dents added, the largest give last frame and the hook's main-thread time |
 | `rover.drive` | Drives a rover with one command (`throttle`, `steer`, `brake`, `spin`, `crab`, `power`) for `seconds` of game time, then parks it (brakes); takes it off rails. No keys needed |
 | `rover.course` | Drives a rover through `legs` (each a command held for `seconds` or until `metres` are driven) or a named course (`stand`: brakes 20 s; `roll`: full throttle 50 m then brakes 6 s; `creep`), and waits until done |
-| `rover.trace` | The last course: start latitude, longitude, altitude and surface speed, distance, offset, top speed, tilt, fallbacks and step timings, loads, sinkage and trace samples. Body-fixed distance uses the rotation at the time of each orbit state, so stale states cannot advance the measured course. |
+| `rover.fleet` | Runs a list of `drivers` with distinct vehicle ids and the same `legs` or `name` options as `rover.course`. A pause, loss of parts, recovery or solver fault stops the drive. `progress` writes positions and counters every two game seconds to stdout. |
+| `rover.trace` | Reports the last course or fleet, including start position, distance, offset, top speed, tilt, fallbacks, step timings, loads and sinkage. Fleet results also include time when every driver moved at least 0.2 m/s along its axis and time in a common physics bubble. Body-fixed distance uses the rotation at the time of each orbit state, so stale states cannot advance the measured course. |
 | `rover.dropWheel` | Breaks one wheel part off (the game's own `PartFailureEvent`; refused while `vehicle.protect` is on) |
 | `rover.spotNear` | Latitude and longitude of a point `east` and `north` metres from a vehicle |
 | `rover.hudReset` | Puts the drive HUD back in its default place, as the Mods menu entry does |
@@ -276,6 +376,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `complex-proving` | Compares KSA terrain with `tests/game/proving-points.py` within 5 cm and captures the course, southwest hill, impact crater and boulder field. |
 | `complex-proving-launch` | Launches a Dune Runner with the crawler occupied, drives 6 m from the spawn and crosses an embedded boulder on the inner spur. Checks wheel contact with the rock. |
 | `complex-proving-hauler` | Blocks an editor launch onto an existing Plank and keeps it intact. After the Plank is moved, launches Hauler and checks six loaded wheels, all 21 parts and an 8 m drive. |
+| `proving-fleet` | One simultaneous Moon Buggy, Hauler and Dune Runner drive on the slab, bumps and climb. See [Proving grounds stress drives](#proving-grounds-stress-drives) for repetitions and contact tests. |
 | `complex-save` | Fixtures `tests/game/mods/complex-testmod` and `-broken` (deployed by `ksa-agent.json`): one file added, two skipped by name; the hut's sign opens by action from outside and is hidden by its wall from inside; saved with the Rocket rolling out and the dish aimed, loaded after moving both: platform rolling from its distance with the rocket held, dish where it was, arrives at the pad |
 | `complex-switch` | The whole complex off and on: no site, no unused carts, then eleven carts in their bays again. |
 | `probe` | Rover wheels read the ground and obstacles: the Scout rover on the Earth pad beside a second craft (the pad counts once), on open ground on Earth, the Moon and Mars at 0.5 m and 0.25 m (no bad samples; heights between grid points within 0.15 m and 0.05 m of the terrain function), beside a Moon boulder (the game's boulder is in the obstacle list, same place and size to 1 cm), then eleven rovers in orbit (the physics hook never steps a rover) |

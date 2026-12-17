@@ -27,7 +27,7 @@ internal struct ObstacleInfo
     /// <summary>Size of its bounds in the physics frame's axes, metres.</summary>
     public Vector3 Extent;
 
-    /// <summary>A loose body: its centre of mass relative to the rover's (impulses act there).</summary>
+    /// <summary>A loose body's centre of mass in the physics frame, before subtracting the rover's position.</summary>
     public Vector3 BodyCentre;
 }
 
@@ -379,6 +379,12 @@ internal sealed class ObstacleGather
             Grip = 1,
             Id = IdOf(_candidate[slot]),
         };
+        if (shape.InverseMass > 0 && _candidate[slot].Child >= 0)
+        {
+            // Children have separate geometry and grip ids but their parent has only one velocity and inertia.
+            shape.BodyId = _candidate[slot].Handle + 1;
+            shape.BodyOffset = pose.Position - _candidate[slot].BodyCentre;
+        }
         int type = index.Type;
         if (type == Sphere.TypeId)
         {

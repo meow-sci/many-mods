@@ -8,7 +8,7 @@ namespace MeowSci.PreGame.Rovers;
 /// <summary>
 /// Moves the rovers' wheels, arms and steering on screen as the solver left them (docs/rovers/integration.md, "Looks"):
 /// once a frame, before the game's render data is gathered, every rover with a rig gets its sub-parts
-/// set from the latest snapshot. A rover whose snapshot did not change is left alone. Main thread.
+/// set from the latest snapshot. A rover whose snapshot did not change is left alone. Main thread with workers joined.
 /// </summary>
 internal static class Poser
 {
@@ -41,7 +41,7 @@ internal static class Poser
         return PosePlan.Build(rig, layout, rover.Layout.Parts, rover.RigCentreOfMass, catalogue, p => (uint)p < (uint)rests.Length ? rests[p] : null);
     }
 
-    /// <summary>Postfix on <c>Program.PrepareImGui</c>: runs every frame, interface shown or not, before render data.</summary>
+    /// <summary>Runs after <c>Universe.ApplyVehicleSolvers</c>, before KSA reads these transforms in its next worker step.</summary>
     public static void Frame(RoverRegistry registry, PartCatalogue catalogue)
     {
         try
@@ -50,7 +50,7 @@ internal static class Poser
             foreach (RoverInstance rover in registry.Rovers)
             {
                 if (rover.Vehicle.IsDisposed || rover.Rig is not { } rig || rover.Pose is not { } pose) continue;
-                if (rover.Latest is not { } snap || snap.Step == rover.PosedStep) continue;
+                if (rover.Latest is not { Solved: true } snap || snap.Step == rover.PosedStep) continue;
                 PosePlan? plan = rover.Looks;
                 if (plan == null || rover.LooksFor != rover.Signature)
                 {
@@ -65,12 +65,18 @@ internal static class Poser
                 int marked = -1;
                 foreach (ref PoseItem it in plan.Items)
                 {
+                    float rotationSquared = it.Rotation.LengthSquared();
+                    if (!float.IsFinite(it.Position.LengthSquared()) || !(rotationSquared > 0) || !float.IsFinite(rotationSquared)) continue;
                     if ((uint)it.Part >= (uint)parts.Length) continue;
                     ReadOnlySpan<Part> subs = parts[it.Part].SubParts;
                     if ((uint)it.Sub >= (uint)subs.Length) continue;
                     Part sub = subs[it.Sub];
                     sub.PositionParentAsmb = new double3(it.Position.X, it.Position.Y, it.Position.Z);
                     sub.Asmb2ParentAsmb = new doubleQuat(it.Rotation.X, it.Rotation.Y, it.Rotation.Z, it.Rotation.W);
+                    // The setters invalidate KSA's lazy caches with NaNs. Populate the collider transforms here
+                    // so the physics and render workers don't race to initialise them after dispatch.
+                    _ = sub.PositionVehicleAsmb;
+                    _ = sub.Asmb2VehicleAsmb;
                     written++;
                     // The game's colliders on a moved sub-part go with it, as a keyframe animation has them: the game rebuilds
                     // the body's compound before its next step (ConstraintSim.UpdateShape). Left at the build pose, a wheel's hub

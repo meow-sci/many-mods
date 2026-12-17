@@ -9,7 +9,7 @@ status: stable
 
 # How to use this page
 
-State of 2026-12-16. Take one, fix it, prove it, then delete its entry here and set its row in the [feature set](../features/rovers.md)
+State of 2026-12-17. Take one, fix it, prove it, then delete its entry here and set its row in the [feature set](../features/rovers.md)
 in the same commit. Numbers are not reused. The launch complex has [its own list](../complex/known-issues.md); limits of the game
 itself are in the [overview](../known-issues.md).
 
@@ -17,14 +17,6 @@ itself are in the [overview](../known-issues.md).
 * Run the [headless and in-game checks](../game-tests.md). Deploy the current Release build before starting a new game test.
 
 # Faults
-
-## Native physics faults while driving in a shared proving grounds bubble
-
-An in-game report recorded KSA rejecting a shared Bepu step while Hauler was driving with another rover and the
-complex's carts nearby. Readback order identified a parked cart in the popup. The shared error now pauses
-without offering to remove any vessel. The report establishes a failed native step but lacks the starting pose and
-contact history needed to isolate its trigger. Reproduce with scripted single- and multi-rover drives at the proving
-grounds and capture the last valid step before readback fails.
 
 ## R3. Thin-plate entry can be ambiguous between host physics calls
 
@@ -98,8 +90,9 @@ grounds and capture the last valid step before readback fails.
 
   A separate report on Earth at the Rover Proving Grounds involved Moon Buggy `bug2`. The last game log entries
   show Bepu readback failures in a 15-vehicle group. The Windows dump identifies an access violation in Bepu's cached
-  contact impulse lookup. A bounds guard now covers that read and passes an injected invalid-batch test. The original
-  Earth sequence still needs a reproduction to identify how the invalid location entered the cache, and the earlier
+  contact impulse lookup. A bounds guard covers that read and passes an injected invalid-batch test. The
+  [shared-bubble contact failure](integration.md#native-physics-recovery) was reproduced separately and fixed.
+  The original dump does not establish how the cached location became invalid. The earlier
   `RunUnconstrainedVehicleStep` index error also needs a reproduction.
 
   The first successful tuning window run also logged one readback NaN for the Moon Buggy at the Proving Grounds.
@@ -127,6 +120,7 @@ grounds and capture the last valid step before readback fails.
 | R10 | Shift with full power in the game (D10), only headless so far | a step in `pullaway` |
 | R11 | Pre-game's parts in a game without pre-game's code: read from the game's sources (unknown elements are skipped), never run | a test game with the XML and meshes only |
 | R12 | The fallback to the game's own physics after ten failed solver steps: unit logic only | a harness command that makes the solver fail |
+| R15 | The parked Dune Runner wakes when pushed. At 9% throttle it moved 46 mm with one pusher and 11 mm with two opposing pushers, below the 100 mm check. At 32% with one pusher it moved 192 mm. All three tests had finite motion, intact craft and zero fallbacks. | Repeat [`parked` and `pinched`](../game-tests.md#proving-grounds-stress-drives) at 9% and compare push force with the target's brake and soil forces to establish expected displacement. |
 
 # Postponed work
 

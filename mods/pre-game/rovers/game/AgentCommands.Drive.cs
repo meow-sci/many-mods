@@ -69,7 +69,97 @@ internal static partial class AgentCommands
         _lastTrace = run.Result(Universe.GetElapsedSeconds() - start >= maxSeconds);
     }
 
-    [AgentCommand("rover.trace", Summary = "The trace and summary of the last rover.course (null before one has ended).")]
+    [AgentCommand("rover.fleet",
+        Summary = "Runs simultaneous rover courses. Stops the group on a pause, part loss or solver fault. Read rover.trace afterwards.",
+        Params = ["drivers:array! - distinct {id,legs} or {id,name} as in rover.course", "sample:number - game seconds between trace points",
+            "maxSeconds:number - game time limit for the group", "progress:bool - write the last known positions and solver counters to stdout"])]
+    internal static IEnumerator<object?> Fleet(string parameters)
+    {
+        using var p = Parse(parameters);
+        double sample = Math.Clamp(Number(p, "sample", 0.25), 0.02, 10);
+        double maxSeconds = Math.Clamp(Number(p, "maxSeconds", 300), 1, 7200);
+        bool progress = Flag(p, "progress");
+        var drivers = new List<CourseRun>();
+        foreach (JsonElement entry in p.RootElement.GetProperty("drivers").EnumerateArray())
+        {
+            using var course = Parse(entry.GetRawText());
+            Vehicle vehicle = FindVehicle(course);
+            if (drivers.Any(x => x.Driver.Vehicle == vehicle)) throw new ArgumentException($"duplicate driver {vehicle.Id}");
+            drivers.Add(new CourseRun(vehicle, RoverOf(vehicle), new DriveScript(LegsFrom(course)), sample));
+        }
+        if (drivers.Count == 0) throw new ArgumentException("give at least one driver");
+        _lastTrace = null;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        double start = Universe.GetElapsedSeconds(), previous = 0, together = 0, shared = 0, nextLog = 0;
+        double lastFrame = 0, lastAdvance = 0;
+        var frames = new List<double>();
+        long calls = SimulateHook.Calls, bytes = SimulateHook.AllocatedBytes;
+        double micros = SimulateHook.TotalMicros;
+        int faults = SimulateHook.Faults, rejected = ContactImpulseGuard.Rejected;
+        string? failure = null;
+        try
+        {
+            foreach (var run in drivers) WakeUp(run.Driver.Vehicle);
+            while (true)
+            {
+                double now = Universe.GetElapsedSeconds() - start;
+                double wall = clock.Elapsed.TotalSeconds;
+                if (lastFrame > 0) frames.Add(1000 * (wall - lastFrame));
+                lastFrame = wall;
+                if (now > previous) lastAdvance = wall;
+                if (Universe.SimulationSpeed == 0 || wall - lastAdvance > 5) failure = "simulation paused or stalled";
+                else if (SimulateHook.Faults != faults) failure = "physics hook fault";
+                else if (now >= maxSeconds) failure = "time limit";
+                var bubble = drivers[0].Driver.UpdateState?.Bubble;
+                bool allMoving = true, sameBubble = bubble != null, done = true;
+                foreach (var run in drivers)
+                {
+                    var rover = run.Driver;
+                    failure ??= run.Failure;
+                    if (failure != null) break;
+                    sameBubble &= ReferenceEquals(bubble, rover.UpdateState?.Bubble);
+                    allMoving &= !run.Done && !rover.Vehicle.Situation.IsOnRails()
+                        && rover.Latest is { Solved: true } snap && Math.Abs(snap.ForwardSpeed) >= 0.2;
+                    done &= run.Done || run.Step();
+                }
+                if (allMoving && failure == null) together += now - previous;
+                if (drivers.Count > 1 && sameBubble && failure == null) shared += now - previous;
+                previous = now;
+                if (progress && (now >= nextLog || failure != null))
+                {
+                    nextLog = now + 2;
+                    foreach (var run in drivers) run.LogProgress(now, failure);
+                }
+                if (failure != null || done) break;
+                yield return null;
+            }
+        }
+        finally
+        {
+            foreach (var run in drivers) run.Driver.EndScript();
+        }
+        clock.Stop();
+        frames.Sort();
+        long hookCalls = SimulateHook.Calls - calls;
+        var courses = new JsonArray();
+        foreach (var run in drivers) courses.Add(run.Result(failure == "time limit"));
+        _lastTrace = new JsonObject
+        {
+            ["done"] = failure == null, ["failure"] = failure,
+            ["seconds"] = Round(previous, 3), ["wallSeconds"] = Round(clock.Elapsed.TotalSeconds, 3),
+            ["movingTogetherSeconds"] = Round(together, 3), ["sameBubbleSeconds"] = Round(shared, 3),
+            ["frames"] = frames.Count, ["frameMsMedian"] = Percentile(frames, 0.5), ["frameMsP95"] = Percentile(frames, 0.95),
+            ["hookCalls"] = hookCalls, ["hookAllocatedBytes"] = SimulateHook.AllocatedBytes - bytes,
+            ["cachedImpulseRejections"] = ContactImpulseGuard.Rejected - rejected,
+            ["hookMicrosMean"] = hookCalls > 0 ? Round((SimulateHook.TotalMicros - micros) / hookCalls, 2) : null,
+            ["drivers"] = courses,
+        };
+    }
+
+    private static double? Percentile(List<double> sorted, double fraction) =>
+        sorted.Count == 0 ? null : Round(sorted[(int)Math.Ceiling(fraction * sorted.Count) - 1], 2);
+
+    [AgentCommand("rover.trace", Summary = "The trace and summary of the last rover.course or rover.fleet (null before one has ended).")]
     internal static string Trace() => _lastTrace?.ToJsonString() ?? "null";
 
     [AgentCommand("rover.dropWheel",
@@ -397,6 +487,23 @@ internal static partial class AgentCommands
         private double _maxOrbitLag;
         private long _steps, _fallbacks0 = rover.Fallbacks, _solved0 = rover.Solved, _lastStep = -1;
         private int _mostSamples, _maxTouching;
+        private readonly List<double> _sampleTimes = [];
+        private readonly long _chassis0 = rover.ChassisContacts, _pushes0 = rover.Pushes, _failures0 = rover.SolverFailures, _throws0 = rover.SolverThrows;
+        private readonly double _whole0 = rover.StepMicrosSum, _solve0 = rover.SolveMicrosSum;
+        private readonly int _parts = vehicle.Parts.Parts.Length, _recoveries = rover.Recovery.Recovered, _rejections = rover.NativeHandoffRejections;
+        private long _substeps;
+
+        public RoverInstance Driver => rover;
+        public bool Done => script.Done;
+        private int Parts => vehicle.IsDisposed ? 0 : vehicle.Parts.Parts.Length;
+        public string? Failure => Parts != _parts ? $"{vehicle.Id} parts changed" :
+            rover.Recovery.AwaitingPlayer || rover.Recovery.Recovered != _recoveries ? $"{vehicle.Id} native recovery" :
+            rover.SwitchedOff || rover.Fallbacks != _fallbacks0 ? $"{vehicle.Id} solver fallback" : null;
+
+        public void LogProgress(double now, string? failure) =>
+            Console.WriteLine($"pre-game: fleet {vehicle.Id} t={now:F2} leg={script.Leg} metres={_distance:F2} ccf={_lastCcf} " +
+                $"speed={rover.Latest?.ForwardSpeed:F2} tilt={_maxTilt:F2} parts={Parts}/{_parts} solved={rover.Solved - _solved0} " +
+                $"fallbacks={rover.Fallbacks - _fallbacks0} contacts={rover.ChassisContacts - _chassis0} {failure}");
 
         /// <summary>True when the script is done.</summary>
         private int _rockSteps;
@@ -439,6 +546,8 @@ internal static partial class AgentCommands
                 _lastStep = snap.Step;
                 _steps++;
                 double stepMicros = snap.SenseMicros + snap.SolveMicros;
+                _sampleTimes.Add(stepMicros);
+                _substeps += snap.Substeps;
                 _stepMicrosSum += stepMicros;
                 _maxStepMicros = Math.Max(_maxStepMicros, stepMicros);
                 _maxSpeed = Math.Max(_maxSpeed, Math.Abs(snap.ForwardSpeed));
@@ -485,6 +594,10 @@ internal static partial class AgentCommands
             if (snap != null)
             {
                 point["speed"] = Math.Round(snap.ForwardSpeed, 3);
+                point["substeps"] = snap.Substeps;
+                point["bubbleVehicles"] = rover.UpdateState?.Bubble?.NumVehicles;
+                point["chassisContacts"] = rover.ChassisContacts - _chassis0;
+                point["pushes"] = rover.Pushes - _pushes0;
                 point["touching"] = snap.WheelsTouching;
                 point["solved"] = snap.Solved;
                 if (snap.Fallback != default) point["fallback"] = snap.Fallback.ToString();
@@ -513,7 +626,7 @@ internal static partial class AgentCommands
         {
             double3 end = _lastCcf;
             double drift = 0;
-            if (vehicle.Parent is Celestial body && _begun)
+            if (!vehicle.IsDisposed && vehicle.Parent is Celestial body && _begun)
             {
                 Offsets(body, end, out double e, out double n, out _);
                 drift = Math.Sqrt(e * e + n * n);
@@ -522,6 +635,8 @@ internal static partial class AgentCommands
             JsonArray? lastLoads = null;
             double lastSpread = double.NaN;
             if (snap != null) Loads(snap, out lastSpread, out _, out _, out _, out lastLoads);
+            _sampleTimes.Sort();
+            long attempts = rover.Solved - _solved0 + rover.Fallbacks - _fallbacks0;
             return new JsonObject
             {
                 ["vehicle"] = vehicle.Id,
@@ -537,6 +652,17 @@ internal static partial class AgentCommands
                 ["steps"] = _steps,
                 ["solved"] = rover.Solved - _solved0,
                 ["fallbacks"] = rover.Fallbacks - _fallbacks0,
+                ["solverFailures"] = rover.SolverFailures - _failures0,
+                ["solverThrows"] = rover.SolverThrows - _throws0,
+                ["nativeRecoveries"] = rover.Recovery.Recovered - _recoveries,
+                ["nativeHandoffRejections"] = rover.NativeHandoffRejections - _rejections,
+                ["partsBefore"] = _parts, ["partsAfter"] = Parts,
+                ["chassisContacts"] = rover.ChassisContacts - _chassis0,
+                ["pushes"] = rover.Pushes - _pushes0,
+                ["allStepMicrosMean"] = attempts > 0 ? Round((rover.StepMicrosSum - _whole0) / attempts, 2) : null,
+                ["allSolveMicrosMean"] = attempts > 0 ? Round((rover.SolveMicrosSum - _solve0) / attempts, 2) : null,
+                ["sampledStepMicrosP95"] = Percentile(_sampleTimes, 0.95),
+                ["sampledSubstepsMean"] = _steps > 0 ? Round((double)_substeps / _steps, 2) : null,
                 ["maxWheelsTouching"] = _maxTouching,
                 ["wheelOnRockSteps"] = _rockSteps,
                 ["takeOffSpeed"] = Math.Round(_airTakeOff, 2),
