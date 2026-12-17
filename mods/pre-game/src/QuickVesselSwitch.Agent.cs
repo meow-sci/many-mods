@@ -45,6 +45,7 @@ internal static partial class QuickVesselSwitch
             {
                 ["id"] = entry.Vehicle.Id,
                 ["included"] = entry.Included,
+                ["label"] = ControlPoint($"quick-vessel-switch-focus-{i}"),
                 ["checkbox"] = ControlPoint($"quick-vessel-switch-entry-{i}"),
             });
         }

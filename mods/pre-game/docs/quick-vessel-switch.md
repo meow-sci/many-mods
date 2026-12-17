@@ -10,6 +10,7 @@ status: maintained
 
 Open **Mods > Quick Vessel Switch**. Use **Add vessel…** and type part of a rocket, rover, cart or EVA kitten's name.
 Select a match to add it with its checkbox checked. The list scrolls inside the window. Uncheck vessels you want to skip.
+Click a vessel's name to follow it immediately, even when its checkbox or the shortcut toggle is off.
 
 Turn on the toggle to switch through the checked entries using KSA's **Next vessel** (`]`) and **Previous vessel** (`[`)
 bindings. The keys wrap in the order vessels were added. From a vessel outside the list, Next starts at

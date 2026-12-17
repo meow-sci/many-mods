@@ -186,17 +186,24 @@ internal static partial class QuickVesselSwitch
     private static void DrawEntry(int index)
     {
         var entry = Entries[index];
-        ImGui.TableNextRow();
-        if (ImGui.TableNextColumn())
-        {
-            ImGui.AlignTextToFramePadding();
-            ImGui.Text(entry.Vehicle.Id);
-        }
-        if (!ImGui.TableNextColumn()) return;
         ImGui.PushID(index);
-        ImGui.Checkbox("##include"u8, ref entry.Included);
-        if (ConsoleTrace.Enabled)
-            ConsoleTrace.Record($"quick-vessel-switch-entry-{index}", ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
-        ImGui.PopID();
+        try
+        {
+            ImGui.TableNextRow();
+            if (ImGui.TableNextColumn())
+            {
+                ImGui.AlignTextToFramePadding();
+                if (ImGui.Selectable(entry.Vehicle.Id, size: new float2(0f, ImGui.GetFrameHeight()))
+                    && !entry.Vehicle.IsDisposed)
+                    Universe.FollowInHoveredViewport(entry.Vehicle);
+                if (ConsoleTrace.Enabled)
+                    ConsoleTrace.Record($"quick-vessel-switch-focus-{index}", ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+            }
+            if (!ImGui.TableNextColumn()) return;
+            ImGui.Checkbox("##include"u8, ref entry.Included);
+            if (ConsoleTrace.Enabled)
+                ConsoleTrace.Record($"quick-vessel-switch-entry-{index}", ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+        }
+        finally { ImGui.PopID(); }
     }
 }
