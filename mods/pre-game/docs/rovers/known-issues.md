@@ -94,6 +94,11 @@ itself are in the [overview](../known-issues.md).
   Earth sequence still needs a reproduction to identify how the invalid location entered the cache, and the earlier
   `RunUnconstrainedVehicleStep` index error also needs a reproduction.
 
+  The first successful tuning window run also logged one readback NaN for the Moon Buggy at the Proving Grounds.
+  Its timestamp precedes the first slider press, while the presets were still at their defaults. Automatic recovery
+  resumed the test. Repeating the direct spawn with the defaults ran cleanly. The tuning regression now places the rover
+  on its wheels before starting time and checks that the solver completes the drive without recovery.
+
 ## R14. The in-game stand check still misses load, sinkage and timing limits
 
 * **See** `stand` on KSA `2026.12.7.6067`. On the refreshed build the Moon rover held its position with six wheels touching

@@ -268,6 +268,18 @@ the top of the firm soils' range, so a short contact on firm ground grips (Scout
 | `earth` | Earth and every unlisted body with air | 0.75 | 12 000 | 2 600 000 | 4 000 | 31 | 0.010 | 1 750 | 0.12 | 0.01 | 0.12 | firm dirt |
 | `hard` | launch pads, buildings | rigid contact, see Obstacles | | | | | | | | | | concrete, steel |
 
+## Live terrain tuning
+
+The **Rover Physics Tuning** window edits the Earth, Moon or Mars terrain preset while the game runs.
+**Lateral grip** scales the strength across the tread from 0.50 to 1.50 times the shipped value. Lateral and longitudinal shear
+still share the same elliptical limit. **Grip response** scales the stiffness target across the tread from 0.50 to 2.00.
+The solver follows that target through the existing shear state. Straight-line tread strength, vertical pressure,
+and the friction of solid colliders keep their shipped values.
+
+**Steering at speed** scales the curvature cap from 25% to 100% when the steering aid is enabled. At low speed
+the aid continues to leave the wheel alone. The defaults are 1.00 times grip, 1.00 times response and 100% steering.
+The headless tuning checks measure the lateral force and curvature with the settings changed and restored.
+
 # Ground
 
 The adapter fills one `GroundPatch` per rover and step: a square grid of heights (spacing 0.5 m, up to 24 x 24) over the

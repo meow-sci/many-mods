@@ -48,6 +48,10 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
     /// <summary>Shows or hides the rover window (the Mods menu).</summary>
     public static void ToggleWindow() => RoverWindow.Toggle();
 
+    public const string TuningWindowTitle = RoverTuningWindow.Title;
+    public static void ToggleTuningWindow() => RoverTuningWindow.Visible = !RoverTuningWindow.Visible;
+    public static void DrawTuningWindow() => RoverTuningWindow.Draw();
+
     /// <summary>Every rover's set speed to zero (the Mods menu).</summary>
     public static void StopAllRovers() => RoverControl.StopAll();
 
@@ -92,6 +96,7 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
 
     public void Stop()
     {
+        RoverTuningWindow.Reset();
         DebugViews.Stop();
         if (_harmony != null)
         {

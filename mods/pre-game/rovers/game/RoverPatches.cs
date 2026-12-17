@@ -173,6 +173,7 @@ internal static class RoverPatches
                 // The snapshots the main thread reads this frame, copied while the workers are idle (review 5).
                 foreach (RoverInstance rover in _registry.Rovers)
                 {
+                    if (rover.Solver is { } solver) solver.SetTuning(RoverTuningWindow.For(solver.Soil));
                     rover.ShowLatest();
                     rover.Recovery.Capture(rover);
                 }

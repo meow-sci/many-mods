@@ -23,6 +23,7 @@ public sealed class Mod
     private readonly IModMenuService? _menu;
     private Harmony? _harmony;
     private IDisposable? _menuItem, _resetItem, _stopItem, _windowItem, _quickSwitchItem, _renderDiagnosticsItem;
+    private IDisposable? _roverTuningItem;
 
     public Mod(IModMenuService menu) => _menu = menu;
 
@@ -86,6 +87,8 @@ public sealed class Mod
             catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
             try { _windowItem = _menu?.AddModMenuItem("Pre-game: Rovers", RoverSystem.ToggleWindow); }
             catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
+            try { _roverTuningItem = _menu?.AddModMenuItem(RoverSystem.TuningWindowTitle, RoverSystem.ToggleTuningWindow); }
+            catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
             try
             {
                 QuickVesselSwitch.Apply(_harmony);
@@ -107,6 +110,8 @@ public sealed class Mod
         catch (Exception ex) { LogOnce("window", ex); }
         try { QuickVesselSwitch.Draw(); }
         catch (Exception ex) { LogOnce(QuickVesselSwitch.Title, ex); }
+        try { RoverSystem.DrawTuningWindow(); }
+        catch (Exception ex) { LogOnce(RoverSystem.TuningWindowTitle, ex); }
     }
 
     private static bool _windowFailed;
@@ -125,6 +130,9 @@ public sealed class Mod
         try { _menuItem?.Dispose(); _resetItem?.Dispose(); _stopItem?.Dispose(); _windowItem?.Dispose(); _quickSwitchItem?.Dispose(); _renderDiagnosticsItem?.Dispose(); }
         catch (Exception ex) { Log($"Mods menu cleanup: {ex.Message}"); }
         _menuItem = _resetItem = _stopItem = _windowItem = _quickSwitchItem = _renderDiagnosticsItem = null;
+        try { _roverTuningItem?.Dispose(); }
+        catch (Exception ex) { Log($"Mods menu cleanup: {ex.Message}"); }
+        _roverTuningItem = null;
         try { OpenSeats.Remove(); }
         catch (Exception ex) { Log($"unpatch open seats: {ex}"); }
         try { Host?.StopAll(); }

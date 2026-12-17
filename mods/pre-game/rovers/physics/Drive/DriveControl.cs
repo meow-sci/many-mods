@@ -102,7 +102,8 @@ public sealed class DriveControl
     /// craft's velocity in the rover frame, <paramref name="yawRate"/> its turn about the rover's up axis (rad/s, left
     /// positive), for the wheels' speeds at a set speed.
     /// </summary>
-    public void Plan(in DriveCommand command, Vector3 velocity, float gravity, float dt, Span<float> steer, float yawRate = float.NaN)
+    public void Plan(in DriveCommand command, Vector3 velocity, float gravity, float dt, Span<float> steer,
+        float yawRate = float.NaN, float steeringAtSpeed = 1)
     {
         var wheels = _rig.Wheels;
         int n = wheels.Length;
@@ -126,7 +127,7 @@ public sealed class DriveControl
             float curvature = steerAmount * Geometry.MaxCurvature;
             if ((command.Aids & DriveAids.SteeringLimit) != 0)
             {
-                float limit = DriverAids.CurvatureLimit(speed, DriverAids.TipAcceleration(gravity, HalfTrack, Height));
+                float limit = steeringAtSpeed * DriverAids.CurvatureLimit(speed, DriverAids.TipAcceleration(gravity, HalfTrack, Height));
                 curvature = Math.Clamp(curvature, -limit, limit);
             }
             Curvature = curvature;
@@ -146,7 +147,7 @@ public sealed class DriveControl
             pathCurvature = steerAmount * Geometry.SkidCurvature;
             if ((command.Aids & DriveAids.SteeringLimit) != 0)
             {
-                float limit = DriverAids.CurvatureLimit(speed, DriverAids.TipAcceleration(gravity, HalfTrack, Height));
+                float limit = steeringAtSpeed * DriverAids.CurvatureLimit(speed, DriverAids.TipAcceleration(gravity, HalfTrack, Height));
                 pathCurvature = Math.Clamp(pathCurvature, -limit, limit);
             }
         }

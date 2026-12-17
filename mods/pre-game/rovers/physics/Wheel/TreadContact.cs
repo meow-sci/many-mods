@@ -133,7 +133,7 @@ public static class TreadContact
     [SkipLocalsInit]
     public static void Evaluate(WheelSpec wheel, SoilDef soil, PressureTable table, GroundPatch ground, RutField? ruts,
         Vector3 hub, Vector3 axle, Vector3 hubVelocity, Vector3 wheelOmega, float gravity, float dt,
-        ref ShearState state, out TreadResult result)
+        ref ShearState state, out TreadResult result, float lateralGrip = 1, float lateralResponse = 1)
     {
         result = default;
         float radius = wheel.Radius;
@@ -285,7 +285,8 @@ public static class TreadContact
         // the force they carry, so that force times slip is exactly the power the wheel and hub lose to shear.
         // An element at arm a = rS dir + y axle slips at v + w x a; with dir x tangent = axle, axle x tangent = -dir and
         // dir x axle = -tangent, its slip along the tangent is tangent.v + w.(rS axle - y dir), across axle.v - rS w.tangent.
-        var strength = new Vector2(sums.Strength + grouserLimit, sums.Strength + bulldozeLimit);
+        float sideStrength = sums.Strength + bulldozeLimit;
+        var strength = new Vector2(sums.Strength + grouserLimit, sideStrength * lateralGrip);
         Vector3 grouserSlip = hubVelocity + treadVelocity;
         Vector3 sideSlip = hubVelocity + Vector3.Cross(wheelOmega, centreArm);
         var slip = new Vector2(
@@ -294,13 +295,13 @@ public static class TreadContact
                    + Vector3.Dot(wheelOmega, sums.StrengthAxleMoment * axle - sums.StrengthDirMoment)
                    + grouserLimit * Vector3.Dot(fan.Forward, grouserSlip)) / strength.X
                 : 0,
-            strength.Y > 0
+            sideStrength > 0
                 ? (sums.Strength * Vector3.Dot(axle, hubVelocity) - Vector3.Dot(wheelOmega, sums.StrengthTangentMoment)
-                   + bulldozeLimit * Vector3.Dot(axle, sideSlip)) / strength.Y
+                   + bulldozeLimit * Vector3.Dot(axle, sideSlip)) / sideStrength
                 : 0);
 
         float plasticSlip = 0;
-        if (dt > 0) plasticSlip = ShearStep(ref state, strength, slip, table.ShearLength, rollingSpeed, relaxLength, dt);
+        if (dt > 0) plasticSlip = ShearStep(ref state, strength, slip, table.ShearLength, lateralResponse, rollingSpeed, relaxLength, dt);
 
         // The force the soil holds, plus a little damping of swings at rest, never beyond the strength. Each element
         // carries the same share of its own strength, along its tangent and the axle, so the resultant is that force.
@@ -318,10 +319,11 @@ public static class TreadContact
             damping /= shareSize;
         }
         Vector3 shearForce = -(share.X * (sums.StrengthTangent + grouserLimit * fan.Forward)
-            + share.Y * (sums.Strength + bulldozeLimit) * axle);
-        torque += share.Y * sums.StrengthTangentMoment - share.X * (sums.StrengthAxleMoment * axle - sums.StrengthDirMoment)
+            + share.Y * strength.Y * axle);
+        float sideShare = share.Y * lateralGrip;
+        torque += sideShare * sums.StrengthTangentMoment - share.X * (sums.StrengthAxleMoment * axle - sums.StrengthDirMoment)
             - (share.X * grouserLimit) * Vector3.Cross(contactArm, fan.Forward)
-            - (share.Y * bulldozeLimit) * Vector3.Cross(centreArm, axle);
+            - (sideShare * bulldozeLimit) * Vector3.Cross(centreArm, axle);
 
         // Tangent of the held force against slip distance: the elastic stiffness, and on the yield curve, along the
         // direction n the force points (in shares of the strength), only the Janosi slope: k (1 - (1 - t) n n^T),
@@ -831,13 +833,14 @@ public static class TreadContact
     /// <item>Rolling carries sheared soil out behind the patch: force and Y shrink as 1 / (1 + 2 vr dt / L).</item>
     /// </list>
     /// </summary>
-    private static float ShearStep(ref ShearState state, Vector2 strength, Vector2 slip, float shearLength,
+    private static float ShearStep(ref ShearState state, Vector2 strength, Vector2 slip, float shearLength, float lateralResponse,
         float rollingSpeed, float relaxLength, float dt)
     {
         Vector2 force = state.Shear, stiffness = state.Stiffness;
         float renewal = dt * 2 * rollingSpeed / relaxLength;
         float rate = dt / StiffnessTime + renewal;
         Vector2 target = strength * (ElasticRatio / shearLength);
+        target.Y *= lateralResponse;
         stiffness = new Vector2(
             FollowStiffness(stiffness.X, target.X, rate, ref force.X),
             FollowStiffness(stiffness.Y, target.Y, rate, ref force.Y));

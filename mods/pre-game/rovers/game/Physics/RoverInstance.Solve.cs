@@ -558,6 +558,7 @@ internal sealed partial class RoverInstance
         Vector3 linear = report.Velocity + acceleration * dt, angular = report.AngularVelocity + angularAcceleration * dt;
         snapshot.Velocity = linear;
         snapshot.ForwardSpeed = Vector3.Dot(linear, Vector3.Transform(Vector3.UnitZ, orientation));
+        snapshot.SideSpeed = Vector3.Dot(linear, Vector3.Transform(Vector3.UnitY, orientation));
         snapshot.AngularSpeed = angular.Length();
         snapshot.CopyPose(solver.State);
         _speed = linear.Length();

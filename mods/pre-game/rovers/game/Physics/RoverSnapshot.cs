@@ -27,7 +27,7 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
 
     /// <summary>Velocity of the centre of mass handed to the body (physics frame), and its speed along the rover's forward.</summary>
     public Vector3 Velocity;
-    public float ForwardSpeed;
+    public float ForwardSpeed, SideSpeed;
 
     /// <summary>Turn rate of the body, rad/s.</summary>
     public float AngularSpeed;
@@ -60,6 +60,7 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
         SolveMicros = o.SolveMicros;
         Velocity = o.Velocity;
         ForwardSpeed = o.ForwardSpeed;
+        SideSpeed = o.SideSpeed;
         AngularSpeed = o.AngularSpeed;
         Park = o.Park;
         o.Wheels.AsSpan(0, Math.Min(o.Wheels.Length, Wheels.Length)).CopyTo(Wheels);

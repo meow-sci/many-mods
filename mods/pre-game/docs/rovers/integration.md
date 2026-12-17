@@ -253,6 +253,20 @@ interface. It reads the snapshot and the set speed only, and costs nothing when 
 * **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
   around the window). Drag by an area outside the controls. The Mods menu has a reset for the HUD position.
 
+# Rover Physics Tuning
+
+Open or close the standalone console window from **Mods > Rover Physics Tuning**. Choose Earth, Moon or Mars to adjust
+all rovers currently using that terrain preset. The sliders change lateral grip, how quickly sideways force builds and the
+fraction of the regular steering cap allowed at speed. Steering at speed requires the rover's **Steering limit** aid.
+
+The steering and grip values start at the shipped defaults. Closing the window keeps the current settings in effect
+until the game closes or you click **Reset profile** for the selected terrain. The readout shows the controlled rover's
+sideslip angle and speed while its wheels are down and it is moving at least 0.5 m/s.
+
+The joined `Universe.ApplyVehicleSolvers` hook copies the preset values into each rover solver between steps. Edits
+take effect on the next solve and keep wheel, suspension and vehicle state. Solid collider friction uses the wheel's
+normal rock grip. Terrain covered by visual paving still uses its underlying terrain profile.
+
 # Open seats
 
 A part with `<PreGameSeat Key="OpenSeat" />` (making-parts.md) has crew seats open to space. The game draws seated crew only in

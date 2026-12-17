@@ -5,9 +5,11 @@ using System.Text.Json.Nodes;
 using BepuPhysics;
 using BepuPhysics.Collidables;
 using BepuPhysics.Trees;
+using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
 using MeowSci.PreGame.Rovers.Physics;
+using MeowSci.Ui;
 
 namespace MeowSci.PreGame.Rovers;
 
@@ -18,6 +20,47 @@ namespace MeowSci.PreGame.Rovers;
 internal static partial class AgentCommands
 {
     private static readonly string[] KindNames = ["sphere", "capsule", "box", "cylinder", "hull", "triangle"];
+
+    [AgentCommand("rover.physicsTuning", Summary = "Inspect the live rover tuning window, its controls, or toggle it as the Mods menu does.",
+        Params = ["toggle:bool - click the window's Mods menu action"])]
+    internal static string PhysicsTuning(string parameters)
+    {
+        using var json = Parse(parameters);
+        if (Flag(json, "toggle")) RoverSystem.ToggleTuningWindow();
+        ConsoleTrace.Enabled = true;
+        var values = RoverTuningWindow.Values;
+        return new JsonObject
+        {
+            ["visible"] = RoverTuningWindow.Visible,
+            ["profile"] = RoverTuningWindow.Selected,
+            ["values"] = TuningValues(values),
+            ["earth"] = TuningControl(RoverTuningWindow.ProfileId + "-0"),
+            ["moon"] = TuningControl(RoverTuningWindow.ProfileId + "-1"),
+            ["mars"] = TuningControl(RoverTuningWindow.ProfileId + "-2"),
+            ["grip"] = TuningControl(RoverTuningWindow.GripId),
+            ["response"] = TuningControl(RoverTuningWindow.ResponseId),
+            ["steering"] = TuningControl(RoverTuningWindow.SteeringId),
+            ["reset"] = TuningControl(RoverTuningWindow.ResetId),
+        }.ToJsonString();
+    }
+
+    private static JsonObject TuningValues(RoverTuning values) => new()
+    {
+        ["grip"] = Round(values.LateralGrip, 3),
+        ["response"] = Round(values.LateralResponse, 3),
+        ["steering"] = Round(values.SteeringAtSpeed, 3),
+    };
+
+    private static JsonArray? TuningControl(string id)
+    {
+        if (!RoverTuningWindow.Visible || !ConsoleTrace.Controls.TryGetValue(id, out var r)
+            || !r.Visible || r.Frame != RoverTuningWindow.FrameDrawn) return null;
+
+        var origin = ImGui.GetMainViewport().Pos;
+        float x = r.Min.X - origin.X, y = (r.Min.Y + r.Max.Y) * 0.5f - origin.Y, width = r.Max.X - r.Min.X;
+        return new JsonArray(Round(x + width * 0.5f, 1), Round(y, 1),
+            Round(x + width * 0.12f, 1), Round(x + width * 0.86f, 1));
+    }
 
     [AgentCommand("rover.state",
         Summary = "Rovers: readiness, faults, the physics hook's time (microseconds per call), and per rover its parts and rig, whether near "
@@ -951,6 +994,8 @@ internal static partial class AgentCommands
             ["hudReset"] = RoverControl.Showing?.Rover == rover && RoverHud.ResetVisible
                 ? new JsonArray(Round(RoverHud.ResetCentre.X, 1), Round(RoverHud.ResetCentre.Y, 1)) : null,
             ["manualResets"] = rover.Recovery.ManualResets,
+            ["nativeRecoveries"] = rover.Recovery.Recovered,
+            ["nativeRecoveryPaused"] = rover.Recovery.AwaitingPlayer,
         };
     }
 
@@ -966,6 +1011,7 @@ internal static partial class AgentCommands
             ["soil"] = rover.Solver?.Soil.Id, ["warnings"] = warnings,
         };
         result["canSolve"] = rover.CanSolve;
+        result["tuning"] = rover.Solver is { } solver ? TuningValues(solver.Tuning) : null;
         result["switchedOff"] = rover.SwitchedOff;
         result["solved"] = rover.Solved;
         result["fallbacks"] = rover.Fallbacks;

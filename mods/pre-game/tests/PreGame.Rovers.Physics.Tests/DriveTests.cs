@@ -10,6 +10,7 @@ internal static class DriveTests
     [
         ("Motor_at_stall_no_load_and_power_limit", Motor_at_stall_no_load_and_power_limit),
         ("Steering_angles_follow_Ackermann", Steering_angles_follow_Ackermann),
+        ("Live_steering_tuning_scales_the_speed_cap", Live_steering_tuning_scales_the_speed_cap),
         ("Turn_on_the_spot_turns_in_place", Turn_on_the_spot_turns_in_place),
         ("Traction_limit_holds_slip_on_luna", Traction_limit_holds_slip_on_luna),
         ("Steering_limit_keeps_the_Moon_Buggy_upright", Steering_limit_keeps_the_Moon_Buggy_upright),
@@ -43,6 +44,22 @@ internal static class DriveTests
         var rig = design.Build(gravity, warnings);
         var solver = new RoverSolver(rig, soil);
         return (solver, new LabHost(solver, ground ?? ((_, _) => 0), [], gravity));
+    }
+
+    private static void Live_steering_tuning_scales_the_speed_cap()
+    {
+        var (solver, host) = Make(ReadyMade.MoonBuggy(), "earth");
+        host.Place(0, 0, 12);
+        var command = Command(steer: 1);
+        host.Step(command);
+        float normal = solver.Drive.Curvature;
+        Check.Above("stock steering curvature", normal, 0);
+        solver.SetTuning(new RoverTuning(1, 1, 0.5f));
+        host.Step(command);
+        Check.Near("reduced curvature at speed", solver.Drive.Curvature / normal, 0.5, 0.02);
+        solver.SetTuning(RoverTuning.Default);
+        host.Step(command);
+        Check.Near("default curvature restored", solver.Drive.Curvature / normal, 1, 0.03);
     }
 
     private static void Motor_at_stall_no_load_and_power_limit()

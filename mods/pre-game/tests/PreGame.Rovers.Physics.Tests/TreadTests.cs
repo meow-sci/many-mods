@@ -39,6 +39,7 @@ internal static class TreadTests
         ("Spun_wheel_digs_and_backs_out", Spun_wheel_digs_and_backs_out),
         ("Energy_never_rises", Energy_never_rises),
         ("Knocked_sideways_comes_to_rest", Knocked_sideways_comes_to_rest),
+        ("Live_terrain_tuning_changes_lateral_force", Live_terrain_tuning_changes_lateral_force),
         ("Braked_on_a_slope_holds", Braked_on_a_slope_holds),
         ("Load_doubled_while_sliding", Load_doubled_while_sliding),
         ("Force_is_continuous_over_rut_cells", Force_is_continuous_over_rut_cells),
@@ -574,6 +575,34 @@ internal static class TreadTests
         }
         Report($"knocked sideways at 1 m/s on earth: slid {hub.Y * 1000:F0} mm, fastest sideways after 2 s {fastest * 1000:F2} mm/s");
         Check.Below("sideways speed after 2 s (m/s)", fastest, 0.005);
+    }
+
+    private static void Live_terrain_tuning_changes_lateral_force()
+    {
+        var rig = new WheelRig(Lrv, Soils.Earth, EarthG, 175 * EarthG);
+        rig.Settle();
+        TreadResult Measure(Vector3 velocity, float grip, float response, int steps)
+        {
+            ShearState state = default;
+            TreadResult result = default;
+            for (int i = 0; i < steps; i++)
+                TreadContact.Evaluate(Lrv, Soils.Earth, rig.Table, rig.Ground, null, rig.Hub, WheelRig.Axle,
+                    velocity, Vector3.Zero, EarthG, 0.001f, ref state, out result, grip, response);
+            return result;
+        }
+
+        var slip = new Vector3(0, 0.25f, 0);
+        var stock = Measure(slip, 1, 1, 200);
+        var grippy = Measure(slip, 1.5f, 1, 200);
+        Check.Near("lateral force ceiling scales with grip", grippy.Force.Y / stock.Force.Y, 1.5, 0.01);
+        var smallSlip = new Vector3(0, 0.01f, 0);
+        var early = Measure(smallSlip, 1, 1, 2);
+        var responsive = Measure(smallSlip, 1, 2, 2);
+        Check.Near("early side force scales with response", responsive.Force.Y / early.Force.Y, 2, 0.02);
+        var straight = Vector3.UnitZ;
+        Check.Near("straight-line force (N)", Measure(straight, 1.5f, 2, 200).Force.Z,
+            Measure(straight, 1, 1, 200).Force.Z, 1e-5);
+        Check.Near("normal force (N)", grippy.NormalForce, stock.NormalForce, 1e-5);
     }
 
     /// <summary>

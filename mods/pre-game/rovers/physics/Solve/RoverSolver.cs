@@ -146,6 +146,13 @@ public sealed class RoverSolver
     public RoverRig Rig => _rig;
     public RoverState State => _state;
     public SoilDef Soil => _soil;
+    public RoverTuning Tuning { get; private set; } = RoverTuning.Default;
+
+    /// <summary>Applies between steps, without rebuilding the wheel rig or changing its motion.</summary>
+    public void SetTuning(RoverTuning tuning)
+    {
+        if (Tuning != tuning) Tuning = tuning.Clamped();
+    }
 
     /// <summary>Steering, throttle and brakes per wheel as the drive layer planned them for the last step.</summary>
     public DriveControl Drive => _drive;
@@ -242,7 +249,7 @@ public sealed class RoverSolver
         float dt = input.Dt;
         Quaternion orientation = Quaternion.Normalize(input.Orientation);
         _drive.Plan(command, Vector3.Transform(input.Velocity, Quaternion.Conjugate(orientation)), input.Gravity, dt, _state.Steer,
-            Vector3.Transform(input.AngularVelocity, Quaternion.Conjugate(orientation)).X);
+            Vector3.Transform(input.AngularVelocity, Quaternion.Conjugate(orientation)).X, Tuning.SteeringAtSpeed);
 
         // Start: the host's chassis velocity, the state's rates and spins.
         Vector3 origin = default;
@@ -818,7 +825,7 @@ public sealed class RoverSolver
         if (near || _treadTouching[i])
         {
             TreadContact.Evaluate(spec, _soil, _tables[i], ground, _state.Ruts, hub, axle, hubVelocity, omega, gravity, h,
-                ref _state.Shear[i], out tread);
+                ref _state.Shear[i], out tread, Tuning.LateralGrip, Tuning.LateralResponse);
             _treadTouching[i] = tread.Touching;
         }
         else tread = default;
