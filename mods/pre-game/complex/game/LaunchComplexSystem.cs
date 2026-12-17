@@ -105,7 +105,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         }
 
         // First and whatever else fails: the landmarks are XML and load anyway, and without this patch the game stops
-        // while it builds the ground clutter (eight pads on Earth, room for six).
+        // while it builds the ground clutter (nine pads on Earth, room for six).
         try
         {
             ClutterZones.Install(Layout?.Flatten, log);

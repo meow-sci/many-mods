@@ -2,11 +2,12 @@
 <!--
   pre-game launch complex: the site on Earth (docs/complex/integration.md, "Where it stands" and "The site").
 
-  Two launch-pad landmarks and one terrain decal, patched into the stock Earth row with Modify="Extend", which keeps
+  Three launch-pad landmarks and two terrain decals, patched into the stock Earth row with Modify="Extend", which keeps
   every stock entry. The landmarks' static objects have no model and no collider: the launch-complex system draws and
   collides the site itself. They only give the game what its launch menu, editor launch panel, spawn height and
   checks need: GroundOffset 0, SurfaceHeight 8.15 m (deck at site z = 8.0 over terrain at z = -0.15) and a
-  FootprintRadius that does not reach the other landmark (342 m apart).
+  FootprintRadius for the two platform stops. The proving grounds launch directly onto the terrain near the workshop,
+  at site (-258, -286), with no added height.
 
   LC-1 is the site origin (layout.json pad [0, 0]); the VAB landmark is the platform's place in the VAB, site
   (-340, -20). The decal is centred on layout.json flatten.centre (-150, -190), radius 640 m, smooth 0.35, so the
@@ -15,7 +16,7 @@
   82.0 m, standard deviation 0.6 m), so cut and fill stay within about 2 m.
   AltitudeOffset carries the attribute Km, but the terrain code reads the number as metres.
 
-  Earth has six stock pads; these make eight. The game's PopulateLaunchPadExclusionZones throws from the seventh pad on,
+  Earth has six stock pads; these make nine. The game's PopulateLaunchPadExclusionZones throws from the seventh pad on,
   so complex/game/ClutterZones.cs replaces it before any clutter data is built.
 -->
 <Assets>
@@ -31,6 +32,11 @@
     <GroundOffset M="0" />
     <SurfaceHeight M="8.15" />
     <FootprintRadius M="20" />
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Site_ProvingGrounds">
+    <GroundOffset M="0" />
+    <SurfaceHeight M="0" />
+    <FootprintRadius M="8" />
   </StaticObject>
 
   <AtmosphericBody Id="Earth" Modify="Patch">
@@ -50,6 +56,11 @@
         <GroundStation>
           <RangePower Km="250000000" />
         </GroundStation>
+      </Landmark>
+      <Landmark Key="Meow Space Center Rover Proving Grounds" IsLaunchPad="true">
+        <Latitude Degrees="28.6717179469" />
+        <Longitude Degrees="-80.7229444782" />
+        <StaticObject Ref="PreGameComplex_Site_ProvingGrounds" />
       </Landmark>
     </Locations>
     <Terrain Modify="Patch">

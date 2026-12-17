@@ -39,17 +39,20 @@ internal static class LaunchAgentCommands
 
     [AgentCommand("complex.editor",
         Summary = "The vehicle editor from the complex: open true opens it for the controlled kitten as the design station does (launch site "
-            + "the VAB landmark); launch true presses the editor's LAUNCH VEHICLE (the game's launch checks and our occupied-platform "
+            + "the VAB landmark by default); launch true presses the editor's LAUNCH VEHICLE (the game's launch checks and our occupied-platform "
             + "question run; answer popups with ui.popups); switch true takes control of the craft launched from it. Returns the opener, "
             + "the launched craft, the location chosen in the editor or launch menu, the controlled vehicle and the last launch at a landmark.",
-        Params = ["open:boolean", "launch:boolean", "switch:boolean",
+        Params = ["open:boolean", "location:string - initial location when opening, resolved by the game's launch list", "launch:boolean", "switch:boolean",
             "confirm:boolean - presses CONFIRM on every open confirmation popup (the game's no-crew question, ours), as a hand does"])]
     internal static string Editor(string parameters)
     {
         var p = Parse(parameters);
         var system = System();
         string? result = null;
-        if (Flag(p, "open") == true) result = EditorVisit.Open(system);
+        if (Flag(p, "open") == true)
+            result = EditorVisit.Open(system, p.TryGetProperty("location", out var location)
+                ? location.GetString() ?? LaunchComplexSystem.VabLandmark
+                : LaunchComplexSystem.VabLandmark);
         if (Flag(p, "launch") == true)
         {
             var editor = Program.Editor ?? throw new InvalidOperationException("the vehicle editor is not open");

@@ -283,6 +283,11 @@ height (`Stability.cs`). In the editor the core's forward arrow is drawn over th
 game's [Experimental] Enable Collisions) and, when off, a button that turns it on and saves the settings; the mod never changes it by
 itself. `rover.window` drives all of it from the harness. Wheels are listed as text; there is no top view of the wheels.
 
+KSA's `VehicleSaves.Refresh()` discovers designs under the instance's `Vehicles/` folder. The rover window opens
+the mod's bundled designs by path, which can register a design for the current session until the stock list is
+refreshed. For persistent stock discovery, copy each design folder with `vehicle.xml` and `meta.toml` into the
+instance's `Vehicles/` folder. The harness makes those copies during deploy for scenarios that use the stock save list.
+
 # Motor settings
 
 Two settings on every motor part, changed by the player in the editor and in flight (asked for by the owner, 2026-12-16):

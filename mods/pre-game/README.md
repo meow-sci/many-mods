@@ -27,6 +27,10 @@ a camera mast) and go on any body, a fuel tank, a panel or a strut as well as ou
 
 Other mods can add wheels and motors in part XML alone: see [docs/rovers/making-parts.md](docs/rovers/making-parts.md).
 
+Open **Mods > Pre-game: Rovers** in the vehicle editor to load a bundled design. To install a design for the stock
+**Vehicle Saves** and **Launch Existing Vehicle** menus, put its folder with `vehicle.xml` and `meta.toml` in the KSA
+instance's `Vehicles` folder.
+
 Not finished yet: dust, wheel tracks and the final art of the parts. Faults we know: [docs/known-issues.md](docs/known-issues.md).
 
 ## Launch complex
@@ -35,6 +39,7 @@ Not finished yet: dust, wheel tracks and the final art of the parts. Faults we k
   a ground station, rover proving grounds and an engine test site. Kittens can walk the grounds and drive the lifted golf carts
   parked at each facility in Hunter, Polaris and Banjo liveries.
 - Build a craft floating inside the VAB. Launch it onto the crawler platform to roll it to the pad, at any time compression.
+- To launch a rover near the test track, choose **Meow Space Center Rover Proving Grounds** under Earth in the editor's launch panel.
 - **Mods > Launch Complex** opens its window: visit its places, roll the platform, turn the dish, or switch the whole complex off.
 
 ## Time compression

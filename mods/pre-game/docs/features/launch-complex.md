@@ -62,6 +62,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | L8 | Launching straight from the pad stays possible (location LC-1) | ours | works | `complex-launch` |
 | L9 | Kittens ride and walk on the rolling platform | ours | works | `complex-rollout` |
 | L10 | Editing a landed craft on the platform can add an engine below the original assembly without leaving the engine through the deck on return to flight | asked | works: stock editor fit an engine after rollout. The underside cleared the deck by 2 cm and the craft climbed past 30 m under thrust | `complex-platform-edit`, [integration](../complex/integration.md) |
+| L11 | Launch a rover directly from the vehicle editor to the Rover Proving Grounds | asked | works | `complex-proving-launch`, [integration](../complex/integration.md#launch-and-editor) |
 
 # Building craft
 

@@ -21,11 +21,11 @@ Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
 
 # Where it stands
 
-`assets/PreGameComplexSite.xml` adds two launch-pad landmarks to Earth (`Meow Space Center LC-1` at the site origin, `Meow Space
-Center VAB` at the platform's place in the VAB) and one flattening decal. Each landmark refers to a `StaticObject` that has no model and no
-collider, only `GroundOffset` 0, `SurfaceHeight` (deck over terrain: 8.15 m) and a `FootprintRadius` that
-does not reach the other. So the game's launch menu, editor launch panel, launch checks, crew and placement work unchanged, and all drawing
-and collision is ours and can be switched off.
+`assets/PreGameComplexSite.xml` adds three launch-pad landmarks to Earth. LC-1 and the VAB are the crawler's stops,
+and **Meow Space Center Rover Proving Grounds** starts rovers near the track. Each landmark refers to a `StaticObject`
+with a footprint and spawn height, with the two platform stops at 8.15 m above the terrain and the rover site at ground level.
+The game's own launch menus, checks, crew assignment and placement use these landmarks. The flattening and proving grounds
+terrain decals provide the ground.
 
 `SiteFrame` gives site to Ccf, Cce, Ecl and Ego, and back. Place, height and slope are chosen with the `complex.survey` bridge
 command: flat within 2 m over 350 m before the decal, on grass, at least 3 km from a stock pad, over 3 m above the sea.
@@ -56,7 +56,9 @@ Pictures: shot list `complex-survey`. The landmark's `SurfaceHeight` and the dec
 Asset axes of static objects: +X up, +Y east, +Z north; site (x, y, z) is asset (z, x, y).
 
 **Ground and landmarks (Task 3, measured in the game).** `assets/PreGameComplexSite.xml`: LC-1 at 28.67429, -80.72030; VAB landmark
-at 28.67411009, -80.72378509 (site -340, -20); both `SurfaceHeight` 8.15 m, `FootprintRadius` 20 m. One decal centred on `flatten.centre`
+at 28.67411009, -80.72378509 (site -340, -20). Both use `SurfaceHeight` 8.15 m and `FootprintRadius` 20 m.
+The proving grounds landmark is at 28.6717179469, -80.7229444782 (site -258, -286), with zero added spawn height and an 8 m footprint.
+The flattening decal is centred on `flatten.centre`
 (-150, -190), at 28.672581, -80.721838, radius 640 m, smooth 0.35, so flat inside 416 m, at one height: 80.15 m over the mean radius,
 the mean of the natural ground over the 430 m disc of `flatten.clearRadius` (surveyed 2026-12-16 with the decal taken out: 78.36 to
 81.96 m, standard deviation 0.61 m, 0.07 degrees; the whole 640 m decal disc 75.8 to 83.9 m), so cut and fill stay within about 2 m
@@ -70,8 +72,8 @@ at 5 m: the curve of the Earth under the site's plane (d^2 / 2R); over the large
 before ours. The six zones feed both the drawn clutter (`Generate.comp`) and the colliding clutter (`GenerateCollision.comp`), through
 `BuildEcotypeData`, tested per instance. `ClutterZones` (installed first in `Start`, before the game builds any clutter data, and never
 removed, since the landmarks stay) skips the game's fill and writes, in a last postfix, the six pads nearest the main camera: our site as
-one zone of `flatten.clearRadius` (350 m) around the decal's centre, the VAB landmark inside it, the others as the game makes them
-(footprint + 50 m). A clean circular clearing 350 m across, trees resuming on the decal's outer slope. When the camera moves so that the six
+one zone of `flatten.clearRadius` (430 m) around the decal's centre, with the VAB and proving grounds landmarks inside it, the others as the game makes them
+(footprint + 50 m). Trees resume beyond the clearing. When the camera moves so that the six
 nearest change (only on a body with more than six pads, checked every 30 frames after 20 km of camera travel), the zones are uploaded again
 for the drawn and the colliding clutter and both regenerate, as the game's own clutter panel does. From Florida the pad left out is Mahia
 LC-1A; near Mahia it gets its zone back and Baikonur drops out. Another mod's fill for the same throw (KSA-AndoyaSpaceport returns false
@@ -371,14 +373,14 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
   when the platform rolls at that moment.
 * `LaunchCheck.Run(PartTree, Action, LaunchFixes)` (the three-argument one; the two-argument one is a one-line forward that the JIT may
   copy into its caller), prefix: when the location chosen in the open editor (`VehicleEditor._selectedLocation`) or the launch menu
-  (`VehicleLaunchMenu._selectedLocation`) is ours and a craft stands on the platform, the game's own confirm popup asks "PLATFORM OCCUPIED";
+  (`VehicleLaunchMenu._selectedLocation`) is at the VAB or LC-1 and a craft stands on the platform, the game's own confirm popup asks "PLATFORM OCCUPIED";
   confirmed, that craft is recovered through `InputEvents.VehicleDestroyBuffer` and the game's launch check runs three frames later (the
   recovery is done at the start of the next frame, so the two never overlap); cancelled, nothing happens.
 * From a kitten (window or design station): `VehicleEditor.StartingLocation` set to our VAB landmark for the constructor only,
   `Program.Editor = new VehicleEditor(kitten, newVehicle: true)`, `ControlledVehicle = null`, `EditorFlag = true`, as the game's menu does.
   A postfix on `VehicleEditor.Dispose` (every way out ends there) gives control and both cameras back to that kitten if it still lives, and
   remembers the launched craft for the window's Switch button. Only sessions we opened are touched.
-* Both locations are offered only on Earth, by the game's own lists.
+* KSA lists all three locations under Earth. The proving grounds use the game's terrain spawn and leave the crawler and its payload in place.
 * **Editing an existing craft on the platform** (`Platform/PlatformEdits.cs`). The editor's Build prefix remembers the
   oriented spawn bounds for an eligible parked craft at the pad or VAB. After Dispose updates its configuration, the
   first carrier prepare checks the newly extended underside against deck height and lifts it to 2 cm clear if needed.

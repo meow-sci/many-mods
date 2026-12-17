@@ -139,6 +139,7 @@ wheels, soil, carts, kittens and craft need nothing special. Tracks after Alex's
 * **Outer spur**: skills lane: step blocks of 0.1, 0.2 and 0.3 m, a side slope, a see-saw-like ramp (fixed), slalom posts, a stop box.
 * Ground in sandy colours, unlike the lawn; boulders in five shapes from 0.3 to 3 m, solid; craters; track edges by low posts, cones and painted tyres.
 * At the gate: a workshop tent with two bays and a jack, a timing gantry with a clock, a small stand for spectators, a sign with the map, flood lights.
+* The **Meow Space Center Rover Proving Grounds** launch location places craft on level ground between the workshop and the start of the course.
 
 # Engine testing site
 
@@ -168,6 +169,7 @@ rovers. Up stays up, so a rover launches the right way round; parts made for rov
 | Roll out, roll back | Window, or right click on the platform or the console in mission control |
 | Launch | As any craft, from the pad, the platform under it. Igniting in the VAB is not prevented |
 | Launch the old way | Location **Meow Space Center LC-1**: the platform is already there |
+| Launch a rover directly | Choose **Meow Space Center Rover Proving Grounds** under Earth in the editor's launch panel |
 | Drive | Walk to a parked cart, press the game's Board key, drive |
 | Point the dish | Right click on it |
 

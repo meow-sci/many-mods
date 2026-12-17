@@ -34,14 +34,14 @@ internal static class EditorVisit
     }
 
     /// <summary>Opens the editor for the controlled kitten at the site; the result line, or throws with why not.</summary>
-    public static string Open(LaunchComplexSystem system)
+    public static string Open(LaunchComplexSystem system, string location = LaunchComplexSystem.VabLandmark)
     {
         if (!Installed) throw new InvalidOperationException("The editor visit is off: " + system.LaunchProblem);
         if (Program.Editor != null) throw new InvalidOperationException("The vehicle editor is open already.");
         if (Program.ControlledVehicle is not KittenEva kitten || !system.TryGetSite(out SiteFrame site) || !ReferenceEquals(kitten.Parent, site.Body))
             throw new InvalidOperationException("A kitten at the complex opens the vehicle editor.");
         string before = VehicleEditor.StartingLocation;
-        VehicleEditor.StartingLocation = LaunchComplexSystem.VabLandmark;
+        VehicleEditor.StartingLocation = location;
         try
         {
             Program.Editor = new VehicleEditor(kitten, newVehicle: true);
@@ -54,7 +54,7 @@ internal static class EditorVisit
         Program.EditorFlag = true;
         _opener = kitten;
         Launched = null;
-        return $"{kitten.Id} opened the vehicle editor; launches go to {LaunchComplexSystem.VabLandmark}.";
+        return $"{kitten.Id} opened the vehicle editor; launches go to {LaunchLocations.ChosenLocation()}.";
     }
 
     /// <summary>Gives control to the launched craft (the window's button).</summary>

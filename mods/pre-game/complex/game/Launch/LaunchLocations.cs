@@ -7,7 +7,7 @@ using MeowSci.PreGame.Complex.Platform;
 namespace MeowSci.PreGame.Complex.Launch;
 
 /// <summary>
-/// The game's own launch menus at our two landmarks (docs/complex/integration.md, "Launch and editor"; design.md, "What the
+/// The game's own launch menus at our two platform stops (docs/complex/integration.md, "Launch and editor"; design.md, "What the
 /// player does"):
 /// <list type="bullet">
 /// <item><c>LaunchCheck.Run(PartTree, Action, LaunchFixes)</c>, prefix: when the location chosen in the editor or the launch
@@ -65,7 +65,8 @@ internal static class LaunchLocations
     {
         try
         {
-            if (_asking || LaunchComplexSystem.Current is not { } system || ChosenLocation() is not { } key || !LaunchComplexSystem.IsOurs(key)) return true;
+            if (_asking || LaunchComplexSystem.Current is not { } system || ChosenLocation() is not { } key
+                || key is not (LaunchComplexSystem.VabLandmark or LaunchComplexSystem.PadLandmark)) return true;
             if (!system.TryGetSite(out SiteFrame site) || system.Run is not { } run || system.Layout is not { } layout || system.Moving is not { } moving) return true;
             var craft = PlatformCarrier.Craft ?? PlatformCarrier.FindCraft(site, layout, moving, run.Distance);
             if (craft == null) return true;
