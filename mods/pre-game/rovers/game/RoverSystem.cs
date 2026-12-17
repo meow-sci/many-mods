@@ -98,6 +98,7 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
     {
         RoverTuningWindow.Reset();
         RoverTelemetryHud.Reset();
+        RoverHotkeys.Open = false;
         DebugViews.Stop();
         if (_harmony != null)
         {

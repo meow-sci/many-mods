@@ -291,6 +291,8 @@ torque on four- and six-wheel rovers, and reloads the wheel settings from a save
 resize grips and checks that the controls still work at the changed scales.
 `rover-car-controls` uses the in-game Sticky/Car selector, holds and releases W and S, steers while coasting, stops
 with the brake, and reloads the throttle setting and individual wheel modes.
+`rover-hotkeys` opens the guide from the driving HUD, takes a screenshot, drives with it open, and closes it both
+through the guide's own button and through the HUD toggle.
 
 Release verification on KSA `2026.12.7.6067` passed all six scenarios covering the wheel menus, editor, mixed
 configurations, HUD resizing, Car controls and telemetry. The stock drive, motor settings and HUD reset scenarios

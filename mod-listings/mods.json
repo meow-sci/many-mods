@@ -123,6 +123,7 @@
       "- Wheels sink and slip in soft soil and climb boulders; a rover that loses wheels drives on with the rest",
       "- Set each motor's top speed and how fast it speeds up; settings are kept in designs and saves",
       "- See wheel push and gravity on the driving gauge. TELEM adds per-wheel torque, the contact count and stall warnings",
+      "- Open the rover hotkey guide from the driving gauge's (i) button",
       "- Set each wheel to drive, freespin or locked, choose which wheels steer, and switch between sticky speed and car-style coasting",
       "- A rover window (Mods > Pre-game: Rovers) with seven ready-made rovers to load in the editor; two seat kittens",
       "- Other mods can add their own wheels in part XML, no code needed",

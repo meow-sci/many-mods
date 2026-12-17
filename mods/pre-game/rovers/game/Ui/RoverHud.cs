@@ -23,6 +23,7 @@ internal static class RoverHud
     public static float2 BrakeCentre;
     public static float2 ResetCentre;
     public static float2 TelemetryCentre;
+    public static float2 InfoCentre;
     public static bool ResetVisible;
 
     /// <summary>Times the HUD was drawn, for tests.</summary>
@@ -50,6 +51,7 @@ internal static class RoverHud
             RoverTelemetryHud.UpdateFor(shown.Rover, rig);
             DrawFor(shown.Rover, rig, shown.Why);
             RoverTelemetryHud.Draw(shown.Rover, rig);
+            RoverHotkeys.Draw(shown.Rover.SteerKeys, Corner, LastSize, Measures.Z);
         }
         catch (Exception ex)
         {
@@ -146,10 +148,18 @@ internal static class RoverHud
             }
             RoverTelemetryHud.DrawForceSummary(draw, body + new float2(layout.ForceOffset, 0), em);
             DrawGrip(draw, body + new float2(layout.ForceOffset + layout.ForceWidth - .12f * em, 0), em);
-            ImGui.SetCursorScreenPos(actions + new float2(layout.ForceOffset, 0));
-            if (ActionButton(draw, viewport.Pos, layout, layout.ForceWidth - em, RoverTelemetryHud.Visible, "##pregame_rover_telem"u8,
+            var utilities = actions + new float2(layout.ForceOffset, 0);
+            float infoWidth = 1.3f * em, buttonGap = .2f * em;
+            float telemetryWidth = layout.ForceWidth - em - infoWidth - buttonGap;
+            ImGui.SetCursorScreenPos(utilities);
+            if (ActionButton(draw, viewport.Pos, layout, telemetryWidth, RoverTelemetryHud.Visible, "##pregame_rover_telem"u8,
                     "TELEM"u8, "Toggle the rover telemetry HUD"u8, out TelemetryCentre))
                 RoverTelemetryHud.Toggle();
+            ImGui.SetCursorScreenPos(utilities + new float2(telemetryWidth + buttonGap, 0));
+            if (ActionButton(draw, viewport.Pos, new float2(infoWidth, layout.ButtonHeight), .8f * em, RoverHotkeys.Open,
+                    "##pregame_rover_hotkeys"u8, "i"u8, "Show rover hotkeys"u8, out InfoCentre))
+                RoverHotkeys.Open = !RoverHotkeys.Open;
+            draw.AddCircle(InfoCentre + viewport.Pos, .45f * em, RoverHotkeys.Open ? Lit : Muted, 20, MathF.Max(1, .06f * em));
             if (resize.Draw(draw, em, viewport.Pos))
             {
                 place.Scale = resize.Scale;

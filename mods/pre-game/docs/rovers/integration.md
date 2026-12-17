@@ -286,6 +286,9 @@ keep their places when the numbers change.
   around the window). Drag by the dots at the top right or anywhere outside the controls. The Mods menu can reset the HUD position.
 * **Size**: drag the lower-right grip to scale the whole HUD, including text and controls. Right-click the grip to return
   to 100%. The driving and telemetry HUDs each keep their own size in `pre-game/settings.json`.
+* **(i)** opens the hotkey guide beside the driving HUD. The guide shows the bound movement keys, direct keys,
+  and throttle bar controls. Its A/D description follows the rover's steering mode. The guide stays open while
+  driving and closes with its **×** button or another click on **(i)**.
 
 # Rover Telemetry
 
