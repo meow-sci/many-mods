@@ -329,7 +329,9 @@ The forward arrow and numbered plan view identify the wheel cards. Each card sho
 active limit as a tick, tread speed in m/s, and contact load in N. The soil, rock, mixed or air label describes the
 wheel's contact. Gold on a wheel marks high longitudinal slip on soil. The window adds a row for each pair of wheels.
 An airborne wheel's diagram marker and labels turn red, including in the expanded **LIMITS** panel.
-The large **Contact** number is green with all wheels grounded, orange with some grounded, and red at zero.
+Curved arrows around each diagram wheel show its steering setting. Gold means enabled and gray means disabled or fixed.
+The side arrows sit vertically centered beside middle wheels.
+Below the rover diagram, the large **Contact** number is green with all wheels grounded, orange with some grounded, and red at zero.
 A white dash indicates that the solver has yet to report wheel contacts.
 
 Both HUDs show the same vehicle force bars on a shared scale. **Push** is the net wheel contact force along the supported surface and in the
@@ -345,6 +347,8 @@ the chassis lamp identifies the extra contact.
 Click **LIMITS** at the lower right to expand the window upwards. The settings rows use the same wheel numbers as the
 diagram. Each wheel's mode button opens a choice of **Drive**, **Freespin**, and **Locked**. On a powered wheel, drag
 the vertical torque slider from 0% to 100%. Gold identifies an override and the readout gives the cap in N·m.
+The square steering-wheel toggle before the mode button edits the same steering switch as the part menu. Gold means
+steering is enabled. Fixed wheels show a dim, disabled icon. The controls wrap after at most four wheels.
 The bottom-right grip scales the expanded controls along with the rest of the HUD.
 Scroll the torque slider to adjust the cap by one point. Right-click the slider to restore 100%.
 

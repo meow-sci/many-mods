@@ -145,7 +145,7 @@ internal static partial class RoverTelemetryHud
                 try { DrawLimits(draw, at, em, expansion, view.Pos, rover, rig, snap); }
                 finally { ImGui.EndDisabled(); }
             }
-            DrawPanel(draw, at + new float2(0, expansion), rig, snap, em, height);
+            DrawPanel(draw, at + new float2(0, expansion), rover, rig, snap, em, height);
             if (resize.Draw(draw, em, view.Pos)) RoverHud.SaveTelemetryScale(resize.Scale);
         }
         finally { ImGui.End(); }
@@ -201,15 +201,15 @@ internal static partial class RoverTelemetryHud
         GradeLimit = false;
     }
 
-    private static void DrawPanel(ImDrawListPtr draw, float2 at, RoverRig rig, RoverSnapshot? snap, float em, float height)
+    private static void DrawPanel(ImDrawListPtr draw, float2 at, RoverInstance rover, RoverRig rig, RoverSnapshot? snap, float em, float height)
     {
         float footer = height - 2.15f;
-        DrawContactCount(draw, at + new float2(2.12f, -.15f) * em, em, rig.WheelCount, snap);
-        Center(draw, at + new float2(2.12f, 2.26f) * em, .56f * em, Muted, "FORWARD"u8);
+        Center(draw, at + new float2(2.12f, .16f) * em, .56f * em, Muted, "FORWARD"u8);
         Text(draw, at + new float2(4.55f, .16f) * em, .67f * em, Muted, "WHEEL TORQUE  N·m"u8);
         Text(draw, at + new float2(17.12f, .16f) * em, .67f * em, Muted, "FORCES  N"u8);
 
-        DrawMap(draw, at + new float2(.15f, 2.99f) * em, em, footer - 3.29f, rig, snap);
+        DrawMap(draw, at + new float2(.15f, .82f) * em, em, footer - 3.29f, rover, rig, snap);
+        DrawContactCount(draw, at + new float2(2.12f, footer - 2.29f) * em, em, rig.WheelCount, snap);
         for (int slot = 0; slot < _order.Length; slot++)
         {
             int i = _order[slot];
@@ -246,7 +246,8 @@ internal static partial class RoverTelemetryHud
     internal static bool IsAirborne(RoverSnapshot? snap, int i) =>
         snap is { Solved: true } && !snap.Wheels[i].TouchingSoil && !snap.Wheels[i].TouchingRock;
 
-    private static void DrawMap(ImDrawListPtr draw, float2 at, float em, float height, RoverRig rig, RoverSnapshot? snap)
+    private static void DrawMap(ImDrawListPtr draw, float2 at, float em, float height, RoverInstance rover,
+        RoverRig rig, RoverSnapshot? snap)
     {
         float minY = float.PositiveInfinity, maxY = float.NegativeInfinity, minZ = minY, maxZ = maxY;
         foreach (ref readonly var wheel in rig.Wheels)
@@ -274,6 +275,32 @@ internal static partial class RoverTelemetryHud
             if (air) draw.AddRect(p - half, p + half, Airborne, .13f * em);
             var ink = air ? Airborne : snap != null && snap.Wheels[i].Load > 1 ? Forward : Ink;
             Center(draw, p - new float2(0, .28f * em), .55f * em, ink, $"{i + 1}");
+            DrawSteeringArc(draw, p, em, across, along, rover.GetWheelControl(i).Steering ? Lit : Dim);
+        }
+    }
+
+    private static void DrawSteeringArc(ImDrawListPtr draw, float2 wheel, float em, float across, float along, ImColor8 ink)
+    {
+        const float quarter = MathF.PI * .25f;
+        float side = across < .5f ? -1 : 1;
+        float end = along < .1f ? -1 : along > .9f ? 1 : 0;
+        float middle = (side < 0 ? MathF.PI : 0) + side * end * quarter;
+        float start = middle - quarter, finish = middle + quarter, radius = .62f * em;
+        float stroke = MathF.Max(1, .058f * em);
+        draw.PathArcTo(wheel, radius, start, finish, 8);
+        draw.PathStroke(ink, ImDrawFlags.None, stroke);
+        Arrow(start, 1);
+        Arrow(finish, -1);
+
+        void Arrow(float angle, float inward)
+        {
+            var (sin, cos) = MathF.SinCos(angle);
+            var radial = new float2(cos, sin);
+            var tip = wheel + radial * radius;
+            var wings = tip + new float2(-sin, cos) * (.14f * em * inward);
+            var half = radial * (.074f * em);
+            Span<float2> points = stackalloc float2[] { wings - half, tip, wings + half };
+            draw.AddPolyline(points, ink, ImDrawFlags.None, stroke);
         }
     }
 

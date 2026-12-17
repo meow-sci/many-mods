@@ -12,13 +12,15 @@ internal static partial class RoverTelemetryHud
     // Hit targets relative to the main viewport for pointer tests. Wheel indices match the rig, not display order.
     internal static float2 LimitsCentre;
     internal static float2[] ModeCentres { get; private set; } = [];
+    internal static float2[] SteeringCentres { get; private set; } = [];
     internal static float2[] TorqueTops { get; private set; } = [];
     internal static float2[] TorqueBottoms { get; private set; } = [];
     internal static readonly float2[] ModeChoices = new float2[3];
 
-    private const int MaxColumns = 6;
+    private const int MaxColumns = 4;
     private const float RowHeight = 4.65f;
-    private static float LimitsHeight(int wheels) => 1.48f + RowHeight * ((wheels + MaxColumns - 1) / MaxColumns);
+    private static int LimitsRows(int wheels) => (wheels + MaxColumns - 1) / MaxColumns;
+    private static float LimitsHeight(int wheels) => 1.48f + RowHeight * LimitsRows(wheels);
 
     private static void DrawLimits(ImDrawListPtr draw, float2 at, float em, float expansion, float2 viewport,
         RoverInstance rover, RoverRig rig, RoverSnapshot? snap)
@@ -27,26 +29,31 @@ internal static partial class RoverTelemetryHud
         if (ModeCentres.Length != count)
         {
             ModeCentres = new float2[count];
+            SteeringCentres = new float2[count];
             TorqueTops = new float2[count];
             TorqueBottoms = new float2[count];
         }
         Array.Fill(ModeChoices, new float2(float.NaN));
         Text(draw, at + new float2(0, .16f * em), .67f * em, Muted, "MAX TORQUE  N·m"u8);
         bool limited = false;
-        int columns = count > MaxColumns ? (count + 1) / 2 : Math.Max(4, count);
-        float pitch = 23.1f / columns;
+        int rows = Math.Max(1, LimitsRows(count));
+        int columns = (count + rows - 1) / rows;
+        float pitch = 23.1f / MaxColumns;
         for (int slot = 0; slot < count; slot++)
         {
             int i = _order[slot], row = slot / columns;
-            float inset = (columns - Math.Min(columns, count - row * columns)) * .5f;
+            float inset = (MaxColumns - Math.Min(columns, count - row * columns)) * .5f;
             var pos = at + new float2((slot % columns + inset) * pitch, 1.13f + row * RowHeight) * em;
+            if (slot % columns != 0)
+                draw.AddLine(pos + new float2(-.1f, .2f) * em, pos + new float2(-.1f, 2.86f) * em, Track);
             // A rebuild or vehicle switch must not hand an open popup or an active drag to a different wheel.
             ImGui.PushID(HashCode.Combine(rig, i));
             try
             {
                 var original = rover.GetWheelControl(i);
                 var setting = original;
-                var motor = rig.Wheels[i].Motor;
+                var wheel = rig.Wheels[i];
+                var motor = wheel.Motor;
                 float width = (pitch - .2f) * em;
                 var wheelInk = IsAirborne(snap, i) ? Airborne : Muted;
                 if (motor != null)
@@ -68,8 +75,13 @@ internal static partial class RoverTelemetryHud
                     Center(draw, pos + new float2(width * .5f, 1.3f * em), .65f * em, Dim, "NO MOTOR"u8);
                 }
 
-                ImGui.SetCursorScreenPos(pos + new float2(0, 3.03f * em));
-                if (ActionButton(draw, viewport, new float2(width, 1.23f * em), .71f * em, setting.Mode == WheelMode.Locked,
+                var buttons = pos + new float2(0, 3.03f * em);
+                float side = 1.23f * em, modeOffset = side + .16f * em;
+                ImGui.SetCursorScreenPos(buttons);
+                if (SteeringButton(draw, viewport, side, Steering.Steers(wheel), setting.Steering, out SteeringCentres[i]))
+                    setting = setting with { Steering = !setting.Steering };
+                ImGui.SetCursorScreenPos(buttons + new float2(modeOffset, 0));
+                if (ActionButton(draw, viewport, new float2(width - modeOffset, side), .71f * em, setting.Mode == WheelMode.Locked,
                         "##mode"u8, Label(setting.Mode), "Choose the wheel mode"u8, out ModeCentres[i]))
                     ImGui.OpenPopup("##modes"u8);
                 if (ImGui.IsPopupOpen("##modes"u8))
@@ -83,11 +95,32 @@ internal static partial class RoverTelemetryHud
         draw.AddLine(rule, rule + new float2(22.9f * em, 0), Track);
     }
 
+    private static bool SteeringButton(ImDrawListPtr draw, float2 viewport, float side, bool steerable, bool steering,
+        out float2 centre)
+    {
+        ImGui.BeginDisabled(!steerable);
+        var tooltip = steerable ? "Toggle this wheel's steering"u8 : "This wheel has fixed steering"u8;
+        bool clicked = ActionButton(draw, viewport, new float2(side), side, steering,
+            "##steering"u8, ""u8, tooltip, out centre);
+        ImGui.EndDisabled();
+
+        var mid = centre + viewport;
+        var ink = !steerable ? Dim : steering ? Lit : Ink;
+        float r = .31f * side, stroke = MathF.Max(1, .065f * side);
+        draw.AddCircle(mid, r, ink, 24, stroke);
+        draw.AddCircle(mid, .075f * side, ink, 12, stroke);
+        draw.AddLine(mid - new float2(r, 0), mid - new float2(.10f * side, 0), ink, stroke);
+        draw.AddLine(mid + new float2(.10f * side, 0), mid + new float2(r, 0), ink, stroke);
+        draw.AddLine(mid + new float2(0, .10f * side), mid + new float2(0, r), ink, stroke);
+        return clicked;
+    }
+
     private static float TorqueSlider(ImDrawListPtr draw, float2 at, float em, float2 viewport, float width, int i, float percent)
     {
-        var size = new float2(.34f * width, 2.91f * em);
+        var size = new float2(1.35f, 2.91f) * em;
         // Leave room past both ends, and align the extreme positions to reachable pointer pixels.
-        float x = at.X + size.X * .5f;
+        float x = at.X + .17f * width;
+        at.X = x - size.X * .5f;
         float top = MathF.Round(at.Y + .2f * em), bottom = MathF.Round(at.Y + size.Y - .2f * em);
         TorqueTops[i] = new float2(x, top) - viewport;
         TorqueBottoms[i] = new float2(x, bottom) - viewport;

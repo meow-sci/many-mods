@@ -67,6 +67,7 @@ internal static partial class AgentCommands
             ["limitsVisible"] = RoverTelemetryHud.Visible && RoverTelemetryHud.LimitsVisible,
             ["limits"] = RoverTelemetryHud.Visible ? Point(RoverTelemetryHud.LimitsCentre) : null,
             ["modeButtons"] = Points(RoverTelemetryHud.ModeCentres),
+            ["steeringButtons"] = Points(RoverTelemetryHud.SteeringCentres),
             ["torqueTops"] = Points(RoverTelemetryHud.TorqueTops),
             ["torqueBottoms"] = Points(RoverTelemetryHud.TorqueBottoms),
             ["modeChoices"] = Points(RoverTelemetryHud.ModeChoices),

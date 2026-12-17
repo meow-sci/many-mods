@@ -284,7 +284,9 @@ force readout available and that the Hauler opens with six wheel cards and a tal
 window by its dotted handle and closes it through the driving HUD. A paused drop captures red wheel markers and labels
 in the regular view and the expanded LIMITS panel.
 
-`rover-wheel-controls` opens KSA's wheel and motor menus and changes the same settings through TELEM.
+`rover-wheel-controls` turns steering off in KSA's wheel menu, re-enables it from LIMITS, and reads it back through
+the paired motor menu. It also exercises shared drive modes and torque caps. `rover-telemetry` toggles a wheel in the
+second row of the six-wheel LIMITS view and captures the diagram with steering arcs and the contact count below.
 `rover-wheel-editor` clicks the editor part controls, uses undo and redo, and spawns a copy of the saved design.
 `rover-wheel-configurations` drives front, rear and all-wheel steering, measures mixed drive, coast, lock and capped
 torque on four- and six-wheel rovers, and reloads the wheel settings from a save. `rover-hud-scale` drags both HUD
