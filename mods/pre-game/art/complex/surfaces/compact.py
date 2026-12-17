@@ -3,7 +3,7 @@ Run it last, after every generator (tiles, atlases, bakes, module art), with Ble
 
     blender --background --factory-startup --python surfaces/compact.py [-- --dry]
 
-* Every map of materials.TABLE is brought down to materials.map_size (box filter by whole factors; normals renormalised).
+* Bring every map down to materials.map_size with a box filter in linear light and renormalise the normals.
 * A map with no content (every texel the same, as flat normals, black glow and plain ORM are) is pointed at one 4 px shared
   file, Complex_Flat_<Map>_<value>.png (Complex_Flat_Normal.png for the flat normal).
 * A map equal to another material's (after sizing), or listed in materials.SHARE, is pointed at that material's file.
@@ -46,13 +46,19 @@ def load(path):
     return a[..., :1] if c in (1, 2) else a[..., :c]
 
 
-def shrink(a, size, normal=False):
+def shrink(a, size, which):
     f = a.shape[0] // size
     if f <= 1:
         return a
     h, w, c = a.shape
+    # Match the encoder's mip filter. Averaging sRGB directly darkens thin lamps. Alpha is already linear.
+    colour = which in ('Diffuse', 'Emissive')
+    if colour:
+        a[..., :3] = C.to_linear(a[..., :3])
     a = a[:h - h % f, :w - w % f].reshape(h // f, f, w // f, f, c).mean((1, 3))
-    if normal:
+    if colour:
+        a[..., :3] = C.to_srgb(a[..., :3])
+    if which == 'Normal':
         n = a[..., :3] * 2 - 1
         n /= np.maximum(np.linalg.norm(n, axis=-1, keepdims=True), 1e-6)
         a = np.concatenate([n * .5 + .5, a[..., 3:]], -1)
@@ -80,7 +86,7 @@ def main():
                     raise FileNotFoundError(f'{name}/{which}: missing master {path}')
             a = load(path)
             size = materials.map_size(name, which)
-            a = shrink(a, size, which == 'Normal')
+            a = shrink(a, size, which)
             q = (np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)
             # Float32 accumulation on a million copies of one value can make a plain finish appear noisy.
             # A reduced normal can carry deliberate, very slight relief even after the box filter.

@@ -213,16 +213,30 @@ KSA-AndoyaSpaceport's `SiteShadows.cs` (MIT, Maximilian Neßlauer; notice kept, 
 `StaticObjectModel.WriteInstancesToGpu` and drawn again into each cascade in a postfix of `PartModelRenderer.DepthData.AddCommandsCSM` with
 a depth-only pipeline (vertex shader compiled from text), when the casters' bounding sphere (from the scene's casting pieces: 328 m) can
 shade that cascade. Casters: opaque-bucket models of pieces marked `shadow` and of props whose bounding radius is at least 0.5 m; glass
-(blended) and lawns (terrain bucket) cast nothing. A piece out of view can still throw a shadow into it, so with shadows on, casting
-pieces within 500 m of the camera that the frustum dropped are handed over too (`drawing.shadows.shadowOnlyPieces`, 41 at the plaza).
+(blended) and lawns (terrain bucket) cast nothing.
+
+**Offscreen pieces.** KSA submits the same opaque instances for the depth and colour passes, so even a caster fully outside
+the camera's view costs vertex work. For each casting piece the camera cull dropped within 500 m, `SiteRenderer` checks whether
+its shadow can reach the main view before submitting it. `SiteFrustum.CanCastInto` traces a ray from the piece's current sphere
+centre along the incoming sunlight. It expands each camera plane by the sphere radius and a margin for shadow filtering.
+It keeps the piece if the ray can be inside all the expanded planes at the same time. A sphere already in view always qualifies.
+Prop cells, draw distances, the 500 m reach and the set of models allowed to cast shadows are unchanged.
+
+KSA updates its cascades before `Universe.UpdateRenderData`. The third column of each orthographic view-projection matrix gives
+the light direction in Ego, which `SiteShadows.TryShadowRay` turns into site coordinates. The margin covers eight texels of
+normal offset, four for filtering and interpolation, the larger of the two penumbra settings, and a metre for rounding.
+Secondary or orthographic views and absent or inconsistent cascades retain the full nearby caster list.
+`drawing.shadows.shadowOnlyPieces` counts the extra pieces actually submitted.
+
 For each cascade, the renderer bounds the placements submitted for each shared model. It projects those bounds into the cascade's
 light space and keeps batches overlapping the cascade's sides and receiver-side depth boundary. The sun-facing side stays open so a
 caster beyond the cascade can still project a shadow into it. Rotated and moving pieces use their current bounds. All instances in
 a shared indirect command stay together. If the mod's count differs from the game's submitted instance count, the batch keeps its
-previous shadow behavior. The game still receives offscreen casters in its static-object batch. The finer test applies when recording
-shadow draws. `complex.options cascadeCulling` compares this with the site-wide test alone.
+previous shadow behavior. Both `complex.options` switches default to true. For a matched comparison, leave
+`cascadeCulling` on and toggle `rayCulling` to isolate the offscreen check. Switch `cascadeCulling` off to disable both
+checks and compare against the site-wide shadow bounds alone.
 
-**Per-cascade benchmark (build 6067, RTX 5090, 1080p).** `complex-shadow-cascades` compared both modes within one run at eleven
+**Per-cascade benchmark before the offscreen ray test (build 6067, RTX 5090, 1080p).** `complex-shadow-cascades` compared both modes within one run at eleven
 fixed views, seven at midday and four with the sun 11° above the horizon. Across the views, the finer culling rejected 72% of
 candidate model batches and 60% of candidate instances summed over the cascades. The GPU shadow pass fell from 0.236 to 0.179 ms
 on average (24%). The full GPU frame fell from 3.879 to 3.826 ms, and the uncapped wall-clock median averaged 3.927 to 3.873 ms.

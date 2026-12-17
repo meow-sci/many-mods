@@ -84,13 +84,11 @@ def build(M):
             r = .26 if k % 2 == 0 else .04
             star.append((r * math.cos(a), r * math.sin(a)))
         with s.cell('BlackPlastic'):
-            s.prism_z(star, .03, .06)
-            for k in range(5):
-                a = math.tau * k / 5
-                c = (.24 * math.cos(a), .24 * math.sin(a))
-                s.hull([(c[0] - .02, c[1] - .02, .032), (c[0] + .02, c[1] - .02, .032), (c[0], c[1] + .02, .032), (c[0], c[1], 0)])
+            # A moulded base with the five glides integrated into the spokes.
+            s.rings([[(x, y, 0 if k % 2 == 0 else .03) for k, (x, y) in enumerate(star)],
+                     [(x, y, .06) for x, y in star]])
         with s.cell('Chrome'):
-            s.cylinder((0, 0, .06), (0, 0, .25), .025, 6)
+            s.cylinder((0, 0, .06), (0, 0, .25), .025, 5)
         with s.bent((0, 0, .2), .55):                                                              # seat: soft by its normals
             s.hull([(x, y, z) for x in (-.2, .2) for y in (-.21, .21) for z in (.25, .3)] +
                    [(x, y, .31) for x in (-.18, .18) for y in (-.19, .19)])

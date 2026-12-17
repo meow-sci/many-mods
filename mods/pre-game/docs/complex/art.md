@@ -76,6 +76,37 @@ and file size from 40.21 MiB to 36.65 MiB. Counting every placement before culli
 Runtime culling determines how many of those instances reach the GPU in a given view. The [drawing measurements](integration.md#drawing)
 use fixed KSA views.
 
+The next pass used [held-camera measurements](../game-tests.md#launch-complex-hotspot-survey) to select the foliage,
+proving grounds and Parkes back structure. The count below is per shared model, before placement or culling.
+
+| Shared model | Before | After |
+|---|---:|---:|
+| Oak | 1,498 | 1,278 |
+| Forest-edge oak | 306 | 224 |
+| Palm | 632 | 488 |
+| Shrub | 140 | 112 |
+| Office chair | 172 | 148 |
+| Parkes back structure | 22,258 | 20,402 |
+
+The canopy pass thins overlapping cards, keeps the outer sprays, and preserves the atlas UVs and bent normals on
+the remaining cards. The palm stems use one segment before the fan. The rear dish structure keeps its beam and brace
+layout and uses a lower collapse ratio on the heavier meshes. The simpler shrub core changes close-up shading, and
+the chair combines the five glides into its base. Shared foliage and chair meshes remove 38,520 placed prop triangles
+before distance and frustum culling.
+
+The proving grounds fence retains all 8,184 triangles and its baked atlas. The authoring pipeline groups connected
+components into 40 m cells after unwrapping. Its 20 draw bounds follow the perimeter and leave the original colliders
+intact. At the proving grounds, 165 small boulder placements use a 120 or 180 m range, and 33 medium rocks use 260 m.
+Large rocks retain the original 400 m range. The range is a property of the placement group, and all ranges share the
+same five source meshes and atlas. The placement and collision shapes are identical across the pass.
+
+The scene has 606,138 triangles across distinct render meshes and 1,191,106 across all placements, down from
+1,231,483 before the pass. Across 5,377 site placements, 4,170 reference one of 116 models used at least twice.
+A render-mesh audit compared
+material, winding, UVs, positions and normals after factoring out translation and yaw. The remaining equivalent index
+groups accounted for only 168 triangles and about 6 KiB of raw mesh data. The largest geometry-only matches were carts
+with different atlas cells. Sharing those would need common UVs and per-livery material or instance data.
+
 **Props** (triangles each): mug 60, paper pad 12, pen 12, keyboard 12, mouse 20, monitor 40, desk phone 40, lamp 60, bin 30, plant 150, chair 220,
 cubicle (panels and desk) 120, console 260, theatre seat 160, sofa 200, table 60, locker 24, bunk 120, tool chest 60, rack 40, bollard 40, path lamp 80,
 tree 600, shrub 200, cone 40, barrel 50, crate 12, extinguisher 60, suit 900. A desk's small things also exist as four ready-made **clusters**
@@ -222,25 +253,27 @@ so the format is UNORM. ETC1S can shift pale colours. The encoder dithers diffus
 when the mean colour of 32-pixel squares drifts too far.
 
 KSA's `scblockformatfamily` selects the GPU format. Without the sidecar KSA uses RGBA8, costing four to eight
-times as much. Only the tested ETC1S maps listed in `basis.py` use the smaller formats. The full mip chains
-of the 29 BC1 colour maps differed from their BC7 equivalents by at most 1.50/255 RMS per map.
+times as much. Only the tested ETC1S maps listed in `basis.py` use the smaller formats. The seven additional colour
+maps and seventeen additional ORM maps in this pass differed from their BC7 equivalents by at most 1.12/255 and
+1.48/255 RGB RMS respectively over their stored mips. The proving grounds use a 1024 finish map and a 512 glow map.
+The compactor averages glow in linear light and preserves the alpha scale. The stage check catches oversized masters.
 
 | Family | Complex maps | Bytes per 4×4 block |
 |---|---|---|
-| 2 · BC1 | 29 diffuse and 11 ORM | 8 |
+| 2 · BC1 | 36 diffuse and 28 ORM | 8 |
 | 4 · BC4 | Glass and CrewWater masks sampled through red | 8 |
-| 5 · BC5 | 39 normals, with Basis colour and alpha supplying X and Y | 16 |
-| 6 · BC7 | 79 remaining maps, including lettering, emission, foliage and sharp masks | 16 |
+| 5 · BC5 | 40 normals, with Basis colour and alpha supplying X and Y | 16 |
+| 6 · BC7 | 58 remaining maps, including lettering, emission, foliage and sharp masks | 16 |
 
-The 2026-12-16 pass reduced the complex from 163 to 160 material textures. These figures sum the stored mips
+These figures compare the 164 material textures immediately before and after the 2026-12-17 pass and sum the stored mips
 at or below the game's vessel texture cap. They match libktx's full transcode sizes before driver alignment.
-The separate proving ground height map and rover parts are excluded. All 215 KTX2 files in the mod total 69.6 MB on disk.
+The separate proving ground height map and rover parts are excluded. All 219 KTX2 files in the mod total 73.2 MB on disk.
 
 | Vessel cap | Before | After |
 |---|---:|---:|
-| 2048 or higher | 413.35 MiB | 340.69 MiB |
-| 1024 | 169.35 MiB | 138.69 MiB |
-| 512 | 50.35 MiB | 42.19 MiB |
+| 2048 or higher | 357.71 MiB | 323.58 MiB |
+| 1024 | 143.71 MiB | 131.58 MiB |
+| 512 | 43.21 MiB | 39.58 MiB |
 
 Large surfaces need **variation at three scales** or they look like a game from 2005: the tile itself, a second layer of geometry in the Blended bucket (stains, tyre marks, scorch, drips,
 painted lines) and edges that are modelled (joints, kerbs, trims, skirtings).

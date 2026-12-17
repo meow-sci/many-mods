@@ -108,7 +108,7 @@ def rect_grid(cell_rect, flip=False):
     return [(0.0, [(u0, v0, -1), (u1, v0, 1)]), (1.0, [(u0, v1, -1), (u1, v1, 1)])]
 
 
-def clump(s, centre, radii, rng, n=22, cell='Hedge', rect=(.22, .22, .78, .78)):
+def clump(s, centre, radii, rng, n=22, cell='Hedge', rect=(.22, .22, .78, .78), keep=None):
     """An opaque leafy mass: a closed hull of n points on an ellipsoid, on an opaque part of a cell."""
     pts = []
     for i in range(n):
@@ -117,6 +117,8 @@ def clump(s, centre, radii, rng, n=22, cell='Hedge', rect=(.22, .22, .78, .78)):
         r = math.sqrt(max(0.0, 1 - z * z)) * rng.uniform(.85, 1.1)
         pts.append((centre[0] + radii[0] * r * math.cos(a), centre[1] + radii[1] * r * math.sin(a),
                     centre[2] + radii[2] * z * rng.uniform(.85, 1.05)))
+    if keep is not None:
+        pts = [pts[round(i * (n - 1) / (keep - 1))] for i in range(keep)]
     before = set(s.bm.faces)
     s.hull(pts)
     uv, mark = materials.ensure_layers(s.bm)
@@ -157,11 +159,13 @@ def build(M):
     furniture(M)
 
 
-def spray(s, rng, o, d, length, width, cell='OakLeaves', droop=.3, rect=(.02, .02, .98, .98)):
+def spray(s, rng, o, d, length, width, cell='OakLeaves', droop=.3, rect=(.02, .02, .98, .98), draw=True):
     """A twig card from o pointing along d, turned a random amount about d so neighbours do not line up."""
     sd = side_of(d)
     up = _cross(sd, d)
     t = rng.uniform(-.9, .9)
+    if not draw:
+        return   # keep the original random sequence for the remaining cards and other props
     sd = tuple(sd[k] * math.cos(t) + up[k] * math.sin(t) for k in range(3))
     card(s, cell, rect_grid(rect), leaf_place(o, d, sd, length, width, droop=droop))
 
@@ -205,7 +209,8 @@ def live_oak(M, rng):
                     off = (math.cos(a) * r * math.sqrt(1 - u * u), math.sin(a) * r * math.sqrt(1 - u * u), u * r * .55 + .6)
                     o = (p[0] + off[0] * .55, p[1] + off[1] * .55, p[2] + off[2] * .55)
                     out = _norm((off[0] + math.cos(az) * .8, off[1] + math.sin(az) * .8, off[2] * .6 + .35))
-                    spray(s, rng, o, out, rng.uniform(2.0, 2.7), rng.uniform(1.9, 2.5))
+                    # Thin the interior of each lobe, where sprays overlap. Keep the crown's outer edge.
+                    spray(s, rng, o, out, rng.uniform(2.0, 2.7), rng.uniform(1.9, 2.5), draw=i % 3 != 0 or abs(u) > .65)
         for az, reach, p in ends:                                  # Spanish moss: thin strands hung from the limbs
             for j in range(3):
                 f = rng.uniform(.45, .95)
@@ -218,12 +223,12 @@ def live_oak(M, rng):
         ends, _ = oak_skeleton(s, rng, limbs=4, n=4, twigs=False)
         with s.bent(top, .85):
             for az, reach, p in ends:
-                clump(s, (p[0] * .95, p[1] * .95, p[2] + .9), (3.2, 3.2, 2.0), rng, n=14)
+                clump(s, (p[0] * .95, p[1] * .95, p[2] + .9), (3.2, 3.2, 2.0), rng, n=14, keep=9)
                 for i in range(5):
                     a = az + rng.uniform(-1.0, 1.0)
                     o = (p[0] + math.cos(a) * 2.2, p[1] + math.sin(a) * 2.2, p[2] + rng.uniform(0, 2.0))
-                    spray(s, rng, o, _norm((math.cos(a), math.sin(a), rng.uniform(-.1, .6))), 2.4, 2.4)
-            clump(s, (0, 0, 8.2), (3.4, 3.4, 2.0), rng, n=14, cell='Boxwood')
+                    spray(s, rng, o, _norm((math.cos(a), math.sin(a), rng.uniform(-.1, .6))), 2.4, 2.4, draw=i % 2 == 0)
+            clump(s, (0, 0, 8.2), (3.4, 3.4, 2.0), rng, n=14, cell='Boxwood', keep=9)
 
 
 def palm_trunk(s, n=6, boots=True):
@@ -247,6 +252,7 @@ def cabbage_palm(M, rng):
     top, and a round head of 18 costapalmate fans with split, feathered tips on long stalks, the lowest hanging."""
     with M.prop('TreePalm', 'Foliage', distance=2500) as s:
         head = palm_trunk(s)
+        fan = PALM_FAN[:1] + PALM_FAN[2:]  # the almost straight stem takes one segment
         with s.bent(head, .55):
             n = 18
             for k in range(n):
@@ -256,7 +262,7 @@ def cabbage_palm(M, rng):
                 o = (head[0] + d[0] * .1, head[1] + d[1] * .1, head[2] - .3 + .4 * math.sin(el))
                 stalk = 1.0 + .6 * (k / n)
                 o = (o[0] + d[0] * stalk * .5, o[1] + d[1] * stalk * .5, o[2] + d[2] * stalk * .5)
-                card(s, 'PalmFrond', PALM_FAN, leaf_place(o, d, side_of(d), 3.0, 2.8, droop=.9 + .5 * (k / n), fold=.5, curl=.35))
+                card(s, 'PalmFrond', fan, leaf_place(o, d, side_of(d), 3.0, 2.8, droop=.9 + .5 * (k / n), fold=.5, curl=.35))
     with M.prop('TreePalmFar', 'Foliage', distance=4000) as s:
         head = palm_trunk(s, n=4, boots=False)
         with s.bent(head, .55):
@@ -273,7 +279,7 @@ def shrub(M, rng):
     1.4 m across and 1.1 m tall; planting beds place it at 0.65 to 1.0."""
     with M.prop('Shrub', 'Foliage', distance=300) as s:
         with s.bent((0, 0, .3), .85):
-            clump(s, (0, 0, .45), (.45, .45, .38), rng, n=12)
+            clump(s, (0, 0, .45), (.45, .45, .38), rng, n=12, keep=10)
             for i in range(30):
                 az = i * 2.39996 + rng.uniform(-.2, .2)
                 el = rng.uniform(.05, 1.3)
@@ -281,7 +287,7 @@ def shrub(M, rng):
                 o = (math.cos(az) * r, math.sin(az) * r, .2 + .35 * math.sin(el) + rng.uniform(0, .15))
                 d = direction(az + rng.uniform(-.4, .4), el)
                 spray(s, rng, o, d, rng.uniform(.45, .7), rng.uniform(.4, .6), cell='BroadLeaves', droop=.08,
-                      rect=(.04, .02, .98, .98))
+                      rect=(.04, .02, .98, .98), draw=i % 4 != 1 or (r > .32 and el > .8))
 
 
 def plants(M, rng):

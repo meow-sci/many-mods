@@ -99,6 +99,48 @@ internal static class CullerTests
         Check.That(keptPieces > 1000 && keptPlaces > 1000, $"the views saw something: {keptPieces} pieces, {keptPlaces} props");
     }
 
+    public static void Offscreen_shadow_requires_a_common_forward_interval()
+    {
+        Span<Plane> planes = stackalloc Plane[6];
+        SiteFrustum.FromCamera(Vector3.Zero, Vector3.UnitX, Vector3.UnitZ, MathF.PI / 2, 1, .1f, 100, planes);
+        var caster = new Vector3(2, 10, 0);
+        Check.That(SiteFrustum.CanCastInto(planes, caster, 1, -Vector3.UnitY), "shadow crosses the view");
+        Check.That(!SiteFrustum.CanCastInto(planes, caster, 1, Vector3.UnitY), "light travels away from the view");
+        Check.That(!SiteFrustum.CanCastInto(planes, caster, 1, -Vector3.UnitZ), "ray parallel to a missed side");
+        Check.That(!SiteFrustum.CanCastInto(planes, caster, 1, Vector3.Normalize(new Vector3(0, -1, 1))),
+            "shadow leaves through the top before it can cross the side");
+        Check.That(SiteFrustum.CanCastInto(planes, new Vector3(101, 0, 0), 1, Vector3.UnitX), "tangent sphere");
+        Check.That(SiteFrustum.CanCastInto(planes, new Vector3(10, 0, 0), 1, -Vector3.UnitX),
+            "inside the view but beyond a piece's own draw distance");
+    }
+
+    public static void Offscreen_shadow_keeps_every_sampled_receiver()
+    {
+        var random = new Random(707);
+        float Signed() => 2 * random.NextSingle() - 1;
+        Vector3 Direction() => Vector3.Normalize(new Vector3(Signed(), Signed(), Signed()));
+        Span<Plane> planes = stackalloc Plane[6];
+        int offscreen = 0;
+        for (int i = 0; i < 5000; i++)
+        {
+            var eye = Direction() * 500;
+            var forward = Direction();
+            var right = Vector3.Normalize(Vector3.Cross(forward, Vector3.UnitZ));
+            var top = Vector3.Cross(right, forward);
+            float fov = .5f + random.NextSingle(), aspect = .75f + random.NextSingle();
+            SiteFrustum.FromCamera(eye, forward, top, fov, aspect, .1f, 2000, planes);
+            float depth = 1 + 1500 * random.NextSingle();
+            var receiver = eye + depth * (forward + MathF.Tan(fov / 2) * (Signed() * aspect * right + Signed() * top));
+            var light = Direction();
+            float radius = 20 * random.NextSingle(), padding = 10 * random.NextSingle();
+            // Work backwards from a visible receiver. A filter tap may reach the edge of the caster sphere.
+            var centre = receiver + padding * Direction() - 500 * random.NextSingle() * light + radius * Direction();
+            if (!Inside(planes, centre, radius)) offscreen++;
+            Check.That(SiteFrustum.CanCastInto(planes, centre, radius + padding, light), $"culled sampled shadow {i}");
+        }
+        Check.That(offscreen > 500, "sampled offscreen casters");
+    }
+
     public static void Nothing_from_far_away()
     {
         var culler = new ZoneCuller(RandomScene(3));
@@ -159,6 +201,7 @@ internal static class CullerTests
             var camera = new Vector3(-100 - i * 3, -50, 20);
             SiteFrustum.FromCamera(camera, forward, Vector3.UnitZ, 1, 1.7f, 0.1f, 1e5f, planes);
             culler.Cull(camera, forward, planes);
+            SiteFrustum.CanCastInto(planes, culler.PieceCentre(i), 10, -Vector3.UnitZ);
         }
         long allocated = GC.GetAllocatedBytesForCurrentThread() - before;
         Check.Equal(0L, allocated, "bytes allocated by 200 culls");

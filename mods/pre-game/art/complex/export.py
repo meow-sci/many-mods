@@ -359,22 +359,23 @@ def merge():
                 centre = layout.add(pos, rz(model['bounds'][:3], yaw))
                 scene['pieces'].append(dict(object=model['object'], zone=pl['zone'], pos=pos, yaw=yaw,
                                             sphere=[r4(x) for x in centre] + [model['bounds'][3]],
-                                            distance=model['distance'], shadow=model['shadow'],
+                                            distance=pl.get('distance', model['distance']), shadow=model['shadow'],
                                             interior=model['interior'], material=model['material']))
                 continue
-            grouped.setdefault((pl['prop'], pl['zone']), []).extend(
+            distance = pl.get('distance', model['distance'] if model else 0)
+            grouped.setdefault((pl['prop'], pl['zone'], distance), []).extend(
                 [r4(pl['pos'][0]), r4(pl['pos'][1]), r4(pl['pos'][2]), r4(pl['yaw']), r4(pl['scale'])])
         scene['lights'] += fr['lights']
         scene['interactables'] += fr['interactables']
         scene['places'] += fr['places']
         scene['colliders'] += fr['colliders']
     missing = set()
-    for (prop, zone), places in sorted(grouped.items()):
+    for (prop, zone, distance), places in sorted(grouped.items()):
         o = owned.get(prop)
         if o is None:
             missing.add(prop)
             continue
-        scene['props'].append(dict(object=o['object'], zone=zone, distance=o['distance'], material=o['material'],
+        scene['props'].append(dict(object=o['object'], zone=zone, distance=distance, material=o['material'],
                                    height=r4(o['height']), sphere=r4(max(o.get('sphere', 1.0), .05)), places=places))
     if missing:
         print('WARN props placed but not built yet:', ', '.join(sorted(missing)))

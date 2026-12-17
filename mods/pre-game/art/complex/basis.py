@@ -39,16 +39,19 @@ import common  # noqa: E402  (read_png)
 BC1, BC4, BC5, BC7, RGBA32 = 2, 4, 5, 6, 13
 
 # These opaque ETC1S maps were checked against the BC7 transcode at every mip. BC1 keeps their
-# full texel density in half the bytes. New art, UASTC, lettering, cutouts and glow stay on BC7.
+# full texel density in half the bytes. New art, UASTC, sign colours, cutout masks and glow stay on BC7.
 BC1_DIFFUSE = {
     'AdminCarpet', 'Asphalt', 'Ballast', 'CarpetTile', 'CastConcrete', 'CeilingPanel', 'CrewWater',
     'Dish', 'DishCabin', 'DishMachinery', 'DishReflector', 'DishSteel', 'DishTower', 'EpoxyFloor',
-    'Firebrick', 'FloorConcrete', 'Glass', 'GreySteel', 'Kerb', 'Lawn', 'NetGlass', 'OakSlats',
-    'PadConcrete', 'PaintedWall', 'Paver', 'RailHead', 'RailSteel', 'RedSand', 'WhiteSteel',
+    'Firebrick', 'FloorConcrete', 'Glass', 'Grating', 'GreySteel', 'Grounds', 'Kerb', 'Lawn',
+    'NetGlass', 'OakSlats', 'Pad', 'PadConcrete', 'PaintedWall', 'Paver', 'Proving', 'RailHead',
+    'RailSteel', 'Railway', 'RedSand', 'VabCranes', 'VabMachines', 'WhiteSteel',
 }
 BC1_ORM = {
-    'CastConcrete', 'CeilingPanel', 'DishSteel', 'Firebrick', 'FloorConcrete', 'Kerb',
-    'Pad', 'PadConcrete', 'Paver', 'RailSteel', 'RedSand',
+    'Asphalt', 'Ballast', 'CarpetTile', 'Cart', 'CastConcrete', 'CeilingPanel', 'DishCabin',
+    'DishMachinery', 'DishReflector', 'DishSteel', 'Firebrick', 'FloorConcrete', 'Foliage',
+    'GreySteel', 'Grounds', 'Kerb', 'McDeans', 'NetGlass', 'Pad', 'PadConcrete', 'PadDecals',
+    'PaintedWall', 'Paver', 'Props', 'RailSteel', 'RedSand', 'Screens', 'VabDecals',
 }
 
 

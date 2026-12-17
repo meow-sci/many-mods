@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-17 — The [art guide](complex/art.md), [render diagnostics](complex/render-diagnostics.md), and [test guide](game-tests.md#launch-complex-hotspot-survey) document the launch complex hotspot survey, targeted geometry and texture changes, and held-view comparisons.
+
 * 2026-12-17 — The [rover integration guide](rovers/integration.md#native-physics-recovery) records the collider transform race and recovery safeguards. The [test guide](game-tests.md#proving-grounds-stress-drives) adds repeatable single-rover and shared-physics drives.
 
 * 2026-12-16 — The [complex design](complex/design.md) records the proving grounds terrain, embedded rocks and Parkes controls. The [rover integration guide](rovers/integration.md) records the reset grid and shared physics pause.

@@ -592,7 +592,7 @@
    "height": 11.891327857971191,
    "sphere": 12.167535304497783,
    "distance": 2500,
-   "triangles": 1498
+   "triangles": 1278
   },
   {
    "name": "TreeFar",
@@ -601,7 +601,7 @@
    "height": 9.897199630737305,
    "sphere": 13.827371199585075,
    "distance": 4000,
-   "triangles": 306
+   "triangles": 224
   },
   {
    "name": "TreePalm",
@@ -610,7 +610,7 @@
    "height": 11.164401054382324,
    "sphere": 11.693367163682787,
    "distance": 2500,
-   "triangles": 632
+   "triangles": 488
   },
   {
    "name": "TreePalmFar",
@@ -628,7 +628,7 @@
    "height": 1.2682209014892578,
    "sphere": 1.4483698411167587,
    "distance": 300,
-   "triangles": 140
+   "triangles": 112
   },
   {
    "name": "Plant",

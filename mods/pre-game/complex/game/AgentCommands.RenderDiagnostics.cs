@@ -14,7 +14,8 @@ internal static class RenderDiagnosticsAgentCommands
 {
     [AgentCommand("complex.renderDiagnostics", Summary = "Opens and reads Render Diagnostics and its capture controls.",
         Params = ["open:boolean", "hud:boolean", "capture:boolean", "release:boolean", "hideGlass:boolean",
-            "hideShadows:boolean", "hideLights:boolean", "zone:string - empty to show all zones"])]
+            "hideShadows:boolean", "hideLights:boolean", "zone:string - empty to show all zones",
+            "details:boolean - include per-zone and per-model submission counts"])]
     internal static string Read(string parameters)
     {
         using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
@@ -51,6 +52,8 @@ internal static class RenderDiagnosticsAgentCommands
             ["hideLights"] = RenderDiagnostics.HideLights,
             ["hiddenZone"] = RenderDiagnostics.HiddenZone,
             ["times"] = live == null ? null : JsonSerializer.SerializeToNode(live.Times),
+            ["details"] = Flag("details") == true && scene != null
+                ? JsonSerializer.SerializeToNode(new { scene.Zones, scene.Models }) : null,
             ["scene"] = scene == null ? null : JsonSerializer.SerializeToNode(new
             {
                 scene.Opaque, scene.Blended, scene.Offscreen, scene.Shadows, scene.Batches, scene.ShadowBatches,

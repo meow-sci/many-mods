@@ -435,7 +435,7 @@ def fence(M):
         dx, dy = -PT.SA * math.sin(th), PT.SB * math.cos(th)
         th += 3.0 / math.hypot(dx, dy)
     open_ = [math.dist(p, gate_c) < 14.0 for p in pts]
-    with M.piece('Fence', 'Proving', interior=False, distance=500) as s, s.surface('Galvanised'):
+    with M.piece('Fence', 'Proving', interior=False, distance=500, chunk=40) as s, s.surface('Galvanised'):
         run = []
         for i, p in enumerate(pts):
             q = pts[(i + 1) % len(pts)]

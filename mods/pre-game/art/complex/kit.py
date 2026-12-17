@@ -327,7 +327,7 @@ class Module:
     # pieces
     @contextlib.contextmanager
     def piece(self, name, material, zone=None, interior=False, distance=None, shadow=None, moves=None, pivot=None,
-              axis=(0, 0, 1), yaw=0.0, smooth=35, cell=None):
+              axis=(0, 0, 1), yaw=0.0, smooth=35, cell=None, chunk=None):
         assert material in materials.TABLE, f'{name}: unknown material {material}'
         p = self.pieces.get(name)
         if p is None:
@@ -335,6 +335,9 @@ class Module:
                                          interior=interior, distance=distance or (DIST_INTERIOR if interior else DIST_EXTERIOR),
                                          shadow=(not materials.blended(material)) if shadow is None else shadow,
                                          moves=moves, pivot=pivot, axis=axis, yaw=yaw, smooth=smooth, cell=cell)
+            if chunk is not None:
+                assert not moves and chunk > 0, 'chunks require stationary geometry and a positive cell size'
+                p['chunk'] = chunk
         assert p['material'] == material, f'{name}: one material per piece ({p["material"]} and {material})'
         yield p['mesh']
 
@@ -352,10 +355,12 @@ class Module:
                 p['shadow'] = not materials.blended(material) if shadow is None else shadow
         yield p['mesh']
 
-    def place(self, prop, pos, yaw=0.0, scale=1.0, zone=None, collider=True, building=None):
+    def place(self, prop, pos, yaw=0.0, scale=1.0, zone=None, collider=True, building=None, distance=None):
         """Place a prop; furniture in PROP_BOX gets its box collider too (collider=False to leave it out)."""
         assert prop in PROPS, f'{prop}: not in kit.PROPS'
         self.placements.append(dict(prop=prop, zone=zone or self.zone, pos=list(map(float, pos)), yaw=float(yaw), scale=float(scale)))
+        if distance is not None:
+            self.placements[-1]['distance'] = float(distance)
         if collider and prop in PROP_BOX:
             sx, sy, sz = (x * scale for x in PROP_BOX[prop])
             self.collider_box((pos[0], pos[1], pos[2] + sz / 2), (sx, sy, sz), yaw=yaw, building=building)
@@ -690,15 +695,14 @@ def finish(bm, material, smooth, cell=None):
 MAX_INDOOR, SPLIT_CELL = 40.0, 22.0
 
 
-def split_indoor(name, bm):
-    """An indoor piece over MAX_INDOOR across is cut into its connected islands, gathered by SPLIT_CELL cells (pieces
-    are culled by their spheres, so a long one would be drawn whenever any end of it is in view). Names: <name>, <name>_2, ..."""
+def split_components(name, bm, cell=SPLIT_CELL, max_extent=MAX_INDOOR, keep_edges=False):
+    """Group a large piece's connected islands into spatial cells to give each group a cullable bounding sphere."""
     import bmesh
     from mathutils import Vector
     co = [v.co for v in bm.verts]
     lo = Vector((min(c.x for c in co), min(c.y for c in co), min(c.z for c in co)))
     hi = Vector((max(c.x for c in co), max(c.y for c in co), max(c.z for c in co)))
-    if (hi - lo).length <= MAX_INDOOR:
+    if (hi - lo).length <= max_extent:
         return [(name, bm)]
     bm.faces.index_update()
     seen, islands = set(), []
@@ -720,7 +724,7 @@ def split_indoor(name, bm):
     for isl in islands:
         vs = {v for f in isl for v in f.verts}
         c = sum((v.co for v in vs), Vector()) / len(vs)
-        key = (math.floor(c.x / SPLIT_CELL), math.floor(c.y / SPLIT_CELL), math.floor(c.z / SPLIT_CELL))
+        key = (math.floor(c.x / cell), math.floor(c.y / cell), math.floor(c.z / cell))
         cells.setdefault(key, []).append(isl)
     out = []
     uv_src = bm.loops.layers.uv.active
@@ -741,11 +745,48 @@ def split_indoor(name, bm):
                 nf.smooth = f.smooth
                 for lay in bm.faces.layers.int.keys():             # cells, surfaces
                     nf[nb.faces.layers.int[lay]] = f[bm.faces.layers.int[lay]]
-                if uv_src:
-                    for la, lb in zip(f.loops, nf.loops):
+                for la, lb in zip(f.loops, nf.loops):
+                    if uv_src:
                         lb[uv_dst].uv = la[uv_src].uv
+                    if keep_edges:
+                        lb.edge.smooth = la.edge.smooth
+                        lb.edge.seam = la.edge.seam
         out.append((name if k == 0 else f'{name}_{k + 1}', nb))
     return out
+
+
+def chunk_baked_pieces(module, pieces, collection):
+    """Separate widely spread static detail after atlas packing, keeping its original UVs and material."""
+    import bmesh
+    import bpy
+    result = []
+    for entry in pieces:
+        cell = entry.pop('chunk', None)
+        if cell is None:
+            result.append(entry)
+            continue
+        source = collection.objects[entry['object']]
+        bm = bmesh.new()
+        bm.from_mesh(source.data)
+        parts = split_components(entry['name'], bm, cell, 2 * cell, keep_edges=True)
+        if len(parts) == 1:
+            bm.free()
+            result.append(entry)
+            continue
+        material = source.data.materials[0]
+        old_mesh = source.data
+        bpy.data.objects.remove(source, do_unlink=True)
+        bpy.data.meshes.remove(old_mesh)
+        for name, part in parts:
+            key = mesh_id(module, name)
+            mesh = bpy.data.meshes.new(key)
+            part.to_mesh(mesh)
+            part.free()
+            mesh.materials.append(material)
+            collection.objects.link(bpy.data.objects.new(key, mesh))
+            result.append(entry | dict(name=name, object=key))
+        bm.free()
+    return result
 
 
 def build(module):
@@ -776,7 +817,7 @@ def build(module):
         finish(bm, p['material'], p['smooth'], p.get('cell'))
         parts = [(p['name'], bm)]
         if p['interior'] and not p['moves'] and module != 'shells':
-            parts = split_indoor(p['name'], bm)
+            parts = split_components(p['name'], bm)
         for pname, pbm in parts:
             name = mesh_id(module, pname)
             me = bpy.data.meshes.new(name)
@@ -807,6 +848,7 @@ def build(module):
     if any('surface' in o.data.attributes for c in (cp, cr) for o in c.objects):
         import bake
         bake.unwrap([o for c in (cp, cr) for o in c.objects])
+    meta['pieces'] = chunk_baked_pieces(module, meta['pieces'], cp)
     # Placed props of this module's own props, linked, so the .blend shows them in place.
     for pl in M.placements:
         src = bpy.data.objects.get(prop_id(pl['prop']))

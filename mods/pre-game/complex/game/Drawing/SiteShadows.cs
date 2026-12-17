@@ -246,6 +246,7 @@ void main()
     /// <summary>Cascades the site was drawn into in the last frame, summed over viewports.</summary>
     internal static int CascadesDrawn { get; private set; }
     internal static bool CullPerCascade { get; set; } = true;
+    internal static bool CullOffscreenRays { get; set; } = true;
     internal static int TestedBatches { get; private set; }
     internal static int RejectedBatches { get; private set; }
     internal static int TestedInstances { get; private set; }
@@ -354,6 +355,37 @@ void main()
         bounds.Frame = frame;
         (bounds.Origin, bounds.East, bounds.North, bounds.Up) = (originEgo, east, north, up);
         return bounds.Casters;
+    }
+
+    // KSA updates the main camera's sun cascades before Universe.UpdateRenderData. Each orthographic matrix's
+    // depth column points along the incoming light (increasing depth). Use the actual projection, including in
+    // the VAB's stand-in frame. Fall back to all nearby casters if the camera or cascades don't fit this test.
+    internal static bool TryShadowRay(IViewport viewport, int frame, out Vector3 direction, out float padding)
+    {
+        direction = default;
+        padding = 0;
+        if (!CullPerCascade || !CullOffscreenRays || !ReferenceEquals(viewport, Program.MainViewport) || viewport.GetCamera().Orthographic ||
+            !BoundsByView.TryGetValue(viewport, out var view) || view.Frame != frame) return false;
+        var csm = Program.GetCSMSystem();
+        if (csm?.CascadeData is not { Length: > 0 } cascades || csm.CascadesToRenderThisFrame.Count != cascades.Length)
+            return false;
+
+        float maxTexel = 0;
+        for (int i = 0; i < cascades.Length; i++)
+        {
+            ref readonly var cascade = ref cascades[i];
+            var m = cascade.ViewProj;
+            if (m.M14 != 0 || m.M24 != 0 || m.M34 != 0 || m.M44 != 1 || !(cascade.TexelWorldSize > 0)) return false;
+            var axis = Vector3.Normalize(ProjectAxis(view, m.M13, m.M23, m.M33, m.M43).Axis);
+            if (i == 0) direction = axis;
+            if (!(Vector3.DistanceSquared(direction, axis) < 1e-10f)) return false; // includes degenerate and non-finite axes
+            maxTexel = MathF.Max(maxTexel, cascade.TexelWorldSize);
+        }
+        // ShadowCommon.glsl caps normal offsets at eight texels. Allow another four for the PCF kernel and
+        // interpolation, the PCSS search radius in metres, and a metre for bounds and light-direction rounding.
+        var settings = csm.CurrentSettings;
+        padding = 1 + 12 * maxTexel + MathF.Max(0, MathF.Max(settings.MinPenumbraWorld, settings.MaxPenumbraWorld));
+        return float.IsFinite(padding);
     }
 
     internal static void AddBounds(CasterBounds[] bounds, int[] models, Vector3 centre, float radius)

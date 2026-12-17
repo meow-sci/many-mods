@@ -285,10 +285,98 @@ With per-cascade culling enabled, `complex-rollout`, `complex-editor` and `compl
 The editor's optional cleanup call found the editor already closed. The Release build, 114 headless architecture, complex-core and
 rover-adapter checks, and the staged payload check also passed.
 
+## Launch complex hotspot survey
+
+Run each shot list from a fresh launch in the same `perf` instance and on the same GPU. Keep the game interface
+enabled so [Render Diagnostics](complex/render-diagnostics.md) can sample. KSA saves the scene pictures without the
+HUD. Both builds need the `complex.renderDiagnostics` details option. To reproduce the original baseline on
+`de94a5d`, bring over only the updated `complex/game/AgentCommands.RenderDiagnostics.cs` and the shot lists and
+report script from this change. After building and staging the baseline, run the following from the repository root.
+Repeat with the candidate and change the output folder from `hotspots-before` to `hotspots-after`.
+
+```sh
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-art-opt launch --profile perf --deploy
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-art-opt shots complex-hotspots --out .harness/out/hotspots-before --sheet
+dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-art-opt stop
+python mods/pre-game/tests/game/complex-hotspots.py .harness/out/hotspots-before
+```
+
+Compare the two captures with
+`python mods/pre-game/tests/game/complex-hotspots.py .harness/out/hotspots-before .harness/out/hotspots-after --images`.
+The optional image comparison uses FFmpeg to calculate structural similarity (SSIM) for each pair. Inspect the actual
+pictures for missing shadows, broken silhouettes and lost detail. The script checks the profiler windows, missing
+objects and per-zone and per-model triangle sums. It ranks the highest average submission counts and orders the
+cameras by baseline GPU time. Each camera contributes equally. Wall and GPU figures use the mean of two window
+medians per camera. P95 figures average the two window P95 values. Blended time comes from the HUD's shorter
+sample and includes stock decals and water.
+
+Use `complex-hotspot-closeups` with the same procedure for lower sun and near views. For a single-build comparison
+run `shots complex-hotspot-layers --sheet --out .harness/out/hotspots-cost`, then
+`python mods/pre-game/tests/game/complex-hotspots.py .harness/out/hotspots-cost --images`.
+Compare `no-ray` between `reference` and `restored` with per-cascade
+culling still on. Check equal camera triangle totals and compare screenshots for unwanted shadow loss. Compare
+`no-shadows`, `no-lights` and `no-site` to the full draws. In `no-site` the renderer is skipped, so use
+`drawing.frames` after the counter reset to verify zero site draws. The terrain, site decal and KSA rendering stay
+active. Removing buildings can expose more background, so this comparison only estimates the net frame cost.
+
+### Matched art variants
+
+The 2026-12-17 baseline used `de94a5d` with the diagnostics export. Both measured variants used the same
+renderer. The first used integrated chair glides, simplified shrubs and a segmented fence with smooth normals.
+The second restored the separate glides, the shrub core and the fence's hard edges. The combined version uses
+the first variant's chairs and shrubs with the second variant's fence normals. The two complete sweeps below
+measure the individual variants.
+
+| Mean over 35 day and six night cameras | Baseline | First variant | Second variant |
+|---|---:|---:|---:|
+| Camera triangles | 378,102 | 356,598 | 357,745 |
+| Offscreen triangles | 301,604 | 43,806 | 43,806 |
+| Cascaded shadow triangles | 640,824 | 493,619 | 497,178 |
+| Static model batches | 1,154 | 666 | 666 |
+| Referenced image allocations, MiB | 344.09 | 235.09 | 235.09 |
+| Uncapped frame, ms | 3.7701 | 3.6987 | 3.6963 |
+| GPU frame, ms | 3.7627 | 3.6959 | 3.6961 |
+| GPU frame P95, ms | 4.1376 | 4.0606 | 4.0609 |
+| Static opaque, ms | 0.3297 | 0.3098 | 0.3101 |
+| Cascaded shadows, ms | 0.1424 | 0.1317 | 0.1318 |
+
+The VAB work deck submitted 694,925 camera triangles at baseline. Both variants removed over 115,000 of
+those triangles. The camera beside the control chairs produced 1,084,394 shadow triangles at baseline and
+fewer than 666,000 in either variant. The 20 additional views at 16.2 h averaged 4.1724 ms of GPU time at
+baseline, 4.1270 ms in the first variant and 4.1431 ms in the second. Images at low sun showed different cloud
+cover even at equal solar hours, so use the noon comparisons for fine differences in foliage, chair feet and
+fence highlights.
+
+The combined build passed an 11-view midday check. Five views had matched timing data at baseline
+(`day-plaza`, `day-atrium`, `day-mission-control`, `work-deck` and `dish`). Their mean GPU time went from
+3.8403 to 3.7760 ms, camera triangles from 528,606 to 493,142 and shadow triangles from 769,493 to 603,053.
+The six other cameras used the close-up list's shrubs, palms, chairs, two fence views and near boulder field
+at solar hour 12.5. The fence retained its hard highlights and shadow. The shrub core and integrated chair
+feet were discernible up close. No profiler samples were dropped and no static objects were missing.
+
+### What the held views showed
+
+The 2026-12-17 test on KSA `2026.12.7.6067`, StarMap `0.5.4`, used the 1920×1080 `perf` profile. The five camera
+positions were Mission Control, reception, VAB work deck, VAB floor and Parkes. This measurement used the first
+optimized art build, before the subsequent visual corrections. Camera submissions stayed at 443,246 triangles
+on average with the offscreen ray test enabled and disabled. The test reduced mean offscreen triangles from
+246,062 to 32,439 and cascaded shadow triangles from 755,622 to 613,111. Mean GPU time fell from 3.8651 to
+3.8257 ms using the average of the two surrounding full draws. Four views scored 1.000000 SSIM to six decimals.
+The VAB work deck scored 0.999886, comparable to the unchanged-camera repeat at 0.999867. Differences above
+eight RGB levels on that deck were confined to the horizon.
+
+The final full draws in that test averaged 3.8255 ms GPU time. The corresponding means were 3.6772 ms with
+site shadows off, 3.7352 ms with site lights off and 3.3645 ms with site drawing off. These measurements
+overlap. The biggest net difference was at Mission Control, 3.983 to 3.353 ms with the site hidden. The
+0.461 ms average difference includes shading, geometry and lighting. Only part of it is available to mesh work.
+The site submission loop averaged 0.1467 ms of CPU time without the offscreen ray test and 0.1260 ms with it,
+using the surrounding reference windows. This excludes diagnostic collection frames and does not measure the
+entire game thread.
+
 ## Render Diagnostics and vessel labels
 
-`complex-render-diagnostics` passed 71 KSA steps. The run verified GPU timing and live geometry in Mission Control, matching
-shadow totals by zone and model, a real click on Capture, reversible layer suppression, orbit and free-flight capture, and a
+`complex-render-diagnostics` passed 73 KSA steps. The run verified GPU timing and live geometry in Mission Control, matching
+shadow totals and detailed rows by zone and model, a real click on Capture, reversible layer suppression, orbit and free-flight capture, and a
 short EVA walk with the HUD open. Closing the HUD released the profiler. `quick-vessel-switch` passed 129 steps with real clicks
 on an unchecked vessel name while bracket filtering was on and while it was off.
 
@@ -298,14 +386,14 @@ on an unchecked vessel name while bracket filtering was on and while it was off.
 |---|---|
 | `pregame.state` | Startup, each system's state and problem (`systems.<id>`, `problems.<id>`), whether `IClockPace` is offered, and the clock: the pace patch, the pace held and why, the last step limit, the chosen speed and the measured pace (game seconds per real second over the last half second; measured only once a `pregame.*` command has been called, so null in the first reply) |
 | `complex.gpu` | Native Vulkan timestamp samples from KSA's GPU profiler. `active` controls sampling, and `frames` selects how many completed frames to summarize. Returns the full GPU frame, static opaque color pass, cascaded shadows, and dropped sample counts. |
-| `complex.renderDiagnostics` | Opens the diagnostics window or HUD, snapshots live timings and geometry, and drives held-view render comparisons for the harness. |
+| `complex.renderDiagnostics` | Opens the diagnostics window or HUD, snapshots live timings and geometry, and drives held-view render comparisons for the harness. Set `details` true to return the full `details.Zones` and `details.Models` rows, with camera, offscreen and shadow loads and batch counts. |
 | `pregame.clock` | Holds the clock at `pace` as a system would; without `pace` lets it go |
 | `pregame.quickSwitch` | Quick Vessel Switch state, listed vessels, checked entries and the positions of the current UI controls. `open` shows or hides the window. `key` sends `left` or `right` bracket to KSA's native key handler. |
 | `complex.state` | The launch complex: running, rail length, the scene (counts, or why there is none), the site on the loaded world (latitude, longitude, height of the paths over the mean radius) or why there is none, the platform and the contract's status |
 | `complex.survey` | Earth's ground for the complex. `latitude`, `longitude` (the pad), `radius` (350), `step` (25), `seaSearch` (6000): the flat disc around the layout's `flatten.centre` from the pad (range, slope, plane residuals), the decal's disc, the sea, biomes, the nearest stock pads and the site rule. `south`, `north`, `west`, `east`, `spacing` (500), `step` (50), `top` (10): every candidate pad in an area from one height grid, best first (Cape Canaveral at 25 m and 100 m spacing: 1.6 M samples, 3 s) |
 | `complex.zones` | Ground clutter exclusion zones on Earth: the fill installed and following the camera, uploads so far, the pads competing, the six chosen (pad, radius) and what every ecotype's clutter data holds (null with clutter off). `rival` `first` or `last` patches a stand-in for another mod's fill (KSA-AndoyaSpaceport's kind) before or after ours for that one read. `ok` sums it up |
 | `complex.ground` | The flattened ground in the site frame: terrain z every `step` (5) metres over the decal's flat core against `terrainZ` (the proving grounds' hill decal left out: `provingSkipped`), the worst point, and how far the layout and scene reach from `flatten.centre` against the flat core |
-| `complex.options` | The launch complex's drawing switches include `draw`, `shader`, `shadows`, `lights` and `cascadeCulling`. `resetCounters` restarts site-renderer timing and allocation totals. The reply includes scene submission, shadow culling and failure counters, also available under `complex.state` `drawing`. |
+| `complex.options` | The launch complex's drawing switches include `draw`, `shader`, `shadows`, `lights` and `cascadeCulling`. With cascade culling on, `rayCulling` controls the offscreen caster test independently. `resetCounters` restarts site-renderer timing and allocation totals. The reply includes scene submission, shadow culling and failure counters, also available under `complex.state` `drawing`. |
 | `complex.sun` | Local solar time at the site (12: sun on the meridian) and the sun's height there; `hours` runs the clock to that solar time, fast and slowing as it nears, then puts the speed back; `running` false when there (a shot list settles on it). `warp` (3000) the fastest speed used |
 | `complex.camera` | Holds the main camera at `pos` [x, y, z] in the site frame looking at `at`, or at scene place `place` at eye height along its yaw; `fov` in degrees; `release` true gives the camera back. For fixed views that follow the layout |
 | `complex.visit` | Sends the visiting kitten to a scene place (`place`) or, for tests, to `at` [x, y, zFloor] facing `yaw` degrees: the controlled or last visiting EVA kitten at the site is moved; only when there is none a free roster kitten comes out. Returns the result line, the visitor and the roster |
@@ -486,6 +574,9 @@ point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swappe
 | `complex-art` | The art pass views (art.md, "Judging"): by day (12.5 h) the site from the air, plaza, carts in their bays, VAB floor, atrium, Mission Control, Science Center, Astronaut Hall, crew quarters, pad from above and on its deck, railway, engine site and asphalt up close; at dusk (17.6 h) plaza, atrium, VAB and site; at night (21 h) the VAB floor, crown and door, Mission Control's steps and back, atrium, control room, Astronaut Hall outside and in, Science Center, carts, the pad from across the field and the site from 400 m (36 shots, about 4 minutes). Look for surfaces that do not repeat or shimmer, light wear, lamps without white blobs, rooms readable at dusk |
 | `complex-admin-polish` | Matched daylight and night views of the grand staircase landings, lounge sofas, office cubicles, Mission Control seating and the viewing gallery. Nearby viewpoints exercise the surfaces as the camera moves. |
 | `complex-asset-perf` | Matched visual and performance samples at 11 fixed views. Launch with `--profile perf`. Pauses at solar hour 12.5 and records two 220-frame uncapped windows and two 180-frame GPU samples at each view. Then releases the camera and restores 1x. |
+| `complex-hotspots` | [Hotspot survey](#launch-complex-hotspot-survey) of 35 day and six night views, with two 220-frame uncapped windows, two 180-frame GPU samples and detailed static submissions per camera. Covers Mission Control from entry to gallery, plaza and carts, VAB, railway, pad, dish, proving grounds, engines, labs and crew areas. |
+| `complex-hotspot-closeups` | Same measurements at 20 views at 16.2 h. Check foliage, parked carts, seats and desks, the platform, fence, boulders, Parkes truss and long shadows. |
+| `complex-hotspot-layers` | Five held midday views. Compare offscreen caster filtering, shadows, lights and the total site rendering contribution with bracketed full draws. |
 | `complex-shadow-cascades` | Compares site-wide and per-cascade shadow culling at eleven midday and late-afternoon views. Captures matched images, native GPU timing, frame timing and submitted caster counts in the `perf` profile. |
 | `complex-mcdeans` | Shows the McDEANS stand in the plaza, the six stock packages in the recessed well, and matched daytime and nighttime views of the marquee. |
 | `complex-cart-liveries` | The plaza row from the parking sign side, then the three carts posed in the plaza at 14.3 h. Check the bay order, names, race numbers, tread, front springs, rear lamps and the seated kitten's helmet and feet. |

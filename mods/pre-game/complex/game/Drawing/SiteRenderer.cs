@@ -238,11 +238,12 @@ internal sealed class SiteRenderer
                 pieces++;
             }
 
-            // Casters out of view can still throw a shadow into it: with shadows on, casting pieces within
-            // ShadowReach of the camera are handed over too (the GPU clips them from the colour pass).
+            // KSA uploads offscreen casters to the depth and colour passes too. Keep nearby casting pieces
+            // whenever their shadow can reach the view, including those upstream of the cascade's near plane.
             int casters = 0;
             if (shadows)
             {
+                bool testRay = SiteShadows.TryShadowRay(viewport, frameIndex, out var ray, out float padding);
                 var all = _scene.Pieces;
                 for (int i = 0; i < all.Count; i++)
                 {
@@ -250,6 +251,7 @@ internal sealed class SiteRenderer
                     if (!dishLights && i == _dishGlowPiece) continue;
                     var c = _culler.PieceCentre(i);
                     if (Vector3.Distance(c, cameraPos) - all[i].SphereRadius > ShadowReach) continue;
+                    if (testRay && !SiteFrustum.CanCastInto(_planes, c, all[i].SphereRadius + padding, ray)) continue;
                     if (filtering && RenderDiagnostics.Hidden(so, all[i].Zone)) continue;
                     var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], _pieceUp[i], 1, _piecePos[i]);
                     so.UpdateRenderData(viewport, frameIndex, in m);

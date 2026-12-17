@@ -117,6 +117,158 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_2_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_2" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_3">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_3_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_3" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_4">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_4_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_4" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_5">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_5_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_5" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_6">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_6_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_6" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_7">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_7_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_7" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_8">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_8_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_8" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_9">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_9_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_9" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_10">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_10_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_10" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_11">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_11_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_11" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_12">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_12_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_12" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_13">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_13_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_13" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_14">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_14_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_14" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_15">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_15_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_15" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_16">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_16_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_16" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_17">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_17_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_17" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_18">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_18_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_18" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_19">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_19_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_19" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_Fence_20">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_Fence_20_Model">
+        <Mesh Ref="PreGameComplex_Proving_Fence_20" />
+        <Material Ref="PreGameComplex_Proving" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Proving_Gravel">
     <PartModels>
       <PartModel Key="PreGameComplex_Proving_Gravel_Model">

@@ -1,0 +1,81 @@
+{
+  "name": "complex-hotspot-layers",
+  "description": "Hold each camera at paused midday. Compare the caster ray test on and off between full references, then disable shadows, lights and finally all static site draws before restoring full rendering.",
+  "fps": 0,
+  "defaults": {
+    "warmFrames": 190,
+    "record": {
+      "wallA": {
+        "call": "bridge.frameTimes",
+        "params": {
+          "frames": 220,
+          "uncapped": true
+        }
+      },
+      "gpuA": {
+        "call": "complex.gpu"
+      },
+      "wallB": {
+        "call": "bridge.frameTimes",
+        "params": {
+          "frames": 220,
+          "uncapped": true
+        }
+      },
+      "gpuB": {
+        "call": "complex.gpu"
+      },
+      "sun": {
+        "call": "complex.sun",
+        "params": {}
+      },
+      "drawing": {
+        "call": "complex.options",
+        "params": {}
+      },
+      "diag": {
+        "call": "complex.renderDiagnostics"
+      }
+    }
+  },
+  "shots": [
+    {"name": "prepare", "picture": false, "calls": [{"call": "bridge.rescan"}, {"call": "ui.set", "params": {"visible": true}}, {"call": "rover.debugViews", "params": {"on": false}}, {"call": "complex.options", "params": {"draw": true, "lights": true, "shadows": true, "cascadeCulling": true}}, {"call": "time.set", "params": {"speed": 1}}, {"call": "complex.sun", "params": {"hours": 12.5}}], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}, "record": null, "warmFrames": 0},
+    {"name": "pause", "picture": false, "calls": [{"call": "time.set", "params": {"speed": 0}}, {"call": "complex.renderDiagnostics", "params": {"hud": true}}], "record": null, "warmFrames": 0},
+    {"name": "day-mission-control-reference", "calls": [{"call": "complex.camera", "params": {"fov": 70, "place": "mission-control"}}, {"call": "complex.options", "params": {"resetCounters": true, "rayCulling": true}}], "warmFrames": 320},
+    {"name": "day-mission-control-no-ray", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "rayCulling": false}}]},
+    {"name": "day-mission-control-restored", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "rayCulling": true}}]},
+    {"name": "day-mission-control-no-shadows", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "shadows": false}}]},
+    {"name": "day-mission-control-no-lights", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "shadows": true, "lights": false}}]},
+    {"name": "day-mission-control-no-site", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "draw": false}}, {"call": "complex.renderDiagnostics", "params": {"hud": false}}, {"call": "complex.renderDiagnostics", "params": {"hud": true}}]},
+    {"name": "day-mission-control-full", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "draw": true, "lights": true}}], "warmFrames": 320},
+    {"name": "day-atrium-reference", "calls": [{"call": "complex.camera", "params": {"fov": 70, "place": "reception"}}, {"call": "complex.options", "params": {"resetCounters": true, "rayCulling": true}}], "warmFrames": 320},
+    {"name": "day-atrium-no-ray", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "rayCulling": false}}]},
+    {"name": "day-atrium-restored", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "rayCulling": true}}]},
+    {"name": "day-atrium-no-shadows", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "shadows": false}}]},
+    {"name": "day-atrium-no-lights", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "shadows": true, "lights": false}}]},
+    {"name": "day-atrium-no-site", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "draw": false}}, {"call": "complex.renderDiagnostics", "params": {"hud": false}}, {"call": "complex.renderDiagnostics", "params": {"hud": true}}]},
+    {"name": "day-atrium-full", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "draw": true, "lights": true}}], "warmFrames": 320},
+    {"name": "work-deck-reference", "calls": [{"call": "complex.camera", "params": {"place": "vab-deck", "fov": 70}}, {"call": "complex.options", "params": {"resetCounters": true, "rayCulling": true}}], "warmFrames": 320},
+    {"name": "work-deck-no-ray", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "rayCulling": false}}]},
+    {"name": "work-deck-restored", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "rayCulling": true}}]},
+    {"name": "work-deck-no-shadows", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "shadows": false}}]},
+    {"name": "work-deck-no-lights", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "shadows": true, "lights": false}}]},
+    {"name": "work-deck-no-site", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "draw": false}}, {"call": "complex.renderDiagnostics", "params": {"hud": false}}, {"call": "complex.renderDiagnostics", "params": {"hud": true}}]},
+    {"name": "work-deck-full", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "draw": true, "lights": true}}], "warmFrames": 320},
+    {"name": "day-vab-floor-reference", "calls": [{"call": "complex.camera", "params": {"fov": 70, "pos": [-342.6, -44.6, 2.3], "at": [-331.2, 3.5, 34]}}, {"call": "complex.options", "params": {"resetCounters": true, "rayCulling": true}}], "warmFrames": 320},
+    {"name": "day-vab-floor-no-ray", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "rayCulling": false}}]},
+    {"name": "day-vab-floor-restored", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "rayCulling": true}}]},
+    {"name": "day-vab-floor-no-shadows", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "shadows": false}}]},
+    {"name": "day-vab-floor-no-lights", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "shadows": true, "lights": false}}]},
+    {"name": "day-vab-floor-no-site", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "draw": false}}, {"call": "complex.renderDiagnostics", "params": {"hud": false}}, {"call": "complex.renderDiagnostics", "params": {"hud": true}}]},
+    {"name": "day-vab-floor-full", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "draw": true, "lights": true}}], "warmFrames": 320},
+    {"name": "dish-reference", "calls": [{"call": "complex.camera", "params": {"fov": 60, "pos": [-40, -250, 12], "at": [-85, -192, 18]}}, {"call": "complex.options", "params": {"resetCounters": true, "rayCulling": true}}], "warmFrames": 320},
+    {"name": "dish-no-ray", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "rayCulling": false}}]},
+    {"name": "dish-restored", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "rayCulling": true}}]},
+    {"name": "dish-no-shadows", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "shadows": false}}]},
+    {"name": "dish-no-lights", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "shadows": true, "lights": false}}]},
+    {"name": "dish-no-site", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "draw": false}}, {"call": "complex.renderDiagnostics", "params": {"hud": false}}, {"call": "complex.renderDiagnostics", "params": {"hud": true}}]},
+    {"name": "dish-full", "calls": [{"call": "complex.options", "params": {"resetCounters": true, "draw": true, "lights": true}}], "warmFrames": 320},
+    {"name": "release", "picture": false, "calls": [{"call": "complex.renderDiagnostics", "params": {"release": true, "hud": false}}, {"call": "complex.camera", "params": {"release": true}}, {"call": "time.set", "params": {"speed": 1}}], "record": null, "warmFrames": 0}
+  ]
+}

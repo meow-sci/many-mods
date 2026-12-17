@@ -329,6 +329,7 @@ internal static class AgentCommands
                 ["cascadesDrawn"] = SiteShadows.CascadesDrawn,
                 ["shadowOnlyPieces"] = r?.ShadowOnlyPieces,
                 ["cascadeCulling"] = SiteShadows.CullPerCascade,
+                ["rayCulling"] = SiteShadows.CullOffscreenRays,
                 ["testedBatches"] = SiteShadows.TestedBatches,
                 ["rejectedBatches"] = SiteShadows.RejectedBatches,
                 ["testedInstances"] = SiteShadows.TestedInstances,
@@ -361,8 +362,8 @@ internal static class AgentCommands
     [AgentCommand("complex.options",
         Summary = "The launch complex's drawing switches, each alone, so pictures with and without can be compared: site (the whole complex), draw (pieces and props), "
             + "shader (glow and glass), shadows, lights; outdoorGain and indoorGain scale the outdoor lamps and the room lights live. Sets those given, returns all. resetCounters true starts the drawing's time and "
-            + "allocation counters (complex.state drawing) afresh. cascadeCulling compares per-cascade shadow bounds with site-wide bounds.",
-        Params = ["site:boolean", "draw:boolean", "shader:boolean", "shadows:boolean", "lights:boolean", "outdoorGain:number", "indoorGain:number", "resetCounters:boolean", "cascadeCulling:boolean"])]
+            + "allocation counters (complex.state drawing) afresh. With cascadeCulling on, rayCulling also tests offscreen pieces before submission.",
+        Params = ["site:boolean", "draw:boolean", "shader:boolean", "shadows:boolean", "lights:boolean", "outdoorGain:number", "indoorGain:number", "resetCounters:boolean", "cascadeCulling:boolean", "rayCulling:boolean"])]
     internal static string SetOptions(string parameters)
     {
         using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
@@ -382,6 +383,7 @@ internal static class AgentCommands
         }
         if (Flag(p, "lights") is { } lights) ComplexOptions.Lights = lights;
         if (Flag(p, "cascadeCulling") is { } culling) SiteShadows.CullPerCascade = culling;
+        if (Flag(p, "rayCulling") is { } rays) SiteShadows.CullOffscreenRays = rays;
         if (p.TryGetProperty("outdoorGain", out var og)) ComplexOptions.OutdoorGain = (float)Math.Clamp(og.GetDouble(), 0, 100);
         if (p.TryGetProperty("indoorGain", out var ig)) ComplexOptions.IndoorGain = (float)Math.Clamp(ig.GetDouble(), 0, 100);
         if (Flag(p, "resetCounters") == true) SiteRenderer.Current?.ResetCounters();

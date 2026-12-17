@@ -123,7 +123,10 @@ def place(M, name, x, y, size, yaw, exposed_height=None):
         z = T0 + ground_under(x, y, .35 * size) - .1 * size
     else:
         z = T0 + PT.height(x, y) + exposed_height - sh['height'] * size
-    M.place(name, (x, y, z), yaw, size, collider=False)
+    # Small rocks share the same mesh and atlas as the large ones. The shortest bands start after the rocks
+    # reach a few pixels across, while driveable large rocks retain the original range and collision hulls.
+    distance = 120 if size <= .35 else 180 if size <= .55 else 260 if size < 1 else None
+    M.place(name, (x, y, z), yaw, size, collider=False, distance=distance)
     c, s_ = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
     M.collider_hull([(x + size * (p[0] * c - p[1] * s_), y + size * (p[0] * s_ + p[1] * c), z + size * p[2]) for p in sh['hull']],
                     building='proving')

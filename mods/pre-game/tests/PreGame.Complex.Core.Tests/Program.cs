@@ -39,6 +39,8 @@ internal static class Program
         (nameof(ExtensionAndSaveTests.Save_round_trip_keeps_other_sections), ExtensionAndSaveTests.Save_round_trip_keeps_other_sections),
         (nameof(ExtensionAndSaveTests.Newer_schema_is_left_untouched), ExtensionAndSaveTests.Newer_schema_is_left_untouched),
         (nameof(CullerTests.Culling_keeps_what_brute_force_keeps), CullerTests.Culling_keeps_what_brute_force_keeps),
+        (nameof(CullerTests.Offscreen_shadow_requires_a_common_forward_interval), CullerTests.Offscreen_shadow_requires_a_common_forward_interval),
+        (nameof(CullerTests.Offscreen_shadow_keeps_every_sampled_receiver), CullerTests.Offscreen_shadow_keeps_every_sampled_receiver),
         (nameof(CullerTests.Nothing_from_far_away), CullerTests.Nothing_from_far_away),
         (nameof(CullerTests.Prop_cells_kept_until_the_camera_moves_or_turns), CullerTests.Prop_cells_kept_until_the_camera_moves_or_turns),
         (nameof(CullerTests.Moving_piece_follows_its_centre), CullerTests.Moving_piece_follows_its_centre),
