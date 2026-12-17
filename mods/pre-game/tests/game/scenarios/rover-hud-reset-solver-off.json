@@ -22,6 +22,7 @@
     {"call": "bridge.wait", "params": {"frames": 5}},
     {"call": "rover.state", "params": {"id": "SolverOffBuggy"}, "save": "popup"},
     {"expect": {"path": "popup.rovers.0.drive.hudResetPopup.height", "equals": 0.5}},
+    {"expect": {"path": "popup.rovers.0.drive.hudResetPopup.distance", "equals": 1}},
     {"call": "ui.pointer", "params": {"x": "${popup.rovers.0.drive.hudResetPopup.buttons.4.0}", "y": "${popup.rovers.0.drive.hudResetPopup.buttons.4.1}", "click": true}},
     {"call": "bridge.wait", "params": {"frames": 10}},
     {"call": "time.get", "save": "paused"},

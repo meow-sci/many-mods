@@ -275,8 +275,9 @@ keep their places when the numbers change.
 * **Why it cannot drive** replaces the motor and steering line with the first applicable reason, in order of flat battery,
   lost signal, no driver or powered core, power switched off (T), and wheels off the ground. The rover window's Drives row
   shows the same reason. `rover.state` reports it as `blocked` and the last displayed value as `hudReason`.
-* **Reset** opens a nine-position grid. Pick the same spot or move the rover 1 m in any of eight directions relative to
-  its heading, including diagonals. The drop height starts at 0.5 m and can be set from 0.1 m to 10 m. The selected box
+* **Reset** opens a grid of square buttons styled like the HUD. Pick **Same** or an arrow relative to the rover's heading.
+  The horizontal slider above the grid sets the distance from 0 to 5 m, including along diagonals. The vertical slider on
+  the left sets the drop height from 0.1 to 10 m. They return to 1 m and 0.5 m respectively every time the popup opens. The selected button
   rights the rover, rebuilds wheel and suspension state, and clears set speed and motion. The rover keeps its parts, crew and drive power selection.
   The button works near the ground while paused and after the mod's wheel solver has suspended itself. Resume time to let the rover settle.
 * **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves

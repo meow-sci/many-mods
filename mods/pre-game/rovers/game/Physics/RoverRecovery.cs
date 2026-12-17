@@ -32,7 +32,7 @@ internal sealed class RoverRecovery
         !rover.Vehicle.IsDisposed && rover.Vehicle.Parent is Celestial && rover.Rig != null
         && (rover.NearGround || rover.Vehicle.Situation.HasTerrainContact() || _awaitingPlayer);
 
-    internal void Reset(RoverInstance rover, int forwardStep, int rightStep, float dropHeight)
+    internal void Reset(RoverInstance rover, int forwardStep, int rightStep, float dropHeight, float distance)
     {
         Vehicle vehicle = rover.Vehicle;
         if (!CanReset(rover) || vehicle.Parent is not Celestial body || rover.Rig is not { } rig
@@ -54,11 +54,11 @@ internal sealed class RoverRecovery
             double length = forward.Length();
             forward = double.IsFinite(length) && length > 0.001 ? forward / length : RoverPlacement.North(up);
 
-            if (forwardStep != 0 || rightStep != 0)
+            if (distance > 0 && (forwardStep != 0 || rightStep != 0))
             {
                 double3 right = double3.Cross(forward, up);
                 double3 offset = (forward * forwardStep + right * rightStep).Normalized();
-                up = (position + offset).Normalized();
+                up = (position + offset * distance).Normalized();
                 forward = (forward - up * double3.Dot(forward, up)).Normalized();
             }
 

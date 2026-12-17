@@ -1021,6 +1021,8 @@ internal static partial class AgentCommands
             {
                 ["height"] = Round(RoverResetPopup.Height, 2),
                 ["slider"] = new JsonArray(Round(RoverResetPopup.HeightSlider.X, 1), Round(RoverResetPopup.HeightSlider.Y, 1)),
+                ["distance"] = Round(RoverResetPopup.Distance, 2),
+                ["distanceSlider"] = new JsonArray(Round(RoverResetPopup.DistanceSlider.X, 1), Round(RoverResetPopup.DistanceSlider.Y, 1)),
                 ["buttons"] = new JsonArray(RoverResetPopup.Buttons
                     .Select(p => (JsonNode)new JsonArray(Round(p.X, 1), Round(p.Y, 1))).ToArray()),
             } : null,

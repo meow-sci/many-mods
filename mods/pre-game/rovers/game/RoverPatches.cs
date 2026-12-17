@@ -186,7 +186,7 @@ internal static class RoverPatches
             var reset = RoverResetPopup.Pending;
             RoverResetPopup.Pending = null;
             if (reset is { } choice && choice.Vehicle == Program.ControlledVehicle && _registry?.Find(choice.Vehicle) is { } requested)
-                requested.Recovery.Reset(requested, choice.Forward, choice.Right, choice.Height);
+                requested.Recovery.Reset(requested, choice.Forward, choice.Right, choice.Height, choice.Distance);
             if (_registry != null)
                 foreach (RoverInstance rover in _registry.Rovers) rover.Recovery.Apply(rover);
             RoverRecovery.ApplySharedFault();

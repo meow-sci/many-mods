@@ -27,9 +27,11 @@ internal static class RoverHud
     /// <summary>Times the HUD was drawn, for tests.</summary>
     public static long Drawn;
 
-    private static readonly ImColor8 Panel = new(0, 0, 0, 158), Track = new(228, 236, 244, 62),
-        Ink = new(250, 252, 255, 255), Muted = new(203, 215, 225, 255), Dim = new(186, 200, 212, 155),
-        Forward = new(99, 233, 209, 255), Reverse = new(255, 186, 100, 255),
+    internal static readonly ImColor8 Panel = new(0, 0, 0, 158), Track = new(228, 236, 244, 62),
+        ButtonFill = new(255, 255, 255, 24), Ink = new(250, 252, 255, 255),
+        Muted = new(203, 215, 225, 255), Forward = new(99, 233, 209, 255);
+
+    private static readonly ImColor8 Dim = new(186, 200, 212, 155), Reverse = new(255, 186, 100, 255),
         Lit = new(255, 210, 90, 255), Bad = new(255, 148, 124, 255);
 
     private static RoverRig? _rigFor;
@@ -140,7 +142,7 @@ internal static class RoverHud
                         "RESET"u8, "Choose where to drop the rover back onto its wheels"u8, out ResetCentre))
                     RoverResetPopup.Open(rover.Vehicle);
             }
-            RoverResetPopup.Draw(rover, viewport, ResetCentre);
+            RoverResetPopup.Draw(rover, viewport, ResetCentre.X + viewport.Pos.X, ImGui.GetWindowPos(), LastSize.Y);
             LastReason = why;
         }
         finally
@@ -301,7 +303,7 @@ internal static class RoverHud
         bool hovered = ImGui.IsItemHovered();
         if (hovered) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
         ImGui.SetItemTooltip(tooltip);
-        var fill = lit ? new ImColor8(255, 196, 65, 44) : new ImColor8(255, 255, 255, 24);
+        var fill = lit ? new ImColor8(255, 196, 65, 44) : ButtonFill;
         draw.AddRectFilled(at, at + size, hovered ? Track : fill, 4);
         if (hovered) draw.AddRect(at, at + size, Muted, 4);
         var font = ImGui.GetFont();

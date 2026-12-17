@@ -73,7 +73,8 @@ Use a fresh test instance per scenario for `rover-native-shared-recovery`, `rove
 `rover-native-manifold-guard` and `rover-hud-reset-solver-off`. A bad shared-bubble readback paused the game for both a stock rocket and the Moon Buggy
 in the 57-step test. The 28-step contact test injected an invalid batch index into the cached impulse read and verified
 the buggy still drove 4 m. The paused solver-off HUD test passed 28 steps. `rover-hud-vehicle-reset` also runs on a
-normal Release build and checks the lift, settling, intact craft and resumed driving using a real HUD click.
+normal Release build. It adjusts both sliders, checks that reopening restores their defaults, and uses a real HUD
+click to check the directional lift, settling, intact craft and resumed driving.
 On the final Release build, the 5 m lunar drop settled below 0.2 m/s in both graphics profiles after about 6.2
 simulation seconds. The test waits for that speed within a bounded settling period and verifies all wheels touch
 with no native recovery. The cart obstacle, proving grounds slab and Hauler launch scenarios also passed.
@@ -270,8 +271,9 @@ the placement, all six tins, and the sign in daylight and at night. `complex-vis
 On KSA `2026.12.7.6067`, `drive` passed all 219 steps. Holding A through mouse-down on the HUD brake and pressing W
 while ImGui owned the keyboard produced full left steering and a 1.366 m/s command. Releasing both under Shift
 cleared the held keys. The brake click set zero, and W and D immediately selected 1.70 m/s and full right steering.
-The compact HUD measured 282 × 151 pixels and sat next to the navball at 1920 × 1080 and 1280 × 720. A separate `rover-hud-vehicle-reset`
-run passed all 57 steps and drove the buggy after the reset.
+The compact HUD measured 282 × 151 pixels and sat next to the navball at 1920 × 1080 and 1280 × 720.
+`rover-hud-vehicle-reset` passed all 73 steps, including a directional drop with both sliders adjusted, and drove the
+buggy after it settled. `rover-hud-reset-solver-off` passed all 33 steps, including **Same** while paused.
 `functions` passed all 261 steps, including the neutral dwell in both directions, dragging the HUD, switching power,
 and continuing to drive after part loss.
 
