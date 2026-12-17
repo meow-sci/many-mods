@@ -139,6 +139,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
 
     public void Stop()
     {
+        Ui.RenderDiagnosticsWindow.Close();
         SiteRenderer.Current = null;
         SiteCamera.Release();
         SiteColliders.Withdraw();
@@ -242,10 +243,19 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
             DrawingProblem = "drawing off: " + ex.Message;
             log("launch-complex: " + DrawingProblem);
         }
+        try { RenderDiagnostics.Install(_harmony); }
+        catch (Exception ex) { log("launch-complex: render diagnostic profiler hooks unavailable: " + ex.Message); }
+        try { SiteCamera.InstallFlyCapture(_harmony); }
+        catch (Exception ex) { log("launch-complex: free-flight capture unavailable: " + ex.Message); }
     }
 
     /// <summary>Opens or closes the window (Mods > Launch Complex).</summary>
     public static void ToggleWindow() => Ui.ComplexWindow.Toggle();
+
+    public static void ToggleRenderDiagnostics()
+    {
+        if (Current is { State: SystemState.Running }) Ui.RenderDiagnosticsWindow.Toggle();
+    }
 
     /// <summary>The window, when open and the system runs; called after the game's interface every frame.</summary>
     public static void DrawWindow()
@@ -254,6 +264,12 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         Ui.SiteMenus.Draw(system);
         if (system.TryGetSite(out SiteFrame site)) Launch.KittenVisits.CatchFall(site);
         Ui.ComplexWindow.Draw();
+        try { Ui.RenderDiagnosticsWindow.Draw(); }
+        catch
+        {
+            Ui.RenderDiagnosticsWindow.Close();
+            throw;
+        }
     }
 
     /// <summary>Why kittens do not stand on vehicles, when that patch failed; null otherwise.</summary>

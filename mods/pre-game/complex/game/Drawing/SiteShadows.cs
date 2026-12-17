@@ -205,8 +205,8 @@ void main()
         public int Frame;
     }
 
-    private readonly record struct Batch(int Command, bool Cutout, int Instances, CasterBounds Bounds);
-    private readonly record struct WriteState(int Command, int FirstInstance, int Caster, bool Cutout);
+    private readonly record struct Batch(int Command, bool Cutout, int Instances, CasterBounds Bounds, string? Key, int Triangles);
+    private readonly record struct WriteState(int Command, int FirstInstance, int Caster, bool Cutout, string? Key, int Triangles);
 
     private sealed class FrameCommands
     {
@@ -390,13 +390,16 @@ void main()
 
     private static void WriteInstancesPrefix(StaticObjectModel __instance, IViewport viewport, int frameIndex, out WriteState __state)
     {
-        __state = new WriteState(-1, 0, 0, false);
-        if (!ComplexOptions.Shadows || __instance.Bucket != StaticObjectModel.DrawBucket.Opaque) return;
+        __state = new WriteState(-1, 0, 0, false, null, 0);
+        if (!ComplexOptions.Shadows || RenderDiagnostics.HideShadows || __instance.Bucket != StaticObjectModel.DrawBucket.Opaque) return;
         if (!CasterKeys.TryGetValue(__instance.Template.Key, out int index)) return;
         var data = StaticObjectModel.Shared.ViewportData.TryGet(viewport, StaticObjectModel.DrawBucket.Opaque);
         int count = data == null ? 0 : (int)data.DrawCommandVectors[frameIndex].ElementCount;
         int first = data == null ? 0 : (int)data.PerInstanceDataVectors[frameIndex].ElementCount;
-        __state = new WriteState(count, first, index, IsCutout(__instance));
+        bool measure = RenderDiagnostics.CollectShadows(viewport);
+        __state = new WriteState(count, first, index, IsCutout(__instance),
+            measure ? __instance.Template.Key : null,
+            measure ? (__instance.Template.Mesh?.Value?.DeviceMeshInterleaved?.IndexCount ?? 0) / 3 : 0);
     }
 
     /// <summary>StaticShader's cutout marker: a ThinFilm map and no Alpha map.</summary>
@@ -419,7 +422,7 @@ void main()
         }
         var frame = frames[frameIndex];
         AppendRun(__state.Cutout ? frame.CutoutRuns : frame.Runs, count);
-        if (!CullPerCascade) return;
+        if (!CullPerCascade && __state.Key == null) return;
         int instances = (int)data.PerInstanceDataVectors[frameIndex].ElementCount - __state.FirstInstance;
         CasterBounds bounds = default;
         if (BoundsByView.TryGetValue(viewport, out var view) && view.Frame == frameIndex)
@@ -428,7 +431,7 @@ void main()
             // The same game model can also be submitted by a caller outside the site renderer.
             if (candidate.Instances == instances) bounds = candidate;
         }
-        frame.Batches.Add(new Batch(count, __state.Cutout, instances, bounds));
+        frame.Batches.Add(new Batch(count, __state.Cutout, instances, bounds, __state.Key, __state.Triangles));
     }
 
     private static void AppendRun(List<(int First, int Count)> runs, int count)
@@ -441,7 +444,7 @@ void main()
 
     private static void AddCommandsCsmPostfix(CommandBuffer inCmdBuffer, IViewport viewport, int inFrameIndex, int inCascade)
     {
-        if (!ComplexOptions.Shadows || _failed) return;
+        if (!ComplexOptions.Shadows || RenderDiagnostics.HideShadows || _failed) return;
         try
         {
             if (!Commands.TryGetValue(viewport, out FrameCommands[]? frames) || inFrameIndex >= frames.Length) return;
@@ -452,6 +455,8 @@ void main()
             CascadedShadowSystem csm = Program.GetCSMSystem();
             var cascade = csm.CascadeData[inCascade].ViewProj;
             if (!OverlapsCascade(cascade, centre)) return;
+            var data = StaticObjectModel.Shared.ViewportData.TryGet(viewport, StaticObjectModel.DrawBucket.Opaque);
+            if (data == null || !EnsurePipeline(csm)) return;
             if (CullPerCascade && frame.Batches.Count > 0 && BoundsByView.TryGetValue(viewport, out var view)
                 && view.Frame == inFrameIndex)
             {
@@ -460,9 +465,8 @@ void main()
                 cutoutRuns = frame.FilteredCutouts;
                 if (runs.Count + cutoutRuns.Count == 0) return;
             }
-            var data = StaticObjectModel.Shared.ViewportData.TryGet(viewport, StaticObjectModel.DrawBucket.Opaque);
-            if (data == null || !EnsurePipeline(csm)) return;
-
+            else if (RenderDiagnostics.CollectShadows(viewport))
+                foreach (var batch in frame.Batches) CountShadow(batch);
             inCmdBuffer.BindPipeline(VkPipelineBindPoint.Graphics, _pipeline);
             inCmdBuffer.SetDepthBias(csm.CurrentSettings.VkDepthBias, 0f, csm.CurrentSettings.VkSlopeBias);
             VkDescriptorSet csmSet = csm.DescriptorSet;
@@ -530,8 +534,15 @@ void main()
                 continue;
             }
             AppendRun(batch.Cutout ? frame.FilteredCutouts : frame.Filtered, batch.Command);
+            CountShadow(batch);
         }
         _cullTicks += Stopwatch.GetTimestamp() - start;
+    }
+
+    private static void CountShadow(in Batch batch)
+    {
+        if (batch.Key is { } key)
+            RenderDiagnostics.AddShadow(key, batch.Instances, (long)batch.Triangles * batch.Instances);
     }
 
     private static (Vector3 Axis, Vector3 Absolute, float Offset) ProjectAxis(ViewBounds view, float x, float y, float z, float w)

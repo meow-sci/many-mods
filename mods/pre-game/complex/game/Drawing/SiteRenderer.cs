@@ -169,6 +169,7 @@ internal sealed class SiteRenderer
     {
         long allocated = GC.GetAllocatedBytesForCurrentThread();
         long start = Stopwatch.GetTimestamp();
+        bool collect = false;
         try
         {
             if (!_system.TryGetSite(out SiteFrame site)) return;
@@ -212,7 +213,9 @@ internal sealed class SiteRenderer
             SiteFrustum.FromCamera(cameraPos, forwardF, upF, fov, aspect, camera.NearPlane, ZoneCuller.SiteRange, _planes);
             _culler.Cull(cameraPos, forwardF, _planes);
 
-            bool shadows = ComplexOptions.Shadows && SiteShadows.Installed;
+            collect = RenderDiagnostics.BeginGeometry(viewport);
+            bool filtering = RenderDiagnostics.HideGlass || RenderDiagnostics.HiddenZone != null;
+            bool shadows = ComplexOptions.Shadows && SiteShadows.Installed && !RenderDiagnostics.HideShadows;
             var shadowBounds = shadows ? SiteShadows.NoteSite(viewport, frameIndex, origin, east, north, up) : null;
 
             int pieces = 0;
@@ -220,10 +223,13 @@ internal sealed class SiteRenderer
             {
                 _drawn[i] = true;
                 if (_pieceObjects[i] is not { } so) continue;
+                var piece = _scene.Pieces[i];
+                if (filtering && RenderDiagnostics.Hidden(so, piece.Zone)) continue;
                 var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], _pieceUp[i], 1, _piecePos[i]);
                 so.UpdateRenderData(viewport, frameIndex, in m);
+                if (collect) RenderDiagnostics.AddGeometry(so, piece.Zone, offscreen: false);
                 if (shadowBounds != null)
-                    SiteShadows.AddBounds(shadowBounds, _pieceCasters[i], _culler.PieceCentre(i), _scene.Pieces[i].SphereRadius);
+                    SiteShadows.AddBounds(shadowBounds, _pieceCasters[i], _culler.PieceCentre(i), piece.SphereRadius);
                 pieces++;
             }
 
@@ -238,8 +244,10 @@ internal sealed class SiteRenderer
                     if (_drawn[i] || !all[i].Shadow || _pieceObjects[i] is not { } so) continue;
                     var c = _culler.PieceCentre(i);
                     if (Vector3.Distance(c, cameraPos) - all[i].SphereRadius > ShadowReach) continue;
+                    if (filtering && RenderDiagnostics.Hidden(so, all[i].Zone)) continue;
                     var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], _pieceUp[i], 1, _piecePos[i]);
                     so.UpdateRenderData(viewport, frameIndex, in m);
+                    if (collect) RenderDiagnostics.AddGeometry(so, all[i].Zone, offscreen: true);
                     if (shadowBounds != null)
                         SiteShadows.AddBounds(shadowBounds, _pieceCasters[i], c, all[i].SphereRadius);
                     casters++;
@@ -248,7 +256,8 @@ internal sealed class SiteRenderer
             foreach (int i in _culler.Pieces) _drawn[i] = false;
             ShadowOnlyPieces = casters;
 
-            if (ComplexOptions.Lights && CameraDistance < SiteLights.FadeEnd) Lights.Add(viewport, camera, cameraSite, origin, east, north, up);
+            if (ComplexOptions.Lights && !RenderDiagnostics.HideLights && CameraDistance < SiteLights.FadeEnd)
+                Lights.Add(viewport, camera, cameraSite, origin, east, north, up);
             else Lights.Clear();
 
             int props = 0;
@@ -258,11 +267,13 @@ internal sealed class SiteRenderer
                 var cell = cells[c];
                 if (_propObjects[cell.Group] is not { } so) continue;
                 var group = _scene.Props[cell.Group];
+                if (filtering && RenderDiagnostics.Hidden(so, group.Zone)) continue;
                 for (int k = cell.Start; k < cell.Start + cell.Count; k++)
                 {
                     if (_placeHidden[k]) continue;
                     var m = Matrix(origin, east, north, up, _placeEast[k], _placeNorth[k], new double3(0, 0, 1), _placeScale[k], _placePos[k]);
                     so.UpdateRenderData(viewport, frameIndex, in m);
+                    if (collect) RenderDiagnostics.AddGeometry(so, group.Zone, offscreen: false);
                     if (shadowBounds != null)
                         SiteShadows.AddBounds(shadowBounds, _propCasters[cell.Group], _culler.Places[k].Position,
                             group.Sphere * _culler.Places[k].Scale);
@@ -285,11 +296,14 @@ internal sealed class SiteRenderer
         }
         finally
         {
-            long ticks = Stopwatch.GetTimestamp() - start;
-            Frames++;
-            Ticks += ticks;
-            if (ticks > MaxTicks) MaxTicks = ticks;
-            AllocatedBytes += GC.GetAllocatedBytesForCurrentThread() - allocated;
+            if (!collect)
+            {
+                long ticks = Stopwatch.GetTimestamp() - start;
+                Frames++;
+                Ticks += ticks;
+                if (ticks > MaxTicks) MaxTicks = ticks;
+                AllocatedBytes += GC.GetAllocatedBytesForCurrentThread() - allocated;
+            }
         }
     }
 

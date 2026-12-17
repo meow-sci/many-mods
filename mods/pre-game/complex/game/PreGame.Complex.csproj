@@ -17,7 +17,7 @@
   <ItemGroup>
     <ProjectReference Include="../../contracts/PreGame.Contracts.csproj" />
     <ProjectReference Include="../core/PreGame.Complex.Core.csproj" />
-    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Planet.Core;Planet.Render.Core;Brutal.ShaderC;Brutal.Memory;BepuUtilities;BepuPhysics;Brutal.Glfw" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Planet.Core;Planet.Render.Core;Brutal.ShaderC;Brutal.Memory;Brutal.Strings;BepuUtilities;BepuPhysics;Brutal.Glfw" />
   </ItemGroup>
   <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
 </Project>

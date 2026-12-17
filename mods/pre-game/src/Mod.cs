@@ -22,7 +22,7 @@ public sealed class Mod
 
     private readonly IModMenuService? _menu;
     private Harmony? _harmony;
-    private IDisposable? _menuItem, _resetItem, _stopItem, _windowItem, _quickSwitchItem;
+    private IDisposable? _menuItem, _resetItem, _stopItem, _windowItem, _quickSwitchItem, _renderDiagnosticsItem;
 
     public Mod(IModMenuService menu) => _menu = menu;
 
@@ -78,6 +78,8 @@ public sealed class Mod
             Host.StartAll();
             try { _menuItem = _menu?.AddModMenuItem(MenuLabel, LaunchComplexSystem.ToggleWindow); }
             catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
+            try { _renderDiagnosticsItem = _menu?.AddModMenuItem("Render Diagnostics", LaunchComplexSystem.ToggleRenderDiagnostics); }
+            catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
             try { _resetItem = _menu?.AddModMenuItem("Pre-game: reset rover HUD position", RoverSystem.ResetHudPlace); }
             catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
             try { _stopItem = _menu?.AddModMenuItem("Pre-game: stop all rovers", RoverSystem.StopAllRovers); }
@@ -120,9 +122,9 @@ public sealed class Mod
     public void Unload()
     {
         AgentCommands.Reset();
-        try { _menuItem?.Dispose(); _resetItem?.Dispose(); _stopItem?.Dispose(); _windowItem?.Dispose(); _quickSwitchItem?.Dispose(); }
+        try { _menuItem?.Dispose(); _resetItem?.Dispose(); _stopItem?.Dispose(); _windowItem?.Dispose(); _quickSwitchItem?.Dispose(); _renderDiagnosticsItem?.Dispose(); }
         catch (Exception ex) { Log($"Mods menu cleanup: {ex.Message}"); }
-        _menuItem = _resetItem = _stopItem = _windowItem = _quickSwitchItem = null;
+        _menuItem = _resetItem = _stopItem = _windowItem = _quickSwitchItem = _renderDiagnosticsItem = null;
         try { OpenSeats.Remove(); }
         catch (Exception ex) { Log($"unpatch open seats: {ex}"); }
         try { Host?.StopAll(); }

@@ -108,6 +108,8 @@ file (`SceneFile.Merge`).
 
 # Drawing
 
+The [Render Diagnostics guide](render-diagnostics.md) covers the in-game frame meter, static triangle counts, and held-view comparisons.
+
 One postfix on `Universe.UpdateRenderData(IViewport, int)`, and one in the editor's frame, hands instances to the game's own renderer with
 `StaticObject.UpdateRenderData(viewport, frameIndex, in matrix)`. The game has neither culling nor detail levels, so `SiteRenderer` has both:
 

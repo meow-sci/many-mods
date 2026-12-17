@@ -49,6 +49,7 @@ What the owner asked for and what must stay true, with state and proof. Read bef
 * [Design](complex/design.md) - the architecture of the site, its rooms, sizes, levels and what a player does there.
 * [Game integration](complex/integration.md) - site frame, drawing, glass, shadows, lights, collision, platform, launch, editor, carts, saving, failure.
 * [Art](complex/art.md) - modules, shared materials, budgets, pipeline, texture compression and how the models are judged.
+* [Render diagnostics](complex/render-diagnostics.md) - live pass timings, asset rankings, and same-view comparisons in KSA.
 * [Credits](complex/credits.md) - code adapted from other mods, with author, licence and what was taken.
 
 ## History

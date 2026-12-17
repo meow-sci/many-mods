@@ -143,12 +143,20 @@ With per-cascade culling enabled, `complex-rollout`, `complex-editor` and `compl
 The editor's optional cleanup call found the editor already closed. The Release build, 114 headless architecture, complex-core and
 rover-adapter checks, and the staged payload check also passed.
 
+## Render Diagnostics and vessel labels
+
+`complex-render-diagnostics` passed 71 KSA steps. The run verified GPU timing and live geometry in Mission Control, matching
+shadow totals by zone and model, a real click on Capture, reversible layer suppression, orbit and free-flight capture, and a
+short EVA walk with the HUD open. Closing the HUD released the profiler. `quick-vessel-switch` passed 129 steps with real clicks
+on an unchecked vessel name while bracket filtering was on and while it was off.
+
 # Bridge commands
 
 | Command | What it does |
 |---|---|
 | `pregame.state` | Startup, each system's state and problem (`systems.<id>`, `problems.<id>`), whether `IClockPace` is offered, and the clock: the pace patch, the pace held and why, the last step limit, the chosen speed and the measured pace (game seconds per real second over the last half second; measured only once a `pregame.*` command has been called, so null in the first reply) |
 | `complex.gpu` | Native Vulkan timestamp samples from KSA's GPU profiler. `active` controls sampling, and `frames` selects how many completed frames to summarize. Returns the full GPU frame, static opaque color pass, cascaded shadows, and dropped sample counts. |
+| `complex.renderDiagnostics` | Opens the diagnostics window or HUD, snapshots live timings and geometry, and drives held-view render comparisons for the harness. |
 | `pregame.clock` | Holds the clock at `pace` as a system would; without `pace` lets it go |
 | `pregame.quickSwitch` | Quick Vessel Switch state, listed vessels, checked entries and the positions of the current UI controls. `open` shows or hides the window. `key` sends `left` or `right` bracket to KSA's native key handler. |
 | `complex.state` | The launch complex: running, rail length, the scene (counts, or why there is none), the site on the loaded world (latitude, longitude, height of the paths over the mean radius) or why there is none, the platform and the contract's status |
@@ -218,7 +226,8 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `complex-editor` | The editor opened from the VAB floor stands in the VAB (camera kept inside when pulled out to 100 m), with a fixed room origin while the assembly bounds change. With the option off the stock room appears. Horizontal lays the first tank and a held tank along north, a rover core stays as built, and a horizontal launch stands on its side at deck height. Pictures of a rocket and a rover in the VAB |
 | `complex-platform-edit` | Roll a capsule and tank on the platform to LC-1, close the stock editor without changes, then reopen it and attach an engine with the editor snap. Measure the new underside at deck clearance and light the engine in flight. |
 | `complex-cart-obstacles` | Board a fleet cart and drive across both running rails and up the grand staircase. Measures progress, upright angle and whether the wheel solver used fallback steps. |
-| `quick-vessel-switch` | Use the dropdown and its keyboard filter to add fleet carts, click the checkbox and toggle, exercise both native bracket shortcuts, destroy a listed vessel and check stock behavior when disabled. |
+| `quick-vessel-switch` | Use the dropdown and its keyboard filter to add fleet carts. Follow an unchecked vessel by clicking its name with the shortcut toggle on and off. Exercise both native bracket shortcuts, live removal, and stock behavior when disabled. |
+| `complex-render-diagnostics` | Check live KSA timings and submitted scene work, click Capture, compare hidden layers, switch between orbit and free-flight capture, and verify the HUD and cleanup. |
 | `complex-admin-lights` | Move the camera between the Admin interior and outside after dark. Check light counts on the first frame and after fades in each direction. |
 | `complex-proving` | `complex.heights` at 40 points (20 obstacles, every track's joints, from `proving_terrain.height` run in Blender's Python, `tests/game/proving-points.py`) within 5 cm; a kitten and a physics ray at the grounds; a picture from the gate |
 | `complex-save` | Fixtures `tests/game/mods/complex-testmod` and `-broken` (deployed by `ksa-agent.json`): one file added, two skipped by name; the hut's sign opens by action from outside and is hidden by its wall from inside; saved with the Rocket rolling out and the dish aimed, loaded after moving both: platform rolling from its distance with the rocket held, dish where it was, arrives at the pad |
