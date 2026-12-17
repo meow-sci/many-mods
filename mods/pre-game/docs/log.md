@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-17 — The [complex design](complex/design.md#mission-control) and [art guide](complex/art.md) cover the larger dome panes and Mission Control's pad-facing observation bay.
+
 * 2026-12-17 — The [rover parts guide](rovers/parts.md#building-a-rover-in-the-editor) and [test guide](game-tests.md#in-the-editor) cover assembly from an empty editor, stock structural parts and proving-grounds drives.
 
 * 2026-12-17 — Added [inspection cameras](rovers/integration.md#inspection-cameras) and their [game tests](game-tests.md#rover-controls-and-hud).

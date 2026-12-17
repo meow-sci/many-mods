@@ -190,6 +190,9 @@ that line, and the site drew on.
   blend reflections and highlights keep full strength and what lies behind shows through. Without the marker an alpha material is drawn
   as before: the stock pads' gravel edges have alpha maps, and dividing their light by alpha hardened their soft edges (seen in the first
   image diff, 4.7 % of the picture changed).
+* The [observation bay](art.md#dome-glazing) uses the same `PreGameComplex_NetGlass` material as all four shells.
+  The model keeps both glass faces and places the central panels inside the clear part of the texture. The existing
+  glass sectors, alpha and ThinFilm maps, shadow rules and dome wall colliders serve the enlarged panes.
 * **Cut-out** is a material with a `<ThinFilm>` map and **no** `<Alpha>` map (glass has both); the ThinFilm map is the mask
   (`<ThinFilm Ref="PreGameComplex_Foliage_Alpha" />` in place of `<Alpha .../>`). Without an alpha map the game puts the piece in the
   Opaque bucket: depth written, drawn in the normal pre-pass, cast by our shadows. Fragments whose mask is under 0.5 are discarded

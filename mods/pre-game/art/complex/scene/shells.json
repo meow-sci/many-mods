@@ -173,169 +173,169 @@
    "object": "PreGameComplex_Shells_VabGlassS2",
    "zone": "vab",
    "pos": [
-    -356.53,
-    0.07,
+    -356.69,
+    0.1,
     1.03
    ],
    "yaw": 0.0,
    "sphere": [
-    -356.5276,
-    0.0658,
+    -356.6884,
+    0.0996,
     75.7251,
-    79.0994
+    79.1417
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 2336
+   "triangles": 1220
   },
   {
    "object": "PreGameComplex_Shells_VabGlassS3",
    "zone": "vab",
    "pos": [
-    -360.21,
-    -10.27,
+    -360.19,
+    -10.43,
     1.03
    ],
    "yaw": 0.0,
    "sphere": [
-    -360.207,
-    -10.2738,
+    -360.1931,
+    -10.4251,
     75.7251,
-    77.9988
+    77.9765
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 2336
+   "triangles": 1248
   },
   {
    "object": "PreGameComplex_Shells_VabGlassS1",
    "zone": "vab",
    "pos": [
-    -330.61,
+    -330.7,
     0.2,
     1.03
    ],
    "yaw": 0.0,
    "sphere": [
-    -330.608,
-    0.1972,
+    -330.6975,
+    0.198,
     75.7251,
-    77.9553
+    77.9448
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 2328
+   "triangles": 1212
   },
   {
    "object": "PreGameComplex_Shells_VabGlassS0",
    "zone": "vab",
    "pos": [
-    -321.63,
-    -3.43,
+    -321.61,
+    -3.08,
     1.03
    ],
    "yaw": 0.0,
    "sphere": [
-    -321.6287,
-    -3.428,
-    75.7251,
-    78.6959
+    -321.6143,
+    -3.0838,
+    75.7244,
+    78.7731
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 1732
+   "triangles": 1264
   },
   {
    "object": "PreGameComplex_Shells_VabGlassS6",
    "zone": "vab",
    "pos": [
-    -323.47,
-    -40.07,
-    1.03
+    -323.3,
+    -40.11,
+    1.01
    ],
    "yaw": 0.0,
    "sphere": [
-    -323.4651,
-    -40.0706,
-    75.7251,
-    79.1022
+    -323.3046,
+    -40.1063,
+    75.717,
+    79.1526
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 2200
+   "triangles": 1308
   },
   {
    "object": "PreGameComplex_Shells_VabGlassS4",
    "zone": "vab",
    "pos": [
-    -360.05,
-    -36.55,
-    1.03
+    -360.06,
+    -36.93,
+    1.02
    ],
    "yaw": 0.0,
    "sphere": [
-    -360.0498,
-    -36.5464,
-    75.7251,
-    79.0993
+    -360.0608,
+    -36.9293,
+    75.7212,
+    79.1866
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 2220
+   "triangles": 1264
   },
   {
    "object": "PreGameComplex_Shells_VabGlassS7",
    "zone": "vab",
    "pos": [
-    -320.04,
-    -30.47,
-    1.03
+    -320.03,
+    -29.71,
+    1.02
    ],
    "yaw": 0.0,
    "sphere": [
-    -320.0371,
-    -30.4664,
-    75.7251,
-    78.0318
+    -320.0312,
+    -29.7099,
+    75.7218,
+    77.9385
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 1736
+   "triangles": 1288
   },
   {
    "object": "PreGameComplex_Shells_VabGlassS5",
    "zone": "vab",
    "pos": [
-    -349.42,
-    -40.2,
-    38.23
+    -349.61,
+    -40.21,
+    41.35
    ],
    "yaw": 0.0,
    "sphere": [
-    -349.4218,
-    -40.2024,
-    94.3256,
-    60.3713
+    -349.6123,
+    -40.205,
+    95.8869,
+    59.0229
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 1516
+   "triangles": 868
   },
   {
    "object": "PreGameComplex_Shells_VabFeet",
@@ -608,7 +608,7 @@
    "shadow": true,
    "interior": false,
    "material": "WhiteSteel",
-   "triangles": 1130
+   "triangles": 854
   },
   {
    "object": "PreGameComplex_Shells_AdminFrameS1",
@@ -677,190 +677,190 @@
    "object": "PreGameComplex_Shells_AdminFrameS0",
    "zone": "admin",
    "pos": [
-    -332.82,
-    -75.77,
+    -332.28,
+    -79.56,
     1.1
    ],
    "yaw": 0.0,
    "sphere": [
-    -332.8239,
-    -75.7675,
+    -332.2824,
+    -79.5602,
     32.55,
-    43.6679
+    44.1547
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "WhiteSteel",
-   "triangles": 1046
+   "triangles": 862
   },
   {
    "object": "PreGameComplex_Shells_AdminGlassS5",
    "zone": "admin",
    "pos": [
-    -363.66,
-    -119.19,
+    -363.12,
+    -119.17,
     0.99
    ],
    "yaw": 0.0,
    "sphere": [
-    -363.6639,
-    -119.1899,
+    -363.1214,
+    -119.1695,
     32.7058,
-    43.1536
+    43.2878
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 924
+   "triangles": 372
   },
   {
    "object": "PreGameComplex_Shells_AdminGlassS6",
    "zone": "admin",
    "pos": [
-    -336.59,
+    -335.85,
     -118.52,
     0.99
    ],
    "yaw": 0.0,
    "sphere": [
-    -336.5858,
+    -335.8547,
     -118.5203,
-    32.7058,
-    44.9964
+    32.7053,
+    45.3332
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 720
+   "triangles": 360
   },
   {
    "object": "PreGameComplex_Shells_AdminGlassS4",
    "zone": "admin",
    "pos": [
-    -379.82,
-    -116.15,
+    -380.45,
+    -116.47,
     0.99
    ],
    "yaw": 0.0,
    "sphere": [
-    -379.8154,
-    -116.1542,
-    32.7058,
-    44.9226
+    -380.4473,
+    -116.4745,
+    32.7046,
+    45.4055
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 700
+   "triangles": 332
   },
   {
    "object": "PreGameComplex_Shells_AdminGlassS7",
    "zone": "admin",
    "pos": [
-    -331.79,
-    -99.02,
+    -332.07,
+    -100.97,
     0.99
    ],
    "yaw": 0.0,
    "sphere": [
-    -331.7929,
-    -99.0206,
-    32.7058,
-    40.8315
+    -332.0748,
+    -100.9709,
+    32.7053,
+    40.9451
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 760
+   "triangles": 280
   },
   {
    "object": "PreGameComplex_Shells_AdminGlassS1",
    "zone": "admin",
    "pos": [
-    -354.58,
-    -69.49,
+    -354.52,
+    -69.43,
     0.99
    ],
    "yaw": 0.0,
    "sphere": [
-    -354.5758,
-    -69.4923,
-    32.7058,
-    41.8586
+    -354.5196,
+    -69.4283,
+    32.7035,
+    41.827
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 400
+   "triangles": 328
   },
   {
    "object": "PreGameComplex_Shells_AdminGlassS2",
    "zone": "admin",
    "pos": [
     -379.28,
-    -69.56,
+    -69.58,
     0.99
    ],
    "yaw": 0.0,
    "sphere": [
     -379.2764,
-    -69.5591,
+    -69.5753,
     32.7058,
-    45.8291
+    45.8204
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 908
+   "triangles": 380
   },
   {
    "object": "PreGameComplex_Shells_AdminGlassS3",
    "zone": "admin",
    "pos": [
-    -382.16,
-    -87.69,
+    -382.17,
+    -87.9,
     0.99
    ],
    "yaw": 0.0,
    "sphere": [
-    -382.1582,
-    -87.6906,
+    -382.1668,
+    -87.8958,
     32.7058,
-    40.9799
+    40.9541
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 824
+   "triangles": 392
   },
   {
    "object": "PreGameComplex_Shells_AdminGlassS0",
    "zone": "admin",
    "pos": [
-    -332.62,
-    -74.17,
+    -331.82,
+    -79.33,
     0.99
    ],
    "yaw": 0.0,
    "sphere": [
-    -332.6208,
-    -74.1684,
-    32.7058,
-    44.6578
+    -331.8192,
+    -79.3293,
+    32.704,
+    43.0821
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 872
+   "triangles": 604
   },
   {
    "object": "PreGameComplex_Shells_AdminFeet",
@@ -1370,127 +1370,127 @@
    "object": "PreGameComplex_Shells_ScienceGlassS4",
    "zone": "science",
    "pos": [
-    -295.85,
-    -155.2,
+    -295.72,
+    -155.16,
     1.01
    ],
    "yaw": 0.0,
    "sphere": [
-    -295.8507,
-    -155.2028,
+    -295.7165,
+    -155.1566,
     23.2139,
-    31.699
+    31.3032
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 676
+   "triangles": 448
   },
   {
    "object": "PreGameComplex_Shells_ScienceGlassS3",
    "zone": "science",
    "pos": [
-    -314.18,
-    -151.99,
+    -314.21,
+    -151.29,
     1.01
    ],
    "yaw": 0.0,
    "sphere": [
-    -314.1811,
-    -151.9887,
+    -314.21,
+    -151.2866,
     23.2139,
-    32.3878
+    32.0852
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 688
+   "triangles": 524
   },
   {
    "object": "PreGameComplex_Shells_ScienceGlassS5",
    "zone": "science",
    "pos": [
-    -277.82,
-    -151.95,
+    -277.79,
+    -150.84,
     1.01
    ],
    "yaw": 0.0,
    "sphere": [
-    -277.8189,
-    -151.954,
-    23.2139,
-    32.3718
+    -277.79,
+    -150.8384,
+    23.2135,
+    31.8884
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 648
+   "triangles": 464
   },
   {
    "object": "PreGameComplex_Shells_ScienceGlassS1",
    "zone": "science",
    "pos": [
-    -294.61,
-    -118.8,
+    -294.07,
+    -118.84,
     1.01
    ],
    "yaw": 0.0,
    "sphere": [
-    -294.6099,
-    -118.7972,
-    23.2139,
-    30.7586
+    -294.0706,
+    -118.8434,
+    23.2138,
+    30.9684
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 652
+   "triangles": 532
   },
   {
    "object": "PreGameComplex_Shells_ScienceGlassS0",
    "zone": "science",
    "pos": [
-    -277.82,
-    -122.0,
+    -277.79,
+    -122.59,
     1.01
    ],
    "yaw": 0.0,
    "sphere": [
-    -277.8189,
-    -122.0001,
-    23.2139,
-    32.393
+    -277.79,
+    -122.5885,
+    23.2126,
+    32.142
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 672
+   "triangles": 428
   },
   {
    "object": "PreGameComplex_Shells_ScienceGlassS2",
    "zone": "science",
    "pos": [
-    -314.16,
-    -123.82,
+    -314.14,
+    -125.62,
     1.01
    ],
    "yaw": 0.0,
    "sphere": [
-    -314.1557,
-    -123.8219,
-    23.2139,
-    31.6944
+    -314.1399,
+    -125.6232,
+    23.2136,
+    30.8582
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 336
+   "triangles": 288
   },
   {
    "object": "PreGameComplex_Shells_ScienceFeet",
@@ -2000,127 +2000,127 @@
    "object": "PreGameComplex_Shells_CrewGlassS4",
    "zone": "crew",
    "pos": [
-    -439.2,
-    -118.13,
+    -439.16,
+    -118.25,
     1.01
    ],
    "yaw": 0.0,
    "sphere": [
-    -439.2036,
-    -118.1255,
+    -439.1625,
+    -118.2524,
     20.7147,
-    28.1884
+    27.8256
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 676
+   "triangles": 432
   },
   {
    "object": "PreGameComplex_Shells_CrewGlassS3",
    "zone": "crew",
    "pos": [
-    -436.09,
-    -101.82,
+    -435.72,
+    -101.79,
     1.01
    ],
    "yaw": 0.0,
    "sphere": [
-    -436.0945,
-    -101.8157,
+    -435.7175,
+    -101.79,
     20.7147,
-    28.6752
+    28.5196
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 688
+   "triangles": 436
   },
   {
    "object": "PreGameComplex_Shells_CrewGlassS5",
    "zone": "crew",
    "pos": [
-    -436.31,
-    -134.18,
+    -435.32,
+    -134.21,
     1.01
    ],
    "yaw": 0.0,
    "sphere": [
-    -436.3116,
-    -134.1843,
-    20.7147,
-    28.7751
+    -435.3185,
+    -134.21,
+    20.7136,
+    28.3446
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 660
+   "triangles": 480
   },
   {
    "object": "PreGameComplex_Shells_CrewGlassS1",
    "zone": "crew",
    "pos": [
-    -407.83,
-    -120.53,
+    -407.65,
+    -120.8,
     1.01
    ],
    "yaw": 0.0,
    "sphere": [
-    -407.8349,
-    -120.5313,
-    20.7147,
-    27.0534
+    -407.6483,
+    -120.8024,
+    20.7146,
+    26.6406
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 368
-  },
-  {
-   "object": "PreGameComplex_Shells_CrewGlassS0",
-   "zone": "crew",
-   "pos": [
-    -409.65,
-    -134.18,
-    1.01
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -409.6476,
-    -134.1843,
-    20.7147,
-    28.794
-   ],
-   "distance": 20000,
-   "shadow": false,
-   "interior": false,
-   "material": "NetGlass",
-   "triangles": 668
+   "triangles": 392
   },
   {
    "object": "PreGameComplex_Shells_CrewGlassS2",
    "zone": "crew",
    "pos": [
-    -413.96,
-    -101.82,
+    -414.8,
+    -101.79,
     1.01
    ],
    "yaw": 0.0,
    "sphere": [
-    -413.9648,
-    -101.8157,
-    20.7147,
-    27.063
+    -414.8037,
+    -101.79,
+    20.7132,
+    26.8111
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "NetGlass",
-   "triangles": 536
+   "triangles": 504
+  },
+  {
+   "object": "PreGameComplex_Shells_CrewGlassS0",
+   "zone": "crew",
+   "pos": [
+    -410.17,
+    -134.21,
+    1.01
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -410.1714,
+    -134.21,
+    20.7146,
+    28.5694
+   ],
+   "distance": 20000,
+   "shadow": false,
+   "interior": false,
+   "material": "NetGlass",
+   "triangles": 432
   },
   {
    "object": "PreGameComplex_Shells_CrewFeet",

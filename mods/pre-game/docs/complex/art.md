@@ -22,7 +22,7 @@ Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|t
 |---|---|
 | `layout.py` | reads `layout.json`; site, building and rail frames; dome, egg and intersection functions |
 | `kit.py` | module API: `piece(...)`, `prop(...)`, `place(...)`, `light(...)`, `collider_box/cylinder/hull(...)`, `interactable(...)` |
-| `domes.py` | the pentagon frame and panes on any surface of revolution |
+| `domes.py` | the geodesic frame, Mission Control observation bay and faceted glass |
 | `materials.py` | the material table: metres per tile, preview shader, texture ids |
 | `surfaces/*.py` | makes the tiling maps and atlases, procedurally, straight to `art/textures/Complex_<Name>_{Diffuse,Normal,ORM,Emissive,Alpha}.png` |
 | `surfaces/compact.py` | applies the per-map sizes and records shared masters in `surfaces/shared.json` and `assets/PreGameComplex_Materials.xml` |
@@ -61,10 +61,10 @@ Pieces are cut so that a frustum test is worth something: at most 40 m across in
 
 **Triangles.** Round things get only the sides their size needs: the module kit (`kit.sides`, `SAG`) caps the sides of
 every cylinder, tube, ring, lathe and revolve so the silhouette strays at most 2.5 cm (6 sides at least, never more than
-asked), and smooth normals carry the round. The bubbles round each fork's fillet with 4 points (`domes.ARC`) and cut the
-glazing into panes of about 5.3 m (`frame.glazing.pane`). The Dish uses decimation ratios of 0.13 to 0.22.
-At the portal ribs, `domes.rib_loops` keeps the full cross-section within 25 mm of the sampled curve. Glass and
-collision still use every sample. The plaza rings follow the original endpoints and stay within 10 mm of the circle.
+asked), and smooth normals carry the round. The bubbles round each fork's fillet with 4 points (`domes.ARC`).
+The Dish uses decimation ratios of 0.13 to 0.22. At the portal ribs, `domes.rib_loops` keeps the full cross-section
+within 25 mm of the sampled curve. The interior glass wall and collision still use every sample. The plaza rings
+follow the original endpoints and stay within 10 mm of the circle.
 Entrance and pad rails share posts at joints. The engine fence has four continuous rails capped at the gate.
 Every sleeper uses four tapered clamps and takes 84 triangles, down from 132. Each appears only within the 45 m
 draw range of its cell. Keep the explicit random seeds in `m_railway.py` and `m_engines.py` to reproduce the
@@ -100,7 +100,7 @@ intact. At the proving grounds, 165 small boulder placements use a 120 or 180 m 
 Large rocks retain the original 400 m range. The range is a property of the placement group, and all ranges share the
 same five source meshes and atlas. The placement and collision shapes are identical across the pass.
 
-The scene has 606,138 triangles across distinct render meshes and 1,191,106 across all placements, down from
+After that reuse pass the scene had 606,138 triangles across distinct render meshes and 1,191,106 across all placements, down from
 1,231,483 before the pass. Across 5,377 site placements, 4,170 reference one of 116 models used at least twice.
 A render-mesh audit compared
 material, winding, UVs, positions and normals after factoring out translation and yaw. The remaining equivalent index
@@ -122,6 +122,36 @@ sphere's centre about the model origin and translates it for each placement. The
 one StaticObject and retain individual culling and offscreen shadow casting. `check.py` counts the mesh once
 against the module budget and checks the geometry at every placement. Each visible instance still contributes
 its full triangle count to the frame.
+
+## Dome glazing
+
+`domes.Frame.observation_bay` joins the three cells at the fork over the Admin entrance. It follows their outside
+edges, removes the two redundant knots on the rim and adjusts the neighbouring cells to share the longer arcs.
+The result is one seven-sided bay. The original pattern still locates the feet and their lights. Two tapered arms
+from the emblem wall now carry the reception ring light below the view, replacing three suspension wires.
+
+All four domes use a target pane pitch of 10.6 m (`frame.glazing.pane` in `layout.json`). The current shapes give
+two divisions along each triangular fan edge. Longer edges and edges at openings split again on both sides of
+the joint. The wider observation bay uses four divisions with a half-width border of framed triangles. Trim the
+plinth first and the door and neighbouring bubbles second so the glass reaches the corners at the feet of the arches.
+At the VAB, the glass ends 1 m above the opening inside the portal and the deep steel ends 2 m above it.
+
+| Dome | Panes before | Panes after | Median face area before | Median face area after |
+|---|---:|---:|---:|---:|
+| Mission Control | 2,489 | 1,043 | 6.09 m² | 15.88 m² |
+| Science Center | 1,513 | 963 | 5.60 m² | 10.99 m² |
+| Astronaut Hall | 1,484 | 951 | 4.44 m² | 8.66 m² |
+| VAB | 7,187 | 3,879 | 3.86 m² | 7.74 m² |
+
+The shell mesh fell from 128,104 to 115,944 triangles across the same 147 pieces. Including the reception light,
+the site went from 614,114 to 601,950 stored triangles and from 1,189,350 to 1,177,186 across all placements.
+The site still uses 1,334 render meshes and 5,377 placements. Collision meshes and light positions are unchanged.
+
+A Blender check of this export found no intersections between the inner glass faces and their dome's white frame.
+To inspect the seals, sample the retained shell every 0.25 m in height and around each horizontal circle. Cast
+along the surface normal from 2.2 m inside to 1.5 m outside, against the whole shells module so a rib or lintel
+can close the joint. All 825,798 samples hit the model. The previous export missed 1,044, mostly at openings.
+The [sightline check](#judging) separately verifies that the pad is visible through glass from the deck.
 
 # Materials
 
@@ -149,9 +179,10 @@ coarser structure instead. `tiles.py` prints each map's albedo (mean, 2nd and 98
 beside its reference photograph, into `out/surfaces/show/`. Previews (`kit.blender_material`) show the real maps
 once they exist.
 
-**Net glass** is one texture that holds one triangular pane with its grey bars along the edges (alpha 1, rounded in the
-normal map, a steel star in each corner) and the pane inside (faint tint and smudges, low alpha). Every pane of the bubbles
-maps onto it (`NET_UV`, `net_uv(k)`), so the net costs no triangles and never flickers.
+**Net glass** holds a triangular pane with grey bars along the edges (alpha 1, rounded in the normal map), a steel star
+at each corner and faintly tinted glass inside. Framed panes use the full `NET_UV` triangle. In the observation bay
+the inner panes use the clear region on both faces, keeping the tint, smudges and separate flat normals. The bay
+occupies one glass sector so an opaque edge seal cannot cross the launch view.
 
 **Shared atlases** with named cells (`materials.CELLS`, drawn by `surfaces/atlases.py` with the rasteriser in
 `surfaces/draw.py`, Blender's fonts for text): `Props` (2048, 8 x 8 cells of 256: woods, plastics, fabrics, paper and
@@ -332,3 +363,10 @@ Even the clean room and the white bubble steel get it, at the lowest dose.
 Each module is judged from `preview.py` beside its photographs, then in the game by the shot list `tests/game/shots/complex.json` (air, plaza, every room at kitten height, noon, dusk, night).
 Final pass, per room: recognisable at first glance; no bare surface larger than a door; materials differ in roughness in a moving highlight; contact between
 things and floor believable; light comes from somewhere; props disordered a little; nothing floats, pokes through or repeats visibly; a kitten has room to walk.
+
+For glazing changes, build the modules and run `blender --background --factory-startup --python-exit-code 1 --python admin_rays.py`
+from `art/complex`. It reports the pane count and median face area for each shell. Both broad faces contribute to the
+median, and the thin edge seals are excluded. The script checks the deck underneath each observation camera and tests
+the view through the glass. It samples the NetGlass alpha master at the first pane hit to catch painted bars as well as
+solid obstructions. Use the [matching game views](../game-tests.md#mission-control-observation-bay) to judge the final
+glass, seams, shadows and framing with the actual renderer.

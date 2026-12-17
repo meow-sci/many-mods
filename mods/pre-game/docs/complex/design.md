@@ -44,10 +44,11 @@ site layout and its collision geometry. See the [art guide](art.md) for authorin
 
 Frame, read off the photographs of Seattle (`amazon-spheres/`), in **two layers**:
 
-* **Structure**, inside: white painted steel that looks like stretched bone. Large cells with round corners, from a geodesic icosahedron's edges
-  turned into pentagons (Conway's *gyro*), 8 to 11 m across. Arms 0.5 m wide swell and fork at every node, with small slots left open in the forks.
-* **Glazing**, 0.4 m outside it: thin light grey bars in a net of triangles, 2 to 3.5 m a side, a steel star at each node. The panes are **flat**,
-  each tilted a little differently from its neighbours, so every one mirrors another piece of sky. This faceting is what people recognise: never smooth its normals.
+* **Structure** uses white painted steel that looks like stretched bone. Conway's *gyro* turns the geodesic triangles
+  into rounded pentagons. The arms swell into forks where the cells meet.
+* **Glazing** sits 0.4 m outside the steel at the corners. The four domes share [large triangular panes](art.md#dome-glazing)
+  with light grey bars and steel stars at the joints. Smaller panes follow the curves around openings. Each pane is flat
+  and reflects a different piece of sky. Keep those separate face normals.
 
 A concrete plinth ring with a bench and shrubs against it; entrances are low arches cut into the net with a white rim. Where two bubbles meet, an arched steel rib follows the
 true intersection curve. Below 5 m it holds a wall with wide doorways; between VAB and Mission Control clear glass
@@ -86,6 +87,10 @@ stainless counter. Two weathered arrow boards on a post read QUALITY and SARDINE
   from the ground floor; glass balustrades. Three tiers: two curved rows of computer consoles with chairs, then the
   viewing tier with a rail and theatre seats. All face the pad over the atrium. Two slim banks of wall screens left and right, the
   middle open to the view.
+* **Observation bay** above the entrance, facing LC-1. Three cells join into a single seven-sided opening in the white
+  steel. A narrow border of framed triangles surrounds glass panels that meet edge to edge across the launch view.
+  From the upper deck the pad, rocket and service tower are in view between the forks. The reception light sits on two
+  arms above the emblem wall, clear of this sightline.
 * **VAB gallery**: an arm of the deck along the north side to the glass wall: the craft on its platform stands 60 m away.
 
 # Science Center

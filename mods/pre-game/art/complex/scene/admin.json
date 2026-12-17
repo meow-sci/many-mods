@@ -4289,22 +4289,22 @@
    "object": "PreGameComplex_Admin_RingPendant",
    "zone": "admin",
    "pos": [
-    -343.94,
-    -90.56,
-    7.41
+    -346.33,
+    -91.96,
+    6.02
    ],
    "yaw": 0.0,
    "sphere": [
-    -343.9449,
-    -90.5629,
-    23.7054,
-    16.5116
+    -346.3289,
+    -91.9643,
+    6.7946,
+    6.1496
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 676
+   "triangles": 672
   },
   {
    "object": "PreGameComplex_Admin_CapsuleSeatBase",

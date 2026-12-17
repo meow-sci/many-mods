@@ -32,6 +32,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | S8 | Realistic textures at the level of the Parkes telescope, made from reference photographs (never from their pixels) | asked | built, art pass of 2026-12-16; open points in the [known issues](../complex/known-issues.md) | art; shot list `complex-art` |
 | S9 | Light wear and grime everywhere, never clinically clean, never overdone | asked | built, art pass of 2026-12-16; open points in the [known issues](../complex/known-issues.md) | art "Wear" |
 | S10 | The stock launch sites stay exactly as they are | ours | works | LC-39A picture difference |
+| S11 | Larger glass panels across all four domes, preserving the white geodesic frames and faceted reflections | asked | built, median pane area roughly doubled or more on every dome | [Dome glazing](../complex/art.md#dome-glazing), `complex-mission-dome` |
 
 # Rooms
 
@@ -49,6 +50,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | R10 | The bottom landing of the grand staircase and the atrium couches render without flickering as the camera moves | asked | works in matched day and night views after removing the overlapping faces | `complex-admin-polish`, [art](../complex/art.md) |
 | R11 | The P05 Navy Porcelain compass seal reads upright from the atrium entrance, with its top toward reception and the three brass orbits passing behind it | asked | works in matched KSA views | `complex-branding` shots `from-entrance` and `medallion-detail`, [art](../complex/art.md) |
 | R12 | Planetary Science & Space Propulsion Systems appears on the main seal and official sign. Other facility text uses PSSPS, including raised metal letters on the VAB | asked | works in KSA | `complex-branding`, `complex-visit`, [design](../complex/design.md#facility-signs) |
+| R13 | A clear view from the upper Mission Control deck to LC-1 through a wide glazed bay that follows the dome's steelwork | asked | all 19,930 rays from five deck positions passed through glass clear of steel, wires and painted bars | [Observation bay](../game-tests.md#mission-control-observation-bay), `admin_rays.py` |
 
 # Railway, platform, launching
 

@@ -428,6 +428,35 @@ The site submission loop averaged 0.1467 ms of CPU time without the offscreen ra
 using the surrounding reference windows. This excludes diagnostic collection frames and does not measure the
 entire game thread.
 
+## Mission Control observation bay
+
+Run `shots complex-mission-dome --sheet --out .harness/out/dome-before` after a fresh `perf` launch with an
+empty platform. Repeat after the redesign in `dome-after` and compare with
+`python mods/pre-game/tests/game/complex-hotspots.py .harness/out/dome-before .harness/out/dome-after`.
+The [hotspot survey](#launch-complex-hotspot-survey) explains the frame samples. The shot list parks a stock Rocket
+on LC-1, pauses at solar hour 12.5 and takes 13 views. Check the three viewing-tier positions, front deck and
+flight director's console for a clear pad and tower. Use `rocket-detail` to check for a seam across the vehicle.
+Check the exterior, Science Center, Astronaut Hall and VAB views for gaps and abrupt changes in panel size.
+The list releases the camera, removes the test rocket and returns the empty platform to the VAB.
+
+The [Blender check](complex/art.md#judging) uses the five deck positions at 1 m eye height. It casts rays to
+one-metre grids across the 26 × 112 m launch envelope and the 10 × 84 m service tower. The first 100 m of each
+ray cover the dome and room without counting equipment at the pad itself. A ray must cross glass and miss opaque
+objects and NetGlass texels with alpha at least 0.5. The wider 124-position survey separately checks pad and
+rocket sightlines from every console and theatre seat and reports obstructions on the side gallery and VAB routes.
+
+The original bay blocked 5,837 of 19,930 sampled rays. The steel ribs accounted for 4,227, the pendant
+supports for 172 and painted bars for another 1,438. All 19,930 crossed clear glass after the redesign.
+In the wider survey the seven blocked pad or rocket views from the console and theatre rows cleared. The
+remaining 33 obstructions were unchanged, with 12 from the side gallery toward LC-1 and 21 toward the VAB.
+The [glazing measurements](complex/art.md#dome-glazing) cover all four buildings. The Admin and Shells
+collision meshes matched the originals byte for byte, and all 83 scene collider groups were identical.
+
+On KSA `2026.12.7.6067` with StarMap `0.5.4`, `complex-visit` passed all 72 steps. The visitor stood at
+14.60 m on the upper deck. The 1920 × 1080 views showed the full stock Rocket and the service tower
+between the two screen banks. Mean camera submissions over 13 views fell from 386,550 to 375,251
+triangles with unchanged texture memory.
+
 ## Render Diagnostics and vessel labels
 
 `complex-render-diagnostics` passed 73 KSA steps. The run verified GPU timing and live geometry in Mission Control, matching
@@ -507,7 +536,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 |---|---|
 | `smoke` | The mod loads, every system runs (`rovers: Running`), the pace patch is in and time compression is free: with no hold the clock runs at the chosen 100x; held at 5x only the pace drops (measured 5x, chosen still 100x); let go, it returns to 100x by itself |
 | `complex-site` | The site: all three landmarks among Earth's pads, the ground at `terrainZ` within 0.1 m (worst point logged), the clutter zones ours with and without a rival fill, the far stock pad Mahia LC-1A getting its zone back when the camera is there; at noon with the camera outdoors no light of the site sent or even ranked; pictures of the clearing. Run it with profiles `low` and `high` (clutter on) and with clutter off (a local profile setting `graphics.groundClutter` false); the game's clutter collisions are off by default (`simulation.groundClutterCollisions`) |
-| `complex-visit` | One visiting kitten at every scene place: made once from a free roster kitten, then moved; upright (`axesUp` z under -0.98), centre of mass 0.40 m over each floor (plaza, reception, Mission Control at 14.6, VAB gallery at 8, VAB floor, Science Center, Astronaut Hall, the LC-1 deck, the ground station), one EVA kitten in all; pictures of Mission Control and of the window. Run it right after launch |
+| `complex-visit` | One visiting kitten at every scene place: made once from a free roster kitten, then moved; upright (`axesUp` z under -0.98), centre of mass 0.40 m over each floor (plaza, reception, Mission Control at 14.6, VAB gallery at 8, VAB floor, Science Center, Astronaut Hall, the LC-1 deck, the ground station), one EVA kitten in all. Checks for missing objects from the upper deck and captures Mission Control, the observation bay and the window. Run it right after launch. |
 | `complex-walk` | The fast walk, about 95 s: `complex.walk.joints` runs 28 hops inside the game, one across each joint of the full walk's routes (a change of floor height: ramp and stair ends, steps; joints within 2 m are one hop), from 1 m before to 1.5 m past, by real input; a hop ends on arrival or after 2 s without headway. Hops come from `tests/game/walk-joints.py` (run it after a route changes). Known failure: the last hop on the pad stair, stuck at (12.0, -47.3). |
 | `complex-walk-full` | For releases only (about 20 minutes, 1056 s of sleeps). A kitten walks the eight routes of `art/complex/check.py` (`tests/game/complex/routes.json`, written by `dump_routes.py` with Blender's Python) by real input, each ending `arrived` and never more than 0.35 m under the floor hints. The four stops measured on 2026-12-16 (both ramp feet, the VAB stair head, the gallery balustrade) are fixed in the models and the route. About 20 minutes |
 | `complex-rollout` | The platform with the default Rocket rolls to the pad (a kitten walks on the rolling deck, then 1000x), stops at the pad with the craft 0 m and 0 degrees off; engines running and a kitten on the rail refuse a roll; a kitten put on the rail ahead stops it; the rocket destroyed while rolling leaves it rolling empty. Pictures from Mission Control and at the pad. About 6 minutes |
@@ -633,6 +662,7 @@ point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swappe
 | `complex-art` | The art pass views (art.md, "Judging"): by day (12.5 h) the site from the air, plaza, carts in their bays, VAB floor, atrium, Mission Control, Science Center, Astronaut Hall, crew quarters, pad from above and on its deck, railway, engine site and asphalt up close; at dusk (17.6 h) plaza, atrium, VAB and site; at night (21 h) the VAB floor, crown and door, Mission Control's steps and back, atrium, control room, Astronaut Hall outside and in, Science Center, carts, the pad from across the field and the site from 400 m (36 shots, about 4 minutes). Look for surfaces that do not repeat or shimmer, light wear, lamps without white blobs, rooms readable at dusk |
 | `complex-branding` | Check the atrium from the entrance and close up. The seal reads upright and the brass passes behind it. Compare the reception sign, wayfinding, VAB lettering, LC-1, engine site and crew hall with the [facility signs](complex/design.md#facility-signs). `complex-visit` checks the PSSPS console signature. |
 | `complex-admin-polish` | Matched daylight and night views of the grand staircase landings, lounge sofas, office cubicles, Mission Control seating and the viewing gallery. Nearby viewpoints exercise the surfaces as the camera moves. |
+| `complex-mission-dome` | [Observation bay and glazing](#mission-control-observation-bay) from five deck positions, a close look at LC-1, the original pad camera, plaza, VAB, Science Center, Astronaut Hall and all four shells from the air. |
 | `complex-asset-perf` | Matched visual and performance samples at 11 fixed views. Launch with `--profile perf`. Pauses at solar hour 12.5 and records two 220-frame uncapped windows and two 180-frame GPU samples at each view. Then releases the camera and restores 1x. |
 | `complex-hotspots` | [Hotspot survey](#launch-complex-hotspot-survey) of 35 day and six night views, with two 220-frame uncapped windows, two 180-frame GPU samples and detailed static submissions per camera. Covers Mission Control from entry to gallery, plaza and carts, VAB, railway, pad, dish, proving grounds, engines, labs and crew areas. |
 | `complex-hotspot-closeups` | Same measurements at 20 views at 16.2 h. Check foliage, parked carts, seats and desks, the platform, fence, boulders, Parkes truss and long shadows. |

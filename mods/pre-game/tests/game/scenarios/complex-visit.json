@@ -33,6 +33,13 @@
     {"expect": {"path": "mc.feet", "min": 14.55, "max": 14.7}},
     {"expect": {"path": "mc.axesUp.2", "max": -0.98}},
     {"shot": "visit-mission-control"},
+    {"call": "complex.camera", "params": {"pos": [-376.341, -99.092, 17.76], "at": [0, 0, 30], "fov": 55}},
+    {"call": "bridge.wait", "params": {"frames": 30}},
+    {"call": "complex.options", "save": "observation"},
+    {"expect": {"path": "observation.siteCamera", "equals": true}},
+    {"expect": {"path": "observation.missingObjects", "equals": 0}},
+    {"shot": "visit-observation-bay"},
+    {"call": "complex.camera", "params": {"release": true}},
 
     {"call": "complex.visit", "params": {"place": "vab-gallery"}, "save": "v3"},
     {"sleep": 4},

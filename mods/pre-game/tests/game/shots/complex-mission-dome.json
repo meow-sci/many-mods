@@ -1,0 +1,53 @@
+{
+  "name": "complex-mission-dome",
+  "description": "LC-1 through the observation bay and the glazing of all four shells. Run after a fresh perf launch with an empty platform. Compare two captures with complex-hotspots.py.",
+  "fps": 0,
+  "defaults": {
+    "warmFrames": 120,
+    "record": {
+      "wallA": {"call": "bridge.frameTimes", "params": {"frames": 220, "uncapped": true}},
+      "gpuA": {"call": "complex.gpu"},
+      "wallB": {"call": "bridge.frameTimes", "params": {"frames": 220, "uncapped": true}},
+      "gpuB": {"call": "complex.gpu"},
+      "sun": {"call": "complex.sun", "params": {}},
+      "drawing": {"call": "complex.options", "params": {}},
+      "diag": {"call": "complex.renderDiagnostics", "params": {"details": true}}
+    }
+  },
+  "shots": [
+    {"name": "prepare", "picture": false, "record": null, "warmFrames": 0, "calls": [
+      {"call": "bridge.rescan"},
+      {"call": "ui.set", "params": {"visible": true}},
+      {"call": "rover.debugViews", "params": {"on": false}},
+      {"call": "complex.options", "params": {"draw": true, "lights": true, "shadows": true, "cascadeCulling": true}},
+      {"call": "time.set", "params": {"speed": 1}},
+      {"call": "complex.platform", "params": {"at": "pad"}},
+      {"call": "vehicle.spawn", "params": {"save": "Rocket", "id": "DomeRocket", "body": "Earth", "site": "Meow Space Center LC-1"}},
+      {"call": "complex.sun", "params": {"hours": 12.5}}
+    ], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 120}},
+    {"name": "pause", "picture": false, "record": null, "warmFrames": 0, "calls": [
+      {"call": "time.set", "params": {"speed": 0}},
+      {"call": "complex.renderDiagnostics", "params": {"hud": true}}
+    ]},
+    {"name": "deck-centre", "calls": [{"call": "complex.camera", "params": {"pos": [-376.341, -99.092, 17.76], "at": [0, 0, 30], "fov": 55}}]},
+    {"name": "deck-left", "calls": [{"call": "complex.camera", "params": {"pos": [-377.306, -88.83, 17.76], "at": [0, 0, 30], "fov": 50}}]},
+    {"name": "deck-right", "calls": [{"call": "complex.camera", "params": {"pos": [-372.128, -108.499, 17.76], "at": [0, 0, 30], "fov": 50}}]},
+    {"name": "deck-front", "calls": [{"call": "complex.camera", "params": {"pos": [-362.802, -95.528, 15.6], "at": [0, 0, 30], "fov": 55}}]},
+    {"name": "deck-director", "calls": [{"call": "complex.camera", "params": {"pos": [-367.783, -96.839, 16.5], "at": [0, 0, 30], "fov": 40}}]},
+    {"name": "rocket-detail", "calls": [{"call": "complex.camera", "params": {"place": "mission-control", "at": [0, 8, 47], "fov": 22}}]},
+    {"name": "mission-control-to-pad", "calls": [{"call": "complex.camera", "params": {"fov": 60, "pos": [-352, -88, 17.5], "at": [0, -25, 25]}}]},
+    {"name": "plaza-to-mission-control", "calls": [{"call": "complex.camera", "params": {"fov": 60, "pos": [-240, -80, 1.7], "at": [-357, -94, 12]}}]},
+    {"name": "gallery-to-platform", "calls": [{"call": "complex.camera", "params": {"fov": 80, "pos": [-348, -37, 10.5], "at": [-340, -20, 4]}}]},
+    {"name": "vab-opening", "calls": [{"call": "complex.camera", "params": {"pos": [-262, -8, 2], "at": [-340, -20, 45], "fov": 65}}]},
+    {"name": "science", "calls": [{"call": "complex.camera", "params": {"place": "science", "fov": 70}}]},
+    {"name": "astronaut-hall", "calls": [{"call": "complex.camera", "params": {"place": "astronaut-hall", "fov": 70}}]},
+    {"name": "all-shells", "calls": [{"call": "complex.camera", "params": {"pos": [-250, -287, 104], "at": [-355, -89, 42], "fov": 49}}]},
+    {"name": "release", "picture": false, "record": null, "warmFrames": 0, "calls": [
+      {"call": "complex.renderDiagnostics", "params": {"release": true, "hud": false}},
+      {"call": "complex.camera", "params": {"release": true}},
+      {"call": "time.set", "params": {"speed": 1}},
+      {"call": "vehicle.destroy", "params": {"id": "DomeRocket"}},
+      {"call": "complex.platform", "params": {"at": "vab"}}
+    ]}
+  ]
+}

@@ -7,16 +7,15 @@ egg's cells stay even) and azimuth.
 
 Structure (inside, WhiteSteel, <Name>FrameS<k>): one closed web of bone-like arms. Each cell contributes its half of the
 arms around it: a strip from the cell line (the arm's spine, frame.depth deep, frame.nodeDepth at the nodes) to the rim
-of its hole, 15 steps round: three at each corner (the fork, rounded with a fillet that grows where the corner is sharp)
+of its hole, ARC steps at each corner (the fork, rounded with a fillet that grows where the corner is sharp)
 and one along each arm. Rhombus section, all normals smooth, so arms read as round bone and swell into the forks.
 
-Glazing (outside, NetGlass, <Name>GlassS<k>): each cell fanned from its centre into five triangles, each cut into flat
-panes of at most frame.glazing.pane; every pane is one flat triangle mapped whole onto the net glass texture
-(materials.NET_UV), so the net's bars cost no triangles. The panes form a closed skin frame.glazing.gap thick.
+Glazing (outside, NetGlass, <Name>GlassS<k>): a fan of flat triangular panes per cell. Split edges at cuts and round
+the wider observation bay to keep the skin close to the curved steel. Each pane uses the net glass texture, so the net's
+bars cost no triangles. Inside the bay the glass meets without bars. The closed skin is frame.glazing.gap thick.
 
-Cuts (plinth, door, neighbours, crown for the structure) never show half cells or half panes: every point beyond a cut is
-slid along the surface onto the cut line, so the web and the panes end in a line hidden under the ring beam, the rib, the
-portal or the lintel, and the bars of the cut panes run along it.
+Cuts (plinth, door and neighbours) meet the ring beam, rib, portal or lintel. The frame slides onto the line while
+the glass is trimmed to it, so a pane never stretches from one end of an arch to the other.
 
 Also here, because they follow the same surfaces: plinths, ring beams and feet, crown rings, the ribs, walls, doors and
 glass where bubbles meet, the VAB arch's outline and the dome wall colliders (tilted boxes 0.4 m thick). Entrances:
@@ -198,7 +197,7 @@ def kept(name, p, with_crown=False):
     return g
 
 
-VAB_MARGIN = 2.0                  # glass and frame end this far above the VAB's arch, under the portal
+VAB_MARGIN = 2.0                  # the frame ends this far above the VAB's arch, under the portal
 
 
 def clamp(name, p):
@@ -222,10 +221,10 @@ def clamp(name, p):
     return p
 
 
-def door_clamp_needed(name, p):
+def door_clamp_needed(name, p, margin=VAB_MARGIN):
     if name == 'vab':
         u, v = lay.BUBBLES['vab'].frame.local(p)
-        return u > 0 and p[2] < arch_z(v) + VAB_MARGIN - 1e-6
+        return u > 0 and p[2] < arch_z(v) + margin - 1e-6
     return lay.door_outside(name, p) < -1e-6
 
 
@@ -256,6 +255,26 @@ class Frame:
         self.n = n or self.choose_n()
         self.dirs, self.pents = relax(*gyro(*geodesic(self.n)))
         self.pos = [self.map(d) for d in self.dirs]
+        self.cells, self.bay = self.pents, None
+        if name == 'admin':
+            self.cells, self.bay = self.observation_bay()
+
+    def observation_bay(self):
+        """Open up the fork over the entrance on the pad axis. Keep the original pattern for plinth feet and lights."""
+        # Join the three cells at the fork nearest +u above the equator. Their unpaired edges trace the new rim.
+        fork = max((i for i, d in enumerate(self.dirs) if d[2] > 0), key=lambda i: self.dirs[i][0])
+        edges = {(p[k - 1], v) for p in self.pents if fork in p for k, v in enumerate(p)}
+        rim = {a: b for a, b in edges if (b, a) not in edges}
+        rest = [p for p in self.pents if fork not in p]
+        # Where a branch used to meet two arms, one arc now spans both. Shorten the adjacent cells to match.
+        bends = {v for v in rim if sum(v in p for p in rest) == 1}
+        bay = []
+        v = min(rim)
+        for _ in rim:
+            if v not in bends:
+                bay.append(v)
+            v = rim[v]
+        return [[v for v in p if v not in bends] for p in rest] + [bay], bay
 
     def map(self, d):
         return self.B.map_dir(d, self.spin)
@@ -309,9 +328,9 @@ def structure(M, fr):
     hd, hn = F['depth'] / 2 * w / .5, F['nodeDepth'] / 2 * w / .5
     fil = F['fillet'] * fr.mean_size
     elen = {}
-    for p in fr.pents:
-        for k in range(5):
-            e = ekey(p[k], p[(k + 1) % 5])
+    for p in fr.cells:
+        for k in range(len(p)):
+            e = ekey(p[k], p[(k + 1) % len(p)])
             elen[e] = math.dist(fr.pos[e[0]], fr.pos[e[1]])
     ds = {e: min(.3 * L_, fil) for e, L_ in elen.items()}
     spine = {}                                                   # spine points (surface, clamped) by key
@@ -330,11 +349,11 @@ def structure(M, fr):
         return k
 
     cells = []
-    for ci, pent in enumerate(fr.pents):
+    for ci, pent in enumerate(fr.cells):
         keys, holes, depth, runs_ = [], [], [], []
         cen = fr.map(norm(sum_pts([fr.dirs[i] for i in pent])))
-        for k in range(5):
-            v, vp, vn = pent[k], pent[k - 1], pent[(k + 1) % 5]
+        for k, v in enumerate(pent):
+            vp, vn = pent[k - 1], pent[(k + 1) % len(pent)]
             ep, en = ekey(v, vp), ekey(v, vn)
             kp, kn = sample(ep, v), sample(en, v)
             spine.setdefault(('v', v), fr.pos[v])
@@ -395,8 +414,8 @@ def structure(M, fr):
         c['sector'] = fr.sector(ctr, N)
         if c['cut']:
             continue
-        for k in range(5):
-            owner.setdefault(ekey(c['pent'][k], c['pent'][(k + 1) % 5]), []).append(c['sector'])
+        for k, v in enumerate(c['pent']):
+            owner.setdefault(ekey(c['pent'][k - 1], v), []).append(c['sector'])
     verts = {}
 
     def spine_vert(s, sec, key, hdepth):
@@ -451,7 +470,7 @@ def structure(M, fr):
                         s.face(r if seg[i] else r[::-1]).smooth = False
                 continue
             for k, run in enumerate(c['runs']):              # close the arm where no neighbour of this piece goes on
-                e = ekey(c['pent'][k], c['pent'][(k + 1) % 5])
+                e = ekey(c['pent'][k], c['pent'][(k + 1) % len(c['pent'])])
                 if owner[e].count(sec) > 1:
                     continue
                 vs = [verts[(sec, x)] for x in run]
@@ -468,25 +487,52 @@ def sum_pts(ps):
     return out
 
 
-def subdivide(tri, n):
-    """A spherical triangle of unit directions cut into n x n triangles (directions, order kept)."""
+def subdivide(tri, n, bay=False):
+    """Cut a fan into n x n triangles, each marked if it touches the rim b-c. Keep barycentric positions until
+    after the last split, so two half-steps and one full step on the adjacent fan produce the same point."""
     a, b, c = tri
 
     def at(i, j):
-        w = (n - i - j) / n, i / n, j / n
-        return norm(tuple(w[0] * a[q] + w[1] * b[q] + w[2] * c[q] for q in range(3)))
-    out = []
+        # A half-width border of framed panels leaves room for the top of the rocket from the outer seats.
+        scale = 1 + .5 / (n - 1) if bay and i + j < n else 1
+        w = 1 - (i + j) * scale / n, i * scale / n, j * scale / n
+        return tuple(w[0] * a[q] + w[1] * b[q] + w[2] * c[q] for q in range(3))
+
     for i in range(n):
         for j in range(n - i):
-            out.append([at(i, j), at(i + 1, j), at(i, j + 1)])
+            yield [at(i, j), at(i + 1, j), at(i, j + 1)], i + j == n - 1
             if i + j < n - 1:
-                out.append([at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)])
-    return out
+                yield [at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)], i + j == n - 2
+
+
+def split_edges(tri, split):
+    """Bisect only the marked edges. Both incident panes split together, so the skin never has T-junctions."""
+    if not any(split):
+        yield tri
+        return
+    if all(split):
+        a, b, c = tri
+        ab, bc, ca = lerp(a, b, .5), lerp(b, c, .5), lerp(c, a, .5)
+        yield a, ab, ca
+        yield ab, b, bc
+        yield ca, bc, c
+        yield ab, bc, ca
+        return
+    # Rotate so a-b is split and c-a is whole. Only b-c can need another split.
+    i = next(k for k in range(3) if split[k] and not split[k - 1])
+    a, b, c = tri[i:] + tri[:i]
+    ab = lerp(a, b, .5)
+    yield a, ab, c
+    if split[(i + 1) % 3]:
+        bc = lerp(b, c, .5)
+        yield ab, b, bc
+        yield ab, bc, c
+    else:
+        yield ab, b, c
 
 
 def glazing(M, fr):
-    """Flat panes, frame.glazing.offset outside the structure: per cell five fan triangles from its centre, each cut into
-    n x n panes (n per bubble, so neighbouring cells share their pane corners)."""
+    """Flat panes, frame.glazing.offset outside the structure. All fans share the same base pitch per bubble."""
     B, name = fr.B, fr.name
     N = F['sectors'][name]
     Name = name.capitalize()
@@ -498,34 +544,78 @@ def glazing(M, fr):
         sides += [math.dist(c, fr.pos[i]) for i in pent] + [math.dist(fr.pos[pent[k]], fr.pos[pent[k - 1]]) for k in range(5)]
     sides.sort()
     n = max(1, math.ceil(sides[int(len(sides) * .8)] / G['pane']))
-    longest = sides[-1] / n
+    longest = 0
     cache = {}
 
     def gpoint(d):
+        d = norm(d)
         k = tuple(round(x, 7) for x in d)
         if k not in cache:
             p = fr.map(d)
-            ok = kept(name, p) > 0
-            q = clamp(name, p) if not ok else p
-            cache[k] = (add(q, mul(snormal(B, q), off)), ok)
+            # The glass sits outside the steel. Seat it 1 m up inside the VAB portal, below the frame's 2 m cut.
+            wall = lay.keep(name, p, z_cut=-1e9) > 0 and (name != 'vab' or not door_clamp_needed(name, p, margin=1.0))
+            cache[k] = (add(p, mul(snormal(B, p), off)), p[2] > ZP, wall)
         return cache[k]
+
+    def trim(poly, plane):
+        """Intersect a crossing edge on the shell itself. Trace from the same end in both incident panes."""
+        flags = [gpoint(d)[plane] for d in poly]
+        pts = []
+        for i, keep in enumerate(flags):
+            if keep != flags[i - 1]:
+                a, b = (poly[i], poly[i - 1]) if keep else (poly[i - 1], poly[i])
+                for _ in range(18):
+                    m = lerp(a, b, .5)
+                    if gpoint(m)[plane]:
+                        a = m
+                    else:
+                        b = m
+                pts.append(a)
+            if keep:
+                pts.append(poly[i])
+        return pts
+
+    def clipped(tri):
+        # Trim the plinth first so a pane spanning two cuts follows their corner, down to the foot of the rib.
+        pts = [gpoint(d)[0] for d in trim(trim(tri, 1), 2)]
+        for i in range(2, len(pts)):
+            yield pts[0], pts[i - 1], pts[i]
+
+    # The launch bay spans three cells. Double its divisions to follow the same curvature and match its neighbours.
+    border = {key(lerp(fr.dirs[fr.bay[k - 1]], fr.dirs[v], i / n))
+              for k, v in enumerate(fr.bay or []) for i in range(n)}
+
+    def panels(fan, bay):
+        for tri, rim in subdivide(fan, 2 * n if bay else n, bay):
+            if bay:
+                yield tri, not rim
+                continue
+            corners = [gpoint(d) for d in tri]
+            on_bay = [key(d) in border for d in tri]
+            split = [not (all(corners[i][1:]) and all(corners[j][1:])) or (on_bay[i] and on_bay[j])
+                     or math.dist(corners[i][0], corners[j][0]) > G['pane'] * 1.05
+                     for i, j in ((0, 1), (1, 2), (2, 0))]
+            for part in split_edges(tri, split):
+                yield part, False
 
     panes = {}
     count = 0
-    for pent in fr.pents:
-        dirs = [fr.dirs[i] for i in pent]
+    for cell in fr.cells:
+        dirs = [fr.dirs[i] for i in cell]
         cd = norm(sum_pts(dirs))
-        for k in range(5):
-            for tri in subdivide([cd, dirs[k], dirs[(k + 1) % 5]], n):
-                g = [gpoint(d) for d in tri]
-                if not any(ok for _, ok in g):
-                    continue
-                pts = [p for p, _ in g]
-                if length(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]))) < 2e-3:
-                    continue
-                ctr = mul(sum_pts(pts), 1 / 3)
-                panes.setdefault(fr.sector(ctr, N), []).append(pts)
-                count += 1
+        # Keep the clear panes in one sector so no dark sector end cap crosses the view.
+        bay = cell is fr.bay
+        sector = fr.sector(fr.map(cd), N) if bay else None
+        for k in range(len(dirs)):
+            for tri, clear in panels([cd, dirs[k], dirs[(k + 1) % len(dirs)]], bay):
+                for pts in clipped(tri):
+                    if length(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0]))) < 2e-3:
+                        continue
+                    ctr = mul(sum_pts(pts), 1 / 3)
+                    sec = sector if bay else fr.sector(ctr, N)
+                    panes.setdefault(sec, []).append((pts, clear))
+                    longest = max(longest, *(math.dist(pts[i - 1], p) for i, p in enumerate(pts)))
+                    count += 1
     for k, polys in panes.items():
         with M.piece(f'{Name}GlassS{k}', 'NetGlass', zone=name, smooth=None) as s:
             pane_skin(s, polys, B, G['gap'])
@@ -537,10 +627,10 @@ def key(p):
 
 
 def pane_skin(s, panes, B, gap):
-    """Flat triangular panes as one closed skin `gap` thick: outer and inner face per pane (corners 0, 1, 2 on
-    materials.NET_UV), thin faces along the skin's edge on a bar texel."""
+    """Flat triangular panes as one closed skin `gap` thick, with matching UVs on both faces of each pane
+    and thin faces along the skin's edge on a bar texel."""
     index, pts, tris = {}, [], []
-    for pane in panes:
+    for pane, clear in panes:
         ids = []
         for p in pane:
             k = key(p)
@@ -549,20 +639,23 @@ def pane_skin(s, panes, B, gap):
                 pts.append(p)
             ids.append(index[k])
         if len(set(ids)) == 3:
-            tris.append(ids)
+            tris.append((ids, clear))
     nrm = [snormal(B, p) for p in pts]
     outer = [s.vert(add(p, mul(n, gap / 2))) for p, n in zip(pts, nrm)]
     inner = [s.vert(sub(p, mul(n, gap / 2))) for p, n in zip(pts, nrm)]
     uv = s.bm.loops.layers.uv.verify()
-    UV, BAR = materials.NET_UV, materials.NET_BAR_UV
+    # Butt-jointed glass inside the observation bay. Stay inside the clear part of the same atlas
+    # on both faces. The surrounding course keeps the full bars and the steel star at each node.
+    clear_uv = tuple(lerp(t, (.5, 1 / 3), .18) for t in materials.NET_UV)
     edges = set()
-    for a, b, c in tris:
+    for (a, b, c), clear in tris:
+        UV = clear_uv if clear else materials.NET_UV
         corners = [(a, UV[0]), (b, UV[1]), (c, UV[2])]
         fn = cross(sub(pts[b], pts[a]), sub(pts[c], pts[a]))
         if dot(fn, nrm[a]) < 0:
             corners = [corners[0], corners[2], corners[1]]
         if any((corners[i][0], corners[(i + 1) % 3][0]) in edges for i in range(3)):
-            continue                                         # a clamped pane folded over its neighbour
+            continue                                         # a trimmed pane folded over its neighbour
         f = s.face([outer[i] for i, _ in corners])
         f.smooth = False
         for lp, (_, t) in zip(f.loops, corners):
@@ -578,7 +671,7 @@ def pane_skin(s, panes, B, gap):
             f = s.face((outer[b], outer[a], inner[a], inner[b]))
             f.smooth = False
             for lp in f.loops:
-                lp[uv].uv = BAR
+                lp[uv].uv = materials.NET_BAR_UV
 
 
 # -- plinths, entrances, portal, ribs, walls -------------------------------------------------------------------------------------

@@ -13,6 +13,7 @@ PATCHES = ['PatchWhiskerOne', 'PatchPounce', 'PatchNineLives', 'PatchYarnball', 
 RCU = RC['u']
 RCR = RC['radius']
 DESK_A = 65.0                         # half angle of the reception desk's arc
+WALL_TOP = F0 + 5.5                   # the oak wall and its white cap carry the reception light
 
 
 def monitor_screen(scr, pos, yaw_w, cell):
@@ -110,7 +111,7 @@ def reception(M):
 
 
 def emblem_wall(M):
-    u0, u1, V, H = RCU - RCR - .3, RCU - RCR + .1, 6.5, 5.5
+    u0, u1, V, H = RCU - RCR - .3, RCU - RCR + .1, 6.5, WALL_TOP - F0
     with M.piece('EmblemWall', 'OakSlats', interior=True) as s:
         ybox(s, site((u0 + u1) / 2, 0, F0 + H / 2), (u1 - u0, 2 * V, H), 0, collider=True, M=M)
         n = int(2 * V / .16)
@@ -393,18 +394,19 @@ def countdown(M):
 
 
 def lights(M):
-    """A ring pendant over the reception desk (and its light)."""
+    """A ring over the reception desk, supported below Mission Control's view of the pad."""
     c = site(RCU - .5, 0)
-    z = 7.5
+    z, radius = 7.5, 2.6
     with M.piece('RingPendant', 'Props', interior=True, cell='BrushedAluminium') as s:
-        pts = [(c[0] + 2.6 * math.cos(math.tau * i / 32), c[1] + 2.6 * math.sin(math.tau * i / 32), z) for i in range(32)]
+        pts = [(c[0] + radius * math.cos(math.tau * i / 32), c[1] + radius * math.sin(math.tau * i / 32), z) for i in range(32)]
         s.tube_path(pts, .07, n=6, closed=True)
         with s.cell('LampGlow', axis=(0, 0, -1)):
             s.tube_path([(p[0], p[1], p[2] - .06) for p in pts], .03, n=4, closed=True)
-        with s.cell('Chrome'):
-            for k in range(3):
-                p = pts[k * 10 + 2]
-                s.cylinder(p, (c[0], c[1], 40.0), .012, 4)
+        # Tapered arms off the white wall cap replace the three wires through the launch view.
+        offset = radius / math.sqrt(2)
+        for side in (-1, 1):
+            foot = site(RCU - RCR - .15, side * 3.8, WALL_TOP + .03)
+            s.cylinder(foot, site(RCU - .5 - offset, side * offset, z), .12, 5, r1=.055)
     for p in pts[::8]:
         M.light('spot', (p[0], p[1], z - .1), range=15, outer=145, inner=65, intensity=150, color=(1, .91, .79))
 
