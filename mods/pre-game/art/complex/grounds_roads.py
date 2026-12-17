@@ -331,16 +331,29 @@ def signposts(M, net):
             r = (d[1], -d[0])
             p = (e[0] + d[0] * 3 + r[0] * (W / 2 + KERB + 1.2), e[1] + d[1] * 3 + r[1] * (W / 2 + KERB + 1.2))
             face = (-d[0], -d[1])               # plates face back toward the loop
-            with M.piece('SignPosts', 'Grounds', interior=False) as s, s.surface('Galvanised'):
-                s.cylinder((p[0], p[1], lay.TERRAIN - .3), (p[0], p[1], 2.9), .045, 8)
-            M.collider_cylinder((p[0], p[1], lay.TERRAIN), (p[0], p[1], 2.9), .1)
-            for k, name in enumerate(names):
-                square = name in ('Parking', 'Danger')
-                w, h = (.5, .5) if square else (1.6, .4)
-                z = 2.6 - k * .6 - h / 2
-                for sg in (1, -1):              # two plates back to back, each readable from its own side
-                    f = (face[0] * sg, face[1] * sg)
-                    c = (p[0] + f[0] * .06, p[1] + f[1] * .06)
-                    u = (-f[1], f[0])
-                    with M.piece('SignPlates', 'Signs', interior=False) as s, s.cell(name, axis=(f[0], f[1], 0)):
-                        s.obox((c[0], c[1], z), (f[0] * .01, f[1] * .01, 0), (u[0] * w / 2, u[1] * w / 2, 0), (0, 0, h / 2))
+            destination_post(M, p, face, names)
+    # The nameplate is on the plaza side of the VAB apron, beyond the crawler's full swept width.
+    # Its face meets players crossing toward the apron from the cart parking row.
+    p = lay.VAB.site(53.0, -17.0)
+    a = lay.VAB.a - math.radians(30)
+    destination_post(M, p, (math.cos(a), math.sin(a)), ('VehicleAssembly',))
+
+
+def destination_post(M, p, face, names):
+    with M.piece('SignPosts', 'Grounds', interior=False) as s, s.surface('Galvanised'):
+        s.cylinder((p[0], p[1], lay.TERRAIN - .3), (p[0], p[1], 2.9), .045, 8)
+    M.collider_cylinder((p[0], p[1], lay.TERRAIN), (p[0], p[1], 2.9), .1)
+    for k, name in enumerate(names):
+        if name in ('Parking', 'Danger'):
+            w, h = .5, .5
+        elif name in ('ProvingGrounds', 'VehicleAssembly'):
+            w, h = 2.24, .56
+        else:
+            w, h = 1.6, .4
+        z = 2.6 - k * .6 - h / 2
+        for sg in (1, -1):              # two plates back to back, each readable from its own side
+            f = (face[0] * sg, face[1] * sg)
+            c = (p[0] + f[0] * .06, p[1] + f[1] * .06)
+            u = (-f[1], f[0])
+            with M.piece('SignPlates', 'Signs', interior=False) as s, s.cell(name, axis=(f[0], f[1], 0)):
+                s.obox((c[0], c[1], z), (f[0] * .01, f[1] * .01, 0), (u[0] * w / 2, u[1] * w / 2, 0), (0, 0, h / 2))

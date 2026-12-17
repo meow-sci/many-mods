@@ -190,10 +190,17 @@ rovers. Up stays up, so a rover launches the right way round; parts made for rov
 # Facility signs
 
 The name **Planetary Science & Space Propulsion Systems** runs around the navy band of the compass seal
-and appears beside it on official signs. The VAB has five raised metal letters spelling **PSSPS** on the
-left of the portal with the large seal on the right. Direction plates, console signatures, vehicle markings
-and equipment use the short name. In the atrium the seal faces the entrance and covers the middle of each
-brass orbit. All three arcs continue outside it.
+and appears beside it on official signs. Five raised metal letters spelling **PSSPS** sit above the plaza entrance
+on the Mission Control dome. Console signatures, vehicle markings and equipment use the short name. In the
+atrium the seal faces the entrance and covers the middle of each brass orbit. All three arcs continue outside it.
+
+**Simon’s Shed** is the unofficial name of the vehicle assembly building. Two rows of raised lettering mark the
+façade to the left of the portal, with the official seal to the right. The apron road sign pairs the nickname with
+“Vehicle Assembly.” Pedestrian directions use the nickname.
+
+**Jazzy Proving Grounds** is named on the cart-loop direction plate and the course map. A steel gateway with
+raised letters and checkered ends marks the cart entrance from the loop. The gateway spans the road before the
+parking and map area.
 
 # What the player does
 

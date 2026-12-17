@@ -446,6 +446,14 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_AdminLettering">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_AdminLettering_Model">
+        <Mesh Ref="PreGameComplex_Shells_AdminLettering" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Shells_AdminCanopyGlass">
     <PartModels>
       <PartModel Key="PreGameComplex_Shells_AdminCanopyGlass_Model">

@@ -1,0 +1,24 @@
+{
+  "name": "complex-jazzy-gate",
+  "description": "Drive a boarded golf cart along the road and under the Jazzy Proving Grounds entrance.",
+  "steps": [
+    {"call": "bridge.rescan"},
+    {"call": "time.set", "params": {"speed": 1}},
+    {"call": "rover.debugViews", "params": {"on": false}},
+    {"call": "complex.visit", "params": {"at": [-262, -55.8, 0], "yaw": 90}},
+    {"sleep": 3},
+    {"call": "complex.carts", "params": {"do": "board", "cart": "admin-0"}},
+    {"sleep": 1.5},
+    {"call": "complex.carts", "params": {"do": "move", "cart": "admin-0", "at": [-230.507, -253.118, 0], "yaw": -136.906}},
+    {"sleep": 2},
+    {"call": "rover.course", "params": {"id": "Golf Cart admin-0", "legs": [{"throttle": 0.28, "metres": 10.5}, {"brake": 1, "seconds": 2}], "maxSeconds": 20}, "timeoutMs": 45000},
+    {"call": "rover.trace", "save": "drive"},
+    {"call": "complex.carts", "save": "exit"},
+    {"expect": {"path": "exit.carts.0.pos.0", "max": -238.5}},
+    {"expect": {"path": "exit.carts.0.pos.1", "max": -260.5}},
+    {"expect": {"path": "exit.carts.0.tiltDeg", "max": 8}},
+    {"expect": {"path": "exit.carts.0.seated", "equals": 1}},
+    {"expect": {"path": "drive.fallbacks", "equals": 0}},
+    {"shot": "through-jazzy-gate"}
+  ]
+}

@@ -124,6 +124,9 @@ def export_module():
         me.materials.clear()
         if name.removeprefix('PreGameComplex_') in CAP_MESHES:
             remove_internal_caps(me)
+        if name == 'PreGameComplex_Proving_MapSign':
+            import proving_entrance
+            proving_entrance.remove_covered_letters(me)
         m = TO @ Matrix.Rotation(math.radians(-yaw), 4, 'Z') @ Matrix.Translation((-pos[0], -pos[1], -pos[2]))
         me.transform(m)
         if m.determinant() < 0:

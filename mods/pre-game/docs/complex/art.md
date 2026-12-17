@@ -253,8 +253,20 @@ is the common source for `surfaces/branding.py`. The shared atlas generator and 
 same disc with premultiplied alpha. The 1024 px Signs cell serves the atrium, plaza and VAB. It has no glow,
 so the flat enamel takes the room lighting. The official sign spells out Planetary Science & Space Propulsion
 Systems. Other text, including the small mark on direction plates, uses PSSPS. Retain safety pictograms and
-the individual cart liveries. The five 8 m raised VAB letters in `shells_vab.py` each follow a tangent to the
-shell and share one mesh and painted metal cell.
+the individual cart liveries. The five original 8 m letters in `shells_entrance.py` follow the curve of the
+Mission Control entrance canopy. The navy faces, pale bevels and mounting steel share one `Props` mesh.
+
+**Memorial signs.** `shed_sign.py` builds the two-line **SIMON’S SHED** façade mesh in `shells_vab.py`.
+The bowed navy backplate, ivory letters, brass borders and steel mounts use the shared `Props` atlas.
+`proving_entrance.py` puts the **JAZZY PROVING GROUNDS** gateway over the cart spur, with protected footings,
+raised lettering and checkered ends. The gate and the enamel plates use the existing `Props` and `Signs`
+atlases. The cart-road plates, course map and building directions reuse their original Signs atlas cells.
+The original map title remains in the Blender packing inputs to preserve the existing Proving UVs. `export.py`
+removes those complete glyphs from the game copy, and the Signs plate supplies the visible title.
+`complex-memorial` captures the same three elevations by day and night and checks the signs close up.
+The signs add a net 2,494 triangles across the three modules and share the existing texture and light budgets.
+The gate has 6.10 m of vertical clearance across the road. The shot list and `complex-jazzy-gate` verify the
+approach from player height and a drive with a boarded cart.
 
 **Reception floor.** The brass ring in front of the desk has a radius of 5.5 m. Its centre and radius in
 `admin_common.py` guide both the inlay and the concrete paths. The entrance path stops at the emblem and resumes

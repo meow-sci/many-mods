@@ -977,7 +977,7 @@ SCREENS = {'LaunchTelemetry': s_telemetry, 'OrbitMap': s_orbit, 'Countdown': s_c
 
 
 # -- Signs -----------------------------------------------------------------------------------------------------------------------------
-def sign_plate(text):
+def sign_plate(text, subtitle=None):
     left, right = text.startswith('< '), text.endswith(' >')
     body = text.strip('<> ')
 
@@ -995,7 +995,10 @@ def sign_plate(text):
         # Short facility mark inset into the top rule, leaving the destination and arrows at full size.
         c.col.rect(c.X(.403), c.Y(.02), c.cw * .194, c.ch * .205, '#1f4470', r=c.S(.04))
         c.col.text('PSSPS', c.X(.5), c.Y(.19), c.ch * .145, '#f3cf83', font='bold', align='center', spacing=.12)
-        c.col.text(body, (x0 + x1) / 2, c.Y(.71), c.ch * .49, '#f2f5f8', font='bold', align='center', max_width=x1 - x0)
+        c.col.text(body, (x0 + x1) / 2, c.Y(.63 if subtitle else .71), c.ch * .49, '#f2f5f8',
+                   font='bold', align='center', max_width=x1 - x0)
+        if subtitle:
+            c.col.text(subtitle, c.X(.5), c.Y(.84), c.ch * .175, '#f3cf83', font='bold', align='center', spacing=.15)
         c.paint_map(c.glow, .55)
         c.paint_map(c.rough, .35)
     return f
@@ -1139,7 +1142,7 @@ SIGNS = {'Emblem': g_emblem, 'Wordmark': g_wordmark, 'Exit': sq_exit, 'Danger': 
 def _sign_lookup(name):
     if name in SIGNS:
         return SIGNS[name]
-    return sign_plate(materials.CELLS['Signs'][name].note)
+    return sign_plate(materials.CELLS['Signs'][name].note, 'VEHICLE ASSEMBLY' if name == 'VehicleAssembly' else None)
 
 
 # -- Foliage -----------------------------------------------------------------------------------------------------------------------------

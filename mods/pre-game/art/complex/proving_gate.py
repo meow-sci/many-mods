@@ -7,6 +7,7 @@ Flat ground (proving_terrain.FLAT) lies under the gate, the tent, the stand and 
 0.3 m deep with their top at z = 0, like the grounds' paths. Props built here: FloodMast."""
 import math
 
+import proving_entrance
 import proving_terrain as PT
 from kit import layout as lay, L
 from proving_track import gz, digits, text, START
@@ -74,6 +75,7 @@ def build(M, L_):
     map_sign(M, L_)
     floods(M, L_)
     fence(M)
+    proving_entrance.gateway(M)
 
 
 # -- the lane -------------------------------------------------------------------------------------------------------------------
@@ -355,6 +357,8 @@ def map_sign(M, L_):
             s.obox((sx + face[0] * .004, sy + face[1] * .004, zc), (u[0] * W, u[1] * W, 0), (0, 0, H), (face[0] * .004, face[1] * .004, 0))
         with s.surface('LeafGreen'):
             s.obox((sx + face[0] * .009, sy + face[1] * .009, zc + H - .1), (u[0] * W, u[1] * W, 0), (0, 0, .1), (face[0] * .002, face[1] * .002, 0))
+        # Preserve the original islands when packing the shared Proving bake. The exporter drops this complete
+        # lettering before writing the GLB. The replacement has its own UVs on the shared Signs atlas.
         with s.surface('PlasticWhite'):
             text(s, 'ROVER PROVING GROUNDS', (sx + face[0] * .011, sy + face[1] * .011, zc + H - .14), u, (0, 0, 1), .085, .003)
         with s.surface('BlackPaint'):
@@ -376,6 +380,7 @@ def map_sign(M, L_):
             for num, (nm, t, side, _) in STATIONS.items():
                 x, y, _ = L_[nm].at(t, side * (PT.WR + 9))
                 digits(s, str(num), mp(x, y, .013), u, (0, 0, 1), .045, .002)
+    proving_entrance.nameplate(M, (sx, sy, zc + H + .045), face, 2.12, .40, .008, .08)
     for k in (-.8, .8):
         M.collider_box((sx + u[0] * k, sy + u[1] * k, zg + 1.0), (.12, .12, 2.0), building='proving')
     M.collider_box((sx, sy, zc), (.06, 2.0, 1.5), yaw=math.degrees(math.atan2(face[1], face[0])), building='proving')

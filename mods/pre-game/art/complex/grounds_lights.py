@@ -7,7 +7,7 @@
 * Plaza: PlazaLamp posts (5 m, two heads) round its edge; PathLamps as bollards beside every dome's entrance steps and
   ramps; downlights under every entrance canopy.
 * Buildings: Uplights on the ground at the feet of the bubbles' white steel ribs, so the glass glows softly from below;
-  FloodPoles either side of the VAB's apron (door and apron), two ground floods on the PSSPS lettering.
+  FloodPoles either side of the VAB's apron (door and apron), two ground floods on the Simon’s Shed sign.
 * Railway: PathLamps along the slab every 30 m or so, outside the platform's clearance.
 * The pad's own (tower, masts, trench, ramp, stairs, tank farm) are in m_pad.py with these props.
 * Far fields stay dark.
@@ -303,13 +303,13 @@ def build(M, NET, plaza):
         apron = V.site(46.0, 0.0, 0.0)
         yaw = math.degrees(math.atan2(door[1] - pos[1], door[0] - pos[0]))
         flood_pole(M, (pos[0], pos[1], T0), yaw, [door, apron], intensity=26000, range_=110)
-    for dv in (-8.0, 8.0):
-        v = -26.0 + dv * .4
-        ue = math.sqrt(max(VB.r_at(63.0) ** 2 - v * v, 1.0))
-        p = V.site(math.sqrt(max(VB.r_at(lay.FLOOR) ** 2 - (v + dv) ** 2, 1.0)) + 9.0, v + dv, 0.0)
-        t = V.site(ue, v, 63.0)
+    # Each existing flood illuminates one half of the curved Simon's Shed nameboard from clear ground.
+    for lamp, face in (((55.0, -32.0), (23.79, -35.67)), ((66.0, -21.0), (31.72, -26.66))):
+        p = V.site(*lamp, T0)
+        t = V.site(*face, 66.13)
         M.place('Uplight', p, math.degrees(math.atan2(t[1] - p[1], t[0] - p[0])))
-        M.light('spot', (p[0], p[1], .3), dir=lay.sub(t, (p[0], p[1], .3)), range=110, outer=22, inner=12, color=NEUTRAL,
+        origin = (p[0], p[1], p[2] + .3)
+        M.light('spot', origin, dir=lay.sub(t, origin), range=110, outer=22, inner=16, color=NEUTRAL,
                 intensity=36000, when='night')
 
     # railway: low lamps beside the slab every 30 m, alternating, outside the platform's clearance

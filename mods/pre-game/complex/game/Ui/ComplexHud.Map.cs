@@ -93,7 +93,7 @@ internal static partial class ComplexHud
                 Ring(science.Centre, science.Radius);
                 Label(science.Centre, -.25f, 1.58f, "SCIENCE"u8);
             }
-            Label(layout.Vab.Centre, 0, -1.36f, "VAB"u8);
+            Label(layout.Vab.Centre, 0, -1.36f, "SIMON’S SHED"u8);
             var pad = layout.Rail.Pad;
             draw.AddCircle(At(pad), metre * (float)layout.Pad.BermRadius, Road, 32, stroke);
             Ring(pad, layout.Pad.Radius);
@@ -117,7 +117,7 @@ internal static partial class ComplexHud
                 Path(proving.Inner, false, Road);
                 Path(proving.Link, false, Road);
                 Path(proving.Outer, false, Road);
-                Label(proving.Area.Centre, 0, 1.75f, "PROVING"u8);
+                Label(proving.Area.Centre, 0, 1.75f, "JAZZY"u8);
             }
             if (layout.EngineTest is { } engines)
             {

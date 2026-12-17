@@ -21,8 +21,8 @@ internal static partial class SiteViews
         new("LC-1", new(110, -60, 30), new(0, 0, 30), 52),
         new("Tower base", new(-12, -30, 9.7), new(0, 4, 31), 76),
         new("Parkes dish", new(-40, -250, 12), new(-85, -192, 18), 60),
-        new("Proving grounds", new(-225, -230, 73), new(-320, -340, 1), 60),
-        new("VAB gallery", new(-348, -37, 10.5), new(-340, -20, 4), 80),
+        new("Jazzy Proving Grounds", new(-225, -230, 73), new(-320, -340, 1), 60),
+        new("Simon’s Shed gallery", new(-348, -37, 10.5), new(-340, -20, 4), 80),
         new("Site overview", new(250, -650, 320), new(-170, -60, 20), 50),
     ];
 

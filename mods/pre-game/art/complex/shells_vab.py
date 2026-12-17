@@ -1,11 +1,12 @@
 """The VAB's face: the deep white portal round the 30 x 124 m opening (stepped, ribbed, on footings), the door leaves
-stacked in its head, amber warning lights up both jambs, and the PSSPS emblem and lettering on the egg,
+stacked in its head, amber warning lights up both jambs, the PSSPS emblem and Simon's Shed on the egg,
 big enough to read from the pad."""
 import math
 
 import layout as lay
-from layout import add, sub, mul, dot, cross, norm, lerp
+from layout import add, sub, mul, cross, norm, lerp
 import domes
+import shed_sign
 
 B = lay.BUBBLES['vab']
 H, W = lay.VAB_DOOR['height'], lay.VAB_DOOR['width'] / 2
@@ -123,25 +124,24 @@ def emblem(M):
 
 
 def lettering(M):
-    """Five raised enamel letters, each tangent to the curved glass left of the VAB portal."""
-    z, height, advance = 62.0, 8.0, 6.5
-    centre = -26.0
-    vax = (*B.frame.vec(0, 1), 0.0)
+    """A shallow bow turned towards the pad keeps the first S in view round the shoulder of the egg."""
+    c, _, _ = on_egg(-29.5, 66, domes.G['offset'] + 1.65)
+    az = B.frame.azimuth(c) + math.radians(7)
+    n = (*B.frame.vec(math.cos(az), math.sin(az)), 0)
+    right = cross((0, 0, 1), n)
 
-    def site_to_part(p):
-        return (p[2], p[0], p[1])
-
-    def walk(v, d):
-        # Measure letter spacing on the shell, rather than projecting the whole sign onto one flat plane.
-        for _ in range(8):
-            _, _, tv = on_egg(v, z)
-            v += d / 8 * max(abs(dot(tv, vax)), .2)
-        return v
+    def point(x, z, depth):
+        return add(add(c, mul(right, x)), add((0, 0, z), mul(n, depth)))
 
     with M.piece('VabLettering', 'Props', zone='vab', cell='PaintedBlueMetal') as s:
-        for i, ch in enumerate('PSSPS'):
-            p, n, tv = on_egg(walk(centre, (i - 2) * advance), z, domes.G['offset'] + .5)
-            s.text(ch, site_to_part(p), site_to_part(tv), site_to_part((0, 0, 1)), height, .35)
+        shed_sign.build(s, point)
+        # Stand-offs land on the white frame behind the glazing. The long left end
+        # picks up the diagonal fork, below the row of three upper mounts.
+        with s.cell('BrushedSteel'):
+            for x, z in ((-7.5, 5), (3, 5), (9, 5), (-12.5, -2), (-5, -5), (2.5, -5), (12, -5)):
+                p = point(x, z, shed_sign.bow(x) - .18)
+                q = domes.project(B, p)
+                s.beam(p, sub(q, mul(B.normal(q), .25)), .28, .28, up=(0, 0, 1))
 
 
 def build(M):

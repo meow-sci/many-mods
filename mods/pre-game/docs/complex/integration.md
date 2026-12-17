@@ -29,8 +29,9 @@ terrain decals provide the ground.
 
 KSA presents each location by its key. Keep the three original Meow Space Center keys in
 `PreGameComplexSite.xml`, `LaunchComplexSystem`, the editor selection and bridge payloads.
-`LaunchLocations.DisplayName` supplies PSSPS names for the mod's own recovery question and editor result.
-Other locations pass through unchanged.
+`LaunchLocations.DisplayName` supplies the player-facing names for the mod's recovery question and editor result,
+including Simon’s Shed and Jazzy Proving Grounds. The mod's map and camera picker use the site names, and the
+kitten spawn picker lists Jazzy Proving Grounds. Other locations pass through unchanged.
 
 `SiteFrame` gives site to Ccf, Cce, Ecl and Ego, and back. Place, height and slope are chosen with the `complex.survey` bridge
 command: flat within 2 m over 350 m before the decal, on grass, at least 3 km from a stock pad, over 3 m above the sea.

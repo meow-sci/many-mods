@@ -272,7 +272,28 @@
    "shadow": true,
    "interior": false,
    "material": "Proving",
-   "triangles": 5168
+   "triangles": 3608
+  },
+  {
+   "object": "PreGameComplex_Proving_JazzyPlates",
+   "zone": "proving",
+   "pos": [
+    -236.24,
+    -260.76,
+    1.89
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -236.2429,
+    -260.7623,
+    4.7675,
+    5.6971
+   ],
+   "distance": 200,
+   "shadow": true,
+   "interior": false,
+   "material": "Signs",
+   "triangles": 24
   },
   {
    "object": "PreGameComplex_Proving_Fence",
@@ -693,6 +714,27 @@
    "interior": false,
    "material": "Proving",
    "triangles": 504
+  },
+  {
+   "object": "PreGameComplex_Proving_JazzyGate",
+   "zone": "proving",
+   "pos": [
+    -235.98,
+    -258.24,
+    -0.35
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -235.9837,
+    -258.2424,
+    4.21,
+    7.3927
+   ],
+   "distance": 500,
+   "shadow": true,
+   "interior": false,
+   "material": "Props",
+   "triangles": 2302
   },
   {
    "object": "PreGameComplex_Proving_Gravel",
@@ -5036,18 +5078,18 @@
    "object": "PreGameComplex_Proving_Proving5_Colliders",
    "zone": "proving",
    "pos": [
-    -204.16,
-    -313.18,
+    -206.07,
+    -308.16,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -204.1592,
-    -313.1813,
+    -206.0672,
+    -308.1583,
     4.203,
-    59.2278
+    64.1689
    ],
-   "count": 32
+   "count": 38
   }
  ],
  "lights": [
@@ -5263,7 +5305,7 @@
  "places": [
   {
    "id": "proving",
-   "title": "Rover proving grounds",
+   "title": "Jazzy Proving Grounds",
    "pos": [
     -241.0,
     -265.0,

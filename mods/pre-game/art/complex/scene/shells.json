@@ -1115,6 +1115,27 @@
    "triangles": 236
   },
   {
+   "object": "PreGameComplex_Shells_AdminLettering",
+   "zone": "admin",
+   "pos": [
+    -309.31,
+    -77.25,
+    5.1
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -309.315,
+    -77.2545,
+    9.3384,
+    16.1665
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Props",
+   "triangles": 984
+  },
+  {
    "object": "PreGameComplex_Shells_AdminCanopyGlass",
    "zone": "admin",
    "pos": [
@@ -2651,22 +2672,22 @@
    "object": "PreGameComplex_Shells_VabLettering",
    "zone": "vab",
    "pos": [
-    -308.26,
-    -40.77,
-    61.94
+    -310.15,
+    -46.16,
+    58.48
    ],
    "yaw": 0.0,
    "sphere": [
-    -308.2557,
-    -40.7713,
-    65.9406,
-    15.7965
+    -310.1488,
+    -46.157,
+    66.1326,
+    15.8714
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "Props",
-   "triangles": 532
+   "triangles": 1232
   },
   {
    "object": "PreGameComplex_Shells_RibVabAdmin",

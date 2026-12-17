@@ -235,14 +235,14 @@ _SIGN_SQUARES = [
 _PLATES = [
     [_p('MissionControl', 'MISSION CONTROL'), _p('FlightControl', 'FLIGHT CONTROL'), _p('ViewingGallery', 'VIEWING GALLERY'),
      _p('Reception', 'RECEPTION')],
-    [_p('Offices', 'OFFICES'), _p('MeetingRoom', 'MEETING ROOM'), _p('CoffeeCorner', 'COFFEE'), _p('VehicleAssembly', 'VEHICLE ASSEMBLY')],
+    [_p('Offices', 'OFFICES'), _p('MeetingRoom', 'MEETING ROOM'), _p('CoffeeCorner', 'COFFEE'), _p('VehicleAssembly', 'SIMON’S SHED')],
     [_p('DesignStation', 'DESIGN STATION'), _p('ScienceCenter', 'SCIENCE CENTER'), _p('CleanRoom', 'CLEAN ROOM'),
      _p('InstrumentLab', 'INSTRUMENT LAB')],
     [_p('TestYard', 'TEST YARD'), _p('LectureCorner', 'LECTURE'), _p('AstronautHall', 'ASTRONAUT HALL'), _p('Training', 'TRAINING')],
     [_p('Centrifuge', 'CENTRIFUGE'), _p('Pool', 'POOL'), _p('SuitUp', 'SUIT UP'), _p('CrewQuarters', 'CREW QUARTERS')],
     [_p('Kitchen', 'KITCHEN'), _p('LaunchPad', 'LAUNCH PAD LC-1'), _p('GroundStation', 'GROUND STATION'), _p('Railway', 'RAILWAY')],
-    [_p('ToVabL', '< VAB'), _p('ToVabR', 'VAB >'), _p('ToMissionControlL', '< MISSION CONTROL'), _p('ToMissionControlR', 'MISSION CONTROL >')],
-    [_p('ToScienceL', '< SCIENCE CENTER'), _p('ToScienceR', 'SCIENCE CENTER >'), _p('ProvingGrounds', 'PROVING GROUNDS'),
+    [_p('ToVabL', '< SIMON’S SHED'), _p('ToVabR', 'SIMON’S SHED >'), _p('ToMissionControlL', '< MISSION CONTROL'), _p('ToMissionControlR', 'MISSION CONTROL >')],
+    [_p('ToScienceL', '< SCIENCE CENTER'), _p('ToScienceR', 'SCIENCE CENTER >'), _p('ProvingGrounds', 'JAZZY PROVING GROUNDS'),
      _p('EngineTest', 'ENGINE TEST')],
 ]
 
