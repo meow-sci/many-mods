@@ -1,4 +1,5 @@
 using System;
+using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.PreGame.Complex.Core;
 using MeowSci.PreGame.Complex.Launch;
@@ -22,6 +23,14 @@ internal static class ComplexPanels
     public static string? Message { get; private set; }
 
     public static bool MessageIsError { get; private set; }
+
+    // ConsoleUi.Hint's presentation, taking the frame-local UTF-8 handler for changing values.
+    internal static void LiveHint(ImString text)
+    {
+        ImGui.PushStyleColor(ImGuiCol.Text, ConsoleStyle.TextMuted);
+        ImGui.TextWrapped(text);
+        ImGui.PopStyleColor();
+    }
 
     public static string PlatformState(LaunchComplexSystem system)
     {

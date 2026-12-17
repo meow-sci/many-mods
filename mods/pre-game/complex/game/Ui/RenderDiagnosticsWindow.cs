@@ -149,7 +149,7 @@ internal static class RenderDiagnosticsWindow
             }
         }
         finally { ImGui.EndTable(); }
-        ConsoleUi.Hint($"Frame interval includes the frame cap. GPU passes include stock KSA rendering. Site CPU {live.SiteCpu:F3} ms · {live.SiteLights} site lights.");
+        ComplexPanels.LiveHint($"Frame interval includes the frame cap. GPU passes include stock KSA rendering. Site CPU {live.SiteCpu:F3} ms · {live.SiteLights} site lights.");
         if (ImGui.SmallButton("Copy report"u8)) CopyReport(live, baseline);
     }
 

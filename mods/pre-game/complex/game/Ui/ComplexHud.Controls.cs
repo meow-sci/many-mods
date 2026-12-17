@@ -40,8 +40,7 @@ internal static partial class ComplexHud
         if (h.Button(.45f, 18.25f, 8.4f, "##spawn"u8, "SPAWN KITTEN"u8, obstacle ?? "Choose where a free kitten steps out",
                 out SpawnCentre, ImGui.IsPopupOpen("##places"u8), obstacle == null)) ImGui.OpenPopup("##places"u8);
         ActionButtonSize = ImGui.GetItemRectSize();
-        bool viewing = ImGui.IsPopupOpen("##cameras"u8);
-        for (int i = 0; !viewing && i < SiteViews.Count; i++) viewing = SiteViews.IsOpen(i);
+        bool viewing = ImGui.IsPopupOpen("##cameras"u8) || SiteViews.AnyOpen;
         if (h.Button(9.15f, 18.25f, 8.4f, "##views"u8, "CAMERAS"u8, "Open or close views around the site"u8,
                 out ViewsCentre, viewing)) ImGui.OpenPopup("##cameras"u8);
         foreach (float cx in (ReadOnlySpan<float>)[8.1f, 16.8f])
@@ -103,17 +102,19 @@ internal static partial class ComplexHud
             if (cameras) CameraPicker = ImGui.Internal.GetCurrentWindow();
             ImGui.TextColored(Mint.AsFloat4(), cameras ? "SITE CAMERAS"u8 : "SPAWN KITTEN"u8);
             ImGui.Separator();
+            bool canOpen = cameras && SiteViews.CanOpen;
             for (int i = 0; i < count; i++)
             {
                 bool active = cameras && SiteViews.IsOpen(i);
                 string label = cameras ? SiteViews.Label(i) : places![i].Title;
                 ImGui.PushID(i);
-                ImGui.BeginDisabled(cameras && !active && !SiteViews.CanOpen);
+                bool disabled = cameras && !active && !canOpen;
+                if (disabled) ImGui.BeginDisabled();
                 if (active) ImGui.PushStyleColor(ImGuiCol.Text, Gold);
                 bool clicked = ImGui.Selectable(label, active, cameras ? ImGuiSelectableFlags.NoAutoClosePopups : ImGuiSelectableFlags.None,
                     new float2(0, 1.2f * em));
                 if (active) ImGui.PopStyleColor();
-                ImGui.EndDisabled();
+                if (disabled) ImGui.EndDisabled();
                 ImGui.PopID();
                 if (ImGui.IsItemVisible())
                 {
@@ -122,7 +123,11 @@ internal static partial class ComplexHud
                     else Places[places![i].Id] = centre;
                 }
                 if (!clicked) continue;
-                if (cameras) SiteViews.Toggle(i);
+                if (cameras)
+                {
+                    SiteViews.Toggle(i);
+                    canOpen = SiteViews.CanOpen;
+                }
                 else Request(Command.Spawn, places![i].Id);
             }
             if (cameras)

@@ -51,6 +51,9 @@ A fully rejected pair receives no new constraint and its previous entry expires 
 * **Back to main**: after each step the instance fills one of two `RoverSnapshot`s and swaps. Posing, window, contracts and
   the harness read snapshots only.
 * The command goes the other way as one immutable struct copied at `PrepareWorker`.
+* `RoverControl` publishes `Controlled` for the input hooks and `Shown` for the HUD. Each record is immutable.
+  The main thread reuses it while the rover and its published values are unchanged. A switch, a change in state
+  or a different reason for blocked driving replaces the relevant record.
 
 # One step (prefix on `Simulate`)
 
@@ -295,6 +298,11 @@ keep their places when the numbers change.
   and throttle bar controls. Its A/D description follows the rover's steering mode. The guide stays open while
   driving and closes with its **×** button or another click on **(i)**.
 
+`HudText` measures the widest UTF-8 labels when the effective font size changes. It writes each number to a
+stack buffer with `TryFormat`. Speed, rpm, radius and the air count use invariant formatting. Power and the clock
+keep the current culture. The sized `AddText` consumes the byte span immediately, before the buffer is reused.
+`HudTests` checks exact labels and layout, including allocations over 1,000 sets of readings after warmup.
+
 # Inspection cameras
 
 Click the camera icon beside **RESET**. The left column lists wheels from front to back with the numbers used by
@@ -335,6 +343,10 @@ Curved arrows around each diagram wheel show its steering setting. Gold means en
 The side arrows sit vertically centered beside middle wheels.
 Below the rover diagram, the large **Contact** number is green with all wheels grounded, orange with some grounded, and red at zero.
 A white dash indicates that the solver has yet to report wheel contacts.
+
+The first visible telemetry frame for each rig sorts the wheels and computes their relative positions from the
+immutable rest hubs. Replacing the rig invalidates both, even if its wheel count stays the same. Contact, torque,
+mode and steering still update every frame. The driving HUD keeps updating its force summary with TELEM closed.
 
 Both HUDs show the same vehicle force bars on a shared scale. **Push** is the net wheel contact force along the supported surface and in the
 commanded direction. **Gravity** is the opposing component of gravity along that line, so it reads negative when

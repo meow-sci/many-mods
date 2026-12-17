@@ -184,7 +184,10 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             bool scripted = rover.IsScripted(now);
             bool keysHere = DriveRules.TakesKeys(mine, rover.Layout.Core >= 0, rover.CanSolve,
                 !rover.Vehicle.IsDisposed && rover.Vehicle.IsControllable, on, rover.OnWheels);
-            if (mine && canDrive && rover.OnWheels) current = new Controlled(rover, on, inAir);
+            // Readers can keep these immutable records across a frame. Reuse them while the published state is the same.
+            if (mine && canDrive && rover.OnWheels)
+                current = Current is { } previous && ReferenceEquals(previous.Rover, rover)
+                    && previous.On == on && previous.InAir == inAir ? previous : new Controlled(rover, on, inAir);
             // The game leaves an uncrewed rover out of comms range attitude control only: our keys then do nothing, and
             // the HUD says so. The game's comms rule stands.
             if (mine && rover.Layout.Core >= 0 && rover.Rig != null && !rover.Vehicle.IsDisposed
@@ -192,8 +195,10 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             {
                 ControlAuthority authority = rover.Vehicle.Authority;
                 bool signalLost = authority is ControlAuthority.AttitudeOnly or ControlAuthority.UploadedBurnsOnly;
-                showing = new Shown(rover, HudText.Why(power.Out, signalLost, rover.Vehicle.IsControllable,
-                    rover.PowerOn && !rover.SwitchedOff, rover.OnWheels));
+                HudText.Blocked why = HudText.Why(power.Out, signalLost, rover.Vehicle.IsControllable,
+                    rover.PowerOn && !rover.SwitchedOff, rover.OnWheels);
+                showing = Showing is { } previousShown && ReferenceEquals(previousShown.Rover, rover)
+                    && previousShown.Why == why ? previousShown : new Shown(rover, why);
             }
             DriveKey held = keysHere && !inAir ? KeyHooks.Held : DriveKey.None;
             DriveCommand? crab = mine ? CrabAssist.Frame(rover, keysHere && inputAllowed && !scripted && Universe.SimulationSpeed > 0,

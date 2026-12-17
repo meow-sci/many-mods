@@ -1,6 +1,9 @@
 using System;
 using Brutal.ImGuiApi;
+using Brutal.Numerics;
 using KSA;
+using MeowSci.PreGame.Complex.Carts;
+using MeowSci.PreGame.Complex.Core;
 using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Complex.Launch;
 using MeowSci.PreGame.Complex.Physics;
@@ -93,29 +96,46 @@ internal static class ComplexWindow
     }
 
     private static readonly string[] ReturnButton = ["Return"];
+    private static IReadOnlyList<ScenePlace>? _places;
+    private static string[] _visitIds = [];
+    private static IReadOnlyList<SceneCart>? _carts;
+    private static ParkingBays? _parking;
+    private static (string VehicleId, double3? Bay)[] _cartRows = [];
 
     private static void CartPanel(LaunchComplexSystem system)
     {
         var carts = system.Scene?.Carts;
         if (carts == null || carts.Count == 0) { ConsoleUi.Hint("No carts in the scene."); return; }
-        if (Carts.CartFleet.Problem is { } problem) { ConsoleUi.Hint(problem); return; }
+        if (CartFleet.Problem is { } problem) { ConsoleUi.Hint(problem); return; }
         int out_ = 0, made = 0;
         if (system.TryGetSite(out SiteFrame site))
-            foreach (var cart in carts)
-                if (Carts.CartFleet.Find(cart) is { } v)
+        {
+            // Only these data names and parking coordinates are fixed. Look up every live vehicle again below.
+            if (!ReferenceEquals(_carts, carts) || !ReferenceEquals(_parking, system.Bays))
+            {
+                _cartRows = new (string, double3?)[carts.Count];
+                for (int i = 0; i < carts.Count; i++)
                 {
-                    made++;
-                    if (Carts.CartFleet.TryPlaceOf(system, cart, out var at, out _))
-                    {
-                        var p = SiteProbe.Position(v, site);
-                        if (Math.Sqrt((p.X - at.X) * (p.X - at.X) + (p.Y - at.Y) * (p.Y - at.Y)) > Carts.CartFleet.BayReach) out_++;
-                    }
+                    var cart = carts[i];
+                    _cartRows[i] = (CartFleet.VehicleId(cart), CartFleet.TryPlaceOf(system, cart, out var at, out _) ? at : null);
                 }
-        ConsoleUi.Hint(made == 0 ? $"{carts.Count} carts are parked once a kitten or craft comes near the site."
-            : $"{made} carts, {out_} away from their bays. Get in with the board key or right click > Drive; drive with the rover keys.");
+                _carts = carts;
+                _parking = system.Bays;
+            }
+            for (int i = 0; i < carts.Count; i++)
+            {
+                if (CartFleet.Find(carts[i], _cartRows[i].VehicleId) is not { } v) continue;
+                made++;
+                if (_cartRows[i].Bay is not { } at) continue;
+                var p = SiteProbe.Position(v, site);
+                if (Math.Sqrt((p.X - at.X) * (p.X - at.X) + (p.Y - at.Y) * (p.Y - at.Y)) > CartFleet.BayReach) out_++;
+            }
+        }
+        if (made == 0) ComplexPanels.LiveHint($"{carts.Count} carts are parked once a kitten or craft comes near the site.");
+        else ComplexPanels.LiveHint($"{made} carts, {out_} away from their bays. Get in with the board key or right click > Drive; drive with the rover keys.");
         if (ConsoleUi.ActionRow("Return carts to their bays", "", "carts-return", ReturnButton) == 0)
         {
-            Carts.CartFleet.RequestReturn();
+            CartFleet.RequestReturn();
             _message = "Carts return to their bays.";
             _messageIsError = false;
         }
@@ -131,11 +151,18 @@ internal static class ComplexWindow
         else
         {
             string who = KittenVisits.Visitor ?? "a free kitten of the roster";
-            ConsoleUi.Hint($"Sends {who} to a place, standing and in your control.");
-            foreach (var place in scene.Places)
-                if (ConsoleUi.ActionRow(place.Title, "", "visit-" + place.Id, VisitButton) == 0)
+            ComplexPanels.LiveHint($"Sends {who} to a place, standing and in your control.");
+            var places = scene.Places;
+            if (!ReferenceEquals(_places, places))
+            {
+                _visitIds = new string[places.Count];
+                for (int i = 0; i < places.Count; i++) _visitIds[i] = "visit-" + places[i].Id;
+                _places = places;
+            }
+            for (int i = 0; i < places.Count; i++)
+                if (ConsoleUi.ActionRow(places[i].Title, "", _visitIds[i], VisitButton) == 0)
                 {
-                    try { Visit(system, place.Id); }
+                    try { Visit(system, places[i].Id); }
                     catch (Exception) { /* the message shows it */ }
                 }
         }

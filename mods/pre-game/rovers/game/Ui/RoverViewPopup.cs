@@ -129,8 +129,12 @@ internal static partial class RoverViews
             // Keep the status baseline and window size identical even when the shared camera pool is full.
             ImGui.SetCursorScreenPos(start + new float2(0, line + 2 * gap + rows * (button.Y + gap)));
             if (_error != null) ImGui.TextColored(new float4(1, .58f, .48f, 1), _error);
-            else if (ViewportRegistry.AvailableSecondaryCount == 1) ImGui.Text("1 camera slot free"u8);
-            else ImGui.Text($"{ViewportRegistry.AvailableSecondaryCount} camera slots free");
+            else
+            {
+                int available = ViewportRegistry.AvailableSecondaryCount;
+                if (available == 1) ImGui.Text("1 camera slot free"u8);
+                else ImGui.Text($"{available} camera slots free");
+            }
         }
         finally
         {

@@ -53,6 +53,7 @@ internal static partial class ComplexHud
         Show(true, false);
         _panel = _launcher = null;
         _pending = null;
+        _sampledRail = null;
         Scale = 1;
         Message = null;
         MessageIsError = false;
@@ -125,12 +126,12 @@ internal static partial class ComplexHud
                 Drawn++;
                 var at = ImGui.GetWindowPos();
                 LauncherCentre = at + LauncherSize / 2 - viewport.Pos;
-                if (Drag("##site"u8, at, LauncherSize, icon, ref _launcher)) Expanded = !Expanded;
+                var drag = Drag("##site"u8, at, LauncherSize, icon, ref _launcher);
+                if (drag.Clicked) Expanded = !Expanded;
                 var draw = ImGui.GetWindowDrawList();
-                bool hover = ImGui.IsItemHovered();
-                draw.AddRectFilled(at, at + LauncherSize, hover ? Track : Expanded ? Active : Idle, .35f * font);
+                draw.AddRectFilled(at, at + LauncherSize, drag.Hovered ? Track : Expanded ? Active : Idle, .35f * font);
                 Rocket(draw, at + LauncherSize / 2, 1.45f * font, Expanded ? Gold : Ink);
-                if (!ImGui.IsItemActive()) ImGui.SetItemTooltip("Launch Complex   •   Click to toggle, drag to move"u8);
+                if (!drag.Active) ImGui.SetItemTooltip("Launch Complex   •   Click to toggle, drag to move"u8);
             }
             finally { ImGui.End(); }
         }
@@ -151,9 +152,9 @@ internal static partial class ComplexHud
         if (!Begin("##complex-hud"u8, viewport, Corner, Size, ActionEm)) return;
         try
         {
-            Corner = ImGui.GetWindowPos() - viewport.Pos;
+            var hud = new Canvas(ImGui.GetWindowDrawList(), ImGui.GetFont(), ImGui.GetWindowPos(), ActionEm, viewport.Pos);
+            Corner = hud.At - viewport.Pos;
             Size = ImGui.GetWindowSize();
-            var hud = new Canvas(ImGui.GetWindowDrawList(), ImGui.GetWindowPos(), ActionEm, viewport.Pos);
             string? problem = !system.TryGetSite(out _) ? system.SiteObstacle : system.SceneProblem;
             bool canAimDish = problem == null && !Program.IsEditorOpen && SiteMenus.Item(system, SiteMenus.DishId)?.Action == "dish";
             Header(hud, viewport, canAimDish);
@@ -195,19 +196,20 @@ internal static partial class ComplexHud
     }
 
     // The launcher is itself the drag target. Suppress the release click even if it ends back at the press point.
-    private static bool Drag(ImString id, float2 at, float2 size, float2 origin, ref float2? position)
+    private static (bool Clicked, bool Hovered, bool Active) Drag(ImString id, float2 at, float2 size, float2 origin, ref float2? position)
     {
         ImGui.SetCursorScreenPos(at);
         bool click = ImGui.InvisibleButton(id, size);
         if (ImGui.IsItemActivated()) { _pressAt = origin; _dragged = false; }
-        if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
+        bool active = ImGui.IsItemActive(), hovered = ImGui.IsItemHovered();
+        if (active && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
         {
             position = _pressAt + ImGui.GetMouseDragDelta();
             _dragged = true;
         }
-        if (ImGui.IsItemHovered() || ImGui.IsItemActive())
-            ImGui.SetMouseCursor(ImGui.IsItemActive() ? ImGuiMouseCursor.ResizeAll : ImGuiMouseCursor.Hand);
-        return click && !_dragged;
+        if (hovered || active)
+            ImGui.SetMouseCursor(active ? ImGuiMouseCursor.ResizeAll : ImGuiMouseCursor.Hand);
+        return (click && !_dragged, hovered, active);
     }
 
     private static void Header(Canvas h, ImGuiViewportPtr viewport, bool canAimDish)
@@ -261,14 +263,15 @@ internal static partial class ComplexHud
             _originalSize = Size;
             _panel = Corner;
         }
-        if (ImGui.IsItemActive())
+        bool active = ImGui.IsItemActive();
+        if (active)
         {
             // Follow the map diagonal above standard size and the entire panel diagonal when shrinking it.
             float2 d = _originalSize + (ImGui.GetMousePos() - _pressAt) - PanelUnits * standard;
             float2 axis = (d.X * MapUnits.X + d.Y * MapUnits.Y > 0 ? MapUnits : PanelUnits) * standard;
             Scale = Math.Clamp(1 + (d.X * axis.X + d.Y * axis.Y) / (axis.X * axis.X + axis.Y * axis.Y), .6f, maxScale);
         }
-        bool hot = ImGui.IsItemActive() || ImGui.IsItemHovered();
+        bool hot = active || ImGui.IsItemHovered();
         if (hot && ImGui.IsMouseClicked(ImGuiMouseButton.Right)) Scale = 1;
         if (hot) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeNWSE);
         ImGui.SetItemTooltip("Drag to resize. Right-click to reset."u8);
@@ -280,17 +283,17 @@ internal static partial class ComplexHud
         }
     }
 
-    private readonly record struct Canvas(ImDrawListPtr Draw, float2 At, float Em, float2 Viewport)
+    private readonly record struct Canvas(ImDrawListPtr Draw, ImFontPtr Font, float2 At, float Em, float2 Viewport)
     {
         internal float Stroke => Math.Max(1, .075f * Em);
         internal float2 P(float x, float y) => At + new float2(x, y) * Em;
 
         internal void Text(float x, float y, float size, ImColor8 colour, ImString text, bool centred = false)
         {
-            var font = ImGui.GetFont();
+            if (text.IsEmpty) return;
             float px = size * Em;
-            float dx = centred ? font.CalcTextSizeA(px, float.MaxValue, 0, text).X / 2 : 0;
-            Draw.AddText(font, px, P(x, y) - new float2(dx, px / 2), colour, text);
+            float dx = centred ? Font.CalcTextSizeA(px, float.MaxValue, 0, text).X / 2 : 0;
+            Draw.AddText(Font, px, P(x, y) - new float2(dx, px / 2), colour, text);
         }
 
         internal bool Button(float x, float y, float width, ImString id, ImString label, ImString tip,
@@ -300,12 +303,12 @@ internal static partial class ComplexHud
             var size = new float2(width, 1.45f) * Em;
             centre = p + size / 2 - Viewport;
             ImGui.SetCursorScreenPos(p);
-            ImGui.BeginDisabled(!enabled);
+            if (!enabled) ImGui.BeginDisabled();
             bool clicked = ImGui.InvisibleButton(id, size);
             bool hover = ImGui.IsItemHovered();
             if (hover) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
             if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled | ImGuiHoveredFlags.ForTooltip)) ImGui.SetTooltip(tip);
-            ImGui.EndDisabled();
+            if (!enabled) ImGui.EndDisabled();
             Draw.AddRectFilled(p, p + size, hover ? Track : lit ? Active : Idle, .2f * Em);
             if (hover) Draw.AddRect(p, p + size, Muted, .2f * Em);
             Text(x + width / 2, y + .725f, .84f, lit ? Gold : enabled ? Ink : Dim, label, centred: true);

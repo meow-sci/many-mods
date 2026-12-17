@@ -139,8 +139,9 @@ internal sealed partial class RoverView
         ImGui.SetCursorScreenPos(min);
         ImGui.InvisibleButton("##turn-camera"u8, size);
         Picture = min + size * .5f - origin;
-        if (ImGui.IsItemHovered() || ImGui.IsItemActive()) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeAll);
-        if (!ImGui.IsItemActive() || ImGui.IsItemActivated()) return;
+        bool active = ImGui.IsItemActive();
+        if (ImGui.IsItemHovered() || active) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeAll);
+        if (!active || ImGui.IsItemActivated()) return;
         var delta = ImGui.GetIO().MouseDelta * (InspectionView.FieldOfView / size.Y);
         Yaw = MathF.IEEERemainder(Yaw + delta.X, 360);
         Pitch = Math.Clamp(Pitch - delta.Y, -InspectionView.MaxPitch, InspectionView.MaxPitch);

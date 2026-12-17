@@ -461,6 +461,44 @@ The camera scenario opens four live windows with the picker, checks the shared l
 and cycles through all eight presets in the same slot. It tests closing and reclaiming a window while preserving
 main control. The final image shows Mission Control and Parkes at night with independent light histories.
 
+## Wheel and HUD performance review
+
+At the end of the matched five-rover `perf` runs on KSA v2026.12.7.6067, the mean of the five solver times fell
+from 87.08 to 81.00 µs. Managed allocations attributed to the main-thread rover frame fell from 111,136 to 72,480
+bytes over the 600-frame window. The worker hooks allocated zero bytes during both windows. Mean full-frame
+time was 2.203 and 2.212 ms. See the [wheel solver review](rovers/physics.md) for the isolated construction,
+operation-count and bit-for-bit replay checks.
+
+For HUD timings, a local Harmony probe sampled elapsed draw time and managed bytes allocated on the draw thread.
+The game was paused after a six-wheel Hauler settled at the proving grounds. Each window was warmed for 100 frames
+and sampled for about 300. The expanded map drew the Hauler and 11 golf carts with one marker center differing
+by 0.001 px between runs, consistent with the tiny difference in the Hauler's settled position.
+
+| Draw scope | Mean B/frame before → after | Median µs before → after |
+|---|---:|---:|
+| Driving HUD while parked | 139.1 → 0 | 34.2 → 29.6 |
+| Driving HUD with TELEM and LIMITS open while moving | 193.7 → 21.0 | 62.3 → 59.3 |
+| TELEM with LIMITS while moving (included in the row above) | 21.0 → 21.0 | 35.3 → 34.5 |
+| Site Controls | 8,896 → 1,752 | 82.1 → 76.1 |
+| Dish panel | 456 → 368 | 32.7 → 33.4 |
+
+When parked, TELEM and LIMITS allocated zero in both builds. During the live drive the revised HUD's 95th-percentile
+allocation was zero and the remaining samples came from the nested telemetry draw. Site Controls and Dish still
+use shared console controls that format slider text and create button IDs.
+
+The expanded map averaged 80.87 and 80.91 µs across the first three samples, with zero managed allocation in both
+builds. The isolated marker search took 42–47% less CPU time on the recorded 12-marker layout.
+
+Use a dedicated Harmony prefix per nested draw when measuring allocation. In the original instrumented HUD pair,
+`MethodBase __originalMethod` in the TELEM prefix added 96 B per call to the enclosing driving HUD. An isolated
+reproduction on .NET 10.0.14 with Harmony 2.4.2 attributed all 96 bytes to that prefix parameter. The probe
+is local to the test and is excluded from the Release distribution.
+
+Fourteen scenarios passed 1,691 steps with the Release build. This covers the three-rover proving-ground drive,
+four- and six-wheel settings, cart rails and stairs, telemetry and scaling, reset, crab assist, hotkeys, both camera
+pickers and the Launch Complex map and Dish controls. The optional `editor.exit` preflight in `perf` found the
+editor already closed in both versions.
+
 ## Stair and bench texture alignment
 
 Run `shots complex-uv --sheet` on a fresh `perf` launch. The list pauses at solar hour 12.5 and takes matched

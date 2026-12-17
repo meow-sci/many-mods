@@ -52,7 +52,7 @@ internal static partial class RoverTelemetryHud
             {
                 var original = rover.GetWheelControl(i);
                 var setting = original;
-                var wheel = rig.Wheels[i];
+                ref readonly var wheel = ref rig.Wheels[i];
                 var motor = wheel.Motor;
                 float width = (pitch - .2f) * em;
                 var wheelInk = IsAirborne(snap, i) ? Airborne : Muted;

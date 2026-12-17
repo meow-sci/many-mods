@@ -443,6 +443,16 @@ the site frame to locate them and resolves the vessel again when the player clic
 represents a seated kitten. `IRoverService` identifies rovers across the system boundary, including carts.
 A click queues its action for the input-stage join before the physics workers run.
 
+The map samples each `RailPath` once in site metres. It projects those points, the live platform and the markers
+again on every draw, using that window's font and size. Overlapping markers still take the nearest free spot
+on the first usable ring, with ties decided from top to bottom and left to right. The camera button checks
+which windows still own a viewport. The open picker rechecks capacity when a click claims or releases a slot.
+
+Site Controls prepares Visit button IDs when the list of places changes. It resolves cart vehicle IDs and bay
+coordinates when the cart list or parking layout changes. Cart counts and distances still use the current
+world's vehicles each frame, including carts renamed by KSA. Dynamic hints use ImGui's frame-local UTF-8
+buffer. Keep the font pointer and formatted `ImString` values inside the draw call.
+
 The platform commands go through the existing rail service. Editor shortcuts choose the build direction when
 opening the same native vehicle editor the VAB design station uses. Spawning uses the roster and scene floor
 positions from the existing Visit action, with a separate spawn path that keeps current visitors in place.

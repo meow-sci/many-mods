@@ -33,6 +33,16 @@ internal static partial class SiteViews
     internal static int Count => Shots.Length;
     internal static string Label(int index) => Shots[index].Label;
     internal static bool IsOpen(int index) => Find(index) != null;
+    internal static bool AnyOpen
+    {
+        get
+        {
+            foreach (var window in Windows)
+                if (window.OwnsViewport) return true;
+            return false;
+        }
+    }
+
     internal static bool CanOpen => TrySite(out _) && ViewportRegistry.AvailableSecondaryCount > 0;
     internal static string? Error => !_installed ? "Site cameras unavailable."
         : !TrySite(out _) ? "Cameras require the launch complex in flight."

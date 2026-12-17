@@ -1,6 +1,7 @@
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using MeowSci.PreGame.Complex.Core;
+using System.Runtime.InteropServices;
 
 namespace MeowSci.PreGame.Complex.Ui;
 
@@ -11,6 +12,8 @@ internal static partial class ComplexHud
         Ice = new(154, 207, 255, 255), Lilac = new(218, 194, 255, 255), Backing = new(3, 12, 19, 245);
 
     private static readonly List<(float2 Centre, float2 Half)> Occupied = [];
+    private static readonly float2[] RailSamples = new float2[17];
+    private static RailPath? _sampledRail;
 
     /// <summary>North up. Every point, including a passenger and the moving platform, uses one site-metre projection.</summary>
     private static void Map(Canvas h, LaunchComplexSystem system)
@@ -31,20 +34,29 @@ internal static partial class ComplexHud
 
         void Path(IReadOnlyList<SitePoint> points, bool closed, ImColor8 ink)
         {
-            if (points.Count < 2) return;
-            for (int i = 1; i < points.Count; i++) draw.AddLine(At(points[i - 1]), At(points[i]), ink, stroke);
-            if (closed) draw.AddLine(At(points[^1]), At(points[0]), ink, stroke);
+            int count = points.Count;
+            if (count < 2) return;
+            var first = At(points[0]);
+            var previous = first;
+            for (int i = 1; i < count; i++)
+            {
+                var next = At(points[i]);
+                draw.AddLine(previous, next, ink, stroke);
+                previous = next;
+            }
+            if (closed) draw.AddLine(previous, first, ink, stroke);
         }
         void Ring(SitePoint p, double radius)
         {
-            draw.AddCircleFilled(At(p), (float)radius * metre, Wash, 32);
-            draw.AddCircle(At(p), (float)radius * metre, Shell, 32, stroke);
+            var centre = At(p);
+            draw.AddCircleFilled(centre, (float)radius * metre, Wash, 32);
+            draw.AddCircle(centre, (float)radius * metre, Shell, 32, stroke);
         }
         void Label(SitePoint p, float x, float y, ImString label)
         {
             var mid = At(p) + new float2(x, y) * em;
             float size = .73f * em;
-            var font = ImGui.GetFont();
+            var font = h.Font;
             var pos = mid - font.CalcTextSizeA(size, float.MaxValue, 0, label) / 2;
             Occupied.Add((mid, mid - pos));
             draw.AddText(font, size, pos + new float2(1), ImColor8.Black, label);
@@ -154,6 +166,11 @@ internal static partial class ComplexHud
                 var rover = rovers[i];
                 Rovers[rover.Id] = Place(h, Point(rover.Position.X, rover.Position.Y), top, bottom, car);
             }
+            if (kittens.Count == 0 && rovers.Count == 0) return;
+
+            // One shared ID scope per marker kind. Each button still hashes its own live name or vehicle id.
+            ImGui.BeginDisabled(KSA.Program.IsEditorOpen);
+            ImGui.PushID((int)Command.Switch);
             for (int i = 0; i < kittens.Count; i++)
             {
                 var kitten = kittens[i];
@@ -163,6 +180,8 @@ internal static partial class ComplexHud
                 if (hot) draw.AddCircle(at, cat.X, Ink, 24, stroke);
                 Cat(draw, at, 2 * cat.X, hot ? Ink : kitten.Controlled ? Gold : Mint);
             }
+            ImGui.PopID();
+            ImGui.PushID((int)Command.SwitchRover);
             for (int i = 0; i < rovers.Count; i++)
             {
                 var rover = rovers[i];
@@ -172,6 +191,8 @@ internal static partial class ComplexHud
                 if (hot) draw.AddRect(at - car, at + car, Ink, .23f * em);
                 Car(draw, at, em, hot ? Ink : rover.Controlled ? Gold : rover.IsCart ? Lilac : Ice, rover.IsCart);
             }
+            ImGui.PopID();
+            ImGui.EndDisabled();
         }
         finally { ImGui.PopClipRect(); }
     }
@@ -179,17 +200,25 @@ internal static partial class ComplexHud
     private static void Railway(LaunchComplexSystem system, Canvas h, float2 origin, float metre)
     {
         var rail = system.Rail!;
-        float2 Project(SitePose pose) => origin + new float2(pose.Position.X, -pose.Position.Y) * metre;
-        float2 offset = new(0, (float)system.Layout!.Rail.TrackSpacing * metre / 2);
-        float2 last = Project(rail.At(rail.Start));
-        for (int i = 1; i <= 16; i++)
+        static float2 XY(SitePose pose) => new(pose.Position.X, -pose.Position.Y);
+        // Only site metres are fixed. Project them again after each move, resize or scale change.
+        if (!ReferenceEquals(_sampledRail, rail))
         {
-            float2 next = Project(rail.At(rail.Start + (rail.End - rail.Start) * i / 16));
+            RailSamples[0] = XY(rail.At(rail.Start));
+            for (int i = 1; i < RailSamples.Length; i++)
+                RailSamples[i] = XY(rail.At(rail.Start + (rail.End - rail.Start) * i / (RailSamples.Length - 1)));
+            _sampledRail = rail;
+        }
+        float2 offset = new(0, (float)system.Layout!.Rail.TrackSpacing * metre / 2);
+        float2 last = origin + RailSamples[0] * metre;
+        for (int i = 1; i < RailSamples.Length; i++)
+        {
+            float2 next = origin + RailSamples[i] * metre;
             h.Draw.AddLine(last - offset, next - offset, Shell, h.Stroke);
             h.Draw.AddLine(last + offset, next + offset, Shell, h.Stroke);
             last = next;
         }
-        var deck = Project(rail.Platform(system.Run!.Distance));
+        var deck = origin + XY(rail.Platform(system.Run!.Distance)) * metre;
         var half = new float2(.29f * h.Em);
         Occupied.Add((deck, half));
         h.Draw.AddRectFilled(deck - half, deck + half, Gold, .06f * h.Em);
@@ -199,8 +228,6 @@ internal static partial class ComplexHud
     private static bool Marker(float2 at, float2 half, Command action, string id, string? aboard = null)
     {
         ImGui.SetCursorScreenPos(at - half);
-        ImGui.PushID((int)action);
-        ImGui.BeginDisabled(KSA.Program.IsEditorOpen);
         if (ImGui.InvisibleButton(id, half * 2)) Request(action, id);
         bool hot = ImGui.IsItemHovered();
         if (hot)
@@ -209,8 +236,6 @@ internal static partial class ComplexHud
             if (aboard != null) ImGui.SetTooltip($"{id} aboard {aboard}   •   Control {aboard}");
             else ImGui.SetTooltip($"Control {id}");
         }
-        ImGui.EndDisabled();
-        ImGui.PopID();
         return hot;
     }
 
@@ -271,16 +296,19 @@ internal static partial class ComplexHud
         for (int r = 0; r * step.Y <= max.Y - min.Y || r * step.X <= max.X - min.X; r++)
         {
             for (int y = -r; y <= r; y++)
-                for (int x = -r; x <= r; x++)
+            {
+                // Only the left and right edges remain on interior rows. Keep row-major order for ties.
+                int stride = Math.Abs(y) == r ? 1 : 2 * r;
+                for (int x = -r; x <= r; x += stride)
                 {
-                    if (Math.Max(Math.Abs(x), Math.Abs(y)) < r) continue;
-                    var p = anchor + new float2(x * step.X, y * step.Y);
-                    if (p.X < min.X || p.X > max.X || p.Y < min.Y || p.Y > max.Y || Overlaps(p, half)) continue;
                     float cost = x * x + 1.1f * y * y;
                     if (cost >= distance) continue;
+                    var p = anchor + new float2(x * step.X, y * step.Y);
+                    if (p.X < min.X || p.X > max.X || p.Y < min.Y || p.Y > max.Y || Overlaps(p, half)) continue;
                     best = p;
                     distance = cost;
                 }
+            }
             if (distance < float.MaxValue) break;
         }
         Occupied.Add((best, half));
@@ -294,7 +322,7 @@ internal static partial class ComplexHud
 
     private static bool Overlaps(float2 point, float2 half)
     {
-        foreach (var (at, size) in Occupied)
+        foreach (var (at, size) in CollectionsMarshal.AsSpan(Occupied))
             if (Math.Abs(point.X - at.X) < size.X + half.X && Math.Abs(point.Y - at.Y) < size.Y + half.Y)
                 return true;
         return false;

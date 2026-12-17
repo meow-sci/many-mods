@@ -21,6 +21,7 @@ internal static partial class RoverTelemetryHud
 
     private static RoverRig? _rig;
     private static int[] _order = [];
+    private static readonly (float Across, float Along)[] Map = new (float, float)[RoverRig.MaxWheels];
     private static HudResize? _resize;
     private static float2? _corner;
     private static float? _lift;
@@ -63,13 +64,7 @@ internal static partial class RoverTelemetryHud
         if (!ReferenceEquals(_rig, rig))
         {
             _rig = rig;
-            _order = Enumerable.Range(0, rig.WheelCount).ToArray();
-            Array.Sort(_order, (a, b) =>
-            {
-                Vector3 first = rig.Wheels[a].Hub, second = rig.Wheels[b].Hub;
-                int axle = second.Z.CompareTo(first.Z);
-                return axle != 0 ? axle : first.Y.CompareTo(second.Y);
-            });
+            _order = [];
         }
 
         RoverSnapshot? snap = rover.Latest is { Solved: true } solved ? solved : null;
@@ -125,6 +120,7 @@ internal static partial class RoverTelemetryHud
         try
         {
             if (!shown) return;
+            if (_order.Length != rig.WheelCount) PrepareWheels(rig);
             // Restore even a position with too little space above, unless the player moved or resized it.
             var current = ImGui.GetWindowPos();
             if (!LimitsVisible) _lift = null;
@@ -246,9 +242,16 @@ internal static partial class RoverTelemetryHud
     internal static bool IsAirborne(RoverSnapshot? snap, int i) =>
         snap is { Solved: true } && !snap.Wheels[i].TouchingSoil && !snap.Wheels[i].TouchingRock;
 
-    private static void DrawMap(ImDrawListPtr draw, float2 at, float em, float height, RoverInstance rover,
-        RoverRig rig, RoverSnapshot? snap)
+    // Rest hubs are immutable for the life of a rig. Keep the sort's capture off the per-frame path.
+    private static void PrepareWheels(RoverRig rig)
     {
+        _order = Enumerable.Range(0, rig.WheelCount).ToArray();
+        Array.Sort(_order, (a, b) =>
+        {
+            Vector3 first = rig.Wheels[a].Hub, second = rig.Wheels[b].Hub;
+            int axle = second.Z.CompareTo(first.Z);
+            return axle != 0 ? axle : first.Y.CompareTo(second.Y);
+        });
         float minY = float.PositiveInfinity, maxY = float.NegativeInfinity, minZ = minY, maxZ = maxY;
         foreach (ref readonly var wheel in rig.Wheels)
         {
@@ -257,6 +260,18 @@ internal static partial class RoverTelemetryHud
             minZ = MathF.Min(minZ, wheel.Hub.Z);
             maxZ = MathF.Max(maxZ, wheel.Hub.Z);
         }
+        for (int i = 0; i < rig.WheelCount; i++)
+        {
+            Vector3 hub = rig.Wheels[i].Hub;
+            Map[i] = (maxY - minY > .01f ? (hub.Y - minY) / (maxY - minY) : .5f,
+                maxZ - minZ > .01f ? (maxZ - hub.Z) / (maxZ - minZ) : .5f);
+        }
+    }
+
+    private static void DrawMap(ImDrawListPtr draw, float2 at, float em, float height, RoverInstance rover,
+        RoverRig rig, RoverSnapshot? snap)
+    {
+        var font = ImGui.GetFont();
         var middle = at + new float2(1.97f, .03f) * em;
         draw.AddTriangleFilled(middle, middle + new float2(-.27f, .42f) * em,
             middle + new float2(.27f, .42f) * em, Forward);
@@ -265,9 +280,7 @@ internal static partial class RoverTelemetryHud
         draw.AddLine(at + new float2(1.97f, .9f) * em, at + new float2(1.97f, height - .12f) * em, Track);
         for (int i = 0; i < rig.WheelCount; i++)
         {
-            Vector3 hub = rig.Wheels[i].Hub;
-            float across = maxY - minY > .01f ? (hub.Y - minY) / (maxY - minY) : .5f;
-            float along = maxZ - minZ > .01f ? (maxZ - hub.Z) / (maxZ - minZ) : .5f;
+            var (across, along) = Map[i];
             float2 p = at + new float2(.68f + across * 2.58f, 1.19f + along * (height - 1.58f)) * em;
             var setting = rover.GetWheelControl(i);
             ImColor8 fill = setting.Mode switch
@@ -284,16 +297,17 @@ internal static partial class RoverTelemetryHud
             var label = p - new float2(0, .28f * em);
             float size = .55f * em;
             ImString number = $"{i + 1}";
+            var centre = new float2(font.CalcTextSizeA(size, float.MaxValue, 0, number).X * .5f, 0);
             if (setting.Mode == WheelMode.Locked)
             {
                 // A dark contour keeps both contact colors readable against the light locked fill.
                 float edge = MathF.Max(1, .055f * em);
-                Center(draw, label - new float2(edge, 0), size, LockedOutline, number);
-                Center(draw, label + new float2(edge, 0), size, LockedOutline, number);
-                Center(draw, label - new float2(0, edge), size, LockedOutline, number);
-                Center(draw, label + new float2(0, edge), size, LockedOutline, number);
+                draw.AddText(font, size, label - new float2(edge, 0) - centre, LockedOutline, number);
+                draw.AddText(font, size, label + new float2(edge, 0) - centre, LockedOutline, number);
+                draw.AddText(font, size, label - new float2(0, edge) - centre, LockedOutline, number);
+                draw.AddText(font, size, label + new float2(0, edge) - centre, LockedOutline, number);
             }
-            Center(draw, label, size, ink, number);
+            draw.AddText(font, size, label - centre, ink, number);
             DrawSteeringArc(draw, p, em, across, along, setting.Steering ? Lit : Dim);
         }
     }
@@ -323,7 +337,7 @@ internal static partial class RoverTelemetryHud
         }
     }
 
-    private static void DrawWheel(ImDrawListPtr draw, float2 at, float em, int i, WheelMount mount, RoverSnapshot? snap)
+    private static void DrawWheel(ImDrawListPtr draw, float2 at, float em, int i, in WheelMount mount, RoverSnapshot? snap)
     {
         var size = new float2(5.98f, 2.58f) * em;
         draw.AddRectFilled(at, at + size, ButtonFill, .2f * em);
@@ -347,8 +361,8 @@ internal static partial class RoverTelemetryHud
     }
 
     private static readonly WheelReport _emptyWheel;
-    private static string Contact(in WheelReport wheel, bool available) => !available ? "" :
-        wheel.TouchingRock ? wheel.TouchingSoil ? "MIXED" : "ROCK" : wheel.TouchingSoil ? "SOIL" : "AIR";
+    private static ReadOnlySpan<byte> Contact(in WheelReport wheel, bool available) => !available ? ""u8 :
+        wheel.TouchingRock ? wheel.TouchingSoil ? "MIXED"u8 : "ROCK"u8 : wheel.TouchingSoil ? "SOIL"u8 : "AIR"u8;
 
     internal static void DrawForceSummary(ImDrawListPtr draw, float2 at, float em)
     {

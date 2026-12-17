@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Numerics;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
@@ -34,6 +33,8 @@ internal static class SiteMenus
     private static string[] _ids = [];
     private static readonly string[] GoButton = ["Go"];
     private static string? _open;
+    private static string? _hintLabel, _menuLabel;
+    private static string _menuTitle = "", _visitId = "";
     private static float2 _openAt, _pressAt;
     private static bool _placeMenu;
     private static readonly ConsoleWindowFit Fit = new() { MinHeightEm = 6f };
@@ -42,7 +43,7 @@ internal static class SiteMenus
     public static string? OpenId => _open;
 
     /// <summary>The hint line shown now, or null.</summary>
-    public static string? Hint { get; private set; }
+    public static string? Hint => _hintLabel == null ? null : $"F  {_hintLabel}";
 
     /// <summary>The interactable the hint is about.</summary>
     public static string? HintId { get; private set; }
@@ -53,6 +54,7 @@ internal static class SiteMenus
     public static void Open(string id, float2 at)
     {
         _open = id;
+        _visitId = "menu-visit-" + id;
         _openAt = at;
         _placeMenu = true;
         Fit.Request();
@@ -97,9 +99,9 @@ internal static class SiteMenus
 
     internal static SceneInteractable? Item(LaunchComplexSystem system, string id)
     {
-        if (system.Scene is { } scene)
-            foreach (var item in scene.Interactables)
-                if (item.Id == id) return item;
+        if (system.Scene?.Interactables is { } items)
+            for (int i = 0; i < items.Count; i++)
+                if (items[i].Id == id) return items[i];
         return null;
     }
 
@@ -143,7 +145,7 @@ internal static class SiteMenus
     {
         if (!system.TryGetSite(out SiteFrame site) || system.Scene == null || Program.Editor != null)
         {
-            Hint = null;
+            _hintLabel = null;
             _open = null;
             return;
         }
@@ -169,31 +171,33 @@ internal static class SiteMenus
 
     private static void DrawHint(LaunchComplexSystem system, SiteFrame site, ImGuiIOPtr io)
     {
-        Hint = null;
+        _hintLabel = null;
         HintId = null;
         if (Program.ControlledVehicle is not KittenEva kitten || !ReferenceEquals(kitten.Parent, site.Body)) return;
         var p = SiteProbe.Position(kitten, site);
         var point = new Vector3((float)p.X, (float)p.Y, (float)p.Z);
         var shapes = Shapes(system, site);
         double best = HintReach;
+        int nearest = -1;
         for (int i = 0; i < shapes.Length; i++)
         {
             double d = Distance(shapes[i], point);
             if (d <= best)
             {
                 best = d;
-                HintId = _ids[i];
+                nearest = i;
             }
         }
-        if (HintId == null) return;
-        Hint = $"F  {Item(system, HintId)?.Label ?? HintId}";
+        if (nearest < 0) return;
+        HintId = _ids[nearest];
+        _hintLabel = system.Scene!.Interactables[nearest].Label;
         if (!io.WantCaptureKeyboard && ImGui.IsKeyPressed(ImGuiKey.F, false) && _open != HintId)
             Open(HintId, new float2(io.DisplaySize.X * 0.5f, io.DisplaySize.Y * 0.6f));
         ImGui.SetNextWindowPos(new float2(io.DisplaySize.X * 0.5f, io.DisplaySize.Y - 90), ImGuiCond.Always, new float2(0.5f, 1f));
         ImGui.SetNextWindowBgAlpha(0.6f);
-        if (ImGui.Begin("##pre-game-complex-hint", ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoInputs | ImGuiWindowFlags.AlwaysAutoResize
+        if (ImGui.Begin("##pre-game-complex-hint"u8, ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.NoInputs | ImGuiWindowFlags.AlwaysAutoResize
                 | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoNav))
-            ImGui.Text(Hint);
+            ImGui.Text($"F  {_hintLabel}");
         ImGui.End();
     }
 
@@ -218,6 +222,12 @@ internal static class SiteMenus
     {
         if (_open is not { } id) return;
         var item = Item(system, id);
+        string label = item?.Label ?? id;
+        if (_menuLabel != label)
+        {
+            _menuLabel = label;
+            _menuTitle = label.ToUpperInvariant();
+        }
         bool open = true;
         if (_placeMenu)
         {
@@ -225,7 +235,7 @@ internal static class SiteMenus
             _placeMenu = false;
         }
         var (size, condition) = Fit.Next(ConsoleUi.InitialSize(24, 10));
-        if (!ConsoleStyle.BeginWindow("pre-game-complex-menu", (item?.Label ?? id).ToUpperInvariant(), Signature, ref open, size,
+        if (!ConsoleStyle.BeginWindow("pre-game-complex-menu", _menuTitle, Signature, ref open, size,
                 ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse, condition))
         {
             if (!open) _open = null;
@@ -251,8 +261,11 @@ internal static class SiteMenus
                         ComplexPanels.Dish(system);
                         break;
                     case "visit" when item.Place is { } place:
-                        if (ConsoleUi.ActionRow(system.Scene?.Places is { } places && places.FirstOrDefault(p => p.Id == place) is { } to ? to.Title : place,
-                                "", "menu-visit-" + id, GoButton) == 0)
+                        var places = system.Scene!.Places;
+                        string title = place;
+                        for (int i = 0; i < places.Count; i++)
+                            if (places[i].Id == place) { title = places[i].Title; break; }
+                        if (ConsoleUi.ActionRow(title, "", _visitId, GoButton) == 0)
                         {
                             try { ComplexWindow.Visit(system, place); }
                             catch (Exception) { /* the window's message says why */ }

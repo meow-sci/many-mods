@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-17 — Recorded [wheel and HUD performance measurements](game-tests.md#wheel-and-hud-performance-review) and the [bit-for-bit solver comparison](rovers/physics.md#solver-performance-check).
+
 * 2026-12-17 — Added an [in-game regression scenario](game-tests.md#scenarios) for lift-off from the crawler before LC-1, both rolling and stopped.
 
 * 2026-12-17 — Added [stair and bench texture alignment checks](game-tests.md#stair-and-bench-texture-alignment) for local-grain and grating UVs.

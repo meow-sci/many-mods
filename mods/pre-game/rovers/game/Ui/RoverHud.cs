@@ -78,8 +78,9 @@ internal static class RoverHud
         HudText.Layout layout = _layout;
         var windowSize = new float2(layout.Width, layout.Height);
         float2 area = viewport.WorkPos, room = viewport.WorkSize;
-        var byDefault = HudPlace.DefaultCorner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y, viewport.Size.Y, GameSettings.GetGaugeScale(), em);
-        Measures = new float3(viewport.Size.Y, GameSettings.GetGaugeScale(), em);
+        float gaugeScale = GameSettings.GetGaugeScale();
+        var byDefault = HudPlace.DefaultCorner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y, viewport.Size.Y, gaugeScale, em);
+        Measures = new float3(viewport.Size.Y, gaugeScale, em);
         if (place.Moved)
         {
             var (x, y) = place.Corner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y, byDefault);
@@ -179,8 +180,9 @@ internal static class RoverHud
                 place.Scale = resize.Scale;
                 SavePlace();
             }
-            RoverResetPopup.Draw(rover, viewport, ResetCentre.X + viewport.Pos.X, ImGui.GetWindowPos(), LastSize.Y, em);
-            RoverViews.DrawPopup(rover, viewport, ImGui.GetWindowPos(), LastSize.Y, em);
+            var hudTop = ImGui.GetWindowPos();
+            RoverResetPopup.Draw(rover, viewport, ResetCentre.X + viewport.Pos.X, hudTop, LastSize.Y, em);
+            RoverViews.DrawPopup(rover, viewport, hudTop, LastSize.Y, em);
             LastReason = why;
         }
         finally
@@ -287,9 +289,10 @@ internal static class RoverHud
         else if (rover.Coasting) draw.AddText(font, layout.Small, second, Muted, "COAST"u8);
         else if (rover.DriveMode == DriveMode.Car) draw.AddText(font, layout.Small, second, accent, "CAR m/s"u8);
         else draw.AddText(font, layout.Small, second, accent, HudText.SetLabel);
-        draw.AddText(font, layout.Large, at + offset, Ink, HudText.Speed(speed));
+        var text = new HudText(stackalloc byte[HudText.BufferSize]);
+        draw.AddText(font, layout.Large, at + offset, Ink, text.Speed(speed));
         if (assist == 0 && rover.Coasting) draw.AddText(font, layout.Large, second + offset, Muted, "—"u8);
-        else draw.AddText(font, layout.Large, second + offset, accent, HudText.Speed(set));
+        else draw.AddText(font, layout.Large, second + offset, accent, text.Speed(set));
         offset.Y = 2.55f * em;
         if (why != HudText.Blocked.None)
             draw.AddText(font, layout.Small, at + offset, Bad, HudText.Reason(why));
@@ -298,11 +301,11 @@ internal static class RoverHud
             float steer = assist == 0 ? rover.Keys.Steer : 0, crab = assist == 0 ? rover.Keys.Crab : assist;
             DriveKey held = assist == 0 ? DriveKeys.MapSteer(KeyHooks.Held, rover.SteerKeys) : DriveKey.None;
             float spin = ((held & DriveKey.SpinRight) != 0 ? 1 : 0) - ((held & DriveKey.SpinLeft) != 0 ? 1 : 0);
-            draw.AddText(font, layout.Small, at + offset, Muted, HudText.Rpm(rpm));
+            draw.AddText(font, layout.Small, at + offset, Muted, text.Rpm(rpm));
             SteeringArc(draw, second + offset, em, spin != 0 ? spin : steer != 0 ? steer : crab);
             float maxCurvature = rover.Solver?.Drive.Geometry.MaxCurvature ?? 0;
             draw.AddText(font, layout.Small, second + offset + new float2(1.6f * em, 0), Muted,
-                HudText.Turn(spin != 0, steer * maxCurvature, crab));
+                text.Turn(spin != 0, steer * maxCurvature, crab));
         }
         draw.AddLine(at + new float2(0, 3.7f * em), at + new float2(layout.BodyWidth, 3.7f * em), Track);
     }
@@ -358,6 +361,7 @@ internal static class RoverHud
         var fill = lit ? ActiveFill : ButtonFill;
         draw.AddRectFilled(at, at + size, hovered ? Track : fill, 4);
         if (hovered) draw.AddRect(at, at + size, Muted, 4);
+        if (label.IsEmpty) return clicked; // The camera and steering buttons draw their own icons.
         var font = ImGui.GetFont();
         var textSize = font.CalcTextSizeA(fontSize, float.MaxValue, 0, label);
         draw.AddText(font, fontSize, at + (size - textSize) * .5f, lit ? Lit : Ink, label);
@@ -430,20 +434,21 @@ internal static class RoverHud
         // The clock lamp only while our hold really slows the speed the player chose.
         double pace = RoverControl.Pace;
         bool limiting = double.IsFinite(pace) && Universe.SimulationSpeed > pace;
-        float gap = (layout.BodyWidth - layout.LampWidths.Sum()) / 3;
+        float gap = (layout.BodyWidth - layout.LampWidths.Width) / 3;
         var font = ImGui.GetFont();
         var charge = power is { Out: true } ? Bad : power != null && power.Charge < .1f ? Lit : Muted;
-        draw.AddText(font, layout.Small, at, charge, HudText.Power(power?.Charge ?? float.NaN));
-        at.X += layout.LampWidths[0] + gap;
+        var text = new HudText(stackalloc byte[HudText.BufferSize]);
+        draw.AddText(font, layout.Small, at, charge, text.Power(power?.Charge ?? float.NaN));
+        at.X += layout.LampWidths.Power + gap;
         draw.AddText(font, layout.Small, at, _slipLit ? Lit : Dim, "SLIP"u8);
-        at.X += layout.LampWidths[1] + gap;
-        draw.AddText(font, layout.Small, at, touching < wheels ? Lit : Dim, HudText.Air(wheels - touching));
-        at.X += layout.LampWidths[2] + gap;
+        at.X += layout.LampWidths.Slip + gap;
+        draw.AddText(font, layout.Small, at, touching < wheels ? Lit : Dim, text.Air(wheels - touching));
+        at.X += layout.LampWidths.Air + gap;
         var clock = limiting ? Lit : Dim;
         var centre = at + new float2(.4f * layout.Em, layout.Small * .5f);
         draw.AddCircle(centre, .32f * layout.Em, clock, 16, 1.5f);
         draw.AddLine(centre, centre - new float2(0, .2f * layout.Em), clock);
         draw.AddLine(centre, centre + new float2(.15f * layout.Em, .08f * layout.Em), clock);
-        if (limiting) draw.AddText(font, layout.Small, at + new float2(layout.Em, 0), Lit, HudText.Clock(pace));
+        if (limiting) draw.AddText(font, layout.Small, at + new float2(layout.Em, 0), Lit, text.Clock(pace));
     }
 }

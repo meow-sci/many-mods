@@ -162,14 +162,14 @@ internal static class CartFleet
     public static void RequestReturn() => _returnRequested = true;
 
     /// <summary>The cart vehicle of a data cart, or null.</summary>
-    public static Vehicle? Find(SceneCart cart)
+    public static Vehicle? Find(SceneCart cart, string? vehicleId = null)
     {
         var universe = Universe.CurrentSystem;
         if (universe == null) return null;
-        if (universe.All.TryGet(VehicleId(cart), out Vehicle? v) && v is { IsDisposed: false } && v is not KittenEva) return v;
+        if (universe.All.TryGet(vehicleId ?? VehicleId(cart), out Vehicle? v) && v is { IsDisposed: false } && v is not KittenEva) return v;
         // the game renames a vehicle whose id is taken (admin-0_1): such a cart is still this cart
         foreach (var item in universe.All.AsSpan())
-            if (item is Vehicle { IsDisposed: false } other && other is not KittenEva && CartIdOf(other.Id) == cart.Id) return other;
+            if (item is Vehicle { IsDisposed: false } other && other is not KittenEva && CartIdSpan(other.Id).SequenceEqual(cart.Id)) return other;
         return null;
     }
 
