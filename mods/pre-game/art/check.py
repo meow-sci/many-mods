@@ -149,6 +149,24 @@ def expect_mounted(p, box):
     expect_box(p, box, 0, p['size'][0])
 
 
+def expect_light(p, box):
+    if 'Body' in box:
+        # A marker's flat back is the mounting face at Z=0.
+        x, y, z = p['size']
+        lo, hi = box['Body']
+        if np.abs(lo - [-x / 2, -y / 2, 0]).max() > TOL or np.abs(hi - [x / 2, y / 2, z]).max() > TOL:
+            fail(f"{p['name']}: marker bounds {lo.round(4)}..{hi.round(4)}, want {p['size']} centred on +Z")
+        return
+    expect_mounted(p, box)
+    lo, hi = box['Head']
+    pivot = np.array(p['subparts'][1]['pivot'])
+    if np.abs((lo + hi) / 2 - pivot).max() > TOL or np.abs(hi - lo - p['headSize']).max() > TOL:
+        fail(f"{p['name']}: head bounds {lo.round(4)}..{hi.round(4)}, want {p['headSize']} centred on {pivot}")
+    # The swept XZ rectangle must clear the mounting surface through the full tilt.
+    if np.hypot(*((hi - lo)[::2] / 2)) >= pivot[0]:
+        fail(f"{p['name']}: head can foul the deck")
+
+
 def expect_mast(p, box):
     lo = np.min([b[0] for b in box.values()], 0)
     hi = np.max([b[1] for b in box.values()], 0)
@@ -196,7 +214,7 @@ def expect_seat(p, box):
 
 
 EXPECT = {'seat': expect_seat, 'wheel': expect_wheel, 'motor': expect_motor, 'chassis': expect_chassis, 'core': expect_mounted,
-          'battery': expect_mounted, 'mast': expect_mast, 'corner': expect_corner, 'rocker': expect_rocker}
+          'battery': expect_mounted, 'mast': expect_mast, 'corner': expect_corner, 'rocker': expect_rocker, 'light': expect_light}
 
 
 def check_part(name, p):
@@ -288,7 +306,7 @@ def uv_overlap(set_name, meshes, n=512):
 
 def check_textures(data):
     for name, s in data['sets'].items():
-        for which in spec.MAPS:
+        for which in spec.MAPS + (('Emissive',) if s.get('emissive') else ()):
             path = spec.TEXTURES / f'{spec.texture_name(name, which)}.png'
             if not path.exists():
                 fail(f'no {path.name}')

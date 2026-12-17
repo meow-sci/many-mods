@@ -201,6 +201,32 @@
       "loader_min": "0.5.4"
     },
     {
+      "id": "rover-lights",
+      "mod_id": "rover-lights",
+      "name": "Rover Lights",
+      "abstract": "A set of ten LED lights for rovers and other vehicles",
+      "description": [
+        "Find the parts under **Lights** in the vehicle editor and use the game's own light switches.",
+        "",
+        "- Mark the sides and rear with orange or red LED strips and individual marker lights",
+        "- Fit a short or long white LED strip to a narrow panel or a wide bumper",
+        "- Aim a short or full-width flood bar, a twin headlight bar or a single spotlight",
+        "",
+        "Rover Lights works with the base game alone. It needs neither StarMap nor pre-game."
+      ],
+      "tags": ["parts", "rovers", "lights"],
+      "screenshot_count": 0,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/rover-lights",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "rover-lights-",
+      "spacedock_url": null,
+      "loader_id": null,
+      "loader_min": null
+    },
+    {
       "id": "sky-fawkes",
       "mod_id": "sky-fawkes",
       "name": "Sky Fawkes",

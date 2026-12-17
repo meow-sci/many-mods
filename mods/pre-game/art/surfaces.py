@@ -129,9 +129,13 @@ def family_surfaces():
     global BY_SET
     if BY_SET is None:
         import importlib
-        from pathlib import Path
+        import sys
+        import spec
+
+        # A standalone part project can use the bake helpers and supply its own surface recipes.
+        sys.path.insert(0, str(spec.ART))
         BY_SET = {}
-        for f in sorted(Path(__file__).resolve().parent.glob('surfaces_*.py')):
+        for f in sorted(spec.ART.glob('surfaces_*.py')):
             BY_SET.update(importlib.import_module(f.stem).SURFACES)
     return BY_SET
 

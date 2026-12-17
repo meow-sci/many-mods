@@ -30,8 +30,8 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-MOD = HERE.parent.parent
-MASTERS, OUT = MOD / 'art' / 'textures', MOD / 'assets' / 'Textures'
+ART = Path(os.environ.get('KSA_ROVER_ART_ROOT', HERE.parent)).resolve()
+MASTERS, OUT = ART / 'textures', ART.parent / 'assets' / 'Textures'
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / 'surfaces'))
 import common  # noqa: E402  (read_png)
@@ -246,29 +246,53 @@ def encode(png, out_dir, mode=None, quality=None, size=0, check=False, lib=None)
     return report
 
 
-def key(png):
-    return hashlib.sha256(Path(png).read_bytes()).hexdigest()[:20] + ' ' + SETTINGS
+def ship_sizes():
+    """Read per-channel limits for standalone rover atlases. Other encodes keep their existing fingerprints."""
+    if not os.environ.get('KSA_ROVER_ART_ROOT'):
+        return {}
+    sys.path.insert(0, str(HERE.parent))
+    import spec
+    sizes = {}
+    for atlas, params in spec.load()['sets'].items():
+        roles = (*spec.MAPS, 'Emissive') if params.get('emissive') else spec.MAPS
+        for role, size in params.get('ship', {}).items():
+            if role not in roles or type(size) is not int or not 4 <= size <= params['size'] or size & (size - 1):
+                raise ValueError(f'Invalid ship limit for {atlas} {role}: {size}')
+            sizes[spec.texture_name(atlas, role)] = size
+    return sizes
+
+
+def key(png, size=0):
+    suffix = f' size-{size}' if size else ''
+    return hashlib.sha256(Path(png).read_bytes()).hexdigest()[:20] + ' ' + SETTINGS + suffix
 
 
 def convert_all(jobs):
     book = MASTERS / 'encoded.json'
     old = json.loads(book.read_text(encoding='utf-8')) if book.exists() else {}
     pngs = {p.stem: p for p in sorted(MASTERS.glob('*.png'))}
-    new = {n: key(p) for n, p in pngs.items()}
+    sizes = ship_sizes()
+    new = {n: key(p, sizes.get(n, 0)) for n, p in pngs.items()}
     todo = [pngs[n] for n in pngs if old.get(n) != new[n] or not (OUT / f'{n}.ktx2').exists()]
     for n in set(old) - set(new):
         for ext in ('.ktx2', '.toml'):
             (OUT / f'{n}{ext}').unlink(missing_ok=True)
         print('removed', n)
+
+    def convert(p):
+        args = [sys.executable, __file__, str(p), '--out', str(OUT), '--size', str(sizes.get(p.stem, 0))]
+        return subprocess.run(args, capture_output=True, text=True)
+
     with ThreadPoolExecutor(jobs) as pool:
-        runs = pool.map(lambda p: subprocess.run([sys.executable, __file__, str(p), '--out', str(OUT)], capture_output=True, text=True), todo)
+        runs = pool.map(convert, todo)
         for p, done in zip(todo, runs):
             print((done.stdout or done.stderr).strip(), flush=True)
             if done.returncode:
                 raise SystemExit(f'{p.name} failed')
     resident = {n: sidecar(OUT / f'{n}.ktx2') for n in pngs}
-    site = [size for n, size in resident.items() if n.startswith('Complex_')]
-    print(f'Complex: {len(site)} textures, {sum(site) / 2**20:.2f} MiB in BC blocks at full resolution including stored mips')
+    label = 'Rover' if sizes else 'Complex'
+    site = [size for n, size in resident.items() if sizes or n.startswith('Complex_')]
+    print(f'{label}: {len(site)} textures, {sum(site) / 2**20:.2f} MiB in BC blocks at full resolution including stored mips')
     book.write_text(json.dumps(new, indent=1) + '\n', encoding='utf-8', newline='\n')
     print(len(todo), 'converted,', len(pngs), 'textures,', round(sum((OUT / f'{n}.ktx2').stat().st_size for n in pngs) / 1e6, 1), 'MB')
 

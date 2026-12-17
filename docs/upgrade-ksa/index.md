@@ -22,6 +22,7 @@ ships about every two weeks; this corpus is kept current by every change to the 
 * [pre-game](mods/pre-game.md) - Game touchpoints of pre-game (stopgap systems for playing through: rovers and the launch complex; the clock pace).
 * [purr2d2](mods/purr2d2.md) - Game touchpoints of purr2d2 (sabers, slicing, force powers).
 * [purrtty](mods/purrtty.md) - Game touchpoints of purrTTY (in-game terminal emulator).
+* [rover-lights](mods/rover-lights.md) - Native LED parts, power switches, beam direction and aiming clips.
 * [sky-fawkes](mods/sky-fawkes.md) - Game touchpoints of Sky Fawkes (re-entry effects).
 * [spacecat-spiff](mods/spacecat-spiff.md) - Game touchpoints of Spacecat Spiff (an EVA kitten flown as a tiny rocket).
 * [the-dish](mods/the-dish.md) - Game touchpoints of The Dish (a steerable 64 m antenna part).

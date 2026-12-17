@@ -83,6 +83,9 @@
   <Folder Name="/purrtty/vendor/">
     <Project Path="mods/purrtty/vendor/Ghostty.Vt/Ghostty.Vt.csproj" />
   </Folder>
+  <Folder Name="/rover-lights/">
+    <Project Path="mods/rover-lights/RoverLights.csproj" />
+  </Folder>
   <Folder Name="/sky-fawkes/">
     <Project Path="mods/sky-fawkes/SkyFawkes.csproj" />
   </Folder>

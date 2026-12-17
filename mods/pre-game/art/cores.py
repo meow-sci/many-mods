@@ -249,7 +249,7 @@ def _arrow(s, outline, x0, x1):
     s.rings(loops)
 
 
-def pack(objects, angle=66, margin=.001, mount=True, shrink=.12):
+def pack(objects, angle=66, margin=.001, mount=True, shrink=.12, density=None):
     """One atlas for all the objects, texels where they are seen: every face smart-projected, then islands that are
     buried inside another solid (a lid's seat, a fin's root) or lie on the mounting face shrunk before packing, so the
     seen faces get their texels."""
@@ -299,14 +299,17 @@ def pack(objects, angle=66, margin=.001, mount=True, shrink=.12):
             islands.setdefault(root(f.index), []).append(f)
         n_small = 0
         for r, faces in islands.items():
+            scale = max(density.get(o.material_slots[f.material_index].name, 1.) for f in faces) if density else 1.
             if hidden[r][0] > .8 * hidden[r][1]:
+                scale = shrink
+                n_small += 1
+            if scale != 1.:
                 pts = [l[uv].uv.copy() for f in faces for l in f.loops]
                 cx, cy = sum(q.x for q in pts) / len(pts), sum(q.y for q in pts) / len(pts)
                 for f in faces:
                     for l in f.loops:
-                        l[uv].uv.x = cx + (l[uv].uv.x - cx) * shrink
-                        l[uv].uv.y = cy + (l[uv].uv.y - cy) * shrink
-                n_small += 1
+                        l[uv].uv.x = cx + (l[uv].uv.x - cx) * scale
+                        l[uv].uv.y = cy + (l[uv].uv.y - cy) * scale
         bm.to_mesh(o.data)
         bm.free()
         print('PACK', o.name, len(islands), 'islands,', n_small, 'unseen shrunk', flush=True)

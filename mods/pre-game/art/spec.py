@@ -3,9 +3,11 @@ check.py and the Blender scripts share it.
 """
 import copy
 import json
+import os
 from pathlib import Path
 
-ART = Path(__file__).resolve().parent
+DEFAULT_ART = Path(__file__).resolve().parent
+ART = Path(os.environ.get('KSA_ROVER_ART_ROOT', DEFAULT_ART)).resolve()
 ASSETS = ART.parent / 'assets'
 MESHES = ASSETS / 'Meshes'
 TEXTURES = ART / 'textures'          # the PNG masters; complex/basis.py --all writes assets/Textures/*.ktx2 from them

@@ -22,6 +22,7 @@ import textures  # noqa: E402
 
 # Sub-parts that move as one, per family; every other mesh is hidden while a group bakes.
 RIGID = {'wheel': [['Wheel', 'Inner']], 'motor': [['Stator'], ['Rotor']],
+         'light': [['Body'], ['Base'], ['Head']],
          'corner': [['Base'], ['UpperArm'], ['LowerArm'], ['Upright'], ['SpringUpper'], ['SpringLower'], ['Coil'], ['TieRod']],
          'rocker': [['Base'], ['Rocker'], ['Bogie'], ['SteerFront'], ['SteerRear']], 'mast': [['Base'], ['Head']]}
 
@@ -193,4 +194,5 @@ def bring_in(name):
     return True
 
 
-main()
+if __name__ == '__main__':
+    main()
