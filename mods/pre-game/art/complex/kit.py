@@ -58,7 +58,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-sys.path.append(str(HERE.parent))               # art/geo.py (after this folder: art/ has its own bake, check, export, preview)
+sys.path.append(str(HERE.parents[2] / 'zoomies' / 'art'))  # shared geo.py, after the complex's own art tools
 
 import layout  # noqa: E402
 import materials  # noqa: E402

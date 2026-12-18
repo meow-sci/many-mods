@@ -15,8 +15,8 @@ Photographs in `art/reference/complex/` guide the eye. The local texture artwork
 
 # Pipeline (`art/complex/`)
 
-Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|textures|check|preview]`. It may import `art/geo.py`
-(`Shape`: boxes, lathes, sweeps, tubes) but not change it.
+Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|textures|check|preview]`. It uses the geometry helper in `mods/zoomies/art/geo.py`
+(`Shape`: boxes, lathes, sweeps, tubes).
 
 | File | Does |
 |---|---|
