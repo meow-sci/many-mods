@@ -71,10 +71,8 @@ internal static partial class ComplexHud
         ImGui.SetNextWindowSize(guideSize);
         var style = ImGui.GetStyle();
         ImGui.PushFont(ImGui.GetFont(), .88f * em / (style.FontScaleMain * style.FontScaleDpi));
-        ImGui.PushStyleColor(ImGuiCol.WindowBg, new ImColor8(8, 13, 19, 232));
-        ImGui.PushStyleColor(ImGuiCol.Text, Ink);
-        ImGui.PushStyleColor(ImGuiCol.Button, Idle);
-        ImGui.PushStyleColor(ImGuiCol.ButtonHovered, Track);
+        PushHudControlPalette();
+        ImGui.PushStyleColor(ImGuiCol.WindowBg, PopupGlass);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(.65f * em));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, .35f * em);
@@ -101,7 +99,8 @@ internal static partial class ComplexHud
         {
             ImGui.End();
             ImGui.PopStyleVar(3);
-            ImGui.PopStyleColor(4);
+            ImGui.PopStyleColor();
+            PopHudControlPalette();
             ImGui.PopFont();
         }
     }

@@ -221,7 +221,12 @@ internal static partial class ComplexHud
                 ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
         try
         {
-            if (open) drawQuickSwitch(hud.Em);
+            if (open)
+            {
+                PushHudControlPalette();
+                try { drawQuickSwitch(hud.Em); }
+                finally { PopHudControlPalette(); }
+            }
         }
         finally { ImGui.EndChild(); }
     }

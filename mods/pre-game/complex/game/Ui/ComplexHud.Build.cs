@@ -119,11 +119,7 @@ internal static partial class ComplexHud
         ImGui.PushStyleVar(ImGuiStyleVar.PopupRounding, .35f * em);
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0);
         ImGui.PushStyleVar(ImGuiStyleVar.SelectableTextAlign, new float2(.04f, .5f));
-        ImGui.PushStyleColor(ImGuiCol.PopupBg, new ImColor8(8, 13, 19, 232));
-        ImGui.PushStyleColor(ImGuiCol.Text, Ink);
-        ImGui.PushStyleColor(ImGuiCol.Header, Active);
-        ImGui.PushStyleColor(ImGuiCol.HeaderHovered, Track);
-        ImGui.PushStyleColor(ImGuiCol.HeaderActive, Active);
+        PushHudControlPalette();
         bool open = ImGui.BeginPopup("##build-choice"u8);
         try
         {
@@ -159,8 +155,16 @@ internal static partial class ComplexHud
                         designAvailable = design.Obstacle == null && designService != null;
                 bool available = designService != null;
                 if (!available) ImGui.BeginDisabled();
-                bool setup = _buildChoice.ShowRoverSetup;
-                if (ImGui.Checkbox("Show rover setup and forward arrow"u8, ref setup))
+                bool selectedSetup = _buildChoice.ShowRoverSetup;
+                bool setup = selectedSetup;
+                if (selectedSetup)
+                {
+                    ImGui.PushStyleColor(ImGuiCol.FrameBg, Active);
+                    ImGui.PushStyleColor(ImGuiCol.Text, Gold);
+                }
+                bool changed = ImGui.Checkbox("Show rover setup and forward arrow"u8, ref setup);
+                if (selectedSetup) ImGui.PopStyleColor(2);
+                if (changed)
                     _buildChoice = _buildChoice with { ShowRoverSetup = setup };
                 if (!available) ImGui.EndDisabled();
                 if (ImGui.IsItemVisible()) BuildSetupCentre = ItemCentre(viewport);
@@ -168,7 +172,14 @@ internal static partial class ComplexHud
             ImGui.Separator();
             bool canOpen = _buildChoice.Valid && selectedSiteAvailable && designAvailable;
             if (!canOpen) ImGui.BeginDisabled();
-            if (ImGui.Button(" OPEN EDITOR "u8))
+            if (canOpen)
+            {
+                ImGui.PushStyleColor(ImGuiCol.Button, Active);
+                ImGui.PushStyleColor(ImGuiCol.Text, Gold);
+            }
+            bool openEditor = ImGui.Button(" OPEN EDITOR "u8);
+            if (canOpen) ImGui.PopStyleColor(2);
+            if (openEditor)
             {
                 _buildPending = (_buildChoice, _buildRoster, _buildWorld);
                 ImGui.CloseCurrentPopup();
@@ -182,7 +193,7 @@ internal static partial class ComplexHud
         finally
         {
             if (open) ImGui.EndPopup();
-            ImGui.PopStyleColor(5);
+            PopHudControlPalette();
             ImGui.PopStyleVar(5);
             ImGui.PopFont();
         }
@@ -198,8 +209,7 @@ internal static partial class ComplexHud
             bool available = hasSite && site.Body.GetLocation(key) != null;
             if (!available) ImGui.BeginDisabled();
             ImGui.PushID((int)destination);
-            if (ImGui.Selectable(LaunchLocations.DisplayName(key) ?? key, _buildChoice.Site == destination,
-                    ImGuiSelectableFlags.NoAutoClosePopups, new float2(0, 1.2f * em)))
+            if (BuildSelectable(LaunchLocations.DisplayName(key) ?? key, _buildChoice.Site == destination, em))
                 _buildChoice = _buildChoice with { Site = destination };
             ImGui.PopID();
             if (!available) ImGui.EndDisabled();
@@ -221,7 +231,7 @@ internal static partial class ComplexHud
             if (design.Obstacle != null) ImGui.BeginDisabled();
             ImGui.PushID(design.Name);
             bool selected = _buildChoice.Source == BuildSource.ReadyMadeRover && _buildChoice.Design == design.Name;
-            if (ImGui.Selectable(design.Name, selected, ImGuiSelectableFlags.NoAutoClosePopups, new float2(0, 1.2f * em)))
+            if (BuildSelectable(design.Name, selected, em))
                 _buildChoice = _buildChoice with { Source = BuildSource.ReadyMadeRover, Design = design.Name };
             ImGui.PopID();
             if (design.Obstacle != null)
@@ -236,9 +246,17 @@ internal static partial class ComplexHud
 
     private static void DrawSource(ImGuiViewportPtr viewport, float em, BuildSource source, ImString label, string key)
     {
-        if (ImGui.Selectable(label, _buildChoice.Source == source, ImGuiSelectableFlags.NoAutoClosePopups, new float2(0, 1.2f * em)))
+        if (BuildSelectable(label, _buildChoice.Source == source, em))
             _buildChoice = _buildChoice with { Source = source, Design = null };
         TraceChoice(viewport, key);
+    }
+
+    private static bool BuildSelectable(ImString label, bool selected, float em)
+    {
+        if (selected) ImGui.PushStyleColor(ImGuiCol.Text, Gold);
+        bool clicked = ImGui.Selectable(label, selected, ImGuiSelectableFlags.NoAutoClosePopups, new float2(0, 1.2f * em));
+        if (selected) ImGui.PopStyleColor();
+        return clicked;
     }
 
     private static void TraceChoice(ImGuiViewportPtr viewport, string key)

@@ -128,11 +128,7 @@ internal static partial class ComplexHud
         ImGui.PushStyleVar(ImGuiStyleVar.PopupRounding, .35f * em);
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0);
         ImGui.PushStyleVar(ImGuiStyleVar.SelectableTextAlign, new float2(.04f, .5f));
-        ImGui.PushStyleColor(ImGuiCol.PopupBg, new ImColor8(8, 13, 19, 232));
-        ImGui.PushStyleColor(ImGuiCol.Text, Ink);
-        ImGui.PushStyleColor(ImGuiCol.Header, Active);
-        ImGui.PushStyleColor(ImGuiCol.HeaderHovered, Track);
-        ImGui.PushStyleColor(ImGuiCol.HeaderActive, Active);
+        PushHudControlPalette();
         bool open = ImGui.BeginPopup(cameras ? "##cameras"u8 : "##places"u8);
         try
         {
@@ -212,7 +208,7 @@ internal static partial class ComplexHud
         finally
         {
             if (open) ImGui.EndPopup();
-            ImGui.PopStyleColor(5);
+            PopHudControlPalette();
             ImGui.PopStyleVar(5);
             ImGui.PopFont();
         }

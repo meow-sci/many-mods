@@ -345,8 +345,16 @@ internal static partial class ComplexHud
         ImGui.SetCursorScreenPos(at - half);
         if (ImGui.InvisibleButton(id, half * 2)) Request(action, id);
         bool hot = ImGui.IsItemHovered();
-        if (!Program.IsEditorOpen && ImGui.BeginPopupContextItem(id))
+        bool contextOpen = false;
+        if (!Program.IsEditorOpen)
         {
+            ImGui.PushStyleColor(ImGuiCol.PopupBg, PopupGlass);
+            contextOpen = ImGui.BeginPopupContextItem(id);
+            ImGui.PopStyleColor();
+        }
+        if (contextOpen)
+        {
+            PushHudControlPalette();
             try
             {
                 // Re-read the marker's live vessel, including the crew seat, before adding its host.
@@ -362,7 +370,11 @@ internal static partial class ComplexHud
                     _messageAt = Environment.TickCount64;
                 }
             }
-            finally { ImGui.EndPopup(); }
+            finally
+            {
+                PopHudControlPalette();
+                ImGui.EndPopup();
+            }
             return false;
         }
         if (hot)
