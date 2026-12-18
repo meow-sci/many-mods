@@ -1,0 +1,493 @@
+{
+  "name": "complex-proving-stunt-action",
+  "description": "Live 60 fps run through each stunt opening. Capture takeoff, flight and touchdown by site-coordinate conditions during the approach and record wheel telemetry and actual pose for each picture.",
+  "fps": 60,
+  "defaults": {
+    "warmFrames": 0,
+    "record": {
+      "pose": {
+        "call": "complex.where",
+        "params": {
+          "vehicle": "StuntPictureDune"
+        }
+      },
+      "wheels": {
+        "call": "rover.state",
+        "params": {
+          "id": "StuntPictureDune"
+        }
+      }
+    }
+  },
+  "shots": [
+    {
+      "name": "day",
+      "picture": false,
+      "calls": [
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 11,
+            "warp": 10000
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          },
+          {
+            "path": "elevation",
+            "min": 5
+          }
+        ],
+        "timeoutSeconds": 90
+      },
+      "record": null
+    },
+    {
+      "name": "prepare",
+      "picture": false,
+      "calls": [
+        {
+          "call": "bridge.rescan"
+        },
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        },
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "rover.debugViews",
+          "params": {
+            "on": false
+          }
+        },
+        {
+          "call": "vehicle.spawn",
+          "params": {
+            "save": "DuneRunner",
+            "id": "StuntPictureDune",
+            "replace": true,
+            "body": "Earth",
+            "site": "Jazzy Rover Proving Grounds"
+          }
+        },
+        {
+          "call": "vehicle.control",
+          "params": {
+            "id": "StuntPictureDune"
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          },
+          {
+            "path": "elevation",
+            "min": 5
+          }
+        ],
+        "timeoutSeconds": 10
+      },
+      "record": null
+    },
+    {
+      "name": "west-ready",
+      "picture": false,
+      "calls": [
+        {
+          "call": "rover.place",
+          "params": {
+            "body": "Earth",
+            "id": "StuntPictureDune",
+            "latitude": 28.6711378623,
+            "longitude": -80.72492281062,
+            "heading": 90
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -417,
+              -368,
+              5
+            ],
+            "at": [
+              -417,
+              -350.5,
+              1.1
+            ],
+            "fov": 60
+          }
+        }
+      ],
+      "warmFrames": 45,
+      "record": null
+    },
+    {
+      "name": "west-takeoff",
+      "calls": [
+        {
+          "call": "rover.place",
+          "params": {
+            "body": "Earth",
+            "id": "StuntPictureDune",
+            "latitude": 28.6711378623,
+            "longitude": -80.72492281062,
+            "heading": 90,
+            "speed": 13
+          }
+        },
+        {
+          "call": "rover.drive",
+          "params": {
+            "id": "StuntPictureDune",
+            "targetSpeed": 13,
+            "seconds": 4.2
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.where",
+        "params": {
+          "vehicle": "StuntPictureDune"
+        },
+        "until": [
+          {
+            "path": "pos[0]",
+            "min": -416.5
+          }
+        ],
+        "holdFrames": 1,
+        "timeoutSeconds": 12
+      }
+    },
+    {
+      "name": "west-flight",
+      "calls": [
+        {
+          "call": "rover.place",
+          "params": {
+            "body": "Earth",
+            "id": "StuntPictureDune",
+            "latitude": 28.6711378623,
+            "longitude": -80.72492281062,
+            "heading": 90,
+            "speed": 13
+          }
+        },
+        {
+          "call": "rover.drive",
+          "params": {
+            "id": "StuntPictureDune",
+            "targetSpeed": 13,
+            "seconds": 4.2
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.where",
+        "params": {
+          "vehicle": "StuntPictureDune"
+        },
+        "until": [
+          {
+            "path": "pos[0]",
+            "min": -413.5
+          }
+        ],
+        "holdFrames": 1,
+        "timeoutSeconds": 12
+      }
+    },
+    {
+      "name": "west-touchdown",
+      "calls": [
+        {
+          "call": "rover.place",
+          "params": {
+            "body": "Earth",
+            "id": "StuntPictureDune",
+            "latitude": 28.6711378623,
+            "longitude": -80.72492281062,
+            "heading": 90,
+            "speed": 13
+          }
+        },
+        {
+          "call": "rover.drive",
+          "params": {
+            "id": "StuntPictureDune",
+            "targetSpeed": 13,
+            "seconds": 4.2
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.where",
+        "params": {
+          "vehicle": "StuntPictureDune"
+        },
+        "until": [
+          {
+            "path": "pos[0]",
+            "min": -405.5
+          }
+        ],
+        "holdFrames": 1,
+        "timeoutSeconds": 12
+      }
+    },
+    {
+      "name": "west-brake",
+      "picture": false,
+      "calls": [
+        {
+          "call": "rover.drive",
+          "params": {
+            "id": "StuntPictureDune",
+            "brake": 1,
+            "seconds": 3
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.where",
+        "params": {
+          "vehicle": "StuntPictureDune"
+        },
+        "until": [
+          {
+            "path": "speed",
+            "max": 0.3
+          }
+        ],
+        "timeoutSeconds": 12
+      },
+      "record": null
+    },
+    {
+      "name": "east-ready",
+      "picture": false,
+      "calls": [
+        {
+          "call": "rover.place",
+          "params": {
+            "body": "Earth",
+            "id": "StuntPictureDune",
+            "latitude": 28.6711378623,
+            "longitude": -80.72182718447,
+            "heading": 270
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -183,
+              -368,
+              5
+            ],
+            "at": [
+              -183,
+              -350.5,
+              1.1
+            ],
+            "fov": 60
+          }
+        }
+      ],
+      "warmFrames": 45,
+      "record": null
+    },
+    {
+      "name": "east-takeoff",
+      "calls": [
+        {
+          "call": "rover.place",
+          "params": {
+            "body": "Earth",
+            "id": "StuntPictureDune",
+            "latitude": 28.6711378623,
+            "longitude": -80.72182718447,
+            "heading": 270,
+            "speed": 13
+          }
+        },
+        {
+          "call": "rover.drive",
+          "params": {
+            "id": "StuntPictureDune",
+            "targetSpeed": 13,
+            "seconds": 4.2
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.where",
+        "params": {
+          "vehicle": "StuntPictureDune"
+        },
+        "until": [
+          {
+            "path": "pos[0]",
+            "max": -183.5
+          }
+        ],
+        "holdFrames": 1,
+        "timeoutSeconds": 12
+      }
+    },
+    {
+      "name": "east-flight",
+      "calls": [
+        {
+          "call": "rover.place",
+          "params": {
+            "body": "Earth",
+            "id": "StuntPictureDune",
+            "latitude": 28.6711378623,
+            "longitude": -80.72182718447,
+            "heading": 270,
+            "speed": 13
+          }
+        },
+        {
+          "call": "rover.drive",
+          "params": {
+            "id": "StuntPictureDune",
+            "targetSpeed": 13,
+            "seconds": 4.2
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.where",
+        "params": {
+          "vehicle": "StuntPictureDune"
+        },
+        "until": [
+          {
+            "path": "pos[0]",
+            "max": -186.5
+          }
+        ],
+        "holdFrames": 1,
+        "timeoutSeconds": 12
+      }
+    },
+    {
+      "name": "east-touchdown",
+      "calls": [
+        {
+          "call": "rover.place",
+          "params": {
+            "body": "Earth",
+            "id": "StuntPictureDune",
+            "latitude": 28.6711378623,
+            "longitude": -80.72182718447,
+            "heading": 270,
+            "speed": 13
+          }
+        },
+        {
+          "call": "rover.drive",
+          "params": {
+            "id": "StuntPictureDune",
+            "targetSpeed": 13,
+            "seconds": 4.2
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.where",
+        "params": {
+          "vehicle": "StuntPictureDune"
+        },
+        "until": [
+          {
+            "path": "pos[0]",
+            "max": -193
+          }
+        ],
+        "holdFrames": 1,
+        "timeoutSeconds": 12
+      }
+    },
+    {
+      "name": "east-brake",
+      "picture": false,
+      "calls": [
+        {
+          "call": "rover.drive",
+          "params": {
+            "id": "StuntPictureDune",
+            "brake": 1,
+            "seconds": 3
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.where",
+        "params": {
+          "vehicle": "StuntPictureDune"
+        },
+        "until": [
+          {
+            "path": "speed",
+            "max": 0.3
+          }
+        ],
+        "timeoutSeconds": 12
+      },
+      "record": null
+    },
+    {
+      "name": "release",
+      "picture": false,
+      "calls": [
+        {
+          "call": "vehicle.destroy",
+          "params": {
+            "id": "StuntPictureDune"
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "release": true
+          }
+        },
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": true
+          }
+        }
+      ],
+      "record": null
+    }
+  ]
+}

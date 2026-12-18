@@ -303,9 +303,20 @@ category `TerrainHeight`, made by `art/complex/proving_terrain.py`). The PNG is 
 and the game crashes at the first height asked for there. No sandy biome: a decal has no biome of its own (a colour mask was not tried).
 The script's height function is the one truth: it also writes `proving_heights.json` for placing boulders and posts. Checked with
 `complex.heights` (game height above the flat ground, `SiteFrame.TerrainHeight` less the origin height and the flat ground's z).
-The `complex-proving` scenario samples every track, the southwest hill, and the impact crater floor, rim and entry.
+The `complex-proving` scenario samples every track, all ten rock strips with clear approaches, the impact crater floor,
+rim and entry, and the stunt lanes. Short vertical rays through the strips hit their hulls, while rays stopping above
+the running surface in the approaches encounter open air. The ramps' visible tops and solid wedge heights agree.
 The embedded boulders reuse the same model and collision hull as the other boulders. `proving_rocks.py` sinks each
 obstacle to a specified height above the local terrain and keeps the adjoining courses clear.
+The 108 strip placements load from `proving_bands.json` after the original garden and gravel. Every boulder uses one
+convex hull and shares the existing prop distance bands. Small and broad embedded training surfaces have terrain-
+matched cap heights, and eight larger or taller obstacles are planted beneath the ground surface. Their visible
+envelopes maintain at least a 2.12 m gap. Each stunt lane has a box below its 22 m run-up, one
+small entrance wedge and twelve convex wedges matching the ramp's continuous profile. The perimeter fence is grouped into four consecutive spans at
+most, terminating each group at the gate or stunt opening. The eastern skills flood mesh, base collider and spot emitter
+share the relocated position.
+Each 24 m stunt opening has a 9 m side passage alongside the 6 m ramp on both sides. The four passages use the local
+terrain with no scenery shapes. Native rover steering can exit one of those passages, turn outside and enter the runway.
 The rovers read heights through `GetTerrainHeightFromDirCcf` on a 0.5 m grid, so waves are at least 3 m long and every sharp edge is a box or hull; at most 24 obstacles near one rover. Compare with `rover.probe` once both branches meet.
 If the terrain's own mesh is too coarse for the 0.3 m whoops, those become static hulls.
 

@@ -1,0 +1,248 @@
+{
+  "name": "complex-proving-perf",
+  "description": "Matched uncapped frame, GPU, draw count and culling windows for original and expanded proving grounds in the same perf profile. Capture gate, overview, inner garden and ramp approach at noon.",
+  "fps": 0,
+  "defaults": {
+    "warmFrames": 120,
+    "record": {
+      "wallA": {
+        "call": "bridge.frameTimes",
+        "params": {
+          "frames": 220,
+          "uncapped": true
+        }
+      },
+      "gpuA": {
+        "call": "complex.gpu"
+      },
+      "wallB": {
+        "call": "bridge.frameTimes",
+        "params": {
+          "frames": 220,
+          "uncapped": true
+        }
+      },
+      "gpuB": {
+        "call": "complex.gpu"
+      },
+      "sun": {
+        "call": "complex.sun",
+        "params": {}
+      },
+      "drawing": {
+        "call": "complex.options",
+        "params": {}
+      },
+      "diag": {
+        "call": "complex.renderDiagnostics",
+        "params": {
+          "details": true
+        }
+      }
+    }
+  },
+  "shots": [
+    {
+      "name": "prepare",
+      "picture": false,
+      "calls": [
+        {
+          "call": "bridge.rescan"
+        },
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": true
+          }
+        },
+        {
+          "call": "rover.debugViews",
+          "params": {
+            "on": false
+          }
+        },
+        {
+          "call": "complex.options",
+          "params": {
+            "draw": true,
+            "lights": true,
+            "shadows": true,
+            "cascadeCulling": true
+          }
+        },
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 12.5
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          },
+          {
+            "path": "solarHours",
+            "min": 12.48,
+            "max": 12.52
+          }
+        ],
+        "timeoutSeconds": 90
+      },
+      "record": null,
+      "warmFrames": 0
+    },
+    {
+      "name": "pause",
+      "picture": false,
+      "calls": [
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 0
+          }
+        },
+        {
+          "call": "complex.renderDiagnostics",
+          "params": {
+            "hud": true
+          }
+        }
+      ],
+      "record": null,
+      "warmFrames": 0
+    },
+    {
+      "name": "proving",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "place": "proving",
+            "fov": 70
+          }
+        }
+      ]
+    },
+    {
+      "name": "overview",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -445,
+              -490,
+              94
+            ],
+            "at": [
+              -300,
+              -345,
+              0
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "garden",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -256,
+              -317,
+              10
+            ],
+            "at": [
+              -282,
+              -336,
+              0
+            ],
+            "fov": 64
+          }
+        }
+      ]
+    },
+    {
+      "name": "west-ramp",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -436,
+              -366,
+              5
+            ],
+            "at": [
+              -421,
+              -350.5,
+              0.3
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "east-ramp",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -169,
+              -365,
+              5
+            ],
+            "at": [
+              -185,
+              -350.5,
+              0.5
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "release",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.renderDiagnostics",
+          "params": {
+            "release": true,
+            "hud": false
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "release": true
+          }
+        },
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        }
+      ],
+      "record": null,
+      "warmFrames": 0
+    }
+  ]
+}

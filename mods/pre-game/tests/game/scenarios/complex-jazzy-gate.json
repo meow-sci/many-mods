@@ -5,6 +5,7 @@
     {"call": "bridge.rescan"},
     {"call": "time.set", "params": {"speed": 1}},
     {"call": "rover.debugViews", "params": {"on": false}},
+    {"call": "complex.carts", "params": {"do": "reset"}},
     {"call": "complex.visit", "params": {"at": [-262, -55.8, 0], "yaw": 90}},
     {"sleep": 3},
     {"call": "complex.carts", "params": {"do": "board", "cart": "admin-0"}},

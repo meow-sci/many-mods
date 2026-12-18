@@ -139,7 +139,7 @@ internal static class SitePhysicsPatches
     /// For tests, main thread: casts a ray from a point given in Ccf along a Ccf direction through every simulation of the site's
     /// body and lists every hit (distance, ours or the game's, kind). Read-only on the simulation.
     /// </summary>
-    public static System.Text.Json.Nodes.JsonArray Ray(double3 fromCcf, double3 dirCcf, float length)
+    public static System.Text.Json.Nodes.JsonArray Ray(double3 fromCcf, double3 dirCcf, float length, bool oursOnly = false)
     {
         var list = new System.Text.Json.Nodes.JsonArray();
         foreach (var pair in Sims)
@@ -150,6 +150,13 @@ internal static class SitePhysicsPatches
             VehicleUpdateState? first = null;
             foreach (var state in sim.HandleToState.Values) { origin = state.Origin.PositionBub; first = state; any = true; break; }
             if (!any) continue;
+            // Site statics are posed in the origin recorded by Sync. A visitor can have a new body origin after the
+            // contact pass, so use the origin of the actual installed statics when a test asks only about those shapes.
+            if (oursOnly)
+            {
+                if (pair.Value.Count == 0) continue;
+                origin = pair.Value.Origin;
+            }
             var hits = new RayHits { Hits = new() };
             var from = fromCcf - origin;
             sim.Simulation.RayCast(new System.Numerics.Vector3((float)from.X, (float)from.Y, (float)from.Z),
@@ -157,6 +164,7 @@ internal static class SitePhysicsPatches
             hits.Hits.Sort((a, b) => a.T.CompareTo(b.T));
             foreach (var h in hits.Hits)
             {
+                if (oursOnly && (h.C.Mobility != CollidableMobility.Static || !Owns(sim, h.C.StaticHandle))) continue;
                 string what = h.C.Mobility == CollidableMobility.Static
                     ? (Owns(sim, h.C.StaticHandle) ? $"ours h{h.C.StaticHandle.Value}" : sim.IsGroundSurfaceFor(first!, h.C.StaticHandle) ? "ground" : $"static h{h.C.StaticHandle.Value}")
                     : $"body {(sim.HandleToState.TryGetValue(h.C.BodyHandle, out var st) ? st.Id : h.C.BodyHandle.Value.ToString())}";

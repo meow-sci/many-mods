@@ -15,6 +15,7 @@ import math
 import random
 import struct
 from collections import deque
+from pathlib import Path
 
 import proving_terrain as PT
 from kit import layout as lay, prop_id
@@ -277,6 +278,22 @@ def gravel(M, rng, lines):
             x, y = q[i][0] - d[1] / n * off, q[i][1] + d[0] / n * off
             if PT.flat_mask(x, y) < .5:
                 stone(s, x, y, rng.uniform(.04, .12))
+
+
+def bands(M):
+    """Use ten hill and crater strips (seed 614, sampled once against the original garden).
+
+    Each row records site x, y, longest side in metres, yaw, reusable shape and exposed cap height. The training
+    category and recommended traverse heading describe the selected profile and are checked by the layout test.
+    Small rounded shoulders, broad deeply embedded rocks, low slabs and a few harder wedges leave weaving gaps.
+    Load it after the original garden and gravel so those placements and their random sequence stay stable.
+    """
+    strips = json.loads(Path(__file__).with_name('proving_bands.json').read_text())
+    for name, stones in strips.items():
+        for x, y, size, yaw, shape, cap, _, _ in stones:
+            if not _free(x, y, size / 2, .2):
+                raise ValueError(f'{name}: rock at {x}, {y} overlaps an earlier rock')
+            place(M, shape, x, y, size, yaw, cap)
 
 
 def count_crowding(r=3.0):

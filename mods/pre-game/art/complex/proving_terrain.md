@@ -138,6 +138,27 @@ features, the smoothed track lines, and h on a 1 m grid over the ellipse's box (
 from x0, bilinear between) for code that cannot import the script. A static object on the ground stands at
 z = terrainZ + h(x, y).
 
+## Rock strips and stunt lanes
+
+`proving_bands.json` records 108 rocks in ten hill and crater strips, with site coordinates, body size, yaw, shape,
+exposed cap height, training category and a traverse heading. The placements load after the original rock garden and
+its gravel, preserving their random sequence. The strip locations were sampled with seed 614 against the original
+230 rocks and 7 m tracks. Small rounded shoulders and moderate broad rocks use the existing meshes with deliberately
+deep embedment. Flat slabs use bodies 3.22–4.05 m in length and expose low 2.50–3.14 m traverses. Rounded broad rocks
+have caps 0.14–0.26 m above their centre terrain. Three steeper wedges add a harder roll-over and eight planted tall or
+large boulders provide distinct avoidance challenges. The layout check samples the actual top and bottom hull surfaces
+against the terrain, their exposed approach profile, and clearances. New visible cap envelopes are at least 2.12 m apart.
+The lower northwest entry to the impact crater remains open.
+
+`proving_stunt.py` aligns the two concrete lanes on y = -350.5 m. Their 22 m run-ups lie nearly flush with the flat
+terrain and the twelve metre ramp tops follow `terrainZ + .062 + 2(t/12)^2`. The 6.2 cm allowance keeps the slab above
+the game's visual terrain tessellation. A one-metre entrance apron outside each run-up eases the transition from the
+natural ground. The visible continuous shell and matching
+convex wedges share the same one-metre stations. West runs from x = -454 toward -420 and east from x = -146 toward -180.
+Both have a 24 m clear fence opening with 9 m bypass lanes on each side of the 6 m ramp and a landing corridor without
+scenery or other colliders. The underlying height
+decal keeps its original terrain settings and coordinates.
+
 ## Ground colour
 
 A decal cannot choose a biome: `<Biomes>` on a modifier only limits where it applies, and the biome comes from Earth's

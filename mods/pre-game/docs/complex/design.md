@@ -173,11 +173,21 @@ wheels, soil, carts, kittens and craft need nothing special. Tracks after Alex's
 
 * **Main loop**: banked turns (8 to 15 degrees), two crests, a dip, a straight with whoops (a row of 0.3 m waves), a chicane between tyre stacks.
 * **Link** climbs over the original 5 m hill on the marked climb.
-* **Inner spur** runs through a single field of 230 solid boulders and ends at the summit flag. Five rock shapes span
+* **Inner spur** runs through the original field of 230 solid boulders and ends at the summit flag. Five rock shapes span
   0.18–4.6 m. Four of the largest sit partly underground with low tops a rover can climb. The running lane has room to bypass them.
 * **Outer spur**: skills lane: step blocks of 0.1, 0.2 and 0.3 m, a side slope, a see-saw-like ramp (fixed), slalom posts, a stop box.
 * The southwest hill rises about 9 m with a steeper southwest face and gentler approaches on the other sides. The southeast
   impact crater has a 31 m raised rim, a depression about 3.6 m below grade, and a lower entry on the northwest rim.
+* Ten strips of 108 additional rocks span roughly 30% of the hills' and crater's nominal footprints. Small partly buried rounded rocks form approachable
+  shoulders, and broad rounded rocks and slabs offer progressively longer and more difficult roll-overs. Three
+  steeper wedges, four large boulders and four upright outcrops provide sparse avoidance challenges. At least 2.12 m
+  separates visible cap envelopes, with wider openings for drivers to weave between stones. The original 230 garden
+  rocks, running lanes, hill-climb lane,
+  original embedded rock ramps and the northwestern crater entry remain accessible.
+* Two mirrored stunt lanes are aligned east–west at site y = -350.5 m. Each has a 22 m level run-up, a 12 m ramp rising
+  smoothly to 2 m over the level apron, and an open landing corridor inside a 24 m wide fence opening. The two 9 m
+  side passages let drivers travel outside the fence and line up for the ramp's outside run-up. The concrete ramps
+  use one convex collider per metre and their lips have a 1:3 tangent. The eastern flood mast stands clear of the landing.
 * At the gate: a workshop tent with two bays and a jack, a timing gantry with a clock, a small stand for spectators, a sign with the map, flood lights.
 * The **Jazzy Rover Proving Grounds** launch location sets craft just above level ground between the workshop
   and the start of the course. Move any craft out of the launch area before launching another.

@@ -1,0 +1,1356 @@
+{
+  "name": "complex-proving-stunts",
+  "description": "Launch Dune Runner and six-wheel Hauler through the actual Jazzy editor location. Stage on each of the mirrored concrete runups at 13 m/s, drive the wedge colliders, fly and land in the clear corridor, brake, and continue driving. Capture full traces and verify intact parts, travel, contact, airborne interval and zero faults.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "editor.exit",
+      "optional": true
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "complex.visit",
+      "params": {
+        "place": "vab-floor"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "open": true,
+        "location": "Jazzy Rover Proving Grounds"
+      }
+    },
+    {
+      "call": "rover.window",
+      "params": {
+        "load": "DuneRunner"
+      },
+      "save": "dunerunnerDesign"
+    },
+    {
+      "expect": {
+        "path": "dunerunnerDesign.message",
+        "equals": "Loaded DuneRunner."
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "launch": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "confirm": true
+      }
+    },
+    {
+      "sleep": 6
+    },
+    {
+      "call": "complex.editor",
+      "params": {},
+      "save": "dunerunnerLaunch"
+    },
+    {
+      "expect": {
+        "path": "dunerunnerLaunch.open",
+        "equals": false
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${dunerunnerLaunch.launched}"
+      },
+      "save": "dunerunnerSpawn"
+    },
+    {
+      "expect": {
+        "path": "dunerunnerSpawn.pos.0",
+        "min": -259,
+        "max": -257
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerSpawn.pos.1",
+        "min": -287,
+        "max": -285
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerSpawn.situation",
+        "equals": "Landed"
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "${dunerunnerLaunch.launched}"
+      },
+      "save": "dunerunnerParts"
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${dunerunnerLaunch.launched}"
+      },
+      "save": "dunerunnerRover"
+    },
+    {
+      "expect": {
+        "path": "dunerunnerRover.rovers.0.wheelsTouching",
+        "equals": 4
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "switch": true
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "body": "Earth",
+        "id": "${dunerunnerLaunch.launched}",
+        "latitude": 28.6711378623,
+        "longitude": -80.72492281062,
+        "heading": 90
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${dunerunnerLaunch.launched}"
+      },
+      "save": "dunerunnerwestStart"
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestStart.pos.0",
+        "min": -451.5,
+        "max": -450.5
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestStart.pos.1",
+        "min": -351,
+        "max": -350
+      }
+    },
+    {
+      "call": "complex.camera",
+      "params": {
+        "pos": [
+          -423,
+          -369,
+          5
+        ],
+        "at": [
+          -416,
+          -350.5,
+          1.2
+        ],
+        "fov": 60
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "dunerunnerwest-runup"
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "body": "Earth",
+        "id": "${dunerunnerLaunch.launched}",
+        "latitude": 28.6711378623,
+        "longitude": -80.72492281062,
+        "heading": 90,
+        "speed": 13
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${dunerunnerLaunch.launched}",
+        "sample": 0.05,
+        "legs": [
+          {
+            "targetSpeed": 13,
+            "metres": 45
+          },
+          {
+            "brake": 1,
+            "seconds": 3
+          }
+        ],
+        "maxSeconds": 20
+      },
+      "timeoutMs": 60000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "dunerunnerwestTrace"
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestTrace.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestTrace.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestTrace.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestTrace.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestTrace.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestTrace.partsAfter",
+        "equals": "${dunerunnerParts.parts}"
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestTrace.wheelOnRockSteps",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestTrace.takeOffSpeed",
+        "min": 11.5,
+        "max": 14.5
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestTrace.longestAirSeconds",
+        "min": 0.7,
+        "max": 1.5
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestTrace.maxSpeed",
+        "max": 16
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestTrace.distance",
+        "min": 45
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestTrace.maxTilt",
+        "max": 35
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${dunerunnerLaunch.launched}"
+      },
+      "save": "dunerunnerwestLanding"
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestLanding.pos.0",
+        "min": -407,
+        "max": -390
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestLanding.pos.1",
+        "min": -352,
+        "max": -349
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestLanding.speed",
+        "max": 0.3
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${dunerunnerLaunch.launched}"
+      },
+      "save": "dunerunnerwestAfter"
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestAfter.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestAfter.rovers.0.wheelsTouching",
+        "equals": 4
+      }
+    },
+    {
+      "shot": "dunerunnerwest-landing"
+    },
+    {
+      "call": "complex.camera",
+      "params": {
+        "release": true
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${dunerunnerLaunch.launched}",
+        "legs": [
+          {
+            "targetSpeed": 2,
+            "metres": 3
+          },
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ],
+        "maxSeconds": 15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "dunerunnerwestPost"
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestPost.distance",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestPost.partsAfter",
+        "equals": "${dunerunnerParts.parts}"
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnerwestPost.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "body": "Earth",
+        "id": "${dunerunnerLaunch.launched}",
+        "latitude": 28.6711378623,
+        "longitude": -80.72182718447,
+        "heading": 270
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${dunerunnerLaunch.launched}"
+      },
+      "save": "dunerunnereastStart"
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastStart.pos.0",
+        "min": -149.5,
+        "max": -148.5
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastStart.pos.1",
+        "min": -351,
+        "max": -350
+      }
+    },
+    {
+      "call": "complex.camera",
+      "params": {
+        "pos": [
+          -177,
+          -369,
+          5
+        ],
+        "at": [
+          -184,
+          -350.5,
+          1.2
+        ],
+        "fov": 60
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "dunerunnereast-runup"
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "body": "Earth",
+        "id": "${dunerunnerLaunch.launched}",
+        "latitude": 28.6711378623,
+        "longitude": -80.72182718447,
+        "heading": 270,
+        "speed": 13
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${dunerunnerLaunch.launched}",
+        "sample": 0.05,
+        "legs": [
+          {
+            "targetSpeed": 13,
+            "metres": 45
+          },
+          {
+            "brake": 1,
+            "seconds": 3
+          }
+        ],
+        "maxSeconds": 20
+      },
+      "timeoutMs": 60000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "dunerunnereastTrace"
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastTrace.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastTrace.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastTrace.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastTrace.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastTrace.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastTrace.partsAfter",
+        "equals": "${dunerunnerParts.parts}"
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastTrace.wheelOnRockSteps",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastTrace.takeOffSpeed",
+        "min": 11.5,
+        "max": 14.5
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastTrace.longestAirSeconds",
+        "min": 0.7,
+        "max": 1.5
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastTrace.maxSpeed",
+        "max": 16
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastTrace.distance",
+        "min": 45
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastTrace.maxTilt",
+        "max": 35
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${dunerunnerLaunch.launched}"
+      },
+      "save": "dunerunnereastLanding"
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastLanding.pos.0",
+        "min": -210,
+        "max": -193
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastLanding.pos.1",
+        "min": -352,
+        "max": -349
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastLanding.speed",
+        "max": 0.3
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${dunerunnerLaunch.launched}"
+      },
+      "save": "dunerunnereastAfter"
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastAfter.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastAfter.rovers.0.wheelsTouching",
+        "equals": 4
+      }
+    },
+    {
+      "shot": "dunerunnereast-landing"
+    },
+    {
+      "call": "complex.camera",
+      "params": {
+        "release": true
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${dunerunnerLaunch.launched}",
+        "legs": [
+          {
+            "targetSpeed": 2,
+            "metres": 3
+          },
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ],
+        "maxSeconds": 15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "dunerunnereastPost"
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastPost.distance",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastPost.partsAfter",
+        "equals": "${dunerunnerParts.parts}"
+      }
+    },
+    {
+      "expect": {
+        "path": "dunerunnereastPost.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "${dunerunnerLaunch.launched}"
+      }
+    },
+    {
+      "call": "complex.visit",
+      "params": {
+        "place": "vab-floor"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "open": true,
+        "location": "Jazzy Rover Proving Grounds"
+      }
+    },
+    {
+      "call": "rover.window",
+      "params": {
+        "load": "Hauler"
+      },
+      "save": "haulerDesign"
+    },
+    {
+      "expect": {
+        "path": "haulerDesign.message",
+        "equals": "Loaded Hauler."
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "launch": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "confirm": true
+      }
+    },
+    {
+      "sleep": 6
+    },
+    {
+      "call": "complex.editor",
+      "params": {},
+      "save": "haulerLaunch"
+    },
+    {
+      "expect": {
+        "path": "haulerLaunch.open",
+        "equals": false
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${haulerLaunch.launched}"
+      },
+      "save": "haulerSpawn"
+    },
+    {
+      "expect": {
+        "path": "haulerSpawn.pos.0",
+        "min": -259,
+        "max": -257
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerSpawn.pos.1",
+        "min": -287,
+        "max": -285
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerSpawn.situation",
+        "equals": "Landed"
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "${haulerLaunch.launched}"
+      },
+      "save": "haulerParts"
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${haulerLaunch.launched}"
+      },
+      "save": "haulerRover"
+    },
+    {
+      "expect": {
+        "path": "haulerRover.rovers.0.wheelsTouching",
+        "equals": 6
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "switch": true
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "body": "Earth",
+        "id": "${haulerLaunch.launched}",
+        "latitude": 28.6711378623,
+        "longitude": -80.72492281062,
+        "heading": 90
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${haulerLaunch.launched}"
+      },
+      "save": "haulerwestStart"
+    },
+    {
+      "expect": {
+        "path": "haulerwestStart.pos.0",
+        "min": -451.5,
+        "max": -450.5
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestStart.pos.1",
+        "min": -351,
+        "max": -350
+      }
+    },
+    {
+      "call": "complex.camera",
+      "params": {
+        "pos": [
+          -423,
+          -369,
+          5
+        ],
+        "at": [
+          -416,
+          -350.5,
+          1.2
+        ],
+        "fov": 60
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "haulerwest-runup"
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "body": "Earth",
+        "id": "${haulerLaunch.launched}",
+        "latitude": 28.6711378623,
+        "longitude": -80.72492281062,
+        "heading": 90,
+        "speed": 13
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${haulerLaunch.launched}",
+        "sample": 0.05,
+        "legs": [
+          {
+            "targetSpeed": 13,
+            "metres": 45
+          },
+          {
+            "brake": 1,
+            "seconds": 3
+          }
+        ],
+        "maxSeconds": 20
+      },
+      "timeoutMs": 60000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "haulerwestTrace"
+    },
+    {
+      "expect": {
+        "path": "haulerwestTrace.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestTrace.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestTrace.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestTrace.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestTrace.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestTrace.partsAfter",
+        "equals": "${haulerParts.parts}"
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestTrace.wheelOnRockSteps",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestTrace.takeOffSpeed",
+        "min": 11.5,
+        "max": 14.5
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestTrace.longestAirSeconds",
+        "min": 0.7,
+        "max": 1.5
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestTrace.maxSpeed",
+        "max": 16
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestTrace.distance",
+        "min": 45
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestTrace.maxTilt",
+        "max": 35
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${haulerLaunch.launched}"
+      },
+      "save": "haulerwestLanding"
+    },
+    {
+      "expect": {
+        "path": "haulerwestLanding.pos.0",
+        "min": -407,
+        "max": -390
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestLanding.pos.1",
+        "min": -352,
+        "max": -349
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestLanding.speed",
+        "max": 0.3
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${haulerLaunch.launched}"
+      },
+      "save": "haulerwestAfter"
+    },
+    {
+      "expect": {
+        "path": "haulerwestAfter.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestAfter.rovers.0.wheelsTouching",
+        "equals": 6
+      }
+    },
+    {
+      "shot": "haulerwest-landing"
+    },
+    {
+      "call": "complex.camera",
+      "params": {
+        "release": true
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${haulerLaunch.launched}",
+        "legs": [
+          {
+            "targetSpeed": 2,
+            "metres": 3
+          },
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ],
+        "maxSeconds": 15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "haulerwestPost"
+    },
+    {
+      "expect": {
+        "path": "haulerwestPost.distance",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestPost.partsAfter",
+        "equals": "${haulerParts.parts}"
+      }
+    },
+    {
+      "expect": {
+        "path": "haulerwestPost.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "body": "Earth",
+        "id": "${haulerLaunch.launched}",
+        "latitude": 28.6711378623,
+        "longitude": -80.72182718447,
+        "heading": 270
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${haulerLaunch.launched}"
+      },
+      "save": "haulereastStart"
+    },
+    {
+      "expect": {
+        "path": "haulereastStart.pos.0",
+        "min": -149.5,
+        "max": -148.5
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastStart.pos.1",
+        "min": -351,
+        "max": -350
+      }
+    },
+    {
+      "call": "complex.camera",
+      "params": {
+        "pos": [
+          -177,
+          -369,
+          5
+        ],
+        "at": [
+          -184,
+          -350.5,
+          1.2
+        ],
+        "fov": 60
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "shot": "haulereast-runup"
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "body": "Earth",
+        "id": "${haulerLaunch.launched}",
+        "latitude": 28.6711378623,
+        "longitude": -80.72182718447,
+        "heading": 270,
+        "speed": 13
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${haulerLaunch.launched}",
+        "sample": 0.05,
+        "legs": [
+          {
+            "targetSpeed": 13,
+            "metres": 45
+          },
+          {
+            "brake": 1,
+            "seconds": 3
+          }
+        ],
+        "maxSeconds": 20
+      },
+      "timeoutMs": 60000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "haulereastTrace"
+    },
+    {
+      "expect": {
+        "path": "haulereastTrace.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastTrace.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastTrace.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastTrace.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastTrace.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastTrace.partsAfter",
+        "equals": "${haulerParts.parts}"
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastTrace.wheelOnRockSteps",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastTrace.takeOffSpeed",
+        "min": 11.5,
+        "max": 14.5
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastTrace.longestAirSeconds",
+        "min": 0.7,
+        "max": 1.5
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastTrace.maxSpeed",
+        "max": 16
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastTrace.distance",
+        "min": 45
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastTrace.maxTilt",
+        "max": 35
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${haulerLaunch.launched}"
+      },
+      "save": "haulereastLanding"
+    },
+    {
+      "expect": {
+        "path": "haulereastLanding.pos.0",
+        "min": -210,
+        "max": -193
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastLanding.pos.1",
+        "min": -352,
+        "max": -349
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastLanding.speed",
+        "max": 0.3
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${haulerLaunch.launched}"
+      },
+      "save": "haulereastAfter"
+    },
+    {
+      "expect": {
+        "path": "haulereastAfter.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastAfter.rovers.0.wheelsTouching",
+        "equals": 6
+      }
+    },
+    {
+      "shot": "haulereast-landing"
+    },
+    {
+      "call": "complex.camera",
+      "params": {
+        "release": true
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${haulerLaunch.launched}",
+        "legs": [
+          {
+            "targetSpeed": 2,
+            "metres": 3
+          },
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ],
+        "maxSeconds": 15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "haulereastPost"
+    },
+    {
+      "expect": {
+        "path": "haulereastPost.distance",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastPost.partsAfter",
+        "equals": "${haulerParts.parts}"
+      }
+    },
+    {
+      "expect": {
+        "path": "haulereastPost.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "${haulerLaunch.launched}"
+      }
+    },
+    {
+      "call": "ui.popups",
+      "params": {},
+      "save": "popups"
+    },
+    {
+      "expect": {
+        "path": "popups.open.0",
+        "exists": false
+      }
+    }
+  ]
+}

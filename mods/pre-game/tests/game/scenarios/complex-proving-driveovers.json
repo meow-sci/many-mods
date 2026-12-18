@@ -1,0 +1,1260 @@
+{
+  "name": "complex-proving-driveovers",
+  "description": "Launch Hauler and Scout on Jazzy and fully traverse flat slabs and rounded shoulder profiles. Record real solid contacts, complete passage off each rock and keep parts intact.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "editor.exit",
+      "optional": true
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "complex.visit",
+      "params": {
+        "place": "vab-floor"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "open": true,
+        "location": "Jazzy Rover Proving Grounds"
+      }
+    },
+    {
+      "call": "rover.window",
+      "params": {
+        "load": "Hauler"
+      },
+      "save": "design"
+    },
+    {
+      "expect": {
+        "path": "design.message",
+        "equals": "Loaded Hauler."
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "launch": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "confirm": true
+      }
+    },
+    {
+      "sleep": 6
+    },
+    {
+      "call": "complex.editor",
+      "params": {},
+      "save": "launched"
+    },
+    {
+      "expect": {
+        "path": "launched.open",
+        "equals": false
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "parts"
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "switch": true
+      }
+    },
+    {
+      "log": "Hauler: south rise, flat slab Boulder2 (-321.0, -412.0), 0.106 m cap, 7.76 m full drive over the rock."
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launched.launched}",
+        "body": "Earth",
+        "latitude": 28.67061738467,
+        "longitude": -80.72360021834,
+        "heading": 165,
+        "onWheel": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launched.launched}"
+      },
+      "save": "Hauler_flat_slabStart"
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launched.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.3,
+            "metres": 7.76
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 30,
+        "sample": 0.12
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "Hauler_flat_slabRock"
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabRock.trace.0.wheelsOnRock",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabRock.distance",
+        "min": 7.76
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabRock.wheelOnRockSteps",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabRock.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabRock.timedOut",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabRock.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabRock.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabRock.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabRock.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabRock.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "Hauler_flat_slabState"
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabState.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabState.rovers.0.wheelStates.0.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabState.rovers.0.wheelStates.1.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabState.rovers.0.wheelStates.2.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabState.rovers.0.wheelStates.3.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabState.rovers.0.wheelStates.4.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabState.rovers.0.wheelStates.5.rock",
+        "equals": false
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launched.launched}"
+      },
+      "save": "Hauler_flat_slabEnd"
+    },
+    {
+      "expect": {
+        "path": "Hauler_flat_slabEnd.pos.1",
+        "max": -413.931
+      }
+    },
+    {
+      "log": "Hauler: crest north, broad embedded Boulder5 (-374.0, -318.5), 0.140 m cap, 7.69 m full drive over the rock."
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launched.launched}",
+        "body": "Earth",
+        "latitude": 28.67145796846,
+        "longitude": -80.72412365928,
+        "heading": 195,
+        "onWheel": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launched.launched}"
+      },
+      "save": "Hauler_broad_embeddedStart"
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launched.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.3,
+            "metres": 7.69
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 30,
+        "sample": 0.12
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "Hauler_broad_embeddedRock"
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedRock.trace.0.wheelsOnRock",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedRock.distance",
+        "min": 7.69
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedRock.wheelOnRockSteps",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedRock.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedRock.timedOut",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedRock.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedRock.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedRock.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedRock.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedRock.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "Hauler_broad_embeddedState"
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedState.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedState.rovers.0.wheelStates.0.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedState.rovers.0.wheelStates.1.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedState.rovers.0.wheelStates.2.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedState.rovers.0.wheelStates.3.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedState.rovers.0.wheelStates.4.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedState.rovers.0.wheelStates.5.rock",
+        "equals": false
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launched.launched}"
+      },
+      "save": "Hauler_broad_embeddedEnd"
+    },
+    {
+      "expect": {
+        "path": "Hauler_broad_embeddedEnd.pos.1",
+        "max": -320.853
+      }
+    },
+    {
+      "log": "Hauler: infield knoll, low rounded Boulder5 (-327.5, -305.5), 0.108 m cap, 6.19 m full drive over the rock."
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launched.launched}",
+        "body": "Earth",
+        "latitude": 28.67152921239,
+        "longitude": -80.72363051898,
+        "heading": 300,
+        "onWheel": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launched.launched}"
+      },
+      "save": "Hauler_low_roundedStart"
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launched.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.3,
+            "metres": 6.19
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 30,
+        "sample": 0.12
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "Hauler_low_roundedRock"
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedRock.trace.0.wheelsOnRock",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedRock.distance",
+        "min": 6.19
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedRock.wheelOnRockSteps",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedRock.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedRock.timedOut",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedRock.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedRock.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedRock.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedRock.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedRock.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "Hauler_low_roundedState"
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedState.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedState.rovers.0.wheelStates.0.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedState.rovers.0.wheelStates.1.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedState.rovers.0.wheelStates.2.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedState.rovers.0.wheelStates.3.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedState.rovers.0.wheelStates.4.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedState.rovers.0.wheelStates.5.rock",
+        "equals": false
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launched.launched}"
+      },
+      "save": "Hauler_low_roundedEnd"
+    },
+    {
+      "expect": {
+        "path": "Hauler_low_roundedEnd.pos.0",
+        "max": -329.196
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "${launched.launched}"
+      }
+    },
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "editor.exit",
+      "optional": true
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "complex.visit",
+      "params": {
+        "place": "vab-floor"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "open": true,
+        "location": "Jazzy Rover Proving Grounds"
+      }
+    },
+    {
+      "call": "rover.window",
+      "params": {
+        "load": "Scout"
+      },
+      "save": "design"
+    },
+    {
+      "expect": {
+        "path": "design.message",
+        "equals": "Loaded Scout."
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "launch": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "confirm": true
+      }
+    },
+    {
+      "sleep": 6
+    },
+    {
+      "call": "complex.editor",
+      "params": {},
+      "save": "launched"
+    },
+    {
+      "expect": {
+        "path": "launched.open",
+        "equals": false
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "parts"
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "switch": true
+      }
+    },
+    {
+      "log": "Scout: south rise, small rounded Boulder5 (-327.5, -411.0), 0.057 m cap, 3.68 m full drive over the rock."
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launched.launched}",
+        "body": "Earth",
+        "latitude": 28.67058156958,
+        "longitude": -80.72364611188,
+        "heading": 322.21000000000004,
+        "onWheel": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launched.launched}"
+      },
+      "save": "Scout_small_roundedStart"
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launched.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.0,
+            "metres": 3.68
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 30,
+        "sample": 0.12
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "Scout_small_roundedRock"
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedRock.trace.0.wheelsOnRock",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedRock.distance",
+        "min": 3.68
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedRock.wheelOnRockSteps",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedRock.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedRock.timedOut",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedRock.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedRock.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedRock.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedRock.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedRock.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "Scout_small_roundedState"
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedState.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedState.rovers.0.wheelStates.0.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedState.rovers.0.wheelStates.1.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedState.rovers.0.wheelStates.2.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedState.rovers.0.wheelStates.3.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedState.rovers.0.wheelStates.4.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedState.rovers.0.wheelStates.5.rock",
+        "equals": false
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launched.launched}"
+      },
+      "save": "Scout_small_roundedEnd"
+    },
+    {
+      "expect": {
+        "path": "Scout_small_roundedEnd.pos.1",
+        "min": -410.513
+      }
+    },
+    {
+      "log": "Scout: south rise, flat slab Boulder2 (-321.0, -412.0), 0.106 m cap, 6.36 m full drive over the rock."
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launched.launched}",
+        "body": "Earth",
+        "latitude": 28.67061130376,
+        "longitude": -80.72359836124,
+        "heading": 165,
+        "onWheel": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launched.launched}"
+      },
+      "save": "Scout_flat_slabStart"
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launched.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.0,
+            "metres": 6.36
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 30,
+        "sample": 0.12
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "Scout_flat_slabRock"
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabRock.trace.0.wheelsOnRock",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabRock.distance",
+        "min": 6.36
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabRock.wheelOnRockSteps",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabRock.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabRock.timedOut",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabRock.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabRock.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabRock.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabRock.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabRock.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "Scout_flat_slabState"
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabState.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabState.rovers.0.wheelStates.0.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabState.rovers.0.wheelStates.1.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabState.rovers.0.wheelStates.2.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabState.rovers.0.wheelStates.3.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabState.rovers.0.wheelStates.4.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabState.rovers.0.wheelStates.5.rock",
+        "equals": false
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launched.launched}"
+      },
+      "save": "Scout_flat_slabEnd"
+    },
+    {
+      "expect": {
+        "path": "Scout_flat_slabEnd.pos.1",
+        "max": -414.066
+      }
+    },
+    {
+      "log": "Scout: crest north, low rounded Boulder4 (-366.5, -310.5), 0.098 m cap, 5.13 m full drive over the rock."
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launched.launched}",
+        "body": "Earth",
+        "latitude": 28.67150000766,
+        "longitude": -80.72403179025,
+        "heading": 263.702,
+        "onWheel": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launched.launched}"
+      },
+      "save": "Scout_low_roundedStart"
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launched.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.0,
+            "metres": 5.13
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 30,
+        "sample": 0.12
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "Scout_low_roundedRock"
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedRock.trace.0.wheelsOnRock",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedRock.distance",
+        "min": 5.13
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedRock.wheelOnRockSteps",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedRock.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedRock.timedOut",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedRock.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedRock.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedRock.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedRock.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedRock.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "Scout_low_roundedState"
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedState.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedState.rovers.0.wheelStates.0.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedState.rovers.0.wheelStates.1.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedState.rovers.0.wheelStates.2.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedState.rovers.0.wheelStates.3.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedState.rovers.0.wheelStates.4.rock",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedState.rovers.0.wheelStates.5.rock",
+        "equals": false
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launched.launched}"
+      },
+      "save": "Scout_low_roundedEnd"
+    },
+    {
+      "expect": {
+        "path": "Scout_low_roundedEnd.pos.0",
+        "max": -368.071
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "${launched.launched}"
+      }
+    }
+  ]
+}

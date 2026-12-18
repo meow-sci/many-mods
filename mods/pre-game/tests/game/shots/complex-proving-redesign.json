@@ -1,0 +1,1311 @@
+{
+  "name": "complex-proving-redesign",
+  "description": "In-game review of every rock strip, paired stunt lanes, clear approaches, fence openings, landing corridors and the relocated flood mast. Individual 1920 x 1080 images and labelled overview sheet.",
+  "defaults": {
+    "warmFrames": 45
+  },
+  "shots": [
+    {
+      "name": "prepare",
+      "picture": false,
+      "calls": [
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        },
+        {
+          "call": "bridge.rescan"
+        },
+        {
+          "call": "rover.debugViews",
+          "params": {
+            "on": false
+          }
+        },
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": true,
+            "draw": true,
+            "shadows": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "day",
+      "picture": false,
+      "calls": [
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 11
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          },
+          {
+            "path": "solarHours",
+            "min": 10.98,
+            "max": 11.02
+          }
+        ],
+        "timeoutSeconds": 90
+      },
+      "warmFrames": 0
+    },
+    {
+      "name": "overview-top",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -300,
+              -345,
+              360
+            ],
+            "at": [
+              -300,
+              -344,
+              0
+            ],
+            "fov": 58
+          }
+        }
+      ]
+    },
+    {
+      "name": "overview-southwest",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -445,
+              -490,
+              94
+            ],
+            "at": [
+              -300,
+              -345,
+              0
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "overview-gateway",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -236,
+              -258,
+              5.5
+            ],
+            "at": [
+              -320,
+              -340,
+              1
+            ],
+            "fov": 70
+          }
+        }
+      ]
+    },
+    {
+      "name": "west-wide-opening",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -440,
+              -350.5,
+              30
+            ],
+            "at": [
+              -428,
+              -350.5,
+              0
+            ],
+            "fov": 68
+          }
+        }
+      ]
+    },
+    {
+      "name": "west-north-bypass",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -417,
+              -343,
+              1.6
+            ],
+            "at": [
+              -460,
+              -343,
+              0.3
+            ],
+            "fov": 68
+          }
+        }
+      ]
+    },
+    {
+      "name": "west-south-bypass",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -417,
+              -358,
+              1.6
+            ],
+            "at": [
+              -460,
+              -358,
+              0.3
+            ],
+            "fov": 68
+          }
+        }
+      ]
+    },
+    {
+      "name": "east-wide-opening",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -160,
+              -350.5,
+              30
+            ],
+            "at": [
+              -172,
+              -350.5,
+              0
+            ],
+            "fov": 68
+          }
+        }
+      ]
+    },
+    {
+      "name": "east-north-bypass",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -183,
+              -343,
+              1.6
+            ],
+            "at": [
+              -140,
+              -343,
+              0.3
+            ],
+            "fov": 68
+          }
+        }
+      ]
+    },
+    {
+      "name": "east-south-bypass",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -183,
+              -358,
+              1.6
+            ],
+            "at": [
+              -140,
+              -358,
+              0.3
+            ],
+            "fov": 68
+          }
+        }
+      ]
+    },
+    {
+      "name": "south-rise-oblique",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -300,
+              -376,
+              25
+            ],
+            "at": [
+              -300.26,
+              -411.69,
+              2.21
+            ],
+            "fov": 63
+          }
+        }
+      ]
+    },
+    {
+      "name": "south-rise-ground",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -308.27,
+              -406.05,
+              3.1
+            ],
+            "at": [
+              -313.0,
+              -412.5,
+              1.06
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "link-hill-oblique",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -292,
+              -329,
+              19
+            ],
+            "at": [
+              -329.53,
+              -327.27,
+              5.0
+            ],
+            "fov": 63
+          }
+        }
+      ]
+    },
+    {
+      "name": "link-hill-ground",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -320.82,
+              -324.4,
+              3.13
+            ],
+            "at": [
+              -324.5,
+              -331.5,
+              3.24
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "southwest-hill-oblique",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -358,
+              -402,
+              24
+            ],
+            "at": [
+              -378.22,
+              -371.14,
+              8.68
+            ],
+            "fov": 63
+          }
+        }
+      ]
+    },
+    {
+      "name": "southwest-hill-ground",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -373.51,
+              -373.61,
+              8.04
+            ],
+            "at": [
+              -381.5,
+              -374.0,
+              9.01
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "summit-oblique",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -304,
+              -294,
+              18
+            ],
+            "at": [
+              -305.62,
+              -324.1,
+              3.32
+            ],
+            "fov": 63
+          }
+        }
+      ]
+    },
+    {
+      "name": "summit-ground",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -303.86,
+              -319.45,
+              2.5
+            ],
+            "at": [
+              -306.5,
+              -327.0,
+              3.03
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "crest-north-oblique",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -366,
+              -284,
+              20
+            ],
+            "at": [
+              -365.97,
+              -313.61,
+              1.93
+            ],
+            "fov": 63
+          }
+        }
+      ]
+    },
+    {
+      "name": "crest-north-ground",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -365.04,
+              -307.72,
+              3.15
+            ],
+            "at": [
+              -359.5,
+              -313.5,
+              0.91
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "crest-east-oblique",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -253,
+              -374,
+              17
+            ],
+            "at": [
+              -284.06,
+              -370.79,
+              2.06
+            ],
+            "fov": 63
+          }
+        }
+      ]
+    },
+    {
+      "name": "crest-east-ground",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -276.01,
+              -370.79,
+              3.52
+            ],
+            "at": [
+              -284.0,
+              -370.5,
+              1.21
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "impact-crater-oblique",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -255,
+              -351,
+              20
+            ],
+            "at": [
+              -232.66,
+              -387.48,
+              -1.19
+            ],
+            "fov": 63
+          }
+        }
+      ]
+    },
+    {
+      "name": "impact-crater-ground",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -237.89,
+              -382.31,
+              -2.01
+            ],
+            "at": [
+              -233.5,
+              -389.0,
+              -1.36
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "west-knoll-oblique",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -427,
+              -373,
+              21
+            ],
+            "at": [
+              -398.43,
+              -368.64,
+              5.39
+            ],
+            "fov": 63
+          }
+        }
+      ]
+    },
+    {
+      "name": "west-knoll-ground",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -404.99,
+              -368.79,
+              3.06
+            ],
+            "at": [
+              -397.0,
+              -368.5,
+              5.18
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "infield-knoll-oblique",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -318,
+              -288,
+              15
+            ],
+            "at": [
+              -319.4,
+              -307.73,
+              1.25
+            ],
+            "fov": 63
+          }
+        }
+      ]
+    },
+    {
+      "name": "infield-knoll-ground",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -319.89,
+              -299.62,
+              1.55
+            ],
+            "at": [
+              -318.5,
+              -307.5,
+              0.33
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "garden-mound-oblique",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -270,
+              -366,
+              14
+            ],
+            "at": [
+              -277.58,
+              -350.29,
+              1.63
+            ],
+            "fov": 63
+          }
+        }
+      ]
+    },
+    {
+      "name": "garden-mound-ground",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -277.65,
+              -357.33,
+              3.11
+            ],
+            "at": [
+              -276.0,
+              -349.5,
+              0.79
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "south-rise-large-obstacle",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -281.25,
+              -407.56,
+              2.82
+            ],
+            "at": [
+              -276.5,
+              -412.0,
+              1.24
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "link-hill-large-obstacle",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -334.61,
+              -333.78,
+              6.1
+            ],
+            "at": [
+              -328.5,
+              -336.0,
+              4.46
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "southwest-hill-tall-obstacle",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -385.59,
+              -376.99,
+              10.54
+            ],
+            "at": [
+              -386.0,
+              -370.5,
+              9.5
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "summit-large-obstacle",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -310.13,
+              -326.44,
+              4.45
+            ],
+            "at": [
+              -311.0,
+              -320.0,
+              1.62
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "crest-east-large-obstacle",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -281.69,
+              -374.44,
+              2.9
+            ],
+            "at": [
+              -288.0,
+              -376.0,
+              1.29
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "impact-crater-tall-obstacle",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -224.23,
+              -388.8,
+              2.76
+            ],
+            "at": [
+              -229.5,
+              -385.0,
+              -1.54
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "west-knoll-tall-obstacle",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -393.74,
+              -374.75,
+              9.5
+            ],
+            "at": [
+              -400.0,
+              -373.0,
+              5.21
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "infield-knoll-tall-obstacle",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -317.45,
+              -313.21,
+              2.21
+            ],
+            "at": [
+              -312.5,
+              -309.0,
+              0.91
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "west-ramp-side",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -426.0,
+              -367,
+              5
+            ],
+            "at": [
+              -426.0,
+              -350.5,
+              0.7
+            ],
+            "fov": 58
+          }
+        }
+      ]
+    },
+    {
+      "name": "west-ramp-approach",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -459,
+              -350.5,
+              1.45
+            ],
+            "at": [
+              -420,
+              -350.5,
+              1
+            ],
+            "fov": 52
+          }
+        }
+      ]
+    },
+    {
+      "name": "west-ramp-opening",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -428.0,
+              -339,
+              4
+            ],
+            "at": [
+              -426.0,
+              -350.5,
+              0.4
+            ],
+            "fov": 60
+          }
+        }
+      ]
+    },
+    {
+      "name": "west-ramp-landing",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -402,
+              -350.5,
+              1.35
+            ],
+            "at": [
+              -420,
+              -350.5,
+              1.3
+            ],
+            "fov": 55
+          }
+        }
+      ]
+    },
+    {
+      "name": "east-ramp-side",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -174.0,
+              -367,
+              5
+            ],
+            "at": [
+              -174.0,
+              -350.5,
+              0.7
+            ],
+            "fov": 58
+          }
+        }
+      ]
+    },
+    {
+      "name": "east-ramp-approach",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -141,
+              -350.5,
+              1.45
+            ],
+            "at": [
+              -180,
+              -350.5,
+              1
+            ],
+            "fov": 52
+          }
+        }
+      ]
+    },
+    {
+      "name": "east-ramp-opening",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -172.0,
+              -339,
+              4
+            ],
+            "at": [
+              -174.0,
+              -350.5,
+              0.4
+            ],
+            "fov": 60
+          }
+        }
+      ]
+    },
+    {
+      "name": "east-ramp-landing",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -195,
+              -350.5,
+              1.45
+            ],
+            "at": [
+              -180,
+              -350.5,
+              1.3
+            ],
+            "fov": 55
+          }
+        }
+      ]
+    },
+    {
+      "name": "dusk-start",
+      "picture": false,
+      "calls": [
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 17.25,
+            "warp": 1000
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          },
+          {
+            "path": "solarHours",
+            "min": 17.23,
+            "max": 17.27
+          },
+          {
+            "path": "elevation",
+            "max": 6,
+            "min": -6
+          }
+        ],
+        "timeoutSeconds": 150
+      },
+      "warmFrames": 0
+    },
+    {
+      "name": "dusk-overview",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -160,
+              -470,
+              85
+            ],
+            "at": [
+              -300,
+              -345,
+              0
+            ],
+            "fov": 65
+          }
+        }
+      ],
+      "record": {
+        "sun": {
+          "call": "complex.sun"
+        },
+        "drawing": {
+          "call": "complex.options"
+        }
+      }
+    },
+    {
+      "name": "dusk-east-mast",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -189,
+              -364,
+              5
+            ],
+            "at": [
+              -194.4,
+              -332.57,
+              4
+            ],
+            "fov": 65
+          }
+        }
+      ],
+      "record": {
+        "sun": {
+          "call": "complex.sun"
+        },
+        "drawing": {
+          "call": "complex.options"
+        }
+      }
+    },
+    {
+      "name": "dusk-west-ramp",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -436,
+              -366,
+              5
+            ],
+            "at": [
+              -421,
+              -350.5,
+              0.3
+            ],
+            "fov": 62
+          }
+        }
+      ],
+      "record": {
+        "sun": {
+          "call": "complex.sun"
+        },
+        "drawing": {
+          "call": "complex.options"
+        }
+      }
+    },
+    {
+      "name": "dusk-gateway",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -225.9,
+              -247.4,
+              1.2
+            ],
+            "at": [
+              -236,
+              -258.3,
+              4.15
+            ],
+            "fov": 44
+          }
+        }
+      ],
+      "record": {
+        "sun": {
+          "call": "complex.sun"
+        },
+        "drawing": {
+          "call": "complex.options"
+        }
+      }
+    },
+    {
+      "name": "night-start",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 21,
+            "warp": 1000
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          },
+          {
+            "path": "solarHours",
+            "min": 20.98,
+            "max": 21.02
+          },
+          {
+            "path": "elevation",
+            "max": 0
+          }
+        ],
+        "timeoutSeconds": 150
+      },
+      "warmFrames": 0
+    },
+    {
+      "name": "night-east-mast",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -189,
+              -364,
+              5
+            ],
+            "at": [
+              -194.4,
+              -332.57,
+              4
+            ],
+            "fov": 65
+          }
+        }
+      ],
+      "record": {
+        "sun": {
+          "call": "complex.sun"
+        },
+        "drawing": {
+          "call": "complex.options"
+        }
+      }
+    },
+    {
+      "name": "night-garden",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -266,
+              -323,
+              5
+            ],
+            "at": [
+              -282,
+              -345,
+              1
+            ],
+            "fov": 65
+          }
+        }
+      ],
+      "record": {
+        "sun": {
+          "call": "complex.sun"
+        },
+        "drawing": {
+          "call": "complex.options"
+        }
+      }
+    },
+    {
+      "name": "night-gateway",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -225.9,
+              -247.4,
+              1.2
+            ],
+            "at": [
+              -236,
+              -258.3,
+              4.15
+            ],
+            "fov": 44
+          }
+        }
+      ],
+      "record": {
+        "sun": {
+          "call": "complex.sun"
+        },
+        "drawing": {
+          "call": "complex.options"
+        }
+      }
+    },
+    {
+      "name": "release",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "release": true
+          }
+        },
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": true
+          }
+        }
+      ]
+    }
+  ]
+}

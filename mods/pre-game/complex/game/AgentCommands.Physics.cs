@@ -53,7 +53,7 @@ internal static class PhysicsAgentCommands
     [AgentCommand("complex.ray",
         Summary = "Casts a ray straight down from a site point through the physics of the site's body and lists every hit: distance, "
             + "whether it is one of our statics, the game's ground, another static or a body (tests only).",
-        Params = ["x:number!", "y:number!", "z:number!", "length:number - default 40"])]
+        Params = ["x:number!", "y:number!", "z:number!", "length:number - default 40", "oursOnly:boolean - use the installed site collider origin and report only its statics"])]
     internal static string Ray(string parameters)
     {
         var p = Parse(parameters);
@@ -61,7 +61,8 @@ internal static class PhysicsAgentCommands
         if (!system.TryGetSite(out SiteFrame site)) throw new InvalidOperationException(system.SiteObstacle);
         double x = p.GetProperty("x").GetDouble(), y = p.GetProperty("y").GetDouble(), z = p.GetProperty("z").GetDouble();
         float length = p.TryGetProperty("length", out var l) ? (float)l.GetDouble() : 40f;
-        return SitePhysicsPatches.Ray(site.ToCcf(new double3(x, y, z)), -site.UpCcf, length).ToJsonString();
+        bool oursOnly = p.TryGetProperty("oursOnly", out var only) && only.GetBoolean();
+        return SitePhysicsPatches.Ray(site.ToCcf(new double3(x, y, z)), -site.UpCcf, length, oursOnly).ToJsonString();
     }
 
     [AgentCommand("complex.where",

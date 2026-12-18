@@ -124,6 +124,87 @@ The historical results below are from the original combined package, before the 
 
 ## Proving grounds stress drives
 
+The expanded Jazzy course has 338 boulders across ten hillside strips and the existing garden. The 108 new ones have
+deeply embedded rock caps, low broad slabs, a few steep roll-over wedges and eight harder avoidance obstacles, with at
+least 2.12 m between visible enclosing footprints. After regenerating the
+proving module, run `tests/game/proving-layout-check.py` with Blender's bundled Python. It checks the approved placement
+counts, each exported transform, clearance from the tracks and flood masts, crowding, the five shared mesh budgets,
+and the exact 14 intended colliders per stunt lane. `proving-points.py` regenerates source height sample coordinates.
+The layout check also requires all four 9 m side passages to be free of other scenery and their four-metre driving
+envelopes to have gradients below 0.07. After launching the `perf` instance, run `python mods/pre-game/tests/game/proving-bypass.py`
+to drive through each side passage, turn outside the perimeter, line up and enter the concrete run-up under native rover
+controls. The script writes a report, command trace and pictures outside the opening and on the driveway.
+With `--obstacles` the same script approaches a large boulder and an upright outcrop, confirms that native obstacle
+sensing finds the solid hulls ahead, and steers around each while keeping the running wheels clear.
+Its `--game` mode predicts the exact R16 sample with KSA's float32 site-position rounding. The original ideal-height
+samples retain their 0.05 m limit, and all new strip and ramp samples compare to the game's predicted height within
+0.001 m. On steep slopes the finite position cells can shift the height relative to the ideal terrain function.
+
+In a Release instance with `zoomies,pre-game`, run `complex-proving` for all terrain and short collision rays,
+`complex-proving-bands` for native rover traverses completely over a selected rock and clear drives at every strip,
+`complex-proving-driveovers` for Hauler and Scout traverses over embedded profiles,
+`complex-proving-gaps` for Hauler and Scout drives and steering through representative gaps, and
+`complex-proving-stunts` for Dune Runner and Hauler on both actual east–west stunt approaches. Each design launches
+through the Jazzy editor site. The test places it on the level run-up at 13 m/s, drives through the ramp, checks solid
+contact, flight duration, travel, touch-down, braking, intact parts, solver counters and a second drive after landing.
+The mixed-rock revision drove Dune Runner completely across a selected cap on all ten strips, covering 5.22–8.68 m
+per traversal with 39–137 solid wheel-contact steps, zero fallbacks or native recoveries and intact parts.
+The initial uphill summit route stalled before reaching its slab, so the tested summit crossing follows a gentler,
+near-level shoulder. Hauler and Scout completed six additional full traversals and six clear gap drives. All contact
+drives started and finished with the wheels off the rock, with a positive solid contact count during the traverse.
+Both difficult obstacle detours sensed the intended convex compound child in the rover's native gather, matched it to
+the site ray, stopped safely, steered clear and passed without wheel contacts or faults. The route around the broad
+boulder covered 15.98 m, and the one around the tall outcrop covered 13.99 m. Final art review captured 31 daylight
+views, four actual twilight views at solar elevation −1.14 to −1.15 degrees, and six stunt frames with both mirrored
+take-offs, mid-flight poses and actual wheel contact on touchdown. The original 230 garden placements and distance
+bands match the earlier export exactly.
+The occupied-spawn Hauler regression's calculated `spawnBottom` bound misses its existing −0.250 m limit in both
+the same-runtime original-art baseline (−0.259 m) and the final-art run (−0.258 m). Both craft landed upright at
+the same site coordinates. The original test assertion is retained. In a separate follow-through diagnostic, all
+17 remaining checks passed for the same landed craft in each version, including six wheels touching, 21 parts,
+8.935 m and 8.924 m driven, respectively, and no fallbacks. The nearest new rock centre is 52.709 m from the spawn.
+Re-run `complex-proving-launch`, `complex-proving-hauler`, `complex-jazzy-gate`, `proving-fleet` and
+`complex-cart-obstacles` for the original course, launch and site workflows. Capture `shots complex-proving-redesign --sheet`
+for all ten strips, both ramps and dusk lighting, then `shots complex-proving-stunt-action --sheet` for the actual jumps.
+
+For a before/after render comparison use `shots complex-proving-perf --sheet` in both versions with the same `perf`
+profile and runtime. Retain both uncapped frame windows, GPU samples, draw counts and model attribution for the gate,
+overview, garden and both ramp cameras. For rover timings compare solo, pair, trio, contact and parked runs with the
+three plaza carts and the same cameras, physics configuration and frame caps.
+
+### Matched mixed-rock performance
+
+On 18 December, the original proving module and the final mixed-rock module ran in the same dedicated Release
+instance at 1920 × 1080 with the `perf` profile, tire marks disabled and identical frozen runtime assemblies. Only
+the proving render/collision files, textures, static XML and proving scene entries were substituted for the baseline.
+The original module has 38,290 unique triangles and 381 collision shapes. The final one has 38,014 unique triangles
+and 511 shapes, with 159,700 versus 111,824 rock triangles across instances before culling. Two uncapped 220-frame
+windows were averaged at each of the same five camera positions.
+
+| Camera | Wall median / p95 ms, original → final | GPU median / p95 ms, original → final | Proving visible instances | Proving visible triangles | Proving draw batches |
+|---|---:|---:|---:|---:|---:|
+| Gate | 3.474 / 4.216 → 3.436 / 4.162 | 3.454 / 4.146 → 3.426 / 4.090 | 328 → 422 | 133,076 → 173,610 | 42 → 44 |
+| Overview | 3.570 / 4.277 → 3.567 / 4.244 | 3.570 / 4.199 → 3.558 / 4.226 | 107 → 213 | 62,182 → 107,130 | 42 → 46 |
+| Garden | 3.764 / 4.525 → 3.757 / 4.470 | 3.788 / 4.505 → 3.747 / 4.397 | 315 → 415 | 130,430 → 173,524 | 23 → 25 |
+| West stunt lane | 3.929 / 4.671 → 3.873 / 4.676 | 3.908 / 4.579 → 3.881 / 4.564 | 263 → 330 | 111,132 → 138,466 | 44 → 48 |
+| East stunt lane | 3.928 / 4.596 → 3.860 / 4.582 | 3.923 / 4.541 → 3.844 / 4.546 | 292 → 371 | 134,020 → 167,398 | 45 → 49 |
+
+The largest increase in the static opaque median was 0.022 ms at the west ramp. The five native stress cases
+kept the same garden camera and all three plaza carts. The solver and step values below take the highest value
+among active drivers in each run; obstacle gather mean/peak are measured in microseconds per sensed step.
+
+| Native stress case | Frame median / p95 ms, original → final | Solver mean µs | Driver step p95 µs | Obstacle gather mean / peak µs |
+|---|---:|---:|---:|---:|
+| Solo | 3.89 / 4.64 → 3.93 / 4.70 | 116.97 → 128.98 | 164.8 → 172.0 | 1.46 / 22.7 → 1.77 / 11.7 |
+| Pair | 3.97 / 4.70 → 4.02 / 4.73 | 125.64 → 125.69 | 167.8 → 165.1 | 4.34 / 102.8 → 4.70 / 26.4 |
+| Trio | 4.06 / 4.76 → 4.12 / 4.85 | 114.88 → 119.33 | 160.4 → 161.9 | 4.28 / 28.0 → 4.42 / 16.4 |
+| Contact | 3.99 / 4.66 → 4.02 / 4.71 | 85.28 → 82.11 | 142.0 → 142.1 | 4.50 / 29.7 → 4.50 / 41.5 |
+| Parked target | 3.99 / 4.69 → 4.01 / 4.74 | 92.90 → 86.10 | 155.3 → 152.5 | 4.41 / 24.6 → 4.89 / 31.4 |
+
+All ten baseline and final stress runs passed with intact parts, no solver fallbacks or native recoveries, and
+zero rejected manifolds or contacts. The solo solver mean increased by 12 µs, and the largest measured frame
+p95 change was 0.09 ms for the trio. The full native contacts and clear traversals above passed independently.
+
 Build Release and the harness as above. From the repository root, set up the dedicated instance once. Each Python
 invocation deploys the current stage, starts KSA with the `perf` profile and stops it after one scenario.
 
@@ -681,7 +762,12 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `quick-vessel-switch` | Use the dropdown and its keyboard filter to add fleet carts and a test rover outside the list. Follow an unchecked vessel by clicking its name with the shortcut toggle on and off. Exercise both native bracket shortcuts, live removal, and stock behavior when disabled. Hide the HUD column with its picker filter focused, cycle while hidden, open the separate Mods window, and restore the shared list. |
 | `complex-render-diagnostics` | Check live KSA timings and submitted scene work, click Capture, compare hidden layers, switch between orbit and free-flight capture, and verify the HUD and cleanup. |
 | `complex-admin-lights` | Move the camera between the Admin interior and outside after dark. Check light counts on the first frame and after fades in each direction. |
-| `complex-proving` | Compares KSA terrain with `tests/game/proving-points.py` within 5 cm and captures the course, southwest hill, impact crater and boulder field. |
+| `complex-proving` | Compares the original terrain samples within 5 cm and all 32 new R16 prediction samples within 1 mm, probes new and clear static geometry, and captures the course. |
+| `complex-proving-bands` | Drives both a clear approach and completely over a representative embedded rock in each of the ten strips with a native Dune Runner launched from Jazzy. Checks real wheel contact, final wheel clearance, travel, intact parts, solver faults and fallbacks. |
+| `complex-proving-driveovers` | Drives Hauler and Scout fully over selected flat and rounded embedded caps and records contact and subsequent wheel clearance. |
+| `complex-proving-gaps` | Drives Hauler and Scout through wider rock gaps on the south rise and north and east crests and gently steers beyond the south rise opening. Checks wheel clearance and intact parts. |
+| `complex-proving-entry` | Drives small-wheeled Scout from the terrain across both eased runway entrances. |
+| `complex-proving-stunts` | Drives Dune Runner and Hauler from both run-ups through the ramp into actual flight, landing, braking and a second drive. |
 | `complex-proving-launch` | Launches a Dune Runner at Jazzy Rover Proving Grounds with the crawler occupied, drives 6 m from the spawn and crosses an embedded boulder on the inner spur. Checks wheel contact with the rock. |
 | `complex-jazzy-gate` | Board a golf cart, drive the final stretch of the cart spur under the gateway and verify that the passenger reaches the other side upright and without a physics fallback. |
 | `complex-proving-hauler` | Blocks an editor launch onto an existing Plank and keeps it intact. After the Plank is moved, launches Hauler and checks six loaded wheels, all 21 parts and an 8 m drive. |
