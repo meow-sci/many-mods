@@ -272,9 +272,10 @@ precision. Each wheel emits a width-matched strip after a minimum travel distanc
 contact, non-finite samples, rig/body changes and rover recovery or reset. The repeated tread phase advances in metres;
 pressure, sinkage and slip change its strength. The physics rut field is independent of the visual effect.
 
-The `Tire tracks` control in Mods > Zoomies: Rovers applies in both flight and the editor and persists in
-`zoomies/tire-tracks.json` in the KSA documents directory. The global cap defaults to 512 segments, from 0 (disabled)
-to 8192. The oldest eighth fades when the preallocated ring fills. Reducing the cap drops its oldest entries and
+The `Tire tracks` slider in the console-skinned Mods > Zoomies: Rovers window applies in both flight and the editor
+and persists in `zoomies/tire-tracks.json` in the KSA documents directory. The global cap defaults to 2048 segments,
+from 0 (disabled) to 8192. An existing saved count remains the player's setting. The oldest eighth fades when the
+preallocated ring fills. Reducing the cap drops its oldest entries and
 disabling clears the ring and releases the graphics resources. System changes and unload also clear it.
 Marks are body-fixed and drawn only within 160 m and the main camera's frustum. The current bounded history
 is included in game saves through Zoomies' compressed sidecar (see "Saving").

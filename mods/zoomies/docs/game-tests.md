@@ -74,6 +74,12 @@ equivalence, opposing and overlapping input, release on pause, hiding the HUD or
 
 ## Tire tracks
 
+Run `tire-tracks-settings` in a fresh harness instance without `zoomies/tire-tracks.json`. It checks the default
+2048 marks, opens the actual console-skinned Rover window, adjusts the slider by pointer to 8192, 0 and a
+chosen intermediate value, and takes UI screenshots. After the last edit, compare the saved `Count` in that
+instance's settings file with `chosen.limit` in the scenario report. Stop and relaunch that same instance,
+then call `rover.tireTracks` to check the exact chosen limit was retained.
+
 Run `tire-tracks` for loaded wheel contact, straight and turned strips, global cap reduction, airborne breaks, a second
 terrain body, save-load persistence and count-zero behavior. Run `tire-tracks-perf` with the perf profile. Four real rovers
 fill the global 2048-segment cap. A matched paused-camera off/on/off comparison gates the draw only, then samples
@@ -161,6 +167,12 @@ StarMap 0.5.4, standalone Zoomies:
   empty history wrote 38 bytes. The fault script passed native truncated, missing and newer-version cases,
   including a byte-identical unsupported sidecar after a native save overwrite. All 102 game-free adapter
   tests, including the five lossless persistence checks, passed. Release build, payload and part checks passed.
+* After increasing the fresh-install default to 2048, `tire-tracks-settings` passed 39/39 in a dedicated fresh
+  KSA instance with no tire-track settings file. The actual Rover window slider displayed 2048 marks; pointer
+  drags selected 8192 and 0, with zero disabling the effect and no GPU buffers allocated. Clicking the midpoint selected
+  4096, wrote `Count: 4096` to the user settings file on release, and the exact chosen limit survived a fresh KSA
+  process. Four native UI screenshots show the settings states. Release, stage and part checks, 102 adapter tests
+  and 148 physics tests passed.
 
 The refined driver-aid HUD built in Release on 2026-12-18 with zero warnings or errors and all 95 adapter checks passed.
 Native `rover-aids-hud` passed 217/217 steps with the new transparent enabled, gray hover and red disabled fills and all three

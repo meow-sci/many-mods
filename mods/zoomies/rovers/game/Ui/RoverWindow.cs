@@ -15,7 +15,9 @@ internal static class RoverWindow
 {
     private const string Id = "pregame-rovers", Signature = "MSC-PGR";
     internal const string DriveModeId = "pregame-rovers-drive-mode";
+    internal const string TireTracksControlId = "zoomies-tire-tracks";
     private static readonly string[] DriveModes = ["Sticky", "Car"];
+    private static readonly string TireTracksHint = $"Global mark limit. Default {TireTracks.DefaultLimit}. 0 disables.";
 
     public static bool Visible { get; set; }
 
@@ -170,7 +172,9 @@ internal static class RoverWindow
                 if (ImGui.SliderInt("##zoomies-tire-tracks"u8, ref marks, 0, TireTracks.MaxLimit, "%d marks"u8))
                     TireTracks.SetLimit(marks, persist: false);
                 if (ImGui.IsItemDeactivatedAfterEdit()) TireTracks.SetLimit(marks, persist: true);
-                ConsoleUi.Hint("Maximum ground marks. 0 disables tire tracks.");
+                if (ConsoleTrace.Enabled)
+                    ConsoleTrace.Record(TireTracksControlId, ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+                ConsoleUi.Hint(TireTracksHint);
                 ConsoleUi.Section("Boulders");
                 if (GameSettings.Current.Simulation.GroundClutterCollisions)
                     ConsoleUi.Hint("Boulders are solid (the game's [Experimental] Enable Collisions is on).");

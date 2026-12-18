@@ -480,7 +480,7 @@ position after a load is logged, not checked to 5 cm; joint coordinates are not 
 
 - [ ] Dust by the game's particle emitters (see Blasto's surface dust in `mods/blasto`), at most 8 alive, stronger with slip, none on `hard`.
 - [x] Tire tracks from solved soil contact through an instanced projected-depth pass. The owner's global adjustable count
-  supersedes the earlier 400 per-rover limit. Default 512, maximum 8192, 0 disables the effect. Capacity and frame cost verified in the game.
+  supersedes the earlier 400 per-rover limit. Default 2048, maximum 8192, 0 disables the effect. Capacity and frame cost verified in the game.
 
 ### Task 13: Listing and finishing docs
 

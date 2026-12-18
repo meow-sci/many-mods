@@ -68,6 +68,6 @@
     { "expect": { "path": "offFrames.draws", "equals": 0 } },
     { "expect": { "path": "offFrames.uploads", "equals": 0 } },
     { "expect": { "path": "offFrames.collectMicros", "equals": 0 } },
-    { "call": "rover.tireTracks", "params": { "count": 512, "clear": true } }
+    { "call": "rover.tireTracks", "params": { "count": 2048, "clear": true } }
   ]
 }

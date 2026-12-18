@@ -1108,7 +1108,7 @@
     {
       "call": "rover.tireTracks",
       "params": {
-        "count": 512,
+        "count": 2048,
         "suppress": false
       }
     },

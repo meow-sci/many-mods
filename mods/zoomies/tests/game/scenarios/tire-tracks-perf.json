@@ -75,7 +75,7 @@
     { "call": "rover.tireTracks", "params": { "count": 0, "reset": true }, "save": "disabled" },
     { "expect": { "path": "disabled.retained", "equals": 0 } },
     { "expect": { "path": "disabled.enabled", "equals": false } },
-    { "call": "rover.tireTracks", "params": { "count": 512, "suppress": false } },
+    { "call": "rover.tireTracks", "params": { "count": 2048, "suppress": false } },
     { "call": "time.set", "params": { "speed": 1 } }
   ]
 }
