@@ -2,6 +2,102 @@
 
 Stable releases of `pre-game`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.18.0 (2026-12-18)
+
+Changes since [`pre-game-1.10.0`](https://github.com/meow-sci/many-mods/compare/pre-game-1.10.0...pre-game-1.18.0).
+
+### Breaking changes
+
+- **pre-game,zoomies,moar-lights:** split rover simulation and light parts into independent mods (4422c20)
+
+### Features
+
+- add Catman rover development exhibits to Science Center (4f171dd)
+- add more varied rocks to Jazzy proving grounds (aebb675)
+- expand Jazzy with varied rock fields and stunt ramps (2794978)
+- display Pre Game while preserving the mod id (d52b4f3)
+- add Daishi's locomotive tribute (75400f3)
+- **zoomies:** refine aid panel and add J/L spin shortcuts (9d744cd)
+- launch vessels onto the crawler wherever it stands (98c4cbc)
+- toggle the quick vessel switch column from the HUD (d26b340)
+- park one of each golf cart livery in the plaza (7e30732)
+- clarify cart boarding and charging on the site map (6a6be77)
+- report actual site actions and dish tracking (c1244d1)
+- remember complex HUD layout and add a player guide (43dd32b)
+- add contextual kitten controls (d28ba3c)
+- choose designs and launch sites from the complex HUD (1c1e628)
+- coordinate site and rover camera layouts (1bace0f)
+- integrate Quick Vessel Switch into the launch complex (2141cfa)
+- navigate the launch complex and teleport kittens (35f0d73)
+- explain rover forces and wheel settings (81da40f)
+- toggle Car and Sticky modes from the rover HUD (1bdd7a8)
+- curve PSSPS lettering around Mission Control dome (cdaef85)
+- add Daishi grease-pencil rover tributes (17b5685)
+- add catman equipment nameplates around the complex (b06b2cb)
+- name the launch site Jazzy Rover Proving Grounds (032d01f)
+- give Jazzy's gateway stock gold foil lettering (c6e2b18)
+- fit backlit Simon's Shed letters to the VAB dome (a00b427)
+- refine memorial lettering and dome placement (8aae803)
+- add Simon's Shed and Jazzy Proving Grounds signs (909c41d)
+- show the launch complex button by default and add Dish controls (4f4b1e9)
+- add a launch complex map and site cameras (fc08e11)
+- widen dome glazing and open the mission control view (f0c9056)
+- **rover-lights:** package ten optimized native LED fixtures (eb6dbf8)
+- distinguish wheel drive mode from ground contact (48eb8bc)
+- refine telemetry steering controls and layout (3991a04)
+- add rover camera footer navigation (c290f76)
+- inspect rover wheels and suspension in live HUD cameras (6c770e4)
+- give the launch complex its PSSPS compass seal and signs (01ab7a0)
+- add hold-to-crab rover HUD controls (88edc91)
+- show rover hotkeys from the driving HUD (cb3a2bf)
+- add per-wheel controls and car throttle (fe933d0)
+- add live rover telemetry (288be9b)
+- refine the rover reset controls (d4c50bf)
+- make rover controls more responsive (7cde2e0)
+- expand proving grounds and vehicle controls (6e60aa4)
+- add live rover physics tuning (4269649)
+- recover and reset stuck rovers (5fc69bb)
+- launch rovers at the proving grounds (0182963)
+- add the McDEANS plaza sardine stand (e465983)
+- remove vessels from the quick switch list (43c066f)
+- add live render diagnostics for the launch complex (7f6a3e1)
+- follow a vessel by clicking its name (5ef4cb9)
+- rebuild golf carts and add quick vessel switching (8ce6b0e)
+
+### Fixes
+
+- show manually launched golf carts with cart map markers (9aa60d0)
+- keep complex HUD launcher and destination pickers reachable (ff867d1)
+- **zoomies:** release tire track renderer before Vulkan shutdown (974a569)
+- use the current epoch for queued platform launches (182f320)
+- resolve shared art helper after mod split (72517b7)
+- keep the crawler and carried vessel aligned during time compression (97e2e8e)
+- keep the build location hint within the popup (a26287d)
+- theme complex HUD popup controls consistently (0dc9d07)
+- keep the Shed ignition advisory readable (bfde249)
+- preserve parked carts and confirm fleet returns (7dd0694)
+- fit both rocket design choices above the build footer (a3add07)
+- keep kitten controls clear of native interaction prompts (6afc6d3)
+- reopen cameras in their preferred free layout slot (9781047)
+- keep build chooser actions visible at small resolutions (f750215)
+- align stair and bench textures (b70f7e2)
+- use actual craft mass in rover editor setup (5a53322)
+- refine rover camera and crab control spacing (e624d13)
+- use launch-safe bundled vessel names (b6984be)
+- clear and orient the atrium floor emblem (b62c4ae)
+- keep rover collider updates out of physics workers (de94a5d)
+- restore plaza cart liveries in older saves (074a67e)
+- stabilize parked wheels and obstacle contacts (f9bd627)
+
+### Performance
+
+- reduce rover and launch complex HUD allocations (bce1883)
+- reduce wheel solver work and checkpoint memory (b12982e)
+- trim hidden site geometry and reduce texture memory (1daf6b8)
+- reduce measured launch complex rendering work (559f842)
+- cull launch complex shadows per cascade (e5a8c61)
+- reuse launch complex meshes and textures (42a44e7)
+
 ## 1.10.0 (2026-12-16)
 
 First release of this mod from the many-mods repository.
