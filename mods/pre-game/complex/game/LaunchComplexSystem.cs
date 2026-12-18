@@ -267,6 +267,11 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         if (Current is { State: SystemState.Running }) Ui.ComplexHud.Toggle();
     }
 
+    public static void ResetHudLayout()
+    {
+        if (Current is { State: SystemState.Running }) Ui.ComplexHud.ResetLayout();
+    }
+
     public static void ToggleRenderDiagnostics()
     {
         if (Current is { State: SystemState.Running }) Ui.RenderDiagnosticsWindow.Toggle();

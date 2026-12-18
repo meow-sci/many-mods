@@ -28,7 +28,9 @@ site layout and its collision geometry. See the [art guide](art.md) for authorin
 
 The floating site button is visible at startup. **Mods → Launch Complex** toggles it. Drag it to where you
 want it and click it to open or collapse the HUD. Drag the HUD's lower corner to grow the map and its labels. The action buttons keep their
-standard size as the map grows. The line map is north-up and follows the site plan. A kitten outline switches
+standard size as the map grows. Both positions and the map scale are remembered across game restarts. The circular **i** button opens
+a compact guide to arrival, native walking and boarding bindings, map controls, Quick Switch, building, the platform, cameras and Dish.
+The guide offers Reset layout, also available in the Mods menu, and highlights its button until first opened. The line map is north-up and follows the site plan. A kitten outline switches
 control and brings the main camera to that kitten
 or the vehicle it is riding in. Car outlines do the same for rovers, an open-canopy outline identifies golf
 carts, and a rocket identifies local conventional craft, including uncrewed craft. Click the icon/count at the

@@ -443,6 +443,13 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
 
 `ComplexHud` draws the floating launcher and the scaled map during the same StarMap GUI hook as Site Controls.
 Map coordinates use `SiteLayout` and `RailPath`, and spawn choices come from the merged `SceneFile.Places`.
+`ComplexHudPreferences` stores a versioned local preference file at the game's Documents folder, `pre-game/complex-hud.json`.
+The launcher and panel offsets are fractions of the available viewport work area around each window. Their temporary pixel
+positions remain during a drag or resize; on release the new fractions and map scale are written, so resizing a display or
+changing font scale still clamps them into the available area. A right click on the resize grip resets scale; Reset layout
+clears both positions and returns scale to one. The launcher still starts visible and folded. Unsupported newer preference
+files are left intact. The guide's first-use acknowledgment is saved in the same file, and the guide reads current game
+bindings for walking, sprinting, boarding and vessel switching.
 The panel looks up the current EVA vessels, occupied roster seats, live rover IDs and conventional craft each time it draws.
 It uses the site frame to locate them and resolves the vessel again when the player clicks a marker. Hull position
 represents a seated kitten. `IRoverService` identifies rovers across the system boundary, including carts. Conventional

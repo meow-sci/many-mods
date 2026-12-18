@@ -79,6 +79,7 @@ internal static class ComplexHudAgentCommands
             views[index.ToString(System.Globalization.CultureInfo.InvariantCulture)] = Point(centre);
 
         var launcher = ComplexHud.LauncherCentre;
+        var placement = ComplexHud.Placement;
         return new JsonObject
         {
             ["visible"] = ComplexHud.Visible,
@@ -87,6 +88,11 @@ internal static class ComplexHudAgentCommands
             ["scale"] = Round(ComplexHud.Scale),
             ["launcher"] = ComplexHud.Visible ? Point(launcher) : null,
             ["launcherDrag"] = Point(launcher + new float2(launcher.X > 240 ? -95 : 95, 0)),
+            ["launcherPlacement"] = placement.Launcher is { } launcherAt ? Point(new float2(launcherAt.X, launcherAt.Y)) : null,
+            ["panelPlacement"] = placement.Panel is { } panelAt ? Point(new float2(panelAt.X, panelAt.Y)) : null,
+            ["placementScale"] = Round(placement.Scale),
+            ["placementSettings"] = ComplexHud.PlacementSettingsPath,
+            ["placementCanSave"] = placement.CanSave,
             ["corner"] = Point(ComplexHud.Corner),
             ["size"] = Point(ComplexHud.Size),
             ["mapSize"] = Point(ComplexHud.MapSize),
@@ -95,6 +101,8 @@ internal static class ComplexHudAgentCommands
             ["quickSwitchTarget"] = ComplexHud.Expanded ? ComplexHud.QuickSwitchContextTarget : null,
             ["actionButtonSize"] = Point(ComplexHud.ActionButtonSize),
             ["drag"] = Point(ComplexHud.DragCentre),
+            ["panelDrag"] = Point(ComplexHud.DragCentre + new float2(ComplexHud.Corner.X > 125 ? -85 : 85,
+                ComplexHud.Corner.Y > 100 ? -55 : 55)),
             ["resize"] = Point(ComplexHud.ResizeGrip),
             ["resizeGrow"] = Point(ComplexHud.ResizeGrip + new float2(90, 65)),
             ["resizeShowcase"] = Point(ComplexHud.ResizeGrip + new float2(195, 145)),
@@ -137,6 +145,11 @@ internal static class ComplexHudAgentCommands
             ["platformOccupant"] = ComplexHud.PlatformOccupantId,
             ["platformShedAdvisory"] = ComplexHud.PlatformShedAdvisory,
             ["dish"] = ComplexHud.Expanded ? Point(ComplexHud.DishCentre) : null,
+            ["info"] = ComplexHud.InfoCentre is { } info ? Point(info) : null,
+            ["guideOpen"] = ComplexHud.GuideOpen,
+            ["guideSeen"] = placement.GuideSeen,
+            ["guideClose"] = ComplexHud.GuideCloseCentre is { } guideClose ? Point(guideClose) : null,
+            ["guideReset"] = ComplexHud.GuideResetCentre is { } guideReset ? Point(guideReset) : null,
             ["settings"] = Point(ComplexHud.SettingsCentre),
             ["settingsOpen"] = ComplexWindow.Open,
             ["visitActor"] = LaunchComplexSystem.Current is { } complex ? Launch.KittenVisits.PreviewVisitor(complex) : null,

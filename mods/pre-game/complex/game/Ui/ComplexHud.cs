@@ -26,7 +26,7 @@ internal static partial class ComplexHud
     private const float QuickSwitchUnits = 15.5f;
     private static readonly float2 PanelUnits = new(18, 26.15f), MapUnits = new(17.1f, 12.5f),
         WindowUnits = new(PanelUnits.X + QuickSwitchUnits, PanelUnits.Y);
-    private static bool _dragged;
+    private static bool _dragged, _resized;
 
     // The harness clicks the actual controls. All positions in pixels from the main viewport's top left.
     internal static long Drawn { get; private set; }
@@ -55,12 +55,15 @@ internal static partial class ComplexHud
     {
         Visible = visible;
         Expanded = visible && expanded;
+        if (!Expanded) _guideOpen = false;
     }
 
     internal static void Reset()
     {
         Show(true, false);
         _panel = _launcher = null;
+        _preferences = null;
+        _guideOpen = false;
         _pending = null;
         _sampledRail = null;
         Scale = 1;
@@ -130,6 +133,7 @@ internal static partial class ComplexHud
         QuickSwitchContextCentre = null;
         QuickSwitchContextTarget = null;
         ClearBuildTrace();
+        InfoCentre = GuideCloseCentre = GuideResetCentre = null;
         if (!Visible) return;
 
         var viewport = ImGui.GetMainViewport();
@@ -137,9 +141,10 @@ internal static partial class ComplexHud
         if (room.X < 64 || room.Y < 64) return;
         var area = viewport.WorkPos - viewport.Pos;
         float font = ImGui.GetFontSize();
+        var placement = Placement;
         LauncherSize = new float2(2.15f * font);
         // Keep the launcher clear of the staging strip and the pitch and resources readouts above it.
-        float2 icon = Clamp(_launcher ?? area + new float2(.07f * room.X, .22f * room.Y), LauncherSize, viewport);
+        float2 icon = Clamp(_launcher ?? StoredCorner(placement.Launcher, area + new float2(.07f * room.X, .22f * room.Y), LauncherSize, viewport), LauncherSize, viewport);
         if (Begin("##complex-launcher"u8, viewport, icon, LauncherSize, font))
         {
             try
@@ -149,14 +154,19 @@ internal static partial class ComplexHud
                 LauncherCentre = at + LauncherSize / 2 - viewport.Pos;
                 var drag = Drag("##site"u8, at, LauncherSize, icon, ref _launcher);
                 if (drag.Clicked) Expanded = !Expanded;
+                if (drag.Completed) FinishLauncherDrag(viewport, icon);
                 var draw = ImGui.GetWindowDrawList();
                 draw.AddRectFilled(at, at + LauncherSize, drag.Hovered ? Track : Expanded ? Active : Idle, .35f * font);
                 Rocket(draw, at + LauncherSize / 2, 1.45f * font, Expanded ? Gold : Ink);
-                if (!drag.Active) ImGui.SetItemTooltip("Launch Complex   •   Click to toggle, drag to move"u8);
+                if (!drag.Active) ImGui.SetItemTooltip("Launch Complex • Click to toggle, drag to move\nMods > Launch Complex shows or hides this launcher"u8);
             }
             finally { ImGui.End(); }
         }
-        if (!Expanded) return;
+        if (!Expanded)
+        {
+            _guideOpen = false;
+            return;
+        }
         // At normal size the map and controls share one scale. Beyond that the map gets all extra space.
         float standard = MathF.Min(font, MathF.Min(room.X / WindowUnits.X, room.Y / WindowUnits.Y));
         float2 trim = WindowUnits - MapUnits;
@@ -169,7 +179,7 @@ internal static partial class ComplexHud
         float gap = .35f * font;
         float x = icon.X + LauncherSize.X + gap;
         if (x + Size.X > area.X + room.X) x = icon.X - gap - Size.X;
-        Corner = Clamp(_panel ?? new float2(x, icon.Y), Size, viewport);
+        Corner = Clamp(_panel ?? StoredCorner(placement.Panel, new float2(x, icon.Y), Size, viewport), Size, viewport);
         if (!Begin("##complex-hud"u8, viewport, Corner, Size, ActionEm)) return;
         try
         {
@@ -188,11 +198,12 @@ internal static partial class ComplexHud
             float2 extra = Size - WindowUnits * ActionEm;
             Controls(hud with { At = hud.At + new float2(extra.X / 2, extra.Y) }, system, problem);
             QuickSwitchColumn(hud, leftWidth, drawQuickSwitch);
-            Resize(hud, standard, maxScale);
+            Resize(hud, standard, maxScale, viewport);
             Pickers(system, viewport, ActionEm);
             DrawBuildPicker(system, viewport, ActionEm);
         }
         finally { ImGui.End(); }
+        DrawGuide(viewport, ActionEm);
     }
 
     private static void QuickSwitchColumn(Canvas hud, float leftWidth, Action<float> drawQuickSwitch)
@@ -236,7 +247,7 @@ internal static partial class ComplexHud
     }
 
     // The launcher is itself the drag target. Suppress the release click even if it ends back at the press point.
-    private static (bool Clicked, bool Hovered, bool Active) Drag(ImString id, float2 at, float2 size, float2 origin, ref float2? position)
+    private static (bool Clicked, bool Hovered, bool Active, bool Completed) Drag(ImString id, float2 at, float2 size, float2 origin, ref float2? position)
     {
         ImGui.SetCursorScreenPos(at);
         bool click = ImGui.InvisibleButton(id, size);
@@ -249,20 +260,20 @@ internal static partial class ComplexHud
         }
         if (hovered || active)
             ImGui.SetMouseCursor(active ? ImGuiMouseCursor.ResizeAll : ImGuiMouseCursor.Hand);
-        return (click && !_dragged, hovered, active);
+        return (click && !_dragged, hovered, active, _dragged && ImGui.IsItemDeactivated());
     }
 
     private static void Header(Canvas h, ImGuiViewportPtr viewport, bool canAimDish, float leftWidth)
     {
         var titleSize = new float2(leftWidth - 8 * h.Em, 1.9f * h.Em);
         DragCentre = Corner + titleSize / 2;
-        Drag("##move"u8, h.At, titleSize, Corner, ref _panel);
+        if (Drag("##move"u8, h.At, titleSize, Corner, ref _panel).Completed) FinishPanelDrag(viewport);
         for (int i = 0; i < 6; i++)
             h.Draw.AddCircleFilled(h.P(.6f + i % 2 * .23f, .72f + i / 2 * .23f), .06f * h.Em, Dim);
         h.Text(1.35f, .95f, 1.04f, Ink, "LAUNCH COMPLEX"u8);
         h = h with { At = h.At + new float2(leftWidth - PanelUnits.X * h.Em, 0) };
         bool dishOpen = SiteMenus.OpenId == SiteMenus.DishId;
-        if (h.Button(10.2f, .24f, 3.9f, "##dish"u8, "DISH"u8, "Aim Parkes or switch its night lights"u8,
+        if (h.Button(10.2f, .24f, 2.55f, "##dish"u8, "DISH"u8, "Aim Parkes or switch its night lights"u8,
                 out DishCentre, dishOpen, canAimDish))
         {
             if (dishOpen) SiteMenus.Close();
@@ -276,6 +287,7 @@ internal static partial class ComplexHud
                 SiteMenus.Open(SiteMenus.DishId, viewport.Pos + Clamp(new float2(x, Corner.Y), menuSize, viewport));
             }
         }
+        DrawGuideButton(h);
         if (h.Button(14.35f, .24f, 1.45f, "##settings"u8, ""u8, "Site controls, carts, dish and options"u8,
                 out SettingsCentre, ComplexWindow.Open))
             ComplexWindow.Toggle();
@@ -290,7 +302,7 @@ internal static partial class ComplexHud
         h.Draw.AddLine(h.P(16.48f, 1), h.P(17.17f, 1), Muted, h.Stroke);
     }
 
-    private static void Resize(Canvas h, float standard, float maxScale)
+    private static void Resize(Canvas h, float standard, float maxScale, ImGuiViewportPtr viewport)
     {
         var side = new float2(.94f * h.Em);
         var edge = h.At + Size - new float2(.12f * h.Em);
@@ -302,17 +314,29 @@ internal static partial class ComplexHud
             _pressAt = ImGui.GetMousePos();
             _originalSize = Size;
             _panel = Corner;
+            _resized = false;
         }
         bool active = ImGui.IsItemActive();
-        if (active)
+        if (active && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
         {
             // Follow the map diagonal above standard size and the entire panel diagonal when shrinking it.
             float2 d = _originalSize + (ImGui.GetMousePos() - _pressAt) - WindowUnits * standard;
             float2 axis = (d.X * MapUnits.X + d.Y * MapUnits.Y > 0 ? MapUnits : WindowUnits) * standard;
-            Scale = Math.Clamp(1 + (d.X * axis.X + d.Y * axis.Y) / (axis.X * axis.X + axis.Y * axis.Y), .6f, maxScale);
+            float scale = Math.Clamp(1 + (d.X * axis.X + d.Y * axis.Y) / (axis.X * axis.X + axis.Y * axis.Y), .6f, maxScale);
+            _resized |= Math.Abs(Scale - scale) > 1e-4f;
+            Scale = scale;
+        }
+        if (ImGui.IsItemDeactivated())
+        {
+            if (_resized) FinishPanelDrag(viewport);
+            else _panel = null;
         }
         bool hot = active || ImGui.IsItemHovered();
-        if (hot && ImGui.IsMouseClicked(ImGuiMouseButton.Right)) Scale = 1;
+        if (hot && ImGui.IsMouseClicked(ImGuiMouseButton.Right) && Scale != 1)
+        {
+            Scale = Placement.Scale = 1;
+            SavePlacement();
+        }
         if (hot) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeNWSE);
         ImGui.SetItemTooltip("Drag to resize. Right-click to reset."u8);
         edge -= new float2(.14f * h.Em);
