@@ -12,10 +12,12 @@ internal static class RoverHotkeys
 
     internal static bool Open;
     internal static float2 CloseCentre { get; private set; } = new(float.NaN);
+    internal static float2 SettingsCentre { get; private set; } = new(float.NaN);
 
     internal static void Draw(SteerKeys steering, float2 hudCorner, float2 hudSize, float em)
     {
         CloseCentre = new(float.NaN);
+        SettingsCentre = new(float.NaN);
         if (!Open) return;
 
         var view = ImGui.GetMainViewport();
@@ -48,7 +50,12 @@ internal static class RoverHotkeys
             var draw = ImGui.GetWindowDrawList();
             var at = ImGui.GetCursorScreenPos();
             float right = at.X + ImGui.GetContentRegionAvail().X;
-            draw.AddText(ImGui.GetFont(), 1.05f * em, at + new float2(0, .12f * em), Ink, "Rover hotkeys"u8);
+            draw.AddText(ImGui.GetFont(), 1.05f * em, at + new float2(0, .12f * em), Ink, "Rover controls & status"u8);
+            ImGui.SetCursorScreenPos(new float2(right - 9.55f * em, at.Y));
+            if (ActionButton(draw, view.Pos, new float2(8f, 1.3f) * em, .83f * em, RoverWindow.Visible,
+                    "##rover_settings"u8, "Rover settings"u8, "Open the Rover window for drive, motor and other settings"u8, out var settings))
+                RoverWindow.Visible = true;
+            SettingsCentre = settings;
             ImGui.SetCursorScreenPos(new float2(right - 1.3f * em, at.Y));
             if (ActionButton(draw, view.Pos, new float2(1.3f * em), .9f * em, false, "##close_hotkeys"u8,
                     "×"u8, "Close rover hotkeys"u8, out var close))
@@ -74,8 +81,8 @@ internal static class RoverHotkeys
         try
         {
             if (!table) return;
-            ImGui.TableSetupColumn("HOTKEY"u8, ImGuiTableColumnFlags.WidthFixed, 7.6f * em);
-            ImGui.TableSetupColumn("ACTION"u8, ImGuiTableColumnFlags.WidthStretch);
+            ImGui.TableSetupColumn("CONTROL"u8, ImGuiTableColumnFlags.WidthFixed, 7.6f * em);
+            ImGui.TableSetupColumn("ACTION / MEANING"u8, ImGuiTableColumnFlags.WidthStretch);
             ImGui.TableSetupScrollFreeze(0, 1);
             ImGui.TableHeadersRow();
 
@@ -97,6 +104,12 @@ internal static class RoverHotkeys
             BoundRow(InputAction.TranslateDown, InputAction.TranslateUp, "Lower / raise sprung suspension."u8);
             DirectRow("T"u8, InputAction.ToggleStabilization, "Switch the rover on / off."u8);
             Row("Throttle bar"u8, "Click or drag to set speed. Scroll to step. Right-click to stop."u8);
+            Row("Crab claws"u8, "Hold to creep diagonally forward from a stop. Hover a disabled claw for its reason."u8);
+            Row("PUSH / GRAVITY"u8, "Signed forces along the driving direction (N). Positive push moves you that way. Positive gravity opposes you, negative gravity helps. Both bars use the same scale."u8);
+            Row("SLIP / AIR"u8, "Gold indicates wheel slip or wheels off the ground. AIR counts wheels with no contact."u8);
+            Row("Clock"u8, "Gold shows time compression is being limited while rover physics needs smaller steps."u8);
+            Row("TELEM"u8, "Open wheel and force readings. Hover a wheel to find its position and matching controls. SETTINGS expands its wheel modes, steering and torque caps."u8);
+            Row("RESET"u8, "Drop the rover upright. Arrows move relative to its nose (up is forward)."u8);
         }
         finally
         {

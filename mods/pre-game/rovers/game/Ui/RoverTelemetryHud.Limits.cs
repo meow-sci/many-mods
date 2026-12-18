@@ -19,8 +19,18 @@ internal static partial class RoverTelemetryHud
 
     private const int MaxColumns = 4;
     private const float RowHeight = 4.65f;
+    private const float Pitch = 23.1f / MaxColumns;
     private static int LimitsRows(int wheels) => (wheels + MaxColumns - 1) / MaxColumns;
     private static float LimitsHeight(int wheels) => 1.48f + RowHeight * LimitsRows(wheels);
+    private static float SettingsWidth(float em) => (Pitch - .2f) * em;
+
+    private static float2 SettingsAt(float2 at, int slot, int count, float em)
+    {
+        int rows = Math.Max(1, LimitsRows(count));
+        int columns = (count + rows - 1) / rows, row = slot / columns;
+        float inset = (MaxColumns - Math.Min(columns, count - row * columns)) * .5f;
+        return at + new float2((slot % columns + inset) * Pitch, 1.13f + row * RowHeight) * em;
+    }
 
     private static void DrawLimits(ImDrawListPtr draw, float2 at, float em, float expansion, float2 viewport,
         RoverInstance rover, RoverRig rig, RoverSnapshot? snap)
@@ -38,12 +48,10 @@ internal static partial class RoverTelemetryHud
         bool limited = false;
         int rows = Math.Max(1, LimitsRows(count));
         int columns = (count + rows - 1) / rows;
-        float pitch = 23.1f / MaxColumns;
         for (int slot = 0; slot < count; slot++)
         {
-            int i = _order[slot], row = slot / columns;
-            float inset = (MaxColumns - Math.Min(columns, count - row * columns)) * .5f;
-            var pos = at + new float2((slot % columns + inset) * pitch, 1.13f + row * RowHeight) * em;
+            int i = _order[slot];
+            var pos = SettingsAt(at, slot, count, em);
             if (slot % columns != 0)
                 draw.AddLine(pos + new float2(-.1f, .2f) * em, pos + new float2(-.1f, 2.86f) * em, Track);
             // A rebuild or vehicle switch must not hand an open popup or an active drag to a different wheel.
@@ -54,7 +62,10 @@ internal static partial class RoverTelemetryHud
                 var setting = original;
                 ref readonly var wheel = ref rig.Wheels[i];
                 var motor = wheel.Motor;
-                float width = (pitch - .2f) * em;
+                float width = SettingsWidth(em);
+                if (HoveredWheel == i)
+                    draw.AddRect(pos - new float2(.05f * em), pos + new float2(width + .05f * em, 4.31f * em),
+                        Ink, .2f * em, ImDrawFlags.None, MathF.Max(1, .07f * em));
                 var wheelInk = IsAirborne(snap, i) ? Airborne : Muted;
                 if (motor != null)
                 {
@@ -78,11 +89,11 @@ internal static partial class RoverTelemetryHud
                 var buttons = pos + new float2(0, 3.03f * em);
                 float side = 1.23f * em, modeOffset = side + .16f * em;
                 ImGui.SetCursorScreenPos(buttons);
-                if (SteeringButton(draw, viewport, side, Steering.Steers(wheel), setting.Steering, out SteeringCentres[i]))
+                if (SteeringButton(draw, viewport, side, i, Steering.Steers(wheel), setting.Steering, out SteeringCentres[i]))
                     setting = setting with { Steering = !setting.Steering };
                 ImGui.SetCursorScreenPos(buttons + new float2(modeOffset, 0));
                 if (ActionButton(draw, viewport, new float2(width - modeOffset, side), .71f * em, setting.Mode == WheelMode.Locked,
-                        "##mode"u8, Label(setting.Mode), "Choose the wheel mode"u8, out ModeCentres[i]))
+                        "##mode"u8, Label(setting.Mode), $"{WheelName(i)}\nChoose the wheel mode", out ModeCentres[i]))
                     ImGui.OpenPopup("##modes"u8);
                 if (ImGui.IsPopupOpen("##modes"u8))
                     setting = setting with { Mode = PickMode(setting.Mode, motor != null, viewport, em) };
@@ -90,16 +101,18 @@ internal static partial class RoverTelemetryHud
             }
             finally { ImGui.PopID(); }
         }
-        Lamp(draw, at + new float2(17.2f, .16f) * em, em, limited, "OVERRIDE"u8);
+        Lamp(draw, at + new float2(17.2f, .16f) * em, em, limited, "TORQUE CAP"u8);
+        ReadoutHelp(at + new float2(17.2f, 0) * em, new float2(5.5f, .95f) * em,
+            "Gold means at least one motor has a torque cap below 100%. Right-click its slider for full torque."u8);
         var rule = at + new float2(0, expansion - .53f * em);
         draw.AddLine(rule, rule + new float2(22.9f * em, 0), Track);
     }
 
-    private static bool SteeringButton(ImDrawListPtr draw, float2 viewport, float side, bool steerable, bool steering,
+    private static bool SteeringButton(ImDrawListPtr draw, float2 viewport, float side, int i, bool steerable, bool steering,
         out float2 centre)
     {
         ImGui.BeginDisabled(!steerable);
-        var tooltip = steerable ? "Toggle this wheel's steering"u8 : "This wheel has fixed steering"u8;
+        ImString tooltip = $"{WheelName(i)}\n{(steerable ? "Toggle this wheel's steering"u8 : "This wheel has fixed steering"u8)}";
         bool clicked = ActionButton(draw, viewport, new float2(side), side, steering,
             "##steering"u8, ""u8, tooltip, out centre);
         ImGui.EndDisabled();
@@ -137,7 +150,7 @@ internal static partial class RoverTelemetryHud
             ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
             draw.AddRectFilled(at, at + size, ButtonFill, 4);
         }
-        ImGui.SetItemTooltip("Maximum motor torque in Drive. Drag or scroll to adjust. Right-click for full torque."u8);
+        ImGui.SetItemTooltip($"{WheelName(i)}\nMaximum motor torque in Drive. Drag or scroll to adjust. Right-click for full torque.");
         float y = bottom - percent * .01f * (bottom - top);
         ImColor8 color = percent < 100 ? Lit : Forward;
         draw.AddRectFilled(new float2(x - .15f * em, top), new float2(x + .15f * em, bottom), Track, 2);

@@ -18,9 +18,14 @@ internal static partial class RoverTelemetryHud
     internal static float2 Grip { get; private set; }
     internal static float2 ResizeGrip => _resize?.Grip ?? default;
     internal static float Scale => _resize?.Scale ?? RoverHud.TelemetryScale;
+    internal static int HoveredWheel { get; private set; } = -1;
+    internal static float2[] MapCentres { get; private set; } = [];
+    internal static float2[] TileCentres { get; private set; } = [];
+    internal static float2[] SettingsCentres { get; private set; } = [];
 
     private static RoverRig? _rig;
     private static int[] _order = [];
+    private static (string Name, int End)[] _positions = [];
     private static readonly (float Across, float Along)[] Map = new (float, float)[RoverRig.MaxWheels];
     private static HudResize? _resize;
     private static float2? _corner;
@@ -36,6 +41,7 @@ internal static partial class RoverTelemetryHud
     internal static void Toggle()
     {
         Visible = !Visible;
+        if (!Visible) HoveredWheel = -1;
     }
 
     internal static void Reset()
@@ -53,6 +59,7 @@ internal static partial class RoverTelemetryHud
         Displayed = null;
         Forces = default;
         GradeLimit = ChassisContact = false;
+        HoveredWheel = -1;
         _step = -1;
         _gradeTime = 0;
         _direction = 0;
@@ -74,6 +81,7 @@ internal static partial class RoverTelemetryHud
 
     internal static void Draw(RoverInstance rover, RoverRig rig)
     {
+        HoveredWheel = -1;
         if (!Visible) return;
         RoverSnapshot? snap = rover.Latest is { Solved: true } solved ? solved : null;
         var view = ImGui.GetMainViewport();
@@ -92,7 +100,7 @@ internal static partial class RoverTelemetryHud
         if (_corner is { } corner && previousCentre.X >= view.WorkPos.X && previousCentre.X <= end.X
             && previousCentre.Y >= view.WorkPos.Y && previousCentre.Y <= end.Y)
         {
-            // Lift the top only when opening LIMITS. Resizing grows from the top left.
+            // Lift the top only when opening SETTINGS. Resizing grows from the top left.
             var pos = corner;
             if (LimitsVisible && !_lift.HasValue) pos.Y -= expansion;
             if (!LimitsVisible) pos.Y += _lift ?? 0;
@@ -130,6 +138,8 @@ internal static partial class RoverTelemetryHud
             _corner = current;
             var draw = ImGui.GetWindowDrawList();
             var at = ImGui.GetCursorScreenPos();
+            var panelAt = at + new float2(0, expansion);
+            FindHoveredWheel(at, panelAt, em, height, view.Pos);
             var grip = at + new float2(22.77f * em, 0);
             DrawGrip(draw, grip, em);
             Grip = grip + new float2(-.115f, .35f) * em - view.Pos;
@@ -141,7 +151,9 @@ internal static partial class RoverTelemetryHud
                 try { DrawLimits(draw, at, em, expansion, view.Pos, rover, rig, snap); }
                 finally { ImGui.EndDisabled(); }
             }
-            DrawPanel(draw, at + new float2(0, expansion), rover, rig, snap, em, height);
+            DrawPanel(draw, panelAt, rover, rig, snap, em, height);
+            if (HoveredWheel >= 0 && !ImGui.IsAnyItemHovered() && !ImGui.IsAnyItemActive())
+                ImGui.SetTooltip(WheelName(HoveredWheel));
             if (resize.Draw(draw, em, view.Pos)) RoverHud.SaveTelemetryScale(resize.Scale);
         }
         finally { ImGui.End(); }
@@ -209,7 +221,7 @@ internal static partial class RoverTelemetryHud
         for (int slot = 0; slot < _order.Length; slot++)
         {
             int i = _order[slot];
-            var wheelAt = at + new float2(4.55f + (slot % 2) * 6.2f, 1.16f + (slot / 2) * 2.75f) * em;
+            var wheelAt = TileAt(at, slot, em);
             DrawWheel(draw, wheelAt, em, i, rig.Wheels[i], snap);
         }
         draw.AddLine(at + new float2(16.9f, 1.16f) * em, at + new float2(16.9f, footer - .15f) * em, Track);
@@ -219,10 +231,14 @@ internal static partial class RoverTelemetryHud
 
         draw.AddLine(at + new float2(0, footer) * em, at + new float2(22.9f, footer) * em, Track);
         Lamp(draw, at + new float2(.13f, footer + .41f) * em, em, ChassisContact, "CHASSIS CONTACT"u8);
+        ReadoutHelp(at + new float2(.13f, footer + .25f) * em, new float2(7.6f, 1.1f) * em,
+            "The body of the rover is contacting terrain. If stuck, try backing away\nor use RESET to drop the rover onto its wheels."u8);
         Lamp(draw, at + new float2(8.15f, footer + .41f) * em, em, GradeLimit, "GRADE LIMIT"u8);
+        ReadoutHelp(at + new float2(8.15f, footer + .25f) * em, new float2(7.6f, 1.1f) * em,
+            "The rover is trying to climb, but wheel push is barely matching or below gravity.\nCheck wheel contact, Drive mode and torque caps. Try a gentler route uphill."u8);
         ImGui.SetCursorScreenPos(at + new float2(16.25f, footer + .15f) * em);
         if (ActionButton(draw, ImGui.GetMainViewport().Pos, new float2(5.7f, 1.25f) * em, .8f * em, LimitsVisible,
-                "##limits"u8, "LIMITS"u8, "Show or hide wheel modes and torque limits"u8, out LimitsCentre))
+                "##limits"u8, "SETTINGS"u8, "Show or hide wheel mode, steering and torque settings"u8, out LimitsCentre))
             LimitsVisible = !LimitsVisible;
     }
 
@@ -246,6 +262,10 @@ internal static partial class RoverTelemetryHud
     private static void PrepareWheels(RoverRig rig)
     {
         _order = Enumerable.Range(0, rig.WheelCount).ToArray();
+        _positions = InspectionView.WheelPositions(rig);
+        MapCentres = new float2[rig.WheelCount];
+        TileCentres = new float2[rig.WheelCount];
+        SettingsCentres = new float2[rig.WheelCount];
         Array.Sort(_order, (a, b) =>
         {
             Vector3 first = rig.Wheels[a].Hub, second = rig.Wheels[b].Hub;
@@ -268,6 +288,43 @@ internal static partial class RoverTelemetryHud
         }
     }
 
+    internal static string PositionName(int i) => _positions[i].Name;
+    private static ImString WheelName(int i) => $"W{i + 1} · {PositionName(i)}";
+
+    private static float2 TileAt(float2 at, int slot, float em) =>
+        at + new float2(4.55f + (slot % 2) * 6.2f, 1.16f + (slot / 2) * 2.75f) * em;
+
+    private static float2 MapCentre(float2 at, float em, float height, int i)
+    {
+        var (across, along) = Map[i];
+        return at + new float2(.68f + across * 2.58f, 1.19f + along * (height - 1.58f)) * em;
+    }
+
+    // All three hover surfaces are resolved before drawing so the same wheel is outlined on the same frame.
+    private static void FindHoveredWheel(float2 at, float2 panelAt, float em, float height, float2 viewport)
+    {
+        var mapAt = panelAt + new float2(.15f, .82f) * em;
+        var tileSize = new float2(5.98f, 2.58f) * em;
+        var mapHalf = new float2(.63f) * em;
+        for (int slot = 0; slot < _order.Length; slot++)
+        {
+            int i = _order[slot];
+            var tile = TileAt(panelAt, slot, em);
+            var map = MapCentre(mapAt, em, height - 2.15f - 3.29f, i);
+            MapCentres[i] = map - viewport;
+            TileCentres[i] = tile + tileSize * .5f - viewport;
+            if (ReadoutHovered(map - mapHalf, 2 * mapHalf) || ReadoutHovered(tile, tileSize)) HoveredWheel = i;
+            SettingsCentres[i] = new float2(float.NaN);
+            if (LimitsVisible)
+            {
+                var settings = SettingsAt(at, slot, _order.Length, em);
+                var size = new float2(SettingsWidth(em), 4.26f * em);
+                SettingsCentres[i] = settings + new float2(size.X * .67f, .5f * em) - viewport;
+                if (ReadoutHovered(settings, size)) HoveredWheel = i;
+            }
+        }
+    }
+
     private static void DrawMap(ImDrawListPtr draw, float2 at, float em, float height, RoverInstance rover,
         RoverRig rig, RoverSnapshot? snap)
     {
@@ -281,7 +338,7 @@ internal static partial class RoverTelemetryHud
         for (int i = 0; i < rig.WheelCount; i++)
         {
             var (across, along) = Map[i];
-            float2 p = at + new float2(.68f + across * 2.58f, 1.19f + along * (height - 1.58f)) * em;
+            float2 p = MapCentre(at, em, height, i);
             var setting = rover.GetWheelControl(i);
             ImColor8 fill = setting.Mode switch
             {
@@ -293,6 +350,9 @@ internal static partial class RoverTelemetryHud
             var half = new float2(.39f, .4f) * em;
             draw.AddRectFilled(p - half, p + half, fill, .13f * em);
             if (airborne) draw.AddRect(p - half, p + half, Airborne, .13f * em);
+            if (HoveredWheel == i)
+                draw.AddRect(p - half - new float2(.09f * em), p + half + new float2(.09f * em), Ink,
+                    .13f * em, ImDrawFlags.None, MathF.Max(1, .07f * em));
             ImColor8 ink = snap == null ? Ink : airborne ? Airborne : Grounded;
             var label = p - new float2(0, .28f * em);
             float size = .55f * em;
@@ -341,6 +401,7 @@ internal static partial class RoverTelemetryHud
     {
         var size = new float2(5.98f, 2.58f) * em;
         draw.AddRectFilled(at, at + size, ButtonFill, .2f * em);
+        if (HoveredWheel == i) draw.AddRect(at, at + size, Ink, .2f * em, ImDrawFlags.None, MathF.Max(1, .07f * em));
         ref readonly WheelReport wheel = ref (snap == null ? ref _emptyWheel : ref snap.Wheels[i]);
         bool slip = wheel.TouchingSoil && MathF.Abs(wheel.Slip) > .35f;
         ImColor8 color = slip ? Lit : Forward;
@@ -381,13 +442,35 @@ internal static partial class RoverTelemetryHud
             float2 p = at + new float2(1.24f + i * 2.66f, 0) * em;
             float value = i == 0 ? Forces.Push : Forces.Gravity;
             ImColor8 color = i == 0 ? Forward : Lit;
-            Bar(draw, p - new float2(barSize.X * .5f, 0), barSize, value, scale, color);
+            SignedBar(draw, p - new float2(barSize.X * .5f, 0), barSize, value, scale, color);
             if (Forces.Available)
                 Center(draw, p + new float2(0, barHeight + .14f) * em, .82f * em, Ink,
-                    $"{(MathF.Abs(value) < .5f ? 0 : value):0}");
+                    $"{(MathF.Abs(value) < .5f ? 0 : value):+0;-0;0}");
             else Center(draw, p + new float2(0, barHeight + .14f) * em, .82f * em, Dim, "—"u8);
             Center(draw, p + new float2(0, barHeight + 1.09f) * em, .6f * em, Muted, i == 0 ? "PUSH"u8 : "GRAVITY"u8);
+            if (ReadoutHovered(p - new float2(1.2f * em, 0), new float2(2.4f, barHeight + 1.75f) * em)
+                && !ImGui.IsAnyItemActive())
+            {
+                ImString direction = _direction < 0 ? "Reverse line"u8 : "Forward line"u8;
+                ImString explanation = i == 0
+                    ? "Net wheel force along the surface. + pushes in this direction; − resists it."u8
+                    : "Gravity along the surface. + opposes this direction; − assists it."u8;
+                ImGui.SetTooltip($"{direction}\n{explanation}\nBoth bars share a scale in N. Above the middle is +, below is −.");
+            }
         }
+    }
+
+    private static void SignedBar(ImDrawListPtr draw, float2 at, float2 size, float value, float scale, ImColor8 color)
+    {
+        draw.AddRectFilled(at, at + size, Track, 2);
+        float zero = at.Y + size.Y * .5f;
+        if (Forces.Available && scale > 0 && float.IsFinite(value))
+        {
+            float tip = zero - size.Y * .5f * Math.Clamp(value / scale, -1, 1);
+            if (MathF.Abs(tip - zero) > .4f)
+                draw.AddRectFilled(new float2(at.X, MathF.Min(zero, tip)), new float2(at.X + size.X, MathF.Max(zero, tip)), color, 2);
+        }
+        draw.AddLine(new float2(at.X - 1, zero), new float2(at.X + size.X + 1, zero), Muted);
     }
 
     private static void Bar(ImDrawListPtr draw, float2 at, float2 size, float value, float scale, ImColor8 color, float tick = 0)

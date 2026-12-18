@@ -13,6 +13,8 @@ internal static class CrabAssist
     private static bool _held;
     private static float _speed;
     private static int _direction;
+    internal enum Blocked { None, Input, Ground, Chassis, Speed, Steering, Locked, Drive, Moving, Command }
+    internal static Blocked Why { get; private set; }
 
     public static bool Ready(RoverInstance rover) => ReferenceEquals(_ready, rover);
     public static int Direction(RoverInstance rover) => ReferenceEquals(_owner, rover) ? _direction : 0;
@@ -42,6 +44,7 @@ internal static class CrabAssist
     {
         Cancel();
         _ready = null;
+        Why = Blocked.Input;
     }
 
     public static DriveCommand? Frame(RoverInstance rover, bool allowed, bool grounded, DriveKey keys, float dt)
@@ -49,10 +52,13 @@ internal static class CrabAssist
         RoverSnapshot? snap = rover.Latest;
         RoverRig? rig = rover.Rig;
         float top = MathF.Min(rover.Keys.Top(rover.TopSpeed), CrawlSpeed);
-        float angle = allowed && grounded && top > 0 && snap is { Solved: true, ChassisContact: false } && rig != null
-            && snap.WheelsTouching == rig.WheelCount ? CommonAngle(rover, rig) : 0;
+        Blocked why = !allowed ? Blocked.Input : !grounded ? Blocked.Ground : !(top > 0) ? Blocked.Speed
+            : snap is { ChassisContact: true } ? Blocked.Chassis
+            : snap is not { Solved: true } || rig == null || snap.WheelsTouching != rig.WheelCount ? Blocked.Ground : Blocked.None;
+        float angle = why == Blocked.None ? CommonAngle(rover, rig!, out why) : 0;
         bool still = angle > 0 && IsStill(snap!, rig!);
         _ready = still && rover.Keys.SetSpeed == 0 && (keys & (DriveKey.Driving & ~DriveKey.Brake)) == 0 ? rover : null;
+        Why = why != Blocked.None ? why : !still ? Blocked.Moving : !Ready(rover) ? Blocked.Command : Blocked.None;
 
         if (Direction(rover) == 0) return null;
         bool continuing = _held;
@@ -79,7 +85,7 @@ internal static class CrabAssist
             { CrabPathSpeed = true };
     }
 
-    private static float CommonAngle(RoverInstance rover, RoverRig rig)
+    private static float CommonAngle(RoverInstance rover, RoverRig rig, out Blocked why)
     {
         float angle = float.PositiveInfinity;
         bool driven = false;
@@ -87,11 +93,20 @@ internal static class CrabAssist
         {
             var wheel = rig.Wheels[i];
             var setting = rover.GetWheelControl(i);
-            if (!setting.Steering || setting.Mode == WheelMode.Locked || wheel.SteerRate <= 0 || wheel.SteerLimit <= 0)
+            if (setting.Mode == WheelMode.Locked)
+            {
+                why = Blocked.Locked;
                 return 0;
+            }
+            if (!setting.Steering || wheel.SteerRate <= 0 || wheel.SteerLimit <= 0)
+            {
+                why = Blocked.Steering;
+                return 0;
+            }
             angle = MathF.Min(angle, wheel.SteerLimit);
             driven |= wheel.Motor != null && setting.Mode == WheelMode.Drive && setting.TorquePercent > 0;
         }
+        why = driven ? Blocked.None : Blocked.Drive;
         return driven ? angle : 0;
     }
 

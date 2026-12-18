@@ -282,12 +282,13 @@ and continuing to drive after part loss.
 forward force, and checks both lamps stay off on a normal drive. It then checks that closing telemetry leaves the main
 force readout available and that the Hauler opens with six wheel cards and a taller layout. It drags the telemetry
 window by its dotted handle and closes it through the driving HUD. A paused drop captures red wheel markers and labels
-in the regular view and the expanded LIMITS panel.
+in the regular view and the expanded SETTINGS panel. The scenario also checks that hovering a wheel in the diagram,
+its torque card or its settings links the same wheel, on both four- and six-wheel vehicles.
 
-`rover-wheel-controls` turns steering off in KSA's wheel menu, re-enables it from LIMITS, and reads it back through
+`rover-wheel-controls` turns steering off in KSA's wheel menu, re-enables it from SETTINGS, and reads it back through
 the paired motor menu. It also exercises shared drive modes and torque caps. The two scenarios capture all three
 drive-mode background colors with grounded and airborne numerals. `rover-telemetry` also toggles a wheel in the
-second row of the six-wheel LIMITS view and captures the diagram with steering arcs and the contact count below.
+second row of the six-wheel SETTINGS view and captures the diagram with steering arcs and the contact count below.
 `rover-wheel-editor` clicks the editor part controls, uses undo and redo, and spawns a copy of the saved design.
 `rover-wheel-configurations` drives front, rear and all-wheel steering, measures mixed drive, coast, lock and capped
 torque on four- and six-wheel rovers, and reloads the wheel settings from a save. `rover-hud-scale` drags both HUD
@@ -297,11 +298,12 @@ checks it at an enlarged scale and changes the same mode in the Rover window. Th
 same 397 × 151 pixel default HUD as before, and the button worked at 128.8% scale.
 `rover-car-controls` uses the in-game Sticky/Car selector, holds and releases W and S, steers while coasting, stops
 with the brake, and reloads the throttle setting and individual wheel modes.
-`rover-hotkeys` opens the guide from the driving HUD, takes a screenshot, drives with it open, and closes it both
-through the guide's own button and through the HUD toggle.
+`rover-hotkeys` opens the guide from the driving HUD, takes a screenshot, drives with it open, checks the shortcut
+to the Rover settings window, and closes the guide through its own button and the HUD toggle.
 `rover-crab-assist` holds the left and right claw buttons, verifies alignment and creep, and measures forward and
 sideways motion. It checks that W cannot change the command during the hold and that release or a hidden HUD ends
-the maneuver. It tries a disabled steering actuator, a Freespin wheel, and a Locked wheel.
+the maneuver. It tries a disabled steering actuator, a Freespin wheel, and a Locked wheel, and checks the displayed
+reasons for unavailable steering and locked wheels.
 On KSA `2026.12.7.6067`, it passed 109 steps on the four-wheel MoonBuggy and six-wheel Hauler. It verified that
 re-enabling steering during the same hold does not restart a cancelled maneuver.
 

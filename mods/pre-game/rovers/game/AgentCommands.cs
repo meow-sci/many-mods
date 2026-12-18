@@ -40,6 +40,8 @@ internal static partial class AgentCommands
                     ["tread"] = Round(MathF.Abs(snap.SpinRate[i]) * rig.Wheels[i].Wheel.Radius, 3),
                     ["load"] = Round(w.Load, 1), ["soil"] = w.TouchingSoil, ["rock"] = w.TouchingRock,
                     ["airborne"] = RoverTelemetryHud.IsAirborne(snap, i),
+                    ["position"] = RoverTelemetryHud.Visible && i < RoverTelemetryHud.MapCentres.Length
+                        ? RoverTelemetryHud.PositionName(i) : null,
                 });
             }
         }
@@ -66,6 +68,10 @@ internal static partial class AgentCommands
             ["resizeShrink"] = RoverTelemetryHud.Visible ? Point(RoverTelemetryHud.ResizeGrip - RoverTelemetryHud.Size * .4f) : null,
             ["limitsVisible"] = RoverTelemetryHud.Visible && RoverTelemetryHud.LimitsVisible,
             ["limits"] = RoverTelemetryHud.Visible ? Point(RoverTelemetryHud.LimitsCentre) : null,
+            ["hoveredWheel"] = RoverTelemetryHud.HoveredWheel >= 0 ? RoverTelemetryHud.HoveredWheel : null,
+            ["mapWheels"] = Points(RoverTelemetryHud.MapCentres),
+            ["wheelTiles"] = Points(RoverTelemetryHud.TileCentres),
+            ["wheelSettings"] = Points(RoverTelemetryHud.SettingsCentres),
             ["modeButtons"] = Points(RoverTelemetryHud.ModeCentres),
             ["steeringButtons"] = Points(RoverTelemetryHud.SteeringCentres),
             ["torqueTops"] = Points(RoverTelemetryHud.TorqueTops),
@@ -1191,6 +1197,8 @@ internal static partial class AgentCommands
             ["hudInfo"] = showHud ? Point(RoverHud.InfoCentre) : null,
             ["hudHotkeys"] = showHud && RoverHotkeys.Open && float.IsFinite(RoverHotkeys.CloseCentre.X)
                 ? Point(RoverHotkeys.CloseCentre) : null,
+            ["hudRoverSettings"] = showHud && RoverHotkeys.Open && float.IsFinite(RoverHotkeys.SettingsCentre.X)
+                ? Point(RoverHotkeys.SettingsCentre) : null,
             ["hudBrake"] = RoverControl.Showing?.Rover == rover && RoverHud.Drawn > 0
                 ? new JsonArray(Round(RoverHud.BrakeCentre.X, 1), Round(RoverHud.BrakeCentre.Y, 1)) : null,
             ["hudCrab"] = showHud ? new JsonObject
@@ -1198,6 +1206,7 @@ internal static partial class AgentCommands
                 ["left"] = Point(RoverHud.CrabLeftCentre),
                 ["right"] = Point(RoverHud.CrabRightCentre),
                 ["ready"] = CrabAssist.Ready(rover),
+                ["blocked"] = CrabAssist.Why.ToString(),
                 ["direction"] = CrabAssist.Direction(rover),
                 ["target"] = Round(CrabAssist.Speed(rover), 3),
                 ["forward"] = Round(rover.Latest?.ForwardSpeed ?? 0, 3),

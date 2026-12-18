@@ -1,6 +1,6 @@
 {
   "name": "rover-wheel-controls",
-  "description": "Use the stock wheel and motor context menus and the TELEM LIMITS panel to edit the same physical wheel.",
+  "description": "Use the stock wheel and motor context menus and the TELEM SETTINGS panel to edit the same physical wheel.",
   "steps": [
     {"call":"bridge.rescan"},
     {"call":"ui.set","params":{"visible":true}},

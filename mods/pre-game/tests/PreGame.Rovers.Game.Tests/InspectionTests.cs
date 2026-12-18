@@ -31,6 +31,12 @@ internal static class InspectionTests
             Check.True(views.Take(rig.WheelCount).All(v => !v.Suspension && layout.WheelParts.Contains(v.Part)), "wheels");
             Check.True(views.Skip(rig.WheelCount).All(v => v.Suspension && layout.JointParts.Contains(v.Part)), "suspensions");
             Check.True(views[0].Label.EndsWith("Front left", StringComparison.Ordinal), "front left first");
+            var positions = InspectionView.WheelPositions(rig);
+            for (int i = 0; i < rig.WheelCount; i++)
+            {
+                var view = views.Single(v => v.Part == layout.WheelParts[i]);
+                Check.True(view.Label == $"W{i + 1}  {positions[i].Name}", "telemetry and camera label agree");
+            }
         }
     }
 

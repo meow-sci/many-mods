@@ -79,7 +79,7 @@ internal static class RoverResetPopup
             }
 
             Visible = true;
-            ImGui.Text("Lateral distance"u8);
+            ImGui.Text("Move distance · ↑ = nose"u8);
             ImGui.SetNextItemWidth(width);
             ImGui.SliderFloat("##rover-reset-distance"u8, ref _distance, 0, MaxDistance, "%.1f m"u8, ImGuiSliderFlags.AlwaysClamp);
             DistanceSlider = ItemCentre(viewport.Pos);

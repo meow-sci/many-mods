@@ -170,9 +170,9 @@ internal static class RoverHud
             RoverViews.Eye(draw, viewport.Pos, clawSize, rover);
             var claws = eye + new float2(clawSize + actionGap, 0);
             ImGui.SetCursorScreenPos(claws);
-            CrabButton(draw, viewport.Pos, clawSize, rover, -1, "##crab_left"u8, out CrabLeftCentre);
+            CrabButton(draw, viewport.Pos, clawSize, rover, why, -1, "##crab_left"u8, out CrabLeftCentre);
             ImGui.SetCursorScreenPos(claws + new float2(clawSize + actionGap, 0));
-            CrabButton(draw, viewport.Pos, clawSize, rover, 1, "##crab_right"u8, out CrabRightCentre);
+            CrabButton(draw, viewport.Pos, clawSize, rover, why, 1, "##crab_right"u8, out CrabRightCentre);
             RoverTelemetryHud.DrawForceSummary(draw, body + new float2(layout.ForceOffset, 0), em);
             DrawGrip(draw, body + new float2(layout.ForceOffset + layout.ForceWidth - .12f * em, 0), em);
             var utilities = actions + new float2(layout.ForceOffset, 0);
@@ -184,7 +184,7 @@ internal static class RoverHud
                 RoverTelemetryHud.Toggle();
             ImGui.SetCursorScreenPos(utilities + new float2(telemetryWidth + buttonGap, 0));
             if (ActionButton(draw, viewport.Pos, new float2(infoWidth, layout.ButtonHeight), .8f * em, RoverHotkeys.Open,
-                    "##pregame_rover_hotkeys"u8, "i"u8, "Show rover hotkeys"u8, out InfoCentre))
+                    "##pregame_rover_hotkeys"u8, "i"u8, "Show rover controls and status guide"u8, out InfoCentre))
                 RoverHotkeys.Open = !RoverHotkeys.Open;
             draw.AddCircle(InfoCentre + viewport.Pos, .45f * em, RoverHotkeys.Open ? Lit : Muted, 20, MathF.Max(1, .06f * em));
             if (resize.Draw(draw, em, viewport.Pos))
@@ -356,6 +356,15 @@ internal static class RoverHud
     private const float SlipOn = 0.3f, SlipOff = 0.2f, SlipMinSpeed = 0.1f;
     private static bool _slipLit;
 
+    // Readouts are window background, so they can explain themselves without taking away the drag gesture.
+    internal static bool ReadoutHovered(float2 at, float2 size) => ImGui.IsWindowHovered()
+        && ImGui.IsMouseHoveringRect(at, at + size);
+
+    internal static void ReadoutHelp(float2 at, float2 size, ImString help)
+    {
+        if (!ImGui.IsAnyItemActive() && ReadoutHovered(at, size)) ImGui.SetTooltip(help);
+    }
+
     private static bool ActionButton(ImDrawListPtr draw, float2 viewportPos, HudText.Layout layout, float width, bool lit,
         ImString id, ImString label, ImString tooltip, out float2 centre) =>
         ActionButton(draw, viewportPos, new float2(width, layout.ButtonHeight), layout.Small, lit, id, label, tooltip, out centre);
@@ -380,7 +389,7 @@ internal static class RoverHud
     }
 
     private static void CrabButton(ImDrawListPtr draw, float2 viewportPos, float side, RoverInstance rover,
-        int direction, ImString id, out float2 centre)
+        HudText.Blocked why, int direction, ImString id, out float2 centre)
     {
         var at = ImGui.GetCursorScreenPos();
         var size = new float2(side);
@@ -401,9 +410,7 @@ internal static class RoverHud
             if (ImGui.BeginTooltip())
             {
                 ImGui.Text(direction < 0 ? "Crab left"u8 : "Crab right"u8);
-                ImGui.Text(enabled
-                    ? "Hold to creep diagonally forward."u8
-                    : "Needs a stopped rover with all wheels grounded and steerable, no locks, and drive available."u8);
+                ImGui.Text(enabled ? "Hold to creep diagonally forward."u8 : CrabBlocked(why, crab));
                 ImGui.EndTooltip();
             }
         }
@@ -417,6 +424,25 @@ internal static class RoverHud
         draw.AddBezierCubic(P(-.23f, .42f), P(.12f, .58f), P(.46f, .23f), P(.43f, -.08f), ink, stroke);
         draw.AddBezierCubic(P(.43f, -.08f), P(.30f, .08f), P(.13f, .17f), P(-.06f, .18f), ink, stroke);
         draw.AddBezierCubic(P(-.06f, .18f), P(-.04f, -.05f), P(.12f, -.30f), P(.38f, -.40f), ink, stroke);
+    }
+
+    private static ImString CrabBlocked(HudText.Blocked why, int crab)
+    {
+        if (crab != 0) return "Release the other crab control first."u8;
+        if (why != HudText.Blocked.None) return HudText.Reason(why);
+        return CrabAssist.Why switch
+        {
+            CrabAssist.Blocked.Ground => "All wheels need to touch the ground. Let the rover settle."u8,
+            CrabAssist.Blocked.Chassis => "The chassis is touching terrain. Free or reset the rover."u8,
+            CrabAssist.Blocked.Speed => "Raise the maximum drive speed in Rover settings."u8,
+            CrabAssist.Blocked.Steering => "Every wheel must be steerable with steering enabled in TELEM Settings."u8,
+            CrabAssist.Blocked.Locked => "Unlock all wheels in TELEM Settings."u8,
+            CrabAssist.Blocked.Drive => "Enable Drive and positive torque on at least one powered wheel in TELEM Settings."u8,
+            CrabAssist.Blocked.Moving => "Brake and wait for the rover and its wheels to stop."u8,
+            CrabAssist.Blocked.Command => "Set speed to zero and release the driving keys."u8,
+            _ => Universe.SimulationSpeed <= 0 ? "Resume time to use the crab control."u8
+                : "Rover driving input is unavailable."u8,
+        };
     }
 
     // Keep this area free of widgets so the window background receives the drag.
@@ -452,8 +478,12 @@ internal static class RoverHud
         draw.AddText(font, layout.Small, at, charge, text.Power(power?.Charge ?? float.NaN));
         at.X += layout.LampWidths.Power + gap;
         draw.AddText(font, layout.Small, at, _slipLit ? Lit : Dim, "SLIP"u8);
+        ReadoutHelp(at, new float2(layout.LampWidths.Slip, layout.Em),
+            "Wheel slip. Gold means a moving wheel is slipping on the ground. Ease the throttle for grip."u8);
         at.X += layout.LampWidths.Slip + gap;
         draw.AddText(font, layout.Small, at, touching < wheels ? Lit : Dim, text.Air(wheels - touching));
+        ReadoutHelp(at, new float2(layout.LampWidths.Air, layout.Em),
+            "Number of wheels off the ground. Gold means some or all wheels have lost contact."u8);
         at.X += layout.LampWidths.Air + gap;
         var clock = limiting ? Lit : Dim;
         var centre = at + new float2(.4f * layout.Em, layout.Small * .5f);
@@ -461,5 +491,7 @@ internal static class RoverHud
         draw.AddLine(centre, centre - new float2(0, .2f * layout.Em), clock);
         draw.AddLine(centre, centre + new float2(.15f * layout.Em, .08f * layout.Em), clock);
         if (limiting) draw.AddText(font, layout.Small, at + new float2(layout.Em, 0), Lit, text.Clock(pace));
+        ReadoutHelp(at, new float2(layout.LampWidths.Clock, layout.Em),
+            "Gold means rover simulation is temporarily limiting time compression. The number is the effective speed limit."u8);
     }
 }

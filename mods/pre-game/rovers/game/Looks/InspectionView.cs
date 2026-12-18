@@ -21,25 +21,11 @@ internal sealed record InspectionView(int Part, bool Suspension, string Label, V
 
     internal static InspectionView[] Build(RoverRig rig, RigLayout layout, Vector3 centre)
     {
-        var wheels = Enumerable.Range(0, rig.WheelCount)
-            .OrderByDescending(i => MathF.Round(rig.Wheels[i].Hub.Z, 3)).ThenBy(i => rig.Wheels[i].Hub.Y).ToArray();
+        var wheels = WheelOrder(rig);
         var views = new List<InspectionView>();
         int Suspension(int i) => rig.Wheels[i].Joint is int joint && joint >= 0 ? layout.JointParts[joint] : -1;
         int Side(int i) => rig.Wheels[i].Axle.Y < 0 ? -1 : 1;
-        var names = new string[rig.WheelCount];
-        var ends = new int[rig.WheelCount];
-        foreach (var side in wheels.GroupBy(Side))
-        {
-            int index = 0, count = side.Count();
-            foreach (int i in side)
-            {
-                string position = count == 1 ? "" : index == 0 ? "Front " : index == count - 1 ? "Rear "
-                    : count == 3 ? "Middle " : $"Row {index + 1} ";
-                names[i] = position + (side.Key < 0 ? "left" : "right");
-                ends[i] = index < count / 2f ? 1 : -1;
-                index++;
-            }
-        }
+        var positions = WheelPositions(rig, wheels);
 
         void Add(int part, bool suspension, string label, Vector3 target, Vector3 offset)
         {
@@ -57,8 +43,8 @@ internal sealed record InspectionView(int Part, bool Suspension, string Label, V
             float radius = wheel.Wheel.Radius;
             float distance = 2.65f * radius + .5f * wheel.Wheel.Width;
             var offset = new Vector3(MathF.Max(.42f * distance, .56f - radius), Side(i) * .84f * distance,
-                ends[i] * .57f * distance);
-            Add(layout.WheelParts[i], false, $"W{i + 1}  {names[i]}", wheel.Hub, offset);
+                positions[i].End * .57f * distance);
+            Add(layout.WheelParts[i], false, $"W{i + 1}  {positions[i].Name}", wheel.Hub, offset);
         }
 
         // A rocker and bogie are two joints on one part. One broadside shot spans all its hubs and pivots.
@@ -96,10 +82,31 @@ internal sealed record InspectionView(int Part, bool Suspension, string Label, V
             {
                 // Look along the chassis from the nearer end, between the tire and the deck, at the moving arm.
                 float distance = MathF.Max(span.Length() * .9f, 2.35f * r);
-                Add(group.Key, true, names[i], target, new Vector3(MathF.Max(.64f * distance, .56f - r),
-                    .10f * Side(i) * distance, ends[i] * .88f * distance));
+                Add(group.Key, true, positions[i].Name, target, new Vector3(MathF.Max(.64f * distance, .56f - r),
+                    .10f * Side(i) * distance, positions[i].End * .88f * distance));
             }
         }
         return [.. views];
+    }
+
+    private static int[] WheelOrder(RoverRig rig) => Enumerable.Range(0, rig.WheelCount)
+        .OrderByDescending(i => MathF.Round(rig.Wheels[i].Hub.Z, 3)).ThenBy(i => rig.Wheels[i].Hub.Y).ToArray();
+
+    // The camera picker and telemetry use the same names, indexed by the immutable rig wheel index.
+    internal static (string Name, int End)[] WheelPositions(RoverRig rig, int[]? wheels = null)
+    {
+        var positions = new (string, int)[rig.WheelCount];
+        foreach (var side in (wheels ?? WheelOrder(rig)).GroupBy(i => rig.Wheels[i].Axle.Y < 0 ? -1 : 1))
+        {
+            int index = 0, count = side.Count();
+            foreach (int i in side)
+            {
+                string position = count == 1 ? "" : index == 0 ? "Front " : index == count - 1 ? "Rear "
+                    : count == 3 ? "Middle " : $"Row {index + 1} ";
+                positions[i] = (position + (side.Key < 0 ? "left" : "right"), index < count / 2f ? 1 : -1);
+                index++;
+            }
+        }
+        return positions;
     }
 }

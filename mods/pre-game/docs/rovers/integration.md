@@ -276,11 +276,12 @@ keep their places when the numbers change.
   The turn reads Straight beyond 500 m, Pivot for a turn on the spot and Crab L or Crab R for sideways steering.
 * **Status lights** show battery charge, slip, the number of wheels off the ground and clock limiting. Slip lights above
   0.3 and goes out below 0.2, only while a wheel or the rover moves at 0.1 m/s or more. The clock lights and shows the
-  effective limit when the player has selected a faster clock.
+  effective limit when the player has selected a faster clock. Hover SLIP, AIR and the clock for their meaning.
 * **Why it cannot drive** replaces the motor and steering line with the first applicable reason, in order of flat battery,
   lost signal, no driver or powered core, power switched off (T), and wheels off the ground. The rover window's Drives row
   shows the same reason. `rover.state` reports it as `blocked` and the last displayed value as `hudReason`.
 * **Reset** opens a grid of square buttons styled like the HUD. Pick **Same** or an arrow relative to the rover's heading.
+  The slider label identifies the upward arrow with the rover's nose, regardless of the camera or compass heading.
   The horizontal slider above the grid sets the distance from 0 to 5 m, including along diagonals. The vertical slider on
   the left sets the drop height from 0.1 to 10 m. They return to 1 m and 0.5 m respectively every time the popup opens. The selected button
   rights the rover, rebuilds wheel and suspension state, and clears set speed and motion. The rover keeps its parts, crew and drive power selection.
@@ -289,14 +290,15 @@ keep their places when the numbers change.
   all wheels grounded and steerable, no locked wheels, and at least one driven wheel with torque available. The helper
   brakes while the steering aligns, then ramps up to at most 0.20 m/s along the wheels. It uses the existing steering
   and motor controls and respects the per-wheel settings. Ordinary driving input resumes on release. Hiding the HUD,
-  losing control or losing support cancels the hold.
+  losing control or losing support cancels the hold. Hover a disabled claw for its specific readiness reason and how to clear it.
 * **Place**: kept in `pre-game/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
   around the window). Drag by the dots at the top right or anywhere outside the controls. The Mods menu can reset the HUD position.
 * **Size**: drag the lower-right grip to scale the whole HUD, including text and controls. Right-click the grip to return
   to 100%. The driving and telemetry HUDs each keep their own size in `pre-game/settings.json`.
-* **(i)** opens the hotkey guide beside the driving HUD. The guide shows the bound movement keys, direct keys,
-  and throttle bar controls. Its A/D description follows the rover's steering mode. The guide stays open while
-  driving and closes with its **×** button or another click on **(i)**.
+* **(i)** opens the controls and status guide beside the driving HUD. The guide shows the bound movement keys, direct keys,
+  throttle bar controls and meanings of the status readouts. Its A/D description follows the rover's steering mode.
+  **Rover settings** opens the same Rover window as the Mods menu. The guide stays open while driving and closes
+  with its **×** button or another click on **(i)**.
 
 `HudText` measures the widest UTF-8 labels when the effective font size changes. It writes each number to a
 stack buffer with `TryFormat`. Speed, rpm, radius and the air count use invariant formatting. Power and the clock
@@ -338,9 +340,12 @@ active limit as a tick, tread speed in m/s, and contact load in N. The soil, roc
 wheel's contact. Gold on a wheel marks high longitudinal slip on soil. The window adds a row for each pair of wheels.
 In the diagram, green numbers indicate ground contact and red numbers and borders mark airborne wheels. The tile
 background shows drive mode. Gray means **Freespin**, translucent gold means **Drive**, and light red means **Locked**.
-An airborne wheel's other labels also turn red, including in the expanded **LIMITS** panel.
+An airborne wheel's other labels also turn red, including in the expanded **SETTINGS** panel.
 Curved arrows around each diagram wheel show its steering setting. Gold means enabled and gray means disabled or fixed.
 The side arrows sit vertically centered beside middle wheels.
+Hover a wheel in the plan view, its telemetry tile or settings card to see its position (such as Front left, Middle right
+or Rear left). A white outline marks the same wheel in all three places without changing its contact or drive-mode colors.
+The names match the inspection camera picker and are computed once per rig.
 Below the rover diagram, the large **Contact** number is green with all wheels grounded, orange with some grounded, and red at zero.
 A white dash indicates that the solver has yet to report wheel contacts.
 
@@ -348,19 +353,22 @@ The first visible telemetry frame for each rig sorts the wheels and computes the
 immutable rest hubs. Replacing the rig invalidates both, even if its wheel count stays the same. Contact, torque,
 mode and steering still update every frame. The driving HUD keeps updating its force summary with TELEM closed.
 
-Both HUDs show the same vehicle force bars on a shared scale. **Push** is the net wheel contact force along the supported surface and in the
+Both HUDs show the same signed vehicle force bars on a shared scale. Positive values fill upward from the midpoint and negative
+values fill downward. The numbers carry an explicit sign. Hover either bar for its direction and meaning.
+**Push** is the net wheel contact force along the supported surface and in the
 commanded direction. **Gravity** is the opposing component of gravity along that line, so it reads negative when
 gravity assists the selected direction. When there is no drive command the bars use the forward direction. Dashes
 mean there is no current surface reading. The solver collects contact force for the controlled rover shown on the driving HUD.
 
 **Chassis Contact** lights when native contact is detected on the chassis. **Grade Limit** lights when the rover is
 driving uphill at low speed and its sustained wheel push is close to or below the force of gravity. A chassis contact
-takes precedence over the grade warning. The force comparison measures progress along the slope. When wedged,
-the chassis lamp identifies the extra contact.
+takes precedence over the grade warning. Hover the lamps for advice. Check wheel contact, drive mode and torque caps or
+try a gentler route for a grade limit. Back away or use Reset if the chassis is stuck.
 
-Click **LIMITS** at the lower right to expand the window upwards. The settings rows use the same wheel numbers as the
+Click **SETTINGS** at the lower right to expand the window upwards. The settings rows use the same wheel numbers as the
 diagram. Each wheel's mode button opens a choice of **Drive**, **Freespin**, and **Locked**. On a powered wheel, drag
-the vertical torque slider from 0% to 100%. Gold identifies an override and the readout gives the cap in N·m.
+the vertical torque slider from 0% to 100%. The gold **TORQUE CAP** lamp indicates at least one motor has a cap below 100%.
+A gold dot identifies each capped wheel and the readout gives the cap in N·m.
 The square steering-wheel toggle before the mode button edits the same steering switch as the part menu. Gold means
 steering is enabled. Fixed wheels show a dim, disabled icon. The controls wrap after at most four wheels.
 The bottom-right grip scales the expanded controls along with the rest of the HUD.
@@ -369,7 +377,7 @@ Scroll the torque slider to adjust the cap by one point. Right-click the slider 
 ## Per-wheel controls
 
 Right-click a wheel or its paired motor for the three drive-mode buttons, a torque slider with the maximum in N·m,
-and the steering setting for an adjustable wheel. Changing a setting here updates **LIMITS** immediately.
+and the steering setting for an adjustable wheel. Changing a setting here updates **SETTINGS** immediately.
 
 - **Drive** uses the fitted motor subject to the configured torque cap, available power and traction.
 - **Freespin** leaves the wheel free to roll and removes motor drive and regeneration. The rover can still apply the
