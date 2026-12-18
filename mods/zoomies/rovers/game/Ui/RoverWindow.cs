@@ -397,7 +397,7 @@ internal static class RoverWindow
             }
         }
         ConsoleUi.Section("Ready-made rovers");
-        ConsoleUi.Hint("Loading replaces the current assembly. Use editor Undo to restore it.");
+        ConsoleUi.Hint("Loading replaces the current assembly. Undo twice to restore the previous craft.");
         foreach (string name in ReadyMade())
             if (ConsoleUi.ActionRow(name, "", "pregame-rovers-load-" + name, ["Load"]) == 0) LoadReadyMade(name);
         foreach (var (name, why) in NotOffered()) ConsoleUi.Hint($"{name}: {why}.");
