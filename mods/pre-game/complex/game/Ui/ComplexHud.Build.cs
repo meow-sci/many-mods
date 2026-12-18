@@ -106,7 +106,7 @@ internal static partial class ComplexHud
         float gap = .25f * em;
         var room = viewport.WorkSize;
         float width = Math.Min(room.X, 21.5f * em);
-        float height = Math.Min(room.Y, (_buildChoice.Rover ? 18f + 1.45f * _buildDesigns.Count : 13.2f) * em);
+        float height = Math.Min(room.Y, (_buildChoice.Rover ? 18f + 1.45f * _buildDesigns.Count : 15.5f) * em);
         float left = Corner.X + viewport.Pos.X - viewport.WorkPos.X;
         float x = room.X - left - Size.X >= left ? Corner.X + Size.X + gap : Corner.X - width - gap;
         var pos = Clamp(new float2(x, Corner.Y + (Size.Y - height) / 2), new float2(width, height), viewport);
