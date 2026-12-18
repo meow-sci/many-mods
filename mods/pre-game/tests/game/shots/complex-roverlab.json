@@ -1,0 +1,26 @@
+{
+  "name": "complex-roverlab",
+  "description": "Catman displays by the Science Center test yard, the two workbenches, and the view from the entrance.",
+  "defaults": {"warmFrames": 28, "scale": 1},
+  "shots": [
+    {"name": "prepare", "picture": false, "calls": [{"call": "bridge.rescan"}, {"call": "ui.set", "params": {"visible": false}}, {"call": "rover.debugViews", "params": {"on": false}}, {"call": "complex.options", "params": {"draw": true, "lights": true, "shadows": true}}, {"call": "time.set", "params": {"speed": 1}}]},
+    {"name": "early", "picture": false, "calls": [{"call": "complex.sun", "params": {"hours": 8.7}}], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}},
+    {"name": "aisle", "calls": [{"call": "complex.camera", "params": {"pos": [-277.62, -137.13, 2.45], "at": [-275.38, -142.68, 1.8], "fov": 39}}]},
+    {"name": "morning", "picture": false, "calls": [{"call": "complex.sun", "params": {"hours": 10.6}}], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}},
+    {"name": "entrance", "calls": [{"call": "complex.camera", "params": {"place": "science", "at": [-275, -143, 1.94], "fov": 44}}], "record": {"drawing": {"call": "complex.options"}}},
+    {"name": "catman", "calls": [{"call": "complex.camera", "params": {"pos": [-273.58, -136.58, 2.15], "at": [-275, -142.68, 1.84], "fov": 36}}]},
+    {"name": "plinths", "calls": [{"call": "complex.camera", "params": {"pos": [-276.05, -139.12, 1.99], "at": [-275.05, -141.96, 1.39], "fov": 53}}]},
+    {"name": "wheel", "calls": [{"call": "complex.camera", "params": {"pos": [-272.8, -141.04, 1.68], "at": [-273.15, -142, 1.34], "fov": 53}}]},
+    {"name": "suspension", "calls": [{"call": "complex.camera", "params": {"pos": [-275.55, -140.43, 1.68], "at": [-275, -141.64, 1.42], "fov": 47}}]},
+    {"name": "core", "calls": [{"call": "complex.camera", "params": {"pos": [-277.05, -141.01, 2.03], "at": [-276.85, -142, 1.32], "fov": 42}}]},
+    {"name": "benches", "calls": [{"call": "complex.camera", "params": {"pos": [-274.88, -142.53, 1.91], "at": [-275, -144.3, 1.375], "fov": 65}}]},
+    {"name": "component-test", "calls": [{"call": "complex.camera", "params": {"pos": [-275.49, -143.37, 1.92], "at": [-275.96, -144.3, 1.35], "fov": 45}}]},
+    {"name": "wheel-service", "calls": [{"call": "complex.camera", "params": {"pos": [-274.52, -143.51, 1.96], "at": [-273.92, -144.3, 1.32], "fov": 46}}]},
+    {"name": "afternoon", "picture": false, "calls": [{"call": "complex.sun", "params": {"hours": 14.2}}], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}},
+    {"name": "afternoon-catman", "calls": [{"call": "complex.camera", "params": {"pos": [-275.42, -136.95, 2.37], "at": [-275, -142.68, 1.85], "fov": 38}}]},
+    {"name": "afternoon-benches", "calls": [{"call": "complex.camera", "params": {"pos": [-274.47, -142.86, 1.98], "at": [-275, -144.3, 1.375], "fov": 58}}]},
+    {"name": "evening", "picture": false, "calls": [{"call": "complex.sun", "params": {"hours": 19.5}}], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}},
+    {"name": "catman-night", "calls": [{"call": "complex.camera", "params": {"pos": [-273.58, -136.58, 2.15], "at": [-275, -142.68, 1.84], "fov": 36}}]},
+    {"name": "release", "picture": false, "calls": [{"call": "complex.camera", "params": {"release": true}}]}
+  ]
+}

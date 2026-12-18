@@ -30,7 +30,7 @@ Set-Location $PSScriptRoot
 $B = if ($env:BLENDER) { $env:BLENDER } else { 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' }
 $PY = Join-Path (Split-Path $B) '5.3\python\bin\python.exe'
 if (-not (Test-Path $PY)) { $PY = (Get-ChildItem (Split-Path $B) -Recurse -Filter python.exe | Select-Object -First 1).FullName }
-$all = @('shells', 'vab', 'railway', 'pad', 'admin', 'science', 'crew', 'grounds', 'dish', 'cart', 'proving', 'engines', 'mcdeans', 'catman') | Where-Object { Test-Path "m_$_.py" }   # modules not started yet are left out
+$all = @('shells', 'vab', 'railway', 'pad', 'admin', 'science', 'crew', 'grounds', 'dish', 'cart', 'proving', 'engines', 'mcdeans', 'catman', 'roverlab') | Where-Object { Test-Path "m_$_.py" }   # modules not started yet are left out
 $mods = if ($Module.Count) { $Module } else { $all }
 $run = { param($s) $Stage -contains 'all' -or $Stage -contains $s }
 
@@ -48,6 +48,7 @@ if (& $run 'surfaces') {
   if ($Force) { & $PY materials.py --force } else { & $PY materials.py }
   if ($LASTEXITCODE -ne 0) { throw 'materials.py failed' }
   & ./catman-art.ps1
+  & ./roverlab-art.ps1
 }
 if (& $run 'model') {
   foreach ($m in $mods) { Invoke-Blender @('--python', 'kit.py', '--', '--module', $m) }

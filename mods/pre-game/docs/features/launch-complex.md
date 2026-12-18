@@ -55,6 +55,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | R15 | Give the VAB the unofficial name Simon’s Shed, with the name on road and direction signs and two rows of raised ivory letters with individual navy steel backings and subtle night illumination between them, mounted close to the dome's curve | asked | verified in KSA | `complex-memorial`, [facility signs](../complex/design.md#facility-signs) |
 | R16 | Name Jazzy Proving Grounds throughout the complex and mark the cart entrance with gold-foil JAZZY letters on ivory outlines, a navy gateway, ivory pillar accents and the subtitle ROVER PROVING GROUNDS | asked | verified in KSA | `complex-memorial`, `complex-jazzy-lighting`, `complex-jazzy-gate`, `complex-proving-launch`, [facility signs](../complex/design.md#facility-signs) |
 | R17 | Add understated catman supplier plates to cart chargers, VAB crane hoists, crawler equipment and locomotives, Science Center lab machines, proving-ground timing and workshop equipment, the Astronaut Hall centrifuge drive and Mission Control monitors and printer | asked | implemented; 32 in-game pictures verified, revised placements approved | `complex-catman` |
+| R18 | Catman section with an overhead sign, open displays and workbenches using the actual Zoomies wheel, suspension and core meshes and textures as static scenery | asked | verified in KSA; visual approval given | `complex-roverlab`, [Science Center](../complex/design.md#science-center) |
 
 # Railway, platform, launching
 

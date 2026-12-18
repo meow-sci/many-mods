@@ -111,9 +111,15 @@ Schema 1, site frame (metres, x east, y north, z up), yaw in degrees counter-clo
 | `colliders` | `object` (collider-only static object), `zone`, `pos`, `yaw`, `sphere` (holding all its shapes); `moves` and `pivot` as for pieces |
 
 Loading order: `Content/scene.json` (the art export's), then `Content/scene-actions.json` (the hand-written interactable amendments,
-parked cart assignments, and the stock meshes used by the McDEANS stand), then `ComplexScenes/*.json` of every enabled mod in
+parked cart assignments, stock meshes in the McDEANS stand and five Zoomies displays in the Science Center), then `ComplexScenes/*.json` of every enabled mod in
 the manifest's order, files by name. A later file adds to the lists; an interactable or place id that is already taken refuses the whole
 file (`SceneFile.Merge`).
+
+The Catman stations use the same floor poses for the fittings in `m_roverlab.py` and the static objects in
+`PreGameComplex_RoverDisplays.xml`. Each original Zoomies render mesh and PBR material is referenced by name.
+The source sub-part pivots are fixed at rest. The two bench assemblies cull at 18 m and the three on plinths at
+24 m. Their shadows are off so offscreen shadow submission cannot keep these detailed models alive at a distance.
+The exhibit adds no craft, colliders, lights, interactions or save data.
 
 # Drawing
 

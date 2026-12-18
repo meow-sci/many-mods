@@ -67,11 +67,12 @@ L = layout.L
 
 BUDGETS = {'shells': 220000, 'vab': 90000, 'railway': 70000, 'pad': 120000, 'admin': 90000, 'science': 80000,
            'crew': 70000, 'grounds': 60000, 'dish': 60000, 'cart': 12000,
-           'proving': 60000, 'engines': 60000, 'mcdeans': 4000, 'catman': 200}
+           'proving': 60000, 'engines': 60000, 'mcdeans': 4000, 'catman': 200, 'roverlab': 3000}
 MODULES = list(BUDGETS)
 
 PROPS = {   # name: (owner module, triangles)
     'CatmanBadge': ('catman', 4),
+    'RoverPlinth': ('roverlab', 240), 'RoverWorkbench': ('roverlab', 60),
     'Mug': ('admin', 60), 'PaperPad': ('admin', 12), 'Pen': ('admin', 12), 'Keyboard': ('admin', 12),
     'Mouse': ('admin', 20), 'Monitor': ('admin', 40), 'DeskPhone': ('admin', 40), 'Lamp': ('admin', 60),
     'Bin': ('admin', 30), 'Chair': ('admin', 220), 'Cubicle': ('admin', 120), 'Console': ('admin', 260),

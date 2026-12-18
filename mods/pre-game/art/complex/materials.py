@@ -106,6 +106,7 @@ TABLE = {
     'Screens':       ('atlas', 2048, None, '#20303c', .3, 0, ('emissive',)),
     'Signs':         ('atlas', 2048, None, '#2c5f8a', .5, 0, ('emissive',)),
     'Catman':        ('atlas', 256, None, '#253039', .55, 0, ('open',)),  # small shared opaque manufacturer plate
+    'RoverLab':      ('atlas', 512, None, '#253039', .55, 0, ('emissive',)),  # backlit marquee and three exhibit labels
     'Foliage':       ('atlas', 2048, None, '#476b2e', .9, 0, ('cutout',)),
     'LampPool':      ('atlas', 128, None, '#000000', 1., 0, ('alpha', 'glass', 'emissive')),   # glow decal: lamp light pools (grounds_lights.py)
     # Module atlases, baked by bake.py from named surfaces (or brought by the module).
@@ -327,6 +328,11 @@ def _cells():
     _grid(out['Foliage'], 2048, 0, 0, 512, 512, _FOLIAGE)
     out['Catman'] = {}
     _grid(out['Catman'], 256, 0, 0, 256, 88, [[_p('CatmanBadge', 'dark metal catman maker plate with amber stripe')]])
+    out['RoverLab'] = {}
+    _grid(out['RoverLab'], 512, 0, 0, 512, 140, [[_p('LabMarquee', 'catman horizontal mark', 'always')]])
+    _grid(out['RoverLab'], 512, 0, 140, 512, 124, [[_p('LabWheel', 'chevron wheel', 'always')],
+                                                    [_p('LabSuspension', 'long-travel suspension', 'always')],
+                                                    [_p('LabCore', 'rover core', 'always')]])
     out['LampPool'] = {}
     _grid(out['LampPool'], 128, 0, 0, 128, 128, [[_p('LightPool', 'warm light pool, night only, nothing by day', 'night')]])
     out['AdminArt'] = {}
@@ -339,7 +345,7 @@ def _cells():
 CELLS = _cells()
 CELL_ATLAS = {name: atlas for atlas, cs in CELLS.items() for name in cs}
 assert len(CELL_ATLAS) == sum(len(c) for c in CELLS.values()), 'cell names must be unique over all atlases'
-DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'BlankPlate', 'Foliage': 'Moss', 'Catman': 'CatmanBadge', 'AdminArt': 'StoryPanel1', 'LampPool': 'LightPool', 'CrewArt': 'Portrait01'}
+DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'BlankPlate', 'Foliage': 'Moss', 'Catman': 'CatmanBadge', 'RoverLab': 'LabMarquee', 'AdminArt': 'StoryPanel1', 'LampPool': 'LightPool', 'CrewArt': 'Portrait01'}
 
 
 # -- map sizes and shared files (art.md "Texture budget") -------------------------------------------------------------------------

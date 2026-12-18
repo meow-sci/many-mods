@@ -130,6 +130,11 @@ on stands without wheels, a nearly finished rover, an open probe bus with a fold
 tool chests, an instrument lab with racks and fume hoods, a vacuum chamber, a test yard of red sand and rocks with a rover
 wheel rig, a lecture corner, samples in show cases.
 
+On the left as you enter, the Catman development benches overlook the test yard. Three open plinths present a
+Chevron wheel, a long-travel suspension corner and a rover core. The wheel bench has a Scout wheel laid on its side
+with a socket set and driver. The other bench has test leads running from a power supply to a tiny core. The exhibit
+is scenery. The entrance, airlock and route to Mission Control keep their original walk surfaces.
+
 # Astronaut Hall
 
 Training below: centrifuge with a 7 m arm that turns, a round pool with a sunken module mock-up, capsule simulator, treadmills

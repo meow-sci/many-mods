@@ -7,6 +7,7 @@ shapes as convex polytopes). Checks:
   meshes     one primitive (one material) per mesh, closed shells, no shell inside out, known material, Jazzy foil UVs and binding
   budgets    triangles per module (kit.BUDGETS) and per prop (kit.PROPS)
   pieces     indoor pieces at most 40 m across (shell sectors and outdoor pieces exempt)
+  roverlab   original Zoomies render meshes, materials and rest pivots within the display bounds
   colliders  every collider touches something drawn (no invisible walls)
   walk       a kitten (capsule r 0.35, clearance 1.8 m, steps up to 0.03 m: joints must be flush or ramps) walks every route without bumping into a collider
              or a mesh and without falling more than a step: plaza, reception, the stair, Mission Control, the VAB
@@ -91,6 +92,73 @@ def read_glb(path, foil=None):
     if foil and not meshes.get(foil):
         fail(f'{foil}: missing foil mesh')
     return meshes
+
+
+def check_rover_displays(frag):
+    """The exhibits are culled as five independent, render-only assemblies of Zoomies meshes."""
+    def pivot(node):
+        point = node.find('Transform/Position')
+        return np.array([float(point.get(k)) for k in 'XYZ'])
+
+    if any(frag[k] for k in ('colliders', 'lights', 'interactables', 'places')):
+        fail('roverlab: the exhibit must remain scenery')
+    source = lay.MOD.parent / 'zoomies/assets'
+    parts = ET.parse(source / 'PreGameRovers.xml')
+    doc = ET.parse(lay.ASSETS / 'PreGameComplex_RoverDisplays.xml')
+    allowed = {'Assets', 'StaticObject', 'SubObjects', 'SubObject', 'Transform', 'Position', 'Rotation',
+               'StaticSubObject', 'PartModels', 'PartModel', 'Mesh', 'Material', 'ShadowCaster'}
+    if any(el.tag not in allowed for el in doc.iter()):
+        fail('roverlab: unexpected non-render data in display XML')
+    scene = json.loads(lay.SCENE.with_name('scene-actions.json').read_text(encoding='utf-8'))
+    prefix = 'PreGameComplex_Display_'
+    stations = [p for p in scene['pieces'] if p['object'].startswith(prefix)]
+    expected = {prefix + part for part in ('WheelChevron', 'CornerXL', 'CoreM', 'WheelScout', 'CoreS')}
+    if (len(stations) != len(expected) or {p['object'] for p in stations} != expected
+            or {o.get('Id') for o in doc.findall('StaticObject')} != expected):
+        fail('roverlab: expected one scene placement for each of the five exhibits')
+        return
+    total = 0
+    for piece in stations:
+        name = piece['object']
+        part = name.removeprefix(prefix)
+        limit = 18 if part in ('WheelScout', 'CoreS') else 24
+        if piece['zone'] != 'science' or piece['distance'] > limit or piece['shadow'] or piece.get('moves'):
+            fail(f'{name}: expected a stationary, short-range science display')
+        meshes = read_glb(source / f'Meshes/{part}.glb')
+        original = parts.findall(f'Part[@Id="PreGame_Rover_{part}"]/SubParts/SubPart')
+        refs = doc.findall(f'StaticObject[@Id="{name}"]/SubObjects/SubObject')
+        if not original or [s.get('Key') for s in original] != [s.get('Key') for s in refs]:
+            fail(f'{name}: Zoomies sub-part list changed')
+            continue
+        origin = None
+        for sub, ref in zip(original, refs):
+            model = parts.find(f'SubPart[@Id="{sub.get("Ref")}"]/Components/PartModel')
+            display = doc.find(f'StaticSubObject[@Id="{ref.get("Ref")}"]/PartModels/PartModel')
+            if any(display.find(k).get('Ref') != model.find(k).get('Ref') for k in ('Mesh', 'Material')):
+                fail(f'{name}: display must bind the original mesh and material')
+                continue
+            if display.findtext('ShadowCaster') != 'false':
+                fail(f'{name}: display must not submit shadow geometry')
+            vertices, indices = meshes[display.find('Mesh').get('Ref')][0]
+            total += len(indices)
+            turn = np.eye(3)
+            rotation = ref.find('Transform/Rotation')
+            if rotation is not None:
+                # Each display has at most one local rotation, plus the station yaw.
+                (axis, angle), = rotation.attrib.items()
+                i = ('XYZ'.index(axis) + 1) % 3
+                j = (i + 1) % 3
+                c, s = math.cos(float(angle)), math.sin(float(angle))
+                turn[np.ix_([i, j], [i, j])] = [[c, s], [-s, c]]
+            offset = pivot(ref) - pivot(sub) @ turn
+            if origin is None:
+                origin = offset
+            elif np.linalg.norm(offset - origin) > 2e-6:
+                fail(f'{name}: sub-part pivots differ from the Zoomies assembly at rest')
+            site = to_site(vertices @ turn + pivot(ref), piece['pos'], piece['yaw'])
+            if np.linalg.norm(site - piece['sphere'][:3], axis=1).max() > piece['sphere'][3]:
+                fail(f'{name}: original render mesh outside its culling sphere')
+    print(f'  roverlab: {total} referenced triangles in {len(stations)} displays', flush=True)
 
 
 def welded(pos, tris):
@@ -607,6 +675,8 @@ def main():
     modules = [argv[argv.index('--module') + 1]] if '--module' in argv else list(kit.MODULES)
     frags, checks, glbs = load(modules)
     check_meshes(frags, glbs, modules)
+    if 'roverlab' in modules and 'roverlab' in frags:
+        check_rover_displays(frags['roverlab'])
     world = World(frags, checks, glbs)
     check_colliders(world, modules)
     if '--no-walk' not in argv:

@@ -9,7 +9,7 @@ status: stable
 
 # Principle
 
-Large surfaces share **tiling materials** laid out in metres. Small things share **atlases**. The 53 local materials
+Large surfaces share **tiling materials** laid out in metres. Small things share **atlases**. The 55 local materials
 and one stock foil reference in `materials.py` cover the site, its interiors and the carts. Smooth normals let a 12-sided column look round.
 Photographs in `art/reference/complex/` guide the eye. The local texture artwork is original. Sizes come from `layout.json`.
 
@@ -53,6 +53,7 @@ Pieces are cut so that a frustum test is worth something: at most 40 m across in
 | `pad` | disc, bay, trench, deflector, banks, ramp, service tower, deluge, lightning towers, tanks, lights | 120 000 |
 | `admin` | atrium, reception, offices, stair, second floor with ribs, tiers, gallery | 90 000 |
 | `science` | clean room, crane, labs, test yard, the builds | 80 000 |
+| `roverlab` | Catman exhibit fittings, plinth and workbench tools in the Science Center | 3 000 |
 | `crew` | training, pool, centrifuge (arm as own piece), upper floor | 70 000 |
 | `grounds` | paths, plaza, kerbs, 26 parking bays and three plaza cart props, the site's night lighting (`grounds_lights.py`), planters, trees, signs, fences | 60 000 |
 | `dish` | the Parkes meshes of The Dish, thinned for the distance they are seen from | 60 000 |
@@ -293,6 +294,20 @@ and printer plates sit towards the edges of a housing. Chargers, tool chest, cen
 their approved original positions.
 The model pass writes the camera list into `out/complex-catman.json` for matched equipment close-ups and wider views.
 
+**Catman exhibit.** Build with `make.ps1 -Module roverlab -Stage model,export,check`. This separate module in
+the science zone leaves the room's baked Builds atlas and geometry intact. It uses 1,220 of the module's 3,000
+triangles, including one 180-triangle plinth. The 48-triangle bench uses the science workbench design with a
+powder-coated top to cut glare. With repeated plinths, benches and shared props the fittings draw 2,180 triangles.
+The five specimens reference 58,156 more from Zoomies. `check.py` checks those references against the
+part XML and measures the transformed GLB vertices against each culling sphere. Rebuild when the source pivots change.
+
+`roverlab-art.ps1` uses `branding/catman/horizontal-dark.png` for the two-sided sign. Three numbered plates share
+its 512 × 512 sheet. The diffuse sheet doubles as the backlight. The supplier's flat normal and ORM are reused.
+This adds 36,440 bytes on disk and 0.33 MiB in BC7 blocks with mips.
+Run `make.ps1 -Stage textures` after changing the sheet. The Blender preview
+`science_preview.py -- --views catman,plinths,benches` loads the original Zoomies meshes for inspection only.
+Use `complex-roverlab` for the native materials and the actual display transforms.
+
 **Daishi locomotive tribute.** `railway_daishi.py` samples the approved V01 artwork from
 `mods/zoomies/art/reference/daishi/D01-grease-pencil-variants.png` and keeps its original pencil strokes, in warm pale
 grease pencil on the navy hood. The 300 mm-wide mark tilts 7° upwards and is centred at locomotive-local (-3.07,
@@ -421,11 +436,12 @@ The compactor averages glow in linear light and preserves the alpha scale. The s
 | 2 · BC1 | 38 diffuse and 30 ORM | 8 |
 | 4 · BC4 | Glass and CrewWater masks sampled through red | 8 |
 | 5 · BC5 | 40 normals, with Basis colour and alpha supplying X and Y | 16 |
-| 6 · BC7 | 54 remaining maps, including lettering, emission and sharp masks | 16 |
+| 6 · BC7 | 56 remaining maps, including lettering, emission and sharp masks | 16 |
 
 These figures compare the 164 material textures over the two 2026-12-17 passes and sum the stored mips at or below
 the game's vessel texture cap. They match libktx's full transcode sizes before driver alignment.
-The separate proving ground height map and rover parts are excluded. All 219 KTX2 files in the mod total 73.2 MB on disk.
+The separate proving ground height map and rover parts are excluded. With the supplier plates and Catman exhibit
+the current 166 KTX2 files total 49.3 MB on disk and 317.33 MiB at full resolution.
 
 | Vessel cap | Original | First pass | Whole-complex audit |
 |---|---:|---:|---:|
