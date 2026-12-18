@@ -19,14 +19,22 @@ internal static partial class QuickVesselSwitch
     }
 
     internal const string Title = "Quick Vessel Switch";
-    internal const string ToggleId = "quick-vessel-switch-toggle";
-    internal const string PickerId = "quick-vessel-switch-picker";
+    private const string WindowPrefix = "quick-vessel-switch";
+    private const string HudPrefix = "quick-vessel-switch-hud";
+    internal const string ToggleId = WindowPrefix + "-toggle";
+    internal const string PickerId = WindowPrefix + "-picker";
+    private const string HudToggleId = HudPrefix + "-toggle";
+    private const string HudPickerId = HudPrefix + "-picker";
+    private const string WindowAddCurrentId = WindowPrefix + "-add-current";
+    private const string HudAddCurrentId = HudPrefix + "-add-current";
     private const string WindowId = "pre-game-quick-vessel-switch";
+    private static readonly ImColor8 Gold = new(255, 210, 90, 255), Mint = new(99, 233, 209, 255);
 
     private static readonly List<Entry> Entries = [];
     private static readonly List<Vehicle> Choices = [];
     private static readonly HashSet<Vehicle> Listed = new(ReferenceEqualityComparer.Instance);
     private static readonly ConsoleFilterCombo Picker = new(PickerId, "Filter vessels…");
+    private static readonly ConsoleFilterCombo HudPicker = new(HudPickerId, "Filter vessels…");
     private static MethodInfo? _dispatch;
     private static CelestialSystem? _system;
     private static bool _enabled;
@@ -113,14 +121,26 @@ internal static partial class QuickVesselSwitch
         if (!ReferenceEquals(_system, system)) ResetList(system);
         if (system == null) return;
 
-        var live = system.All.AsSpan();
         for (int i = Entries.Count - 1; i >= 0; i--)
-        {
-            var vehicle = Entries[i].Vehicle;
-            int index = vehicle.LookupIndex;
-            if (!vehicle.IsDisposed && (uint)index < (uint)live.Length && ReferenceEquals(live[index], vehicle)) continue;
-            RemoveEntry(i);
-        }
+            if (!IsLive(Entries[i].Vehicle)) RemoveEntry(i);
+    }
+
+    private static bool IsLive(Vehicle? vehicle)
+    {
+        if (_system == null || vehicle is not { IsDisposed: false }) return false;
+        var live = _system.All.AsSpan();
+        int index = vehicle.LookupIndex;
+        return (uint)index < (uint)live.Length && ReferenceEquals(live[index], vehicle);
+    }
+
+    /// <summary>The picker, current vessel and map all pin the same live vessel object once.</summary>
+    public static bool Add(Vehicle vehicle)
+    {
+        if (_dispatch == null) return false;
+        Prune();
+        if (!IsLive(vehicle) || !Listed.Add(vehicle)) return false;
+        Entries.Add(new Entry(vehicle));
+        return true;
     }
 
     private static void RemoveEntry(int index)
@@ -140,7 +160,7 @@ internal static partial class QuickVesselSwitch
         {
             ConsoleStyle.BeginBody(WindowId + "-body");
             ConsoleStyle.PushWidgetStyle();
-            try { DrawBody(); }
+            try { DrawBody(false); }
             finally
             {
                 ConsoleStyle.PopWidgetStyle();
@@ -150,31 +170,115 @@ internal static partial class QuickVesselSwitch
         finally { ConsoleStyle.EndWindow(); }
     }
 
-    private static void DrawBody()
+    /// <summary>Called by the entry point's launch-complex column only while the expanded HUD is visible.</summary>
+    public static void DrawHud(float em)
     {
-        if (ConsoleUi.Button(_enabled ? "Enabled" : "Disabled", ConsoleUi.FullWidth,
-                _enabled ? ConsoleButton.Primary : ConsoleButton.Normal, ToggleId)) _enabled = !_enabled;
+        ConsoleStyle.BeginGaugeHostScope(em * GameSettings.GetInterfaceScale() / ConsoleStyle.InterfaceFontSize);
+        ConsoleStyle.PushWidgetStyle();
+        ImGui.PushStyleColor(ImGuiCol.CheckMark, Mint);
+        ImGui.PushStyleColor(ImGuiCol.Header, new ImColor8(255, 196, 65, 44));
+        ImGui.PushStyleColor(ImGuiCol.HeaderHovered, new ImColor8(228, 236, 244, 62));
+        ImGui.PushStyleColor(ImGuiCol.Button, new ImColor8(255, 255, 255, 24));
+        ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new ImColor8(228, 236, 244, 62));
+        try
+        {
+            ImGui.TextColored(Gold.AsFloat4(), "QUICK VESSEL SWITCH"u8);
+            if (_dispatch == null)
+            {
+                ImGui.TextDisabled("Switching unavailable"u8);
+                return;
+            }
+            Prune();
+            DrawBody(true);
+        }
+        finally
+        {
+            ImGui.PopStyleColor(5);
+            ConsoleStyle.PopWidgetStyle();
+            ConsoleStyle.EndGaugeHostScope();
+        }
+    }
 
+    private static void RefreshChoices()
+    {
         Choices.Clear();
         if (_system != null)
-            foreach (var vessel in _system.All.OfType<Vehicle>())
-                if (!vessel.IsDisposed && !Listed.Contains(vessel)) Choices.Add(vessel);
+            foreach (var item in _system.All.AsSpan())
+                if (item is Vehicle { IsDisposed: false } vessel && !Listed.Contains(vessel)) Choices.Add(vessel);
         Choices.Sort(static (left, right) => StringComparer.OrdinalIgnoreCase.Compare(left.Id, right.Id));
-        if (Picker.Draw(Choices, static vessel => vessel.Id, ConsoleFilterCombo.None, out int index, preview: "Add vessel…")
-            && (uint)index < (uint)Choices.Count)
+    }
+
+    private static int CheckedCount
+    {
+        get
         {
-            var vessel = Choices[index];
-            Listed.Add(vessel);
-            Entries.Add(new Entry(vessel));
+            int count = 0;
+            foreach (var entry in Entries)
+                if (entry.Included) count++;
+            return count;
         }
+    }
+
+    private static void DrawBody(bool hud)
+    {
+        string prefix = hud ? HudPrefix : WindowPrefix;
+        string toggleId = hud ? HudToggleId : ToggleId;
+        if (hud)
+        {
+            if (_enabled)
+            {
+                ImGui.PushStyleColor(ImGuiCol.Text, Gold);
+                ImGui.PushStyleColor(ImGuiCol.Button, new ImColor8(255, 196, 65, 44));
+            }
+            bool clicked = ImGui.Button(_enabled ? "Enabled###toggle"u8 : "Disabled###toggle"u8, new float2(-1, 0));
+            if (_enabled) ImGui.PopStyleColor(2);
+            if (ConsoleTrace.Enabled) Record(toggleId);
+            if (clicked) _enabled = !_enabled;
+        }
+        else if (ConsoleUi.Button(_enabled ? "Enabled" : "Disabled", ConsoleUi.FullWidth,
+                     _enabled ? ConsoleButton.Primary : ConsoleButton.Normal, toggleId)) _enabled = !_enabled;
+
+        if ((hud ? HudPicker : Picker).Draw(Choices, static vessel => vessel.Id, ConsoleFilterCombo.None, out int index,
+                preview: "Add vessel…", refreshItems: RefreshChoices) && (uint)index < (uint)Choices.Count)
+            Add(Choices[index]);
+        Choices.Clear();
+
+        var current = Program.ControlledVehicle;
+        bool canAddCurrent = IsLive(current) && !Listed.Contains(current!);
+        if (hud)
+        {
+            ImGui.BeginDisabled(!canAddCurrent);
+            bool clicked = ImGui.Button("Add current"u8, new float2(-1, 0));
+            ImGui.EndDisabled();
+            if (ConsoleTrace.Enabled) Record(HudAddCurrentId);
+            ImGui.SetItemTooltip("Add the currently controlled vessel"u8);
+            if (clicked && canAddCurrent) Add(current!);
+        }
+        else if (ConsoleUi.Button("Add current", ConsoleUi.FullWidth, ConsoleButton.Normal, WindowAddCurrentId,
+                     enabled: canAddCurrent, tip: "Add the currently controlled vessel")) Add(current!);
+
+        ImGui.TextWrapped($"{Input.GetAssignmentString(InputAction.VesselPrevious)} Previous    {Input.GetAssignmentString(InputAction.VesselNext)} Next");
+        int selected = CheckedCount;
+        ImGui.TextColored((selected == 0 ? Gold : Mint).AsFloat4(), $"{selected} selected");
+        if (selected == 0 && _enabled) ImGui.TextColored(Gold.AsFloat4(), "Cycling paused"u8);
+        else if (!_enabled) ImGui.TextDisabled("Stock cycling"u8);
+        else ImGui.TextDisabled("Cycle checked vessels"u8);
         if (Entries.Count == 0)
         {
-            ConsoleUi.Hint("Add vessels to start a switch list.");
+            ImGui.PushStyleColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled));
+            ImGui.TextWrapped("Add vessels to start a switch list."u8);
+            ImGui.PopStyleColor();
             return;
         }
 
-        var flags = ImGuiTableFlags.ScrollY | ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.BordersInnerH;
-        if (!ImGui.BeginTable("##quick-vessels"u8, 3, flags, new float2(0f, Math.Max(1f, ImGui.GetContentRegionAvail().Y)))) return;
+        var flags = ImGuiTableFlags.ScrollY | ImGuiTableFlags.SizingStretchProp | ImGuiTableFlags.BordersInnerH | ImGuiTableFlags.NoPadOuterX;
+        ImGui.PushStyleVar(ImGuiStyleVar.CellPadding, new float2(2f, 2f));
+        bool table = ImGui.BeginTable("##quick-vessels"u8, 3, flags, new float2(0f, Math.Max(1f, ImGui.GetContentRegionAvail().Y)));
+        if (!table)
+        {
+            ImGui.PopStyleVar();
+            return;
+        }
         int remove = -1;
         try
         {
@@ -185,14 +289,16 @@ internal static partial class QuickVesselSwitch
             clipper.Begin(Entries.Count);
             while (clipper.Step())
                 for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; i++)
-                    if (DrawEntry(i)) remove = i;
+                    if (DrawEntry(i, prefix)) remove = i;
             clipper.End();
         }
-        finally { ImGui.EndTable(); }
+        finally { ImGui.EndTable(); ImGui.PopStyleVar(); }
         if (remove >= 0) RemoveEntry(remove);
     }
 
-    private static bool DrawEntry(int index)
+    private static void Record(string id) => ConsoleTrace.Record(id, ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+
+    private static bool DrawEntry(int index, string prefix)
     {
         var entry = Entries[index];
         ImGui.PushID(index);
@@ -202,23 +308,27 @@ internal static partial class QuickVesselSwitch
             if (ImGui.TableNextColumn())
             {
                 ImGui.AlignTextToFramePadding();
-                if (ImGui.Selectable(entry.Vehicle.Id, size: new float2(0f, ImGui.GetFrameHeight()))
-                    && !entry.Vehicle.IsDisposed)
+                bool active = ReferenceEquals(entry.Vehicle, Program.ControlledVehicle);
+                if (active) ImGui.PushStyleColor(ImGuiCol.Text, Gold);
+                bool clicked = ImGui.Selectable(entry.Vehicle.Id, active, size: new float2(0f, ImGui.GetFrameHeight()));
+                if (active) ImGui.PopStyleColor();
+                if (clicked && IsLive(entry.Vehicle))
                     Universe.FollowInHoveredViewport(entry.Vehicle);
                 if (ConsoleTrace.Enabled)
-                    ConsoleTrace.Record($"quick-vessel-switch-focus-{index}", ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+                    Record($"{prefix}-focus-{index}");
+                if (ImGui.IsItemHovered()) ImGui.SetTooltip(entry.Vehicle.Id);
             }
             if (ImGui.TableNextColumn())
             {
                 ImGui.Checkbox("##include"u8, ref entry.Included);
                 if (ConsoleTrace.Enabled)
-                    ConsoleTrace.Record($"quick-vessel-switch-entry-{index}", ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+                    Record($"{prefix}-entry-{index}");
             }
             if (!ImGui.TableNextColumn()) return false;
             float height = ImGui.GetFrameHeight();
             bool remove = ImGui.Button("X##remove"u8, new float2(height, height));
             if (ConsoleTrace.Enabled)
-                ConsoleTrace.Record($"quick-vessel-switch-remove-{index}", ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+                Record($"{prefix}-remove-{index}");
             if (ImGui.IsItemHovered()) ImGui.SetTooltip("Remove from switch list"u8);
             return remove;
         }

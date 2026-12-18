@@ -23,13 +23,18 @@ internal static partial class ComplexHud
     private static long _messageAt;
     private static float2? _launcher, _panel;
     private static float2 _pressAt, _originalSize;
-    private static readonly float2 PanelUnits = new(18, 24.55f), MapUnits = new(17.1f, 12.5f);
+    private const float QuickSwitchUnits = 15.5f;
+    private static readonly float2 PanelUnits = new(18, 24.55f), MapUnits = new(17.1f, 12.5f),
+        WindowUnits = new(PanelUnits.X + QuickSwitchUnits, PanelUnits.Y);
     private static bool _dragged;
 
     // The harness clicks the actual controls. All positions in pixels from the main viewport's top left.
     internal static long Drawn { get; private set; }
     internal static float2 LauncherCentre, LauncherSize, Corner, Size, DragCentre, ResizeGrip, SettingsCentre, DishCentre;
     internal static float2 MapSize, ActionButtonSize;
+    internal static float QuickSwitchWidth;
+    internal static float2? QuickSwitchContextCentre;
+    internal static string? QuickSwitchContextTarget;
     internal static float ActionEm;
     internal static float2 SpawnCentre, TeleportCentre, ViewsCentre, RoverCentre, RocketCentre, VabCentre, PadCentre, StopCentre, OccupantCentre;
     private static readonly Dictionary<string, float2> Markers = [], Rovers = [], Rockets = [], Places = [], Actors = [];
@@ -113,7 +118,7 @@ internal static partial class ComplexHud
         _messageAt = Environment.TickCount64;
     }
 
-    internal static void Draw(LaunchComplexSystem system)
+    internal static void Draw(LaunchComplexSystem system, Action<float> drawQuickSwitch, Func<Vehicle, bool> addQuickSwitch)
     {
         CameraPicker = default;
         Markers.Clear();
@@ -123,6 +128,8 @@ internal static partial class ComplexHud
         Actors.Clear();
         Filters.Clear();
         Cameras.Clear();
+        QuickSwitchContextCentre = null;
+        QuickSwitchContextTarget = null;
         if (!Visible) return;
 
         var viewport = ImGui.GetMainViewport();
@@ -151,8 +158,8 @@ internal static partial class ComplexHud
         }
         if (!Expanded) return;
         // At normal size the map and controls share one scale. Beyond that the map gets all extra space.
-        float standard = MathF.Min(font, MathF.Min(room.X / PanelUnits.X, room.Y / PanelUnits.Y));
-        float2 trim = PanelUnits - MapUnits;
+        float standard = MathF.Min(font, MathF.Min(room.X / WindowUnits.X, room.Y / WindowUnits.Y));
+        float2 trim = WindowUnits - MapUnits;
         float2 available = room - trim * standard;
         float maxScale = MathF.Min(1.8f, MathF.Min(available.X / MapUnits.X, available.Y / MapUnits.Y) / standard);
         float mapEm = standard * MathF.Min(Scale, maxScale);
@@ -169,19 +176,37 @@ internal static partial class ComplexHud
             var hud = new Canvas(ImGui.GetWindowDrawList(), ImGui.GetFont(), ImGui.GetWindowPos(), ActionEm, viewport.Pos);
             Corner = hud.At - viewport.Pos;
             Size = ImGui.GetWindowSize();
+            QuickSwitchWidth = QuickSwitchUnits * ActionEm;
+            float leftWidth = Size.X - QuickSwitchWidth;
             string? problem = !system.TryGetSite(out _) ? system.SiteObstacle : system.SceneProblem;
             bool canAimDish = problem == null && !Program.IsEditorOpen && SiteMenus.Item(system, SiteMenus.DishId)?.Action == "dish";
-            Header(hud, viewport, canAimDish);
+            Header(hud, viewport, canAimDish, leftWidth);
             // Anchor the map below the title and keep the controls centred on the bottom edge.
             var map = hud with { At = hud.At + new float2(.45f, 1.95f) * (ActionEm - mapEm), Em = mapEm };
-            if (problem == null) Map(map, system);
+            if (problem == null) Map(map, system, addQuickSwitch);
             else map.Text(9, 8, .95f, Muted, "SITE UNAVAILABLE"u8, centred: true);
-            float2 extra = Size - PanelUnits * ActionEm;
+            float2 extra = Size - WindowUnits * ActionEm;
             Controls(hud with { At = hud.At + new float2(extra.X / 2, extra.Y) }, system, problem);
+            QuickSwitchColumn(hud, leftWidth, drawQuickSwitch);
             Resize(hud, standard, maxScale);
             Pickers(system, viewport, ActionEm);
         }
         finally { ImGui.End(); }
+    }
+
+    private static void QuickSwitchColumn(Canvas hud, float leftWidth, Action<float> drawQuickSwitch)
+    {
+        hud.Draw.AddLine(hud.At + new float2(leftWidth, .32f * hud.Em),
+            hud.At + new float2(leftWidth, Size.Y - .32f * hud.Em), new ImColor8(250, 252, 255, 190), hud.Stroke);
+        ImGui.SetCursorScreenPos(hud.At + new float2(leftWidth + .5f * hud.Em, .45f * hud.Em));
+        var size = new float2(Math.Max(1f, QuickSwitchWidth - hud.Em), Math.Max(1f, Size.Y - 1.6f * hud.Em));
+        bool open = ImGui.BeginChild("##quick-switch-column"u8, size, ImGuiChildFlags.None,
+                ImGuiWindowFlags.NoBackground | ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse);
+        try
+        {
+            if (open) drawQuickSwitch(hud.Em);
+        }
+        finally { ImGui.EndChild(); }
     }
 
     private static float2 Clamp(float2 at, float2 size, ImGuiViewportPtr viewport)
@@ -226,15 +251,15 @@ internal static partial class ComplexHud
         return (click && !_dragged, hovered, active);
     }
 
-    private static void Header(Canvas h, ImGuiViewportPtr viewport, bool canAimDish)
+    private static void Header(Canvas h, ImGuiViewportPtr viewport, bool canAimDish, float leftWidth)
     {
-        var titleSize = new float2(Size.X - 8 * h.Em, 1.9f * h.Em);
+        var titleSize = new float2(leftWidth - 8 * h.Em, 1.9f * h.Em);
         DragCentre = Corner + titleSize / 2;
         Drag("##move"u8, h.At, titleSize, Corner, ref _panel);
         for (int i = 0; i < 6; i++)
             h.Draw.AddCircleFilled(h.P(.6f + i % 2 * .23f, .72f + i / 2 * .23f), .06f * h.Em, Dim);
         h.Text(1.35f, .95f, 1.04f, Ink, "LAUNCH COMPLEX"u8);
-        h = h with { At = h.At + new float2(Size.X - PanelUnits.X * h.Em, 0) };
+        h = h with { At = h.At + new float2(leftWidth - PanelUnits.X * h.Em, 0) };
         bool dishOpen = SiteMenus.OpenId == SiteMenus.DishId;
         if (h.Button(10.2f, .24f, 3.9f, "##dish"u8, "DISH"u8, "Aim Parkes or switch its night lights"u8,
                 out DishCentre, dishOpen, canAimDish))
@@ -281,8 +306,8 @@ internal static partial class ComplexHud
         if (active)
         {
             // Follow the map diagonal above standard size and the entire panel diagonal when shrinking it.
-            float2 d = _originalSize + (ImGui.GetMousePos() - _pressAt) - PanelUnits * standard;
-            float2 axis = (d.X * MapUnits.X + d.Y * MapUnits.Y > 0 ? MapUnits : PanelUnits) * standard;
+            float2 d = _originalSize + (ImGui.GetMousePos() - _pressAt) - WindowUnits * standard;
+            float2 axis = (d.X * MapUnits.X + d.Y * MapUnits.Y > 0 ? MapUnits : WindowUnits) * standard;
             Scale = Math.Clamp(1 + (d.X * axis.X + d.Y * axis.Y) / (axis.X * axis.X + axis.Y * axis.Y), .6f, maxScale);
         }
         bool hot = active || ImGui.IsItemHovered();

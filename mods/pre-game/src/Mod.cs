@@ -106,7 +106,7 @@ public sealed class Mod
     [StarMapAfterGui]
     public void AfterGui(double dt)
     {
-        try { LaunchComplexSystem.DrawWindow(); }
+        try { LaunchComplexSystem.DrawWindow(QuickVesselSwitch.DrawHud, QuickVesselSwitch.Add); }
         catch (Exception ex) { LogOnce("window", ex); }
         try { QuickVesselSwitch.Draw(); }
         catch (Exception ex) { LogOnce(QuickVesselSwitch.Title, ex); }

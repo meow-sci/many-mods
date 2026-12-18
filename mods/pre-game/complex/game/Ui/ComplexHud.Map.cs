@@ -19,7 +19,7 @@ internal static partial class ComplexHud
     private static RailPath? _sampledRail;
 
     /// <summary>North up. Every point, including a passenger and the moving platform, uses one site-metre projection.</summary>
-    private static void Map(Canvas h, LaunchComplexSystem system)
+    private static void Map(Canvas h, LaunchComplexSystem system, Func<Vehicle, bool> addQuickSwitch)
     {
         var layout = system.Layout!;
         var draw = h.Draw;
@@ -208,7 +208,7 @@ internal static partial class ComplexHud
             {
                 var kitten = kittens[i];
                 var at = Markers[kitten.Name] + h.Viewport;
-                bool hot = Marker(at, cat, Command.Switch, kitten.Name, kitten.Aboard);
+                bool hot = Marker(at, cat, Command.Switch, kitten.Name, system, addQuickSwitch, kitten.Aboard);
                 draw.AddCircleFilled(at, cat.X, Backing, 24);
                 if (hot) draw.AddCircle(at, cat.X, Ink, 24, stroke);
                 Cat(draw, at, 2 * cat.X, hot ? Ink : kitten.Controlled ? Gold : Mint);
@@ -220,7 +220,7 @@ internal static partial class ComplexHud
                 var rover = rovers[i];
                 if (rover.IsCart ? !_showCarts : !_showRovers) continue;
                 var at = Rovers[rover.Id] + h.Viewport;
-                bool hot = Marker(at, car, Command.SwitchRover, rover.Id);
+                bool hot = Marker(at, car, Command.SwitchRover, rover.Id, system, addQuickSwitch, customTooltip: rover.IsCart);
                 if (hot && rover.IsCart && ComplexActions.CartInfo(system, rover.Id) is { } details) CartTooltip(rover.Id, details);
                 draw.AddRectFilled(at - car, at + car, Backing, .23f * em);
                 if (hot) draw.AddRect(at - car, at + car, Ink, .23f * em);
@@ -232,7 +232,7 @@ internal static partial class ComplexHud
             {
                 var rocket = rockets[i];
                 var at = Rockets[rocket.Id] + h.Viewport;
-                bool hot = Marker(at, cat, Command.SwitchRocket, rocket.Id);
+                bool hot = Marker(at, cat, Command.SwitchRocket, rocket.Id, system, addQuickSwitch);
                 draw.AddCircleFilled(at, cat.X, Backing, 24);
                 if (hot) draw.AddCircle(at, cat.X, Ink, 24, stroke);
                 Rocket(draw, at, em, hot ? Ink : rocket.Controlled ? Gold : Coral);
@@ -282,6 +282,7 @@ internal static partial class ComplexHud
         else ImGui.TextDisabled("Charge unavailable"u8);
         if (details.Bay is { } bay) ImGui.Text($"{(details.Parked ? "Parked" : "Moving")} at bay {bay.Row}-{bay.Index}");
         else ImGui.Text(details.Parked ? "Stopped away from a bay"u8 : "Away from parking bays"u8);
+        ImGui.TextDisabled("Right-click to add to Quick Switch"u8);
         ImGui.EndTooltip();
     }
 
@@ -313,16 +314,42 @@ internal static partial class ComplexHud
         h.Draw.AddCircleFilled(deck, .12f * h.Em, ImColor8.Black);
     }
 
-    private static bool Marker(float2 at, float2 half, Command action, string id, string? aboard = null)
+    private static bool Marker(float2 at, float2 half, Command action, string id, LaunchComplexSystem system,
+        Func<Vehicle, bool> addQuickSwitch, string? aboard = null, bool customTooltip = false)
     {
         ImGui.SetCursorScreenPos(at - half);
         if (ImGui.InvisibleButton(id, half * 2)) Request(action, id);
         bool hot = ImGui.IsItemHovered();
+        if (!Program.IsEditorOpen && ImGui.BeginPopupContextItem(id))
+        {
+            try
+            {
+                // Re-read the marker's live vessel, including the crew seat, before adding its host.
+                var vessel = ComplexActions.ResolveMarker(system, id, action == Command.Switch);
+                bool clicked = ImGui.MenuItem("Add to Quick Switch"u8, enabled: vessel != null);
+                QuickSwitchContextCentre = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) / 2 - ImGui.GetMainViewport().Pos;
+                QuickSwitchContextTarget = vessel?.Id;
+                if (clicked && vessel != null)
+                {
+                    bool added = addQuickSwitch(vessel);
+                    Message = added ? $"Added {vessel.Id} to Quick Switch." : $"{vessel.Id} already listed or switching unavailable.";
+                    MessageIsError = !added;
+                    _messageAt = Environment.TickCount64;
+                }
+            }
+            finally { ImGui.EndPopup(); }
+            return false;
+        }
         if (hot)
         {
             ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
-            if (aboard != null) ImGui.SetTooltip($"{id} aboard {aboard}   •   Control {aboard}");
-            else ImGui.SetTooltip($"Control {id}");
+            if (!customTooltip && ImGui.BeginTooltip())
+            {
+                if (aboard != null) ImGui.Text($"{id} aboard {aboard}   •   Control {aboard}");
+                else ImGui.Text($"Control {id}");
+                ImGui.TextDisabled("Right-click to add to Quick Switch"u8);
+                ImGui.EndTooltip();
+            }
         }
         return hot;
     }

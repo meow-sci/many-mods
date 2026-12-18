@@ -271,12 +271,12 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
     }
 
     /// <summary>The window, when open and the system runs; called after the game's interface every frame.</summary>
-    public static void DrawWindow()
+    public static void DrawWindow(Action<float> drawQuickSwitch, Func<Vehicle, bool> addQuickSwitch)
     {
         if (Current is not { State: SystemState.Running } system) return;
         Ui.SiteMenus.Draw(system);
         if (system.TryGetSite(out SiteFrame site)) Launch.KittenVisits.CatchFall(site);
-        Ui.ComplexHud.Draw(system);
+        Ui.ComplexHud.Draw(system, drawQuickSwitch, addQuickSwitch);
         SiteViews.Draw();
         Ui.ComplexWindow.Draw();
         try { Ui.RenderDiagnosticsWindow.Draw(); }
