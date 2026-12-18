@@ -2,6 +2,12 @@
 
 Stable releases of `floaty-mcfloatface`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.51.0 (2026-12-18)
+
+Changes since [`floaty-mcfloatface-1.48.0`](https://github.com/meow-sci/many-mods/compare/floaty-mcfloatface-1.48.0...floaty-mcfloatface-1.51.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.48.0 (2026-12-12)
 
 Changes since [`floaty-mcfloatface-1.35.0`](https://github.com/meow-sci/many-mods/compare/floaty-mcfloatface-1.35.0...floaty-mcfloatface-1.48.0).
