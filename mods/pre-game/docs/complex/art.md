@@ -254,10 +254,10 @@ is the common source for `surfaces/branding.py`. The shared atlas generator and 
 same disc with premultiplied alpha. The 1024 px Signs cell serves the atrium, plaza and VAB. It has no glow,
 so the flat enamel takes the room lighting. The official sign spells out Planetary Science & Space Propulsion
 Systems. Other text, including the small mark on direction plates, uses PSSPS. Retain safety pictograms and
-the individual cart liveries. The five 5 m letters in `shells_entrance.py` attach to the 36.2 m rib on the left
-shoulder of the Mission Control dome, above the entrance and observation bay. The width keeps the first P
-visible from the plaza beside the Science Center. The navy faces, pale bevels and mounting steel share one
-900-triangle `Props` mesh.
+the individual cart liveries. The five 5 m letters in `shells_entrance.py` follow the Mission Control dome at
+37.3 m height, shifted left by 8.5 m along its spherical parallel. Each glyph and its pale glowing bevel follow
+the sphere's curvature in both axes. Two curved steel rails attach through four stays to the nearest actual white
+frame ribs. The navy faces, bevels and mounting steel share one 1,100-triangle `Props` mesh with the existing atlas.
 
 **Memorial signs.** `shed_sign.py` builds the two-line **SIMON’S SHED** façade mesh in `shells_vab.py`.
 Each letter has a raised ivory enameled face, a fine brass bevel, and a larger navy painted steel silhouette

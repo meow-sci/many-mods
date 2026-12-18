@@ -4,7 +4,7 @@ canopy on branching white columns; round the rest of the plinth, planting beds (
 import math
 
 import layout as lay
-from layout import add, sub, mul, norm, lerp
+from layout import add, sub, mul, norm, lerp, cross, dot
 import domes
 
 ST, E = lay.L['steps'], lay.ENT
@@ -182,44 +182,86 @@ def canopy(M, name, posts, rp, zt):
 
 
 def lettering(M):
-    """Raised PSSPS capitals on the white rib left of the observation bay, seen from the plaza."""
+    """Raised PSSPS capitals following the dome's curved shoulder, clear of the observation bay."""
     import bmesh
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
 
-    # The Science Center rises against this shoulder. Turn the letters towards the plaza and keep
-    # the run between its glass and the launch sightlines through the observation bay.
     B = lay.BUBBLES['admin']
-    x, mid, baseline = B.c[0] + 46.5, B.c[1] - 7.1, 34.8
-    t = norm((.11, 1, 0))
-    n = (t[1], -t[0], 0)
+    height = 37.3                     # preserve the sign's midpoint on the dome
+    radius = B.r_at(height)
+    width = 17.0
+    # Move the previous centre half the lettering width left along the spherical parallel.
+    azimuth = math.atan2(-7.1, 46.5) - width / (2 * radius)
+    lift = domes.G['offset'] + .37     # glazing gap plus room for the rear rails
 
-    def point(u, z, inset=0):
-        return sub(add((x, mid, z), mul(t, u)), mul(n, inset))
+    def frame(u):
+        az = azimuth + u / radius
+        c = B.point(az, height)
+        n = B.normal(c)
+        right = (-math.sin(az), math.cos(az), 0)
+        return c, n, right, cross(n, right)
+
+    def rail_point(u, h, depth):
+        c, _, _, up = frame(u)
+        p = domes.project(B, add(c, mul(up, h)))
+        return add(p, mul(B.normal(p), lift + depth))
+
+    # Search the actual underlying white ribs for the short steel stays at either end of the rail.
+    ribs = [BVHTree.FromBMesh(p['mesh'].bm) for name, p in M.pieces.items()
+            if name.startswith('AdminFrameS')]
+
+    def attachment(h, lo, hi):
+        candidates = []
+        for i in range(13):
+            u = lo + (hi - lo) * i / 12
+            p = rail_point(u, h, -.16)
+            for tree in ribs:
+                q, _, _, distance = tree.find_nearest(Vector(p), 20)
+                if q is not None:
+                    candidates.append((distance, p, tuple(q)))
+        return min(candidates, key=lambda item: item[0])
 
     with M.piece('AdminLettering', 'Props', zone='admin', cell='PaintedBlueMetal') as s:
-        # Two rails behind the strokes. Braced stays pick up the steel behind the glass.
-        rails = baseline + .28, baseline + 4.6
-        with s.cell('BrushedSteel'):
-            for z in rails:
-                s.obox(point(-.55, z, .07), mul(n, .09), mul(t, 7.7), (0, 0, .08))
-        for u in (-5.5, 4.5):
-            _, y, z = point(u, 36.2)
-            anchor = (B.c[0] + math.sqrt(B.r_at(z) ** 2 - (y - B.c[1]) ** 2) - .3, y, z)
+        # Continuous curved rails, close to the glazing rather than a bridge across the dome.
+        for h in (-2.22, 2.10):
             with s.cell('BrushedSteel'):
-                for z in rails:
-                    s.beam(anchor, point(u, z, .10), .16, .16, up=(0, 0, 1))
-            with s.cell('Brass'):
-                s.obox(add(anchor, (.25, 0, 0)), (.34, 0, 0), (0, .27, 0), (0, 0, .25))
+                s.rings([[rail_point(-8.25 + 16.5 * i / 12, h + dh, depth)
+                          for dh, depth in ((-.08, -.18), (.08, -.18), (.08, .02), (-.08, .02))]
+                         for i in range(13)])
+            for lo, hi in ((-7.8, -2.5), (2.5, 7.8)):
+                distance, p, anchor = attachment(h, lo, hi)
+                with s.cell('BrushedSteel'):
+                    s.beam(anchor, p, .16, .16, up=(0, 0, 1))
+                print(f'DOME Admin lettering stay: {distance:.2f} m', flush=True)
+                n = B.normal(anchor)
+                right = norm(cross((0, 0, 1), n))
+                up = cross(n, right)
+                with s.cell('Brass'):
+                    s.obox(add(anchor, mul(n, .04)), mul(n, .10), mul(right, .20), mul(up, .20))
 
         for i, ch in enumerate('PSSPS'):
-            # Centre the Bfont glyphs by their ink bounds. Shape.text takes (up, east, north).
-            x0, y, _ = point((i - 2) * 3.5 - (.215 if ch == 'P' else .03), baseline)
+            # Centre each glyph by its ink bounds and build its bevel in the local tangent plane.
+            c, n, right, up = frame((i - 2) * 3.5 - (.215 if ch == 'P' else .03))
+            origin = add(add(c, mul(n, lift)), mul(up, -2.5))
             before = set(s.bm.faces)
-            s.text(ch, (baseline, x0, y), (0, *t[:2]), (1, 0, 0), 5.0, .20)
+            verts_before = set(s.bm.verts)
+            # Shape.text takes (up, east, north); the site mesh receives (east, north, up).
+            def part(p):
+                return (p[2], p[0], p[1])
+            s.text(ch, part(origin), part(right), part(up), 5.0, .20)
             s.bm.normal_update()
             front = [f for f in s.bm.faces if f not in before and lay.dot(f.normal, n) > .999]
             rim = bmesh.ops.inset_region(s.bm, faces=front, thickness=.08, depth=.03, use_even_offset=True)
             s.cell_faces(rim['faces'], 'LampGlow', axis=n)
             s.cell_faces(front, 'PaintedBlueMetal', mode='fit', axis=n)
+            # Project all stroke and bevel vertices to the sphere at their individual normal depths.
+            # A continuous raised face follows both dome curvatures without another material or tessellation.
+            for v in set(s.bm.verts) - verts_before:
+                p = tuple(v.co)
+                depth = dot(sub(p, c), n)
+                q = domes.project(B, sub(p, mul(n, depth)))
+                v.co = add(q, mul(B.normal(q), depth))
 
 
 def foot_of_plinth(M, name):

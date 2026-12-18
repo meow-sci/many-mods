@@ -54,7 +54,7 @@
 {"object":"PreGameComplex_Shells_AdminTransoms","zone":"admin","pos":[-315.99,-79.75,3.38],"yaw":0.0,"sphere":[-315.9864,-79.753,3.72,22.2871],"distance":20000,"shadow":false,"interior":false,"material":"Glass"},
 {"object":"PreGameComplex_Shells_AdminCanopyGlass","zone":"admin","pos":[-313.54,-78.54,5.18],"yaw":0.0,"sphere":[-313.5409,-78.5353,5.195,25.963],"distance":20000,"shadow":false,"interior":false,"material":"Glass"},
 {"object":"PreGameComplex_Shells_AdminCanopy","zone":"admin","pos":[-313.5,-78.7,0.12],"yaw":0.0,"sphere":[-313.4994,-78.6998,2.67,26.0419],"distance":20000,"shadow":true,"interior":false,"material":"WhiteSteel"},
-{"object":"PreGameComplex_Shells_AdminLettering","zone":"admin","pos":[-311.88,-101.19,34.74],"yaw":0.0,"sphere":[-311.876,-101.1901,37.2357,8.8458],"distance":20000,"shadow":true,"interior":false,"material":"Props"},
+{"object":"PreGameComplex_Shells_AdminLettering","zone":"admin","pos":[-315.6,-109.13,35.16],"yaw":0.0,"sphere":[-315.6049,-109.1259,37.5415,9.1128],"distance":20000,"shadow":true,"interior":false,"material":"Props"},
 {"object":"PreGameComplex_Shells_AdminBeds","zone":"admin","pos":[-372.35,-94.85,-0.15],"yaw":0.0,"sphere":[-372.3512,-94.8508,0.095,58.4276],"distance":20000,"shadow":true,"interior":false,"material":"Kerb"},
 {"object":"PreGameComplex_Shells_AdminBedSoil","zone":"admin","pos":[-372.33,-94.86,-0.15],"yaw":0.0,"sphere":[-372.3297,-94.8558,0.045,58.2138],"distance":20000,"shadow":true,"interior":false,"material":"Lawn"},
 {"object":"PreGameComplex_Shells_AdminBenches","zone":"admin","pos":[-375.01,-99.15,0.26],"yaw":0.0,"sphere":[-375.0123,-99.152,0.29,48.1733],"distance":20000,"shadow":true,"interior":false,"material":"OakSlats"},

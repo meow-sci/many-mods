@@ -191,7 +191,7 @@ rovers. Up stays up, so a rover launches the right way round; parts made for rov
 
 The name **Planetary Science & Space Propulsion Systems** runs around the navy band of the compass seal
 and appears beside it on official signs. Five raised metal letters spelling **PSSPS** sit halfway up the Mission Control
-dome, to the left of and separated from the plaza entrance. Console signatures, vehicle markings and equipment use the short name. In the
+dome, following the spherical shoulder roughly 8.5 m farther left of the plaza opening. Console signatures, vehicle markings and equipment use the short name. In the
 atrium the seal faces the entrance and covers the middle of each brass orbit. All three arcs continue outside it.
 
 **Simon’s Shed** is the unofficial name of the vehicle assembly building. Two rows of raised ivory letters on separate

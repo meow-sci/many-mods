@@ -1160,22 +1160,22 @@
    "object": "PreGameComplex_Shells_AdminLettering",
    "zone": "admin",
    "pos": [
-    -311.88,
-    -101.19,
-    34.74
+    -315.6,
+    -109.13,
+    35.16
    ],
    "yaw": 0.0,
    "sphere": [
-    -311.876,
-    -101.1901,
-    37.2357,
-    8.8458
+    -315.6049,
+    -109.1259,
+    37.5415,
+    9.1128
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "Props",
-   "triangles": 900
+   "triangles": 1100
   },
   {
    "object": "PreGameComplex_Shells_AdminBeds",

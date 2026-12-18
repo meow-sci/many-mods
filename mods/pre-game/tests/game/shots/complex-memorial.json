@@ -32,11 +32,11 @@
     },
     {
       "name": "pssps-dome-day",
-      "calls": [{"call": "complex.camera", "params": {"pos": [-237, -64, 1.5], "at": [-314, -83, 24], "fov": 43}}]
+      "calls": [{"call": "complex.camera", "params": {"pos": [-237, -64, 1.5], "at": [-315, -88, 24], "fov": 43}}]
     },
     {
       "name": "pssps-dome-detail-day",
-      "calls": [{"call": "complex.camera", "params": {"pos": [-273, -96, 27], "at": [-310, -101, 37], "fov": 21}}]
+      "calls": [{"call": "complex.camera", "params": {"pos": [-282.5, -120.5, 51], "at": [-315.6, -109.1, 37.5], "fov": 29}}]
     },
     {
       "name": "jazzy-gate-day",
@@ -73,11 +73,11 @@
     },
     {
       "name": "pssps-dome-night",
-      "calls": [{"call": "complex.camera", "params": {"pos": [-237, -64, 1.5], "at": [-314, -83, 24], "fov": 43}}]
+      "calls": [{"call": "complex.camera", "params": {"pos": [-237, -64, 1.5], "at": [-315, -88, 24], "fov": 43}}]
     },
     {
       "name": "pssps-dome-detail-night",
-      "calls": [{"call": "complex.camera", "params": {"pos": [-273, -96, 27], "at": [-310, -101, 37], "fov": 21}}]
+      "calls": [{"call": "complex.camera", "params": {"pos": [-282.5, -120.5, 51], "at": [-315.6, -109.1, 37.5], "fov": 29}}]
     },
     {
       "name": "jazzy-gate-night",

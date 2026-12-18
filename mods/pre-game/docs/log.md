@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-17 — Repositioned the [PSSPS dome lettering](complex/art.md#materials) left along the Mission Control sphere with curved glyphs, rails and rib attachments, with matched day, sunset and night views.
+
 * 2026-12-17 — Applied the three approved Daishi inspection-mark variants to eight rover parts with [physical-size UV projection](rovers/art.md#daishi-inspection-marks).
 
 * 2026-12-17 — Added catman equipment maker's plates and the [complex-catman review shots](game-tests.md), using a shared opaque 256 px map and moving crawler geometry.
