@@ -99,7 +99,7 @@ python mods/pre-game/tests/game/proving-stress.py contact --cycles 30 --native-t
 python mods/pre-game/tests/game/proving-stress.py parked --cycles 2 --push 0.32 --native-trace --contact-trace
 ```
 
-Each rover launches from the editor at **Meow Space Center Rover Proving Grounds**. The script checks its spawn
+Each rover launches from the editor at **Jazzy Rover Proving Grounds**. The script checks its spawn
 and moves it to its test lane before launching the next. It keeps the eleven carts and leaves part damage enabled.
 The drivers start together. Repeating a cycle keeps each rover where the previous cycle ended, so heading and
 position can drift. The script measures travel and time moving together to catch a stalled drive.
@@ -327,6 +327,11 @@ all 48 steps in an instance whose stock vehicle-save directory started empty. Du
 landed on all four wheels at the proving grounds, and drove away with zero solver fallbacks. The VAB rocket stayed
 on the crawler. KSA's refreshed stock save list picked up the design after its folder was copied to the instance's
 `Vehicles/` folder.
+
+After the landmark was renamed to **Jazzy Rover Proving Grounds**, the `perf` Release run passed all 60
+`complex-site` steps and 61 `complex-proving-launch` steps. The rover landed at site coordinates
+(-258.001, -286.006) with a lower bound 0.066 m above the ground. Starting KSA with the former site key
+in the isolated instance's new-game settings also placed the stock Rocket at (-258, -286).
 
 ## Per-cascade shadow culling
 
@@ -617,7 +622,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | Scenario | Proves |
 |---|---|
 | `smoke` | The mod loads, every system runs (`rovers: Running`), the pace patch is in and time compression is free: with no hold the clock runs at the chosen 100x; held at 5x only the pace drops (measured 5x, chosen still 100x); let go, it returns to 100x by itself |
-| `complex-site` | The site: all three landmarks among Earth's pads, the ground at `terrainZ` within 0.1 m (worst point logged), the clutter zones ours with and without a rival fill, the far stock pad Mahia LC-1A getting its zone back when the camera is there; at noon with the camera outdoors no light of the site sent or even ranked; pictures of the clearing. Run it with profiles `low` and `high` (clutter on) and with clutter off (a local profile setting `graphics.groundClutter` false); the game's clutter collisions are off by default (`simulation.groundClutterCollisions`) |
+| `complex-site` | The site: all three landmarks among Earth's pads, including Jazzy Rover Proving Grounds, the ground at `terrainZ` within 0.1 m (worst point logged), the clutter zones ours with and without a rival fill, the far stock pad Mahia LC-1A getting its zone back when the camera is there; at noon with the camera outdoors no light of the site sent or even ranked; pictures of the clearing. Run it with profiles `low` and `high` (clutter on) and with clutter off (a local profile setting `graphics.groundClutter` false); the game's clutter collisions are off by default (`simulation.groundClutterCollisions`) |
 | `complex-visit` | One visiting kitten at every scene place: made once from a free roster kitten, then moved; upright (`axesUp` z under -0.98), centre of mass 0.40 m over each floor (plaza, reception, Mission Control at 14.6, VAB gallery at 8, VAB floor, Science Center, Astronaut Hall, the LC-1 deck, the ground station), one EVA kitten in all. Checks for missing objects from the upper deck and captures Mission Control, the observation bay and the window. Run it right after launch. |
 | `complex-hud` | Drag and click the launcher, resize the map HUD, spawn two kittens at separate places and click a map marker to take control. Roll the platform both ways, open the two build modes, select a rover and cart from their markers, and verify marker cleanup on recovery. Run on a fresh `perf` launch. |
 | `complex-hud-dish` | Verify the launcher starts visible and folded, open **Dish** from the map and click both angle sliders, Track, Stow and Lights. Check that the menu toggle still hides and shows the launcher. |
@@ -636,7 +641,7 @@ polls, ends each step the moment it is done and returns one table of failures. F
 | `complex-render-diagnostics` | Check live KSA timings and submitted scene work, click Capture, compare hidden layers, switch between orbit and free-flight capture, and verify the HUD and cleanup. |
 | `complex-admin-lights` | Move the camera between the Admin interior and outside after dark. Check light counts on the first frame and after fades in each direction. |
 | `complex-proving` | Compares KSA terrain with `tests/game/proving-points.py` within 5 cm and captures the course, southwest hill, impact crater and boulder field. |
-| `complex-proving-launch` | Launches a Dune Runner with the crawler occupied, drives 6 m from the spawn and crosses an embedded boulder on the inner spur. Checks wheel contact with the rock. |
+| `complex-proving-launch` | Launches a Dune Runner at Jazzy Rover Proving Grounds with the crawler occupied, drives 6 m from the spawn and crosses an embedded boulder on the inner spur. Checks wheel contact with the rock. |
 | `complex-jazzy-gate` | Board a golf cart, drive the final stretch of the cart spur under the gateway and verify that the passenger reaches the other side upright and without a physics fallback. |
 | `complex-proving-hauler` | Blocks an editor launch onto an existing Plank and keeps it intact. After the Plank is moved, launches Hauler and checks six loaded wheels, all 21 parts and an 8 m drive. |
 | `proving-fleet` | One simultaneous Moon Buggy, Hauler and Dune Runner drive on the slab, bumps and climb. See [Proving grounds stress drives](#proving-grounds-stress-drives) for repetitions and contact tests. |
@@ -748,7 +753,7 @@ point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swappe
 | `complex-night` | The site by night (integration.md, "Lights"): lights sent and frame time at noon outdoors and in reception with lights on and off, the plaza and the site at dusk (17 h), then at 21 h the plaza at outdoor gains 0.3 to 2.4 and the reception steps at indoor gains 0.3 and 1.2 (defaults 0.6), frame time on the plaza on and off, the road to the pad, the pad with a rocket, the VAB door, the reception steps, the site from 400 m and 1.5 km. Look for warm pools that just touch, no burnt-out spots, faces readable, dark fields |
 | `complex-art` | The art pass views (art.md, "Judging"): by day (12.5 h) the site from the air, plaza, carts in their bays, VAB floor, atrium, Mission Control, Science Center, Astronaut Hall, crew quarters, pad from above and on its deck, railway, engine site and asphalt up close; at dusk (17.6 h) plaza, atrium, VAB and site; at night (21 h) the VAB floor, crown and door, Mission Control's steps and back, atrium, control room, Astronaut Hall outside and in, Science Center, carts, the pad from across the field and the site from 400 m (36 shots, about 4 minutes). Look for surfaces that do not repeat or shimmer, light wear, lamps without white blobs, rooms readable at dusk |
 | `complex-branding` | Check the atrium from the entrance and close up. The seal reads upright and the brass passes behind it. Compare the reception sign, wayfinding, VAB lettering, LC-1, engine site and crew hall with the [facility signs](complex/design.md#facility-signs). `complex-visit` checks the PSSPS console signature. |
-| `complex-memorial` | Check the ivory Simon’s Shed lettering with its individual navy backings and night lighting from the front and an angle, the PSSPS letters on the dome's left shoulder in context and close up, and the Jazzy gateway's raised gold foil letters (including the wrinkle normals and ivory outline) in matched daylight and night views. Check the ROVER PROVING GROUNDS subtitle and ivory post accents from player height. Review the Shed road plate, Jazzy junction plate and course map. `complex-proving-launch` checks placement using the existing native landmark key. |
+| `complex-memorial` | Check the ivory Simon’s Shed lettering with its individual navy backings and night lighting from the front and an angle, the PSSPS letters on the dome's left shoulder in context and close up, and the Jazzy gateway's raised gold foil letters (including the wrinkle normals and ivory outline) in matched daylight and night views. Check the ROVER PROVING GROUNDS subtitle and ivory post accents from player height. Review the Shed road plate, Jazzy junction plate and course map. `complex-proving-launch` checks the renamed native launch site and its placement. |
 | `complex-jazzy-lighting` | Matched views of the whole gateway and the foil letters at local solar times 07:42, 10:30, 14:00, 17:00 and 22:00. The native foil highlights change with sun direction and the letter outlines illuminate in darkness. |
 | `complex-admin-polish` | Matched daylight and night views of the grand staircase landings, lounge sofas, office cubicles, Mission Control seating and the viewing gallery. Nearby viewpoints exercise the surfaces as the camera moves. |
 | `complex-mission-dome` | [Observation bay and glazing](#mission-control-observation-bay) from five deck positions, a close look at LC-1, the original pad camera, plaza, VAB, Science Center, Astronaut Hall and all four shells from the air. |

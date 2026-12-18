@@ -6,7 +6,7 @@
     {"call": "time.set", "params": {"speed": 1}},
     {"call": "ui.set", "params": {"visible": true}},
     {"call": "rover.debugViews", "params": {"on": false}},
-    {"call": "editor.open", "params": {"location": "Meow Space Center Rover Proving Grounds"}, "save": "empty"},
+    {"call": "editor.open", "params": {"location": "Jazzy Rover Proving Grounds"}, "save": "empty"},
     {"call": "bridge.wait", "params": {"frames": 15}},
     {"call": "editor.load", "params": {"name": "DuneRunner"}},
     {"call": "bridge.wait", "params": {"frames": 8}},

@@ -20,8 +20,8 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
     public const string EarthId = "Earth";
     public const string PadLandmark = "Meow Space Center LC-1";
     public const string VabLandmark = "Meow Space Center VAB";
-    public const string ProvingLandmark = "Meow Space Center Rover Proving Grounds";
-    private const string LandmarkPrefix = "Meow Space Center";
+    public const string ProvingLandmark = "Jazzy Rover Proving Grounds";
+    private const string FormerProvingLandmark = "Meow Space Center Rover Proving Grounds";
 
     private const string HarmonyId = "MeowSci.PreGame.Complex";
 
@@ -84,10 +84,15 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         ?? Path.Combine(Path.GetDirectoryName(typeof(LaunchComplexSystem).Assembly.Location) ?? ".", "Content");
 
     /// <summary>Landmarks of ours, which are no stock pads.</summary>
-    internal static bool IsOurs(string key) => key.StartsWith(LandmarkPrefix, StringComparison.Ordinal);
+    internal static bool IsOurs(string key) => key is PadLandmark or VabLandmark or ProvingLandmark;
 
     public void Start()
     {
+        // The native new-game settings store the landmark key, even when the start menu is skipped.
+        var systemSettings = GameSettings.Current.System;
+        if (systemSettings.StartParent == EarthId && systemSettings.StartSituation == FormerProvingLandmark)
+            systemSettings.StartSituation = ProvingLandmark;
+
         Problem = null;
         Exception? layoutError = null;
         try

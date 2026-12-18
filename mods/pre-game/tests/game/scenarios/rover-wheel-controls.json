@@ -6,7 +6,7 @@
     {"call":"ui.set","params":{"visible":true}},
     {"call":"time.set","params":{"speed":1}},
     {"call":"rover.debugViews","params":{"on":false}},
-    {"call":"vehicle.spawn","params":{"save":"MoonBuggy","id":"UiWheelBuggy","replace":true,"clearSite":true,"body":"Earth","site":"Meow Space Center Rover Proving Grounds"}},
+    {"call":"vehicle.spawn","params":{"save":"MoonBuggy","id":"UiWheelBuggy","replace":true,"clearSite":true,"body":"Earth","site":"Jazzy Rover Proving Grounds"}},
     {"call":"rover.place","params":{"id":"UiWheelBuggy","body":"Earth","latitude":28.6717179469,"longitude":-80.7229444782,"heading":90}},
     {"call":"vehicle.control","params":{"id":"UiWheelBuggy"}},
     {"call":"rover.course","params":{"id":"UiWheelBuggy","legs":[{"brake":1,"seconds":2}]}},

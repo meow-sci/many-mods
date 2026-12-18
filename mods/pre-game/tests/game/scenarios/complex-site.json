@@ -13,7 +13,7 @@
     {"expect": {"path": "state.siteReason", "equals": null}},
     {"expect": {"path": "state.earthLaunchPads.6", "equals": "Meow Space Center LC-1"}},
     {"expect": {"path": "state.earthLaunchPads.7", "equals": "Meow Space Center VAB"}},
-    {"expect": {"path": "state.earthLaunchPads.8", "equals": "Meow Space Center Rover Proving Grounds"}},
+    {"expect": {"path": "state.earthLaunchPads.8", "equals": "Jazzy Rover Proving Grounds"}},
     {"expect": {"path": "state.site.originHeight", "min": 80.25, "max": 80.35}},
     {"log": "site at ${state.site.latitude}, ${state.site.longitude}; paths ${state.site.originHeight} m over the mean radius"},
 

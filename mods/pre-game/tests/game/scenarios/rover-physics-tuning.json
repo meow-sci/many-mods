@@ -6,7 +6,7 @@
     {"call": "time.set", "params": {"speed": 0}},
     {"call": "ui.set", "params": {"visible": true}},
     {"call": "rover.debugViews", "params": {"on": false}},
-    {"call": "vehicle.spawn", "params": {"save": "MoonBuggy", "id": "EarthTuningBuggy", "replace": true, "clearSite": true, "body": "Earth", "site": "Meow Space Center Rover Proving Grounds"}},
+    {"call": "vehicle.spawn", "params": {"save": "MoonBuggy", "id": "EarthTuningBuggy", "replace": true, "clearSite": true, "body": "Earth", "site": "Jazzy Rover Proving Grounds"}},
     {"call": "rover.place", "params": {"id": "EarthTuningBuggy", "body": "Earth", "latitude": 28.6717179469, "longitude": -80.7229444782, "heading": 90}},
     {"call": "vehicle.control", "params": {"id": "EarthTuningBuggy"}},
     {"call": "time.set", "params": {"speed": 1}},

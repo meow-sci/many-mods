@@ -10,7 +10,7 @@ import subprocess
 
 from scenario_steps import call, expect, wait
 
-SITE = "Meow Space Center Rover Proving Grounds"
+SITE = "Jazzy Rover Proving Grounds"
 LANES = [
     # Inner spur slab, north straight whoops, west hill climb. Metres east/north of the pad, heading from north.
     (-270.075, -332.479, 266.4833), (-287, -303, 280), (-366, -333, 90),

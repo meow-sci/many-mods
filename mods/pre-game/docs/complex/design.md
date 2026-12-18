@@ -166,7 +166,7 @@ wheels, soil, carts, kittens and craft need nothing special. Tracks after Alex's
 * The southwest hill rises about 9 m with a steeper southwest face and gentler approaches on the other sides. The southeast
   impact crater has a 31 m raised rim, a depression about 3.6 m below grade, and a lower entry on the northwest rim.
 * At the gate: a workshop tent with two bays and a jack, a timing gantry with a clock, a small stand for spectators, a sign with the map, flood lights.
-* The **Meow Space Center Rover Proving Grounds** launch location sets craft just above level ground between the workshop
+* The **Jazzy Rover Proving Grounds** launch location sets craft just above level ground between the workshop
   and the start of the course. Move any craft out of the launch area before launching another.
 
 # Engine testing site
@@ -206,8 +206,8 @@ accents marks the cart entrance from the loop. The gateway spans the road before
 
 # What the player does
 
-The game's launch menus still show the original Meow Space Center landmark keys. This keeps existing
-launch selections and saved locations usable.
+The game's launch menus show **Jazzy Rover Proving Grounds** for the rover site and the original Meow Space Center
+keys for the two platform stops. The rover launch coordinates and footprint remain the same.
 
 | Wish | How |
 |---|---|
@@ -217,7 +217,7 @@ launch selections and saved locations usable.
 | Roll out, roll back | Window, or right click on the platform or the console in mission control |
 | Lift off | Once the entire platform clears the VAB, take control of the rocket and ignite as usual. Use Stop to launch from a stationary deck, or ignite while rolling and let the crawler brake automatically. LC-1 arrival is optional. |
 | Launch the old way | Location **Meow Space Center LC-1**: the platform is already there |
-| Launch a rover directly | Choose **Meow Space Center Rover Proving Grounds** under Earth in the editor's launch panel |
+| Launch a rover directly | Choose **Jazzy Rover Proving Grounds** under Earth in the editor's launch panel |
 | Drive | Walk to a parked cart, press the game's Board key, drive |
 | Point the dish | Right click on it |
 

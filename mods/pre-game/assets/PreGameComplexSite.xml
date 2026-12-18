@@ -57,7 +57,7 @@
           <RangePower Km="250000000" />
         </GroundStation>
       </Landmark>
-      <Landmark Key="Meow Space Center Rover Proving Grounds" IsLaunchPad="true">
+      <Landmark Key="Jazzy Rover Proving Grounds" IsLaunchPad="true">
         <Latitude Degrees="28.6717179469" />
         <Longitude Degrees="-80.7229444782" />
         <StaticObject Ref="PreGameComplex_Site_ProvingGrounds" />

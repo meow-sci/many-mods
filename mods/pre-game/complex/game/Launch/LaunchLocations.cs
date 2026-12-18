@@ -48,7 +48,6 @@ internal static class LaunchLocations
     {
         LaunchComplexSystem.PadLandmark => "PSSPS LC-1",
         LaunchComplexSystem.VabLandmark => "Simon’s Shed",
-        LaunchComplexSystem.ProvingLandmark => "Jazzy Proving Grounds",
         _ => key
     };
 
@@ -129,7 +128,7 @@ internal static class LaunchLocations
             double reach = footprint + other + 0.25;
             if (delta.X * delta.X + delta.Y * delta.Y >= reach * reach) continue;
             Last = $"launch blocked at {LaunchComplexSystem.ProvingLandmark} by {vehicle.Id}";
-            ConfirmActionPopup.Create(null, "JAZZY PROVING GROUNDS OCCUPIED",
+            ConfirmActionPopup.Create(null, "JAZZY ROVER PROVING GROUNDS OCCUPIED",
                 $"{vehicle.Id} is in the launch area. Move it clear before launching.");
             return false;
         }

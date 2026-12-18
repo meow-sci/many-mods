@@ -13,8 +13,8 @@
 
     {"call": "complex.visit", "params": {"place": "vab-floor"}, "save": "visit"},
     {"call": "bridge.wait", "params": {"frames": 60}},
-    {"call": "complex.editor", "params": {"open": true, "location": "Meow Space Center Rover Proving Grounds"}, "save": "editor"},
-    {"expect": {"path": "editor.location", "equals": "Meow Space Center Rover Proving Grounds"}},
+    {"call": "complex.editor", "params": {"open": true, "location": "Jazzy Rover Proving Grounds"}, "save": "editor"},
+    {"expect": {"path": "editor.location", "equals": "Jazzy Rover Proving Grounds"}},
     {"call": "rover.window", "params": {"load": "DuneRunner"}, "save": "design"},
     {"expect": {"path": "design.message", "equals": "Loaded DuneRunner."}},
     {"expect": {"path": "design.wheels", "equals": 4}},

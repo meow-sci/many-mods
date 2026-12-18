@@ -22,16 +22,18 @@ Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
 # Where it stands
 
 `assets/PreGameComplexSite.xml` adds three launch-pad landmarks to Earth. LC-1 and the VAB are the crawler's stops,
-and **Meow Space Center Rover Proving Grounds** starts rovers near the track. Each landmark refers to a `StaticObject`
+and **Jazzy Rover Proving Grounds** starts rovers near the track. Each landmark refers to a `StaticObject`
 with a footprint and spawn height, with the two platform stops at 8.15 m above the terrain and the rover site at ground level.
 The game's own launch menus, checks, crew assignment and placement use these landmarks. The flattening and proving grounds
 terrain decals provide the ground.
 
-KSA presents each location by its key. Keep the three original Meow Space Center keys in
-`PreGameComplexSite.xml`, `LaunchComplexSystem`, the editor selection and bridge payloads.
+KSA presents each location by its key. The LC-1 and VAB keep their original Meow Space Center keys.
+The proving grounds key is `Jazzy Rover Proving Grounds` in `PreGameComplexSite.xml`, `LaunchComplexSystem`,
+the editor selection and bridge payloads. At startup the complex translates the former proving grounds key in
+Earth's loaded new-game start setting. The game can persist that setting when it next saves its settings.
+All three keys are explicitly recognized by the complex for clutter and editor behaviour.
 `LaunchLocations.DisplayName` supplies the player-facing names for the mod's recovery question and editor result,
-including Simon’s Shed and Jazzy Proving Grounds. The mod's map and camera picker use the site names, and the
-kitten spawn picker lists Jazzy Proving Grounds. Other locations pass through unchanged.
+including Simon’s Shed. The map, camera picker and kitten spawn picker use the facility nicknames.
 
 `SiteFrame` gives site to Ccf, Cce, Ecl and Ego, and back. Place, height and slope are chosen with the `complex.survey` bridge
 command: flat within 2 m over 350 m before the decal, on grass, at least 3 km from a stock pad, over 3 m above the sea.

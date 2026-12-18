@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-17 — Renamed the native launch landmark to Jazzy Rover Proving Grounds and migrated the former new-game start selection in [integration](complex/integration.md#where-it-stands).
+
 * 2026-12-17 — Revised the [Jazzy Proving Grounds gateway](complex/design.md#facility-signs) with wrinkled gold foil lettering, ivory steel accents and a navy panel.
 
 * 2026-12-17 — Refined [Simon’s Shed](complex/design.md#facility-signs) with ivory faces, individual navy silhouette backings and concealed night lighting.

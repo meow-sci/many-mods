@@ -172,7 +172,7 @@
     {"expect":{"path":"leftRocket.controlled","equals":"${first.controlled}"}},
     {"expect":{"path":"leftRocket.roverMarkerCount","equals":11}},
 
-    {"call":"vehicle.spawn","params":{"save":"MoonBuggy","id":"MapBuggy","replace":true,"clearSite":true,"body":"Earth","site":"Meow Space Center Rover Proving Grounds"}},
+    {"call":"vehicle.spawn","params":{"save":"MoonBuggy","id":"MapBuggy","replace":true,"clearSite":true,"body":"Earth","site":"Jazzy Rover Proving Grounds"}},
     {"sleep":2},
     {"call":"vehicle.control","params":{"id":"${first.controlled}"}},
     {"call":"bridge.wait","params":{"frames":10}},
