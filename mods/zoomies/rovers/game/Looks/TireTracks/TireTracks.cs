@@ -13,9 +13,9 @@ using MeowSci.ProjectedDecals;
 namespace MeowSci.Zoomies.Rovers;
 
 /// <summary>Owns the main-thread, transient tire marks for all Zoomies rovers in the current world.</summary>
-internal static class TireTracks
+internal static partial class TireTracks
 {
-    public const int DefaultLimit = 512, MaxLimit = 8192;
+    public const int DefaultLimit = 512, MaxLimit = TrackSaveCodec.MaxTracks;
     private const double ViewDistance = 160;
     private static string SettingsPath => Path.Combine(KSA.Constants.DocumentsFolderPath, "zoomies", "tire-tracks.json");
     private sealed record Settings(int Count = DefaultLimit);
@@ -256,6 +256,7 @@ internal static class TireTracks
             ["uploads"] = _uploads, ["uploadedBytes"] = _uploadedBytes, ["collectMicros"] = _collectMicros,
             ["renderMicros"] = _renderMicros, ["recordMicros"] = _recordMicros, ["fault"] = _fault,
             ["gameProfiler"] = Profile.Report(ProfileCpu, ProfileGpu),
+            ["persistence"] = PersistenceState(),
         };
     }
 }

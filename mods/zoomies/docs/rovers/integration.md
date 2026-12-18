@@ -275,8 +275,9 @@ pressure, sinkage and slip change its strength. The physics rut field is indepen
 The `Tire tracks` control in Mods > Zoomies: Rovers applies in both flight and the editor and persists in
 `zoomies/tire-tracks.json` in the KSA documents directory. The global cap defaults to 512 segments, from 0 (disabled)
 to 8192. The oldest eighth fades when the preallocated ring fills. Reducing the cap drops its oldest entries and
-disabling clears the ring and releases the graphics resources. Save loads, system changes and unload also clear it.
-Marks are body-fixed, transient, and drawn only within 160 m and the main camera's frustum.
+disabling clears the ring and releases the graphics resources. System changes and unload also clear it.
+Marks are body-fixed and drawn only within 160 m and the main camera's frustum. The current bounded history
+is included in game saves through Zoomies' compressed sidecar (see "Saving").
 
 Each wheel's strip starts after 2.4 tire widths of travel, clamped to 0.30–0.95 m. At real time in the native
 capacity trial, two four-wheel Moon Buggies generated 261 strips totalling 153.43 m (mean 0.588 m), and two
@@ -637,6 +638,30 @@ within 0.0104 m of its saved place, joints settle in 0.15 s). Written after `Unc
 on `UncompressedSave.ApplyLoaded`, and handed to each rover by vehicle id when it next shows up. A newer schema is kept untouched and
 not used; a damaged file leaves defaults and one log line; a non-finite number refuses that rover's entry only. Motor settings
 travel in the part saves instead ("Motor settings"). Steering angles start fresh.
+
+`zoomies-tracks.bin.gz` in the same save directory holds only the current bounded tire-mark history. It is a
+versioned, gzip-compressed binary payload with a table of celestial IDs, oldest-to-newest entries, and 70
+uncompressed bytes per strip (body index, three doubles for the body-fixed centre, compact float directions and
+appearance). The stored directions, width, length, phase, strength and slip preserve the rendered strip; its right
+vector, cull radius and tread dimensions are rebuilt on restore. The 70-byte records are arranged in byte columns
+before gzip, grouping the same byte positions from neighboring strips to improve compression without losing any
+position or appearance bits. The temporary save/load scratch space for this is at most 573,440 record bytes plus 8,192 column
+bytes. Neither the GPU buffers nor per-wheel strip chains are serialized.
+
+The native two-body trial saved 512 / 2048 / 8192 real strips in 21,785 / 87,239 / 342,326 bytes, respectively,
+plus the rest of the game's own save. The largest tire file is 59.7% of its raw 573,468-byte payload. These are
+measured sizes rather than a fixed bytes-per-mark estimate. The compression ratio varies with track geometry.
+The full native save added 19.7 ms for this sidecar and the in-session load 10.6 ms (24.6 ms on cold startup).
+
+The `UncompressedSave.Write` postfix writes the sidecar only after the native save succeeds. A temporary file in the
+new save directory is atomically renamed into place after compression. Native Write first replaces the whole save
+directory, so a prefix preserves the exact bytes of a bounded sidecar with a valid newer schema header before that
+replacement. On load the prefix on `ApplyLoaded` clears the old world's ring and releases its graphics resources.
+After stock deserialization, the postfix checks the compressed payload and resolves the stored body IDs against the
+loaded system. It restores the newest known-body strips up to the current user limit. Missing, invalid or unsupported
+files leave the trail empty. Zero count skips restore and a fresh supported save writes an empty sidecar. There is no
+per-frame persistence work. The `rover.tireTracks` diagnostic reports the saved/restored count, bytes, elapsed
+microseconds and last status.
 
 # Failure
 

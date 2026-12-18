@@ -75,12 +75,27 @@ equivalence, opposing and overlapping input, release on pause, hiding the HUD or
 ## Tire tracks
 
 Run `tire-tracks` for loaded wheel contact, straight and turned strips, global cap reduction, airborne breaks, a second
-terrain body, save-load clearing and count-zero behavior. Run `tire-tracks-perf` with the perf profile. Four real rovers
+terrain body, save-load persistence and count-zero behavior. Run `tire-tracks-perf` with the perf profile. Four real rovers
 fill the global 2048-segment cap. A matched paused-camera off/on/off comparison gates the draw only, then samples
 KSA's native CPU/GPU profiler and managed allocations. The complete disable is checked separately.
 Run `tire-tracks-capacity` with the perf profile to measure real strip lengths at 1× simulation speed, then
 accumulate 8192 strips by driving four rovers at 8×. Compare 8192 and 2048 in the same scene, including the camera
 outside the draw distance, a second body and global eviction. All mark counts remain bounded.
+
+Run `tire-tracks-save` with the perf profile for real 8192-, 2048- and 512-entry sidecars, a single history on Luna
+and Mars, the body-fixed projection before/after save load, window render-target recreation, smaller
+restore cap, full disable and overwriting supported history with a fresh empty save. The scenario leaves a source
+save named `zoomies-tracks-8192`. On that same dedicated harness instance run:
+
+```sh
+python mods/zoomies/tests/game/tire-track-sidecar-faults.py --instance zoomies-tracks
+```
+
+That exercise creates fresh named fixtures inside the harness save directory, corrupts or removes only their
+sidecars, and verifies that native load continues. It also rewrites an unsupported newer schema, then performs
+a native overwrite to prove the bounded original sidecar survives byte for byte. The source save is untouched.
+The hand-off to a fresh process is checked by launching that instance with `--load zoomies-tracks-8192` and
+reading `rover.tireTracks` after game startup. The active user limit determines the restored count.
 
 For the lighting comparisons, start a fresh high-profile instance and run `tire-tracks-lighting` followed by
 `tire-tracks-mars-lighting`. Preserve the parked rover and its marks between shots. The scenarios temporarily turn
@@ -93,7 +108,7 @@ On 2026-12-18 tire tracks built in Release with zero warnings or errors. Stage a
 adapter checks (including the four tire-track tests) and all 148 physics checks passed. Native KSA 2026.12.7.6067,
 StarMap 0.5.4, standalone Zoomies:
 
-* `tire-tracks` passed 63/63. Real Luna wheels emitted 116 straight strips, then 201 after turning. The smaller cap
+* Before persistent history was implemented, `tire-tracks` passed 63/63. Real Luna wheels emitted 116 straight strips, then 201 after turning. The smaller cap
   retained 48. The 25 m airborne reposition added no strip, the second body drew 129 visible segments, a save
   load cleared all retained marks, and limit zero recorded no collections, draws or uploads.
 * Four live Luna rovers generated 2,648 strips, retained 2,048, and completed over 24,000 successful solver steps
@@ -132,6 +147,20 @@ StarMap 0.5.4, standalone Zoomies:
   one level and one differing by two levels, with no larger differences. The comparison-only branch was removed
   from the normal build. Six tire-track headless tests pass, including the allocation-free 8192 wrap and
   camera-relative transform precision below 0.1 mm at 160 m.
+* Persistence passed the initial 165-step native trial. Four rovers produced 8192 retained strips with a later
+  curved trail on Mars. The final lossless, byte-column gzip format was retested using the exact same native
+  history, with all 109 save/load, projection, window-resize and cap checks passing. Both native save/load and
+  a fresh KSA process restored 8192 strips, their exact summed length (7122.914675 m), and exactly 158 visible
+  marks on Mars and 7967 on Luna in the same cameras. At 512, 2048 and 8192 marks the native-written files were
+  21,785 / 87,239 / 342,326 bytes, with sidecar save times 2.2 / 9.5 / 19.7 ms. The final format reduced the
+  full native history from 490,938 to 342,326 bytes compared with the first record layout and preserved every
+  stored bit. The full in-session load took 10.6 ms, cold startup 24.6 ms, and a 512-cap restore 4.3 ms.
+  Paused same-view render diagnostics averaged 0.2201 ms before save and 0.2217 ms after load at 7967 visible,
+  one draw and upload per render frame. The original 1920×1080 terrain returned after a real 1280×720 window
+  resize. The disabled load allocated no GPU buffers, reenabling had no old marks, and overwriting with an
+  empty history wrote 38 bytes. The fault script passed native truncated, missing and newer-version cases,
+  including a byte-identical unsupported sidecar after a native save overwrite. All 102 game-free adapter
+  tests, including the five lossless persistence checks, passed. Release build, payload and part checks passed.
 
 The refined driver-aid HUD built in Release on 2026-12-18 with zero warnings or errors and all 95 adapter checks passed.
 Native `rover-aids-hud` passed 217/217 steps with the new transparent enabled, gray hover and red disabled fills and all three

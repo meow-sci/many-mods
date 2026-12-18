@@ -1,6 +1,6 @@
 {
   "name": "tire-tracks",
-  "description": "Tire marks from real solved soil contacts on two terrain bodies, including curved and braking tracks, an airborne teleport, the shared mark cap, disabled drawing and a save reload.",
+  "description": "Tire marks from real solved soil contacts on two terrain bodies, including curved and braking tracks, an airborne teleport, the shared mark cap, disabled drawing and a saved-mark reload.",
   "steps": [
     { "call": "bridge.rescan" },
     { "call": "time.set", "params": { "speed": 1 } },
@@ -54,9 +54,13 @@
     { "call": "rover.state", "params": { "id": "TracksTwo" }, "save": "drive" },
     { "expect": { "path": "drive.rovers.0.faults", "equals": 0 } },
     { "call": "game.save", "params": { "name": "zoomies-track-test" } },
+    { "call": "rover.tireTracks", "save": "saved" },
+    { "expect": { "path": "saved.persistence.lastSaveStatus", "equals": "saved" } },
     { "call": "game.load", "params": { "name": "zoomies-track-test" }, "timeoutMs": 180000 },
     { "call": "rover.tireTracks", "save": "loaded" },
-    { "expect": { "path": "loaded.retained", "equals": 0 } },
+    { "expect": { "path": "loaded.persistence.lastLoadStatus", "equals": "loaded" } },
+    { "expect": { "path": "loaded.retained", "equals": "${saved.persistence.savedMarks}" } },
+    { "expect": { "path": "loaded.retainedMetres", "equals": "${saved.retainedMetres}" } },
     { "call": "rover.tireTracks", "params": { "count": 0, "reset": true }, "save": "off" },
     { "expect": { "path": "off.enabled", "equals": false } },
     { "call": "bridge.wait", "params": { "frames": 20 } },

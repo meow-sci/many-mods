@@ -19,14 +19,16 @@ internal static class RoverSaves
     public static void Apply(Harmony harmony, Action<string> log)
     {
         _log = log;
-        Patch(harmony, typeof(UncompressedSave), nameof(UncompressedSave.Write), postfix: nameof(Written));
-        Patch(harmony, typeof(UncompressedSave), "ApplyLoaded", prefix: nameof(Loading));
+        Patch(harmony, typeof(UncompressedSave), nameof(UncompressedSave.Write), prefix: nameof(Writing), postfix: nameof(Written));
+        Patch(harmony, typeof(UncompressedSave), "ApplyLoaded", prefix: nameof(Loading), postfix: nameof(Loaded));
     }
 
     public static void Remove(Harmony harmony)
     {
         harmony.Unpatch(AccessTools.Method(typeof(UncompressedSave), nameof(UncompressedSave.Write)), AccessTools.Method(typeof(RoverSaves), nameof(Written)));
+        harmony.Unpatch(AccessTools.Method(typeof(UncompressedSave), nameof(UncompressedSave.Write)), AccessTools.Method(typeof(RoverSaves), nameof(Writing)));
         harmony.Unpatch(AccessTools.Method(typeof(UncompressedSave), "ApplyLoaded"), AccessTools.Method(typeof(RoverSaves), nameof(Loading)));
+        harmony.Unpatch(AccessTools.Method(typeof(UncompressedSave), "ApplyLoaded"), AccessTools.Method(typeof(RoverSaves), nameof(Loaded)));
     }
 
     private static void Patch(Harmony harmony, Type type, string name, string? prefix = null, string? postfix = null)
@@ -36,9 +38,14 @@ internal static class RoverSaves
             postfix is null ? null : new HarmonyMethod(typeof(RoverSaves), postfix));
     }
 
-    private static void Written(UncompressedSave __instance, bool __result)
+    // KSA replaces the save directory in Write, so preserve any bounded newer sidecar before replacement.
+    private static void Writing(UncompressedSave __instance, out byte[]? __state) =>
+        __state = TireTracks.PreserveNewerSidecar(__instance.Directory.FullName);
+
+    private static void Written(UncompressedSave __instance, bool __result, byte[]? __state)
     {
         if (!__result || RoverSystem.Registry is not { } registry) return;
+        TireTracks.SaveSidecar(__instance.Directory.FullName, __state);
         try
         {
             var live = new List<RoverSaved>();
@@ -82,6 +89,9 @@ internal static class RoverSaves
             _log?.Invoke("rovers: " + Status);
         }
     }
+
+    private static void Loaded(UncompressedSave __instance) =>
+        TireTracks.LoadSidecar(__instance.Directory.FullName);
 
     /// <summary>Rovers whose saved joints went back into their rig (for the harness).</summary>
     public static int JointsRestored { get; private set; }

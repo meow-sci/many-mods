@@ -169,7 +169,8 @@ itself are in the [overview](../known-issues.md).
 * **Tire-track visibility.** The visual marks follow solved soil contact. Native terrain can disagree with the physics
   height grid, especially at steep or coarse terrain edges. The shallow projection may fade there and dense vegetation
   can obscure it, as in the Earth scene. Buildings and deferred vehicle meshes are masked out. The effect is visible
-  in the main flight viewport; secondary inspection cameras and saved games do not carry the transient marks.
+  in the main flight viewport; secondary inspection cameras do not draw the marks. Older saves without a tire sidecar
+  begin with an empty history.
 * **The final art pass** over all rover parts ([plan](../plans/rovers.md) Task 25, [art](art.md)), on hold at the owner's wish until
   the functions were done. Open in it: judge the wear in the game, which must stay light (B7); the Rover Bucket Seat has no reference
   photograph, which the [constitution](../../AGENTS.md) (article 9) asks for.
