@@ -142,7 +142,8 @@ internal static partial class ComplexHud
         ClearMapHoverTrace();
         InfoCentre = GuideCloseCentre = GuideResetCentre = null;
         LauncherHovered = LauncherActive = false;
-        if (!Visible)
+        // The native editor has its own vehicle catalogue and controls. Restore the flight HUD after leaving it.
+        if (!Visible || Program.IsEditorOpen)
         {
             CloseQuickSwitchPopup();
             return;
@@ -157,10 +158,12 @@ internal static partial class ComplexHud
         LauncherSize = new float2(2.15f * font);
         // Keep the launcher clear of the staging strip and the pitch and resources readouts above it.
         float2 icon = Clamp(_launcher ?? StoredCorner(placement.Launcher, area + new float2(.07f * room.X, .22f * room.Y), LauncherSize, viewport), LauncherSize, viewport);
+        ImGuiWindowPtr launcherWindow = default;
         if (Begin("##complex-launcher"u8, viewport, icon, LauncherSize, font))
         {
             try
             {
+                launcherWindow = ImGui.Internal.GetCurrentWindow();
                 Drawn++;
                 var at = ImGui.GetWindowPos();
                 LauncherCentre = at + LauncherSize / 2 - viewport.Pos;
@@ -198,6 +201,7 @@ internal static partial class ComplexHud
         float x = icon.X + LauncherSize.X + gap;
         if (x + Size.X > area.X + room.X) x = icon.X - gap - Size.X;
         Corner = Clamp(_panel ?? StoredCorner(placement.Panel, new float2(x, icon.Y), Size, viewport), Size, viewport);
+        if (!_panel.HasValue) Corner = KeepLauncherClear(Corner, Size, icon, gap, viewport);
         if (!Begin("##complex-hud"u8, viewport, Corner, Size, ActionEm)) return;
         try
         {
@@ -228,6 +232,10 @@ internal static partial class ComplexHud
         }
         finally { ImGui.End(); }
         DrawGuide(viewport, ActionEm);
+        // If the panel cannot fit alongside the launcher, keep the rocket button accessible without taking focus.
+        if (!launcherWindow.IsNull() && OverlapsLauncher(Corner, Size, icon)
+            && ImGui.GetCurrentContext().OpenPopupStack.Count == 0 && !_guideOpen)
+            ImGui.Internal.BringWindowToDisplayFront(launcherWindow);
     }
 
     private static void QuickSwitchColumn(Canvas hud, float leftWidth, Action<float> drawQuickSwitch)

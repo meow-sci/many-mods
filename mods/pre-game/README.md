@@ -18,7 +18,7 @@ and the launch complex. [Moar Lights](../moar-lights/README.md) is an optional n
 - Build a craft floating inside the VAB, then launch it onto the crawler wherever it stands along the railway.
   Roll the crawler to the pad at any time compression or lift off once clear of the VAB.
 - To launch a rover near the test track, choose **Jazzy Rover Proving Grounds** under Earth in the editor's launch panel.
-- **Mods > Launch Complex** opens its window: visit its places, roll the platform, turn the dish, or switch the whole complex off.
+- The floating Launch Complex button is visible by default. Click its rocket to open the map, visit places, roll the platform or turn the dish. **Mods > Launch Complex** toggles the floating button.
 
 ## Quick Vessel Switch
 

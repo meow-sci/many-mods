@@ -57,7 +57,8 @@ internal static partial class ComplexHud
 
     private static void FinishPanelDrag(ImGuiViewportPtr viewport)
     {
-        Placement.Panel = CaptureCorner(Corner, Size, viewport, Placement.Panel);
+        var corner = KeepLauncherClear(Corner, Size, LauncherCentre - LauncherSize / 2, .35f * ImGui.GetFontSize(), viewport);
+        Placement.Panel = CaptureCorner(corner, Size, viewport, Placement.Panel);
         _panel = null;
         Placement.Scale = Scale;
         SavePlacement();
@@ -69,16 +70,7 @@ internal static partial class ComplexHud
         // Capture the new normalized corner so its placement remains correct on a different work area or after restart.
         var size = MapSize + ((shown ? PanelUnits : FullWindowUnits) - MapUnits) * ActionEm;
         var corner = Clamp(Corner, size, viewport);
-        if (OverlapsLauncher(corner, size, icon) && !OverlapsLauncher(Corner, Size, icon))
-        {
-            // If an edge clamp or an expanding column would cover a previously accessible launcher, keep that
-            // launcher reachable whenever there is room at either side without disturbing the panel's height.
-            var area = viewport.WorkPos - viewport.Pos;
-            float left = icon.X - gap - size.X, right = icon.X + LauncherSize.X + gap;
-            bool fitsLeft = left >= area.X, fitsRight = right + size.X <= area.X + viewport.WorkSize.X;
-            if (fitsLeft && (!fitsRight || MathF.Abs(left - corner.X) <= MathF.Abs(right - corner.X))) corner.X = left;
-            else if (fitsRight) corner.X = right;
-        }
+        corner = KeepLauncherClear(corner, size, icon, gap, viewport);
         Placement.Panel = CaptureCorner(corner, size, viewport, Placement.Panel);
         Placement.QuickSwitchShown = !shown;
         SavePlacement();
@@ -87,6 +79,30 @@ internal static partial class ComplexHud
     private static bool OverlapsLauncher(float2 corner, float2 size, float2 icon) =>
         corner.X < icon.X + LauncherSize.X && corner.X + size.X > icon.X
         && corner.Y < icon.Y + LauncherSize.Y && corner.Y + size.Y > icon.Y;
+
+    /// <summary>Move an overlapping panel just far enough to clear the launcher, whenever it fits in the work area.</summary>
+    private static float2 KeepLauncherClear(float2 corner, float2 size, float2 icon, float gap, ImGuiViewportPtr viewport)
+    {
+        if (!OverlapsLauncher(corner, size, icon)) return corner;
+        var min = viewport.WorkPos - viewport.Pos;
+        var max = min + viewport.WorkSize - size;
+        Span<float2> candidates = stackalloc float2[4]
+        {
+            new(icon.X - gap - size.X, corner.Y), new(icon.X + LauncherSize.X + gap, corner.Y),
+            new(corner.X, icon.Y - gap - size.Y), new(corner.X, icon.Y + LauncherSize.Y + gap)
+        };
+        var best = corner;
+        float nearest = float.PositiveInfinity;
+        foreach (float2 candidate in candidates)
+        {
+            if (candidate.X < min.X || candidate.X > max.X || candidate.Y < min.Y || candidate.Y > max.Y) continue;
+            float distance = MathF.Abs(candidate.X - corner.X) + MathF.Abs(candidate.Y - corner.Y);
+            if (distance >= nearest) continue;
+            best = candidate;
+            nearest = distance;
+        }
+        return best;
+    }
 
     private static void SavePlacement()
     {
