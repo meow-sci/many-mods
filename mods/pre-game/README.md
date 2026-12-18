@@ -13,8 +13,8 @@ and the launch complex. [Moar Lights](../moar-lights/README.md) is an optional n
 
 - The **Planetary Science & Space Propulsion Systems** (PSSPS) complex stands near Cape Canaveral.
   It has Mission Control, Astronaut Hall, Science Center, a VAB, launch pad LC-1,
-  a ground station, rover proving grounds and an engine test site. Kittens can walk the grounds and drive the lifted golf carts
-  parked at each facility in Hunter, Polaris and Banjo liveries.
+  a ground station, rover proving grounds and an engine test site. Kittens can walk the grounds and drive the three lifted golf carts
+  parked at the plaza in Hunter, Polaris and Banjo liveries.
 - Build a craft floating inside the VAB. Launch it onto the crawler platform to roll it to the pad, at any time compression.
 - To launch a rover near the test track, choose **Jazzy Rover Proving Grounds** under Earth in the editor's launch panel.
 - **Mods > Launch Complex** opens its window: visit its places, roll the platform, turn the dish, or switch the whole complex off.

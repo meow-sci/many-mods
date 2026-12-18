@@ -1,6 +1,6 @@
 {
   "name": "proving-fleet",
-  "description": "Launch Moon Buggy, Hauler, Dune Runner at the proving grounds. Drive together with all eleven carts present and check for faults or damage.",
+  "description": "Launch Moon Buggy, Hauler, Dune Runner at the proving grounds. Drive together with all three plaza carts present and check for faults or damage.",
   "steps": [
     {"call": "bridge.rescan"},
     {"call": "editor.exit", "optional": true},
@@ -66,7 +66,7 @@
     {"call": "bridge.wait", "params": {"frames": 15}, "timeoutMs": 90000},
     {"call": "complex.where", "params": {"vehicle": "${launch2.launched}"}, "save": "start2"},
     {"call": "complex.carts", "save": "before"},
-    {"expect": {"path": "before.vehicles", "equals": 11}},
+    {"expect": {"path": "before.vehicles", "equals": 3}},
     {"call": "vehicle.control", "params": {"id": "${launch1.launched}"}},
     {"call": "bridge.pacing", "params": {"fps": 0, "idleFps": 30}},
     {"call": "rover.state", "save": "initial"},
@@ -82,7 +82,7 @@
     {"expect": {"path": "run.done", "equals": true}},
     {"expect": {"path": "clock.paused", "equals": false}},
     {"expect": {"path": "popups.open.0", "exists": false}},
-    {"expect": {"path": "after.vehicles", "equals": 11}},
+    {"expect": {"path": "after.vehicles", "equals": 3}},
     {"expect": {"path": "final.faults.0", "exists": false}},
     {"expect": {"path": "contacts.guardInstalled", "equals": true}},
     {"expect": {"path": "run.movingTogetherSeconds", "min": 0.5}},

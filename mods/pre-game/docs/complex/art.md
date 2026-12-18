@@ -54,7 +54,7 @@ Pieces are cut so that a frustum test is worth something: at most 40 m across in
 | `admin` | atrium, reception, offices, stair, second floor with ribs, tiers, gallery | 90 000 |
 | `science` | clean room, crane, labs, test yard, the builds | 80 000 |
 | `crew` | training, pool, centrifuge (arm as own piece), upper floor | 70 000 |
-| `grounds` | paths, plaza, kerbs, parking, the site's night lighting (`grounds_lights.py`), planters, trees, signs, fences | 60 000 |
+| `grounds` | paths, plaza, kerbs, 26 parking bays and three plaza cart props, the site's night lighting (`grounds_lights.py`), planters, trees, signs, fences | 60 000 |
 | `dish` | the Parkes meshes of The Dish, thinned for the distance they are seen from | 60 000 |
 | `props` | every repeated small thing, each once | see below |
 | `cart` | the golf cart: body, wheels, motors | 12 000 |

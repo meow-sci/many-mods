@@ -71,6 +71,15 @@ and 1.662 m on the final moving frame. In the final run the maximum displayed of
 outbound and 2.44 × 10⁻¹⁴ m returning (floating-point roundoff), heading error was 0°, 58 outbound and 19 return
 samples came from secondary views, and the physical offsets were all zero at both arrivals.
 
+The three-cart plaza update passed the 54 complex-core and eight architecture checks, stage validation and the grounds
+art check (23,828 triangles, all eight walks and craft clearance). In a fresh combined installation, the plaza capture
+showed the three liveries in order, each landed with 0.081 m bay offset and 0.035° tilt. `complex-carts` passed 103/103
+including save/load and 1000x, `complex-cart-obstacles` 87/87, `complex-site-feedback` 97/97, `quick-vessel-switch`
+232/232, `complex-switch` 30/30, `complex-dish` 144/144 and the fresh `complex-hud` 351/351. `proving-fleet` and `shared-provider-catalogue`
+passed all 105 and 38 required steps, respectively, with only the optional already-closed editor cleanup. A separate
+29-step check loaded a copy of the previous eleven-cart save and verified that all eleven vessels remained after Return,
+including every saved cart from the six other parking areas.
+
 The historical results below are from the original combined package, before the separation.
 
 ## Proving grounds stress drives
@@ -89,7 +98,7 @@ python mods/pre-game/tests/game/proving-stress.py parked --cycles 2 --push 0.32 
 ```
 
 Each rover launches from the editor at **Jazzy Rover Proving Grounds**. The script checks its spawn
-and moves it to its test lane before launching the next. It keeps the eleven carts and leaves part damage enabled.
+and moves it to its test lane before launching the next. It keeps the three plaza carts and leaves part damage enabled.
 The drivers start together. Repeating a cycle keeps each rover where the previous cycle ended, so heading and
 position can drift. The script measures travel and time moving together to catch a stalled drive.
 For the three approach cases, `--push` sets Hauler's forward throttle. It defaults to 0.09.
@@ -614,28 +623,28 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `complex-kitten-hud` | Real-click the contextual kitten panel and hotkey guide. Check absent or full boarding targets, board and exit a cart, exit the named occupant of a multiseat rover while retaining its other crew, and verify map coexistence, destruction and editor/UI visibility. |
 | `complex-hud-placement`, `complex-hud-placement-restart` | Open and dismiss the complex guide, drag launcher and panel, resize the map, and verify saved placement. Fully restart KSA with the same isolated instance and profile, then run the restart scenario to check normalized placement and reset. |
 | `complex-hud-dish` | Verify the launcher starts visible and folded, open **Dish** from the map and click both angle sliders, Track, Stow and Lights. Verify target name, actual tracking state and wrong-body feedback. Check that the menu toggle still hides and shows the launcher. |
-| `complex-site-feedback` | Exercise live cart return outcomes, refusal and latest action feedback, and the advanced site options fold with diagnostic access. |
+| `complex-site-feedback` | Exercise live cart return outcomes over two requests (moved, recreated, busy and already parked), refusal and latest action feedback, and the advanced site options fold with diagnostic access. |
 | `complex-cameras` | Open and cycle live secondary views, verify slot ownership and resize/close controls, and confirm that the main camera and controlled vessel stay put. |
 | `complex-walk` | The fast walk, about 95 s: `complex.walk.joints` runs 28 hops inside the game, one across each joint of the full walk's routes (a change of floor height: ramp and stair ends, steps; joints within 2 m are one hop), from 1 m before to 1.5 m past, by real input; a hop ends on arrival or after 2 s without headway. Hops come from `tests/game/walk-joints.py` (run it after a route changes). Known failure: the last hop on the pad stair, stuck at (12.0, -47.3). |
 | `complex-walk-full` | For releases only (about 20 minutes, 1056 s of sleeps). A kitten walks the eight routes of `art/complex/check.py` (`tests/game/complex/routes.json`, written by `dump_routes.py` with Blender's Python) by real input, each ending `arrived` and never more than 0.35 m under the floor hints. The four stops measured on 2026-12-16 (both ramp feet, the VAB stair head, the gallery balustrade) are fixed in the models and the route. About 20 minutes |
 | `complex-rollout` | The platform with the default Rocket rolls to the pad (a kitten walks on the rolling deck, then 1000x), stops at the pad with the craft 0 m and 0 degrees off; engines running and a kitten on the rail refuse a roll; a kitten put on the rail ahead stops it; the rocket destroyed while rolling leaves it rolling empty. Pictures from Mission Control and at the pad. About 6 minutes |
 | `complex-launch-outside-vab` | Roll the stock Rocket clear of the VAB and ignite before LC-1. Verify flight above 150 m from the rolling and stationary crawler, braking on ignition while rolling, and an empty deck after both launches. |
 | `complex-launch` | The kitten opens the editor at the VAB, launches the Rocket onto the platform and gets control back; a second launch asks (platform occupied) and recovers the first; leaving without a launch returns control; LC-1 launches with the platform in the VAB and while rolling put it at the pad first; a rolled-out rocket flies off it to 1 km. About 5 minutes |
-| `complex-carts` | From no carts: a kitten at the plaza makes the eleven carts in their bays. The board key at admin-0's door boards the cart and powers it on. Drive backwards out of the bay and up the pad ramp, run a full-lock turn at full speed, and exit standing. Save and load keep eleven carts, then exercise 1000x, Return and charging. |
+| `complex-carts` | From no carts: a kitten at the plaza makes exactly three carts in their plaza bays. The board key at admin-0's door boards the cart and powers it on. Drive backwards out of the bay and up the pad ramp, run a full-lock turn at full speed, and exit standing. Save and load keep three carts, then exercise 1000x, Return and charging. |
 | `complex-dish` | Opens the Parkes menu by right click, checks night fixture submission with Lights on and off, slews to altitude 50° and azimuth 90°, stows, and tracks a rocket at LC-1. |
 | `complex-editor` | The editor opened from the VAB floor stands in the VAB (camera kept inside when pulled out to 100 m), with a fixed room origin while the assembly bounds change. With the option off the stock room appears. Horizontal lays the first tank and a held tank along north, a rover core stays as built, and a horizontal launch stands on its side at deck height. Pictures of a rocket and a rover in the VAB |
 | `complex-platform-edit` | Roll a capsule and tank on the platform to LC-1, close the stock editor without changes, then reopen it and attach an engine with the editor snap. Measure the new underside at deck clearance and light the engine in flight. |
 | `complex-cart-obstacles` | Check the models and world positions in the three plaza bays, then drive fleet carts across both running rails and up the grand staircase. Measures progress, upright angle and whether the wheel solver used fallback steps. |
-| `quick-vessel-switch` | Use the dropdown and its keyboard filter to add fleet carts. Follow an unchecked vessel by clicking its name with the shortcut toggle on and off. Exercise both native bracket shortcuts, live removal, and stock behavior when disabled. |
+| `quick-vessel-switch` | Use the dropdown and its keyboard filter to add fleet carts and a test rover outside the list. Follow an unchecked vessel by clicking its name with the shortcut toggle on and off. Exercise both native bracket shortcuts, live removal, and stock behavior when disabled. |
 | `complex-render-diagnostics` | Check live KSA timings and submitted scene work, click Capture, compare hidden layers, switch between orbit and free-flight capture, and verify the HUD and cleanup. |
 | `complex-admin-lights` | Move the camera between the Admin interior and outside after dark. Check light counts on the first frame and after fades in each direction. |
 | `complex-proving` | Compares KSA terrain with `tests/game/proving-points.py` within 5 cm and captures the course, southwest hill, impact crater and boulder field. |
 | `complex-proving-launch` | Launches a Dune Runner at Jazzy Rover Proving Grounds with the crawler occupied, drives 6 m from the spawn and crosses an embedded boulder on the inner spur. Checks wheel contact with the rock. |
 | `complex-jazzy-gate` | Board a golf cart, drive the final stretch of the cart spur under the gateway and verify that the passenger reaches the other side upright and without a physics fallback. |
 | `complex-proving-hauler` | Blocks an editor launch onto an existing Plank and keeps it intact. After the Plank is moved, launches Hauler and checks six loaded wheels, all 21 parts and an 8 m drive. |
-| `proving-fleet` | One simultaneous Moon Buggy, Hauler and Dune Runner drive on the slab, bumps and climb. See [Proving grounds stress drives](#proving-grounds-stress-drives) for repetitions and contact tests. |
+| `proving-fleet` | One simultaneous Moon Buggy, Hauler and Dune Runner drive on the slab, bumps and climb with all three plaza carts present. See [Proving grounds stress drives](#proving-grounds-stress-drives) for repetitions and contact tests. |
 | `complex-save` | Fixtures `tests/game/mods/complex-testmod` and `-broken` (deployed by `ksa-agent.json`): one file added, two skipped by name; the hut's sign opens by action from outside and is hidden by its wall from inside; saved with the Rocket rolling out and the dish aimed, loaded after moving both: platform rolling from its distance with the rocket held, dish where it was, arrives at the pad |
-| `complex-switch` | The whole complex off and on: no site, no unused carts, then eleven carts in their bays again. |
+| `complex-switch` | The whole complex off and on: no site, no unused carts, then three carts in their plaza bays again. |
 | `rover-physics-tuning` | Click all three live tuning sliders and verify their values reach a Moon Buggy on Earth. Drive a turn, switch to the Moon profile, close and reopen the window, then reset Earth and verify the solver defaults. |
 | `ready-made-launch-names` | Launch the six renamed bundled designs using the default name from each save. |
 | `rover-cameras` | Open rover cameras from the HUD and test the image, footer view cycling, drag, resize, shared capacity and lease cleanup. |

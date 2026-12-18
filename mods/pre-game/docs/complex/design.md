@@ -158,10 +158,10 @@ the observatory's night fixtures.
 
 # Carts and paths
 
-Asphalt paths 6 m wide after the mockup, kerbs level with the lawn where carts cross, 6 m street lamps on alternating sides with warm pools that just touch, bollards at steps and ramps, the bubbles uplit from their rib feet, the far fields dark. Marked bays with carts at the plaza, the Science
-Center, the pad, the dish, the Astronaut Hall, the proving grounds and the engine test site; eleven carts for twenty-six bays.
-Each parking area starts with Hunter (Gulf-inspired blue and orange), followed by Polaris (Martini-inspired stripes) and
-Banjo (Pink Pig-inspired pink with dark dashed markings), and repeats that order. Each cart has one centered seat on a
+Asphalt paths 6 m wide after the mockup, kerbs level with the lawn where carts cross, 6 m street lamps on alternating sides with warm pools that just touch, bollards at steps and ramps, the bubbles uplit from their rib feet, the far fields dark. Twenty-six marked parking bays with charging posts at the plaza, the Science
+Center, the pad, the dish, the Astronaut Hall, the proving grounds and the engine test site. Three carts start at the plaza,
+from left to right Hunter (Gulf-inspired blue and orange), Polaris (Martini-inspired stripes) and Banjo (Pink Pig-inspired pink
+with dark dashed markings). Each cart has one centered seat on a
 bench, an open front under the roof, lifted suspension, and round off-road tires. The kittenaut's name is on the left side.
 
 # Rover proving grounds

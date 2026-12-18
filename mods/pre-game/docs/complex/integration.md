@@ -581,9 +581,11 @@ The models and joint pivots are in [cart parts](../../art/complex/cart_parts.md)
 The scene's `carts` list (`scene-actions.json`, merged like every scene list) names each cart: `id`, `craft`, a `bay`
 (`row-index` of `layout.json`'s parking rows) or `pos`, `yaw`, `colour` and `replaces` (prop objects within 1 m of its
 place that stop being drawn once it stands there). The parked props use those same craft assignments and bay headings.
-The three plaza bays start at the parking sign with Hunter, then Polaris, then Banjo. Loading a world with the old
-factory liveries updates the saved body templates for the affected fleet carts before KSA reconstructs them. Cart
-locations, occupants and the rest of their saved part data stay with the same vehicles.
+The default fleet occupies the first three plaza bays from the parking sign with Hunter, then Polaris, then Banjo. The
+remaining twenty-three bays keep their positions and charging posts. Loading a world with the old factory liveries updates
+the saved body templates for the affected fleet carts before KSA reconstructs them. Cart locations, occupants and the rest
+of their saved part data stay with the same vehicles. Extra carts already in older worlds remain ordinary saved rovers.
+The site creates and returns only the three carts in its current default fleet.
 `Carts/CartFleet.cs`, at the input stage (`SiteCamera`'s postfix on
 `InputEvents.ApplyInputEvents`):
 

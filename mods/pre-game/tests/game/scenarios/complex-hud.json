@@ -219,7 +219,7 @@
     {"call":"bridge.wait","params":{"frames":45}},
     {"call":"complex.hud","save":"leftRocket"},
     {"expect":{"path":"leftRocket.controlled","equals":"${first.controlled}"}},
-    {"expect":{"path":"leftRocket.roverMarkerCount","equals":11}},
+    {"expect":{"path":"leftRocket.roverMarkerCount","equals":3}},
 
     {"call":"vehicle.spawn","params":{"save":"MoonBuggy","id":"MapBuggy","replace":true,"clearSite":true,"body":"Earth","site":"Jazzy Rover Proving Grounds"}},
     {"sleep":2},

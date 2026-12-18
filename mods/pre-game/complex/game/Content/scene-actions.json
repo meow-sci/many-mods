@@ -15,14 +15,6 @@
   "carts": [
     {"id": "admin-0", "craft": "GolfCartBlue", "bay": "admin-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]},
     {"id": "admin-1", "craft": "GolfCart", "bay": "admin-1", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart"]},
-    {"id": "admin-2", "craft": "GolfCartPink", "bay": "admin-2", "colour": "pink", "replaces": ["PreGameComplex_Prop_CartOrange"]},
-    {"id": "science-0", "craft": "GolfCartBlue", "bay": "science-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]},
-    {"id": "science-1", "craft": "GolfCart", "bay": "science-1", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart"]},
-    {"id": "pad-0", "craft": "GolfCartBlue", "bay": "pad-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]},
-    {"id": "pad-1", "craft": "GolfCart", "bay": "pad-1", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart"]},
-    {"id": "dish-0", "craft": "GolfCartBlue", "bay": "dish-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]},
-    {"id": "crew-0", "craft": "GolfCartBlue", "bay": "crew-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]},
-    {"id": "proving-0", "craft": "GolfCartBlue", "bay": "proving-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]},
-    {"id": "engines-0", "craft": "GolfCartBlue", "bay": "engines-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]}
+    {"id": "admin-2", "craft": "GolfCartPink", "bay": "admin-2", "colour": "pink", "replaces": ["PreGameComplex_Prop_CartOrange"]}
   ]
 }
