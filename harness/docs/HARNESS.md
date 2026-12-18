@@ -148,7 +148,9 @@ It is assembled from up to three files, in this order:
 2. **The selected mods' layers**, `mods/<name>/ksa-agent.json` (`--mod`, else `KSA_AGENT_MOD`, else the mod folder
    the command runs in; a ksa-agent.json without a `bridge` is a layer). A layer's relative paths are relative to
    its own folder. Objects merge key by key; `mods`, `content`, `vehicles`, `launch.args` and `launch.startup` are
-   appended to; other values replace. A layer may not set `repoRoot`, `modsDir`, `home` or `bridge`.
+   appended to; other values replace. Identical mod and vehicle-folder entries shared across layers keep their first
+   position. Conflicting mod declarations with the same ID remain an error. A layer may not set `repoRoot`,
+   `modsDir`, `home` or `bridge`.
 3. **The local file**, `harness/ksa-agent.local.json`, ignored by git: machine-specific values (`game.path`, for
    one). Merged last; there, objects merge key by key and everything else replaces.
 

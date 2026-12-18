@@ -341,7 +341,7 @@ internal static partial class ConfigLoader
         return json;
     }
 
-    /// <summary>Like <see cref="Merge"/>, except that the arrays a mod adds to (mods, content, vehicles, launch args and startup) are appended.</summary>
+    /// <summary>Like <see cref="Merge"/>, except that the arrays a mod adds to are appended. Identical mod and vehicle-folder declarations across layers keep their first position.</summary>
     internal static JsonObject MergeLayer(JsonObject baseObject, JsonObject layer)
     {
         JsonObject result = Merge(baseObject, layer);
@@ -349,7 +349,10 @@ internal static partial class ConfigLoader
         {
             if (Find(baseObject, path) is JsonArray before && Find(layer, path) is JsonArray added && Find(result, path)?.Parent is JsonObject owner)
             {
-                owner[path[^1]] = new JsonArray([.. before.Select(n => n?.DeepClone()), .. added.Select(n => n?.DeepClone())]);
+                IEnumerable<JsonNode?> additions = added;
+                if (path[0] is "mods" or "vehicles")
+                    additions = added.Where(entry => !before.Any(existing => JsonNode.DeepEquals(existing, entry)));
+                owner[path[^1]] = new JsonArray([.. before.Select(n => n?.DeepClone()), .. additions.Select(n => n?.DeepClone())]);
             }
         }
 

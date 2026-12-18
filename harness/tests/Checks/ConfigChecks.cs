@@ -159,6 +159,21 @@ public static class ConfigChecks
             AgentException? unknown = Failure(() => ConfigLoader.Load(null, repo, Env, ["gamma"]));
             checks.Check(unknown?.Code == ErrorCodes.Config && unknown.Message.Contains("\"gamma\"") && unknown.Message.Contains("alpha, beta"),
                 "an unknown mod is a config error that lists the mods", unknown?.Message);
+            Write("mods/consumer/ksa-agent.json", """
+                { "mods": [ { "id": "consumer", "solution": "Consumer.slnx" }, { "id": "Alpha", "solution": "../alpha/Alpha.slnx" } ],
+                  "vehicles": ["../alpha/tests/game/vehicles", "tests/game/vehicles"] }
+                """);
+            foreach (string[] order in new[] { new[] { "consumer", "alpha" }, new[] { "alpha", "consumer" } })
+            {
+                config = ConfigLoader.Load(null, repo, Env, order);
+                string[] expected = order[0] == "consumer" ? ["consumer", "Alpha"] : ["Alpha", "consumer"];
+                checks.Check(config.Mods.Select(m => m.Id).SequenceEqual(expected) &&
+                    config.Vehicles.SequenceEqual([P("mods/alpha/tests/game/vehicles"), P("mods/consumer/tests/game/vehicles")]),
+                    "an identical dependency and its vehicle folder appear once, in first manifest order");
+            }
+            Write("mods/conflict/ksa-agent.json", """{ "mods": [ { "id": "Alpha", "solution": "Different.slnx" } ] }""");
+            checks.Check(Failure(() => ConfigLoader.Load(null, repo, Env, ["alpha", "conflict"]))?.Message.Contains("used twice") == true,
+                "conflicting dependency declarations still produce a duplicate mod id error");
             Write("mods/bad/ksa-agent.json", """{ "home": "elsewhere", "mods": [] }""");
             AgentException? baseOnly = Failure(() => ConfigLoader.Load(null, repo, Env, ["bad"]));
             checks.Check(baseOnly?.Message.Contains("'home' belongs in the base file") == true, "a layer may not move the harness's own folders", baseOnly?.Message);
