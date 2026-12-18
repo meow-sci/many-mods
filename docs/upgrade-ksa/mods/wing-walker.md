@@ -20,7 +20,7 @@ raise the standing model origin, and unassign external crew before editor select
 It also ships `BeverageCooler.xml` (`Unscience_Cooler_Red` / `_StainlessSteel`, from unscience since 2026-12-11), an
 asset-only supplies locker with an animated lid. KSA owns all saved state; there is no sidecar.
 
-Failure modes: `WingWalkerPatches.Apply` (through `shared/ExternalCrew`, see [shared](shared.md); pre-game uses the same module) resolves every target with an exact `Type[]` and five private
+Failure modes: `WingWalkerPatches.Apply` (through `shared/ExternalCrew`, see [shared](shared.md); Zoomies uses the same module) resolves every target with an exact `Type[]` and five private
 `KittenRenderable` fields by name and type, and any miss throws, rolls back every patch and logs the error (the
 info window footer then warns "Crew visibility support is unavailable"). So a signature change fails closed for the whole
 mod, never partially. What fails silently is semantic: render-pass ordering or viewport rules (missing, duplicate

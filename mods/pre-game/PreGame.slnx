@@ -5,17 +5,11 @@
   </Folder>
   <Folder Name="/contracts/">
     <Project Path="contracts/PreGame.Contracts.csproj" />
-  </Folder>
-  <Folder Name="/rovers/">
-    <Project Path="rovers/game/PreGame.Rovers.csproj" />
-    <Project Path="rovers/lab/RoversLab.csproj" />
-    <Project Path="rovers/physics/PreGame.Rovers.Physics.csproj" />
+    <Project Path="../zoomies/contracts/Zoomies.Contracts.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PreGame.Architecture.Tests/PreGame.Architecture.Tests.csproj" />
     <Project Path="tests/PreGame.Complex.Core.Tests/PreGame.Complex.Core.Tests.csproj" />
-    <Project Path="tests/PreGame.Rovers.Game.Tests/PreGame.Rovers.Game.Tests.csproj" />
-    <Project Path="tests/PreGame.Rovers.Physics.Tests/PreGame.Rovers.Physics.Tests.csproj" />
   </Folder>
   <Project Path="PreGame.csproj" />
 </Solution>

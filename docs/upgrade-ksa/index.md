@@ -19,16 +19,17 @@ ships about every two weeks; this corpus is kept current by every change to the 
 * [floaty-mcfloatface](mods/floaty-mcfloatface.md) - Game touchpoints of Floaty McFloatface (custom capsule, cabin, colliders, pod swap).
 * [influenced](mods/influenced.md) - Game touchpoints of Influenced (branding decals in the vehicle editor and flight).
 * [magic-legs](mods/magic-legs.md) - Game touchpoints of Magic Legs (one XML patch for the stock landing leg's strength).
-* [pre-game](mods/pre-game.md) - Game touchpoints of pre-game (stopgap systems for playing through: rovers and the launch complex; the clock pace).
+* [moar-lights](mods/moar-lights.md) - Native LED parts, power switches, beam direction and aiming clips.
+* [pre-game](mods/pre-game.md) - Launch complex, site collision and rendering, cart fleet, editor and Quick Vessel Switch.
 * [purr2d2](mods/purr2d2.md) - Game touchpoints of purr2d2 (sabers, slicing, force powers).
 * [purrtty](mods/purrtty.md) - Game touchpoints of purrTTY (in-game terminal emulator).
-* [rover-lights](mods/rover-lights.md) - Native LED parts, power switches, beam direction and aiming clips.
 * [sky-fawkes](mods/sky-fawkes.md) - Game touchpoints of Sky Fawkes (re-entry effects).
 * [spacecat-spiff](mods/spacecat-spiff.md) - Game touchpoints of Spacecat Spiff (an EVA kitten flown as a tiny rocket).
 * [the-dish](mods/the-dish.md) - Game touchpoints of The Dish (a steerable 64 m antenna part).
 * [unscience](mods/unscience.md) - Game touchpoints of the unscience suite, per submod, with links to its scope/ catalog.
 * [wing-walker](mods/wing-walker.md) - Game touchpoints of Wing Walker (kittens riding outside vehicles).
 * [wobbly-windows](mods/wobbly-windows.md) - Game touchpoints of Wobbly Windows (deformed ImGui windows).
+* [zoomies](mods/zoomies.md) - Rover physics, input, parts, XML, camera layout, clock pacing and exported provider contract.
 
 ## Build records
 

@@ -4,7 +4,7 @@ KSA draws the crew of a seat only inside the controlled vessel's interior pass a
 the open also needs the kitten in its helmet. This module does that for seats a consumer calls its own. Lifted out of Wing
 Walker's patches; compiled into each consumer through `ExternalCrew.props`, as `internal` types in `MeowSci.ExternalCrew`.
 
-Consumers: wing-walker (its two mount templates by id, plus its standing posture through the hooks) and pre-game (any part
+Consumers: wing-walker (its two mount templates by id, plus its standing posture through the hooks) and Zoomies (any part
 whose XML carries `<PreGameSeat Key="OpenSeat" />`).
 
 | File | What it is |
@@ -20,7 +20,7 @@ whose XML carries `<PreGameSeat Key="OpenSeat" />`).
 Each consumer's copy is its own type in its own assembly: its own static state, its own Harmony id (the consumer's), its
 own patch methods. Both copies patch the same game methods; each copy's seat prefix marks only its own seats and each
 copy's `ClearBuckets` postfix submits only its own seats, so no seat is drawn twice as long as no seat is claimed by
-both (pre-game claims parts by their `PreGameSeat` element, Wing Walker by its two part ids). Unloading one takes out
+both (Zoomies claims parts by their `PreGameSeat` element, Wing Walker by its two part ids). Unloading one takes out
 only its own patches (`Harmony.Unpatch(target, method)`).
 
 ## Game touchpoints

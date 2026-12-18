@@ -28,16 +28,15 @@ internal static class ComplexSaves
         Patch(harmony, AccessTools.Method(typeof(UncompressedSave), nameof(UncompressedSave.Write), Type.EmptyTypes), nameof(AfterWrite));
         Patch(harmony, AccessTools.Method(typeof(Universe), nameof(Universe.CreateSystem), [typeof(string)]), nameof(AfterWorldReplaced));
         Patch(harmony, AccessTools.Method(typeof(Universe), nameof(Universe.DeserializeSave), [typeof(UniverseData)]),
-            nameof(AfterWorldLoaded), nameof(BeforeWorldLoaded));
+            nameof(AfterWorldReplaced));
         Patch(harmony, AccessTools.Method(typeof(UncompressedSave), "ApplyLoaded", Type.EmptyTypes), nameof(AfterApplyLoaded));
         Installed = true;
     }
 
-    private static void Patch(Harmony harmony, MethodInfo? target, string postfix, string? prefix = null)
+    private static void Patch(Harmony harmony, MethodInfo? target, string postfix)
     {
         if (target == null) throw new MissingMethodException("save hook for " + postfix + " is gone");
-        harmony.Patch(target, prefix: prefix == null ? null : new HarmonyMethod(typeof(ComplexSaves), prefix),
-            postfix: new HarmonyMethod(typeof(ComplexSaves), postfix));
+        harmony.Patch(target, postfix: new HarmonyMethod(typeof(ComplexSaves), postfix));
     }
 
     private static void AfterWrite(UncompressedSave __instance, bool __result)
@@ -47,14 +46,6 @@ internal static class ComplexSaves
     }
 
     private static void AfterWorldReplaced() => Guard("new world", Reset);
-
-    private static void BeforeWorldLoaded(UniverseData __0) => Guard("restore cart liveries", () => Carts.CartFleet.RestoreLegacyLiveries(__0));
-
-    private static void AfterWorldLoaded(UniverseData __0)
-    {
-        AfterWorldReplaced();
-        Guard("restore cart crew", () => Carts.CartFleet.RestoreLegacyPassengers(__0));
-    }
 
     private static void AfterApplyLoaded(UncompressedSave __instance) => Guard("load", () => Load(__instance.Directory.FullName));
 

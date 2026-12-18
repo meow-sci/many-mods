@@ -1,0 +1,43 @@
+// Zoomies with its external XML-only asset fixture for sample-wheel and open-seats.
+// Select with ksa-agent --config mods/zoomies/ksa-agent.fixture.json --instance zoomies-fixture launch --build.
+{
+  "mods": [
+    { "id": "zoomies", "solution": "Zoomies.slnx" },
+    { "id": "pre-game-sample-wheel", "stage": "tests/game/mods/pre-game-sample-wheel" }
+  ],
+  // The ready-made rovers too (the Moon Buggy and Dune Runner carry our own seats).
+  "vehicles": ["tests/game/vehicles", "assets/Vehicles"],
+  // Boulders are solid (and so obstacles for rover wheels, the probe scenario) only with the game's ground clutter
+  // collisions, which are off by default.
+  "settings": {
+    "simulation.groundClutterCollisions": true
+  },
+  // Frame times for the perf scenario (Task 11): the low profile's graphics with vsync off, so frames are not locked to the
+  // display (harness/docs/BRIDGE.md, bridge.frameTimes). ksa-agent --mod zoomies --profile perf ...
+  "profiles": {
+    "perf": {
+      "description": "Zoomies frame times: low graphics, vsync off, 1920x1080",
+      "settings": {
+        "display.width": 1920, "display.height": 1080, "display.antialiasing": "Disabled", "display.vsync": false,
+        "graphics.ambientOcclusion": false, "graphics.cloudUpscale": "Low", "graphics.cloudShadows": "Low",
+        "graphics.terrainShadowMapSize": 2048, "graphics.cascadedShadowMapSize": 2048, "graphics.shadowMapCascadeCount": 4,
+        "graphics.cascadedShadowMapFilter": "Pcf", "graphics.terrainGodrays": false, "graphics.groundClutterShadowCasting": false,
+        "graphics.plumeTrailShadows": false, "graphics.auroraQuality": "Low", "graphics.oceanSimQuality": "Low",
+        "graphics.explosionQuality": "Low", "graphics.exhaustUpscale": "Low", "graphics.kittenFurQuality": "Low",
+        "graphics.IVARayTracing": false, "interface.hudScale": 50, "interface.crewPortraitCameras": false
+      },
+      "env": { "KSA_AGENT_FPS": "30", "KSA_AGENT_IDLE_FPS": "4" }
+    }
+  },
+  // Wheel tests see the collision shapes: the game's physics terrain mesh, boulder colliders, and the rovers' own
+  // height grid and contacts (rover.debugViews, docs/game-tests.md). Timing scenarios and shot lists that judge looks
+  // turn it off first.
+  "launch": {
+    "startup": [
+      { "call": "bridge.rescan" },
+      // Sleeping steps watch things move (the platform, kittens, carts, rovers): not at the idle rate of 4 frames a second.
+      { "call": "bridge.pacing", "params": { "idleFps": 30 } },
+      { "call": "rover.debugViews", "params": { "on": true }, "optional": true }
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.Zoomies</AssemblyName>
+    <RootNamespace>MeowSci.Zoomies</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Zoomies: drive and build ground vehicles.</Description>
+    <!-- The mod root also holds the systems, contracts, tests and tools: compile only src/. -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>zoomies</ModId>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <!-- [AgentCommand] for the in-game test harness (src/AgentCommands.cs); compiled in, nothing shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <!-- Rover runtime and exported contracts ship beside the entry assembly. -->
+    <ProjectReference Include="contracts/Zoomies.Contracts.csproj" />
+    <ProjectReference Include="rovers/game/Zoomies.Rovers.csproj" />
+    <HostAssembly Include="KSA;Brutal.Glfw;Brutal.Strings" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Rover parts (mod.toml `assets`), their art (the physics numbers are in the XML). -->
+    <ModContent Include="assets/PreGameRovers.xml" />
+    <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <!-- Rover textures exported from art/textures. -->
+    <ModContent Include="assets/Textures/*.ktx2;assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
+    <!-- Texture manifests beside their pictures: the block format to unpack a .ktx2 to, format = 70 (R16_UNORM) for the height map. -->
+    <ModContent Include="assets/Textures/*.toml" ModPath="Textures/%(Filename)%(Extension)" />
+    <ModContent Include="rovers/game/Content/rover-parts.json" ModPath="Content/rover-parts.json" />
+    <!-- Ready-made rovers, loaded into the editor from the rover window. -->
+    <ModContent Include="assets/Vehicles/**/*" ModPath="Vehicles/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
+</Project>

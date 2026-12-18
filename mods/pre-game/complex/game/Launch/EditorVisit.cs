@@ -4,6 +4,7 @@ using KSA;
 using MeowSci.PreGame.Complex.Core;
 using MeowSci.PreGame.Complex.Editor;
 using MeowSci.PreGame.Contracts;
+using MeowSci.Zoomies.Contracts;
 
 namespace MeowSci.PreGame.Complex.Launch;
 
@@ -83,19 +84,17 @@ internal static class EditorVisit
         string location = Landmark(choice.Site);
         if (site.Body.GetLocation(location) == null)
             throw new InvalidOperationException("The selected launch location is unavailable.");
-        var designs = system.Contracts.Find<IRoverDesignService>();
-        if (choice.Source == BuildSource.ReadyMadeRover && designs == null) throw new InvalidOperationException("Ready-made rovers are unavailable.");
-        if (choice.ShowRoverSetup && designs == null) throw new InvalidOperationException("Rover setup is unavailable.");
+        var designs = system.Zoomies.Designs;
 
         SiteCamera.Release();
         Program.MainViewport.SetCameraMode(CameraMode.Orbit);
         var opener = Program.ControlledVehicle is KittenEva kitten && KittenVisits.AtSite(kitten, site, out _) ? kitten : null;
         OpenNew(location, opener, site);
         BuildDirection.Horizontal = horizontal;
-        if (choice.ShowRoverSetup) designs!.OpenSetup();
+        if (choice.ShowRoverSetup) designs.OpenSetup();
         if (choice.Source == BuildSource.ReadyMadeRover)
         {
-            if (!designs!.TryLoad(choice.Design!, out string result)) throw new InvalidOperationException(result);
+            if (!designs.TryLoad(choice.Design!, out string result)) throw new InvalidOperationException(result);
             return result;
         }
         if (choice.Source == BuildSource.SavedDesign && !VehicleSaves.IsOpen) VehicleSaves.Toggle();

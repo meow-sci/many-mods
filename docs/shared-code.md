@@ -1,7 +1,7 @@
 ---
 type: Architecture Decision
 title: Shared code
-description: Code shared between mods is compiled into each consumer as source from shared/, never shipped as a common DLL; standalone libraries under libs/ are shipped as DLLs by exactly one mod.
+description: Source-shared modules, single-owner runtime libraries and intentionally exported StarMap provider contracts.
 tags: [shared, libs, architecture, assemblies]
 generated: { by: claude-code/opus-5.5, at: 2026-12-06T04:00:00Z }
 status: stable
@@ -19,6 +19,16 @@ the importing project, and the code ends up inside each consumer's own assembly.
 ```
 
 Shared types should be `internal` so they never leak across mod boundaries.
+
+## StarMap provider contracts
+
+When one mod intentionally depends on another at runtime, a public contract can cross that boundary in a single
+provider-owned assembly. The provider lists it in StarMap's `ExportedAssemblies` and registers the service through
+`IModServiceRegistry`. Consumers declare the provider in `[[StarMap.ModDependencies]]`, name the contract in
+`ImportedAssemblies` and reference its project for compilation with `Private="false"`. The provider alone ships
+its contract DLL. Keep the consumer's workflow dependent on the contract source directory, so contract changes
+rebuild dependents without coupling their releases to unrelated provider changes. See the
+[Zoomies provider contract](../mods/zoomies/docs/contracts.md).
 
 Within one mod, owned libraries as separate DLLs are fine (unscience ships its submod libraries); they are
 private to that mod's folder.
@@ -51,7 +61,7 @@ Each module documents itself in `shared/<Module>/README.md`. Current modules:
 * `shared/ModsMenu` - a mod's submenu inside StarMap's Mods menu (`Mods > <Mod> > entries`) for mods with several menu entries (purr2d2, purrtty, sky-fawkes, wobbly-windows); one-action mods use StarMap's `IModMenuService.AddModMenuItem` instead. No mod draws a top-level menu of its own.
 * `shared/ThugLife` - the Thug Life sunglasses: pattern texture, quad renderer, render manager and its `RenderMainPass` postfix, the ease-out slide, the kitten pose and an on/off toggle that slides a pair in from and out to off-screen; lifted out of unscience's Thug Life submod (which keeps its panel and save participant); Spacecat Spiff uses the toggle for its Thug Life button. Internal types, one manager and Harmony id per consumer.
 * `shared/ConsoleUi` - helpers for windows in the game's console style (`KSA.ConsoleStyle` shell, `KSA.ConsoleWidgets` rows): sections with generous gaps, ON/OFF, slider, drag-well, combo, colour and wide text/picker rows, buttons, filterable dropdowns, folding sections and modal dialogs (blasto, purrtty, sky-fawkes, the-dish, unscience; older windows keep local copies of the same helpers).
-* `shared/ExternalCrew` - helmeted native crew in seats open to space: drawn on craft the player does not control and in the editor, the head hidden in the own view, released when the seat is picked up or copied in the editor; lifted out of Wing Walker (which keeps its standing posture and stats through the hooks) for pre-game's rover seats (parts with `PreGameSeat`). Internal types, one copy and Harmony id per consumer; each consumer passes which seats are its own.
+* `shared/ExternalCrew` - helmeted native crew in seats open to space: drawn on craft the player does not control and in the editor, the head hidden in the own view, released when the seat is picked up or copied in the editor; lifted out of Wing Walker (which keeps its standing posture and stats through the hooks) for Zoomies' rover seats (parts with `PreGameSeat`). Internal types, one copy and Harmony id per consumer; each consumer passes which seats are its own.
 * `shared/MediaLibrary` - the copy-on-import file catalog and ImGui file browser (unscience's PNG/GLB/sound libraries, influenced's brand folders). Public types: unscience uses them across its own assemblies.
 
 When adding a module, list it here.

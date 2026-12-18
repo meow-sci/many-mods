@@ -3,27 +3,11 @@ id = "pre-game"
 type = "mod"
 name = "pre-game"
 authors = ["Alex", "aka tomservo"]
-abstract = "A mod for what Kitten Space Agency still lacks to be played through: rovers and a launch complex"
+abstract = "A launch complex and the foundations for playing through Kitten Space Agency"
 description = """
 What Kitten Space Agency still lacks to be played through as a game, and until the game has them, the things those need.
 
-The first of them is **rovers**: wheels, soil, suspension and motors to drive on other worlds.
-
-- Wheels, hub motors, suspensions, rover cores, batteries, bodies and open seats in a Rovers category of the editor
-- Drive with W and S (the rover keeps its speed), steer with A and D, and brake with X or the rover gauge
-- Wheels sink and slip in soft soil and climb boulders; a rover that loses wheels drives on with the rest
-- Set each motor's top speed and how fast it speeds up; settings are kept in designs and saves
-- See signed wheel push and gravity on the driving gauge. TELEM adds per-wheel torque, contact count, stall warnings and a SETTINGS panel for each wheel
-- Open the rover controls and status guide from the driving gauge's (i) button, with a shortcut to Rover settings
-- Use the camera button beside RESET to watch individual wheels and suspension in movable camera windows while driving
-- Set each wheel to drive, freespin or locked, choose which wheels steer, and switch between sticky speed and car-style coasting
-- A rover window (Mods > Pre-game: Rovers) with seven ready-made rovers to load in the editor; two seat kittens
-- Other mods can add their own wheels in part XML, no code needed
-- Time compression always works at the speed you choose
-
-Boulders are only solid with the game's experimental Enable Collisions setting; the rover window can turn it on.
-
-The second is a **launch complex** at Cape Canaveral: a space center to walk, drive and launch from.
+The **launch complex** at Cape Canaveral is a space center to walk, drive and launch from.
 
 - A VAB, a launch pad with its flame trench and service tower, a dish, offices, a crew building and proving grounds
 - Build a floating craft inside the VAB, then roll it out to the pad on a crawler platform
@@ -34,10 +18,12 @@ The second is a **launch complex** at Cape Canaveral: a space center to walk, dr
 - Choose a blank, saved or ready-made rover design and a launch site, then take control of the launched vehicle from the map
 - Contextual kitten controls show nearby facilities, movement keys and exact-seat boarding and exit actions
 - Aim Parkes, stow it, track the controlled vessel with live acquisition status or toggle its lights from the map's Dish button
-- Watch the pad, Mission Control, the dish or rover wheels and suspension in independent camera windows with a shared arrangement and reset control
-- Quick Vessel Switch in the Launch Complex HUD and Mods menu lets the vessel switching keys cycle through the vessels you choose"""
+- Watch the pad, Mission Control or the dish in independent camera windows with a shared arrangement and reset control
+- Quick Vessel Switch in the Launch Complex HUD and Mods menu lets the vessel switching keys cycle through the vessels you choose
+
+Requires Zoomies and StarMap 0.5.4 or later. Moar Lights is an optional companion."""
 license = "MIT"
-tags = ["parts", "rovers", "gameplay", "kittens"]
+tags = ["gameplay", "kittens", "launch-complex"]
 
 [releases]
 github = "meow-sci/many-mods"

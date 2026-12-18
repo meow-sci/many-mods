@@ -1,0 +1,10 @@
+{
+  "mods": [
+    { "id": "moar-lights", "solution": "MoarLights.slnx" }
+  ],
+  "launch": {
+    "startup": [
+      { "call": "bridge.pacing", "params": { "idleFps": 30 } }
+    ]
+  }
+}

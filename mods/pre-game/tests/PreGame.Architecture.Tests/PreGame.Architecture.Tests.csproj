@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!-- The rules that keep pre-game's systems apart and replaceable (AGENTS.md articles 2, 4, 6, 7), checked from the
-       project files and built assemblies, plus the host, registry and clock pace compiled here as source: none of
+       project files and built assemblies, plus the host and registry compiled here as source: none of
        them has a game type.
        Run: dotnet run -c Release (project mods/pre-game/tests/PreGame.Architecture.Tests), optional name filter -->
   <PropertyGroup>
@@ -15,6 +15,6 @@
   <ItemGroup>
     <Compile Include="*.cs" />
     <Compile Include="../../contracts/**/*.cs" Exclude="../../contracts/obj/**;../../contracts/bin/**" Link="Contracts/%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="../../src/SystemHost.cs;../../src/ContractRegistry.cs;../../src/ClockPace.cs" Link="Host/%(Filename)%(Extension)" />
+    <Compile Include="../../src/SystemHost.cs;../../src/ContractRegistry.cs" Link="Host/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

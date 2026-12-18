@@ -1,7 +1,10 @@
 # Update log
 
+## 2026-12-18
+* Split the pre-game touchpoint map into [pre-game](mods/pre-game.md) and [Zoomies](mods/zoomies.md), updated subsystem ownership and renamed [Moar Lights](mods/moar-lights.md).
+
 ## 2026-12-17
-* Added the [Rover Lights map](mods/rover-lights.md) and listed its native parts, lights and controls
+* Added the [Rover Lights map, now Moar Lights](mods/moar-lights.md) and listed its native parts, lights and controls
   in [game subsystems](game-subsystems.md).
 
 ## 2026-12-15

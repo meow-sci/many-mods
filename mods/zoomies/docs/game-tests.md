@@ -1,0 +1,317 @@
+---
+type: Test Guide
+title: Testing Zoomies in the game
+description: How to verify the standalone rover provider, its game-free simulation and KSA adapter, and run its scenarios and shot lists.
+tags: [testing, harness, zoomies]
+status: stable
+---
+
+# Running the checks
+
+Run from the repository root using the [pinned game assemblies](../../../build/ksa-game-assemblies.env).
+
+```sh
+dotnet build mods/zoomies/Zoomies.slnx -c Release
+dotnet run -c Release --no-build --project mods/zoomies/tests/Zoomies.Rovers.Game.Tests
+dotnet run -c Release --no-build --project mods/zoomies/tests/Zoomies.Rovers.Physics.Tests
+python mods/zoomies/tools/check-stage.py artifacts/stage/zoomies
+python mods/zoomies/tools/check-parts.py
+```
+
+The physics suite can take several minutes. Keep recorded red checks in [rover issues](rovers/known-issues.md).
+
+## Run in KSA
+
+The [harness guide](../../../harness/docs/HARNESS.md) covers prerequisites and profiles. The
+[Zoomies harness layer](../ksa-agent.json) supplies rover test craft. Use a dedicated
+instance, and deploy the current Release stage when restarting it.
+
+```sh
+dotnet build harness/Harness.slnx -c Release
+harness/ksa-agent --mod zoomies --instance zoomies launch --build
+harness/ksa-agent --mod zoomies --instance zoomies run smoke
+harness/ksa-agent --mod zoomies --instance zoomies run standalone-catalogue
+harness/ksa-agent --mod zoomies --instance zoomies run parts
+harness/ksa-agent --mod zoomies --instance zoomies run drive
+harness/ksa-agent --mod zoomies --instance zoomies stop
+```
+
+On Windows use `harness\ksa-agent.cmd`. Format-check a scenario offline with `run <name> --check`.
+The asset-only wheel and open-seat fixtures use a separate instance and [fixture config](../ksa-agent.fixture.json):
+
+```sh
+harness/ksa-agent --config mods/zoomies/ksa-agent.fixture.json --instance zoomies-fixture launch --build
+harness/ksa-agent --config mods/zoomies/ksa-agent.fixture.json --instance zoomies-fixture run sample-wheel
+harness/ksa-agent --config mods/zoomies/ksa-agent.fixture.json --instance zoomies-fixture run open-seats
+harness/ksa-agent --config mods/zoomies/ksa-agent.fixture.json --instance zoomies-fixture stop
+```
+
+The default catalogue scenario verifies exactly seven designs. The combined `shared-provider-catalogue` scenario
+checks their names plus the three cart designs.
+
+The [pre-game guide](../../pre-game/docs/game-tests.md) lists scenarios needing both mods (including the Jazzy proving grounds,
+rover editor assembly and shared camera layout). Use `--mod zoomies,pre-game` for those.
+Moar Lights is an optional, independent asset package with [its own checks](../../moar-lights/docs/game-tests.md).
+
+## Verification history
+
+On 2026-12-18 the split Release build completed without warnings or errors. Zoomies passed 143 game-free physics
+checks and 88 rover adapter checks, including the provider's private reference-boundary checks. Its stage, parts and
+release archive validated. The shared harness passed 606 checks.
+
+With KSA 2026.12.7.6067 and StarMap 0.5.4 on Windows, the fresh standalone catalogue passed 52 required steps.
+It reported seven named designs, one provider contract assembly, 24 rover patch methods and one clock pacer. The
+stock cube's minimum X remained −0.5 m. The Dune Runner's four-wheel launch bounds extended from −0.4375 m
+to −0.7300 m, providing 0.2925 m of clearance. Its 19-part craft landed on Earth intact with all four wheels touching.
+
+`stock-rover-build` passed 76 required steps. The stock-root six-wheel rover's minimum X extended from −0.9870 m
+to −1.1420 m, adding 0.1550 m of clearance. It launched without part protection, then drove 10.835 m on Luna with all
+17 parts intact, zero rover solver faults, zero fallback steps and zero native recoveries. Both scenarios reported
+one expected optional editor cleanup failure when no editor was open.
+
+`stock-moon-launch` passed 22 required steps with the ready-made 18-part Moon Buggy, driving 8.77 m on Luna
+with zero fallbacks and stopping at 0.04 m/s. `save` passed 33 required steps and wrote only `zoomies.json`;
+`motor-settings` passed all 57. An earlier split build before the stock launch bounds change passed `smoke` (43),
+`rover-hud-vehicle-reset` (73), `multi` (76) and all 168 required `parking` steps.
+
+The explicitly configured asset-fixture instance passed `sample-wheel` (32/32) and `open-seats` (56 required
+steps, one optional editor-exit cleanup). It contained only the harness bridge, Zoomies and the sample XML asset mod.
+
+`saves` remained red in two runs. It restored the steering, aids, ride height, joint settings and the 0 m drift check,
+but the wake velocity at step 52 was 0.321 and 0.327 m/s against the unchanged 0.3 m/s limit. See
+[R18](rovers/known-issues.md#r18-wake-velocity-after-a-loaded-save-exceeds-03-ms). The original monolithic checkout
+at `63477a10` reproduced the same step failure twice at 0.319 and 0.328 m/s.
+
+The recorded rover results below predate the split from pre-game and use KSA 2026.12.7.6067. The complete mixed results
+are in [pre-game's prior validation](../../pre-game/docs/game-tests.md#validation-on-2026-12-16) and
+[player interface review](../../pre-game/docs/game-tests.md#player-interface-review-2026-12-18). Both split-package
+verification guides distinguish the current results from this history.
+
+## Native rover recovery
+
+Build the recovery test version in an isolated checkout and deploy it to a separate KSA test instance.
+
+```sh
+dotnet build mods/zoomies/Zoomies.slnx -c Release -p:DefineConstants=RECOVERY_TEST
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies --instance zoomies-native-recovery launch --deploy
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies --instance zoomies-native-recovery run rover-native-recovery
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies --instance zoomies-native-recovery stop
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies,pre-game --instance zoomies-native-recovery-combined launch --deploy
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies,pre-game --instance zoomies-native-recovery-combined run rover-native-recovery-fallback
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies,pre-game --instance zoomies-native-recovery-combined stop
+```
+
+The first scenario injects a NaN before the Moon Buggy's native readback and verifies the rover comes to rest with
+all parts present. An unrelated Earth vessel continues its descent and both vehicles survive a save and reload.
+The second scenario keeps injecting after the automatic retry to exercise the paused Recover prompt. The
+`rover.recoveryTest` command is compiled only with `RECOVERY_TEST`.
+
+On 2026-12-18 the split test build passed the standalone native manifold guard (33/33), cached contact impulse
+guard (28/28), invalid velocity handoff (23/23), readback recovery (41/41) and paused solver-off reset (33/33).
+The intentionally injected native readback NaN in RecoveryBuggy exercised the recovery path in the test-only build.
+The recovered rover retained all 18 parts, the unrelated stock vessel continued its descent, and both survived
+save and reload. An audit of ten normal production session logs found no unexpected physics faults, NaN, or patch fault entries.
+The combined Zoomies/pre-game recovery test build passed repeated-fault fallback (31/31) and shared-bubble
+recovery (61/61). These scenarios deliberately inject the native faults that raise the paused Recover dialog
+and verify recovery and the integrity of the remaining vehicles.
+
+On KSA `2026.12.7.6067` the single-fault scenario passed 41 checks with one native NaN in the log. The repeated-fault
+scenario passed 31 checks with two native NaNs. The Recover action removed the test rover, after which the Earth
+vessel resumed flight within the same session.
+
+Use a fresh combined Zoomies/pre-game test instance for `rover-native-shared-recovery`, and fresh standalone instances for
+`rover-native-contact-impulse-guard`, `rover-native-manifold-guard` and `rover-hud-reset-solver-off`. A bad shared-bubble readback paused the game for both a stock rocket and the Moon Buggy
+in the 57-step test. The 28-step contact test injected an invalid batch index into the cached impulse read and verified
+the buggy still drove 4 m. The paused solver-off HUD test passed 28 steps. `rover-hud-vehicle-reset` also runs on a
+normal Release build. It adjusts both sliders, checks that reopening restores their defaults, and uses a real HUD
+click to check the directional lift, settling, intact craft and resumed driving.
+On the final Release build, the 5 m lunar drop settled below 0.2 m/s in both graphics profiles after about 6.2
+simulation seconds. The test waits for that speed within a bounded settling period and verifies all wheels touch
+with no native recovery. The cart obstacle, proving grounds slab and Hauler launch scenarios also passed.
+
+`rover-native-handoff` rejected an injected nonfinite angular velocity, then drove the Moon Buggy over 4 m with all
+18 parts intact and finite native motion. `rover-native-manifold-guard` passed 33 steps. The synthetic cases removed
+six bad points across four manifolds and preserved the valid feature IDs. The live drive checked 346 more manifolds,
+rejected none, and drove 5.585 m with zero fallbacks.
+
+## Rover physics follow-up
+
+Release verification on Windows used KSA `2026.12.7.6067`, StarMap `0.5.4` and the isolated `pre-game-physics`
+instance. The test guide above preserves the original baseline outcomes. The new soil and contact checks and their
+results are in [rover physics](rovers/physics.md#contact-verification).
+
+* The Release build, the 12 architecture, 41 complex-core and 61 rover-adapter checks, and the stage and part checks passed.
+* The complete physics suite passed 127 of 128 on the first run. The tread benchmark was 2.514 µs against a 2.5 µs limit.
+  Its rerun on the same build passed at 2.368 µs. Both previous contact checks passed with their waivers removed.
+
+| In-game scenario | Result on the updated solver |
+|---|---|
+| `crew` | Crew weight, driving and boarding worked. One run recorded 5.92 cm of 3D wheel-hub travel after EVA. The refreshed build recorded 3.73 cm after EVA and 3.81 cm after boarding. The 5 cm limit remains. [R4](rovers/known-issues.md#r4-the-parked-moon-buggy-can-move-more-than-5-cm-during-a-crew-change) |
+| `ridge` | Three runs passed with takeoff at 22.52–22.54 m/s, more than 6 s airborne each, and zero solver faults or fallbacks. |
+| `surveyor-mars`, original lane | The five standing spots met the tilt limit. The driven course stopped at the compound boulder after 23.927 m, with zero solver faults or fallbacks. |
+| `surveyor-mars`, 18°, 77° | Both runs passed the five standing spots and a separate powered drive with solid boulders. The exact checked-in rerun reached 50.038 m at 18.76° peak tilt with zero solver faults or fallbacks. |
+| `moon7` | Six rovers drove 50.960–66.938 m on the original lanes. The Scout stopped at 44.616 m. A surveyed alternate lane passed a Scout-only run at 50.822 m, then stopped at 32.363 m in the full scenario. Both stops logged native Bepu invalid-state errors with zero rover solver faults or fallbacks. The original lane remains in the scenario. [R13](rovers/known-issues.md#r13-the-scout-stopped-at-a-rock-in-the-moon-distance-check) |
+| `stand` | Six wheels touching, zero drift, and zero solver faults or fallbacks. The refreshed run missed the timing limit and the Moon load-spread and sinkage limits. [R14](rovers/known-issues.md#r14-the-in-game-stand-check-still-misses-load-sinkage-and-timing-limits) |
+
+# Bridge commands
+
+| Command | What it does |
+|---|---|
+| `zoomies.state` | Startup, each system's state and problem (`systems.<id>`, `problems.<id>`), whether `IClockPace` is offered, and the clock: the pace patch, the pace held and why, the last step limit, the chosen speed and the measured pace (game seconds per real second over the last half second; measured only once a `zoomies.*` command has been called, so null in the first reply) |
+| `zoomies.clock` | Holds the clock at `pace` as a system would; without `pace` lets it go |
+| `rover.state` | (`id`: only that vehicle's rover) The rovers system (with `drive`: power switch, set speed, keys, parking, clock pace, motor watts and charge, posing counts, HUD size and place): ready, faults, the physics hook's calls and time (`hook.meanMicros` per call, `reset` zeroes it), and per rover its parts (`parts: true` lists them as written down for the rig, with wheel hubs), near ground or not, microseconds per step for ground and for obstacles, obstacle counts by shape kind |
+| `rover.probe` | Runs one rover's ground and obstacle search now (also for a rover standing on rails): patch heights (`heights: true`), `compare` (heights between grid points against the terrain function, grid points and cell centres against the game's contact ground by a ray), obstacles with kind, source, distance, size and clutter id, `sources.padColliders` (must be 1 on a pad), and the game's own nearest clutter with the obstacle each matched (`clutter.matched`). `spacing` sets the grid for every rover; `reach` looks further out for this probe only; `markers: true` draws the sampled heights cyan and the contact ground red |
+| `rover.findBoulder` | The boulders the game loaded around a vehicle, nearest first, and a spot beside the nearest of at least `minSize` (for `vehicle.land`) |
+| `rover.launchBounds` | In the open editor, reports `nativeMinX`, `minX`, recognized `wheels` and `clearanceIncrease` in assembly metres from the native result and virtual tread envelope. |
+| `rover.place` | (`speed`: set down already rolling along its heading at that many m/s, for hits faster than the motors drive; `besideBoulder` instead of latitude and longitude: beside the nearest boulder as `rover.findBoulder` picks it; `onWheel`: sideways so the right-hand wheels run over that spot's line) Sets a rover down on its wheels at a latitude and longitude (default: where it is) with a `heading`, its lowest wheel `clearance` (0.05 m) above the highest ground or pad under any wheel, moving with the ground. `vehicle.land` stands every craft on its nose, which for a rover is on its side |
+| `rover.softWheels` | Task 9c, on by default: soft wheels drawn flattened with the game's part dents (`on`, `reset`); reports frames with dents, dents added, the largest give last frame and the hook's main-thread time |
+| `rover.drive` | Drives a rover with one command (`throttle`, `steer`, `brake`, `spin`, `crab`, `power`) for `seconds` of game time, then parks it (brakes); takes it off rails. No keys needed |
+| `rover.course` | Drives a rover through `legs` (each a command held for `seconds` or until `metres` are driven) or a named course (`stand`: brakes 20 s; `roll`: full throttle 50 m then brakes 6 s; `creep`), and waits until done |
+| `rover.fleet` | Runs a list of `drivers` with distinct vehicle ids and the same `legs` or `name` options as `rover.course`. A pause, loss of parts, recovery or solver fault stops the drive. `progress` writes positions and counters every two game seconds to stdout. |
+| `rover.trace` | Reports the last course or fleet, including start position, distance, offset, top speed, tilt, fallbacks, step timings, loads and sinkage. Fleet results also include time when every driver moved at least 0.2 m/s along its axis and time in a common physics bubble. Body-fixed distance uses the rotation at the time of each orbit state, so stale states cannot advance the measured course. |
+| `rover.dropWheel` | Breaks one wheel part off (the game's own `PartFailureEvent`; refused while `vehicle.protect` is on) |
+| `rover.spotNear` | Latitude and longitude of a point `east` and `north` metres from a vehicle |
+| `rover.hudReset` | Puts the drive HUD back in its default place, as the Mods menu entry does |
+| `rover.cameras` | Reads the HUD camera button, picker, toggles, window positions, chevrons, slot counts, camera mounts and angles. `toggle` takes a zero-based view index. `reassign` simulates KSA giving a rover's camera to another owner. `release: true` returns the test owner's slot. |
+| `rover.physicsTuning` | Reports the selected terrain profile, current tuning values and click targets for the real window controls. `toggle` runs the menu action. `rover.state` reports what each solver received. |
+| `rover.wheelControls` | Reads or changes one wheel's drive mode, cap and steering setting. Reports resolved settings, actual motor torque, tread speed and steering angle across the rover. `partMenu` opens the stock wheel or motor popup. `inspectPart` reports its control positions. |
+| `rover.throttleMode` | Reports the selected Sticky/Car mode, whether the rover is coasting, the HUD button centre and the selector positions in the Rover window. |
+| `rover.stopAll` | Every rover's set speed to zero, as "Zoomies: stop all rovers" in the Mods menu |
+| `rover.clear` | Removes every rover but those in `keep` (no explosion); rover scenarios start and end with it, so no rover from an earlier run stands in the way |
+| `rover.pieces` | The rovers whose id starts with `prefix` (a broken craft's pieces are named after it): parts, wheels, core; `withCore` is the piece with a core and the most parts |
+| `rover.key` | Sends a press or release through `Program.OnKey` (`key` W, A, S, D or LeftShift, `down` true or false, optional `shift` modifier). Returns `captured`, `typing` and `held`. Pair each press with a release. Use `vehicle.input` for direct game actions. |
+| `rover.motorSettings` | The player's motor settings of a rover: `maxSpeed` (m/s) and `speedChange` (m/s per second) on all its driven motors, `reset` back to the parts' own; returns top speed, speed change and set speed |
+| `rover.window` | The rover window: `open`, `load` a ready-made rover into the open editor, `maxSpeed`/`speedChange` on all motors of the editor's craft; returns open, ready-made rovers, the editor craft's setup lines with wheels and driven wheels, the boulder collision setting, the last message and the last save outcome |
+| `rover.debugViews` | Collision debug views for wheel tests, on (default) or off: the game's physics terrain mesh (`Program.ShowPhysicsDebug`, `Vehicle._showTerrain`, `BubbleTerrainBlocks.DebugDraw`; only in the controlled vehicle's bubble, and with the interface shown it opens the craft's Physics window), boulder colliders (`ClutterEcotypePhysicalData.DebugDrawColliders`), and our layer over the controlled rover: the height grid its wheels use (cyan), contact points (red, magenta on rock) and normals (yellow). Every Zoomies launch turns it on (`ksa-agent.json` `launch.startup`); scenarios that time steps or judge looks turn it off and say so |
+| `rover.findRidge` | A ridge crest near a point on a body (terrain function only): rising `minRise` m over the 20 m before it and falling `minDrop` m after; returns a run-up start, heading, rise and drop for a jump test. `rover.trace` gives `takeOffSpeed` and `longestAirSeconds` |
+| `rover.mark` | Remembers a rover's centre of mass (`name`) or returns its distance from a mark (`compare`). Set `footprint: true` on both calls for full 3D movement and ground drift of the fixed assembly origin and posed wheel hubs. |
+| `rover.charge` | Empties or fills a rover's batteries, for the out-of-power check |
+| `rover.seats` | Open seats (parts with `PreGameSeat`): patches in and the problem, counters (`flightSeatSubmits`, `editorSeatSubmits`, `probeSeatSubmits`, `probeFaceSkips`, `appearances`, `editorCrewReleased`; `reset` zeroes them), per id in `parts` whether loaded, `hasSeat` and `open`, per vessel (or the editor) its open seats and kittens; `kitten` (roster name, `auto`, or empty) with `id` and `seat` seats or unseats a kitten as the Crew controls do, `all` empties every open seat. Works without Wing Walker |
+
+Call `bridge.rescan` after launch to find commands from the rover assembly.
+
+# Scenarios
+
+| Scenario | Proves |
+|---|---|
+| `smoke` | The mod loads, every system runs (`rovers: Running`), the pace patch is in and time compression is free: with no hold the clock runs at the chosen 100x; held at 5x only the pace drops (measured 5x, chosen still 100x); let go, it returns to 100x by itself |
+| `probe` | Rover wheels read the ground and obstacles: the Scout rover on the Earth pad beside a second craft (the pad counts once), on open ground on Earth, the Moon and Mars at 0.5 m and 0.25 m (no bad samples; heights between grid points within 0.15 m and 0.05 m of the terrain function), beside a Moon boulder (the game's boulder is in the obstacle list, same place and size to 1 cm), then eleven rovers in orbit (the physics hook never steps a rover) |
+| `stand` | The Surveyor stand-in (`pg-on-chassis-m`) set down on its wheels on the Earth pad and on the Moon at latitude 0, longitude 26.15, brakes on for 20 s each: six wheels touching, loads within 25 % of even, sinkage on the Moon within the physics page's range, drift under 2 cm, no step left to the game, step within 120 microseconds |
+| `signal` | D13: an uncrewed Surveyor on the Moon's far side (latitude 0, longitude 130) has attitude control only from the game (`authority` AttitudeOnly, signal Lost); `rover.state` gives `blocked` NoSignal and the HUD's `hudReason` NoSignal, at the same HUD size. Picture `hud-no-signal` (2026-12-16: the HUD's red line reads "NO SIGNAL: OUT OF COMMS RANGE") |
+| `surveyor-mars` | The Surveyor stands below 30° tilt at five Mars sites, then drives a measured 50 m under power at latitude 18°, longitude 77° with solid boulders enabled. Braking is a separate leg. The old drive at 4°, −12° remains a [large-boulder reproduction](rovers/known-issues.md#r5-the-original-mars-lane-jams-the-surveyor-on-a-large-boulder). |
+| `roll` | The Surveyor, Tank Crawler and Plank stand-ins each roll 50 m on the Moon and brake; two Surveyors drive side by side 4 m apart; a Surveyor loses a wheel while rolling and drives on with five; no step left to the game |
+| `boulder` | Each stand-in is set down (`rover.place` `onWheel`) with its right-hand wheels in line with, and 2 m East of, a Moon boulder of 0.3 to 0.6 m (`rover.findBoulder` `maxSize`), checked within 3.5 m of it after the move, and drives 7 m West: a wheel stands on the rock (`wheelOnRockSteps`), it tilts as it climbs, and no step is left to the game. Before 2026-12-16 the rock passed between the wheel tracks under the body; pictures: the rock ahead, then a wheel on it, with collision meshes and contacts (debug views), before the measured drive from the same place |
+| `drive` | Start at 1920×1080 with default movement bindings. The lunar Surveyor checks set speed, steering, power, time compression, parking, wheel poses and HUD size at 1080p and 720p. It holds A through mouse-down on BRAKE, presses W while ImGui captures the keyboard, releases both keys under Shift and checks the brake on mouse-up. W and D work immediately after the click. A Shift-first S press tests the reverse modifier order. |
+| `multi` | Two Surveyor stand-ins at set speeds 0.5 and 1 m/s (H), control switched between them and to a rover core alone: both keep their set speed and drive within 5 % of it, no faults; `rover.stopAll` zeroes both; then one drives on while control goes to the Rocket on Earth, logging what the game does with a rover outside the controlled bubble |
+| `collide` | A Surveyor stand-in set down rolling at 25 m/s hits the side of a parked one, protection off: the game's own collision and breakage between the bodies, our wheels. The rammer must break into pieces; no fallbacks; then a piece with the core and wheels drives away (optional: the game decides what breaks). Seen 2026-12-16: at 7.6 to 20 m/s the rammer's wheels climb the other rover and nothing breaks, at 25 m/s parts break, at 30 m/s both shatter. Three pictures just after the hit |
+| `pullaway` | Hauler, Surveyor and Tank Crawler stand-ins each hold W for 8 s from rest on the Moon, state read every 0.25 s: speed, set speed and the largest wheel slip over time (feature D10); measured from the report, not checked |
+| `standalone-catalogue` | Clean Zoomies startup and hook ownership, exactly seven ready-made designs by name, and stock editor loading, launching and driving a Dune Runner. |
+| `stock-rover-build` | Assemble a 17-part six-wheel rover on a stock strut cube in the normal editor. Save, launch on the Moon, accelerate, steer and brake. |
+| `stock-moon-launch` | Launch the ready-made Moon Buggy on stock lunar terrain with native bounds and vehicle damage enabled. Let its wheels settle, then drive and brake. |
+| `sample-wheel` | The part data line: `tests/game/mods/pre-game-sample-wheel`, an asset-only mod made from rovers/making-parts.md alone (deployed with the explicit fixture config), gives `Sample_KnobblyWheel` with four attributes; the editor loads `pg-sample-wheel` (the Scout craft on those wheels), and on the Moon it is a 6-wheel rover that W drives faster than 0.3 m/s with no fallbacks; picture of it driving |
+| `open-seats` | Feature D15: the sample mod's `Sample_OpenSeat` (with `PreGameSeat`) is open and `Sample_ClosedSeat` (the same seat without it) is not; in the editor (`pg-open-seat`) the open seat is drawn with its kitten in a helmet (`editorSeatSubmits`, `appearances`); in flight a kitten in an open seat of a craft not controlled is drawn by Zoomies (`flightSeatSubmits`) and both seated kittens take the helmet; two pictures. Without Wing Walker. On 2026-12-16 (KSA 6067, before the split): every required step passed (56), alone and with Wing Walker; Wing Walker's `riders` and `editor` passed in the same game |
+| `motor-settings` | Feature D11: a Hauler stand-in's maximum 2 m/s and change 0.5 m/s2: W ramps at the change to the maximum, a maximum lowered to 1 brings the set speed down at the change, and 1.5 m/s and 0.7 survive a game save and load (`pg-motor-settings`) and a design saved in the editor and spawned again |
+| `damaged` | Feature P8: a Hauler stand-in driving on the Moon has a wheel deleted in the editor (in flight); back in flight it has one wheel less, the rig was handed over (`handOvers`), and it drives on more than 1 m in 5 s with no fallbacks |
+| `window` | Task 10: every ready-made rover loads from the window into the editor with at least four driven wheels; a Scout without its right rocker-bogie is named as lone; motor settings put on all motors in the editor travel with the saved design; picture of the window in flight |
+| `save` | Task 10: a Hauler stand-in driving on the Moon is saved and loaded: the set speed comes back from zoomies.json and it does not jump in the first second (speed under 5 m/s); position before and after logged, not checked to 5 cm |
+| `parts` | Every rover part loads and attaches: each of the seven test craft below spawns on the pad, keeps every part of its design for two seconds (a part whose template failed, or a joint that broke, would drop out) and weighs what parts.md says. Between them they use 25 of the 27 rover parts (the two seat templates have separate crew checks), on our chassis and on a stock tank, panel and strut |
+| `functions` | Batch C checks J/L, I/K and the 500 ms W/S pause at zero in both directions through the game's input actions. It also covers HUD dragging, part loss, loss of power, parking on rails and the boulder notice. |
+| `carried` | Review finding 1: a rocket carrying a complete rover (`pg-carried`, `tests/game/make-carried.py`) keeps its own keys and throttle on the pad, in flight and in orbit with the clock untouched; freed and set on its wheels, the rover takes the keys and drives; a jump keeps the set speed |
+| `crew` | The Moon Buggy and Dune Runner drive with two kittens at 50 kg each. After a kitten leaves and boards the Moon Buggy, every wheel hub must stay within 5 cm in three dimensions once the suspension settles. The centre of mass and fixed assembly origin are logged for comparison. Uses `rover.seatEva` and `rover.seatBoard` with `--mod zoomies`. |
+| `saves` | Steering mode, aids, ride height and joints kept over a game save and load; the loaded rover takes the keys and stands within 5 cm |
+| `moon7` | Task 11: every ready-made rover drives 50 m on the Moon (no fallback, no fault, every wheel driven); the Tank Crawler's speed after 8 s of W within 20 % of the lab's 3.65 m/s |
+| `boulderfield` | Task 11: Surveyor and Moon Buggy drive 30 m through a Moon boulder (clutter collisions on): 25 m or more, a wheel on rock, no fallback |
+| `ridge` | Task 11: the Dune Runner leaves a Moon ridge found by `rover.findRidge` at 20 m/s or more, flies 0.5 s or more and lands or tumbles by physics with no fault |
+| `planets` | Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth |
+| `perf` | Task 11: frame times over 600 uncapped frames with no rover and with five rovers driving, step and solver time per rover, managed allocations; frame caps and vsync logged |
+| `soft-wheels-perf` | Task 9c: the `perf` scenario plus frame times with `rover.softWheels` off, on and off again (2026-12-16, `--profile perf`: 2.569, 2.568, 2.560 ms mean) |
+| `warp` | Task 11: an orbiting craft at 100 000x with a parked rover on the Moon runs as fast as without it |
+| `parking` | The parking fix: a Hauler goes on rails within 1.5 s of standing still (`rover.trace` `standToRails`) on the Moon, Mars and Earth, flat and on a slope; parked on Earth it leaves 100 000x alone; a push from a second rover and W wake it |
+| `rover-hud-reset-solver-off` | Test build with RECOVERY_TEST. The HUD Reset remains usable after the wheel solver gives up, including while the game is paused. |
+| `rover-hud-vehicle-reset` | Adjust both HUD Reset sliders, confirm they return to their defaults when reopened, then move the Moon Buggy forward and drive it again. |
+| `rover-native-contact-impulse-guard` | Test build with RECOVERY_TEST. Substitute an invalid batch index for one live cached contact impulse read, then verify the physics group continues. |
+| `rover-native-handoff` | Test build with RECOVERY_TEST. Reject an injected invalid rover velocity before anything is committed to Bepu and keep driving. |
+| `rover-native-manifold-guard` | Test build with RECOVERY_TEST. Verify malformed point rejection and feature ID preservation, then watch real native contacts while driving past a falling rocket. |
+| `rover-native-recovery` | Test build with RECOVERY_TEST. Inject one invalid native readback, keep an independent vessel moving, and save and reload in the same session. |
+
+Batch C scenarios are written by `python3 tests/game/make-batch-c.py` (pass limits at its top, written before the runs); `functions`, `crew`, `moon7`, `ridge` and `planets` need only `--mod zoomies` (the crewed rovers carry our own seats).
+
+`moon7` turns boulder collisions on. The Surveyor drives on latitude 0.0008, not 0: on latitude 0 it meets a rock taller than
+itself after 26 m. It used to hang there on the game's wheel hub colliders, left at their build pose while the drawn wheels
+moved (2026-12-16, fixed: rovers/integration.md, "Looks"). Since then it passes the rock or, in about half the runs, climbs it
+and rolls over. That was judged physics, not a fault: the impact takes energy out (1.64 to 0.77 m of height equivalent), the
+motors at full set speed then walk it up over 8 s, and it goes over at 58 to 60 degrees, its own tipping angle (`tipSide`
+58.3). With the new lane all seven passed with solid boulders (2026-12-16: 51 to 67 m, tilt at most 22 degrees; Tank Crawler
+3.62 m/s after 8 s against the lab's 3.65).
+
+Measured with `probe` (2026-12-16, build 6067, profile low; terrain tessellation on, the game's only terrain detail
+setting; heights and contact ground do not depend on graphics settings):
+
+| Place | Grid points vs terrain function, max (0.5 m / 0.25 m) | Contact ground vs function, max | Hook per rover step after landing: ground, obstacles (mean) |
+|---|---|---|---|
+| Earth | 0.7 mm / 0.7 mm | 12 mm | 2.9 us, 0.9 us |
+| Moon | 0.6 mm / 0.3 mm | 1.7 mm | 6.0 us, 1.0 us |
+| Moon, beside a boulder | 0.7 mm | 2.3 mm | 4.0 us, 1.0 us |
+| Mars | 0.3 mm / 0.2 mm | 0.3 mm | 2.3 us, 1.0 us |
+
+The first step on new ground fills the patch at once: 35 to 100 samples in 0.09 to 0.96 ms, since the terrain function
+costs some 7 to 10 us a sample on ground it has not touched yet against about 0.2 us after. A wheeled craft 5 km up at
+300 m/s costs 1.4 us a check; over a boulder it is sensed as on raised ground up to 9 m above it (4 to 5 us), and passed
+over at 12 m. Heights with the map's anchor 900 m away match the contact ground to 1.6 mm, 1.01 samples a point. Each
+wheel's height over our patch matches its height over the game's contact ground by ray to 1 mm (Moon, Mars; 5 mm Earth). With twelve rovers in orbit the physics hook is never called. Boulders are solid only with
+the game's experimental clutter collisions, which Zoomies' `ksa-agent.json` turns on for the test instance.
+
+Give `vehicle.land` about 3 s (90 frames) before the first `rover.place`: a place sooner can lose to the game's own landing,
+which stands the craft on its nose; the tall Surveyor then falls on its back (Mars, 2026-12-16). The physics plays no part: the rover
+flies with no wheel load from the first step.
+
+# Test craft
+
+`tests/game/vehicles/pg-on-*`, written by `python3 tests/game/make-part-vehicles.py` from `assets/PreGameRovers.xml` (connector
+and sub-part order) and the stock parts' XML beside the repository. Run it again after changing a part's connectors or
+sub-parts. `ksa-agent.json` names the folder, so `deploy` installs them.
+`pg-open-seat` is written by hand, not by the script: the sample mod's `Sample_OpenSeat` alone as the root (the `open-seats` scenario).
+
+| Craft | Parts | Mass (kg) |
+|---|---|---|
+| `pg-on-chassis-s` | Rover Body S, CoreS, BatteryS, both RockerBogieS, 6 MotorS and WheelScout | 45.7 |
+| `pg-on-chassis-m` | Rover Body M, CoreM, BatteryM, the mast, both RockerBogieM, 6 MotorM, WheelChevron in front, WheelFineTread behind | 357.0 |
+| `pg-on-chassis-l` | Rover Frame L, BatteryL in the open front bay, CoreM on the rear deck, 4 CornerL, MotorL and WheelMesh | 244.6 |
+| `pg-on-chassis-dune` | Dune Frame, CoreM on the hood, 2 BatteryL in the rear tray, 4 CornerXL, MotorXL and WheelSpring | 552.0 |
+| `pg-on-tank` | a stock 1 m tank lying down (96.6 kg dry), CoreM and BatteryM on top, a CornerL with MotorL and WheelMesh on each side, a bare MotorS with WheelScout and a bare WheelScout on its skin | 176.6 |
+| `pg-on-panel` | a stock panel (0 kg in the game), CoreS, BatteryS, 4 MotorS with WheelScout on its edges | 13.3 |
+| `pg-on-strut` | a stock strut cube (0 kg in the game), CoreM, BatteryS, CornerXL with MotorXL and WheelSpring on both sides, a CornerL stacked on its end node with MotorL and WheelMesh, a bare MotorS with WheelScout and a bare WheelScout | 186.6 |
+
+The script also writes `pg-show-<part>`, each rover part alone as the root of a craft (a core or battery alone loads from
+a file, though the editor would not take it as the root), for the close pictures below, and the seat craft of "Seats".
+
+# Seats
+
+`pg-seats-chassis-l` and `pg-seats-chassis-dune` are `pg-on-chassis-l` and `pg-on-chassis-dune` with two of our seats side
+by side (Y +-0.46 on a stock plate across the frame): Rover Seats on Frame L, Rover Bucket Seats across the Dune Frame's upper
+side rails. They are ordinary Zoomies test craft; `shots/seats.json` seats two kittens in each with `rover.seats` and
+pictures them from five sides:
+
+```sh
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies shots mods/zoomies/tests/game/shots/seats.json --sheet
+```
+
+Until 2026-12-16 these craft carried Wing Walker's External Seats and needed both mods; ours keep that seat's axes, eye
+point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swapped the part.
+
+# Shot lists
+
+| List | Shows |
+|---|---|
+| `parts` | The seven test craft held 250 km over Earth by day, each from ahead and from behind (14 pictures). Look for parts off their mounts, wheels not on their hubs, parts inside one another |
+| `parts-close` | Written by `tests/game/make-close-shots.py`. Every part alone (`pg-show-*`) from 1.6 to 5 m by day, from ahead, side and behind; bodies also from above; cores also on the night side; both hands of each rocker-bogie also from 1.6 m on either side. Then six test craft from 1.8 to 4 m, five views each (119 pictures, about a minute). Use `--profile high` on `launch`. A part alone shows its bare metal far darker than the same part on a craft (seen 2026-12-16, with and without vessel cubemap reflections): judge metal on the `on-*` pictures, shapes and paint on the single ones |
+| `parts-daishi` | Written by `tests/game/make-close-shots.py --daishi`. The eight marked rover parts, two inspection angles each in orbit above Earth. |
+| `parts-ground` | Written by `tests/game/make-close-shots.py --luna-noon <longitude>`. The four rover test craft standing on the Moon, sun 55 degrees up in the east, from four sides and from low down (20 pictures). The game starts every launch at the same moment, when Luna's noon (`call game.bodies`, Luna's `subsolar`) is at longitude 61.15. Nothing lights a shadow on airless ground, so these show how paint and metal read in sun alone |
+| `wheels-ground` | The Surveyor and Dune stand-ins set down with `rover.place` on the Moon at latitude 0, longitude 26.15 (low sun at the game's start moment), braked 20 s, from low and close (8 pictures): every wheel on the visible ground, at most 3 cm off beyond the sinkage `rover.state` reports |
+| `soft-wheels` | Task 9c: the Moon Buggy with `rover.softWheels` on, standing and rolling on the Earth pad (one picture off for comparison), standing on the Moon and on a Moon boulder, from 4 to 6 m with a narrow field of view |
+| `seats` | The seat craft of "Seats", kittens in both seats, from 5 m (10 pictures) |
+| `rovers` | Rovers moving on screen: the Hauler stand-in with A held (corner wheels turned left) from the front and close, the drive HUD over it at its default place, the Surveyor stand-in 4 s and 7 s into driving over a Moon boulder (`rover.place` `besideBoulder`, `onWheel`) |
+
+# In the editor
+
+The combined [editor scenarios](../../pre-game/docs/game-tests.md#in-the-editor) build and launch complete rovers from an empty editor at the proving grounds. The standalone `window` and `parts` scenarios exercise loading, the rover catalogue and the complete part set.

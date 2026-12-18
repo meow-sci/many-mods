@@ -61,3 +61,10 @@ table no DLL at all and every file of its `assets` list, no host assemblies in t
 or in `.deps.json`, checked against `$KSA_DLL_DIR`) and
 `tools/release/check-release-archive.py` (ZIP equals the stage byte for byte; checksum matches). A mod may
 add stricter checks of its own (exact inventory, shader validation) in its workflow's `checks`.
+
+## Imported provider assemblies
+
+A StarMap service provider ships its exported contract assembly with its own payload. A consumer declares the provider
+and imports its exported assembly in `mod.toml`. Its contract ProjectReference has `Private="false"`, so the consumer's
+Release stage excludes the provider DLL. Validate both payloads separately and test their combined installation.
+See [shared code](shared-code.md#starmap-provider-contracts).

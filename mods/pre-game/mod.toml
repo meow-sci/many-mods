@@ -1,8 +1,8 @@
 name = "pre-game"
-description = "What KSA still lacks to be played through: rovers and a launch complex"
+description = "What KSA still lacks to be played through: a launch complex"
 version = "0.1.0"
 author = "meow sci"
-assets = [ "PreGameRovers.xml", "PreGameCarts.xml", "PreGameComplexSite.xml",
+assets = [ "PreGameCarts.xml", "PreGameComplexSite.xml",
   "PreGameComplex_Materials.xml", "PreGameComplex_Shells.xml", "PreGameComplex_Vab.xml", "PreGameComplex_Admin.xml",
   "PreGameComplex_Science.xml", "PreGameComplex_Crew.xml", "PreGameComplex_Pad.xml", "PreGameComplex_Railway.xml",
   "PreGameComplex_Dish.xml", "PreGameComplex_Grounds.xml", "PreGameComplex_Cart.xml", "PreGameComplex_Proving.xml",
@@ -10,3 +10,8 @@ assets = [ "PreGameRovers.xml", "PreGameCarts.xml", "PreGameComplexSite.xml",
 
 [StarMap]
 EntryAssembly = "MeowSci.PreGame"
+
+[[StarMap.ModDependencies]]
+ModId = "zoomies"
+Optional = false
+ImportedAssemblies = ["MeowSci.Zoomies.Contracts"]

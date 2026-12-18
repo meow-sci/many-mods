@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Check an independently staged Zoomies Release: tools/check-stage.py <artifacts/stage/zoomies>."""
+import hashlib
+import json
+from pathlib import Path
+import struct
+import sys
+import tomllib
+
+stage = Path(sys.argv[1])
+mod = Path(__file__).resolve().parent.parent
+assets = mod / "assets"
+masters = mod / "art/textures"
+assemblies = {
+    "MeowSci.Zoomies.dll", "MeowSci.Zoomies.Contracts.dll",
+    "MeowSci.Zoomies.Rovers.dll", "MeowSci.Zoomies.Rovers.Physics.dll",
+}
+manifest = tomllib.loads((stage / "mod.toml").read_text(encoding="utf-8"))
+assert manifest["name"] == "zoomies"
+assert manifest["StarMap"]["EntryAssembly"] == "MeowSci.Zoomies"
+assert manifest["StarMap"]["ExportedAssemblies"] == ["MeowSci.Zoomies.Contracts"]
+assert not manifest["StarMap"].get("ModDependencies"), "Zoomies must run with just the stock game and loader"
+assert manifest["assets"] == ["PreGameRovers.xml"]
+assert {p.name for p in assets.glob("*.xml")} == {"PreGameRovers.xml"}
+
+encoded = json.loads((masters / "encoded.json").read_text(encoding="utf-8"))
+pngs = {p.stem: p for p in masters.glob("*.png")}
+textures = assets / "Textures"
+ktx = {p.stem for p in textures.glob("*.ktx2")}
+sidecars = {p.stem for p in textures.glob("*.toml")}
+assert set(encoded) == set(pngs) == ktx == sidecars, "texture masters, fingerprints or sidecars differ"
+for name, png in pngs.items():
+    assert name.startswith("PreGame_Rover_"), f"unexpected atlas {name}"
+    fingerprint = hashlib.sha256(png.read_bytes()).hexdigest()[:20]
+    assert encoded[name].split(" ")[0] == fingerprint, f"{name} needs recompression"
+    width, height = struct.unpack_from(">II", png.read_bytes(), 16)
+    texture = stage / "Textures" / f"{name}.ktx2"
+    with texture.open("rb") as f:
+        shipped = struct.unpack_from("<II", f.read(28), 20)
+    assert shipped == (width, height), f"{name} is {shipped}, expected {width}x{height}"
+
+designs = {"DuneRunner", "Hauler", "MoonBuggy", "Plank", "Scout", "Surveyor", "TankCrawler"}
+assert {p.name for p in (assets / "Vehicles").iterdir()} == designs
+assert not (assets / "Meshes/Complex").exists(), "complex meshes belong to pre-game"
+payload = {p.relative_to(assets).as_posix() for p in assets.rglob("*") if p.is_file()}
+expected = {
+    "mod.toml", "LICENSE", "MeowSci.Zoomies.deps.json", "Content/rover-parts.json",
+    *assemblies, *payload,
+}
+actual = {p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()}
+assert actual == expected, f"Payload drift: missing {sorted(expected - actual)}; unexpected {sorted(actual - expected)}"
+for name in payload:
+    assert (stage / name).read_bytes() == (assets / name).read_bytes(), f"Staged asset differs from source: {name}"
+print(f"PASS: Zoomies payload ({len(actual)} files, {len(assemblies)} assemblies, {len(designs)} rover designs)")

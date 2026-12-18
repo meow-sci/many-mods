@@ -4,6 +4,7 @@ using Brutal.Numerics;
 using KSA;
 using MeowSci.PreGame.Complex.Ui;
 using MeowSci.PreGame.Contracts;
+using MeowSci.Zoomies.Contracts;
 using MeowSci.Ui;
 using Vector2 = System.Numerics.Vector2;
 

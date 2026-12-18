@@ -1,0 +1,9 @@
+name = "zoomies"
+description = "Drive and build ground vehicles with simulated rover physics."
+version = "0.1.0"
+author = "meow sci"
+assets = ["PreGameRovers.xml"]
+
+[StarMap]
+EntryAssembly = "MeowSci.Zoomies"
+ExportedAssemblies = ["MeowSci.Zoomies.Contracts"]

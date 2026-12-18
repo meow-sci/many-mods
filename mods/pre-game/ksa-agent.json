@@ -2,21 +2,21 @@
 // merged over harness/ksa-agent.json when the mod is selected: ksa-agent --mod pre-game <command>, or any command run
 // inside mods/pre-game/. Relative paths are relative to this folder.
 // ksa-agent --mod pre-game --instance pre-game launch --build, then ... run <scenario> (docs/game-tests.md).
-// Bridge commands: src/AgentCommands.cs. Test designs: tests/game/vehicles (tests/game/make-part-vehicles.py).
+// Includes Zoomies, its required rover provider. Both explicit layer orders can also be selected.
+// Bridge commands: src/AgentCommands.cs; rover commands and test vehicles are in Zoomies.
 {
   "mods": [
     { "id": "pre-game", "solution": "PreGame.slnx" },
+    { "id": "zoomies", "solution": "../zoomies/Zoomies.slnx" },
     // Data-only fixtures of the launch complex (docs/game-tests.md, complex-save): a hut added by XML, one mesh and one
     // scene file, and a mod whose two scene files are broken or clash and must be skipped by name.
     { "id": "complex-testmod", "stage": "tests/game/mods/complex-testmod",
       "build": ["python", "mods/pre-game/tests/game/mods/complex-testmod/make_hut.py"] },
     { "id": "complex-testmod-broken", "stage": "tests/game/mods/complex-testmod-broken",
-      "build": ["python", "-c", "pass"] },
-    // An asset-only rover wheel made from docs/rovers/making-parts.md alone (the sample-wheel scenario), never shipped.
-    { "id": "pre-game-sample-wheel", "stage": "tests/game/mods/pre-game-sample-wheel" }
+      "build": ["python", "-c", "pass"] }
   ],
-  // The ready-made rovers too (the Moon Buggy and Dune Runner carry our own seats).
-  "vehicles": ["tests/game/vehicles", "assets/Vehicles"],
+  // The ready-made carts and Zoomies designs, plus the rover test craft.
+  "vehicles": ["assets/Vehicles", "../zoomies/tests/game/vehicles", "../zoomies/assets/Vehicles"],
   // Boulders are solid (and so obstacles for rover wheels, the probe scenario) only with the game's ground clutter
   // collisions, which are off by default.
   "settings": {

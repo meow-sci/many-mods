@@ -85,7 +85,7 @@ internal static class SystemIsolation
     /// <summary>Why a system assembly may not reference <paramref name="name"/>, or null when it may.</summary>
     public static string? ReferenceProblem(string name, ISet<string> ownAssemblies, string? hostFolder)
     {
-        if (IsBaseLibrary(name) || name == Contracts || ownAssemblies.Contains(name)) return null;
+        if (IsBaseLibrary(name) || name == Contracts || name == "MeowSci.Zoomies.Contracts" || ownAssemblies.Contains(name)) return null;
         bool host = HostNames.Contains(name) || HostPrefixes.Any(p => name.StartsWith(p, StringComparison.Ordinal))
             || (hostFolder != null && File.Exists(Path.Combine(hostFolder, name + ".dll")));
         return host ? null : $"references {name}, which is neither the contracts, its own system, the host nor the base library";

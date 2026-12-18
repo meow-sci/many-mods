@@ -18,7 +18,8 @@
         "type": "Project",
         "dependencies": {
           "MeowSci.PreGame.Complex.Core": "[1.0.0, )",
-          "MeowSci.PreGame.Contracts": "[1.0.0, )"
+          "MeowSci.PreGame.Contracts": "[1.0.0, )",
+          "MeowSci.Zoomies.Contracts": "[1.0.0, )"
         }
       },
       "MeowSci.PreGame.Complex.Core": {
@@ -27,14 +28,7 @@
       "MeowSci.PreGame.Contracts": {
         "type": "Project"
       },
-      "MeowSci.PreGame.Rovers": {
-        "type": "Project",
-        "dependencies": {
-          "MeowSci.PreGame.Contracts": "[1.0.0, )",
-          "MeowSci.PreGame.Rovers.Physics": "[1.0.0, )"
-        }
-      },
-      "MeowSci.PreGame.Rovers.Physics": {
+      "MeowSci.Zoomies.Contracts": {
         "type": "Project"
       }
     }

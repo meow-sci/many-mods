@@ -7,7 +7,7 @@
            until surfaces/*.py exist; -Force rewrites them)
   export   writes assets/Meshes/Complex/<Module>.glb, assets/PreGameComplex_<Module>.xml, art/complex/scene/<module>.json,
            out/<module>.check.json and merges complex/game/Content/scene.json
-  textures compresses changed PNG masters (art/textures, rovers too) into assets/Textures/*.ktx2 (basis.py --all)
+  textures compresses changed PNG masters (art/textures) into assets/Textures/*.ktx2 (basis.py --all)
   check    check.py over the modules given (budgets, closed shells, colliders) and always the walks and the craft's room
   preview  preview.py: every fixed view in daylight and a sheet (out/previews/sheet-day.png); -Night adds the night views
 -Module limits model and export to some modules (the merge and the walks always take every exported module). BLENDER names

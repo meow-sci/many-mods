@@ -1,0 +1,49 @@
+name: zoomies
+
+# The workflow's run number is the build counter for zoomies-MAJOR.RUN.0.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/zoomies/**'
+      - '!mods/zoomies/docs/**'
+      - '!mods/zoomies/art/**'
+      - '!mods/zoomies/CHANGELOG.md'
+      - 'shared/ConsoleUi/**'
+      - 'shared/ExternalCrew/**'
+      - 'harness/sdk/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/zoomies.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: zoomies
+      title: Zoomies
+      solution: mods/zoomies/Zoomies.slnx
+      project: mods/zoomies/Zoomies.csproj
+      checks: |
+        dotnet run -c Release --no-build --project mods/zoomies/tests/Zoomies.Rovers.Physics.Tests/Zoomies.Rovers.Physics.Tests.csproj
+        dotnet run -c Release --no-build --project mods/zoomies/tests/Zoomies.Rovers.Game.Tests/Zoomies.Rovers.Game.Tests.csproj
+        python3 mods/zoomies/tools/check-stage.py artifacts/stage/zoomies
+        python3 mods/zoomies/tools/check-parts.py
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

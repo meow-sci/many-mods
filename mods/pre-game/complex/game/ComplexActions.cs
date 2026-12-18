@@ -6,6 +6,7 @@ using MeowSci.PreGame.Complex.Launch;
 using MeowSci.PreGame.Complex.Core;
 using MeowSci.PreGame.Complex.Platform;
 using MeowSci.PreGame.Contracts;
+using MeowSci.Zoomies.Contracts;
 
 namespace MeowSci.PreGame.Complex;
 
@@ -66,11 +67,11 @@ internal static class ComplexActions
         SpacecraftMarkers.Clear();
         if (!system.TryGetSite(out SiteFrame site) || Universe.CurrentSystem is not { } world || system.Layout is not { } layout)
             return SpacecraftMarkers;
-        var rovers = system.Contracts.Find<IRoverService>();
+        var rovers = system.Zoomies.Rovers;
         foreach (var item in world.All.AsSpan())
         {
             if (item is not Vehicle { IsDisposed: false, Parts.IsDisposed: false } craft || craft is KittenEva
-                || rovers?.IsRover(craft.Id) == true || Carts.CartFleet.IsCart(craft, system)
+                || rovers.IsRover(craft.Id) || Carts.CartFleet.IsCart(craft, system)
                 || !KittenVisits.AtSite(craft, site, out var p)
                 || !HudNavigation.SpacecraftAtComplex(layout, p.X, p.Y, p.Z)) continue;
             SpacecraftMarkers.Add(new SiteSpacecraft(craft.Id, new Vector3((float)p.X, (float)p.Y, (float)p.Z),
@@ -161,8 +162,8 @@ internal static class ComplexActions
     internal static IReadOnlyList<SiteRover> Rovers(LaunchComplexSystem system)
     {
         RoverMarkers.Clear();
-        if (!system.TryGetSite(out SiteFrame site) || Universe.CurrentSystem is not { } world
-            || system.Contracts.Find<IRoverService>() is not { } rovers) return RoverMarkers;
+        if (!system.TryGetSite(out SiteFrame site) || Universe.CurrentSystem is not { } world) return RoverMarkers;
+        var rovers = system.Zoomies.Rovers;
 
         int count;
         while ((count = rovers.CopyRoverIds(_roverIds)) > _roverIds.Length)
@@ -263,7 +264,7 @@ internal static class ComplexActions
         Try(() =>
         {
             if (!system.TryGetSite(out SiteFrame site) || Universe.CurrentSystem is not { } world
-                || system.Contracts.Find<IRoverService>()?.IsRover(id) != true
+                || !system.Zoomies.Rovers.IsRover(id)
                 || VehicleAtSite(world, site, id, out _) is not { } rover)
                 throw new InvalidOperationException($"{id} is no longer a rover at the complex.");
             KittenVisits.Focus(rover);

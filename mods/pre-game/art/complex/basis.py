@@ -250,7 +250,7 @@ def ship_sizes():
     """Read per-channel limits for standalone rover atlases. Other encodes keep their existing fingerprints."""
     if not os.environ.get('KSA_ROVER_ART_ROOT'):
         return {}
-    sys.path.insert(0, str(HERE.parent))
+    sys.path.insert(0, str(HERE.parents[2] / 'zoomies' / 'art'))
     import spec
     sizes = {}
     for atlas, params in spec.load()['sets'].items():
@@ -290,8 +290,9 @@ def convert_all(jobs):
             if done.returncode:
                 raise SystemExit(f'{p.name} failed')
     resident = {n: sidecar(OUT / f'{n}.ktx2') for n in pngs}
-    label = 'Rover' if sizes else 'Complex'
-    site = [size for n, size in resident.items() if sizes or n.startswith('Complex_')]
+    rover_root = bool(os.environ.get('KSA_ROVER_ART_ROOT'))
+    label = 'Rover' if rover_root else 'Complex'
+    site = [size for n, size in resident.items() if rover_root or n.startswith('Complex_')]
     print(f'{label}: {len(site)} textures, {sum(site) / 2**20:.2f} MiB in BC blocks at full resolution including stored mips')
     book.write_text(json.dumps(new, indent=1) + '\n', encoding='utf-8', newline='\n')
     print(len(todo), 'converted,', len(pngs), 'textures,', round(sum((OUT / f'{n}.ktx2').stat().st_size for n in pngs) / 1e6, 1), 'MB')

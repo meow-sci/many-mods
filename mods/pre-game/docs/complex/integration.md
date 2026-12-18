@@ -29,8 +29,7 @@ terrain decals provide the ground.
 
 KSA presents each location by its key. The LC-1 and VAB keep their original Meow Space Center keys.
 The proving grounds key is `Jazzy Rover Proving Grounds` in `PreGameComplexSite.xml`, `LaunchComplexSystem`,
-the editor selection and bridge payloads. At startup the complex translates the former proving grounds key in
-Earth's loaded new-game start setting. The game can persist that setting when it next saves its settings.
+the editor selection and bridge payloads.
 All three keys are explicitly recognized by the complex for clutter and editor behaviour.
 `LaunchLocations.DisplayName` supplies the player-facing names for the mod's recovery question and editor result,
 including Simon’s Shed. The map, camera picker and kitten spawn picker use the facility nicknames.
@@ -494,7 +493,7 @@ views keep their own light-selection histories and leave the main view and contr
 map leaves camera windows open. Entering the editor, hiding the game interface or changing the loaded site closes them.
 
 The site camera picker always reports free camera slots, with reserved space for its status text and layout actions.
-Site and rover camera windows use the entry project's shared `CameraLayout` coordinator to avoid overlapping one
+Site and rover camera windows use Zoomies' shared `CameraLayout` coordinator to avoid overlapping one
 another on opening. It considers each camera's measured size and the viewport work area. **Arrange cameras** moves all
 open pre-game camera windows using their current sizes where they fit, and **Reset camera layout** restores their
 normal opening sizes and positions. Both actions preserve the selected shots and their leases. Manual changes persist
@@ -562,12 +561,15 @@ and is saved per world. The enabled fixtures come on at dusk.
 # Carts
 
 Carts are **real landed vehicles from the start**. `PreGameCarts.xml` holds the ordinary parts with rover data
-([parts](../rovers/parts.md)). Each of the three bodies has one centered IVA seat accessible through an EVA door on either
+([parts](../../../zoomies/docs/rovers/parts.md)). Each of the three bodies has one centered IVA seat accessible through an EVA door on either
 side, Habitat and Control so a kitten drives it, a 40 MJ battery and the rover core. The front corners steer, and both axles
 use the rover's spring and damper animation. Four 2.8 kW motors on 0.30 m tires give a commanded speed cap of 7.436 m/s.
 The battery mass sits low under the footwell, and the increased suspension damping limits roll. `tools/make-cart-craft.py`
 writes the three ready craft. The existing body IDs
 and craft paths `GolfCartBlue` and `GolfCart` now carry Hunter and Polaris respectively. `GolfCartPink` carries Banjo.
+Each body is 300 kg and its seat is at assembly (1.08, 0, −0.42). The front and rear corners are 4 kg each,
+with 0.12 m bump and 0.13 m rebound travel; each wheel is 9 kg and 0.19 m wide, and each hub motor is 8 kg.
+The models and joint pivots are in [cart parts](../../art/complex/cart_parts.md).
 
 The scene's `carts` list (`scene-actions.json`, merged like every scene list) names each cart: `id`, `craft`, a `bay`
 (`row-index` of `layout.json`'s parking rows) or `pos`, `yaw`, `colour` and `replaces` (prop objects within 1 m of its
@@ -597,10 +599,8 @@ locations, occupants and the rest of their saved part data stay with the same ve
 
 Use the game's board key at either door or "Drive" on the part's right-click menu. The `Part.ShowContextMenu` postfix
 uses `KittenEva.CheckBoarding` to select a reachable door and `InputEvents.KittenBoardBuffer` to board the seat.
-Without the rovers system (`IContractRegistry.Find<IRoverService>()` is null), the props stay and the window says why.
+pre-game declares Zoomies as a required provider. The cart fleet uses its `IRoverService` after the provider starts.
 Parked cart physics previously measured about 25 µs per frame at 1x before the rover's parking logic puts it on rails.
-On load of an older two-seat cart, a saved passenger moves into the center seat if it is free. If the driver is already
-seated, the previous passenger returns to the roster through KSA's usual crew release and keeps accrued mission time.
 
 # Contract
 
@@ -611,8 +611,7 @@ events when one arrives, is put on and lifts off. Missions need no more.
 
 As built (`complex/core/ComplexSave.cs`, `complex/game/ComplexSaves.cs`): section `launchComplex` of `pre-game.json` beside the save,
 `"schema": 1`: `platform` (`distance`, `target`, `state`, `craft`: the held vehicle's id), `dish` (angles, target angles, `tracking`),
-`options` (the window's switches by name, and `buildHorizontal`). Other sections of the file (rovers) are kept; a
-section of a newer schema is neither read nor overwritten (a log line). Hooks as The Dish: postfixes on `UncompressedSave.Write` (writes),
+`options` (the window's switches by name, and `buildHorizontal`). Other sections of the file are kept, and a newer schema is neither read nor overwritten (a log line). Zoomies owns its separate `zoomies.json`. Hooks as The Dish: postfixes on `UncompressedSave.Write` (writes),
 `Universe.CreateSystem(string)` and `Universe.DeserializeSave` (a new world: platform in the VAB, dish stowed) and
 `UncompressedSave.ApplyLoaded` (reads). Loading puts the platform at its distance first (`PlatformCarrier.Place`), where the saved craft
 stands on it, and rolls on if it was rolling. A save without the section loads as a new game. `complex.saved` shows what the last save

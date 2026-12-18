@@ -3,8 +3,12 @@
   "description": "Launch Moon Buggy, Hauler, Dune Runner at the proving grounds. Drive together with all eleven carts present and check for faults or damage.",
   "steps": [
     {"call": "bridge.rescan"},
+    {"call": "editor.exit", "optional": true},
     {"call": "time.set", "params": {"speed": 1}},
     {"call": "rover.debugViews", "params": {"on": false}},
+    {"call": "complex.carts", "params": {"do": "reset"}},
+    {"call": "bridge.wait", "params": {"frames": 5}, "timeoutMs": 90000},
+    {"call": "rover.clear", "params": {"keep": []}},
     {"call": "complex.visit", "params": {"place": "vab-floor"}},
     {"call": "bridge.wait", "params": {"frames": 60}, "timeoutMs": 90000},
     {"call": "complex.editor", "params": {"open": true, "location": "Jazzy Rover Proving Grounds"}},
