@@ -29,9 +29,10 @@ public sealed class ComplexHudPreferences
     public HudCorner? Panel { get; set; }
     public float Scale { get; set; } = 1;
     public bool GuideSeen { get; set; }
+    public bool QuickSwitchShown { get; set; } = true;
     public bool CanSave { get; private set; } = true;
 
-    private sealed record Saved(int Schema, HudCorner? Launcher, HudCorner? Panel, float? Scale, bool GuideSeen);
+    private sealed record Saved(int Schema, HudCorner? Launcher, HudCorner? Panel, float? Scale, bool GuideSeen, bool? QuickSwitchShown);
 
     public static float ClampScale(float scale) => float.IsFinite(scale) ? Math.Clamp(scale, .6f, 1.8f) : 1;
 
@@ -39,6 +40,7 @@ public sealed class ComplexHudPreferences
     {
         Launcher = Panel = null;
         Scale = 1;
+        QuickSwitchShown = true;
     }
 
     public static ComplexHudPreferences Load(string path)
@@ -59,6 +61,7 @@ public sealed class ComplexHudPreferences
             result.Panel = HudCorner.Checked(saved.Panel);
             result.Scale = ClampScale(saved.Scale ?? 1);
             result.GuideSeen = saved.GuideSeen;
+            result.QuickSwitchShown = saved.QuickSwitchShown ?? true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
         {
@@ -74,7 +77,7 @@ public sealed class ComplexHudPreferences
         if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
         string next = path + ".new";
         File.WriteAllText(next, JsonSerializer.Serialize(new Saved(Schema, HudCorner.Checked(Launcher), HudCorner.Checked(Panel),
-            ClampScale(Scale), GuideSeen), JsonOptions));
+            ClampScale(Scale), GuideSeen, QuickSwitchShown), JsonOptions));
         File.Move(next, path, overwrite: true);
     }
 }

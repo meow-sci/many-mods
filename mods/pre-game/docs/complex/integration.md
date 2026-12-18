@@ -453,9 +453,10 @@ Map coordinates use `SiteLayout` and `RailPath`, and spawn choices come from the
 The launcher and panel offsets are fractions of the available viewport work area around each window. Their temporary pixel
 positions remain during a drag or resize; on release the new fractions and map scale are written, so resizing a display or
 changing font scale still clamps them into the available area. A right click on the resize grip resets scale; Reset layout
-clears both positions and returns scale to one. The launcher still starts visible and folded. Unsupported newer preference
+clears both positions, returns scale to one and restores the right-hand Quick Vessel Switch column. The launcher still starts visible and folded. Unsupported newer preference
 files are left intact. The guide's first-use acknowledgment is saved in the same file, and the guide reads current game
 bindings for walking, sprinting, boarding and vessel switching.
+The top-right side-panel button remembers the switch column's visibility in the same preference file (schema 1 files without this field default to shown). Its width is omitted when hidden. The map and controls use the same scale budget in either mode, and the resize grip follows the visible window dimensions. Toggling keeps the map's top-left position, clamps to the work area and keeps the launcher clear where there is room. The new normalized panel position is saved with visibility. Only the column's picker is closed when it disappears. The standalone Quick Vessel Switch window, map pins and shortcut state remain available.
 The panel looks up the current EVA vessels, occupied roster seats, live rover IDs and conventional craft each time it draws.
 It uses the site frame to locate them and resolves the vessel again when the player clicks a marker. Hull position
 represents a seated kitten. `IRoverService` identifies rovers across the system boundary, including carts. Conventional

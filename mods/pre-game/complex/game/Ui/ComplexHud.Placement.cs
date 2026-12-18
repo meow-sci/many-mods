@@ -37,7 +37,8 @@ internal static partial class ComplexHud
         var area = viewport.WorkPos - viewport.Pos;
         var room = viewport.WorkSize;
         var (x, y) = position.Place(area.X, area.Y, room.X, room.Y, size.X, size.Y);
-        return new float2(x, y);
+        // Round to the displayed pixel so the normalized divide and multiply cannot move an anchored window by one pixel.
+        return new float2(MathF.Round(x), MathF.Round(y));
     }
 
     private static HudCorner CaptureCorner(float2 corner, float2 size, ImGuiViewportPtr viewport, HudCorner? previous)
@@ -61,6 +62,31 @@ internal static partial class ComplexHud
         Placement.Scale = Scale;
         SavePlacement();
     }
+
+    private static void ToggleQuickSwitchPlacement(ImGuiViewportPtr viewport, float2 icon, float gap, bool shown)
+    {
+        // The map keeps its top-left pixel position when the right-hand column changes the window width.
+        // Capture the new normalized corner so its placement remains correct on a different work area or after restart.
+        var size = MapSize + ((shown ? PanelUnits : FullWindowUnits) - MapUnits) * ActionEm;
+        var corner = Clamp(Corner, size, viewport);
+        if (OverlapsLauncher(corner, size, icon) && !OverlapsLauncher(Corner, Size, icon))
+        {
+            // If an edge clamp or an expanding column would cover a previously accessible launcher, keep that
+            // launcher reachable whenever there is room at either side without disturbing the panel's height.
+            var area = viewport.WorkPos - viewport.Pos;
+            float left = icon.X - gap - size.X, right = icon.X + LauncherSize.X + gap;
+            bool fitsLeft = left >= area.X, fitsRight = right + size.X <= area.X + viewport.WorkSize.X;
+            if (fitsLeft && (!fitsRight || MathF.Abs(left - corner.X) <= MathF.Abs(right - corner.X))) corner.X = left;
+            else if (fitsRight) corner.X = right;
+        }
+        Placement.Panel = CaptureCorner(corner, size, viewport, Placement.Panel);
+        Placement.QuickSwitchShown = !shown;
+        SavePlacement();
+    }
+
+    private static bool OverlapsLauncher(float2 corner, float2 size, float2 icon) =>
+        corner.X < icon.X + LauncherSize.X && corner.X + size.X > icon.X
+        && corner.Y < icon.Y + LauncherSize.Y && corner.Y + size.Y > icon.Y;
 
     private static void SavePlacement()
     {
