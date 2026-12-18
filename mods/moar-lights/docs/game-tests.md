@@ -51,9 +51,10 @@ the markers and switches between daytime and night.
 
 [catman-lights](../tests/game/scenarios/catman-lights.json) uses the same combined mod setup. It mounts all four
 branded tilting fixtures on a powered stock panel, launches at Jazzy Rover Proving Grounds and captures their
-housing plates in daylight, both as a group and individually. The Release run on KSA 2026.12.7.6067 passed all
-48 steps. All five printed plates were legible in the captured closeups. The parts and archive checks confirmed
-the original triangle count and texture allocation budget.
+housing plates in daylight, both as a group and individually. Inspect all five prints for the lowercase catman
+wordmark, the **all the W** lettering and the yellow final stroke of the W. The Release run on KSA
+2026.12.7.6067 passed all 48 steps. The parts and archive checks confirmed the original triangle count and
+texture allocation budget.
 
 # Without a loader
 
@@ -63,6 +64,15 @@ under **Lights**. Mount one of each type on a powered vehicle. Use **Light Switc
 on a tilting part, then save and reopen the craft to confirm the parts and controls still work.
 
 # Verification
+
+On 2026-12-18, the revised Catman artwork was projected onto all five 50 × 18 mm plates in the existing
+diffuse atlases. The source PNG comparison confirmed that no texels outside the five original plate UV bounds
+changed. Both diffuse masters were re-encoded. The mesh and UV check, Release build, package validation and
+archive checksum passed. All ten parts retained 13,764 visible triangles and 6,990,464 texture block bytes.
+The combined `catman-lights` scenario passed all 48 steps on KSA 2026.12.7.6067 in the `high` graphics profile.
+Its group and individual in-game captures showed the five new prints and the integrated lightning stroke.
+The standalone `stock-lights` scenario passed all 227 steps in a fresh `low` profile, including placement,
+switching, consumer power and aiming. Both instances stopped normally.
 
 On 2026-12-18, the renamed package built in Release with zero warnings and errors. The stage contains 43 files,
 including the manifest and license. All ten parts, 13,764 visible triangles and 6,990,464 texture block bytes match

@@ -2,6 +2,8 @@
 
 ## 2026-12-18
 
+* Updated the five [catman service plates](art.md#model-catalogue) with the shared **all the W** print, including
+  a yellow lightning-bolt stroke in the W.
 * Renamed the native package to Moar Lights and updated its [overview](overview.md), [art](art.md) and
   [game tests](game-tests.md) for the Zoomies split. Existing part, mesh and material IDs are retained.
 

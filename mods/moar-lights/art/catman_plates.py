@@ -13,8 +13,8 @@ sys.path.insert(0, str(ART.parents[1] / 'zoomies' / 'art'))
 from textures import write_png
 
 PARTS = {
-    'Lights': [('LightFlood', '20W', 1), ('LightTwin', '7W', 2), ('LightPod', '7W', 1)],
-    'LightsMini': [('LightFloodS', '10W', 1)],
+    'Lights': [('LightFlood', 1), ('LightTwin', 2), ('LightPod', 1)],
+    'LightsMini': [('LightFloodS', 1)],
 }
 
 
@@ -85,14 +85,14 @@ def main():
     source = ART if config.saved else ART / 'out'
     path = ART / 'textures' / f'PreGame_Rover_{config.atlas}_Diffuse.png'
     atlas = pixels(path)
-    for key, rating, count in PARTS[config.atlas]:
+    artwork = pixels(ART / 'catman' / 'plate-all-the-w.png')
+    for key, count in PARTS[config.atlas]:
         with bpy.data.libraries.load(str(source / f'{key}.blend'), link=False) as (_, loaded):
             loaded.collections = [key]
         head = next(obj for obj in loaded.collections[0].objects if obj.name.endswith('_Head'))
         faces = list(plate_faces(head, (atlas.shape[1], atlas.shape[0])))
         if len(faces) != count:
             raise RuntimeError(f'{key}: expected {count} housing service plate(s), found {len(faces)}')
-        artwork = pixels(ART / 'catman' / f'plate-{rating}.png')
         for xy, uv in faces:
             paint_plate(atlas, xy, uv, artwork)
         print(f'CATMAN {key}: {count} housings', flush=True)

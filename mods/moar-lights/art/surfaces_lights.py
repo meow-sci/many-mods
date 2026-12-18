@@ -132,25 +132,12 @@ def projector(x, z, twin):
     return colour, glow * [.86, .94, 1.] * edge[..., None], .067*flutes + .26*np.cos(11*r)
 
 
-def serial(x, z, kind):
-    """Screen-printed wattage and a registration mark on the inspection plate."""
-    glyphs = {'0': [7, 5, 5, 5, 7], '1': [2, 6, 2, 2, 7], '2': [7, 1, 7, 4, 7],
-              '7': [7, 1, 2, 2, 2], 'W': [17, 17, 21, 21, 10]}
-    # Each of the twin bar's two housings carries one 7 W emitter.
-    label = {'PlateFlood': '20W', 'PlateFloodS': '10W'}.get(kind, '7W')
+def service_plate(x, z):
+    """The inspection plate and registration mark beneath the Catman print."""
     col = mix(stripe(x, 24, .5) * stripe(z, 8, .5), (107, 109, 112), (30, 37, 43))
     for i in range(3):
         ink = stripe(x + 16 - .32*z - 3.35*i, 1.05, .2) * stripe(z, 4, .3)
         col = mix(ink, col, (231, 134, 41))
-    start = -4 if len(label) == 3 else 2
-    for ch in label:
-        n = 5 if ch == 'W' else 3
-        for row, value in enumerate(glyphs[ch]):
-            for bit in range(n):
-                if value & (1 << (n-bit-1)):
-                    ink = stripe(x-start-bit*1.7, .78, .14) * stripe(z+(row-2)*1.7, .78, .14)
-                    col = mix(ink, col, (218, 219, 208))
-        start += 1.7*(n+1)
     return col, np.zeros((*x.shape, 3)), np.zeros_like(x)
 
 
@@ -165,7 +152,7 @@ def optics(mat, p):
     v, u = np.mgrid[:h*5, :w*5].astype(np.float32)
     x, z = (u + .5) / 5 - w/2, (v + .5) / 5 - h/2
     if tag:
-        colour, glow, height = serial(x, z, kind)
+        colour, glow, height = service_plate(x, z)
     elif kind in ('Amber', 'Red'):
         colour, glow, height = marker(x, z, kind == 'Amber')
     elif kind.startswith('Button'):

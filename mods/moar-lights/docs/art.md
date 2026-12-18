@@ -34,16 +34,19 @@ The base bakes separately so the housing never carries an occlusion shadow from 
 Each atlas has four 1024 × 1024 PNG masters. The texture filenames retain the `PreGame_Rover_` prefix while XML
 content IDs start with `RoverLights_`. Each sub-part has one material. A 36° smoothing threshold keeps machined
 edges distinct. The bevels, scuffs, bare edges and dust use
-`surfaces_cores.py`. The local `surfaces_lights.py` projects the optical patterns and wattage stamps in object
+`surfaces_cores.py`. The local `surfaces_lights.py` projects the optical patterns and service plates in object
 space. `cores.pack` weights their UV islands by 2.25 and 3.5 respectively, with the long white strips at 1.25
 so they fit. KSA uses the red emission channel as a white mask. The markers keep the strongest emission on the dies
 so the lens tint remains visible in ambient light.
 
 The two tilting flood bars, both spotlights on the twin bar and the single spotlight carry the lowercase
-**catman** supplier wordmark beside their rated wattage on the existing 50 × 18 mm service plates.
-`art/catman/` holds the approved print artwork. `catman_plates.py` projects it into the original UV islands
-after each atlas bake. The plate border, mounting screws and original normal, material and emission maps are
-retained. The print uses the current diffuse atlases and adds no meshes, materials or texture allocations.
+**catman** supplier wordmark and **all the W** slogan on the existing 50 × 18 mm service plates. The final
+rising stroke of the W is a yellow lightning bolt with a squared base and a height of 125% of the three silver
+strokes. The tongue-in-cheek print leaves the actual rated wattages in the part definitions and player guide.
+`art/catman/plate-all-the-w.png` is the approved artwork for all five housings. `catman_plates.py` projects it
+into the original UV islands after each atlas bake. The plate border, mounting screws and original normal,
+material and emission maps are retained. The print uses the current diffuse atlases and adds no meshes,
+materials or texture allocations.
 
 ## Shipping sizes
 
@@ -63,7 +66,7 @@ also tapers to one hidden point inside the fastener after UV packing. This saves
 | Render triangles | 14,324 | 13,764 |
 | Picking and collision triangles | 444 + 120 | 444 + 120 |
 | Mesh GLBs including picking and collision, bytes | 832,484 | 807,620 |
-| Eight KTX2 files, bytes | 1,264,911 | 814,109 |
+| Eight KTX2 files, bytes | 1,264,911 | 814,280 |
 | BC blocks including all stored mip levels, bytes | 11,184,768 | 6,990,464 |
 
 The last row counts the texture blocks once per shared atlas. Driver allocation overhead and render targets are excluded.
@@ -75,6 +78,7 @@ executable path for a non-default installation. `make.ps1` sets `KSA_ROVER_ART_R
 and restores the previous value on exit.
 
 ```powershell
+./catman/plate-art.ps1              # regenerate the shared print if its layout changes
 ./make.ps1                         # both atlases and all ten parts
 ./make.ps1 -Atlas LightsMini       # only the compact set, including the 400 mm white strip
 ./make.ps1 -Stage encode           # regenerate KTX2 files after changing channel limits

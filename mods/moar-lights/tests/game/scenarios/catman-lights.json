@@ -1,6 +1,6 @@
 {
   "name": "catman-lights",
-  "description": "With Zoomies and pre-game installed, mount the four branded tilting lights on a stock panel, launch at Jazzy Rover Proving Grounds, and capture their inspection plates in daylight.",
+  "description": "With Zoomies and pre-game installed, mount the four branded tilting lights on a stock panel, launch at Jazzy Rover Proving Grounds, and capture all five catman all the W marks in daylight for inspection of the lettering and lightning stroke.",
   "steps": [
     {"call":"bridge.rescan"},
     {"call":"time.set","params":{"speed":1}},
