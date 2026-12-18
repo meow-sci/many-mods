@@ -163,9 +163,13 @@ itself are in the [overview](../known-issues.md).
 
 # Postponed work
 
-* **Dust and wheel tracks.** Nothing of it is built. Specified in [integration](integration.md) "Looks" and the
-  [plan](../plans/rovers.md), Task 12: dust through the game's particle emitters, at most 8 puffs; tracks from `RutField` through
-  `shared/ProjectedDecals`; both can be switched off, under 0.3 ms together. Blasto's surface dust is the example to follow.
+* **Wheel dust.** The planned dust through the game's particle emitters, at most 8 puffs, remains postponed. Blasto's
+  surface dust is the example to follow. Tire tracks now have their own bounded instanced pass, with a player budget in
+  the Rover window ([integration](integration.md) "Looks").
+* **Tire-track visibility.** The visual marks follow solved soil contact. Native terrain can disagree with the physics
+  height grid, especially at steep or coarse terrain edges. The shallow projection may fade there and dense vegetation
+  can obscure it, as in the Earth scene. Buildings and deferred vehicle meshes are masked out. The effect is visible
+  in the main flight viewport; secondary inspection cameras and saved games do not carry the transient marks.
 * **The final art pass** over all rover parts ([plan](../plans/rovers.md) Task 25, [art](art.md)), on hold at the owner's wish until
   the functions were done. Open in it: judge the wear in the game, which must stay light (B7); the Rover Bucket Seat has no reference
   photograph, which the [constitution](../../AGENTS.md) (article 9) asks for.

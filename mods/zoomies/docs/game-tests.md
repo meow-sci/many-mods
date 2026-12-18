@@ -72,7 +72,66 @@ label inset, the widened indicator column, matching dividers and fit. Run `rover
 equivalence, opposing and overlapping input, release on pause, hiding the HUD or switching vehicles, and the fourth-row RESET.
 `drive`, `rover-hud-scale`, `rover-hotkeys`, `rover-telemetry`, `rover-crab-assist` and `rover-hud-vehicle-reset` cover the surrounding controls and geometry.
 
+## Tire tracks
+
+Run `tire-tracks` for loaded wheel contact, straight and turned strips, global cap reduction, airborne breaks, a second
+terrain body, save-load clearing and count-zero behavior. Run `tire-tracks-perf` with the perf profile. Four real rovers
+fill the global 2048-segment cap. A matched paused-camera off/on/off comparison gates the draw only, then samples
+KSA's native CPU/GPU profiler and managed allocations. The complete disable is checked separately.
+Run `tire-tracks-capacity` with the perf profile to measure real strip lengths at 1× simulation speed, then
+accumulate 8192 strips by driving four rovers at 8×. Compare 8192 and 2048 in the same scene, including the camera
+outside the draw distance, a second body and global eviction. All mark counts remain bounded.
+
+For the lighting comparisons, start a fresh high-profile instance and run `tire-tracks-lighting` followed by
+`tire-tracks-mars-lighting`. Preserve the parked rover and its marks between shots. The scenarios temporarily turn
+off native probe and crew warp-stop alerts while advancing the test simulation's light angle, then restore them.
+The Mars scene uses the tested terrain at 18° N, 77° E. The camera and tire marks are shared across lighting views.
+
 ## Verification history
+
+On 2026-12-18 tire tracks built in Release with zero warnings or errors. Stage and part checks, all 94 game-free
+adapter checks (including the four tire-track tests) and all 148 physics checks passed. Native KSA 2026.12.7.6067,
+StarMap 0.5.4, standalone Zoomies:
+
+* `tire-tracks` passed 63/63. Real Luna wheels emitted 116 straight strips, then 201 after turning. The smaller cap
+  retained 48. The 25 m airborne reposition added no strip, the second body drew 129 visible segments, a save
+  load cleared all retained marks, and limit zero recorded no collections, draws or uploads.
+* Four live Luna rovers generated 2,648 strips, retained 2,048, and completed over 24,000 successful solver steps
+  with no solver faults, throws or fallbacks. The initial performance run's Surface camera looked into space.
+  After switching the same paused scene to a Chase camera, all 2,048 strips were visible and all 41 remaining
+  performance steps passed. The 1920×1080 perf profile with vsync off measured 2.136 / 2.153 / 2.134 ms mean
+  frame times (off/on/off), and 2.796 / 2.845 / 2.792 ms at the 95th percentile. With every strip visible,
+  each frame used one draw and one upload (163,840 bytes). KSA's profiler measured 0.1004 ms CPU for the pass,
+  0.0007 ms for paused sampling and 0.0127 ms GPU, with zero managed allocation per frame in both CPU rows.
+  The scenario now selects that Chase camera.
+* High-graphics native 1920×1080 matched lighting shots kept 152 visible Luna strips at sun elevations 55.0°,
+  22.8° and near the terminator. The first warp was interrupted by native crew alerts. The remaining advance
+  completed after temporarily disabling those warp stops in the test instance. Mars's two captures passed
+  all 24 checks with the same 164 visible strips at 67.9° and 19.2°. The revised lighting scenarios include
+  the runtime alert settings and restoration; those revised scripts were syntax-checked after the native run.
+* At approximately 6.8° on Luna, matched on/off screenshots showed 20,663 of 2,073,600 pixels darken by at
+  least 2 of 255 luminance levels and 5,683 darken by at least 5, with a maximum reduction of 16. No pixel
+  brightened by 2. In the track region 15,586 darkened by at least 2, while an adjacent untouched ground region
+  did not change at all. The marks remain visible when the underlying terrain is dimly lit.
+* The capacity trial's first high-warp drive generated 4,430 marks after several rovers met rocks. A second real
+  drive returned the stalled rovers to nearby positions without clearing old marks, reaching 9,073 emitted
+  (8,145.4 m of strips), 8,192 retained (7,396.1 m) and 8,191 visible. All 109 measurement/behavior steps passed.
+  Four rovers completed 149,018 successful solver steps with no solver faults, throws or fallbacks. At the same
+  camera, off/on/off mean frame timings were 2.156/2.201/2.149 ms for 8192 and 2.149/2.169/2.161 ms for 2048.
+  CPU/GPU profiler costs were 0.3667/0.0460 ms and 0.0940/0.0160 ms. Both had zero managed allocations and exactly
+  one indexed draw and upload per rendered frame. A distant camera kept all 8192 marks with no draw; on Mars,
+  100 new strips displaced older Luna entries while the shared 2048 cap was unchanged. Disable released all GPU
+  buffer payload and recorded no sampling or draws. Native diagnostics measured 851,968 B ring, 655,360 B CPU
+  instance staging and 1,310,888 B GPU buffer payload (including geometry), about 2.69 MiB combined.
+* The subsequent precomputed-basis and float-matrix optimization was compared against the previous packing math
+  in one paused native scene. All 121 checks passed, with 8192 visible for both paths. CPU profiler pass time
+  was 0.3649/0.2323/0.3662 ms for previous/optimized/previous packing, a 36% reduction. GPU remained
+  0.0398/0.0404/0.0374 ms. At 1316 visible, CPU dropped from 0.2545 to 0.1899 ms; at 8192 retained and zero
+  visible, it dropped from 0.0602 to 0.0231 ms. Managed allocations stayed zero and the ring payload was unchanged.
+  Same-camera full-resolution RGB comparison found 2,073,499 of 2,073,600 pixels identical, 100 differing by
+  one level and one differing by two levels, with no larger differences. The comparison-only branch was removed
+  from the normal build. Six tire-track headless tests pass, including the allocation-free 8192 wrap and
+  camera-relative transform precision below 0.1 mm at 160 m.
 
 The refined driver-aid HUD built in Release on 2026-12-18 with zero warnings or errors and all 95 adapter checks passed.
 Native `rover-aids-hud` passed 217/217 steps with the new transparent enabled, gray hover and red disabled fills and all three

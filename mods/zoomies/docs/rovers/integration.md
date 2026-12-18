@@ -265,8 +265,51 @@ get `NeedsColliderUpdate`, as a keyframe animation does, and the game rebuilds t
 the suspension lifted the wheel by more than 0.65 of its radius: a Surveyor driving along a boulder stood on two hubs (one
 on the ground, one on the rock, 450 and 360 N measured by its contact constraints) with its wheels in the air, and hung there.
 
-Dust and tracks (not built yet, [known issues](known-issues.md)): dust puffs from slip and speed through the game's particle emitters, at most 8 at a time; tracks from the
-rut field as projected decals. Both can be switched off.
+Tire tracks are temporary, visual soil imprints. At the worker join after `ShowLatest()` the rover samples each fresh
+solved wheel report with a finite positive soil load and neither a rock contact nor an on-rails or airborne vehicle.
+The contact position relative to the sensed physics pose is converted into the parent body's fixed frame in double
+precision. Each wheel emits a width-matched strip after a minimum travel distance. The chain stops on gaps, lost
+contact, non-finite samples, rig/body changes and rover recovery or reset. The repeated tread phase advances in metres;
+pressure, sinkage and slip change its strength. The physics rut field is independent of the visual effect.
+
+The `Tire tracks` control in Mods > Zoomies: Rovers applies in both flight and the editor and persists in
+`zoomies/tire-tracks.json` in the KSA documents directory. The global cap defaults to 512 segments, from 0 (disabled)
+to 8192. The oldest eighth fades when the preallocated ring fills. Reducing the cap drops its oldest entries and
+disabling clears the ring and releases the graphics resources. Save loads, system changes and unload also clear it.
+Marks are body-fixed, transient, and drawn only within 160 m and the main camera's frustum.
+
+Each wheel's strip starts after 2.4 tire widths of travel, clamped to 0.30–0.95 m. At real time in the native
+capacity trial, two four-wheel Moon Buggies generated 261 strips totalling 153.43 m (mean 0.588 m), and two
+six-wheel Surveyors generated 227 totalling 189.56 m (mean 0.835 m). Their estimated single-rover continuous
+soil route lengths based on those measurements are:
+
+| Global mark budget | Moon Buggy (four wheels) | Surveyor (six wheels) |
+|---|---:|---:|
+| 512 | 75 m | 71 m |
+| 2048 | 301 m | 285 m |
+| 8192 | 1,204 m | 1,140 m |
+
+All rovers share the count; contact gaps, turns, different wheels and faster simulation warp change the actual
+length. Only the nearby visible portion draws, even when a kilometre of history is retained. The debug command
+reports retained and emitted strip metres, mean length by rover and the allocated payload sizes in bytes.
+
+`Looks/TireTracks/TrackRenderer.cs` draws one indexed cube mesh with a contiguous instance vertex stream for all
+visible strips. Each frame-in-flight has its own persistently mapped host-coherent buffer (80 bytes per strip).
+The ring and CPU instance array reserve the hard maximum, 851,968 B and 655,360 B respectively; the two frame
+slots on build 6067 reserve 1,310,720 B of GPU buffer payload, plus 168 B of static cube geometry. This memory stays bounded
+throughout continuous driving and is independent of planet radius. Smaller player limits reduce drawing and
+distance culling work without reallocating those buffers.
+The strip precomputes its compact float body-fixed basis, tread dimensions and conservative cull radius at creation.
+One rotation matrix per frame takes the double-precision camera-relative centre and float directions into ego space.
+This eliminates the repeated cross product, radius square roots and double-quaternion transforms during drawing,
+while preserving the exact 104 B ring entry and the depth projection.
+The pass reuses the projected-decal flight resolve hook before the blooms, samples the resolved reverse-Z depth and
+tests the game's read-only stencil (terrain is 0, opaque deferred objects write 1 or 2). It projects narrow shallow
+volumes, rejects wrong-facing and out-of-volume fragments, and modulates the already lit surface with a filtered
+procedural tread. The pass updates the depth descriptor against the current target after resize. There is no texture
+upload, per-mark draw or physics-thread code. The main-thread and GPU work appears in View > Profiler as
+`Zoomies.TrackSamples`, `Zoomies.TrackPass` and `Zoomies Tire Tracks`. The harness's `rover.tireTracks` returns
+counts and timings. Dust puffs remain postponed ([known issues](known-issues.md)).
 
 # HUD (while a rover is controlled on or near the ground)
 

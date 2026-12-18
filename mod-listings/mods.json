@@ -371,6 +371,7 @@
         "- Wheels, hub motors, suspensions, rover cores, batteries, bodies and open seats in a Rovers category of the editor",
         "- Drive with W and S (the rover keeps its speed), steer with A and D, and brake with X or the rover gauge",
         "- Wheels sink and slip in soft soil and climb boulders; a rover that loses wheels drives on with the rest",
+        "- Moving wheels leave temporary soil tire tracks, with an adjustable global budget of 0–8,192 marks",
         "- Set each motor's top speed and how fast it speeds up; settings are kept in designs and saves",
         "- Tune each motor’s stall torque and no-load RPM up to 5× and 3× its rated values, or reset to the rated defaults; wheel torque caps stay independent",
         "- See signed wheel push and gravity on the driving gauge. TELEM adds per-wheel torque, contact count, stall warnings and a SETTINGS panel for each wheel",

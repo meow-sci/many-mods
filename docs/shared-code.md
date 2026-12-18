@@ -54,8 +54,8 @@ Each module documents itself in `shared/<Module>/README.md`. Current modules:
 
 * `shared/RuntimeBootstrap` - startup networking assembly preload and its diagnostic report (purr2d2, unscience); regression check `mods/purr2d2/tools/check_runtime_bootstrap.py`.
 * `shared/KsaAbstractions` - submod contracts (`ISubmod`, `SubmodUI`, `HotkeyGuard`) used by unscience's submods, wing-walker and influenced.
-* `shared/ProjectedDecals` - the projected (deferred) decal pass, its PNG texture cache, decal framing and part raycasts (unscience's graffiti, influenced).
-* `shared/GameProfiler` - a mod's own rows in KSA's in-game profiler, main thread and GPU (influenced, purr2d2, the-dish; purrtty and sky-fawkes still carry older copies).
+* `shared/ProjectedDecals` - the projected (deferred) decal pass, its PNG texture cache, decal framing and part raycasts (unscience's graffiti, influenced; Zoomies compiles just the pass hook for its instanced tire marks).
+* `shared/GameProfiler` - a mod's own rows in KSA's in-game profiler, main thread and GPU (influenced, purr2d2, the-dish and Zoomies; purrtty and sky-fawkes still carry older copies).
 * `shared/IvaRendering` - drawing IVA interiors from outside: `IvaForceRender` for every vehicle (unscience's Kitchen Sink switch, public in `MeowSci.KsaAbstractions.dll`), `VehicleInteriorRender` for chosen vehicles only (floaty-mcfloatface, which also offers the every-vehicle switch).
 * `shared/IvaCamera` - the IVA free camera (`IvaCameraUnlock`, `UnlockedIvaController`), lifted out of unscience's Kitchen Sink for floaty-mcfloatface; each consumer supplies its vehicle lookup, and Kitchen Sink adds its save participant.
 * `shared/ModsMenu` - a mod's submenu inside StarMap's Mods menu (`Mods > <Mod> > entries`) for mods with several menu entries (purr2d2, purrtty, sky-fawkes, wobbly-windows); one-action mods use StarMap's `IModMenuService.AddModMenuItem` instead. No mod draws a top-level menu of its own.

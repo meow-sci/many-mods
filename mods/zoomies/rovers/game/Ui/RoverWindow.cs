@@ -164,6 +164,13 @@ internal static class RoverWindow
             {
                 if (Program.EditorFlag) DrawEditor();
                 else DrawFlight();
+                ConsoleUi.Section("Tire tracks");
+                int marks = TireTracks.Limit;
+                ImGui.SetNextItemWidth(ConsoleUi.FullWidth);
+                if (ImGui.SliderInt("##zoomies-tire-tracks"u8, ref marks, 0, TireTracks.MaxLimit, "%d marks"u8))
+                    TireTracks.SetLimit(marks, persist: false);
+                if (ImGui.IsItemDeactivatedAfterEdit()) TireTracks.SetLimit(marks, persist: true);
+                ConsoleUi.Hint("Maximum ground marks. 0 disables tire tracks.");
                 ConsoleUi.Section("Boulders");
                 if (GameSettings.Current.Simulation.GroundClutterCollisions)
                     ConsoleUi.Hint("Boulders are solid (the game's [Experimental] Enable Collisions is on).");

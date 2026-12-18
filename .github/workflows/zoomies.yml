@@ -11,6 +11,8 @@ on:
       - '!mods/zoomies/CHANGELOG.md'
       - 'shared/ConsoleUi/**'
       - 'shared/ExternalCrew/**'
+      - 'shared/ProjectedDecals/DecalPassHook.cs'
+      - 'shared/GameProfiler/**'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'

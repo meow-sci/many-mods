@@ -476,11 +476,11 @@ position after a load is logged, not checked to 5 cm; joint coordinates are not 
 
 ### Task 12: Dust and tracks
 
-**Files:** Create `rovers/game/Looks/{Dust,Tracks}.cs`; scenario `tracks.json`.
+**Files:** `rovers/game/Looks/TireTracks/`; scenario `tire-tracks.json`. Dust is separate.
 
 - [ ] Dust by the game's particle emitters (see Blasto's surface dust in `mods/blasto`), at most 8 alive, stronger with slip, none on `hard`.
-  Tracks through `shared/ProjectedDecals`, newest 400 segments per rover. Settings for both. Frame cost under 0.3 ms with both.
-- [ ] Commit `feat(pre-game): dust and wheel tracks`.
+- [x] Tire tracks from solved soil contact through an instanced projected-depth pass. The owner's global adjustable count
+  supersedes the earlier 400 per-rover limit. Default 512, maximum 8192, 0 disables the effect. Capacity and frame cost verified in the game.
 
 ### Task 13: Listing and finishing docs
 

@@ -122,6 +122,7 @@ internal static class RoverPatches
         }
         SoftWheelLooks.Apply(harmony, registry, (target, patch) => Applied.Add((target, patch)));
         if (SoftWheelLooks.Problem != null) _log?.Invoke("rovers: " + SoftWheelLooks.Problem);
+        TireTracks.Start(harmony, log);
     }
 
     /// <summary>Why the probe's markers cannot be drawn, or null. A test aid: its failure never stops the rovers.</summary>
@@ -185,6 +186,7 @@ internal static class RoverPatches
 
     public static void Remove(Harmony harmony)
     {
+        TireTracks.Stop(harmony);
         RoverViews.Clear();
         RoverViews.Available = false;
         AgentCommands.ReleaseCameraProbe();
@@ -227,12 +229,14 @@ internal static class RoverPatches
             _registry?.Refresh();
             if (_registry != null)
             {
+                if (TireTracks.Enabled) TireTracks.BeginFrame();
                 // The snapshots the main thread reads this frame, copied while the workers are idle (review 5).
                 foreach (RoverInstance rover in _registry.Rovers)
                 {
                     if (rover.Solver is { } solver) solver.SetTuning(RoverTuningWindow.For(solver.Soil));
                     rover.ShowLatest();
                     rover.Recovery.Capture(rover);
+                    if (TireTracks.Enabled) TireTracks.Sample(rover);
                 }
                 // Rover poses are also collider transforms. PrepareImGui runs after the next worker dispatch.
                 Poser.Frame(_registry, _registry.Catalogue);

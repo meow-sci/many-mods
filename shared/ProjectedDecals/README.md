@@ -22,6 +22,9 @@ needs, skipping those already listed):
 - `mods/unscience/graffiti.lib` (graffiti: decals anywhere, placed with the mouse)
 - `mods/influenced` (brand logos on vessels)
 
+Zoomies links only `DecalPassHook.cs` for its separate batched tire-track pass, so it uses the same flight resolve and
+main-viewport filtering without importing the per-decal renderer, textures or part raycasts.
+
 The types are `internal` (namespace `MeowSci.ProjectedDecals`); each consumer passes a tag (`"graffiti"`,
 `"influenced"`) that names its shader modules, GPU buffers and log lines. Each mod patches
 `RenderTarget.ResolveAttachments` under its own Harmony id, so with both installed both passes run, each drawing its
