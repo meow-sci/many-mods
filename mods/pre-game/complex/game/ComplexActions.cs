@@ -170,7 +170,11 @@ internal static class ComplexActions
             _roverIds = new string?[Math.Max(count, Math.Max(16, _roverIds.Length * 2))];
         for (int i = 0; i < count; i++)
             if (_roverIds[i] is { } id && VehicleAtSite(world, site, id, out var p) is { } rover)
-                RoverMarkers.Add(new SiteRover(id, p, ReferenceEquals(Program.ControlledVehicle, rover), Carts.CartFleet.IsCart(rover, system)));
+            {
+                bool cart = Carts.CartFleet.IsCart(rover, system)
+                    || rover.Parts.Root?.Template.Id is "PreGame_Cart_Body" or "PreGame_Cart_BodyBlue" or "PreGame_Cart_BodyPink";
+                RoverMarkers.Add(new SiteRover(id, p, ReferenceEquals(Program.ControlledVehicle, rover), cart));
+            }
         return RoverMarkers;
     }
 
