@@ -25,6 +25,7 @@ internal static class ComplexWindow
     private static (string Place, KittenRosterData Roster)? _pendingVisit;
 
     public static bool Open => _open;
+    internal static bool AdvancedOpen { get; private set; }
 
     public static void Toggle()
     {
@@ -91,7 +92,7 @@ internal static class ComplexWindow
                 ConsoleStyle.EndBody();
             }
             ConsoleStyle.BeginFooter();
-            if (ComplexPanels.Message != null) ConsoleStyle.FooterStatus(ComplexPanels.Message, pending: ComplexPanels.MessageIsError);
+            ComplexPanels.Footer();
             ConsoleStyle.EndFooter();
         }
         finally
@@ -139,10 +140,15 @@ internal static class ComplexWindow
         }
         if (made == 0) ComplexPanels.LiveHint($"{carts.Count} carts are parked once a kitten or craft comes near the site.");
         else ComplexPanels.LiveHint($"{made} carts, {out_} away from their bays. Get in with the board key or right click > Drive; drive with the rover keys.");
-        if (ConsoleUi.ActionRow("Return carts to their bays", "", "carts-return", ReturnButton) == 0)
-        {
+        ImGui.BeginDisabled(Program.IsEditorOpen || CartFleet.ReturnPending);
+        if (ConsoleUi.ActionRow("Return carts to their bays", "", "carts-return", ReturnButton,
+                tip: "Returns unoccupied, uncontrolled carts and recreates missing carts. Carts in use stay where they are.") == 0)
             CartFleet.RequestReturn();
-            ComplexPanels.Say("Carts return to their bays.", false);
+        ImGui.EndDisabled();
+        if (CartFleet.ReturnMessage is { } feedback)
+        {
+            if (CartFleet.ReturnIsError) ConsoleUi.Error(feedback);
+            else ConsoleUi.Hint(feedback);
         }
         if (system.CartProblem != null) ConsoleUi.Warning(system.CartProblem);
     }
@@ -185,7 +191,20 @@ internal static class ComplexWindow
         ConsoleUi.Section("Dish");
         if (site) ComplexPanels.Dish(system);
 
-        ConsoleUi.Section("Options");
+        AdvancedOpen = ConsoleUi.Fold("Advanced settings", "complex-advanced", note: "Safety and debug tools");
+        if (AdvancedOpen) AdvancedSettings();
+        if (system.KittensOnVehiclesProblem != null) ConsoleUi.Warning(system.KittensOnVehiclesProblem);
+        if (SitePhysicsPatches.Failures > 0) ConsoleUi.Warning($"Collision failed {SitePhysicsPatches.Failures} times.");
+        if (system.EditorProblem != null) ConsoleUi.Warning(system.EditorProblem);
+        if (Editor.VabRoom.Problem != null) ConsoleUi.Warning(Editor.VabRoom.Problem);
+        if (system.SaveProblem != null) ConsoleUi.Warning(system.SaveProblem);
+        foreach (string line in system.Extensions)
+            if (line.Contains(" skipped: ", StringComparison.Ordinal)) ConsoleUi.Warning(line);
+    }
+
+    private static void AdvancedSettings()
+    {
+        ConsoleUi.Warning("Disabling the launch complex or its solid surfaces can drop craft and kittens through buildings. Turning off the complex removes unused carts.");
         ConsoleUi.CheckboxRow("Launch complex", "complex-site-on", ref ComplexOptions.Site,
             "The whole complex. Off, the game is as it was without it: craft and kittens in the buildings drop to the ground, parked carts go.");
         ConsoleUi.CheckboxRow("Solid", "complex-collide", ref ComplexOptions.Collide,
@@ -193,16 +212,13 @@ internal static class ComplexWindow
         if (ConsoleUi.LastReleased && !ComplexOptions.Collide) SiteColliders.Withdraw();
         ConsoleUi.CheckboxRow("Kittens on craft", "complex-kov", ref ComplexOptions.KittensOnVehicles,
             "Kittens stand and walk on craft that stand still.");
-        if (system.KittensOnVehiclesProblem != null) ConsoleUi.Warning(system.KittensOnVehiclesProblem);
-        if (SitePhysicsPatches.Failures > 0) ConsoleUi.Warning($"Collision failed {SitePhysicsPatches.Failures} times.");
         ConsoleUi.CheckboxRow("VAB in the editor", "complex-editor-room", ref ComplexOptions.EditorRoom,
             "The vehicle editor shows the craft inside our VAB. Off, the game's own room.");
         ConsoleUi.CheckboxRow("VAB at every site", "complex-editor-everywhere", ref ComplexOptions.EditorRoomEverywhere,
             "The VAB also when the editor is opened for the game's own launch sites.");
-        if (system.EditorProblem != null) ConsoleUi.Warning(system.EditorProblem);
-        if (Editor.VabRoom.Problem != null) ConsoleUi.Warning(Editor.VabRoom.Problem);
-        if (system.SaveProblem != null) ConsoleUi.Warning(system.SaveProblem);
-        foreach (string line in system.Extensions)
-            if (line.Contains(" skipped: ", StringComparison.Ordinal)) ConsoleUi.Warning(line);
+        ConsoleUi.Section("Debug tools");
+        if (ConsoleUi.Button("Render Diagnostics", ConsoleUi.FullWidth, id: "complex-render-diagnostics"))
+            LaunchComplexSystem.ToggleRenderDiagnostics();
+        ConsoleUi.Hint("Mods > Rover Physics Tuning opens the rover physics debug controls.");
     }
 }

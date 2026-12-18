@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
+using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
@@ -13,6 +14,7 @@ using Carrier = MeowSci.PreGame.Complex.Platform.PlatformCarrier;
 using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Complex.Physics;
 using MeowSci.PreGame.Complex.Ui;
+using MeowSci.Ui;
 
 namespace MeowSci.PreGame.Complex;
 
@@ -195,13 +197,35 @@ internal static class PhysicsAgentCommands
 
     [AgentCommand("complex.window",
         Summary = "Opens or closes Site Controls, whose Visit list moves a kitten to each place. complex.hud describes the launcher and map.",
-        Params = ["open:boolean - default true"])]
+        Params = ["open:boolean - default true", "trace:boolean - record real control positions", "scrollTo:string - traced control id to scroll into view"])]
     internal static string Window(string parameters)
     {
         var p = Parse(parameters);
         bool open = !(p.TryGetProperty("open", out var o) && o.ValueKind == JsonValueKind.False);
         ComplexWindow.Show(open);
-        return new JsonObject { ["open"] = ComplexWindow.Open, ["signature"] = ComplexWindow.Signature }.ToJsonString();
+        if (Flag(p, "trace") is { } trace) ConsoleTrace.Enabled = trace;
+        if (p.TryGetProperty("scrollTo", out var scroll)) ConsoleTrace.ScrollTo = scroll.GetString();
+        return new JsonObject
+        {
+            ["open"] = ComplexWindow.Open,
+            ["signature"] = ComplexWindow.Signature,
+            ["message"] = ComplexPanels.Message,
+            ["messageIsError"] = ComplexPanels.MessageIsError,
+            ["advancedOpen"] = ComplexWindow.AdvancedOpen,
+            ["return"] = SiteControlPoint("carts-return-0"),
+            ["advanced"] = SiteControlPoint("fold-complex-advanced"),
+            ["site"] = SiteControlPoint("complex-site-on"),
+            ["solid"] = SiteControlPoint("complex-collide"),
+            ["diagnostics"] = SiteControlPoint("complex-render-diagnostics"),
+        }.ToJsonString();
+    }
+
+    private static JsonArray? SiteControlPoint(string id)
+    {
+        if (!ComplexWindow.Open || !ConsoleTrace.Enabled || !ConsoleTrace.Controls.TryGetValue(id, out var rect)
+            || !rect.Visible || rect.Frame < ImGui.GetFrameCount() - 2) return null;
+        var point = (rect.Min + rect.Max) / 2 - ImGui.GetMainViewport().Pos;
+        return new JsonArray(point.X, point.Y);
     }
 
     [AgentCommand("complex.platform",

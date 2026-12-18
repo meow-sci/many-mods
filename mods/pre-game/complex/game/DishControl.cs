@@ -14,6 +14,9 @@ namespace MeowSci.PreGame.Complex;
 /// </summary>
 internal sealed class DishControl
 {
+    internal enum AimState { Pointing, Slewing, Waiting, BelowHorizon, TravelLimit, Acquired }
+    internal readonly record struct Status(AimState State, string? Target, string? Reason, DishSight? Requested);
+
     public DishMotion Motion { get; } = new();
 
     public bool LightsEnabled { get; set; } = true;
@@ -40,19 +43,51 @@ internal sealed class DishControl
     /// <summary>One simulation step of <paramref name="seconds"/>.</summary>
     public void Step(LaunchComplexSystem system, SiteFrame site, double seconds)
     {
-        if (Tracking && Program.ControlledVehicle is { IsDisposed: false } target && ReferenceEquals(target.Parent, site.Body)
-            && !double.IsNaN(BowlPivot.X))
-        {
-            var p = SiteProbe.Position(target, site) - BowlPivot;
-            double horizontal = Math.Sqrt(p.X * p.X + p.Y * p.Y);
-            if (horizontal > 1 || p.Z > 1)
-            {
-                double azimuth = Math.Atan2(p.X, p.Y) * 180 / Math.PI;
-                double zenith = Math.Atan2(horizontal, p.Z) * 180 / Math.PI;
-                Motion.Aim(azimuth, Math.Min(zenith, DishMotion.MaximumZenith));
-            }
-        }
+        if (Tracking && Sight(site, out _, out _) is { } sight)
+            Motion.Aim(sight.Azimuth, 90 - sight.ReachableAltitude);
         Motion.Advance(seconds);
+    }
+
+    /// <summary>A live report, also while time is paused and the player changes which vessel is controlled.</summary>
+    internal Status ReadStatus(LaunchComplexSystem system)
+    {
+        if (!Tracking)
+            return new Status(Motion.IsMoving ? AimState.Slewing : AimState.Pointing, null, null,
+                new DishSight(Motion.TargetAzimuth, Motion.TargetAltitude));
+        var sight = Sight(system.TryGetSite(out SiteFrame site) ? site : null, out string? target, out string? reason);
+        if (sight is not { } direction) return new Status(AimState.Waiting, target, reason, null);
+        AimState state = direction.BelowHorizon ? AimState.BelowHorizon : direction.OutOfTravel ? AimState.TravelLimit
+            : direction.Acquired(Motion.Azimuth, Motion.Altitude) ? AimState.Acquired : AimState.Slewing;
+        return new Status(state, target, null, direction);
+    }
+
+    private DishSight? Sight(SiteFrame? site, out string? name, out string? reason)
+    {
+        name = null;
+        if (Program.ControlledVehicle is not { IsDisposed: false } target)
+        {
+            reason = "No controlled vessel.";
+            return null;
+        }
+        name = target.Id;
+        if (site == null || !double.IsFinite(BowlPivot.X) || !double.IsFinite(BowlPivot.Y) || !double.IsFinite(BowlPivot.Z))
+        {
+            reason = "Ground station unavailable.";
+            return null;
+        }
+        if (!ReferenceEquals(target.Parent, site.Body))
+        {
+            reason = "Target is on a different celestial body.";
+            return null;
+        }
+        var p = SiteProbe.Position(target, site) - BowlPivot;
+        if (!DishSight.TryFromOffset(p.X, p.Y, p.Z, Motion.TargetAzimuth, out DishSight sight))
+        {
+            reason = "Target direction is unavailable.";
+            return null;
+        }
+        reason = null;
+        return sight;
     }
 
     /// <summary>

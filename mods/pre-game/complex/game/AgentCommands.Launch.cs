@@ -162,7 +162,8 @@ internal static class LaunchAgentCommands
     internal static string Dish(string parameters)
     {
         var p = Parse(parameters);
-        var dish = System().Dish;
+        var system = System();
+        var dish = system.Dish;
         var m = dish.Motion;
         bool hasAltitude = p.TryGetProperty("altitude", out var alt);
         bool hasAzimuth = p.TryGetProperty("azimuth", out var az);
@@ -176,6 +177,7 @@ internal static class LaunchAgentCommands
         if (Flag(p, "stow") == true) dish.Stow();
         if (Flag(p, "track") is { } track) dish.Track(track);
         if (Flag(p, "lights") is { } lights) dish.LightsEnabled = lights;
+        var report = dish.ReadStatus(system);
         return new JsonObject
         {
             ["altitude"] = Math.Round(m.Altitude, 3),
@@ -186,6 +188,13 @@ internal static class LaunchAgentCommands
             ["targetZenith"] = Math.Round(m.TargetZenith, 3),
             ["moving"] = m.IsMoving,
             ["tracking"] = dish.Tracking,
+            ["status"] = report.State.ToString(),
+            ["target"] = report.Target,
+            ["reason"] = report.Reason,
+            ["requestedAltitude"] = report.Requested is { } sight ? Math.Round(sight.Altitude, 3) : null,
+            ["requestedAzimuth"] = report.Requested is { } direction ? Math.Round(direction.Azimuth, 3) : null,
+            ["reachableAltitude"] = report.Requested is { } reachable ? Math.Round(reachable.ReachableAltitude, 3) : null,
+            ["reachableAzimuth"] = report.Requested is { } aim ? Math.Round(aim.Azimuth, 3) : null,
             ["lights"] = dish.LightsEnabled,
             ["lightsRendered"] = SiteRenderer.Current?.Lights.DishLightsSent ?? 0,
         }.ToJsonString();

@@ -530,8 +530,12 @@ The native `KittenBoardData` event runs there. For exit, `EVADoor.PerformEvaForS
 `EvaSpawnData` request. The HUD applies that exact request immediately on the main camera, preserving any unrelated queued requests.
 The explicit names and identity checks prevent a pending click from boarding a replacement craft or ejecting a different occupant.
 
-The Mods menu opens the `PSSPS` console with Visit, Platform, Dish and Options. The Dish section shares the Altitude and
-Azimuth sliders, Stow, Track and Lights controls with the right-click menu.
+The launch complex HUD settings button opens the `PSSPS` Site Controls console with Visit, Platform, Golf carts and Dish.
+The latest action result and error state remain in the footer, and the cart return result also remains in its section.
+The normally folded Advanced settings area holds the whole-site, solid-surface, kittens-on-craft and editor-room options.
+It explains the effects of disabling the site or collision and offers a Render Diagnostics shortcut and the Mods menu location
+of Rover Physics Tuning. Failures remain reported outside the fold. The Dish section shares the Altitude and Azimuth sliders,
+Stow, Track and Lights controls with the right-click menu.
 
 # Dish
 
@@ -539,8 +543,14 @@ Meshes of *The Dish* are copied into this mod (our own work; mods stay independe
 `moves` `dish-turret` and `dish-bowl`; `DishControl` turns them about their pivots from `DishMotion` (core): azimuth the short way round,
 zenith 0 to 60, eased speed. At rest it points at the zenith with the turret facing north; the turret turns by -azimuth about up, the bowl
 first tips north by the zenith angle (about east), then turns with the turret. Stepped with the simulation (from the platform's step), so
-a jump of time compression ends where the dish would be and it stays there. Stow: zenith 0. Track: the controlled vehicle from the bowl's
-pivot, zenith held at 60. Colliders only for the tower. The menu converts to altitude above the horizon as 90° minus zenith.
+a jump of time compression ends where the dish would be and it stays there. Stow points straight up. Track aims at the controlled
+vehicle from the bowl's pivot, clamping altitude to the dish's 30–90° travel. Colliders only for the tower.
+The menu converts zenith to altitude above the horizon and reads the actual current angles, the named target and its true requested angles,
+and the feasible aim. A target below the horizon or below the lowest possible altitude is explicitly reported and cannot be acquired.
+A target on a different celestial body or an unavailable direction reports Waiting and leaves the last commanded aim in place.
+A reachable target is Acquired when the current boresight lies within 0.5° of its actual line of sight, otherwise Slewing.
+`DishSight` derives these angles and boresight errors in the game-free core, including directly overhead. The readout updates even
+when simulation time is paused, while movement itself stays on the existing simulation step.
 The `dish` switch group covers the point and spot lights at the observatory. The switch also hides the window and lamp glow
 and is saved per world. The enabled fixtures come on at dusk.
 
@@ -572,7 +582,9 @@ locations, occupants and the rest of their saved part data stay with the same ve
 * switches a cart on when control passes to it (`IRoverService.TrySetPower`), and when its kitten gets out stands the
   kitten up 1.1 m beside the driver's door (the game's `EVADoor` puts it out lying in the cart's frame);
 * every 2 s fills the battery of an empty cart standing in its bay;
-* "Return carts to their bays" (window) teleports every unused cart home and makes a missing one again.
+* "Return carts to their bays" first records a request and then completes it at the input join. It leaves occupied and controlled carts in place,
+  applies KSA's `TeleportInputData` to the others there, and recreates missing carts. It counts successful moves, recreations, carts in use and failed
+  operations. The completed counts and error state replace the request in Site Controls, including after closing and reopening the window.
 
 Use the game's board key at either door or "Drive" on the part's right-click menu. The `Part.ShowContextMenu` postfix
 uses `KittenEva.CheckBoarding` to select a reachable door and `InputEvents.KittenBoardBuffer` to board the seat.

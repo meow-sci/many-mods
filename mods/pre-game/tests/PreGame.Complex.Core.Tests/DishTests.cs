@@ -55,4 +55,36 @@ internal static class DishTests
         Check.Near(200, once.Azimuth, 0, "exact azimuth");
         Check.Near(45, once.Zenith, 0, "exact zenith");
     }
+
+    public static void Tracking_reports_the_real_target_and_travel_limit()
+    {
+        Check.That(DishSight.TryFromOffset(100, 0, -20, 0, out var below), "direction below horizon");
+        Check.Near(90, below.Azimuth, 1e-9, "east");
+        Check.That(below.BelowHorizon && below.OutOfTravel && below.Altitude < 0, "below horizon is not reachable");
+        Check.Near(DishMotion.MinimumAltitude, below.ReachableAltitude, 0, "limited achievable angle");
+        Check.That(DishSight.TryFromOffset(-100, 0, 20, 0, out var low), "low positive altitude");
+        Check.Near(270, low.Azimuth, 1e-9, "west");
+        Check.That(!low.BelowHorizon && low.OutOfTravel, "above horizon, outside travel");
+        Check.That(!low.Acquired(low.Azimuth, low.ReachableAltitude), "never acquired at the limit");
+        Check.That(DishSight.TryFromOffset(0, 100, 100, 0, out var high), "north and above");
+        Check.Near(45, high.Altitude, 1e-9, "true altitude");
+        Check.That(!high.OutOfTravel, "reachable");
+        Check.That(!DishSight.TryFromOffset(0, 0, 0, 0, out _), "undefined direction");
+        Check.That(!DishSight.TryFromOffset(double.NaN, 1, 2, 0, out _), "nonfinite direction");
+    }
+
+    public static void Tracking_acquires_only_within_the_real_boresight_tolerance()
+    {
+        var sight = new DishSight(359.9, 60);
+        Check.That(sight.Acquired(0.1, 60), "short angular error across north");
+        Check.That(!sight.Acquired(0.1, 61), "still slewing in altitude");
+        Check.That(DishSight.TryFromOffset(0, 0, 100, 135, out var overhead), "overhead target");
+        Check.Near(135, overhead.Azimuth, 0, "avoid an unnecessary azimuth turn");
+        Check.That(overhead.Acquired(270, 90), "azimuth does not change the zenith boresight");
+        var motion = new DishMotion();
+        motion.Aim(sight.Azimuth, 90 - sight.ReachableAltitude);
+        Check.That(!sight.Acquired(motion.Azimuth, motion.Altitude), "motion not arrived yet");
+        motion.Advance(1000);
+        Check.That(sight.Acquired(motion.Azimuth, motion.Altitude), "acquired after motion");
+    }
 }

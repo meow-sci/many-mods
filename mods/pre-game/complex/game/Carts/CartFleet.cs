@@ -8,6 +8,7 @@ using KSA;
 using MeowSci.PreGame.Complex.Core;
 using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Complex.Launch;
+using MeowSci.PreGame.Complex.Ui;
 using MeowSci.PreGame.Contracts;
 
 namespace MeowSci.PreGame.Complex.Carts;
@@ -45,6 +46,16 @@ internal static class CartFleet
     private static bool _hiddenDirty = true;
     private static SiteRenderer? _hiddenFor;
     private static bool _returnRequested;
+    internal readonly record struct ReturnResult(int Moved, int Recreated, int Busy, int Failed)
+    {
+        internal string Describe() => $"{Moved} returned, {Recreated} recreated, {Busy} in use left in place"
+            + (Failed > 0 ? $", {Failed} failed." : ".");
+    }
+
+    public static bool ReturnPending => _returnRequested;
+    public static ReturnResult? LastReturn { get; private set; }
+    public static string? ReturnMessage { get; private set; }
+    public static bool ReturnIsError { get; private set; }
 
     /// <summary>What the last action did, for the window and the harness.</summary>
     public static string? Message { get; private set; }
@@ -149,6 +160,11 @@ internal static class CartFleet
         _driver = KeyHash.Zero;
         _hiddenDirty = true;
         Message = null;
+        _returnRequested = false;
+        LastReturn = null;
+        ComplexPanels.ClearIf(ReturnMessage);
+        ReturnMessage = null;
+        ReturnIsError = false;
     }
 
     /// <summary>From a save: these carts were placed in that world.</summary>
@@ -159,7 +175,27 @@ internal static class CartFleet
     }
 
     /// <summary>The window's "Return carts to their bays" (done at the next input stage).</summary>
-    public static void RequestReturn() => _returnRequested = true;
+    public static void RequestReturn()
+    {
+        if (_returnRequested) return;
+        _returnRequested = true;
+        LastReturn = null;
+        ReturnFeedback("Return requested.", false);
+    }
+
+    private static void ReturnFeedback(string message, bool error)
+    {
+        Message = ReturnMessage = message;
+        ReturnIsError = error;
+        ComplexPanels.Say(message, error);
+    }
+
+    private static void RefuseReturn(string reason)
+    {
+        if (!_returnRequested) return;
+        _returnRequested = false;
+        ReturnFeedback(reason, true);
+    }
 
     /// <summary>The cart vehicle of a data cart, or null.</summary>
     public static Vehicle? Find(SceneCart cart, string? vehicleId = null)
@@ -259,24 +295,34 @@ internal static class CartFleet
     /// <summary>At the input stage of every frame.</summary>
     public static void Tick()
     {
-        if (_failures >= 3) return;
-        if (LaunchComplexSystem.Current is not { State: SystemState.Running } system || system.Scene is not { } scene || scene.Carts.Count == 0) return;
+        if (_failures >= 3) { RefuseReturn("The cart system is unavailable."); return; }
+        if (LaunchComplexSystem.Current is not { State: SystemState.Running } system || system.Scene is not { } scene || scene.Carts.Count == 0)
+        {
+            RefuseReturn("No golf cart fleet is available.");
+            return;
+        }
         if (!ComplexOptions.Site)
         {
+            RefuseReturn("The launch complex is switched off.");
             TakeAway(scene);
             return;
         }
         _away = false;
-        if (Universe.CurrentSystem is not { } universe || !system.TryGetSite(out SiteFrame site)) return;
+        if (Universe.CurrentSystem is not { } universe || !system.TryGetSite(out SiteFrame site))
+        {
+            RefuseReturn(system.SiteObstacle);
+            return;
+        }
         var rovers = system.Contracts.Find<IRoverService>();
         if (rovers == null)
         {
             Problem = "The golf carts need pre-game's rovers system, which is off: they stay parked as models.";
+            RefuseReturn(Problem);
             return;
         }
         Problem = null;
         HoldParked(system, site);
-        if (Program.IsEditorOpen) return;
+        if (Program.IsEditorOpen) { RefuseReturn("Leave the vehicle editor before returning carts."); return; }
 
         Vehicle? controlled = Program.ControlledVehicle;
         WatchControl(system, site, rovers, controlled);
@@ -284,7 +330,9 @@ internal static class CartFleet
         if (_returnRequested)
         {
             _returnRequested = false;
-            Message = ReturnAll(system, site, universe);
+            var returned = ReturnAll(system, site, universe);
+            LastReturn = returned;
+            ReturnFeedback(returned.Describe(), returned.Failed > 0);
         }
 
         if (_settleFrames > 0) _settleFrames--;
@@ -416,33 +464,40 @@ internal static class CartFleet
 
     private static int _settleFrames;
 
-    /// <summary>Every cart that nobody sits in back to its place, and a missing one made again. Returns one line.</summary>
-    private static string ReturnAll(LaunchComplexSystem system, SiteFrame site, CelestialSystem universe)
+    /// <summary>Every unoccupied, uncontrolled cart back to its place, and a missing one made again.</summary>
+    private static ReturnResult ReturnAll(LaunchComplexSystem system, SiteFrame site, CelestialSystem universe)
     {
-        int moved = 0, made = 0, busy = 0;
+        int moved = 0, made = 0, busy = 0, failed = 0;
         foreach (var cart in system.Scene!.Carts)
         {
-            if (!TryPlaceOf(system, cart, out double3 at, out double yaw)) continue;
-            var vehicle = Find(cart);
-            if (vehicle == null)
+            try
             {
-                try { Make(system, site, universe, cart); made++; Placed.Add(cart.Id); }
-                catch (Exception ex) { Console.WriteLine($"pre-game: launch-complex: cart {cart.Id} not made: {ex.Message}"); }
-                continue;
+                if (!TryPlaceOf(system, cart, out double3 at, out double yaw)) throw new InvalidOperationException("No parking place.");
+                var vehicle = Find(cart);
+                if (vehicle == null)
+                {
+                    Make(system, site, universe, cart);
+                    made++;
+                    Placed.Add(cart.Id);
+                    continue;
+                }
+                if (InUse(vehicle)) { busy++; continue; }
+                double ground = Math.Max(at.Z, site.TerrainHeight(at.X, at.Y) - site.OriginHeight);
+                Pose(site, new double3(at.X, at.Y, ground + DropClearance), yaw, vehicle.CenterOfMassAsmb, vehicle.Orbit.OrbitLineColor,
+                    out Orbit orbit, out doubleQuat body2Cce, out double3 rates);
+                // This is already the safe input join. Finish the native teleport here while the cart is still unoccupied
+                // and uncontrolled, so the result counts completed moves rather than requests for another frame.
+                new InputEvents.TeleportInputData { Vehicle = vehicle, Orbit = orbit, Body2Cce = body2Cce, BodyRates = rates }.Apply();
+                moved++;
             }
-            if (ReferenceEquals(vehicle, Program.ControlledVehicle) || vehicle.GetFirstOccupiedSeat() != null)
+            catch (Exception ex)
             {
-                busy++;
-                continue;
+                failed++;
+                Console.WriteLine($"pre-game: launch-complex: cart {cart.Id} not returned: {ex.Message}");
             }
-            double ground = Math.Max(at.Z, site.TerrainHeight(at.X, at.Y) - site.OriginHeight);
-            Pose(site, new double3(at.X, at.Y, ground + DropClearance), yaw, vehicle.CenterOfMassAsmb, vehicle.Orbit.OrbitLineColor,
-                out Orbit orbit, out doubleQuat body2Cce, out double3 rates);
-            InputEvents.TeleportInputBuffer.Add(new InputEvents.TeleportInputData { Vehicle = vehicle, Orbit = orbit, Body2Cce = body2Cce, BodyRates = rates });
-            moved++;
         }
         _hiddenDirty = true;
-        return $"{moved} carts back in their bays" + (made > 0 ? $", {made} made again" : "") + (busy > 0 ? $", {busy} in use left where they are" : "");
+        return new ReturnResult(moved, made, busy, failed);
     }
 
     /// <summary>Boarded: the cart is switched on. Got out: the kitten stands beside the driver's door.</summary>

@@ -101,6 +101,16 @@ internal static class CartAgentCommands
             ["held"] = CartFleet.Held,
             ["problem"] = CartFleet.Problem,
             ["message"] = CartFleet.Message,
+            ["returnPending"] = CartFleet.ReturnPending,
+            ["returnMessage"] = CartFleet.ReturnMessage,
+            ["returnIsError"] = CartFleet.ReturnIsError,
+            ["lastReturn"] = CartFleet.LastReturn is { } returned ? new JsonObject
+            {
+                ["moved"] = returned.Moved,
+                ["recreated"] = returned.Recreated,
+                ["busy"] = returned.Busy,
+                ["failed"] = returned.Failed,
+            } : null,
             ["placed"] = CartFleet.PlacedIds.Count,
             ["stoodUp"] = CartFleet.StoodUp,
             ["switchedOn"] = CartFleet.SwitchedOn,

@@ -37,6 +37,7 @@ internal static class SiteMenus
     private static string _menuTitle = "", _visitId = "";
     private static float2 _openAt, _pressAt;
     private static bool _placeMenu;
+    private static int _dishLayout = -1;
     private static readonly ConsoleWindowFit Fit = new() { MinHeightEm = 6f };
 
     /// <summary>The interactable whose menu is open, or null.</summary>
@@ -258,7 +259,12 @@ internal static class SiteMenus
                         ComplexPanels.Editor(system);
                         break;
                     case "dish":
-                        ComplexPanels.Dish(system);
+                        int layout = ComplexPanels.Dish(system);
+                        if (layout != _dishLayout)
+                        {
+                            _dishLayout = layout;
+                            Fit.Request();
+                        }
                         break;
                     case "visit" when item.Place is { } place:
                         var places = system.Scene!.Places;
@@ -286,7 +292,7 @@ internal static class SiteMenus
                 ConsoleStyle.EndBody();
             }
             ConsoleStyle.BeginFooter();
-            if (ComplexPanels.Message != null) ConsoleStyle.FooterStatus(ComplexPanels.Message, pending: ComplexPanels.MessageIsError);
+            ComplexPanels.Footer();
             ConsoleStyle.EndFooter();
         }
         finally

@@ -37,6 +37,8 @@ internal static class Program
         (nameof(DishTests.Azimuth_goes_the_short_way), DishTests.Azimuth_goes_the_short_way),
         (nameof(DishTests.Zenith_stays_within_0_and_60), DishTests.Zenith_stays_within_0_and_60),
         (nameof(DishTests.One_long_step_equals_many_short_ones), DishTests.One_long_step_equals_many_short_ones),
+        (nameof(DishTests.Tracking_reports_the_real_target_and_travel_limit), DishTests.Tracking_reports_the_real_target_and_travel_limit),
+        (nameof(DishTests.Tracking_acquires_only_within_the_real_boresight_tolerance), DishTests.Tracking_acquires_only_within_the_real_boresight_tolerance),
         (nameof(BayTests.Twenty_six_bays_eleven_carts), BayTests.Twenty_six_bays_eleven_carts),
         (nameof(BayTests.Nearest_bay), BayTests.Nearest_bay),
         (nameof(SceneFileTests.Scene_loads_every_kind), SceneFileTests.Scene_loads_every_kind),
