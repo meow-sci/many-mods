@@ -20,7 +20,8 @@ internal static partial class KittenHud
     private static bool _guide = true;
     private static string? _message;
     private static long _messageAt;
-    private static float _height;
+    private const float DefaultHeightEm = 10f;
+    private static float _reservedHeightEm = DefaultHeightEm;
 
     // The agent bridge reads the same state and actual button rectangle the player saw.
     internal static bool Visible { get; private set; }
@@ -34,6 +35,7 @@ internal static partial class KittenHud
     internal static float2? BoardCentre { get; private set; }
     internal static float2? ExitCentre { get; private set; }
     internal static float2? InfoCentre { get; private set; }
+    internal static float2? Corner { get; private set; }
     internal static bool GuideOpen => _guide;
     internal static string? LastResult { get; private set; }
 
@@ -44,8 +46,9 @@ internal static partial class KittenHud
         _lastEva = KeyHash.Zero;
         _guide = true;
         _pending = null;
+        ClearBoardCache();
         _message = LastResult = null;
-        _height = 0;
+        _reservedHeightEm = DefaultHeightEm;
         ClearFrame();
     }
 
@@ -56,7 +59,7 @@ internal static partial class KittenHud
         Place = null;
         Seat = null;
         SeatPart = null;
-        BoardCentre = ExitCentre = InfoCentre = null;
+        BoardCentre = ExitCentre = InfoCentre = Corner = null;
     }
 
     private static void ObserveWorld()
@@ -104,7 +107,11 @@ internal static partial class KittenHud
     {
         ObserveWorld();
         ClearFrame();
-        if (!Context(system, out Vehicle vessel, out double3 position)) return;
+        if (!Context(system, out Vehicle vessel, out double3 position))
+        {
+            ClearBoardCache();
+            return;
+        }
 
         BoardChoice? board = null;
         ExitChoice? exit = null;
@@ -112,7 +119,7 @@ internal static partial class KittenHud
         {
             Name = kitten.Id;
             _lastEva = KeyHash.Make(kitten.Id);
-            board = FindBoard(kitten);
+            board = BoardForDisplay(kitten);
             if (board is { } target)
             {
                 Host = target.Host.Id;
@@ -123,6 +130,7 @@ internal static partial class KittenHud
         }
         else
         {
+            ClearBoardCache();
             exit = FindExit(vessel);
             if (exit is not { } occupant) return;
             Name = occupant.Kitten.Name;
@@ -136,12 +144,13 @@ internal static partial class KittenHud
         Place = NearestPlace(system.Scene!, position);
         var viewport = ImGui.GetMainViewport();
         float em = ImGui.GetFontSize();
-        float width = MathF.Min(19.5f * em, viewport.WorkSize.X - em);
+        float width = MathF.Min(19.5f * em, viewport.WorkSize.X / 2 - 8 * em);
         if (width < 5 * em || viewport.WorkSize.Y < 8 * em) return;
-        // Above the site's native bottom-centre hint and clear of the rover drive overlay on the lower left.
-        float2 anchor = Anchor(viewport, width, MathF.Max(_height, 7 * em), em);
+        // Reserve space for the expanded guide so folding it keeps its header and controls in place.
+        float height = MathF.Min(_reservedHeightEm * em, viewport.WorkSize.Y - em);
+        float2 anchor = Anchor(viewport, width, height, em);
         ImGui.SetNextWindowViewport(viewport.ID);
-        ImGui.SetNextWindowPos(anchor, ImGuiCond.Always, new float2(.5f, 1f));
+        ImGui.SetNextWindowPos(anchor, ImGuiCond.Always);
         ImGui.SetNextWindowSize(new float2(width, 0), ImGuiCond.Always);
         ImGui.PushStyleColor(ImGuiCol.WindowBg, Glass);
         ImGui.PushStyleColor(ImGuiCol.Text, Ink);
@@ -158,7 +167,8 @@ internal static partial class KittenHud
         {
             if (!open) return;
             Visible = true;
-            _height = ImGui.GetWindowSize().Y;
+            Corner = ImGui.GetWindowPos() - viewport.Pos;
+            _reservedHeightEm = MathF.Max(_reservedHeightEm, ImGui.GetWindowSize().Y / em);
             ImGui.TextColored(Gold.AsFloat4(), Name);
             if (vessel is KittenEva)
             {
@@ -193,20 +203,27 @@ internal static partial class KittenHud
 
     private static float2 Anchor(ImGuiViewportPtr viewport, float width, float height, float em)
     {
-        float2 anchor = viewport.WorkPos + new float2(viewport.WorkSize.X / 2, viewport.WorkSize.Y - 6.5f * em);
-        if (!ComplexHud.Expanded) return anchor;
+        var work = viewport.WorkPos;
+        var room = viewport.WorkSize;
+        var edge = work + room;
+        var size = new float2(width, height);
+        // The stock site hint and camera-centred boarding prompt are in the middle, the navball and drive HUD on the left.
+        var right = new float2(edge.X - width - 2.5f * em, MathF.Max(work.Y + .5f * em, edge.Y - height - 3.5f * em));
+        if (!ComplexHud.Expanded) return right;
         float2 map = viewport.Pos + ComplexHud.Corner;
         float2 end = map + ComplexHud.Size;
-        if (anchor.X + width / 2 <= map.X || anchor.X - width / 2 >= end.X || anchor.Y <= map.Y || anchor.Y - height >= end.Y)
-            return anchor;
-        if (end.X + em + width <= viewport.WorkPos.X + viewport.WorkSize.X)
-            anchor.X = end.X + em + width / 2;
-        else if (map.X - em - width >= viewport.WorkPos.X)
-            anchor.X = map.X - em - width / 2;
-        else if (map.Y - em - height >= viewport.WorkPos.Y)
-            anchor.Y = map.Y - em;
-        return anchor;
+        if (!Overlaps(right, size, map, end)) return right;
+        // A right-side map leaves the far left clear. Use mid-height there to give the vehicle and navball gauges room.
+        var left = new float2(work.X + 2.5f * em, MathF.Max(work.Y + .5f * em, work.Y + .45f * room.Y - height / 2));
+        if (!Overlaps(left, size, map, end)) return left;
+        // A wider map can leave a strip above or below it. Keep the overlay off-centre even there.
+        if (end.Y + em + height <= edge.Y - em) return new float2(right.X, end.Y + em);
+        if (map.Y - em - height >= work.Y) return new float2(right.X, map.Y - em - height);
+        return right;
     }
+
+    private static bool Overlaps(float2 at, float2 size, float2 other, float2 otherEnd) =>
+        at.X < otherEnd.X && at.X + size.X > other.X && at.Y < otherEnd.Y && at.Y + size.Y > other.Y;
 
     private static void DrawEva(KittenEva kitten, BoardChoice? board, float2 viewport)
     {

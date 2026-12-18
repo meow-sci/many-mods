@@ -10,9 +10,41 @@ internal static partial class KittenHud
     private readonly record struct ExitChoice(Vehicle Host, IVASeat Seat, KittenRosterEntryData Kitten, int Number, EvaCheck Check);
     private readonly record struct Pending(KittenRosterData Roster, BoardChoice? Board, ExitChoice? Exit);
     private static Pending? _pending;
+    private static KittenEva? _displayActor;
+    private static BoardChoice? _displayBoard;
+    private static long _displayAt;
 
     private static bool BoardLocked(KittenEva kitten) => Vehicle.ControlsLockout.Create(Universe.GetSimulationSpeed(),
         kitten.FlightComputer.AttitudeMode, kitten.FlightComputer.BurnMode, kitten.Authority).IsLockedOutTimeWarp;
+
+    private static void ClearBoardCache()
+    {
+        _displayActor = null;
+        _displayBoard = null;
+    }
+
+    private static BoardChoice? BoardForDisplay(KittenEva kitten)
+    {
+        if (BoardLocked(kitten)) { ClearBoardCache(); return null; }
+        long now = Environment.TickCount64;
+        // The game's portrait and world prompt already search for doors. Throttle our additional full search only;
+        // invalidate a displayed door immediately if its seat becomes occupied, goes away or moves out of range.
+        if (!ReferenceEquals(_displayActor, kitten) || now - _displayAt >= 100
+            || _displayBoard is { } cached && !StillEligible(cached))
+        {
+            _displayActor = kitten;
+            _displayBoard = FindBoard(kitten);
+            _displayAt = now;
+        }
+        return _displayBoard;
+    }
+
+    private static bool StillEligible(BoardChoice choice) => Live(choice.Host)
+        && ReferenceEquals(choice.Door.Parent.Tree, choice.Host.Parts)
+        && ReferenceEquals(choice.Seat.Parent.Tree, choice.Host.Parts)
+        && choice.Seat.AssignedKittenHash == KeyHash.Zero
+        && ReferenceEquals(choice.Door.AlignedSeat ?? choice.Host.GetFirstAvailableSeat(), choice.Seat)
+        && choice.Actor.CheckBoarding(choice.Host, choice.Door) == BoardingCheck.Ready;
 
     private static BoardChoice? FindBoard(KittenEva kitten)
     {

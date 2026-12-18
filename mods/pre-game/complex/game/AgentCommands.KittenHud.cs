@@ -26,6 +26,7 @@ internal static class KittenHudAgentCommands
             ["board"] = visible ? Point(KittenHud.BoardCentre) : null,
             ["exit"] = visible ? Point(KittenHud.ExitCentre) : null,
             ["info"] = visible ? Point(KittenHud.InfoCentre) : null,
+            ["corner"] = visible ? Point(KittenHud.Corner) : null,
             ["guideOpen"] = KittenHud.GuideOpen,
             ["boardBinding"] = Input.GetAssignmentString(InputAction.Board),
             ["sprintBinding"] = Input.GetAssignmentString(InputAction.Sprint),
