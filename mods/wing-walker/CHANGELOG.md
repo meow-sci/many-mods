@@ -2,6 +2,14 @@
 
 Stable releases of `wing-walker`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.53.0 (2026-12-18)
+
+Changes since [`wing-walker-1.50.0`](https://github.com/meow-sci/many-mods/compare/wing-walker-1.50.0...wing-walker-1.53.0).
+
+### Breaking changes
+
+- **pre-game,zoomies,moar-lights:** split rover simulation and light parts into independent mods (4422c20)
+
 ## 1.50.0 (2026-12-16)
 
 Changes since [`wing-walker-1.46.0`](https://github.com/meow-sci/many-mods/compare/wing-walker-1.46.0...wing-walker-1.50.0).
