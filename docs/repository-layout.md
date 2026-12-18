@@ -21,6 +21,7 @@ global.json                   .NET 10 SDK (10.0.400 or later 10.0)
 build/                        the shared MSBuild layer and the KSA build pin
 tools/release/                shared release scripts, changelog generator and their self-checks
 shared/<Module>/              source-shared code compiled into each consumer
+branding/<brand>/             shared artwork originals for mod authors, including Catman electrical-part marks
 libs/<Library>/                standalone libraries (not tied to one mod or to KSA) that a mod ships as its own DLLs
 natives/<library>/            native libraries built from upstream, published as releases, fetched by consumers' builds
 harness/                      ksa-agent game test harness and the AgentBridge mod

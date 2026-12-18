@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-18
+* Added [shared branding originals](../branding/README.md), starting with the Catman electrical-part marks and their reusable vector and raster sources.
 * Documented the single-owner StarMap provider contract in [shared code](shared-code.md) and the [distribution contract](distribution-contract.md). Updated the [upgrade corpus](upgrade-ksa/index.md) for the split.
 
 ## 2026-12-16
