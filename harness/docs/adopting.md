@@ -21,13 +21,13 @@ the harness without changing anything in `harness/`.
    ```jsonc
    {
      "mods": [
-       { "id": "<mod.toml name>", "solution": "<Name>.slnx" }
+       { "id": "<installed folder>", "solution": "<Name>.slnx" }
      ]
    }
    ```
 
-   `id` is the folder the mod is installed as (its mod.toml `name`; for purrTTY that differs from the folder
-   name `purrtty`). `solution` is relative to the layer; it becomes `dotnet build <solution> -c Release`, whose
+   `id` is the folder the mod is installed as (the project's `ModId`; for purrTTY that differs from the source folder
+   name `purrtty`). The mod.toml `name` can be a separate display name. `solution` is relative to the layer; it becomes `dotnet build <solution> -c Release`, whose
    Release build stages the mod in `artifacts/stage/<id>`, the default `stage`. A mod that needs another mod in
    the game (a dependency) lists it as a second entry; one that should be loaded but not copied sets
    `"enabled": false`.

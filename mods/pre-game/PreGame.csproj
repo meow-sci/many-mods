@@ -4,7 +4,7 @@
     <AssemblyName>MeowSci.PreGame</AssemblyName>
     <RootNamespace>MeowSci.PreGame</RootNamespace>
     <Version>0.1.0</Version>
-    <Description>pre-game: what KSA still lacks to be played through, including a launch complex.</Description>
+    <Description>Pre Game: what KSA still lacks to be played through, including a launch complex.</Description>
     <!-- The mod root also holds the systems, contracts, tests and tools: compile only src/. -->
     <EnableDefaultItems>false</EnableDefaultItems>
     <GenerateDependencyFile>true</GenerateDependencyFile>
@@ -14,6 +14,7 @@
 
     <IsKsaMod>true</IsKsaMod>
     <ModId>pre-game</ModId>
+    <ModDisplayName>Pre Game</ModDisplayName>
     <UseStarMapApi>true</UseStarMapApi>
     <UseHarmony>true</UseHarmony>
   </PropertyGroup>

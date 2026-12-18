@@ -172,7 +172,7 @@ internal static partial class ComplexHud
                 var draw = ImGui.GetWindowDrawList();
                 draw.AddRectFilled(at, at + LauncherSize, drag.Hovered ? Track : Expanded ? Active : Idle, .35f * font);
                 Rocket(draw, at + LauncherSize / 2, 1.45f * font, Expanded ? Gold : Ink);
-                if (!drag.Active) ImGui.SetItemTooltip("Launch Complex • Click to toggle, drag to move\nMods > Launch Complex shows or hides this launcher"u8);
+                if (!drag.Active) ImGui.SetItemTooltip("Pre Game • Launch Complex\nClick to toggle, drag to move\nMods > Launch Complex shows or hides this launcher"u8);
             }
             finally { ImGui.End(); }
         }

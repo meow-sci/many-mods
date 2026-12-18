@@ -9,7 +9,7 @@ Kitten Space Agency mods, each built and released on its own.
 | [Influenced](mods/influenced/README.md) | Brand logos on your vessels: place them with a live preview, or plaster them on at launch. |
 | [Magic Legs](mods/magic-legs/README.md) | Landing legs that survive a soft touchdown but still break on a hard one. |
 | [Moar Lights](mods/moar-lights/README.md) | LED markers, light bars and spotlights for rovers and other vehicles, using the game's own lighting controls. |
-| [pre-game](mods/pre-game/README.md) | An Earth launch complex with a crawler, VAB, proving grounds and drivable golf carts. Requires Zoomies. |
+| [Pre Game](mods/pre-game/README.md) | An Earth launch complex with a crawler, VAB, proving grounds and drivable golf carts. Requires Zoomies. |
 | [purr2d2](mods/purr2d2/README.md) | Kitten-held BFL9K laser blades and the Furce. |
 | [purrTTY](mods/purrtty/README.md) | In-game terminal emulator running real shell sessions. |
 | [Sky Fawkes](mods/sky-fawkes/README.md) | Re-entry plasma, shock glow and ionization trails for vessels. |

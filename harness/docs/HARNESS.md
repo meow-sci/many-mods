@@ -167,7 +167,7 @@ files were used.
 | `starmap.version`, `starmap.sha256` | A pinned release and its checksum, or `"latest"`. |
 | `instance` | Name of the instance folder. `KSA_AGENT_INSTANCE` and `--instance` override it. |
 | `bridge` | Base only. `id`, `stage` (the folder its build leaves the finished mod in) and `build` (a command, as a list of words). |
-| `mods[]` | The mods under test: `id` (the installed folder name, = mod.toml `name`), `solution` or `build`, `stage`, `enabled`. `solution` (a layer's `.slnx` or `.csproj`) stands for `dotnet build <solution> -c Release -v q -nologo`; `stage` defaults to `artifacts/stage/<id>` under the repository root, where every mod's Release build stages it. Loaded in this order after `Core` and the bridge. |
+| `mods[]` | The mods under test: `id` (the installed folder name, the project's `ModId`), `solution` or `build`, `stage`, `enabled`. `solution` (a layer's `.slnx` or `.csproj`) stands for `dotnet build <solution> -c Release -v q -nologo`; `stage` defaults to `artifacts/stage/<id>` under the repository root, where every mod's Release build stages it. Loaded in this order after `Core` and the bridge. |
 | `content[]` | `{from, to}`: folders copied into `<instance>/<to>` on every deploy. |
 | `vehicles[]` | Folders of vehicle designs to install, see [Vehicle designs](#vehicle-designs). |
 | `settings` | `"section.key": value` pairs for `settings.toml`, over the built-in unattended defaults. |

@@ -38,7 +38,7 @@ jobs:
       contents: write
     with:
       mod-id: pre-game
-      title: pre-game
+      title: Pre Game
       solution: mods/pre-game/PreGame.slnx
       project: mods/pre-game/PreGame.csproj
       checks: |

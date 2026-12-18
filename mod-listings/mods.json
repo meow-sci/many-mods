@@ -111,7 +111,7 @@
     {
       "id": "pre-game",
       "mod_id": "pre-game",
-      "name": "pre-game",
+      "name": "Pre Game",
       "abstract": "A launch complex and the foundations for playing through Kitten Space Agency",
       "description": [
         "What Kitten Space Agency still lacks to be played through as a game, and until the game has them, the things those need.",

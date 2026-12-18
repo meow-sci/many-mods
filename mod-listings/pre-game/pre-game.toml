@@ -1,7 +1,7 @@
 spec_version = 1
 id = "pre-game"
 type = "mod"
-name = "pre-game"
+name = "Pre Game"
 authors = ["Alex", "aka tomservo"]
 abstract = "A launch complex and the foundations for playing through Kitten Space Agency"
 description = """

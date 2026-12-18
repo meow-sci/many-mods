@@ -1,12 +1,12 @@
-# pre-game
+# Pre Game
 
 A space center on Earth to walk, drive and launch from, and the foundations for missions, goals and unlocks in
 Kitten Space Agency. Mod id `pre-game`; releases are tagged `pre-game-1.N.0`.
 
 ## Install
 
-Install StarMap 0.5.4 or later and [Zoomies](../zoomies/README.md) alongside pre-game. Enable both packages in KSA.
-Zoomies supplies rover driving for the complex's golf carts and ready-made designs; pre-game adds the three cart liveries
+Install StarMap 0.5.4 or later and [Zoomies](../zoomies/README.md) alongside Pre Game. Enable `pre-game` and `zoomies` in KSA.
+Zoomies supplies rover driving for the complex's golf carts and ready-made designs. Pre Game adds the three cart liveries
 and the launch complex. [Moar Lights](../moar-lights/README.md) is an optional native asset package.
 
 ## Launch complex

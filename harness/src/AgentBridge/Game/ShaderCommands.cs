@@ -30,7 +30,7 @@ internal static class ShaderCommands
     private static readonly FieldInfo? AllFiles = AccessTools.Field(typeof(ModLibrary), "AllFiles");
     private static readonly MethodInfo? DoLoad = AccessTools.Method(typeof(ShaderReference), "DoLoad");
 
-    private const string ModParam = "mod:string - only shader assets of this mod (its folder name, e.g. the id in its mod.toml)";
+    private const string ModParam = "mod:string - only shader assets of this mod (its installed folder name)";
     private const string PrefixParam = "prefix:string - only shader assets whose id starts with this";
     private const string IdsParam = "ids:array - exactly these shader asset ids";
 

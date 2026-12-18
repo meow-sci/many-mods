@@ -13,7 +13,7 @@ import { join } from "node:path";
 export interface Mod {
   /** The folder under mods/, the workflow and the release tag prefix: lowercase kebab-case. */
   id: string;
-  /** The id the game, Borea and every generated file use: the installed folder, mod.toml name and ZIP name. Only purrTTY's differs from `id`. */
+  /** The id the game, Borea and every generated file use: the installed folder and ZIP name. Only purrTTY's differs from `id`. */
   mod_id: string;
   name: string;
   /** A phrase that starts with A, An or The; the forum post says "<name> is <abstract>". */
@@ -205,12 +205,29 @@ export function checkData(data: Data, root: string = ROOT): string[] {
       continue;
     }
     const manifest = readFileSync(join(root, "mods", mod.id, "mod.toml"), "utf8");
-    if (/^name\s*=\s*"(.*)"/m.exec(manifest)?.[1] !== mod.mod_id) fail("mod.toml name is not mod_id");
     if (/^\[StarMap\]/m.test(manifest) !== (mod.loader_id === "StarMap")) fail("loader_id does not match mod.toml's [StarMap] table");
     const workflow = readFileSync(join(root, ".github/workflows", `${mod.id}.yml`), "utf8");
     if (/^\s+mod-id:\s*(\S+)/m.exec(workflow)?.[1] !== mod.id) fail("the workflow's mod-id is not the id");
     if ((/^\s+mod-name:\s*(\S+)/m.exec(workflow)?.[1] ?? mod.id) !== mod.mod_id) fail("the workflow's mod-name, or its mod-id when it sets none, is not mod_id");
     if (/^\s+title:\s*(.+?)\s*$/m.exec(workflow)?.[1] !== mod.name) fail("name differs from the workflow's release title");
+    const project = /^\s+project:\s*(\S+)/m.exec(workflow)?.[1];
+    if (!project || !existsSync(join(root, project))) {
+      fail("the workflow's entry project does not exist");
+      continue;
+    }
+    const projectXml = readFileSync(join(root, project), "utf8");
+    const projectIds = [...projectXml.matchAll(/<ModId>([^<]+)<\/ModId>/g)];
+    if (projectIds.length !== 1 || projectIds[0][1] !== mod.mod_id) fail("the entry project's ModId is not mod_id");
+    const displayNames = [...projectXml.matchAll(/<ModDisplayName>([^<]*)<\/ModDisplayName>/g)];
+    if (displayNames.length > 1) fail("the entry project must declare at most one ModDisplayName");
+    const displayName = displayNames[0]?.[1];
+    const manifestName = /^name\s*=\s*"(.*)"/m.exec(manifest)?.[1];
+    if (displayName) {
+      if (manifestName !== displayName) fail("mod.toml name is not the entry project's ModDisplayName");
+      if (mod.name !== displayName) fail("name differs from the entry project's ModDisplayName");
+    } else if (manifestName !== mod.mod_id) {
+      fail("mod.toml name is not mod_id");
+    }
   }
   return errors;
 }

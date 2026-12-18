@@ -28,7 +28,8 @@ assert 'EntryAssembly = "MeowSci.PreGame"' in (stage / "mod.toml").read_text(), 
 assets = Path(__file__).resolve().parent.parent / "assets"
 xml = sorted(p.name for p in assets.glob("PreGame*.xml"))
 manifest = tomllib.loads((stage / "mod.toml").read_text(encoding="utf-8"))
-assert manifest["name"] == "pre-game"
+assert stage.name == "pre-game", "the installed mod id is pre-game"
+assert manifest["name"] == "Pre Game", "the manifest display name is Pre Game"
 assert manifest["StarMap"]["ModDependencies"] == [
     {"ModId": "zoomies", "Optional": False, "ImportedAssemblies": ["MeowSci.Zoomies.Contracts"]}
 ], "pre-game must consume the required, exported Zoomies contract"

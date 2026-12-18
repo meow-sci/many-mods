@@ -1,6 +1,7 @@
 // node --test mod-listings/generate.test.ts
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { checkData, ICON_LIMITS, latestStable, newListingUrl, outsideLimits, renderLinks, renderToml, renderUnreleased, SCREENSHOT_LIMITS, toBbcode, webpSize, type Data, type Release } from "./generate.ts";
@@ -32,9 +33,52 @@ test("purrTTY's mod_id may differ from its folder, but must match its mod.toml a
   assert.match(links, /\(purrTTY\/forum\.bbcode\)/);
   const errors = checkData({ ...data, mods: data.mods.map((each) => (each === purrtty ? { ...each, mod_id: "purrtty" } : each)) });
   assert.deepEqual(errors, [
-    "purrtty: mod.toml name is not mod_id",
     "purrtty: the workflow's mod-name, or its mod-id when it sets none, is not mod_id",
+    "purrtty: the entry project's ModId is not mod_id",
+    "purrtty: mod.toml name is not mod_id",
   ]);
+});
+
+test("Pre Game has a friendly name and the original installed id", () => {
+  const preGame = data.mods.find(({ id }) => id === "pre-game")!;
+  assert.equal(preGame.mod_id, "pre-game");
+  assert.equal(preGame.name, "Pre Game");
+  const toml = renderToml(data, preGame, release, null, []);
+  assert.match(toml, /^id = "pre-game"$/m);
+  assert.match(toml, /^name = "Pre Game"$/m);
+  assert.match(toml, /^tag_prefix = "pre-game-"$/m);
+});
+
+test("a friendly manifest name must match the explicitly configured display name", () => {
+  const root = mkdtempSync(join(tmpdir(), "mod-listing-test-"));
+  try {
+    const listing = { ...data, mods: [mod] };
+    const folder = join(root, "mods", mod.id);
+    const workflows = join(root, ".github", "workflows");
+    mkdirSync(folder, { recursive: true });
+    mkdirSync(workflows, { recursive: true });
+    const project = join(folder, "Entry.csproj");
+    const manifest = join(folder, "mod.toml");
+    writeFileSync(join(workflows, `${mod.id}.yml`), `  mod-id: ${mod.id}\n  title: ${mod.name}\n  project: mods/${mod.id}/Entry.csproj\n`);
+    const setManifest = (name: string) => writeFileSync(manifest, `name = "${name}"\n[StarMap]\n`);
+    const setProject = (extra = "") => writeFileSync(project, `<Project><PropertyGroup><ModId>${mod.mod_id}</ModId>${extra}</PropertyGroup></Project>`);
+
+    setProject();
+    setManifest(mod.mod_id);
+    assert.deepEqual(checkData(listing, root), []);
+    setManifest(mod.name);
+    assert.deepEqual(checkData(listing, root), [`${mod.mod_id}: mod.toml name is not mod_id`]);
+
+    setProject(`<ModDisplayName>${mod.name}</ModDisplayName>`);
+    assert.deepEqual(checkData(listing, root), []);
+    setManifest(mod.mod_id);
+    assert.deepEqual(checkData(listing, root), [`${mod.mod_id}: mod.toml name is not the entry project's ModDisplayName`]);
+    setManifest("Other Name");
+    setProject("<ModDisplayName>Other Name</ModDisplayName>");
+    assert.deepEqual(checkData(listing, root), [`${mod.mod_id}: name differs from the entry project's ModDisplayName`]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
 
 test("latestStable compares numbers and ignores betas, drafts and other mods", () => {

@@ -321,11 +321,6 @@ internal sealed partial class Agent
             }
         }
 
-        if (info.Name is not null && info.Name != mod.Id)
-        {
-            warning = (warning is null ? string.Empty : warning + "; ") + $"mod.toml's name is \"{info.Name}\", but the mod's folder is \"{mod.Id}\"";
-        }
-
         return problems;
     }
 

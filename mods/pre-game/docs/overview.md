@@ -1,6 +1,6 @@
 ---
 type: Mod Overview
-title: pre-game overview
+title: Pre Game overview
 description: Launch complex projects, startup and dependency on Zoomies.
 tags: [overview, pre-game]
 status: stable
@@ -8,10 +8,14 @@ status: stable
 
 # What it is
 
-pre-game supplies a launch complex on Earth, a foundation for future missions, goals and unlocks. The PSSPS site has a
+Pre Game supplies a launch complex on Earth, a foundation for future missions, goals and unlocks. The PSSPS site has a
 VAB, pad, rollout platform, buildings, walkable routes, dish, Jazzy proving grounds, carts, map HUD and secondary cameras.
 It also provides [Quick Vessel Switch](quick-vessel-switch.md). The [native feature exit](systems/launch-complex.md) describes
 how to hand over when the game catches up.
+
+Its display name is **Pre Game** in the Borea listing, release title and `mod.toml`. The installed package id is
+`pre-game`. KSA and StarMap use that folder/manifest id for loading, and KSA's native mod settings and confirmation popup
+also show the id. The Launch Complex and Quick Vessel Switch actions retain their familiar names.
 
 # Projects
 

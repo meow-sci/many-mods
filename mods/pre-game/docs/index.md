@@ -1,11 +1,11 @@
 ---
 okf_version: "0.2"
 type: Index
-title: pre-game knowledge
+title: Pre Game knowledge
 description: Launch complex, its contracts with Zoomies, player features and validation.
 ---
 
-# pre-game
+# Pre Game
 
 * [Overview](overview.md) - what the mod is for, its projects and how it starts with Zoomies.
 * [Known issues](known-issues.md) - open faults and limits of KSA.

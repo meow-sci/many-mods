@@ -46,7 +46,7 @@
   },
 
   // The mods under test, loaded in this order after Core and the bridge. Each mod's layer adds its own:
-  //   { "id": "<mod.toml name>", "solution": "<Name>.slnx" }   (relative to the layer's folder)
+  //   { "id": "<installed folder>", "solution": "<Name>.slnx" }   (relative to the layer's folder)
   // "solution" stands for the build ["dotnet", "build", <solution>, "-c", "Release", ...]; "stage" defaults to
   // artifacts/stage/<id>. An explicit "build" (run in the repository root) and "stage" may be given instead. A mod
   // with "enabled": false stays in manifest.toml as disabled and is not copied.

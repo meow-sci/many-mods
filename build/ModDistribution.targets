@@ -4,7 +4,8 @@
 
     A mod's entry project sets:
       <IsKsaMod>true</IsKsaMod>
-      <ModId>sky-fawkes</ModId>                    folder name players install, = mod.toml name, = release prefix
+      <ModId>sky-fawkes</ModId>                    folder name players install and ZIP name
+      <ModDisplayName>Sky Fawkes</ModDisplayName>  optional: mod.toml name, defaults to ModId
       <Version>0.1.0</Version>                      must equal mod.toml's version (CI stamps both)
     and lists any extra payload as ModContent items; ModPath is the path inside the mod folder
     (default: the file name):
@@ -26,6 +27,7 @@
     <BuildModDistribution Condition="'$(BuildModDistribution)' == ''">true</BuildModDistribution>
     <CreateModZip Condition="'$(CreateModZip)' == ''">true</CreateModZip>
     <ModManifest Condition="'$(ModManifest)' == ''">$(MSBuildProjectDirectory)/mod.toml</ModManifest>
+    <ModDisplayName Condition="'$(ModDisplayName)' == ''">$(ModId)</ModDisplayName>
     <ModLicense Condition="'$(ModLicense)' == '' and Exists('$(MSBuildProjectDirectory)/LICENSE')">$(MSBuildProjectDirectory)/LICENSE</ModLicense>
     <ModLicense Condition="'$(ModLicense)' == ''">$(RepoRoot)LICENSE</ModLicense>
     <ModAssetOnly Condition="'$(ModAssetOnly)' == ''">false</ModAssetOnly>
@@ -67,7 +69,7 @@
       <_ModManifestName>$([System.Text.RegularExpressions.Regex]::Match($(_ModManifestText), '(?m)^name\s*=\s*&quot;([^&quot;]+)&quot;\s*$').Groups[1].Value)</_ModManifestName>
     </PropertyGroup>
     <Error Condition="!$([System.String]::Equals('$(_ModManifestVersion)', '$(Version)', System.StringComparison.Ordinal))" Text="$(ModId): mod.toml version '$(_ModManifestVersion)' must match project Version '$(Version)'." />
-    <Error Condition="!$([System.String]::Equals('$(_ModManifestName)', '$(ModId)', System.StringComparison.Ordinal))" Text="$(ModId): mod.toml name '$(_ModManifestName)' must equal ModId '$(ModId)'." />
+    <Error Condition="!$([System.String]::Equals('$(_ModManifestName)', '$(ModDisplayName)', System.StringComparison.Ordinal))" Text="$(ModId): mod.toml name '$(_ModManifestName)' must equal ModDisplayName '$(ModDisplayName)' (defaults to ModId)." />
 
     <RemoveDir Directories="$(ModStageDir)" />
     <MakeDir Directories="$(ModStageDir)" />

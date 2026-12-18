@@ -288,7 +288,7 @@ public static class DeploymentChecks
         checks.Check(missing?.Code == ErrorCodes.StageMissing && missing.Message.Contains("mod-a") && missing.Message.Contains("ksa-agent build"),
             "a mod whose stage is incomplete stops the deploy and says to build", missing?.Message);
         checks.Check(File.ReadAllText(layout.ManifestFile) == manifestBefore && File.Exists(Path.Combine(layout.ModsDir, "mod-a", "mod-a.dll")), "a refused deploy changes nothing");
-        project.WriteFile("stage/mod-a/mod.toml", "name = \"mod-a\"\n");
+        project.WriteFile("stage/mod-a/mod.toml", "name = \"Mod A\"\n");
 
         using Process self = Process.GetCurrentProcess();
         new RunRecord
@@ -306,6 +306,8 @@ public static class DeploymentChecks
         string[] failed = [.. doctor["checks"]!.AsArray().Where(c => (bool?)c!["ok"] != true).Select(c => (string)c!["name"]!)];
         checks.Check(failed.SequenceEqual(["gameVersion"]) || failed.Length == 0, "after a deploy the doctor is content (a fake KSA.dll has no version to compare)", string.Join(", ", failed));
         checks.Check(doctor["checks"]!.AsArray().Any(c => (string?)c!["name"] == "profiles" && ((string?)c["detail"])!.Contains("high (big)")), "the doctor lists the profiles with their descriptions");
+        checks.Check(doctor["checks"]!.AsArray().Any(c => (string?)c!["name"] == "mod:mod-a" && (bool?)c["ok"] == true && c["warning"] is null),
+            "a distinct display name in mod.toml does not change the installed mod id or warrant a warning");
     }
 
     private static void Write(string path, string text)
