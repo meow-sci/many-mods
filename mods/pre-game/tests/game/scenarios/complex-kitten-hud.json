@@ -82,7 +82,7 @@
     {"expect":{"path":"leftCart.lastResult","equals":"Exited"}},
     {"expect":{"path":"leftCart.following","equals":"${visit.visitor}"}},
 
-    {"call":"vehicle.spawn","params":{"save":"MoonBuggy","id":"KittenHudRover","replace":true,"clearSite":false,"body":"Earth","site":"Jazzy Rover Proving Grounds"}},
+    {"call":"vehicle.spawn","params":{"save":"MoonBuggy","id":"KittenHudRover","replace":true,"clearSite":false,"body":"Earth","latitude":28.6700,"longitude":-80.7233}},
     {"call":"bridge.wait","params":{"frames":15}},
     {"call":"rover.seats","params":{"id":"KittenHudRover","seat":0,"kitten":""}},
     {"call":"rover.seats","params":{"id":"KittenHudRover","seat":1,"kitten":"auto"},"save":"other"},
