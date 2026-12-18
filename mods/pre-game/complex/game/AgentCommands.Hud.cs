@@ -72,6 +72,8 @@ internal static class ComplexHudAgentCommands
         }
         var filters = new JsonObject();
         foreach (var (kind, centre) in ComplexHud.FilterCentres) filters[kind] = Point(centre);
+        var facilities = new JsonObject();
+        foreach (var (kind, centre) in ComplexHud.FacilityCentres) facilities[kind] = Point(centre);
         var buildChoices = new JsonObject();
         foreach (var (choice, centre) in ComplexHud.BuildChoices) buildChoices[choice] = Point(centre);
         var views = new JsonObject();
@@ -122,6 +124,11 @@ internal static class ComplexHudAgentCommands
             ["rocketMarkers"] = rocketMarkers,
             ["rocketMarkerCount"] = rocketMarkers.Count,
             ["filters"] = filters,
+            ["facilities"] = facilities,
+            ["hoveredFacility"] = ComplexHud.HoveredFacility,
+            ["hoveredCart"] = ComplexHud.HoveredCart,
+            ["hoveredCartOccupied"] = ComplexHud.HoveredCartDetails?.Occupied,
+            ["hoveredCartChargesAtOwnBay"] = ComplexHud.HoveredCartDetails?.ChargesAtOwnBay,
             ["targetRover"] = args.TryGetProperty("rover", out var target) && target.GetString() is { } id
                 ? roverMarkers[id]?.DeepClone() : null,
             ["cameras"] = Point(ComplexHud.ViewsCentre),

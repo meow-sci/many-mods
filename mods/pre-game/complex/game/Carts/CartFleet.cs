@@ -216,7 +216,7 @@ internal static class CartFleet
         return id.IsEmpty ? null : id.ToString();
     }
 
-    private static ReadOnlySpan<char> CartIdSpan(string? vehicleId)
+    internal static ReadOnlySpan<char> CartIdSpan(string? vehicleId)
     {
         if (vehicleId == null || !vehicleId.StartsWith(VehiclePrefix, StringComparison.Ordinal)) return default;
         var id = vehicleId.AsSpan(VehiclePrefix.Length);

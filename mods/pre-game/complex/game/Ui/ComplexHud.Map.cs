@@ -13,6 +13,17 @@ internal static partial class ComplexHud
         Ice = new(154, 207, 255, 255), Lilac = new(218, 194, 255, 255), Coral = new(255, 163, 145, 255), Backing = new(3, 12, 19, 245);
 
     private static bool _showKittens = true, _showRovers = true, _showCarts = true, _showRockets = true;
+    private static readonly Dictionary<string, float2> Facilities = [];
+    internal static IReadOnlyDictionary<string, float2> FacilityCentres => Facilities;
+    internal static string? HoveredFacility, HoveredCart;
+    internal static CartDetails? HoveredCartDetails;
+
+    private static void ClearMapHoverTrace()
+    {
+        Facilities.Clear();
+        HoveredFacility = HoveredCart = null;
+        HoveredCartDetails = null;
+    }
 
     private static readonly List<(float2 Centre, float2 Half)> Occupied = [];
     private static readonly float2[] RailSamples = new float2[17];
@@ -55,7 +66,7 @@ internal static partial class ComplexHud
             draw.AddCircleFilled(centre, (float)radius * metre, Wash, 32);
             draw.AddCircle(centre, (float)radius * metre, Shell, 32, stroke);
         }
-        void Label(SitePoint p, float x, float y, ImString label, ImString description)
+        void Label(SitePoint p, float x, float y, string id, ImString label, ImString description)
         {
             var mid = At(p) + new float2(x, y) * em;
             float size = .73f * em;
@@ -65,7 +76,12 @@ internal static partial class ComplexHud
             draw.AddText(font, size, pos + new float2(1), ImColor8.Black, label);
             draw.AddText(font, size, pos, Muted, label);
             var half = mid - pos + new float2(.13f * em);
-            if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(mid - half, mid + half)) ImGui.SetTooltip(description);
+            Facilities[id] = mid - h.Viewport;
+            if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(mid - half, mid + half))
+            {
+                HoveredFacility = id;
+                ImGui.SetTooltip(description);
+            }
         }
 
         ImGui.PushClipRect(top, bottom, true);
@@ -86,22 +102,22 @@ internal static partial class ComplexHud
             if (layout.Domes.TryGetValue("admin", out var control))
             {
                 Ring(control.Centre, control.Radius);
-                Label(control.Centre, -2.4f, -.72f, "CONTROL"u8,
+                Label(control.Centre, -2.4f, -.72f, "control", "CONTROL"u8,
                     "Mission Control\nReception and the mission control gallery • Spawn or teleport an EVA kitten"u8);
             }
             if (layout.Domes.TryGetValue("crew", out var crew))
             {
                 Ring(crew.Centre, crew.Radius);
-                Label(crew.Centre, -1.32f, 1.08f, "CREW"u8,
+                Label(crew.Centre, -1.32f, 1.08f, "crew", "CREW"u8,
                     "Astronaut Hall and Crew Quarters\nSpawn or teleport an EVA kitten"u8);
             }
             if (layout.Domes.TryGetValue("science", out var science))
             {
                 Ring(science.Centre, science.Radius);
-                Label(science.Centre, -.25f, 1.58f, "SCIENCE"u8,
+                Label(science.Centre, -.25f, 1.58f, "science", "SCIENCE"u8,
                     "Science Center\nSpawn or teleport an EVA kitten"u8);
             }
-            Label(layout.Vab.Centre, 0, -.6f, "SIMON’S SHED"u8,
+            Label(layout.Vab.Centre, 0, -.6f, "shed", "SIMON’S SHED"u8,
                 "Simon’s Shed • Vehicle Assembly Building (VAB)\nBuild a rocket or rover, visit the floor, gallery or work deck, or roll the platform here"u8);
             var pad = layout.Rail.Pad;
             draw.AddCircle(At(pad), metre * (float)layout.Pad.BermRadius, Road, 32, stroke);
@@ -112,21 +128,21 @@ internal static partial class ComplexHud
                 Ring(tank.Centre, tank.Radius);
             }
             draw.AddLine(At(pad), Point(layout.Pad.TrenchEast, pad.Y), Road, stroke);
-            Label(pad, 2.5f, 0, "LC-1"u8,
+            Label(pad, 2.5f, 0, "pad", "LC-1"u8,
                 "PSSPS LC-1 Launch Pad\nRoll the platform here to launch, or spawn or teleport a kitten at the pad"u8);
             Railway(system, h, origin, metre);
 
             var dish = layout.Dish;
             Ring(dish.Centre, dish.ClearRadius);
             Ring(dish.Centre, dish.TowerRadius);
-            Label(dish.Centre, 1.9f, 0, "DISH"u8,
+            Label(dish.Centre, 1.9f, 0, "dish", "DISH"u8,
                 "Parkes Ground Station\nUse Dish to aim, stow, track or switch its lights"u8);
 
             for (int i = 0; i < system.Scene!.Places.Count; i++)
                 if (system.Scene.Places[i].Id == "plaza")
                 {
                     var p = system.Scene.Places[i].Position;
-                    Label(new SitePoint(p.X, p.Y), 1.35f, -.15f, "PLAZA"u8,
+                    Label(new SitePoint(p.X, p.Y), 1.35f, -.15f, "plaza", "PLAZA"u8,
                         "Plaza and McDEANS\nSpawn or teleport an EVA kitten • Golf cart parking"u8);
                     break;
                 }
@@ -137,7 +153,7 @@ internal static partial class ComplexHud
                 Path(proving.Inner, false, Road);
                 Path(proving.Link, false, Road);
                 Path(proving.Outer, false, Road);
-                Label(proving.Area.Centre, 0, 1.75f, "JAZZY"u8,
+                Label(proving.Area.Centre, 0, 1.75f, "proving", "JAZZY"u8,
                     "Jazzy Rover Proving Grounds\nLaunch and drive rovers on the test course, or visit as an EVA kitten"u8);
             }
             if (layout.EngineTest is { } engines)
@@ -153,7 +169,7 @@ internal static partial class ComplexHud
                     var box = new float2(.17f * em);
                     draw.AddRect(p - box, p + box, Shell, 0, ImDrawFlags.None, stroke);
                 }
-                Label(engines.Centre, 0, .86f, "ENGINES"u8,
+                Label(engines.Centre, 0, .86f, "engines", "ENGINES"u8,
                     "Engine Testing Site\nVisit the bunker and three stands. Engine tests come later."u8);
             }
 
@@ -276,12 +292,21 @@ internal static partial class ComplexHud
     private static void CartTooltip(string id, CartDetails details)
     {
         if (!ImGui.BeginTooltip()) return;
-        ImGui.Text($"Control {id}");
+        HoveredCart = id;
+        HoveredCartDetails = details;
+        if (details.Occupied == 0)
+        {
+            ImGui.Text($"Focus {id}");
+            ImGui.TextDisabled("An empty cart needs a kitten beside a free seat."u8);
+            ImGui.TextDisabled($"Press {Input.GetAssignmentString(InputAction.Board)} to board.");
+        }
+        else ImGui.Text($"Control {id}");
         ImGui.Text($"Seats occupied: {details.Occupied}/{details.Seats}");
         if (double.IsFinite(details.Charge)) ImGui.Text($"Charge: {details.Charge:P0}");
         else ImGui.TextDisabled("Charge unavailable"u8);
         if (details.Bay is { } bay) ImGui.Text($"{(details.Parked ? "Parked" : "Moving")} at bay {bay.Row}-{bay.Index}");
         else ImGui.Text(details.Parked ? "Stopped away from a bay"u8 : "Away from parking bays"u8);
+        if (details.ChargesAtOwnBay) ImGui.TextDisabled("Recharges automatically when left unattended in its own bay."u8);
         ImGui.TextDisabled("Right-click to add to Quick Switch"u8);
         ImGui.EndTooltip();
     }

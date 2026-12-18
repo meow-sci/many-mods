@@ -133,6 +133,7 @@ internal static partial class ComplexHud
         QuickSwitchContextCentre = null;
         QuickSwitchContextTarget = null;
         ClearBuildTrace();
+        ClearMapHoverTrace();
         InfoCentre = GuideCloseCentre = GuideResetCentre = null;
         if (!Visible) return;
 

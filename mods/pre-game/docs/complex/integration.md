@@ -456,7 +456,9 @@ represents a seated kitten. `IRoverService` identifies rovers across the system 
 craft excludes EVA bodies, registered rovers and known scene carts. `HudNavigation` restricts the conventional craft
 to the site terrain decal's radius and a vertical band from −10 m to 250 m (or the Shed height plus 100 m if taller).
 Four marker filters toggle display only and preserve the underlying counts. Cart hover reads the live seat assignments,
-battery charge and closest marked bay; the cart's ground speed distinguishes parked and moving.
+battery charge and closest marked bay; the cart's ground speed distinguishes parked and moving. An empty cart's tooltip
+explains that a nearby EVA kitten can board using the current native Board binding. The recharge hint appears only for
+an unattended stationary cart in its assigned bay with working cart charging.
 A click queues its action for the input-stage join before the physics workers run.
 
 The map samples each `RailPath` once in site metres. It projects those points, the live platform and the markers

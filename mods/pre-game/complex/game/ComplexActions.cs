@@ -16,7 +16,7 @@ internal readonly record struct SiteRover(string Id, Vector3 Position, bool Cont
 
 internal readonly record struct SiteSpacecraft(string Id, Vector3 Position, bool Controlled);
 
-internal readonly record struct CartDetails(int Occupied, int Seats, double Charge, ParkingBay? Bay, bool Parked);
+internal readonly record struct CartDetails(int Occupied, int Seats, double Charge, ParkingBay? Bay, bool Parked, bool ChargesAtOwnBay);
 
 /// <summary>Live HUD data and the actions run at the next input stage, between solver steps.</summary>
 internal static class ComplexActions
@@ -97,7 +97,25 @@ internal static class ComplexActions
             if (nearest >= 0 && distance <= Carts.CartFleet.BayReach) bay = bays.All[nearest];
         }
         bool parked = SiteProbe.GroundVelocity(cart, site).Length() <= 0.3;
-        return new CartDetails(occupied, seats, Carts.CartFleet.ChargeOf(cart), bay, parked);
+        double charge = Carts.CartFleet.ChargeOf(cart);
+        bool chargesAtOwnBay = Carts.CartFleet.Problem == null && double.IsFinite(charge) && parked && occupied == 0 && !ReferenceEquals(Program.ControlledVehicle, cart)
+            && bay is { } nearby && OwnBay(system, cart.Id, nearby);
+        return new CartDetails(occupied, seats, charge, bay, parked, chargesAtOwnBay);
+    }
+
+    private static bool OwnBay(LaunchComplexSystem system, string vehicleId, ParkingBay bay)
+    {
+        if (system.Scene?.Carts is not { } carts) return false;
+        ReadOnlySpan<char> id = Carts.CartFleet.CartIdSpan(vehicleId);
+        foreach (var cart in carts)
+        {
+            if (!id.SequenceEqual(cart.Id) || cart.Position != null || cart.Bay is not { } assigned) continue;
+            ReadOnlySpan<char> name = assigned.AsSpan();
+            if (name.Length <= bay.Row.Length || !name.StartsWith(bay.Row, StringComparison.Ordinal) || name[bay.Row.Length] != '-') return false;
+            Span<char> index = stackalloc char[11];
+            return bay.Index.TryFormat(index, out int written) && name[(bay.Row.Length + 1)..].SequenceEqual(index[..written]);
+        }
+        return false;
     }
 
     internal static Vehicle? PlatformOccupant(LaunchComplexSystem system)
