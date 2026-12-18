@@ -204,6 +204,12 @@ give the sign a subtle glow after dusk. The official seal sits to the right of t
 raised gold-foil JAZZY letters on ivory steel outlines, a ROVER PROVING GROUNDS subtitle and matching ivory pillar
 accents marks the cart entrance from the loop. The gateway spans the road before the parking and map area.
 
+The contractor **catman** appears on small industrial maker plates. The approved equipment is charging posts,
+the VAB crane hoist gearboxes, electrical cabinets and locomotives of the crawler, the Science Center vacuum
+pump and glove box, the timing clock and workshop equipment at Jazzy Rover Proving Grounds, the fixed
+centrifuge drive, and selected Mission Control monitors and the office printer. The logo repeats the subdued
+ivory-on-charcoal service plates of the Rover Lights parts.
+
 # What the player does
 
 The game's launch menus show **Jazzy Rover Proving Grounds** for the rover site and the original Meow Space Center

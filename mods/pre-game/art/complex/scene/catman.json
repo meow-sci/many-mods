@@ -1,0 +1,558 @@
+{
+ "module": "catman",
+ "pieces": [
+  {
+   "object": "PreGameComplex_Catman_PlatformBadges",
+   "zone": "railway",
+   "pos": [
+    -340.0,
+    -20.0,
+    0.6
+   ],
+   "yaw": 8.000000000000005,
+   "sphere": [
+    -344.9971,
+    -20.0966,
+    4.9385,
+    14.4464
+   ],
+   "distance": 90,
+   "shadow": false,
+   "interior": false,
+   "material": "Catman",
+   "triangles": 32,
+   "moves": "platform",
+   "pivot": [
+    -340.0,
+    -20.0,
+    0.6
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ]
+  }
+ ],
+ "props": [
+  {
+   "name": "CatmanBadge",
+   "object": "PreGameComplex_Prop_CatmanBadge",
+   "material": "Catman",
+   "height": 0.16129031777381897,
+   "sphere": 0.5253708846343779,
+   "distance": 40,
+   "triangles": 4
+  }
+ ],
+ "placements": [
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -261.05,
+    -53.772,
+    0.906
+   ],
+   "yaw": -90.00000000000003,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -259.15,
+    -53.772,
+    0.906
+   ],
+   "yaw": -90.00000000000003,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -257.25,
+    -53.772,
+    0.906
+   ],
+   "yaw": -90.00000000000003,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -255.35,
+    -53.772,
+    0.906
+   ],
+   "yaw": -90.00000000000003,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -253.45,
+    -53.772,
+    0.906
+   ],
+   "yaw": -90.00000000000003,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -251.55,
+    -53.772,
+    0.906
+   ],
+   "yaw": -90.00000000000003,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -223.77200000000002,
+    -159.05,
+    0.906
+   ],
+   "yaw": 179.99999999999997,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -223.77200000000002,
+    -157.15,
+    0.906
+   ],
+   "yaw": 179.99999999999997,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -223.77200000000002,
+    -155.25,
+    0.906
+   ],
+   "yaw": 179.99999999999997,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -223.77200000000002,
+    -153.35,
+    0.906
+   ],
+   "yaw": 179.99999999999997,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -11.05,
+    -108.22800000000001,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -9.15,
+    -108.22800000000001,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -7.25,
+    -108.22800000000001,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -5.3500000000000005,
+    -108.22800000000001,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -130.05,
+    -201.22799999999998,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -128.15,
+    -201.22799999999998,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -407.05,
+    -170.22799999999998,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -405.15,
+    -170.22799999999998,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -403.25,
+    -170.22799999999998,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -231.05,
+    -272.22799999999995,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -229.15,
+    -272.22799999999995,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -227.25,
+    -272.22799999999995,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    -225.35,
+    -272.22799999999995,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    56.95,
+    -312.22799999999995,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    58.85,
+    -312.22799999999995,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "grounds",
+   "pos": [
+    60.75,
+    -312.22799999999995,
+    0.906
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "vab",
+   "pos": [
+    -343.80159127114035,
+    -0.8325428706051525,
+    128.02
+   ],
+   "yaw": 8.0,
+   "scale": 0.28,
+   "distance": 65.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "vab",
+   "pos": [
+    -326.9081428116792,
+    -34.812116133780904,
+    128.02
+   ],
+   "yaw": 8.0,
+   "scale": 0.28,
+   "distance": 65.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "science",
+   "pos": [
+    -321.72,
+    -144.103,
+    1.44
+   ],
+   "yaw": -90.0,
+   "scale": 0.22,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "science",
+   "pos": [
+    -303.703,
+    -151.21,
+    1.81
+   ],
+   "yaw": 180.0,
+   "scale": 0.16,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "proving",
+   "pos": [
+    -258.15879341608684,
+    -304.8239543251263,
+    4.767999999999999
+   ],
+   "yaw": -23.471038497955153,
+   "scale": 0.19,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "proving",
+   "pos": [
+    -257.80378773320206,
+    -303.2882893339517,
+    4.767999999999999
+   ],
+   "yaw": 156.52896150204487,
+   "scale": 0.19,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "proving",
+   "pos": [
+    -254.34,
+    -268.08799999999997,
+    0.662
+   ],
+   "yaw": 90.0,
+   "scale": 0.18,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "proving",
+   "pos": [
+    -254.22799999999998,
+    -273.4,
+    0.906
+   ],
+   "yaw": 0.0,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "proving",
+   "pos": [
+    -254.22799999999998,
+    -270.9,
+    0.906
+   ],
+   "yaw": 0.0,
+   "scale": 0.142,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "crew",
+   "pos": [
+    -419.0,
+    -96.797,
+    0.8300000000000001
+   ],
+   "yaw": 89.99999999999999,
+   "scale": 0.29,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "admin",
+   "pos": [
+    -388.3209823272693,
+    -74.67246226093754,
+    15.175
+   ],
+   "yaw": 14.749999999999986,
+   "scale": 0.076,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "admin",
+   "pos": [
+    -388.406098346955,
+    -74.2162155608539,
+    15.175
+   ],
+   "yaw": 29.75000000000002,
+   "scale": 0.076,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "admin",
+   "pos": [
+    -377.9147080443042,
+    -65.09023112473027,
+    15.465
+   ],
+   "yaw": 104.75,
+   "scale": 0.076,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "admin",
+   "pos": [
+    -379.8487999221321,
+    -65.59943502114132,
+    15.465
+   ],
+   "yaw": 104.75,
+   "scale": 0.076,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "admin",
+   "pos": [
+    -381.78289179996,
+    -66.10863891755238,
+    15.465
+   ],
+   "yaw": 104.75,
+   "scale": 0.076,
+   "distance": 40.0
+  },
+  {
+   "prop": "CatmanBadge",
+   "zone": "admin",
+   "pos": [
+    -362.4190679238659,
+    -111.76307056329304,
+    1.21
+   ],
+   "yaw": 104.75,
+   "scale": 0.12,
+   "distance": 40.0
+  }
+ ],
+ "colliders": [],
+ "lights": [],
+ "interactables": [],
+ "places": []
+}

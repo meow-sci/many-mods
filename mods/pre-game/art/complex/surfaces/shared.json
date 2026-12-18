@@ -3,6 +3,8 @@
  "AdminArt/ORM": "Complex_Flat_ORM_ff8c00",
  "AdminCarpet/Normal": "Complex_CarpetTile_Normal",
  "AdminCarpet/ORM": "Complex_CarpetTile_ORM",
+ "Catman/Normal": "Complex_Flat_Normal",
+ "Catman/ORM": "Complex_Flat_ORM_ff8c00",
  "CrewArt/Normal": "Complex_Flat_Normal",
  "CrewArt/ORM": "Complex_Flat_ORM_ff8c00",
  "CrewWater/ORM": "Complex_Flat_ORM_ff0a00",

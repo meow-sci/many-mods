@@ -1,0 +1,765 @@
+{
+  "name": "complex-catman",
+  "description": "Matched close and contextual views of the approved catman equipment plates.",
+  "defaults": {
+    "warmFrames": 22,
+    "scale": 1
+  },
+  "shots": [
+    {
+      "name": "prepare",
+      "picture": false,
+      "calls": [
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        },
+        {
+          "call": "bridge.rescan"
+        },
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": true
+          }
+        },
+        {
+          "call": "complex.platform",
+          "params": {
+            "at": "vab"
+          }
+        },
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 10.6
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 90
+      }
+    },
+    {
+      "name": "cart-charging-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -255.2478,
+              -54.2832,
+              0.9776
+            ],
+            "at": [
+              -255.35,
+              -53.772,
+              0.906
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "cart-charging-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -255.901,
+              -55.222,
+              1.457
+            ],
+            "at": [
+              -255.35,
+              -53.772,
+              0.906
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "crane-hoist-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -342.8315,
+              -0.4926,
+              128.1611
+            ],
+            "at": [
+              -343.8016,
+              -0.8325,
+              128.02
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "crane-hoist-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -338.6067,
+              -1.8696,
+              129.52
+            ],
+            "at": [
+              -343.8016,
+              -0.8325,
+              128.02
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "crane-hoist-2-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -325.938,
+              -34.4722,
+              128.1611
+            ],
+            "at": [
+              -326.9081,
+              -34.8121,
+              128.02
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "crane-hoist-2-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -322.7522,
+              -35.6418,
+              129.22
+            ],
+            "at": [
+              -326.9081,
+              -34.8121,
+              128.02
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "crawler-cabinet-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -333.7861,
+              -30.2247,
+              7.6713
+            ],
+            "at": [
+              -334.1746,
+              -29.116,
+              7.51
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "crawler-cabinet-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -334.2247,
+              -29.9814,
+              7.272
+            ],
+            "at": [
+              -334.1746,
+              -29.116,
+              7.51
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "crawler-locomotive-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -352.9274,
+              -31.8586,
+              2.5816
+            ],
+            "at": [
+              -353.413,
+              -30.4727,
+              2.38
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "crawler-locomotive-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -352.6634,
+              -32.185,
+              2.686
+            ],
+            "at": [
+              -353.413,
+              -30.4727,
+              2.38
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "science-vacuum-pump-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -321.5616,
+              -144.895,
+              1.5509
+            ],
+            "at": [
+              -321.72,
+              -144.103,
+              1.44
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "science-vacuum-pump-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -323.0,
+              -148.103,
+              2.24
+            ],
+            "at": [
+              -321.72,
+              -144.103,
+              1.44
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "science-glovebox-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -304.279,
+              -151.3252,
+              1.8906
+            ],
+            "at": [
+              -303.703,
+              -151.21,
+              1.81
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "science-glovebox-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -305.953,
+              -150.085,
+              2.305
+            ],
+            "at": [
+              -303.703,
+              -151.21,
+              1.81
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "proving-clock-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -257.4769,
+              -304.9709,
+              4.8638
+            ],
+            "at": [
+              -258.1588,
+              -304.824,
+              4.768
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "proving-clock-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -253.771,
+              -305.264,
+              5.356
+            ],
+            "at": [
+              -258.1588,
+              -304.824,
+              4.768
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "proving-workshop-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -254.4696,
+              -267.44,
+              0.7527
+            ],
+            "at": [
+              -254.34,
+              -268.088,
+              0.662
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "proving-workshop-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -253.56,
+              -267.438,
+              0.8115
+            ],
+            "at": [
+              -254.34,
+              -268.088,
+              0.662
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "centrifuge-drive-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -419.2088,
+              -95.753,
+              0.9762
+            ],
+            "at": [
+              -419.0,
+              -96.797,
+              0.83
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "centrifuge-drive-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -417.434,
+              -92.447,
+              1.439
+            ],
+            "at": [
+              -419.0,
+              -96.797,
+              0.83
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "mission-monitor-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -378.067,
+              -64.7787,
+              15.5126
+            ],
+            "at": [
+              -377.9147,
+              -65.0902,
+              15.465
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "mission-monitor-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -377.8081,
+              -63.8833,
+              15.6246
+            ],
+            "at": [
+              -377.9147,
+              -65.0902,
+              15.465
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "office-printer-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -362.6126,
+              -111.3673,
+              1.2705
+            ],
+            "at": [
+              -362.4191,
+              -111.7631,
+              1.21
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "office-printer-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -362.2507,
+              -109.8574,
+              1.462
+            ],
+            "at": [
+              -362.4191,
+              -111.7631,
+              1.21
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "platform-at-pad",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.platform",
+          "params": {
+            "at": "pad"
+          }
+        },
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 15.4
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 90
+      }
+    },
+    {
+      "name": "crawler-cabinet-pad-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              4.7534,
+              -10.99,
+              7.3948
+            ],
+            "at": [
+              4.5,
+              -9.838,
+              7.51
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "crawler-cabinet-pad-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              4.33,
+              -10.688,
+              7.272
+            ],
+            "at": [
+              4.5,
+              -9.838,
+              7.51
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "crawler-locomotive-pad-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -14.4232,
+              -9.944,
+              2.236
+            ],
+            "at": [
+              -14.74,
+              -8.504,
+              2.38
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "crawler-locomotive-pad-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -14.236,
+              -10.304,
+              2.686
+            ],
+            "at": [
+              -14.74,
+              -8.504,
+              2.38
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "centrifuge-drive-afternoon-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -418.71,
+              -95.637,
+              1.0852
+            ],
+            "at": [
+              -419.0,
+              -96.797,
+              0.83
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "mission-monitor-afternoon-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -377.9191,
+              -64.7398,
+              15.5398
+            ],
+            "at": [
+              -377.9147,
+              -65.0902,
+              15.465
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "office-printer-afternoon-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -362.4252,
+              -111.2683,
+              1.3156
+            ],
+            "at": [
+              -362.4191,
+              -111.7631,
+              1.21
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "name": "proving-workshop-afternoon-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -254.16,
+              -267.368,
+              0.8204
+            ],
+            "at": [
+              -254.34,
+              -268.088,
+              0.662
+            ],
+            "fov": 48
+          }
+        }
+      ]
+    },
+    {
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "release": true
+          }
+        }
+      ],
+      "name": "release-camera",
+      "picture": false
+    }
+  ]
+}

@@ -6,7 +6,7 @@ assets = [ "PreGameRovers.xml", "PreGameCarts.xml", "PreGameComplexSite.xml",
   "PreGameComplex_Materials.xml", "PreGameComplex_Shells.xml", "PreGameComplex_Vab.xml", "PreGameComplex_Admin.xml",
   "PreGameComplex_Science.xml", "PreGameComplex_Crew.xml", "PreGameComplex_Pad.xml", "PreGameComplex_Railway.xml",
   "PreGameComplex_Dish.xml", "PreGameComplex_Grounds.xml", "PreGameComplex_Cart.xml", "PreGameComplex_Proving.xml",
-  "PreGameComplex_Engines.xml", "PreGameComplex_Mcdeans.xml", "PreGameComplex_McDeansStock.xml" ]
+  "PreGameComplex_Engines.xml", "PreGameComplex_Mcdeans.xml", "PreGameComplex_McDeansStock.xml", "PreGameComplex_Catman.xml" ]
 
 [StarMap]
 EntryAssembly = "MeowSci.PreGame"

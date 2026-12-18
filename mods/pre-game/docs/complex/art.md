@@ -284,6 +284,15 @@ approach from player height and a drive with a boarded cart. The revised gate co
 shared Props and foil meshes, eight fewer than the previous gate. `check.py` verifies the foil UV bounds, UV triangle
 areas and stock material binding during the art check.
 
+**Catman supplier plates.** `m_catman.py` places the approved marks using the equipment's own local frames.
+The static placements use one four-triangle prop, while the eight crawler plates share a 32-triangle moving
+piece with the same pivot as the platform. `catman-art.ps1` generates the one 256 px opaque colour map; its
+normal and material maps use the existing flat swatches. Neither model casts shadows or adds collision shapes.
+The clock plates sit low in the casing margin, beneath the digits. Crane gearbox, laboratory machinery, monitor
+and printer plates sit towards the edges of a housing. Chargers, tool chest, centrifuge and moving equipment use
+their approved original positions.
+The model pass writes the camera list into `out/complex-catman.json` for matched equipment close-ups and wider views.
+
 **Reception floor.** The brass ring in front of the desk has a radius of 5.5 m. Its centre and radius in
 `admin_common.py` guide both the inlay and the concrete paths. The entrance path stops at the emblem and resumes
 on the desk side. The paths to the VAB and oak also stop outside the ring. Keep the terrazzo border clear across
