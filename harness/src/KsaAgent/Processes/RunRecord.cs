@@ -48,8 +48,11 @@ internal sealed class RunRecord
 
     public DateTime? StoppedUtc { get; set; }
 
-    /// <summary>How the run ended when <c>stop</c> ended it: "quit", "killed" or "already-exited".</summary>
+    /// <summary>How the run ended when <c>stop</c> ended it: "quit", "exit-error", "killed" or "already-exited".</summary>
     public string? StopReason { get; set; }
+
+    /// <summary>The game process's native exit code, if available when stopping it.</summary>
+    public int? ExitCode { get; set; }
 
     public JsonObject ToJson() => new()
     {
@@ -69,6 +72,7 @@ internal sealed class RunRecord
         ["consoleOffset"] = ConsoleOffset,
         ["stoppedUtc"] = StoppedUtc is { } stopped ? JsonText.Timestamp(stopped) : null,
         ["stopReason"] = StopReason,
+        ["exitCode"] = ExitCode,
     };
 
     /// <summary>The record, or null when there is none or it cannot be read (a damaged record is treated as no run).</summary>
@@ -104,6 +108,7 @@ internal sealed class RunRecord
                 ConsoleOffset = (long?)json["consoleOffset"] ?? 0,
                 StoppedUtc = JsonText.ParseTimestamp((string?)json["stoppedUtc"]),
                 StopReason = (string?)json["stopReason"],
+                ExitCode = (int?)json["exitCode"],
             };
         }
         catch (Exception error) when (error is JsonException or InvalidOperationException or FormatException or IOException)

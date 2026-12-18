@@ -166,6 +166,29 @@ internal static class ProcessProbe
         }
     }
 
+    /// <summary>Hold a verified native process handle across a graceful quit, so Windows preserves its exit code.</summary>
+    public static Process? MonitorExit(int pid, DateTime recordedStartUtc)
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        Process? process = Open(pid);
+        if (process is null) return null;
+        try
+        {
+            _ = process.Handle; // Open the handle while the process still exists.
+            if (TryStartTime(process) is DateTime start && (start - recordedStartUtc).Duration() <= Tolerance)
+                return process;
+        }
+        catch (Exception error) when (error is InvalidOperationException or Win32Exception or NotSupportedException) { }
+        process.Dispose();
+        return null;
+    }
+
+    public static int? ExitCode(Process? process)
+    {
+        try { return process?.ExitCode; }
+        catch (Exception error) when (error is InvalidOperationException or Win32Exception or NotSupportedException) { return null; }
+    }
+
     private static Process? Open(int pid)
     {
         try

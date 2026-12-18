@@ -193,6 +193,8 @@ internal sealed partial class Agent
         var quit = new JsonObject { ["sent"] = false };
         if (!kill)
         {
+            using Process? exitMonitor = run.GamePid is int game && run.GameStartUtc is DateTime start
+                ? ProcessProbe.MonitorExit(game, start) : null;
             try
             {
                 using BridgeClient client = BridgeClient.Open(Layout.EndpointFile);
@@ -220,8 +222,15 @@ internal sealed partial class Agent
                 Log.Info($"asked the game to quit; waiting up to {timeout} s for it to exit");
                 if (WaitForRunExit(run, TimeSpan.FromSeconds(timeout)))
                 {
-                    MarkStopped(run, "quit");
-                    result["how"] = "quit";
+                    int? exitCode = ProcessProbe.ExitCode(exitMonitor);
+                    bool failed = exitCode.HasValue && exitCode.Value != 0;
+                    string reason = failed ? "exit-error" : "quit";
+                    run.ExitCode = exitCode;
+                    MarkStopped(run, reason);
+                    result["ok"] = !failed;
+                    result["how"] = reason;
+                    result["exitCode"] = exitCode;
+                    if (failed) Log.Warn($"the game exited with code {exitCode}");
                     result["quit"] = quit;
                     result["seconds"] = Math.Round(clock.Elapsed.TotalSeconds, 2);
                     result["run"] = run.ToJson();
