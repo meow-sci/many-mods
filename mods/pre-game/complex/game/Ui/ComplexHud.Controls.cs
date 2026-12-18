@@ -89,7 +89,7 @@ internal static partial class ComplexHud
 
         bool recent = Message != null && Environment.TickCount64 - _messageAt < 6500;
         string? note = problem ?? system.PlatformProblem ?? (recent ? Message : PlatformShedAdvisory
-            ? "Roll the occupied platform clear of Simon’s Shed before launch." : PlatformCarrier.FreshMessage(system));
+            ? "Roll clear of Simon’s Shed before ignition." : PlatformCarrier.FreshMessage(system));
         if (note == null) h.Text(.55f, 25.12f, .76f, Muted, Markers.Count + Rovers.Count + Rockets.Count == 0
             ? "Spawn a kitten to explore the site"u8 : "Select a marker to take control"u8);
         else
