@@ -4,7 +4,9 @@
   "steps": [
     {"call":"bridge.rescan"},
     {"call":"ui.set","params":{"visible":true}},
-    {"call":"bridge.wait","params":{"frames":10}},
+    {"call":"rover.debugViews","params":{"on":false}},
+    {"call":"complex.visit","params":{"place":"plaza"}},
+    {"call":"bridge.wait","params":{"frames":30}},
     {"call":"complex.hud","save":"restarted"},
     {"expect":{"path":"restarted.launcherPlacement.0","exists":true}},
     {"expect":{"path":"restarted.panelPlacement.0","exists":true}},
