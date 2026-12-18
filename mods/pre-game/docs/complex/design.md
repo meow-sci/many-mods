@@ -178,7 +178,7 @@ wheels, soil, carts, kittens and craft need nothing special. Tracks after Alex's
 * **Outer spur**: skills lane: step blocks of 0.1, 0.2 and 0.3 m, a side slope, a see-saw-like ramp (fixed), slalom posts, a stop box.
 * The southwest hill rises about 9 m with a steeper southwest face and gentler approaches on the other sides. The southeast
   impact crater has a 31 m raised rim, a depression about 3.6 m below grade, and a lower entry on the northwest rim.
-* Ten strips of 108 additional rocks span roughly 30% of the hills' and crater's nominal footprints. Small partly buried rounded rocks form approachable
+* Ten strips of 140 additional rocks span roughly 40% of the hills' and crater's nominal footprints. Small partly buried rounded rocks form approachable
   shoulders, and broad rounded rocks and slabs offer progressively longer and more difficult roll-overs. Three
   steeper wedges, four large boulders and four upright outcrops provide sparse avoidance challenges. At least 2.12 m
   separates visible cap envelopes, with wider openings for drivers to weave between stones. The original 230 garden

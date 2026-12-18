@@ -97,8 +97,8 @@ before distance and frustum culling.
 
 The proving grounds fence uses 7,668 triangles after widening the new stunt openings to 24 m. The authoring pipeline groups connected
 components into 40 m cells after unwrapping. Its 20 draw bounds follow the perimeter and its collider groups end at
-the three clear openings. At the proving grounds, 171 small boulder placements use a 120 or 180 m range, 79 medium
-rocks use 260 m and 88 larger rocks use 400 m. The range is a property of the placement group, and all ranges share
+the three clear openings. At the proving grounds, 171 small boulder placements use a 120 or 180 m range, 86 medium
+rocks use 260 m and 113 larger rocks use 400 m. The range is a property of the placement group, and all ranges share
 the same five source meshes and atlas.
 
 After that reuse pass the scene had 606,138 triangles across distinct render meshes and 1,191,106 across all placements, down from
@@ -333,16 +333,16 @@ the previous GLB before reusing the textures.
 The proving grounds use one 2048-pixel height decal for the southwest hill and impact crater. Height, props and collision
 hulls come from the same site coordinates. The rock field uses five source meshes, placed as Blender instances and in
 KSA's prop table. Bake the `Proving` atlas from the original pieces and source props so each set of UVs is painted once.
-The 108 hill and crater placements are fixed in `art/complex/proving_bands.json` (site x, y, body size in metres,
-yaw, shape, centre cap height, training category and heading), sampled with seed 614 against the original 230-rock
-garden. The 338 total rocks share the five meshes (346–664 triangles each). Within a six-metre circle there are at most
-12 boulders. The new embedded training profiles include 53 small rounded stones, 22 low rounded rocks, 12 broad
-embedded rocks, 10 low flat slabs and three harder roll-over wedges. Eight sparse planted large and tall obstacles
+The 140 hill and crater placements are fixed in `art/complex/proving_bands.json` (site x, y, body size in metres,
+yaw, shape, centre cap height, training category and heading). The original strip layout uses seed 614 against the
+230-rock garden, with 32 later additions sampled using seeds 83214 and 83222. The 370 total rocks share the five meshes (346–664 triangles each). Within a six-metre circle there are at most
+12 boulders. The new embedded training profiles include 64 small rounded stones, 33 low rounded rocks, 18 broad
+embedded rocks, 14 low flat slabs and three harder roll-over wedges. Eight sparse planted large and tall obstacles
 offer avoidance challenges with centres exposed 0.99–1.61 m above ground. Minimum visible cap gap is 2.12 m, with
 some considerably wider gaps. The existing rock garden and atlases are unchanged.
 The two concrete stunt lanes and their eased entrances add 240 triangles of unique geometry. The altered fence opens onto both stunt lanes, and
 its changed packing requires rebaking all Proving maps at 2048 pixels. The existing Signs-atlas foil UVs remain intact.
-The exported module has 38,014 unique render triangles including reusable props and 511 collision shapes in the six
+The exported module has 38,014 unique render triangles including reusable props and 543 collision shapes in the six
 proving collision compounds. The original 230 garden transforms match exactly. The measured clear openings between
 fence collider bounds are 24.050 m west and 24.047 m east, with each adjacent driving envelope verified free of scenery.
 The `complex-proving-redesign` shot list covers both aerial and ground views of every strip, both ramps and their clear

@@ -308,7 +308,7 @@ rim and entry, and the stunt lanes. Short vertical rays through the strips hit t
 the running surface in the approaches encounter open air. The ramps' visible tops and solid wedge heights agree.
 The embedded boulders reuse the same model and collision hull as the other boulders. `proving_rocks.py` sinks each
 obstacle to a specified height above the local terrain and keeps the adjoining courses clear.
-The 108 strip placements load from `proving_bands.json` after the original garden and gravel. Every boulder uses one
+The 140 strip placements load from `proving_bands.json` after the original garden and gravel. Every boulder uses one
 convex hull and shares the existing prop distance bands. Small and broad embedded training surfaces have terrain-
 matched cap heights, and eight larger or taller obstacles are planted beneath the ground surface. Their visible
 envelopes maintain at least a 2.12 m gap. Each stunt lane has a box below its 22 m run-up, one

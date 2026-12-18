@@ -124,7 +124,7 @@ The historical results below are from the original combined package, before the 
 
 ## Proving grounds stress drives
 
-The expanded Jazzy course has 338 boulders across ten hillside strips and the existing garden. The 108 new ones have
+The expanded Jazzy course has 370 boulders across ten hillside strips and the existing garden. The 140 new ones have
 deeply embedded rock caps, low broad slabs, a few steep roll-over wedges and eight harder avoidance obstacles, with at
 least 2.12 m between visible enclosing footprints. After regenerating the
 proving module, run `tests/game/proving-layout-check.py` with Blender's bundled Python. It checks the approved placement
@@ -143,6 +143,7 @@ samples retain their 0.05 m limit, and all new strip and ramp samples compare to
 In a Release instance with `zoomies,pre-game`, run `complex-proving` for all terrain and short collision rays,
 `complex-proving-bands` for native rover traverses completely over a selected rock and clear drives at every strip,
 `complex-proving-driveovers` for Hauler and Scout traverses over embedded profiles,
+`complex-proving-density-driveovers` for four new additions representing the denser mix,
 `complex-proving-gaps` for Hauler and Scout drives and steering through representative gaps, and
 `complex-proving-stunts` for Dune Runner and Hauler on both actual east–west stunt approaches. Each design launches
 through the Jazzy editor site. The test places it on the level run-up at 13 m/s, drives through the ramp, checks solid
@@ -158,6 +159,21 @@ boulder covered 15.98 m, and the one around the tall outcrop covered 13.99 m. Fi
 views, four actual twilight views at solar elevation −1.14 to −1.15 degrees, and six stunt frames with both mirrored
 take-offs, mid-flight poses and actual wheel contact on touchdown. The original 230 garden placements and distance
 bands match the earlier export exactly.
+The 140-rock revision preserves those 108 approved strip placements and adds 32 planted profiles. The same ten
+Dune Runner crossings and clear approaches passed again, with 5.209–8.681 m travel and 40–136 solid wheel-contact
+steps per crossing. The six unchanged Hauler and Scout crossings also passed with 3.782–7.940 m travel and 56–135
+wheel-contact steps. All completed with wheels off the target rocks, intact parts and zero solver faults or fallbacks.
+The six Hauler and Scout gap traversals passed with 4.634–5.875 m travel, including the south-rise steering leg,
+zero wheel-on-rock steps and no loss of parts.
+Four additional crossings in `complex-proving-density-driveovers` tested the new 3.05 m slab, 2.85 m broad
+embedded shoulder, 1.96 m rounded rock and 0.84 m small stone. Dune Runner and Scout completed 4.046–7.693 m
+per crossing with 62–123 solid wheel-contact steps, intact parts and zero solver fallbacks or recoveries.
+The four Dune Runner and Hauler stunt runs passed again (51.559–52.198 m drive, 12.671–12.973 m/s peak speed)
+with ramp contact, airborne travel, touchdown, brake and post-landing drive. Scout also passed both eased concrete
+entry approaches.
+The cart gate drive and the three-rover fleet also passed in the same Release session. The repeated difficult
+obstacle drives covered 16.082 m and 14.001 m respectively, again sensing the matching compound hull, successfully
+stopping and passing around it with zero solid wheel contacts, no fallbacks and all parts intact.
 The occupied-spawn Hauler regression's calculated `spawnBottom` bound misses its existing −0.250 m limit in both
 the same-runtime original-art baseline (−0.259 m) and the final-art run (−0.258 m). Both craft landed upright at
 the same site coordinates. The original test assertion is retained. In a separate follow-through diagnostic, all
@@ -174,10 +190,10 @@ three plaza carts and the same cameras, physics configuration and frame caps.
 
 ### Matched mixed-rock performance
 
-On 18 December, the original proving module and the final mixed-rock module ran in the same dedicated Release
+On 18 December, the original proving module and the initial 108-rock mixed-field revision ran in the same dedicated Release
 instance at 1920 × 1080 with the `perf` profile, tire marks disabled and identical frozen runtime assemblies. Only
 the proving render/collision files, textures, static XML and proving scene entries were substituted for the baseline.
-The original module has 38,290 unique triangles and 381 collision shapes. The final one has 38,014 unique triangles
+The original module has 38,290 unique triangles and 381 collision shapes. The initial mixed-field revision has 38,014 unique triangles
 and 511 shapes, with 159,700 versus 111,824 rock triangles across instances before culling. Two uncapped 220-frame
 windows were averaged at each of the same five camera positions.
 
@@ -204,6 +220,29 @@ among active drivers in each run; obstacle gather mean/peak are measured in micr
 All ten baseline and final stress runs passed with intact parts, no solver fallbacks or native recoveries, and
 zero rejected manifolds or contacts. The solo solver mean increased by 12 µs, and the largest measured frame
 p95 change was 0.09 ms for the trio. The full native contacts and clear traversals above passed independently.
+
+### Denser 140-rock field performance
+
+The same five camera windows and trio stress case were repeated after adding 32 rocks to the approved 108-rock strip
+layout. Both Release sessions used the same eight runtime assembly hashes, 1920 × 1080 `perf` profile, tire marks
+disabled, the same noon cameras and the three plaza carts. Only the proving collision GLB, static XML and merged
+scene placements changed. The render meshes and texture files matched byte for byte. The 140-rock module still has
+38,014 unique render triangles, with 543 collision shapes and 173,954 rock triangles across all instances before culling.
+
+| Camera | Wall median / p95 ms, 108 → 140 | GPU median / p95 ms, 108 → 140 | Visible instances | Visible triangles | Draw batches in both |
+|---|---:|---:|---:|---:|---:|
+| Gate | 3.399 / 4.229 → 3.412 / 4.194 | 3.412 / 4.117 → 3.439 / 4.100 | 422 → 449 | 173,610 → 185,546 | 44 |
+| Overview | 3.524 / 4.312 → 3.593 / 4.353 | 3.524 / 4.209 → 3.628 / 4.251 | 213 → 245 | 107,130 → 121,384 | 46 |
+| Garden | 3.753 / 4.545 → 3.757 / 4.438 | 3.760 / 4.390 → 3.769 / 4.365 | 415 → 444 | 173,524 → 186,398 | 25 |
+| West stunt lane | 3.827 / 4.660 → 3.869 / 4.582 | 3.862 / 4.528 → 3.880 / 4.537 | 330 → 350 | 138,466 → 147,388 | 48 |
+| East stunt lane | 3.857 / 4.665 → 3.870 / 4.561 | 3.858 / 4.473 → 3.873 / 4.574 | 371 → 392 | 167,398 → 176,766 | 49 |
+
+Across the five views, the largest measured increase was 0.069 ms for the wall median, 0.041 ms for wall p95
+and 0.0025 ms for the static opaque GPU median. Draw batches remained identical at every camera.
+The trio stress frame median / p95 changed from 4.17 / 4.91 ms to 4.19 / 4.92 ms, with the largest active-driver
+solver mean changing from 122.54 to 123.65 µs and step p95 from 166.8 to 171.7 µs. The largest obstacle gather
+mean changed from 4.520 to 4.572 µs and the observed maximum from 92.0 to 113.1 µs. All drivers covered 38–42 m
+with identical part counts, zero fallbacks or native recoveries and zero rejected manifolds or contacts in both runs.
 
 Build Release and the harness as above. From the repository root, set up the dedicated instance once. Each Python
 invocation deploys the current stage, starts KSA with the `perf` profile and stops it after one scenario.
@@ -765,6 +804,7 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `complex-proving` | Compares the original terrain samples within 5 cm and all 32 new R16 prediction samples within 1 mm, probes new and clear static geometry, and captures the course. |
 | `complex-proving-bands` | Drives both a clear approach and completely over a representative embedded rock in each of the ten strips with a native Dune Runner launched from Jazzy. Checks real wheel contact, final wheel clearance, travel, intact parts, solver faults and fallbacks. |
 | `complex-proving-driveovers` | Drives Hauler and Scout fully over selected flat and rounded embedded caps and records contact and subsequent wheel clearance. |
+| `complex-proving-density-driveovers` | Drives Dune Runner and Scout fully across four additional flat, broad, low rounded and small rounded stones in the 140-rock strip layout, preserving parts and ending with the wheels clear. |
 | `complex-proving-gaps` | Drives Hauler and Scout through wider rock gaps on the south rise and north and east crests and gently steers beyond the south rise opening. Checks wheel clearance and intact parts. |
 | `complex-proving-entry` | Drives small-wheeled Scout from the terrain across both eased runway entrances. |
 | `complex-proving-stunts` | Drives Dune Runner and Hauler from both run-ups through the ramp into actual flight, landing, braking and a second drive. |

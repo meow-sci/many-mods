@@ -140,14 +140,17 @@ z = terrainZ + h(x, y).
 
 ## Rock strips and stunt lanes
 
-`proving_bands.json` records 108 rocks in ten hill and crater strips, with site coordinates, body size, yaw, shape,
+`proving_bands.json` records 140 rocks in ten hill and crater strips, with site coordinates, body size, yaw, shape,
 exposed cap height, training category and a traverse heading. The placements load after the original rock garden and
-its gravel, preserving their random sequence. The strip locations were sampled with seed 614 against the original
+its gravel, preserving their random sequence. The initial strip locations were sampled with seed 614 against the original
 230 rocks and 7 m tracks. Small rounded shoulders and moderate broad rocks use the existing meshes with deliberately
-deep embedment. Flat slabs use bodies 3.22–4.05 m in length and expose low 2.50–3.14 m traverses. Rounded broad rocks
+deep embedment. Flat slabs use bodies 2.86–4.05 m in length and expose low 2.29–3.14 m traverses. Rounded broad rocks
 have caps 0.14–0.26 m above their centre terrain. Three steeper wedges add a harder roll-over and eight planted tall or
 large boulders provide distinct avoidance challenges. The layout check samples the actual top and bottom hull surfaces
 against the terrain, their exposed approach profile, and clearances. New visible cap envelopes are at least 2.12 m apart.
+The additional 32 stones, laid out with seeds 83214 and 83222, fill the strips with eleven small rounded, eleven low rounded, six broad embedded and four
+flat slab profiles, with further variation in size, exposed height and orientation. Their placement preserves the earlier
+108 rock transforms and the swept paths of the driven approach, traversal, gap and avoidance scenarios.
 The lower northwest entry to the impact crater remains open.
 
 `proving_stunt.py` aligns the two concrete lanes on y = -350.5 m. Their 22 m run-ups lie nearly flush with the flat

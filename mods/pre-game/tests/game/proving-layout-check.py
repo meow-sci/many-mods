@@ -17,10 +17,10 @@ from layout import TERRAIN
 bands = json.loads((ART / 'proving_bands.json').read_text())
 scene = json.loads((ART / 'scene/proving.json').read_text())
 check = json.loads((ART / 'out/proving.check.json').read_text())
-expected_counts = [17, 16, 11, 13, 14, 13, 10, 6, 4, 4]
+expected_counts = [22, 21, 14, 17, 18, 17, 13, 8, 5, 5]
 assert [len(rows) for rows in bands.values()] == expected_counts
 placements = [p for p in scene['placements'] if p['prop'].startswith('Boulder')]
-assert len(placements) == 338
+assert len(placements) == 370
 approved = [row for rows in bands.values() for row in rows]
 assert [(*p['pos'][:2], p['scale'], p['yaw'], p['prop']) for p in placements[230:]] == [tuple(r[:5]) for r in approved]
 assert all(len({r[6] for r in rows}) >= 2 for rows in bands.values())
@@ -118,7 +118,7 @@ for row, p, hull, body in zip(approved, placements[230:], new_hulls, new_rocks):
         grade, run = 0, 0
     profile_summary.setdefault(category, []).append((cap, peak, grade, run))
 assert {name: len(values) for name, values in profile_summary.items()} == {
-    'small rounded': 53, 'low rounded': 22, 'flat slab': 10, 'broad embedded': 12,
+    'small rounded': 64, 'low rounded': 33, 'flat slab': 14, 'broad embedded': 18,
     'steep challenge': 3, 'large obstacle': 4, 'tall obstacle': 4,
 }
 visible_gap = min(gap(a, b) for i, a in enumerate(visible_footprints) for b in visible_footprints[:i])
