@@ -201,8 +201,9 @@ The set speed changes at the rate and ends at the maximum of "Motor settings" (o
 hold back within their torque, power and traction limits, so uphill a rover may fall behind its set speed and on the way down it is
 held to it. The set speed belongs to the rover, not to the keys: it stays with the map open, under time compression, and when the
 player takes another vehicle (held keys end there: steering, crab and spin go back to centre). Several rovers can drive at once,
-each at its own set speed. It goes to zero only when the rover is switched off, loses power or is not controllable, and every
-rover starts at zero after a game is loaded. "Zoomies: stop all rovers" in the Mods menu sets every set speed to zero. A rover
+each at its own set speed. It goes to zero when the rover is switched off, loses power or is not controllable. A loaded save
+restores each recorded rover's set speed and driving mode from the Zoomies sidecar. "Zoomies: stop all rovers" in the Mods
+menu sets every set speed to zero. A rover
 outside the controlled vehicle's physics bubble is not simulated by the game (it stays on rails where it is); it is not taken
 off rails until it is back in a bubble.
 

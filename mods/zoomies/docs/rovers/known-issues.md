@@ -39,6 +39,10 @@ itself are in the [overview](../known-issues.md).
   kitten dropped back near the deck, the rover woke at 1.43 s and a hub shifted 5.32 cm. The shift settled to 3.03 cm
   after EVA and 2.96 cm after boarding in that run. The exact `crew` rerun measured 3.73 and 3.81 cm. The earlier
   runs had no additional solved rover steps during boarding.
+* **Reproduced on 2026-12-18** in standalone Zoomies. The largest hub movement from the original parked pose was
+  6.59 cm after EVA (6.57 cm along the ground, still off rails at 0.010 m/s) and 7.16 cm after boarding
+  (7.16 cm along the ground, back on rails at 0.007 m/s). Both exceeded the 5 cm limit. The Moon Buggy then
+  drove 3.011 m in three seconds. The run recorded no solver failures, exceptions or fallbacks.
 * **Next** is to repeat EVA from the same parked pose with the same kitten, measuring the native body velocity just
   before and after the landing impulse and the wheel slip and brake forces while the rover settles.
 * **Files**: `tests/game/make-batch-c.py`, `rovers/game/AgentCommands.Drive.cs`, `AgentCommands.Seats.cs`, and
@@ -131,8 +135,22 @@ itself are in the [overview](../known-issues.md).
 * **Observed 2026-12-18:** two split-package runs reached 0.321 and 0.327 m/s after the wake, although the restored
   settings, joints and zero-drift checks all passed. Two independent runs of the original combined build at
   `63477a10` reproduced the same failing step at 0.319 and 0.328 m/s, confirming the issue predates the split.
-* **Next:** inspect the native step and wake timing in `Saving/RoverSaves.cs` and the rover parking and wake logic.
-  Keep the present 0.3 m/s acceptance limit.
+* **Matched controls on 2026-12-18.** The lunar Hauler stood still before waking in both runs. After a three-frame
+  W tap, `w3` exceeded 0.3 m/s even without a save or load. The same input duration in frames produced different
+  speed targets. Forward acceleration contributed to both failures.
+
+  | W tap | Target (m/s) | First speed `w0` (forward) | Speed `w3` (forward) | After braking `w4` |
+  |---|---:|---:|---:|---:|
+  | After load | 0.264 | 0.250 (0.003) | 0.318 (0.293) | 0.011 |
+  | Without saving | 0.398 | 0.030 (0.030) | 0.384 (0.384) | 0.035 |
+
+* **Brake only.** Holding Space instead of tapping W took both rovers off rails with zero target speed. On a cold
+  reload `w0` had no speed sample. Speeds at `w1` through `w4` were 0.251, 0.191, 0.110 and 0.005 m/s. At `w1`
+  forward speed was only −0.006 m/s. The rover settled 1.5 mm from its starting point. Without saving, speeds
+  stayed at or below 0.002 m/s and the final offset was 0.5 mm. The transient after loading warrants investigation
+  even though all sampled speeds in the brake-only test stayed below 0.3 m/s.
+* **Next.** Record the native velocity components across the first step in `Saving/RoverSaves.cs` and the parking
+  and wake logic. Compare loaded and unsaved starts at the same target speed. Keep the 0.3 m/s acceptance limit.
 
 ## R19. KSA native stationary surface orbits fail on ten positive-mass stock bodies
 
@@ -155,7 +173,6 @@ itself are in the [overview](../known-issues.md).
 | R7 | Frame cost: five driving rovers cost 0.53 ms in the last `perf` run, 0.41 to 0.44 before; the run without rovers was slower too | run `perf` three times with `--profile perf` on a quiet PC; compare before and after 4d18905, which makes the game rebuild the rover's collision shape while wheels move |
 | R8 | A piece broken off with its core and wheels driving on by itself (P8, P9): the one in `collide` moved 0.03 m | a set-up that cuts a rover in two on purpose, then keys to the piece with the core |
 | R9 | No contact missed at every speed (P3): proven to 7.3 m/s over Moon boulders and 19 m/s on Earth | `boulderfield` at 10, 15 and 20 m/s |
-| R10 | Shift with full power in the game (D10), only headless so far | a step in `pullaway` |
 | R11 | Zoomies' parts in a game without its code: read from the game's sources (unknown elements are skipped), never run | a test game with the XML and meshes only |
 | R12 | The fallback to the game's own physics after ten failed solver steps: unit logic only | a harness command that makes the solver fail |
 | R15 | The parked Dune Runner wakes when pushed. At 9% throttle it moved 46 mm with one pusher and 11 mm with two opposing pushers, below the 100 mm check. At 32% with one pusher it moved 192 mm. All three tests had finite motion, intact craft and zero fallbacks. | Repeat [`parked` and `pinched`](../../../pre-game/docs/game-tests.md#proving-grounds-stress-drives) at 9% and compare push force with the target's brake and soil forces to establish expected displacement. |

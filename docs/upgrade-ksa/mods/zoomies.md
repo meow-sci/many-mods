@@ -191,6 +191,8 @@ root part, connector, editor category, thumbnail, part XML. Files: `Universe.cs`
   game's place and size (needs `simulation.groundClutterCollisions`, set in `mods/zoomies/ksa-agent.json`), and no rover
   step from the physics hook with eleven rovers in orbit. Its four pictures: markers on the visible ground.
 * `drive`: keys, HUD, parking, the clock (10x with keys, 50x cruising, free when parked or idle, measured at 100x chosen), power draw, posing.
+* Run `rover-shift-pullaway` to compare lunar starts through `Program.OnKey`. Shift+W should raise the speed target
+  faster than W, allow wheelspin and bypass traction control only while Shift is held.
 * `stand`, `roll`, `boulder`: rovers stand still with even loads, roll 50 m, climb a boulder, lose a wheel while rolling;
   no step left to the game (`fallbacks` 0) and the solver's step within 120 microseconds for the Surveyor stand-in.
 * Shot list `parts`: look at the 14 pictures; every part on its mount.
