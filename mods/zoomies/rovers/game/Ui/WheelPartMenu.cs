@@ -95,7 +95,9 @@ internal static class WheelPartMenu
         try
         {
             ImGui.SeparatorText("Motor settings"u8);
-            ImGui.TextWrapped($"Rated {rated.StallTorque:0.#} N·m, {rated.NoLoadSpeed * MotorSpec.RpmPerRadSecond:0.#} RPM. Cruise is 85% of no-load RPM.");
+            ImGui.PushTextWrapPos();
+            ImGui.Text($"Rated {rated.StallTorque:0.#} N·m, {rated.NoLoadSpeed * MotorSpec.RpmPerRadSecond:0.#} RPM. Cruise is 85% of no-load RPM.");
+            ImGui.PopTextWrapPos();
             ImGuiHelper.BeginColumns(2);
             try
             {

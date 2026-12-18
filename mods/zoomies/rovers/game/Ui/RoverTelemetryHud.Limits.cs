@@ -103,7 +103,7 @@ internal static partial class RoverTelemetryHud
         }
         Lamp(draw, at + new float2(17.2f, .16f) * em, em, limited, "TORQUE CAP"u8);
         ReadoutHelp(at + new float2(17.2f, 0) * em, new float2(5.5f, .95f) * em,
-            "Gold means at least one motor has a torque cap below 100%. Right-click its slider for full torque."u8);
+            "Gold means at least one motor has a torque cap below 100 percent. Right-click its slider for full torque."u8);
         var rule = at + new float2(0, expansion - .53f * em);
         draw.AddLine(rule, rule + new float2(22.9f * em, 0), Track);
     }

@@ -24,7 +24,29 @@ internal static class RoverWindow
     public static void Toggle() => Visible = !Visible;
 
     /// <summary>The last action's outcome, in the footer.</summary>
-    public static string Message { get; private set; } = "";
+    private static string _message = "";
+    private static WeakReference<PartTree>? _messageTree;
+    public static string Message
+    {
+        get
+        {
+            if (_messageTree != null && (!Program.EditorFlag || !_messageTree.TryGetTarget(out PartTree? tree)
+                || !ReferenceEquals(tree, Program.Editor?.EditingSpace.Parts)))
+                Message = "";
+            return _message;
+        }
+        private set
+        {
+            _message = value;
+            _messageTree = null;
+        }
+    }
+
+    private static void EditorMessage(PartTree tree, string message)
+    {
+        Message = message;
+        _messageTree = new WeakReference<PartTree>(tree);
+    }
 
     /// <summary>The ready-made rovers shipped in the mod's Vehicles folder whose parts the game has.</summary>
     public static string[] ReadyMade() => [.. Shipped().Where(n => Missing(n).Count == 0)];
@@ -105,7 +127,8 @@ internal static class RoverWindow
         editor.LoadVehicle(tree);
         // Deleting the previous main tree can focus a pre-existing loose group. Keep the new rover in focus.
         if (!ReferenceEquals(editor.EditingSpace.Parts, tree)) editor.SetFocusedTree(tree);
-        message = Message = $"Loaded {name}.";
+        message = $"Loaded {name}.";
+        EditorMessage(tree, message);
         return true;
     }
 
@@ -122,8 +145,9 @@ internal static class RoverWindow
         RoverRig rig = PartScan.PreviewRig(tree, registry.Catalogue, layout, warnings, out _);
         wheels = rig.WheelCount;
         foreach (var w in rig.Wheels) if (w.Motor is not null) driven++;
-        lines.Add($"{layout.Wheels.Length} wheels found, {wheels} in the rig, {driven} driven; {layout.Cores} cores, {layout.Batteries} batteries, "
-            + $"{layout.Motors} motors, {layout.Suspensions} suspensions.");
+        lines.Add($"{layout.Wheels.Length} {(layout.Wheels.Length == 1 ? "wheel" : "wheels")} found, {wheels} in the rig, {driven} driven; "
+            + $"{layout.Cores} {(layout.Cores == 1 ? "core" : "cores")}, {layout.Batteries} {(layout.Batteries == 1 ? "battery" : "batteries")}, "
+            + $"{layout.Motors} {(layout.Motors == 1 ? "motor" : "motors")}, {layout.Suspensions} {(layout.Suspensions == 1 ? "suspension" : "suspensions")}.");
         if (layout.Cores > 0 && layout.Batteries == 0) lines.Add("No battery: the core's own charge only.");
         if (wheels == 1) lines.Add("One wheel only: it will not stand.");
         if (layout.Cores > 0 && driven == 0 && wheels > 0) lines.Add("No wheel has a motor: it rolls but cannot drive.");
@@ -252,7 +276,7 @@ internal static class RoverWindow
                     "All motors: multiple of rated stall torque. One is the rated setting."))
                 rover.SetMotorSettings(null, null, torqueScale: torque);
             if (ConsoleUi.SliderRow("No-load RPM", "pregame-rovers-boost-rpm", ref rpm, 1, MotorSpec.MaxSpeedMultiplier, 2, "×",
-                    "All motors: multiple of rated no-load RPM; cruise is 85%."))
+                    "All motors: multiple of rated no-load RPM; cruise is 85 percent."))
                 rover.SetMotorSettings(null, null, rpmScale: rpm);
         }
         _maxSpeed = rover.TopSpeed;
@@ -353,9 +377,9 @@ internal static class RoverWindow
                 ConsoleUi.Readout("Current boost", $"{BoostRange(boosts.MinTorque, boosts.MaxTorque)} torque / {BoostRange(boosts.MinRpm, boosts.MaxRpm)} RPM");
                 ConsoleUi.SliderRow("Stall torque", "pregame-rovers-eboost-torque", ref _editorTorque, 1, MotorSpec.MaxTorqueMultiplier, 2, "×");
                 ConsoleUi.SliderRow("No-load RPM", "pregame-rovers-eboost-rpm", ref _editorRpm, 1, MotorSpec.MaxSpeedMultiplier, 2, "×",
-                    "Cruise is 85% of no-load speed.");
+                    "Cruise is 85 percent of no-load speed.");
                 if (ConsoleUi.Button("Apply boost", ConsoleUi.FullWidth, id: "pregame-rovers-eboost-apply"))
-                    Message = SetEditorMotors(tree, null, null, _editorTorque, _editorRpm);
+                    EditorMessage(tree, SetEditorMotors(tree, null, null, _editorTorque, _editorRpm));
                 if (WheelPartMenu.PreviewOf(tree, registry) is { } preview)
                 {
                     float max = MotorSettings.CruiseCeiling(tree, preview.Rig, preview.Layout);
@@ -364,10 +388,10 @@ internal static class RoverWindow
                 }
                 ConsoleUi.DragRow("Speed change", "pregame-rovers-echange", ref _change, MotorSettings.LeastChange, MotorSettings.MostChange, 0.02f, 2, " m/s²");
                 if (ConsoleUi.Button("Put on all motors", ConsoleUi.FullWidth, id: "pregame-rovers-eapply"))
-                    Message = SetEditorMotors(tree, driven > 0 ? _maxSpeed : null, _change);
+                    EditorMessage(tree, SetEditorMotors(tree, driven > 0 ? _maxSpeed : null, _change));
                 if (ConsoleUi.Button("Back to the parts' own", ConsoleUi.FullWidth, id: "pregame-rovers-ereset"))
                 {
-                    Message = SetEditorMotors(tree, float.NaN, float.NaN, float.NaN, float.NaN);
+                    EditorMessage(tree, SetEditorMotors(tree, float.NaN, float.NaN, float.NaN));
                     _editorTorque = _editorRpm = 1;
                 }
             }
