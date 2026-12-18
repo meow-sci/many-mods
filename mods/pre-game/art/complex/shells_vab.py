@@ -124,28 +124,40 @@ def emblem(M):
 
 
 def lettering(M):
-    """A shallow bow turned towards the pad keeps the first S in view round the shoulder of the egg."""
-    c, _, _ = on_egg(-29.5, 66, domes.G['offset'] + 1.65)
-    az = B.frame.azimuth(c) + math.radians(7)
-    n = (*B.frame.vec(math.cos(az), math.sin(az)), 0)
-    right = cross((0, 0, 1), n)
+    """Follow the egg round the portal shoulder with two rows of flat-backed channel letters."""
+    lift = domes.G['offset'] + .50
 
-    def point(x, z, depth):
-        return add(add(c, mul(right, x)), add((0, 0, z), mul(n, depth)))
+    def mount(x, z):
+        # Measure x along the parallel at this height. Its tangent and the
+        # slope of the egg give each case a square local frame.
+        height = 66 + z
+        radius = B.r_at(height)
+        az = math.radians(-43) + x / (radius + lift)
+        p = B.frame.polar(radius, az, height)
+        n = B.normal(p)
+        right = norm(cross((0, 0, 1), n))
+        up = cross(n, right)
 
-    with M.piece('VabLettering', 'Props', zone='vab', cell='BlackPlastic') as s:
-        # Hide the two cable rails behind the cap strokes and the lower baseline.
-        # Stand-offs land on the white frame behind the glazing at both heights.
+        def point(u, h, depth):
+            return add(add(p, mul(n, lift + depth)), add(mul(right, u), mul(up, h)))
+
+        return point
+
+    with M.piece('VabLettering', 'Props', zone='vab', cell='PaintedBlueMetal') as s:
+        # Curved rails behind the cap strokes and lower baseline. Place each
+        # short stay on a white rib where it crosses behind the glazing.
         with s.cell('BrushedSteel'):
-            for z, half, mounts in ((5.52, 11.3, (-7.5, 3, 9)), (-5.72, 8.2, (-5.25, 2.5))):
-                s.rings([[point(x, z + h, shed_sign.bow(x) + d)
-                          for h, d in ((-.11, -.24), (.11, -.24), (.11, 0), (-.11, 0))]
-                         for x in (half * i / 3 for i in range(-3, 4))])
+            for z, half, steps, mounts in ((5.52, 11.3, 5, (-10.55, -1.05, 5.4)),
+                                           (-5.72, 8.7, 4, (-8.4, -1.25, 8.25))):
+                rail = []
+                for i in range(-steps, steps + 1):
+                    point = mount(half * i / steps, z)
+                    rail.append([point(0, h, d) for h, d in ((-.09, -.18), (.09, -.18), (.09, 0), (-.09, 0))])
+                s.rings(rail)
                 for x in mounts:
-                    p = point(x, z, shed_sign.bow(x) - .16)
-                    q = domes.project(B, p)
-                    s.beam(p, sub(q, mul(B.normal(q), .25)), .22, .18, up=(0, 0, 1))
-        shed_sign.build(s, point)
+                    point = mount(x, z)
+                    s.beam(point(0, 0, -.12), point(0, 0, -lift - .18), .16, .14, up=(0, 0, 1))
+        shed_sign.build(s, mount)
 
 
 def build(M):

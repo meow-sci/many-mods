@@ -2672,22 +2672,22 @@
    "object": "PreGameComplex_Shells_VabLettering",
    "zone": "vab",
    "pos": [
-    -308.89,
-    -46.52,
-    59.78
+    -308.69,
+    -41.95,
+    59.46
    ],
    "yaw": 0.0,
    "sphere": [
-    -308.8935,
-    -46.5173,
-    66.0276,
-    13.9583
+    -308.6945,
+    -41.9525,
+    65.9466,
+    14.0412
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "Props",
-   "triangles": 4276
+   "triangles": 2908
   },
   {
    "object": "PreGameComplex_Shells_RibVabAdmin",

@@ -259,18 +259,20 @@ visible from the plaza beside the Science Center. The navy faces, pale bevels an
 900-triangle `Props` mesh.
 
 **Memorial signs.** `shed_sign.py` builds the two-line **SIMON’S SHED** façade mesh in `shells_vab.py`.
-Each letter is an independent metal channel with a rolled lip, recessed red enamel and brass lamp sockets.
-Both rows attach to narrow steel cable rails at the shell frame. Warm diffuser caps sample the shared `Props`
-night-only `LampGlow` cell, and the existing pair of VAB grounds floods reveal the red faces.
+Each letter has a raised ivory enameled face, a fine brass bevel, and a larger navy painted steel silhouette
+with open counters and spaces between the letters. The cases sit tangent to the egg in both axes, about 0.4 to 0.96 m
+from its glazing. Curved 18 cm steel cable rails and six short stays attach the two rows to the frame ribs.
+A recessed continuous diffuser along the face return samples the shared `Props` night-only `LampGlow` cell.
+The existing pair of VAB grounds floods reveal the letter faces.
 `proving_entrance.py` puts the **JAZZY PROVING GROUNDS** gateway over the cart spur, with protected footings,
 raised lettering and checkered ends. The gate and the enamel plates use the existing `Props` and `Signs`
 atlases. The cart-road plates, course map and building directions reuse their original Signs atlas cells.
 The original map title remains in the Blender packing inputs to preserve the existing Proving UVs. `export.py`
 removes those complete glyphs from the game copy, and the Signs plate supplies the visible title.
 `complex-memorial` captures the same three elevations by day and night and checks the signs close up.
-The signs share the existing texture and light budgets. The eleven Simon’s Shed cases and 102 lamps use a single
-4,276-triangle `Props` mesh. The redesign adds 2,960 triangles to the two signs combined. The export comparison
-checked the other 146 shell meshes' vertex, index, normal and UV buffers byte for byte.
+The signs share the existing texture and light budgets. The eleven Simon’s Shed letter assemblies use a single
+2,908-triangle `Props` mesh, 1,368 fewer than the earlier channel letters. The export comparison verified the other
+147 shell meshes' vertex, index, normal and UV buffers byte for byte.
 The gate has 6.10 m of vertical clearance across the road. The shot list and `complex-jazzy-gate` verify the
 approach from player height and a drive with a boarded cart.
 

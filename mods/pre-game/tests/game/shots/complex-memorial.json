@@ -16,7 +16,15 @@
     },
     {
       "name": "simons-shed-day",
-      "calls": [{"call": "complex.camera", "params": {"pos": [-279.94, -65.57, 64.63], "at": [-308.35, -46.88, 66.13], "fov": 35}}]
+      "calls": [{"call": "complex.camera", "params": {"pos": [-279.07, -62.67, 64.56], "at": [-306.92, -43.16, 66.06], "fov": 35}}]
+    },
+    {
+      "name": "simons-shed-angle-day",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-259, -63, 52], "at": [-307, -43, 66], "fov": 32}}]
+    },
+    {
+      "name": "simons-shed-mounts-day",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-284, -34, 60], "at": [-306.92, -43.16, 66.8], "fov": 54}}]
     },
     {
       "name": "simons-shed-from-lc1",
@@ -53,7 +61,11 @@
     },
     {
       "name": "simons-shed-night",
-      "calls": [{"call": "complex.camera", "params": {"pos": [-279.94, -65.57, 64.63], "at": [-308.35, -46.88, 66.13], "fov": 35}}]
+      "calls": [{"call": "complex.camera", "params": {"pos": [-279.07, -62.67, 64.56], "at": [-306.92, -43.16, 66.06], "fov": 35}}]
+    },
+    {
+      "name": "simons-shed-angle-night",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-259, -63, 52], "at": [-307, -43, 66], "fov": 32}}]
     },
     {
       "name": "pssps-dome-night",

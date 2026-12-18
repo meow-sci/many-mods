@@ -303,10 +303,10 @@ def build(M, NET, plaza):
         apron = V.site(46.0, 0.0, 0.0)
         yaw = math.degrees(math.atan2(door[1] - pos[1], door[0] - pos[0]))
         flood_pole(M, (pos[0], pos[1], T0), yaw, [door, apron], intensity=26000, range_=110)
-    # Each existing flood softly reveals the red channel interiors on one half of Simon's Shed from clear ground.
-    for lamp, face in (((55.0, -32.0), (23.79, -35.67)), ((66.0, -21.0), (31.72, -26.66))):
+    # Each existing flood reveals the raised letter faces on one half of Simon's Shed from clear ground.
+    for lamp, face in (((55.0, -32.0), (25.40, -31.86)), ((66.0, -21.0), (33.55, -23.11))):
         p = V.site(*lamp, T0)
-        t = V.site(*face, 66.13)
+        t = V.site(*face, 66.08)
         M.place('Uplight', p, math.degrees(math.atan2(t[1] - p[1], t[0] - p[0])))
         origin = (p[0], p[1], p[2] + .3)
         M.light('spot', origin, dir=lay.sub(t, origin), range=110, outer=22, inner=16, color=NEUTRAL,

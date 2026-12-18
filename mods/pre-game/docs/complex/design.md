@@ -194,9 +194,10 @@ and appears beside it on official signs. Five raised metal letters spelling **PS
 dome, to the left of and separated from the plaza entrance. Console signatures, vehicle markings and equipment use the short name. In the
 atrium the seal faces the entrance and covers the middle of each brass orbit. All three arcs continue outside it.
 
-**Simon’s Shed** is the unofficial name of the vehicle assembly building. Two rows of individual red enamel channel
-letters with raised metal rims and small marquee lamps mark the façade to the left of the portal, with the official
-seal to the right. The apron road sign pairs the nickname with
+**Simon’s Shed** is the unofficial name of the vehicle assembly building. Two rows of raised ivory letters on separate
+oversized navy steel letter outlines mark the façade to the left of the portal. Each assembly follows the curve of the egg,
+with short mounts connecting to the underlying frame. Concealed lights between the front letters and their backings
+give the sign a subtle glow after dusk. The official seal sits to the right of the portal. The apron road sign pairs the nickname with
 “Vehicle Assembly.” Pedestrian directions use the nickname.
 
 **Jazzy Proving Grounds** is named on the cart-loop direction plate and the course map. A steel gateway with

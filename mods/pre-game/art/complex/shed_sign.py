@@ -1,9 +1,8 @@
-"""Simon’s Shed. Open channel letters beside the VAB's high bay.
+"""Simon’s Shed. Raised ivory letters on individual navy steel silhouettes.
 
-The outlines and socket centres share a 20-unit cap height. Counter vertices match
-their outer corners in order, so a single strip fills each end of the O and D.
+The outlines use a 20-unit cap height. Matching corner order lets a single strip
+close each end of the O and D while leaving their counters open.
 """
-import math
 
 LETTERS = {
     'S': [[(13, 14), (13, 17), (10, 20), (3, 20), (0, 17), (0, 11), (3, 8), (8, 8),
@@ -26,28 +25,6 @@ LETTERS = {
           [(4, 4), (8, 4), (10, 6), (10, 14), (8, 16), (4, 16)]],
 }
 
-# Follow the centre of the enamel stroke, with one bulb in the apostrophe.
-STEM = (2, 6, 10, 14, 18)
-LAMPS = {
-    'S': [(11, 16), (6.5, 18), (2, 16), (2, 11.8), (6.5, 10),
-          (11, 8.2), (11, 4), (6.5, 2), (2, 4)],
-    'I': [(2.25, z) for z in STEM],
-    'M': [(x, z) for x in (2, 15) for z in STEM] + [(5.6, 12.5), (8.5, 7.5), (11.4, 12.5)],
-    'O': [(x, z) for x in (2, 12) for z in (5, 10, 15)] + [(x, z) for x in (5, 9) for z in (2, 18)],
-    'N': [(x, z) for x in (2, 12) for z in STEM] + [(5.4, 13.2), (7, 10), (8.6, 6.8)],
-    '’': [(2.25, 18)],
-    'H': [(x, z) for x in (2, 12) for z in STEM] + [(7, 10)],
-    'E': [(2, z) for z in STEM] + [(x, z) for x in (6.25, 10.5) for z in (2, 18)] + [(8, 10)],
-    'D': [(2, z) for z in STEM] + [(6, 2), (10, 2.5), (12, 6), (12, 10), (12, 14), (10, 17.5), (6, 18)],
-}
-LENS = [(math.cos(math.tau * i / 7), math.sin(math.tau * i / 7)) for i in range(7)]
-
-
-def bow(x, tangent=None):
-    """Rail depth in metres, or its tangent plane at a letter's centre."""
-    t = x if tangent is None else tangent
-    return -t * (2 * x - t) / 180
-
 
 def bevel(path, width):
     """Offset each corner along its bisector, reversing the bevel around the counters."""
@@ -59,15 +36,14 @@ def bevel(path, width):
         yield p + Vector((-m.y, m.x))
 
 
-def letter(s, point, ch, x, base, scale, width):
+def letter(s, mount, ch, x, base, scale, width):
     from mathutils import Vector
-    # A flat case sits tangent to the curved rail. Fold the skin back into the
-    # channel over a glint of exposed steel, then step down to the red enamel.
-    centre = x + scale * width / 2
+    # Keep the face and all its bevels planar. Each letter follows the slope
+    # and bearing of the glass at its own spot along the row.
+    point = mount(x + scale * width / 2, base + scale * 10)
 
     def vertex(p, depth):
-        u = x + p[0] * scale
-        return point(u, base + p[1] * scale, bow(u, centre) + depth)
+        return point((p.x - width / 2) * scale, (p.y - 10) * scale, depth)
 
     def band(a, b):
         for j in range(len(a)):
@@ -75,46 +51,49 @@ def letter(s, point, ch, x, base, scale, width):
 
     rear, front = [], []
     for i, path in enumerate(LETTERS[ch]):
-        outer = [Vector(p) for p in path]
-        sign = 1 if i == 0 else -1
-        edge = list(bevel(outer, sign * .17))
-        inset = list(bevel(outer, sign * .46))
-        profile = ((outer, -.09), (outer, .55), (edge, .60), (inset, .60), (inset, .37))
-        back, side, roll, lip, face = [[s.vert(vertex(p, d)) for p in loop] for loop, d in profile]
+        outline = [Vector(p) for p in path]
+
+        def ring(inset, depth):
+            loop = bevel(outline, -inset if i else inset)
+            return [s.vert(vertex(p, depth)) for p in loop]
+
+        # Inset is in letter units, depth in metres from the cable rail.
+        # The backing grows by .8 on each side, keeping both S apertures open.
+        back = ring(-.8, -.09)
+        side = ring(-.8, .23)
+        rim = ring(-.7, .26)
+        ledge = ring(.02, .26)
+        groove = ring(.08, .24)
+        light = ring(.26, .27)
+        trim = ring(.26, .295)
+        face = ring(.46, .355)
         band(back, side)
-        with s.cell('BrushedSteel'):
-            band(side, roll)
-        band(roll, lip)
-        band(lip, face)
+        band(side, rim)
+        band(rim, ledge)
+        band(ledge, groove)
+        # Tuck the diffuser into the reveal, below the brass return of the face.
+        with s.cell('LampGlow', mode='box', rect=(.25, .25, .75, .75)):
+            band(groove, light)
+        with s.cell('Brass'):
+            band(light, trim)
+            band(trim, face)
         rear.append(back)
         front.append(face)
-    # One continuous patch across the strips of the O and D. Crop both axes
-    # to the glyph's proportions, including the shorter apostrophe.
+
+    # Keep the enamel continuous across both sides of a counter.
     crop = (0, min(z for _, z in LETTERS[ch][0]) / 20, width / 20, 1)
-    for cap, cell in ((rear, 'PaintedGreyMetal'), (front, 'SafetyRed')):
+    for cap, cell in ((rear, 'PaintedBlueMetal'), (front, 'PaintedWhiteMetal')):
         with s.cell(cell, mode='fit', rect=crop):
             if len(cap) == 1:
                 s.face(cap[0])
             else:
                 band(*cap)
 
-    # One tapered brass socket and a flush warm lens, recessed below the rim.
-    # Only the lens cap samples the atlas's night-only emissive cell.
-    lenses = []
-    with s.cell('Brass'):
-        for u, z in LAMPS[ch]:
-            _, rim = s.rings([[vertex((u + r * dx, z + r * dz), d) for dx, dz in LENS]
-                              for r, d in ((.78, .35), (.53, .49))], cap1=False)
-            lenses.append(rim)
-    with s.cell('LampGlow', mode='box', rect=(.25, .25, .75, .75)):
-        for rim in lenses:
-            s.face(rim)
 
-
-def build(s, point):
+def build(s, mount):
     for line, base, scale, gap in (('SIMON’S', .7, .272, 2.4), ('SHED', -6.35, .30, 3.6)):
         widths = [max(u for u, _ in LETTERS[ch][0]) for ch in line]
         x = -.5 * scale * (sum(widths) + gap * (len(line) - 1))
         for ch, width in zip(line, widths):
-            letter(s, point, ch, x, base, scale, width)
+            letter(s, mount, ch, x, base, scale, width)
             x += (width + gap) * scale
