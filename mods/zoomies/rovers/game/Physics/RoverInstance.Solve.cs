@@ -532,6 +532,7 @@ internal sealed partial class RoverInstance
         snapshot.Solved = false;
         snapshot.Fallback = StepFallback.None;
         snapshot.Substeps = 0;
+        snapshot.ActiveAids = DriveAids.None;
         snapshot.HasForces = snapshot.ChassisContact = false;
         try
         {

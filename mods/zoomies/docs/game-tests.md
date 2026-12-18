@@ -62,7 +62,30 @@ braking, zero power and a game round trip. `motor-overdrive-speed` verifies road
 check all four motor curves, mixed motor sizes after part loss and the assisted Pan course at the maximum boosts.
 
 
+## Driver-aid HUD
+
+Run `rover-aids-hud` to operate the three actual HUD buttons and Rover window checkboxes, observe the traction,
+steering and automatic brake interventions, hold and release Shift, resize the panel, switch vehicles and reload a save.
+The scenario captures the idle, active, disabled, bypassed, enlarged and narrow-screen states. The headless checks verify
+actual motor demand, zero-power and unused-cap behavior, coasting, rejected steps, exact one-character insets and fit.
+`drive`, `rover-hud-scale`, `rover-hotkeys` and `rover-telemetry` cover the surrounding controls and geometry.
+
 ## Verification history
+
+On 2026-12-18 the driver-aid HUD Release build and combined pre-game Release build completed with no warnings or errors.
+All 90 game-free adapter checks and the focused driver-aid physics check passed, including unused caps, implicit motor
+saturation, zero power, skid-steer path limits, automatic brakes and rejected steps; no allocations were added to the
+solver. Existing motor, Pan, steering, set-speed, wheel-control, hold and braking filters also passed. Native KSA
+2026.12.7.6067, StarMap 0.5.4, combined Zoomies/pre-game:
+
+* `rover-aids-hud` passed 191/191 required steps, including separate gold traction, steering and hold interventions,
+  gray idle dots, red disabled buttons, temporary Shift bypass (saved bits retained), pause, actual HUD and Rover
+  window clicks, and independent vehicle settings restored as `5` and `3` on save/load. The actual BRAKE control
+  cleared sticky travel before the parked vessel switch, with zero stale active flags before and after switching.
+* The HUD measured 487 × 151 px at 1920 × 1080, 634 × 197 px enlarged, and 446 × 139 px at 1280 × 720, with
+  equal column button widths and the resize grip outside the controls. Seven native screenshots are in the scenario report.
+* `rover-hud-scale` passed 85/85, `rover-telemetry` 126/126, `rover-hotkeys` 45/45 and `drive` 219/219 (including 1920/1280 HUD placement, interaction, pace and parking). No native physics failures or solver faults appeared in the HUD test log.
+
 
 On 2026-12-18 the motor overdrive Release build completed with zero warnings and errors. Stage and part checks passed;
 all 89 game-adapter and 147 game-free physics checks passed. The headless Pan test at 5× torque and

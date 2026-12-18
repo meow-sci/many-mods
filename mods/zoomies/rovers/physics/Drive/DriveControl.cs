@@ -14,10 +14,11 @@ public sealed class DriveControl
     private readonly WheelControl[] _wheelControls;
     private readonly MotorSpec?[] _motors;
     internal bool AnyLocked { get; private set; }
-    private readonly float[] _targets, _drive, _traction;
+    private readonly float[] _targets, _drive, _traction, _unassistedThrottle;
     private readonly float[] _savedTraction, _savedRideOffset;
     private bool _savedHolding, _savedSetSpeed, _savedBehind;
     private float _savedCurvature;
+    private DriveAids _savedActiveAids;
 
     /// <summary>
     /// Per wheel, this step: throttle in [-1, 1] in the wheel's own spin sense (with a set speed, the share of the
@@ -30,6 +31,12 @@ public sealed class DriveControl
 
     /// <summary>With a set speed, whether the rover is short of it this step (then no motor holds back).</summary>
     public bool Behind { get; private set; }
+
+    /// <summary>Aids which changed this step's actual control demand; the solver also records torque interventions.</summary>
+    public DriveAids ActiveAids { get; private set; }
+
+    internal ReadOnlySpan<float> UnassistedThrottle => _unassistedThrottle;
+    internal void NoteTractionLimit() => ActiveAids |= DriveAids.TractionLimit;
 
     /// <summary>Set speed: how much of the rover's own speed error is added to the wheels' target.</summary>
     public const float SpeedFeedback = 2;
@@ -63,6 +70,7 @@ public sealed class DriveControl
         _targets = new float[n];
         _drive = new float[n];
         _traction = new float[n];
+        _unassistedThrottle = new float[n];
         _savedTraction = new float[n];
         _savedRideOffset = new float[rig.CoordCount];
         Throttle = new float[n];
@@ -119,6 +127,7 @@ public sealed class DriveControl
         Array.Fill(_traction, 1f);
         Array.Clear(RideOffset);
         _holding = false;
+        ActiveAids = DriveAids.None;
     }
 
     private bool _holding;
@@ -128,14 +137,14 @@ public sealed class DriveControl
     {
         _traction.CopyTo(_savedTraction, 0);
         RideOffset.CopyTo(_savedRideOffset, 0);
-        (_savedHolding, _savedSetSpeed, _savedBehind, _savedCurvature) = (_holding, _setSpeed, Behind, Curvature);
+        (_savedHolding, _savedSetSpeed, _savedBehind, _savedCurvature, _savedActiveAids) = (_holding, _setSpeed, Behind, Curvature, ActiveAids);
     }
 
     internal void Undo()
     {
         _savedTraction.CopyTo(_traction, 0);
         _savedRideOffset.CopyTo(RideOffset, 0);
-        (_holding, _setSpeed, Behind, Curvature) = (_savedHolding, _savedSetSpeed, _savedBehind, _savedCurvature);
+        (_holding, _setSpeed, Behind, Curvature, ActiveAids) = (_savedHolding, _savedSetSpeed, _savedBehind, _savedCurvature, _savedActiveAids);
     }
 
     /// <summary>
@@ -176,6 +185,7 @@ public sealed class DriveControl
         float spin = Math.Clamp(command.Spin, -1, 1), crab = Math.Clamp(command.Crab, -1, 1);
         float steerAmount = Math.Clamp(command.Steer, -1, 1);
         float speed = velocity.Z;
+        ActiveAids = DriveAids.None;
 
         SteerMode mode;
         float way = 0;
@@ -194,6 +204,7 @@ public sealed class DriveControl
             if ((command.Aids & DriveAids.SteeringLimit) != 0)
             {
                 float limit = steeringAtSpeed * DriverAids.CurvatureLimit(speed, DriverAids.TipAcceleration(gravity, HalfTrack, Height));
+                if (MathF.Abs(curvature) > limit) ActiveAids |= DriveAids.SteeringLimit;
                 curvature = Math.Clamp(curvature, -limit, limit);
             }
             Curvature = curvature;
@@ -213,13 +224,17 @@ public sealed class DriveControl
         // Set speed (not while turning on the spot): each wheel the speed its place in the turn needs.
         bool setSpeed = _setSpeed = !command.Coast && command.HasTargetSpeed && !turningInPlace;
         float pathCurvature = mode == SteerMode.Ackermann ? Curvature : 0;
+        float unassistedSkid = 0;
+        bool skidLimited = false;
         if (setSpeed && mode == SteerMode.Skid)
         {
             pathCurvature = steerAmount * Geometry.SkidCurvature;
             if ((command.Aids & DriveAids.SteeringLimit) != 0)
             {
                 float limit = steeringAtSpeed * DriverAids.CurvatureLimit(speed, DriverAids.TipAcceleration(gravity, HalfTrack, Height));
+                unassistedSkid = pathCurvature;
                 pathCurvature = Math.Clamp(pathCurvature, -limit, limit);
+                skidLimited = pathCurvature != unassistedSkid;
             }
         }
         // The path the rover really takes curves no tighter than it steers: on soil it slides wider, and wheels set to
@@ -228,6 +243,7 @@ public sealed class DriveControl
         {
             float real = -yawRate / speed;
             pathCurvature = MathF.Sign(pathCurvature) * MathF.Min(MathF.Abs(pathCurvature), MathF.Max(real * MathF.Sign(pathCurvature), 0));
+            if (skidLimited) unassistedSkid = MathF.Sign(unassistedSkid) * MathF.Min(MathF.Abs(unassistedSkid), MathF.Max(real * MathF.Sign(unassistedSkid), 0));
         }
         float setTarget = setSpeed ? command.TargetSpeed : 0;
         if (setSpeed && command.SpeedLimit > 0) setTarget = Math.Clamp(setTarget, -command.SpeedLimit, command.SpeedLimit);
@@ -270,7 +286,10 @@ public sealed class DriveControl
             var control = _wheelControls[i];
             var motor = _motors[i];
             Brake[i] = motor is null || control.Mode == WheelMode.Locked ? 0 : brake;
-            float cap = control.TorquePercent / 100;
+            if (hold && Brake[i] > 0 && motor!.BrakeTorque > 0) ActiveAids |= DriveAids.DownhillHold;
+            float wheelCap = control.TorquePercent / 100;
+            float cap = wheelCap;
+            _unassistedThrottle[i] = 0;
             if (command.Coast || motor is null || control.Mode != WheelMode.Drive || cap == 0)
             {
                 SpinTarget[i] = float.NaN;
@@ -294,19 +313,25 @@ public sealed class DriveControl
             {
                 float top = motor.CruiseSpeed;
                 float ratio = Geometry.PathRatio(i, pathCurvature);
+                if (skidLimited && command.PowerShare > 0 && setTarget != 0 && _rig.ForwardSpin[i] != 0
+                    && ratio != Geometry.PathRatio(i, unassistedSkid)) ActiveAids |= DriveAids.SteeringLimit;
                 float wheelSpeed = setTarget * ratio / w.Wheel.Radius;
                 // The traction limit keeps the tread within the best-pulling slip of the ground under it, so a set speed
                 // that runs ahead of what the soil gives does not spin the wheels.
                 if (traction)
                 {
                     float tread = DriverAids.TreadLimit(speed * MathF.Sign(setTarget) * ratio) / w.Wheel.Radius;
+                    if (command.PowerShare > 0 && _rig.ForwardSpin[i] != 0 && MathF.Min(MathF.Abs(wheelSpeed), top) > tread)
+                        ActiveAids |= DriveAids.TractionLimit;
                     wheelSpeed = Math.Clamp(wheelSpeed, -tread, tread);
                 }
                 SpinTarget[i] = Math.Clamp(wheelSpeed, -top, top) * _rig.ForwardSpin[i];
+                _unassistedThrottle[i] = wheelCap;
                 Throttle[i] = traction ? MathF.Min(_traction[i], cap) : cap;
                 continue;
             }
             SpinTarget[i] = float.NaN;
+            _unassistedThrottle[i] = Math.Clamp(t, -wheelCap, wheelCap) * _rig.ForwardSpin[i];
             if (traction) t *= _traction[i] * gravityShare;
             Throttle[i] = Math.Clamp(t, -cap, cap) * _rig.ForwardSpin[i];
         }

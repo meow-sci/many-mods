@@ -45,6 +45,9 @@ public sealed class StepReport
 
     public int Substeps, WheelsTouching;
 
+    /// <summary>Driver aids that actually intervened in this successful step. Failed steps report none.</summary>
+    public DriveAids ActiveAids;
+
     /// <summary>The step gave non-finite numbers and was undone: the host keeps its own velocity.</summary>
     public bool Failed;
 

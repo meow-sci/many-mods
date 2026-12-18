@@ -663,8 +663,8 @@
   {
    "expect": {
     "path": "hud720.rovers.0.drive.hudSize.0",
-    "min": 360,
-    "max": 425
+    "min": 430,
+    "max": 448
    }
   },
   {

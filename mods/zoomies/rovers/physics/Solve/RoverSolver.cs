@@ -65,6 +65,7 @@ public sealed class RoverSolver
 
     // Implicit motor terms: speed law toward the target, or a throttle's slope about the initial spin.
     private readonly float[] _motorGain, _motorTarget;
+    private uint _tractionReducedLimits;   // per wheel: the unassisted torque limit would be higher in this substep
 
     // Obstacles as the adapter gave them; loose ones are moved inside the step and put back.
     private readonly Vector3[] _obstaclePosition = new Vector3[ObstacleSet.MaxObstacles];
@@ -245,6 +246,7 @@ public sealed class RoverSolver
     {
         report.Failed = report.Regularised = report.Explicit = false;
         report.Substeps = report.WheelsTouching = 0;
+        report.ActiveAids = DriveAids.None;
         report.WheelForce = default;
         report.Weight = input.MeasureForces ? _totalMass * input.Gravity : 0;
         Array.Clear(report.Wheels);
@@ -331,6 +333,7 @@ public sealed class RoverSolver
             double baselineY = measure ? p[1] + h * f[1] : 0;
             double baselineZ = measure ? p[2] + h * f[2] : 0;
             AddSuspension(h);
+            _tractionReducedLimits = 0;
             for (int i = 0; i < _wheels; i++)
             {
                 AddWheel(i, ground, obstacles, command, input.Gravity, h, step > 0, ref report.Wheels[i].MotorTorqueLimit);
@@ -403,6 +406,7 @@ public sealed class RoverSolver
         int touching = 0;
         for (int i = 0; i < _wheels; i++) if (report.Wheels[i].TouchingSoil || report.Wheels[i].TouchingRock) touching++;
         report.WheelsTouching = touching;
+        report.ActiveAids = _drive.ActiveAids;
     }
 
     private static bool Usable(in StepInput input) =>
@@ -413,6 +417,7 @@ public sealed class RoverSolver
     private void Fail(in StepInput input, StepReport report)
     {
         report.Failed = true;
+        report.ActiveAids = DriveAids.None;
         report.Velocity = input.Velocity;
         report.AngularVelocity = input.AngularVelocity;
         _state.FailedInRow++;
@@ -1297,6 +1302,16 @@ public sealed class RoverSolver
             // While the rover is short of its set speed no wheel holds back (in a turn that slides wider than steered,
             // the inner wheels would otherwise brake): it rolls free.
             if (_drive.Behind && want * target < 0) limit = 0;
+            else if ((_drive.ActiveAids & DriveAids.TractionLimit) == 0 && _drive.UnassistedThrottle[i] > throttle && want != 0)
+            {
+                float unassisted = MotorModel.Torque(motor, MathF.Sign(want) * _drive.UnassistedThrottle[i], spin,
+                    motor.NoLoadSpeed, power, out _);
+                if (MathF.Abs(unassisted) > MathF.Abs(limit))
+                {
+                    _tractionReducedLimits |= 1u << i;
+                    if (MathF.Abs(want) > MathF.Abs(limit)) _drive.NoteTractionLimit();
+                }
+            }
             motorLimit = MathF.Abs(limit);
             if (want != 0 && MathF.Abs(want) < MathF.Abs(limit))
             {
@@ -1323,20 +1338,28 @@ public sealed class RoverSolver
                 if (slope < 0) Linearised(row, -slope, h);
             }
         }
-        else if (throttle != 0)
+        else if (throttle != 0 || _drive.UnassistedThrottle[i] != 0)
         {
             float topSpeed = motor.NoLoadSpeed;
             if (command.SpeedLimit > 0) topSpeed = MathF.Min(topSpeed, command.SpeedLimit / mount.Wheel.Radius);
             float power = motor.PeakPower * Math.Clamp(command.PowerShare, 0, 1);
             float torque = MotorModel.Torque(motor, throttle, spin, topSpeed, power, out float slope);
-            motorLimit = MathF.Abs(torque);
-            _motorTorque[i] = torque;
-            Push(row, torque);
-            if (slope < 0)
+            if ((_drive.ActiveAids & DriveAids.TractionLimit) == 0 && _drive.UnassistedThrottle[i] != throttle)
             {
-                Linearised(row, -slope, h);
-                _motorGain[i] = -slope;
-                _motorTarget[i] = spin;
+                float unassisted = MotorModel.Torque(motor, _drive.UnassistedThrottle[i], spin, topSpeed, power, out _);
+                if (MathF.Abs(unassisted) > MathF.Abs(torque)) _drive.NoteTractionLimit();
+            }
+            if (throttle != 0)
+            {
+                motorLimit = MathF.Abs(torque);
+                _motorTorque[i] = torque;
+                Push(row, torque);
+                if (slope < 0)
+                {
+                    Linearised(row, -slope, h);
+                    _motorGain[i] = -slope;
+                    _motorTarget[i] = spin;
+                }
             }
         }
 
@@ -1385,6 +1408,7 @@ public sealed class RoverSolver
             float torque = ImplicitTorque(i, (float)y[u]);
             float limit = report.Wheels[i].MotorTorqueLimit;
             if (MathF.Abs(torque) <= limit) continue;
+            if ((_tractionReducedLimits & (1u << i)) != 0) _drive.NoteTractionLimit();
             _systemCopy[u * _n + u] -= (double)h * gain;
             _force[u] -= gain * _motorTarget[i];
             if (float.IsNaN(_drive.SpinTarget[i])) _force[u] -= _motorTorque[i];

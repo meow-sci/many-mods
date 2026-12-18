@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using MeowSci.Zoomies.Rovers.Physics;
 
 namespace MeowSci.Zoomies.Rovers;
 
@@ -102,20 +103,26 @@ internal readonly ref struct HudText(Span<byte> buffer)
         public float Width => (float)((double)Power + Slip + Air + Clock);
     }
 
-    /// <summary>Two speed columns, a force column, status row and a full-height throttle target. All sizes in pixels.</summary>
-    public readonly record struct Layout(float Em, float Small, float Large, float Column, Lamps LampWidths, float ModeWidth)
+    /// <summary>Two speed columns, force and driver-aid columns, status row and a full-height throttle target. All sizes in pixels.</summary>
+    public readonly record struct Layout(float Em, float Small, float Large, float Column, Lamps LampWidths, float ModeWidth, float AidPadding, float AidWidth)
     {
         public float Gap => .45f * Em;
         public float BarWidth => 1.5f * Em;
         public float BodyWidth => 2 * Column + Gap;
         public float ForceOffset => BodyWidth + Gap;
         public float ForceWidth => 5.3f * Em;
+        public float AidOffset => ForceOffset + ForceWidth + Gap;
+        public float AidGap => .25f * Em;
+        public float AidDotRadius => .14f * Em;
+        public float AidButtonHeight => (BodyHeight - 2 * AidGap) / 3;
+        // The drag and resize grips live in the outer gutter, clear of all three full-width aid targets.
+        public float GripGutter => .65f * Em;
         public float BodyHeight => 6.65f * Em;
         public float ButtonHeight => 1.45f * Em;
         public float ModeFont => .75f * Em;
         public float ModeHeight => .95f * Em;
         public float ModeTop => -.10f * Em;
-        public float Width => MathF.Ceiling(BarWidth + ForceOffset + ForceWidth + 3 * Gap);
+        public float Width => MathF.Ceiling(BarWidth + AidOffset + AidWidth + GripGutter + 3 * Gap);
         public float Height => MathF.Ceiling(BodyHeight + 2 * Gap);
     }
 
@@ -131,6 +138,24 @@ internal readonly ref struct HudText(Span<byte> buffer)
         column = MathF.Max(column, MathF.Max(W("-88888 rpm"u8), MathF.Max(W("R 888.8 m"u8), W("Straight"u8)) + 1.6f * em));
         foreach (var reason in AllBlocked) column = MathF.Max(column, W(Reason(reason)) / 2);
         column = MathF.Max(column, (lamps.Width + .9f * em) / 2);
-        return new Layout(em, small, large, MathF.Ceiling(column), lamps, mode);
+        float aidPad = W("0"u8);
+        float aidLabel = MathF.Max(W("STEER"u8), MathF.Max(W("TRAC"u8), W("HOLD"u8)));
+        float aidWidth = MathF.Ceiling(3 * aidPad + .28f * em + aidLabel);
+        return new Layout(em, small, large, MathF.Ceiling(column), lamps, mode, aidPad, aidWidth);
     }
+
+    /// <summary>Keep the entire fixed layout within its available space without changing the saved scale.</summary>
+    public static Layout Fit(Func<ReadOnlySpan<byte>, float, float> width, float em, float maxWidth, float maxHeight)
+    {
+        var layout = Measure(width, em);
+        if (layout.Width <= maxWidth && layout.Height <= maxHeight) return layout;
+        float fit = MathF.Min(MathF.Max(1, maxWidth - 2) / layout.Width, MathF.Max(1, maxHeight - 2) / layout.Height);
+        return Measure(width, em * fit);
+    }
+
+    public static DriveAids EffectiveAids(DriveAids saved, bool shift) => shift ? saved & ~DriveAids.TractionLimit : saved;
+
+    public static DriveAids VisibleAids(DriveAids effective, DriveAids active, bool fresh, bool coast) =>
+        fresh ? effective & active & (coast ? DriveAids.SteeringLimit : DriveAids.All) : DriveAids.None;
+
 }

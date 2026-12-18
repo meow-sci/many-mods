@@ -522,6 +522,12 @@ not tipping, gives out first on soil, what it really prevents is the spin-out a 
 In the air throttle and brakes still spin the wheels, and the body turns the other way: full throttle pitches the nose
 up, brakes put it back down.
 
+The driving HUD's intervention bits come from the solver's actual command: the steering curve clamp reports only when
+it reduces the requested curvature; downhill hold reports when it supplies a friction brake command; and traction
+reports when it clips a wheel's target tread speed or reduces the actual torque demand relative to the independent wheel
+cap, motor power and spin. A low traction share without an affected command does not light the indicator. The solver
+publishes these bits only for a successful step, through `StepReport.ActiveAids`, with no per-step allocation.
+
 # The implicit step
 
 Unknown `y = [v, w, qd, s]`, dimension up to 6 + 8 + 10. Forces are linearised around the current state: springs and

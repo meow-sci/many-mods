@@ -13,7 +13,7 @@ namespace MeowSci.Zoomies.Rovers;
 internal sealed class RoverControl(IClockPace clock, Action<string> log)
 {
     /// <summary>A step seen this recently (real seconds) counts as the rover being stepped near ground.</summary>
-    private const double StepRecent = 0.5;
+    internal const double StepRecent = 0.5;
 
     private static RoverControl? _current;
 

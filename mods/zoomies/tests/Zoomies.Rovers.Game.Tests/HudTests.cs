@@ -1,3 +1,4 @@
+using MeowSci.Zoomies.Rovers.Physics;
 using System.Globalization;
 using System.Text;
 
@@ -10,6 +11,7 @@ internal static class HudTests
     [
         ("HUD columns hold every value from empty to extreme at three font sizes", Columns_hold_every_value),
         ("HUD readouts keep exact rounding, units and number formats", Readouts_keep_format),
+        ("HUD aid buttons have exact glyph insets and current intervention state", Aid_buttons_and_states),
         ("HUD readouts and layout allocate nothing after warmup", Readouts_do_not_allocate),
         ("Compact HUD clears the navball and rover at 720p and 1080p", Compact_hud_clears_rover),
         ("HUD says why the rover does not drive: the first of no power, no signal, no crew, switched off, wheels up", Reason_is_chosen_in_order),
@@ -51,10 +53,33 @@ internal static class HudTests
             Check.True(Width("STICKY"u8, layout.ModeFont) + .5f * em <= layout.ModeWidth, "both drive-mode labels fit");
             Check.True(Small("COAST"u8) + layout.ModeWidth + .25f * em <= layout.Column, "status and drive-mode button fit");
             Check.True(layout.ModeTop + layout.ModeHeight <= layout.Small + .001f, "drive-mode button clears the hero number");
-            Check.True(layout.Width <= 21 * em && layout.Height <= 8 * em, "compact fixed overlay with forces");
+            Check.True(layout.Width <= 26 * em && layout.Height <= 8 * em, "compact fixed overlay with forces");
             var again = HudText.Measure(Width, em);
             Check.True(again.Width == layout.Width && again.Height == layout.Height, "the layout depends on the font only");
         }
+    }
+
+    private static void Aid_buttons_and_states()
+    {
+        static float Width(ReadOnlySpan<byte> text, float size) => text.Length * size * .45f;
+        foreach (float em in new[] { 16f, 20f, 36f })
+        {
+            var layout = HudText.Measure(Width, em);
+            Check.Near("exact character-width padding", layout.AidPadding, Width("0"u8, layout.Small), .0001);
+            Check.True(layout.AidWidth >= 3 * layout.AidPadding + 2 * layout.AidDotRadius + Width("STEER"u8, layout.Small), "longest label and dot fit with separate insets");
+            Check.Near("three equal rows fill the full column", 3 * layout.AidButtonHeight + 2 * layout.AidGap, layout.BodyHeight, .0001);
+            Check.True(layout.AidOffset >= layout.ForceOffset + layout.ForceWidth + layout.Gap - .0001f, "space for vertical separator");
+            Check.True(layout.Gap + layout.GripGutter >= 1.06f * em, "outer resize grip cannot intercept a button");
+            var fitted = HudText.Fit(Width, em, 400, 180);
+            Check.True(fitted.Width <= 400 && fitted.Height <= 180, "scaled HUD stays entirely within its work area");
+        }
+        DriveAids saved = DriveAids.All;
+        var effective = HudText.EffectiveAids(saved, shift: true);
+        Check.True(saved == DriveAids.All && effective == (DriveAids.SteeringLimit | DriveAids.DownhillHold), "Shift bypasses only traction without changing saved bits");
+        Check.True(HudText.EffectiveAids(saved, shift: false) == saved, "releasing Shift brings traction back");
+        Check.True(HudText.VisibleAids(effective, DriveAids.All, fresh: true, coast: false) == effective, "disabled aid cannot appear active");
+        Check.True(HudText.VisibleAids(saved, DriveAids.All, fresh: false, coast: false) == DriveAids.None, "stale, paused or parked step shows no intervention");
+        Check.True(HudText.VisibleAids(saved, DriveAids.All, fresh: true, coast: true) == DriveAids.SteeringLimit, "coasting clears prior torque and hold flags but retains a real steering intervention");
     }
 
     private static void Readouts_keep_format()
@@ -102,9 +127,10 @@ internal static class HudTests
 
     private static void Compact_hud_clears_rover()
     {
-        var layout = HudText.Measure(static (text, size) => text.Length * size * .45f, 20);
         foreach (var (width, height) in new[] { (1280, 720), (1920, 1080) })
         {
+            var layout = HudText.Fit(static (text, size) => text.Length * size * .45f, 20,
+                width / 2f - HudPlace.RoverHalfWidth * height - .6f * 20, height - 26);
             var (x, y) = HudPlace.DefaultCorner(0, 26, width, height - 26, layout.Width, layout.Height, height, .5f, layout.Em);
             float gaugeScale = height / 1080f * .5f;
             Check.True(x > HudPlace.NavballRight1080 * gaugeScale

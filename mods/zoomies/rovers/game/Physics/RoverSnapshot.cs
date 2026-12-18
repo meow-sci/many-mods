@@ -21,6 +21,7 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
     public StepFallback Fallback;
 
     public int Substeps, WheelsTouching;
+    public DriveAids ActiveAids;
 
     /// <summary>Microseconds of this step: the ground and obstacle search, and the solver.</summary>
     public float SenseMicros, SolveMicros;
@@ -59,6 +60,7 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
         Fallback = o.Fallback;
         Substeps = o.Substeps;
         WheelsTouching = o.WheelsTouching;
+        ActiveAids = o.ActiveAids;
         SenseMicros = o.SenseMicros;
         SolveMicros = o.SolveMicros;
         Velocity = o.Velocity;
@@ -86,6 +88,7 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
     {
         Substeps = report.Substeps;
         WheelsTouching = report.WheelsTouching;
+        ActiveAids = report.ActiveAids;
         report.Wheels.AsSpan(0, Math.Min(report.Wheels.Length, Wheels.Length)).CopyTo(Wheels);
     }
 

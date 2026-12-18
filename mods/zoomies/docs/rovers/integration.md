@@ -298,6 +298,12 @@ keep their places when the numbers change.
   brakes while the steering aligns, then ramps up to at most 0.20 m/s along the wheels. It uses the existing steering
   and motor controls and respects the per-wheel settings. Ordinary driving input resumes on release. Hiding the HUD,
   losing control or losing support cancels the hold. Hover a disabled claw for its specific readiness reason and how to clear it.
+* **TRAC**, **STEER** and **HOLD** in the right-hand column toggle the traction limit, speed-dependent steering limit
+  and automatic downhill brake for this rover. They share the saved settings in Mods > Zoomies: Rovers. A red button
+  background indicates an effective disabled aid, including traction during Left Shift bypass while driving. The saved
+  traction preference survives Shift. A gold dot shows an actual intervention and a gray dot shows idle or disabled.
+  Hover each button for its state and description. The dots and right-aligned labels have one measured character-width
+  inset. The three equal-height buttons fill the column, with the outer drag and resize grips clear of their hitboxes.
 * **Place**: kept in `zoomies/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
   around the window). Drag by the dots at the top right or anywhere outside the controls. The Mods menu can reset the HUD position.
 * **Size**: drag the lower-right grip to scale the whole HUD, including text and controls. Right-click the grip to return
@@ -307,10 +313,16 @@ keep their places when the numbers change.
   **Rover settings** opens the same Rover window as the Mods menu. The guide stays open while driving and closes
   with its **×** button or another click on **(i)**.
 
-`HudText` measures the widest UTF-8 labels when the effective font size changes. It writes each number to a
+`HudText` measures the widest UTF-8 labels and one digit width when the effective font size changes. The default HUD fits beside the centered rover on narrow screens; manual resizing retains its saved scale while fitting the viewport. It writes each number to a
 stack buffer with `TryFormat`. Speed, rpm, radius and the air count use invariant formatting. Power and the clock
 keep the current culture. The sized `AddText` consumes the byte span immediately, before the buffer is reused.
 `HudTests` checks exact labels and layout, including allocations over 1,000 sets of readings after warmup.
+The aid intervention bits originate in the solver: `DriveControl.Plan` reports a clipped steering curve, traction tread
+speed clamp or automatic friction brake command, and the motor solve reports a real torque limit relative to the same
+command without traction assistance. A successful `StepReport.ActiveAids` is copied into the immutable published
+snapshot. Failed steps clear it. The HUD masks the result with the rover's effective settings and the current fresh,
+solved state, clearing stale lights on rails, during pause, coast or vehicle changes. Steering can still intervene during
+coasting because the steering limit remains applicable at speed.
 
 # Inspection cameras
 

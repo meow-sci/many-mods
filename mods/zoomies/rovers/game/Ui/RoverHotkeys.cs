@@ -106,6 +106,7 @@ internal static class RoverHotkeys
             Row("Throttle bar"u8, "Click or drag to set speed. Scroll to step. Right-click to stop."u8);
             Row("Crab claws"u8, "Hold to creep diagonally forward from a stop. Hover a disabled claw for its reason."u8);
             Row("PUSH / GRAVITY"u8, "Signed forces along the driving direction (N). Positive push moves you that way. Positive gravity opposes you, negative gravity helps. Both bars use the same scale."u8);
+            Row("TRAC / STEER / HOLD"u8, "Toggle the traction limit, steering limit and automatic downhill brake. Red background means disabled; gold dot means an aid is intervening, gray means idle."u8);
             Row("SLIP / AIR"u8, "Gold indicates wheel slip or wheels off the ground. AIR counts wheels with no contact."u8);
             Row("Clock"u8, "Gold shows time compression is being limited while rover physics needs smaller steps."u8);
             Row("TELEM"u8, "Open wheel and force readings. Hover a wheel to find its position and matching controls. SETTINGS expands its wheel modes, steering and torque caps."u8);

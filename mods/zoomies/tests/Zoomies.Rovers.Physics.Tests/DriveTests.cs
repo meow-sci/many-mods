@@ -12,6 +12,7 @@ internal static class DriveTests
         ("Motor_overdrive_preserves_the_power_curve_and_brake", Motor_overdrive_preserves_the_power_curve_and_brake),
         ("Steering_angles_follow_Ackermann", Steering_angles_follow_Ackermann),
         ("Live_steering_tuning_scales_the_speed_cap", Live_steering_tuning_scales_the_speed_cap),
+        ("Driver_aid_indicators_report_actual_interventions", Driver_aid_indicators_report_actual_interventions),
         ("Turn_on_the_spot_turns_in_place", Turn_on_the_spot_turns_in_place),
         ("Traction_limit_holds_slip_on_luna", Traction_limit_holds_slip_on_luna),
         ("Steering_limit_keeps_the_Moon_Buggy_upright", Steering_limit_keeps_the_Moon_Buggy_upright),
@@ -61,6 +62,84 @@ internal static class DriveTests
         solver.SetTuning(RoverTuning.Default);
         host.Step(command);
         Check.Near("default curvature restored", solver.Drive.Curvature / normal, 1, 0.03);
+    }
+
+    private static void Driver_aid_indicators_report_actual_interventions()
+    {
+        var (solver, host) = Make(ReadyMade.MoonBuggy(), "luna");
+        var drive = solver.Drive;
+        var rig = solver.Rig;
+        var steer = new float[rig.WheelCount];
+        var start = Command() with { TargetSpeed = 1 };
+        drive.Plan(start, default, 1.62f, .02f, steer);
+        Check.True(drive.ActiveAids == DriveAids.TractionLimit, "traction clips a requested tread target from rest");
+        drive.Plan(start with { PowerShare = 0 }, default, 1.62f, .02f, steer);
+        Check.True(drive.ActiveAids == DriveAids.None, "no motor power means no traction intervention");
+        drive.Plan(start with { Aids = DriveAids.None }, default, 1.62f, .02f, steer);
+        Check.True(drive.ActiveAids == DriveAids.None, "disabled aid reports none");
+        drive.Plan(Command(steer: 1), Vector3.UnitZ * 20, 1.62f, .02f, steer);
+        Check.True(drive.ActiveAids == DriveAids.SteeringLimit, "tight turn is clipped at speed");
+        drive.Plan(Command(steer: 1), default, 1.62f, .02f, steer);
+        Check.True(drive.ActiveAids == DriveAids.None, "steering input alone is not an intervention");
+        drive.SetWheelControls(Enumerable.Repeat(new WheelControl(Steering: false), rig.WheelCount).ToArray());
+        var skid = Command(steer: 1) with { TargetSpeed = 10 };
+        drive.Plan(skid, Vector3.UnitZ * 10, 1.62f, .02f, steer);
+        Check.True((drive.ActiveAids & DriveAids.SteeringLimit) != 0, "skid-steer limiter actually changes driven wheel path ratios");
+        drive.SetWheelControls(Enumerable.Repeat(new WheelControl(WheelMode.Freespin, Steering: false), rig.WheelCount).ToArray());
+        drive.Plan(skid, Vector3.UnitZ * 10, 1.62f, .02f, steer);
+        Check.True(drive.ActiveAids == DriveAids.None, "no wheel receives a skid-steer command when every wheel free-spins");
+        drive.SetWheelControls(default);
+        drive.Plan(Command(), default, 1.62f, .02f, steer);
+        Check.True(drive.ActiveAids == DriveAids.DownhillHold && drive.Brake.All(x => x == 1), "automatic brake engages hold");
+        drive.Plan(Command(brake: 1), default, 1.62f, .02f, steer);
+        Check.True(drive.ActiveAids == DriveAids.None, "manual brake does not light the automatic hold");
+        drive.Plan(Command() with { Coast = true }, default, 1.62f, .02f, steer);
+        Check.True(drive.ActiveAids == DriveAids.None, "coasting clears traction and hold");
+        drive.SetWheelControls(Enumerable.Repeat(new WheelControl(WheelMode.Locked), rig.WheelCount).ToArray());
+        drive.Plan(Command(), default, 1.62f, .02f, steer);
+        Check.True(drive.ActiveAids == DriveAids.None, "no automatic friction brake command reaches locked wheels");
+        drive.SetWheelControls(default);
+
+        // True raw torque limiting: deliberately reduce the traction feedback before applying a throttle.
+        host.Place(0, 0, 0, gap: 20);
+        host.Dt = .001f;
+        solver.ForcedSubsteps = 1;
+        for (int i = 0; i < rig.WheelCount; i++) drive.Observe(i, true, 1, 1);
+        var throttle = Command(1, aids: DriveAids.TractionLimit);
+        host.Step(throttle);
+        Check.True(host.Report.ActiveAids == DriveAids.TractionLimit, "applied wheel torque is reduced");
+        host.Place(0, 0, 0, gap: 20);
+        host.Step(throttle with { Throttle = 0 });
+        Check.True(host.Report.ActiveAids == DriveAids.None, "an unused reduced traction share stays idle");
+        host.Place(0, 0, 0, gap: 20);
+        host.Step(throttle with { PowerShare = 0 });
+        Check.True(host.Report.ActiveAids == DriveAids.None, "a zero-power motor has no torque to constrain");
+        drive.SetWheelControls(Enumerable.Repeat(new WheelControl(TorquePercent: 1), rig.WheelCount).ToArray());
+        host.Place(0, 0, 0, gap: 20);
+        host.Step(throttle);
+        Check.True(host.Report.ActiveAids == DriveAids.None, "a smaller independent wheel cap already limits torque");
+        drive.SetWheelControls(default);
+        for (int i = 0; i < rig.WheelCount; i++) drive.Observe(i, true, 1, 1);
+        host.Place(0, 0, 1, gap: 20);
+        host.Step(throttle with { Throttle = 0, TargetSpeed = 1 });
+        Check.True(host.Report.ActiveAids == DriveAids.None, "set speed matched by the wheels leaves a reduced but unused torque share idle");
+        host.Place(0, 0, 1, gap: 20);
+        host.Step(throttle with { Throttle = 0, TargetSpeed = 1.1f });
+        Check.True(host.Report.ActiveAids == DriveAids.TractionLimit, "set-speed controller is actually torque-limited even below the tread clamp");
+        host.Place(0, 0, 1, gap: 20);
+        host.Step(throttle with { Throttle = 0, TargetSpeed = 1.001f, Brake = 1 });
+        Check.True(host.Report.ActiveAids == DriveAids.TractionLimit, "implicit speed law saturates against the reduced torque limit when the brake slows the wheel");
+        host.Place(0, 0, 0, gap: 20);
+        host.Prepare();
+        var input = new StepInput { Dt = host.Dt, Velocity = host.Velocity, Orientation = host.Orientation, Up = LabHost.Up, Gravity = host.Gravity };
+        solver.Step(input, host.Patch, host.Obstacles, throttle, host.Report);
+        Check.True(!host.Report.Failed && host.Report.ActiveAids == DriveAids.TractionLimit, "a successful step reports the torque limit");
+        solver.RejectHandoff(input, host.Obstacles, host.Report);
+        Check.True(host.Report.Failed && host.Report.ActiveAids == DriveAids.None, "a rejected step reports no stale intervention");
+        host.Place(0, 0, 0, gap: 20);
+        host.Step(throttle with { Aids = DriveAids.None });
+        Check.True(host.Report.ActiveAids == DriveAids.None, "bypassing traction clears the intervention immediately");
+        Check.True(host.AllFinite && host.Failures == 0 && host.SolverBytes == 0, "diagnostics add no solver failures or allocations");
     }
 
     private static void Motor_at_stall_no_load_and_power_limit()

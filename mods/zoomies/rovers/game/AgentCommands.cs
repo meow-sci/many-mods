@@ -177,6 +177,33 @@ internal static partial class AgentCommands
         }.ToJsonString();
     }
 
+    [AgentCommand("rover.aidsHud", Summary = "Inspect the controlled rover's saved aids, current indicator colours and real HUD and Rover window click targets.")]
+    internal static string AidsHudCommand()
+    {
+        ConsoleTrace.Enabled = true;
+        var rover = RoverControl.Showing?.Rover;
+        var buttons = new JsonArray();
+        for (int i = 0; i < RoverHud.AidButtons.Length; i++)
+        {
+            var button = RoverHud.AidButtons[i];
+            var flag = (DriveAids)(1 << i);
+            buttons.Add(new JsonObject { ["centre"] = Point((button.Min + button.Max) * .5f), ["min"] = Point(button.Min),
+                ["max"] = Point(button.Max), ["dot"] = Point(button.Dot), ["labelRight"] = Round(button.LabelRight, 2),
+                ["fill"] = button.Fill, ["dotColor"] = button.DotColor, ["enabled"] = (RoverHud.AidEffective & flag) != 0,
+                ["active"] = (RoverHud.AidActive & flag) != 0 });
+        }
+        return new JsonObject
+        {
+            ["vehicle"] = rover?.Vehicle.Id, ["saved"] = rover == null ? null : (int)rover.Aids,
+            ["effective"] = (int)RoverHud.AidEffective, ["active"] = (int)RoverHud.AidActive,
+            ["stepActive"] = rover?.Latest is { } snap ? (int)snap.ActiveAids : null,
+            ["buttons"] = buttons, ["pad"] = Round(RoverHud.AidPadding, 2), ["dotRadius"] = Round(RoverHud.AidDotRadius, 2),
+            ["hudSize"] = Point(RoverHud.LastSize), ["resize"] = Point(RoverHud.ResizeGrip),
+            ["menu"] = new JsonArray(TuningControlRect("pregame-rovers-aid-traction"), TuningControlRect("pregame-rovers-aid-steer"),
+                TuningControlRect("pregame-rovers-aid-hold")),
+        }.ToJsonString();
+    }
+
     [AgentCommand("rover.throttleMode", Summary = "Inspect the rover's Sticky/Car setting and click targets in the driving HUD and Rover window.")]
     internal static string ThrottleModeCommand()
     {

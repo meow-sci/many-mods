@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
@@ -29,6 +30,14 @@ internal static class RoverHud
     public static float2 CrabLeftCentre, CrabRightCentre;
     public static bool ResetVisible;
 
+    internal readonly record struct AidVisual(float2 Min, float2 Max, float2 Dot, float LabelRight,
+        uint Fill, uint DotColor);
+    internal static readonly AidVisual[] AidButtons = new AidVisual[3];
+    internal static DriveAids AidEffective, AidActive;
+    internal static float AidPadding, AidDotRadius;
+    private static readonly ImColor8 AidDisabledFill = new(255, 128, 128, 58),
+        AidDisabledHover = new(255, 148, 148, 94), AidIdleDot = new(168, 174, 180, 220);
+
     /// <summary>Times the HUD was drawn, for tests.</summary>
     public static long Drawn;
 
@@ -48,6 +57,7 @@ internal static class RoverHud
             RoverResetPopup.Visible = false;
             if (RoverControl.Showing is not { } shown || shown.Rover.Rig is not { } rig)
             {
+                AidEffective = AidActive = DriveAids.None;
                 RoverViews.Layout.Avoid(CameraGroup.Rover, null);
                 if (RoverTelemetryHud.Displayed != null) RoverTelemetryHud.ResetReadings();
                 return;
@@ -70,17 +80,24 @@ internal static class RoverHud
         ImGuiViewportPtr viewport = ImGui.GetMainViewport();
         HudPlace place = Place;
         var resize = _resize ??= new HudResize(place.Scale);
-        float em = MathF.Min(ImGui.GetFontSize() * resize.Scale,
-            MathF.Min(viewport.WorkSize.X / 21f, viewport.WorkSize.Y / 8f));
-        // Values share one layout until the player resizes the HUD or changes interface scale.
-        if (em != _layoutFont)
+        float requestedEm = ImGui.GetFontSize() * resize.Scale;
+        float2 area = viewport.WorkPos, room = viewport.WorkSize;
+        float widthLimit = room.X;
+        // At the ordinary default size on narrow screens, preserve the clear centred rover beside the navball.
+        if (!place.Chosen)
         {
-            _layout = HudText.Measure(static (text, size) => ImGui.GetFont().CalcTextSizeA(size, float.MaxValue, 0, text).X, em);
-            _layoutFont = em;
+            float defaultLimit = MathF.Max(room.X / 3, room.X / 2 - HudPlace.RoverHalfWidth * viewport.Size.Y - .6f * ImGui.GetFontSize());
+            widthLimit = MathF.Min(room.X, defaultLimit * MathF.Max(1, resize.Scale));
+        }
+        if (requestedEm != _layoutRequestedFont || widthLimit != _layoutMaxWidth || room.Y != _layoutMaxHeight)
+        {
+            _layout = HudText.Fit(static (text, size) => ImGui.GetFont().CalcTextSizeA(size, float.MaxValue, 0, text).X,
+                requestedEm, widthLimit, room.Y);
+            (_layoutRequestedFont, _layoutMaxWidth, _layoutMaxHeight) = (requestedEm, widthLimit, room.Y);
         }
         HudText.Layout layout = _layout;
+        float em = layout.Em;
         var windowSize = new float2(layout.Width, layout.Height);
-        float2 area = viewport.WorkPos, room = viewport.WorkSize;
         float gaugeScale = GameSettings.GetGaugeScale();
         var byDefault = HudPlace.DefaultCorner(area.X, area.Y, room.X, room.Y, windowSize.X, windowSize.Y, viewport.Size.Y, gaugeScale, em);
         Measures = new float3(viewport.Size.Y, gaugeScale, em);
@@ -178,10 +195,11 @@ internal static class RoverHud
             ImGui.SetCursorScreenPos(claws + new float2(clawSize + actionGap, 0));
             CrabButton(draw, viewport.Pos, clawSize, rover, why, 1, "##crab_right"u8, out CrabRightCentre);
             RoverTelemetryHud.DrawForceSummary(draw, body + new float2(layout.ForceOffset, 0), em);
-            DrawGrip(draw, body + new float2(layout.ForceOffset + layout.ForceWidth - .12f * em, 0), em);
+            DrawAidButtons(draw, viewport.Pos, body, layout, rover, why, snap, assist);
+            DrawGrip(draw, body + new float2(layout.AidOffset + layout.AidWidth + layout.GripGutter - .12f * em, 0), em);
             var utilities = actions + new float2(layout.ForceOffset, 0);
             float infoWidth = 1.3f * em, buttonGap = .2f * em;
-            float telemetryWidth = layout.ForceWidth - em - infoWidth - buttonGap;
+            float telemetryWidth = layout.ForceWidth - infoWidth - buttonGap;
             ImGui.SetCursorScreenPos(utilities);
             if (ActionButton(draw, viewport.Pos, layout, telemetryWidth, RoverTelemetryHud.Visible, "##pregame_rover_telem"u8,
                     "TELEM"u8, "Toggle the rover telemetry HUD"u8, out TelemetryCentre))
@@ -207,7 +225,7 @@ internal static class RoverHud
         }
     }
 
-    private static float _layoutFont = -1;
+    private static float _layoutRequestedFont = -1, _layoutMaxWidth, _layoutMaxHeight;
     private static HudPlace? _place;
     private static HudResize? _resize;
     private static bool _placeDirty;
@@ -390,6 +408,64 @@ internal static class RoverHud
         var textSize = font.CalcTextSizeA(fontSize, float.MaxValue, 0, label);
         draw.AddText(font, fontSize, at + (size - textSize) * .5f, lit ? Lit : Ink, label);
         return clicked;
+    }
+
+    private static void DrawAidButtons(ImDrawListPtr draw, float2 viewportPos, float2 body, HudText.Layout layout,
+        RoverInstance rover, HudText.Blocked why, RoverSnapshot? snap, int assist)
+    {
+        // Shift bypasses traction for ordinary Sticky and Car control, and never writes the saved preference.
+        bool shift = assist == 0 && (KeyHooks.Held & DriveKey.Fast) != 0;
+        double now = Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency;
+        bool fresh = why == HudText.Blocked.None && snap is { Solved: true } && rover.NearGround
+            && !rover.Vehicle.Situation.IsOnRails() && Universe.SimulationSpeed > 0 && now >= rover.WakeInputUntil
+            && now - rover.SeenStepReal < RoverControl.StepRecent;
+        AidPadding = layout.AidPadding;
+        AidDotRadius = layout.AidDotRadius;
+        var at = body + new float2(layout.AidOffset, 0);
+        float separator = at.X - layout.Gap * .5f;
+        draw.AddLine(new float2(separator, at.Y), new float2(separator, at.Y + layout.BodyHeight), Track);
+        var size = new float2(layout.AidWidth, layout.AidButtonHeight);
+        var font = ImGui.GetFont();
+        DriveAids clickedAids = DriveAids.None;
+        for (int i = 0; i < AidButtons.Length; i++)
+        {
+            DriveAids flag = (DriveAids)(1 << i);
+            ImString label = i == 0 ? "TRAC"u8 : i == 1 ? "STEER"u8 : "HOLD"u8;
+            ImString description = i == 0 ? "Traction limit reduces wheel torque and speed to keep grip. Hold Left Shift to bypass temporarily."u8
+                : i == 1 ? "Steering limit reduces turns at speed to help keep the rover upright."u8
+                : "Downhill hold engages the brakes at low speed when no drive or steering input is requested."u8;
+            var min = at + new float2(0, i * (layout.AidButtonHeight + layout.AidGap));
+            var max = min + size;
+            ImGui.SetCursorScreenPos(min);
+            ImGui.PushID(i);
+            bool clicked = ImGui.InvisibleButton("##driver_aid"u8, size);
+            ImGui.PopID();
+            if (clicked)
+            {
+                rover.Aids ^= flag;
+                clickedAids |= flag;
+            }
+            var effective = HudText.EffectiveAids(rover.Aids, shift);
+            var active = HudText.VisibleAids(effective, snap?.ActiveAids ?? DriveAids.None, fresh, rover.Coasting) & ~clickedAids;
+            bool saved = (rover.Aids & flag) != 0, enabled = (effective & flag) != 0, intervening = (active & flag) != 0;
+            bool hovered = ImGui.IsItemHovered();
+            if (hovered) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            ImString state = !saved ? "Disabled"u8 : !enabled ? "Enabled · Shift bypass"u8 : intervening ? "Enabled · Intervening"u8 : "Enabled · Idle"u8;
+            ImGui.SetItemTooltip($"{description}\n{state}. Click to toggle.");
+            var fill = enabled ? hovered ? Track : ButtonFill : hovered ? AidDisabledHover : AidDisabledFill;
+            var dot = intervening ? Lit : AidIdleDot;
+            draw.AddRectFilled(min, max, fill, .22f * layout.Em);
+            if (hovered) draw.AddRect(min, max, Muted, .22f * layout.Em);
+            var dotAt = min + new float2(layout.AidPadding + layout.AidDotRadius, size.Y * .5f);
+            draw.AddCircleFilled(dotAt, layout.AidDotRadius, dot, 16);
+            var textSize = font.CalcTextSizeA(layout.Small, float.MaxValue, 0, label);
+            float right = max.X - layout.AidPadding;
+            draw.AddText(font, layout.Small, new float2(right - textSize.X, min.Y + (size.Y - textSize.Y) * .5f), Ink, label);
+            AidButtons[i] = new AidVisual(min - viewportPos, max - viewportPos, dotAt - viewportPos, right - viewportPos.X,
+                fill.AsUint(), dot.AsUint());
+        }
+        AidEffective = HudText.EffectiveAids(rover.Aids, shift);
+        AidActive = HudText.VisibleAids(AidEffective, snap?.ActiveAids ?? DriveAids.None, fresh, rover.Coasting) & ~clickedAids;
     }
 
     private static void CrabButton(ImDrawListPtr draw, float2 viewportPos, float side, RoverInstance rover,
