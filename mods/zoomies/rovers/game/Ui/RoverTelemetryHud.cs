@@ -154,6 +154,15 @@ internal static partial class RoverTelemetryHud
             DrawPanel(draw, panelAt, rover, rig, snap, em, height);
             if (HoveredWheel >= 0 && !ImGui.IsAnyItemHovered() && !ImGui.IsAnyItemActive())
                 ImGui.SetTooltip(WheelName(HoveredWheel));
+            // Keep the legend's help outside the editable controls, including when the panel is read-only.
+            if (LimitsVisible && expansion > 0)
+            {
+                var lamp = at + new float2(17.2f, 0) * em;
+                var hit = new float2(5.5f, .95f) * em;
+                TorqueCapCentre = lamp + hit * .5f - view.Pos;
+                ReadoutHelp(lamp, hit,
+                    "Gold means at least one motor has a torque cap below 100 percent.\nRight-click its slider for full torque."u8);
+            }
             if (resize.Draw(draw, em, view.Pos)) RoverHud.SaveTelemetryScale(resize.Scale);
         }
         finally { ImGui.End(); }

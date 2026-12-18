@@ -83,6 +83,7 @@ internal static partial class AgentCommands
             ["resizeShrink"] = RoverTelemetryHud.Visible ? Point(RoverTelemetryHud.ResizeGrip - RoverTelemetryHud.Size * .4f) : null,
             ["limitsVisible"] = RoverTelemetryHud.Visible && RoverTelemetryHud.LimitsVisible,
             ["limits"] = RoverTelemetryHud.Visible ? Point(RoverTelemetryHud.LimitsCentre) : null,
+            ["torqueCap"] = RoverTelemetryHud.Visible && RoverTelemetryHud.LimitsVisible ? Point(RoverTelemetryHud.TorqueCapCentre) : null,
             ["hoveredWheel"] = RoverTelemetryHud.HoveredWheel >= 0 ? RoverTelemetryHud.HoveredWheel : null,
             ["mapWheels"] = Points(RoverTelemetryHud.MapCentres),
             ["wheelTiles"] = Points(RoverTelemetryHud.TileCentres),

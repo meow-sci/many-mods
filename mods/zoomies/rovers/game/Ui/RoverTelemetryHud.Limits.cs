@@ -11,6 +11,7 @@ internal static partial class RoverTelemetryHud
 
     // Hit targets relative to the main viewport for pointer tests. Wheel indices match the rig, not display order.
     internal static float2 LimitsCentre;
+    internal static float2 TorqueCapCentre;
     internal static float2[] ModeCentres { get; private set; } = [];
     internal static float2[] SteeringCentres { get; private set; } = [];
     internal static float2[] TorqueTops { get; private set; } = [];
@@ -102,8 +103,6 @@ internal static partial class RoverTelemetryHud
             finally { ImGui.PopID(); }
         }
         Lamp(draw, at + new float2(17.2f, .16f) * em, em, limited, "TORQUE CAP"u8);
-        ReadoutHelp(at + new float2(17.2f, 0) * em, new float2(5.5f, .95f) * em,
-            "Gold means at least one motor has a torque cap below 100 percent. Right-click its slider for full torque."u8);
         var rule = at + new float2(0, expansion - .53f * em);
         draw.AddLine(rule, rule + new float2(22.9f * em, 0), Track);
     }

@@ -61,6 +61,9 @@ braking, zero power and a game round trip. `motor-overdrive-speed` verifies road
 `rover-telemetry` scenarios exercise the shared wheel and telemetry controls. The physics suite's overdrive tests also
 check all four motor curves, mixed motor sizes after part loss and the assisted Pan course at the maximum boosts.
 
+Run `rover-torque-help` with TELEM closed on a fresh launch. It sets a 50% cap on the Moon Buggy's first wheel,
+opens SETTINGS and hovers over **TORQUE CAP**. Check the `torque-cap-help` screenshot for the gold lamp
+and a tooltip explaining how to restore full torque with a right-click.
 
 ## Driver-aid HUD
 

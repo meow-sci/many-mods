@@ -445,7 +445,7 @@ try a gentler route for a grade limit. Back away or use Reset if the chassis is 
 Click **SETTINGS** at the lower right to expand the window upwards. The settings rows use the same wheel numbers as the
 diagram. Each wheel's mode button opens a choice of **Drive**, **Freespin**, and **Locked**. On a powered wheel, drag
 the vertical torque slider from 0% to 100%. The gold **TORQUE CAP** lamp indicates at least one motor has a cap below 100%.
-A gold dot identifies each capped wheel and the readout gives the cap in N·m.
+Hover the lamp for help restoring full torque. A gold dot identifies each capped wheel and the readout gives the cap in N·m.
 The square steering-wheel toggle before the mode button edits the same steering switch as the part menu. Gold means
 steering is enabled. Fixed wheels show a dim, disabled icon. The controls wrap after at most four wheels.
 The bottom-right grip scales the expanded controls along with the rest of the HUD.
