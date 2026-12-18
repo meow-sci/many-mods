@@ -80,10 +80,50 @@ def ground(noon):
     }
 
 
+def daishi():
+    """The marked body faces at a useful inspection distance, in addition to the whole parts list."""
+    shots = [{'name': 'start', 'picture': False, 'calls': [
+        {'call': 'complex.camera', 'params': {'release': True}, 'optional': True},
+        {'call': 'time.set', 'params': {'speed': 1}},
+        {'call': 'vehicle.protect', 'params': {'enabled': True, 'clear': True}},
+        {'call': 'ui.set', 'params': {'visible': False}}]}]
+    # Orient each marked face toward the Sun. The Surface camera then looks down on that face.
+    cases = {
+        'CoreM': (.60, 32, [(65, -77), (140, -50)]),
+        'CoreS': (.30, 32, [(65, -77), (140, -50)]),
+        'BatteryM': (.70, 34, [(65, -77), (140, -50)]),
+        'BatteryL': (.90, 34, [(65, -77), (140, -50)]),
+        'ChassisM': (2.20, 38, [(0, -82), (70, -56)]),
+        'ChassisL': (2.85, 38, [(0, -89), (25, -73)]),
+        'ChassisDune': (4.50, 45, [(180, -83), (225, -68)]),
+        'ChassisS': (.85, 36, [(90, -82), (135, -60)]),
+    }
+    for name, (metres, fov, angles) in cases.items():
+        calls = place(f'pg-show-{name}', 11)
+        forward, up = {'ChassisM': ([1, 0, 0], [0, -1, 0]),
+                       'ChassisL': ([1, 0, 0], [0, 0, 1]),
+                       'ChassisS': ([0, 0, -1], [0, -1, 0])}.get(name, ([0, 0, 1], [0, -1, 0]))
+        calls[-1]['params'].update(attitude='explicit', forwardEnu=forward, upEnu=up)
+        shots.append({'name': f'{name}-place', 'picture': False, 'calls': calls})
+        for i, (az, el) in enumerate(angles):
+            shot = view(f'{name}-{i+1}', az, el, metres)
+            shot['calls'][0]['params']['fieldOfView'] = fov
+            shots.append(shot)
+    shots.append({'name': 'end', 'picture': False, 'calls': [{'call': 'vehicle.release', 'optional': True}]})
+    return {'name': 'parts-daishi', 'description': 'Eight approved grease-pencil marks on rover bodies, cores and batteries.',
+            'defaults': {'warmFrames': 30}, 'stopOnError': False, 'shots': shots}
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('--luna-noon', type=float, help="Luna's subsolar longitude now (game.bodies)")
+    a.add_argument('--daishi', action='store_true', help='Write just the memorial mark review shots.')
     a = a.parse_args()
+    if a.daishi:
+        doc = daishi()
+        out = MOD / 'tests/game/shots/parts-daishi.json'
+        out.write_text(json.dumps(doc, indent=2) + '\n', newline='\n')
+        return
     if a.luna_noon is not None:
         doc = ground(a.luna_noon)
         out = MOD / 'tests/game/shots/parts-ground.json'

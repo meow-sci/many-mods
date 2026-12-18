@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-17 — Applied the three approved Daishi inspection-mark variants to eight rover parts with [physical-size UV projection](rovers/art.md#daishi-inspection-marks).
+
 * 2026-12-17 — Added catman equipment maker's plates and the [complex-catman review shots](game-tests.md), using a shared opaque 256 px map and moving crawler geometry.
 
 * 2026-12-17 — Renamed the native launch landmark to Jazzy Rover Proving Grounds and migrated the former new-game start selection in [integration](complex/integration.md#where-it-stands).

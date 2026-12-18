@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import spec  # noqa: E402
 import surfaces  # noqa: E402
 import textures  # noqa: E402
+import daishi  # noqa: E402
 
 # Sub-parts that move as one, per family; every other mesh is hidden while a group bakes.
 RIGID = {'wheel': [['Wheel', 'Inner']], 'motor': [['Stator'], ['Rotor']],
@@ -154,6 +155,7 @@ def bake_set(members, size, orm_size=None, emissive=False):
         covered = masks[which]
         rgb = to_srgb(a[..., :3]) if which in ('Diffuse', 'Emissive') else a[..., :3]
         rgb = np.where(covered, rgb, np.array(neutral[which], np.float32))
+        rgb = daishi.decorate(rgb, which, members)
         path = spec.TEXTURES / f"{spec.texture_name(p['set'], which)}.png"
         textures.write_png(path, rgb)
         print('INSTALLED', path.name, path.stat().st_size // 1024, 'KB', flush=True)

@@ -809,7 +809,11 @@ def build(name):
     obj = geo.to_object(spec.mesh_name(name, 'Body'), bm, p['subparts'][0]['pivot'], coll)
     slots.attach(obj)
     print('BUILT', obj.name, sum(len(f.vertices) - 2 for f in obj.data.polygons), 'tris', flush=True)
-    cores.pack([obj], mount=False)
+    # The middle body splice hides the centre of each large side face from the packing ray,
+    # although almost the entire panel is exposed. Retain the left panel's texel density for its pencil mark.
+    visible = (lambda face: face.material_index == slots.index['Panel'] and face.normal.x < -.9
+               and face.calc_area() > .2) if name == 'ChassisM' else None
+    cores.pack([obj], mount=False, visible_face=visible)
     vm(name, p, coll, geo.material(spec.material_name(p['set'])))
     spec.OUT.mkdir(exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(spec.OUT / f'{name}.blend'), compress=True)

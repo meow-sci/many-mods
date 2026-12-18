@@ -249,7 +249,7 @@ def _arrow(s, outline, x0, x1):
     s.rings(loops)
 
 
-def pack(objects, angle=66, margin=.001, mount=True, shrink=.12, density=None):
+def pack(objects, angle=66, margin=.001, mount=True, shrink=.12, density=None, visible_face=None):
     """One atlas for all the objects, texels where they are seen: every face smart-projected, then islands that are
     buried inside another solid (a lid's seat, a fin's root) or lie on the mounting face shrunk before packing, so the
     seen faces get their texels."""
@@ -288,6 +288,8 @@ def pack(objects, angle=66, margin=.001, mount=True, shrink=.12, density=None):
             c, nrm = f.calc_center_median(), f.normal
             hit = tree.ray_cast(c + nrm * 1e-5, nrm, .003)
             buried = hit[0] is not None and hit[1].dot(nrm) > 0          # we are inside another solid
+            if visible_face is not None and visible_face(f):
+                buried = False
             on_mount = mount and nrm.z < -.9 and c.z < .002
             r = root(f.index)
             a = f.calc_area()
