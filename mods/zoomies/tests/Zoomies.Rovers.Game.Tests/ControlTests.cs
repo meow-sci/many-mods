@@ -12,6 +12,7 @@ internal static class ControlTests
     [
         ("W drives with the traction limit on, Left Shift turns it off", Shift_turns_traction_limit_off),
         ("Pressed drive keys survive other releases and clear on focus loss", Held_movement),
+        ("HUD spin shortcuts share J/L commands and release independently of physical and action keys", Hud_spin_shortcuts),
         ("W and S use the faster motor defaults with the same reversal wait and player override", Keyboard_rates),
         ("W ramps the set speed at the default speed change (1 m/s2, no 4 s rule) and it stays when W is let go", Ramps_and_stays),
         ("Car: releasing W or S coasts and steering works, pressing again ramps from the measured speed", Car_coasting),
@@ -62,6 +63,43 @@ internal static class ControlTests
         keys.Action(DriveKey.Brake, true);
         keys.Clear();
         Check.True(keys.Held == DriveKey.None && !keys.Has(left), "focus lost clears physical keys and actions");
+    }
+
+    private static void Hud_spin_shortcuts()
+    {
+        var keys = new HeldDriveKeys();
+        keys.SetHudSpin(DriveKey.SpinLeft);
+        keys.Press(1, DriveKey.SpinRight);
+        Check.True(keys.Held == (DriveKey.SpinLeft | DriveKey.SpinRight), "opposite button and physical key are both held");
+        Check.Near("opposite spin keys cancel", new DriveKeys().Command(keys.Held, Dt, Top).Spin, 0, 0);
+        keys.SetHudSpin(DriveKey.None);
+        Check.True(keys.Held == DriveKey.SpinRight, "releasing the button leaves the physical key");
+        keys.SetHudSpin(DriveKey.SpinRight);
+        keys.Release(1);
+        Check.True(keys.Held == DriveKey.SpinRight, "releasing a physical key leaves the same held HUD direction");
+        keys.Action(DriveKey.SpinLeft, true);
+        keys.SetHudSpin(DriveKey.None);
+        Check.True(keys.Held == DriveKey.SpinLeft, "action-held direction is independent too");
+        keys.Clear();
+        foreach (var direction in new[] { DriveKey.SpinLeft, DriveKey.SpinRight })
+        foreach (var mode in new[] { DriveMode.Sticky, DriveMode.Car })
+        {
+            var physical = new HeldDriveKeys();
+            physical.Press(1, direction);
+            physical.Press(2, DriveKey.Fast);
+            physical.Press(3, DriveKey.Up);
+            keys.SetHudSpin(direction);
+            keys.Press(2, DriveKey.Fast);
+            keys.Press(3, DriveKey.Up);
+            var a = new DriveKeys { Mode = mode };
+            var b = new DriveKeys { Mode = mode };
+            a.SetFromMouse(2, Top);
+            b.SetFromMouse(2, Top);
+            Check.True(a.Command(physical.Held, Dt, Top) == b.Command(keys.Held, Dt, Top), "same command with spin, boost and forward together");
+            Check.Near("spin clears the requested speed exactly as J/L", b.SetSpeed, 0, 0);
+            keys.Clear();
+            Check.True(keys.HudSpin == DriveKey.None && keys.Held == DriveKey.None, "focus/control clear releases virtual keys");
+        }
     }
 
     private static void Keyboard_rates()

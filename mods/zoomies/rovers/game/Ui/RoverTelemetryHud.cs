@@ -427,7 +427,6 @@ internal static partial class RoverTelemetryHud
 
     internal static void DrawForceSummary(ImDrawListPtr draw, float2 at, float em)
     {
-        draw.AddLine(at - new float2(.225f * em, 0), at + new float2(-.225f, 4.7f) * em, Track);
         Center(draw, at + new float2(2.57f * em, 0), .68f * em, Muted,
             _direction < 0 ? "FORCES N · REVERSE"u8 : "FORCES N"u8);
         DrawForces(draw, at + new float2(0, .96f * em), em, 2.05f);

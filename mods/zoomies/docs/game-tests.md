@@ -67,10 +67,23 @@ check all four motor curves, mixed motor sizes after part loss and the assisted 
 Run `rover-aids-hud` to operate the three actual HUD buttons and Rover window checkboxes, observe the traction,
 steering and automatic brake interventions, hold and release Shift, resize the panel, switch vehicles and reload a save.
 The scenario captures the idle, active, disabled, bypassed, enlarged and narrow-screen states. The headless checks verify
-actual motor demand, zero-power and unused-cap behavior, coasting, rejected steps, exact one-character insets and fit.
-`drive`, `rover-hud-scale`, `rover-hotkeys` and `rover-telemetry` cover the surrounding controls and geometry.
+actual motor demand, zero-power and unused-cap behavior, coasting, rejected steps, one-character dot inset, one-and-a-half-character
+label inset, the widened indicator column, matching dividers and fit. Run `rover-spin-shortcuts` for real J/L and mouse-button
+equivalence, opposing and overlapping input, release on pause, hiding the HUD or switching vehicles, and the fourth-row RESET.
+`drive`, `rover-hud-scale`, `rover-hotkeys`, `rover-telemetry`, `rover-crab-assist` and `rover-hud-vehicle-reset` cover the surrounding controls and geometry.
 
 ## Verification history
+
+The refined driver-aid HUD built in Release on 2026-12-18 with zero warnings or errors and all 95 adapter checks passed.
+Native `rover-aids-hud` passed 217/217 steps with the new transparent enabled, gray hover and red disabled fills and all three
+intervention lamps. At 1920 × 1080 the HUD is 503 × 151 px, compared with 487 × 151 px before the additional two glyph widths.
+The actual aid row is 83.45 px wide. The measured STEER clearance from the dot is 2.58 glyph widths, with left and right insets
+of exactly 1 and 1.5 glyph widths. The enlarged HUD is 655 × 197 px (2.52-glyph clearance) and the 1280 × 720 fit is
+446 × 134 px (2.53-glyph clearance). Both dividers share the original force readout height. `rover-spin-shortcuts` passed 144/144,
+matching physical J/L drive commands, clearing mouse inputs on release, pause, hide and switching, and preserving overlapping keys.
+`rover-crab-assist` passed 114/114 with both directions and the six-wheel Hauler after re-targeting the actual button following
+synthetic pointer release. `rover-hud-vehicle-reset` passed 73/73: the fourth-row button opens the native popup, both sliders
+restore defaults on reopening, and the rover resets forward and drives again. Tire tracks were disabled throughout these HUD tests.
 
 On 2026-12-18 the driver-aid HUD Release build and combined pre-game Release build completed with no warnings or errors.
 All 90 game-free adapter checks and the focused driver-aid physics check passed, including unused caps, implicit motor

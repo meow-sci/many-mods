@@ -28,6 +28,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
     public static void StopAll()
     {
         CrabAssist.Clear();
+        KeyHooks.ClearHudSpin();
         if (RoverSystem.Registry is not { } registry) return;
         foreach (RoverInstance rover in registry.Rovers)
         {
@@ -76,6 +77,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
     public void ReleaseClock()
     {
         CrabAssist.Clear();
+        KeyHooks.ClearHudSpin();
         _hold?.Dispose();
         _hold = null;
         _holdReason = null;
@@ -86,6 +88,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
     public void Stop()
     {
         CrabAssist.Clear();
+        KeyHooks.ClearHudSpin();
         _hold?.Dispose();
         _hold = null;
         _holdReason = null;
@@ -125,6 +128,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             CrabAssist.Clear();
         }
 
+        KeyHooks.RefreshHudSpin();
         float dt = (float)Math.Clamp(Program.GetPlayerDeltaTime(), 0, 0.25);
         double now = Universe.GetElapsedSeconds();
         double real = System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
@@ -200,6 +204,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
                 showing = Showing is { } previousShown && ReferenceEquals(previousShown.Rover, rover)
                     && previousShown.Why == why ? previousShown : new Shown(rover, why);
             }
+            if (mine && (!keysHere || inAir)) KeyHooks.ClearHudSpin();
             DriveKey held = keysHere && !inAir ? KeyHooks.Held : DriveKey.None;
             DriveCommand? crab = mine ? CrabAssist.Frame(rover, keysHere && inputAllowed && !scripted && Universe.SimulationSpeed > 0,
                 onRails || stepped, held, dt) : null;
@@ -251,7 +256,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
                 slowest = rover;
             }
         }
-        if (current == null) CrabAssist.Clear();
+        if (current == null) { CrabAssist.Clear(); KeyHooks.ClearHudSpin(); }
         RoverHud.Clicked = null;
         Current = current;
         Showing = showing;

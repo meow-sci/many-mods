@@ -287,13 +287,14 @@ keep their places when the numbers change.
 * **Why it cannot drive** replaces the motor and steering line with the first applicable reason, in order of flat battery,
   lost signal, no driver or powered core, power switched off (T), and wheels off the ground. The rover window's Drives row
   shows the same reason. `rover.state` reports it as `blocked` and the last displayed value as `hudReason`.
-* **Reset** opens a grid of square buttons styled like the HUD. Pick **Same** or an arrow relative to the rover's heading.
+* **Reset**, in the fourth row of the right-hand column, opens a grid of square buttons styled like the HUD. Pick **Same** or an arrow relative to the rover's heading.
   The slider label identifies the upward arrow with the rover's nose, regardless of the camera or compass heading.
   The horizontal slider above the grid sets the distance from 0 to 5 m, including along diagonals. The vertical slider on
   the left sets the drop height from 0.1 to 10 m. They return to 1 m and 0.5 m respectively every time the popup opens. The selected button
   rights the rover, rebuilds wheel and suspension state, and clears set speed and motion. The rover keeps its parts, crew and drive power selection.
   The button works near the ground while paused and after the mod's wheel solver has suspended itself. Resume time to let the rover settle.
-* **Crab claws** creep diagonally forward left or right while held. They become available at rest with zero drive demand,
+* **Spin arrows** (the first two square icons after BRAKE) hold the existing spin-left and spin-right drive keys, J and L by default. Releasing the icon ends only its own held input, so physical keys still work, including simultaneous inputs. Pausing, hiding the HUD or switching control clears the held shortcut.
+* **Crab claws** (the next two icons) creep diagonally forward left or right while held. They become available at rest with zero drive demand,
   all wheels grounded and steerable, no locked wheels, and at least one driven wheel with torque available. The helper
   brakes while the steering aligns, then ramps up to at most 0.20 m/s along the wheels. It uses the existing steering
   and motor controls and respects the per-wheel settings. Ordinary driving input resumes on release. Hiding the HUD,
@@ -302,8 +303,12 @@ keep their places when the numbers change.
   and automatic downhill brake for this rover. They share the saved settings in Mods > Zoomies: Rovers. A red button
   background indicates an effective disabled aid, including traction during Left Shift bypass while driving. The saved
   traction preference survives Shift. A gold dot shows an actual intervention and a gray dot shows idle or disabled.
-  Hover each button for its state and description. The dots and right-aligned labels have one measured character-width
-  inset. The three equal-height buttons fill the column, with the outer drag and resize grips clear of their hitboxes.
+  Enabled aids show only their dot and label until hovered, when a translucent gray background and tooltip appear.
+  The dot has one measured character-width left inset and the right-aligned label has one and a half character widths
+  of right inset, with another two character widths between the dot and label. The three equal aid buttons use the first
+  three of four row positions, with RESET occupying the last row as a distinct action. The two vertical dividers have the same
+  height above the action row. The wider aid column leaves the height and existing columns unchanged, with the outer drag
+  and resize grips clear of the hitboxes.
 * **Place**: kept in `zoomies/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
   around the window). Drag by the dots at the top right or anywhere outside the controls. The Mods menu can reset the HUD position.
 * **Size**: drag the lower-right grip to scale the whole HUD, including text and controls. Right-click the grip to return
@@ -326,7 +331,7 @@ coasting because the steering limit remains applicable at speed.
 
 # Inspection cameras
 
-Click the camera icon beside **RESET**. The left column lists wheels from front to back with the numbers used by
+Click the eye icon at the right end of the main action row, beside the spin arrows and crab claws. The left column lists wheels from front to back with the numbers used by
 **TELEM**. The right column lists each suspension assembly once, including a whole rocker and bogie together.
 A direct wheel mount has no suspension button. Toggle as many views as KSA has spare camera slots. Gold means open.
 The last line shows remaining capacity or explains that a camera must be closed. Click outside to dismiss the picker.

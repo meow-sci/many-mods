@@ -104,6 +104,7 @@ internal static class RoverHotkeys
             BoundRow(InputAction.TranslateDown, InputAction.TranslateUp, "Lower / raise sprung suspension."u8);
             DirectRow("T"u8, InputAction.ToggleStabilization, "Switch the rover on / off."u8);
             Row("Throttle bar"u8, "Click or drag to set speed. Scroll to step. Right-click to stop."u8);
+            Row("Spin arrows"u8, "Hold either arrow for the same spin command as J or L (Translate Left/Right). Release to end the command."u8);
             Row("Crab claws"u8, "Hold to creep diagonally forward from a stop. Hover a disabled claw for its reason."u8);
             Row("PUSH / GRAVITY"u8, "Signed forces along the driving direction (N). Positive push moves you that way. Positive gravity opposes you, negative gravity helps. Both bars use the same scale."u8);
             Row("TRAC / STEER / HOLD"u8, "Toggle the traction limit, steering limit and automatic downhill brake. Red background means disabled; gold dot means an aid is intervening, gray means idle."u8);

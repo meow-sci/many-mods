@@ -17,6 +17,8 @@ internal static class KeyHooks
     /// <summary>The keys held now (our record).</summary>
     public static DriveKey Held => Keys.Held;
     private static readonly HeldDriveKeys Keys = new();
+    private static RoverInstance? _hudSpinOwner;
+    public static DriveKey HudSpin => Keys.HudSpin;
 
     // A button or a dragged HUD window can own ImGui's keyboard. Only actual typing should suspend driving.
     public static bool CanDrive => Program.IsControlledVehicleActive && !Program.IsEditorOpen
@@ -40,8 +42,38 @@ internal static class KeyHooks
     public static void Clear()
     {
         Keys.Clear();
+        _hudSpinOwner = null;
         _toggle = _zero = false;
         _steps = 0;
+    }
+
+    /// <summary>The spin shortcuts take the same movement keys as J/L, but only while the HUD is available.</summary>
+    public static bool CanHudSpin(RoverInstance rover) => Program.DrawUI && Universe.SimulationSpeed > 0 && CanDrive
+        && RoverControl.Current is { On: true, InAir: false } taking && ReferenceEquals(taking.Rover, rover)
+        && rover.Vehicle == Program.ControlledVehicle;
+
+    public static bool HoldHudSpin(RoverInstance rover, DriveKey direction, bool pressed)
+    {
+        if (!CanHudSpin(rover)) return false;
+        if (pressed && (direction is DriveKey.SpinLeft or DriveKey.SpinRight))
+        {
+            _hudSpinOwner = rover;
+            Keys.SetHudSpin(direction);
+        }
+        return ReferenceEquals(_hudSpinOwner, rover) && Keys.HudSpin == direction;
+    }
+
+    public static void ClearHudSpin()
+    {
+        _hudSpinOwner = null;
+        Keys.SetHudSpin(DriveKey.None);
+    }
+
+    /// <summary>Clear before processing inputs even on frames where the HUD will not be drawn.</summary>
+    public static void RefreshHudSpin()
+    {
+        if (_hudSpinOwner is { } rover && (!CanHudSpin(rover) || !ImGui.IsMouseDown(ImGuiMouseButton.Left)))
+            ClearHudSpin();
     }
 
     /// <summary>The one-shot keys pressed since the last call: T, X, and H minus N.</summary>

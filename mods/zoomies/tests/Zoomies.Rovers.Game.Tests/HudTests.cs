@@ -66,9 +66,17 @@ internal static class HudTests
         {
             var layout = HudText.Measure(Width, em);
             Check.Near("exact character-width padding", layout.AidPadding, Width("0"u8, layout.Small), .0001);
-            Check.True(layout.AidWidth >= 3 * layout.AidPadding + 2 * layout.AidDotRadius + Width("STEER"u8, layout.Small), "longest label and dot fit with separate insets");
-            Check.Near("three equal rows fill the full column", 3 * layout.AidButtonHeight + 2 * layout.AidGap, layout.BodyHeight, .0001);
+            float originalAidWidth = MathF.Ceiling(3 * layout.AidPadding + 2 * layout.AidDotRadius + Width("STEER"u8, layout.Small));
+            Check.Near("two extra character widths within the aid column", layout.AidWidth - originalAidWidth, 2 * layout.AidPadding, .0001);
+            Check.True(layout.AidWidth >= 5 * layout.AidPadding + 2 * layout.AidDotRadius + Width("STEER"u8, layout.Small), "longest label and dot fit with separate insets and wider gap");
+            Check.Near("one and a half character-width right padding", layout.AidLabelPadding, 1.5f * Width("0"u8, layout.Small), .0001);
+            Check.Near("three aid buttons and RESET fit the column", 4 * layout.AidButtonHeight + 3 * layout.AidGap, layout.BodyHeight, .0001);
+            Check.True(layout.AidButtonHeight < layout.BodyHeight / 3, "shorter buttons leave an equivalent RESET slot");
+            Check.Near("BRAKE and five equally sized square actions fill the body width", layout.BrakeWidth + 5 * (layout.ButtonHeight + layout.ActionGap), layout.BodyWidth, .0001);
+            Check.True(layout.BrakeWidth >= Width("BRAKE"u8, layout.Small), "BRAKE remains readable without enlarging the HUD");
             Check.True(layout.AidOffset >= layout.ForceOffset + layout.ForceWidth + layout.Gap - .0001f, "space for vertical separator");
+            Check.Near("both column dividers stop at the original force readout height", layout.DividerHeight, 4.7f * em, .0001);
+            Check.True(layout.DividerHeight < layout.BodyHeight - layout.ButtonHeight, "matching dividers end above the action row");
             Check.True(layout.Gap + layout.GripGutter >= 1.06f * em, "outer resize grip cannot intercept a button");
             var fitted = HudText.Fit(Width, em, 400, 180);
             Check.True(fitted.Width <= 400 && fitted.Height <= 180, "scaled HUD stays entirely within its work area");

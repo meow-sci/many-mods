@@ -27,10 +27,10 @@ internal static class RoverHud
     public static float2 TelemetryCentre;
     public static float2 InfoCentre;
     public static float2 DriveModeCentre;
-    public static float2 CrabLeftCentre, CrabRightCentre;
+    public static float2 CrabLeftCentre, CrabRightCentre, SpinLeftCentre, SpinRightCentre;
     public static bool ResetVisible;
 
-    internal readonly record struct AidVisual(float2 Min, float2 Max, float2 Dot, float LabelRight,
+    internal readonly record struct AidVisual(float2 Min, float2 Max, float2 Dot, float LabelLeft, float LabelRight,
         uint Fill, uint DotColor);
     internal static readonly AidVisual[] AidButtons = new AidVisual[3];
     internal static DriveAids AidEffective, AidActive;
@@ -58,6 +58,7 @@ internal static class RoverHud
             if (RoverControl.Showing is not { } shown || shown.Rover.Rig is not { } rig)
             {
                 AidEffective = AidActive = DriveAids.None;
+                KeyHooks.ClearHudSpin();
                 RoverViews.Layout.Avoid(CameraGroup.Rover, null);
                 if (RoverTelemetryHud.Displayed != null) RoverTelemetryHud.ResetReadings();
                 return;
@@ -70,6 +71,7 @@ internal static class RoverHud
         }
         catch (Exception ex)
         {
+            KeyHooks.ClearHudSpin();
             RoverViews.Clear();
             RoverControl.Fault(ex);
         }
@@ -119,6 +121,7 @@ internal static class RoverHud
         ImGui.PopStyleColor();
         if (!visible)
         {
+            KeyHooks.ClearHudSpin();
             ImGui.End();
             return;
         }
@@ -172,28 +175,28 @@ internal static class RoverHud
 
             bool brake = (KeyHooks.Held & DriveKey.Brake) != 0 || (!rover.Coasting && set == 0 && snap?.Park != ParkState.Moving);
             var actions = body + new float2(0, layout.BodyHeight - layout.ButtonHeight);
-            float actionGap = .25f * em, clawSize = layout.ButtonHeight;
-            float actionWidth = (layout.BodyWidth - 4 * actionGap - 3 * clawSize) * .5f;
+            float actionGap = layout.ActionGap, side = layout.ButtonHeight;
             ImGui.SetCursorScreenPos(actions);
-            if (ActionButton(draw, viewport.Pos, layout, actionWidth, brake, "##pregame_rover_brake"u8,
+            if (ActionButton(draw, viewport.Pos, layout, layout.BrakeWidth, brake, "##pregame_rover_brake"u8,
                     "BRAKE"u8, "Set speed to zero"u8, out BrakeCentre))
                 Clicked = 0;
-            ResetVisible = rover.Recovery.CanReset(rover);
-            if (ResetVisible)
-            {
-                ImGui.SetCursorScreenPos(actions + new float2(actionWidth + actionGap, 0));
-                if (ActionButton(draw, viewport.Pos, layout, actionWidth, false, "##pregame_rover_reset"u8,
-                        "RESET"u8, "Choose where to drop the rover back onto its wheels"u8, out ResetCentre))
-                    RoverResetPopup.Open(rover.Vehicle);
-            }
-            var eye = actions + new float2(2 * (actionWidth + actionGap), 0);
-            ImGui.SetCursorScreenPos(eye);
-            RoverViews.Eye(draw, viewport.Pos, clawSize, rover);
-            var claws = eye + new float2(clawSize + actionGap, 0);
-            ImGui.SetCursorScreenPos(claws);
-            CrabButton(draw, viewport.Pos, clawSize, rover, why, -1, "##crab_left"u8, out CrabLeftCentre);
-            ImGui.SetCursorScreenPos(claws + new float2(clawSize + actionGap, 0));
-            CrabButton(draw, viewport.Pos, clawSize, rover, why, 1, "##crab_right"u8, out CrabRightCentre);
+            var icons = actions + new float2(layout.BrakeWidth + actionGap, 0);
+            ImGui.SetCursorScreenPos(icons);
+            bool spinLeft = SpinButton(draw, viewport.Pos, side, rover, why, -1, "##spin_left"u8, out SpinLeftCentre);
+            ImGui.SetCursorScreenPos(icons + new float2(side + actionGap, 0));
+            bool spinRight = SpinButton(draw, viewport.Pos, side, rover, why, 1, "##spin_right"u8, out SpinRightCentre);
+            if (!spinLeft && !spinRight) KeyHooks.ClearHudSpin();
+            ImGui.SetCursorScreenPos(icons + new float2(2 * (side + actionGap), 0));
+            CrabButton(draw, viewport.Pos, side, rover, why, -1, "##crab_left"u8, out CrabLeftCentre);
+            ImGui.SetCursorScreenPos(icons + new float2(3 * (side + actionGap), 0));
+            CrabButton(draw, viewport.Pos, side, rover, why, 1, "##crab_right"u8, out CrabRightCentre);
+            ImGui.SetCursorScreenPos(icons + new float2(4 * (side + actionGap), 0));
+            RoverViews.Eye(draw, viewport.Pos, side, rover);
+            var forceDivider = body + new float2(layout.ForceOffset - layout.Gap * .5f, 0);
+            var aidDivider = body + new float2(layout.AidOffset - layout.Gap * .5f, 0);
+            var dividerHeight = new float2(0, layout.DividerHeight);
+            draw.AddLine(forceDivider, forceDivider + dividerHeight, Track);
+            draw.AddLine(aidDivider, aidDivider + dividerHeight, Track);
             RoverTelemetryHud.DrawForceSummary(draw, body + new float2(layout.ForceOffset, 0), em);
             DrawAidButtons(draw, viewport.Pos, body, layout, rover, why, snap, assist);
             DrawGrip(draw, body + new float2(layout.AidOffset + layout.AidWidth + layout.GripGutter - .12f * em, 0), em);
@@ -422,8 +425,6 @@ internal static class RoverHud
         AidPadding = layout.AidPadding;
         AidDotRadius = layout.AidDotRadius;
         var at = body + new float2(layout.AidOffset, 0);
-        float separator = at.X - layout.Gap * .5f;
-        draw.AddLine(new float2(separator, at.Y), new float2(separator, at.Y + layout.BodyHeight), Track);
         var size = new float2(layout.AidWidth, layout.AidButtonHeight);
         var font = ImGui.GetFont();
         DriveAids clickedAids = DriveAids.None;
@@ -452,20 +453,74 @@ internal static class RoverHud
             if (hovered) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
             ImString state = !saved ? "Disabled"u8 : !enabled ? "Enabled · Shift bypass"u8 : intervening ? "Enabled · Intervening"u8 : "Enabled · Idle"u8;
             ImGui.SetItemTooltip($"{description}\n{state}. Click to toggle.");
-            var fill = enabled ? hovered ? Track : ButtonFill : hovered ? AidDisabledHover : AidDisabledFill;
+            // An enabled aid has just its lamp and text until the invisible hit target is hovered.
+            ImColor8 fill = enabled ? (hovered ? Track : default) : (hovered ? AidDisabledHover : AidDisabledFill);
             var dot = intervening ? Lit : AidIdleDot;
-            draw.AddRectFilled(min, max, fill, .22f * layout.Em);
+            if (!enabled || hovered) draw.AddRectFilled(min, max, fill, .22f * layout.Em);
             if (hovered) draw.AddRect(min, max, Muted, .22f * layout.Em);
             var dotAt = min + new float2(layout.AidPadding + layout.AidDotRadius, size.Y * .5f);
             draw.AddCircleFilled(dotAt, layout.AidDotRadius, dot, 16);
             var textSize = font.CalcTextSizeA(layout.Small, float.MaxValue, 0, label);
-            float right = max.X - layout.AidPadding;
-            draw.AddText(font, layout.Small, new float2(right - textSize.X, min.Y + (size.Y - textSize.Y) * .5f), Ink, label);
-            AidButtons[i] = new AidVisual(min - viewportPos, max - viewportPos, dotAt - viewportPos, right - viewportPos.X,
+            float right = max.X - layout.AidLabelPadding;
+            float left = right - textSize.X;
+            draw.AddText(font, layout.Small, new float2(left, min.Y + (size.Y - textSize.Y) * .5f), Ink, label);
+            AidButtons[i] = new AidVisual(min - viewportPos, max - viewportPos, dotAt - viewportPos, left - viewportPos.X, right - viewportPos.X,
                 fill.AsUint(), dot.AsUint());
+        }
+        ResetVisible = rover.Recovery.CanReset(rover);
+        if (ResetVisible)
+        {
+            ImGui.SetCursorScreenPos(at + new float2(0, 3 * (layout.AidButtonHeight + layout.AidGap)));
+            if (ActionButton(draw, viewportPos, size, layout.Small, false, "##pregame_rover_reset"u8,
+                    "RESET"u8, "Choose where to drop the rover back onto its wheels"u8, out ResetCentre))
+                RoverResetPopup.Open(rover.Vehicle);
         }
         AidEffective = HudText.EffectiveAids(rover.Aids, shift);
         AidActive = HudText.VisibleAids(AidEffective, snap?.ActiveAids ?? DriveAids.None, fresh, rover.Coasting) & ~clickedAids;
+    }
+
+    private static bool SpinButton(ImDrawListPtr draw, float2 viewportPos, float side, RoverInstance rover,
+        HudText.Blocked why, int direction, ImString id, out float2 centre)
+    {
+        var at = ImGui.GetCursorScreenPos();
+        var size = new float2(side);
+        var mid = at + size * .5f;
+        centre = mid - viewportPos;
+        bool enabled = KeyHooks.CanHudSpin(rover);
+        ImGui.BeginDisabled(!enabled);
+        ImGui.InvisibleButton(id, size);
+        bool hovered = ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled);
+        bool held = enabled && ImGui.IsItemActive() && ImGui.IsMouseDown(ImGuiMouseButton.Left);
+        var key = direction < 0 ? DriveKey.SpinLeft : DriveKey.SpinRight;
+        bool lit = held && KeyHooks.HoldHudSpin(rover, key, ImGui.IsItemActivated());
+        ImGui.EndDisabled();
+        if (hovered && enabled) ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+        if (!held && ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled | ImGuiHoveredFlags.ForTooltip) && ImGui.BeginTooltip())
+        {
+            ImGui.Text(direction < 0 ? "Spin left"u8 : "Spin right"u8);
+            if (enabled) ImGui.Text(direction < 0 ? "Hold to use the spin-left key (J by default)."u8 : "Hold to use the spin-right key (L by default)."u8);
+            else if (why != HudText.Blocked.None) ImGui.Text(HudText.Reason(why));
+            else ImGui.Text(Universe.SimulationSpeed <= 0 ? "Resume time to drive the rover."u8 : "Rover driving input is unavailable."u8);
+            ImGui.EndTooltip();
+        }
+        draw.AddRectFilled(at, at + size, lit ? ActiveFill : enabled && hovered ? Track : ButtonFill, 4);
+        if (hovered && enabled) draw.AddRect(at, at + size, lit ? Lit : Muted, 4);
+        ImColor8 ink = lit ? Lit : enabled ? Ink : Dim;
+        float radius = .30f * side, stroke = MathF.Max(1, .068f * side);
+        Span<float2> arc = stackalloc float2[20];
+        float end = .75f * MathF.PI, start = -.75f * MathF.PI;
+        for (int i = 0; i < arc.Length; i++)
+        {
+            float a = start + (end - start) * i / (arc.Length - 1);
+            arc[i] = mid + radius * new float2(direction * MathF.Cos(a), MathF.Sin(a));
+        }
+        draw.AddPolyline(arc, ink, ImDrawFlags.None, stroke);
+        var tangent = new float2(-direction * MathF.Sin(end), MathF.Cos(end));
+        var normal = new float2(-tangent.Y, tangent.X);
+        float2 tip = arc[^1], back = tip - .17f * side * tangent;
+        draw.AddLine(back + .11f * side * normal, tip, ink, stroke);
+        draw.AddLine(back - .11f * side * normal, tip, ink, stroke);
+        return lit;
     }
 
     private static void CrabButton(ImDrawListPtr draw, float2 viewportPos, float side, RoverInstance rover,

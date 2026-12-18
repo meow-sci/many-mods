@@ -38,12 +38,13 @@ internal sealed class HeldDriveKeys
 {
     private readonly Dictionary<int, DriveKey> _pressed = new(12);
     private DriveKey _actions;
+    private DriveKey _hudSpin;
 
     public DriveKey Held
     {
         get
         {
-            DriveKey held = _actions;
+            DriveKey held = _actions | _hudSpin;
             foreach (var pair in _pressed) held |= pair.Value;
             return held;
         }
@@ -55,10 +56,14 @@ internal sealed class HeldDriveKeys
     public void Action(DriveKey command, bool press) =>
         _actions = press ? _actions | command : _actions & ~command;
 
+    // Independent source: releasing a HUD button must not release J/L or a held KSA action.
+    public DriveKey HudSpin => _hudSpin;
+    public void SetHudSpin(DriveKey held) => _hudSpin = held & (DriveKey.SpinLeft | DriveKey.SpinRight);
+
     public void Clear()
     {
         _pressed.Clear();
-        _actions = DriveKey.None;
+        _actions = _hudSpin = DriveKey.None;
     }
 }
 

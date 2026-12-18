@@ -4,6 +4,7 @@
   "steps": [
     {"call":"bridge.rescan"},
     {"call":"ui.set","params":{"visible":true}},
+    {"call":"ui.pointer","params":{"down":false}},
     {"call":"time.set","params":{"speed":1}},
     {"call":"rover.debugViews","params":{"on":false}},
     {"call":"rover.stopAll"},
@@ -56,6 +57,8 @@
     {"call":"bridge.wait","params":{"frames":10}},
     {"call":"rover.state","params":{"id":"CrabAssistBuggy"},"save":"freespin"},
     {"expect":{"path":"freespin.rovers.0.drive.hudCrab.ready","equals":true}},
+    {"call":"ui.pointer","params":{"x":"${freespin.rovers.0.drive.hudCrab.right.0}","y":"${freespin.rovers.0.drive.hudCrab.right.1}"}},
+    {"call":"bridge.wait","params":{"frames":5}},
     {"call":"ui.pointer","params":{"down":true}},
     {"call":"bridge.wait","params":{"frames":115}},
     {"call":"rover.state","params":{"id":"CrabAssistBuggy"},"save":"right"},

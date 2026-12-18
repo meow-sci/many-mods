@@ -189,6 +189,10 @@ internal static partial class AgentCommands
             var flag = (DriveAids)(1 << i);
             buttons.Add(new JsonObject { ["centre"] = Point((button.Min + button.Max) * .5f), ["min"] = Point(button.Min),
                 ["max"] = Point(button.Max), ["dot"] = Point(button.Dot), ["labelRight"] = Round(button.LabelRight, 2),
+                ["width"] = Round(button.Max.X - button.Min.X, 2),
+                ["dotInsetChars"] = Round((button.Dot.X - RoverHud.AidDotRadius - button.Min.X) / MathF.Max(.001f, RoverHud.AidPadding), 2),
+                ["labelInsetChars"] = Round((button.Max.X - button.LabelRight) / MathF.Max(.001f, RoverHud.AidPadding), 2),
+                ["gapChars"] = Round((button.LabelLeft - button.Dot.X - RoverHud.AidDotRadius) / MathF.Max(.001f, RoverHud.AidPadding), 2),
                 ["fill"] = button.Fill, ["dotColor"] = button.DotColor, ["enabled"] = (RoverHud.AidEffective & flag) != 0,
                 ["active"] = (RoverHud.AidActive & flag) != 0 });
         }
@@ -595,15 +599,15 @@ internal static partial class AgentCommands
 
     [AgentCommand("rover.key",
         Summary = "Send a movement key through Program.OnKey so a test exercises KSA's UI capture and key dispatch.",
-        Params = ["key:string! - W, A, S, D or LeftShift", "down:bool! - press or release", "shift:bool - Shift modifier on this event"])]
+        Params = ["key:string! - W, A, S, D, J, L or LeftShift", "down:bool! - press or release", "shift:bool - Shift modifier on this event"])]
     internal static string MovementKey(string parameters)
     {
         using var p = Parse(parameters);
         var key = p.RootElement.GetProperty("key").GetString() switch
         {
             "W" => GlfwKey.W, "A" => GlfwKey.A, "S" => GlfwKey.S, "D" => GlfwKey.D,
-            "LeftShift" => GlfwKey.LeftShift,
-            _ => throw new ArgumentException("Use W, A, S, D or LeftShift."),
+            "J" => GlfwKey.J, "L" => GlfwKey.L, "LeftShift" => GlfwKey.LeftShift,
+            _ => throw new ArgumentException("Use W, A, S, D, J, L or LeftShift."),
         };
         bool down = p.RootElement.GetProperty("down").GetBoolean();
         var mods = Flag(p, "shift") ? GlfwModifier.Shift : default;
@@ -1284,6 +1288,15 @@ internal static partial class AgentCommands
                 ? Point(RoverHotkeys.SettingsCentre) : null,
             ["hudBrake"] = RoverControl.Showing?.Rover == rover && RoverHud.Drawn > 0
                 ? new JsonArray(Round(RoverHud.BrakeCentre.X, 1), Round(RoverHud.BrakeCentre.Y, 1)) : null,
+            ["hudSpin"] = showHud ? new JsonObject
+            {
+                ["left"] = Point(RoverHud.SpinLeftCentre),
+                ["right"] = Point(RoverHud.SpinRightCentre),
+                ["ready"] = KeyHooks.CanHudSpin(rover),
+                ["held"] = KeyHooks.HudSpin.ToString(),
+                ["command"] = Round(rover.CommandAt(Universe.GetElapsedSeconds()).Spin, 3),
+                ["eye"] = Point(RoverViews.EyeCentre),
+            } : null,
             ["hudCrab"] = showHud ? new JsonObject
             {
                 ["left"] = Point(RoverHud.CrabLeftCentre),

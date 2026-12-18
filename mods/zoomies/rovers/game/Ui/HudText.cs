@@ -112,13 +112,17 @@ internal readonly ref struct HudText(Span<byte> buffer)
         public float ForceOffset => BodyWidth + Gap;
         public float ForceWidth => 5.3f * Em;
         public float AidOffset => ForceOffset + ForceWidth + Gap;
+        public float DividerHeight => 4.7f * Em;
         public float AidGap => .25f * Em;
         public float AidDotRadius => .14f * Em;
-        public float AidButtonHeight => (BodyHeight - 2 * AidGap) / 3;
-        // The drag and resize grips live in the outer gutter, clear of all three full-width aid targets.
+        public float AidLabelPadding => 1.5f * AidPadding;
+        public float AidButtonHeight => (BodyHeight - 3 * AidGap) / 4;
+        // The fourth row holds RESET. The outer gutter keeps drag and resize clear of the controls.
         public float GripGutter => .65f * Em;
         public float BodyHeight => 6.65f * Em;
         public float ButtonHeight => 1.45f * Em;
+        public float ActionGap => .25f * Em;
+        public float BrakeWidth => BodyWidth - 5 * (ButtonHeight + ActionGap);
         public float ModeFont => .75f * Em;
         public float ModeHeight => .95f * Em;
         public float ModeTop => -.10f * Em;
@@ -140,7 +144,8 @@ internal readonly ref struct HudText(Span<byte> buffer)
         column = MathF.Max(column, (lamps.Width + .9f * em) / 2);
         float aidPad = W("0"u8);
         float aidLabel = MathF.Max(W("STEER"u8), MathF.Max(W("TRAC"u8), W("HOLD"u8)));
-        float aidWidth = MathF.Ceiling(3 * aidPad + .28f * em + aidLabel);
+        // One digit left, one and a half digits right, and two extra digit widths of breathing room.
+        float aidWidth = MathF.Ceiling(3 * aidPad + .28f * em + aidLabel) + 2 * aidPad;
         return new Layout(em, small, large, MathF.Ceiling(column), lamps, mode, aidPad, aidWidth);
     }
 
