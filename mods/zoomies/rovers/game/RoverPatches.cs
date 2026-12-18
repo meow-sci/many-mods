@@ -122,7 +122,18 @@ internal static class RoverPatches
         }
         SoftWheelLooks.Apply(harmony, registry, (target, patch) => Applied.Add((target, patch)));
         if (SoftWheelLooks.Problem != null) _log?.Invoke("rovers: " + SoftWheelLooks.Problem);
-        TireTracks.Start(harmony, log);
+        try
+        {
+            var dispose = AccessTools.DeclaredMethod(typeof(Program), nameof(Program.Dispose))
+                ?? throw new MissingMethodException(typeof(Program).FullName, nameof(Program.Dispose));
+            // StarMap unload follows native renderer destruction. Register the early teardown before enabling tracks.
+            Patch(harmony, dispose, nameof(TireTracks.BeforeGameDispose), typeof(TireTracks), prefix: true);
+            TireTracks.Start(harmony, log);
+        }
+        catch (Exception ex)
+        {
+            _log?.Invoke("rovers: tire tracks unavailable: " + ex.Message);
+        }
     }
 
     /// <summary>Why the probe's markers cannot be drawn, or null. A test aid: its failure never stops the rovers.</summary>

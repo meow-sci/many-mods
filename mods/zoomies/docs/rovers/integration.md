@@ -277,6 +277,8 @@ and persists in `zoomies/tire-tracks.json` in the KSA documents directory. The g
 from 0 (disabled) to 8192. An existing saved count remains the player's setting. The oldest eighth fades when the
 preallocated ring fills. Reducing the cap drops its oldest entries and
 disabling clears the ring and releases the graphics resources. System changes and unload also clear it.
+On game shutdown, Zoomies releases the track renderer before `Program.Dispose` destroys the Vulkan device;
+the subsequent StarMap unload only clears the remaining managed state.
 Marks are body-fixed and drawn only within 160 m and the main camera's frustum. The current bounded history
 is included in game saves through Zoomies' compressed sidecar (see "Saving").
 

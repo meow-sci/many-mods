@@ -71,6 +71,15 @@ internal static partial class TireTracks
         _log = null;
     }
 
+    /// <summary>Release Vulkan resources while the game's device is still alive. Late mod unload is then safe.</summary>
+    internal static void BeforeGameDispose()
+    {
+        DecalPassHook.Active = false;
+        if (_renderer == null) return;
+        JobSystems.WaitAll();
+        ReleaseRenderer();
+    }
+
     public static void SetLimit(int value, bool persist)
     {
         int limit = Math.Clamp(value, 0, MaxLimit);

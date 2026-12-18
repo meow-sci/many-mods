@@ -11,7 +11,7 @@
     {"expect":{"path":"provider.started","equals":true}},
     {"expect":{"path":"provider.startupError","equals":null}},
     {"expect":{"path":"provider.contractAssemblyCopies","equals":1}},
-    {"expect":{"path":"provider.harmony.rovers","equals":24}},
+    {"expect":{"path":"provider.harmony.rovers","equals":26}},
     {"expect":{"path":"provider.harmony.clock","equals":1}},
     {"expect":{"path":"provider.harmony.partXml","equals":5}},
     {"expect":{"path":"provider.harmony.seats","equals":5}},
