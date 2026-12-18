@@ -2,5 +2,6 @@
 
 ## 2026-12-17
 
+* Added the approved catman contractor wordmark to the four tilting light models' [service plates](art.md#model-catalogue) using their existing diffuse atlases.
 * Created the standalone Rover Lights bundle with the [overview](overview.md), [parts](parts.md),
   [art](art.md) and [game tests](game-tests.md).

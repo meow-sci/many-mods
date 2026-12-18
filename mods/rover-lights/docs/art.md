@@ -38,6 +38,12 @@ space. `cores.pack` weights their UV islands by 2.25 and 3.5 respectively, with 
 so they fit. KSA uses the red emission channel as a white mask. The markers keep the strongest emission on the dies
 so the lens tint remains visible in ambient light.
 
+The two tilting flood bars, both spotlights on the twin bar and the single spotlight carry the lowercase
+**catman** supplier wordmark beside their rated wattage on the existing 50 × 18 mm service plates.
+`art/catman/` holds the approved print artwork. `catman_plates.py` projects it into the original UV islands
+after each atlas bake. The plate border, mounting screws and original normal, material and emission maps are
+retained. The print uses the current diffuse atlases and adds no meshes, materials or texture allocations.
+
 ## Shipping sizes
 
 Each atlas has a `ship` block in `dims.json`. The encoder takes the top mip for each channel from these limits
@@ -56,7 +62,7 @@ also tapers to one hidden point inside the fastener after UV packing. This saves
 | Render triangles | 14,324 | 13,764 |
 | Picking and collision triangles | 444 + 120 | 444 + 120 |
 | Mesh GLBs including picking and collision, bytes | 832,484 | 807,620 |
-| Eight KTX2 files, bytes | 1,264,911 | 813,672 |
+| Eight KTX2 files, bytes | 1,264,911 | 814,109 |
 | BC blocks including all stored mip levels, bytes | 11,184,768 | 6,990,464 |
 
 The last row counts the texture blocks once per shared atlas. Driver allocation overhead and render targets are excluded.

@@ -38,6 +38,7 @@ try {
         }
         if (& $run 'bake') {
             Invoke-LightBlender @("out/$first.blend", '--python', "$shared/bake.py", '--', '--samples', $Samples)
+            Invoke-LightBlender @('--python', 'catman_plates.py', '--', '--atlas', $set)
         }
         foreach ($name in $names) {
             if (& $run 'export') {

@@ -46,6 +46,12 @@ It checks placement, switching, power and aiming under load. Compare the fixed-c
 `flood`, `twin` and `spot` views for the width and direction of each beam. The scenario also captures
 the markers and switches between daytime and night.
 
+[catman-lights](../tests/game/scenarios/catman-lights.json) uses the same combined mod setup. It mounts all four
+branded tilting fixtures on a powered stock panel, launches at Jazzy Rover Proving Grounds and captures their
+housing plates in daylight, both as a group and individually. The Release run on KSA 2026.12.7.6067 passed all
+48 steps. All five printed plates were legible in the captured closeups. The parts and archive checks confirmed
+the original triangle count and texture allocation budget.
+
 # Without a loader
 
 For a direct test, start KSA without StarMap in a clean test profile containing Core and the unpacked
