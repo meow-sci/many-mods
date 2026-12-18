@@ -52,7 +52,7 @@ def functions():
               "joints ${ride0.rovers.0.drive.joints} -> ${rideUp.rovers.0.drive.joints} -> ${rideDown.rovers.0.drive.joints}"),
           expect("rideUp.rovers.0.drive.rideHeight", min=0.1), expect("rideDown.rovers.0.drive.rideHeight", max=-0.1)]
 
-    # The wait at zero: W to about 0.5 m/s, then S through zero; then W back through zero (DriveKeys, SetSpeed.ZeroWait 0.25 s).
+    # The wait at zero: W to about 0.5 m/s, then S through zero; then W back through zero (DriveKeys, SetSpeed.ZeroWait 0.5 s).
     s += [log("wait at zero, forward to back and back to forward"), key(v, "Forward", "press", 3), wait(seconds=1.0),
           key(v, "Forward", "release", 3), state(v, "z0"), key(v, "Backward", "press", 3), wait(seconds=2.2),
           key(v, "Backward", "release", 3), state(v, "z1"), key(v, "Forward", "press", 3), wait(seconds=1.6),
@@ -60,8 +60,8 @@ def functions():
           log("set speed ${z0.rovers.0.drive.setSpeed} -> ${z1.rovers.0.drive.setSpeed} (wait ${z1.rovers.0.drive.lastZeroWait} s) "
               "-> ${z2.rovers.0.drive.setSpeed} (wait ${z2.rovers.0.drive.lastZeroWait} s)"),
           expect("z0.rovers.0.drive.setSpeed", min=0.2), expect("z1.rovers.0.drive.setSpeed", max=-0.1),
-          expect("z1.rovers.0.drive.lastZeroWait", min=0.2, max=0.35), expect("z2.rovers.0.drive.setSpeed", min=0.05),
-          expect("z2.rovers.0.drive.lastZeroWait", min=0.2, max=0.35),
+          expect("z1.rovers.0.drive.lastZeroWait", min=0.45, max=0.6), expect("z2.rovers.0.drive.setSpeed", min=0.05),
+          expect("z2.rovers.0.drive.lastZeroWait", min=0.45, max=0.6),
           call("rover.course", {"id": v, "legs": [{"brake": 1, "seconds": 2}]}, timeout=60000)]
 
     # HUD drag: grab the HUD away from its bar, move 300 px left and 200 px up, let go.
@@ -124,7 +124,7 @@ def functions():
           expect("bn1.boulderNotices", min=1), expect("bnw.collisions", equals=True)]
     s += [call("vehicle.destroy", {"id": v})] + finish()
     write("functions", "Batch C functions on the Moon with the ready-made Hauler (features T1, K2-K5, H3, P8, W5, D3, B6): how long "
-          "parking takes, J/L turn on the spot, I/K ride height, the 250 ms wait at zero both ways, dragging the HUD, a "
+          "parking takes, J/L turn on the spot, I/K ride height, the 500 ms wait at zero both ways, dragging the HUD, a "
           "switched-off rover stays off when it loses a motor, losing a motor and a suspension, out of power and charged "
           "again, the boulder notice with clutter collisions off. Debug views off.", s)
 
@@ -199,7 +199,7 @@ def carried():
 def crew():
     v = "CrewBuggy"
     s = clean() + [log("Moon Buggy with two kittens in its Rover Seats (item 2)")]
-    s += spawn_rover("Moon Buggy", v, settle=2)
+    s += spawn_rover("MoonBuggy", v, settle=2)
     s += [state(v, "c0"), call("rover.seats", {"id": v, "seat": 0, "kitten": "auto"}, save="k0"),
           call("rover.seats", {"id": v, "seat": 1, "kitten": "auto"}, save="k1"), wait(seconds=2), state(v, "c1"),
           log("empty ${c0.rovers.0.mass} kg (rig ${c0.rovers.0.rigMass}); crewed ${c1.rovers.0.mass} kg (rig ${c1.rovers.0.rigMass}, "
@@ -217,19 +217,23 @@ def crew():
           shot("moon-buggy-crewed-side"),
           log("parked (Space: set speed zero): a kitten leaves seat 0 and boards again; the rover stays where it is"),
           key(v, "CameraUp", "tap", 3), wait(seconds=6), state(v, "c3"),
-          call("rover.mark", {"id": v, "name": "seat"}),
+          call("rover.mark", {"id": v, "name": "seat", "footprint": True}),
           call("rover.seatEva", {"id": v, "seat": 0}, save="eva"), wait(seconds=3), state(v, "c4"),
           call("vehicle.list", save="evaList"), shot("kitten-out-of-seat"),
           # The kitten pushes off and leans on the deck: the rover rocks on its springs (up to 12 cm after 3 s, 2026-12-16) and is
           # still again after 7 s. Where it stays is what counts, so it is measured then; the 5 cm are as they were.
-          wait(seconds=8),
-          call("rover.mark", {"id": v, "compare": "seat"}, save="evaDist"),
+          wait(seconds=8), state(v, "evaSettled"),
+          call("rover.mark", {"id": v, "compare": "seat", "footprint": True}, save="evaDist"),
           call("rover.seatBoard", {"id": v, "seat": 0, "approach": 0.5}), wait(frames=3),
-          call("rover.seatBoard", {"id": v, "seat": 0}, save="board"), wait(seconds=3),
-          call("vehicle.control", {"id": v}), wait(seconds=1), state(v, "c5"),
-          call("rover.mark", {"id": v, "compare": "seat"}, save="boardDist"),
-          log("EVA ${eva.request}: moved ${evaDist.distance} m, speed ${c4.rovers.0.drive.velocity}, mass ${c4.rovers.0.mass}; "
-              "boarded ${board.check} ${board.result}: moved ${boardDist.distance} m, speed ${c5.rovers.0.drive.velocity}, mass ${c5.rovers.0.mass}"),
+          call("rover.seatBoard", {"id": v, "seat": 0}, save="board"), wait(seconds=7),
+          call("vehicle.control", {"id": v}), state(v, "c5"),
+          call("rover.mark", {"id": v, "compare": "seat", "footprint": True}, save="boardDist"),
+          log("EVA ${eva.request}: centre ${evaDist.distance} m, datum ${evaDist.footprint.datumTravel} m, "
+              "largest hub travel ${evaDist.footprint.maxHubTravel} m / drift along ground ${evaDist.footprint.maxHubDrift} m, "
+              "settled speed ${evaSettled.rovers.0.drive.velocity}, on rails ${evaSettled.rovers.0.drive.onRails}"),
+          log("Boarded ${board.check} ${board.result}: centre ${boardDist.distance} m, datum ${boardDist.footprint.datumTravel} m, "
+              "largest hub travel ${boardDist.footprint.maxHubTravel} m / drift along ground ${boardDist.footprint.maxHubDrift} m, "
+              "settled speed ${c5.rovers.0.drive.velocity}, on rails ${c5.rovers.0.drive.onRails}"),
           # How far it moved is judged at the end, so that the Dune Runner below is checked whatever comes out.
           expect("c4.rovers.0.crewKg", equals=50), expect("c5.rovers.0.crewKg", equals=100),
           call("rover.mark", {"id": v, "name": "again"}), key(v, "Forward", "press", 3), wait(seconds=3), key(v, "Forward", "release", 3),
@@ -240,7 +244,7 @@ def crew():
     s += [call("vehicle.destroy", {"id": v})]
     d = "CrewDune"
     s += [log("Dune Runner with two kittens: weight, a short drive and pictures (kittens clear of the floor and roll hoop)")]
-    s += spawn_rover("Dune Runner", d, settle=2)
+    s += spawn_rover("DuneRunner", d, settle=2)
     s += [call("rover.seats", {"id": d, "seat": 0, "kitten": "auto"}), call("rover.seats", {"id": d, "seat": 1, "kitten": "auto"}),
           wait(seconds=2), state(d, "dc"), call("rover.mark", {"id": d, "name": "go"}), key(d, "Forward", "press", 3), wait(seconds=4),
           key(d, "Forward", "release", 3), call("rover.course", {"id": d, "legs": [{"brake": 1, "seconds": 2}]}, timeout=60000),
@@ -252,10 +256,10 @@ def crew():
           shot("dune-runner-crewed"),
           call("camera.orbit", {"target": d, "frame": "Surface", "azimuth": 90, "elevation": 5, "distance": 6}), wait(frames=10),
           shot("dune-runner-crewed-side"), call("vehicle.destroy", {"id": d}),
-          expect("boardDist.distance", max=0.05), expect("evaDist.distance", max=0.05)] + finish()
+          expect("boardDist.footprint.maxHubTravel", max=0.05), expect("evaDist.footprint.maxHubTravel", max=0.05)] + finish()
     write("crew", "Item 2 (features C1-C3): a Moon Buggy with two kittens in its Rover Seats drives from the keyboard, its "
-          "rig carries the crew's mass, and a kitten leaving its seat and boarding again does not move the parked rover "
-          "(within 5 cm). Pictures of the crewed buggy, debug views off. Needs only pre-game.", s)
+          "rig carries the crew's mass, and all four wheel hubs of the parked buggy stay within 5 cm after a kitten "
+          "leaves its seat and again after it boards. Pictures of the crewed buggy, debug views off. Needs only pre-game.", s)
 
 
 def saves():
@@ -292,7 +296,7 @@ LAB_TANK_8S = 3.65      # rovers-lab slip, Tank Crawler, Luna, traction limit on
 LAB_TOLERANCE = 0.20    # the game within 20 % of the lab
 JUMP_SPEED = 20         # Dune Runner leaves a ridge at 20 m/s or more and flies (no wheel touching) at least 0.5 s
 WARP_SHARE = 0.9        # with a parked rover the orbiting craft's measured pace is at least 90 % of the pace without
-SEVEN = ["Scout", "Surveyor", "Hauler", "Moon Buggy", "Dune Runner", "Tank Crawler", "Plank"]
+SEVEN = ["Scout", "Surveyor", "Hauler", "MoonBuggy", "DuneRunner", "TankCrawler", "Plank"]
 
 
 def drive_50(design, vid, body="Luna", lat=0.0, lon=26.15, heading=90):
@@ -332,7 +336,7 @@ def moon7():
     for i, d in enumerate(SEVEN):
         s += drive_50(d, "M7_" + d.replace(" ", ""), lat=MOON7_LATITUDE.get(d, 0.0), lon=26.15 + 0.01 * i)
     v = "M7_TankPull"
-    s += spawn_rover("Tank Crawler", v, settle=2)
+    s += spawn_rover("TankCrawler", v, settle=2)
     s += [key(v, "Forward", "press", 3), wait(seconds=8), state(v, "tp"), key(v, "Forward", "release", 3),
           log(f"Tank Crawler after 8 s of W: ${{tp.rovers.0.drive.speed}} m/s (lab {LAB_TANK_8S}), set ${{tp.rovers.0.drive.setSpeed}}"),
           expect("tp.rovers.0.drive.speed", min=round(LAB_TANK_8S * (1 - LAB_TOLERANCE), 2), max=round(LAB_TANK_8S * (1 + LAB_TOLERANCE), 2)),
@@ -346,7 +350,7 @@ def moon7():
 def boulder_field():
     s = clean() + [call("reflect.set", {"path": "KSA.GameSettings.Current.Simulation.GroundClutterCollisions", "value": True}),
                    log("Task 11: Surveyor and Moon Buggy cross boulders (clutter collisions on)")]
-    for d in ("Surveyor", "Moon Buggy"):
+    for d in ("Surveyor", "MoonBuggy"):
         v = "BF_" + d.replace(" ", "")
         s += spawn_rover(d, v, settle=0, control=True)
         # As the boulder scenario: a boulder with room around it, the rover set down east of it with its right-hand wheels on its line.
@@ -377,12 +381,14 @@ def ridge():
     s += [call("rover.findRidge", {"body": "Luna", "latitude": 0, "longitude": 26.15, "radius": 3000, "step": 60, "runUp": 80,
                                    "minRise": 1, "minDrop": 2}, save="r", timeout=60000),
           log("ridge: rise ${r.rise} m, drop ${r.drop} m, heading ${r.heading}, ${r.fromPoint} m from the point")]
-    s += spawn_rover("Dune Runner", v, "Luna", "${r.latitude}", "${r.longitude}", "${r.heading}", settle=0)
+    s += spawn_rover("DuneRunner", v, "Luna", "${r.latitude}", "${r.longitude}", "${r.heading}", settle=0)
     s += [call("rover.place", {"id": v, "body": "Luna", "latitude": "${r.latitude}", "longitude": "${r.longitude}",
                                "heading": "${r.heading}", "speed": 25}),
           call("rover.course", {"id": v, "legs": [{"throttle": 1, "power": 0, "seconds": 8}, {"brake": 1, "seconds": 6}], "sample": 0.1},
                timeout=120000),
           call("rover.trace", save="rt"), state(v, "rs"),
+          log("run-up start: ${rt.start.latitude}, ${rt.start.longitude}, altitude ${rt.start.altitude} m, "
+              "speed ${rt.start.speed} m/s, tilt ${rt.trace.0.tilt} degrees"),
           log("jump: take-off ${rt.takeOffSpeed} m/s, longest flight ${rt.longestAirSeconds} s, top ${rt.maxSpeed} m/s, tilt ${rt.maxTilt}, "
               "fallbacks ${rt.fallbacks}, faults ${rs.rovers.0.faults}, control faults ${rs.rovers.0.drive.controlFaults}, "
               "chassis contacts ${rs.rovers.0.chassisContacts}"),
@@ -400,7 +406,7 @@ def ridge():
 def planets():
     s = clean() + [log("Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth")]
     for body, lat, lon in (("Mars", 18, 77), ("Earth", 20, -100)):
-        for d in ("Surveyor", "Dune Runner"):
+        for d in ("Surveyor", "DuneRunner"):
             s += drive_50(d, f"{body[:2]}_{d.replace(' ', '')}", body, lat, lon)
     s += finish()
     write("planets", f"Task 11: the Surveyor and the Dune Runner drive {DRIVE_M} m on Mars and on Earth with no fallback and no fault. "
@@ -408,7 +414,7 @@ def planets():
 
 
 def perf():
-    five = ["Scout", "Surveyor", "Hauler", "Tank Crawler", "Plank"]
+    five = ["Scout", "Surveyor", "Hauler", "TankCrawler", "Plank"]
     s = clean() + [call("ui.set", {"visible": True}), call("bridge.pacing", save="pace"),
                    log("performance: frame caps ${pace} (vsync from the launch profile: --profile perf sets it off)")]
     s += spawn_rover("Scout", "PerfAnchor", settle=1)

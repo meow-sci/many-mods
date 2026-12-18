@@ -180,7 +180,7 @@ def Terrazzo(t):
     col = C.mix(col, '#a8894f', strip)
     metal = strip * .95
     wear = t.fbm(.7, 4, 85)
-    rough = .18 + (wear - .5) * .12 + strip * .2
+    rough = .38 + (wear - .5) * .12 + strip * .2
     col = C.mix(col, '#a69e8f', C.smooth(.6, .8, wear) * .15)
     return dict(col=col, h=h, rough=rough, metal=metal)
 

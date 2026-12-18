@@ -13,7 +13,8 @@ public sealed class ObstacleSet
     private readonly ConvexShape[] _shapes = new ConvexShape[MaxObstacles];
     private readonly Vector3[] _impulses = new Vector3[MaxObstacles];
     private readonly Vector3[] _angularImpulses = new Vector3[MaxObstacles];
-    private readonly float[] _vertexReach = new float[MaxObstacles];
+    private readonly int[] _body = new int[MaxObstacles];
+    private readonly float[] _radius = new float[MaxObstacles], _bodyReach = new float[MaxObstacles];
     private Vector3[] _vertices = new Vector3[MaxObstacles * 32];
     // The same vertices as separate x, y and z rows, which a hull's support scans several at a time.
     private float[] _x = new float[MaxObstacles * 32], _y = new float[MaxObstacles * 32], _z = new float[MaxObstacles * 32];
@@ -23,9 +24,13 @@ public sealed class ObstacleSet
 
     public ref ConvexShape this[int i] => ref _shapes[i];
 
-    /// <summary>The impulse the rover gave obstacle <paramref name="i"/> in this step, summed by the solver.</summary>
+    /// <summary>The first child of a loose body holds its motion and summed impulses. Other shapes represent themselves.</summary>
+    internal int BodyIndex(int i) => _body[i];
+
+    /// <summary>The impulse the rover gave the body, summed on its first child for a compound.</summary>
     public ref Vector3 ImpulseOn(int i) => ref _impulses[i];
 
+    /// <summary>The angular impulse about the body's centre of mass, also summed on its first child.</summary>
     public ref Vector3 AngularImpulseOn(int i) => ref _angularImpulses[i];
 
     /// <summary>Hull and triangle vertices of every shape, in each shape's own axes.</summary>
@@ -34,8 +39,11 @@ public sealed class ObstacleSet
     internal float[] VertexY => _y;
     internal float[] VertexZ => _z;
 
-    /// <summary>How far a hull's or triangle's farthest vertex lies from its origin, found once when it is added.</summary>
-    internal float VertexReach(int i) => _vertexReach[i];
+    /// <summary>Bounding radius around the shape's own origin, including the farthest vertex of a hull or triangle.</summary>
+    internal float Radius(int i) => _radius[i];
+
+    /// <summary>How far any child of this body can reach from its centre of mass, for swept bounds and energy.</summary>
+    internal float BodyReach(int i) => _bodyReach[_body[i]];
 
     /// <summary>A hull's or triangle's vertices in its own axes (for a broad phase or a drawing); empty for other kinds.</summary>
     public ReadOnlySpan<Vector3> VerticesOf(in ConvexShape shape) =>
@@ -61,7 +69,26 @@ public sealed class ObstacleSet
         float most = 0;
         if (shape.Kind is ShapeKind.Hull or ShapeKind.Triangle)
             foreach (var v in _vertices.AsSpan(shape.FirstVertex, shape.VertexCount)) most = MathF.Max(most, v.LengthSquared());
-        _vertexReach[Count] = MathF.Sqrt(most);
+        Vector3 size = shape.HalfSize;
+        _radius[Count] = shape.Kind switch
+        {
+            ShapeKind.Sphere => size.X,
+            ShapeKind.Capsule => size.X + size.Y,
+            ShapeKind.Cylinder => MathF.Sqrt(size.X * size.X + size.Y * size.Y),
+            ShapeKind.Box => size.Length(),
+            _ => MathF.Sqrt(most)
+        };
+        int body = Count;
+        float reach = _radius[Count];
+        if (shape.BodyId != 0)
+        {
+            reach += shape.BodyOffset.Length();
+            for (int i = 0; i < Count; i++)
+                if (_shapes[i].BodyId == shape.BodyId) { body = i; break; }
+        }
+        if (!float.IsFinite(reach)) return false;
+        _body[Count] = body;
+        _bodyReach[body] = body == Count ? reach : MathF.Max(reach, _bodyReach[body]);
         Count++;
         return true;
     }
@@ -91,9 +118,16 @@ public sealed class ObstacleSet
 
     private bool IsUsable(in ConvexShape s)
     {
-        if (!Finite(s.Position) || !Finite(s.HalfSize) || !float.IsFinite(s.Orientation.X + s.Orientation.Y + s.Orientation.Z + s.Orientation.W)
-            || s.Orientation.LengthSquared() < 1e-6f)
+        float norm = s.Orientation.LengthSquared();
+        if (!Finite(s.Position) || !Finite(s.HalfSize) || !float.IsFinite(norm) || norm < 1e-6f
+            || !Finite(s.Velocity) || !Finite(s.AngularVelocity) || !float.IsFinite(s.InverseMass) || s.InverseMass < 0
+            || !float.IsFinite(s.Grip) || (s.BodyId == 0 ? s.BodyOffset != Vector3.Zero : s.InverseMass == 0 || !Finite(s.BodyOffset)))
             return false;
+        if (s.InverseMass > 0)
+        {
+            ref readonly Matrix4x4 m = ref s.InverseInertia;
+            if (!float.IsFinite(m.M11 + m.M12 + m.M13 + m.M21 + m.M22 + m.M23 + m.M31 + m.M32 + m.M33)) return false;
+        }
         switch (s.Kind)
         {
             case ShapeKind.Sphere: return s.HalfSize.X > 0;

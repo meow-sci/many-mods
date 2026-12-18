@@ -4,35 +4,31 @@ patches, the waiting lounge, the coffee bar, planting beds full of big leaves as
 the crown, a historic capsule on a plinth, direction totems, the countdown board under the deck's edge; their lights."""
 import math
 
+import kit
 from kit import layout as lay
 import admin_props as P
-from admin_common import A, F0, RC, YAW, RNG, SCREEN_CELLS, site, place, axes, ybox, local_pt, lit_slab, screen_box
+from admin_common import A, F0, RC, INLAY_U, INLAY_RADIUS, YAW, RNG, SCREEN_CELLS, site, place, axes, ybox, local_pt, lit_panel, screen_box
 
 PATCHES = ['PatchWhiskerOne', 'PatchPounce', 'PatchNineLives', 'PatchYarnball', 'PatchTabby', 'PatchCatnip', 'PatchHighJump',
            'PatchMoonbeam']
 RCU = RC['u']
 RCR = RC['radius']
 DESK_A = 65.0                         # half angle of the reception desk's arc
+WALL_TOP = F0 + 5.5                   # the oak wall and its white cap carry the reception light
 
 
 def monitor_screen(scr, pos, yaw_w, cell):
     """A lit picture over a Monitor prop placed at pos with world yaw yaw_w."""
-    pts = [(x, y, z) for x in (.005, .008) for y in (-P.MON_W / 2 + .006, P.MON_W / 2 - .006)
-           for z in (P.MON_Z0 + .006, P.MON_Z0 + P.MON_H - .006)]
-    lit_slab(scr, cell, pts, pos, yaw_w, (1, 0, 0))
+    lit_panel(scr, cell, pos, yaw_w, (.008, 0, P.MON_Z0 + P.MON_H / 2), P.MON_W - .012, (0, 0, P.MON_H / 2 - .006))
 
 
 def inlay(M):
-    """Brass rings, three crossing orbit lines and the emblem in blue enamel, flush in the terrazzo."""
-    c = site(31.0, 0.0)
+    """Brass rings, three crossing orbit lines and the PSSPS compass seal, flush in the terrazzo."""
+    c = site(INLAY_U, 0.0)
     z0, z1 = F0, F0 + .006
     with M.piece('Inlay', 'Props', interior=True, cell='Brass') as s:
-        for r0, r1 in ((5.35, 5.5), (2.95, 3.05)):
+        for r0, r1 in ((INLAY_RADIUS - .15, INLAY_RADIUS), (2.95, 3.05)):
             s.ring(c, r0, r1, z0, z1, n=64)
-        with s.cell('PaintedBlueMetal'):
-            s.ring(c, 1.75, 2.95, z0, z1 - .001, n=48)
-        with s.cell('EmblemPatch', axis=(0, 0, 1)):
-            s.cylinder((c[0], c[1], z0), (c[0], c[1], z1), 1.75, 24)
         for k, tilt in enumerate((0, 60, 120)):
             a = A.a + math.radians(tilt + 15)
             pts = []
@@ -40,9 +36,10 @@ def inlay(M):
                 t = math.tau * i / 48
                 x, y = 5.0 * math.cos(t), 1.9 * math.sin(t)
                 pts.append((c[0] + x * math.cos(a) - y * math.sin(a), c[1] + x * math.sin(a) + y * math.cos(a), z0))
-            s.sweep(pts, [(-.035, 0), (.035, 0), (.035, .005), (-.035, .005)], (0, 0, 1), closed=True)
+            # The brass passes behind the raised seal, clear of its face.
+            s.sweep(pts, [(-.035, 0), (.035, 0), (.035, .008), (-.035, .008)], (0, 0, 1), closed=True)
             p = pts[(k * 17 + 6) % 48]                       # a little planet on each orbit
-            s.cylinder((p[0], p[1], z0), (p[0], p[1], z1 + .001), .16, 10)
+            s.cylinder((p[0], p[1], z0), (p[0], p[1], z0 + .010), .16, 10)
 
 
 def reception(M):
@@ -115,7 +112,7 @@ def reception(M):
 
 
 def emblem_wall(M):
-    u0, u1, V, H = RCU - RCR - .3, RCU - RCR + .1, 6.5, 5.5
+    u0, u1, V, H = RCU - RCR - .3, RCU - RCR + .1, 6.5, WALL_TOP - F0
     with M.piece('EmblemWall', 'OakSlats', interior=True) as s:
         ybox(s, site((u0 + u1) / 2, 0, F0 + H / 2), (u1 - u0, 2 * V, H), 0, collider=True, M=M)
         n = int(2 * V / .16)
@@ -126,6 +123,13 @@ def emblem_wall(M):
         ybox(s, site((u0 + u1) / 2 + .03, 0, F0 + H + .06), (u1 - u0 + .14, 2 * V + .1, .12), 0)
         ybox(s, site((u0 + u1) / 2 + .03, 0, F0 + .05), (u1 - u0 + .14, 2 * V + .1, .1), 0)
     with M.piece('EmblemSigns', 'Signs', interior=True) as s:
+        # Reuse the reception Signs mesh and its 1024 px atlas cell. The entire 2.949 m radius
+        # face sits above the brass (10 mm maximum), upright on approach from the entrance.
+        with s.cell('Emblem', axis=(0, 0, 1), up=axes(180)[0]):
+            c = site(INLAY_U, 0)
+            outline = [(c[0] + 2.949 * math.cos(a), c[1] + 2.949 * math.sin(a))
+                       for a in (math.tau * i / 96 for i in range(96))]
+            s.prism_z(outline, F0 + .012, F0 + .016)
         ex, ey = axes(0)
         c = site(u1 + .16, 0, F0 + 3.7)
         with s.cell('Emblem', axis=ex):
@@ -171,7 +175,7 @@ def lounge(M):
         with s.cell('LampGlow', axis=(1, 0, 0)):
             s.cylinder((c[0], c[1], F0 + 1.2), (c[0], c[1], F0 + 1.55), .22, 10, r1=.18)
         M.collider_cylinder((c[0], c[1], F0), (c[0], c[1], F0 + 1.5), .22)
-        M.light('point', (c[0], c[1], F0 + 1.3), range=7, intensity=300, color=(1, .85, .65))
+        M.light('spot', (c[0], c[1], F0 + 1.2), range=4.5, outer=145, inner=52, intensity=25, color=(1, .88, .73))
 
 
 def coffee(M):
@@ -206,7 +210,7 @@ def coffee(M):
             with s.cell('BlackPlastic'):
                 s.cylinder((c[0], c[1], F0 + 2.45), (c[0], c[1], 13.5), .012, 4)
             pend.append(c)
-        M.light('point', site(2.4, 24.5, F0 + 2.0), range=10, intensity=600, color=(1, .82, .6))
+            M.light('spot', (c[0], c[1], F0 + 2.18), range=5.5, outer=142, inner=55, intensity=35, color=(1, .86, .7))
     with M.piece('PastryCase', 'Glass', interior=True, smooth=None) as s:
         ybox(s, site(3.05, 25.9, F0 + .82), (.5, 1.0, .26), 0)
     for dv in (-1.8, -.9, .2, 1.1):
@@ -282,7 +286,7 @@ def beds(M):
         for u, v, r in BEDS[:3]:
             c = site(u - (r - .6), v)
             ybox(s, (c[0], c[1], F0 + .5), (.18, .18, .2), 0)
-            M.light('spot', (c[0], c[1], F0 + .65), dir=(0, 0, 1), range=24, outer=50, inner=30, intensity=900, color=(1, .9, .75))
+            M.light('spot', (c[0], c[1], F0 + .65), dir=(0, 0, 1), range=7, outer=75, inner=25, intensity=30, color=(1, .9, .77))
 
 
 def satellite(M):
@@ -391,19 +395,21 @@ def countdown(M):
 
 
 def lights(M):
-    """A ring pendant over the reception desk (and its light)."""
+    """A ring over the reception desk, supported below Mission Control's view of the pad."""
     c = site(RCU - .5, 0)
-    z = 7.5
+    z, radius = 7.5, 2.6
     with M.piece('RingPendant', 'Props', interior=True, cell='BrushedAluminium') as s:
-        pts = [(c[0] + 2.6 * math.cos(math.tau * i / 32), c[1] + 2.6 * math.sin(math.tau * i / 32), z) for i in range(32)]
+        pts = [(c[0] + radius * math.cos(math.tau * i / 32), c[1] + radius * math.sin(math.tau * i / 32), z) for i in range(32)]
         s.tube_path(pts, .07, n=6, closed=True)
         with s.cell('LampGlow', axis=(0, 0, -1)):
             s.tube_path([(p[0], p[1], p[2] - .06) for p in pts], .03, n=4, closed=True)
-        with s.cell('Chrome'):
-            for k in range(3):
-                p = pts[k * 10 + 2]
-                s.cylinder(p, (c[0], c[1], 40.0), .012, 4)
-    M.light('point', (c[0], c[1], z - .4), range=18, intensity=3000, color=(1, .88, .7))
+        # Tapered arms off the white wall cap replace the three wires through the launch view.
+        offset = radius / math.sqrt(2)
+        for side in (-1, 1):
+            foot = site(RCU - RCR - .15, side * 3.8, WALL_TOP + .03)
+            s.cylinder(foot, site(RCU - .5 - offset, side * offset, z), .12, 5, r1=.055)
+    for p in pts[::8]:
+        M.light('spot', (p[0], p[1], z - .1), range=15, outer=145, inner=65, intensity=150, color=(1, .91, .79))
 
 
 def visitors(M):
@@ -411,11 +417,13 @@ def visitors(M):
     small exhibition: rocket models in glass cases and the story of the center on four panels."""
     c = site(31.0, -14.0)
     with M.piece('CapsuleSeatBase', 'CastConcrete', interior=True) as s, M.piece('CapsuleSeats', 'OakSlats', interior=True) as o:
+        kit.materials.ensure_layers(o.bm)
         for k in range(4):
             a0 = A.a + math.radians(k * 90 + 20)
             a1 = a0 + math.radians(60)
             s.ring(c, 2.6, 3.05, F0, F0 + .25, a0, a1, n=12)
-            o.ring(c, 2.57, 3.08, F0 + .25, F0 + .3, a0, a1, n=12)
+            cuts = o.ring(c, 2.57, 3.08, F0 + .25, F0 + .3, a0, a1, n=12)
+            kit.oak_boards(o, cuts, board=5 * k)
             for j in range(4):
                 b0 = a0 + (a1 - a0) * j / 4
                 b1 = a0 + (a1 - a0) * (j + 1) / 4

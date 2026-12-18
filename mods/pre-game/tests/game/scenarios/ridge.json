@@ -71,7 +71,7 @@
   {
    "call": "vehicle.spawn",
    "params": {
-    "save": "Dune Runner",
+    "save": "DuneRunner",
     "id": "RidgeDune",
     "replace": true,
     "clearSite": true
@@ -156,6 +156,9 @@
     "id": "RidgeDune"
    },
    "save": "rs"
+  },
+  {
+   "log": "run-up start: ${rt.start.latitude}, ${rt.start.longitude}, altitude ${rt.start.altitude} m, speed ${rt.start.speed} m/s, tilt ${rt.trace.0.tilt} degrees"
   },
   {
    "log": "jump: take-off ${rt.takeOffSpeed} m/s, longest flight ${rt.longestAirSeconds} s, top ${rt.maxSpeed} m/s, tilt ${rt.maxTilt}, fallbacks ${rt.fallbacks}, faults ${rs.rovers.0.faults}, control faults ${rs.rovers.0.drive.controlFaults}, chassis contacts ${rs.rovers.0.chassisContacts}"

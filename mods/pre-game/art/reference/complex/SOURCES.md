@@ -710,7 +710,18 @@
 - Changes: Resized.
 - Take from it: Very wide shallow steps up to a portico, people for scale. Copy the long low flights broken by landings.
 
+## McDEANS stand
+
+The owner supplied five visual references on 2026-12-16. The two food cart photos guided the pressed steel counter
+and recessed tray. The two lemonade stand photos showed weathered planks, deep channel letters and individual
+lamps. The direction post photo inspired the skewed arrows. The photographs have no supplied redistribution licence
+and stay with the design conversation. The lettering, sardine mural and all surface maps are original artwork.
+
 ## Golf cart
+
+The lifted-cart proportions, tire tread and the Hunter, Polaris and Banjo paint schemes also use the photographs
+provided by the owner during review. The photos guided the shapes, colors and stripe layouts. Paint and tread are drawn
+for the mod. The existing reference collection below gives source information for the archived photographs.
 
 ### `golf-cart/carts-parked-in-marked-bays.jpg`
 

@@ -18,6 +18,8 @@ open the editor from a place. Kittens can walk on a pad, because it is a static 
 
 `ILaunchComplexService` ([contracts](../contracts.md)), the site ([design](../complex/design.md)), its models ([art](../complex/art.md)) and their
 connection to the game ([integration](../complex/integration.md)).
+The build chooser uses `IRoverDesignService` when the rover system offers it and opens the game's editor itself for
+blank and saved craft, so native rover design and setup tools can be substituted through the same contract.
 
 # Signs that the game has its own
 

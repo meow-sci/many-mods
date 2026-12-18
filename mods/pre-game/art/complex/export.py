@@ -24,7 +24,7 @@ sys.path.insert(0, str(HERE))
 import layout  # noqa: E402
 import materials  # noqa: E402
 
-KIT_MODULES = ['shells', 'vab', 'railway', 'pad', 'admin', 'science', 'crew', 'grounds', 'dish', 'cart', 'proving', 'engines']
+KIT_MODULES = ['shells', 'vab', 'railway', 'pad', 'admin', 'science', 'crew', 'grounds', 'dish', 'cart', 'proving', 'engines', 'mcdeans', 'catman']
 
 
 def asset(v):
@@ -53,6 +53,54 @@ def sphere(points):
 
 
 # -- inside Blender -----------------------------------------------------------------------------------------------------------------
+# Only these opaque solids have been checked for matching caps. Panels, foliage, glass and the
+# domes' smooth joints need their reverse faces or their original normals.
+CAP_MESHES = {
+    'Railway_Platform', 'Railway_Locomotives',
+    'Pad_Deflector', 'Pad_Kerb', 'Pad_Walls', 'Pad_Trench', 'Pad_Tower', 'Pad_Ramp', 'Pad_RampWalls',
+    'Grounds_PlazaRings', 'Grounds_Road0', 'Grounds_Road1', 'Grounds_Road2',
+    'Grounds_Kerb0', 'Grounds_Kerb1', 'Grounds_Kerb2', 'Grounds_Kerb3',
+    'Proving_TyreWalls', 'Proving_StartLine', 'Prop_TyreStack', 'Prop_SlalomPost', 'Prop_SpareWheel',
+}
+
+
+def remove_internal_caps(me):
+    """Drop exact back-to-back contacts between closed solids after unwrap, only on the export copy."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    groups = {}
+    for face in bm.faces:
+        points = [tuple(v.co) for v in face.verts]
+        groups.setdefault(tuple(sorted(points)), []).append((face, points))
+    cut = set()
+    for group in groups.values():
+        if len(group) != 2:
+            continue
+        (a, p), (b, q) = group
+        if len(set(p)) != len(p) or set(a.verts).intersection(b.verts):
+            continue
+        if not all(e.is_manifold for f in (a, b) for e in f.edges):
+            continue
+        # Same perimeter, exactly opposite winding and planar even if glTF picks opposite diagonals.
+        i = q.index(p[0])
+        if any(point != q[i - j] for j, point in enumerate(p)):
+            continue
+        n = layout.cross(layout.sub(p[1], p[0]), layout.sub(p[2], p[0]))
+        if not any(n) or any(layout.dot(n, layout.sub(v, p[0])) for v in p[3:]):
+            continue
+        cut.update((a, b))
+    # Keep the original mesh if a smooth edge on the boundary would change a surviving normal.
+    if any(e.smooth and any(g not in cut for g in e.link_faces) for f in cut for e in f.edges):
+        print(f'WARN {me.name}: kept internal caps to preserve smooth edges', flush=True)
+        bm.free()
+        return
+    if cut:
+        bmesh.ops.delete(bm, geom=list(cut), context='FACES')
+        bm.to_mesh(me)
+    bm.free()
+
+
 def export_module():
     import bmesh
     import bpy
@@ -74,6 +122,11 @@ def export_module():
         src.data.name = f'src_{name}'
         me.name = name
         me.materials.clear()
+        if name.removeprefix('PreGameComplex_') in CAP_MESHES:
+            remove_internal_caps(me)
+        if name == 'PreGameComplex_Proving_MapSign':
+            import proving_entrance
+            proving_entrance.remove_covered_letters(me)
         m = TO @ Matrix.Rotation(math.radians(-yaw), 4, 'Z') @ Matrix.Translation((-pos[0], -pos[1], -pos[2]))
         me.transform(m)
         if m.determinant() < 0:
@@ -91,18 +144,22 @@ def export_module():
         else:
             xs, ys, zs = zip(*verts)
             pos, yaw = (round((min(xs) + max(xs)) / 2, 2), round((min(ys) + max(ys)) / 2, 2), round(min(zs), 2)), 0.0
-        objs.append(game_copy(src, pos, yaw))
+        ob = game_copy(src, pos, yaw)
+        objs.append(ob)
         entry = dict(object=p['object'], zone=p['zone'], pos=[r4(x) for x in pos], yaw=yaw, sphere=sphere(verts),
                      distance=p['distance'], shadow=p['shadow'], interior=p['interior'], material=p['material'],
-                     triangles=sum(len(f.vertices) - 2 for f in src.data.polygons))
+                     triangles=sum(len(f.vertices) - 2 for f in ob.data.polygons))
         if p.get('moves'):
             entry.update(moves=p['moves'], pivot=[r4(x) for x in p['pivot']], axis=list(p.get('axis') or (0, 0, 1)))
         pieces.append(entry)
     props = []
     for p in meta['props']:
         src = bpy.data.objects[p['object']]
-        objs.append(game_copy(src, (0, 0, 0), 0.0))
-        props.append(dict(p, triangles=sum(len(f.vertices) - 2 for f in src.data.polygons)))
+        if 'interior' in p:   # repeated architecture has a tight, possibly off-centre sphere
+            p['bounds'] = sphere([tuple(v.co) for v in src.data.vertices])
+        ob = game_copy(src, (0, 0, 0), 0.0)
+        objs.append(ob)
+        props.append(dict(p, triangles=sum(len(f.vertices) - 2 for f in ob.data.polygons)))
 
     def write(objects, path):
         bpy.ops.object.select_all(action='DESELECT')
@@ -117,6 +174,9 @@ def export_module():
     glb = layout.MESHES / f'{Mod}.glb'
     if objs:
         write(objs, glb)
+        if module == 'proving':
+            import proving_rocks
+            proving_rocks.order_indices(glb)
     elif glb.exists():
         glb.unlink()
 
@@ -349,19 +409,31 @@ def merge():
         for p in fr['pieces']:
             scene['pieces'].append({k: p[k] for k in p if k != 'triangles'})
         for pl in fr['placements']:
-            grouped.setdefault((pl['prop'], pl['zone']), []).extend(
+            model = owned.get(pl['prop'])
+            if model and 'bounds' in model:
+                if pl['scale'] != 1:
+                    raise ValueError(f'{pl["prop"]}: a structural piece must be placed at scale 1')
+                pos, yaw = [r4(x) for x in pl['pos']], r4(pl['yaw'])
+                centre = layout.add(pos, rz(model['bounds'][:3], yaw))
+                scene['pieces'].append(dict(object=model['object'], zone=pl['zone'], pos=pos, yaw=yaw,
+                                            sphere=[r4(x) for x in centre] + [model['bounds'][3]],
+                                            distance=pl.get('distance', model['distance']), shadow=model['shadow'],
+                                            interior=model['interior'], material=model['material']))
+                continue
+            distance = pl.get('distance', model['distance'] if model else 0)
+            grouped.setdefault((pl['prop'], pl['zone'], distance), []).extend(
                 [r4(pl['pos'][0]), r4(pl['pos'][1]), r4(pl['pos'][2]), r4(pl['yaw']), r4(pl['scale'])])
         scene['lights'] += fr['lights']
         scene['interactables'] += fr['interactables']
         scene['places'] += fr['places']
         scene['colliders'] += fr['colliders']
     missing = set()
-    for (prop, zone), places in sorted(grouped.items()):
+    for (prop, zone, distance), places in sorted(grouped.items()):
         o = owned.get(prop)
         if o is None:
             missing.add(prop)
             continue
-        scene['props'].append(dict(object=o['object'], zone=zone, distance=o['distance'], material=o['material'],
+        scene['props'].append(dict(object=o['object'], zone=zone, distance=distance, material=o['material'],
                                    height=r4(o['height']), sphere=r4(max(o.get('sphere', 1.0), .05)), places=places))
     if missing:
         print('WARN props placed but not built yet:', ', '.join(sorted(missing)))

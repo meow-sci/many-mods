@@ -1,6 +1,6 @@
 {
   "name": "complex-site",
-  "description": "The launch complex's site on Earth (docs/complex/integration.md, \"Where it stands\"): both landmarks among Earth's launch pads, the ground flat at the layout's terrainZ (worst point within 0.1 m) everywhere the layout reaches, the clutter exclusion zones filled by our fill (with ground clutter on: the game's data of every ecotype holds our six; with it off: none to hold), also with another mod's fill patched in before or after ours. Pictures: a Surveyor rover at the centre of the flat ground, the site from 700 m up and from its edge; at noon no light of the site is sent or even ranked with the camera outdoors; then the rover at the stock pad Mahia LC-1A, whose zone comes back when the camera is near it. Runs with ground clutter on (profiles low, high) and off (low-noclutter).",
+  "description": "The launch complex's site on Earth (docs/complex/integration.md, \"Where it stands\"): all three landmarks among Earth's launch pads, the ground flat at the layout's terrainZ (worst point within 0.1 m) everywhere the layout reaches, the clutter exclusion zones filled by our fill (with ground clutter on: the game's data of every ecotype holds our six; with it off: none to hold), also with another mod's fill patched in before or after ours. Pictures: a Surveyor rover at the centre of the flat ground, the site from 700 m up and from its edge; at noon no light of the site is sent or even ranked with the camera outdoors; then the rover at the stock pad Mahia LC-1A, whose zone comes back when the camera is near it. Runs with ground clutter on (profiles low, high) and off (low-noclutter).",
   "steps": [
     {"call": "bridge.rescan"},
     {"call": "time.set", "params": {"speed": 1}},
@@ -13,6 +13,7 @@
     {"expect": {"path": "state.siteReason", "equals": null}},
     {"expect": {"path": "state.earthLaunchPads.6", "equals": "Meow Space Center LC-1"}},
     {"expect": {"path": "state.earthLaunchPads.7", "equals": "Meow Space Center VAB"}},
+    {"expect": {"path": "state.earthLaunchPads.8", "equals": "Jazzy Rover Proving Grounds"}},
     {"expect": {"path": "state.site.originHeight", "min": 80.25, "max": 80.35}},
     {"log": "site at ${state.site.latitude}, ${state.site.longitude}; paths ${state.site.originHeight} m over the mean radius"},
 

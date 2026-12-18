@@ -5,6 +5,7 @@ import random
 
 import kit
 import materials
+from interior_panels import panel
 from kit import layout as lay, L
 
 A = lay.ADMIN
@@ -12,6 +13,7 @@ F0 = lay.FLOOR
 MZ = L['admin']['mezzanine']
 GA = L['admin']['gallery']
 RC = L['admin']['reception']
+INLAY_U, INLAY_RADIUS = 31.0, 5.5           # centre on the reception axis and outside edge of the brass ring
 Z = MZ['z']
 TR, TD = MZ['tierRise'], MZ['tierDepth']
 SR, SW, SA0, SA1 = lay.stair_arc()
@@ -71,11 +73,9 @@ def local_vec(yaw_world_deg, d):
     return (d[0] * c - d[1] * s_, d[0] * s_ + d[1] * c, d[2])
 
 
-def lit_slab(s, cell, pts_local, origin, yaw_world, normal_local, **kw):
-    """A lit screen: the hull of prop-local points (a thin slab), on a Screens cell seen along normal_local."""
-    pts = [local_pt(origin, yaw_world, p) for p in pts_local]
-    with s.cell(cell, axis=local_vec(yaw_world, normal_local), **kw):
-        s.hull(pts)
+def lit_panel(s, cell, origin, yaw_world, centre, width, half_up):
+    """The picture on a monitor or console. The housing and bezel belong to the prop."""
+    panel(s, cell, local_pt(origin, yaw_world, centre), local_vec(yaw_world, (0, width / 2, 0)), local_vec(yaw_world, half_up))
 
 
 def screen_box(s, cell, c, w, h, yaw, t=.04, **kw):

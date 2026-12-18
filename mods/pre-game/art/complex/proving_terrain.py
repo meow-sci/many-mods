@@ -10,16 +10,17 @@
 
 h is metres above layout.json terrainZ in the site frame (x east, y north). It is the bilinear interpolation of a grid
 whose nodes are the texel centres of the decal's height map, so the decal reproduces it up to the 16 bit step
-(0.18 mm) and the game's float32 positions. It is zero, with zero slope, on and outside the ellipse `proving`.
+(0.31 mm) and the game's float32 positions. It is zero, with zero slope, on and outside the ellipse `proving`.
 
 What is in it (all sizes in METRES below, places from layout.json `proving`):
 * the four tracks (main loop, link, inner spur, outer spur), smoothed from the drawing, 7 m running width; the
   surface follows the ground smoothed along the track (sigma 6 m), with a 2 % crown on straights, banked turns of 8 to 15
   degrees (outer edge raised, inner edge a little low, so water runs to the inside and out at the turn's ends), whoops
   (seven 0.3 m waves 4.5 m long) on the north straight, and 6 m shoulders blending into the ground;
-* the link's hill (5 m, the highest) with a steep west face, the marked hill-climb lane (up to 31 degrees, the only
-  ground over 30); the inner spur's summit (3.2 m); two crests on the main loop; a dip of 1.5 m on the middle straight;
-* natural relief between the tracks (0.25 m and finer), three small craters with rims, three spoil heaps;
+* the link's hill (5 m) with a marked climb up its west face, a taller hill southwest of the loop with a steeper
+  southwest face, the inner spur's summit, two crests on the main loop, and a dip on the middle straight;
+* natural relief between the tracks, three small craters, a 31 m impact crater with a low approach on its northwest
+  rim, and three spoil heaps;
 * flat ground (h = 0) under the gate compound and the outer spur's skills lane.
 
 Placing things: `height(x, y)` (numpy arrays or floats) and `normal(x, y)`; m_proving.py uses them.
@@ -45,7 +46,7 @@ WR = P['trackWidth'] / 2            # running half width
 SHOULDER = 6.0                      # blend from the track's edge into the ground
 DECAL_R = 140.0                     # decal Radius (m): the map covers 280 m square around the centre
 N = 2048                            # texels per side: 0.137 m
-AMP = 12.0                          # decal Amplitude (m): texel value v gives (v - 0.5) * AMP
+AMP = 20.0                          # decal Amplitude (m): texel value v gives (v - 0.5) * AMP
 SMOOTH = 0.05                       # decal SmoothFactor: full strength out to 133 m, the ellipse reaches 130 m
 G = 2 * DECAL_R / N
 XS = CX - DECAL_R + (np.arange(N) + .5) * G      # grid nodes, ascending east
@@ -116,7 +117,8 @@ def curvature(q, closed):
 # continuous. ('mesa', top radius, fall, steep side (degrees from east), fall there): a round top, then a smoothstep fall
 # (steepest 1.5 h / fall) that is shorter, so steeper, toward one side.
 HILLS = [
-    ('link hill', (-342.0, -333.0), 4.7, ('mesa', 9.0, 18.0, 180.0, 11.0)),   # the highest; its steep west side is the hill-climb lane
+    ('link hill', (-342.0, -333.0), 4.7, ('mesa', 9.0, 18.0, 180.0, 11.0)),   # its steep west side is the marked hill-climb lane
+    ('southwest hill', (-385.0, -379.0), 8.5, ('mesa', 4.5, 24.0, 235.0, 12.5)),
     ('summit', (-306.0, -337.5), 3.2, ('mesa', 9.0, 15.0, 0.0, 15.0)),        # the inner spur's hook ends on its top, flag there
     ('crest north', (-366.0, -298.5), 2.0, ('gauss', 10.0, 10.0, 14.0, 12.0)),   # a blind crest on the north straight
     ('crest east', (-270.0, -371.0), 2.4, ('gauss', 13.0, 13.0, 9.0, 9.0)),      # a crest on the east climb
@@ -128,6 +130,7 @@ HILLS = [
 DIPS = [('dip', (-349.0, -366.0), 1.5, 8.0, 10.0)]                    # (name, centre, depth, sigma along, sigma across)
 CRATERS = [('crater west', (-380.0, -323.0), 5.0, 0.9), ('crater south', (-330.0, -392.0), 6.5, 1.1),
            ('crater infield', (-284.0, -318.0), 4.0, 0.7)]          # (name, centre, rim radius, depth below ground)
+IMPACT = dict(name='impact crater', centre=(-237.0, -380.0), radius=15.5, depth=3.7, rim=1.1, approach=145.0)
 HEAPS = [('heap 1', (-222.0, -372.0), 1.6, 7.0, 5.5, 30.0), ('heap 2', (-212.0, -383.0), 1.2, 5.5, 4.6, -20.0),
          ('heap 3', (-412.0, -360.0), 1.4, 6.5, 5.0, 70.0)]          # (name, centre, height, half length, half width, yaw)
 FLAT = [((-246.0, -272.0), 16.0), ((-263.0, -288.0), 14.0), ((-250.0, -295.0), 10.0), ((-203.0, -328.0), 27.0)]   # (centre, radius): h = 0
@@ -181,6 +184,19 @@ def _crater(X, Y, c, r, depth):
     return ring - bowl                                                   # floor about -depth, rim about +rim
 
 
+def _impact_crater(X, Y):
+    cx, cy = IMPACT['centre']
+    dx, dy = X - cx, Y - cy
+    bearing = np.arctan2(dy, dx)
+    radius = IMPACT['radius'] * (1 + .05 * np.cos(3 * bearing + .6) + .025 * np.sin(5 * bearing - .5))
+    rho = np.hypot(dx, dy) / radius
+    # A broader inner slope and a low lip give the northwest approach a gentler grade.
+    approach = _smoothstep(.65, .96, np.cos(bearing - math.radians(IMPACT['approach'])))
+    bowl = -IMPACT['depth'] * (1 - _smoothstep(.22 - .18 * approach, 1, rho))
+    rim = IMPACT['rim'] * (1 - .81 * approach) * (1 + .14 * np.cos(2 * bearing + .8))
+    return bowl + rim * (1 - _smoothstep(0, .42, np.abs(rho - 1)))
+
+
 def _heap(X, Y, c, h, a, b, yaw):
     t = math.radians(yaw)
     u = (X - c[0]) * math.cos(t) + (Y - c[1]) * math.sin(t)
@@ -210,6 +226,7 @@ def base(X, Y):
         z -= d * np.exp(-.5 * (((X - c[0]) / sa) ** 2 + ((Y - c[1]) / sc) ** 2))
     for _, c, r, d in CRATERS:
         z += _crater(X, Y, c, r, d)
+    z += _impact_crater(X, Y)
     for _, c, h, a, b, yaw in HEAPS:
         z += _heap(X, Y, c, h, a, b, yaw)
     return z * (1 - flat_mask(X, Y))
@@ -483,7 +500,7 @@ def main():
                tracks={k: [[round(float(a), 2), round(float(b), 2)] for a, b in p['q'][::2]] for k, p in profs.items()},
                features=dict(hills=[dict(name=n, centre=c, height=h) for n, c, h, *_ in HILLS],
                              dips=[dict(name=n, centre=c, depth=d) for n, c, d, *_ in DIPS],
-                             craters=[dict(name=n, centre=c, radius=r, depth=d) for n, c, r, d in CRATERS],
+                             craters=[dict(name=n, centre=c, radius=r, depth=d) for n, c, r, d in CRATERS] + [IMPACT],
                              heaps=[dict(name=n, centre=c, height=h) for n, c, h, *_ in HEAPS],
                              hillClimbLane=LANE, whoops=WHOOPS, flat=[dict(centre=c, radius=r) for c, r in FLAT]),
                grid=dict(x0=float(xs[0]), y0=float(ys[0]), step=1.0, cols=len(xs), rows=len(ys),

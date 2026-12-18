@@ -1,0 +1,98 @@
+{
+  "name": "complex-memorial",
+  "description": "Matched day and night views of Simon’s Shed, the PSSPS dome lettering and Jazzy Proving Grounds, plus their wayfinding signs.",
+  "defaults": {"warmFrames": 60, "scale": 2},
+  "shots": [
+    {
+      "name": "day-start", "picture": false,
+      "calls": [
+        {"call": "ui.set", "params": {"visible": false}},
+        {"call": "bridge.rescan"},
+        {"call": "rover.debugViews", "params": {"on": false}},
+        {"call": "complex.options", "params": {"lights": true}},
+        {"call": "complex.sun", "params": {"hours": 9.5}}
+      ],
+      "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}
+    },
+    {
+      "name": "simons-shed-day",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-279.07, -62.67, 64.56], "at": [-306.92, -43.16, 66.06], "fov": 35}}]
+    },
+    {
+      "name": "simons-shed-angle-day",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-259, -63, 52], "at": [-307, -43, 66], "fov": 32}}]
+    },
+    {
+      "name": "simons-shed-mounts-day",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-284, -34, 60], "at": [-306.92, -43.16, 66.8], "fov": 54}}]
+    },
+    {
+      "name": "simons-shed-from-lc1",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-112, -44, 12], "at": [-335, -20, 47], "fov": 37}}]
+    },
+    {
+      "name": "pssps-dome-day",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-237, -64, 1.5], "at": [-315, -88, 24], "fov": 43}}]
+    },
+    {
+      "name": "pssps-dome-detail-day",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-282.5, -120.5, 51], "at": [-315.6, -109.1, 37.5], "fov": 29}}]
+    },
+    {
+      "name": "jazzy-gate-day",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-225.9, -247.4, 1.2], "at": [-236, -258.3, 4.15], "fov": 44}}]
+    },
+    {
+      "name": "jazzy-gate-detail-day",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-230.429, -257.154, 7.35], "at": [-235.655, -257.935, 7.94], "fov": 42.55}}]
+    },
+    {
+      "name": "simons-shed-road-sign",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-279.58, -31.71, 1.35], "at": [-285.15, -29.46, 2.28], "fov": 37}}]
+    },
+    {
+      "name": "jazzy-road-sign",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-203.43, -227.07, 1.35], "at": [-207.77, -231.48, 2], "fov": 37}}]
+    },
+    {
+      "name": "jazzy-course-map",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-233.48, -262.4, 1.25], "at": [-235.83, -264.46, 1.4], "fov": 44}}]
+    },
+    {
+      "name": "night-start", "picture": false,
+      "calls": [{"call": "complex.sun", "params": {"hours": 22}}],
+      "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}
+    },
+    {
+      "name": "simons-shed-night",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-279.07, -62.67, 64.56], "at": [-306.92, -43.16, 66.06], "fov": 35}}]
+    },
+    {
+      "name": "simons-shed-angle-night",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-259, -63, 52], "at": [-307, -43, 66], "fov": 32}}]
+    },
+    {
+      "name": "pssps-dome-night",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-237, -64, 1.5], "at": [-315, -88, 24], "fov": 43}}]
+    },
+    {
+      "name": "pssps-dome-detail-night",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-282.5, -120.5, 51], "at": [-315.6, -109.1, 37.5], "fov": 29}}]
+    },
+    {
+      "name": "jazzy-gate-night",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-225.9, -247.4, 1.2], "at": [-236, -258.3, 4.15], "fov": 44}}]
+    },
+    {
+      "name": "jazzy-gate-detail-night",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-230.429, -257.154, 7.35], "at": [-235.655, -257.935, 7.94], "fov": 42.55}}]
+    },
+    {
+      "name": "release", "picture": false,
+      "calls": [
+        {"call": "complex.camera", "params": {"release": true}},
+        {"call": "ui.set", "params": {"visible": true}}
+      ]
+    }
+  ]
+}

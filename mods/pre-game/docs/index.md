@@ -20,6 +20,7 @@ What the owner asked for and what must stay true, with state and proof. Read bef
 
 * [Rover features](features/rovers.md) - everything rovers must do, one numbered row each.
 * [Launch complex features](features/launch-complex.md) - the same for the launch complex.
+* [Quick Vessel Switch](quick-vessel-switch.md) - a player-selected list for KSA's vessel cycling shortcuts.
 
 ## Rules between systems
 
@@ -29,7 +30,7 @@ What the owner asked for and what must stay true, with state and proof. Read bef
 
 ## Testing
 
-* [Game tests](game-tests.md) - the harness layer, the bridge commands, the test craft, and what each scenario and shot list proves.
+* [Verification and game tests](game-tests.md) - Release build and headless checks, isolated KSA setup, validation results, bridge commands, scenarios and shot lists.
 * [Testing rovers](rovers/testing.md) - headless checks, the rovers-lab tool and the order to use them in.
 
 ## Rovers in depth
@@ -48,6 +49,7 @@ What the owner asked for and what must stay true, with state and proof. Read bef
 * [Design](complex/design.md) - the architecture of the site, its rooms, sizes, levels and what a player does there.
 * [Game integration](complex/integration.md) - site frame, drawing, glass, shadows, lights, collision, platform, launch, editor, carts, saving, failure.
 * [Art](complex/art.md) - modules, shared materials, budgets, pipeline, texture compression and how the models are judged.
+* [Render diagnostics](complex/render-diagnostics.md) - live pass timings, asset rankings, and same-view comparisons in KSA.
 * [Credits](complex/credits.md) - code adapted from other mods, with author, licence and what was taken.
 
 ## History

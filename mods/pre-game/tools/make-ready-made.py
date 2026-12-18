@@ -84,14 +84,14 @@ def frame_l(name, zs, seats):
 
 
 def dune_runner():
-    c = pv.chassis_dune('Dune Runner', True)
+    c = pv.chassis_dune('DuneRunner', True)
     return c
 
 
 def tank_crawler():
     """A stock 1 m tank lying along the rover, a stock 1 m strut node cube stacked on each end, a Wishbone Corner L on
     each side of each cube (low, for ground clearance under the tank), CoreM and BatteryM on the tank."""
-    c = pv.Craft('Tank Crawler', TANK, LYING)
+    c = pv.Craft('TankCrawler', TANK, LYING)
     c.surface(c.root, R + 'CoreM', 'Mount', [0.5, 0, 0.2])
     c.surface(c.root, R + 'BatteryM', 'Mount', [0.5, 0, -0.25])
     front = c.stack(c.root, '_connector17', STRUT, '_connector157', [0, 0, 1.0344], LYING)
@@ -115,7 +115,7 @@ def plank():
 
 
 def build():
-    return [scout(), surveyor(), frame_l('Hauler', (1.2, 0, -1.2), False), frame_l('Moon Buggy', (1.15, -1.15), True),
+    return [scout(), surveyor(), frame_l('Hauler', (1.2, 0, -1.2), False), frame_l('MoonBuggy', (1.15, -1.15), True),
             dune_runner(), tank_crawler(), plank()]
 
 

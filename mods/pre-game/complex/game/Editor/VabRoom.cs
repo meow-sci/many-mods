@@ -10,8 +10,7 @@ namespace MeowSci.PreGame.Complex.Editor;
 /// <summary>
 /// The vehicle editor inside our VAB (docs/complex/integration.md, "Launch and editor"; design "Building in the VAB"). The game
 /// builds a new craft in a <c>VehicleEditingSpace</c> ten solar radii out, asmb +X up, and draws a lit box round it. Here the site
-/// is drawn round that space instead: <see cref="TryFrame"/> gives the site renderer a stand-in site frame in which the craft's
-/// lowest point stands on the platform's deck in the VAB, centred over the VAB landmark where a launch puts it, with asmb +X up,
+/// is drawn round that space instead: <see cref="TryFrame"/> places the VAB deck below the stock assembly origin, with asmb +X up,
 /// +Y east and +Z north as the game's launch turns it (<c>Vehicle.ComputeBody2Cce</c>). The editing space is moved round the
 /// sun once so that the sun stands under the hall's floor: no glare, and the hall is lit the same at every hour by its own lamps
 /// and the fill light of StaticShader. The game draws no static object's colour for a camera without a nearby celestial (only its
@@ -23,15 +22,14 @@ internal static class VabRoom
 {
     private const int FailuresBeforeOff = 3;
     private const double WallMargin = 3.0;
+    private const double BuildHeight = 28.0;
 
     private delegate void GhostRender(VehicleEditor editor, ref double4x4 matrixVehicleAsmb2Ego, IViewport viewport, int frameIndex);
 
     private static GhostRender? _ghost;
     private static VehicleEditor? _session;
     private static bool _eligible;
-    private static double3 _anchorAsmb = new(-2, 0, 0);
     private static double3 _deckSite;
-    private static int _frames;
     private static Celestial? _airless;
     private static int _failures;
 
@@ -45,8 +43,8 @@ internal static class VabRoom
     /// <summary>Times the camera was pulled back into the hall (for the harness).</summary>
     public static long CameraClamps { get; private set; }
 
-    /// <summary>The craft's anchor in asmb metres (its lowest point, centred), and the deck point in the site frame it stands on.</summary>
-    public static double3 Anchor => _anchorAsmb;
+    /// <summary>The point on the deck beneath the stock assembly origin, in assembly and site coordinates respectively.</summary>
+    public static double3 Anchor => new(-BuildHeight, 0, 0);
 
     public static double3 Deck => _deckSite;
 
@@ -86,7 +84,7 @@ internal static class VabRoom
         up = double3.UnitX.Transform(space.Asmb2Ecl);
         east = double3.UnitY.Transform(space.Asmb2Ecl);
         north = double3.UnitZ.Transform(space.Asmb2Ecl);
-        double3 anchorEgo = camera.GetPositionEgo(space) + _anchorAsmb.Transform(space.Asmb2Ecl);
+        double3 anchorEgo = camera.GetPositionEgo(space) + Anchor.Transform(space.Asmb2Ecl);
         origin = anchorEgo - east * _deckSite.X - north * _deckSite.Y - up * _deckSite.Z;
         return true;
     }
@@ -130,8 +128,6 @@ internal static class VabRoom
         try
         {
             _session = __instance;
-            _frames = 0;
-            _anchorAsmb = new double3(-2, 0, 0);
             // An edited craft in flight keeps the game's frame: only a new craft is built in the hall.
             _eligible = existingVehicle == null || newVehicle;
             if (!_eligible || LaunchComplexSystem.Current is not { } system || !system.TryGetSite(out SiteFrame site) || system.Layout is not { } layout)
@@ -214,27 +210,12 @@ internal static class VabRoom
         {
             Active = Wanted(system);
             if (!Active) return;
-            if (_frames++ % 15 == 0) UpdateAnchor(__instance);
             if (system.Layout is { } layout && inViewport.GetCamera() is { } camera) KeepCameraInside(__instance, camera, layout);
         }
         catch (Exception ex)
         {
             Fail("the editor room failed: " + ex.Message);
         }
-    }
-
-    /// <summary>The craft's lowest point stands on the deck, centred over the landmark; an empty editor holds the first part 2 m up.</summary>
-    private static void UpdateAnchor(VehicleEditor editor)
-    {
-        var parts = editor.EditingSpace.Parts;
-        if (parts == null)
-        {
-            _anchorAsmb = new double3(-2, 0, 0);
-            return;
-        }
-        var (min, max) = parts.ComputeBoundingBoxAsmb();
-        if (!(min.X <= max.X) || !double.IsFinite(min.X) || !double.IsFinite(max.X)) return;
-        _anchorAsmb = new double3(min.X, (min.Y + max.Y) * 0.5, (min.Z + max.Z) * 0.5);
     }
 
     /// <summary>

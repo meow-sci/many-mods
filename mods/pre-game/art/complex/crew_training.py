@@ -15,6 +15,7 @@
 import math
 
 from crew_geo import F0, UZ, Fr, LS, ROOT, place, col_box, col_cyl, col_hull, col_ring, solid, disc
+from interior_panels import panel
 
 CF = (-20.0, 4.0)            # centrifuge axis
 PIT_R = 8.6                  # pit radius (the gondola sweeps to 8.2)
@@ -784,7 +785,6 @@ def lockers(M):
 # -- the hall: signs, extinguishers, bins, plants, a notice board, the way from the door ----------------------------------------------
 def hall_dressing(M):
     with M.piece('Walkway', 'Props', interior=True, cell='SafetyYellow') as s:
-        ls = LS(s)
         path = [(-6.5, 20.5), (0.0, 17.2), (20.0, 8.2), (29.0, 1.0)]
         for side in (-1.3, 1.3):
             for p, q in zip(path, path[1:]):
@@ -795,7 +795,10 @@ def hall_dressing(M):
                 for i in range(k):                                                          # dashed edge lines
                     a = (p[0] + d[0] * i / k + n[0], p[1] + d[1] * i / k + n[1])
                     b = (p[0] + d[0] * (i + .6) / k + n[0], p[1] + d[1] * (i + .6) / k + n[1])
-                    ls.beam((*a, F0 + .002), (*b, F0 + .002), .08, .004)
+                    mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, F0 + .004)
+                    along = ((b[0] - a[0]) / 2, (b[1] - a[1]) / 2, 0)
+                    across = (-d[1] / ln * .04, d[0] / ln * .04, 0)
+                    panel(s, 'SafetyYellow', ROOT.p(mid), ROOT.d(along), ROOT.d(across))
     for (u, v) in ((-13.2, 21.2), (-3.4, 24.6), (24.0, 12.0), (26.0, 9.0)):
         place(M, 'Plant', ROOT, u, v, F0, u * 17)
     for (u, v, a) in ((-10.0, 17.0, 0), (16.0, 6.5, 90), (24.0, -7.0, 90)):

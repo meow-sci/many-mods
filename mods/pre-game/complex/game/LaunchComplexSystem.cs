@@ -20,7 +20,8 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
     public const string EarthId = "Earth";
     public const string PadLandmark = "Meow Space Center LC-1";
     public const string VabLandmark = "Meow Space Center VAB";
-    private const string LandmarkPrefix = "Meow Space Center";
+    public const string ProvingLandmark = "Jazzy Rover Proving Grounds";
+    private const string FormerProvingLandmark = "Meow Space Center Rover Proving Grounds";
 
     private const string HarmonyId = "MeowSci.PreGame.Complex";
 
@@ -83,10 +84,15 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         ?? Path.Combine(Path.GetDirectoryName(typeof(LaunchComplexSystem).Assembly.Location) ?? ".", "Content");
 
     /// <summary>Landmarks of ours, which are no stock pads.</summary>
-    internal static bool IsOurs(string key) => key.StartsWith(LandmarkPrefix, StringComparison.Ordinal);
+    internal static bool IsOurs(string key) => key is PadLandmark or VabLandmark or ProvingLandmark;
 
     public void Start()
     {
+        // The native new-game settings store the landmark key, even when the start menu is skipped.
+        var systemSettings = GameSettings.Current.System;
+        if (systemSettings.StartParent == EarthId && systemSettings.StartSituation == FormerProvingLandmark)
+            systemSettings.StartSituation = ProvingLandmark;
+
         Problem = null;
         Exception? layoutError = null;
         try
@@ -105,7 +111,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         }
 
         // First and whatever else fails: the landmarks are XML and load anyway, and without this patch the game stops
-        // while it builds the ground clutter (eight pads on Earth, room for six).
+        // while it builds the ground clutter (nine pads on Earth, room for six).
         try
         {
             ClutterZones.Install(Layout?.Flatten, log);
@@ -139,6 +145,11 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
 
     public void Stop()
     {
+        Ui.ComplexHud.Reset();
+        Ui.KittenHud.Reset();
+        Launch.EditorVisit.Reset();
+        SiteViews.Clear();
+        Ui.RenderDiagnosticsWindow.Close();
         SiteRenderer.Current = null;
         SiteCamera.Release();
         SiteColliders.Withdraw();
@@ -242,18 +253,46 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
             DrawingProblem = "drawing off: " + ex.Message;
             log("launch-complex: " + DrawingProblem);
         }
+        try { RenderDiagnostics.Install(_harmony); }
+        catch (Exception ex) { log("launch-complex: render diagnostic profiler hooks unavailable: " + ex.Message); }
+        try { SiteViews.Install(_harmony); }
+        catch (Exception ex) { log("launch-complex: camera windows unavailable: " + ex.Message); }
+        try { SiteCamera.InstallFlyCapture(_harmony); }
+        catch (Exception ex) { log("launch-complex: free-flight capture unavailable: " + ex.Message); }
     }
 
-    /// <summary>Opens or closes the window (Mods > Launch Complex).</summary>
-    public static void ToggleWindow() => Ui.ComplexWindow.Toggle();
+    /// <summary>Shows or hides the floating launcher (Mods > Launch Complex).</summary>
+    public static void ToggleWindow()
+    {
+        if (Current is { State: SystemState.Running }) Ui.ComplexHud.Toggle();
+    }
+
+    public static void ResetHudLayout()
+    {
+        if (Current is { State: SystemState.Running }) Ui.ComplexHud.ResetLayout();
+    }
+
+    public static void ToggleRenderDiagnostics()
+    {
+        if (Current is { State: SystemState.Running }) Ui.RenderDiagnosticsWindow.Toggle();
+    }
 
     /// <summary>The window, when open and the system runs; called after the game's interface every frame.</summary>
-    public static void DrawWindow()
+    public static void DrawWindow(Action<float> drawQuickSwitch, Func<Vehicle, bool> addQuickSwitch)
     {
         if (Current is not { State: SystemState.Running } system) return;
         Ui.SiteMenus.Draw(system);
         if (system.TryGetSite(out SiteFrame site)) Launch.KittenVisits.CatchFall(site);
+        Ui.ComplexHud.Draw(system, drawQuickSwitch, addQuickSwitch);
+        Ui.KittenHud.Draw(system);
+        SiteViews.Draw();
         Ui.ComplexWindow.Draw();
+        try { Ui.RenderDiagnosticsWindow.Draw(); }
+        catch
+        {
+            Ui.RenderDiagnosticsWindow.Close();
+            throw;
+        }
     }
 
     /// <summary>Why kittens do not stand on vehicles, when that patch failed; null otherwise.</summary>
@@ -311,6 +350,14 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         {
             PlatformProblem = "the platform cannot roll: " + ex.Message;
             log("launch-complex: " + PlatformProblem);
+        }
+        try
+        {
+            Platform.PlatformEdits.Install(_harmony!);
+        }
+        catch (Exception ex)
+        {
+            log("launch-complex: could not enable deck clearance after vehicle editing: " + ex.Message);
         }
         try
         {

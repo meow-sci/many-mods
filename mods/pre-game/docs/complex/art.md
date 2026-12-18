@@ -9,29 +9,36 @@ status: stable
 
 # Principle
 
-Large things get **tiling materials** laid out in metres and shared by the whole site; small things share a few **atlases**. So the site needs
-about 20 materials, stays sharp at a kitten's eye and loads fast. Curves come from normals: a 12-sided column
-with smooth normals, not a 48-sided one. Photographs in `art/reference/complex/` guide the eye; none of their
-pixels go into a texture. Sizes come from `layout.json`, never typed twice.
+Large surfaces share **tiling materials** laid out in metres. Small things share **atlases**. The 53 local materials
+and one stock foil reference in `materials.py` cover the site, its interiors and the carts. Smooth normals let a 12-sided column look round.
+Photographs in `art/reference/complex/` guide the eye. The local texture artwork is original. Sizes come from `layout.json`.
 
 # Pipeline (`art/complex/`)
 
-Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|check|preview]`. It may import `art/geo.py`
+Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|textures|check|preview]`. It may import `art/geo.py`
 (`Shape`: boxes, lathes, sweeps, tubes) but not change it.
 
 | File | Does |
 |---|---|
 | `layout.py` | reads `layout.json`; site, building and rail frames; dome, egg and intersection functions |
 | `kit.py` | module API: `piece(...)`, `prop(...)`, `place(...)`, `light(...)`, `collider_box/cylinder/hull(...)`, `interactable(...)` |
-| `domes.py` | the pentagon frame and panes on any surface of revolution |
+| `domes.py` | the geodesic frame, Mission Control observation bay and faceted glass |
 | `materials.py` | the material table: metres per tile, preview shader, texture ids |
 | `surfaces/*.py` | makes the tiling maps and atlases, procedurally, straight to `art/textures/Complex_<Name>_{Diffuse,Normal,ORM,Emissive,Alpha}.png` |
+| `surfaces/compact.py` | applies the per-map sizes and records shared masters in `surfaces/shared.json` and `assets/PreGameComplex_Materials.xml` |
+| `basis.py` | encodes the masters, refreshes the block format in each sidecar and reports the full-resolution texture budget |
+| `core_foil_preview.py` | optional Blender preview cache for the native Core gold foil atlas; run with Blender's bundled Python and the matching installed game's `Content/Core/Textures` folder as the argument |
 | `m_<module>.py` | one module each, listed below; a module never edits another's file |
 | `export.py` | `assets/Meshes/Complex/<Module>.glb`, `assets/PreGameComplex_<Module>.xml`, and the merged `complex/game/Content/scene.json` |
 | `check.py` | closed shells, winding, one material per mesh, budgets, kitten clearances (doors, stairs, gaps over 0.3 m at floor level), colliders against meshes, nothing in the craft's way |
 | `preview.py` | fixed views in daylight and at night, at kitten height and from the air; a sheet beside photographs |
 
 `.blend` files with the built modules stay in `art/complex/`; `out/` is scratch.
+
+For close inspection, open the affected module in the [Blender Lab MCP scratch loop](../../art/complex/cart_parts.md#fast-blender-reviews)
+and use the same camera and material settings for each revision. The site pass used Blender 5.3.1 to check mesh silhouettes,
+normals, linked textures and repeat placements. Check final glass, emission and shadows in KSA, particularly when EEVEE reports
+a full shadow buffer in a complex preview.
 
 Blender holds the site upright as it is (x east, y north, z up); the exporter turns it into the game's asset frame (+X up, +Y east, +Z north).
 Pieces are cut so that a frustum test is worth something: at most 40 m across indoors, each building's shell in 4 to 8 sectors.
@@ -51,17 +58,130 @@ Pieces are cut so that a frustum test is worth something: at most 40 m across in
 | `dish` | the Parkes meshes of The Dish, thinned for the distance they are seen from | 60 000 |
 | `props` | every repeated small thing, each once | see below |
 | `cart` | the golf cart: body, wheels, motors | 12 000 |
+| `mcdeans` | the plaza sardine stand with a pressed steel counter, recessed well, raised marquee and skewed boards | 4 000 |
 
 **Triangles.** Round things get only the sides their size needs: the module kit (`kit.sides`, `SAG`) caps the sides of
 every cylinder, tube, ring, lathe and revolve so the silhouette strays at most 2.5 cm (6 sides at least, never more than
-asked), and smooth normals carry the round. The bubbles round each fork's fillet with 4 points (`domes.ARC`) and cut the
-glazing into panes of about 5.3 m (`frame.glazing.pane`); The Dish is thinned harder (decimate 0.13 to 0.22). Most of what
-is left are boxes (beams, treads, rails: 70 % of the VAB); their hidden faces stay because `check.py` wants closed shells.
+asked), and smooth normals carry the round. The bubbles round each fork's fillet with 4 points (`domes.ARC`).
+The Dish uses decimation ratios of 0.13 to 0.22. At the portal ribs, `domes.rib_loops` keeps the full cross-section
+within 25 mm of the sampled curve. The interior glass wall and collision still use every sample. The plaza rings
+follow the original endpoints and stay within 10 mm of the circle.
+Entrance and pad rails share posts at joints. The engine fence has four continuous rails capped at the gate.
+Every sleeper uses four tapered clamps and takes 84 triangles, down from 132. Each appears only within the 45 m
+draw range of its cell. Keep the explicit random seeds in `m_railway.py` and `m_engines.py` to reproduce the
+original deck plate UVs, decal placement and bunker chair colliders.
+
+Across all twelve site render GLBs, the asset pass reduced stored triangles from 679,165 to 613,769 (9.6%)
+and file size from 40.21 MiB to 36.65 MiB. Counting every placement before culling gives 1,282,371 to
+1,198,387 triangles (6.5%). The rail sleepers account for 50,784 of those saved placed triangles.
+Runtime culling determines how many of those instances reach the GPU in a given view. The [drawing measurements](integration.md#drawing)
+use fixed KSA views.
+
+The next pass used [held-camera measurements](../game-tests.md#launch-complex-hotspot-survey) to select the foliage,
+proving grounds and Parkes back structure. The count below is per shared model, before placement or culling.
+
+| Shared model | Before | After |
+|---|---:|---:|
+| Oak | 1,498 | 1,278 |
+| Forest-edge oak | 306 | 224 |
+| Palm | 632 | 488 |
+| Shrub | 140 | 112 |
+| Office chair | 172 | 148 |
+| Parkes back structure | 22,258 | 20,402 |
+
+The canopy pass thins overlapping cards, keeps the outer sprays, and preserves the atlas UVs and bent normals on
+the remaining cards. The palm stems use one segment before the fan. The rear dish structure keeps its beam and brace
+layout and uses a lower collapse ratio on the heavier meshes. The simpler shrub core changes close-up shading, and
+the chair combines the five glides into its base. Shared foliage and chair meshes remove 38,520 placed prop triangles
+before distance and frustum culling.
+
+The proving grounds fence retains all 8,184 triangles and its baked atlas. The authoring pipeline groups connected
+components into 40 m cells after unwrapping. Its 20 draw bounds follow the perimeter and leave the original colliders
+intact. At the proving grounds, 165 small boulder placements use a 120 or 180 m range, and 33 medium rocks use 260 m.
+Large rocks retain the original 400 m range. The range is a property of the placement group, and all ranges share the
+same five source meshes and atlas. The placement and collision shapes are identical across the pass.
+
+After that reuse pass the scene had 606,138 triangles across distinct render meshes and 1,191,106 across all placements, down from
+1,231,483 before the pass. Across 5,377 site placements, 4,170 reference one of 116 models used at least twice.
+A render-mesh audit compared
+material, winding, UVs, positions and normals after factoring out translation and yaw. The remaining equivalent index
+groups accounted for only 168 triangles and about 6 KiB of raw mesh data. The largest geometry-only matches were carts
+with different atlas cells. Sharing those would need common UVs and per-livery material or instance data.
 
 **Props** (triangles each): mug 60, paper pad 12, pen 12, keyboard 12, mouse 20, monitor 40, desk phone 40, lamp 60, bin 30, plant 150, chair 220,
 cubicle (panels and desk) 120, console 260, theatre seat 160, sofa 200, table 60, locker 24, bunk 120, tool chest 60, rack 40, bollard 40, path lamp 80,
 tree 600, shrub 200, cone 40, barrel 50, crate 12, extinguisher 60, suit 900. A desk's small things also exist as four ready-made **clusters**
 (mug, pad, pens, sticky notes, photo frame in one mesh), so one instance dresses a desk.
+
+**Repeated structures.** Use `M.prop(..., structure='interior')` or `structure='exterior'` for fixed architecture
+such as the VAB lift frames and stair flights, pad service stairs, rainbirds and lightning tower lattices. Build the
+mesh once, then call `M.place` for each position and yaw at unit scale. Set `distance` or `shadow` on the model
+to override the usual piece defaults. Model each collider at its actual site position.
+
+The art fragment holds one mesh with a local bounding sphere. During the scene merge, `export.py` rotates that
+sphere's centre about the model origin and translates it for each placement. The resulting scene pieces share
+one StaticObject and retain individual culling and offscreen shadow casting. `check.py` counts the mesh once
+against the module budget and checks the geometry at every placement. Each visible instance still contributes
+its full triangle count to the frame.
+
+## Dome glazing
+
+`domes.Frame.observation_bay` joins the three cells at the fork over the Admin entrance. It follows their outside
+edges, removes the two redundant knots on the rim and adjusts the neighbouring cells to share the longer arcs.
+The result is one seven-sided bay. The original pattern still locates the feet and their lights. Two tapered arms
+from the emblem wall now carry the reception ring light below the view, replacing three suspension wires.
+
+All four domes use a target pane pitch of 10.6 m (`frame.glazing.pane` in `layout.json`). The current shapes give
+two divisions along each triangular fan edge. Longer edges and edges at openings split again on both sides of
+the joint. The wider observation bay uses four divisions with a half-width border of framed triangles. Trim the
+plinth first and the door and neighbouring bubbles second so the glass reaches the corners at the feet of the arches.
+At the VAB, the glass ends 1 m above the opening inside the portal and the deep steel ends 2 m above it.
+
+| Dome | Panes before | Panes after | Median face area before | Median face area after |
+|---|---:|---:|---:|---:|
+| Mission Control | 2,489 | 1,043 | 6.09 m² | 15.88 m² |
+| Science Center | 1,513 | 963 | 5.60 m² | 10.99 m² |
+| Astronaut Hall | 1,484 | 951 | 4.44 m² | 8.66 m² |
+| VAB | 7,187 | 3,879 | 3.86 m² | 7.74 m² |
+
+The shell mesh fell from 128,104 to 115,944 triangles across the same 147 pieces. Including the reception light,
+the site went from 614,114 to 601,950 stored triangles and from 1,189,350 to 1,177,186 across all placements.
+The site still uses 1,334 render meshes and 5,377 placements. Collision meshes and light positions are unchanged.
+
+A Blender check of this export found no intersections between the inner glass faces and their dome's white frame.
+To inspect the seals, sample the retained shell every 0.25 m in height and around each horizontal circle. Cast
+along the surface normal from 2.2 m inside to 1.5 m outside, against the whole shells module so a rib or lintel
+can close the joint. All 825,798 samples hit the model. The previous export missed 1,044, mostly at openings.
+The [sightline check](#judging) separately verifies that the pad is visible through glass from the deck.
+
+## Whole-complex export audit
+
+The audit after the dome redesign covered the 13 site render GLBs. The exporter removes exactly coincident,
+opposite-facing caps from 22 opaque meshes in the railway, pad, grounds and proving grounds. It does this on the
+temporary export mesh after unwrap, so the authoring models can still be baked. Keep the explicit list in `export.py`.
+Only closed solids with hard edges at the contact qualify. A smoothed joint stays intact to preserve its normals.
+
+| Module | Stored triangles saved | Triangles saved across placements |
+|---|---:|---:|
+| Proving grounds | 3,000 | 3,464 |
+| Pad | 1,324 | 1,324 |
+| Railway | 424 | 424 |
+| Grounds | 124 | 124 |
+| Total | 4,872 | 5,336 |
+
+The site now has 597,078 stored triangles and 1,171,850 across placements. The four GLBs save 7,096 exported
+vertices and 256,316 bytes. The retained triangles have identical winding, positions, normals and UVs. The
+combined exteriors have no additional open edges, and the collision files, bounds and placements match the baseline.
+
+The five instanced proving-grounds rocks now group triangles by shared exported vertex. A breadth-first walk runs
+after glTF export, when the UV and normal splits already exist, and only changes the order of whole index triples.
+The same 230 placements went from 187,712 to 97,828 misses in a simulated 32-entry FIFO vertex cache. Treat this
+as a locality measure. The hardware cache and shader workload depend on the GPU and camera.
+
+Of the 5,377 placements, 4,170 already share 116 repeated model keys. Assigning more keys to common cart details
+would add model batches for the parked versions, and the drivable versions already share their wheel and suspension
+models. The remaining near-identical architecture groups offer little reuse and some have distinct texture placement
+or shadow bounds. The audit also retained the foliage cards, road marking profiles and smooth dome joints.
 
 # Materials
 
@@ -89,14 +209,15 @@ coarser structure instead. `tiles.py` prints each map's albedo (mean, 2nd and 98
 beside its reference photograph, into `out/surfaces/show/`. Previews (`kit.blender_material`) show the real maps
 once they exist.
 
-**Net glass** is one texture that holds one triangular pane with its grey bars along the edges (alpha 1, rounded in the
-normal map, a steel star in each corner) and the pane inside (faint tint and smudges, low alpha). Every pane of the bubbles
-maps onto it (`NET_UV`, `net_uv(k)`), so the net costs no triangles and never flickers.
+**Net glass** holds a triangular pane with grey bars along the edges (alpha 1, rounded in the normal map), a steel star
+at each corner and faintly tinted glass inside. Framed panes use the full `NET_UV` triangle. In the observation bay
+the inner panes use the clear region on both faces, keeping the tint, smudges and separate flat normals. The bay
+occupies one glass sector so an opaque edge seal cannot cross the launch view.
 
 **Shared atlases** with named cells (`materials.CELLS`, drawn by `surfaces/atlases.py` with the rasteriser in
 `surfaces/draw.py`, Blender's fonts for text): `Props` (2048, 8 x 8 cells of 256: woods, plastics, fabrics, paper and
 pictures, metals, safety colours, keyboards, panels, buttons, gauges, cables, suits, the emblem patch), `Screens` (2048,
-24 screens and 4 tickers, all glowing), `Signs` (2048: the Meow Space Center emblem and wordmark, 12 safety signs, 32 room
+24 screens and 4 tickers, all glowing), `Signs` (2048: the PSSPS seal and official sign, 12 safety signs, 32 room
 and direction plates), `Foliage` (2048, cut-outs with alpha, plus bark, palm trunk, moss and hedge). No texture of the site is larger than 2048
 (Props went from 4096 to 2048 in the art pass; its pictures still read at arm's length). A cell has `metres` (a material at its real density) or
 none (a picture that fills its cell). Pieces map faces onto a cell with `with mesh.cell('Name', mode='fit'|'box') as c:`
@@ -122,6 +243,101 @@ wall between the ribs, clear of the door, the masts and the admin portal, each a
 cone 18 to 52 degrees, 3000 K); 8 cooler lamps (`VabFrameLamps`) clamped to the frame at 62 m between the work decks, aimed
 up the wall to the crown; four broad fills 18 m over the floor.
 
+The Admin atrium, office strips and Mission Control galleries use broad, lower-powered light from above the occupied space.
+Honed terrazzo roughness spreads reflections from spill light. The wooden grand staircase landings meet the surrounding floor
+at a seam, and the sofa arms and bases have separate exposed surfaces. The Admin collision meshes are shared with the previous
+layout. `complex-admin-polish` captures the stairs, sofas, atrium, offices and gallery in the game's lighting.
+
+**PSSPS identity.** The approved P05 Navy Porcelain compass and lettering live in
+[`NavyPorcelain.svg`](../../art/complex/surfaces/branding/NavyPorcelain.svg). Its cropped 1536 px PNG next to it
+is the common source for `surfaces/branding.py`. The shared atlas generator and `railway_bake.py` sample that
+same disc with premultiplied alpha. The 1024 px Signs cell serves the atrium, plaza and VAB. It has no glow,
+so the flat enamel takes the room lighting. The official sign spells out Planetary Science & Space Propulsion
+Systems. Other text, including the small mark on direction plates, uses PSSPS. Retain safety pictograms and
+the individual cart liveries. The five 5 m letters in `shells_entrance.py` follow the Mission Control dome at
+37.3 m height, shifted left by 8.5 m along its spherical parallel. Each glyph and its pale glowing bevel follow
+the sphere's curvature in both axes. Two curved steel rails attach through four stays to the nearest actual white
+frame ribs. The navy faces, bevels and mounting steel share one 1,100-triangle `Props` mesh with the existing atlas.
+
+**Memorial signs.** `shed_sign.py` builds the two-line **SIMON’S SHED** façade mesh in `shells_vab.py`.
+Each letter has a raised ivory enameled face, a fine brass bevel, and a larger navy painted steel silhouette
+with open counters and spaces between the letters. The cases sit tangent to the egg in both axes, about 0.4 to 0.96 m
+from its glazing. Curved 18 cm steel cable rails and six short stays attach the two rows to the frame ribs.
+A recessed continuous diffuser along the face return samples the shared `Props` night-only `LampGlow` cell.
+The existing pair of VAB grounds floods reveal the letter faces.
+`proving_entrance.py` puts the **JAZZY PROVING GROUNDS** gateway over the cart spur, with protected footings,
+raised gold foil lettering with ivory steel stencils and a navy sign panel. The matching ivory post accents and
+subtitle use the shared `Props` atlas. The JAZZY foil faces and sides reference the game's existing `CoreSurfacesB_Material`
+and sample its gold foil diffuse, normal and PBR region, just as the gold foil on Wing Walker uses the stock material.
+`core_foil_preview.py` decodes the matching installed game's maps into ignored `out/core-foil` for detailed Blender previews, including
+the BC5 normal map's reconstructed Z component. The portable `.blend` uses a gold material preview. The exported
+mesh references Core and contains its UV coordinates.
+The cart-road plates, course map and building directions reuse their original Signs atlas cells.
+The original map title remains in the Blender packing inputs to preserve the existing Proving UVs. `export.py`
+removes those complete glyphs from the game copy, and the Signs plate supplies the visible title.
+`complex-memorial` captures the same three elevations by day and night and checks the signs close up.
+The signs share the existing texture and light budgets. The eleven Simon’s Shed letter assemblies use a single
+2,908-triangle `Props` mesh, 1,368 fewer than the earlier channel letters. The export comparison verified the other
+147 shell meshes' vertex, index, normal and UV buffers byte for byte.
+The gate has 6.10 m of vertical clearance across the road. The shot list and `complex-jazzy-gate` verify the
+approach from player height and a drive with a boarded cart. The revised gate contains 2,294 triangles across the
+shared Props and foil meshes, eight fewer than the previous gate. `check.py` verifies the foil UV bounds, UV triangle
+areas and stock material binding during the art check.
+
+**Catman supplier plates.** `m_catman.py` places the approved marks using the equipment's own local frames.
+The static placements use one four-triangle prop, while the eight crawler plates share a 32-triangle moving
+piece with the same pivot as the platform. `catman-art.ps1` generates the one 256 px opaque colour map; its
+normal and material maps use the existing flat swatches. Neither model casts shadows or adds collision shapes.
+The clock plates sit low in the casing margin, beneath the digits. Crane gearbox, laboratory machinery, monitor
+and printer plates sit towards the edges of a housing. Chargers, tool chest, centrifuge and moving equipment use
+their approved original positions.
+The model pass writes the camera list into `out/complex-catman.json` for matched equipment close-ups and wider views.
+
+**Reception floor.** The brass ring in front of the desk has a radius of 5.5 m. Its centre and radius in
+`admin_common.py` guide both the inlay and the concrete paths. The entrance path stops at the emblem and resumes
+on the desk side. The paths to the VAB and oak also stop outside the ring. Keep the terrazzo border clear across
+the full width of each path. The exported meshes leave at least 27 cm between the paths and the brass.
+The brass rings rise 6 mm above the slab, the orbits 8 mm and their planets 10 mm. The 5.898 m seal occupies
+the former blue disc. Its flat face is 16 mm above the slab and its underside clears the brass at 12 mm.
+It shares the reception wall's `EmblemSigns` mesh. Its top points toward the desk along negative u so the lettering
+reads upright from the entrance. The slab carries the original walk surface. Check the ring and all three orbits with
+`admin_preview.py -- --views floor-emblem,entrance`.
+
+**Interior meshes.** Each Admin grid span shares its arch and tie beam. Keep the chamfers smooth at 50° and use
+eight sections per half on short spans, ten on longer spans. The fascia and handrails continue through chord joints
+without internal caps. Each glass pane retains its original collider. The Astronaut Hall reuses desks, cable trays,
+hangers and instrument stands. Science shares the two sizes of monitor housing. For thin printed labels, floor paint
+and screen images, `interior_panels.panel` maps the existing atlas cell onto the exposed plane. Both sides use the
+same diagonal and opposite normals. Keep the underlying furniture solid.
+
+The Science Center's original layout used a process-dependent random seed. `m_science.py` pins the recovered value
+`27905` so the rock and plant geometry, packed `Builds` UVs and test-yard collider rotations reproduce the shipped
+layout. A geometry change to a baked object can move the UVs of every object in its atlas. Check those UVs against
+the previous GLB before reusing the textures.
+
+The proving grounds use one 2048-pixel height decal for the southwest hill and impact crater. Height, props and collision
+hulls come from the same site coordinates. The rock field uses five source meshes, placed as Blender instances and in
+KSA's prop table. Bake the `Proving` atlas from the original pieces and source props so each set of UVs is painted once.
+The dish's hut window and lamp use one glow piece. The three local light emitters carry the `dish` switch group.
+
+The cart's 2048-pixel atlas uses hand-laid UVs shared by the parked and drivable meshes, with dedicated texel density for the
+tires, alloy rims, stitched upholstery and floor. Each wheel has an explicit 40-section rounded carcass, raised tread and spokes.
+The normal map carries tread cuts and other shallow relief. `cart_liveries.py` draws Hunter's orange bands, Polaris's layered
+red and blue stripes, and Banjo's burgundy dashes, including all three names on the left roof trim. The cart model
+stage draws the three masters automatically. The [cart model guide](../../art/complex/cart_parts.md) covers the
+UVs, model axes, rebuild, budget and Blender Lab MCP preview loop. The `complex-cart-liveries` shot list checks
+all three designs, the suspension and the seated kitten in KSA.
+
+**McDEANS.** `m_mcdeans.py`, `mcdeans_sign.py`, and `mcdeans_art.py` build the plaza stand and its maps. Individual marquee letters
+have raised dark sides and recessed yellow faces. Painted wear, bolt marks, wood grain, and brushed steel come from the atlas and
+normal map. The bulbs use the complex shader's night-only emissive alpha, and the two nearby lights are marked `night`.
+The stand uses one material and 3,496 triangles. Its 2048 color atlas, 1024 normal and finish maps, and 128 emissive map
+add about 8.02 MiB of GPU texture blocks with the full mip chains. The six packages reuse the stock atlas and submit 1,716
+triangles across two static model batches within 25 m.
+The well's clear floor is 0.82 × 0.34 m, 0.61 m above the stand origin. Its stock contents use the same site pose in
+`scene-actions.json`, with local placements defined by `PreGameComplex_McDeansStock.xml`. Preserve that alignment when moving the stand.
+Use `make.ps1 -Module mcdeans -Stage model,surfaces,export,textures,check` and the `complex-mcdeans` day and night shots.
+
 Hero things get a **baked atlas of their module** (2048 at most, two at most; Builds and VabMachines were 4096 until the art pass): `bake.py` turns the named surface of each face
 (`with mesh.surface('YellowPaint'):`, the names in `surfaces/library.py`) into maps, with occlusion in crevices, worn
 edges, grime, streaks and stencils, as The Dish does, and light everyday wear (key `wear`, default 1: smudges, fine
@@ -130,17 +346,68 @@ raises or lowers it with a variant in `surfaces/library.py` (like the `Used...` 
 (`bake.unwrap`), so the bake can run again. Parts that move against each other are baked apart.
 `blender ... --python bake.py -- --example` bakes and renders a test machine.
 
-**Texture compression** (`basis.py`; `make.ps1 -Stage textures`): the PNG masters in `art/textures` (the rovers' too) are not
-shipped. `basis.py --all` writes each changed one to `assets/Textures/<name>.ktx2` (Basis Universal, every mip level, encoded by
-the libktx that comes with Blender) with a `<name>.toml`, and records it in `art/textures/encoded.json`; `tools/check-stage.py`
-fails when a master changed without it. 2026-12-16: 218 textures, 70 MB (the PNGs were 471 MB before they were made smaller).
-Seen in the game: the extension picks the loader; the `.toml` (`scblockformatfamily` 6 = BC7, 5 = BC5 for normals, which takes
-Basis' colour as red and its alpha as green) says what the file is unpacked to at load. **Without the `.toml` it becomes RGBA8
-and takes four times the video memory.** 24 textures at 2048 and 4096 took about 670 MB less; loading took as long as before.
-The game never makes mip levels for compressed textures, so the file holds them. The shader linearises the diffuse itself, so
-colour is stored UNORM. The small format (ETC1S) rounds a block's colour to 5 bits per channel, which gave pale concrete pink
-and green clouds: diffuse maps get a random offset per block first, and a texture that still drifts takes the larger UASTC.
-Two things stay cheap: grain at the one-pixel scale kept small, and sizes by use ("Texture budget").
+## Surface alignment
+
+By default `kit.finish` projects along the site axes. On the curved grand stair this put the oak grooves up to
+36° across the nosings. `kit.oak_boards` follows each tread, landing and straight span of the capsule and Science
+Center seats. The grain runs lengthwise on the top and the leading edge, with an 8 cm board and 2 cm gap. The
+VAB's two gallery stairs use `kit.project_tiles(..., local=True)` before the building's 8° turn. Both helpers
+mark the mapped faces so the final site projection leaves them alone.
+
+Use `complex-uv` for the six daylight views. For a UV-only edit, compare position and normal at each triangle
+corner. A mitre can split a vertex at a UV seam. A full VAB rebuild can also group unrelated mast pieces into
+neighbouring cells. To preserve culling, copy just the changed UV loops onto the corresponding meshes in the
+existing `.blend` after checking vertex positions and loop order, then re-export and compare the scene and colliders.
+
+## Texture budget
+
+After drawing or baking maps, run `blender --background --factory-startup --python surfaces/compact.py` from
+`art/complex` (append `-- --dry` to inspect the changes). It resizes the PNGs in `art/textures`, removes redundant
+masters and gives each remaining file one XML `Texture` id. Rebuild affected models so their Blender previews
+pick up the shared images. Save promoted `.blend` files with `relative_remap=True` as in the [cart guide](../../art/complex/cart_parts.md).
+
+* The screen artwork and always-on glow have identical pixels. Both slots use the same 2048 atlas. A night-only
+  glow has different alpha and must keep its own image. The Admin and Crew artwork share a 4×4 swatch for
+  occlusion, roughness and metalness (ORM). Opaque black also supplies the lamp pools' zero red-channel mask.
+* `materials.SIZE` keeps the artwork and UVs at their original density. Only the low-relief normal maps on
+  floor concrete, epoxy and terrazzo drop to 1024. The two carpets share a 512 normal, and dish machinery
+  also uses 512. Each reduction gave under 0.5° RMS change in the decoded normals with bilinear upsampling.
+  The VAB and pad decals each use a 256 ORM because each rectangle has one finish. The cart's three maps stay at 2048.
+
+Run `make.ps1 -Stage textures` after compaction. `basis.py --all` encodes changed masters with Blender's libktx
+as Basis Universal KTX2, records them in `art/textures/encoded.json` and refreshes the `.toml` even when only
+the GPU format changed. `tools/check-stage.py` checks the PNG hashes and the presence of the sidecars. The KTX2
+stores mips down to 4×4 because KSA does not generate compressed mips. The shader linearises diffuse colour,
+so the format is UNORM. ETC1S can shift pale colours. The encoder dithers diffuse blocks and falls back to UASTC
+when the mean colour of 32-pixel squares drifts too far.
+
+KSA's `scblockformatfamily` selects the GPU format. Without the sidecar KSA uses RGBA8, costing four to eight
+times as much. Only the tested ETC1S maps listed in `basis.py` use the smaller formats. The seven additional colour
+maps and seventeen additional ORM maps in this pass differed from their BC7 equivalents by at most 1.12/255 and
+1.48/255 RGB RMS respectively over their stored mips. The proving grounds use a 1024 finish map and a 512 glow map.
+The compactor averages glow in linear light and preserves the alpha scale. The stage check catches oversized masters.
+
+| Family | Complex maps | Bytes per 4×4 block |
+|---|---|---|
+| 2 · BC1 | 38 diffuse and 30 ORM | 8 |
+| 4 · BC4 | Glass and CrewWater masks sampled through red | 8 |
+| 5 · BC5 | 40 normals, with Basis colour and alpha supplying X and Y | 16 |
+| 6 · BC7 | 54 remaining maps, including lettering, emission and sharp masks | 16 |
+
+These figures compare the 164 material textures over the two 2026-12-17 passes and sum the stored mips at or below
+the game's vessel texture cap. They match libktx's full transcode sizes before driver alignment.
+The separate proving ground height map and rover parts are excluded. All 219 KTX2 files in the mod total 73.2 MB on disk.
+
+| Vessel cap | Original | First pass | Whole-complex audit |
+|---|---:|---:|---:|
+| 2048 or higher | 357.71 MiB | 323.58 MiB | 316.92 MiB |
+| 1024 | 143.71 MiB | 131.58 MiB | 128.92 MiB |
+| 512 | 43.21 MiB | 39.58 MiB | 38.92 MiB |
+
+The new BC1 maps are CrewMachines and Foliage diffuse and Lawn and VabCranes ORM. Their texel dimensions and
+mip levels are identical to the original. The four RGB maps differ from BC7 by 0.80 to 1.44 levels out of 255 RMS
+over their stored mips. Foliage still uses a separate alpha mask. Repeating materials and sparsely occupied baked
+atlases need the original resolutions for texel density. The on-disk KTX2 payload stays byte-for-byte identical.
 
 Large surfaces need **variation at three scales** or they look like a game from 2005: the tile itself, a second layer of geometry in the Blended bucket (stains, tyre marks, scorch, drips,
 painted lines) and edges that are modelled (joints, kerbs, trims, skirtings).
@@ -180,3 +447,10 @@ Even the clean room and the white bubble steel get it, at the lowest dose.
 Each module is judged from `preview.py` beside its photographs, then in the game by the shot list `tests/game/shots/complex.json` (air, plaza, every room at kitten height, noon, dusk, night).
 Final pass, per room: recognisable at first glance; no bare surface larger than a door; materials differ in roughness in a moving highlight; contact between
 things and floor believable; light comes from somewhere; props disordered a little; nothing floats, pokes through or repeats visibly; a kitten has room to walk.
+
+For glazing changes, build the modules and run `blender --background --factory-startup --python-exit-code 1 --python admin_rays.py`
+from `art/complex`. It reports the pane count and median face area for each shell. Both broad faces contribute to the
+median, and the thin edge seals are excluded. The script checks the deck underneath each observation camera and tests
+the view through the glass. It samples the NetGlass alpha master at the first pane hit to catch painted bars as well as
+solid obstructions. Use the [matching game views](../game-tests.md#mission-control-observation-bay) to judge the final
+glass, seams, shadows and framing with the actual renderer.

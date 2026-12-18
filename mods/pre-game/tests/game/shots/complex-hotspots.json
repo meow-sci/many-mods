@@ -1,0 +1,92 @@
+{
+  "name": "complex-hotspots",
+  "description": "Day and night launch complex walk-through with matched cameras, two uncapped windows per view, native GPU samples and Render Diagnostics model and zone attribution. Run on a fresh perf profile launch.",
+  "fps": 0,
+  "defaults": {
+    "warmFrames": 120,
+    "record": {
+      "wallA": {
+        "call": "bridge.frameTimes",
+        "params": {
+          "frames": 220,
+          "uncapped": true
+        }
+      },
+      "gpuA": {
+        "call": "complex.gpu"
+      },
+      "wallB": {
+        "call": "bridge.frameTimes",
+        "params": {
+          "frames": 220,
+          "uncapped": true
+        }
+      },
+      "gpuB": {
+        "call": "complex.gpu"
+      },
+      "sun": {
+        "call": "complex.sun",
+        "params": {}
+      },
+      "drawing": {
+        "call": "complex.options",
+        "params": {}
+      },
+      "diag": {
+        "call": "complex.renderDiagnostics",
+        "params": {
+          "details": true
+        }
+      }
+    }
+  },
+  "shots": [
+    {"name": "prepare", "picture": false, "calls": [{"call": "bridge.rescan"}, {"call": "ui.set", "params": {"visible": true}}, {"call": "rover.debugViews", "params": {"on": false}}, {"call": "complex.options", "params": {"draw": true, "lights": true, "shadows": true, "cascadeCulling": true}}, {"call": "time.set", "params": {"speed": 1}}, {"call": "complex.sun", "params": {"hours": 12.5}}], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}, "record": null, "warmFrames": 0},
+    {"name": "pause", "picture": false, "calls": [{"call": "time.set", "params": {"speed": 0}}, {"call": "complex.renderDiagnostics", "params": {"hud": true}}], "record": null, "warmFrames": 0},
+    {"name": "day-air", "calls": [{"call": "complex.camera", "params": {"fov": 50, "pos": [250, -650, 320], "at": [-170, -60, 20]}}]},
+    {"name": "day-plaza", "calls": [{"call": "complex.camera", "params": {"fov": 60, "pos": [-236, -128, 1.6], "at": [-300, -88, 5]}}]},
+    {"name": "day-carts", "calls": [{"call": "complex.camera", "params": {"fov": 60, "pos": [-249, -64, 2.0], "at": [-262, -50, 0.5]}}]},
+    {"name": "day-stand", "calls": [{"call": "complex.camera", "params": {"pos": [-256.884, -74.012, 0.91], "at": [-252.862, -75.216, 1.06], "fov": 40}}]},
+    {"name": "plaza-to-mission-control", "calls": [{"call": "complex.camera", "params": {"fov": 60, "pos": [-240, -80, 1.7], "at": [-357, -94, 12]}}]},
+    {"name": "plaza-to-pad", "calls": [{"call": "complex.camera", "params": {"pos": [-280, -75, 1.6], "at": [-50, -45, 5], "fov": 65}}]},
+    {"name": "admin-entrance", "calls": [{"call": "complex.camera", "params": {"pos": [-289, -76, 1.6], "at": [-358, -94, 10], "fov": 65}}]},
+    {"name": "day-atrium", "calls": [{"call": "complex.camera", "params": {"fov": 70, "place": "reception"}}]},
+    {"name": "atrium-to-plaza", "calls": [{"call": "complex.camera", "params": {"pos": [-332, -88, 2.2], "at": [-280, -75, 5], "fov": 65}}]},
+    {"name": "admin-palms", "calls": [{"call": "complex.camera", "params": {"pos": [-320, -91, 2.2], "at": [-315, -107, 7], "fov": 65}}]},
+    {"name": "admin-lounge", "calls": [{"call": "complex.camera", "params": {"pos": [-351.72, -77.51, 1.6], "at": [-347.68, -70.87, 1.3], "fov": 65}}]},
+    {"name": "admin-office", "calls": [{"call": "complex.camera", "params": {"pos": [-368.94, -85.97, 1.6], "at": [-375.99, -88.66, 1.6], "fov": 65}}]},
+    {"name": "day-stair-foot", "calls": [{"call": "complex.camera", "params": {"pos": [-339.31, -127.63, 1.6], "at": [-346.05, -130.39, 0.9], "fov": 66}}]},
+    {"name": "day-stair-top", "calls": [{"call": "complex.camera", "params": {"pos": [-377.28, -126.14, 15.5], "at": [-380, -124.25, 14.7], "fov": 65}}]},
+    {"name": "control-chairs", "calls": [{"call": "complex.camera", "params": {"pos": [-365.7, -103, 16], "at": [-362.8, -104, 15], "fov": 65}}]},
+    {"name": "control-tiers", "calls": [{"call": "complex.camera", "params": {"pos": [-371.71, -100.97, 16.4], "at": [-372.57, -109.47, 15.8], "fov": 65}}]},
+    {"name": "day-mission-control", "calls": [{"call": "complex.camera", "params": {"fov": 70, "place": "mission-control"}}]},
+    {"name": "mission-control-to-pad", "calls": [{"call": "complex.camera", "params": {"fov": 60, "pos": [-352, -88, 17.5], "at": [0, -25, 25]}}]},
+    {"name": "control-gallery", "calls": [{"call": "complex.camera", "params": {"pos": [-370.46, -58.46, 15.6], "at": [-361.47, -56.26, 15.6], "fov": 65}}]},
+    {"name": "vab-opening", "calls": [{"call": "complex.camera", "params": {"fov": 65, "pos": [-262, -8, 2], "at": [-340, -20, 45]}}]},
+    {"name": "day-vab-floor", "calls": [{"call": "complex.camera", "params": {"fov": 70, "pos": [-342.6, -44.6, 2.3], "at": [-331.2, 3.5, 34]}}]},
+    {"name": "gallery-to-platform", "calls": [{"call": "complex.camera", "params": {"fov": 80, "pos": [-348, -37, 10.5], "at": [-340, -20, 4]}}]},
+    {"name": "work-deck", "calls": [{"call": "complex.camera", "params": {"place": "vab-deck", "fov": 70}}]},
+    {"name": "day-railway", "calls": [{"call": "complex.camera", "params": {"fov": 55, "pos": [-150, -14, 1.7], "at": [-300, -12, 1]}}]},
+    {"name": "railway-to-pad", "calls": [{"call": "complex.camera", "params": {"pos": [-150, -14, 1.7], "at": [0, 0, 6], "fov": 65}}]},
+    {"name": "day-pad-deck", "calls": [{"call": "complex.camera", "params": {"fov": 60, "pos": [-12, -30, 9.7], "at": [10, 5, 8]}}]},
+    {"name": "day-pad", "calls": [{"call": "complex.camera", "params": {"fov": 55, "pos": [110, -60, 30], "at": [15, 0, 2]}}]},
+    {"name": "trees", "calls": [{"call": "complex.camera", "params": {"pos": [-140, -72, 1.7], "at": [-152, -76, 4], "fov": 65}}]},
+    {"name": "dish", "calls": [{"call": "complex.camera", "params": {"fov": 60, "pos": [-40, -250, 12], "at": [-85, -192, 18]}}]},
+    {"name": "ground-station", "calls": [{"call": "complex.camera", "params": {"place": "dish", "fov": 70}}]},
+    {"name": "proving", "calls": [{"call": "complex.camera", "params": {"place": "proving", "fov": 70}}]},
+    {"name": "day-engines", "calls": [{"call": "complex.camera", "params": {"fov": 65, "place": "engines"}}]},
+    {"name": "day-science", "calls": [{"call": "complex.camera", "params": {"fov": 70, "place": "science"}}]},
+    {"name": "day-astronaut-hall", "calls": [{"call": "complex.camera", "params": {"fov": 70, "place": "astronaut-hall"}}]},
+    {"name": "day-crew-quarters", "calls": [{"call": "complex.camera", "params": {"fov": 70, "place": "crew-quarters"}}]},
+    {"name": "dusk-to-night", "picture": false, "calls": [{"call": "time.set", "params": {"speed": 1}}, {"call": "complex.sun", "params": {"hours": 21}}], "record": null, "warmFrames": 0, "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}},
+    {"name": "pause-night", "picture": false, "calls": [{"call": "time.set", "params": {"speed": 0}}, {"call": "complex.renderDiagnostics", "params": {"hud": true}}], "record": null, "warmFrames": 0},
+    {"name": "night-plaza", "calls": [{"call": "complex.camera", "params": {"fov": 60, "pos": [-236, -128, 1.6], "at": [-300, -88, 5]}}]},
+    {"name": "night-atrium", "calls": [{"call": "complex.camera", "params": {"fov": 70, "place": "reception"}}]},
+    {"name": "night-mission-control", "calls": [{"call": "complex.camera", "params": {"fov": 70, "place": "mission-control"}}]},
+    {"name": "night-vab-floor", "calls": [{"call": "complex.camera", "params": {"fov": 70, "pos": [-342.6, -44.6, 2.3], "at": [-331.2, 3.5, 34]}}]},
+    {"name": "night-astronaut-hall", "calls": [{"call": "complex.camera", "params": {"fov": 70, "place": "astronaut-hall"}}]},
+    {"name": "night-science", "calls": [{"call": "complex.camera", "params": {"fov": 70, "place": "science"}}]},
+    {"name": "release", "picture": false, "calls": [{"call": "complex.renderDiagnostics", "params": {"release": true, "hud": false}}, {"call": "complex.camera", "params": {"release": true}}, {"call": "time.set", "params": {"speed": 1}}], "record": null, "warmFrames": 0}
+  ]
+}

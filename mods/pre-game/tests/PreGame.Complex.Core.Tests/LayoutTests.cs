@@ -33,6 +33,20 @@ internal static class LayoutTests
         Check.Equal("pad", layout.Parking.Rows[2].Id, "parking.rows[2].id");
         Check.Equal(17, layout.Paths.Loop.Count, "paths.loop");
         Check.Equal(10, layout.Plaza.Count, "plaza");
+        Check.Equal(new SitePoint(-300, -345), layout.Proving!.Area.Centre, "proving.centre");
+        Check.Equal(new SitePoint(130, 95), layout.Proving.Area.Semi, "proving.semi");
+        Check.Equal(25, layout.Proving.Main.Count, "proving.main");
+        Check.Equal(5, layout.Proving.Link.Count, "proving.link");
+        Check.Equal(6, layout.Proving.Inner.Count, "proving.inner");
+        Check.Equal(7, layout.Proving.Outer.Count, "proving.outer");
+        Check.Equal(new SitePoint(50, -385), layout.EngineTest!.Centre, "engineTest.centre");
+        Check.Equal(new SitePoint(115, 85), layout.EngineTest.Semi, "engineTest.semi");
+
+        var older = JsonNode.Parse(ModFiles.LayoutJson)!.AsObject();
+        older.Remove("proving");
+        older.Remove("engineTest");
+        var original = SiteLayout.Load(older.ToJsonString());
+        Check.That(original.Proving == null && original.EngineTest == null, "layouts without outdoor test areas still load");
     }
 
     public static void Every_bad_value_names_its_path()
@@ -53,6 +67,8 @@ internal static class LayoutTests
             (j => Obj(j, "flatten")["radius"] = "abc", "flatten.radius"),
             (j => Obj(j, "flatten")["smooth"] = 2, "flatten.smooth"),
             (j => Obj(j, "flatten")["clearRadius"] = 300, "flatten.clearRadius"),
+            (j => Obj(j, "engineTest")["semi"] = new JsonArray(90), "engineTest.semi"),
+            (j => Obj(j, "proving")["main"] = new JsonArray(9), "proving.main[0]"),
             (j => Obj(j, "flatten")["clearRadius"] = 700, "flatten.clearRadius"),
             (j => Obj(Obj(j, "domes"), "admin")["radius"] = 0, "domes.admin.radius"),
             (j => ((JsonObject)Obj(j, "parking")["rows"]![2]!)["carts"] = 9, "parking.rows[2].carts"),

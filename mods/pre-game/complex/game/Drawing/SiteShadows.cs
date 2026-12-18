@@ -26,6 +26,8 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.Numerics;
 using System.Text;
 using Brutal;
 using Brutal.Numerics;
@@ -49,8 +51,8 @@ namespace MeowSci.PreGame.Complex.Drawing;
 /// model and viewport, this class remembers which of those belong to the site's casters (opaque bucket, models of the
 /// scene's pieces marked <c>shadow</c> and of props at least 0.5 m in radius), and a postfix of
 /// <c>PartModelRenderer.DepthData.AddCommandsCSM</c>, once per cascade inside the cascade pass, draws them with a
-/// depth-only pipeline made like the parts' CSM pipeline, when the casters' sphere can shade that cascade. Glass
-/// (blended) and lawns (terrain bucket) cast nothing. Allocates nothing per frame once every viewport has been seen.
+/// depth-only pipeline made like the parts' CSM pipeline. The site sphere gates each cascade, then submitted
+/// model batches are culled by their bounds in that cascade. Glass (blended) and lawns (terrain bucket) cast nothing.
 /// </summary>
 internal static class SiteShadows
 {
@@ -188,16 +190,36 @@ void main()
     internal const float SmallestProp = 0.5f;
 
     private static readonly int CommandStride = (int)ByteSize.Of<VkDrawIndexedIndirectCommand>().Bytes;
-    private static readonly HashSet<string> CasterKeys = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, int> CasterKeys = new(StringComparer.Ordinal);
+
+    internal struct CasterBounds
+    {
+        public Vector3 Min, Max;
+        public int Instances;
+    }
+
+    private sealed class ViewBounds(int count)
+    {
+        public readonly CasterBounds[] Casters = new CasterBounds[count];
+        public double3 Origin, East, North, Up;
+        public int Frame;
+    }
+
+    private readonly record struct Batch(int Command, bool Cutout, int Instances, CasterBounds Bounds, string? Key, int Triangles);
+    private readonly record struct WriteState(int Command, int FirstInstance, int Caster, bool Cutout, string? Key, int Triangles);
 
     private sealed class FrameCommands
     {
         public readonly List<(int First, int Count)> Runs = new(64);
         public readonly List<(int First, int Count)> CutoutRuns = new(16);
+        public readonly List<Batch> Batches = new(1200);
+        public readonly List<(int First, int Count)> Filtered = new(128);
+        public readonly List<(int First, int Count)> FilteredCutouts = new(32);
     }
 
     private static readonly Dictionary<IViewport, FrameCommands[]> Commands = new(ReferenceEqualityComparer.Instance);
     private static readonly Dictionary<IViewport, double3> SphereCentreEgo = new(ReferenceEqualityComparer.Instance);
+    private static readonly Dictionary<IViewport, ViewBounds> BoundsByView = new(ReferenceEqualityComparer.Instance);
 
     private static double3 _sphereCentreSite;
     private static float _sphereRadius;
@@ -223,8 +245,16 @@ void main()
 
     /// <summary>Cascades the site was drawn into in the last frame, summed over viewports.</summary>
     internal static int CascadesDrawn { get; private set; }
+    internal static bool CullPerCascade { get; set; } = true;
+    internal static bool CullOffscreenRays { get; set; } = true;
+    internal static int TestedBatches { get; private set; }
+    internal static int RejectedBatches { get; private set; }
+    internal static int TestedInstances { get; private set; }
+    internal static int RejectedInstances { get; private set; }
+    internal static double CullMilliseconds { get; private set; }
 
-    private static int _cascadesThisFrame;
+    private static int _cascadesThisFrame, _testedBatches, _rejectedBatches, _testedInstances, _rejectedInstances;
+    private static long _cullTicks;
 
     internal static string? Problem { get; private set; }
 
@@ -250,23 +280,41 @@ void main()
     }
 
     /// <summary>The casters' models, from the static objects the renderer resolved (once, at its first frame).</summary>
-    internal static void ResolveModels(SceneFile scene, StaticObject?[] pieceObjects, StaticObject?[] propObjects)
+    internal static void ResolveModels(SceneFile scene, StaticObject?[] pieceObjects, StaticObject?[] propObjects,
+        out int[][] pieceCasters, out int[][] propCasters)
     {
+        CasterKeys.Clear();
+        BoundsByView.Clear();
+        var objects = new Dictionary<StaticObject, int[]>(ReferenceEqualityComparer.Instance);
+        pieceCasters = new int[pieceObjects.Length][];
+        propCasters = new int[propObjects.Length][];
         for (int i = 0; i < pieceObjects.Length; i++)
-            if (scene.Pieces[i].Shadow && pieceObjects[i] is { } so) AddModels(so);
+            pieceCasters[i] = scene.Pieces[i].Shadow && pieceObjects[i] is { } so ? ModelIndices(so, objects) : [];
         for (int g = 0; g < propObjects.Length; g++)
-            if (scene.Props[g].Sphere >= SmallestProp && propObjects[g] is { } so) AddModels(so);
+            propCasters[g] = scene.Props[g].Sphere >= SmallestProp && propObjects[g] is { } so ? ModelIndices(so, objects) : [];
     }
 
-    private static void AddModels(StaticObject so)
+    private static int[] ModelIndices(StaticObject so, Dictionary<StaticObject, int[]> objects)
     {
+        if (objects.TryGetValue(so, out var known)) return known;
+        var indices = new List<int>();
         var template = so.Template;
-        foreach (var model in template.Models)
-            if (model.ShadowCaster) CasterKeys.Add(model.Key);
+        AddModels(template.Models);
         foreach (var sub in template.SubObjectInstances)
             if (sub.Value is { } value)
-                foreach (var model in value.Models)
-                    if (model.ShadowCaster) CasterKeys.Add(model.Key);
+                AddModels(value.Models);
+        return objects[so] = indices.ToArray();
+
+        void AddModels(List<PartModelModule.Template> models)
+        {
+            foreach (var model in models)
+            {
+                if (!model.ShadowCaster) continue;
+                if (!CasterKeys.TryGetValue(model.Key, out int index))
+                    CasterKeys.Add(model.Key, index = CasterKeys.Count);
+                indices.Add(index);
+            }
+        }
     }
 
     private static void ComputeSphere(SceneFile scene)
@@ -296,10 +344,63 @@ void main()
     }
 
     /// <summary>From the renderer, per viewport and frame: where the casters' sphere is in this viewport's Ego frame.</summary>
-    internal static void NoteSite(IViewport viewport, double3 originEgo, double3 east, double3 north, double3 up)
+    internal static CasterBounds[]? NoteSite(IViewport viewport, int frame, double3 originEgo, double3 east, double3 north, double3 up)
     {
         var c = _sphereCentreSite;
         SphereCentreEgo[viewport] = originEgo + east * c.X + north * c.Y + up * c.Z;
+        if (!CullPerCascade || CasterKeys.Count == 0) return null;
+        if (!BoundsByView.TryGetValue(viewport, out var bounds))
+            BoundsByView.Add(viewport, bounds = new ViewBounds(CasterKeys.Count));
+        Array.Clear(bounds.Casters);
+        bounds.Frame = frame;
+        (bounds.Origin, bounds.East, bounds.North, bounds.Up) = (originEgo, east, north, up);
+        return bounds.Casters;
+    }
+
+    // KSA updates the main camera's sun cascades before Universe.UpdateRenderData. Each orthographic matrix's
+    // depth column points along the incoming light (increasing depth). Use the actual projection, including in
+    // the VAB's stand-in frame. Fall back to all nearby casters if the camera or cascades don't fit this test.
+    internal static bool TryShadowRay(IViewport viewport, int frame, out Vector3 direction, out float padding)
+    {
+        direction = default;
+        padding = 0;
+        if (!CullPerCascade || !CullOffscreenRays || !ReferenceEquals(viewport, Program.MainViewport) || viewport.GetCamera().Orthographic ||
+            !BoundsByView.TryGetValue(viewport, out var view) || view.Frame != frame) return false;
+        var csm = Program.GetCSMSystem();
+        if (csm?.CascadeData is not { Length: > 0 } cascades || csm.CascadesToRenderThisFrame.Count != cascades.Length)
+            return false;
+
+        float maxTexel = 0;
+        for (int i = 0; i < cascades.Length; i++)
+        {
+            ref readonly var cascade = ref cascades[i];
+            var m = cascade.ViewProj;
+            if (m.M14 != 0 || m.M24 != 0 || m.M34 != 0 || m.M44 != 1 || !(cascade.TexelWorldSize > 0)) return false;
+            var axis = Vector3.Normalize(ProjectAxis(view, m.M13, m.M23, m.M33, m.M43).Axis);
+            if (i == 0) direction = axis;
+            if (!(Vector3.DistanceSquared(direction, axis) < 1e-10f)) return false; // includes degenerate and non-finite axes
+            maxTexel = MathF.Max(maxTexel, cascade.TexelWorldSize);
+        }
+        // ShadowCommon.glsl caps normal offsets at eight texels. Allow another four for the PCF kernel and
+        // interpolation, the PCSS search radius in metres, and a metre for bounds and light-direction rounding.
+        var settings = csm.CurrentSettings;
+        padding = 1 + 12 * maxTexel + MathF.Max(0, MathF.Max(settings.MinPenumbraWorld, settings.MaxPenumbraWorld));
+        return float.IsFinite(padding);
+    }
+
+    internal static void AddBounds(CasterBounds[] bounds, int[] models, Vector3 centre, float radius)
+    {
+        if (models.Length == 0) return;
+        // Asset export rounds sphere values to decimals. Allow for rounding and float matrix arithmetic.
+        var delta = new Vector3(radius + 0.02f);
+        Vector3 min = centre - delta, max = centre + delta;
+        foreach (int index in models)
+        {
+            ref var entry = ref bounds[index];
+            entry.Min = entry.Instances == 0 ? min : Vector3.Min(entry.Min, min);
+            entry.Max = entry.Instances == 0 ? max : Vector3.Max(entry.Max, max);
+            entry.Instances++;
+        }
     }
 
     private static void UpdateRenderDataPrefix(IViewport viewport, int frameIndex)
@@ -308,19 +409,29 @@ void main()
         {
             frames[frameIndex].Runs.Clear();
             frames[frameIndex].CutoutRuns.Clear();
+            frames[frameIndex].Batches.Clear();
         }
         CascadesDrawn = _cascadesThisFrame;
+        (TestedBatches, RejectedBatches, TestedInstances, RejectedInstances) =
+            (_testedBatches, _rejectedBatches, _testedInstances, _rejectedInstances);
+        CullMilliseconds = _cullTicks * 1000.0 / Stopwatch.Frequency;
+        _testedBatches = _rejectedBatches = _testedInstances = _rejectedInstances = 0;
+        _cullTicks = 0;
         _cascadesThisFrame = 0;
     }
 
-    private static void WriteInstancesPrefix(StaticObjectModel __instance, IViewport viewport, int frameIndex, out int __state)
+    private static void WriteInstancesPrefix(StaticObjectModel __instance, IViewport viewport, int frameIndex, out WriteState __state)
     {
-        __state = -1;
-        if (!ComplexOptions.Shadows || __instance.Bucket != StaticObjectModel.DrawBucket.Opaque) return;
-        if (!CasterKeys.Contains(__instance.Template.Key)) return;
+        __state = new WriteState(-1, 0, 0, false, null, 0);
+        if (!ComplexOptions.Shadows || RenderDiagnostics.HideShadows || __instance.Bucket != StaticObjectModel.DrawBucket.Opaque) return;
+        if (!CasterKeys.TryGetValue(__instance.Template.Key, out int index)) return;
         var data = StaticObjectModel.Shared.ViewportData.TryGet(viewport, StaticObjectModel.DrawBucket.Opaque);
         int count = data == null ? 0 : (int)data.DrawCommandVectors[frameIndex].ElementCount;
-        __state = (count << 1) | (IsCutout(__instance) ? 1 : 0);
+        int first = data == null ? 0 : (int)data.PerInstanceDataVectors[frameIndex].ElementCount;
+        bool measure = RenderDiagnostics.CollectShadows(viewport);
+        __state = new WriteState(count, first, index, IsCutout(__instance),
+            measure ? __instance.Template.Key : null,
+            measure ? (__instance.Template.Mesh?.Value?.DeviceMeshInterleaved?.IndexCount ?? 0) / 3 : 0);
     }
 
     /// <summary>StaticShader's cutout marker: a ThinFilm map and no Alpha map.</summary>
@@ -329,10 +440,10 @@ void main()
 
     // WriteInstancesToGpu adds one command when the model has instances in this viewport, so a grown count marks the
     // command of a caster at the old count.
-    private static void WriteInstancesPostfix(IViewport viewport, int frameIndex, int __state)
+    private static void WriteInstancesPostfix(IViewport viewport, int frameIndex, WriteState __state)
     {
-        if (__state < 0) return;
-        int count = __state >> 1;
+        int count = __state.Command;
+        if (count < 0) return;
         var data = StaticObjectModel.Shared.ViewportData.TryGet(viewport, StaticObjectModel.DrawBucket.Opaque);
         if (data == null || (int)data.DrawCommandVectors[frameIndex].ElementCount != count + 1) return;
         if (!Commands.TryGetValue(viewport, out FrameCommands[]? frames))
@@ -341,7 +452,22 @@ void main()
             for (int i = 0; i < frames.Length; i++) frames[i] = new FrameCommands();
             Commands.Add(viewport, frames);
         }
-        var runs = (__state & 1) != 0 ? frames[frameIndex].CutoutRuns : frames[frameIndex].Runs;
+        var frame = frames[frameIndex];
+        AppendRun(__state.Cutout ? frame.CutoutRuns : frame.Runs, count);
+        if (!CullPerCascade && __state.Key == null) return;
+        int instances = (int)data.PerInstanceDataVectors[frameIndex].ElementCount - __state.FirstInstance;
+        CasterBounds bounds = default;
+        if (BoundsByView.TryGetValue(viewport, out var view) && view.Frame == frameIndex)
+        {
+            var candidate = view.Casters[__state.Caster];
+            // The same game model can also be submitted by a caller outside the site renderer.
+            if (candidate.Instances == instances) bounds = candidate;
+        }
+        frame.Batches.Add(new Batch(count, __state.Cutout, instances, bounds, __state.Key, __state.Triangles));
+    }
+
+    private static void AppendRun(List<(int First, int Count)> runs, int count)
+    {
         if (runs.Count > 0 && runs[^1].First + runs[^1].Count == count)
             runs[^1] = (runs[^1].First, runs[^1].Count + 1);
         else
@@ -350,18 +476,29 @@ void main()
 
     private static void AddCommandsCsmPostfix(CommandBuffer inCmdBuffer, IViewport viewport, int inFrameIndex, int inCascade)
     {
-        if (!ComplexOptions.Shadows || _failed) return;
+        if (!ComplexOptions.Shadows || RenderDiagnostics.HideShadows || _failed) return;
         try
         {
             if (!Commands.TryGetValue(viewport, out FrameCommands[]? frames) || inFrameIndex >= frames.Length) return;
-            var runs = frames[inFrameIndex].Runs;
-            var cutoutRuns = frames[inFrameIndex].CutoutRuns;
+            var frame = frames[inFrameIndex];
+            var runs = frame.Runs;
+            var cutoutRuns = frame.CutoutRuns;
             if (runs.Count + cutoutRuns.Count == 0 || !SphereCentreEgo.TryGetValue(viewport, out double3 centre)) return;
             CascadedShadowSystem csm = Program.GetCSMSystem();
-            if (!OverlapsCascade(csm.CascadeData[inCascade].ViewProj, centre)) return;
+            var cascade = csm.CascadeData[inCascade].ViewProj;
+            if (!OverlapsCascade(cascade, centre)) return;
             var data = StaticObjectModel.Shared.ViewportData.TryGet(viewport, StaticObjectModel.DrawBucket.Opaque);
             if (data == null || !EnsurePipeline(csm)) return;
-
+            if (CullPerCascade && frame.Batches.Count > 0 && BoundsByView.TryGetValue(viewport, out var view)
+                && view.Frame == inFrameIndex)
+            {
+                FilterCascade(frame, cascade, view);
+                runs = frame.Filtered;
+                cutoutRuns = frame.FilteredCutouts;
+                if (runs.Count + cutoutRuns.Count == 0) return;
+            }
+            else if (RenderDiagnostics.CollectShadows(viewport))
+                foreach (var batch in frame.Batches) CountShadow(batch);
             inCmdBuffer.BindPipeline(VkPipelineBindPoint.Graphics, _pipeline);
             inCmdBuffer.SetDepthBias(csm.CurrentSettings.VkDepthBias, 0f, csm.CurrentSettings.VkSlopeBias);
             VkDescriptorSet csmSet = csm.DescriptorSet;
@@ -406,6 +543,57 @@ void main()
         {
             if (++_faults >= 3) Fail("switched off after three faults: " + ex.Message);
         }
+    }
+
+    private static void FilterCascade(FrameCommands frame, in float4x4 cascade, ViewBounds view)
+    {
+        long start = Stopwatch.GetTimestamp();
+        frame.Filtered.Clear();
+        frame.FilteredCutouts.Clear();
+        var x = ProjectAxis(view, cascade.M11, cascade.M21, cascade.M31, cascade.M41);
+        var y = ProjectAxis(view, cascade.M12, cascade.M22, cascade.M32, cascade.M42);
+        var z = ProjectAxis(view, cascade.M13, cascade.M23, cascade.M33, cascade.M43);
+        foreach (var batch in frame.Batches)
+        {
+            _testedBatches++;
+            _testedInstances += batch.Instances;
+            if (batch.Bounds.Instances != 0 &&
+                (Outside(batch.Bounds, x, symmetric: true) || Outside(batch.Bounds, y, symmetric: true) ||
+                 Outside(batch.Bounds, z, symmetric: false)))
+            {
+                _rejectedBatches++;
+                _rejectedInstances += batch.Instances;
+                continue;
+            }
+            AppendRun(batch.Cutout ? frame.FilteredCutouts : frame.Filtered, batch.Command);
+            CountShadow(batch);
+        }
+        _cullTicks += Stopwatch.GetTimestamp() - start;
+    }
+
+    private static void CountShadow(in Batch batch)
+    {
+        if (batch.Key is { } key)
+            RenderDiagnostics.AddShadow(key, batch.Instances, (long)batch.Triangles * batch.Instances);
+    }
+
+    private static (Vector3 Axis, Vector3 Absolute, float Offset) ProjectAxis(ViewBounds view, float x, float y, float z, float w)
+    {
+        var column = new double3(x, y, z);
+        var axis = new Vector3((float)double3.Dot(view.East, column), (float)double3.Dot(view.North, column),
+            (float)double3.Dot(view.Up, column));
+        return (axis, Vector3.Abs(axis), (float)double3.Dot(view.Origin, column) + w);
+    }
+
+    // The sun-facing near plane stays open because the depth pass clamps it.
+    private static bool Outside(in CasterBounds box, (Vector3 Axis, Vector3 Absolute, float Offset) plane, bool symmetric)
+    {
+        const float edge = 1.0005f;
+        var centre = (box.Min + box.Max) * 0.5f;
+        var extent = (box.Max - box.Min) * 0.5f;
+        float projected = Vector3.Dot(centre, plane.Axis) + plane.Offset;
+        if (symmetric) projected = MathF.Abs(projected);
+        return projected - Vector3.Dot(extent, plane.Absolute) > edge;
     }
 
     // The cascade matrices are orthographic and map the eye frame to clip space with row vectors (clip = p * M), so

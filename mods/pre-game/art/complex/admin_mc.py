@@ -10,7 +10,7 @@ import math
 import kit
 from kit import layout as lay
 import admin_props as P
-from admin_common import (A, Z, TR, GA, YAW, RNG, SCREEN_CELLS, site, polar, place, axes, ybox, local_pt, lit_slab,
+from admin_common import (A, Z, TR, GA, YAW, RNG, SCREEN_CELLS, site, polar, place, axes, ybox, local_pt, lit_panel,
                           screen_box, ring_hull_colliders)
 
 from admin_atrium import PATCHES, monitor_screen  # noqa: E402
@@ -106,13 +106,9 @@ def console_dressing(M, scr, pos, yaw_w, k, director=False):
     for j, (yc, w) in enumerate(P.CON_SCREENS):
         za, zb = P.CON_SCREEN_Z
         cell = SCREEN_CELLS[(k * 3 + j * 7 + RNG.randrange(5)) % len(SCREEN_CELLS)]
-        pts = []
-        for y in (yc - w / 2 + .012, yc + w / 2 - .012):
-            for z in (za + .012, zb - .012):
-                for e in (.008, .011):
-                    pts.append((P.hutch_x(z) - e, y, z))
-        dz, dx = zb - za, P.hutch_x(zb) - P.hutch_x(za)
-        lit_slab(scr, cell, pts, pos, yaw_w, (-dz, 0, dx))
+        z = (za + zb) / 2
+        half_up = (P.hutch_x(zb - .012) - P.hutch_x(z), 0, zb - .012 - z)
+        lit_panel(scr, cell, pos, yaw_w, (P.hutch_x(z) - .011, yc, z), -(w - .024), half_up)
     D = P.DESK_Z
     yaw_d = yaw_w - YAW
 
@@ -383,7 +379,7 @@ def pendants(M):
                 rr = math.hypot(u, v)
                 zt = 14 + math.sqrt(max(0, 50 ** 2 - rr ** 2)) - 2.5
                 s.cylinder((c[0], c[1], z + .5), (c[0], c[1], zt), .015, 4)
-            M.light('spot', (c[0], c[1], z - .15), dir=(0, 0, -1), outer=150, inner=90, range=22, intensity=2600, color=(1, .82, .6))
+            M.light('spot', (c[0], c[1], z - .07), outer=142, inner=60, range=13, intensity=360, color=(1, .88, .75))
 
 
 def ends(M):
@@ -499,7 +495,7 @@ def tier_lamps(M):
             M.collider_cylinder(p, (p[0], p[1], p[2] + .75), .1)
     for k in (0, 1, 4, 5):
         p = spots[k]
-        M.light('point', (p[0], p[1], p[2] + .5), range=10, intensity=400, color=(1, .8, .55))
+        M.light('spot', (p[0], p[1], p[2] + .63), outer=145, inner=48, range=3.5, intensity=8, color=(1, .87, .71))
 
 
 def build(M):

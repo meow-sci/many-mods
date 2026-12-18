@@ -1,0 +1,471 @@
+{
+ "name": "complex-cart-liveries",
+ "description": "Driver-side and three-quarter views of the Hunter, Polaris and Banjo carts, plus the centered helmeted driver and visible coilovers.",
+ "defaults": {
+  "warmFrames": 30
+ },
+ "shots": [
+  {
+   "name": "setup",
+   "picture": false,
+   "calls": [
+    {
+     "call": "bridge.rescan"
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "ui.set",
+     "params": {
+      "visible": false
+     }
+    },
+    {
+     "call": "rover.debugViews",
+     "params": {
+      "on": false
+     }
+    },
+    {
+     "call": "complex.carts",
+     "params": {
+      "do": "reset"
+     }
+    },
+    {
+     "call": "complex.visit",
+     "params": {
+      "place": "plaza"
+     }
+    },
+    {
+     "call": "bridge.wait",
+     "params": {
+      "frames": 60
+     }
+    }
+   ]
+  },
+  {
+   "name": "daylight",
+   "picture": false,
+   "calls": [
+    {
+     "call": "complex.sun",
+     "params": {
+      "hours": 14.3
+     }
+    }
+   ],
+   "settle": {
+    "call": "complex.sun",
+    "until": [
+     {
+      "path": "running",
+      "equals": false
+     }
+    ],
+    "timeoutSeconds": 90
+   }
+  },
+  {
+   "name": "plaza-bay-order",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {"pos": [-264.5, -63, 6.5], "at": [-259.6, -55.6, 0.8], "fov": 43}
+    }
+   ],
+   "record": {"fleet": {"call": "complex.carts"}}
+  },
+  {
+   "name": "arrange",
+   "picture": false,
+   "calls": [
+    {
+     "call": "complex.carts",
+     "params": {
+      "do": "move",
+      "cart": "admin-0",
+      "at": [
+       -262,
+       -78,
+       0.011
+      ],
+      "yaw": 180
+     }
+    },
+    {
+     "call": "complex.carts",
+     "params": {
+      "do": "move",
+      "cart": "admin-1",
+      "at": [
+       -266,
+       -78,
+       0.011
+      ],
+      "yaw": 180
+     }
+    },
+    {
+     "call": "complex.carts",
+     "params": {
+      "do": "move",
+      "cart": "admin-2",
+      "at": [
+       -270,
+       -78,
+       0.011
+      ],
+      "yaw": 180
+     }
+    },
+    {
+     "call": "bridge.wait",
+     "params": {
+      "frames": 60
+     }
+    }
+   ]
+  },
+  {
+   "name": "hunter-driver-side",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -262.25,
+       -81.13,
+       1.2
+      ],
+      "at": [
+       -262,
+       -78,
+       0.93
+      ],
+      "fov": 45
+     }
+    }
+   ]
+  },
+  {
+   "name": "hunter-front-quarter",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -264.15,
+       -80.7,
+       1.58
+      ],
+      "at": [
+       -262,
+       -78,
+       0.95
+      ],
+      "fov": 44
+     }
+    }
+   ]
+  },
+  {
+   "name": "polaris-driver-side",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -266.25,
+       -81.13,
+       1.2
+      ],
+      "at": [
+       -266,
+       -78,
+       0.93
+      ],
+      "fov": 45
+     }
+    }
+   ]
+  },
+  {
+   "name": "polaris-front-quarter",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -268.15,
+       -80.7,
+       1.58
+      ],
+      "at": [
+       -266,
+       -78,
+       0.95
+      ],
+      "fov": 44
+     }
+    }
+   ]
+  },
+  {
+   "name": "polaris-front-hub",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -266.82,
+       -79.72,
+       0.52
+      ],
+      "at": [
+       -266.82,
+       -78.54,
+       0.38
+      ],
+      "fov": 33
+     }
+    }
+   ]
+  },
+  {
+   "name": "banjo-driver-side",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -270.25,
+       -81.13,
+       1.2
+      ],
+      "at": [
+       -270,
+       -78,
+       0.93
+      ],
+      "fov": 45
+     }
+    }
+   ]
+  },
+  {
+   "name": "banjo-front-quarter",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -272.15,
+       -80.7,
+       1.58
+      ],
+      "at": [
+       -270,
+       -78,
+       0.95
+      ],
+      "fov": 44
+     }
+    }
+   ]
+  },
+  {
+   "name": "fleet-liveries",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -267,
+       -87,
+       6.2
+      ],
+      "at": [
+       -266,
+       -78,
+       0.9
+      ],
+      "fov": 38
+     }
+    }
+   ]
+  },
+  {
+   "name": "hunter-suspension",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -264.1,
+       -78.31,
+       0.37
+      ],
+      "at": [
+       -262.6,
+       -78,
+       0.5
+      ],
+      "fov": 39
+     }
+    }
+   ]
+  },
+  {
+   "name": "polaris-rear",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -263.5,
+       -79.9,
+       1.84
+      ],
+      "at": [
+       -266,
+       -78,
+       0.91
+      ],
+      "fov": 43
+     }
+    }
+   ]
+  },
+  {
+   "name": "hunter-seated",
+   "calls": [
+    {
+     "call": "complex.visit",
+     "params": {
+      "at": [
+       -261.9,
+       -78.9,
+       0.011
+      ],
+      "yaw": 90
+     }
+    },
+    {
+     "call": "bridge.wait",
+     "params": {
+      "frames": 30
+     }
+    },
+    {
+     "call": "complex.carts",
+     "params": {
+      "do": "board",
+      "cart": "admin-0"
+     }
+    },
+    {
+     "call": "bridge.wait",
+     "params": {
+      "frames": 45
+     }
+    },
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -263.75,
+       -80.1,
+       1.67
+      ],
+      "at": [
+       -262,
+       -78,
+       1.06
+      ],
+      "fov": 49
+     }
+    }
+   ]
+  },
+  {
+   "name": "hunter-bench",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -262.04,
+       -80.16,
+       1.12
+      ],
+      "at": [
+       -261.67,
+       -78,
+       1.09
+      ],
+      "fov": 36
+     }
+    }
+   ]
+  },
+  {
+   "name": "hunter-contact",
+   "calls": [
+    {
+     "call": "complex.camera",
+     "params": {
+      "pos": [
+       -262.73,
+       -78.91,
+       1.22
+      ],
+      "at": [
+       -261.61,
+       -78,
+       0.805
+      ],
+      "fov": 30
+     }
+    }
+   ]
+  },
+  {
+   "name": "return",
+   "picture": false,
+   "calls": [
+    {
+     "call": "complex.carts",
+     "params": {
+      "do": "leave",
+      "cart": "admin-0"
+     }
+    },
+    {
+     "call": "bridge.wait",
+     "params": {
+      "frames": 45
+     }
+    },
+    {
+     "call": "complex.carts",
+     "params": {
+      "do": "return"
+     }
+    },
+    {
+     "call": "complex.camera",
+     "params": {
+      "release": true
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1118,14 +1118,6 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Vab_Masts_18">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Vab_Masts_18_Model">
-        <Mesh Ref="PreGameComplex_Vab_Masts_18" />
-        <Material Ref="PreGameComplex_GreySteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
   <StaticObject Id="PreGameComplex_Vab_MastTreads">
     <PartModels>
       <PartModel Key="PreGameComplex_Vab_MastTreads_Model">
@@ -2351,6 +2343,46 @@
       <PartModel Key="PreGameComplex_Vab_VabFrameLamps_8_Model">
         <Mesh Ref="PreGameComplex_Vab_VabFrameLamps_8" />
         <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_VabLiftFrame">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_VabLiftFrame_Model">
+        <Mesh Ref="PreGameComplex_Prop_VabLiftFrame" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_VabStairFrameS">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_VabStairFrameS_Model">
+        <Mesh Ref="PreGameComplex_Prop_VabStairFrameS" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_VabStairGrateS">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_VabStairGrateS_Model">
+        <Mesh Ref="PreGameComplex_Prop_VabStairGrateS" />
+        <Material Ref="PreGameComplex_Grating" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_VabStairFrameN">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_VabStairFrameN_Model">
+        <Mesh Ref="PreGameComplex_Prop_VabStairFrameN" />
+        <Material Ref="PreGameComplex_GreySteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_VabStairGrateN">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_VabStairGrateN_Model">
+        <Mesh Ref="PreGameComplex_Prop_VabStairGrateN" />
+        <Material Ref="PreGameComplex_Grating" />
       </PartModel>
     </PartModels>
   </StaticObject>

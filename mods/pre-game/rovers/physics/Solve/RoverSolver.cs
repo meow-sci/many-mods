@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 namespace MeowSci.PreGame.Rovers.Physics;
 
 /// <summary>Why a step failed, for checks.</summary>
-internal enum StepFailure { None, Input, Solve, NotFinite, Implausible, Threw }
+internal enum StepFailure { None, Input, Solve, NotFinite, Implausible, Threw, Handoff }
 
 /// <summary>
 /// Advances one rover by one host step in short implicit substeps (docs/rovers/physics.md, "The implicit step"):
@@ -34,7 +34,8 @@ public sealed class RoverSolver
 
     private readonly RoverRig _rig;
     private readonly Kinematics _kin;
-    private readonly RoverState _state, _saved;
+    private readonly RoverState _state;
+    private readonly RoverState.Checkpoint _saved;
     private readonly int _n, _wheels, _free;
     private SoilDef _soil;
     private PressureTable[] _tables;
@@ -58,19 +59,24 @@ public sealed class RoverSolver
     private readonly WheelHit[] _hits;
     private readonly RockContact[] _rock;
     private readonly bool[] _treadTouching;
-    private readonly TreadResult[] _tread;
+    private readonly TreadResult[] _tread, _savedTread;
+    private readonly float[] _savedRockEnergy;
     private readonly float[] _motorTorque, _brakeTorque, _brakeLimit, _rockLoad, _rockEnergy;
 
-    // Set speed: per wheel the speed law's gain while it is inside the motor's limits (0 otherwise) and its target spin.
+    // Implicit motor terms: speed law toward the target, or a throttle's slope about the initial spin.
     private readonly float[] _motorGain, _motorTarget;
 
     // Obstacles as the adapter gave them; loose ones are moved inside the step and put back.
     private readonly Vector3[] _obstaclePosition = new Vector3[ObstacleSet.MaxObstacles];
+    private readonly Vector3[] _obstacleOffset = new Vector3[ObstacleSet.MaxObstacles];
     private readonly Vector3[] _obstacleVelocity = new Vector3[ObstacleSet.MaxObstacles];
     private readonly Vector3[] _obstacleSpin = new Vector3[ObstacleSet.MaxObstacles];
     private readonly Quaternion[] _obstacleOrientation = new Quaternion[ObstacleSet.MaxObstacles];
-    private int _obstacleCount;   // how many of them the step has read so far
+    private readonly int[] _moving = new int[ObstacleSet.MaxObstacles];
+    private int _movingCount, _obstacleCount;
     private bool _saving;         // the step's state has been saved, so a failure can put it back
+    private ObstacleSet? _pendingObstacles;
+    private StepReport? _pendingReport;
 
     /// <summary>What the solve needs of one rock contact to give the force it used, for the impulse and the report.</summary>
     private struct RockContact
@@ -90,7 +96,7 @@ public sealed class RoverSolver
         _soil = soil;
         _kin = new Kinematics(rig);
         _state = new RoverState(rig);
-        _saved = new RoverState(rig);
+        _saved = new RoverState.Checkpoint(rig);
         _n = rig.Unknowns;
         _wheels = rig.WheelCount;
         _free = rig.FreeCoords;
@@ -114,6 +120,8 @@ public sealed class RoverSolver
         _rock = new RockContact[_wheels * MaxHits];
         _treadTouching = new bool[_wheels];
         _tread = new TreadResult[_wheels];
+        _savedTread = new TreadResult[_wheels];
+        _savedRockEnergy = new float[_wheels];
         _motorTorque = new float[_wheels];
         _motorGain = new float[_wheels];
         _motorTarget = new float[_wheels];
@@ -128,7 +136,7 @@ public sealed class RoverSolver
     /// Hand-over after the craft lost parts (docs/rovers/physics.md, "Hand-over"): this solver, built for the new rig,
     /// starts where <paramref name="old"/> left off. <paramref name="wheelFrom"/>[i] is the old index of new wheel i and
     /// <paramref name="coordFrom"/>[c] the old index of new coordinate c (-1 for one that is new); the surviving wheels
-    /// keep their spin, steering, soil and rock memory and traction share, the surviving coordinates their angle and
+    /// keep their controls, spin, steering, soil and rock memory and traction share, the surviving coordinates their angle and
     /// rate, and the rut field is taken whole. The body's pose and velocity stay with the host. Allocates nothing.
     /// </summary>
     public void TakeOver(RoverSolver old, ReadOnlySpan<int> wheelFrom, ReadOnlySpan<int> coordFrom)
@@ -146,6 +154,13 @@ public sealed class RoverSolver
     public RoverRig Rig => _rig;
     public RoverState State => _state;
     public SoilDef Soil => _soil;
+    public RoverTuning Tuning { get; private set; } = RoverTuning.Default;
+
+    /// <summary>Applies between steps, without rebuilding the wheel rig or changing its motion.</summary>
+    public void SetTuning(RoverTuning tuning)
+    {
+        if (Tuning != tuning) Tuning = tuning.Clamped();
+    }
 
     /// <summary>Steering, throttle and brakes per wheel as the drive layer planned them for the last step.</summary>
     public DriveControl Drive => _drive;
@@ -192,23 +207,37 @@ public sealed class RoverSolver
         // Whatever goes wrong inside (a contact model's bug included), the step fails whole and the state is put back:
         // a throw here would stop the physics of every vehicle near the rover. A try costs nothing until it catches.
         _saving = false;
+        _pendingReport = null;
+        _pendingObstacles = null;
         try
         {
             StepCore(input, ground, obstacles, command, report);
+            if (!report.Failed)
+            {
+                _pendingReport = report;
+                _pendingObstacles = obstacles;
+            }
         }
         catch (Exception exception)
         {
             LastThrow = exception;
-            for (int o = 0; o < Math.Min(obstacles.Count, _obstacleCount); o++)
-            {
-                obstacles.ImpulseOn(o) = default;
-                obstacles.AngularImpulseOn(o) = default;
-                PutBack(obstacles, o);
-            }
             LastFailure = StepFailure.Threw;
-            if (_saving) Restore(input, report);
+            if (_saving) Restore(input, obstacles, report);
             else Fail(input, report);
         }
+    }
+
+    /// <summary>
+    /// The host could not apply all velocities and impulses safely. Undo the latest successful solve exactly once,
+    /// before changing its obstacle set or starting another step.
+    /// </summary>
+    public void RejectHandoff(in StepInput input, ObstacleSet obstacles, StepReport report)
+    {
+        if (report != _pendingReport || obstacles != _pendingObstacles || report.Failed || obstacles.Count != _obstacleCount) return;
+        _pendingReport = null;
+        _pendingObstacles = null;
+        LastFailure = StepFailure.Handoff;
+        Restore(input, obstacles, report);
     }
 
     [SkipLocalsInit]
@@ -216,18 +245,23 @@ public sealed class RoverSolver
     {
         report.Failed = report.Regularised = report.Explicit = false;
         report.Substeps = report.WheelsTouching = 0;
+        report.WheelForce = default;
+        report.Weight = input.MeasureForces ? _totalMass * input.Gravity : 0;
         Array.Clear(report.Wheels);
-        int obstacleCount = obstacles.Count;
-        _obstacleCount = 0;
+        int obstacleCount = _obstacleCount = obstacles.Count;
+        _movingCount = 0;
         for (int o = 0; o < obstacleCount; o++)
         {
             obstacles.ImpulseOn(o) = default;
             obstacles.AngularImpulseOn(o) = default;
-            _obstaclePosition[o] = obstacles[o].Position;
-            _obstacleVelocity[o] = obstacles[o].Velocity;
-            _obstacleSpin[o] = obstacles[o].AngularVelocity;
-            _obstacleOrientation[o] = obstacles[o].Orientation;
-            _obstacleCount = o + 1;
+            ref readonly ConvexShape shape = ref obstacles[o];
+            if (shape.InverseMass == 0 && shape.Velocity == default && shape.AngularVelocity == default) continue;
+            _moving[_movingCount++] = o;
+            _obstaclePosition[o] = shape.Position;
+            _obstacleOffset[o] = shape.BodyOffset;
+            _obstacleVelocity[o] = shape.Velocity;
+            _obstacleSpin[o] = shape.AngularVelocity;
+            _obstacleOrientation[o] = shape.Orientation;
         }
         if (!Usable(input))
         {
@@ -235,27 +269,32 @@ public sealed class RoverSolver
             Fail(input, report);
             return;
         }
-        _state.CopyTo(_saved);
+        _saved.Save(_state);
+        _drive.Mark();
+        _tread.CopyTo(_savedTread, 0);
+        _rockEnergy.CopyTo(_savedRockEnergy, 0);
         _state.Ruts.Mark();
         _saving = true;
 
         float dt = input.Dt;
         Quaternion orientation = Quaternion.Normalize(input.Orientation);
         _drive.Plan(command, Vector3.Transform(input.Velocity, Quaternion.Conjugate(orientation)), input.Gravity, dt, _state.Steer,
-            Vector3.Transform(input.AngularVelocity, Quaternion.Conjugate(orientation)).X);
+            Vector3.Transform(input.AngularVelocity, Quaternion.Conjugate(orientation)).X, Tuning.SteeringAtSpeed);
 
         // Start: the host's chassis velocity, the state's rates and spins.
         Vector3 origin = default;
         Span<double> y = _y, yNew = _yNew, p = _momentum, f = _force, m = _mass, a = _system;
         LoadUnknowns(input.Velocity, input.AngularVelocity, y);
         _kin.Update(_masses, _state.Q, _state.Steer, orientation, origin);
+        _kin.BuildMass(m, _n);
+        Multiply(m, y, p);
+        // A newly locked wheel gives its momentum to the rest of the rover before the tread meets the ground.
+        if (_drive.AnyLocked && StopLockedWheels(y)) KeepMomentumAtStops(y);
         _kin.ComputeVelocities(y);
         BroadPhase(obstacles, dt);
         int substeps = ForcedSubsteps > 0 ? ForcedSubsteps : CountSubsteps(ground, obstacles, dt);
         float hBase = dt / substeps;
 
-        _kin.BuildMass(m, _n);
-        Multiply(m, y, p);
         double startRock = 0;
         for (int i = 0; i < _wheels; i++) startRock += _rockEnergy[i];
         _metRockEnergy = 0;
@@ -285,19 +324,23 @@ public sealed class RoverSolver
             f.Slice(0, _n).Clear();
             AddHostAcceleration(input.Acceleration, input.AngularAcceleration);
             _kin.AddHingeBias(f);
+            // The first three momentum rows are total linear momentum. Take out the non-contact force already
+            // assembled in those rows to recover what the wheel solve actually applied, including implicit grip.
+            bool measure = last && input.MeasureForces;
+            double baselineX = measure ? p[0] + h * f[0] : 0;
+            double baselineY = measure ? p[1] + h * f[1] : 0;
+            double baselineZ = measure ? p[2] + h * f[2] : 0;
             AddSuspension(h);
             for (int i = 0; i < _wheels; i++)
             {
-                AddWheel(i, ground, obstacles, command, input.Gravity, h, last);
+                AddWheel(i, ground, obstacles, command, input.Gravity, h, step > 0, ref report.Wheels[i].MotorTorqueLimit);
             }
 
             // y' = A^-1 (p + h f).
-            for (int k = 0; k < _n; k++) yNew[k] = p[k] + h * f[k];
             if (!SolveSystem(yNew, h, report))
             {
                 LastFailure = StepFailure.Solve;
-                ClearImpulses(obstacles, obstacleCount);
-                Restore(input, report);
+                Restore(input, obstacles, report);
                 return;
             }
 
@@ -306,6 +349,9 @@ public sealed class RoverSolver
             ApplyRockReactions(obstacles, h, last, pieces == 1, report);
 
             Multiply(m, yNew, p);
+            if (measure)
+                report.WheelForce = new Vector3((float)((p[0] - baselineX) / h),
+                    (float)((p[1] - baselineY) / h), (float)((p[2] - baselineZ) / h));
             Advance(yNew, h, ref orientation, ref origin);
             if (ClampCoordinates(yNew)) KeepMomentumAtStops(yNew);
             // The angular rows are about the reference point, which moved: carry them to its new place.
@@ -315,7 +361,7 @@ public sealed class RoverSolver
             p[3] -= shift.X;
             p[4] -= shift.Y;
             p[5] -= shift.Z;
-            MoveObstacles(obstacles, h);
+            if (_movingCount != 0) MoveObstacles(obstacles, h);
             // A wheel that starts the step inside a rock holds the energy of that overlap, known once it is met.
             // So does a tread pressed into the ground on landing.
             if (pieces == 1) startEnergy += Math.Max(0, _metRockEnergy - startRock) + Math.Max(0, TreadEnergy() - startTread);
@@ -330,29 +376,30 @@ public sealed class RoverSolver
         _kin.Update(_masses, _state.Q, _state.Steer, orientation, origin);
         _kin.BuildMass(m, _n);
         m.Slice(0, _n * _n).CopyTo(a);
+        if (_drive.AnyLocked) ConstrainWheelSpins(a, p);
         if (!LinearSolve.Factor(a, _n))
         {
             LastFailure = StepFailure.Solve;
-            ClearImpulses(obstacles, obstacleCount);
-            Restore(input, report);
+            Restore(input, obstacles, report);
             return;
         }
         HandOver(input, orientation, origin, y, out Vector3 poseVelocity, out Vector3 poseRate);
 
-        for (int o = 0; o < obstacleCount; o++) PutBack(obstacles, o);
-
-        if (!AllFinite(y) || !Finite(poseVelocity) || !Finite(poseRate) || !Plausible(input, y, startEnergy))
+        report.Velocity = poseVelocity - input.Acceleration * dt;
+        report.AngularVelocity = poseRate - input.AngularAcceleration * dt;
+        bool finite = AllFinite(y) && Finite(report.Velocity) && Finite(report.AngularVelocity) && double.IsFinite(startEnergy);
+        for (int o = 0; o < obstacleCount; o++)
+            finite &= Finite(obstacles.ImpulseOn(o)) && Finite(obstacles.AngularImpulseOn(o));
+        if (!finite || !Plausible(input, y, startEnergy))
         {
-            LastFailure = Plausible(input, y, startEnergy) ? StepFailure.NotFinite : StepFailure.Implausible;
-            ClearImpulses(obstacles, obstacleCount);
-            Restore(input, report);
+            LastFailure = finite ? StepFailure.Implausible : StepFailure.NotFinite;
+            Restore(input, obstacles, report);
             return;
         }
+        PutBack(obstacles);
         StoreUnknowns(y);
         _state.FailedInRow = 0;
         ObserveDrive(y, dt);
-        report.Velocity = poseVelocity - input.Acceleration * dt;
-        report.AngularVelocity = poseRate - input.AngularAcceleration * dt;
         int touching = 0;
         for (int i = 0; i < _wheels; i++) if (report.Wheels[i].TouchingSoil || report.Wheels[i].TouchingRock) touching++;
         report.WheelsTouching = touching;
@@ -360,8 +407,8 @@ public sealed class RoverSolver
 
     private static bool Usable(in StepInput input) =>
         input.Dt > 0 && input.Dt < 1 && Finite(input.Velocity) && Finite(input.AngularVelocity) && Finite(input.Acceleration)
-        && Finite(input.AngularAcceleration) && float.IsFinite(input.Orientation.X + input.Orientation.Y + input.Orientation.Z + input.Orientation.W)
-        && input.Orientation.LengthSquared() > 1e-6f && float.IsFinite(input.Gravity);
+        && Finite(input.AngularAcceleration) && input.Orientation.LengthSquared() is > 1e-6f and < float.PositiveInfinity
+        && float.IsFinite(input.Gravity);
 
     private void Fail(in StepInput input, StepReport report)
     {
@@ -371,15 +418,20 @@ public sealed class RoverSolver
         _state.FailedInRow++;
     }
 
-    /// <summary>A non-finite step is undone whole, the tread's and the rocks' state included; the host keeps its velocity.</summary>
-    private void Restore(in StepInput input, StepReport report)
+    /// <summary>Undo a failed step, including the treads, drive and obstacles. The host keeps its velocity.</summary>
+    private void Restore(in StepInput input, ObstacleSet obstacles, StepReport report)
     {
-        int failed = _state.FailedInRow;
-        _saved.CopyTo(_state);
+        ClearImpulses(obstacles, _obstacleCount);
+        PutBack(obstacles);
+        _saved.Restore(_state);
+        _drive.Undo();
+        _savedTread.CopyTo(_tread, 0);
+        _savedRockEnergy.CopyTo(_rockEnergy, 0);
+        for (int i = 0; i < _wheels; i++) _treadTouching[i] = _tread[i].Touching;
         _state.Ruts.Undo();
-        // The contact memories only speed the search up; after a failed step nothing in them is trusted.
+        // A failed step leaves no trustworthy separating directions or plate sweeps.
+        Array.Clear(_hitCount);
         foreach (var memory in _state.Contact) memory.Clear();
-        _state.FailedInRow = failed;
         Fail(input, report);
     }
 
@@ -552,8 +604,9 @@ public sealed class RoverSolver
         double sum = 0;
         for (int o = 0; o < obstacles.Count; o++)
         {
+            if (obstacles.BodyIndex(o) != o) continue;
             ref ConvexShape shape = ref obstacles[o];
-            double speed = (shape.Velocity - velocity).Length() + shape.AngularVelocity.Length() * BoundingRadius(obstacles, in shape);
+            double speed = (shape.Velocity - velocity).Length() + shape.AngularVelocity.Length() * obstacles.BodyReach(o);
             if (!(speed > 0)) continue;
             sum += shape.InverseMass > 0 ? 0.5 * speed * speed / shape.InverseMass : 2 * _totalMass * speed * speed;
         }
@@ -645,11 +698,37 @@ public sealed class RoverSolver
         }
     }
 
+    // A locked wheel still contributes its mass, contact and axle inertia to the chassis. Replace only its
+    // relative spin equation by s = 0, including in the final solve that maps momentum back to the host's pose.
+    private void ConstrainWheelSpins(Span<double> a, Span<double> rhs)
+    {
+        for (int i = 0; i < _wheels; i++)
+        {
+            if (_drive.WheelControls[i].Mode != WheelMode.Locked) continue;
+            int u = 6 + _free + i;
+            for (int k = 0; k < _n; k++) a[k * _n + u] = a[u * _n + k] = 0;
+            a[u * _n + u] = 1;
+            rhs[u] = 0;
+        }
+    }
+
+    private bool SolveSystem(Span<double> b, float h, StepReport report)
+    {
+        while (true)
+        {
+            for (int k = 0; k < _n; k++) b[k] = _momentum[k] + h * _force[k];
+            if (_drive.AnyLocked) ConstrainWheelSpins(_system, b);
+            if (!SolveLinearSystem(b, report)) return false;
+            if (!SaturateMotors(b, h, report)) return true;
+            _systemCopy.CopyTo(_system, 0);
+        }
+    }
+
     /// <summary>
     /// Solves A y' = b in place in <paramref name="b"/>. A pivot that is not positive gets 1e-3 trace / n on the
     /// diagonal and one more try; then the stiffness is dropped (explicit forces) and flagged.
     /// </summary>
-    private bool SolveSystem(Span<double> b, float h, StepReport report)
+    private bool SolveLinearSystem(Span<double> b, StepReport report)
     {
         Span<double> a = _system, copy = _systemCopy;
         int n = _n;
@@ -667,6 +746,7 @@ public sealed class RoverSolver
             {
                 report.Explicit = true;
                 _mass.AsSpan(0, n * n).CopyTo(a);
+                if (_drive.AnyLocked) ConstrainWheelSpins(a, b);
                 if (!LinearSolve.Factor(a, n)) return false;
             }
         }
@@ -720,7 +800,11 @@ public sealed class RoverSolver
         {
             double gr = scale * _rowValue[r];
             int row = _rowIndex[r] * n;
-            for (int c = 0; c < count; c++) a[row + _rowIndex[c]] += gr * _rowValue[c];
+            // Factor reads only the lower triangle. A single-entry row updates its own diagonal.
+            // A wheel row starts with chassis indices 0..5 in order. Joint indices may be
+            // unsorted, so keep their full rows.
+            int columns = r < 6 ? r + 1 : count;
+            for (int c = 0; c < columns; c++) a[row + _rowIndex[c]] += gr * _rowValue[c];
         }
     }
 
@@ -800,7 +884,8 @@ public sealed class RoverSolver
     }
 
     /// <summary>Soil, rocks, motor, brake and rolling loss on one wheel.</summary>
-    private void AddWheel(int i, GroundPatch ground, ObstacleSet obstacles, in DriveCommand command, float gravity, float h, bool last)
+    private void AddWheel(int i, GroundPatch ground, ObstacleSet obstacles, in DriveCommand command, float gravity, float h,
+        bool integrated, ref float motorLimit)
     {
         var mount = _rig.Wheels[i];
         var spec = mount.Wheel;
@@ -813,11 +898,11 @@ public sealed class RoverSolver
         // Soil: evaluated once per substep with dt = h, which advances the tread's state by the slip of the velocity
         // the last substep solved; the solve then sees the force linearised in the new velocity.
         ref TreadResult tread = ref _tread[i];
-        bool near = NearGround(ground, hub, spec, hubVelocity.Length() * h);
-        if (near || _treadTouching[i])
+        // An existing contact always needs evaluation, including the first substep off the ground.
+        if (_treadTouching[i] || NearGround(ground, hub, spec, hubVelocity.Length() * h))
         {
             TreadContact.Evaluate(spec, _soil, _tables[i], ground, _state.Ruts, hub, axle, hubVelocity, omega, gravity, h,
-                ref _state.Shear[i], out tread);
+                ref _state.Shear[i], out tread, Tuning.LateralGrip, Tuning.LateralResponse);
             _treadTouching[i] = tread.Touching;
         }
         else tread = default;
@@ -840,8 +925,12 @@ public sealed class RoverSolver
 
         // Rocks.
         float rockLoad = 0;
-        if (_candidateCount[i] > 0) rockLoad = AddRocks(i, obstacles, hub, axle, hubVelocity, omega, unsprung, h);
-        else _hitCount[i] = 0;
+        if (_candidateCount[i] > 0) rockLoad = AddRocks(i, obstacles, hub, axle, hubVelocity, omega, unsprung, h, integrated);
+        else
+        {
+            _state.Contact[i].NextSample();
+            _hitCount[i] = 0;
+        }
         load += rockLoad;
         _rockLoad[i] = rockLoad;
 
@@ -857,7 +946,7 @@ public sealed class RoverSolver
             Linearised(row, scale / RollingSpeed * (1 - t * t), h);
         }
 
-        AddDrive(i, mount, command, spin, h);
+        AddDrive(i, mount, command, spin, h, ref motorLimit);
     }
 
     /// <summary>
@@ -889,13 +978,13 @@ public sealed class RoverSolver
     /// force law of the whole depth. Returns the normal load.
     /// </summary>
     private float AddRocks(int i, ObstacleSet obstacles, Vector3 hub, Vector3 axle, Vector3 hubVelocity, Vector3 omega, float unsprung,
-        float h)
+        float h, bool integrated)
     {
         var spec = _rig.Wheels[i].Wheel;
         Span<WheelHit> hits = _hits.AsSpan(i * MaxHits, MaxHits);
         ContactQueries += _candidateCount[i];
         int count = WheelContact.Find(spec, hub, axle, obstacles, _candidates.AsSpan(i * ObstacleSet.MaxObstacles, _candidateCount[i]), hits,
-            _state.Contact[i]);
+            _state.Contact[i], hubVelocity, h, integrated);
         _hitCount[i] = count;
         Span<GripState> grips = _state.Grip.AsSpan(i * RoverState.GripSlots, RoverState.GripSlots);
         Span<GripState> before = stackalloc GripState[RoverState.GripSlots];
@@ -922,7 +1011,7 @@ public sealed class RoverSolver
 
             Vector3 n = hit.Normal, point = hit.Point;
             Vector3 wheelVelocity = hubVelocity + Vector3.Cross(omega, point - hub);
-            Vector3 shapeVelocity = shape.Velocity + Vector3.Cross(shape.AngularVelocity, point - shape.Position);
+            Vector3 shapeVelocity = shape.VelocityAt(point);
             Vector3 relative = wheelVelocity - shapeVelocity;
             float closing = Vector3.Dot(n, relative);
             float c = 2 * RockDampingRatio * MathF.Sqrt(k1 * unsprung);
@@ -1056,11 +1145,11 @@ public sealed class RoverSolver
     }
 
     /// <summary>1 / mass of a loose shape along <paramref name="direction"/> at <paramref name="point"/>, its turning included; 0 if fixed.</summary>
-    private static float LooseInverseMass(in ConvexShape shape, Vector3 point, Vector3 direction)
+    internal static float LooseInverseMass(in ConvexShape shape, Vector3 point, Vector3 direction)
     {
         if (!(shape.InverseMass > 0)) return 0;
-        Vector3 arm = Vector3.Cross(point - shape.Position, direction);
-        return shape.InverseMass + Vector3.Dot(arm, Vector3.Transform(arm, shape.InverseInertia));
+        Vector3 arm = Vector3.Cross(point - shape.BodyCentre, direction);
+        return shape.InverseMass + Vector3.Dot(arm, Vector3.TransformNormal(arm, shape.InverseInertia));
     }
 
     /// <summary>
@@ -1102,10 +1191,11 @@ public sealed class RoverSolver
                     if (rc.GripStiffness > 0) _rockEnergy[i] += held.LengthSquared() / (2 * rc.GripStiffness);
                 }
                 Vector3 force = normal * rc.Normal + grip.X * rc.Tangent1 + grip.Y * rc.Tangent2;
-                ref ConvexShape shape = ref obstacles[rc.Obstacle];
+                int owner = obstacles.BodyIndex(rc.Obstacle);
+                ref ConvexShape shape = ref obstacles[owner];
                 Vector3 impulse = -force * h;
-                obstacles.ImpulseOn(rc.Obstacle) += impulse;
-                obstacles.AngularImpulseOn(rc.Obstacle) += Vector3.Cross(rc.Point - shape.Position, impulse);
+                obstacles.ImpulseOn(owner) += impulse;
+                obstacles.AngularImpulseOn(owner) += Vector3.Cross(rc.Point - shape.BodyCentre, impulse);
                 if (shape.InverseMass > 0)
                 {
                     // A loose shape turns as well as moves, so a later substep meets it where it has gone.
@@ -1136,7 +1226,8 @@ public sealed class RoverSolver
             wheel.Hub = hub;
             wheel.Axle = _kin.Axle[i];
             float spin = (float)_yNew[6 + _free + i];
-            if (_motorGain[i] > 0) _motorTorque[i] = _motorGain[i] * (_motorTarget[i] - spin);
+            if (_motorGain[i] > 0) _motorTorque[i] = ImplicitTorque(i, spin);
+            wheel.MotorTorque = _motorTorque[i];
             float torque = _motorTorque[i] + _brakeTorque[i];
             wheel.Torque = torque;
             wheel.Power = MotorModel.Power(_rig.Wheels[i].Motor, _motorTorque[i], spin);
@@ -1145,23 +1236,35 @@ public sealed class RoverSolver
 
     private void MoveObstacles(ObstacleSet obstacles, float h)
     {
-        for (int o = 0; o < obstacles.Count; o++)
+        for (int j = 0; j < _movingCount; j++)
         {
+            int o = _moving[j];
             ref ConvexShape shape = ref obstacles[o];
-            shape.Position += shape.Velocity * h;
-            if (shape.InverseMass > 0 && shape.AngularVelocity != Vector3.Zero)
-                shape.Orientation = HostPose.Turn(shape.Orientation, shape.AngularVelocity, h);
+            int owner = obstacles.BodyIndex(o);
+            if (owner != o)
+            {
+                shape.Velocity = obstacles[owner].Velocity;
+                shape.AngularVelocity = obstacles[owner].AngularVelocity;
+            }
+            shape.Position += shape.Travel(h, out Quaternion turn, out Vector3 offset);
+            shape.BodyOffset = offset;
+            shape.Orientation = turn;
         }
     }
 
     /// <summary>Puts an obstacle the step moved back where the host has it: the host moves it by the returned impulse.</summary>
-    private void PutBack(ObstacleSet obstacles, int o)
+    private void PutBack(ObstacleSet obstacles)
     {
-        ref ConvexShape shape = ref obstacles[o];
-        shape.Position = _obstaclePosition[o];
-        shape.Velocity = _obstacleVelocity[o];
-        shape.AngularVelocity = _obstacleSpin[o];
-        shape.Orientation = _obstacleOrientation[o];
+        for (int j = 0; j < _movingCount; j++)
+        {
+            int o = _moving[j];
+            ref ConvexShape shape = ref obstacles[o];
+            shape.Position = _obstaclePosition[o];
+            shape.BodyOffset = _obstacleOffset[o];
+            shape.Velocity = _obstacleVelocity[o];
+            shape.AngularVelocity = _obstacleSpin[o];
+            shape.Orientation = _obstacleOrientation[o];
+        }
     }
 
     // ---- Drivetrain ----
@@ -1173,9 +1276,10 @@ public sealed class RoverSolver
     /// <summary>Set speed: the speed off its target, as a share of the no-load speed, at which a motor gives its stall torque.</summary>
     public const float SpeedBand = 0.02f;
 
-    private void AddDrive(int i, in WheelMount mount, in DriveCommand command, float spin, float h)
+    private void AddDrive(int i, in WheelMount mount, in DriveCommand command, float spin, float h, ref float motorLimit)
     {
         _motorTorque[i] = _brakeTorque[i] = _brakeLimit[i] = _motorGain[i] = 0;
+        motorLimit = 0;
         var motor = mount.Motor;
         if (motor is null) return;
         int row = SingleRow(6 + _free + i);
@@ -1193,6 +1297,7 @@ public sealed class RoverSolver
             // While the rover is short of its set speed no wheel holds back (in a turn that slides wider than steered,
             // the inner wheels would otherwise brake): it rolls free.
             if (_drive.Behind && want * target < 0) limit = 0;
+            motorLimit = MathF.Abs(limit);
             if (want != 0 && MathF.Abs(want) < MathF.Abs(limit))
             {
                 Damp(row, gain, target, h);
@@ -1224,9 +1329,15 @@ public sealed class RoverSolver
             if (command.SpeedLimit > 0) topSpeed = MathF.Min(topSpeed, command.SpeedLimit / mount.Wheel.Radius);
             float power = motor.PeakPower * Math.Clamp(command.PowerShare, 0, 1);
             float torque = MotorModel.Torque(motor, throttle, spin, topSpeed, power, out float slope);
+            motorLimit = MathF.Abs(torque);
             _motorTorque[i] = torque;
             Push(row, torque);
-            if (slope < 0) Linearised(row, -slope, h);
+            if (slope < 0)
+            {
+                Linearised(row, -slope, h);
+                _motorGain[i] = -slope;
+                _motorTarget[i] = spin;
+            }
         }
 
         float brake = _drive.Brake[i] * motor.BrakeTorque;
@@ -1252,6 +1363,37 @@ public sealed class RoverSolver
                 _brakeTorque[i] = -MathF.Sign(spin) * brake;
             }
         }
+    }
+
+    private float ImplicitTorque(int i, float spin)
+    {
+        float torque = _motorGain[i] * (_motorTarget[i] - spin);
+        return float.IsNaN(_drive.SpinTarget[i]) ? _motorTorque[i] + torque : torque;
+    }
+
+    // The speed law's damper can pull harder than its initial torque if a contact pushes the wheel away from
+    // its target. Replace an over-limit motor by its constant bounded torque and solve the coupled system again.
+    // Each retry removes at least one damper. Contacts and their history are evaluated only once.
+    private bool SaturateMotors(ReadOnlySpan<double> y, float h, StepReport report)
+    {
+        bool changed = false;
+        for (int i = 0; i < _wheels; i++)
+        {
+            float gain = _motorGain[i];
+            if (gain <= 0) continue;
+            int u = 6 + _free + i;
+            float torque = ImplicitTorque(i, (float)y[u]);
+            float limit = report.Wheels[i].MotorTorqueLimit;
+            if (MathF.Abs(torque) <= limit) continue;
+            _systemCopy[u * _n + u] -= (double)h * gain;
+            _force[u] -= gain * _motorTarget[i];
+            if (float.IsNaN(_drive.SpinTarget[i])) _force[u] -= _motorTorque[i];
+            _motorTorque[i] = MathF.CopySign(limit, torque);
+            _force[u] += _motorTorque[i];
+            _motorGain[i] = 0;
+            changed = true;
+        }
+        return changed;
     }
 
     /// <summary>
@@ -1306,8 +1448,21 @@ public sealed class RoverSolver
         }
     }
 
+    private bool StopLockedWheels(Span<double> y)
+    {
+        bool moving = false;
+        for (int i = 0; i < _wheels; i++)
+        {
+            if (_drive.WheelControls[i].Mode != WheelMode.Locked) continue;
+            int u = 6 + _free + i;
+            moving |= y[u] != 0;
+            y[u] = 0;
+        }
+        return moving;
+    }
+
     /// <summary>
-    /// After <see cref="ClampCoordinates"/>: the stop's push is internal, so every other row keeps its momentum and the
+    /// A suspension stop or wheel lock is internal, so every other row keeps its momentum and the
     /// rest of the rover takes the stopped link's: y_F = M_FF^-1 (p_F - M_FC y_C). Only the stopped rows' momentum changes.
     /// </summary>
     private void KeepMomentumAtStops(Span<double> y)
@@ -1315,6 +1470,8 @@ public sealed class RoverSolver
         int n = _n, free = 0;
         Span<double> reduced = _systemCopy, rhs = _force, m = _mass, p = _momentum;
         Span<int> index = _freeIndex;
+        if (_drive.AnyLocked)
+            for (int i = 0; i < _wheels; i++) _stopped[6 + _free + i] = _drive.WheelControls[i].Mode == WheelMode.Locked;
         for (int i = 0; i < n; i++) if (!_stopped[i]) index[free++] = i;
         for (int r = 0; r < free; r++)
         {
@@ -1375,8 +1532,8 @@ public sealed class RoverSolver
             for (int o = 0; o < obstacles.Count && count < ObstacleSet.MaxObstacles; o++)
             {
                 ref ConvexShape shape = ref obstacles[o];
-                float bound = BoundingRadius(obstacles, in shape);
-                float shapeTravel = (shape.Velocity.Length() + shape.AngularVelocity.Length() * bound) * dt;
+                float bound = obstacles.Radius(o);
+                float shapeTravel = (shape.Velocity.Length() + shape.AngularVelocity.Length() * obstacles.BodyReach(o)) * dt;
                 float size = bound + shapeTravel;
                 float distance = reach + size;
                 if (Vector3.DistanceSquared(hub, shape.Position) > distance * distance) continue;
@@ -1387,21 +1544,6 @@ public sealed class RoverSolver
                 _candidates[i * ObstacleSet.MaxObstacles + count++] = o;
             }
             _candidateCount[i] = count;
-        }
-    }
-
-    private static float BoundingRadius(ObstacleSet obstacles, in ConvexShape shape)
-    {
-        switch (shape.Kind)
-        {
-            case ShapeKind.Sphere: return shape.HalfSize.X;
-            case ShapeKind.Capsule: return shape.HalfSize.X + shape.HalfSize.Y;
-            case ShapeKind.Cylinder: return MathF.Sqrt(shape.HalfSize.X * shape.HalfSize.X + shape.HalfSize.Y * shape.HalfSize.Y);
-            case ShapeKind.Box: return shape.HalfSize.Length();
-            default:
-                float r = 0;
-                foreach (var v in obstacles.VerticesOf(in shape)) r = MathF.Max(r, v.LengthSquared());
-                return MathF.Sqrt(r);
         }
     }
 
@@ -1431,8 +1573,9 @@ public sealed class RoverSolver
             float shapeSpeed = 0;
             for (int k = 0; k < _candidateCount[i]; k++)
             {
-                ref ConvexShape shape = ref obstacles[_candidates[i * ObstacleSet.MaxObstacles + k]];
-                shapeSpeed = MathF.Max(shapeSpeed, shape.Velocity.Length() + shape.AngularVelocity.Length() * BoundingRadius(obstacles, in shape));
+                int o = _candidates[i * ObstacleSet.MaxObstacles + k];
+                ref ConvexShape shape = ref obstacles[o];
+                shapeSpeed = MathF.Max(shapeSpeed, shape.Velocity.Length() + shape.AngularVelocity.Length() * obstacles.BodyReach(o));
             }
             fastest = MathF.Max(fastest, speed + tread + shapeSpeed);
             smallest = MathF.Min(smallest, spec.Radius);
@@ -1463,20 +1606,24 @@ public sealed class RoverSolver
             Vector3 hub = _kin.Hub[i], wheelVelocity = _kin.BodyVelocity[_kin.WheelBody(i)];
             float rounding = MathF.Min(0.25f * spec.Radius, 0.45f * spec.Width);
             float skip = FirstTouchShare * rounding;
+            // For fixed obstacles the relative sweep is identical for all candidates.
+            Vector3 wheelMotion = wheelVelocity * h;
+            if (_movingCount == 0 && wheelMotion.Length() < skip) continue;
             ReadOnlySpan<int> candidates = _candidates.AsSpan(i * ObstacleSet.MaxObstacles, count);
             for (int c = 0; c < count; c++)
             {
                 int o = candidates[c];
                 // A shape the wheel already touches is held off by the contact force; the search is for shapes not yet met.
                 if (Touches(i, o)) continue;
-                ref ConvexShape shape = ref obstacles[o];
-                // The pair's motion in the piece: the rock's own speed and spin count as much as the wheel's.
-                Vector3 shapeVelocity = shape.Velocity + Vector3.Cross(shape.AngularVelocity, hub - shape.Position);
-                Vector3 motion = (wheelVelocity - shapeVelocity) * h;
-                float spinTravel = shape.AngularVelocity.Length() * BoundingRadius(obstacles, in shape) * h;
-                // Less than half the rounding: the shape can only enter the tread's rounded skin, where the contact
-                // force starts from zero and grows smoothly, so nothing reaches the inner cylinder between pieces.
-                if (motion.Length() + spinTravel < skip) continue;
+                Vector3 motion = wheelMotion;
+                if (_movingCount != 0)
+                {
+                    // Less than half the rounding can only reach the tread's skin, where force grows from zero.
+                    ref ConvexShape shape = ref obstacles[o];
+                    motion = (wheelVelocity - shape.VelocityAt(hub)) * h;
+                    float spinTravel = shape.AngularVelocity.Length() * obstacles.BodyReach(o) * h;
+                    if (motion.Length() + spinTravel < skip) continue;
+                }
                 ContactQueries++;
                 first = MathF.Min(first, WheelContact.FirstTouch(spec, hub, _kin.Axle[i], motion, obstacles, candidates.Slice(c, 1)));
             }
@@ -1498,7 +1645,7 @@ public sealed class RoverSolver
     internal static void PushLoose(ref ConvexShape shape, Vector3 point, Vector3 impulse)
     {
         shape.Velocity += impulse * shape.InverseMass;
-        shape.AngularVelocity += Vector3.Transform(Vector3.Cross(point - shape.Position, impulse), shape.InverseInertia);
+        shape.AngularVelocity += Vector3.TransformNormal(Vector3.Cross(point - shape.BodyCentre, impulse), shape.InverseInertia);
     }
 
     // ---- For tests and tools ----

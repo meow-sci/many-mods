@@ -18,6 +18,7 @@ from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE / 'surfaces'))
 import layout as lay  # noqa: E402
 import materials  # noqa: E402
 import preview  # noqa: E402
@@ -33,6 +34,7 @@ def views():
     v = {
         'entrance': (A.site(44, 4, F0 + E), A.site(0, 0, 10), 18),
         'reception': (A.site(26, -3, F0 + E), A.site(10, 0, 3.5), 20),
+        'floor-emblem': (A.site(38, -3, F0 + 10), A.site(31, 0, F0), 20),
         'desk': (A.site(19.5, 5, F0 + E), A.site(14, -2, .6), 22),
         'lounge': (A.site(4, 12, F0 + E), A.site(14, 26, 1.0), 20),
         'coffee': (A.site(20, 14, F0 + E), A.site(8, 24, 1.0), 22),
@@ -120,17 +122,8 @@ def paint_cell(px, size, name, cell, atlas):
             img[..., :3] = [.02, .02, .02]
             img[(np.abs(fy - .5) < .2) & ((fx * 3) % 1 < .8) & ((fx * 18) % 1 < .7), :3] = [1, .2, .1]
     elif atlas == 'Signs':
-        if name == 'Emblem':
-            r = np.hypot(fx - .5, fy - .5)
-            img[..., :3] = [.95, .95, .92]
-            img[r < .48, :3] = [.08, .16, .4]
-            img[(r < .44) & (r > .4), :3] = [.95, .75, .2]
-            img[(r < .22), :3] = [.95, .95, .92]
-            img[(np.abs(fx - .5) < .04) & (fy > .2) & (fy < .8), :3] = [.9, .3, .2]
-            img[r > .5, 3] = 1
-        else:
-            img[..., :3] = [.1, .12, .14]
-            img[(np.abs(fy - .5) < .18) & (fx > .08) & (fx < .92) & ((fx * 14) % 1 < .75), :3] = [.95, .95, .9]
+        img[..., :3] = [.1, .12, .14]
+        img[(np.abs(fy - .5) < .18) & (fx > .08) & (fx < .92) & ((fx * 14) % 1 < .75), :3] = [.95, .95, .9]
     elif atlas == 'Foliage':
         blob = np.zeros((h, w), bool)
         for _ in range(14):
@@ -165,10 +158,6 @@ def paint_cell(px, size, name, cell, atlas):
         elif name == 'Whiteboard':
             img[np.abs(np.hypot((fx - .4) * 1.6, fy - .5) - .3) < .006, :3] = [.1, .3, .7]
             img[(fy * 10 % 1 < .05) & (fx > .7), :3] = [.7, .1, .1]
-        elif name in ('EmblemPatch', 'MugPrint'):
-            r = np.hypot(fx - .5, fy - .5)
-            img[r < .45, :3] = [.1, .2, .5]
-            img[(r < .45) & (r > .38), :3] = [.95, .75, .2]
         elif name == 'BookSpines':
             img[..., :3] = rng.uniform(.1, .8, (1, 24, 3))[:, (fx[0] * 24).astype(int)][0][None, :, :]
         elif name == 'HazardBands':
@@ -178,6 +167,12 @@ def paint_cell(px, size, name, cell, atlas):
             img[..., :3] *= (1 + .08 * rng.standard_normal((h, w)))[..., None]
             if name in ('Oak', 'DarkWood', 'Plywood'):
                 img[..., :3] *= (1 + .12 * np.sin(fy * 60 + 3 * np.sin(fx * 7)))[..., None]
+    if name in ('Emblem', 'EmblemPatch', 'MugPrint'):
+        from branding import emblem
+        from draw import Canvas
+        cv = Canvas(w, h, '#f8f0da')
+        emblem(cv, w / 2, h / 2, min(w, h) * (.5 if name == 'Emblem' else .45))
+        img = cv.img[::-1]
     px[y0:y1, x0:x1] = np.clip(img, 0, 1)
 
 

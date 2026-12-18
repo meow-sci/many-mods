@@ -10,10 +10,10 @@ namespace AgentBridge.Game;
 
 /// <summary>
 /// The vehicle editor, driven the way its menus do it: open it (new or on the controlled vessel), load and save
-/// designs, list and edit parts (delete, detach, reroot), leave it (launching or not). <c>vehicle.spawn</c> launches a saved design as the launch menu does. The
-/// game takes no screenshots while the editor is open.
+/// designs, pick and place parts, list and edit them, and leave the editor. <c>vehicle.spawn</c> launches
+/// a saved design as the launch menu does. The game takes no screenshots while the editor is open.
 /// </summary>
-internal static class EditorCommands
+internal static partial class EditorCommands
 {
     private const int MaxWaitFrames = 120;
 
@@ -45,7 +45,11 @@ internal static class EditorCommands
     [BridgeCommand(
         "editor.open",
         "Opens the vehicle editor as the game's menus do: on a new, empty craft (Build New Vehicle), or on the controlled vessel (editor toggle). Waits until it is up.",
-        Params = ["vessel:bool - edit the controlled vessel instead of building a new craft (default false)"])]
+        Params =
+        [
+            "vessel:bool - edit the controlled vessel instead of building a new craft (default false)",
+            "location:string - initial launch location for a new craft, from the editor's list on the current body",
+        ])]
     public static IEnumerator<object?> Open(CommandContext context)
     {
         Flight();
@@ -57,6 +61,11 @@ internal static class EditorCommands
 
         if (onVessel)
         {
+            if (context.Has("location"))
+            {
+                throw new BridgeException(BridgeProtocol.Errors.InvalidParams, "Only a new craft has a launch location.");
+            }
+
             if (Program.ControlledVehicle is null)
             {
                 throw new BridgeException(BridgeProtocol.Errors.InvalidParams, "There is no controlled vessel to edit.");
@@ -66,7 +75,17 @@ internal static class EditorCommands
         }
         else
         {
-            Program.Editor = new VehicleEditor(Program.ControlledVehicle, newVehicle: true);
+            string previous = VehicleEditor.StartingLocation;
+            try
+            {
+                VehicleEditor.StartingLocation = context.Str("location") ?? previous;
+                Program.Editor = new VehicleEditor(Program.ControlledVehicle, newVehicle: true);
+            }
+            finally
+            {
+                VehicleEditor.StartingLocation = previous;
+            }
+
             Program.ControlledVehicle = null;
             Program.EditorFlag = true;
         }

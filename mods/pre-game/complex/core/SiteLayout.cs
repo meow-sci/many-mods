@@ -52,6 +52,12 @@ public sealed record ParkingLayout(double BayWidth, double BayLength, IReadOnlyL
 
 public sealed record PathsLayout(double Width, IReadOnlyList<SitePoint> Loop, IReadOnlyList<IReadOnlyList<SitePoint>> Spurs, IReadOnlyList<SitePoint> Hall);
 
+/// <summary>The two outdoor test areas and their semi-axes on the plan; the rover tracks use the same site coordinates.</summary>
+public sealed record TestAreaLayout(SitePoint Centre, SitePoint Semi);
+
+public sealed record ProvingLayout(TestAreaLayout Area, IReadOnlyList<SitePoint> Main, IReadOnlyList<SitePoint> Link,
+    IReadOnlyList<SitePoint> Inner, IReadOnlyList<SitePoint> Outer);
+
 /// <summary>
 /// Typed copy of <c>complex/game/Content/layout.json</c>, the one source of sizes and places of the launch complex.
 /// Site frame: metres, x east, y north, z up, origin on the ground under the pad's centre; angles in degrees
@@ -77,6 +83,8 @@ public sealed class SiteLayout
     public PadLayout Pad { get; private init; } = null!;
     public DishLayout Dish { get; private init; } = null!;
     public PathsLayout Paths { get; private init; } = null!;
+    public ProvingLayout? Proving { get; private init; }
+    public TestAreaLayout? EngineTest { get; private init; }
     public IReadOnlyList<SitePoint> Plaza { get; private init; } = null!;
     public ParkingLayout Parking { get; private init; } = null!;
 
@@ -103,6 +111,8 @@ public sealed class SiteLayout
                 Pad = ReadPad(root.Object("pad")),
                 Dish = ReadDish(root.Object("dish")),
                 Paths = ReadPaths(root.Object("paths")),
+                Proving = root.Has("proving") ? ReadProving(root.Object("proving")) : null,
+                EngineTest = root.Has("engineTest") ? ReadTestArea(root.Object("engineTest")) : null,
                 Plaza = root.Points("plaza"),
                 Parking = ReadParking(root.Object("parking")),
             };
@@ -224,6 +234,11 @@ public sealed class SiteLayout
         }
         return new PathsLayout(f.Positive("width"), f.Points("loop"), spurs, f.Points("hall"));
     }
+
+    private static TestAreaLayout ReadTestArea(JsonFields f) => new(f.Point("centre"), f.Point("semi"));
+
+    private static ProvingLayout ReadProving(JsonFields f) => new(ReadTestArea(f), f.Points("main"), f.Points("link"),
+        f.Points("inner"), f.Points("outer"));
 
     private static ParkingLayout ReadParking(JsonFields f)
     {

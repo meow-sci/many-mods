@@ -1,6 +1,6 @@
 {
  "name": "complex-proving",
- "description": "The proving grounds' hills (docs/complex/integration.md, \"Proving grounds\"; art/complex/proving_terrain.md): the game's own height function, which the physics and the rovers read, at 20 obstacles, at the joints and thirds of the four tracks and on the whoops, the hill-climb lane, the link hill and the summit, against proving_terrain.height (points written from art/complex/proving_heights.json by the script quoted in docs/game-tests.md), within 5 cm; a kitten (out at the plaza first: one that comes out straight at the grounds can fall through ground not yet loaded) standing on the ground there and rays through the physics at its place and on a mound; a picture from the gate by day. About 1 minute.",
+ "description": "Compare KSA's terrain heights to the decal source at obstacles, on every route, and at the southwest hill and impact crater. Check that a visiting kitten stands on the course and capture the expanded grounds.",
  "steps": [
   {
    "call": "bridge.rescan"
@@ -21,117 +21,117 @@
     "points": [
      [
       "Boulder1",
-      -260.22,
-      -348.55,
-      0.5259
+      -258.46,
+      -342.85,
+      0.0091
      ],
      [
       "Boulder1",
-      -257.59,
-      -328.72,
-      0.0066
+      -283.37,
+      -331.68,
+      0.5844
      ],
      [
       "Boulder1",
-      -222.33,
-      -377.77,
-      0.0188
+      -256.73,
+      -334.32,
+      -0.0094
+     ],
+     [
+      "Boulder1",
+      -293.13,
+      -334.08,
+      2.0302
      ],
      [
       "Boulder2",
-      -263.62,
-      -338.15,
-      0.0728
+      -274.57,
+      -332.76,
+      0.2127
      ],
      [
       "Boulder2",
-      -332.64,
-      -399.54,
-      0.6533
+      -257.36,
+      -325.47,
+      0.0264
      ],
      [
       "Boulder2",
-      -217.31,
-      -376.45,
-      0.0146
-     ],
-     [
-      "Boulder2",
-      -260.68,
-      -317.25,
-      0.1117
+      -275.96,
+      -342.82,
+      0.4143
      ],
      [
       "Boulder3",
-      -258.22,
-      -332.5,
-      -0.0021
+      -280.42,
+      -328.38,
+      0.2498
      ],
      [
       "Boulder3",
-      -266.85,
-      -323.7,
-      0.0967
+      -276.83,
+      -346.53,
+      0.565
      ],
      [
       "Boulder3",
-      -386.29,
-      -321.95,
-      0.2684
+      -289.96,
+      -344.66,
+      1.8918
      ],
      [
       "Boulder3",
-      -368.11,
-      -292.06,
-      2.3905
+      -255.65,
+      -337.03,
+      -0.024
      ],
      [
       "Boulder4",
-      -271.54,
+      -268.08,
       -342.61,
-      0.3922
+      0.2368
      ],
      [
       "Boulder4",
-      -281.37,
-      -323.24,
-      0.1846
+      -282.36,
+      -347.35,
+      0.4394
      ],
      [
       "Boulder4",
-      -227.94,
-      -368.6,
-      0.0589
+      -298.46,
+      -327.02,
+      2.595
      ],
      [
       "Boulder4",
-      -276.14,
-      -265.97,
-      -0.1808
+      -287.11,
+      -348.96,
+      0.4737
      ],
      [
       "Boulder5",
-      -276.34,
-      -325.18,
-      0.1344
+      -289.24,
+      -331.27,
+      1.2285
      ],
      [
       "Boulder5",
-      -258.92,
-      -351.24,
-      0.3834
+      -262.14,
+      -326.11,
+      0.0898
      ],
      [
       "Boulder5",
-      -282.04,
-      -348.78,
-      0.5088
+      -293.34,
+      -351.73,
+      0.9646
      ],
      [
       "Boulder5",
-      -337.37,
-      -311.91,
-      1.345
+      -282.34,
+      -341.92,
+      0.6119
      ],
      [
       "ChargePost",
@@ -149,7 +149,7 @@
       "main-155",
       -381.27,
       -349.94,
-      0.1856
+      0.2008
      ],
      [
       "main-310",
@@ -258,6 +258,30 @@
       -306,
       -337.5,
       3.0566
+     ],
+     [
+      "southwest-hill-top",
+      -385,
+      -379,
+      8.8441
+     ],
+     [
+      "impact-floor",
+      -237,
+      -380,
+      -3.5665
+     ],
+     [
+      "impact-east-rim",
+      -221,
+      -380,
+      1.2393
+     ],
+     [
+      "impact-northwest-approach",
+      -250,
+      -371,
+      1.1002
      ]
     ]
    },
@@ -380,6 +404,72 @@
   },
   {
    "shot": "proving-from-gate"
+  },
+  {
+   "call": "complex.camera",
+   "params": {
+    "pos": [
+     -418,
+     -406,
+     12
+    ],
+    "at": [
+     -385,
+     -379,
+     4
+    ],
+    "fov": 64
+   }
+  },
+  {
+   "sleep": 3
+  },
+  {
+   "shot": "proving-southwest-hill"
+  },
+  {
+   "call": "complex.camera",
+   "params": {
+    "pos": [
+     -261,
+     -353,
+     21
+    ],
+    "at": [
+     -237,
+     -380,
+     -1
+    ],
+    "fov": 64
+   }
+  },
+  {
+   "sleep": 3
+  },
+  {
+   "shot": "proving-impact-crater"
+  },
+  {
+   "call": "complex.camera",
+   "params": {
+    "pos": [
+     -256,
+     -317,
+     10
+    ],
+    "at": [
+     -282,
+     -336,
+     0
+    ],
+    "fov": 64
+   }
+  },
+  {
+   "sleep": 3
+  },
+  {
+   "shot": "proving-boulder-field"
   },
   {
    "call": "complex.camera",

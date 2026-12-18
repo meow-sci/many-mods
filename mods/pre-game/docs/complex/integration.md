@@ -21,11 +21,19 @@ Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
 
 # Where it stands
 
-`assets/PreGameComplexSite.xml` adds two launch-pad landmarks to Earth (`Meow Space Center LC-1` at the site origin, `Meow Space
-Center VAB` at the platform's place in the VAB) and one flattening decal. Each landmark refers to a `StaticObject` that has no model and no
-collider, only `GroundOffset` 0, `SurfaceHeight` (deck over terrain: 8.15 m) and a `FootprintRadius` that
-does not reach the other. So the game's launch menu, editor launch panel, launch checks, crew and placement work unchanged, and all drawing
-and collision is ours and can be switched off.
+`assets/PreGameComplexSite.xml` adds three launch-pad landmarks to Earth. LC-1 and the VAB are the crawler's stops,
+and **Jazzy Rover Proving Grounds** starts rovers near the track. Each landmark refers to a `StaticObject`
+with a footprint and spawn height, with the two platform stops at 8.15 m above the terrain and the rover site at ground level.
+The game's own launch menus, checks, crew assignment and placement use these landmarks. The flattening and proving grounds
+terrain decals provide the ground.
+
+KSA presents each location by its key. The LC-1 and VAB keep their original Meow Space Center keys.
+The proving grounds key is `Jazzy Rover Proving Grounds` in `PreGameComplexSite.xml`, `LaunchComplexSystem`,
+the editor selection and bridge payloads. At startup the complex translates the former proving grounds key in
+Earth's loaded new-game start setting. The game can persist that setting when it next saves its settings.
+All three keys are explicitly recognized by the complex for clutter and editor behaviour.
+`LaunchLocations.DisplayName` supplies the player-facing names for the mod's recovery question and editor result,
+including Simon’s Shed. The map, camera picker and kitten spawn picker use the facility nicknames.
 
 `SiteFrame` gives site to Ccf, Cce, Ecl and Ego, and back. Place, height and slope are chosen with the `complex.survey` bridge
 command: flat within 2 m over 350 m before the decal, on grass, at least 3 km from a stock pad, over 3 m above the sea.
@@ -56,7 +64,9 @@ Pictures: shot list `complex-survey`. The landmark's `SurfaceHeight` and the dec
 Asset axes of static objects: +X up, +Y east, +Z north; site (x, y, z) is asset (z, x, y).
 
 **Ground and landmarks (Task 3, measured in the game).** `assets/PreGameComplexSite.xml`: LC-1 at 28.67429, -80.72030; VAB landmark
-at 28.67411009, -80.72378509 (site -340, -20); both `SurfaceHeight` 8.15 m, `FootprintRadius` 20 m. One decal centred on `flatten.centre`
+at 28.67411009, -80.72378509 (site -340, -20). Both use `SurfaceHeight` 8.15 m and `FootprintRadius` 20 m.
+The proving grounds landmark is at 28.6717179469, -80.7229444782 (site -258, -286), with zero added spawn height and an 8 m footprint.
+The flattening decal is centred on `flatten.centre`
 (-150, -190), at 28.672581, -80.721838, radius 640 m, smooth 0.35, so flat inside 416 m, at one height: 80.15 m over the mean radius,
 the mean of the natural ground over the 430 m disc of `flatten.clearRadius` (surveyed 2026-12-16 with the decal taken out: 78.36 to
 81.96 m, standard deviation 0.61 m, 0.07 degrees; the whole 640 m decal disc 75.8 to 83.9 m), so cut and fill stay within about 2 m
@@ -70,8 +80,8 @@ at 5 m: the curve of the Earth under the site's plane (d^2 / 2R); over the large
 before ours. The six zones feed both the drawn clutter (`Generate.comp`) and the colliding clutter (`GenerateCollision.comp`), through
 `BuildEcotypeData`, tested per instance. `ClutterZones` (installed first in `Start`, before the game builds any clutter data, and never
 removed, since the landmarks stay) skips the game's fill and writes, in a last postfix, the six pads nearest the main camera: our site as
-one zone of `flatten.clearRadius` (350 m) around the decal's centre, the VAB landmark inside it, the others as the game makes them
-(footprint + 50 m). A clean circular clearing 350 m across, trees resuming on the decal's outer slope. When the camera moves so that the six
+one zone of `flatten.clearRadius` (430 m) around the decal's centre, with the VAB and proving grounds landmarks inside it, the others as the game makes them
+(footprint + 50 m). Trees resume beyond the clearing. When the camera moves so that the six
 nearest change (only on a body with more than six pads, checked every 30 frames after 20 km of camera travel), the zones are uploaded again
 for the drawn and the colliding clutter and both regenerate, as the game's own clutter panel does. From Florida the pad left out is Mahia
 LC-1A; near Mahia it gets its zone back and Baikonur drops out. Another mod's fill for the same throw (KSA-AndoyaSpaceport returns false
@@ -101,18 +111,23 @@ Schema 1, site frame (metres, x east, y north, z up), yaw in degrees counter-clo
 | `places` | `id` (unique), `title`, `pos` (feet on the floor), `yaw` (the way the kitten faces) |
 | `colliders` | `object` (collider-only static object), `zone`, `pos`, `yaw`, `sphere` (holding all its shapes); `moves` and `pivot` as for pieces |
 
-Loading order: `Content/scene.json` (the art export's), then `Content/scene-actions.json` (ours, hand-written: the actions, titles and texts
-of the export's interactables, as amendments, so the export never has to know them), then `ComplexScenes/*.json` of every enabled mod in
+Loading order: `Content/scene.json` (the art export's), then `Content/scene-actions.json` (the hand-written interactable amendments,
+parked cart assignments, and the stock meshes used by the McDEANS stand), then `ComplexScenes/*.json` of every enabled mod in
 the manifest's order, files by name. A later file adds to the lists; an interactable or place id that is already taken refuses the whole
 file (`SceneFile.Merge`).
 
 # Drawing
+
+The [Render Diagnostics guide](render-diagnostics.md) covers the in-game frame meter, static triangle counts, and held-view comparisons.
 
 One postfix on `Universe.UpdateRenderData(IViewport, int)`, and one in the editor's frame, hands instances to the game's own renderer with
 `StaticObject.UpdateRenderData(viewport, frameIndex, in matrix)`. The game has neither culling nor detail levels, so `SiteRenderer` has both:
 
 * `complex/game/Content/scene.json` (written by the art export) lists **pieces** (a static object, its place, a bounding sphere, a zone, a
   draw distance) and **props** (a static object and many places in a compact array).
+* Repeated architecture exports one `StaticObject` per shared model and uses its ID in multiple `pieces` entries. Each placement
+  has its own rotated bounding sphere and retains piece draw distance and shadow behavior. KSA batches the transforms for a shared
+  `StaticObjectModel` in one indirect draw command per viewport and pass when the model has visible instances.
 * Per viewport: nothing when the camera is over 60 km away; pieces by sphere against the frustum and by distance; interiors within 900 m;
   props within 120 m of the camera, small ones within 45 m. Prop lists are chunked by 12 m cells; chunk results are kept until the camera moves 2 m or turns.
   No allocation per frame.
@@ -135,6 +150,21 @@ The static objects are looked up once, at the first frame; one that is not loade
 `drawing.missingObjects`, `firstMissing`). `Camera.GetFieldOfView()` gives radians although `SetFieldOfView` takes degrees. Three throws
 in the frame switch drawing off (`drawing.problem`). The whole site is drawn wherever Earth is drawn within 60 km, also behind the
 editor's own scene (Task 7 decides what the editor shows).
+
+**Asset pass measurements (build 6067, RTX 5090).** `complex-asset-perf` captured the same eleven indoor and outdoor views on the
+benchmark commit `efbcd02` and with the revised assets, at 1920×1080 in the `perf` profile with vsync off and time paused at local solar
+12:30. Each view used two sets of 180 native GPU timestamps. The table averages the two medians per view, then weights the views equally.
+
+| Vulkan timing | Before | After | Change |
+|---|---:|---:|---:|
+| Static-object opaque color | 0.3331 ms | 0.3278 ms | −1.6% |
+| Cascaded shadows | 0.1802 ms | 0.1766 ms | −2.0% |
+| Entire GPU frame | 3.7141 ms | 3.7094 ms | −0.1% |
+
+The full-frame difference was below the roughly 0.012 ms average gap between repeat medians. Astronaut Hall's static opaque pass
+went from 0.351 ms to 0.330 ms and Mission Control's from 0.481 ms to 0.467 ms. The registered site shadow-caster model keys fell from
+1,180 to 1,150. Both sweeps reported zero missing objects and zero dropped profiler zones and frames. See the [art guide](art.md) for
+triangle counts and texture storage, and the [test guide](../game-tests.md#launch-complex-asset-pass) for the benchmark command.
 
 **Switches and fixed cameras (harness).** `complex.options` reads and sets `draw`, `shader`, `shadows`, `lights`, the gains `outdoorGain` and `indoorGain` and resets the drawing's
 counters. `complex.camera` holds the main camera at a site position looking at a site point (or at a scene place, at eye height, along its
@@ -163,6 +193,9 @@ that line, and the site drew on.
   blend reflections and highlights keep full strength and what lies behind shows through. Without the marker an alpha material is drawn
   as before: the stock pads' gravel edges have alpha maps, and dividing their light by alpha hardened their soft edges (seen in the first
   image diff, 4.7 % of the picture changed).
+* The [observation bay](art.md#dome-glazing) uses the same `PreGameComplex_NetGlass` material as all four shells.
+  The model keeps both glass faces and places the central panels inside the clear part of the texture. The existing
+  glass sectors, alpha and ThinFilm maps, shadow rules and dome wall colliders serve the enlarged panes.
 * **Cut-out** is a material with a `<ThinFilm>` map and **no** `<Alpha>` map (glass has both); the ThinFilm map is the mask
   (`<ThinFilm Ref="PreGameComplex_Foliage_Alpha" />` in place of `<Alpha .../>`). Without an alpha map the game puts the piece in the
   Opaque bucket: depth written, drawn in the normal pre-pass, cast by our shadows. Fragments whose mask is under 0.5 are discarded
@@ -191,8 +224,37 @@ KSA-AndoyaSpaceport's `SiteShadows.cs` (MIT, Maximilian Neßlauer; notice kept, 
 `StaticObjectModel.WriteInstancesToGpu` and drawn again into each cascade in a postfix of `PartModelRenderer.DepthData.AddCommandsCSM` with
 a depth-only pipeline (vertex shader compiled from text), when the casters' bounding sphere (from the scene's casting pieces: 328 m) can
 shade that cascade. Casters: opaque-bucket models of pieces marked `shadow` and of props whose bounding radius is at least 0.5 m; glass
-(blended) and lawns (terrain bucket) cast nothing. A piece out of view can still throw a shadow into it, so with shadows on, casting
-pieces within 500 m of the camera that the frustum dropped are handed over too (`drawing.shadows.shadowOnlyPieces`, 41 at the plaza).
+(blended) and lawns (terrain bucket) cast nothing.
+
+**Offscreen pieces.** KSA submits the same opaque instances for the depth and colour passes, so even a caster fully outside
+the camera's view costs vertex work. For each casting piece the camera cull dropped within 500 m, `SiteRenderer` checks whether
+its shadow can reach the main view before submitting it. `SiteFrustum.CanCastInto` traces a ray from the piece's current sphere
+centre along the incoming sunlight. It expands each camera plane by the sphere radius and a margin for shadow filtering.
+It keeps the piece if the ray can be inside all the expanded planes at the same time. A sphere already in view always qualifies.
+Prop cells, draw distances, the 500 m reach and the set of models allowed to cast shadows are unchanged.
+
+KSA updates its cascades before `Universe.UpdateRenderData`. The third column of each orthographic view-projection matrix gives
+the light direction in Ego, which `SiteShadows.TryShadowRay` turns into site coordinates. The margin covers eight texels of
+normal offset, four for filtering and interpolation, the larger of the two penumbra settings, and a metre for rounding.
+Secondary or orthographic views and absent or inconsistent cascades retain the full nearby caster list.
+`drawing.shadows.shadowOnlyPieces` counts the extra pieces actually submitted.
+
+For each cascade, the renderer bounds the placements submitted for each shared model. It projects those bounds into the cascade's
+light space and keeps batches overlapping the cascade's sides and receiver-side depth boundary. The sun-facing side stays open so a
+caster beyond the cascade can still project a shadow into it. Rotated and moving pieces use their current bounds. All instances in
+a shared indirect command stay together. If the mod's count differs from the game's submitted instance count, the batch keeps its
+previous shadow behavior. Both `complex.options` switches default to true. For a matched comparison, leave
+`cascadeCulling` on and toggle `rayCulling` to isolate the offscreen check. Switch `cascadeCulling` off to disable both
+checks and compare against the site-wide shadow bounds alone.
+
+**Per-cascade benchmark before the offscreen ray test (build 6067, RTX 5090, 1080p).** `complex-shadow-cascades` compared both modes within one run at eleven
+fixed views, seven at midday and four with the sun 11° above the horizon. Across the views, the finer culling rejected 72% of
+candidate model batches and 60% of candidate instances summed over the cascades. The GPU shadow pass fell from 0.236 to 0.179 ms
+on average (24%). The full GPU frame fell from 3.879 to 3.826 ms, and the uncapped wall-clock median averaged 3.927 to 3.873 ms.
+Site render submission averaged 0.012 ms more CPU time, and filtering the cascades averaged another 0.026 ms.
+The biggest shadow-time savings were 0.131 ms at the crew quarters in late afternoon and 0.095 ms at the engine stands at
+midday. All paired screenshots scored at least 0.99999 SSIM. See the [test guide](../game-tests.md#per-cascade-shadow-culling).
+
 Three faults or a pipeline that does not build: shadows off, `drawing.shadows.problem`. *Run in the game* (low profile, clear afternoon,
 `complex.options shadows` on and off, paused): the dome frames shade the dome floors and each other, the plaza slab shades its edge, the
 cone trees cast; 6 % of the picture changes from the VAB side, nothing between two pictures with shadows on. Seen meanwhile: with our
@@ -204,8 +266,9 @@ lamps of `grounds_lights.py` and `m_pad.py`, room lights of every module), hande
 frame from the renderer's postfix (as `LightModule.UpdateRenderData` does for a part; the game keeps at most 256 per viewport in its forward
 list, `ClusteredLightSystem.MaxLights` 1024 a frame clustered for everything, and each cluster walks only its own lights). The **160** most
 important at the camera are sent (intensity x range² over distance², as the game ranks its forward lights; a min-heap, no allocation), a
-light already shining counting 1.3 times (hysteresis), and every light fades in and out over 0.6 s instead of popping (at most 32 fading
-out besides). **By day nothing outdoors is even looked at**: one sun height check skips the whole night list. Each outdoor lamp has its own
+light selected in the previous frame counting 1.3 times (hysteresis). A light that loses its slot fades over 0.6 s using its
+last submitted intensity factor, with up to 32 fading lights alongside the selected set. Distant floods rank lower as
+the camera moves into a building so local fixtures keep their light slots. **By day** one sun height check skips the whole night list. Each outdoor lamp has its own
 switch-on height (2 to 6 degrees, fixed per lamp from its place, like photocells) and comes up over the next 3 degrees. `indoor` lights
 by day: only those of the building the camera is in or within 12 m of (the VAB and the domes from `layout.json`; room lights outside any
 bubble within 25 m), at 60 %; at dusk and night all compete, those of other buildings at 0.3 of their weight. Daylight reach inside a room
@@ -221,8 +284,9 @@ off need some 300 frames after a switch: the game's exposure follows the light.
 
 **Editor.** The game edits at a point ten solar radii from the sun inside a box mesh (`VehicleEditor.Build`, `_enclosureMesh`, six spot lights). Ours:
 
-* `EditingSpace.PositionEcl` and `Asmb2Ecl` follow the platform's middle in the VAB (craft +X up, +Z along the rail), moved with the planet before each editor frame. The lowest point of the craft
-  stays above the deck; the camera keeps out of walls (distance limit by direction). Only for new craft; an existing craft is edited where it is.
+* The VAB's deck sits 28 m below the stock assembly origin in the editor (craft +X up, +Z along the rail). The room
+  stays in the same place as parts are attached or removed. The orbit camera is kept inside the hall. Existing craft
+  use the game's in-flight editor frame.
 * The box and its lights are left out; site statics, lights, shadows and sun light the craft instead, with a soft fill so that it is never dark at night.
 * Beyond the glass the editor draws no planet. Order of preference: let the game's own sky and terrain passes run in the editor frame; else a picture of the surroundings taken from the game's own renderer
   at run time when the editor opens, on a dome around the site; else a plain sky gradient by time of day with the site's lawn.
@@ -234,13 +298,15 @@ Not for rover parts (editor tag `Rovers`, or an id listed in any `RoverParts/*.j
 # Proving grounds
 
 As built (Task 8c): a second decal in `assets/PreGameComplexSite.xml`, `PreGameComplex_ProvingGrounds`: order 10000 (after the flat
-one), additive, amplitude 12 m, radius 140 m, at the proving grounds' centre, with our height map (`Textures/Complex_ProvingHeight.png`,
+one), additive, amplitude 20 m, radius 140 m, at the proving grounds' centre, with our height map (`Textures/Complex_ProvingHeight.png`,
 category `TerrainHeight`, made by `art/complex/proving_terrain.py`). The PNG is 16-bit grey and **needs its `.toml` manifest**
 (`format = 70`, R16UNorm, staged by `PreGame.csproj`): without it the game loads it as RGBA16, which its CPU height sampling cannot read,
 and the game crashes at the first height asked for there. No sandy biome: a decal has no biome of its own (a colour mask was not tried).
 The script's height function is the one truth: it also writes `proving_heights.json` for placing boulders and posts. Checked with
-`complex.heights` (game height above the flat ground, `SiteFrame.TerrainHeight` - origin height - the flat ground's z) at 40 points:
-20 obstacles and the joints of every track (scenario `complex-proving`).
+`complex.heights` (game height above the flat ground, `SiteFrame.TerrainHeight` less the origin height and the flat ground's z).
+The `complex-proving` scenario samples every track, the southwest hill, and the impact crater floor, rim and entry.
+The embedded boulders reuse the same model and collision hull as the other boulders. `proving_rocks.py` sinks each
+obstacle to a specified height above the local terrain and keeps the adjoining courses clear.
 The rovers read heights through `GetTerrainHeightFromDirCcf` on a 0.5 m grid, so waves are at least 3 m long and every sharp edge is a box or hull; at most 24 obstacles near one rover. Compare with `rover.probe` once both branches meet.
 If the terrain's own mesh is too coarse for the 0.3 m whoops, those become static hulls.
 
@@ -317,7 +383,9 @@ inlined; the call made for each vehicle on the main thread before its worker cop
 * Refused, with one line for the player: engines running (`Vehicle.ComputeLiveThrust` above 0), a craft wider or taller than the VAB's door
   allows (`vab.craftMaxWidth`, `craftMaxHeight`, judged from its bounding box), a vehicle under deck height in the outline swept between
   here and the target. Rolling, the rail is watched every step for the braking distance plus 3 m: a vehicle there stops it (measured:
-  stopped with its edge 8 m short of a kitten put 50 m from the pad). Engines lit while it rolls: the craft is let go and it brakes.
+  stopped with its edge 8 m short of a kitten put 50 m from the pad). Positive thrust releases a held craft and brakes the
+  crawler at its current point on the rail. A crawler stopped outside the VAB already lets stock physics handle the craft.
+  Either can lift off before LC-1. The mod does not block ignition inside the building, where the craft can hit the structure.
 * The craft lost (destroyed, recovered) while it rolls: it rolls on empty. A craft more than its radius plus 5 m over the deck has lifted off.
   Each raises the contract's events.
 * A launch or `complex.platform {at}` that puts the platform somewhere at once is a jump: nothing rides it.
@@ -334,19 +402,27 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
   when the platform rolls at that moment.
 * `LaunchCheck.Run(PartTree, Action, LaunchFixes)` (the three-argument one; the two-argument one is a one-line forward that the JIT may
   copy into its caller), prefix: when the location chosen in the open editor (`VehicleEditor._selectedLocation`) or the launch menu
-  (`VehicleLaunchMenu._selectedLocation`) is ours and a craft stands on the platform, the game's own confirm popup asks "PLATFORM OCCUPIED";
+  (`VehicleLaunchMenu._selectedLocation`) is at the VAB or LC-1 and a craft stands on the platform, the game's own confirm popup asks "PLATFORM OCCUPIED";
   confirmed, that craft is recovered through `InputEvents.VehicleDestroyBuffer` and the game's launch check runs three frames later (the
   recovery is done at the start of the next frame, so the two never overlap); cancelled, nothing happens.
-* From a kitten (window or design station): `VehicleEditor.StartingLocation` set to our VAB landmark for the constructor only,
-  `Program.Editor = new VehicleEditor(kitten, newVehicle: true)`, `ControlledVehicle = null`, `EditorFlag = true`, as the game's menu does.
-  A postfix on `VehicleEditor.Dispose` (every way out ends there) gives control and both cameras back to that kitten if it still lives, and
-  remembers the launched craft for the window's Switch button. Only sessions we opened are touched.
-* Both locations are offered only on Earth, by the game's own lists.
+* From a kitten (window or design station) or the HUD build chooser: `VehicleEditor.StartingLocation` set to the selected complex landmark for the constructor only,
+  `Program.Editor = new VehicleEditor(controlled, newVehicle: true)`, `ControlledVehicle = null`, `EditorFlag = true`, as the game's menu does.
+  A postfix on `VehicleEditor.Dispose` handles only the exact session we opened. A real launch (`LaunchNewVehicle` with a live `ExistingVehicle`)
+  is remembered even when no local EVA kitten opened the editor. If a local opener still lives, both cameras and control return to that kitten.
+  Canceling an editor preserves a previous last launched craft; changing world/roster or deleting the craft invalidates it. The HUD control button
+  rechecks the remembered craft's identity at the input join. The native editor's launch checks and its own subsequent launch site selection remain in charge.
+* KSA lists all three locations under Earth. The proving grounds use the game's terrain spawn with 0.2 m clearance.
+  `LaunchCheck.Run` checks the craft's footprint for nearby vehicles and kittens before launch confirmation and again at
+  launch. Move any obstruction clear before retrying. The crawler and its payload stay in place.
+* **Editing an existing craft on the platform** (`Platform/PlatformEdits.cs`). The editor's Build prefix remembers the
+  oriented spawn bounds for an eligible parked craft at the pad or VAB. After Dispose updates its configuration, the
+  first carrier prepare checks the newly extended underside against deck height and lifts it to 2 cm clear if needed.
+  The correction preserves the vehicle's horizontal position and orientation. It also covers the game's debug-menu entry.
 * **The VAB round the editor** (Task 8b, `Editor/VabRoom.cs`): for a new craft's editor opened from our window or design station, for our
   locations, and (option *VAB at every site*, on by default) for every other location too. `VehicleEditor.Build` postfix: the editing
   space (which the game puts 10 solar radii from the sun, where its glare covers the whole picture) is moved to 130 radii with the sun
-  under the hall's floor. `SiteRenderer` then draws the whole site in a *virtual frame* whose deck is the craft's lowest point (asmb +X up,
-  +Y east, +Z north, so a launch stands the same), with the platform at the VAB; the site's lights and shadows come with it.
+  under the hall's floor. `SiteRenderer` then draws the site in a virtual frame with the deck fixed at assembly X = −28 m.
+  Assembly +X is up, +Y east and +Z north. The platform sits at the VAB and the site's lights and shadows come with it.
   `StaticObjectRenderer.WriteCommandsColor` returns at once for a camera without a nearby celestial, while its depth pass still draws:
   black shapes. Our prefix gives the camera a body without air for that call and a finalizer takes it away. The game draws no sun while
   the editor is open (`SHOW_SUN` 0), so our shader variant knows the hall by `SHOW_SUN` 0 and `ATMOS_LIGHTING` 0: lamps glow as at night
@@ -362,6 +438,67 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
   are already built lying down; snapping and symmetry are the game's own (a tank snapped to a lying tank's end may take the
   connector's own turn). The choice is kept for the session and in the save (`options.buildHorizontal`), not per design: the editor
   gives every new craft the same id (`NewRocket_1`). A launch takes the craft as built, so a horizontal craft stands on its side, wheels down.
+
+# Player HUD and cameras
+
+`ComplexHud` draws the floating launcher and the scaled map during the same StarMap GUI hook as Site Controls.
+Map coordinates use `SiteLayout` and `RailPath`, and spawn choices come from the merged `SceneFile.Places`.
+`ComplexHudPreferences` stores a versioned local preference file at the game's Documents folder, `pre-game/complex-hud.json`.
+The launcher and panel offsets are fractions of the available viewport work area around each window. Their temporary pixel
+positions remain during a drag or resize; on release the new fractions and map scale are written, so resizing a display or
+changing font scale still clamps them into the available area. A right click on the resize grip resets scale; Reset layout
+clears both positions and returns scale to one. The launcher still starts visible and folded. Unsupported newer preference
+files are left intact. The guide's first-use acknowledgment is saved in the same file, and the guide reads current game
+bindings for walking, sprinting, boarding and vessel switching.
+The panel looks up the current EVA vessels, occupied roster seats, live rover IDs and conventional craft each time it draws.
+It uses the site frame to locate them and resolves the vessel again when the player clicks a marker. Hull position
+represents a seated kitten. `IRoverService` identifies rovers across the system boundary, including carts. Conventional
+craft excludes EVA bodies, registered rovers and known scene carts. `HudNavigation` restricts the conventional craft
+to the site terrain decal's radius and a vertical band from −10 m to 250 m (or the Shed height plus 100 m if taller).
+Four marker filters toggle display only and preserve the underlying counts. Cart hover reads the live seat assignments,
+battery charge and closest marked bay; the cart's ground speed distinguishes parked and moving. An empty cart's tooltip
+explains that a nearby EVA kitten can board using the current native Board binding. The recharge hint appears only for
+an unattended stationary cart in its assigned bay with working cart charging.
+A click queues its action for the input-stage join before the physics workers run.
+
+The map samples each `RailPath` once in site metres. It projects those points, the live platform and the markers
+again on every draw, using that window's font and size. Overlapping markers still take the nearest free spot
+on the first usable ring, with ties decided from top to bottom and left to right. The camera button checks
+which windows still own a viewport. The open picker rechecks capacity when a click claims or releases a slot.
+
+Site Controls prepares Visit button IDs when the list of places changes. It resolves cart vehicle IDs and bay
+coordinates when the cart list or parking layout changes. Cart counts and distances still use the current
+world's vehicles each frame, including carts renamed by KSA. Dynamic hints use ImGui's frame-local UTF-8
+buffer. Keep the font pointer and formatted `ImString` values inside the draw call.
+
+The platform commands go through the existing rail service. The occupant readout uses the carried craft during rollout,
+otherwise the live deck search; taking control revalidates the occupant at the input join. The Shed advisory uses the
+current rail distance and a conservative deck clearance radius, independent of its target. The build chooser records its
+site, design source and optional rover setup request in a game-free `BuildChoice`, then opens the native editor at the input join.
+The `IRoverDesignService` contract supplies the ready-made list and optional setup window. Selecting a native saved design
+opens KSA's `VehicleSaves` window. Selecting a blank craft leaves the editor empty, and a ready-made design loads into its
+focused tree using the existing editor history. Spawn chooses a named free
+roster entry and rechecks eligibility before creating an EVA body. Teleport captures the controlled EVA's name on the
+complex's celestial body, rechecks it at execution, and moves that body to the chosen floor position. Both use the same grouped destination
+picker from `SceneFile.Places`, refuse occupied EVA destinations, and focus the moved or created body. The existing
+Site Controls Visit action retains its visitor selection and creation behavior. Its preview uses the same selection as
+the action, and the Visit button and right-click menu queue at the input join. Both report their latest result in the
+shared Site Controls footer. Extensions with unfamiliar place IDs appear in Other locations.
+The HUD's **Dish** button opens the scene's existing Parkes interactable menu. The shortcut and the right-click
+menu share the same angle, tracking and light controls even when the player's camera is far from the site.
+
+Preset cameras use the game's shared secondary viewport registry. Each owned camera gets its pose in the Earth
+site frame, with its own console window, target and resize state. Cycling changes the preset in the same slot.
+Closing a window releases its slot so rover inspection cameras and other viewport users can claim it. The site
+views keep their own light-selection histories and leave the main view and control with the player. Folding the
+map leaves camera windows open. Entering the editor, hiding the game interface or changing the loaded site closes them.
+
+The site camera picker always reports free camera slots, with reserved space for its status text and layout actions.
+Site and rover camera windows use the entry project's shared `CameraLayout` coordinator to avoid overlapping one
+another on opening. It considers each camera's measured size and the viewport work area. **Arrange cameras** moves all
+open pre-game camera windows using their current sizes where they fit, and **Reset camera layout** restores their
+normal opening sizes and positions. Both actions preserve the selected shots and their leases. Manual changes persist
+until the player uses one of the layout actions.
 
 # Pointing and menus
 
@@ -380,7 +517,30 @@ at the site; only when there is none does a free roster kitten (not aboard, not 
 the game's EVA door makes one. A later visit moves it (`Vehicle.Teleport`), never makes a second; a kitten flying elsewhere is never taken.
 No free kitten: one line saying so.
 
-Window: `shared/ConsoleUi`, signature `MSC-LCX`, sections Visit, Platform (state, roll to pad or VAB, stop, the vehicle editor, switch to the launched craft), Dish (azimuth and zenith sliders, Stow, Track), Options (solid, kittens on craft, VAB in the editor, VAB at every site; lines for a failed editor, save or extension). Mods menu entry.
+**Kitten HUD** (`Ui/KittenHud.cs`, `KittenHud.Actions.cs`) is independent of the expanded map. It appears while the player
+controls a free EVA kitten within the flattened complex's bounds, outside the editor and map camera with the game interface visible.
+It finds the nearest `scene.json` place in three dimensions, using the same site coordinates as the map. The (i) button folds the
+live input guide, which uses `Input.GetAssignmentString` and the kitten's current control mode. The transparent panel is anchored
+in the lower right of the viewport, clear of the centred native prompts, navball and rover controls.
+Folding the guide keeps its top-left corner in place. It moves clear of the expanded complex map when space permits.
+Its extra full boarding-target search is limited to once per 100 ms while the displayed door and seat remain eligible.
+Boarding remains one metre from the door, as determined by KSA's `FindBoardTarget`,
+`CheckBoarding` and `Vehicle.ControlsLockout`. The button names the exact reachable vessel and seat. The native world prompt and
+keyboard action remain available. In an occupied vessel at the complex, Exit names the sole occupant or, in a multi-crew vessel,
+the most recently controlled EVA kitten if still seated there. It checks the roster, exact seat and `Vehicle.CheckEva`.
+
+Like the launch complex map, UI clicks wait for the `InputEvents.ApplyInputEvents` safe input join. At that point the HUD
+revalidates the same controlled actor, current world and roster, nearest eligible door, seat and occupant by object identity.
+The native `KittenBoardData` event runs there. For exit, `EVADoor.PerformEvaForSeat` selects the native door and appends one
+`EvaSpawnData` request. The HUD applies that exact request immediately on the main camera, preserving any unrelated queued requests.
+The explicit names and identity checks prevent a pending click from boarding a replacement craft or ejecting a different occupant.
+
+The launch complex HUD settings button opens the `PSSPS` Site Controls console with Visit, Platform, Golf carts and Dish.
+The latest action result and error state remain in the footer, and the cart return result also remains in its section.
+The normally folded Advanced settings area holds the whole-site, solid-surface, kittens-on-craft and editor-room options.
+It explains the effects of disabling the site or collision and offers a Render Diagnostics shortcut and the Mods menu location
+of Rover Physics Tuning. Failures remain reported outside the fold. The Dish section shares the Altitude and Azimuth sliders,
+Stow, Track and Lights controls with the right-click menu.
 
 # Dish
 
@@ -388,20 +548,34 @@ Meshes of *The Dish* are copied into this mod (our own work; mods stay independe
 `moves` `dish-turret` and `dish-bowl`; `DishControl` turns them about their pivots from `DishMotion` (core): azimuth the short way round,
 zenith 0 to 60, eased speed. At rest it points at the zenith with the turret facing north; the turret turns by -azimuth about up, the bowl
 first tips north by the zenith angle (about east), then turns with the turret. Stepped with the simulation (from the platform's step), so
-a jump of time compression ends where the dish would be and it stays there. Stow: zenith 0. Track: the controlled vehicle from the bowl's
-pivot, zenith held at 60. Colliders only for the tower.
+a jump of time compression ends where the dish would be and it stays there. Stow points straight up. Track aims at the controlled
+vehicle from the bowl's pivot, clamping altitude to the dish's 30–90° travel. Colliders only for the tower.
+The menu converts zenith to altitude above the horizon and reads the actual current angles, the named target and its true requested angles,
+and the feasible aim. A target below the horizon or below the lowest possible altitude is explicitly reported and cannot be acquired.
+A target on a different celestial body or an unavailable direction reports Waiting and leaves the last commanded aim in place.
+A reachable target is Acquired when the current boresight lies within 0.5° of its actual line of sight, otherwise Slewing.
+`DishSight` derives these angles and boresight errors in the game-free core, including directly overhead. The readout updates even
+when simulation time is paused, while movement itself stays on the existing simulation step.
+The `dish` switch group covers the point and spot lights at the observatory. The switch also hides the window and lamp glow
+and is saved per world. The enabled fixtures come on at dusk.
 
 # Carts
 
-Carts are **real landed vehicles from the start**, never props that turn into vehicles. `PreGameCarts.xml` holds six
-ordinary parts with rover data ([parts](../rovers/parts.md)): `PreGame_Cart_Body` (the cart body mesh, two IVA seats with
-an EVA door each, Habitat and Control so a kitten drives it, a 40 MJ battery, the rover core), meshless front and rear
-corners (the front ones steer), a meshless motor (1.5 kW, no-load speed 40.5 rad/s: about 25 km/h on 0.18 m wheels) and
-the cart wheel. `assets/Vehicles/Golf Cart/` and `Golf Cart Blue/` are the ready craft, written by `tools/make-cart-craft.py`.
+Carts are **real landed vehicles from the start**. `PreGameCarts.xml` holds the ordinary parts with rover data
+([parts](../rovers/parts.md)). Each of the three bodies has one centered IVA seat accessible through an EVA door on either
+side, Habitat and Control so a kitten drives it, a 40 MJ battery and the rover core. The front corners steer, and both axles
+use the rover's spring and damper animation. Four 2.8 kW motors on 0.30 m tires give a commanded speed cap of 7.436 m/s.
+The battery mass sits low under the footwell, and the increased suspension damping limits roll. `tools/make-cart-craft.py`
+writes the three ready craft. The existing body IDs
+and craft paths `GolfCartBlue` and `GolfCart` now carry Hunter and Polaris respectively. `GolfCartPink` carries Banjo.
 
 The scene's `carts` list (`scene-actions.json`, merged like every scene list) names each cart: `id`, `craft`, a `bay`
 (`row-index` of `layout.json`'s parking rows) or `pos`, `yaw`, `colour` and `replaces` (prop objects within 1 m of its
-place that stop being drawn once it stands there). `Carts/CartFleet.cs`, at the input stage (`SiteCamera`'s postfix on
+place that stop being drawn once it stands there). The parked props use those same craft assignments and bay headings.
+The three plaza bays start at the parking sign with Hunter, then Polaris, then Banjo. Loading a world with the old
+factory liveries updates the saved body templates for the affected fleet carts before KSA reconstructs them. Cart
+locations, occupants and the rest of their saved part data stay with the same vehicles.
+`Carts/CartFleet.cs`, at the input stage (`SiteCamera`'s postfix on
 `InputEvents.ApplyInputEvents`):
 
 * the first time the controlled vehicle is on the site's body within 3 km, makes the carts one per frame
@@ -413,15 +587,20 @@ place that stop being drawn once it stands there). `Carts/CartFleet.cs`, at the 
 * switches a cart on when control passes to it (`IRoverService.TrySetPower`), and when its kitten gets out stands the
   kitten up 1.1 m beside the driver's door (the game's `EVADoor` puts it out lying in the cart's frame);
 * every 2 s fills the battery of an empty cart standing in its bay;
-* "Return carts to their bays" (window) teleports every unused cart home and makes a missing one again.
+* "Return carts to their bays" first records a request. At the input join it leaves occupied and controlled carts in place, leaves stationary
+  upright carts aligned within 5° and 0.3 m of their assigned parking pose alone, recreates missing carts, and sends the remaining moves through
+  KSA's `TeleportInputBuffer`. A narrow prefix on `TeleportInputData.Apply` checks each return's exact vehicle and orbit object again before the
+  native teleport, so a cart that has become occupied, controlled, missing or invalid since the request is left alone. Other teleports retain their
+  usual path. Once the native buffer and the following simulation frame have run, the return confirms that the same cart objects reached their bays.
+  Completed moves, recreations, already-parked carts, carts in use and failed operations replace the request in Site Controls, including after
+  closing and reopening the window.
 
-Boarding is the game's own: the board key at the door, or "Drive" added to the part's right-click menu
-(`Part.ShowContextMenu` postfix, for any rover with a free seat within 4 m of the kitten, through
-`InputEvents.KittenBoardBuffer`). Without the rovers system (`IContractRegistry.Find<IRoverService>()` is null) no cart is
-made, the props stay and the window says why. A body colour is a mesh of its own: the blue cart is the craft `Golf Cart Blue`, whose
-root part `PreGame_Cart_BodyBlue` is the same body with the blue mesh (`CartBodyBlue`). Open: a
-cart's parked physics still costs about 25 us a frame at 1x (the rovers' parking puts it on rails only after a still
-spell).
+Use the game's board key at either door or "Drive" on the part's right-click menu. The `Part.ShowContextMenu` postfix
+uses `KittenEva.CheckBoarding` to select a reachable door and `InputEvents.KittenBoardBuffer` to board the seat.
+Without the rovers system (`IContractRegistry.Find<IRoverService>()` is null), the props stay and the window says why.
+Parked cart physics previously measured about 25 µs per frame at 1x before the rover's parking logic puts it on rails.
+On load of an older two-seat cart, a saved passenger moves into the center seat if it is free. If the driver is already
+seated, the previous passenger returns to the roster through KSA's usual crew release and keeps accrued mission time.
 
 # Contract
 

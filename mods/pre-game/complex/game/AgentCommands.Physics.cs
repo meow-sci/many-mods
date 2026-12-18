@@ -4,14 +4,17 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
+using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
 using MeowSci.PreGame.Complex.Core;
+using MeowSci.PreGame.Complex.Platform;
 using Carrier = MeowSci.PreGame.Complex.Platform.PlatformCarrier;
 using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Complex.Physics;
 using MeowSci.PreGame.Complex.Ui;
+using MeowSci.Ui;
 
 namespace MeowSci.PreGame.Complex;
 
@@ -64,7 +67,7 @@ internal static class PhysicsAgentCommands
     [AgentCommand("complex.where",
         Summary = "Where a vehicle (default the controlled one) is on the site: position in site metres (x east, y north, z up; for a kitten "
             + "also feet, z minus the standing height of its centre), speed over the ground, situation, on rails, each body axis dotted "
-            + "with up, the kitten's locomotion mode, and every EVA kitten and how many vehicles there are.",
+            + "with up, the craft's spawn bounds bottom above the site origin, the kitten's locomotion mode, and how many vehicles there are.",
         Params = ["vehicle:string - vehicle id"])]
     internal static string Where(string parameters)
     {
@@ -83,6 +86,12 @@ internal static class PhysicsAgentCommands
             if (item is Vehicle { IsDisposed: false }) vehicles++;
         }
         var result = Describe(vehicle, site);
+        if (vehicle is not KittenEva && ReferenceEquals(vehicle.Parent, site.Body))
+        {
+            var body2Ccf = vehicle.GetBody2Cci().Concatenate(site.Body.GetCci2Ccf());
+            double bottom = SiteProbe.Position(vehicle, site).Z + PlatformEdits.BottomFromMass(vehicle, body2Ccf, site.UpCcf);
+            if (double.IsFinite(bottom)) result["spawnBottom"] = Math.Round(bottom, 3);
+        }
         result["evaKittens"] = kittens;
         result["vehicles"] = vehicles;
         return result.ToJsonString();
@@ -187,14 +196,36 @@ internal static class PhysicsAgentCommands
     }
 
     [AgentCommand("complex.window",
-        Summary = "Opens or closes the launch complex window (Mods > Launch Complex), whose Visit list sends a kitten to each place.",
-        Params = ["open:boolean - default true"])]
+        Summary = "Opens or closes Site Controls, whose Visit list moves a kitten to each place. complex.hud describes the launcher and map.",
+        Params = ["open:boolean - default true", "trace:boolean - record real control positions", "scrollTo:string - traced control id to scroll into view"])]
     internal static string Window(string parameters)
     {
         var p = Parse(parameters);
         bool open = !(p.TryGetProperty("open", out var o) && o.ValueKind == JsonValueKind.False);
         ComplexWindow.Show(open);
-        return new JsonObject { ["open"] = ComplexWindow.Open, ["signature"] = ComplexWindow.Signature }.ToJsonString();
+        if (Flag(p, "trace") is { } trace) ConsoleTrace.Enabled = trace;
+        if (p.TryGetProperty("scrollTo", out var scroll)) ConsoleTrace.ScrollTo = scroll.GetString();
+        return new JsonObject
+        {
+            ["open"] = ComplexWindow.Open,
+            ["signature"] = ComplexWindow.Signature,
+            ["message"] = ComplexPanels.Message,
+            ["messageIsError"] = ComplexPanels.MessageIsError,
+            ["advancedOpen"] = ComplexWindow.AdvancedOpen,
+            ["return"] = SiteControlPoint("carts-return-0"),
+            ["advanced"] = SiteControlPoint("fold-complex-advanced"),
+            ["site"] = SiteControlPoint("complex-site-on"),
+            ["solid"] = SiteControlPoint("complex-collide"),
+            ["diagnostics"] = SiteControlPoint("complex-render-diagnostics"),
+        }.ToJsonString();
+    }
+
+    private static JsonArray? SiteControlPoint(string id)
+    {
+        if (!ComplexWindow.Open || !ConsoleTrace.Enabled || !ConsoleTrace.Controls.TryGetValue(id, out var rect)
+            || !rect.Visible || rect.Frame < ImGui.GetFrameCount() - 2) return null;
+        var point = (rect.Min + rect.Max) / 2 - ImGui.GetMainViewport().Pos;
+        return new JsonArray(point.X, point.Y);
     }
 
     [AgentCommand("complex.platform",

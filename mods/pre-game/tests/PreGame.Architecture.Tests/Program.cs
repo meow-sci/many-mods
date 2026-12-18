@@ -20,6 +20,10 @@ internal static class Program
         (nameof(ClockPaceTests.Infinite_pace_is_no_hold), ClockPaceTests.Infinite_pace_is_no_hold),
         (nameof(ClockPaceTests.Tiny_pace_is_raised_to_the_floor_and_zero_is_refused), ClockPaceTests.Tiny_pace_is_raised_to_the_floor_and_zero_is_refused),
         (nameof(RegistryTests.Find_returns_null_after_withdraw), RegistryTests.Find_returns_null_after_withdraw),
+        (nameof(CameraLayoutTests.Shared_layout_opens_cameras_without_moving_existing_windows), CameraLayoutTests.Shared_layout_opens_cameras_without_moving_existing_windows),
+        (nameof(CameraLayoutTests.Arrange_preserves_manual_size_and_reset_restores_defaults), CameraLayoutTests.Arrange_preserves_manual_size_and_reset_restores_defaults),
+        (nameof(CameraLayoutTests.Tight_work_area_prefers_separate_camera_windows), CameraLayoutTests.Tight_work_area_prefers_separate_camera_windows),
+        (nameof(CameraLayoutTests.Reopening_camera_reuses_the_available_local_slot_position), CameraLayoutTests.Reopening_camera_reuses_the_available_local_slot_position),
     ];
 
     private static int Main(string[] args)

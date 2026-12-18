@@ -463,6 +463,14 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Shells_AdminLettering">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Shells_AdminLettering_Model">
+        <Mesh Ref="PreGameComplex_Shells_AdminLettering" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Shells_AdminBeds">
     <PartModels>
       <PartModel Key="PreGameComplex_Shells_AdminBeds_Model">
@@ -830,19 +838,19 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Shells_CrewGlassS0">
+  <StaticObject Id="PreGameComplex_Shells_CrewGlassS2">
     <PartModels>
-      <PartModel Key="PreGameComplex_Shells_CrewGlassS0_Model">
-        <Mesh Ref="PreGameComplex_Shells_CrewGlassS0" />
+      <PartModel Key="PreGameComplex_Shells_CrewGlassS2_Model">
+        <Mesh Ref="PreGameComplex_Shells_CrewGlassS2" />
         <Material Ref="PreGameComplex_NetGlass" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Shells_CrewGlassS2">
+  <StaticObject Id="PreGameComplex_Shells_CrewGlassS0">
     <PartModels>
-      <PartModel Key="PreGameComplex_Shells_CrewGlassS2_Model">
-        <Mesh Ref="PreGameComplex_Shells_CrewGlassS2" />
+      <PartModel Key="PreGameComplex_Shells_CrewGlassS0_Model">
+        <Mesh Ref="PreGameComplex_Shells_CrewGlassS0" />
         <Material Ref="PreGameComplex_NetGlass" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>

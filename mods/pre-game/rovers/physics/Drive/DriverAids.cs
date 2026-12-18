@@ -140,7 +140,7 @@ public static class DriverAids
     /// on until the driver asks for something, so a rover that lurches while it settles stays parked.
     /// </summary>
     public static bool Hold(in DriveCommand command, float speed, bool holding) =>
-        (command.Aids & DriveAids.DownhillHold) != 0 && MathF.Abs(command.Throttle) < 0.02f && MathF.Abs(command.Spin) < 0.02f
+        !command.Coast && (command.Aids & DriveAids.DownhillHold) != 0 && MathF.Abs(command.Throttle) < 0.02f && MathF.Abs(command.Spin) < 0.02f
         && MathF.Abs(command.Crab) < 0.02f && MathF.Abs(command.Steer) < 0.02f && command.Brake < 0.02f
         && !(MathF.Abs(command.TargetSpeed) > 0.01f) && (holding || speed < HoldSpeed);
 }

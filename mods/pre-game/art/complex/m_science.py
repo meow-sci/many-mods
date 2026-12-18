@@ -30,8 +30,11 @@ import science_kit as sk
 import science_props
 from kit import Module, layout as lay
 from science_kit import at, lp
+from interior_panels import panel
 
 M = Module('science')
+# Keep the original bake's random sequence for the rock and plant geometry and the yard collider rotations.
+M.rng.seed(27905)
 B = lay.BUBBLES['science']
 S = B.frame
 F0 = lay.FLOOR
@@ -102,7 +105,7 @@ with M.piece('CleanRoomFrame', 'WhiteSteel', interior=True) as s:
                 main = u in (POSTS_U[0], POSTS_U[3], POSTS_U[6])
                 w = .16 if main else .07
                 t.box((u - w, v - w, F0), (u + w, v + w, (RUNWAY if main else CEIL + .25)))
-        for v in (V0 + CW * i / 4 for i in range(5)):
+        for v in (V0 + CW * i / 4 for i in range(1, 4)):           # end posts already inside the corner columns
             for u in (U0, U1):
                 if u == U1 and DOOR_E[0] - .2 < v < DOOR_E[1] + .2:
                     continue
@@ -246,19 +249,17 @@ col((BIG[0] - 2.1, BIG[1] + 1.93, F0), (BIG[0] + .75, BIG[1] + 2.77, F0 + 1.9))
 col((-5.45, 6.4, F0), (-3.75, 7.3, F0 + .62))
 
 # floor tape round the work zones (yellow), keep-clear hatching under the hook
-def tape_rect(q, u0, v0, u1, v1, w=.05):
+def tape_rect(q, u0, v0, u1, v1, w=.05, cell='SafetyYellow'):
     for a, b, c, d in ((u0, v0, u1, v0 + w), (u0, v1 - w, u1, v1), (u0, v0, u0 + w, v1), (u1 - w, v0, u1, v1)):
-        q.box((a, b, F0 + .006), (c, d, F0 + .009))
+        panel(q, cell, ((a + c) / 2, (b + d) / 2, F0 + .009), ((c - a) / 2, 0, 0), (0, (d - b) / 2, 0))
 
 
 with sk.piece(M, 'FloorTape', 'Props', interior=True, cell='SafetyYellow') as t:
     tape_rect(t, BIG[0] - 2.4, BIG[1] - 2.7, BIG[0] + 2.2, BIG[1] + 3.0)
     tape_rect(t, SMALL[0] - 1.6, SMALL[1] - 1.3, SMALL[0] + 1.6, SMALL[1] + 1.3)
     tape_rect(t, LANDER[0] - 2.5, LANDER[1] - 1.9, LANDER[0] + 1.9, LANDER[1] + 1.4)
-    with t.cell('HazardBands'):
-        tape_rect(t, PROBE[0] - 1.9, PROBE[1] - 1.9, PROBE[0] + 1.9, PROBE[1] + 1.9, w=.12)
-    with t.cell('SafetyRed'):
-        tape_rect(t, WING[0] - .7, WING[1] - 1.2, WING[0] + 6.6, WING[1] + 1.2)
+    tape_rect(t, PROBE[0] - 1.9, PROBE[1] - 1.9, PROBE[0] + 1.9, PROBE[1] + 1.9, w=.12, cell='HazardBands')
+    tape_rect(t, WING[0] - .7, WING[1] - 1.2, WING[0] + 6.6, WING[1] + 1.2, cell='SafetyRed')
 
 # benches, racks, trolleys, reels and cases round the builds
 place('Workbench', -1.2, V0 + .75, 0)
@@ -514,7 +515,14 @@ with M.piece('Yard', 'RedSand', interior=True) as s:
                     d = lay.norm((b[0] - a[0], b[1] - a[1], 0))
                     o = side * w + e
                     q.append((p[0] - d[1] * o, p[1] + d[0] * o, F0 + SAND))
-                s.sweep([P(x, y, z) for x, y, z in q], [(-.03, -.01), (.03, -.01), (0, .025)], (0, 0, 1))
+                # The samples shape the shoulders of the bends. Each straight stretch
+                # between them needs only its end sections.
+                ridge = [q[0]]
+                for a, b, c in zip(q, q[1:], q[2:]):
+                    if math.dist(b, lay.lerp(a, c, .5)) > 1e-6:
+                        ridge.append(b)
+                ridge.append(q[-1])
+                s.sweep([P(x, y, z) for x, y, z in ridge], [(-.03, -.01), (.03, -.01), (0, .025)], (0, 0, 1))
 col((17.0, -14.8, F0), (18.6, -13.0, F0 + .7))
 M.collider_hull([P(u, v, z) for u, v in YARD for z in (F0 - .2, F0 + SAND)])
 with M.piece('YardStep', 'CastConcrete', interior=True) as s:
@@ -538,13 +546,8 @@ with M.piece('Kerb', 'Kerb', interior=True) as s:
             t.obox(c, (d[0] * (L_ / 2 + .15), d[1] * (L_ / 2 + .15), 0), (-d[1] * .15, d[0] * .15, 0), (0, 0, .125))
 with M.piece('YardFence', 'GreySteel', interior=True) as s:
     with sk.local(s) as t:
-        for a, b in zip(YARD, YARD[1:] + YARD[:1]):
-            if a[0] == b[0] == 12.0:
-                segs = [((12.0, -26.0), (12.0, GATE[0] - .9)), ((12.0, GATE[1] + .9), (12.0, -9.5))]
-            else:
-                segs = [(a, b)]
-            for p, q in segs:
-                sk.frame_rail(t, [(p[0], p[1], F0 + .25), (q[0], q[1], F0 + .25)], h=.75, post=2.0, w=.045)
+        rail = [(12.0, GATE[1] + .9), *YARD, (12.0, GATE[0] - .9)]
+        sk.frame_rail(t, [(u, v, F0 + .25) for u, v in rail], h=.75, post=2.0, w=.045)
 for a, b in zip(YARD, YARD[1:] + YARD[:1]):
     if a[0] == b[0] == 12.0:
         for v0, v1 in ((-26.0, GATE[0] - .9), (GATE[1] + .9, -9.5)):
@@ -604,7 +607,12 @@ for u, v, yaw, _ in BOARDS:
 with M.piece('Benches', 'OakSlats', interior=True) as s:
     for u, v, yaw in ((24.8, 4.2, 90), (21.0, 16.8, 0), (27.6, 7.0, 15)):
         with sk.local(s, u, v, F0, yaw) as q:
+            kit.materials.ensure_layers(q.bm)
             q.box((-.25, -.9, .3), (.25, .9, .36))
+            # The two vertical cuts at the ends of the seat, before its placement and turn.
+            corners = {(v.co.x > 0, v.co.y > 0, v.co.z > .33): v for v in q.bm.verts}
+            cuts = [[corners[x, y, z] for x, z in ((0, 0), (1, 0), (1, 1), (0, 1))] for y in (0, 1)]
+            kit.oak_boards(q, cuts)
 with M.piece('BenchFeet', 'CastConcrete', interior=True) as s:
     for u, v, yaw in ((24.8, 4.2, 90), (21.0, 16.8, 0), (27.6, 7.0, 15)):
         with sk.local(s, u, v, F0, yaw) as q:
@@ -634,33 +642,32 @@ col_yaw(13.2, 26.2, F0, (.45, .55, .75), -60)
 
 # -- screens and monitors ----------------------------------------------------------------------------------------------------------------
 SCREENS = []                                          # (u, v, z, yaw, width, height, cell): faces at local x = 0 looking +x
-with sk.piece(M, 'Monitors', 'Props', interior=True, cell='BlackPlastic') as t:
-    for u, v, z, yaw, cell, big in MONITORS:
-        with at(t, u, v, z, yaw) as q:
-            if big:                                                                  # on a rolling stand
-                w, h, z0 = .7, .44, 1.05
-                q.box((-.25, -.25, .05), (.25, .25, .09))
-                q.box((-.03, -.03, .09), (.03, .03, z0))
-                q.box((-.06, -w / 2 - .02, z0 - .02), (-.01, w / 2 + .02, z0 + h + .02))
-                for x, y in ((-.2, -.2), (-.2, .2), (.2, -.2), (.2, .2)):
-                    q.box((x - .025, y - .025, 0), (x + .025, y + .025, .05))
-            else:
-                w, h, z0 = .4, .25, .08
-                q.box((-.1, -.08, 0), (.03, .08, .015))
-                q.box((-.06, -.02, .015), (-.035, .02, z0 + .05))
-                q.box((-.04, -w / 2 - .012, z0 - .012), (-.005, w / 2 + .012, z0 + h + .012))
-            SCREENS.append((u, v, z, yaw, w, h, z0, cell))
-    for u, v, yaw, cell in BOARDS:
-        SCREENS.append((u, v, F0, yaw, 1.14, .8, .58, cell))
-    SCREENS.append((14.9, 27.0, F0, -90, 2.1, 1.15, .65, 'OrbitMap'))
+# The two cases are shared. The readout on each one still selects its own cell.
+MONITOR_SIZE = {False: (.4, .25, .08), True: (.7, .44, 1.05)}
+with M.prop('RollingMonitor', 'Props', cell='BlackPlastic', structure='interior') as q:
+    w, h, z0 = MONITOR_SIZE[True]
+    q.box((-.25, -.25, .05), (.25, .25, .09))
+    q.box((-.03, -.03, .09), (.03, .03, z0))
+    q.box((-.06, -w / 2 - .02, z0 - .02), (-.01, w / 2 + .02, z0 + h + .02))
+    for x, y in ((-.2, -.2), (-.2, .2), (.2, -.2), (.2, .2)):
+        q.box((x - .025, y - .025, 0), (x + .025, y + .025, .05))
+with M.prop('BenchMonitor', 'Props', cell='BlackPlastic', structure='interior') as q:
+    w, h, z0 = MONITOR_SIZE[False]
+    q.box((-.1, -.08, 0), (.03, .08, .015))
+    q.box((-.06, -.02, .015), (-.035, .02, z0 + .05))
+    q.box((-.04, -w / 2 - .012, z0 - .012), (-.005, w / 2 + .012, z0 + h + .012))
 for u, v, z, yaw, cell, big in MONITORS:
+    place('RollingMonitor' if big else 'BenchMonitor', u, v, yaw, z)
+    SCREENS.append((u, v, z, yaw, *MONITOR_SIZE[big], cell))
     if big:
         col_yaw(u, v, z, (.5, .5, 1.5), yaw)
+for u, v, yaw, cell in BOARDS:
+    SCREENS.append((u, v, F0, yaw, 1.14, .8, .58, cell))
+SCREENS.append((14.9, 27.0, F0, -90, 2.1, 1.15, .65, 'OrbitMap'))
 with sk.piece(M, 'Screens', 'Screens', interior=True) as t:
     for u, v, z, yaw, w, h, z0, cell in SCREENS:
         with at(t, u, v, z, yaw) as q:
-            with q.cell(cell, axis=(1, 0, 0)):
-                q.box((-.004, -w / 2, z0), (.002, w / 2, z0 + h))
+            panel(q, cell, (.002, 0, z0 + h / 2), (0, w / 2, 0), (0, 0, h / 2))
 
 # -- signs ---------------------------------------------------------------------------------------------------------------------------------
 SIGNS = [  # (u, v, z, yaw, w, h, cell): plates looking +x of their own frame

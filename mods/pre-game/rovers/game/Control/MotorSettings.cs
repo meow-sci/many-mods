@@ -73,6 +73,7 @@ public static class MotorSettings
 
     private static void Write(Part __instance, PartInstance __result)
     {
+        WheelSettings.Write(__instance, __result);
         if (Of(__instance) is not { IsDefault: false } v) return;
         __result.Components.Add(v.Newer ?? new SaveData { InstanceOf = "PreGameMotorSettings", Schema = SchemaNow, MaxTurn = v.MaxTurn, SpeedChange = v.SpeedChange });
     }
@@ -81,15 +82,22 @@ public static class MotorSettings
     private static void Read(Part part, ref List<ModuleBase.SaveDataBase> entries)
     {
         if (entries == null) return;
-        List<ModuleBase.SaveDataBase>? rest = null;
+        bool ours = false;
         foreach (ModuleBase.SaveDataBase e in entries)
+        {
             if (e is SaveData s)
             {
-                rest ??= entries.Where(x => x is not SaveData).ToList();
+                ours = true;
                 if (s.Schema > SchemaNow) Table.GetOrCreateValue(part).Newer = s;
                 else Set(part, s.MaxTurn, s.SpeedChange);
             }
-        if (rest != null) entries = rest;
+            else if (e is WheelSettings.SaveData wheel)
+            {
+                ours = true;
+                WheelSettings.Read(part, wheel);
+            }
+        }
+        if (ours) entries = entries.Where(x => x is not SaveData and not WheelSettings.SaveData).ToList();
     }
 
     private static readonly AccessTools.FieldRef<List<Part>> Sources = AccessTools.StaticFieldRefAccess<List<Part>>(AccessTools.Field(typeof(PartCloner), "_sources"));
@@ -99,10 +107,13 @@ public static class MotorSettings
     {
         List<Part> sources = Sources(), clones = Clones();
         for (int i = 0; i < sources.Count && i < clones.Count; i++)
+        {
+            WheelSettings.Copy(sources[i], clones[i]);
             if (Of(sources[i]) is { IsDefault: false } v)
             {
                 Set(clones[i], v.MaxTurn, v.SpeedChange);
                 Table.GetOrCreateValue(clones[i]).Newer = v.Newer;
             }
+        }
     }
 }

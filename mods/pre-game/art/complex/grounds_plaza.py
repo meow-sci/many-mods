@@ -107,19 +107,20 @@ def rings(M):
 
 
 def band(s, c, r, angles):
-    pts = [P(c, r, a) for a in angles]
-    loops = []
-    for a in angles:
-        loops.append([(*P(c, rr, a), z) for rr, z in ((r - .225, TOP + .004), (r + .225, TOP + .004), (r + .225, TOP + .016),
-                                                      (r - .225, TOP + .016))])
-    s.rings(loops, close_u=True, cap0=True, cap1=True)
-    del pts
+    # Keep the exact ends found by the half-degree clearance scan. Chords of the outer edge may
+    # fall at most 1 cm inside the circle, even on the longest bands under the camera.
+    start, end = angles[0], angles[-1]
+    step = 2 * math.acos(1 - .01 / (r + .225))
+    n = math.ceil((end - start) / step)
+    profile = ((r - .225, TOP + .004), (r + .225, TOP + .004), (r + .225, TOP + .016), (r - .225, TOP + .016))
+    s.rings([[(*P(c, rr, start + (end - start) * i / n), z) for rr, z in profile] for i in range(n + 1)])
 
 
 def emblem(M):
     """The emblem, 7 m across, inlaid 2 mm proud on the axis toward the pad, a brass ring round it."""
     c = P(ADMIN['centre'], lay.BUBBLES['admin'].floor_r + STEPS_OUT + 17.5, AX)
-    with M.piece('Emblem', 'Props', interior=False, shadow=False) as s, s.cell('EmblemPatch', axis=(0, 0, 1)):
+    up = (math.cos(AX), math.sin(AX), 0)
+    with M.piece('Emblem', 'Signs', interior=False, shadow=False) as s, s.cell('Emblem', axis=(0, 0, 1), up=up):
         s.cylinder((c[0], c[1], TOP + .004), (c[0], c[1], TOP + .014), 3.5, 48)
     with M.piece('PlazaRings', 'Asphalt', interior=False, shadow=False) as s:
         s.ring(c, 3.5, 4.1, TOP + .004, TOP + .016, n=48)

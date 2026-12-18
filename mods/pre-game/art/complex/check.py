@@ -4,7 +4,7 @@
 
 Reads what export.py wrote: assets/Meshes/Complex/*.glb, art/complex/scene/*.json and out/<module>.check.json (collider
 shapes as convex polytopes). Checks:
-  meshes     one primitive (one material) per mesh, closed shells, no shell inside out, known material
+  meshes     one primitive (one material) per mesh, closed shells, no shell inside out, known material, Jazzy foil UVs and binding
   budgets    triangles per module (kit.BUDGETS) and per prop (kit.PROPS)
   pieces     indoor pieces at most 40 m across (shell sectors and outdoor pieces exempt)
   colliders  every collider touches something drawn (no invisible walls)
@@ -19,6 +19,7 @@ import math
 import struct
 import sys
 import time
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
@@ -41,7 +42,29 @@ def fail(msg):
 
 
 # -- glb ------------------------------------------------------------------------------------------------------------------------
-def read_glb(path):
+def check_foil(name, uv, tris):
+    """Check the shipped UVs after glTF's V flip. The static shader derives its normal frame from UV gradients."""
+    xml = ET.parse(lay.ASSETS / 'PreGameComplex_Proving.xml')
+    model = xml.find(f'StaticObject[@Id="{name}"]/PartModels/PartModel')
+    if (model is None or model.find(f'Mesh[@Ref="{name}"]') is None
+            or model.find('Material[@Ref="CoreSurfacesB_Material"]') is None):
+        fail(f'{name}: expected the stock CoreSurfacesB_Material binding')
+    if uv is None:
+        fail(f'{name}: missing foil UVs')
+        return
+    u0, v0, u1, v1 = materials.CORE_FOIL_UV
+    if not (np.isfinite(uv).all() and (uv >= (u0 - 1e-7, 1 - v1 - 1e-7)).all()
+            and (uv <= (u1 + 1e-7, 1 - v0 + 1e-7)).all()):
+        fail(f'{name}: UVs outside the Core gold foil patch')
+        return
+    a, b, c = uv[tris].transpose(1, 0, 2)
+    du, dv = (b - a).T
+    eu, ev = (c - a).T
+    if np.any(np.abs(du * ev - dv * eu) < 1e-12):
+        fail(f'{name}: degenerate foil UVs')
+
+
+def read_glb(path, foil=None):
     raw = path.read_bytes()
     n = struct.unpack_from('<I', raw, 12)[0]
     doc = json.loads(raw[20:20 + n])
@@ -60,8 +83,13 @@ def read_glb(path):
         for pr in m['primitives']:
             pos = accessor(pr['attributes']['POSITION'], 3).astype(np.float64)
             idx = accessor(pr['indices'], 1).ravel().astype(np.int64).reshape(-1, 3)
+            if m['name'] == foil:
+                channel = pr['attributes'].get('TEXCOORD_0')
+                check_foil(foil, accessor(channel, 2) if channel is not None else None, idx)
             prims.append((pos, idx))
         meshes[m['name']] = prims
+    if foil and not meshes.get(foil):
+        fail(f'{foil}: missing foil mesh')
     return meshes
 
 
@@ -135,7 +163,8 @@ def load(modules):
             checks[m] = json.loads(c.read_text(encoding='utf-8'))
         g = lay.MESHES / f'{m.capitalize()}.glb'
         if g.exists():
-            glbs[m] = read_glb(g)
+            foil = kit.mesh_id(m, 'JazzyLetters') if m == 'proving' and m in modules else None
+            glbs[m] = read_glb(g, foil)
     for m in list(modules):
         if m not in frags and not (Path(__file__).resolve().parent / f'm_{m}.py').exists():
             print(f'  --  {m}: no m_{m}.py yet, left out', flush=True)
@@ -180,6 +209,10 @@ def check_meshes(frags, glbs, modules):
                 fail(f'{p["object"]}: {io} shells inside out')
         for p in fr['props']:
             owned[p['name']] = m
+            if 'bounds' in p:   # a repeated structure contributes one mesh to the module budget
+                total += p['triangles']
+                if p['interior'] and p['bounds'][3] * 2 > 40.5:
+                    fail(f'{p["object"]}: indoor structure {p["bounds"][3] * 2:.1f} m across (at most 40)')
             budget = kit.PROPS[p['name']][1]
             if p['triangles'] > budget:
                 fail(f'prop {p["name"]}: {p["triangles"]} triangles, budget {budget}')

@@ -8,6 +8,8 @@ Screens of monitors and consoles are switched-off glass here (ScreenOff); the ro
 (admin_rooms.screen_quad), so every screen can show something else."""
 import math
 
+from interior_panels import panel
+
 # Console geometry, shared with the rooms (they lay the lit screens over these faces).
 CON_W, CON_D = 1.56, .8                 # width along y, depth along x
 DESK_Z = .48                            # desk tops (kitten size)
@@ -27,7 +29,7 @@ def build(M):
     # -- small desk things ----------------------------------------------------------------------------------------------
     with M.prop('Mug', 'Props', cell='Ceramic') as s:
         r, h = .028, .064
-        s.revolve([(.001, 0), (r, 0), (r, h), (.001, h - .01)], (0, 0, 0), 'Z', 6)
+        s.lathe([(0, 0), (r, 0), (r, h), (0, h - .01)], (0, 0, 0), 'Z', 6)
         s.box((r - .006, -.004, .016), (r + .016, .004, .05))                 # handle
     with M.prop('PaperPad', 'Props', cell='Paper') as s:
         with s.cell('PrintedPaper', axis=(0, 0, 1)):
@@ -43,8 +45,7 @@ def build(M):
     with M.prop('Monitor', 'Props', cell='BlackPlastic') as s:
         z0, z1 = MON_Z0, MON_Z0 + MON_H
         s.box((-.03, -MON_W / 2 - .01, z0 - .01), (0, MON_W / 2 + .01, z1 + .01))            # case
-        with s.cell('ScreenOff', axis=(1, 0, 0)):
-            s.box((0, -MON_W / 2, z0), (.004, MON_W / 2, z1))
+        panel(s, 'ScreenOff', (.004, 0, (z0 + z1) / 2), (0, MON_W / 2, 0), (0, 0, MON_H / 2))
         s.hull([(-.1, -.08, 0), (-.1, .08, 0), (.03, -.08, 0), (.03, .08, 0), (-.05, -.02, z0 + .03), (-.05, .02, z0 + .03)])   # foot and neck
     with M.prop('DeskPhone', 'Props', cell='GreyPlastic') as s:
         with s.cell('Buttons', axis=(0, 0, 1)):
@@ -83,13 +84,11 @@ def build(M):
             r = .26 if k % 2 == 0 else .04
             star.append((r * math.cos(a), r * math.sin(a)))
         with s.cell('BlackPlastic'):
-            s.prism_z(star, .03, .06)
-            for k in range(5):
-                a = math.tau * k / 5
-                c = (.24 * math.cos(a), .24 * math.sin(a))
-                s.hull([(c[0] - .02, c[1] - .02, .032), (c[0] + .02, c[1] - .02, .032), (c[0], c[1] + .02, .032), (c[0], c[1], 0)])
+            # A moulded base with the five glides integrated into the spokes.
+            s.rings([[(x, y, 0 if k % 2 == 0 else .03) for k, (x, y) in enumerate(star)],
+                     [(x, y, .06) for x, y in star]])
         with s.cell('Chrome'):
-            s.cylinder((0, 0, .06), (0, 0, .25), .025, 6)
+            s.cylinder((0, 0, .06), (0, 0, .25), .025, 5)
         with s.bent((0, 0, .2), .55):                                                              # seat: soft by its normals
             s.hull([(x, y, z) for x in (-.2, .2) for y in (-.21, .21) for z in (.25, .3)] +
                    [(x, y, .31) for x in (-.18, .18) for y in (-.19, .19)])
@@ -103,17 +102,15 @@ def build(M):
                 s.box((-.02, sg * .2 - .012, .28), (.02, sg * .2 + .012, .4))
     with M.prop('Cubicle', 'Props', cell='FabricGrey') as s:              # 1.6 x 1.6, panels 1.1, desk at +x, open at -x
         t = .05
-        s.box((.8 - t, -.8, 0), (.8, .8, 1.06))                                                   # back panel
-        for sg in (-1, 1):
-            s.box((-.8, sg * .8 - t if sg > 0 else -.8, 0), (.8 - t, .8 if sg > 0 else -.8 + t, 1.06))
+        # Continuous U-sections avoid hidden end caps at each corner.
+        def surround(h, inset, z0, z1):
+            s.prism_z([(-.8, -h), (h, -h), (h, h), (-.8, h), (-.8, inset), (inset, inset),
+                       (inset, -inset), (-.8, -inset)], z0, z1)
+        surround(.8, .8 - t, 0, 1.06)
         with s.cell('BrushedAluminium'):
-            s.box((.8 - t - .005, -.805, 1.06), (.805, .805, 1.09))
-            for sg in (-1, 1):
-                y0, y1 = (sg * .8 - t - .005, sg * .8 + .005) if sg > 0 else (-.805, -.8 + t + .005)
-                s.box((-.8, y0, 1.06), (.8 - t - .005, y1, 1.09))
+            surround(.805, .8 - t - .005, 1.06, 1.09)
         with s.cell('Laminate'):
-            s.box((.15, -.75, DESK_Z - .03), (.75, .75, DESK_Z))                                   # desk along the back
-            s.box((-.45, .2, DESK_Z - .03), (.15, .75, DESK_Z))                                    # return on the left
+            s.prism_z([(.15, -.75), (.75, -.75), (.75, .75), (-.45, .75), (-.45, .2), (.15, .2)], DESK_Z - .03, DESK_Z)
         with s.cell('PaintedGreyMetal'):
             s.box((-.42, .3, 0), (-.02, .72, DESK_Z - .03))                                         # pedestal
         with s.cell('Corkboard'):
@@ -137,8 +134,8 @@ def build(M):
         for yc, w in CON_SCREENS:
             za, zb = CON_SCREEN_Z
             xa, xb = hutch_x(za), hutch_x(zb)
-            with s.cell('ScreenOff', axis=(-1, 0, .4)):
-                s.hull([(x - e, y, z) for e in (0, .006) for y in (yc - w / 2, yc + w / 2) for x, z in ((xa, za), (xb, zb))])
+            panel(s, 'ScreenOff', ((xa + xb) / 2 - .006, yc, (za + zb) / 2),
+                  (0, -w / 2, 0), ((xb - xa) / 2, 0, (zb - za) / 2), axis=(-1, 0, .4))
         with s.cell('ControlPanel', axis=(0, 0, 1), up=(1, 0, 0)):
             s.hull([(x, y, z) for y in (-W + .05, W - .05) for x, z in ((x0 - .1, DESK_Z), (x0 - .1, DESK_Z + .01), (x0, DESK_Z), (x0, DESK_Z + .03))])
         with s.cell('Vents', axis=(1, 0, 0)):
@@ -160,9 +157,10 @@ def build(M):
     with M.prop('Sofa', 'Props', cell='FabricGreen') as s:               # 0.9 x 2.0, seat .3, back .6
         with s.cell('DarkWood'):
             for x in (-.38, .38):
-                for y in (-.9, .9):
-                    s.box((x - .03, y - .03, 0), (x + .03, y + .03, .08))
-        s.box((-.45, -.92, .08), (.45, .92, .2))
+                for y in (-.88, .88):
+                    s.box((x - .03, y - .03, 0), (x + .03, y + .03, .09))
+        # The inset frame meets the inside of the arms and the undersides of the cushions.
+        s.box((-.435, -.852, .085), (.435, .852, .207))
         for y0, y1 in ((-.84, 0), (0, .84)):                                    # cushions, soft by their normals
             ym = (y0 + y1) / 2
             with s.bent((.08, ym, .2), .6):
@@ -201,7 +199,7 @@ def build(M):
     def mug(s, x, y, cell='Ceramic'):
         r, h = .026, .06
         with s.cell(cell):
-            s.revolve([(.001, 0), (r, 0), (r, h), (.001, h - .01)], (x, y, 0), 'Z', 6)
+            s.lathe([(0, 0), (r, 0), (r, h), (0, h - .01)], (x, y, 0), 'Z', 6)
             s.box((x + r - .006, y - .004, .014), (x + r + .014, y + .004, .046))
 
     def pad(s, x, y, a=0, cell='PrintedPaper', n=1):

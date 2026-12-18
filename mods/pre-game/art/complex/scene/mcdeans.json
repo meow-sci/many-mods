@@ -1,0 +1,105 @@
+{
+ "module": "mcdeans",
+ "pieces": [],
+ "props": [
+  {
+   "name": "McDeans",
+   "object": "PreGameComplex_Prop_McDeans",
+   "material": "McDeans",
+   "height": 2.1009998321533203,
+   "sphere": 2.4070673574607566,
+   "distance": 180,
+   "interior": false,
+   "shadow": true,
+   "bounds": [
+    0.1473,
+    0.51,
+    1.0505,
+    1.7877
+   ],
+   "triangles": 3496
+  }
+ ],
+ "placements": [
+  {
+   "prop": "McDeans",
+   "zone": "grounds",
+   "pos": [
+    -253.0,
+    -75.0,
+    0.01
+   ],
+   "yaw": 233.130102,
+   "scale": 1.0
+  }
+ ],
+ "colliders": [
+  {
+   "object": "PreGameComplex_Mcdeans_Grounds_Colliders",
+   "zone": "grounds",
+   "pos": [
+    -252.59,
+    -75.31,
+    0.0
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -252.592,
+    -75.306,
+    1.058,
+    1.7224
+   ],
+   "count": 6
+  }
+ ],
+ "lights": [
+  {
+   "kind": "spot",
+   "pos": [
+    -252.97840000010012,
+    -75.01620000013351,
+    1.48
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 4.7,
+   "outer": 127,
+   "inner": 80,
+   "color": [
+    1,
+    0.72,
+    0.43
+   ],
+   "intensity": 32,
+   "when": "night"
+  },
+  {
+   "kind": "point",
+   "pos": [
+    -253.87999999592043,
+    -74.33999999456056,
+    1.73
+   ],
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "range": 4.5,
+   "outer": 60.0,
+   "inner": 40.0,
+   "color": [
+    1,
+    0.55,
+    0.26
+   ],
+   "intensity": 22,
+   "when": "night"
+  }
+ ],
+ "interactables": [],
+ "places": []
+}

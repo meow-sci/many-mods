@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace MeowSci.PreGame.Rovers;
 
 /// <summary>Where a rover stands in docs/rovers/integration.md, "Parking and time compression".</summary>
@@ -37,14 +39,32 @@ internal sealed class Parking
     /// <summary>What ended the last still spell: speed, turn rate, wheels touching, and how long it had lasted (diagnostics).</summary>
     public (float Speed, float Turn, int Touching, float After) LastBreak { get; private set; }
 
+    /// <summary>A contact or a push after the wheel solve can change the speeds on the last step before parking.</summary>
+    public bool UpdateAfterStep(in ParkingInput input, Vector3 position, Quaternion orientation, Vector3 velocity, Vector3 spin)
+    {
+        float norm = orientation.LengthSquared();
+        if (!float.IsFinite(position.LengthSquared()) || !float.IsFinite(norm) || norm <= 0)
+        {
+            // Leave bad kinematics visible to the game's readback. A sleeping body skips it.
+            Reset();
+            return false;
+        }
+        return Update(input with
+        {
+            Speed = MathF.Max(input.Speed, velocity.Length()),
+            AngularSpeed = MathF.Max(input.AngularSpeed, spin.Length()),
+        });
+    }
+
     /// <summary>One step; true when the rover should be parked now (put on rails by the game).</summary>
     public bool Update(in ParkingInput input)
     {
         bool touching = input.WheelsTouching >= Needed(input.Wheels);
-        bool still = touching && input.Speed < StillSpeed && input.AngularSpeed < StillTurn;
+        bool settled = touching && input.AngularSpeed < StillTurn;
+        bool still = settled && input.Speed < StillSpeed;
         if (!still && _still > 0) LastBreak = (input.Speed, input.AngularSpeed, input.WheelsTouching, _still);
         _still = still ? _still + input.Dt : 0;
-        _creep = touching && input.Speed < CreepSpeed ? _creep + input.Dt : 0;
+        _creep = settled && input.Speed < CreepSpeed ? _creep + input.Dt : 0;
 
         if (!input.PowerOn) State = ParkState.Off;
         else State = input.Driven || !still ? ParkState.Moving : ParkState.Idle;

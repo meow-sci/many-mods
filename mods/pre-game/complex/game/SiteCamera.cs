@@ -14,10 +14,13 @@ namespace MeowSci.PreGame.Complex;
 internal static class SiteCamera
 {
     private static bool _held;
-    private static double3 _position, _target;
-    private static float? _fovBefore;
+    private static double3 _position, _target, _up = new(0, 0, 1);
+    private static float? _fovBefore, _heldFov;
+    private static bool _flyInstalled;
 
     internal static bool Held => _held;
+    internal static bool CanHoldCurrent => Program.MainViewport.Mode == CameraMode.Orbit ||
+        (_flyInstalled && Program.MainViewport.Mode == CameraMode.Free);
 
     internal static void Install(Harmony harmony)
     {
@@ -30,8 +33,24 @@ internal static class SiteCamera
         harmony.Patch(input, postfix: new HarmonyMethod(typeof(SiteCamera), nameof(AfterInputEvents)));
     }
 
+    internal static void InstallFlyCapture(Harmony harmony)
+    {
+        _flyInstalled = false;
+        var target = AccessTools.Method(typeof(FlyController), nameof(FlyController.OnFrame), [typeof(IViewport), typeof(double)])
+            ?? throw new MissingMethodException("FlyController.OnFrame(IViewport, double) is gone");
+        harmony.Patch(target, postfix: new HarmonyMethod(typeof(SiteCamera), nameof(ApplyToMainCamera)));
+        _flyInstalled = true;
+    }
+
     private static void AfterInputEvents()
     {
+        if (LaunchComplexSystem.Current is { } system)
+        {
+            Ui.ComplexHud.ApplyPending(system);
+            Ui.ComplexHud.ApplyBuildPending(system);
+            Ui.ComplexWindow.ApplyVisit(system);
+            Ui.KittenHud.ApplyPending(system);
+        }
         try { JointWalk.Tick(); }
         catch (Exception ex) { JointWalk.Fail(ex.Message); }
         try { Carts.CartFleet.Tick(); }
@@ -49,6 +68,20 @@ internal static class SiteCamera
         }
         _position = position;
         _target = target;
+        _up = new double3(0, 0, 1);
+        _heldFov = null;
+        _held = true;
+        Apply(camera);
+    }
+
+    internal static void HoldCurrent(SiteFrame site)
+    {
+        var camera = Program.GetMainCamera();
+        var toBody = site.Body.GetCce2Ccf();
+        _position = site.FromEgo(double3.Zero, camera);
+        _target = _position + site.DirectionFromCcf(camera.GetForwardEcl().Transform(toBody));
+        _up = site.DirectionFromCcf(camera.GetUpEcl().Transform(toBody));
+        _heldFov = _fovBefore = camera.GetFieldOfView() * 180f / MathF.PI;
         _held = true;
         Apply(camera);
     }
@@ -57,7 +90,7 @@ internal static class SiteCamera
     {
         _held = false;
         if (_fovBefore is { } before) Program.GetMainCamera().SetFieldOfView(before);
-        _fovBefore = null;
+        _heldFov = _fovBefore = null;
     }
 
     private static void AfterOrbitFrame(IViewport inViewport)
@@ -67,6 +100,11 @@ internal static class SiteCamera
         PhysicsAgentCommands.Frame();
         KittenWalker.Tick();
         Launch.LaunchLocations.Tick();
+        ApplyToMainCamera(inViewport);
+    }
+
+    private static void ApplyToMainCamera(IViewport inViewport)
+    {
         if (!_held) return;
         var camera = Program.GetMainCamera();
         if (!ReferenceEquals(inViewport.GetCamera(), camera)) return;
@@ -78,8 +116,10 @@ internal static class SiteCamera
         if (LaunchComplexSystem.Current is not { } system || !system.TryGetSite(out SiteFrame site)) return;
         var cce2Ecl = site.Body.GetCcf2Cce();
         double3 forward = site.DirectionToCcf((_target - _position).Normalized()).Transform(cce2Ecl);
-        double3 up = site.UpCcf.Transform(cce2Ecl);
+        double3 up = site.DirectionToCcf(_up).Transform(cce2Ecl);
         camera.PositionEcl = site.ToEcl(_position);
         camera.WorldRotation = Camera.LookAtRotation(forward, up);
+        if (_heldFov is { } degrees && MathF.Abs(camera.GetFieldOfView() - degrees * MathF.PI / 180f) > 1e-5f)
+            camera.SetFieldOfView(degrees);
     }
 }

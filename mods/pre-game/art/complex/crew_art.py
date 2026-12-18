@@ -270,7 +270,7 @@ def poster(cv, k):
         capsule(cv, w / 2, 250, 70)
     cv.text(l1, w / 2, 410, 32, ink, font='bold', align='center', max_width=w - 40)
     cv.text(l2, w / 2, 452, 36, ink, font='bold', align='center', max_width=w - 40)
-    cv.text('MEOW SPACE CENTER', w / 2, 486, 12, ink, align='center')
+    cv.text('PSSPS', w / 2, 486, 12, ink, align='center')
 
 
 STATIONS = ['CENTRIFUGE', 'POOL', 'SIMULATOR', 'GIMBAL', 'CLIMB', 'SUIT UP']
@@ -308,7 +308,7 @@ def mural(cv, k):
             x = w * .58 + j * 34
             cv.polygon([(x, h), (x + 18, h), (x + 18 + h * .6, 0), (x + h * .6, 0)], ORANGE if j % 2 == 0 else BLUE)
         cv.text('TRAINING', 30, h * .62, h * .48, '#f4f2ee', font='bold', max_width=w * .55)
-        cv.text('ASTRONAUT HALL   MEOW SPACE CENTER', 34, h * .85, h * .085, GOLD, font='bold')
+        cv.text('ASTRONAUT HALL   PSSPS', 34, h * .85, h * .085, GOLD, font='bold')
         suit_body(cv, w * .9, h * .62, h * .5, h * .2, '#f0f0ec')
         kitten_head(cv, w * .9, h * .4, h * .13, FUR[3], seed=4, helmet=True)
     else:

@@ -187,6 +187,7 @@ def dist(a, b):
 
 def railing(s, pts, h=1.1, post=2.4, w=.05, mid=True, posts_at_ends=True):
     """Hand rail along site points (on the walking surface): top rail, knee rail, posts."""
+    posts = set()
     for a, b in zip(pts, pts[1:]):
         L = dist(a[:2], b[:2])
         if L < .05:
@@ -200,6 +201,10 @@ def railing(s, pts, h=1.1, post=2.4, w=.05, mid=True, posts_at_ends=True):
             if not posts_at_ends and i in (0, n):
                 continue
             q = lerp(a, b, i / n)
+            key = tuple(round(v, 5) for v in q)
+            if key in posts:          # adjoining runs and the closing corner share one post
+                continue
+            posts.add(key)
             s.box((q[0] - w / 2, q[1] - w / 2, q[2]), (q[0] + w / 2, q[1] + w / 2, q[2] + h))
 
 

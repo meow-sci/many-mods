@@ -5,7 +5,7 @@ internal static class MotorSettingsTests
 {
     public static readonly (string, Action)[] All =
     [
-        ("Motor settings: W ramps at the speed change, Shift three times, the wait at zero stays 0.25 s, NaN is the default 1 m/s2", Ramp),
+        ("Motor settings: W ramps at the speed change, Shift three times, the wait at zero stays 0.5 s, NaN is the default 1 m/s2", Ramp),
         ("Motor settings: a maximum lowered below the set speed brings it down at the speed change", Lowered_top),
     ];
 
@@ -17,11 +17,11 @@ internal static class MotorSettingsTests
         v = 0;
         for (int i = 0; i < 30; i++) v = DriveKeys.StepAt(v, true, false, true, 10, 1 / 30f, 0.5f, ref pause);
         Check.Near("1 s of Shift W", v, 1.5, 1e-3);
-        // Through zero: S from 0.1 m/s reaches 0, waits 0.25 s of real time, then goes on.
+        // Through zero: S from 0.1 m/s reaches 0, waits 0.5 s of real time, then goes on.
         v = 0.1f;
         int steps = 0;
         while (v >= 0 && steps < 1000) { v = DriveKeys.StepAt(v, false, true, false, 10, 0.01f, 0.5f, ref pause); steps++; }
-        Check.InRange("steps to reverse (0.2 s down, 0.25 s wait)", steps, 44, 48);
+        Check.InRange("steps to reverse (0.2 s down, 0.5 s wait)", steps, 69, 73);
         v = 0; pause = 0;
         for (int i = 0; i < 30; i++) v = DriveKeys.StepAt(v, true, false, false, 10, 1 / 30f, float.NaN, ref pause);
         Check.Near("NaN: the default 1 m/s2, no 4 s rule", v, 1, 1e-3);

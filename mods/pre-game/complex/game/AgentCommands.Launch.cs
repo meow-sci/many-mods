@@ -1,9 +1,12 @@
 using System;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Brutal.ImGuiApi;
 using KSA;
+using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Complex.Launch;
 using MeowSci.PreGame.Complex.Ui;
+using MeowSci.Ui;
 using Carrier = MeowSci.PreGame.Complex.Platform.PlatformCarrier;
 
 namespace MeowSci.PreGame.Complex;
@@ -39,17 +42,20 @@ internal static class LaunchAgentCommands
 
     [AgentCommand("complex.editor",
         Summary = "The vehicle editor from the complex: open true opens it for the controlled kitten as the design station does (launch site "
-            + "the VAB landmark); launch true presses the editor's LAUNCH VEHICLE (the game's launch checks and our occupied-platform "
+            + "the VAB landmark by default); launch true presses the editor's LAUNCH VEHICLE (the game's launch checks and our occupied-platform "
             + "question run; answer popups with ui.popups); switch true takes control of the craft launched from it. Returns the opener, "
             + "the launched craft, the location chosen in the editor or launch menu, the controlled vehicle and the last launch at a landmark.",
-        Params = ["open:boolean", "launch:boolean", "switch:boolean",
+        Params = ["open:boolean", "location:string - initial location when opening, resolved by the game's launch list", "launch:boolean", "switch:boolean",
             "confirm:boolean - presses CONFIRM on every open confirmation popup (the game's no-crew question, ours), as a hand does"])]
     internal static string Editor(string parameters)
     {
         var p = Parse(parameters);
         var system = System();
         string? result = null;
-        if (Flag(p, "open") == true) result = EditorVisit.Open(system);
+        if (Flag(p, "open") == true)
+            result = EditorVisit.Open(system, p.TryGetProperty("location", out var location)
+                ? location.GetString() ?? LaunchComplexSystem.VabLandmark
+                : LaunchComplexSystem.VabLandmark);
         if (Flag(p, "launch") == true)
         {
             var editor = Program.Editor ?? throw new InvalidOperationException("the vehicle editor is not open");
@@ -80,6 +86,7 @@ internal static class LaunchAgentCommands
             ["result"] = result,
             ["confirmed"] = confirmed,
             ["open"] = Program.Editor != null,
+            ["vehicleSavesOpen"] = VehicleSaves.IsOpen,
             ["opener"] = EditorVisit.Opener,
             ["launched"] = EditorVisit.Launched?.Id,
             ["location"] = LaunchLocations.ChosenLocation(),
@@ -92,12 +99,13 @@ internal static class LaunchAgentCommands
     [AgentCommand("complex.menu",
         Summary = "The right click menus and hints: locate gives an interactable's centre on the screen (window pixels) for ui.pointer; "
             + "open opens its menu as a right click on it does; close closes it. Returns the open menu, what the last right click picked, "
-            + "the kitten's hint and its interactable.",
-        Params = ["locate:string - an interactable id", "open:string - an interactable id", "close:boolean",
+            + "the kitten's hint, its interactable and the dish controls when trace is enabled.",
+        Params = ["locate:string - an interactable id", "open:string - an interactable id", "close:boolean", "trace:boolean",
             "pick:string - an interactable id: what a right click at its centre would pick now (picked)"])]
     internal static string Menu(string parameters)
     {
         var p = Parse(parameters);
+        if (Flag(p, "trace") is { } trace) ConsoleTrace.Enabled = trace;
         var system = System();
         if (!system.TryGetSite(out SiteFrame site)) throw new InvalidOperationException(system.SiteObstacle);
         JsonArray? screen = null;
@@ -128,34 +136,67 @@ internal static class LaunchAgentCommands
             ["blockedAt"] = SiteMenus.LastBlockedAt,
             ["hint"] = SiteMenus.Hint,
             ["hintId"] = SiteMenus.HintId,
+            ["dishControls"] = SiteMenus.OpenId == SiteMenus.DishId && ConsoleTrace.Enabled ? new JsonObject
+            {
+                ["altitude"] = ControlPoint("complex-dish-alt"),
+                ["azimuth"] = ControlPoint("complex-dish-az"),
+                ["stow"] = ControlPoint("complex-dish-0"),
+                ["track"] = ControlPoint("complex-dish-1"),
+                ["lights"] = ControlPoint("complex-dish-lights"),
+            } : null,
         }.ToJsonString();
     }
 
+    private static JsonArray? ControlPoint(string id)
+    {
+        if (!ConsoleTrace.Controls.TryGetValue(id, out var rect) || !rect.Visible || rect.Frame < ImGui.GetFrameCount() - 2)
+            return null;
+        var point = (rect.Min + rect.Max) * .5f - ImGui.GetMainViewport().Pos;
+        return new JsonArray(point.X, point.Y);
+    }
+
     [AgentCommand("complex.dish",
-        Summary = "The ground station dish as its sliders and buttons do: azimuth and zenith (degrees) aim it, stow points it up, track follows "
-            + "the controlled vehicle. Returns its angles now, its targets, whether it turns or tracks.",
-        Params = ["azimuth:number", "zenith:number", "stow:boolean", "track:boolean"])]
+        Summary = "Aim the ground station dish by altitude above the horizon and azimuth clockwise from north. Stow points it up. "
+            + "Track follows the controlled vehicle. Lights switches the observatory's night fixtures.",
+        Params = ["altitude:number", "azimuth:number", "zenith:number - legacy angle from vertical", "stow:boolean", "track:boolean", "lights:boolean"])]
     internal static string Dish(string parameters)
     {
         var p = Parse(parameters);
-        var dish = System().Dish;
+        var system = System();
+        var dish = system.Dish;
         var m = dish.Motion;
-        if (p.TryGetProperty("azimuth", out var az) || p.TryGetProperty("zenith", out _))
+        bool hasAltitude = p.TryGetProperty("altitude", out var alt);
+        bool hasAzimuth = p.TryGetProperty("azimuth", out var az);
+        bool hasZenith = p.TryGetProperty("zenith", out var zen);
+        if (hasAltitude || hasAzimuth || hasZenith)
         {
-            double a = p.TryGetProperty("azimuth", out az) ? az.GetDouble() : m.TargetAzimuth;
-            double z = p.TryGetProperty("zenith", out var zen) ? zen.GetDouble() : m.TargetZenith;
-            dish.Aim(a, z);
+            double azimuth = hasAzimuth ? az.GetDouble() : m.TargetAzimuth;
+            double altitude = hasAltitude ? alt.GetDouble() : hasZenith ? 90 - zen.GetDouble() : m.TargetAltitude;
+            dish.AimAltitude(altitude, azimuth);
         }
         if (Flag(p, "stow") == true) dish.Stow();
         if (Flag(p, "track") is { } track) dish.Track(track);
+        if (Flag(p, "lights") is { } lights) dish.LightsEnabled = lights;
+        var report = dish.ReadStatus(system);
         return new JsonObject
         {
+            ["altitude"] = Math.Round(m.Altitude, 3),
             ["azimuth"] = Math.Round(m.Azimuth, 3),
             ["zenith"] = Math.Round(m.Zenith, 3),
+            ["targetAltitude"] = Math.Round(m.TargetAltitude, 3),
             ["targetAzimuth"] = Math.Round(m.TargetAzimuth, 3),
             ["targetZenith"] = Math.Round(m.TargetZenith, 3),
             ["moving"] = m.IsMoving,
             ["tracking"] = dish.Tracking,
+            ["status"] = report.State.ToString(),
+            ["target"] = report.Target,
+            ["reason"] = report.Reason,
+            ["requestedAltitude"] = report.Requested is { } sight ? Math.Round(sight.Altitude, 3) : null,
+            ["requestedAzimuth"] = report.Requested is { } direction ? Math.Round(direction.Azimuth, 3) : null,
+            ["reachableAltitude"] = report.Requested is { } reachable ? Math.Round(reachable.ReachableAltitude, 3) : null,
+            ["reachableAzimuth"] = report.Requested is { } aim ? Math.Round(aim.Azimuth, 3) : null,
+            ["lights"] = dish.LightsEnabled,
+            ["lightsRendered"] = SiteRenderer.Current?.Lights.DishLightsSent ?? 0,
         }.ToJsonString();
     }
 

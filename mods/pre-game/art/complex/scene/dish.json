@@ -41,7 +41,7 @@
    "shadow": true,
    "interior": false,
    "material": "DishMachinery",
-   "triangles": 2865,
+   "triangles": 2864,
    "moves": "dish-turret",
    "pivot": [
     -85.0,
@@ -128,16 +128,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -84.984,
+    -84.982,
     -192.0,
-    30.5513,
-    33.2296
+    30.5804,
+    33.2206
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "DishSteel",
-   "triangles": 22258,
+   "triangles": 20402,
    "moves": "dish-bowl",
    "pivot": [
     -85.0,
@@ -450,7 +450,8 @@
     0.05
    ],
    "intensity": 80,
-   "when": "night"
+   "when": "night",
+   "switchGroup": "dish"
   },
   {
    "kind": "point",
@@ -473,7 +474,8 @@
     0.6
    ],
    "intensity": 90,
-   "when": "night"
+   "when": "night",
+   "switchGroup": "dish"
   },
   {
    "kind": "spot",
@@ -496,7 +498,8 @@
     0.65
    ],
    "intensity": 260,
-   "when": "night"
+   "when": "night",
+   "switchGroup": "dish"
   }
  ],
  "interactables": [

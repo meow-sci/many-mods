@@ -15,6 +15,7 @@ name: kind, texture size, metres per tile (tiling only), flat colour (sRGB hex),
   atlases (the others, except NetGlass) are baked by bake.py from named surfaces (`s.surface(...)`, see bake.py), or
   bring their own UVs and maps.
 * NetGlass: one triangular pane of the bubbles with its bars (NET_UV below), drawn by surfaces/netglass.py.
+* STOCK atlases use a Core PbrMaterial directly. Their TABLE values give Blender a portable preview, with no local maps.
 * extras: 'alpha' (Blended bucket, an Alpha map), 'glass' (also a <ThinFilm> marker naming the alpha map: drawn as glass
   by our static shader, integration.md "Glass and glow"), 'emissive' (an Emissive map; its alpha says when it glows: 1
   always, 0 only after dusk; glass with an alpha map of 0 and an emissive map is a glow decal that adds only its
@@ -104,15 +105,18 @@ TABLE = {
     'Props':         ('atlas', 2048, None, '#8a8a8a', .6, 0, ('emissive',)),
     'Screens':       ('atlas', 2048, None, '#20303c', .3, 0, ('emissive',)),
     'Signs':         ('atlas', 2048, None, '#2c5f8a', .5, 0, ('emissive',)),
+    'Catman':        ('atlas', 256, None, '#253039', .55, 0, ('open',)),  # small shared opaque manufacturer plate
     'Foliage':       ('atlas', 2048, None, '#476b2e', .9, 0, ('cutout',)),
     'LampPool':      ('atlas', 128, None, '#000000', 1., 0, ('alpha', 'glass', 'emissive')),   # glow decal: lamp light pools (grounds_lights.py)
     # Module atlases, baked by bake.py from named surfaces (or brought by the module).
     'Builds':        ('atlas', 2048, None, '#c9c2b4', .5, .3, ('emissive',)),     # science: rovers, probe, lander, chamber, lab machines
     'Machines':      ('atlas', 2048, None, '#d6a23a', .5, .3, ('emissive',)),
-    'Cart':          ('atlas', 1024, None, '#e8e6e0', .4, .1, ()),
+    'Cart':          ('atlas', 2048, None, '#e8e6e0', .4, .1, ()),
+    'McDeans':       ('atlas', 2048, None, '#339e98', .6, 0, ('emissive',)),   # hand-laid siding, counter and channel letters
     'Grounds':       ('atlas', 2048, None, '#e4e2da', .6, 0, ()),                # grounds: road paint, landmark rocket, flags, sign posts (baked)
     'Dish':          ('atlas', 2048, None, '#d9d9d4', .5, .2, ()),                # dish: fence, hut, cabinets (baked)
     'Proving':       ('atlas', 2048, None, '#b59c72', .7, .1, ('emissive',)),     # proving: boulders, tyres, posts, tent, gantry (baked)
+    'CoreFoil':      ('atlas', 2048, None, '#e8b366', .16, 1, ()),               # proving: wrinkled gold on the gateway
     # dish: The Dish's own baked atlases (mods/the-dish/assets/Textures, our own art), copied at 2048 by dish_textures.py
     'DishTower':     ('atlas', 1024, None, '#c9c5bb', .7, 0, ('open',)),
     'DishMachinery': ('atlas', 1024, None, '#b9bbb8', .5, .4, ('open',)),
@@ -132,6 +136,9 @@ TABLE = {
     'CrewWater':     ('tile', 512, 3.0, '#86c8dc', .04, 0, ('alpha',)),         # crew: the buoyancy tank's water, calm ripples (crew_art.py)
 }
 SHARED_ATLASES = ('Props', 'Screens', 'Signs', 'Foliage')
+STOCK = {'CoreFoil': 'CoreSurfacesB_Material'}
+# Interior of CoreSurfacesB_Subpart_TrussFFoilA, in Blender UVs. glTF flips V to .39–.49.
+CORE_FOIL_UV = (.495, .51, .605, .61)
 
 PLACEHOLDER = 64
 
@@ -200,7 +207,7 @@ _PROPS = [
     [_m('SuitWhite', .5, 'white suit fabric, ripstop weave'), _m('SuitOrange', .5, 'orange launch suit fabric'),
      _p('SuitDetails', 'suit details: emblem patch, mission patch, name tape, zip'), _p('Visor', 'gold visor reflection'),
      _m('NetMesh', .25, 'black open mesh'), _m('Mattress', .5, 'quilted blue mattress'),
-     _m('Towel', .5, 'white terry towel'), _p('EmblemPatch', 'round Meow Space Center emblem patch')],
+     _m('Towel', .5, 'white terry towel'), _p('EmblemPatch', 'round PSSPS emblem patch')],
 ]
 
 # Screens (2048): 4 x 6 screens of 512 x 320 px (16:10), then four tickers of 512 x 128. All glow always.
@@ -218,8 +225,8 @@ _SCREENS = [
     [_p('Radar', 'range radar sweep and a track'), _p('CodeEditor', 'code in an editor, dark theme'),
      _p('Checklist', 'checklist with ticks'), _p('ScreenDark', 'screen on, showing nothing: very dark blue')],
 ]
-_TICKERS = [[_p('TickerGo', 'MEOW SPACE CENTER - ALL STATIONS GO'), _p('TickerWeather', 'weather, wind, launch window'),
-             _p('TickerStatus', 'platform position and status'), _p('TickerWelcome', 'WELCOME TO MEOW SPACE CENTER')]]
+_TICKERS = [[_p('TickerGo', 'PSSPS - ALL STATIONS GO'), _p('TickerWeather', 'weather, wind, launch window'),
+             _p('TickerStatus', 'platform position and status'), _p('TickerWelcome', 'WELCOME TO PSSPS')]]
 
 # Signs (2048): emblem 1024 square at top left; wordmark 1024 x 256 and twelve 256 px squares at top right; 32 plates of
 # 512 x 128 below. Direction plates: To<Place>L points left, To<Place>R right. Signs are back-lit: they glow always.
@@ -234,14 +241,14 @@ _SIGN_SQUARES = [
 _PLATES = [
     [_p('MissionControl', 'MISSION CONTROL'), _p('FlightControl', 'FLIGHT CONTROL'), _p('ViewingGallery', 'VIEWING GALLERY'),
      _p('Reception', 'RECEPTION')],
-    [_p('Offices', 'OFFICES'), _p('MeetingRoom', 'MEETING ROOM'), _p('CoffeeCorner', 'COFFEE'), _p('VehicleAssembly', 'VEHICLE ASSEMBLY')],
+    [_p('Offices', 'OFFICES'), _p('MeetingRoom', 'MEETING ROOM'), _p('CoffeeCorner', 'COFFEE'), _p('VehicleAssembly', 'SIMON’S SHED')],
     [_p('DesignStation', 'DESIGN STATION'), _p('ScienceCenter', 'SCIENCE CENTER'), _p('CleanRoom', 'CLEAN ROOM'),
      _p('InstrumentLab', 'INSTRUMENT LAB')],
     [_p('TestYard', 'TEST YARD'), _p('LectureCorner', 'LECTURE'), _p('AstronautHall', 'ASTRONAUT HALL'), _p('Training', 'TRAINING')],
     [_p('Centrifuge', 'CENTRIFUGE'), _p('Pool', 'POOL'), _p('SuitUp', 'SUIT UP'), _p('CrewQuarters', 'CREW QUARTERS')],
     [_p('Kitchen', 'KITCHEN'), _p('LaunchPad', 'LAUNCH PAD LC-1'), _p('GroundStation', 'GROUND STATION'), _p('Railway', 'RAILWAY')],
-    [_p('ToVabL', '< VAB'), _p('ToVabR', 'VAB >'), _p('ToMissionControlL', '< MISSION CONTROL'), _p('ToMissionControlR', 'MISSION CONTROL >')],
-    [_p('ToScienceL', '< SCIENCE CENTER'), _p('ToScienceR', 'SCIENCE CENTER >'), _p('ProvingGrounds', 'PROVING GROUNDS'),
+    [_p('ToVabL', '< SIMON’S SHED'), _p('ToVabR', 'SIMON’S SHED >'), _p('ToMissionControlL', '< MISSION CONTROL'), _p('ToMissionControlR', 'MISSION CONTROL >')],
+    [_p('ToScienceL', '< SCIENCE CENTER'), _p('ToScienceR', 'SCIENCE CENTER >'), _p('ProvingGrounds', 'JAZZY PROVING GROUNDS'),
      _p('EngineTest', 'ENGINE TEST')],
 ]
 
@@ -310,14 +317,16 @@ def _cells():
     _grid(out['Screens'], 2048, 0, 0, 512, 320, _SCREENS)
     _grid(out['Screens'], 2048, 0, 1920, 512, 128, _TICKERS)
     s = out['Signs']
-    _grid(s, 2048, 0, 0, 1024, 1024, [[_p('Emblem', 'Meow Space Center emblem: kitten head over a rocket in a ring')]])
-    _grid(s, 2048, 1024, 0, 1024, 256, [[_p('Wordmark', 'MEOW SPACE CENTER wordmark with the small emblem')]])
+    _grid(s, 2048, 0, 0, 1024, 1024, [[_p('Emblem', 'PSSPS Polaris compass rose with the facility name')]])
+    _grid(s, 2048, 1024, 0, 1024, 256, [[_p('Wordmark', 'PSSPS wordmark with the small emblem')]])
     _grid(s, 2048, 1024, 256, 256, 256, _SIGN_SQUARES)
     _grid(s, 2048, 0, 1024, 512, 128, _PLATES)
     for atlas in ('Screens', 'Signs'):
         for k, c in out[atlas].items():
             out[atlas][k] = c._replace(glow='always')
     _grid(out['Foliage'], 2048, 0, 0, 512, 512, _FOLIAGE)
+    out['Catman'] = {}
+    _grid(out['Catman'], 256, 0, 0, 256, 88, [[_p('CatmanBadge', 'dark metal catman maker plate with amber stripe')]])
     out['LampPool'] = {}
     _grid(out['LampPool'], 128, 0, 0, 128, 128, [[_p('LightPool', 'warm light pool, night only, nothing by day', 'night')]])
     out['AdminArt'] = {}
@@ -330,7 +339,7 @@ def _cells():
 CELLS = _cells()
 CELL_ATLAS = {name: atlas for atlas, cs in CELLS.items() for name in cs}
 assert len(CELL_ATLAS) == sum(len(c) for c in CELLS.values()), 'cell names must be unique over all atlases'
-DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'BlankPlate', 'Foliage': 'Moss', 'AdminArt': 'StoryPanel1', 'LampPool': 'LightPool', 'CrewArt': 'Portrait01'}
+DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'BlankPlate', 'Foliage': 'Moss', 'Catman': 'CatmanBadge', 'AdminArt': 'StoryPanel1', 'LampPool': 'LightPool', 'CrewArt': 'Portrait01'}
 
 
 # -- map sizes and shared files (art.md "Texture budget") -------------------------------------------------------------------------
@@ -339,8 +348,14 @@ DEFAULT_CELL = {'Props': 'GreyPlastic', 'Screens': 'ScreenDark', 'Signs': 'Blank
 # file and maps equal to another material's at that file (SHARE, and any found equal), and writes the list to
 # surfaces/shared.json, which xml() reads: a shared file is one Texture that several materials name.
 SIZE = {('Screens', 'Emissive'): 2048, ('Signs', 'Emissive'): 2048, ('AdminArt', 'Emissive'): 1024, ('CrewArt', 'Emissive'): 1024,
+        ('McDeans', 'Emissive'): 128, ('McDeans', 'Normal'): 1024,
         ('Foliage', 'Alpha'): 1024, ('NetGlass', 'Alpha'): 1024, ('NetGlass', 'ORM'): 1024, ('VabDecals', 'Alpha'): 1024,
-        ('PadDecals', 'Alpha'): 1024, ('Signs', 'ORM'): 512, ('Screens', 'ORM'): 256}
+        ('PadDecals', 'Alpha'): 1024, ('Signs', 'ORM'): 512, ('Screens', 'ORM'): 256,
+        # The decal finishes are constant within each rectangle. Keep the cart's fine tyre and vinyl roughness.
+        ('PadDecals', 'ORM'): 256, ('VabDecals', 'ORM'): 256, ('Cart', 'ORM'): 2048,
+        # Low relief only. Keep the full colour density, every UV and the strong normals on edges and fittings.
+        ('FloorConcrete', 'Normal'): 1024, ('EpoxyFloor', 'Normal'): 1024, ('Terrazzo', 'Normal'): 1024,
+        ('CarpetTile', 'Normal'): 512, ('AdminCarpet', 'Normal'): 512, ('DishMachinery', 'Normal'): 512}
 SHARE = {('AdminCarpet', 'Normal'): 'CarpetTile', ('AdminCarpet', 'ORM'): 'CarpetTile'}   # recoloured copies (admin_art.carpet)
 SHARED_JSON = Path(__file__).resolve().parent / 'surfaces' / 'shared.json'
 
@@ -375,7 +390,7 @@ def tex_id(stem):
 
 # -- names --------------------------------------------------------------------------------------------------------------------------
 def mat_id(name):
-    return f'PreGameComplex_{name}'
+    return STOCK.get(name, f'PreGameComplex_{name}')
 
 
 def tex_name(name, which):
@@ -383,6 +398,8 @@ def tex_name(name, which):
 
 
 def maps(name):
+    if name in STOCK:
+        return ()
     extra = TABLE[name][6]
     return MAPS + (('Emissive',) if 'emissive' in extra else ()) + (('Alpha',) if 'alpha' in extra or 'cutout' in extra else ())
 
@@ -625,6 +642,8 @@ def xml():
     tags = {'Diffuse': 'Diffuse', 'Normal': 'Normal', 'ORM': 'AoRoughMetal', 'Emissive': 'Emissive', 'Alpha': 'Alpha'}
     sh, written = shared(), set()
     for name in TABLE:
+        if name in STOCK:
+            continue
         for which in maps(name):
             stem = tex_file(name, which, sh)
             if stem not in written:                                # a shared file is one Texture, named by every user

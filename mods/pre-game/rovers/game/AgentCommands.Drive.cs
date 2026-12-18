@@ -69,7 +69,97 @@ internal static partial class AgentCommands
         _lastTrace = run.Result(Universe.GetElapsedSeconds() - start >= maxSeconds);
     }
 
-    [AgentCommand("rover.trace", Summary = "The trace and summary of the last rover.course (null before one has ended).")]
+    [AgentCommand("rover.fleet",
+        Summary = "Runs simultaneous rover courses. Stops the group on a pause, part loss or solver fault. Read rover.trace afterwards.",
+        Params = ["drivers:array! - distinct {id,legs} or {id,name} as in rover.course", "sample:number - game seconds between trace points",
+            "maxSeconds:number - game time limit for the group", "progress:bool - write the last known positions and solver counters to stdout"])]
+    internal static IEnumerator<object?> Fleet(string parameters)
+    {
+        using var p = Parse(parameters);
+        double sample = Math.Clamp(Number(p, "sample", 0.25), 0.02, 10);
+        double maxSeconds = Math.Clamp(Number(p, "maxSeconds", 300), 1, 7200);
+        bool progress = Flag(p, "progress");
+        var drivers = new List<CourseRun>();
+        foreach (JsonElement entry in p.RootElement.GetProperty("drivers").EnumerateArray())
+        {
+            using var course = Parse(entry.GetRawText());
+            Vehicle vehicle = FindVehicle(course);
+            if (drivers.Any(x => x.Driver.Vehicle == vehicle)) throw new ArgumentException($"duplicate driver {vehicle.Id}");
+            drivers.Add(new CourseRun(vehicle, RoverOf(vehicle), new DriveScript(LegsFrom(course)), sample));
+        }
+        if (drivers.Count == 0) throw new ArgumentException("give at least one driver");
+        _lastTrace = null;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        double start = Universe.GetElapsedSeconds(), previous = 0, together = 0, shared = 0, nextLog = 0;
+        double lastFrame = 0, lastAdvance = 0;
+        var frames = new List<double>();
+        long calls = SimulateHook.Calls, bytes = SimulateHook.AllocatedBytes;
+        double micros = SimulateHook.TotalMicros;
+        int faults = SimulateHook.Faults, rejected = ContactImpulseGuard.Rejected;
+        string? failure = null;
+        try
+        {
+            foreach (var run in drivers) WakeUp(run.Driver.Vehicle);
+            while (true)
+            {
+                double now = Universe.GetElapsedSeconds() - start;
+                double wall = clock.Elapsed.TotalSeconds;
+                if (lastFrame > 0) frames.Add(1000 * (wall - lastFrame));
+                lastFrame = wall;
+                if (now > previous) lastAdvance = wall;
+                if (Universe.SimulationSpeed == 0 || wall - lastAdvance > 5) failure = "simulation paused or stalled";
+                else if (SimulateHook.Faults != faults) failure = "physics hook fault";
+                else if (now >= maxSeconds) failure = "time limit";
+                var bubble = drivers[0].Driver.UpdateState?.Bubble;
+                bool allMoving = true, sameBubble = bubble != null, done = true;
+                foreach (var run in drivers)
+                {
+                    var rover = run.Driver;
+                    failure ??= run.Failure;
+                    if (failure != null) break;
+                    sameBubble &= ReferenceEquals(bubble, rover.UpdateState?.Bubble);
+                    allMoving &= !run.Done && !rover.Vehicle.Situation.IsOnRails()
+                        && rover.Latest is { Solved: true } snap && Math.Abs(snap.ForwardSpeed) >= 0.2;
+                    done &= run.Done || run.Step();
+                }
+                if (allMoving && failure == null) together += now - previous;
+                if (drivers.Count > 1 && sameBubble && failure == null) shared += now - previous;
+                previous = now;
+                if (progress && (now >= nextLog || failure != null))
+                {
+                    nextLog = now + 2;
+                    foreach (var run in drivers) run.LogProgress(now, failure);
+                }
+                if (failure != null || done) break;
+                yield return null;
+            }
+        }
+        finally
+        {
+            foreach (var run in drivers) run.Driver.EndScript();
+        }
+        clock.Stop();
+        frames.Sort();
+        long hookCalls = SimulateHook.Calls - calls;
+        var courses = new JsonArray();
+        foreach (var run in drivers) courses.Add(run.Result(failure == "time limit"));
+        _lastTrace = new JsonObject
+        {
+            ["done"] = failure == null, ["failure"] = failure,
+            ["seconds"] = Round(previous, 3), ["wallSeconds"] = Round(clock.Elapsed.TotalSeconds, 3),
+            ["movingTogetherSeconds"] = Round(together, 3), ["sameBubbleSeconds"] = Round(shared, 3),
+            ["frames"] = frames.Count, ["frameMsMedian"] = Percentile(frames, 0.5), ["frameMsP95"] = Percentile(frames, 0.95),
+            ["hookCalls"] = hookCalls, ["hookAllocatedBytes"] = SimulateHook.AllocatedBytes - bytes,
+            ["cachedImpulseRejections"] = ContactImpulseGuard.Rejected - rejected,
+            ["hookMicrosMean"] = hookCalls > 0 ? Round((SimulateHook.TotalMicros - micros) / hookCalls, 2) : null,
+            ["drivers"] = courses,
+        };
+    }
+
+    private static double? Percentile(List<double> sorted, double fraction) =>
+        sorted.Count == 0 ? null : Round(sorted[(int)Math.Ceiling(fraction * sorted.Count) - 1], 2);
+
+    [AgentCommand("rover.trace", Summary = "The trace and summary of the last rover.course or rover.fleet (null before one has ended).")]
     internal static string Trace() => _lastTrace?.ToJsonString() ?? "null";
 
     [AgentCommand("rover.dropWheel",
@@ -178,27 +268,82 @@ internal static partial class AgentCommands
         }.ToJsonString();
     }
 
-    private static readonly Dictionary<string, (string Body, double3 Ccf)> Marks = [];
+    private sealed record RoverFootprint(double3 Datum, Dictionary<uint, double3> Hubs);
+    private static readonly Dictionary<string, (string Body, double3 Ccf, RoverFootprint? Footprint)> Marks = [];
 
     [AgentCommand("rover.mark",
         Summary = "Remembers where a vehicle is on its body under a name, or (with compare) gives how far it is from such a mark, m: "
-            + "a rover standing where it stood after a game is saved and loaded.",
-        Params = ["id:string - vehicle id (default: the controlled one)", "name:string - the mark to set", "compare:string - the mark to measure from"])]
+            + "a rover standing where it stood after a game is saved and loaded. Optionally measures its fixed assembly origin and wheel hubs.",
+        Params = ["id:string - vehicle id (default: the controlled one)", "name:string - the mark to set", "compare:string - the mark to measure from",
+            "footprint:bool - include the rover's assembly origin and posed wheel hubs in the mark and comparison"])]
     internal static string Mark(string parameters)
     {
         using JsonDocument p = Parse(parameters);
         Vehicle vehicle = FindVehicle(p);
         if (vehicle.Parent is not Celestial body) throw new InvalidOperationException($"{vehicle.Id} is not near a body");
-        double3 here = vehicle.Orbit.StateVectors.PositionCci.Transform(body.GetCci2Ccf());
+        ref readonly StateVectors state = ref vehicle.Orbit.StateVectors;
+        doubleQuat cci2Ccf = body.GetCci2Ccf(state.StateTime);
+        double3 here = state.PositionCci.Transform(cci2Ccf);
+        RoverFootprint? footprint = Flag(p, "footprint") ? Footprint(vehicle, here, cci2Ccf) : null;
         if (p.RootElement.TryGetProperty("compare", out JsonElement c) && c.GetString() is { } from)
         {
             if (!Marks.TryGetValue(from, out var mark) || mark.Body != body.Id) throw new InvalidOperationException($"no mark {from} on {body.Id}");
             double d = (here - mark.Ccf).Length();
-            return new JsonObject { ["vehicle"] = vehicle.Id, ["mark"] = from, ["distance"] = Math.Round(d, 4) }.ToJsonString();
+            var result = new JsonObject { ["vehicle"] = vehicle.Id, ["mark"] = from, ["distance"] = Math.Round(d, 4) };
+            if (footprint != null)
+                result["footprint"] = CompareFootprints(mark.Footprint ?? throw new InvalidOperationException($"mark {from} has no footprint"), footprint);
+            return result.ToJsonString();
         }
         string name = p.RootElement.TryGetProperty("name", out JsonElement n) ? n.GetString() ?? vehicle.Id : vehicle.Id;
-        Marks[name] = (body.Id, here);
+        Marks[name] = (body.Id, here, footprint);
         return new JsonObject { ["vehicle"] = vehicle.Id, ["mark"] = name }.ToJsonString();
+    }
+
+    private static RoverFootprint Footprint(Vehicle vehicle, double3 centreCcf, doubleQuat cci2Ccf)
+    {
+        RoverInstance rover = RoverOf(vehicle);
+        if (rover.Rig is not { } rig || rover.RigLayout is not { } layout)
+            throw new InvalidOperationException($"{vehicle.Id} has no solved wheel pose");
+
+        doubleQuat asmb2Cci = vehicle.GetAsmb2Cci();
+        double3 InCcf(double3 point) => centreCcf + (point - vehicle.CenterOfMassAsmb).Transform(asmb2Cci).Transform(cci2Ccf);
+        var pose = new RigPose(rig);
+        if (rover.Latest is { } snap) pose.Update(snap.Q, snap.Steer);
+        // A crew change can rebuild the rig on rails, where the old joint pose is handed over but no new step is published.
+        else if (vehicle.Situation.IsOnRails() && rover.SavedJoints() is { } parked)
+            pose.Update(parked.AsSpan(0, rig.CoordCount), parked.AsSpan(rig.CoordCount));
+        else throw new InvalidOperationException($"{vehicle.Id} has no solved wheel pose");
+        var hubs = new Dictionary<uint, double3>();
+        for (int i = 0; i < rig.WheelCount; i++)
+        {
+            Vector3 hub = rover.RigCentreOfMass + Vector3.Transform(pose.Hub(i), layout.Frame);
+            hubs.Add(rover.Layout.Ids[layout.WheelParts[i]], InCcf(new double3(hub.X, hub.Y, hub.Z)));
+        }
+        return new RoverFootprint(InCcf(double3.Zero), hubs);
+    }
+
+    private static JsonObject CompareFootprints(RoverFootprint before, RoverFootprint after)
+    {
+        if (before.Hubs.Count != after.Hubs.Count) throw new InvalidOperationException("the marked wheel set changed");
+        double3 up = before.Datum.Normalized();
+        double Drift(double3 delta) => (delta - up * double3.Dot(delta, up)).Length();
+        double maxTravel = 0, maxDrift = 0;
+        var wheels = new JsonArray();
+        foreach ((uint id, double3 from) in before.Hubs)
+        {
+            if (!after.Hubs.TryGetValue(id, out double3 to)) throw new InvalidOperationException("the marked wheel set changed");
+            double3 delta = to - from;
+            double travel = delta.Length(), drift = Drift(delta);
+            maxTravel = Math.Max(maxTravel, travel);
+            maxDrift = Math.Max(maxDrift, drift);
+            wheels.Add(new JsonObject { ["part"] = id, ["travel"] = Math.Round(travel, 4), ["drift"] = Math.Round(drift, 4) });
+        }
+        double3 datumDelta = after.Datum - before.Datum;
+        return new JsonObject
+        {
+            ["datumTravel"] = Math.Round(datumDelta.Length(), 4), ["datumDrift"] = Math.Round(Drift(datumDelta), 4),
+            ["maxHubTravel"] = Math.Round(maxTravel, 4), ["maxHubDrift"] = Math.Round(maxDrift, 4), ["wheels"] = wheels,
+        };
     }
 
     [AgentCommand("rover.place",
@@ -255,50 +400,13 @@ internal static partial class AgentCommands
             double heading = Number(p, "heading", 0) * Math.PI / 180;
             double clearance = Math.Clamp(Number(p, "clearance", 0.05), 0, 5);
             double speed = Math.Clamp(Number(p, "speed", 0), -100, 100);
-            InputEvents.TeleportInputBuffer.Add(PlaceOnWheels(vehicle, rig, frame, body, up, heading, clearance, speed));
+            double3 north = RoverPlacement.North(up);
+            double3 forward = north * Math.Cos(heading) + double3.Cross(north, up) * Math.Sin(heading);
+            InputEvents.TeleportInputBuffer.Add(RoverPlacement.OnWheels(vehicle, rig, frame, body, up, forward, clearance, speed));
         }
         // The game applies teleports at the start of the next frame.
         yield return null;
         yield return null;
-    }
-
-    private static InputEvents.TeleportInputData PlaceOnWheels(Vehicle vehicle, RoverRig rig, Quaternion frame, Celestial body, double3 up,
-        double heading, double clearance, double speed = 0)
-    {
-        UniverseTime time = Universe.GetNextSimStep().NextTime;
-        double3 east = double3.Cross(new double3(0, 0, 1), up).Normalized();
-        double3 north = double3.Cross(up, east);
-        double3 forward = north * Math.Cos(heading) + east * Math.Sin(heading);
-        double3 right = double3.Cross(forward, up);
-        // Rover frame (+X up, +Y right, +Z forward) to the body-fixed frame.
-        double3 RoverToCcf(Vector3 v) => up * v.X + right * v.Y + forward * v.Z;
-
-        // The centre of mass so high that no wheel's bottom is below the ground (or pad) under that wheel.
-        double height = double.NegativeInfinity;
-        foreach (WheelMount w in rig.Wheels)
-        {
-            double3 hub = up * body.MeanRadius + RoverToCcf(w.Hub);
-            double3 dir = hub.Normalized();
-            double ground = body.GetTerrainHeightFromDirCcf(dir) + PadHeight(body, dir);
-            height = Math.Max(height, ground - (w.Hub.X - w.Wheel.Radius));
-        }
-        if (!double.IsFinite(height)) throw new InvalidOperationException("no ground height there");
-        double3 centreCcf = up * (body.MeanRadius + height + clearance);
-
-        // The vehicle's axes (+X nose, +Z down in the game's body frame) in the body-fixed frame, through the rover frame.
-        Quaternion toRover = Quaternion.Inverse(frame);
-        double3 noseCcf = RoverToCcf(Vector3.Transform(Vector3.UnitX, toRover));
-        double3 downCcf = RoverToCcf(Vector3.Transform(Vector3.UnitZ, toRover));
-        doubleQuat ccf2Cce = body.GetCcf2Cce(time);
-        doubleQuat body2Cce = Vehicle.ComputeBody2Cce(noseCcf.Transform(ccf2Cce), (-downCcf).Transform(ccf2Cce));
-
-        doubleQuat ccf2Cci = body.GetCcf2Cci(time);
-        double3 positionCci = centreCcf.Transform(ccf2Cci);
-        double3 spinCci = ((IParentBody)body).GetAngularVelocityCci();
-        double3 velocityCci = double3.Cross(spinCci, positionCci) + forward.Transform(ccf2Cci) * speed;
-        double3 bodyRates = spinCci.Transform(body.GetCci2Cce()).Transform(body2Cce.Inverse());
-        Orbit orbit = Orbit.CreateFromStateCci(body, time, positionCci, velocityCci, vehicle.Orbit.OrbitLineColor);
-        return new InputEvents.TeleportInputData { Vehicle = vehicle, Orbit = orbit, Body2Cce = body2Cce, BodyRates = bodyRates };
     }
 
     private static Celestial? FindBody(string id)
@@ -307,16 +415,6 @@ internal static partial class AgentCommands
             foreach (Celestial c in system.All.OfType<Celestial>())
                 if (c.Id == id) return c;
         return null;
-    }
-
-    private static System.Reflection.MethodInfo? _padHeight;
-
-    // The game's own launch-pad top under a direction (private Vehicle.GetLaunchPadHeightAtDirCcf); 0 when it is gone.
-    private static double PadHeight(Celestial body, double3 dirCcf)
-    {
-        _padHeight ??= typeof(Vehicle).GetMethod("GetLaunchPadHeightAtDirCcf",
-            System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
-        return _padHeight?.Invoke(null, [body, dirCcf]) is double h ? h : 0;
     }
 
     private static RoverInstance RoverOf(Vehicle vehicle)
@@ -381,12 +479,31 @@ internal static partial class AgentCommands
     {
         private readonly JsonArray _trace = [];
         private readonly double _start = Universe.GetElapsedSeconds();
+        private JsonObject? _startPose;
         private double3 _startCcf, _lastCcf;
         private bool _begun;
         private double _distance, _nextSample, _maxSpeed, _maxTilt, _maxStepMicros, _maxGroundMicros, _stepMicrosSum, _maxLoadSpread;
         private double _minSinkage = double.MaxValue, _maxSinkage, _minLoadSpread = double.MaxValue;
+        private double _maxOrbitLag;
         private long _steps, _fallbacks0 = rover.Fallbacks, _solved0 = rover.Solved, _lastStep = -1;
         private int _mostSamples, _maxTouching;
+        private readonly List<double> _sampleTimes = [];
+        private readonly long _chassis0 = rover.ChassisContacts, _pushes0 = rover.Pushes, _failures0 = rover.SolverFailures, _throws0 = rover.SolverThrows;
+        private readonly double _whole0 = rover.StepMicrosSum, _solve0 = rover.SolveMicrosSum;
+        private readonly int _parts = vehicle.Parts.Parts.Length, _recoveries = rover.Recovery.Recovered, _rejections = rover.NativeHandoffRejections;
+        private long _substeps;
+
+        public RoverInstance Driver => rover;
+        public bool Done => script.Done;
+        private int Parts => vehicle.IsDisposed ? 0 : vehicle.Parts.Parts.Length;
+        public string? Failure => Parts != _parts ? $"{vehicle.Id} parts changed" :
+            rover.Recovery.AwaitingPlayer || rover.Recovery.Recovered != _recoveries ? $"{vehicle.Id} native recovery" :
+            rover.SwitchedOff || rover.Fallbacks != _fallbacks0 ? $"{vehicle.Id} solver fallback" : null;
+
+        public void LogProgress(double now, string? failure) =>
+            Console.WriteLine($"pre-game: fleet {vehicle.Id} t={now:F2} leg={script.Leg} metres={_distance:F2} ccf={_lastCcf} " +
+                $"speed={rover.Latest?.ForwardSpeed:F2} tilt={_maxTilt:F2} parts={Parts}/{_parts} solved={rover.Solved - _solved0} " +
+                $"fallbacks={rover.Fallbacks - _fallbacks0} contacts={rover.ChassisContacts - _chassis0} {failure}");
 
         /// <summary>True when the script is done.</summary>
         private int _rockSteps;
@@ -398,10 +515,20 @@ internal static partial class AgentCommands
         {
             double now = Universe.GetElapsedSeconds() - _start;
             if (vehicle.Parent is not Celestial body) return true;
-            double3 here = vehicle.Orbit.StateVectors.PositionCci.Transform(body.GetCci2Ccf());
+            // A parked vehicle's orbit sample can stop advancing while the planet keeps rotating.
+            ref readonly StateVectors state = ref vehicle.Orbit.StateVectors;
+            double3 here = state.PositionCci.Transform(body.GetCci2Ccf(state.StateTime));
+            if (!vehicle.Situation.IsOnRails())
+                _maxOrbitLag = Math.Max(_maxOrbitLag, _start + now - state.StateTime.Seconds());
             if (!_begun)
             {
                 _startCcf = _lastCcf = here;
+                double3 lla = ((IParentBody)body).GetLlaFromCcf(here);
+                _startPose = new JsonObject
+                {
+                    ["latitude"] = Math.Round(lla.X, 8), ["longitude"] = Math.Round(lla.Y, 8),
+                    ["altitude"] = Math.Round(lla.Z, 3), ["speed"] = Math.Round(vehicle.GetSurfaceSpeed(), 3),
+                };
                 _begun = true;
             }
             // Distance over the ground: the move less its part along the local up.
@@ -419,6 +546,8 @@ internal static partial class AgentCommands
                 _lastStep = snap.Step;
                 _steps++;
                 double stepMicros = snap.SenseMicros + snap.SolveMicros;
+                _sampleTimes.Add(stepMicros);
+                _substeps += snap.Substeps;
                 _stepMicrosSum += stepMicros;
                 _maxStepMicros = Math.Max(_maxStepMicros, stepMicros);
                 _maxSpeed = Math.Max(_maxSpeed, Math.Abs(snap.ForwardSpeed));
@@ -443,7 +572,7 @@ internal static partial class AgentCommands
             else if (onRails && double.IsNaN(_railsAt) && !double.IsNaN(_movedAt)) _railsAt = now;
             _maxGroundMicros = Math.Max(_maxGroundMicros, rover.GroundMicros);
             _mostSamples = Math.Max(_mostSamples, rover.LastStepSamples);
-            double tilt = Tilt(body, here);
+            double tilt = Tilt(state.PositionCci);
             _maxTilt = Math.Max(_maxTilt, tilt);
             if (now >= _nextSample || command == null)
             {
@@ -465,6 +594,10 @@ internal static partial class AgentCommands
             if (snap != null)
             {
                 point["speed"] = Math.Round(snap.ForwardSpeed, 3);
+                point["substeps"] = snap.Substeps;
+                point["bubbleVehicles"] = rover.UpdateState?.Bubble?.NumVehicles;
+                point["chassisContacts"] = rover.ChassisContacts - _chassis0;
+                point["pushes"] = rover.Pushes - _pushes0;
                 point["touching"] = snap.WheelsTouching;
                 point["solved"] = snap.Solved;
                 if (snap.Fallback != default) point["fallback"] = snap.Fallback.ToString();
@@ -493,7 +626,7 @@ internal static partial class AgentCommands
         {
             double3 end = _lastCcf;
             double drift = 0;
-            if (vehicle.Parent is Celestial body && _begun)
+            if (!vehicle.IsDisposed && vehicle.Parent is Celestial body && _begun)
             {
                 Offsets(body, end, out double e, out double n, out _);
                 drift = Math.Sqrt(e * e + n * n);
@@ -502,9 +635,12 @@ internal static partial class AgentCommands
             JsonArray? lastLoads = null;
             double lastSpread = double.NaN;
             if (snap != null) Loads(snap, out lastSpread, out _, out _, out _, out lastLoads);
+            _sampleTimes.Sort();
+            long attempts = rover.Solved - _solved0 + rover.Fallbacks - _fallbacks0;
             return new JsonObject
             {
                 ["vehicle"] = vehicle.Id,
+                ["start"] = _startPose,
                 ["done"] = script.Done,
                 ["timedOut"] = timedOut,
                 ["seconds"] = Math.Round(Universe.GetElapsedSeconds() - _start, 3),
@@ -512,9 +648,21 @@ internal static partial class AgentCommands
                 ["offset"] = Math.Round(drift, 4),
                 ["maxSpeed"] = Math.Round(_maxSpeed, 3),
                 ["maxTilt"] = Math.Round(_maxTilt, 2),
+                ["maxOrbitLag"] = Math.Round(_maxOrbitLag, 3),
                 ["steps"] = _steps,
                 ["solved"] = rover.Solved - _solved0,
                 ["fallbacks"] = rover.Fallbacks - _fallbacks0,
+                ["solverFailures"] = rover.SolverFailures - _failures0,
+                ["solverThrows"] = rover.SolverThrows - _throws0,
+                ["nativeRecoveries"] = rover.Recovery.Recovered - _recoveries,
+                ["nativeHandoffRejections"] = rover.NativeHandoffRejections - _rejections,
+                ["partsBefore"] = _parts, ["partsAfter"] = Parts,
+                ["chassisContacts"] = rover.ChassisContacts - _chassis0,
+                ["pushes"] = rover.Pushes - _pushes0,
+                ["allStepMicrosMean"] = attempts > 0 ? Round((rover.StepMicrosSum - _whole0) / attempts, 2) : null,
+                ["allSolveMicrosMean"] = attempts > 0 ? Round((rover.SolveMicrosSum - _solve0) / attempts, 2) : null,
+                ["sampledStepMicrosP95"] = Percentile(_sampleTimes, 0.95),
+                ["sampledSubstepsMean"] = _steps > 0 ? Round((double)_substeps / _steps, 2) : null,
                 ["maxWheelsTouching"] = _maxTouching,
                 ["wheelOnRockSteps"] = _rockSteps,
                 ["takeOffSpeed"] = Math.Round(_airTakeOff, 2),
@@ -546,12 +694,12 @@ internal static partial class AgentCommands
         }
 
         // How far the rover's up leans from the local vertical, degrees.
-        private double Tilt(Celestial body, double3 here)
+        private double Tilt(double3 positionCci)
         {
             Quaternion frame = rover.RigLayout?.Frame ?? Quaternion.Identity;
             Vector3 upVehicle = Vector3.Transform(Vector3.UnitX, frame);
-            double3 upCcf = new double3(upVehicle.X, upVehicle.Y, upVehicle.Z).Transform(vehicle.GetBody2Cci()).Transform(body.GetCci2Ccf());
-            double cos = double3.Dot(upCcf.Normalized(), here.Normalized());
+            double3 upCci = new double3(upVehicle.X, upVehicle.Y, upVehicle.Z).Transform(vehicle.GetBody2Cci());
+            double cos = double3.Dot(upCci.Normalized(), positionCci.Normalized());
             return Math.Acos(Math.Clamp(cos, -1, 1)) * 180 / Math.PI;
         }
     }

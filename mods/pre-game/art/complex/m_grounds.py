@@ -4,6 +4,7 @@ tree groups and the forest edge, and the props of the grounds (grounds_props.py)
 
 Roads and plaza are 0.3 m slabs with their top at z = 0, 0.15 m over the terrain. Trees stay off the line of sight from
 Mission Control to the pad and out of the proving grounds and the engine test site."""
+import json
 import math
 
 import kit
@@ -45,12 +46,14 @@ with M.piece('Parking', 'Asphalt', zone='grounds', interior=False) as s:
             quad = quad[::-1]
         s.prism_z(quad, BOT, TOP + .005)
         M.collider_hull([(x, y, z) for x, y in quad for z in (BOT, TOP + .005)])
+cart_data = json.loads((lay.LAYOUT.parent / 'scene-actions.json').read_text(encoding='utf-8'))['carts']
+cart_props = {cart['bay']: cart['replaces'][0].removeprefix('PreGameComplex_Prop_') for cart in cart_data if 'bay' in cart}
 for b in lay.bays():
     if b['parked']:
         c, h = b['centre'], math.degrees(b['heading'])
-        M.place(('Cart', 'Cart', 'CartBlue', 'Cart', 'CartOrange')[b['index'] % 5], (c[0], c[1], TOP + .005), h)
-        M.place('CartScreen', (c[0], c[1], TOP + .005), h)
-        M.interactable(f"cart-{b['row']}-{b['index']}", 'box', (c[0], c[1], .9), (2.6, 1.4, 1.8), h)
+        bay = f"{b['row']}-{b['index']}"
+        M.place(cart_props[bay], (c[0], c[1], TOP + .005), h)
+        M.interactable(f"cart-{bay}", 'box', (c[0], c[1], .9), (2.6, 1.4, 1.8), h)
 for b in lay.bays():                      # a charging post at the head of every bay
     c, h = b['centre'], b['heading']
     p = (c[0] + math.cos(h) * (bl / 2 + .35), c[1] + math.sin(h) * (bl / 2 + .35))

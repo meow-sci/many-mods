@@ -7,13 +7,14 @@
   game, StarMap, Harmony or Bepu DLL (they are the host's)
 - the rover parts: their XML (with the physics numbers), every mesh and texture of assets/, and the ready-made rovers
 - the launch complex: every assets/PreGame*.xml and the scene, layout and proving ground files under Content/
-- the .ktx2 textures were made from the PNG masters in art/textures as they are now, each with its .toml
+- the .ktx2 textures match the current PNG masters, have sidecars and respect the complex's per-map budgets
 - nothing unexpected beside them
 - mod.toml names the entry assembly and loads the parts
 """
 from pathlib import Path
 import hashlib
 import json
+import struct
 import sys
 
 stage = Path(sys.argv[1])
@@ -38,6 +39,21 @@ odd = {p.stem for p in masters.glob("*.png")} ^ {p.stem for p in (assets / "Text
 assert not odd, f"A master in art/textures without its .ktx2, or the other way round: {sorted(odd)}"
 bare = [p.name for p in (assets / "Textures").glob("*.ktx2") if not p.with_suffix(".toml").exists()]
 assert not bare, f"Textures without their .toml take four times the video memory: {bare}"
+# A fresh bake can still hash correctly if it skipped compact.py. Check the dimensions that will ship.
+sys.path.insert(0, str(assets.parent / "art/complex"))
+import materials
+
+shared = materials.shared()
+for name in materials.TABLE:
+    for channel in materials.maps(name):
+        path = stage / "Textures" / (materials.tex_file(name, channel, shared) + ".ktx2")
+        with path.open("rb") as f:
+            width, height = struct.unpack_from("<II", f.read(28), 20)
+        limit = materials.map_size(name, channel)
+        assert max(width, height) <= limit, (
+            f"{path.name} is {width}x{height}, over {name}/{channel}'s {limit}px limit. "
+            "Run art/complex/surfaces/compact.py in Blender, then make.ps1 -Stage textures."
+        )
 content = ["Content/rover-parts.json", *(f"Content/{p.name}" for p in (assets.parent / "complex/game/Content").glob("*.json"))]
 # Ready-made rovers: every file of assets/Vehicles ships under Vehicles/. Physics numbers live in the part XML.
 vehicles = [f"Vehicles/{p.relative_to(assets / 'Vehicles').as_posix()}" for p in (assets / "Vehicles").rglob("*") if p.is_file()]

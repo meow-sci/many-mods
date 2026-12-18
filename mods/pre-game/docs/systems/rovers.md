@@ -14,7 +14,7 @@ terrain with one friction value for everything.
 
 # What we provide
 
-`IRoverService` ([contracts](../contracts.md)), the part set ([parts](../rovers/parts.md)), the simulation
+`IRoverService` and `IRoverDesignService` ([contracts](../contracts.md)), the part set ([parts](../rovers/parts.md)), the simulation
 ([physics](../rovers/physics.md)) and its connection to the game ([integration](../rovers/integration.md)).
 
 # Signs that the game has its own
@@ -25,7 +25,7 @@ lists this check under the fast path.
 
 # Handing over
 
-1. Write `GameRoverService : IRoverService` over the game's feature and offer it instead of ours.
+1. Write `GameRoverService : IRoverService` over the game's feature and offer it instead of ours. Adapt `IRoverDesignService` to the native rover design and setup tools as they become available.
 2. Our parts: give each wheel, motor and suspension part the game's own component in `PreGameRovers.xml`, keeping part
    ids, connector keys and sub-part order, so saved craft keep working on the game's physics.
 3. Delete `rovers/game/Physics`, `rovers/game/Patches`, `rovers/physics`, `rovers/lab` and their tests.

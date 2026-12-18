@@ -1,4 +1,5 @@
 using System;
+using Brutal.ImGuiApi;
 using KSA;
 using MeowSci.PreGame.Complex.Core;
 using MeowSci.PreGame.Complex.Launch;
@@ -22,6 +23,14 @@ internal static class ComplexPanels
     public static string? Message { get; private set; }
 
     public static bool MessageIsError { get; private set; }
+
+    // ConsoleUi.Hint's presentation, taking the frame-local UTF-8 handler for changing values.
+    internal static void LiveHint(ImString text)
+    {
+        ImGui.PushStyleColor(ImGuiCol.Text, ConsoleStyle.TextMuted);
+        ImGui.TextWrapped(text);
+        ImGui.PopStyleColor();
+    }
 
     public static string PlatformState(LaunchComplexSystem system)
     {
@@ -75,24 +84,68 @@ internal static class ComplexPanels
         if (system.LaunchProblem != null) ConsoleUi.Warning(system.LaunchProblem);
     }
 
-    public static void Dish(LaunchComplexSystem system)
+    public static int Dish(LaunchComplexSystem system)
     {
         var dish = system.Dish;
         var motion = dish.Motion;
-        ConsoleUi.Readout("Pointing", $"azimuth {motion.Azimuth:F1}, zenith {motion.Zenith:F1}" + (dish.Tracking ? ", tracking" : motion.IsMoving ? ", turning" : ""));
-        float azimuth = (float)motion.TargetAzimuth, zenith = (float)motion.TargetZenith;
-        if (ConsoleUi.SliderRow("Azimuth", "complex-dish-az", ref azimuth, 0, 360, 0)) dish.Aim(azimuth, motion.TargetZenith);
-        if (ConsoleUi.SliderRow("Zenith", "complex-dish-zen", ref zenith, 0, (float)DishMotion.MaximumZenith, 0)) dish.Aim(motion.TargetAzimuth, zenith);
+        var report = dish.ReadStatus(system);
+        string state = report.State switch
+        {
+            DishControl.AimState.BelowHorizon => "Below horizon",
+            DishControl.AimState.TravelLimit => "Travel limit",
+            _ => report.State.ToString(),
+        };
+        ConsoleUi.Readout("Status", state);
+        ConsoleUi.Readout("Current", $"Alt {motion.Altitude:F1}°, Az {motion.Azimuth:F1}°");
+        bool tracking = dish.Tracking;
+        float altitude = (float)motion.TargetAltitude, azimuth = (float)motion.TargetAzimuth;
+        if (ConsoleUi.SliderRow("Altitude", "complex-dish-alt", ref altitude, (float)DishMotion.MinimumAltitude, 90, 0))
+            dish.AimAltitude(altitude, motion.TargetAzimuth);
+        if (ConsoleUi.SliderRow("Azimuth", "complex-dish-az", ref azimuth, 0, 360, 0))
+            dish.AimAltitude(motion.TargetAltitude, azimuth);
         int pressed = ConsoleUi.ActionRow("Dish", "", "complex-dish", DishButtons,
-            tip: "Stow points it straight up; Track follows the craft you control while it is above the horizon.");
-        if (pressed == 0) { dish.Stow(); Say("The dish stows.", false); }
-        else if (pressed == 1) { dish.Track(true); Say("The dish tracks the controlled craft.", false); }
+            tip: "Stow points it straight up. Track follows the controlled craft within the dish's 30–90° altitude range.");
+        if (pressed == 0) { dish.Stow(); Say("Dish stow requested.", false); }
+        else if (pressed == 1) { dish.Track(true); Say("Dish tracking requested.", false); }
+        bool lights = dish.LightsEnabled;
+        if (ConsoleUi.CheckboxRow("Lights", "complex-dish-lights", ref lights, tip: "Switches the observatory's night lights."))
+        {
+            dish.LightsEnabled = lights;
+            Say(lights ? "Dish night lights enabled." : "Dish night lights disabled.", false);
+        }
+        // Variable tracking detail sits below the stable slider and button positions.
+        if (tracking)
+        {
+            ConsoleUi.Readout("Track target", report.Target ?? "None");
+            if (report.Reason != null) ConsoleUi.Hint(report.Reason);
+        }
+        if (report.Requested is { } requested)
+        {
+            ConsoleUi.Readout("Requested", $"Alt {requested.Altitude:F1}°, Az {requested.Azimuth:F1}°");
+            if (tracking) ConsoleUi.Readout("Reachable", $"Alt {requested.ReachableAltitude:F1}°, Az {requested.Azimuth:F1}°");
+        }
+        else ConsoleUi.Readout("Last aim", $"Alt {motion.TargetAltitude:F1}°, Az {motion.TargetAzimuth:F1}°");
+        return !tracking ? 0 : report.Requested == null ? 2 : 1;
     }
 
-    private static string Say(string text, bool error)
+    internal static string Say(string text, bool error)
     {
         Message = text;
         MessageIsError = error;
         return text;
+    }
+
+    internal static void ClearIf(string? text)
+    {
+        if (text == null || !ReferenceEquals(Message, text)) return;
+        Message = null;
+        MessageIsError = false;
+    }
+
+    internal static void Footer()
+    {
+        if (Message == null) return;
+        if (MessageIsError) ConsoleStyle.FooterWarning(Message);
+        else ConsoleStyle.FooterStatus(Message, pending: false);
     }
 }

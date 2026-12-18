@@ -43,6 +43,7 @@ T0 = lay.TERRAIN
 Z0 = 0.0                                              # top of roads and aprons (0.15 over the terrain, as the paths)
 NEAR, MID, FAR = 220.0, 650.0, None
 RNG = M.rng
+RNG.seed(8424)     # Preserve the original bunker chair colliders and decal placement from before the stable kit seed.
 EK.props(M)
 
 
@@ -793,10 +794,12 @@ def fence_line():
 
 FENCE = fence_line()
 with M.piece('Fence', 'GreySteel', distance=MID) as s:
+    # Join the rails at their posts. Four continuous closed sweeps need caps only at the gate.
+    for z, width in ((2.0, .05), (.25, .04), (1.0, .03), (1.55, .03)):
+        w = width / 2
+        s.sweep([(x, y, z) for x, y in FENCE], [(-w, -w), (w, -w), (w, w), (-w, w)], (0, 0, 1))
     for i, (a, b) in enumerate(zip(FENCE, FENCE[1:])):
         s.box((a[0] - .05, a[1] - .05, T0), (a[0] + .05, a[1] + .05, 2.1))
-        for z, w in ((2.0, .05), (.25, .04), (1.0, .03), (1.55, .03)):
-            s.beam((a[0], a[1], z), (b[0], b[1], z), w, w, up=(0, 0, 1))
         s.beam((a[0], a[1], 2.1), (a[0] + .02, a[1] + .02, 2.45), .04, .04)           # barbed wire arm
         M.collider_box(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 1.0), (math.dist(a, b), .12, 2.1),
                        yaw=math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])))
@@ -829,7 +832,7 @@ kit.lcollider(M, SG, (-6.0, -.6, T0), (6.0, .6, 2.4))
 with apiece('SiteSignLetters', 'SignBlue', distance=MID) as s:
     U.letters(s, 'ENGINE TEST SITE', SG.site(0, .1, 1.2), (-1, 0, 0), (0, 0, 1), .9, .12)
     with surf(s, 'SignWhite'):
-        U.letters(s, 'MEOW SPACE CENTER', SG.site(0, .6, .35), (-1, 0, 0), (0, 0, 1), .36, .04)
+        U.letters(s, 'PSSPS', SG.site(0, .6, .35), (-1, 0, 0), (0, 0, 1), .36, .04)
     with surf(s, 'DarkSteel'):
         for sg in (-1, 1):
             s.box((35.0 + 4.5 * sg - .25, -307.6, T0), (35.0 + 4.5 * sg + .25, -307.1, .25))

@@ -82,7 +82,10 @@ def load_site(scene):
             else:
                 site.objects.link(ob)
     n = 0
-    for g in scene['props']:
+    # Repeated structures share a prop mesh but the renderer culls them as individual pieces.
+    structures = [dict(object=p['object'], places=[*p['pos'], p['yaw'], 1.0])
+                  for p in scene['pieces'] if p['object'] in props]
+    for g in scene['props'] + structures:
         me = props.get(g['object'])
         if me is None:
             continue

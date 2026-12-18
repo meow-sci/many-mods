@@ -139,7 +139,7 @@ def hut(M):
     M.collider_box((hx, hy, TOP + hz / 2), (lx + .3, ly + .3, hz))
     with M.piece('Glow', 'Props', interior=False, cell='LampGlow') as s:  # the lit window and the lamp's lens
         s.box((x1 + .005, hy - .7, TOP + 1.15), (x1 + .03, hy + .7, TOP + 1.95))
-    M.light('point', (x1 + 1.0, hy, TOP + 1.6), range=8, intensity=90, color=(1, .82, .6), when='night')
+    M.light('point', (x1 + 1.0, hy, TOP + 1.6), range=8, intensity=90, color=(1, .82, .6), when='night', switch_group='dish')
     # lamp post by the door
     lp = (x0 - 1.6, hy - 1.8)
     with M.piece('Hut', 'Dish', interior=False) as s:
@@ -150,7 +150,7 @@ def hut(M):
     with M.piece('Glow', 'Props', interior=False, cell='LampGlow') as s:
         s.box((lp[0] + .74, lp[1] + .42, TOP + 3.78), (lp[0] + 1.06, lp[1] + .58, TOP + 3.8))
     M.light('spot', (lp[0] + .9, lp[1] + .5, TOP + 3.75), dir=(0, 0, -1), range=12, outer=100, inner=60, intensity=260,
-            color=(1, .85, .65), when='night')
+            color=(1, .85, .65), when='night', switch_group='dish')
     M.collider_cylinder((lp[0], lp[1], T0), (lp[0], lp[1], TOP + 4.0), .1)
 
 

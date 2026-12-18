@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-17
+* Added the [Rover Lights map](mods/rover-lights.md) and listed its native parts, lights and controls
+  in [game subsystems](game-subsystems.md).
+
 ## 2026-12-15
 * **Create**: [pre-game](mods/pre-game.md) touchpoint map; [game subsystems](game-subsystems.md) adds pre-game and the step limit to the vehicle solvers row.
 

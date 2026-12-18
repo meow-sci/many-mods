@@ -1,0 +1,50 @@
+{
+  "name": "complex-uv",
+  "description": "Daylight views along the grand stair nosings, VAB grating and oak bench edges.",
+  "defaults": {"warmFrames": 45},
+  "shots": [
+    {
+      "name": "noon", "picture": false,
+      "calls": [
+        {"call": "time.set", "params": {"speed": 1}},
+        {"call": "complex.sun", "params": {"hours": 12.5}}
+      ],
+      "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}
+    },
+    {
+      "name": "pause", "picture": false,
+      "calls": [{"call": "time.set", "params": {"speed": 0}}]
+    },
+    {
+      "name": "grand-stair-top",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-375.5, -127.19, 14.05], "at": [-377.55, -125.95, 13.9], "fov": 62}}]
+    },
+    {
+      "name": "grand-stair-middle",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-359, -131.94, 9.05], "at": [-361.6, -131.7, 7.6], "fov": 62}}]
+    },
+    {
+      "name": "grand-stair-bottom",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-343.55, -129.56, 1.8], "at": [-346.1, -130.4, 1.48], "fov": 60}}]
+    },
+    {
+      "name": "vab-grated-stair",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-331.534, -51.495, 1.82], "at": [-331.836, -49.347, 1.55], "fov": 60}}]
+    },
+    {
+      "name": "atrium-capsule-seat",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-319.56, -96.96, 2.3], "at": [-321.13, -98.04, 0.9], "fov": 55}}]
+    },
+    {
+      "name": "science-bench",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-266.36, -129.46, 2.4], "at": [-268.4, -130, 0.96], "fov": 58}}]
+    },
+    {
+      "name": "release", "picture": false,
+      "calls": [
+        {"call": "complex.camera", "params": {"release": true}},
+        {"call": "time.set", "params": {"speed": 1}}
+      ]
+    }
+  ]
+}

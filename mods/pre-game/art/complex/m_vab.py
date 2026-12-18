@@ -245,6 +245,8 @@ with piece(M, 'Stairs', 'GreySteel', interior=True) as t, piece(M, 'StairTreads'
                 x = ua + w * (STAIR_W / 2 - .05)
                 t.beam((x, va, za - .15), (x, vb, zb - .15), .1, .35, up=(0, 0, 1))
                 railing(t, [(x, va, za), (x, vb, zb)], toe=False, post=1.6)
+    # Lay the grating in the VAB frame before the gallery stairs turn with the building.
+    kit.project_tiles(g.bm, 'Grating', local=True)
 
 # =====================================================================================================================
 # Design station beside the south stair: a long desk, three screens on arms and a big one behind on a frame, a drawing
@@ -477,43 +479,66 @@ MAST_TOP = DECKS[-1] + 4.0
 LEVELS = (F0,) + DECKS
 
 
-def flights(sg):
-    """[(z0, z1, lane)] of the stair tower: lane 0 climbs away from the gallery (+|v|), lane 1 back; every deck level
-    is reached on the near landing."""
-    out = []
+def lift_frame(t, mu, mv, bottom, top):
+    """Lattice on three sides, lift guides on the open west side. Braces alternate every 4 m."""
+    h = MAST_H
+    corners = [(mu + a * h, mv + b * h) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    for x, y in corners:
+        t.box((x - .16, y - .16, bottom), (x + .16, y + .16, top))
+    for y in (mv - .6, mv + .6):
+        t.box((mu - h - .17, y - .05, bottom), (mu - h - .07, y + .05, top))
+    for k in range(math.ceil((top - bottom) / 4)):
+        z = bottom + 4 * k
+        for i, ((ax, ay), (bx, by)) in enumerate(zip(corners, corners[1:] + corners[:1])):
+            t.beam((ax, ay, z), (bx, by, z), .16, .2)
+            if i < 3 and z + 4 <= top:
+                if (k + i) % 2:
+                    t.beam((ax, ay, z), (bx, by, z + 4), .1, .1)
+                else:
+                    t.beam((bx, by, z), (ax, ay, z + 4), .1, .1)
+
+
+def flights():
+    """Lane 0 climbs away from the gallery (+|v|), lane 1 back. Every deck ends on the near landing."""
     for za, zb in zip(LEVELS, LEVELS[1:]):
         n = 2 * max(1, round((zb - za) / 4.0))
         h = (zb - za) / n
         for i in range(n):
-            out.append((za + i * h, za + (i + 1) * h, i % 2))
-    return out
+            yield za, za + i * h, za + (i + 1) * h, i % 2
 
 
 LANE_U = ((TOWER[0], TOWER[0] + FL_W), (TOWER[1] - FL_W, TOWER[1]))
 NEAR = (TV0, TV0 + LAND)
 FAR = (TV0 + LAND + FL_RUN, TV0 + 2 * LAND + FL_RUN)
+
+
+def stair_flight(steel, tread, lane, va, vb, lo, hi, z0, z1):
+    """A grating ramp on two stringers, its handrail and the landing at its top."""
+    ua, ub = LANE_U[lane]
+    tread.hull([(x, y, z + dz) for x in (ua, ub) for y, z in ((va, z0), (vb, z1)) for dz in (0, -.06)])
+    for x in (ua - .04, ub + .04):
+        steel.beam((x, va, z0 - .12), (x, vb, z1 - .12), .08, .25)
+    xo = ua - .03 if lane == 0 else ub + .03
+    steel.beam((xo, va, z0 + 1.0), (xo, vb, z1 + 1.0), .05, .05)
+    steel.box((xo - .025, (va + vb) / 2 - .025, (z0 + z1) / 2), (xo + .025, (va + vb) / 2 + .025, (z0 + z1) / 2 + 1.0))
+    tread.box((TOWER[0], lo, z1 - .06), (TOWER[1], hi, z1))
+    steel.box((TOWER[0], lo, z1 - .26), (TOWER[1], lo + .1, z1 - .06))
+
+
+LIFT_SPAN = 16      # four bays, so the next instance starts on the same diagonal
+with M.prop('VabLiftFrame', 'GreySteel', structure='interior') as t:
+    lift_frame(t, 0, 0, 0, LIFT_SPAN)
+
 with piece(M, 'Masts', 'GreySteel', interior=True) as t, piece(M, 'MastTreads', 'Grating', interior=True) as g:
     for sg in (-1, 1):
         mu, mv = MAST_U, sg * MAST_V
         h = MAST_H
-        corners = [(mu + a * h, mv + b * h) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        for x, y in corners:
-            column(t, x, y, F0, MAST_TOP, .32, 12.0)
-        for k in range(int((MAST_TOP - F0) / 4.0) + 1):
-            z = F0 + 4.0 * k
-            for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1]):
-                t.beam((ax, ay, z), (bx, by, z), .16, .2)
-            if z + 4.0 <= MAST_TOP:
-                for i, ((ax, ay), (bx, by)) in enumerate(zip(corners, corners[1:] + corners[:1])):
-                    if i == 3:                                           # the lift's face stays open
-                        continue
-                    if (k + i) % 2:
-                        t.beam((ax, ay, z), (bx, by, z + 4.0), .1, .1)
-                    else:
-                        t.beam((bx, by, z), (ax, ay, z + 4.0), .1, .1)
-        # lift guide rails on the west face, a counterweight inside, the machine room on top
-        for y in (mv - .6, mv + .6):
-            column(t, mu - h - .12, y, F0, MAST_TOP, .1, 12.0)
+        base = F0
+        while base + LIFT_SPAN <= MAST_TOP:
+            M.place('VabLiftFrame', site(mu, mv, base), YAW)
+            base += LIFT_SPAN
+        lift_frame(t, mu, mv, base, MAST_TOP)
+        # Counterweight inside, machine room on top.
         t.box((mu - .4, mv - .5, 60.0), (mu + .4, mv + .5, 63.0))
         t.box((mu - h - .2, mv - h - .2, MAST_TOP), (mu + h + .2, mv + h + .2, MAST_TOP + .2))
         # ties back to the frame: radial beams with a knee brace each
@@ -533,25 +558,27 @@ with piece(M, 'Masts', 'GreySteel', interior=True) as t, piece(M, 'MastTreads', 
         tcorners = [(u, v) for u in TOWER for v in tv]
         for x, y in tcorners:
             column(t, x, y, F0, LEVELS[-1] + 1.2, .14, 12.0)
-        for z0, z1, lane in flights(sg):
+        # Above the taller first storey the same ten flights repeat. Each side has its own
+        # handedness. The local origin is the VAB axis at the bottom of the storey.
+        suffix = 'N' if sg > 0 else 'S'
+        frame, grate = 'VabStairFrame' + suffix, 'VabStairGrate' + suffix
+        for za, zb in zip(DECKS, DECKS[1:]):
+            assert zb - za == DECKS[1] - DECKS[0]
+            for name in (frame, grate):
+                M.place(name, site(0, 0, za), YAW)
+        for za, z0, z1, lane in flights():
             ua, ub = LANE_U[lane]
             va, vb = (NEAR[1], FAR[0]) if lane == 0 else (FAR[0], NEAR[1])
             va, vb = sg * va, sg * vb
-            p0, p1 = (ua, va, z0), (ua, vb, z1)
-            q0, q1 = (ub, va, z0), (ub, vb, z1)
-            g.hull([p0, p1, q0, q1, (ua, va, z0 - .06), (ua, vb, z1 - .06), (ub, va, z0 - .06), (ub, vb, z1 - .06)])
-            for x in (ua - .04, ub + .04):
-                t.beam((x, va, z0 - .12), (x, vb, z1 - .12), .08, .25)
-            xo = ua - .03 if lane == 0 else ub + .03
-            t.beam((xo, va, z0 + 1.0), (xo, vb, z1 + 1.0), .05, .05)
-            t.box((xo - .025, (va + vb) / 2 - .025, (z0 + z1) / 2), (xo + .025, (va + vb) / 2 + .025, (z0 + z1) / 2 + 1.0))
-            M.ramp(site((ua + ub) / 2, va, z0), site((ua + ub) / 2, vb, z1), FL_W)
-            # landings at both ends of the flight's top
             end = FAR if lane == 0 else NEAR
             lo, hi = sorted((sg * end[0], sg * end[1]))
-            g.box((TOWER[0], lo, z1 - .06), (TOWER[1], hi, z1))
-            t.box((TOWER[0], lo, z1 - .26), (TOWER[1], lo + .1, z1 - .06))
+            M.ramp(site((ua + ub) / 2, va, z0), site((ua + ub) / 2, vb, z1), FL_W)
             lcol((TOWER[0], lo, z1 - .3), (TOWER[1], hi, z1))
+            if za == F0:
+                stair_flight(t, g, lane, va, vb, lo, hi, z0, z1)
+            elif za == DECKS[0]:
+                with M.prop(frame, 'GreySteel', structure='interior') as steel, M.prop(grate, 'Grating', structure='interior') as tread:
+                    stair_flight(steel, tread, lane, va, vb, lo, hi, z0 - za, z1 - za)
         # walls of the tower for walking: the east side, the far end, the mast side and between the lanes
         zt = LEVELS[-1] + 1.2
         lo, hi = sorted((sg * NEAR[0], sg * FAR[1]))

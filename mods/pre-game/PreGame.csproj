@@ -26,12 +26,12 @@
     <ProjectReference Include="contracts/PreGame.Contracts.csproj" />
     <ProjectReference Include="rovers/game/PreGame.Rovers.csproj" />
     <ProjectReference Include="complex/game/PreGame.Complex.csproj" />
-    <HostAssembly Include="KSA" />
+    <HostAssembly Include="KSA;Brutal.Glfw;Brutal.Strings" />
   </ItemGroup>
   <ItemGroup>
     <!-- Rover parts (mod.toml `assets`), their art (the physics numbers are in the XML). -->
     <ModContent Include="assets/PreGameRovers.xml" />
-    <!-- The golf cart's rover parts (the launch complex's carts; the ready craft is assets/Vehicles/Golf Cart). -->
+    <!-- The golf cart's rover parts (the launch complex's carts; the ready craft is assets/Vehicles/GolfCart). -->
     <ModContent Include="assets/PreGameCarts.xml" />
     <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
     <!-- Compressed from the PNG masters in art/textures by art/complex/basis.py; the proving grounds' 16 bit height map stays a PNG. -->
@@ -51,4 +51,5 @@
     <!-- Ready-made rovers, loaded into the editor from the rover window. -->
     <ModContent Include="assets/Vehicles/**/*" ModPath="Vehicles/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
+  <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
 </Project>

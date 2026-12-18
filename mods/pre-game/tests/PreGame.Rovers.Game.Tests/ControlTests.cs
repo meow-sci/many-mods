@@ -1,3 +1,4 @@
+using System.Numerics;
 using MeowSci.PreGame.Rovers.Physics;
 
 namespace MeowSci.PreGame.Rovers.Game.Tests;
@@ -10,8 +11,12 @@ internal static class ControlTests
     public static (string, Action)[] All =>
     [
         ("W drives with the traction limit on, Left Shift turns it off", Shift_turns_traction_limit_off),
+        ("Pressed drive keys survive other releases and clear on focus loss", Held_movement),
+        ("W and S use the faster motor defaults with the same reversal wait and player override", Keyboard_rates),
         ("W ramps the set speed at the default speed change (1 m/s2, no 4 s rule) and it stays when W is let go", Ramps_and_stays),
-        ("Through zero the set speed waits 250 ms both ways, then changes direction", Waits_at_zero_both_ways),
+        ("Car: releasing W or S coasts and steering works, pressing again ramps from the measured speed", Car_coasting),
+        ("Car: brake, spin, speed bar, steps and stop still work, reset and load clear the temporary target", Car_commands),
+        ("Through zero the set speed waits 500 ms both ways, then changes direction", Waits_at_zero_both_ways),
         ("Shift ramps three times as fast and gives full power", Shift_fast_and_full_power),
         ("X, Space, turning on the spot and Reset set the speed to zero", Zero_on_keys),
         ("H and N step 0.5 m/s and stop at zero on the way through", Steps),
@@ -19,6 +24,7 @@ internal static class ControlTests
         ("The set speed is kept however long no key is held (map open, clock compressed)", Kept_without_keys),
         ("The window's limit caps the set speed", Limit_caps),
         ("A still rover parks after 1 s, a creeping one after 10 s, a driven one never", Parking_states),
+        ("Parking checks the body's motion and pose after contacts", Parking_after_contacts),
         ("The clock is held to 10x with keys, 50x on cruise, never off, standing or in the air", Pace_rules),
         ("Regeneration lowers the others' draw, never below zero", Power_split),
         ("The bar maps rows to speeds and back, snapping to zero at the notch", Speed_bar),
@@ -29,9 +35,57 @@ internal static class ControlTests
         for (int i = 0; i < (int)MathF.Round(seconds / Dt); i++) keys.Command(held, Dt, top);
     }
 
+    private static void Held_movement()
+    {
+        var keys = new HeldDriveKeys();
+        const int forward = 100, left = 101, shift = 102;
+        keys.Press(forward, DriveKey.Up);
+        keys.Press(left, DriveKey.Left);
+        keys.Release(999);
+        Check.True(keys.Held == (DriveKey.Up | DriveKey.Left), "unrelated release preserves both keys");
+        keys.Press(shift, DriveKey.Fast);
+        keys.Release(left);
+        Check.True(keys.Held == (DriveKey.Up | DriveKey.Fast), "A released while Shift held");
+        keys.Action(DriveKey.Up, true);
+        keys.Release(forward);
+        Check.True(keys.Held == (DriveKey.Up | DriveKey.Fast), "action still holds forward");
+        keys.Press(left, DriveKey.Right);
+        keys.Action(DriveKey.Up, false);
+        Check.True(keys.Held == (DriveKey.Right | DriveKey.Fast), "new binding after release");
+        keys.Action(DriveKey.Fast, true);
+        keys.Action(DriveKey.Brake, true);
+        keys.Action(DriveKey.Fast, false);
+        keys.Action(DriveKey.Brake, false);
+        Check.True(keys.Held == (DriveKey.Right | DriveKey.Fast), "action releases leave the physical Shift held");
+        keys.Release(shift);
+        Check.True(keys.Held == DriveKey.Right, "neither boost nor brake stuck");
+        keys.Action(DriveKey.Brake, true);
+        keys.Clear();
+        Check.True(keys.Held == DriveKey.None && !keys.Has(left), "focus lost clears physical keys and actions");
+    }
+
+    private static void Keyboard_rates()
+    {
+        foreach (var (name, expected) in new[] { ("S", 1f), ("M", 2f), ("L", 4f), ("XL", 6f) })
+        {
+            float rate = Lab.LabParts.Catalogue.Motor("PreGame_Rover_Motor" + name)!.SpeedChange;
+            var keys = new DriveKeys();
+            for (int i = 0; i < 30; i++) keys.Command(DriveKey.Up, Dt, 10, change: rate);
+            Check.Near(name + " W after 500 ms", keys.SetSpeed, expected / 2, 1e-4);
+            for (int i = 0; i < 55; i++) keys.Command(DriveKey.Down, Dt, 10, change: rate);
+            Check.Near(name + " S stays at neutral", keys.SetSpeed, 0, 0);
+            for (int i = 0; i < 35; i++) keys.Command(DriveKey.Down, Dt, 10, change: rate);
+            Check.Near(name + " reaches reverse after dwell", keys.SetSpeed, -expected / 2, expected * Dt + 1e-4);
+            keys.Zero();
+            keys.Command(DriveKey.Down, .2f, 10, change: .5f);
+            Check.Near(name + " honours a slower setting", keys.SetSpeed, -.1, 1e-5);
+        }
+    }
+
     private static void Ramps_and_stays()
     {
         var keys = new DriveKeys();
+        Check.True(keys.Mode == DriveMode.Sticky, "Sticky is the default");
         Run(keys, DriveKey.Up, 2);
         Check.Near("set speed after 2 s of W", keys.SetSpeed, 2, 0.05);
         Run(keys, DriveKey.Up, 2.5f);
@@ -39,8 +93,56 @@ internal static class ControlTests
         Run(keys, DriveKey.None, 5);
         Check.Near("set speed 5 s after W was let go", keys.SetSpeed, Top, 1e-4);
         DriveCommand c = keys.Command(DriveKey.None, Dt, Top);
+        Check.True(!c.Coast && !keys.Coasting, "Sticky holds the target");
         Check.Near("command's target speed", c.TargetSpeed, Top, 1e-4);
         Check.Near("command's throttle (unused with a set speed)", c.Throttle, 0, 0);
+    }
+
+    private static void Car_coasting()
+    {
+        var keys = new DriveKeys();
+        Run(keys, DriveKey.Up, 1);
+        keys.Mode = DriveMode.Car;
+        DriveCommand c = keys.Command(DriveKey.None, Dt, Top);
+        Check.True(c.Coast && !c.HasTargetSpeed && keys.SetSpeed == 0, "switching to Car releases Sticky");
+        c = keys.Command(DriveKey.Up, .1f, Top, change: 2, forwardSpeed: 2);
+        Check.True(!c.Coast && c.HasTargetSpeed, "W drives");
+        Check.Near("W starts at actual speed", c.TargetSpeed, 2.2, 1e-5);
+        c = keys.Command(DriveKey.Right, .1f, Top);
+        Check.True(c.Coast && keys.Coasting && !c.HasTargetSpeed && c.Brake == 0 && c.Steer > 0, "release W and steer while coasting");
+        c = keys.Command(DriveKey.Down, .1f, Top, change: 2, forwardSpeed: 1.5f);
+        Check.True(!c.Coast && c.HasTargetSpeed, "S drives again");
+        Check.Near("S slows from actual speed", c.TargetSpeed, 1.3, 1e-5);
+        c = keys.Command(DriveKey.Down, .1f, Top, change: 2, forwardSpeed: 1.48f);
+        Check.Near("only seed once per press", c.TargetSpeed, 1.1, 1e-5);
+        c = keys.Command(DriveKey.None, Dt, Top);
+        Check.True(c.Coast && !c.HasTargetSpeed && c.Brake == 0, "release S to coast");
+        c = keys.Command(DriveKey.Up, .1f, Top, forwardSpeed: -1);
+        Check.Near("W slows from reverse", c.TargetSpeed, -.9, 1e-5);
+        keys.Mode = DriveMode.Sticky;
+        Run(keys, DriveKey.Down, 1);
+        c = keys.Command(DriveKey.None, Dt, Top);
+        Check.True(!c.Coast && c.TargetSpeed < 0, "Sticky holds reverse again");
+    }
+
+    private static void Car_commands()
+    {
+        var keys = new DriveKeys { Mode = DriveMode.Car };
+        DriveCommand Next(DriveKey key = DriveKey.None) => keys.Command(key, Dt, Top);
+        Check.True(Next(DriveKey.Brake).Brake == 1 && Next().Coast, "Space brakes until released");
+        Check.True(Next(DriveKey.SpinLeft) is { Coast: false, Spin: -1 } && Next().Coast, "J commands a turn until released");
+        keys.SetFromMouse(2, Top);
+        Check.True(Next().TargetSpeed == 2, "bar target holds");
+        keys.Step(-1, Top);
+        Check.True(Next().TargetSpeed == 1.5f, "N adjusts the target");
+        keys.Zero();
+        Check.True(Next() is { Coast: false, TargetSpeed: 0 }, "X commands stop");
+        Check.True(Next(DriveKey.Up).TargetSpeed > 0 && Next().Coast, "W cancels the explicit stop");
+        keys.Step(1, Top);
+        keys.Reset();
+        Check.True(keys.Mode == DriveMode.Car && Next().Coast, "reset keeps Car and cancels the override");
+        keys.Restore(2, .4f);
+        Check.True(Next() is { Coast: true, RideHeight: .4f } && keys.SetSpeed == 0, "a load never simulates holding W");
     }
 
     private static void Waits_at_zero_both_ways()
@@ -59,7 +161,7 @@ internal static class ControlTests
                 if (float.IsNaN(otherAt) && MathF.Sign(keys.SetSpeed) == -sign) otherAt = i * Dt;
             }
             Check.True(!float.IsNaN(otherAt), $"{key} reaches the other direction");
-            Check.InRange($"{key}: wait at zero, s", otherAt - zeroAt, 0.25 - 1e-3, 0.25 + Dt + 1e-3);
+            Check.InRange($"{key}: wait at zero, s", otherAt - zeroAt, 0.5 - 1e-3, 0.5 + Dt + 1e-3);
         }
     }
 
@@ -176,6 +278,29 @@ internal static class ControlTests
         for (int i = 0; i < 120; i++) any |= park.Update(new ParkingInput(true, false, 0, 0, 2, 6, Dt));
         Check.True(!any, "two of six wheels touching is not standing");
         Check.True(Parking.Needed(2) == 2 && Parking.Needed(6) == 3, "a two-wheeler stands on two");
+    }
+
+    private static void Parking_after_contacts()
+    {
+        var park = new Parking();
+        var still = new ParkingInput(true, false, 0, 0, 6, 6, Dt);
+        for (int i = 0; i < 59; i++)
+            Check.True(!park.UpdateAfterStep(still, default, Quaternion.Identity, default, default), "waiting for one second");
+        Check.True(!park.UpdateAfterStep(still, default, Quaternion.Identity, Vector3.UnitX, default), "pushed on the last step");
+        Check.True(park.StillFor == 0 && park.State == ParkState.Moving, "push resets the still time");
+        for (int i = 0; i < 660; i++)
+            Check.True(!park.UpdateAfterStep(still, default, Quaternion.Identity, default, Vector3.UnitY), "a spinning body cannot creep to rest");
+        bool parked = false;
+        for (int i = 0; i < 62; i++) parked = park.UpdateAfterStep(still, default, Quaternion.Identity, default, default);
+        Check.True(parked, "parks again after settling");
+
+        var invalid = new Vector3(float.NaN);
+        var elapsed = still with { Dt = Parking.CreepSeconds };
+        Check.True(!park.UpdateAfterStep(elapsed, default, Quaternion.Identity, invalid, default), "bad linear velocity remains visible");
+        Check.True(!park.UpdateAfterStep(elapsed, default, Quaternion.Identity, default, invalid), "bad spin remains visible");
+        Check.True(!park.UpdateAfterStep(elapsed, invalid, Quaternion.Identity, default, default), "bad position remains visible");
+        Check.True(!park.UpdateAfterStep(elapsed, default, default, default, default), "zero rotation quaternion");
+        Check.True(!park.UpdateAfterStep(elapsed, default, new Quaternion(invalid, 1), default, default), "bad orientation remains visible");
     }
 
     private static void Pace_rules()

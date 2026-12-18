@@ -46,9 +46,10 @@ public static class RoverPartXml
     {
         XmlArrayItemAttributes items = __result[typeof(PartTemplate), "Components"]!.XmlArrayItems;
         foreach (Type type in Elements) items.Add(new XmlArrayItemAttribute(type.Name, type));
-        // The player's motor settings in saved parts (MotorSettings): designs and games.
-        __result[typeof(PartInstance), nameof(PartInstance.Components)]!.XmlElements.Add(
-            new XmlElementAttribute("PreGameMotorSettings", typeof(MotorSettings.SaveData)));
+        // Per-part settings in both designs and games.
+        var components = __result[typeof(PartInstance), nameof(PartInstance.Components)]!.XmlElements;
+        components.Add(new XmlElementAttribute("PreGameMotorSettings", typeof(MotorSettings.SaveData)));
+        components.Add(new XmlElementAttribute(WheelSettings.Element, typeof(WheelSettings.SaveData)));
     }
 
     private static void Collect(PartTemplate __instance, Mod mod)

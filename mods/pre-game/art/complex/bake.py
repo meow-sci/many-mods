@@ -539,8 +539,9 @@ def bake_atlas(atlas, objs, size, out_dir=None, groups=None):
 def bake_module(atlas_filter, size, samples):
     meta = __import__('json').loads(bpy.data.texts['complex_meta'].as_string())
     cycles(samples)
-    objs = [o for o in bpy.data.objects if o.type == 'MESH' and LAYER in o.data.attributes
-            and not o.name.endswith('.placed') and o.data.materials]
+    sources = {p['object'] for p in meta['pieces'] + meta['props']}
+    objs = [o for o in bpy.data.objects if o.name in sources and o.type == 'MESH'
+            and LAYER in o.data.attributes and o.data.materials]
     by_atlas = {}
     for o in objs:
         atlas = o.data.materials[0].name.replace('PreGameComplex_', '').split('.')[0]

@@ -1,4 +1,3 @@
-using System.Numerics;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
@@ -15,6 +14,8 @@ namespace MeowSci.PreGame.Rovers;
 internal static class RoverWindow
 {
     private const string Id = "pregame-rovers", Signature = "MSC-PGR";
+    internal const string DriveModeId = "pregame-rovers-drive-mode";
+    private static readonly string[] DriveModes = ["Sticky", "Car"];
 
     public static bool Visible { get; set; }
 
@@ -73,14 +74,31 @@ internal static class RoverWindow
     /// <summary>Loads a ready-made rover into the open editor, as the Vehicle Saves window does. Main thread.</summary>
     public static string LoadReadyMade(string name)
     {
-        if (!Program.EditorFlag || Program.Editor is not { } editor) return Message = "Open the editor to load a rover.";
+        TryLoadReadyMade(name, out string message);
+        return message;
+    }
+
+    public static bool TryLoadReadyMade(string name, out string message)
+    {
+        if (!Program.EditorFlag || Program.Editor is not { } editor)
+        {
+            message = Message = "Open the editor to load a rover.";
+            return false;
+        }
         UncompressedVehicleSave? save = UncompressedVehicleSave.FromDirectory(Path.Combine(VehiclesFolder(), name));
         PartTree? tree = save?.Load(Program.MainViewport);
-        if (tree == null) return Message = $"{name} could not be loaded.";
+        if (tree == null)
+        {
+            message = Message = $"{name} could not be loaded.";
+            return false;
+        }
         // It takes the craft's place (undo brings the old one back), rather than joining it as a loose group.
         if (editor.EditingSpace.Parts?.Root is { } root) editor.DeletePart(root);
         editor.LoadVehicle(tree);
-        return Message = $"Loaded {name}.";
+        // Deleting the previous main tree can focus a pre-existing loose group. Keep the new rover in focus.
+        if (!ReferenceEquals(editor.EditingSpace.Parts, tree)) editor.SetFocusedTree(tree);
+        message = Message = $"Loaded {name}.";
+        return true;
     }
 
     /// <summary>What the editor's craft lacks or has as a rover (the Setup section and the harness).</summary>
@@ -93,16 +111,14 @@ internal static class RoverWindow
         RoverLayout? layout = PartScan.Scan(tree.Parts, registry.Parts);
         if (layout == null) { lines.Add("No rover wheel on this craft."); return lines; }
         var warnings = new List<string>();
-        RoverRig rig = RigBuilder.Build(registry.Catalogue, layout.Parts, 100, Matrix4x4.Identity, Vector3.Zero, 9.81f, warnings,
-            out RigLayout rigLayout, layout.Core);
+        RoverRig rig = PartScan.PreviewRig(tree, registry.Catalogue, layout, warnings, out _);
         wheels = rig.WheelCount;
         foreach (var w in rig.Wheels) if (w.Motor is not null) driven++;
         lines.Add($"{layout.Wheels.Length} wheels found, {wheels} in the rig, {driven} driven; {layout.Cores} cores, {layout.Batteries} batteries, "
             + $"{layout.Motors} motors, {layout.Suspensions} suspensions.");
-        if (layout.Cores == 0) lines.Add("No rover core: nothing drives or steers.");
-        if (layout.Batteries == 0) lines.Add("No battery: the core's own charge only.");
+        if (layout.Cores > 0 && layout.Batteries == 0) lines.Add("No battery: the core's own charge only.");
         if (wheels == 1) lines.Add("One wheel only: it will not stand.");
-        if (driven == 0 && wheels > 0) lines.Add("No wheel has a motor: it rolls but cannot drive.");
+        if (layout.Cores > 0 && driven == 0 && wheels > 0) lines.Add("No wheel has a motor: it rolls but cannot drive.");
         int rockers = 0;
         foreach (PlacedPart p in layout.Parts)
             if (registry.Catalogue.Suspension(p.PartId) is { Kind: SuspensionKind.RockerBogie }) rockers++;
@@ -185,7 +201,11 @@ internal static class RoverWindow
         if (ConsoleUi.CheckboxRow("Power", "pregame-rovers-power", ref on, "T"))
             RoverSystem.Service?.TrySetPower(rover.Vehicle.Id, on ? Contracts.RoverPower.On : Contracts.RoverPower.Off);
         ConsoleUi.Readout("Drives", HudText.ReasonLine(why), "Why the keys do nothing: power, signal, crew, switch, wheels");
-        ConsoleUi.Readout("Set speed", ConsoleUi.Number(rover.Keys.SetSpeed, 2, " m/s"));
+        int driveMode = (int)rover.DriveMode;
+        if (ConsoleUi.ChoiceRow("Drive mode", DriveModeId, DriveModes, ref driveMode,
+            "Sticky holds the speed you set with W or S. Car coasts when you release both keys. H, N and the speed bar set a target in either mode."))
+            rover.DriveMode = (DriveMode)driveMode;
+        ConsoleUi.Readout("Set speed", rover.Coasting ? "Coasting" : ConsoleUi.Number(rover.Keys.SetSpeed, 2, " m/s"));
         ConsoleUi.Readout("Speed", ConsoleUi.Number(snap?.ForwardSpeed ?? 0, 2, " m/s"));
         ConsoleUi.Readout("Top", ConsoleUi.Number(rover.Keys.Top(rover.TopSpeed), 2, " m/s"));
         ConsoleUi.Readout("Driven", ConsoleUi.Number(rover.Distance, 0, " m"));
@@ -299,6 +319,7 @@ internal static class RoverWindow
             if (ConsoleUi.Button("Back to the parts' own", ConsoleUi.FullWidth, id: "pregame-rovers-ereset")) Message = SetEditorMotors(tree, float.NaN, float.NaN);
         }
         ConsoleUi.Section("Ready-made rovers");
+        ConsoleUi.Hint("Loading replaces the current assembly. Use editor Undo to restore it.");
         foreach (string name in ReadyMade())
             if (ConsoleUi.ActionRow(name, "", "pregame-rovers-load-" + name, ["Load"]) == 0) LoadReadyMade(name);
         foreach (var (name, why) in NotOffered()) ConsoleUi.Hint($"{name}: {why}.");
@@ -309,8 +330,7 @@ internal static class RoverWindow
     {
         if (RoverSystem.Registry is not { } registry || PartScan.Scan(tree.Parts, registry.Parts) is not { } layout) return "No rover here.";
         var warnings = new List<string>();
-        RoverRig rig = RigBuilder.Build(registry.Catalogue, layout.Parts, 100, Matrix4x4.Identity, Vector3.Zero, 9.81f, warnings,
-            out RigLayout rigLayout, layout.Core);
+        RoverRig rig = PartScan.PreviewRig(tree, registry.Catalogue, layout, warnings, out RigLayout rigLayout);
         ReadOnlySpan<Part> parts = tree.Parts;
         int n = 0, i = 0;
         foreach (var w in rig.Wheels)

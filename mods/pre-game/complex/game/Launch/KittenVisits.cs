@@ -28,12 +28,15 @@ internal static class KittenVisits
     /// <summary>What the last visit did, for the window.</summary>
     public static string? LastResult { get; private set; }
 
-    /// <summary>Puts the visitor at a place. Returns what was done; throws with one line for the player when it cannot.</summary>
-    public static string Visit(LaunchComplexSystem system, string placeId, ScenePlace? at = null)
+    internal const string NoFreeKitten = "No free kitten. The roster is empty or all kittens are assigned, retired, sick or lost.";
+
+    /// <summary>Visit moves the visitor. Spawn always sends a free roster kitten, leaving every other kitten in place.</summary>
+    public static string Visit(LaunchComplexSystem system, string placeId, ScenePlace? at = null, bool spawnNew = false,
+        string? actor = null, bool teleport = false)
     {
         try
         {
-            LastResult = VisitCore(system, placeId, at);
+            LastResult = VisitCore(system, placeId, at, spawnNew, actor, teleport);
             return LastResult;
         }
         catch (Exception ex)
@@ -43,7 +46,7 @@ internal static class KittenVisits
         }
     }
 
-    private static string VisitCore(LaunchComplexSystem system, string placeId, ScenePlace? at)
+    private static string VisitCore(LaunchComplexSystem system, string placeId, ScenePlace? at, bool spawnNew, string? actor, bool teleport)
     {
         if (!system.TryGetSite(out SiteFrame site)) throw new InvalidOperationException(system.SiteObstacle);
         if (Program.IsEditorOpen) throw new InvalidOperationException("Leave the vehicle editor first.");
@@ -54,40 +57,81 @@ internal static class KittenVisits
         if (place == null) throw new ArgumentException($"No place \"{placeId}\" at the launch complex.");
         var universe = Universe.CurrentSystem ?? throw new InvalidOperationException("No world is loaded.");
 
-        KittenEva? kitten = FindVisitor(universe, site);
-        string action = "moved";
+        KittenEva? kitten = spawnNew ? null : FindVisitor(universe, site);
+        if (teleport && (Program.ControlledVehicle is not KittenEva controlled || controlled.Id != actor
+            || !CanTeleport(controlled, site)))
+            throw new InvalidOperationException("Control the selected EVA kitten on the complex's body to teleport.");
+        if (teleport) kitten = (KittenEva)Program.ControlledVehicle!;
+        bool made = kitten == null;
         if (kitten == null)
         {
-            var entry = FreeKitten(universe) ?? throw new InvalidOperationException(
-                "No free kitten: every kitten of the roster is aboard a craft, out on EVA elsewhere, retired or lost.");
+            var entry = FreeKitten(universe, actor) ?? throw new InvalidOperationException(actor == null
+                ? NoFreeKitten : $"{actor} is no longer free to spawn.");
+            if (spawnNew)
+            {
+                // A repeated click must not put two upright EVA bodies through one another.
+                var centre = new double3(place.Position.X, place.Position.Y, place.Position.Z + DropHeight);
+                foreach (var other in universe.All.OfType<KittenEva>())
+                    if (AtSite(other, site, out var p) && (p - centre).Length() < 0.8)
+                        throw new InvalidOperationException($"{other.Id} is at the spawn point. Move them clear or choose another place.");
+            }
             kitten = Create(universe, site, entry, place);
-            action = "made";
         }
-        else Place(kitten, site, place);
+        else
+        {
+            if (teleport)
+            {
+                var centre = new double3(place.Position.X, place.Position.Y, place.Position.Z + DropHeight);
+                foreach (var other in universe.All.OfType<KittenEva>())
+                    if (!ReferenceEquals(other, kitten) && AtSite(other, site, out var p) && (p - centre).Length() < 0.8)
+                        throw new InvalidOperationException($"{other.Id} is at the destination. Choose another place.");
+            }
+            Place(kitten, site, place);
+        }
         Visitor = kitten.Id ?? Visitor;
         _safeFor = kitten;
         _safe = place;
         _safeAt = System.Diagnostics.Stopwatch.GetTimestamp();
-        Program.ControlledVehicle = kitten;
-        Program.MainViewport.BaseCamera.SetFollow(kitten, tidalLocking: false, changeControl: false, alert: false);
-        return $"{kitten.Id} {(action == "made" ? "comes out to" : "goes to")} {place.Title}.";
+        Focus(kitten);
+        return $"{kitten.Id} {(made ? "comes out to" : "goes to")} {place.Title}.";
     }
 
-    private static bool AtSite(Vehicle vehicle, SiteFrame site)
+    /// <summary>Switch the main view to a kitten or the craft carrying it, even when a second viewport is hovered.</summary>
+    internal static void Focus(Vehicle vessel)
     {
+        SiteCamera.Release();
+        var main = Program.MainViewport;
+        // Leaving the map restores its old vessel. Switch mode first, then give control to the selected vessel.
+        main.SetCameraMode(CameraMode.Orbit);
+        main.MapCamera.SetFollow(vessel, tidalLocking: false, changeControl: false, alert: false);
+        main.BaseCamera.SetFollow(vessel, tidalLocking: false, changeControl: true, alert: false);
+    }
+
+    internal static bool AtSite(Vehicle vehicle, SiteFrame site, out double3 position)
+    {
+        position = default;
         if (vehicle.IsDisposed || !ReferenceEquals(vehicle.Parent, site.Body)) return false;
-        double3 ccf = vehicle.GetPositionCci().Transform(site.Body.GetCci2Ccf());
-        return site.FromCcf(ccf).Length() < SiteReach;
+        position = SiteProbe.Position(vehicle, site);
+        return position.Length() < SiteReach;
+    }
+
+    internal static bool CanTeleport(KittenEva kitten, SiteFrame site) =>
+        !kitten.IsDisposed && ReferenceEquals(kitten.System, Universe.CurrentSystem) && ReferenceEquals(kitten.Parent, site.Body);
+
+    internal static string? PreviewVisitor(LaunchComplexSystem system)
+    {
+        if (!system.TryGetSite(out SiteFrame site) || Universe.CurrentSystem is not { } universe) return null;
+        return FindVisitor(universe, site)?.Id ?? FreeKitten(universe)?.Name;
     }
 
     /// <summary>The kitten to move: the controlled one at the site, the last visitor, any EVA kitten at the site; else null.</summary>
     private static KittenEva? FindVisitor(CelestialSystem universe, SiteFrame site)
     {
-        if (Program.ControlledVehicle is KittenEva controlled && AtSite(controlled, site)) return controlled;
+        if (Program.ControlledVehicle is KittenEva controlled && AtSite(controlled, site, out _)) return controlled;
         KittenEva? any = null;
         foreach (var item in universe.All.AsSpan())
         {
-            if (item is not KittenEva kitten || !AtSite(kitten, site)) continue;
+            if (item is not KittenEva kitten || !AtSite(kitten, site, out _)) continue;
             if (kitten.Id == Visitor) return kitten;
             any ??= kitten;
         }
@@ -95,17 +139,19 @@ internal static class KittenVisits
     }
 
     /// <summary>A kitten of the roster that is nowhere: not aboard, no EVA body anywhere, alive, not retired, not sick.</summary>
-    private static KittenRosterEntryData? FreeKitten(CelestialSystem universe)
+    internal static KittenRosterEntryData? FreeKitten(CelestialSystem universe, string? name = null)
     {
-        var now = Universe.GetElapsedTime();
-        foreach (var entry in Universe.KittenRoster.Kittens)
+        if (Universe.KittenRoster?.Kittens is not { } roster) return null;
+        foreach (var entry in roster)
         {
-            if (entry.AssignedToVehicle || entry.Kia || entry.Retired || entry.HasRadiationSickness(now)) continue;
-            if (universe.All.TryGet(entry.Name, out KittenEva? _)) continue;
-            return entry;
+            if ((name == null || name == entry.Name) && IsFreeKitten(universe, entry)) return entry;
         }
         return null;
     }
+
+    internal static bool IsFreeKitten(CelestialSystem universe, KittenRosterEntryData entry) =>
+        !entry.AssignedToVehicle && !entry.Kia && !entry.Retired && !entry.HasRadiationSickness(Universe.GetElapsedTime())
+        && !string.IsNullOrEmpty(entry.Name) && !string.IsNullOrEmpty(entry.Character) && !universe.All.TryGet(entry.Name, out _);
 
     /// <summary>The kitten's state at a place: centre of mass <see cref="DropHeight"/> over the floor, standing still on the ground.</summary>
     private static void State(SiteFrame site, ScenePlace place, out Orbit orbit, out doubleQuat body2Cce)

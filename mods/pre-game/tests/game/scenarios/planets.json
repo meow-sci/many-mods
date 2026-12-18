@@ -234,7 +234,7 @@
   {
    "call": "vehicle.spawn",
    "params": {
-    "save": "Dune Runner",
+    "save": "DuneRunner",
     "id": "Ma_DuneRunner",
     "replace": true,
     "clearSite": true
@@ -610,7 +610,7 @@
   {
    "call": "vehicle.spawn",
    "params": {
-    "save": "Dune Runner",
+    "save": "DuneRunner",
     "id": "Ea_DuneRunner",
     "replace": true,
     "clearSite": true

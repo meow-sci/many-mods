@@ -48,12 +48,17 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
     /// <summary>Shows or hides the rover window (the Mods menu).</summary>
     public static void ToggleWindow() => RoverWindow.Toggle();
 
+    public const string TuningWindowTitle = RoverTuningWindow.Title;
+    public static void ToggleTuningWindow() => RoverTuningWindow.Visible = !RoverTuningWindow.Visible;
+    public static void DrawTuningWindow() => RoverTuningWindow.Draw();
+
     /// <summary>Every rover's set speed to zero (the Mods menu).</summary>
     public static void StopAllRovers() => RoverControl.StopAll();
 
     public void Start()
     {
         Problem = null;
+        RoverViews.Layout = contracts.Find<CameraLayout>() ?? new CameraLayout();
         var problems = new List<string>();
         List<(string Mod, byte[] Json)> json = RoverPartXml.ToJson(problems);
         RoverPartList parts = RoverPartList.Load(json, problems);
@@ -85,6 +90,7 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
         Registry = registry;
         Service = new RoverService(registry);
         contracts.Offer<IRoverService>(Service);
+        contracts.Offer<IRoverDesignService>(Service);
         foreach (string problem in problems) log("rovers: " + problem);
         if (GameAccess.Problem != null) log("rovers: " + GameAccess.Problem);
         State = SystemState.Running;
@@ -92,6 +98,9 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
 
     public void Stop()
     {
+        RoverTuningWindow.Reset();
+        RoverTelemetryHud.Reset();
+        RoverHotkeys.Open = false;
         DebugViews.Stop();
         if (_harmony != null)
         {
@@ -99,7 +108,12 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
             RoverSaves.Remove(_harmony);
             _harmony = null;
         }
-        if (Service != null) contracts.Withdraw<IRoverService>(Service);
+        if (Service != null)
+        {
+            contracts.Withdraw<IRoverService>(Service);
+            contracts.Withdraw<IRoverDesignService>(Service);
+        }
+        RoverViews.Layout.Avoid(CameraGroup.Rover, null);
         Service = null;
         Registry?.Clear();
         Registry = null;

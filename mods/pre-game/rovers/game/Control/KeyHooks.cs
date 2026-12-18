@@ -1,4 +1,5 @@
 using Brutal.GlfwApi;
+using Brutal.ImGuiApi;
 using HarmonyLib;
 using KSA;
 using RenderCore.Input;
@@ -6,17 +7,20 @@ using RenderCore.Input;
 namespace MeowSci.PreGame.Rovers;
 
 /// <summary>
-/// The drive keys (docs/rovers/integration.md, "Keys"; "Hooks" rows for <c>Vehicle.OnKey</c> and
-/// <c>Vehicle.PrepareWorker</c>). Keys reach the controlled vehicle through <c>Vehicle.OnKey</c>, a test's
-/// <c>vehicle.input</c> through <c>Vehicle.ProcessInput</c>; both are read here into our own record of held keys,
-/// because the game drops held vehicle keys above 30x. While a switched-on rover with a core is controlled and has a
+/// The drive keys (docs/rovers/integration.md, "Keys"). Watch movement at Program.OnKey before UI dispatch.
+/// The game drops held vehicle keys above 30x. While a switched-on rover with a core is controlled and has a
 /// wheel on the ground (or stands parked), its drive keys never reach the thrusters; with every wheel in the air W, S,
 /// A, D, Q and E go on to the vehicle too. Main thread.
 /// </summary>
 internal static class KeyHooks
 {
     /// <summary>The keys held now (our record).</summary>
-    public static DriveKey Held { get; private set; }
+    public static DriveKey Held => Keys.Held;
+    private static readonly HeldDriveKeys Keys = new();
+
+    // A button or a dragged HUD window can own ImGui's keyboard. Only actual typing should suspend driving.
+    public static bool CanDrive => Program.IsControlledVehicleActive && !Program.IsEditorOpen
+        && !Program.ConsoleWindow.IsOpen && !KSA.Kfs.KfsTextBoxWidget.IsTyping && !ImGui.GetIO().WantTextInput;
 
     // One-shot keys waiting for the next frame: T, X, H, N.
     private static bool _toggle, _zero;
@@ -35,7 +39,7 @@ internal static class KeyHooks
     /// <summary>Forgets every held key (control lost, another vehicle, keyboard taken by a text field).</summary>
     public static void Clear()
     {
-        Held = DriveKey.None;
+        Keys.Clear();
         _toggle = _zero = false;
         _steps = 0;
     }
@@ -49,20 +53,61 @@ internal static class KeyHooks
         return result;
     }
 
+    public static void BeforeFocus(GlfwFocusEvent focusEvent)
+    {
+        if (focusEvent == GlfwFocusEvent.LostFocus)
+        {
+            Clear();
+            CrabAssist.Clear();
+        }
+    }
+
+    /// <summary>Observe both edges before KSA checks ImGui capture. Always leave the event to KSA and its UI.</summary>
+    public static void BeforeWindowKey(GlfwWindow window, GlfwKey key, GlfwKeyAction action, GlfwModifier mods)
+    {
+        try
+        {
+            if (action == GlfwKeyAction.Release)
+            {
+                Keys.Release((int)key);
+                return;
+            }
+            if (action != GlfwKeyAction.Press || RoverControl.Current is not { On: true, InAir: false } taking
+                || taking.Rover.Vehicle != Program.ControlledVehicle || !CanDrive) return;
+            if (key == GlfwKey.LeftShift)
+            {
+                Keys.Press((int)key, DriveKey.Fast);
+                return;
+            }
+            if (key is GlfwKey.Space or GlfwKey.T or GlfwKey.X or GlfwKey.H or GlfwKey.N) return;
+            var input = new GlfwKeyEvent(window, action, key, mods);
+            DriveKey command = Movement(input);
+            // KSA matches modifiers exactly. Prefer a bound chord, then allow our boost with a plain movement key.
+            if (command == DriveKey.None && (mods & GlfwModifier.Shift) != 0 && (Held & DriveKey.Fast) != 0)
+                command = Movement(new GlfwKeyEvent(window, action, key, mods & ~GlfwModifier.Shift));
+            if (command != DriveKey.None) Keys.Press((int)key, command);
+        }
+        catch (Exception ex)
+        {
+            RoverControl.Fault(ex);
+        }
+    }
+
+    private static DriveKey Movement(GlfwKeyEvent input)
+    {
+        foreach (var (action, key) in Bound)
+            if (Input.Matches(in input, action)) return key;
+        return DriveKey.None;
+    }
+
     /// <summary>Prefix on <c>Vehicle.OnKey</c>: false (and handled) when the key drives the rover.</summary>
     public static bool BeforeOnKey(Vehicle __instance, GlfwKeyEvent keyEvent, ref bool __result)
     {
         try
         {
             if (keyEvent.IsMouse || keyEvent.Action == GlfwKeyAction.Repeat) return true;
-            if (RoverControl.Taking(__instance) is not { } taking) return true;
+            if (RoverControl.Taking(__instance) is not { InAir: false } taking) return true;
             bool press = keyEvent.Action == GlfwKeyAction.Press;
-            // In the air every key is the craft's; a release still clears what the rover held.
-            if (taking.InAir)
-            {
-                if (!press) foreach (var (action, key) in Bound) if (Input.Matches(in keyEvent, action)) Set(key, false);
-                return true;
-            }
             // Direct keys.
             switch (keyEvent.Key)
             {
@@ -70,14 +115,13 @@ internal static class KeyHooks
                     if (press) _toggle = true;
                     return Handled(ref __result);
                 case GlfwKey.LeftShift:
-                    Set(DriveKey.Fast, press);
                     return true;
             }
             if (!taking.On) return true;
             switch (keyEvent.Key)
             {
                 case GlfwKey.Space:
-                    Set(DriveKey.Brake, press);
+                    if (press) Keys.Press((int)keyEvent.Key, DriveKey.Brake);
                     return Handled(ref __result);
                 case GlfwKey.X:
                     if (press) _zero = true;
@@ -89,14 +133,8 @@ internal static class KeyHooks
                     if (press) _steps--;
                     return Handled(ref __result);
             }
-            foreach (var (action, key) in Bound)
-            {
-                if (!Input.Matches(in keyEvent, action)) continue;
-                Set(key, press);
-                // A release always goes on, so a flag the vehicle took in the air is cleared.
-                if (!press || (taking.InAir && key <= DriveKey.CrabRight)) return true;
-                return Handled(ref __result);
-            }
+            // Always pass movement releases to clear any thruster flag the craft took in the air.
+            if (press && Keys.Has((int)keyEvent.Key)) return Handled(ref __result);
         }
         catch (Exception ex)
         {
@@ -114,7 +152,13 @@ internal static class KeyHooks
             bool press = keyAction == GlfwKeyAction.Press;
             if (taking.InAir)
             {
-                if (!press) foreach (var (bound, key) in Bound) if (bound == action) Set(key, false);
+                // The craft takes the event, but an action held at takeoff can end before landing.
+                if (!press)
+                {
+                    if (action == InputAction.Sprint) Keys.Action(DriveKey.Fast, false);
+                    if (action == InputAction.CameraUp) Keys.Action(DriveKey.Brake, false);
+                    foreach (var (bound, key) in Bound) if (bound == action) Keys.Action(key, false);
+                }
                 return true;
             }
             switch (action)
@@ -123,14 +167,14 @@ internal static class KeyHooks
                     if (press) _toggle = true;
                     return false;
                 case InputAction.Sprint:
-                    Set(DriveKey.Fast, press);
+                    Keys.Action(DriveKey.Fast, press);
                     return false;
             }
             if (!taking.On) return true;
             switch (action)
             {
                 case InputAction.CameraUp:
-                    Set(DriveKey.Brake, press);
+                    Keys.Action(DriveKey.Brake, press);
                     return false;   // Space does not stage
                 case InputAction.MainEngineShutdown:
                     if (press) _zero = true;
@@ -145,8 +189,8 @@ internal static class KeyHooks
             foreach (var (bound, key) in Bound)
             {
                 if (bound != action) continue;
-                Set(key, press);
-                return !press || (taking.InAir && key <= DriveKey.CrabRight);
+                Keys.Action(key, press);
+                return !press;
             }
         }
         catch (Exception ex)
@@ -180,8 +224,6 @@ internal static class KeyHooks
         (InputAction.TranslateLeft, DriveKey.SpinLeft), (InputAction.TranslateRight, DriveKey.SpinRight),
         (InputAction.TranslateDown, DriveKey.Lower), (InputAction.TranslateUp, DriveKey.Higher),
     ];
-
-    private static void Set(DriveKey key, bool press) => Held = press ? Held | key : Held & ~key;
 
     private static bool Handled(ref bool result)
     {

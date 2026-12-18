@@ -146,7 +146,7 @@
    "shadow": true,
    "interior": false,
    "material": "CastConcrete",
-   "triangles": 984
+   "triangles": 668
   },
   {
    "object": "PreGameComplex_Pad_Railings",
@@ -167,7 +167,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 4824
+   "triangles": 3900
   },
   {
    "object": "PreGameComplex_Pad_Banks",
@@ -209,7 +209,7 @@
    "shadow": true,
    "interior": false,
    "material": "CastConcrete",
-   "triangles": 408
+   "triangles": 296
   },
   {
    "object": "PreGameComplex_Pad_Apron",
@@ -272,7 +272,7 @@
    "shadow": true,
    "interior": false,
    "material": "Firebrick",
-   "triangles": 240
+   "triangles": 176
   },
   {
    "object": "PreGameComplex_Pad_TrenchPipes",
@@ -314,7 +314,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 7204
+   "triangles": 6664
   },
   {
    "object": "PreGameComplex_Pad_Bay",
@@ -357,27 +357,6 @@
    "interior": false,
    "material": "Pad",
    "triangles": 564
-  },
-  {
-   "object": "PreGameComplex_Pad_Rainbirds",
-   "zone": "pad",
-   "pos": [
-    0.0,
-    0.0,
-    8.0
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    0.0,
-    0.0,
-    11.71,
-    25.7152
-   ],
-   "distance": 650.0,
-   "shadow": true,
-   "interior": false,
-   "material": "Pad",
-   "triangles": 3040
   },
   {
    "object": "PreGameComplex_Pad_RainbirdDecks",
@@ -482,7 +461,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 13620
+   "triangles": 4172
   },
   {
    "object": "PreGameComplex_Pad_TowerFloors",
@@ -545,7 +524,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 12092
+   "triangles": 2492
   },
   {
    "object": "PreGameComplex_Pad_Deluge",
@@ -566,7 +545,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 4288
+   "triangles": 4000
   },
   {
    "object": "PreGameComplex_Pad_PumpHouse",
@@ -629,7 +608,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 8716
+   "triangles": 8608
   },
   {
    "object": "PreGameComplex_Pad_PipeRack",
@@ -797,7 +776,7 @@
    "shadow": true,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 108
+   "triangles": 80
   },
   {
    "object": "PreGameComplex_Pad_RampWalls",
@@ -818,7 +797,7 @@
    "shadow": true,
    "interior": false,
    "material": "CastConcrete",
-   "triangles": 832
+   "triangles": 776
   },
   {
    "object": "PreGameComplex_Pad_Bunker",
@@ -923,7 +902,7 @@
    "shadow": true,
    "interior": false,
    "material": "Pad",
-   "triangles": 944
+   "triangles": 492
   },
   {
    "object": "PreGameComplex_Pad_SignLamps",
@@ -989,8 +968,302 @@
    "triangles": 288
   }
  ],
- "props": [],
+ "props": [
+  {
+   "name": "PadRainbird",
+   "object": "PreGameComplex_Prop_PadRainbird",
+   "material": "Pad",
+   "height": 15.420000076293945,
+   "sphere": 15.419999925586191,
+   "distance": 650.0,
+   "interior": false,
+   "shadow": true,
+   "bounds": [
+    0.0,
+    0.0,
+    11.71,
+    4.0329
+   ],
+   "triangles": 724
+  },
+  {
+   "name": "PadTowerStairs",
+   "object": "PreGameComplex_Prop_PadTowerStairs",
+   "material": "Pad",
+   "height": 7.427500247955322,
+   "sphere": 10.171431430690724,
+   "distance": 20000,
+   "interior": false,
+   "shadow": true,
+   "bounds": [
+    0.0,
+    0.0,
+    3.6325,
+    7.9287
+   ],
+   "triangles": 612
+  },
+  {
+   "name": "PadLightningFrame",
+   "object": "PreGameComplex_Prop_PadLightningFrame",
+   "material": "Pad",
+   "height": 94.0999984741211,
+   "sphere": 115.57776273263491,
+   "distance": 20000,
+   "interior": false,
+   "shadow": true,
+   "bounds": [
+    65.9993,
+    0.0,
+    48.2437,
+    46.2548
+   ],
+   "triangles": 2352
+  }
+ ],
  "placements": [
+  {
+   "prop": "PadRainbird",
+   "zone": "pad",
+   "pos": [
+    -16.5,
+    16.5,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadRainbird",
+   "zone": "pad",
+   "pos": [
+    16.5,
+    16.5,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadRainbird",
+   "zone": "pad",
+   "pos": [
+    16.5,
+    -16.5,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadRainbird",
+   "zone": "pad",
+   "pos": [
+    -16.5,
+    -16.5,
+    0.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    8.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    14.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    20.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    26.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    32.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    38.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    44.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    50.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    56.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    62.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    68.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    74.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    80.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadTowerStairs",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    24.0,
+    86.0
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadLightningFrame",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 40.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadLightningFrame",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 140.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadLightningFrame",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 220.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "PadLightningFrame",
+   "zone": "pad",
+   "pos": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "yaw": 320.0,
+   "scale": 1.0
+  },
   {
    "prop": "Uplight",
    "zone": "pad",

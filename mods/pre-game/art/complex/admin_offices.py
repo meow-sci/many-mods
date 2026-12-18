@@ -7,6 +7,7 @@ import math
 import kit
 from kit import layout as lay
 import admin_props as P
+from interior_panels import panel
 from admin_atrium import monitor_screen
 from admin_common import A, F0, YAW, RNG, site, place, axes, ybox, local_pt
 
@@ -86,22 +87,20 @@ def cubicles(M):
 def decorate(dec, art, lp, yaw, k):
     """A cubicle's own things: papers and notes pinned to the back panel, a calendar or a poster on a side panel, a
     photo on the desk, a name plate outside by the opening."""
+    ex, ey = axes(yaw)
     for i in range(RNG.randint(1, 4)):
         y, z = RNG.uniform(-.65, .65), RNG.uniform(.62, .98)
         cell = RNG.choice(['PrintedPaper', 'PrintedPaper', 'StickyNotes', 'PhotoFrame', 'Paper'])
         w = .05 if cell == 'StickyNotes' else (.1 if cell == 'PhotoFrame' else .15)
-        with dec.cell(cell, axis=axes(yaw + 180)[0]):
-            ybox(dec, lp(.743, y, z), (.004, w, w * 1.35), yaw)
+        panel(dec, cell, lp(.741, y, z), lay.mul(ey, -w / 2), (0, 0, w * 1.35 / 2))
     side = 1 if k % 2 else -1
     if RNG.random() < .55:
         cell = 'WallCalendar' if RNG.random() < .7 else 'SafetyPoster'
-        with art.cell(cell, axis=axes(yaw - 90 * side)[0]):
-            ybox(art, lp(RNG.uniform(-.2, .3), side * .744, .8), (.004, .26, .3), yaw + 90)
+        panel(art, cell, lp(RNG.uniform(-.2, .3), side * .742, .8), lay.mul(ex, side * .13), (0, 0, .15))
     if RNG.random() < .6:
         with dec.cell('PhotoFrame', axis=axes(yaw + 180)[0]):
             ybox(dec, lp(.62, RNG.uniform(-.6, -.35), P.DESK_Z + .07), (.015, .1, .13), yaw + RNG.uniform(-25, 25))
-    with art.cell('NamePlates', axis=axes(yaw + 90 * side)[0], sub=(k % NAMES, NAMES)):
-        ybox(art, lp(-.5, side * .806, .95), (.004, .28, .07), yaw + 90)
+    panel(art, 'NamePlates', lp(-.5, side * .808, .95), lay.mul(ex, -side * .14), (0, 0, .035), sub=(k % NAMES, NAMES))
 
 
 def string_lights(M):
@@ -166,24 +165,23 @@ def extras(M):
             ybox(s, site(nu + .3, nv + .1, F0 + .03), (.8, .6, .03), 25)
     place(M, 'Lamp', nu - 1.4, nv + .2, F0, 0, scale=1.3, collider=False)
     place(M, 'CatToy', nu + .1, nv - .2, F0 + .012, 40)
-    M.light('point', site(nu - 1.2, nv + .2, F0 + .9), range=6, intensity=150, color=(1, .78, .55))
+    M.light('spot', site(nu - 1.2, nv + .2, F0 + .9), outer=130, inner=42, range=3.5, intensity=12, color=(1, .86, .7))
 
 
 def lights(M):
-    """Linear pendants over each cluster on cables to the oak ceiling; four lights."""
-    with M.piece('OfficePendants', 'Props', interior=True, cell='BrushedAluminium') as s:
-        for cu, cv in CLUSTERS:
-            c = site(cu, cv, F0 + 3.0)
-            ybox(s, c, (2.8, .12, .07), 0)
-            with s.cell('LampGlow', axis=(0, 0, -1)):
-                ybox(s, (c[0], c[1], c[2] - .04), (2.7, .09, .01), 0)
-            with s.cell('Chrome'):
-                ex, _ = axes(0)
-                for d in (-1.1, 1.1):
-                    p = lay.add(c, lay.mul(ex, d))
-                    s.cylinder((p[0], p[1], c[2] + .035), (p[0], p[1], 13.95), .01, 4)
-    for u, v in ((-12.0, 9.0), (-12.0, -9.0), (-26.4, 9.0), (-26.4, -9.0), (-19.2, 27.0), (-12.0, -27.0)):
-        M.light('spot', site(u, v, F0 + 2.75), dir=(0, 0, -1), outer=150, inner=90, range=14, intensity=1300, color=(1, .92, .8))
+    """Linear pendants over each cluster with a broad pool from each end of the diffuser."""
+    z = F0 + 3.0
+    with M.prop('OfficePendant', 'Props', structure='interior', cell='BrushedAluminium') as s:
+        s.box((-1.4, -.06, -.035), (1.4, .06, .035))
+        with s.cell('LampGlow', axis=(0, 0, -1)):
+            s.box((-1.35, -.045, -.045), (1.35, .045, -.035))
+        with s.cell('Chrome'):
+            for d in (-1.1, 1.1):
+                s.cylinder((d, 0, .035), (d, 0, 13.95 - z), .01, 4, phase=-A.a)
+    for cu, cv in CLUSTERS:
+        place(M, 'OfficePendant', cu, cv, z)
+        for d in (-.95, .95):
+            M.light('spot', site(cu + d, cv, z - .075), outer=150, inner=50, range=6.5, intensity=45, color=(1, .94, .85))
 
 
 def glass_room(M, name, u0, u1, v0, v1, door_u, wall_side, tables):

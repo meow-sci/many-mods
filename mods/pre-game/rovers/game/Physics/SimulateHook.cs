@@ -40,16 +40,19 @@ internal static class SimulateHook
             RoverInstance[] rovers = RoverRegistry.Published;
             bool any = false;
             double time = simStep.PreviousTime.Seconds();
+            bool trace = NativeRoverTrace.IsRecording;
             for (int i = 0; i < rovers.Length; i++)
             {
                 RoverInstance rover = rovers[i];
                 if (!IsIn(rover, __instance, out VehicleUpdateState? state)) continue;
+                if (!any && trace) NativeRoverTrace.Sample(__instance, NativeRoverTrace.Point.BeforeRovers, time, simStep.DeltaTime);
                 any = true;
                 RoverSteps++;
                 if (rover.Step(__instance, state, simStep.DeltaTime, time)) NearGroundSteps++;
             }
             Calls++;
             if (any) CallsWithRovers++;
+            if (any && trace) NativeRoverTrace.Sample(__instance, NativeRoverTrace.Point.BeforeNative, time, simStep.DeltaTime);
         }
         catch (Exception)
         {
@@ -73,13 +76,23 @@ internal static class SimulateHook
         {
             RoverInstance[] rovers = RoverRegistry.Published;
             bool hits = false;
+            bool trace = NativeRoverTrace.IsRecording;
+            bool sampled = false;
             for (int i = 0; i < rovers.Length; i++)
             {
                 RoverInstance rover = rovers[i];
                 if (!IsIn(rover, __instance, out VehicleUpdateState? state)) continue;
+                if (!sampled && trace)
+                {
+                    NativeRoverTrace.Sample(__instance, NativeRoverTrace.Point.AfterNative,
+                        __instance.SimStep.PreviousTime.Seconds(), __instance.SimStep.DeltaTime);
+                    sampled = true;
+                }
                 hits |= rover.AfterStep(__instance, state);
             }
             if (hits) __instance.ClutterStatics?.ApplyPendingHits(__instance);
+            if (sampled) NativeRoverTrace.Sample(__instance, NativeRoverTrace.Point.AfterRovers,
+                __instance.SimStep.PreviousTime.Seconds(), __instance.SimStep.DeltaTime);
         }
         catch (Exception)
         {

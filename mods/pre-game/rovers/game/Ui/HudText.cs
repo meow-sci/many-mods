@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 
 namespace MeowSci.PreGame.Rovers;
 
@@ -7,30 +8,52 @@ namespace MeowSci.PreGame.Rovers;
 /// widest text it can ever show, so the window never changes size when the values change; lamps keep their places
 /// and only change colour. Game free: text is measured through a function, so the layout is tested without ImGui.
 /// </summary>
-internal static class HudText
+internal readonly ref struct HudText(Span<byte> buffer)
 {
-    public const string SpeedLabel = "Speed", SetLabel = "Set", MotorLabel = "Motor", TurnLabel = "Turn";
+    // AddText reads the span immediately. Reuse one stack buffer for successive labels, never retain a result.
+    public const int BufferSize = 32;
+    private readonly Span<byte> _buffer = buffer;
+    public static ReadOnlySpan<byte> SpeedLabel => "SPEED m/s"u8;
+    public static ReadOnlySpan<byte> SetLabel => "SET"u8;
 
-    /// <summary>The widest value of each row and the widest lamp texts.</summary>
-    public static readonly string[] WidestValues = ["-888.88 m/s", "-88888 rpm", "8888.8 m right", "straight", "spot"];
-    public static readonly string[] Lamps = ["BRAKE", "SLIP", "AIR 88", "PWR 100%", "CLOCK 8888x"];
+    public ReadOnlySpan<byte> Speed(float metresPerSecond) => MathF.Abs(metresPerSecond) < .005f
+        ? "0.00"u8 : Format(Clamp(metresPerSecond, 888.88f), "0.00", CultureInfo.InvariantCulture);
 
-    public static string Speed(float metresPerSecond) => Clamp(metresPerSecond, 888.88f).ToString("0.00", CultureInfo.InvariantCulture) + " m/s";
+    public ReadOnlySpan<byte> Rpm(float rpm) =>
+        Format(Clamp(rpm, 88888), "0", CultureInfo.InvariantCulture, suffix: " rpm"u8);
 
-    public static string Rpm(float rpm) => Clamp(rpm, 88888).ToString("0", CultureInfo.InvariantCulture) + " rpm";
-
-    /// <summary>The turn: "spot" on the spot, "straight" above 500 m radius, else the radius and side.</summary>
-    public static string Turn(bool spot, float curvature)
+    /// <summary>What the steering input does, with a radius for ordinary turns up to 500 m.</summary>
+    public ReadOnlySpan<byte> Turn(bool spot, float curvature, float crab = 0)
     {
-        if (spot) return "spot";
-        if (!float.IsFinite(curvature) || MathF.Abs(curvature) < 1 / 500f) return "straight";
+        if (spot) return "Pivot"u8;
+        if (!float.IsFinite(curvature) || MathF.Abs(curvature) < 1 / 500f)
+            return crab > 0 ? "Crab R"u8 : crab < 0 ? "Crab L"u8 : "Straight"u8;
         float radius = MathF.Min(1 / MathF.Abs(curvature), 500);
-        return radius.ToString("0.0", CultureInfo.InvariantCulture) + (curvature > 0 ? " m right" : " m left");
+        return Format(radius, "0.0", CultureInfo.InvariantCulture, curvature > 0 ? "R "u8 : "L "u8, " m"u8);
     }
 
-    public static string Air(int wheelsOff) => wheelsOff > 0 ? "AIR " + Math.Min(wheelsOff, 88).ToString(CultureInfo.InvariantCulture) : "AIR";
+    public ReadOnlySpan<byte> Air(int wheelsOff) => wheelsOff > 0
+        ? Format(Math.Min(wheelsOff, 88), null, CultureInfo.InvariantCulture, "AIR "u8) : "AIR"u8;
 
-    public static string Power(float charge) => float.IsFinite(charge) ? $"PWR {Math.Clamp(charge, 0, 1) * 100:0}%" : "PWR";
+    public ReadOnlySpan<byte> Power(float charge) => float.IsFinite(charge)
+        ? Format(Math.Clamp(charge, 0, 1) * 100, "0", CultureInfo.CurrentCulture, "PWR "u8, "%"u8) : "PWR"u8;
+
+    public ReadOnlySpan<byte> Clock(double pace) => double.IsFinite(pace)
+        ? Format(Math.Clamp(pace, 0, 8888), "0", CultureInfo.CurrentCulture, suffix: "x"u8) : ""u8;
+
+    private ReadOnlySpan<byte> Format<T>(T value, string? format, CultureInfo culture,
+        ReadOnlySpan<byte> prefix = default, ReadOnlySpan<byte> suffix = default) where T : struct, IUtf8SpanFormattable, IFormattable
+    {
+        if (!value.TryFormat(_buffer[prefix.Length..^suffix.Length], out int n, format, culture))
+        {
+            // A custom culture can give even negative zero an arbitrarily long sign.
+            byte[] expanded = [.. prefix, .. Encoding.UTF8.GetBytes(value.ToString(format, culture)), .. suffix];
+            return expanded;
+        }
+        prefix.CopyTo(_buffer);
+        suffix.CopyTo(_buffer[(prefix.Length + n)..]);
+        return _buffer[..(prefix.Length + n + suffix.Length)];
+    }
 
     /// <summary>Why the controlled rover does not drive, in the order the player has to fix it.</summary>
     public enum Blocked { None, NoPower, NoSignal, NoDriver, SwitchedOff, WheelsUp }
@@ -48,15 +71,15 @@ internal static class HudText
         : !onWheels ? Blocked.WheelsUp
         : Blocked.None;
 
-    /// <summary>The HUD's text for a reason, upper case like the lamps; empty when the rover drives.</summary>
-    public static string Reason(Blocked why) => why switch
+    /// <summary>The message that takes the place of motor speed and steering when the rover cannot drive.</summary>
+    public static ReadOnlySpan<byte> Reason(Blocked why) => why switch
     {
-        Blocked.NoPower => "NO POWER: BATTERY FLAT",
-        Blocked.NoSignal => "NO SIGNAL: OUT OF COMMS RANGE",
-        Blocked.NoDriver => "NO CREW ABLE TO DRIVE",
-        Blocked.SwitchedOff => "SWITCHED OFF: T TO START",
-        Blocked.WheelsUp => "WHEELS OFF THE GROUND",
-        _ => "",
+        Blocked.NoPower => "NO POWER  Battery empty"u8,
+        Blocked.NoSignal => "NO SIGNAL  Out of range"u8,
+        Blocked.NoDriver => "NO DRIVER OR ACTIVE CORE"u8,
+        Blocked.SwitchedOff => "OFF  Press T to start"u8,
+        Blocked.WheelsUp => "WHEELS OFF THE GROUND"u8,
+        _ => ""u8,
     };
 
     /// <summary>The rover window's sentence for a reason.</summary>
@@ -72,23 +95,42 @@ internal static class HudText
 
     public static readonly Blocked[] AllBlocked = Enum.GetValues<Blocked>();
 
-    public static string Clock(double pace) => double.IsFinite(pace) ? $"CLOCK {Math.Min(pace, 8888):0}x" : "CLOCK";
-
     private static float Clamp(float value, float limit) => float.IsFinite(value) ? Math.Clamp(value, -limit, limit) : 0;
 
-    /// <summary>The fixed layout for a font: label column, value column, and one slot per lamp, all in pixels.</summary>
-    public readonly record struct Layout(float LabelWidth, float ValueWidth, float[] LampWidths, float Gap, float ReasonWidth)
+    public readonly record struct Lamps(float Power, float Slip, float Air, float Clock)
     {
-        public float TextWidth => LabelWidth + Gap + ValueWidth;
-        public float LampsWidth => LampWidths.Sum() + Gap * (LampWidths.Length - 1);
+        public float Width => (float)((double)Power + Slip + Air + Clock);
     }
 
-    public static Layout Measure(Func<string, float> width, float gap)
+    /// <summary>Two speed columns, a force column, status row and a full-height throttle target. All sizes in pixels.</summary>
+    public readonly record struct Layout(float Em, float Small, float Large, float Column, Lamps LampWidths, float ModeWidth)
     {
-        float label = new[] { SpeedLabel, SetLabel, MotorLabel, TurnLabel }.Max(width);
-        float value = WidestValues.Max(width);
-        float[] lamps = Lamps.Select(width).ToArray();
-        float reason = AllBlocked.Select(Reason).Max(width);
-        return new Layout(label, value, lamps, gap, reason);
+        public float Gap => .45f * Em;
+        public float BarWidth => 1.5f * Em;
+        public float BodyWidth => 2 * Column + Gap;
+        public float ForceOffset => BodyWidth + Gap;
+        public float ForceWidth => 5.3f * Em;
+        public float BodyHeight => 6.65f * Em;
+        public float ButtonHeight => 1.45f * Em;
+        public float ModeFont => .75f * Em;
+        public float ModeHeight => .95f * Em;
+        public float ModeTop => -.10f * Em;
+        public float Width => MathF.Ceiling(BarWidth + ForceOffset + ForceWidth + 3 * Gap);
+        public float Height => MathF.Ceiling(BodyHeight + 2 * Gap);
+    }
+
+    public static Layout Measure(Func<ReadOnlySpan<byte>, float, float> width, float em)
+    {
+        float small = .85f * em, large = 1.5f * em;
+        float W(ReadOnlySpan<byte> text) => width(text, small);
+        var lamps = new Lamps(W("PWR 100%"u8), W("SLIP"u8), W("AIR 88"u8), W("8888x"u8) + em);
+        float mode = MathF.Ceiling(width("STICKY"u8, .75f * em) + .5f * em);
+        float header = MathF.Max(W("COAST"u8), MathF.Max(W("CRAB"u8), W(SetLabel)));
+        float column = MathF.Max(width("-888.88"u8, large), MathF.Max(W(SpeedLabel), W("SET m/s"u8) + em));
+        column = MathF.Max(column, header + mode + .25f * em);
+        column = MathF.Max(column, MathF.Max(W("-88888 rpm"u8), MathF.Max(W("R 888.8 m"u8), W("Straight"u8)) + 1.6f * em));
+        foreach (var reason in AllBlocked) column = MathF.Max(column, W(Reason(reason)) / 2);
+        column = MathF.Max(column, (lamps.Width + .9f * em) / 2);
+        return new Layout(em, small, large, MathF.Ceiling(column), lamps, mode);
     }
 }

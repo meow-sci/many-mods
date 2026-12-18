@@ -379,6 +379,27 @@ Targets for the recipes (sRGB diffuse before the rule; metal and roughness as th
 `preview.py --light game` gives a render the same handicap (black space, the sun, the planet's blue light from below on
 the far side); judge colours there and on the `on-*` pictures of `parts-close` in the game.
 
+# Daishi inspection marks
+
+The original grease-pencil variations are in `art/reference/daishi/D01-grease-pencil-variants.png`.
+The owner selected V01, V02 and weathered V03 for the final application.
+`art/daishi.py` projects their strokes onto the selected surfaces in part metres during the atlas bake, including
+roughness and metallic response. The marks retain the existing texture dimensions and part materials.
+
+| Part | Placement | Variant | Width |
+|---|---|---|---:|
+| Rover Core M | Rear-left corner of lid below the forward markings, rotated 30 degrees clockwise | V01 | 54 mm |
+| Rover Core Tiny | Lid just behind the FWD text | V02 | 50 mm |
+| Rover Battery M | Front-left lid area between nameplate and terminals, rotated 17 degrees clockwise | V01 | 80 mm |
+| Rover Battery L | Opposite lid corner between gauge and terminal, rotated 21 degrees counterclockwise | V02 | 115 mm |
+| Rover Body M | Left white panel near rear lifting handle | V01 | 105 mm |
+| Rover Frame L | Left corner of rear transverse beam | V03 | 125 mm |
+| Dune Frame | Front-right tan hood near fasteners | V03 | 125 mm |
+| Rover Body S | Underside of the belly plate near the rear edge | V03 | 115 mm |
+
+The Rover Body M's broad exposed left panel is retained at normal UV density despite its centre being covered
+by a splice strap. This fixes an existing hidden-face packing false positive while keeping its 2048 px atlas.
+
 # Judging
 
 `preview.py` renders each part from fixed views next to its reference photograph. Then in the game:

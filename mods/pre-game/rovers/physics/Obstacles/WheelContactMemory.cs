@@ -14,11 +14,13 @@ public sealed class WheelContactMemory
     public const int Slots = 8;
 
     private readonly int[] _ids = new int[Slots];
-    private readonly Vector3[] _axes = new Vector3[Slots], _hubs = new Vector3[Slots];
+    private readonly Vector3[] _axes = new Vector3[Slots], _hubs = new Vector3[Slots], _nextHubs = new Vector3[Slots];
+    private readonly uint[] _seen = new uint[Slots];
+    private uint _sample;
 
     /// <summary>
-    /// The remembered side of a plate counts only if the hub moved less than this (m, in the shape's axes) since: a
-    /// step of a wheel pressed through it, not a jump to another pose, after which the least way out decides.
+    /// For a sample whose continuity the solver cannot directly establish, keep the plate's side within this distance
+    /// (m, in the shape's axes) of the preceding hub sample or of the hub predicted by the solver's relative sweep.
     /// </summary>
     public const float Step = 0.01f;
     private readonly uint[] _used = new uint[Slots];
@@ -29,6 +31,7 @@ public sealed class WheelContactMemory
     {
         Array.Clear(_used);
         _clock = 0;
+        _sample = 0;
     }
 
     /// <summary>Takes over what <paramref name="other"/> remembers; allocates nothing.</summary>
@@ -37,28 +40,34 @@ public sealed class WheelContactMemory
         Array.Copy(other._ids, _ids, Slots);
         Array.Copy(other._axes, _axes, Slots);
         Array.Copy(other._hubs, _hubs, Slots);
+        Array.Copy(other._nextHubs, _nextHubs, Slots);
         Array.Copy(other._used, _used, Slots);
+        Array.Copy(other._seen, _seen, Slots);
         _clock = other._clock;
+        _sample = other._sample;
     }
 
-    internal bool TryGet(int id, out Vector3 axis, out Vector3 hub)
+    internal void NextSample() => _sample++;
+
+    internal Vector3 Recall(int id, Vector3 hub, bool integrated, out bool sided)
     {
         for (int i = 0; i < Slots; i++)
         {
             if (_used[i] != 0 && _ids[i] == id)
             {
                 _used[i] = ++_clock;
-                axis = _axes[i];
-                hub = _hubs[i];
-                return true;
+                sided = _sample - _seen[i] == 1
+                    && (integrated || Vector3.DistanceSquared(hub, _hubs[i]) < Step * Step
+                        || Vector3.DistanceSquared(hub, _nextHubs[i]) < Step * Step);
+                return _axes[i];
             }
         }
-        axis = hub = default;
-        return false;
+        sided = false;
+        return default;
     }
 
-    /// <summary>Keeps the axis and the hub (shape axes) for the shape; a new shape takes the slot used longest ago.</summary>
-    internal void Store(int id, Vector3 axis, Vector3 hub)
+    /// <summary>Keeps the axis and the hub's sweep in shape axes; a new shape takes the slot used longest ago.</summary>
+    internal void Store(int id, Vector3 axis, Vector3 hub, Vector3 nextHub)
     {
         if (!float.IsFinite(axis.X + axis.Y + axis.Z) || axis == Vector3.Zero) return;
         int slot = 0;
@@ -74,6 +83,8 @@ public sealed class WheelContactMemory
         _ids[slot] = id;
         _axes[slot] = axis;
         _hubs[slot] = hub;
+        _nextHubs[slot] = nextHub;
         _used[slot] = ++_clock;
+        _seen[slot] = _sample;
     }
 }

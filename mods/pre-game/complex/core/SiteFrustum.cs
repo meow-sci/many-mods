@@ -27,5 +27,26 @@ public static class SiteFrustum
         planes[5] = Through(Vector3.Normalize(forward * tanY - top), position);
     }
 
+    /// <summary>
+    /// Could the shadow of a sphere reach this view? The light travels along <paramref name="lightDirection"/>.
+    /// Clip the ray from the centre against the inward planes expanded by the sphere and filter radius. If the
+    /// intervals never overlap, no point of the sphere can shadow a receiver in the view. Corners err on keeping it.
+    /// </summary>
+    public static bool CanCastInto(ReadOnlySpan<Plane> planes, Vector3 centre, float radius, Vector3 lightDirection)
+    {
+        float enter = 0, exit = float.PositiveInfinity;
+        foreach (var plane in planes)
+        {
+            // distance + t * slope >= 0 for some t >= 0 shared by every plane.
+            float distance = Plane.DotCoordinate(plane, centre) + radius;
+            float slope = Vector3.Dot(plane.Normal, lightDirection);
+            if (slope > 0) enter = MathF.Max(enter, -distance / slope);
+            else if (slope < 0) exit = MathF.Min(exit, -distance / slope);
+            else if (distance < 0) return false;
+            if (enter > exit) return false;
+        }
+        return true;
+    }
+
     private static Plane Through(Vector3 normal, Vector3 point) => new(normal, -Vector3.Dot(normal, point));
 }

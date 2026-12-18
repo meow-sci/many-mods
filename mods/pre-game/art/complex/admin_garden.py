@@ -10,7 +10,7 @@ import kit
 from kit import layout as lay
 import materials
 import admin_structure as S
-from admin_common import A, F0, SW, RNG, site, place, axes, ybox
+from admin_common import A, F0, INLAY_U, INLAY_RADIUS, SW, RNG, site, place, axes, ybox
 
 # Islands: centre (u, v), radii along their own axes, rotation (degrees, from u), bench arcs (parameter angles, degrees),
 # trees [(prop, du, dv, scale)].
@@ -150,7 +150,7 @@ def islands(M):
             ybox(s, (p[0], p[1], F0 + KERB), (.16, .16, .14), 0)
             with s.cell('LampGlow', axis=(0, 0, 1)):
                 ybox(s, (p[0], p[1], F0 + KERB + .075), (.12, .12, .01), 0)
-            M.light('spot', (p[0], p[1], F0 + KERB + .2), dir=(0, 0, 1), range=24, outer=50, inner=30, intensity=900, color=(1, .9, .75))
+            M.light('spot', (p[0], p[1], F0 + KERB + .125), dir=(0, 0, 1), range=7, outer=75, inner=25, intensity=30, color=(1, .9, .77))
 
 
 def basin(M):
@@ -227,22 +227,23 @@ def living_wall(M):
             ybox(s, site((u0 + u1) / 2, V - .5, F0 + H + .055), (u1 - u0 - .1, .08, .01), 0)
         for du in (-4.0, 4.0):
             ybox(s, site((u0 + u1) / 2 + du, V - .25, F0 + H + .12), (.05, .5, .05), 0)
-    M.light('spot', site((u0 + u1) / 2, V - 2.5, F0 + H + .1), dir=lay.norm((nv[0] * -.4, nv[1] * -.4, -1)), range=10,
-            outer=70, inner=50, intensity=500, color=(1, .92, .8))
+    for du in (-3, 3):
+        M.light('spot', site((u0 + u1) / 2 + du, V - 2.5, F0 + H + .1), dir=lay.norm((nv[0] * -.4, nv[1] * -.4, -1)),
+                range=7, outer=108, inner=45, intensity=55, color=(1, .92, .8))
 
 
 def climbers(M):
     """Ivy climbing the ribs' feet in the atrium (under the deck's front edge and along the gallery) from round planters."""
     feet = [f for f in S.FEET if f[0] > -6.0]
-    with M.piece('FootPlanters', 'CastConcrete', interior=True) as s:
-        for u, v in feet:
-            c = site(u, v)
-            s.ring(c, .62, .85, F0, F0 + .42, n=16)
-            M.collider_cylinder((c[0], c[1], F0), (c[0], c[1], F0 + .45), .85)
-    with M.piece('FootSoil', 'Props', interior=True, cell='Soil') as s:
-        for u, v in feet:
-            c = site(u, v)
-            s.ring(c, .5, .64, F0, F0 + .36, n=12)
+    with M.prop('AdminPlanter', 'CastConcrete', structure='interior') as s:
+        s.ring((0, 0), .62, .85, 0, .42, n=16)
+    with M.prop('AdminSoil', 'Props', structure='interior', cell='Soil') as s:
+        s.ring((0, 0), .5, .64, 0, .36, n=12)
+    for u, v in feet:
+        c = site(u, v, F0)
+        M.place('AdminPlanter', c)
+        M.place('AdminSoil', c)
+        M.collider_cylinder(c, (*c[:2], F0 + .45), .85)
     with M.piece('FootIvy', 'Foliage', interior=True) as s:
         for fi, (u, v) in enumerate(feet):
             c = site(u, v)
@@ -306,20 +307,28 @@ def floor(M):
                                        + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t ** 3) for j in range(2)))
         out.append(pts[-1])
         return out
+    def approach(degrees):
+        # Stop the paths on a narrow terrazzo margin around the reception emblem.
+        r, a = INLAY_RADIUS + .3, math.radians(degrees)
+        return INLAY_U + r * math.cos(a), r * math.sin(a)
+
     PATHS = [
-        ([(46.5, 3.2), (36, 2.6), (27, 1.0), (21.5, 0)], 2.0),                   # entrance to reception (the axis)
-        ([(27.0, 1.5), (28.2, 12), (26.5, 22), (23.5, 31), (21.5, 37)], 1.25),   # to the VAB
+        ([(46.5, 3.2), (40.5, 2.3), approach(12)], 2.0),                         # entrance to emblem
+        ([approach(115), (27.8, 7.5), (28.2, 12), (26.5, 22), (23.5, 31), (21.5, 37)], 1.25),  # to the VAB
         ([(22, -3), (24.5, -12), (26.5, -22), (28.0, -32)], 1.2),                # to the Science Center
         ([(17.5, -9), (14.5, -17), (11.5, -27), (8.5, -35)], 1.2),              # to the stair
         ([(16, -8), (8, -6.6), (2, -4.8), (-4, -1.0)], 1.2),                     # to the offices
-        ([(33, 4), (34.5, 8.5), (31, 12.2), (29, 13)], .8),                     # a loop by the oak's island
+        ([approach(65), (34.5, 8.5), (31, 12.2), (29, 13)], .8),                 # a loop by the oak's island
     ]
     for k, (pts, w) in enumerate(PATHS):
         with M.piece(f'Path{k}', 'FloorConcrete', interior=True) as s:
             pts = [A.site(u, v) for u, v in pts]
             line = smooth(pts)
             dz = .007 + .0008 * k
-            s.sweep([(x, y, F0) for x, y in line], [(-w, 0), (w, 0), (w, dz), (-w, dz)], (0, 0, 1))
+            profile = [(-w, 0), (w, 0), (w, dz), (-w, dz)]
+            s.sweep([(x, y, F0) for x, y in line], profile, (0, 0, 1))
+            if k == 0:  # Resume the entrance path on the desk side of the emblem.
+                s.sweep([A.site(*approach(180), F0), A.site(21.5, 0, F0)], profile, (0, 0, 1))
     with M.piece('EntranceMat', 'Props', interior=True, cell='CarpetEdge') as s:
         ybox(s, site(44.0, 3.5, F0 + .006), (4.2, 8.0, .012), 4.5)
 

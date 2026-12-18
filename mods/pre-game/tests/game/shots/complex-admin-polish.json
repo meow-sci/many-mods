@@ -1,0 +1,82 @@
+{
+  "name": "complex-admin-polish",
+  "description": "Mission Control's atrium seal, grand stair, lounge furniture and interior lighting by day and at night.",
+  "defaults": {"warmFrames": 60},
+  "shots": [
+    {
+      "name": "day-start", "picture": false,
+      "calls": [
+        {"call": "ui.set", "params": {"visible": false}},
+        {"call": "bridge.rescan"},
+        {"call": "complex.options", "params": {"lights": true}},
+        {"call": "complex.sun", "params": {"hours": 12.5}}
+      ],
+      "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}
+    },
+    {
+      "name": "day-atrium-seal",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-319.49, -87.23, 10.6], "at": [-327.022, -86.107, 0.6], "fov": 68}}]
+    },
+    {
+      "name": "day-atrium-seal-oblique",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-329.5, -80, 11], "at": [-327.022, -86.107, 0.6], "fov": 68}}]
+    },
+    {
+      "name": "day-atrium-seal-from-entrance",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-319.33, -83.9, 9.6], "at": [-327.022, -86.107, 0.6], "fov": 65}}]
+    },
+    {
+      "name": "day-stair-foot",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-339.31, -127.63, 1.6], "at": [-346.05, -130.39, 0.9], "fov": 66}}]
+    },
+    {
+      "name": "day-stair-foot-oblique",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-341.63, -120.97, 2.4], "at": [-343.54, -129.54, 0.7], "fov": 60}}]
+    },
+    {
+      "name": "day-stair-top",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-377.28, -126.14, 15.5], "at": [-380, -124.25, 14.7], "fov": 65}}]
+    },
+    {
+      "name": "day-sofa",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-349.02, -72.46, 1.4], "at": [-349.88, -73.92, 0.9], "fov": 70}}]
+    },
+    {
+      "name": "night-start", "picture": false,
+      "calls": [{"call": "complex.sun", "params": {"hours": 21}}],
+      "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}
+    },
+    {
+      "name": "night-lounge",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-351.72, -77.51, 1.6], "at": [-347.68, -70.87, 1.3], "fov": 65}}]
+    },
+    {
+      "name": "night-office",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-368.94, -85.97, 1.6], "at": [-375.99, -88.66, 1.6], "fov": 65}}]
+    },
+    {
+      "name": "night-tier-lamps",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-371.71, -100.97, 16.4], "at": [-372.57, -109.47, 15.8], "fov": 65}}]
+    },
+    {
+      "name": "night-gallery",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-370.46, -58.46, 15.6], "at": [-361.47, -56.26, 15.6], "fov": 65}}]
+    },
+    {
+      "name": "night-fascia-a",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-348.7, -98.02, 1.6], "at": [-366.57, -104.79, 13.6], "fov": 65}}]
+    },
+    {
+      "name": "night-fascia-b",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-349.21, -96.09, 1.6], "at": [-366.57, -104.79, 13.6], "fov": 65}}]
+    },
+    {
+      "name": "night-fascia-c",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-349.72, -94.15, 1.6], "at": [-366.57, -104.79, 13.6], "fov": 65}}]
+    },
+    {
+      "name": "release", "picture": false,
+      "calls": [{"call": "complex.camera", "params": {"release": true}}]
+    }
+  ]
+}

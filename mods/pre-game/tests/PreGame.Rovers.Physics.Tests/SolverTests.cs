@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using MeowSci.PreGame.Rovers.Lab;
 
 namespace MeowSci.PreGame.Rovers.Physics.Tests;
@@ -13,12 +14,14 @@ internal static class SolverTests
     public static readonly (string, Action)[] All =
     [
         ("Host_pose_step_is_Bepus", Host_pose_step_is_Bepus),
+        ("Cholesky_reads_only_the_lower_triangle", Cholesky_reads_only_the_lower_triangle),
         ("Free_flight_keeps_momentum", Free_flight_keeps_momentum),
         ("Full_throttle_in_the_air_pitches_nose_up", Full_throttle_in_the_air_pitches_nose_up),
         ("Drop_from_2_m_lands_and_settles", Drop_from_2_m_lands_and_settles),
         ("Corner_frequency_and_damping", Corner_frequency_and_damping),
         ("Rocker_bogie_shares_the_load", Rocker_bogie_shares_the_load),
         ("Parked_on_a_slope", Parked_on_a_slope),
+        ("Parked_wheels_sink_as_Bekker_says", Parked_wheels_sink_as_Bekker_says),
         ("Substeps_agree", Substeps_agree),
         ("One_three_and_eight_wheels_settle", One_three_and_eight_wheels_settle),
         ("Wheel_mounted_upside_down_stays_finite", Wheel_mounted_upside_down_stays_finite),
@@ -27,6 +30,9 @@ internal static class SolverTests
         ("Absurd_mass_and_long_steps_stay_sane", Absurd_mass_and_long_steps_stay_sane),
         ("Grip_follows_the_nearest_contact", Grip_follows_the_nearest_contact),
         ("Loose_long_box_turns_about_its_own_axes", Loose_long_box_turns_about_its_own_axes),
+        ("Compound_contact_uses_parent_mass_and_spin", Compound_contact_uses_parent_mass_and_spin),
+        ("Compound_children_share_one_reaction", Compound_children_share_one_reaction),
+        ("Rejected_handoff_undoes_only_the_latest_step", Rejected_handoff_undoes_only_the_latest_step),
         ("Failed_step_restores_everything", Failed_step_restores_everything),
         ("Tread_torque_is_the_work_of_turning", Tread_torque_is_the_work_of_turning),
         ("Energy_never_rises_on_a_coasting_rover", Energy_never_rises_on_a_coasting_rover),
@@ -37,6 +43,16 @@ internal static class SolverTests
 
     private static DriveCommand Drive(float throttle = 0, float brake = 0, float speedLimit = 0, float steer = 0) =>
         new(throttle, brake, steer, 0, 0, 0, speedLimit, 1, DriveAids.None);
+
+    private static void Cholesky_reads_only_the_lower_triangle()
+    {
+        // AddOuter leaves upper entries stale. Poison them so any use during either pass is visible.
+        double[] matrix = [4, double.NaN, -2, 5];
+        double[] rhs = [2, 11];
+        Check.True(LinearSolve.Factor(matrix, 2), "factor using only the lower triangle");
+        LinearSolve.Solve(matrix, 2, rhs);
+        Check.True(rhs[0] == 2 && rhs[1] == 3, "solve using only the lower triangle");
+    }
 
     /// <summary>The solver's prediction of the host (<see cref="HostPose"/>) against the line-by-line copy of Bepu.</summary>
     private static void Host_pose_step_is_Bepus()
@@ -248,6 +264,69 @@ internal static class SolverTests
         }
     }
 
+    /// <summary>
+    /// Braked rovers placed on flat ground, on a 4.3 degree slope, dropped 2 cm and sliding sideways at 0.3 m/s: after
+    /// 10 minutes at rest each wheel sinks as deep as Bekker says for the largest load it has carried since it came to
+    /// rest, 5 s on (a fresh wheel pressed into fresh soil, <see cref="WheelRig.Settle"/>), plus what its slip dug, within 25 %,
+    /// and no deeper than after the first minute. Jitter of a parked wheel once ratcheted it to three times that.
+    /// </summary>
+    private static void Parked_wheels_sink_as_Bekker_says()
+    {
+        var cases = new List<(string Name, Func<RoverRig> Rig, float Slope, float Gap, Vector3 Push)>();
+        foreach (var (rover, make) in new (string, Func<RoverRig>)[] { ("Surveyor", () => TestRovers.Surveyor()), ("Hauler", () => TestRovers.Hauler()) })
+        {
+            cases.Add(($"{rover} on flat", make, 0, 0, default));
+            cases.Add(($"{rover} on 4.3 deg", make, 4.3f, 0, default));
+            cases.Add(($"{rover} dropped 2 cm", make, 0, 0.02f, default));
+            cases.Add(($"{rover} slid sideways", make, 0, 0, new Vector3(0, 0.3f, 0)));
+        }
+        var lines = new string[cases.Count];
+        var failures = new string?[cases.Count];
+        Parallel.For(0, cases.Count, n =>
+        {
+            var (name, make, slope, gap, push) = cases[n];
+            var rig = make();
+            var solver = new RoverSolver(rig, Soils.Luna);
+            var run = new TestRun(solver, slope > 0 ? Ground.Slope(slope * Deg) : Ground.Flat, gravity: MoonG);
+            // Parked along the slope (rising forward), every wheel on the ground: set level, the low wheels fell 10 cm.
+            run.Orientation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, slope * Deg);
+            run.Settle(gap);
+            run.Velocity = push;
+            int wheels = rig.WheelCount;
+            var peak = new float[wheels];
+            var atMinute = new float[wheels];
+            for (int s = 0; s < 60 * 600; s++)
+            {
+                run.Step(Drive(brake: 1));
+                // The load that pressed the soil: the largest once the landing or slide is over (its impact presses
+                // deeper, as it should, and is not what Bekker's static sinkage is for).
+                if (s >= 60 * 5)
+                    for (int w = 0; w < wheels; w++) peak[w] = MathF.Max(peak[w], run.Report.Wheels[w].Load);
+                if (s == 60 * 60 - 1)
+                    for (int w = 0; w < wheels; w++) atMinute[w] = run.Report.Wheels[w].Sinkage;
+            }
+            string line = $"{name}:";
+            string? failed = null;
+            for (int w = 0; w < wheels; w++)
+            {
+                var wheel = rig.Wheels[w].Wheel;
+                float bekker = new WheelRig(wheel, Soils.Luna, MoonG, peak[w]).Settle().Sinkage;
+                float dug = solver.State.Shear[w].Dig;
+                float expected = bekker + dug, sunk = run.Report.Wheels[w].Sinkage;
+                line += $" [{sunk * 1000:F1} mm, 1 min {atMinute[w] * 1000:F1}, Bekker {bekker * 1000:F1} at {peak[w]:F0} N + dug {dug * 1000:F1}]";
+                if (failed is null && !(MathF.Abs(sunk - expected) <= 0.25f * expected))
+                    failed = $"{name}, wheel {w}: sinkage {sunk * 1000:F1} mm against Bekker {expected * 1000:F1} mm";
+                else if (failed is null && !(sunk - atMinute[w] <= 0.05f * expected))
+                    failed = $"{name}, wheel {w}: sank from {atMinute[w] * 1000:F1} mm after a minute to {sunk * 1000:F1} mm";
+            }
+            if (run.Failures > 0) failed ??= $"{name}: {run.Failures} failed steps";
+            lines[n] = line;
+            failures[n] = failed;
+        });
+        foreach (string line in lines) Console.WriteLine("     " + line);
+        foreach (string? failed in failures) Check.True(failed is null, failed ?? "");
+    }
+
     /// <summary>A 10 s drive over bumps with 2, 4, 8 and 12 substeps ends in the same place.</summary>
     private static void Substeps_agree()
     {
@@ -447,6 +526,133 @@ internal static class SolverTests
         Check.Below("speed against impulse over mass (m/s)", (pole.Velocity - impulse / mass).Length(), 1e-6);
     }
 
+    // A 10 kg body with 0.5 kg m² about X, struck along Z two metres from its centre. Treating the child
+    // as a separate body gives 0.1 / kg instead of 8.1 / kg and misses the 4 m/s due to the parent's spin.
+    private static void Compound_contact_uses_parent_mass_and_spin()
+    {
+        var child = Boulder(4, new Vector3(10, 2, 0), 0.1f);
+        child.BodyId = 1;
+        child.BodyOffset = 2 * Vector3.UnitY;
+        child.Velocity = -Vector3.UnitZ;
+        child.AngularVelocity = 2 * Vector3.UnitX;
+        child.InverseMass = 0.1f;
+        child.InverseInertia = Matrix4x4.CreateScale(2, 0.5f, 0.4f);
+        Vector3 point = child.Position;
+        Check.Near("point speed (m/s)", child.VelocityAt(point).Z, 3, 1e-6);
+        Check.Near("effective inverse mass (1/kg)", RoverSolver.LooseInverseMass(child, point, Vector3.UnitZ), 8.1, 1e-6);
+        float dt = MathF.PI / 4;
+        Vector3 travel = child.Travel(dt, out _, out Vector3 offset);
+        Check.Below("arm after a quarter turn (m)", (offset - 2 * Vector3.UnitZ).Length(), 1e-5);
+        Check.Below("centre follows linear motion (m)", (child.Position + travel - offset - (child.BodyCentre + dt * child.Velocity)).Length(), 1e-5);
+        RoverSolver.PushLoose(ref child, point, 3 * Vector3.UnitZ);
+        Check.Near("spin after 6 N m s (rad/s)", child.AngularVelocity.X, 14, 1e-6);
+        Check.Near("contact speed after push (m/s)", child.VelocityAt(point).Z, 3 + 3 * 8.1, 1e-5);
+
+        var obstacles = new ObstacleSet();
+        Check.True(obstacles.TryAdd(child), "valid dynamic shape");
+        Check.True(!obstacles.TryAdd(child with { AngularVelocity = new Vector3(float.NaN) }), "reject invalid spin");
+        Check.True(!obstacles.TryAdd(child with { BodyOffset = new Vector3(float.PositiveInfinity) }), "reject invalid lever arm");
+        Check.True(!obstacles.TryAdd(child with { InverseMass = float.NaN }), "reject invalid mass");
+        Check.True(!obstacles.TryAdd(child with { InverseInertia = Matrix4x4.CreateScale(float.NaN) }), "reject invalid inertia");
+    }
+
+    // The same front face on both wheels, first a single box, then two boxes carried by one rigid body.
+    // A third piece away from the wheels is first in the set, so it has to receive both wheels' impulses.
+    private static void Compound_children_share_one_reaction()
+    {
+        var rig = TestRovers.Hauler();
+        var front = rig.Wheels[0];
+        float side = front.Hub.Y;
+        var input = new StepInput { Dt = 1 / 60f, Orientation = Quaternion.Identity, Up = Vector3.UnitX };
+        foreach (float mass in new[] { 5f, 50f, 500f })
+        foreach (float speed in new[] { 2f, 10f, 30f })
+        foreach (float spin in new[] { -0.5f, 0.5f })
+        {
+            input.Velocity = speed * Vector3.UnitZ;
+            var box = new ConvexShape
+            {
+                Kind = ShapeKind.Box, HalfSize = new Vector3(1, 2 * side, 0.2f), Orientation = Quaternion.Identity,
+                Position = new Vector3(front.Hub.X, 0, front.Hub.Z + front.Wheel.Radius + 0.19f),
+                InverseMass = 1 / mass, InverseInertia = Matrix4x4.CreateScale(1 / mass), AngularVelocity = spin * Vector3.UnitX,
+                Grip = 1, Id = 1,
+            };
+            var single = new TestRun(new RoverSolver(rig, Soils.Luna), Ground.Level(-5), 0);
+            var split = new TestRun(new RoverSolver(rig, Soils.Luna), Ground.Level(-5), 0);
+            single.Prepare();
+            split.Prepare();
+            Check.True(single.Obstacles.TryAdd(box), "single box");
+            foreach (float y in new[] { 0.25f * side, side, -side })
+            {
+                var offset = Vector3.UnitY * y;
+                Check.True(split.Obstacles.TryAdd(box with
+                {
+                    BodyId = 1, BodyOffset = offset, Position = box.Position + offset,
+                    HalfSize = new Vector3(1, split.Obstacles.Count == 0 ? 0.1f : 0.5f * side, 0.2f), Id = split.Obstacles.Count + 1
+                }), "compound child");
+            }
+            single.Solver.Step(input, single.Patch, single.Obstacles, default, single.Report);
+            split.Solver.Step(input, split.Patch, split.Obstacles, default, split.Report);
+            Check.True(!single.Report.Failed && !split.Report.Failed, "both steps solved");
+            float impulse = single.Obstacles.ImpulseOn(0).Length();
+            Check.Above("contact impulse (N s)", impulse, 0.1);
+            Check.Below("linear impulse difference (share)", (split.Obstacles.ImpulseOn(0) - single.Obstacles.ImpulseOn(0)).Length() / impulse, 0.002);
+            Check.Below("angular impulse difference per linear impulse (m)", (split.Obstacles.AngularImpulseOn(0) - single.Obstacles.AngularImpulseOn(0)).Length() / impulse, 0.002);
+            for (int i = 1; i <= 2; i++)
+            {
+                ref var child = ref split.Obstacles[i];
+                Check.True(split.Obstacles.ImpulseOn(i) == default && split.Obstacles.AngularImpulseOn(i) == default, "one push per body");
+                Check.True(child.BodyOffset == Vector3.UnitY * (i == 1 ? side : -side) && child.BodyCentre == box.Position
+                    && child.AngularVelocity == box.AngularVelocity && child.Velocity == box.Velocity && child.Orientation == box.Orientation,
+                    "each child's pose and motion are restored");
+            }
+        }
+    }
+
+    private static void Rejected_handoff_undoes_only_the_latest_step()
+    {
+        var rig = TestRovers.Hauler();
+        var solver = new RoverSolver(rig, Soils.Luna);
+        var run = new TestRun(solver, Ground.Level(-5), 0);
+        var front = rig.Wheels[0];
+        var rock = Boulder(1, front.Hub + (front.Wheel.Radius + 0.13f) * Vector3.UnitZ, 0.15f) with
+        {
+            BodyId = 3, BodyOffset = Vector3.UnitY, AngularVelocity = 0.1f * Vector3.UnitX,
+            InverseMass = 0.01f, InverseInertia = Matrix4x4.CreateScale(0.01f)
+        };
+        run.AddShape(rock);
+        run.Prepare();
+        var input = new StepInput { Dt = run.Dt, Velocity = Vector3.UnitZ, Orientation = Quaternion.Identity, Up = run.Up };
+        var command = Drive(1, steer: 0.2f) with { RideHeight = 1, Aids = DriveAids.All };
+        string before = Snapshot(solver.State);
+        double stored = solver.SpringEnergy();
+        Vector3 first = default;
+        for (int i = 1; i <= 10; i++)
+        {
+            solver.Step(input, run.Patch, run.Obstacles, command, run.Report);
+            Check.True(!run.Report.Failed && run.Obstacles.ImpulseOn(0) != default, "a solved step with a reaction");
+            if (i == 1) first = run.Report.Velocity;
+            Check.True(first == run.Report.Velocity, "retry starts with the same drive and wheel state");
+            solver.RejectHandoff(input, run.Obstacles, new StepReport(rig));
+            Check.True(!run.Report.Failed, "unrelated report cannot undo this step");
+            solver.RejectHandoff(input, run.Obstacles, run.Report);
+            solver.RejectHandoff(input, run.Obstacles, run.Report);
+            Check.True(run.Report.Failed && solver.LastFailure == StepFailure.Handoff && solver.State.FailedInRow == i, "counted exactly once");
+            Check.True(run.Report.Velocity == input.Velocity && run.Report.AngularVelocity == input.AngularVelocity, "no host motion changed");
+            Check.True(run.Obstacles.ImpulseOn(0) == default && run.Obstacles.AngularImpulseOn(0) == default, "no reaction survives");
+            Check.True(Snapshot(solver.State) == before && solver.SpringEnergy() == stored && solver.Drive.Curvature == 0, "wheel, drive and spring state restored");
+        }
+        solver.Step(input, run.Patch, run.Obstacles, command, run.Report);
+        Check.True(!run.Report.Failed && solver.State.FailedInRow == 0, "accepted solve resets failure streak");
+
+        solver.ThrowMidStepForCheck = true;
+        solver.Step(input, run.Patch, run.Obstacles, command, run.Report);
+        Check.True(run.Report.Failed && solver.LastFailure == StepFailure.Threw, "injected failure after moving obstacle");
+        ref var restored = ref run.Obstacles[0];
+        Check.True(restored.Position == rock.Position && restored.Orientation == rock.Orientation && restored.BodyOffset == rock.BodyOffset
+            && restored.Velocity == rock.Velocity && restored.AngularVelocity == rock.AngularVelocity, "restore moving obstacle after throw");
+        Check.True(run.Obstacles.ImpulseOn(0) == default && run.Obstacles.AngularImpulseOn(0) == default, "no impulse after throw");
+    }
+
     /// <summary>
     /// Grip memory goes by place on the shape, not by the order of hits: swapped hits keep their own grip, a contact
     /// that becomes two shares its grip by depth, two that become one hand it all on, and another shape's grip never
@@ -553,13 +759,10 @@ internal static class SolverTests
 
     private static string Snapshot(RoverState s)
     {
-        var parts = new List<string>();
-        foreach (var v in s.Q) parts.Add(BitConverter.SingleToInt32Bits(v).ToString());
-        foreach (var v in s.Qd) parts.Add(BitConverter.SingleToInt32Bits(v).ToString());
-        foreach (var v in s.Spin) parts.Add(BitConverter.SingleToInt32Bits(v).ToString());
-        foreach (var v in s.Shear) parts.Add($"{v}");
-        foreach (var v in s.Grip) parts.Add(v.Held.ToString());
-        return string.Join(",", parts);
+        // Check every copied array bit for bit. The failure counter advances and is checked separately.
+        static string Bits<T>(T[] values) where T : unmanaged => Convert.ToHexString(MemoryMarshal.AsBytes(values.AsSpan()));
+        return Bits(s.Q) + Bits(s.Qd) + Bits(s.Spin) + Bits(s.SpinAngle) + Bits(s.Steer)
+            + Bits(s.Shear) + Bits(s.Grip) + Bits(s.BrakeAnchor);
     }
 
     /// <summary>
@@ -732,8 +935,8 @@ internal static class SolverTests
         run.AddShape(Boulder(2, new Vector3(0.05f, -1.06f, 0.75f), 0.15f));
         run.Settle(0.01f);
         for (int s = 0; s < 120; s++) run.Step(Drive(brake: 1));
-        var saved = new RoverState(solver.Rig);
-        solver.State.CopyTo(saved);
+        var saved = new RoverState.Checkpoint(solver.Rig);
+        saved.Save(solver.State);
         var (position, velocity, angular, orientation) = (run.Position, run.Velocity, run.AngularVelocity, run.Orientation);
         // Tiered compilation only optimises code that has run for a while: warm up for a second first.
         int onRock = 0;
@@ -745,7 +948,7 @@ internal static class SolverTests
 
         double Round(int steps)
         {
-            saved.CopyTo(solver.State);
+            saved.Restore(solver.State);
             (run.Position, run.Velocity, run.AngularVelocity, run.Orientation) = (position, velocity, angular, orientation);
             var clock = new Stopwatch();
             for (int s = 0; s < steps; s++)
@@ -779,14 +982,14 @@ internal static class SolverTests
             // Pressed: timed from the hit itself, before the rims have pushed the rover off.
             int steps = pressed ? 5 : 50;
             if (!pressed) for (int s = 0; s < 30; s++) hardRun.Step(Drive(brake: 1));
-            var hardSaved = new RoverState(rig);
-            hard.State.CopyTo(hardSaved);
+            var hardSaved = new RoverState.Checkpoint(rig);
+            hardSaved.Save(hard.State);
             var pose = (hardRun.Position, hardRun.Velocity, hardRun.AngularVelocity, hardRun.Orientation);
             double hardBest = double.MaxValue;
             long queries = 0;
             for (int round = 0; round < 6; round++)
             {
-                hardSaved.CopyTo(hard.State);
+                hardSaved.Restore(hard.State);
                 (hardRun.Position, hardRun.Velocity, hardRun.AngularVelocity, hardRun.Orientation) = pose;
                 hard.ContactQueries = 0;
                 var clock = new Stopwatch();

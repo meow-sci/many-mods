@@ -1,6 +1,6 @@
 {
  "name": "complex-carts",
- "description": "The launch complex's golf carts (integration.md, \"Carts\"; features U1): from a world without carts, a kitten at the plaza makes the eleven carts of the scene's data as landed vehicles in their bays, upright and still, never twice; a kitten boards one with the game's own board key, the cart is switched on, backs out of its bay; set on the road at the pad ramp's foot it drives up the ramp onto the deck; on the loop road it turns at full speed without tipping (top speed about 25 km/h); the kitten gets out standing beside it; saved and loaded, there are still eleven carts, none made again; time compression at 1000x throws no parked cart over; Return puts it back in its bay, where it is charged. About 2 minutes.",
+ "description": "The launch complex's golf carts (integration.md, \"Carts\"; features U1): from a world without carts, a kitten at the plaza makes the eleven carts of the scene's data as landed vehicles in their bays, upright and still, never twice; a kitten boards one with the game's own board key, the cart is switched on, backs out of its bay; set on the road at the pad ramp's foot it drives up the ramp onto the deck; on the loop road it turns at full speed without tipping (top speed about 30 km/h); the kitten gets out standing beside it; saved and loaded, there are still eleven carts, none made again; time compression at 1000x throws no parked cart over; Return puts it back in its bay, where it is charged. About 2 minutes.",
  "steps": [
   {
    "call": "bridge.rescan"
@@ -146,6 +146,18 @@
   },
   {
    "expect": {
+    "path": "b.carts.0.seats",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "b.carts.0.seatOffsets.0.1",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
     "path": "b.switchedOn",
     "min": 1
    }
@@ -170,6 +182,13 @@
    "expect": {
     "path": "rs1.rovers.0.wheels",
     "equals": 4
+   }
+  },
+  {
+   "expect": {
+    "path": "rs1.rovers.0.drive.topSpeed",
+    "min": 7.43,
+    "max": 7.45
    }
   },
   {
@@ -334,8 +353,8 @@
   {
    "expect": {
     "path": "t2.maxSpeed",
-    "min": 6.2,
-    "max": 7.8
+    "min": 7.45,
+    "max": 9.05
    }
   },
   {

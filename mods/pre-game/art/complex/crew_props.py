@@ -8,6 +8,8 @@ way a recliner, treadmill or bike user faces).
 """
 import math
 
+from interior_panels import panel
+
 
 def ell(cx, cy, cz, rx, ry, rz, n=8, m=5):
     """Points of an ellipsoid (for hulls)."""
@@ -27,12 +29,10 @@ def build(M):
         for z0, z1 in ((.06, .64), (.68, 1.26)):
             s.box((.19, -.165, z0), (.2, .165, z1))                                           # door leaf
             if z0 > .5:
-                with s.cell('Vents', axis=(1, 0, 0)):
-                    s.box((.2, -.12, z1 - .14), (.203, .12, z1 - .04))
+                panel(s, 'Vents', (.203, 0, z1 - .09), (0, .12, 0), (0, 0, .05))
         with s.cell('Chrome'):
             s.box((.2, .11, .5), (.215, .13, .82))                                            # latch bar over both doors
-        with s.cell('Labels', axis=(1, 0, 0), rect=(0, .5, .5, 1)):
-            s.box((.2, -.1, 1.0), (.204, .05, 1.04))                                          # name card
+        panel(s, 'Labels', (.204, -.025, 1.02), (0, .075, 0), (0, 0, .02), rect=(0, .5, .5, 1))
 
     # -- Bunk: two-tier oak bunk, 1.5 long, ladder at the foot, reading lamps, a shelf at the head, curtain rail below ----
     with M.prop('Bunk', 'Props', cell='Oak') as s:

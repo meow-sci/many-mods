@@ -56,7 +56,10 @@ def material(name, tex_dir):
 
     def img(which, colour):
         t = nt.nodes.new('ShaderNodeTexImage')
-        t.image = bpy.data.images.load(str(tex_dir / f'{materials.tex_name(name, which)}.png'))
+        path = tex_dir / f'{materials.tex_name(name, which)}.png'
+        if not path.exists():
+            path = tex_dir / f'{materials.tex_file(name, which)}.png'
+        t.image = bpy.data.images.load(str(path))
         t.image.colorspace_settings.name = 'sRGB' if colour else 'Non-Color'
         nt.links.new(uvn.outputs[0], t.inputs['Vector'])
         return t

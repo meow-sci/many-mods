@@ -103,12 +103,12 @@ def nothing():
 # -- small shapes, in whatever frame the mesh is in ----------------------------------------------------------------------------
 def frame_rail(t, pts, h=.75, post=1.2, w=.04, mid=True):
     """Hand rail at h over a polyline of (x, y, z): top bar, middle bar, posts."""
-    for a, b in zip(pts, pts[1:]):
+    for segment, (a, b) in enumerate(zip(pts, pts[1:])):
         t.beam((a[0], a[1], a[2] + h), (b[0], b[1], b[2] + h), w, w, up=(0, 0, 1))
         if mid:
             t.beam((a[0], a[1], a[2] + h * .5), (b[0], b[1], b[2] + h * .5), w * .7, w * .7, up=(0, 0, 1))
         n = max(1, round(math.dist(a[:2], b[:2]) / post))
-        for i in range(n + 1):
+        for i in range(1 if segment else 0, n + 1):       # adjacent runs share a post at their joint
             q = lay.lerp(a, b, i / n)
             t.box((q[0] - w / 2, q[1] - w / 2, q[2]), (q[0] + w / 2, q[1] + w / 2, q[2] + h))
 

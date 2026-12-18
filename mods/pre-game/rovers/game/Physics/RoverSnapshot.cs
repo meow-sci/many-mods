@@ -4,7 +4,7 @@ using MeowSci.PreGame.Rovers.Physics;
 namespace MeowSci.PreGame.Rovers;
 
 /// <summary>Why a rover's step was left to the game's own contact (docs/rovers/integration.md, "Failure").</summary>
-internal enum StepFallback : byte { None, SolverFailed, Threw, SwitchedOff }
+internal enum StepFallback : byte { None, SolverFailed, Threw, SwitchedOff, NativeHandoff }
 
 /// <summary>
 /// What one physics step of a rover gave, for the main thread (docs/rovers/integration.md, "Threads and data"): the
@@ -27,13 +27,16 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
 
     /// <summary>Velocity of the centre of mass handed to the body (physics frame), and its speed along the rover's forward.</summary>
     public Vector3 Velocity;
-    public float ForwardSpeed;
+    public float ForwardSpeed, SideSpeed;
 
     /// <summary>Turn rate of the body, rad/s.</summary>
     public float AngularSpeed;
 
     /// <summary>Where parking stood after this step (integration.md, "Parking and time compression").</summary>
     public ParkState Park;
+    public bool HasForces, ChassisContact;
+    public Vector3 WheelForce, Gravity, Forward;
+    public float Weight, DriveDemand;
 
     /// <summary>Per rig wheel, as the solver reported its last substep.</summary>
     public readonly WheelReport[] Wheels = new WheelReport[wheels];
@@ -60,8 +63,16 @@ internal sealed class RoverSnapshot(int wheels, int coords = 0)
         SolveMicros = o.SolveMicros;
         Velocity = o.Velocity;
         ForwardSpeed = o.ForwardSpeed;
+        SideSpeed = o.SideSpeed;
         AngularSpeed = o.AngularSpeed;
         Park = o.Park;
+        HasForces = o.HasForces;
+        ChassisContact = o.ChassisContact;
+        WheelForce = o.WheelForce;
+        Gravity = o.Gravity;
+        Forward = o.Forward;
+        Weight = o.Weight;
+        DriveDemand = o.DriveDemand;
         o.Wheels.AsSpan(0, Math.Min(o.Wheels.Length, Wheels.Length)).CopyTo(Wheels);
         o.Q.AsSpan(0, Math.Min(o.Q.Length, Q.Length)).CopyTo(Q);
         o.Steer.AsSpan(0, Math.Min(o.Steer.Length, Steer.Length)).CopyTo(Steer);

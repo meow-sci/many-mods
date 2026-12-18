@@ -6,6 +6,70 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-18 — Completed the [player interface review](game-tests.md#player-interface-review-2026-12-18): site map and EVA teleport, integrated Quick Vessel Switch, contextual kitten controls, build and launch handoff, persistent layout and guide, rover status/SETTINGS, shared camera placement, and confirmed cart return and dish status. Added live scenarios and the shared camera/layout contracts.
+
+* 2026-12-17 — Added the [Sticky/Car mode toggle](rovers/integration.md#sticky-and-car) beside the driving HUD's set-speed readout.
+
+* 2026-12-17 — Repositioned the [PSSPS dome lettering](complex/art.md#materials) left along the Mission Control sphere with curved glyphs, rails and rib attachments, with matched day, sunset and night views.
+
+* 2026-12-17 — Applied the three approved Daishi inspection-mark variants to eight rover parts with [physical-size UV projection](rovers/art.md#daishi-inspection-marks).
+
+* 2026-12-17 — Added catman equipment maker's plates and the [complex-catman review shots](game-tests.md), using a shared opaque 256 px map and moving crawler geometry.
+
+* 2026-12-17 — Renamed the native launch landmark to Jazzy Rover Proving Grounds and migrated the former new-game start selection in [integration](complex/integration.md#where-it-stands).
+
+* 2026-12-17 — Revised the [Jazzy Proving Grounds gateway](complex/design.md#facility-signs) with wrinkled gold foil lettering, ivory steel accents and a navy panel.
+
+* 2026-12-17 — Refined [Simon’s Shed](complex/design.md#facility-signs) with ivory faces, individual navy silhouette backings and concealed night lighting.
+
+* 2026-12-17 — Revised the [memorial signs](complex/design.md#facility-signs) with red channel lettering for Simon’s Shed and moved PSSPS onto the dome shoulder.
+
+* 2026-12-17 — Added the [memorial signs](complex/design.md#facility-signs) and [matched game views](game-tests.md) for Simon’s Shed, Jazzy Proving Grounds and the PSSPS dome letters.
+
+* 2026-12-17 — Recorded [wheel and HUD performance measurements](game-tests.md#wheel-and-hud-performance-review) and the [bit-for-bit solver comparison](rovers/physics.md#solver-performance-check).
+
+* 2026-12-17 — Added an [in-game regression scenario](game-tests.md#scenarios) for lift-off from the crawler before LC-1, both rolling and stopped.
+
+* 2026-12-17 — Added [stair and bench texture alignment checks](game-tests.md#stair-and-bench-texture-alignment) for local-grain and grating UVs.
+
+* 2026-12-17 — The [launch complex HUD](complex/design.md#playing-from-the-launch-complex-hud) starts with its launcher visible and has a shortcut to the shared Parkes controls.
+
+* 2026-12-17 — Added the [launch complex HUD and cameras](complex/design.md#playing-from-the-launch-complex-hud), with the map, kitten selection, site controls and vantage windows.
+
+* 2026-12-17 — The [whole-complex export audit](complex/art.md#whole-complex-export-audit) covers internal caps, rock index order, existing mesh reuse and texture compression.
+
+* 2026-12-17 — The [complex design](complex/design.md#mission-control) and [art guide](complex/art.md) cover the larger dome panes and Mission Control's pad-facing observation bay.
+
+* 2026-12-17 — The [rover parts guide](rovers/parts.md#building-a-rover-in-the-editor) and [test guide](game-tests.md#in-the-editor) cover assembly from an empty editor, stock structural parts and proving-grounds drives.
+
+* 2026-12-17 — Added [inspection cameras](rovers/integration.md#inspection-cameras) and their [game tests](game-tests.md#rover-controls-and-hud).
+
+* 2026-12-17 — The [facility signs](complex/design.md#facility-signs), [art guide](complex/art.md) and [test guide](game-tests.md) cover the PSSPS seal, site lettering and matched game views.
+
+* 2026-12-17 — The [rover controls](rovers/integration.md#keys-while-a-rover-is-controlled-switched-on-controllable-and-the-map-is-not-open) and [test guide](game-tests.md#rover-controls-and-hud) record the input capture fix, faster speed commands and compact HUD.
+
+* 2026-12-17 — The [art guide](complex/art.md), [render diagnostics](complex/render-diagnostics.md), and [test guide](game-tests.md#launch-complex-hotspot-survey) document the launch complex hotspot survey, targeted geometry and texture changes, and held-view comparisons.
+
+* 2026-12-17 — The [rover integration guide](rovers/integration.md#native-physics-recovery) records the collider transform race and recovery safeguards. The [test guide](game-tests.md#proving-grounds-stress-drives) adds repeatable single-rover and shared-physics drives.
+
+* 2026-12-16 — The [complex design](complex/design.md) records the proving grounds terrain, embedded rocks and Parkes controls. The [rover integration guide](rovers/integration.md) records the reset grid and shared physics pause.
+
+* 2026-12-16 — The [rover integration](rovers/integration.md#rover-physics-tuning) and [physics](rovers/physics.md#live-terrain-tuning) guides record the live terrain tuning window and its effect on the solver.
+
+* 2026-12-16 — The [rover integration guide](rovers/integration.md) documents the HUD Reset, shared physics pause and cached-impulse check. The [rover issues](rovers/known-issues.md) record the Proving Grounds access violation.
+
+* 2026-12-16 — The [rover integration guide](rovers/integration.md#native-physics-recovery) documents the native NaN recovery prototype and the [test guide](game-tests.md#native-rover-recovery) lists the fault-injection cases.
+
+* 2026-12-16 — The launch complex [design](complex/design.md) and [integration guide](complex/integration.md) document the proving grounds launch location. The [test guide](game-tests.md) covers an editor launch with the crawler occupied.
+
+* 2026-12-16 — The [launch complex art guide](complex/art.md) records the McDEANS plaza stand and its stock sardine packs. The [test guide](game-tests.md) lists the day and night views.
+* 2026-12-16 — [Render Diagnostics](complex/render-diagnostics.md) documents the live HUD, held camera, and layer comparisons. [Quick Vessel Switch](quick-vessel-switch.md) documents clicking a vessel name to follow it.
+* 2026-12-16 — The [launch complex integration guide](complex/integration.md#drawing) records per-cascade shadow bounds and measurements. The [test guide](game-tests.md#per-cascade-shadow-culling) covers the paired site-wide and per-cascade sweep.
+* 2026-12-16 — The launch complex [art](complex/art.md) and [integration](complex/integration.md#drawing) guides cover reused meshes, texture targets and Blender authoring. The [test guide](game-tests.md) records the matching KSA views and native GPU measurements.
+* 2026-12-16 — [Quick Vessel Switch](quick-vessel-switch.md) documents the vessel shortlist, stock keyboard routing and the in-game scenario.
+* 2026-12-16 — The launch complex feature set and test guide cover the floating VAB editor, deck clearance after live edits, Mission Control lighting and art fixes, and the three lifted golf carts. The rover feature set adds the clickable brake and half-second pause at zero.
+* 2026-12-16 — The rover physics guide now records the parked sinkage and pressure-continuity regressions and the contact verification results. The game guide documents wheel-footprint marks and body-fixed course telemetry.
+* 2026-12-16 — The [test guide](game-tests.md) now includes the Release and headless commands, the isolated KSA setup, and the local validation record. The overview lists implemented features and open work for each system.
 * 2026-12-16: known issues: `known-issues.md` (the lists, how to keep them, limits of the game), `rovers/known-issues.md` and `complex/known-issues.md`; the index now goes from what the mod is and must do, over what is open, to how it works; both plans are marked as history and their open points moved to the known issues.
 * 2026-12-16: smaller textures: the PNG masters move to `art/textures`, `art/complex/basis.py` writes the shipped `.ktx2` files (art page, "Texture compression"), `check-stage.py` refuses stale ones; launch complex art page gains "Texture budget" and "Triangles".
 * 2026-12-16: rover seats (D15): parts.md gains "Seats" (Rover Seat, Rover Bucket Seat, in Wing Walker's External Seat axes, the one exception to the part axes) and the ready-made crewed rovers carry them; art.md gains "Seats" (seats.py, the weave as texture); game-tests.md: the seat craft move into tests/game/vehicles and need no other mod.

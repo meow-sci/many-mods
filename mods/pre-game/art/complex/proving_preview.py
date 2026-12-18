@@ -35,7 +35,9 @@ def _on(track, t, off=0.0, up=E):
 def views():
     v = {}
     gx, gy = PT.P['gate']
-    v['gate'] = ((gx + 6.0, gy + 7.0, E), (gx - 10.0, gy - 22.0, .5), 18)
+    v['gate'] = ((-225.9, -247.4, 1.2), (-236.0, -258.3, 4.15), 28)
+    v['gate-far'] = ((-210.0, -236.5, 1.35), (-236.0, -258.3, 4.15), 38)
+    v['gate-exit'] = ((gx - 8.0, gy - 12.0, 1.2), (-236.0, -258.3, 4.15), 32)
     v['air'] = ((-160.0, -470.0, 150.0), (-300.0, -340.0, 0.0), 30)
     v['air-top'] = ((-300.0, -345.0, 420.0), (-300.0, -344.0, 0.0), 30)
     v['air-west'] = ((-470.0, -250.0, 70.0), (-320.0, -345.0, 0.0), 30)
@@ -60,7 +62,7 @@ def views():
     v['whoops'] = (p, (p[0] + 20 * math.cos(h), p[1] + 20 * math.sin(h), p[2] - .6), 22)
     c = PT.HILLS[1][1]
     v['summit'] = ((c[0] + 8.0, c[1] - 6.0, T.gz(c[0] + 8, c[1] - 6) + E), (c[0], c[1], T.gz(*c) + 2.0), 22)
-    v['map-sign'] = ((gx + 3.0, gy + 2.0, E + .3), (gx - 4.0, gy - 1.5, 1.4), 30)
+    v['map-sign'] = ((-233.48, -262.4, E + .35), (-235.83, -264.46, 1.40), 30)
     return v
 
 
@@ -155,6 +157,10 @@ def main():
     for name in materials.TABLE:
         if name != 'NetGlass':
             textured(name, a.night)
+    # A zero glow alpha selects dusk in KSA. EEVEE otherwise multiplies the gate's diffuser RGB by zero.
+    for image in bpy.data.images:
+        if 'Emissive' in image.name:
+            image.alpha_mode = 'CHANNEL_PACKED'
     cam = preview.stage(a, scene)
     if not a.lineup:
         ground()

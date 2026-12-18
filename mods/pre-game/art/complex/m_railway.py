@@ -63,6 +63,9 @@ def stations(a, b, step):
 # -- track bed ------------------------------------------------------------------------------------------------------------------------
 SLAB = [(-SLAB_W, -.45), (SLAB_W, -.45), (SLAB_W, 0.0), (SLAB_W - .15, .15), (10.6, .15), (10.6, .05), (3.6, .05), (3.6, .12),
         (-3.6, .12), (-3.6, .05), (-10.6, .05), (-10.6, .15), (-SLAB_W + .15, .15), (-SLAB_W, 0.0)]
+# Split at the concave top corners so the convex colliders follow the chamfer and walkway.
+SLAB_SHOULDER = [(3.6, 10.6, .05, .05), (10.6, SLAB_W - .15, .15, .15),
+                 (SLAB_W - .15, SLAB_W, .15, 0.0)]
 BALLAST = [(-2.45, .04), (2.45, .04), (1.9, BALLAST_TOP), (-1.9, BALLAST_TOP)]
 BAND = [(-1.5, BALLAST_TOP), (1.5, BALLAST_TOP), (1.5, .395), (-1.5, .395)]
 BAND_CELLS = [('Dark', 0, 1), ('Dark', 0, 1), ('Band', 0, 1), ('Dark', 0, 1)]
@@ -80,6 +83,9 @@ CHUNK, PANEL, RAIL_LEN, GAP = 48.0, 12.0, 24.0, .008
 cum = rk.perimeter(rk.RAIL_PROFILE)
 PER = cum[-1]
 RAIL_CELLS = [('Rail', cum[k] / PER, cum[k + 1] / PER) for k in range(len(rk.RAIL_PROFILE))]
+# The head keeps the shape of the rounded steel profile. The slender web runs down to the ballast.
+CONTACT_HEAD = [(-.031, -.0435), (.031, -.0435), (.036, -.032), (.033, -.009),
+                (.021, -.002), (0, 0), (-.021, -.002), (-.033, -.009), (-.036, -.032)]
 
 
 def u_runs(ss):
@@ -150,11 +156,23 @@ for i, (a, b) in enumerate(zip(chunks, chunks[1:])):
                     rail(T, ra + (GAP / 2 if k else 0), rb - (GAP / 2 if k < len(ends) - 2 else 0), rv)
                 for j in cuts:
                     fishplates(T, j, rv)
-    # colliders: the slab with its walkway as one level, the two ballast beds
-    for sa, sb in zip(stations(a, b, 16.0), stations(a, b, 16.0)[1:]):
-        M.collider_hull([offset(t, d, z) for t in (sa, sb) for d in (-SLAB_W, SLAB_W) for z in (-.45, .12)])
+    # The slab, ballast and rails all support wheels. Each straight span fits the curved steel.
+    beds = stations(a, b, 16.0)
+    for sa, sb in zip(beds, beds[1:]):
+        M.collider_hull([offset(t, d, z) for t in (sa, sb) for d in (-3.6, 3.6) for z in (-.45, .12)])
+        for d0, d1, z0, z1 in SLAB_SHOULDER:
+            for side in (-1, 1):
+                M.collider_hull([offset(t, side * d, z) for t in (sa, sb) for d, top in ((d0, z0), (d1, z1))
+                                 for z in (-.45, top)])
         for tv in (-HALF, HALF):
             M.collider_hull([offset(t, tv + d, z) for t in (sa, sb) for d, z in BALLAST])
+    ss = seg_stations(a, b)
+    for sa, sb in zip(ss, ss[1:]):
+        for tv in (-HALF, HALF):
+            for rv in (tv - RC, tv + RC):
+                M.collider_hull([offset(t, rv + d, TOP + z) for t in (sa, sb) for d, z in CONTACT_HEAD])
+                M.collider_hull([offset(t, rv + d, z) for t in (sa, sb) for d in (-.009, .009)
+                                 for z in (FOOT + .021, TOP - .042)])
 
 # Sleepers (a prop drawn within 45 m; the bed strip shows them painted beyond). Local x along the track, y across.
 with M.prop('Sleeper', 'Railway') as s:
@@ -168,9 +186,10 @@ with M.prop('Sleeper', 'Railway') as s:
         for sg in (-1, 1):
             for side in (-1, 1):
                 y = sg * RC + side * .1
-                s.box((-.045, y - .025, seat - .01), (.045, y + .025, seat + .045))                  # cast shoulder
-                ya, yb = sorted((y - side * .03, y - side * .075))
-                s.box((-.06, ya, seat + .008), (.06, yb, seat + .026))                             # spring clip on the foot
+                # One tapered clamp: a cast shoulder embedded in the sleeper and a wider, thinner
+                # toe bearing on the rail foot. Both ends still use the small Rust swatch.
+                s.rings([[(x * w, y + side * offset, seat + z) for x, z in ((-1, lo), (1, lo), (1, hi), (-1, hi))]
+                         for offset, w, lo, hi in ((.025, .045, -.01, .045), (-.075, .06, .008, .026))])
 sleepers = []
 for tv in (-HALF, HALF):
     t = S_OUT + .3
@@ -333,6 +352,7 @@ DT = D - .025                                        # top of the steelwork unde
 RIM = HOLE + .4
 EDGE = .25                                           # the hazard band round the deck
 rng = M.rng
+rng.seed(48837)    # Keep the original deck plate variants and UV windows from before the stable kit seed.
 WEBS = ('Web0', 'Web1')
 
 

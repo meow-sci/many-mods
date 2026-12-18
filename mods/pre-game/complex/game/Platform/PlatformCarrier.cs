@@ -112,6 +112,7 @@ internal static class PlatformCarrier
     /// <summary>Forgets the craft and the step (a new world, the system stopping).</summary>
     public static void Reset()
     {
+        PlatformEdits.Reset();
         _craft = null;
         _held = false;
         _capturePending = false;
@@ -181,6 +182,7 @@ internal static class PlatformCarrier
     public static void Place(LaunchComplexSystem system, double distance)
     {
         if (system.Run is not { } run) return;
+        PlatformEdits.Reset();
         _capturePending = false;
         _held = false;
         _craft = null;
@@ -269,6 +271,8 @@ internal static class PlatformCarrier
     {
         try
         {
+            // The game prepares workers even while paused, so an edit can be ready without a new step timestamp.
+            if (PlatformEdits.Pending) PlatformEdits.ApplyPending();
             double now = simStep.NextTime.Seconds();
             if (now != _stepTime)
             {

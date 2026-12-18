@@ -291,94 +291,6 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Fascia">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Fascia_Model">
-        <Mesh Ref="PreGameComplex_Admin_Fascia" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Fascia_2">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Fascia_2_Model">
-        <Mesh Ref="PreGameComplex_Admin_Fascia_2" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Fascia_3">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Fascia_3_Model">
-        <Mesh Ref="PreGameComplex_Admin_Fascia_3" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Fascia_4">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Fascia_4_Model">
-        <Mesh Ref="PreGameComplex_Admin_Fascia_4" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Fascia_5">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Fascia_5_Model">
-        <Mesh Ref="PreGameComplex_Admin_Fascia_5" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Fascia_6">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Fascia_6_Model">
-        <Mesh Ref="PreGameComplex_Admin_Fascia_6" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Fascia_7">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Fascia_7_Model">
-        <Mesh Ref="PreGameComplex_Admin_Fascia_7" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Fascia_8">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Fascia_8_Model">
-        <Mesh Ref="PreGameComplex_Admin_Fascia_8" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Fascia_9">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Fascia_9_Model">
-        <Mesh Ref="PreGameComplex_Admin_Fascia_9" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Fascia_10">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Fascia_10_Model">
-        <Mesh Ref="PreGameComplex_Admin_Fascia_10" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Fascia_11">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Fascia_11_Model">
-        <Mesh Ref="PreGameComplex_Admin_Fascia_11" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
   <StaticObject Id="PreGameComplex_Admin_Balustrade">
     <PartModels>
       <PartModel Key="PreGameComplex_Admin_Balustrade_Model">
@@ -475,6 +387,94 @@
         <Mesh Ref="PreGameComplex_Admin_Balustrade_11" />
         <Material Ref="PreGameComplex_Glass" />
         <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_Fascia">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_Fascia_Model">
+        <Mesh Ref="PreGameComplex_Admin_Fascia" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_Fascia_2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_Fascia_2_Model">
+        <Mesh Ref="PreGameComplex_Admin_Fascia_2" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_Fascia_3">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_Fascia_3_Model">
+        <Mesh Ref="PreGameComplex_Admin_Fascia_3" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_Fascia_4">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_Fascia_4_Model">
+        <Mesh Ref="PreGameComplex_Admin_Fascia_4" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_Fascia_5">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_Fascia_5_Model">
+        <Mesh Ref="PreGameComplex_Admin_Fascia_5" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_Fascia_6">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_Fascia_6_Model">
+        <Mesh Ref="PreGameComplex_Admin_Fascia_6" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_Fascia_7">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_Fascia_7_Model">
+        <Mesh Ref="PreGameComplex_Admin_Fascia_7" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_Fascia_8">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_Fascia_8_Model">
+        <Mesh Ref="PreGameComplex_Admin_Fascia_8" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_Fascia_9">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_Fascia_9_Model">
+        <Mesh Ref="PreGameComplex_Admin_Fascia_9" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_Fascia_10">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_Fascia_10_Model">
+        <Mesh Ref="PreGameComplex_Admin_Fascia_10" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Admin_Fascia_11">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Admin_Fascia_11_Model">
+        <Mesh Ref="PreGameComplex_Admin_Fascia_11" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -646,194 +646,10 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Downlights">
+  <StaticObject Id="PreGameComplex_Admin_GalleryRibs">
     <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Downlights_Model">
-        <Mesh Ref="PreGameComplex_Admin_Downlights" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Downlights_2">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Downlights_2_Model">
-        <Mesh Ref="PreGameComplex_Admin_Downlights_2" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Downlights_3">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Downlights_3_Model">
-        <Mesh Ref="PreGameComplex_Admin_Downlights_3" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Downlights_4">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Downlights_4_Model">
-        <Mesh Ref="PreGameComplex_Admin_Downlights_4" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Downlights_5">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Downlights_5_Model">
-        <Mesh Ref="PreGameComplex_Admin_Downlights_5" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Downlights_6">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Downlights_6_Model">
-        <Mesh Ref="PreGameComplex_Admin_Downlights_6" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Downlights_7">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Downlights_7_Model">
-        <Mesh Ref="PreGameComplex_Admin_Downlights_7" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Downlights_8">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Downlights_8_Model">
-        <Mesh Ref="PreGameComplex_Admin_Downlights_8" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Downlights_9">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Downlights_9_Model">
-        <Mesh Ref="PreGameComplex_Admin_Downlights_9" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Downlights_10">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Downlights_10_Model">
-        <Mesh Ref="PreGameComplex_Admin_Downlights_10" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Ribs">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Ribs_Model">
-        <Mesh Ref="PreGameComplex_Admin_Ribs" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Ribs_2">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Ribs_2_Model">
-        <Mesh Ref="PreGameComplex_Admin_Ribs_2" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Ribs_3">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Ribs_3_Model">
-        <Mesh Ref="PreGameComplex_Admin_Ribs_3" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Ribs_4">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Ribs_4_Model">
-        <Mesh Ref="PreGameComplex_Admin_Ribs_4" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Ribs_5">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Ribs_5_Model">
-        <Mesh Ref="PreGameComplex_Admin_Ribs_5" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Ribs_6">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Ribs_6_Model">
-        <Mesh Ref="PreGameComplex_Admin_Ribs_6" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_Ribs_7">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_Ribs_7_Model">
-        <Mesh Ref="PreGameComplex_Admin_Ribs_7" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_TieBeams">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_TieBeams_Model">
-        <Mesh Ref="PreGameComplex_Admin_TieBeams" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_TieBeams_2">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_TieBeams_2_Model">
-        <Mesh Ref="PreGameComplex_Admin_TieBeams_2" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_TieBeams_3">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_TieBeams_3_Model">
-        <Mesh Ref="PreGameComplex_Admin_TieBeams_3" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_TieBeams_4">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_TieBeams_4_Model">
-        <Mesh Ref="PreGameComplex_Admin_TieBeams_4" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_TieBeams_5">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_TieBeams_5_Model">
-        <Mesh Ref="PreGameComplex_Admin_TieBeams_5" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_TieBeams_6">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_TieBeams_6_Model">
-        <Mesh Ref="PreGameComplex_Admin_TieBeams_6" />
-        <Material Ref="PreGameComplex_WhiteSteel" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_TieBeams_7">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_TieBeams_7_Model">
-        <Mesh Ref="PreGameComplex_Admin_TieBeams_7" />
+      <PartModel Key="PreGameComplex_Admin_GalleryRibs_Model">
+        <Mesh Ref="PreGameComplex_Admin_GalleryRibs" />
         <Material Ref="PreGameComplex_WhiteSteel" />
       </PartModel>
     </PartModels>
@@ -2162,54 +1978,6 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_OfficePendants">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_OfficePendants_Model">
-        <Mesh Ref="PreGameComplex_Admin_OfficePendants" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_OfficePendants_2">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_OfficePendants_2_Model">
-        <Mesh Ref="PreGameComplex_Admin_OfficePendants_2" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_OfficePendants_3">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_OfficePendants_3_Model">
-        <Mesh Ref="PreGameComplex_Admin_OfficePendants_3" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_OfficePendants_4">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_OfficePendants_4_Model">
-        <Mesh Ref="PreGameComplex_Admin_OfficePendants_4" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_OfficePendants_5">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_OfficePendants_5_Model">
-        <Mesh Ref="PreGameComplex_Admin_OfficePendants_5" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_OfficePendants_6">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_OfficePendants_6_Model">
-        <Mesh Ref="PreGameComplex_Admin_OfficePendants_6" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
   <StaticObject Id="PreGameComplex_Admin_MeetingGlass">
     <PartModels>
       <PartModel Key="PreGameComplex_Admin_MeetingGlass_Model">
@@ -2758,86 +2526,6 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_FootPlanters">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_FootPlanters_Model">
-        <Mesh Ref="PreGameComplex_Admin_FootPlanters" />
-        <Material Ref="PreGameComplex_CastConcrete" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_FootPlanters_2">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_FootPlanters_2_Model">
-        <Mesh Ref="PreGameComplex_Admin_FootPlanters_2" />
-        <Material Ref="PreGameComplex_CastConcrete" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_FootPlanters_3">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_FootPlanters_3_Model">
-        <Mesh Ref="PreGameComplex_Admin_FootPlanters_3" />
-        <Material Ref="PreGameComplex_CastConcrete" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_FootPlanters_4">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_FootPlanters_4_Model">
-        <Mesh Ref="PreGameComplex_Admin_FootPlanters_4" />
-        <Material Ref="PreGameComplex_CastConcrete" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_FootPlanters_5">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_FootPlanters_5_Model">
-        <Mesh Ref="PreGameComplex_Admin_FootPlanters_5" />
-        <Material Ref="PreGameComplex_CastConcrete" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_FootSoil">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_FootSoil_Model">
-        <Mesh Ref="PreGameComplex_Admin_FootSoil" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_FootSoil_2">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_FootSoil_2_Model">
-        <Mesh Ref="PreGameComplex_Admin_FootSoil_2" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_FootSoil_3">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_FootSoil_3_Model">
-        <Mesh Ref="PreGameComplex_Admin_FootSoil_3" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_FootSoil_4">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_FootSoil_4_Model">
-        <Mesh Ref="PreGameComplex_Admin_FootSoil_4" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Admin_FootSoil_5">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Admin_FootSoil_5_Model">
-        <Mesh Ref="PreGameComplex_Admin_FootSoil_5" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
   <StaticObject Id="PreGameComplex_Admin_FootIvy">
     <PartModels>
       <PartModel Key="PreGameComplex_Admin_FootIvy_Model">
@@ -3108,6 +2796,70 @@
         <Mesh Ref="PreGameComplex_Prop_DeskClusterD" />
         <Material Ref="PreGameComplex_Props" />
         <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_AdminDownlight">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_AdminDownlight_Model">
+        <Mesh Ref="PreGameComplex_Prop_AdminDownlight" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_AdminArch">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_AdminArch_Model">
+        <Mesh Ref="PreGameComplex_Prop_AdminArch" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_AdminArchRear">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_AdminArchRear_Model">
+        <Mesh Ref="PreGameComplex_Prop_AdminArchRear" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_AdminArchLong">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_AdminArchLong_Model">
+        <Mesh Ref="PreGameComplex_Prop_AdminArchLong" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_AdminArchFoot">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_AdminArchFoot_Model">
+        <Mesh Ref="PreGameComplex_Prop_AdminArchFoot" />
+        <Material Ref="PreGameComplex_WhiteSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_OfficePendant">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_OfficePendant_Model">
+        <Mesh Ref="PreGameComplex_Prop_OfficePendant" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_AdminPlanter">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_AdminPlanter_Model">
+        <Mesh Ref="PreGameComplex_Prop_AdminPlanter" />
+        <Material Ref="PreGameComplex_CastConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_AdminSoil">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_AdminSoil_Model">
+        <Mesh Ref="PreGameComplex_Prop_AdminSoil" />
+        <Material Ref="PreGameComplex_Props" />
       </PartModel>
     </PartModels>
   </StaticObject>

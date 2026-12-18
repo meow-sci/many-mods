@@ -108,7 +108,7 @@ type marks it required. This is the map.
 | Vehicles | `vehicle.list`, `vehicle.info`, `vehicle.control`, `vehicle.destroy`, `vehicle.refill` | What exists, full telemetry, which one is controlled. |
 | Placement | `vehicle.place`, `vehicle.setOrbit`, `vehicle.setAttitude`, `vehicle.land`, `vehicle.release`, `vehicle.waitUntil`, `vehicle.protect` | Putting a vehicle in a flight condition and keeping it there; see below. |
 | Designs | `vehicle.saves`, `vehicle.spawn` | The vehicle designs the game knows and launching one. |
-| Editor | `editor.state`, `editor.open`, `editor.load`, `editor.save`, `editor.parts`, `editor.edit`, `editor.exit` | The vehicle editor: opening it on a new craft or the controlled vessel, loading and saving designs, listing and editing parts, leaving it with or without a launch; see below. |
+| Editor | `editor.state`, `editor.open`, `editor.place`, `editor.load`, `editor.save`, `editor.parts`, `editor.edit`, `editor.exit` | Open the editor on a new craft or the controlled vessel, place parts, load and save designs, list and edit parts, then leave with or without a launch. |
 | Flying | `vehicle.controls`, `vehicle.engine`, `vehicle.stage`, `vehicle.input`, `vehicle.unlockControls` | Engines, throttle, staging, and any of the game's vehicle input actions. |
 | Camera | `camera.get`, `camera.orbit`, `camera.mode`, `camera.turn` | An orbit camera around any vehicle or body, by frame, azimuth, elevation and distance; turning the camera where it stands (looking out of a window in IVA). |
 | Capture | `capture.screenshot`, `capture.shots` | A PNG of the frame; a whole list of them in one command, each after its scene has settled. |
@@ -228,11 +228,34 @@ left 26 fragments.
 ### The vehicle editor
 
 `editor.open` opens the editor as its menus do: on a new, empty craft (Build New Vehicle), or with `vessel: true`
-on the controlled vessel (the editor toggle). `editor.load {"name": "<design>"}` loads a saved design as
+on the controlled vessel (the editor toggle). For a new craft, `location` supplies the initial launch location
+key through `VehicleEditor.StartingLocation`. The editor defaults to the first entry if the key is missing
+on the current body. Check the selected site before launching.
+
+`editor.place` builds one part at a time. For the root, supply just `template`, a catalogue part id.
+The command checks the picker filters and the editor's root rule and calls `VehicleEditor.SpawnPart`.
+For later parts supply `parent` (the editor id returned as `id`) and choose how to aim.
+
+* For a surface, give `face` (`+x`, `-x`, `+y`, `-y`, `+z` or `-z`, the side to view from) and a point
+  on the surface, `x`, `y`, `z` in assembly metres. Coordinates default to zero. KSA raycasts the surface.
+* For a stack, give `connector` (the free key on the parent) and `mount` (the free key on the new part).
+  The command turns the held part around if the two connectors point the same way.
+* If a part is already in hand, omit `template`. To test a catalogue button itself, use `ui.pointer`
+  to pick the part and check the returned `template` after placing it.
+
+Placement uses the editor's orthographic orbit view at 5 m and leaves it there. An optional
+`azimuthOffset` in degrees separates overlapping connectors in the side view. Give all three target
+coordinates for an oblique view. The command moves the editor cursor, waits for the game's snap preview
+and calls `DropGrabbedPart` only when the parent and requested snap match. A miss fails with the part
+still held. The result includes `kind`, `parent`, assembly `position` and `rotation` (quaternion xyzw),
+`parts` and `looseGroups`. Use `editor.parts` to inspect the resulting trees.
+
+`editor.load {"name": "<design>"}` loads a saved design as
 double-clicking it in the Vehicle Saves window does: it becomes the craft, or a loose part group when there is
 one. `editor.save {"name": "<name>"}` saves the craft through the game's own `UncompressedVehicleSave.FromRootPart`
 (replacing a design of that name) and returns its folder. `editor.exit` leaves without the unsaved-changes
-prompt; `launch: true` launches the craft at the editor's chosen site as its Launch button does. Editing a vessel
+prompt. Its `launch: true` sets the launch flag directly and skips `LaunchCheck.Run`. Use the editor's
+Launch Vehicle button or a command that runs its checks to test launch validation. Editing a vessel
 takes the changes back to flight either way. `editor.state` reports the editor, its craft (parts, loose groups,
 unsaved changes) and the saved designs. `editor.parts` lists the craft and each loose part group with its root and
 every part's editor id (the id the editor keeps through undo and redo), template and parent. `editor.edit

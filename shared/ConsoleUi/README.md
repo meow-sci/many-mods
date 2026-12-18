@@ -24,7 +24,8 @@ look of the game's own Settings window. This module holds the small helpers thos
   shows the current item; typing narrows by words in any order, arrows and Page Up/Down move, Enter takes the
   highlighted row, Escape or a click outside keeps the choice. The list is clipped, so thousands of entries are fine.
   It is at least as wide as its box, and shorter low in the game window so that it ends inside it: the game has ImGui
-  viewports on, and a popup past the edge would become an OS window of its own.
+  viewports on, and a popup past the edge would become an OS window of its own. For an unselected `Draw` picker,
+  `refreshItems` can populate a reusable list only while the popup is open.
 * **Dialogs** (`ConsoleModal`): a modal with a body, Cancel and one action; `NameField` takes the keyboard and Enter
   confirms. Call `Render()` after the mod's own `EndWindow`: a console modal cannot start inside a console window.
 * **Wide rows** for text and long pickers: `BeginWideRow(label)` ... `EndWideRow()`; inside, `TextField`

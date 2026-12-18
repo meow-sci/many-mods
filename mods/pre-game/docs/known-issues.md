@@ -11,7 +11,7 @@ status: stable
 
 | System | List | Worst open point |
 |---|---|---|
-| Rovers | [rovers/known-issues.md](rovers/known-issues.md) | parked wheels sink too deep on slopes (R1) |
+| Rovers | [rovers/known-issues.md](rovers/known-issues.md) | rock contact and course edge cases |
 | Launch complex | [complex/known-issues.md](complex/known-issues.md) | at night some lamps burn out to white while other places are nearly black |
 
 For each point they name how to see it, what is known, the files and the next step, so that it can be taken up without asking.
@@ -20,8 +20,8 @@ For each point they name how to see it, what is known, the files and the next st
 
 | If you want to | Take |
 |---|---|
-| turn a red check green | R2 (headless, contacts), R4 (game, `crew`), R6 (game, `ridge`) |
-| improve the rover physics | R1, with a patch to start from |
+| turn a red check green | R4 (`crew`), R13 (`moon7`), R14 (`stand`) |
+| improve the rover physics | R5 and R13, using course traces and collision debug views |
 | find out quickly whether something is still wrong | R5, R7 |
 | add something players see | dust and wheel tracks (rovers), the lights (launch complex) |
 | do an art pass | rovers "Postponed work", launch complex "Models and textures" |

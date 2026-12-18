@@ -235,30 +235,6 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Crew_DeckLights">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Crew_DeckLights_Model">
-        <Mesh Ref="PreGameComplex_Crew_DeckLights" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Crew_DeckLights_2">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Crew_DeckLights_2_Model">
-        <Mesh Ref="PreGameComplex_Crew_DeckLights_2" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Crew_DeckLights_3">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Crew_DeckLights_3_Model">
-        <Mesh Ref="PreGameComplex_Crew_DeckLights_3" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
   <StaticObject Id="PreGameComplex_Crew_Ribs">
     <PartModels>
       <PartModel Key="PreGameComplex_Crew_Ribs_Model">
@@ -996,14 +972,6 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Crew_RoomDesks">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Crew_RoomDesks_Model">
-        <Mesh Ref="PreGameComplex_Crew_RoomDesks" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
   <StaticObject Id="PreGameComplex_Crew_RoomThings">
     <PartModels>
       <PartModel Key="PreGameComplex_Crew_RoomThings_Model">
@@ -1301,30 +1269,6 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Crew_CableTrays">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Crew_CableTrays_Model">
-        <Mesh Ref="PreGameComplex_Crew_CableTrays" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Crew_CableTrays_2">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Crew_CableTrays_2_Model">
-        <Mesh Ref="PreGameComplex_Crew_CableTrays_2" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Crew_CableTrays_3">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Crew_CableTrays_3_Model">
-        <Mesh Ref="PreGameComplex_Crew_CableTrays_3" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
   <StaticObject Id="PreGameComplex_Crew_Ducts">
     <PartModels>
       <PartModel Key="PreGameComplex_Crew_Ducts_Model">
@@ -1357,27 +1301,11 @@
       </PartModel>
     </PartModels>
   </StaticObject>
-  <StaticObject Id="PreGameComplex_Crew_MonitorStands">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Crew_MonitorStands_Model">
-        <Mesh Ref="PreGameComplex_Crew_MonitorStands" />
-        <Material Ref="PreGameComplex_Props" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
   <StaticObject Id="PreGameComplex_Crew_MonitorPictures">
     <PartModels>
       <PartModel Key="PreGameComplex_Crew_MonitorPictures_Model">
         <Mesh Ref="PreGameComplex_Crew_MonitorPictures" />
         <Material Ref="PreGameComplex_Screens" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Crew_RackFronts">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Crew_RackFronts_Model">
-        <Mesh Ref="PreGameComplex_Crew_RackFronts" />
-        <Material Ref="PreGameComplex_Props" />
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -1409,6 +1337,14 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Crew_EdgeLamps_Model">
         <Mesh Ref="PreGameComplex_Crew_EdgeLamps" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CrewDeckLight">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CrewDeckLight_Model">
+        <Mesh Ref="PreGameComplex_Prop_CrewDeckLight" />
         <Material Ref="PreGameComplex_Props" />
       </PartModel>
     </PartModels>
@@ -1476,6 +1412,54 @@
         <Mesh Ref="PreGameComplex_Prop_Boots" />
         <Material Ref="PreGameComplex_Props" />
         <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CrewDesk">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CrewDesk_Model">
+        <Mesh Ref="PreGameComplex_Prop_CrewDesk" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CrewCableTray">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CrewCableTray_Model">
+        <Mesh Ref="PreGameComplex_Prop_CrewCableTray" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CrewShortTray">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CrewShortTray_Model">
+        <Mesh Ref="PreGameComplex_Prop_CrewShortTray" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CrewTrayHanger">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CrewTrayHanger_Model">
+        <Mesh Ref="PreGameComplex_Prop_CrewTrayHanger" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CrewMonitor">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CrewMonitor_Model">
+        <Mesh Ref="PreGameComplex_Prop_CrewMonitor" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CrewRackFace">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CrewRackFace_Model">
+        <Mesh Ref="PreGameComplex_Prop_CrewRackFace" />
+        <Material Ref="PreGameComplex_Props" />
       </PartModel>
     </PartModels>
   </StaticObject>

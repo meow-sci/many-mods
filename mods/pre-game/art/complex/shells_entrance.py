@@ -3,9 +3,8 @@ hand rails, the white lintel and round posts of the low opening with glass doors
 canopy on branching white columns; round the rest of the plinth, planting beds (shrubs of `grounds`) and oak benches."""
 import math
 
-import kit
 import layout as lay
-from layout import add, sub, mul, norm, lerp
+from layout import add, sub, mul, norm, lerp, cross, dot
 import domes
 
 ST, E = lay.L['steps'], lay.ENT
@@ -62,8 +61,13 @@ def steps(M, name):
         for a in angles:
             pts = [polar(B, rs[0] - .5, a, lay.FLOOR)] + [polar(B, rs[k_ - 1] + ST['tread'] / 2, a, lay.FLOOR - k_ * ST['rise'])
                                                           for k_ in range(1, ST['count'])] + [polar(B, rs[-1] + .3, a, 0.0)]
-            kit.rail_line(s, pts, height=.62, post=1.3, w=.045)
-            kit.rail_line(s, pts, height=.32, post=99, w=.03)
+            # One upright at each tread supports both rails. The middle run has a constant slope.
+            for x, y, z in pts:
+                s.box((x - .0225, y - .0225, z), (x + .0225, y + .0225, z + .62))
+            for height, w in ((.62, .045), (.32, .03)):
+                path = [(x, y, z + height) for x, y, z in (pts[0], pts[1], pts[-2], pts[-1])]
+                for p, q in zip(path, path[1:]):
+                    s.beam(p, q, w, 1.6 * w, up=(0, 0, 1))
     n = max(2, int(math.ceil((a1 - a0) * rf / 5)))
     for i in range(n):
         c0, c1 = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
@@ -177,6 +181,89 @@ def canopy(M, name, posts, rp, zt):
             M.collider_cylinder(foot, (foot[0], foot[1], zc - 1.6), .25, building=name)
 
 
+def lettering(M):
+    """Raised PSSPS capitals following the dome's curved shoulder, clear of the observation bay."""
+    import bmesh
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+
+    B = lay.BUBBLES['admin']
+    height = 37.3                     # preserve the sign's midpoint on the dome
+    radius = B.r_at(height)
+    width = 17.0
+    # Move the previous centre half the lettering width left along the spherical parallel.
+    azimuth = math.atan2(-7.1, 46.5) - width / (2 * radius)
+    lift = domes.G['offset'] + .37     # glazing gap plus room for the rear rails
+
+    def frame(u):
+        az = azimuth + u / radius
+        c = B.point(az, height)
+        n = B.normal(c)
+        right = (-math.sin(az), math.cos(az), 0)
+        return c, n, right, cross(n, right)
+
+    def rail_point(u, h, depth):
+        c, _, _, up = frame(u)
+        p = domes.project(B, add(c, mul(up, h)))
+        return add(p, mul(B.normal(p), lift + depth))
+
+    # Search the actual underlying white ribs for the short steel stays at either end of the rail.
+    ribs = [BVHTree.FromBMesh(p['mesh'].bm) for name, p in M.pieces.items()
+            if name.startswith('AdminFrameS')]
+
+    def attachment(h, lo, hi):
+        candidates = []
+        for i in range(13):
+            u = lo + (hi - lo) * i / 12
+            p = rail_point(u, h, -.16)
+            for tree in ribs:
+                q, _, _, distance = tree.find_nearest(Vector(p), 20)
+                if q is not None:
+                    candidates.append((distance, p, tuple(q)))
+        return min(candidates, key=lambda item: item[0])
+
+    with M.piece('AdminLettering', 'Props', zone='admin', cell='PaintedBlueMetal') as s:
+        # Continuous curved rails, close to the glazing rather than a bridge across the dome.
+        for h in (-2.22, 2.10):
+            with s.cell('BrushedSteel'):
+                s.rings([[rail_point(-8.25 + 16.5 * i / 12, h + dh, depth)
+                          for dh, depth in ((-.08, -.18), (.08, -.18), (.08, .02), (-.08, .02))]
+                         for i in range(13)])
+            for lo, hi in ((-7.8, -2.5), (2.5, 7.8)):
+                distance, p, anchor = attachment(h, lo, hi)
+                with s.cell('BrushedSteel'):
+                    s.beam(anchor, p, .16, .16, up=(0, 0, 1))
+                print(f'DOME Admin lettering stay: {distance:.2f} m', flush=True)
+                n = B.normal(anchor)
+                right = norm(cross((0, 0, 1), n))
+                up = cross(n, right)
+                with s.cell('Brass'):
+                    s.obox(add(anchor, mul(n, .04)), mul(n, .10), mul(right, .20), mul(up, .20))
+
+        for i, ch in enumerate('PSSPS'):
+            # Centre each glyph by its ink bounds and build its bevel in the local tangent plane.
+            c, n, right, up = frame((i - 2) * 3.5 - (.215 if ch == 'P' else .03))
+            origin = add(add(c, mul(n, lift)), mul(up, -2.5))
+            before = set(s.bm.faces)
+            verts_before = set(s.bm.verts)
+            # Shape.text takes (up, east, north); the site mesh receives (east, north, up).
+            def part(p):
+                return (p[2], p[0], p[1])
+            s.text(ch, part(origin), part(right), part(up), 5.0, .20)
+            s.bm.normal_update()
+            front = [f for f in s.bm.faces if f not in before and lay.dot(f.normal, n) > .999]
+            rim = bmesh.ops.inset_region(s.bm, faces=front, thickness=.08, depth=.03, use_even_offset=True)
+            s.cell_faces(rim['faces'], 'LampGlow', axis=n)
+            s.cell_faces(front, 'PaintedBlueMetal', mode='fit', axis=n)
+            # Project all stroke and bevel vertices to the sphere at their individual normal depths.
+            # A continuous raised face follows both dome curvatures without another material or tessellation.
+            for v in set(s.bm.verts) - verts_before:
+                p = tuple(v.co)
+                depth = dot(sub(p, c), n)
+                q = domes.project(B, sub(p, mul(n, depth)))
+                v.co = add(q, mul(B.normal(q), depth))
+
+
 def foot_of_plinth(M, name):
     """Round the plinth, where nothing else stands: planting beds of shrubs behind a low kerb, and oak benches on
     concrete blocks against the plinth."""
@@ -258,4 +345,6 @@ def build(M, name):
     if name != 'vab':
         steps(M, name)
         opening(M, name)
+    if name == 'admin':
+        lettering(M)
     return foot_of_plinth(M, name)

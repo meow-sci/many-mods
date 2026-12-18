@@ -333,7 +333,7 @@
   {
    "call": "vehicle.spawn",
    "params": {
-    "save": "Tank Crawler",
+    "save": "TankCrawler",
     "id": "P5_3",
     "replace": true,
     "clearSite": true

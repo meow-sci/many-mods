@@ -45,7 +45,7 @@ internal static class RoverSaves
             foreach (RoverInstance r in registry.Rovers)
                 if (!r.Vehicle.IsDisposed)
                     live.Add(new RoverSaved(r.Vehicle.Id, r.PowerOn, r.Keys.Limit, r.Keys.SetSpeed, r.Keys.RideHeight, r.Distance, r.OnWheels,
-                        (int)r.SteerKeys, (int)r.Aids, r.SavedJoints()));
+                        (int)r.SteerKeys, (int)r.Aids, r.SavedJoints(), r.DriveMode));
             List<RoverSaved> list = RoverSaveFile.Merge(live, _pending);
             string path = Path.Combine(__instance.Directory.FullName, RoverSaveFile.FileName);
             // A newer schema someone else wrote stays untouched.
@@ -91,6 +91,7 @@ internal static class RoverSaves
         if (_pending.Count == 0 || !_pending.Remove(rover.Vehicle.Id, out RoverSaved? s)) return;
         rover.PowerOn = s.Power;
         rover.Keys.Limit = s.Limit > 0 ? s.Limit : 0;
+        rover.DriveMode = s.DriveMode;
         rover.Keys.Restore(s.SetSpeed, s.RideHeight);
         rover.Distance = s.Distance;
         rover.SteerKeys = (SteerKeys)s.Steer;

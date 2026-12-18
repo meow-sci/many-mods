@@ -52,6 +52,18 @@ status: stable
   `tools/check-parts.py --write-json` writes them to `rovers/game/Content/rover-parts.json` for the lab and the physics tests, and
   `tools/check-parts.py` compares both with this page's tables and with the meshes.
 
+# Building a rover in the editor
+
+1. Start with **Build New Vehicle**. Place a rover body or a stock root part that accepts surface mounts, such as a
+   structural strut cube, panel or tank.
+2. Add a rover core with its **FWD** arrow pointing toward the intended nose, and fit a battery. Use **Mods > Pre-game: Rovers**
+   to check the core direction, number of driven wheels, and any setup warnings.
+3. Attach corner suspensions to the sides of the body. The mounting face points toward the body and each hub points
+   outboard. Snap a hub motor's inner connector to the suspension hub and a wheel to the motor's outer connector.
+   An unpowered wheel can attach directly to a suspension hub. Hub motors can also mount directly to the body.
+4. Name the vehicle without spaces. Choose Earth and **Jazzy Rover Proving Grounds** in the editor's
+   launch controls. After launch, let the rover settle before testing **W**, **A/D**, and **Space**.
+
 # Names
 
 Part `PreGame_Rover_<Name>`, sub-part `PreGame_Rover_<Name>_<Sub>`, mesh `<Name>_<Sub>`, picking mesh `<Name>_<Sub>_VM`,
@@ -249,6 +261,13 @@ surface ([art.md](art.md)). Icon turn as Wing Walker's (-1.5708, -0.9599, 1.5708
 |---|---|---|---|---|
 | `Seat` | Rover Seat | 0.60 x 0.50, 0.47 high | 7 | after the Lunar Roving Vehicle's: folding frame of bare aluminium tube, crossed nylon webbing, four small bolted brackets, lap belt |
 | `SeatBucket` | Rover Bucket Seat | 0.57 x 0.56, 0.59 high | 14 | after off-road suspension seats: dark tube hoop, black mesh cloth laced to it with bolsters, head pad, orange five-point harness, two flat rails bolted down |
+# Launch complex carts
+
+`PreGameCarts.xml` uses the same wheel, corner and motor modules on all three livery bodies. Each body is 300 kg and
+has one IVA driver's seat at assembly (1.08, 0, −0.42) with an EVA door on each side. The front and rear corners are
+4 kg each with 0.12 m bump and 0.13 m rebound travel. A cart wheel is 9 kg, with 0.30 m radius and 0.19 m width.
+The four hub motors are 8 kg each. The models and joint pivots are in [cart_parts.md](../../art/complex/cart_parts.md).
+
 # Ready-made rovers
 
 Examples built from the parts above, loadable from the rover window in the editor, and the test vehicles of the scenarios. Each can be
@@ -259,9 +278,9 @@ taken apart and changed like any craft.
 | `Scout` (small, robotic) | `ChassisS`, `CoreS`, `BatteryS`, 2 rocker-bogies S, 6 `MotorS`, 6 `WheelScout`, 2 small solar panels, 4 small stock radial batteries | 90 kg |
 | `Surveyor` (medium, robotic) | `ChassisM`, `CoreM`, `BatteryM`, 2 rocker-bogies M, 6 `MotorM`, 6 `WheelFineTread`, mast, 4 small solar panels, a medium stock radial battery | 430 kg |
 | `Hauler` (large, robotic) | `ChassisL`, `CoreM`, `BatteryL`, 6 `CornerL`, 6 `MotorL`, 6 `WheelMesh` | 330 kg |
-| `Moon Buggy` (large, two kittens) | `ChassisL`, `CoreM`, `BatteryL`, a stock 2 x 0.5 m plate, 2 `Seat`s on it, 4 `CornerL`, 4 `MotorL`, 4 `WheelMesh` | 250 kg and crew |
-| `Dune Runner` (large, fast, two kittens) | `ChassisDune`, `CoreM`, 2 `BatteryL`, a stock 2 x 0.5 m plate across the upper side rails, 2 `SeatBucket`s on it, 4 `CornerXL`, 4 `MotorXL`, 4 `WheelSpring` | 570 kg and crew |
-| `Tank Crawler` (custom body) | a stock 1 m fuel tank lying down, a stock 1 m strut node cube stacked on each end, `CoreM`, `BatteryM`, 4 `CornerL` low on the cubes' sides, 4 `MotorL`, 4 `WheelMesh`; nothing else of ours (stock panels attach by their edges only, so none) | as built |
+| `MoonBuggy` (large, two kittens) | `ChassisL`, `CoreM`, `BatteryL`, a stock 2 x 0.5 m plate, 2 `Seat`s on it, 4 `CornerL`, 4 `MotorL`, 4 `WheelMesh` | 250 kg and crew |
+| `DuneRunner` (large, fast, two kittens) | `ChassisDune`, `CoreM`, 2 `BatteryL`, a stock 2 x 0.5 m plate across the upper side rails, 2 `SeatBucket`s on it, 4 `CornerXL`, 4 `MotorXL`, 4 `WheelSpring` | 570 kg and crew |
+| `TankCrawler` (custom body) | a stock 1 m fuel tank lying down, a stock 1 m strut node cube stacked on each end, `CoreM`, `BatteryM`, 4 `CornerL` low on the cubes' sides, 4 `MotorL`, 4 `WheelMesh`; nothing else of ours (stock panels attach by their edges only, so none) | as built |
 | `Plank` (custom body) | one stock panel, `CoreS`, `BatteryS`, 4 `MotorS` and 4 `WheelScout` straight on the panel | as built |
 
 The crewed ones carry our own seats and need no other mod.

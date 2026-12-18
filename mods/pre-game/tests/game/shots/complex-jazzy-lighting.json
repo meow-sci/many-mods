@@ -1,0 +1,49 @@
+{
+  "name": "complex-jazzy-lighting",
+  "description": "Matched gateway and foil close-ups at five local times of day.",
+  "defaults": {"warmFrames": 60, "scale": 2},
+  "shots": [
+    {
+      "name": "morning-start", "picture": false,
+      "calls": [
+        {"call": "ui.set", "params": {"visible": false}},
+        {"call": "bridge.rescan"},
+        {"call": "rover.debugViews", "params": {"on": false}},
+        {"call": "complex.options", "params": {"lights": true}},
+        {"call": "complex.sun", "params": {"hours": 7.7}}
+      ],
+      "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}
+    },
+    {"name": "morning-gateway", "calls": [{"call": "complex.camera", "params": {"pos": [-225.9, -247.4, 1.2], "at": [-236, -258.3, 4.15], "fov": 44}}]},
+    {"name": "morning-foil", "calls": [{"call": "complex.camera", "params": {"pos": [-230.429, -257.154, 7.35], "at": [-235.655, -257.935, 7.94], "fov": 42.55}}]},
+    {
+      "name": "late-morning-start", "picture": false,
+      "calls": [{"call": "complex.sun", "params": {"hours": 10.5}}],
+      "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}
+    },
+    {"name": "late-morning-gateway", "calls": [{"call": "complex.camera", "params": {"pos": [-225.9, -247.4, 1.2], "at": [-236, -258.3, 4.15], "fov": 44}}]},
+    {"name": "late-morning-foil", "calls": [{"call": "complex.camera", "params": {"pos": [-230.429, -257.154, 7.35], "at": [-235.655, -257.935, 7.94], "fov": 42.55}}]},
+    {
+      "name": "afternoon-start", "picture": false,
+      "calls": [{"call": "complex.sun", "params": {"hours": 14}}],
+      "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}
+    },
+    {"name": "afternoon-gateway", "calls": [{"call": "complex.camera", "params": {"pos": [-225.9, -247.4, 1.2], "at": [-236, -258.3, 4.15], "fov": 44}}]},
+    {"name": "afternoon-foil", "calls": [{"call": "complex.camera", "params": {"pos": [-230.429, -257.154, 7.35], "at": [-235.655, -257.935, 7.94], "fov": 42.55}}]},
+    {
+      "name": "evening-start", "picture": false,
+      "calls": [{"call": "complex.sun", "params": {"hours": 17}}],
+      "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}
+    },
+    {"name": "evening-gateway", "calls": [{"call": "complex.camera", "params": {"pos": [-225.9, -247.4, 1.2], "at": [-236, -258.3, 4.15], "fov": 44}}]},
+    {"name": "evening-foil", "calls": [{"call": "complex.camera", "params": {"pos": [-230.429, -257.154, 7.35], "at": [-235.655, -257.935, 7.94], "fov": 42.55}}]},
+    {
+      "name": "night-start", "picture": false,
+      "calls": [{"call": "complex.sun", "params": {"hours": 22}}],
+      "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}
+    },
+    {"name": "night-gateway", "calls": [{"call": "complex.camera", "params": {"pos": [-225.9, -247.4, 1.2], "at": [-236, -258.3, 4.15], "fov": 44}}]},
+    {"name": "night-foil", "calls": [{"call": "complex.camera", "params": {"pos": [-230.429, -257.154, 7.35], "at": [-235.655, -257.935, 7.94], "fov": 42.55}}]},
+    {"name": "release", "picture": false, "calls": [{"call": "complex.camera", "params": {"release": true}}, {"call": "ui.set", "params": {"visible": true}}]}
+  ]
+}

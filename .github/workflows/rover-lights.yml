@@ -1,0 +1,43 @@
+name: rover-lights
+
+# The workflow's run number is the build counter for rover-lights-MAJOR.RUN.0.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/rover-lights/**'
+      - '!mods/rover-lights/docs/**'
+      - '!mods/rover-lights/art/**'
+      - '!mods/rover-lights/CHANGELOG.md'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/rover-lights.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: rover-lights
+      title: Rover Lights
+      solution: mods/rover-lights/RoverLights.slnx
+      project: mods/rover-lights/RoverLights.csproj
+      checks: |
+        python3 mods/rover-lights/tools/check-parts.py artifacts/stage/rover-lights
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

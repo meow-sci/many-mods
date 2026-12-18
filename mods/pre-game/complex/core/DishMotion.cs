@@ -10,6 +10,7 @@ namespace MeowSci.PreGame.Complex.Core;
 public sealed class DishMotion
 {
     public const double MaximumZenith = 60;
+    public const double MinimumAltitude = 90 - MaximumZenith;
     public const double AzimuthRate = 4 * 25 / 60.0;            // degrees per second
     public const double ZenithRate = 4 * 10 / 60.0;
     public const double AzimuthAcceleration = 0.5;              // degrees per second squared
@@ -27,6 +28,10 @@ public sealed class DishMotion
     public double TargetAzimuth { get; private set; }
 
     public double TargetZenith { get; private set; }
+
+    public double Altitude => 90 - Zenith;
+
+    public double TargetAltitude => 90 - TargetZenith;
 
     public bool IsMoving => _aimed && (_azimuthSpeed != 0 || _zenithSpeed != 0 || Azimuth != TargetAzimuth || Zenith != TargetZenith);
 

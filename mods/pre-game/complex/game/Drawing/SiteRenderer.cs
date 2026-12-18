@@ -27,6 +27,7 @@ internal sealed class SiteRenderer
     private readonly ZoneCuller _culler;
     private readonly StaticObject?[] _pieceObjects;
     private readonly StaticObject?[] _propObjects;
+    private int[][] _pieceCasters = [], _propCasters = [];
     // Per piece and per prop place: the asset axes and origin in the site frame (x east, y north, z up).
     private readonly double3[] _pieceEast, _pieceNorth, _pieceUp, _piecePos;
     private readonly double3[] _placeEast, _placeNorth, _placePos;
@@ -40,6 +41,7 @@ internal sealed class SiteRenderer
     private double _platformDistance;
     // Pieces of the dish, turned by DishControl whenever its angles change.
     private readonly int[] _dishPieces;
+    private readonly int _dishGlowPiece;
     private double _dishAzimuth = double.NaN, _dishZenith = double.NaN;
 
     /// <summary>The site's lights, handed to the game's light system each frame.</summary>
@@ -63,9 +65,11 @@ internal sealed class SiteRenderer
         _pieceNorth = new double3[n];
         _pieceUp = new double3[n];
         _piecePos = new double3[n];
+        _dishGlowPiece = -1;
         for (int i = 0; i < n; i++)
         {
             var piece = scene.Pieces[i];
+            if (piece.Object == "PreGameComplex_Dish_Glow") _dishGlowPiece = i;
             Axes(piece.Yaw, 1, out _pieceEast[i], out _pieceNorth[i]);
             _pieceUp[i] = new double3(0, 0, 1);
             _piecePos[i] = new double3(piece.Position.X, piece.Position.Y, piece.Position.Z);
@@ -168,6 +172,7 @@ internal sealed class SiteRenderer
     {
         long allocated = GC.GetAllocatedBytesForCurrentThread();
         long start = Stopwatch.GetTimestamp();
+        bool collect = false;
         try
         {
             if (!_system.TryGetSite(out SiteFrame site)) return;
@@ -211,38 +216,58 @@ internal sealed class SiteRenderer
             SiteFrustum.FromCamera(cameraPos, forwardF, upF, fov, aspect, camera.NearPlane, ZoneCuller.SiteRange, _planes);
             _culler.Cull(cameraPos, forwardF, _planes);
 
+            collect = RenderDiagnostics.BeginGeometry(viewport);
+            bool filtering = RenderDiagnostics.HideGlass || RenderDiagnostics.HiddenZone != null;
+            bool shadows = ComplexOptions.Shadows && SiteShadows.Installed && !RenderDiagnostics.HideShadows;
+            bool dishLights = _system.Dish.LightsEnabled;
+            var shadowBounds = shadows ? SiteShadows.NoteSite(viewport, frameIndex, origin, east, north, up) : null;
+
             int pieces = 0;
             foreach (int i in _culler.Pieces)
             {
                 _drawn[i] = true;
+                if (!dishLights && i == _dishGlowPiece) continue;
                 if (_pieceObjects[i] is not { } so) continue;
+                var piece = _scene.Pieces[i];
+                if (filtering && RenderDiagnostics.Hidden(so, piece.Zone)) continue;
                 var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], _pieceUp[i], 1, _piecePos[i]);
                 so.UpdateRenderData(viewport, frameIndex, in m);
+                if (collect) RenderDiagnostics.AddGeometry(so, piece.Zone, offscreen: false);
+                if (shadowBounds != null)
+                    SiteShadows.AddBounds(shadowBounds, _pieceCasters[i], _culler.PieceCentre(i), piece.SphereRadius);
                 pieces++;
             }
 
-            // Casters out of view can still throw a shadow into it: with shadows on, casting pieces within
-            // ShadowReach of the camera are handed over too (the GPU clips them from the colour pass).
+            // KSA uploads offscreen casters to the depth and colour passes too. Keep nearby casting pieces
+            // whenever their shadow can reach the view, including those upstream of the cascade's near plane.
             int casters = 0;
-            if (ComplexOptions.Shadows && SiteShadows.Installed)
+            if (shadows)
             {
-                SiteShadows.NoteSite(viewport, origin, east, north, up);
+                bool testRay = SiteShadows.TryShadowRay(viewport, frameIndex, out var ray, out float padding);
                 var all = _scene.Pieces;
                 for (int i = 0; i < all.Count; i++)
                 {
                     if (_drawn[i] || !all[i].Shadow || _pieceObjects[i] is not { } so) continue;
-                    var c = all[i].SphereCentre;
+                    if (!dishLights && i == _dishGlowPiece) continue;
+                    var c = _culler.PieceCentre(i);
                     if (Vector3.Distance(c, cameraPos) - all[i].SphereRadius > ShadowReach) continue;
+                    if (testRay && !SiteFrustum.CanCastInto(_planes, c, all[i].SphereRadius + padding, ray)) continue;
+                    if (filtering && RenderDiagnostics.Hidden(so, all[i].Zone)) continue;
                     var m = Matrix(origin, east, north, up, _pieceEast[i], _pieceNorth[i], _pieceUp[i], 1, _piecePos[i]);
                     so.UpdateRenderData(viewport, frameIndex, in m);
+                    if (collect) RenderDiagnostics.AddGeometry(so, all[i].Zone, offscreen: true);
+                    if (shadowBounds != null)
+                        SiteShadows.AddBounds(shadowBounds, _pieceCasters[i], c, all[i].SphereRadius);
                     casters++;
                 }
             }
             foreach (int i in _culler.Pieces) _drawn[i] = false;
             ShadowOnlyPieces = casters;
 
-            if (ComplexOptions.Lights && CameraDistance < SiteLights.FadeEnd) Lights.Add(viewport, camera, cameraSite, origin, east, north, up);
-            else Lights.Clear();
+            var lights = SiteViews.LightsFor(viewport) ?? Lights;
+            if (ComplexOptions.Lights && !RenderDiagnostics.HideLights && CameraDistance < SiteLights.FadeEnd)
+                lights.Add(viewport, camera, cameraSite, origin, east, north, up, dishLights);
+            else lights.Clear();
 
             int props = 0;
             var cells = _culler.AllCells;
@@ -250,11 +275,17 @@ internal sealed class SiteRenderer
             {
                 var cell = cells[c];
                 if (_propObjects[cell.Group] is not { } so) continue;
+                var group = _scene.Props[cell.Group];
+                if (filtering && RenderDiagnostics.Hidden(so, group.Zone)) continue;
                 for (int k = cell.Start; k < cell.Start + cell.Count; k++)
                 {
                     if (_placeHidden[k]) continue;
                     var m = Matrix(origin, east, north, up, _placeEast[k], _placeNorth[k], new double3(0, 0, 1), _placeScale[k], _placePos[k]);
                     so.UpdateRenderData(viewport, frameIndex, in m);
+                    if (collect) RenderDiagnostics.AddGeometry(so, group.Zone, offscreen: false);
+                    if (shadowBounds != null)
+                        SiteShadows.AddBounds(shadowBounds, _propCasters[cell.Group], _culler.Places[k].Position,
+                            group.Sphere * _culler.Places[k].Scale);
                     props++;
                 }
             }
@@ -274,11 +305,14 @@ internal sealed class SiteRenderer
         }
         finally
         {
-            long ticks = Stopwatch.GetTimestamp() - start;
-            Frames++;
-            Ticks += ticks;
-            if (ticks > MaxTicks) MaxTicks = ticks;
-            AllocatedBytes += GC.GetAllocatedBytesForCurrentThread() - allocated;
+            if (!collect)
+            {
+                long ticks = Stopwatch.GetTimestamp() - start;
+                Frames++;
+                Ticks += ticks;
+                if (ticks > MaxTicks) MaxTicks = ticks;
+                AllocatedBytes += GC.GetAllocatedBytesForCurrentThread() - allocated;
+            }
         }
     }
 
@@ -335,7 +369,7 @@ internal sealed class SiteRenderer
             if (_propObjects[g] == null) { missing++; FirstMissing ??= _scene.Props[g].Object; }
         }
         MissingObjects = missing;
-        SiteShadows.ResolveModels(_scene, _pieceObjects, _propObjects);
+        SiteShadows.ResolveModels(_scene, _pieceObjects, _propObjects, out _pieceCasters, out _propCasters);
         if (missing > 0) Console.WriteLine($"pre-game: launch-complex: {missing} static objects of scene.json are not loaded, first {FirstMissing}");
     }
 

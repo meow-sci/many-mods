@@ -250,7 +250,7 @@ internal static class ClutterZones
                     double clear;
                     if (flatten != null && LaunchComplexSystem.IsOurs(pad.Key))
                     {
-                        // One zone for the whole site, around the decal's centre; the VAB landmark lies inside it.
+                        // One zone for the whole site, including the VAB and the rover launch site.
                         if (pad.Key != LaunchComplexSystem.PadLandmark) continue;
                         pad.GetAxesCcf(out double3 up, out double3 east, out double3 north);
                         direction = (up * radius + east * flatten.Centre.X + north * flatten.Centre.Y).Normalized();

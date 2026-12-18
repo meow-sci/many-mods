@@ -11,6 +11,7 @@ Kitten Space Agency mods, each built and released on its own.
 | [pre-game](mods/pre-game/README.md) | Stopgap systems KSA still lacks to be played through, so far drivable rovers and a launch complex on Earth; time compression stays free. |
 | [purr2d2](mods/purr2d2/README.md) | Kitten-held BFL9K laser blades and the Furce. |
 | [purrTTY](mods/purrtty/README.md) | In-game terminal emulator running real shell sessions. |
+| [Rover Lights](mods/rover-lights/README.md) | LED markers, light bars and spotlights for rovers and other vehicles, using the game's own lighting controls. |
 | [Sky Fawkes](mods/sky-fawkes/README.md) | Re-entry plasma, shock glow and ionization trails for vessels. |
 | [Spacecat Spiff](mods/spacecat-spiff/README.md) | Turns an EVA kitten into a tiny rocket with a hidden tank and foot rockets, in place or in the editor. |
 | [The Dish](mods/the-dish/README.md) | The 64 m Parkes radio telescope as a vehicle part, full size or 2 m wide: a real antenna that turns to follow its signal. Put engines under the big one and it flies. |

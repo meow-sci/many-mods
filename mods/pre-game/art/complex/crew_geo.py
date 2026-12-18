@@ -107,7 +107,10 @@ class LS:
         self.ring(c, r - w / 2, r + w / 2, z - h / 2, z + h / 2, n=n)
 
     def text(self, body, origin, u, v, height, depth):
-        return self.s.text(body, self.fr.p(origin), self.fr.d(u), self.fr.d(v), height, depth)
+        # Font meshes are built in part axes before Shape.text merges them into the site mesh.
+        def part(p):
+            return p[2], p[0], p[1]
+        return self.s.text(body, part(self.fr.p(origin)), part(self.fr.d(u)), part(self.fr.d(v)), height, depth)
 
     def cell(self, name, **kw):
         for k in ('axis', 'up'):

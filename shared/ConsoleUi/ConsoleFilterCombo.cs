@@ -61,9 +61,11 @@ internal sealed class ConsoleFilterCombo
         string? preview = null, string? none = null, string? tip = null) =>
         Row(label, items, static item => item, current, out picked, preview, none, tip);
 
-    /// <summary>The picker alone, as wide as the space left on the line (see <see cref="Row"/>).</summary>
+    /// <summary>The picker alone, as wide as the space left on the line (see <see cref="Row"/>).
+    /// When supplied, refreshItems updates the underlying list after opening the popup; use with an unselected picker.
+    /// </summary>
     public bool Draw<T>(IReadOnlyList<T> items, Func<T, string> text, int current, out int picked,
-        string? preview = null, string? none = null, Func<T, float4>? swatch = null)
+        string? preview = null, string? none = null, Func<T, float4>? swatch = null, Action? refreshItems = null)
     {
         picked = current;
         bool has = current >= 0 && current < items.Count;
@@ -79,6 +81,7 @@ internal sealed class ConsoleFilterCombo
         var trace = ConsoleTrace.BeginCombo(_id, min, min + new float2(width, ConsoleStyle.FrameHeightPx), shown, open);
         if (!open) return false;
 
+        refreshItems?.Invoke();
         bool result = Popup(items, text, has ? current : None, ref picked, width, min + new float2(0f, ConsoleStyle.FrameHeightPx), none, swatch, trace);
         ConsoleUi.EndCombo();
         return result;

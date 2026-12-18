@@ -62,15 +62,12 @@ with M.piece('Fascia', 'WhiteSteel', interior=True) as s:
         b0, b1 = a0 + (a1 - a0) * k / 4, a0 + (a1 - a0) * (k + 1) / 4 - .0005
         ls.ring((0, 0), UPPER_R - .05, UPPER_R + .02, UZ - .7, UZ + .06, b0, b1, n=10)
     # linear lights under the slab, in the spheres' broken-line manner
-with M.piece('DeckLights', 'Props', interior=True, cell='LampGlow') as s:
-    ls = LS(s)
-    for i, u in enumerate(range(-22, 27, 4)):
-        for j, v in enumerate((-10.5, -14.5)):
-            if math.hypot(u, v - 1) > UPPER_R - 1.5:
-                continue
-            ang = 25 if (i + j) % 2 else -25
-            f = Fr(u, v, ang)
-            LS(s, f).box((-1.0, -.04, UZ - SLAB - .05), (1.0, .04, UZ - SLAB))
+with M.prop('CrewDeckLight', 'Props', structure='interior', cell='LampGlow') as s:
+    s.box((-1, -.04, -.05), (1, .04, 0))
+for i, u in enumerate(range(-22, 27, 4)):
+    for j, v in enumerate((-10.5, -14.5)):
+        if math.hypot(u, v - 1) <= UPPER_R - 1.5:
+            place(M, 'CrewDeckLight', ROOT, u, v, UZ - SLAB, 25 if (i + j) % 2 else -25)
 
 # -- arched ribs under the upper floor: box section, a quarter ellipse from the hall floor up under the slab, then on to its
 #    back edge, and a round post there; as Mission Control's ribs, smaller --------------------------------------------------------

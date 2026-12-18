@@ -61,7 +61,7 @@
   {
    "call": "rover.window",
    "params": {
-    "load": "Dune Runner"
+    "load": "DuneRunner"
    },
    "save": "r0"
   },

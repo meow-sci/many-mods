@@ -1,0 +1,29 @@
+{
+  "name": "rover-native-handoff",
+  "description": "Test build with RECOVERY_TEST. Reject an injected invalid rover velocity before anything is committed to Bepu and keep driving.",
+  "steps": [
+    {"call": "bridge.rescan"},
+    {"call": "time.set", "params": {"speed": 1}},
+    {"call": "rover.debugViews", "params": {"on": false}},
+    {"call": "vehicle.spawn", "params": {"save": "MoonBuggy", "id": "HandoffBuggy", "replace": true, "clearSite": true, "body": "Luna", "latitude": 0, "longitude": 26.15}},
+    {"call": "rover.place", "params": {"id": "HandoffBuggy", "body": "Luna", "latitude": 0, "longitude": 26.15, "heading": 90}},
+    {"call": "vehicle.control", "params": {"id": "HandoffBuggy"}},
+    {"call": "rover.course", "params": {"id": "HandoffBuggy", "legs": [{"brake": 1, "seconds": 2}]}},
+    {"call": "vehicle.info", "params": {"id": "HandoffBuggy"}, "save": "before"},
+    {"call": "rover.nativeTrace", "params": {"start": true, "tail": 0}},
+    {"call": "rover.recoveryTest", "params": {"id": "HandoffBuggy", "invalidHandoff": true}},
+    {"call": "rover.course", "params": {"id": "HandoffBuggy", "legs": [{"throttle": 0.2, "metres": 4}, {"brake": 1, "seconds": 1}], "maxSeconds": 20}},
+    {"call": "rover.trace", "save": "drive"},
+    {"expect": {"path": "drive.distance", "min": 4}},
+    {"call": "rover.state", "params": {"id": "HandoffBuggy"}, "save": "rover"},
+    {"expect": {"path": "rover.rovers.0.nativeHandoffRejections", "equals": 1}},
+    {"expect": {"path": "rover.rovers.0.drive.nativeRecoveryPaused", "equals": false}},
+    {"call": "rover.nativeTrace", "params": {"stop": true, "tail": 8}, "save": "native"},
+    {"expect": {"path": "native.samples", "min": 4}},
+    {"expect": {"path": "native.errors", "equals": 0}},
+    {"expect": {"path": "native.faulted", "equals": false}},
+    {"expect": {"path": "native.tail.0.invalid", "equals": 0}},
+    {"call": "vehicle.info", "params": {"id": "HandoffBuggy"}, "save": "after"},
+    {"expect": {"path": "after.parts", "equals": "${before.parts}"}}
+  ]
+}

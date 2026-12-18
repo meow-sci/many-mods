@@ -20,6 +20,40 @@ All sizes live in [`layout.json`](../../complex/game/Content/layout.json), drawn
 are 1.15 m tall** (the game's capsule), so furniture is 0.65 of human size, doors are 1.8 m or more, risers 0.12 m.
 Structures keep real size: the rockets are real size.
 
+Repeated fittings, furniture and structural assemblies share render models and material maps. Broad curves keep smooth shading,
+with hard edges on steel flanges and flat normals on the faceted glazing. The placement of floors, stairs and rail beds follows the
+site layout and its collision geometry. See the [art guide](art.md) for authoring and render budgets.
+
+# Playing from the launch complex HUD
+
+The floating site button is visible at startup. **Mods → Launch Complex** toggles it. Drag it to where you
+want it and click it to open or collapse the HUD. Drag the HUD's lower corner to grow the map and its labels. The action buttons keep their
+standard size as the map grows. Both positions and the map scale are remembered across game restarts. The circular **i** button opens
+a compact guide to arrival, native walking and boarding bindings, map controls, Quick Switch, building, the platform, cameras and Dish.
+The guide offers Reset layout, also available in the Mods menu, and highlights its button until first opened. The line map is north-up and follows the site plan. A kitten outline switches
+control and brings the main camera to that kitten
+or the vehicle it is riding in. Car outlines do the same for rovers, an open-canopy outline identifies golf
+carts, and a rocket identifies local conventional craft, including uncrewed craft. Click the icon/count at the
+top of the map to show or hide each kind; the controlled actor's name stays visible. Hover a facility label to
+see its full name and available actions, or hover a cart to see its occupied seats, charge and bay/parking status.
+Markers in a busy parking bay spread out with short leaders to their actual positions.
+
+**Spawn Kitten** lets you choose a named free kitten from the roster and then a destination grouped by facility.
+The kittens already there stay available on the map. **Teleport** moves the currently controlled EVA kitten on the complex's celestial body
+to those same destinations and is disabled while controlling a vehicle. **Build Rover** and **Build Rocket** open a compact
+chooser for a blank craft, a native saved design or a ready-made rover. Simon’s Shed is the default launch site, LC-1
+is available for both choices and Jazzy Rover Proving Grounds is available for rovers. Other game locations can be selected
+inside the native editor. The editor opens horizontally for rovers and vertically for rockets; the rover setup window
+can be opened with its forward direction arrow. After a launch, **Last Launched** offers direct control of that craft
+until it is destroyed or the world changes, and returning to a local kitten after launch works as before. The platform controls show the
+craft standing on the deck and let you take control, send the crawler to the VAB or LC-1, or brake it in place.
+While the occupied deck overlaps Simon’s Shed, its readout advises rolling clear before launch.
+
+**Dish** opens the Parkes controls beside the map. Aim by altitude and azimuth, choose **Stow** or **Track**,
+or switch the observatory's night lights. **Cameras** opens individual live views of the complex. The previous and next chevrons step through the presets
+from inside each window while you keep control of your vessel. **Site Controls** opens the console for the dish,
+returning golf carts to their bays, moving a visitor and changing site options.
+
 # Added to what was asked
 
 * **Astronaut Hall**, a fourth bubble west of Mission Control, because the mockup has no place for the astronaut corps.
@@ -40,10 +74,11 @@ Structures keep real size: the rockets are real size.
 
 Frame, read off the photographs of Seattle (`amazon-spheres/`), in **two layers**:
 
-* **Structure**, inside: white painted steel that looks like stretched bone. Large cells with round corners, from a geodesic icosahedron's edges
-  turned into pentagons (Conway's *gyro*), 8 to 11 m across. Arms 0.5 m wide swell and fork at every node, with small slots left open in the forks.
-* **Glazing**, 0.4 m outside it: thin light grey bars in a net of triangles, 2 to 3.5 m a side, a steel star at each node. The panes are **flat**,
-  each tilted a little differently from its neighbours, so every one mirrors another piece of sky. This faceting is what people recognise: never smooth its normals.
+* **Structure** uses white painted steel that looks like stretched bone. Conway's *gyro* turns the geodesic triangles
+  into rounded pentagons. The arms swell into forks where the cells meet.
+* **Glazing** sits 0.4 m outside the steel at the corners. The four domes share [large triangular panes](art.md#dome-glazing)
+  with light grey bars and steel stars at the joints. Smaller panes follow the curves around openings. Each pane is flat
+  and reflects a different piece of sky. Keep those separate face normals.
 
 A concrete plinth ring with a bench and shrubs against it; entrances are low arches cut into the net with a white rim. Where two bubbles meet, an arched steel rib follows the
 true intersection curve. Below 5 m it holds a wall with wide doorways; between VAB and Mission Control clear glass
@@ -69,7 +104,11 @@ above that, up to 49 m; the others stay open above the doorways.
 
 Enter from the east over the wide curved steps.
 
-* **Atrium**: open to the crown. Terrazzo with an inlaid ring, a grand curved reception desk with the Meow Space Center emblem
+**McDEANS** stands on the outdoor plaza between the Mission Control approach and the cart bays. Its open back faces the
+plaza, and the service side angles toward the entrance and carts. An overhead yellow and black marquee sits above the
+stainless counter. Two weathered arrow boards on a post read QUALITY and SARDINES.
+
+* **Atrium**: open to the crown. Terrazzo with an inlaid ring, a grand curved reception desk with the PSSPS compass seal
   behind it, lounge groups, planter islands as in the Spheres, a probe model hanging from the steel, signs to each bubble.
 * **Offices**: under the second floor at the back: a cube farm of about 36 cubicles in rows that follow the curve, two glass meeting rooms,
   coffee corner, copier, and the corridor through to the Astronaut Hall.
@@ -78,6 +117,10 @@ Enter from the east over the wide curved steps.
   from the ground floor; glass balustrades. Three tiers: two curved rows of computer consoles with chairs, then the
   viewing tier with a rail and theatre seats. All face the pad over the atrium. Two slim banks of wall screens left and right, the
   middle open to the view.
+* **Observation bay** above the entrance, facing LC-1. Three cells join into a single seven-sided opening in the white
+  steel. A narrow border of framed triangles surrounds glass panels that meet edge to edge across the launch view.
+  From the upper deck the pad, rocket and service tower are in view between the forks. The reception light sits on two
+  arms above the emblem wall, clear of this sightline.
 * **VAB gallery**: an arm of the deck along the north side to the glass wall: the craft on its platform stands 60 m away.
 
 # Science Center
@@ -109,13 +152,17 @@ the bay with stairs and swing arms held clear of the craft; scorched concrete, r
 
 # Ground station
 
-The Parkes dish of *The Dish* at full size (64 m), as scenery. Right click: azimuth 0 to 360 and zenith angle 0 to 60 degrees,
-with sliders, stow, and "track the craft on the platform". It turns at the real telescope's ease sped up four times.
+Right-click the full-size 64 m Parkes dish for Altitude, Azimuth, Stow, Track, and Lights. Altitude measures up from the
+local horizon and the dish moves between 30° and 90°. Azimuth increases clockwise from north. The Lights switch controls
+the observatory's night fixtures.
 
 # Carts and paths
 
 Asphalt paths 6 m wide after the mockup, kerbs level with the lawn where carts cross, 6 m street lamps on alternating sides with warm pools that just touch, bollards at steps and ramps, the bubbles uplit from their rib feet, the far fields dark. Marked bays with carts at the plaza, the Science
 Center, the pad, the dish, the Astronaut Hall, the proving grounds and the engine test site; eleven carts for twenty-six bays.
+Each parking area starts with Hunter (Gulf-inspired blue and orange), followed by Polaris (Martini-inspired stripes) and
+Banjo (Pink Pig-inspired pink with dark dashed markings), and repeats that order. Each cart has one centered seat on a
+bench, an open front under the roof, lifted suspension, and round off-road tires. The kittenaut's name is on the left side.
 
 # Rover proving grounds
 
@@ -123,11 +170,15 @@ South-west of the domes, 260 by 190 m, joined to the loop road by a spur. **The 
 wheels, soil, carts, kittens and craft need nothing special. Tracks after Alex's drawing (`layout.json` `proving`):
 
 * **Main loop**: banked turns (8 to 15 degrees), two crests, a dip, a straight with whoops (a row of 0.3 m waves), a chicane between tyre stacks.
-* **Link**: climbs over the highest hill (5 m).
-* **Inner spur**: boulder garden ending on a summit with a flag.
+* **Link** climbs over the original 5 m hill on the marked climb.
+* **Inner spur** runs through a single field of 230 solid boulders and ends at the summit flag. Five rock shapes span
+  0.18–4.6 m. Four of the largest sit partly underground with low tops a rover can climb. The running lane has room to bypass them.
 * **Outer spur**: skills lane: step blocks of 0.1, 0.2 and 0.3 m, a side slope, a see-saw-like ramp (fixed), slalom posts, a stop box.
-* Ground in sandy colours, unlike the lawn; boulders in five shapes from 0.3 to 3 m, solid; craters; track edges by low posts, cones and painted tyres.
+* The southwest hill rises about 9 m with a steeper southwest face and gentler approaches on the other sides. The southeast
+  impact crater has a 31 m raised rim, a depression about 3.6 m below grade, and a lower entry on the northwest rim.
 * At the gate: a workshop tent with two bays and a jack, a timing gantry with a clock, a small stand for spectators, a sign with the map, flood lights.
+* The **Jazzy Rover Proving Grounds** launch location sets craft just above level ground between the workshop
+  and the start of the course. Move any craft out of the launch area before launching another.
 
 # Engine testing site
 
@@ -140,14 +191,40 @@ South, 230 by 170 m, at the end of its own spur. **Scenery only**; firing engine
 
 # Building in the VAB
 
-The vehicle editor's own room (a plain box far out in space) is gone: the craft being built hangs or stands over the platform in the VAB, drawn with
-its real surroundings, in daylight or lamp light, whether the editor was opened at the design station or from the game's menu.
-On a system without the complex the game's room remains, and a switch brings it back.
+When building a new craft, the VAB surrounds the game's editor and the craft floats above a fixed virtual deck. Attaching or
+removing parts leaves the room where it is. The VAB uses steady lamp light and opens from either the design station or the
+game's menu. A switch brings back the stock room, which is also used for in-place edits of existing craft.
 
 A toggle in the editor's toolbar, **VERTICAL / HORIZONTAL**, sets how a new part lies in the hand: upright as the game does it, or lying along the craft's forward direction (+Z), for
 rovers. Up stays up, so a rover launches the right way round; parts made for rovers already lie right and are left alone. Snapping to a connector still decides when there is one.
 
+# Facility signs
+
+The name **Planetary Science & Space Propulsion Systems** runs around the navy band of the compass seal
+and appears beside it on official signs. Five raised metal letters spelling **PSSPS** sit halfway up the Mission Control
+dome, following the spherical shoulder roughly 8.5 m farther left of the plaza opening. Console signatures, vehicle markings and equipment use the short name. In the
+atrium the seal faces the entrance and covers the middle of each brass orbit. All three arcs continue outside it.
+
+**Simon’s Shed** is the unofficial name of the vehicle assembly building. Two rows of raised ivory letters on separate
+oversized navy steel letter outlines mark the façade to the left of the portal. Each assembly follows the curve of the egg,
+with short mounts connecting to the underlying frame. Concealed lights between the front letters and their backings
+give the sign a subtle glow after dusk. The official seal sits to the right of the portal. The apron road sign pairs the nickname with
+“Vehicle Assembly.” Pedestrian directions use the nickname.
+
+**Jazzy Proving Grounds** is named on the cart-loop direction plate and the course map. A navy steel gateway with
+raised gold-foil JAZZY letters on ivory steel outlines, a ROVER PROVING GROUNDS subtitle and matching ivory pillar
+accents marks the cart entrance from the loop. The gateway spans the road before the parking and map area.
+
+The contractor **catman** appears on small industrial maker plates. The approved equipment is charging posts,
+the VAB crane hoist gearboxes, electrical cabinets and locomotives of the crawler, the Science Center vacuum
+pump and glove box, the timing clock and workshop equipment at Jazzy Rover Proving Grounds, the fixed
+centrifuge drive, and selected Mission Control monitors and the office printer. The logo repeats the subdued
+ivory-on-charcoal service plates of the Rover Lights parts.
+
 # What the player does
+
+The game's launch menus show **Jazzy Rover Proving Grounds** for the rover site and the original Meow Space Center
+keys for the two platform stops. The rover launch coordinates and footprint remain the same.
 
 | Wish | How |
 |---|---|
@@ -155,11 +232,13 @@ rovers. Up stays up, so a rover launches the right way round; parts made for rov
 | Build | In the VAB: "Open the vehicle editor" (key or right click at the design station, button in the window). The editor opens with the VAB around the craft |
 | Launch from the VAB | Location **Meow Space Center VAB** in the editor's launch panel or the game's launch menu. The craft stands on the platform in the VAB, with the game's own checks and crew. Leaving the editor by the launch button returns control to the kitten who opened it, standing in the VAB; a button switches to the craft |
 | Roll out, roll back | Window, or right click on the platform or the console in mission control |
-| Launch | As any craft, from the pad, the platform under it. Igniting in the VAB is not prevented |
+| Lift off | Once the entire platform clears the VAB, take control of the rocket and ignite as usual. Use Stop to launch from a stationary deck, or ignite while rolling and let the crawler brake automatically. LC-1 arrival is optional. |
 | Launch the old way | Location **Meow Space Center LC-1**: the platform is already there |
+| Launch a rover directly | Choose **Jazzy Rover Proving Grounds** under Earth in the editor's launch panel |
 | Drive | Walk to a parked cart, press the game's Board key, drive |
 | Point the dish | Right click on it |
 
 Platform rules: one craft at a time. It does not move while engines run or a craft overhangs the opening's clearance: the window
 says why and offers the pad directly. When a second craft is launched to an occupied platform the player
 chooses: recover the one standing there, or cancel.
+When an in-place edit adds a part below the parked craft's previous underside, the craft lifts enough to clear the platform deck.

@@ -1,25 +1,31 @@
-"""Module cart: the golf cart drawn in the bays (parked carts are props until a kitten comes close; the drivable cart is a
-rovers-system vehicle built from the parts below, art/complex/cart_parts.md). Shapes in cart_model.py.
+"""Module cart. The fleet consists of rover vehicles built from the parts below. The bays show complete
+parked props when the fleet is unavailable. See cart_model.py for geometry and cart_parts.md for the pivots.
 
-Props: Cart (white), CartBlue, CartOrange: the whole parked cart in one mesh; CartScreen: its acrylic windscreen (Glass),
-placed with every cart. Parts, placed nowhere: CartBody and CartBodyBlue (the drivable carts' bodies), CartWheel (origin at the hub, axle along y), CartAxle (origin on
-the rear axle). All on the baked atlas Cart (bake.py), except the windscreen."""
+The parked props and drivable bodies share each livery. The existing Cart, CartBlue and CartOrange prop
+names remain tied to their slots. The wheel, axle and moving suspension parts use the same custom Cart atlas."""
 from mathutils import Vector
 
 import cart_model as C
-from kit import Module
+from cart_liveries import draw_atlas
+from kit import Module, layout
+
+# Draw the shared UV sheet before kit builds the preview material. No smart re-packing or Cycles bake.
+draw_atlas(layout.TEXTURES)
 
 M = Module('cart', zone='grounds')
-for name, paint in (('Cart', 'CartBodyWhite'), ('CartBlue', 'CartBodyBlue'), ('CartOrange', 'CartBodyOrange')):
-    with M.prop(name, 'Cart', distance=250) as s:
-        C.cart(s, paint)
-with M.prop('CartScreen', 'Glass', distance=120) as s:
-    C.screen(s)
-for name, paint in (('CartBody', 'CartBodyWhite'), ('CartBodyBlue', 'CartBodyBlue')):
-    with M.prop(name, 'Cart') as s:
-        C.body(s, paint)
+for parked, frame, livery in (('Cart', 'CartBody', 'polaris'), ('CartBlue', 'CartBodyBlue', 'hunter'),
+                              ('CartOrange', 'CartBodyPink', 'banjo')):
+    with M.prop(parked, 'Cart', distance=250) as s:
+        s.pivot = Vector((0, 0, -C.PARKED_LIFT))
+        C.cart(s, livery)
+    with M.prop(frame, 'Cart') as s:
+        C.body(s, livery)
 with M.prop('CartWheel', 'Cart') as s:
     C.wheel(s, (0, 0, 0))
 with M.prop('CartAxle', 'Cart') as s:
     s.pivot = Vector(C.AXLE)
     C.axle(s)
+for name, pivot in C.CORNER_PIVOTS.items():
+    with M.prop(name, 'Cart') as s:
+        s.pivot = Vector(pivot)
+        C.running_gear(s, name)

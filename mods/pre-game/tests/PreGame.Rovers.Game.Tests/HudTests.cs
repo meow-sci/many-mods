@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Text;
+
 namespace MeowSci.PreGame.Rovers.Game.Tests;
 
 /// <summary>The HUD keeps one size: every text it can show fits the column measured from the widest one.</summary>
@@ -5,41 +8,109 @@ internal static class HudTests
 {
     public static readonly (string, Action)[] All =
     [
-        ("HUD columns hold every value from empty to extreme, at two font sizes", Columns_hold_every_value),
+        ("HUD columns hold every value from empty to extreme at three font sizes", Columns_hold_every_value),
+        ("HUD readouts keep exact rounding, units and number formats", Readouts_keep_format),
+        ("HUD readouts and layout allocate nothing after warmup", Readouts_do_not_allocate),
+        ("Compact HUD clears the navball and rover at 720p and 1080p", Compact_hud_clears_rover),
         ("HUD says why the rover does not drive: the first of no power, no signal, no crew, switched off, wheels up", Reason_is_chosen_in_order),
         ("HUD place: dragged off screen it is clamped fully visible, saved and loaded, kept on screen at another resolution", Place_clamps_saves_and_loads),
     ];
 
     private static void Columns_hold_every_value()
     {
-        foreach (float charWidth in new[] { 7f, 13.5f })
+        var text = new HudText(stackalloc byte[HudText.BufferSize]);
+        foreach (float em in new[] { 16f, 20f, 28f })
         {
-            // Monospace stand-in for the font: width by characters.
-            float Width(string t) => t.Length * charWidth;
-            HudText.Layout layout = HudText.Measure(Width, charWidth);
+            // Monospaced stand-in for KSA's font.
+            static float Width(ReadOnlySpan<byte> value, float size) => Encoding.UTF8.GetCharCount(value) * size * .45f;
+            var layout = HudText.Measure(Width, em);
+            float Small(ReadOnlySpan<byte> value) => Width(value, layout.Small);
             float[] speeds = [0, -0f, 0.004f, -0.004f, 1.7f, -1.7f, 12.345f, -888.88f, 888.88f, 5000, -5000, float.NaN, float.PositiveInfinity];
             foreach (float v in speeds)
             {
-                Check.True(Width(HudText.Speed(v)) <= layout.ValueWidth, $"speed {v}: '{HudText.Speed(v)}' fits");
-                Check.True(Width(HudText.Rpm(v * 100)) <= layout.ValueWidth, $"rpm {v * 100}: '{HudText.Rpm(v * 100)}' fits");
+                Check.True(Width(text.Speed(v), layout.Large) <= layout.Column, $"speed {v} fits");
+                Check.True(Small(text.Rpm(v * 100)) <= layout.Column, $"rpm {v * 100} fits");
             }
+            Check.True(text.Speed(-.004f).SequenceEqual("0.00"u8), "no flickering minus at rest");
             foreach (float c in new[] { 0f, 1e-4f, -1e-4f, 0.0021f, -0.0021f, 0.5f, -3f, 1000f, float.NaN })
                 foreach (bool spot in new[] { false, true })
-                    Check.True(Width(HudText.Turn(spot, c)) <= layout.ValueWidth, $"turn {c}: '{HudText.Turn(spot, c)}' fits");
-            string[][] lamps =
-            [
-                ["BRAKE"], ["SLIP"],
-                [HudText.Air(0), HudText.Air(1), HudText.Air(88), HudText.Air(500)],
-                [HudText.Power(float.NaN), HudText.Power(0), HudText.Power(0.5f), HudText.Power(1), HudText.Power(7)],
-                [HudText.Clock(double.NaN), HudText.Clock(10), HudText.Clock(50), HudText.Clock(8888), HudText.Clock(1e6)],
-            ];
-            for (int slot = 0; slot < lamps.Length; slot++)
-                foreach (string t in lamps[slot]) Check.True(Width(t) <= layout.LampWidths[slot], $"lamp '{t}' fits slot {slot}");
+                    Check.True(Small(text.Turn(spot, c)) + 1.6f * em <= layout.Column, $"turn {c} and dial fit");
+            Check.True(text.Turn(false, 0, -1).SequenceEqual("Crab L"u8) && text.Turn(true, 0).SequenceEqual("Pivot"u8), "special steering modes");
+            var lamps = layout.LampWidths;
+            foreach (float charge in new[] { float.NaN, 0, .5f, 1, 7 })
+                Check.True(Small(text.Power(charge)) <= lamps.Power, $"power {charge} fits");
+            Check.True(Small("SLIP"u8) <= lamps.Slip, "slip fits");
+            foreach (int wheelsOff in new[] { 0, 1, 88, 500 })
+                Check.True(Small(text.Air(wheelsOff)) <= lamps.Air, $"air {wheelsOff} fits");
+            foreach (double pace in new[] { double.NaN, 10, 50, 8888, 1e6 })
+                Check.True(Small(text.Clock(pace)) + em <= lamps.Clock, $"clock {pace} fits");
+            Check.True(lamps.Width + 3 * layout.Gap <= layout.BodyWidth + .001f, "status row fits");
             foreach (HudText.Blocked why in HudText.AllBlocked)
-                Check.True(Width(HudText.Reason(why)) <= layout.ReasonWidth && layout.ReasonWidth <= layout.LampsWidth + layout.TextWidth,
-                    $"reason '{HudText.Reason(why)}' fits its line");
-            HudText.Layout again = HudText.Measure(Width, charWidth);
-            Check.True(again.TextWidth == layout.TextWidth && again.LampsWidth == layout.LampsWidth, "the layout depends on the font only");
+                Check.True(Small(HudText.Reason(why)) <= layout.BodyWidth, $"reason {why} fits");
+            Check.True(Small("TELEM"u8) + layout.Gap <= layout.ForceWidth, "telemetry button fits the force column");
+            Check.True(Width("STICKY"u8, layout.ModeFont) + .5f * em <= layout.ModeWidth, "both drive-mode labels fit");
+            Check.True(Small("COAST"u8) + layout.ModeWidth + .25f * em <= layout.Column, "status and drive-mode button fit");
+            Check.True(layout.ModeTop + layout.ModeHeight <= layout.Small + .001f, "drive-mode button clears the hero number");
+            Check.True(layout.Width <= 21 * em && layout.Height <= 8 * em, "compact fixed overlay with forces");
+            var again = HudText.Measure(Width, em);
+            Check.True(again.Width == layout.Width && again.Height == layout.Height, "the layout depends on the font only");
+        }
+    }
+
+    private static void Readouts_keep_format()
+    {
+        var saved = CultureInfo.CurrentCulture;
+        try
+        {
+            var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+            culture.NumberFormat.NumberDecimalSeparator = ",";
+            culture.NumberFormat.NegativeSign = "−";
+            CultureInfo.CurrentCulture = culture;
+            var text = new HudText(stackalloc byte[HudText.BufferSize]);
+            Check.True(text.Speed(-12.125f).SequenceEqual("-12.13"u8), "invariant speed with custom rounding");
+            Check.True(text.Speed(float.NaN).SequenceEqual("0.00"u8), "invalid speed");
+            Check.True(text.Speed(999).SequenceEqual("888.88"u8), "speed cap");
+            Check.True(text.Rpm(-12.5f).SequenceEqual("-13 rpm"u8), "invariant rpm");
+            Check.True(text.Turn(false, -.4f).SequenceEqual("L 2.5 m"u8), "invariant turn radius");
+            Check.True(text.Turn(false, 0, 1).SequenceEqual("Crab R"u8), "crab right");
+            Check.True(text.Air(999).SequenceEqual("AIR 88"u8), "air cap");
+            Check.True(text.Power(.125f).SequenceEqual("PWR 13%"u8), "power percentage");
+            Check.True(text.Clock(12.5).SequenceEqual("13x"u8), "clock multiplier");
+            Check.True(text.Clock(-0d).SequenceEqual("−0x"u8), "clock retains current culture");
+            culture.NumberFormat.NegativeSign = new string('−', HudText.BufferSize);
+            Check.True(Encoding.UTF8.GetString(text.Power(-0f)) == $"PWR {-0f:0}%", "long custom sign preserves the full label");
+        }
+        finally { CultureInfo.CurrentCulture = saved; }
+    }
+
+    private static void Readouts_do_not_allocate()
+    {
+        static int Frame(int i)
+        {
+            var text = new HudText(stackalloc byte[HudText.BufferSize]);
+            var layout = HudText.Measure(static (label, size) => label.Length * size * .45f, 16 + i % 12);
+            return (int)layout.Width + text.Speed(-i * .1f).Length + text.Speed(i).Length + text.Rpm(i).Length
+                + text.Turn(false, .25f).Length + text.Power(.55f).Length + text.Air(i % 6).Length + text.Clock(i).Length;
+        }
+        for (int i = 0; i < 128; i++) Frame(i);
+        int total = 0;
+        long start = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 0; i < 1000; i++) total += Frame(i);
+        long bytes = GC.GetAllocatedBytesForCurrentThread() - start;
+        Check.True(total > 0 && bytes == 0, $"1000 HUD frames allocated {bytes} bytes");
+    }
+
+    private static void Compact_hud_clears_rover()
+    {
+        var layout = HudText.Measure(static (text, size) => text.Length * size * .45f, 20);
+        foreach (var (width, height) in new[] { (1280, 720), (1920, 1080) })
+        {
+            var (x, y) = HudPlace.DefaultCorner(0, 26, width, height - 26, layout.Width, layout.Height, height, .5f, layout.Em);
+            float gaugeScale = height / 1080f * .5f;
+            Check.True(x > HudPlace.NavballRight1080 * gaugeScale
+                || y + layout.Height < height - HudPlace.NavballTop1080 * gaugeScale, $"{height}p clears navball");
+            Check.True(x + layout.Width <= width / 2f - HudPlace.RoverHalfWidth * height, $"{height}p clears rover");
+            Check.True(y + layout.Height <= height && y >= 26, $"{height}p stays on screen");
         }
     }
 
@@ -69,8 +140,7 @@ internal static class HudTests
     private static void Place_clamps_saves_and_loads()
     {
         var place = new HudPlace();
-        // The default at 1920x1080 with the harness's gauge scale 0.5: on the bottom edge right of the navball (155 px), left
-        // of the rover in the middle. At 1280x720 the HUD (same pixels) does not fit there: on top of the navball instead.
+        // A deliberately oversized interface still needs the fallback above the navball at 1280x720.
         var d1 = HudPlace.DefaultCorner(0, 20, 1920, 1060, 408, 224, 1080, 0.5f, 20);
         Check.True(d1.X >= 155 && d1.X < 175 && d1.Y + 224 <= 1080 && d1.Y + 224 > 1060, $"1920x1080: right of the navball, bottom edge: {d1}");
         Check.True(d1.X + 408 <= 960 - 0.25f * 1080, "1920x1080: left of the rover");
@@ -91,12 +161,16 @@ internal static class HudTests
         Check.True(x2 == 0 && y2 == 0, $"clamped to {x2}, {y2}");
         // Saved and loaded.
         place.From(810, 440, 0, 0, 1920, 1080, 300, 200);
+        place.Scale = 1.45f;
+        place.TelemetryScale = .8f;
         string file = Path.Combine(Path.GetTempPath(), "pregame-hud-" + Guid.NewGuid().ToString("N"), "settings.json");
         place.Save(file);
         HudPlace loaded = HudPlace.Load(file);
         Check.True(loaded.Chosen, "a chosen place is kept");
         Check.Near("loaded X", loaded.X, place.X, 1e-6);
         Check.Near("loaded Y", loaded.Y, place.Y, 1e-6);
+        Check.Near("driving HUD scale", loaded.Scale, 1.45f, 1e-6);
+        Check.Near("telemetry HUD scale", loaded.TelemetryScale, .8f, 1e-6);
         // Another resolution and a larger interface: still fully on screen, in the same proportion.
         var (x3, y3) = loaded.Corner(0, 0, 1280, 720, 450, 300, byDefault);
         Check.True(x3 >= 0 && y3 >= 0 && x3 + 450 <= 1280 && y3 + 300 <= 720, $"on a smaller screen at {x3}, {y3}");
@@ -105,6 +179,11 @@ internal static class HudTests
         Check.True(x4 == 0 && y4 == 0, $"oversized at {x4}, {y4}");
         // Missing or broken files give the default.
         Check.True(!HudPlace.Load(file + ".missing").Chosen, "missing file: default");
+        File.WriteAllText(file, """{"HudX":0.2,"HudY":0.35}""");
+        HudPlace legacy = HudPlace.Load(file);
+        Check.True(legacy.Chosen && legacy.Scale == 1 && legacy.TelemetryScale == 1, "legacy settings keep position at default scale");
+        Check.Near("minimum scale", HudPlace.ClampScale(.25f), .6f, 1e-6);
+        Check.Near("maximum scale", HudPlace.ClampScale(2f), 1.8f, 1e-6);
         File.WriteAllText(file, "{ not json");
         Check.True(!HudPlace.Load(file).Chosen, "broken file: default");
         loaded.Reset();

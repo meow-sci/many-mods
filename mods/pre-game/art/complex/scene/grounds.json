@@ -20,7 +20,7 @@
    "shadow": true,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 732
+   "triangles": 724
   },
   {
    "object": "PreGameComplex_Grounds_Road1",
@@ -41,7 +41,7 @@
    "shadow": true,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 732
+   "triangles": 724
   },
   {
    "object": "PreGameComplex_Grounds_Road2",
@@ -62,7 +62,7 @@
    "shadow": true,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 472
+   "triangles": 468
   },
   {
    "object": "PreGameComplex_Grounds_Kerb0",
@@ -83,7 +83,7 @@
    "shadow": true,
    "interior": false,
    "material": "Kerb",
-   "triangles": 1520
+   "triangles": 1500
   },
   {
    "object": "PreGameComplex_Grounds_Kerb1",
@@ -104,7 +104,7 @@
    "shadow": true,
    "interior": false,
    "material": "Kerb",
-   "triangles": 1784
+   "triangles": 1760
   },
   {
    "object": "PreGameComplex_Grounds_Kerb2",
@@ -125,7 +125,7 @@
    "shadow": true,
    "interior": false,
    "material": "Kerb",
-   "triangles": 1512
+   "triangles": 1508
   },
   {
    "object": "PreGameComplex_Grounds_Spur0",
@@ -230,7 +230,7 @@
    "shadow": true,
    "interior": false,
    "material": "Kerb",
-   "triangles": 1108
+   "triangles": 1100
   },
   {
    "object": "PreGameComplex_Grounds_Spur3",
@@ -300,42 +300,42 @@
    "zone": "grounds",
    "pos": [
     -176.8,
-    -183.0,
+    -169.13,
     -0.45
    ],
    "yaw": 0.0,
    "sphere": [
     -176.8,
-    -183.0,
+    -169.1267,
     1.225,
-    263.9675
+    270.8551
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "Grounds",
-   "triangles": 220
+   "triangles": 240
   },
   {
    "object": "PreGameComplex_Grounds_SignPlates",
    "zone": "grounds",
    "pos": [
     -176.8,
-    -183.0,
+    -168.63,
     1.5
    ],
    "yaw": 0.0,
    "sphere": [
     -176.8,
-    -183.0,
+    -168.6269,
     2.05,
-    264.1707
+    271.3133
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "Signs",
-   "triangles": 312
+   "triangles": 336
   },
   {
    "object": "PreGameComplex_Grounds_Plaza",
@@ -440,7 +440,7 @@
    "shadow": false,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 8660
+   "triangles": 2980
   },
   {
    "object": "PreGameComplex_Grounds_Emblem",
@@ -460,7 +460,7 @@
    "distance": 20000,
    "shadow": false,
    "interior": false,
-   "material": "Props",
+   "material": "Signs",
    "triangles": 108
   },
   {
@@ -592,7 +592,7 @@
    "height": 11.891327857971191,
    "sphere": 12.167535304497783,
    "distance": 2500,
-   "triangles": 1498
+   "triangles": 1278
   },
   {
    "name": "TreeFar",
@@ -601,7 +601,7 @@
    "height": 9.897199630737305,
    "sphere": 13.827371199585075,
    "distance": 4000,
-   "triangles": 306
+   "triangles": 224
   },
   {
    "name": "TreePalm",
@@ -610,7 +610,7 @@
    "height": 11.164401054382324,
    "sphere": 11.693367163682787,
    "distance": 2500,
-   "triangles": 632
+   "triangles": 488
   },
   {
    "name": "TreePalmFar",
@@ -628,7 +628,7 @@
    "height": 1.2682209014892578,
    "sphere": 1.4483698411167587,
    "distance": 300,
-   "triangles": 140
+   "triangles": 112
   },
   {
    "name": "Plant",
@@ -1881,22 +1881,22 @@
    "prop": "Uplight",
    "zone": "grounds",
    "pos": [
-    -324.92007995686987,
-    -55.446241147585766,
-    0.0
+    -281.08171698849156,
+    -44.034057646926655,
+    -0.15
    ],
-   "yaw": 33.412105743399636,
+   "yaw": -172.27099153103862,
    "scale": 1.0
   },
   {
    "prop": "Uplight",
    "zone": "grounds",
    "pos": [
-    -296.53013021454615,
-    -28.836156289223602,
-    0.0
+    -271.71967234289497,
+    -31.610204780208658,
+    -0.15
    ],
-   "yaw": -131.49535288941175,
+   "yaw": -168.2796873526214,
    "scale": 1.0
   },
   {
@@ -1999,18 +1999,7 @@
    "scale": 1.0
   },
   {
-   "prop": "Cart",
-   "zone": "grounds",
-   "pos": [
-    -261.05,
-    -55.6,
-    0.005
-   ],
-   "yaw": 450.0,
-   "scale": 1.0
-  },
-  {
-   "prop": "CartScreen",
+   "prop": "CartBlue",
    "zone": "grounds",
    "pos": [
     -261.05,
@@ -2032,10 +2021,10 @@
    "scale": 1.0
   },
   {
-   "prop": "CartScreen",
+   "prop": "CartOrange",
    "zone": "grounds",
    "pos": [
-    -259.15,
+    -257.25,
     -55.6,
     0.005
    ],
@@ -2046,39 +2035,6 @@
    "prop": "CartBlue",
    "zone": "grounds",
    "pos": [
-    -257.25,
-    -55.6,
-    0.005
-   ],
-   "yaw": 450.0,
-   "scale": 1.0
-  },
-  {
-   "prop": "CartScreen",
-   "zone": "grounds",
-   "pos": [
-    -257.25,
-    -55.6,
-    0.005
-   ],
-   "yaw": 450.0,
-   "scale": 1.0
-  },
-  {
-   "prop": "Cart",
-   "zone": "grounds",
-   "pos": [
-    -225.6,
-    -159.05,
-    0.005
-   ],
-   "yaw": 360.0,
-   "scale": 1.0
-  },
-  {
-   "prop": "CartScreen",
-   "zone": "grounds",
-   "pos": [
     -225.6,
     -159.05,
     0.005
@@ -2098,29 +2054,7 @@
    "scale": 1.0
   },
   {
-   "prop": "CartScreen",
-   "zone": "grounds",
-   "pos": [
-    -225.6,
-    -157.15,
-    0.005
-   ],
-   "yaw": 360.0,
-   "scale": 1.0
-  },
-  {
-   "prop": "Cart",
-   "zone": "grounds",
-   "pos": [
-    -11.05,
-    -106.4,
-    0.005
-   ],
-   "yaw": 270.0,
-   "scale": 1.0
-  },
-  {
-   "prop": "CartScreen",
+   "prop": "CartBlue",
    "zone": "grounds",
    "pos": [
     -11.05,
@@ -2142,18 +2076,7 @@
    "scale": 1.0
   },
   {
-   "prop": "CartScreen",
-   "zone": "grounds",
-   "pos": [
-    -9.15,
-    -106.4,
-    0.005
-   ],
-   "yaw": 270.0,
-   "scale": 1.0
-  },
-  {
-   "prop": "Cart",
+   "prop": "CartBlue",
    "zone": "grounds",
    "pos": [
     -130.05,
@@ -2164,18 +2087,7 @@
    "scale": 1.0
   },
   {
-   "prop": "CartScreen",
-   "zone": "grounds",
-   "pos": [
-    -130.05,
-    -199.4,
-    0.005
-   ],
-   "yaw": 270.0,
-   "scale": 1.0
-  },
-  {
-   "prop": "Cart",
+   "prop": "CartBlue",
    "zone": "grounds",
    "pos": [
     -407.05,
@@ -2186,18 +2098,7 @@
    "scale": 1.0
   },
   {
-   "prop": "CartScreen",
-   "zone": "grounds",
-   "pos": [
-    -407.05,
-    -168.4,
-    0.005
-   ],
-   "yaw": 270.0,
-   "scale": 1.0
-  },
-  {
-   "prop": "Cart",
+   "prop": "CartBlue",
    "zone": "grounds",
    "pos": [
     -231.05,
@@ -2208,29 +2109,7 @@
    "scale": 1.0
   },
   {
-   "prop": "CartScreen",
-   "zone": "grounds",
-   "pos": [
-    -231.05,
-    -270.4,
-    0.005
-   ],
-   "yaw": 270.0,
-   "scale": 1.0
-  },
-  {
-   "prop": "Cart",
-   "zone": "grounds",
-   "pos": [
-    56.95,
-    -310.4,
-    0.005
-   ],
-   "yaw": 270.0,
-   "scale": 1.0
-  },
-  {
-   "prop": "CartScreen",
+   "prop": "CartBlue",
    "zone": "grounds",
    "pos": [
     56.95,
@@ -9392,7 +9271,7 @@
     4.275,
     93.5956
    ],
-   "count": 80
+   "count": 81
   },
   {
    "object": "PreGameComplex_Grounds_Grounds15_Colliders",
@@ -13077,18 +12956,18 @@
   {
    "kind": "spot",
    "pos": [
-    -324.92007995686987,
-    -55.446241147585766,
-    0.3
+    -281.08171698849156,
+    -44.034057646926655,
+    0.15
    ],
    "dir": [
-    0.23789715789401358,
-    0.1569364014904391,
-    0.9585279902815476
+    -0.40585917608361655,
+    -0.05508356800884216,
+    0.9122741527217261
    ],
    "range": 110,
    "outer": 22,
-   "inner": 12,
+   "inner": 16,
    "color": [
     1.0,
     0.84,
@@ -13100,18 +12979,18 @@
   {
    "kind": "spot",
    "pos": [
-    -296.53013021454615,
-    -28.836156289223602,
-    0.3
+    -271.71967234289497,
+    -31.610204780208658,
+    0.15
    ],
    "dir": [
-    -0.12771429174087207,
-    -0.14437834150034187,
-    0.9812461231468576
+    -0.43312572946391253,
+    -0.0898561764832585,
+    0.8968433363883367
    ],
    "range": 110,
    "outer": 22,
-   "inner": 12,
+   "inner": 16,
    "color": [
     1.0,
     0.84,

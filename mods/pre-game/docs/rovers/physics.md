@@ -3,7 +3,7 @@ type: Design
 title: Rover physics design
 description: How the rover simulation works - soil, wheels, boulders, suspension, drivetrain, the implicit solver, its equations, numbers, limits, performance budget and the checks that prove it.
 tags: [rovers, physics, terramechanics, suspension, solver]
-generated: { by: claude-code, at: 2026-12-15T23:00:00Z }
+generated: { by: codex, at: 2026-12-17T22:15:52Z }
 status: stable
 ---
 
@@ -121,7 +121,8 @@ the tread an arc, so the overlap is a concave parabola (the chord's line plus th
 its wet part has exact ends, which gives the contact edges and the deepest point. Pressure and shear are integrated with
 two Gauss points on each piece of each wet run, the run cut where the pressure law has a kink: at the deepest point,
 where the trailing tread leaves the soil, where the tread meets or leaves its inner stop (loading and unloading), and at
-a rut's depth and the start of its reloading line. So a short contact on firm ground is resolved as finely as a deep
+a rut's depth and the start of its reloading line. Unloading cuts remain at zero unloading share so a small change in the
+share cannot move the quadrature points or jump the load at a fixed pose. A short contact on firm ground is resolved as finely as a deep
 one, a contact anywhere in the fan (a ramp ahead) is found, force is continuous in the hub's position, and `Kn` is its
 true derivative. (A span fitted to the deepest overlap with 13 equal steps, as first planned, moved its points with
 depth: the force had small steps and the stiffness did not match the force.) Two points rather than three are for speed
@@ -138,8 +139,11 @@ integration point:
    line (`UnloadBehind`, `UnloadAhead`, 0 to 1), and the pressure is blended from loading to unloading by it. They follow
    the hub's travel along the tread, not the wheel's spin, so a wheel spinning on the spot keeps them, and they keep
    their value at rest. The side the hub moves away from rises to 1 within `0.1` contact lengths of travel; the side it
-   moves onto falls to 0 over a whole contact length (soil the tread pressed before). Rolling forward that is behind 1,
-   ahead 0. Only unloading is quick, so turning back never presses soil harder than it was: with one value from -1 to 1
+   moves onto falls to 0 over a whole contact length (soil the tread pressed before). Signed hub travel behind and ahead
+   is accumulated in local contact lengths and clamped to 0–1.5. Each side's travel caps the rise of its unloading share at
+   ten times that travel. A reversal subtracts from the previously trailing side's travel, so rocking at rest cannot
+   drive both shares to 1. The travel and shares survive brief loss of contact. Rolling forward gives behind 1, ahead 0.
+   Only unloading is quick, so turning back never presses soil harder than it was: with one value from -1 to 1
    moved over a quarter contact, the side turning back to loading pushed a wheel at rest back the way it came, and a
    wheel rocking in its pit took up to 2.7 J from the turns.
 4. Memory: the soil under this slice may already be pressed (own earlier pass, a wheel in front). With remembered
@@ -216,7 +220,8 @@ pumped a swing, and cost an `exp` per integration point.)
 A fixed hash of 8192 cells of 0.12 m per rover, keyed by ground cell, holding the largest overlap; when full, the
 new cell takes its home slot. Cells are on a map that stays put from step to step: `GroundPatch.MapOrigin` says where
 the patch's origin lies on it. Each slice reads the cell where its tread enters new soil and, while rolling with
-`dt > 0`, presses its deepest overlap into the cell where its tread leaves, only when the two are different cells. The
+`dt > 0`, presses its deepest overlap into the cell where its tread leaves when the two are different cells and the unload
+shares select a single direction (`abs(behind - ahead) >= 0.5`). A wheel rocking between directions cannot stamp both edges. The
 read is blended over a quarter of a cell across each border (half and half on the border), so force and `Kn` have no
 step where cells meet; the cell the slice leaves counts as unpressed, so a wheel never reads soil it pressed itself.
 Which edge enters follows the unload shares smoothly: `behind - ahead` of 0.5 or more reads the front edge only, -0.5 or
@@ -263,6 +268,18 @@ the top of the firm soils' range, so a short contact on firm ground grips (Scout
 | `earth` | Earth and every unlisted body with air | 0.75 | 12 000 | 2 600 000 | 4 000 | 31 | 0.010 | 1 750 | 0.12 | 0.01 | 0.12 | firm dirt |
 | `hard` | launch pads, buildings | rigid contact, see Obstacles | | | | | | | | | | concrete, steel |
 
+## Live terrain tuning
+
+The **Rover Physics Tuning** window edits the Earth, Moon or Mars terrain preset while the game runs.
+**Lateral grip** scales the strength across the tread from 0.50 to 1.50 times the shipped value. Lateral and longitudinal shear
+still share the same elliptical limit. **Grip response** scales the stiffness target across the tread from 0.50 to 2.00.
+The solver follows that target through the existing shear state. Straight-line tread strength, vertical pressure,
+and the friction of solid colliders keep their shipped values.
+
+**Steering at speed** scales the curvature cap from 25% to 100% when the steering aid is enabled. At low speed
+the aid continues to leave the wheel alone. The defaults are 1.00 times grip, 1.00 times response and 100% steering.
+The headless tuning checks measure the lateral force and curvature with the settings changed and restored.
+
 # Ground
 
 The adapter fills one `GroundPatch` per rover and step: a square grid of heights (spacing 0.5 m, up to 24 x 24) over the
@@ -300,17 +317,18 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
     of two points a hair apart. (Before, the start set or a stalled edge search could miss the feature and the normal
     turned by up to 3 degrees for one 10 um step.) On a large face points are dropped straight onto its plane, because
     barycentric weights lose digits there.
-  * Each wheel keeps a `WheelContactMemory` (8 slots): per obstacle id, the direction that separated it from the wheel
-    last time, kept through an overlap. The search starts from it (or the centre line); its first pair of support points
-    proves most far shapes apart, and it stops as soon as the shape is surely out of reach. Otherwise the memory only
-    changes time: results agree with a cold search within 0.1 mm. The one exception is below.
-  * Cores possibly closer than 20 um (by the search's lower bound, as its distance can stop well above the true one), or overlapping (the inner cylinder inside the shape's core: after a teleport or a missed
-    step, or pressed on after first touch stopped it at contact), take one rule on both sides of touching, so depth and
-    normal go on smoothly as the cores meet. Farther apart the polished closest points give the normal exactly. The
+  * Each wheel keeps a `WheelContactMemory` with eight slots, one per obstacle id. The remembered direction can
+    prove a shape is out of reach with one support test. Pairs that might touch start from the centre line, so the
+    same pose gives the same normal and contact point with or without memory. The thin-plate rule below can keep
+    the entry side during a continuous crossing.
+  * Overlapping cores and cores possibly closer than 20 um use one rule on both sides of touching. The search's lower
+    bound selects that band. For cores within 5 mm, the same rule also applies if the gap along the polished normal
+    differs from the measured core distance by more than 0.1 mm. This catches errors in the direction obtained by
+    subtracting nearly coincident points. Farther apart, the polished closest points give the normal. The
     clearance along a direction `n` is `n . (S_shape(n) + r n - S_wheel(-n))`; least over all directions it is minus the
     distance when apart and the depth of overlap when not. The inner cylinder is grown by a 5 mm ball, which lowers every
-    clearance alike, so the least is in the same direction and the cores surely overlap; EPA, started from the
-    remembered direction, expands the cores' difference until its nearest face is within 1 um of the true clearance (a
+    clearance alike, so the least is in the same direction and the cores overlap. EPA, seeded from the current
+    pose's distance search, expands the cores' difference until its nearest face is within 1 um of the true clearance (a
     point the polytope cannot take marks that face with its exact clearance instead of ending the search; at most 128
     points). Its clearance is then within 1 um of the least, but on a flat least its direction can be off by degrees,
     so it is sharpened: the least clearance lies along a direction a pair of features makes, and those are measured
@@ -332,10 +350,10 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
     pressed past its middle; there the remembered direction says which side the wheel came from, and the push-out only
     looks that way. The memory decides only when all three hold: the hub is past the plate's middle plane from the
     remembered side, the least way out goes through the plate (within 45 degrees of its far face's normal, not over an
-    edge), and the hub moved under 1 cm (`WheelContactMemory.Step`, in the shape's axes) since the memory was written,
-    a step of a wheel pressed through rather than a jump to another pose. A wheel crossing the middle faster than
-    1 cm per substep (over 7 m/s at 12 substeps) is pushed out the nearer way. Otherwise, and for thicker shapes, the
-    least clearance decides alone.
+    edge), and the last sample for that shape was consecutive. The solver knows whether it advanced the pose itself
+    between pieces of the same host step. At a host-step boundary, it instead checks whether the hub is within 1 cm
+    (`WheelContactMemory.Step`) of its previous position or the end of its predicted sweep, in the moving plate's frame.
+    A skipped sample or a host pose jump outside those bounds leaves the decision to the least clearance.
   * A sphere's core is its centre, a point: it is measured against the inner cylinder in closed form (nearest of side,
     caps and rim; inside, the nearer way out through side or caps), with no search and no memory.
   * `Triangle` is the game's terrain mesh: thin and two-sided.
@@ -385,9 +403,14 @@ passes convex shapes: sphere, capsule, box, cylinder, convex hull (vertices), tr
 * When there are more shapes than places, the nearest to the wheels are kept.
 * Soil and rocks add up: a wheel can press into dirt and against a boulder at once. Elements of the soil contact that lie
   inside an obstacle are not skipped; they carry what they carry.
-* The opposite impulse is summed per obstacle and returned. The adapter pushes loose boulders with it and reports hits on
-  fixed ones so the game can knock them loose by its own rule. Inside the step a loose shape moves and turns with each
-  push; its `InverseInertia` is in the solver's (world) axes, which the adapter turns it into.
+* The adapter reports hits on fixed boulders so the game can knock them loose by its own rule. For a loose body,
+  each convex child keeps its own contact id. The children share a `BodyId`, linear velocity at the centre of mass,
+  spin and inverse inertia in world axes. `BodyOffset` runs from the centre of mass to the child's origin.
+  At contact point `p`, the arm `r = p - (Position - BodyOffset)` gives point velocity `v + w × r` and inverse mass
+  along a direction `n` of `1/m + (r × n) · I^-1 (r × n)`. Every substep sums impulses and moments about the
+  centre of mass on the first child, updates the whole body's motion, then turns each child around that centre.
+  The solver restores the input poses and velocities before returning one linear and angular impulse per body.
+  The adapter applies each pair once. The incoming energy allowance also counts each moving body once.
 
 # Suspension forces
 
@@ -411,6 +434,18 @@ a corner that can steer steers with or without a motor (`Steering.Steers`, used 
 
 # Drivetrain
 
+Each wheel has independent drive mode, torque percentage and steering enable. A wheel in **Freespin**, or in
+**Drive** at 0%, contributes no motor drive or regeneration. Its fitted friction brake can still engage.
+**Locked** uses a zero-spin constraint. Engaging it transfers the wheel's angular momentum through the rig,
+and the wheel holds its angle while the chassis and ground contacts continue to move and slip.
+
+The torque percentage caps the motor's nameplate stall torque in either direction. Power, spin speed and the
+traction aid can reduce the delivered torque further. The speed controller respects the cap in its implicit solve.
+Turning geometry and path ratios use the enabled steering actuators. Disabled actuators slew to straight ahead,
+and a layout with all actuators disabled can steer differentially through its powered wheels.
+Car mode can temporarily coast with the steering actuators active. A coasting command removes motor torque,
+regeneration and automatic downhill hold while keeping explicit friction braking and the wheel's spin constraint.
+
 * Motor at wheel `i`: `|T| <= min(stall, P / |s|)` in both directions, `P` the power share the battery gives it; with
   the spin the torque also falls linearly over the last 15 % to no-load speed. Copper loss `r_loss * T^2` may never
   exceed `P` either, so at standstill only the torque `sqrt(P / r_loss)` is there and a share of 0 gives no torque.
@@ -430,7 +465,7 @@ a corner that can steer steers with or without a motor (`Steering.Steers`, used 
   droop travel (raise) or half the bump travel (lower), moved at a quarter of the travel per second; locked or springless
   coordinates keep theirs. On the Hauler on `luna` -1, 0, 1 give 0.44, 0.50 and 0.58 m.
 * Set speed (`DriveCommand.TargetSpeed`, m/s along the rover, NaN for none; the keys W and S of [integration](integration.md)
-  ramp it with `SetSpeed.Step` at the rover's speed change (the slowest driven motor's `SpeedChange`, or the player's setting), three times with Shift, 0.25 s at zero before changing direction;
+  ramp it with `SetSpeed.Step` at the rover's speed change (the slowest driven motor's `SpeedChange`, or the player's setting), three times with Shift, 0.5 s at zero before changing direction;
   `SetSpeed.Top` is the slowest driven wheel's no-load speed less the 15 % fall, times its radius). Each driven wheel is
   held to the spin its place in the turn needs, `v r_i / R`, `r_i` its distance from the turning centre times the
   curvature (Ackermann and skid steer alike; crab 1; turning on the spot ignores it). The curvature is the steered one,
@@ -455,7 +490,8 @@ centre lies across the rover through the mean place of the wheels that do not st
 wheelbase when all steer; the tightest turn is where the first inner wheel reaches its limit, at most 60 degrees), angles
 moved toward them at each wheel's rate, and per wheel a throttle in its own spin sense and a brake share. Turn on the spot
 aims every steered wheel through the middle of the wheels and drives each along the circle; a rig where nothing steers
-drives left against right. Crab turns every steered wheel by the same angle (the smallest limit). The motor's torque and
+drives left against right. Crab turns every steered wheel by the same angle (the smallest limit). The HUD crab assist
+uses the velocity projected along this common wheel direction in its speed feedback. The motor's torque and
 power are `MotorModel`. Traction limit: a share of the drive torque per wheel that falls at 6 per second per unit of slip
 over 0.3 (with a set speed over 0.5, as the spin target holds the slip and the share only catches a wheel the target
 cannot hold, over a rock) and comes back at 2 per second below it; slip there is measured against at least 0.3 m/s, so a wheel starting from
@@ -480,8 +516,12 @@ contacts by stiffness `K`, dampers, shear states, brakes by damping `C` (all sym
 * Contact normal: `Kn`, damping `Cn`. Shear: along and across, `C = G h + D` from the tread's result (its tangent
   stiffness and damping), constant part the shear force the call returned.
 * External acceleration (gravity, thrust, drag: what the game will add during its own step) is part of `F0`.
-* Solve by dense Cholesky on stack memory. If a pivot is not positive, add `1e-3 * trace / n` to the diagonal and retry
-  once; then fall back to the explicit forces without stiffness and flag it.
+* Solve by dense Cholesky in reusable arrays. Factorisation and substitution read only the lower triangle. In
+  `AddOuter`, each wheel row starts with chassis indices 0 through 5 in order, followed by indices at least 6.
+  In those six chassis rows only columns up to the diagonal need updating. Joint indices can be out of order,
+  so the remaining rows keep every column. This preserves the operation order in each entry the solve reads.
+  Single-entry rows still update their diagonal. If a pivot is nonpositive, add `1e-3 * trace / n` to the diagonal
+  and retry once. On a second failure, fall back to the explicit forces without stiffness and flag it.
 * Afterwards: `q += h qd`, clamp to limits (the stop's push is internal: every other row keeps its momentum, only the
   stopped link's changes), spin angle, chassis pose, shear states, `Dig`.
 * Contact forces for the report and the obstacle impulses are the linearised forces at `y'`: the ones the solve used, so
@@ -489,16 +529,22 @@ contacts by stiffness `K`, dampers, shear states, brakes by damping `C` (all sym
 
 As built (`Solve/RoverSolver.cs`): the momentum `p = M y` is carried from substep to substep, its angular part moved with
 the reference point (`p_w -= h v' x P`), and the velocity handed back is chosen so that the host's own pose step turns it
-back into that momentum (below). The tread is evaluated once
-per wheel per substep, at the substep's start with `dt = h`, and linearised from there; a wheel clear of the ground (its
-hub further than radius + travel + 2 cm above the highest ground around it) is not evaluated at all. Rocks: each
-obstacle within reach of a hub sphere is measured once per step with the exact distance and searched each substep only
-if the step's travel could close the gap. The rock normal force is `k` times the whole depth with its inner stop,
+back into that momentum (below). The solver evaluates a touching tread once per substep, at the start with `dt = h`,
+and linearises from there. This includes the first substep off the ground. Only a wheel already out of contact needs
+the preliminary terrain check. It skips evaluation if its hub is more than the radius plus travel plus 2 cm above
+the highest ground around it. The solver measures the exact distance to each obstacle within reach of a hub sphere
+once per step. It searches that obstacle each substep only if the step's travel could close the gap.
+The rock normal force is `k` times the whole depth with its inner stop,
 split over the hits by depth; its damper (ratio 0.25 against the wheel's unsprung mass) never pulls; grip is an
 elastic-plastic held force per hit, stiff at `mu N / 4 mm`, yielding at `mu N`, and the held force kept is the one the
 solve ended with (implicit). Past the inner stop the rim is on the rock: the damper then takes the whole closing speed in
 one substep, so no speed drives a hub into a rock. Loose obstacles move and turn inside the step and are put back afterwards.
 Host acceleration enters as `M [a, alpha, 0]`.
+
+For the controlled rover shown on the driving HUD, the solver reports the final substep's net wheel force. It
+subtracts the linear momentum that the host and hinge bias would produce from the solved linear momentum and
+divides by the substep length. This includes the implicit wheel forces in the solve. The main thread projects
+that force and gravity onto the driving direction in the contact plane estimated from the loaded wheels.
 
 **Substeps** per 1/60 s: `N = clamp(ceil(v_max * dt / (0.12 * R_min)), 4, 12)`, `v_max` the fastest wheel hub or tread speed
 relative to anything it could touch; 2 when every wheel is clear of everything for the whole step. A longer step gets
@@ -570,7 +616,15 @@ the springs', rock contacts' and treads' (`N^2 / 2 k`), a rock overlap or tread 
 motors' peak power over the step, and the ground's work against the host's acceleration), plus that of 1 m/s (a finite but absurd solve: 1 kg at 1/20 s once came back at
 2e10 m/s); or anything inside the step throws (a contact model's fault must not stop the physics of the bubble; a `try`
 costs nothing until it catches). The body's velocity is then handed back unchanged, the step reports `Failed` and counts
-it (`RoverState.FailedInRow`); after 10 in a row the adapter switches the rover off with a message.
+it (`RoverState.FailedInRow`). After 10 in a row the adapter switches the rover off with a message.
+
+The solver checks the final velocities after subtracting the host's acceleration and checks both impulses for
+every body. If the adapter cannot apply all of them safely, it calls `RejectHandoff` before writing any native
+velocity. This rolls back the latest solve once, clears all reactions and counts a failure. The saved state
+includes traction, ride height, brake hold, previous tread results and elastic energy at rock contacts.
+`RoverState.Checkpoint` copies the suspension, wheel motion, steering, shear, grip, brake anchors and failure count.
+The live rut field has its own undo journal. Failure clears the live contact search memory because its sweeps no
+longer describe the restored pose. Neither cache needs a duplicate in the checkpoint.
 
 # State that persists
 
@@ -613,7 +667,8 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Any wheel on `earth` and `hard` at 1 g | never loses grip because the contact got short: pull over load at 20 % slip at least 0.45 |
 | Free rolling on level soil | slows down, never gains energy; `luna` LRV loses 1.5 to 12 % of weight as resistance |
 | LRV (700 kg, Moon gravity) on slopes | holds and climbs 15 degrees; does not climb 35 degrees; 20 degrees with slip below 60 % |
-| Parked wheels sink as Bekker says for their load, on flat `luna`, on a 4.3 degree slope, dropped 2 cm, slid sideways | within 25 %. **Not met, no check yet** ([R1](known-issues.md), 2026-12-16): flat 16 to 23 mm against 14 to 16, slid 21 to 31 against 14 to 16, on the slope 31 to 42 against 13 to 16. Cause: the unload shares count every jitter of the hub, reach 1 on both sides, and each side then unloads from the present deepest point, so only the lowest tread carries. `rovers/lab/soil-unload.patch` (against 872601c) gives 14 to 18 mm in all four, but lets the energy of a wheel that bounces while sliding rise by 0.25 J (limit 0.1, cause not found) and makes the traction limit chatter for a second when pulling away, as its shares start from 0 |
+| Parked wheels sink as Bekker says for their load, on flat `luna`, on a 4.3 degree slope, dropped 2 cm, slid sideways | `Parked_wheels_sink_as_Bekker_says` checks that the Surveyor and Hauler are within 25% of their predicted sinkage at 10 min and limits further settling after 1 min. The Surveyor on the slope sits at 15.7–18.5 mm against 13.3–15.7 mm predicted, compared with up to 42 mm in the original observation. |
+| Very small unloading-share changes at a fixed pose | `Tread_pressure_is_continuous_at_zero_unload` checks the Earth pit pose where a share change from 0 to 0.000005 previously shifted the quadrature nodes and changed the load by about 16 N. |
 | Every ready-made rover parked on 8 and 15 degree slopes of its home soil (`luna`, the Dune Runner `mars`), brakes on, the minute after 10 s of settling | creeps less than 1 mm: met (2026-12-16: at most 0.01 mm for all of them) |
 | One free wheel (175 kg, free spin) for 20 s on every soil, out of an 80 mm pit and on flat ground: coasting forward, backward, slowly, sideways and diagonally, dropped 0.1 m while sliding, steered +-25 degrees at 1 Hz, driven by +-0.6 W R at 1 Hz, locked | energy `E` = kinetic + spin + potential + the work the soil's pressure gives back lifting the hub + held shear `T^2 / 2k` - drive work. Flat: `E` never rises more than 0.5 J above its lowest so far. Pit (Known simplifications), a guard against the known bump growing: a bump above the lowest so far at most the larger of 1 J and 3 % of the energy the swing exchanges (half the variation of kinetic energy over the last 4 s), never above 3 J. Both, the physical check: the lowest `E` of each 4 s window at most 0.1 J above the one before, and `E` at 20 s below `E` at the start; a state step at a fixed place creates less than 0.05 J and moves the vertical pressure force by less than 2 % of the load |
 | One wheel knocked sideways at 1 m/s on flat `earth` | at rest within 2 s (sideways speed below 5 mm/s) |
@@ -639,6 +694,9 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Ramp box of 15 degrees, kerb of 0.12 m, stair of four 0.10 m steps 0.45 m long | driven up and down by every ready-made rover whose wheels are larger and whose motors can lift twice a wheel's share of the weight by grip (stall torque over radius; that leaves out the push the other wheels must give a wheel at a riser). 0.45 m lies off every wheel spacing of the ready-made rovers by at least 0.1 m, so one wheel a side meets a riser at a time |
 | The Scout on the same stair with 0.6 m steps | stalls on the first step (under 0.2 m risen): its wheels are 0.595 and 1.25 m apart, about one and two steps, so two wheels a side stand against risers at once and only one, with about 16 N on it, pushes from a flat step |
 | Loose boulder of 5 kg hit by a 700 kg rover | boulder moves away, rover barely slows |
+| Off-centre child on a spinning 10 kg body, arm 2 m, inertia 0.5 kg m² about X | effective inverse mass 8.1/kg, 3 N s adds 12 rad/s, child follows a quarter turn |
+| Hauler strikes a single box or separate faces attached to one rigid body, 5 to 500 kg, 2 to 30 m/s, spin ±0.5 rad/s | one reaction per body, linear impulses agree within 0.2 %, difference in angular impulse divided by linear impulse below 2 mm |
+| Adapter rejects the same contact step 10 times, then accepts it | identical retries, no residual impulses, one failure per rejection, count resets on acceptance |
 | Any convex shape against a brute force closest point search | distance within 1 mm over 10 000 random poses; normal within 1 degree where deeper than 5 mm |
 | Wheel flat on a face, rolling, tilting through 10 degrees, crossing an edge | two contacts sharing the depth evenly when level; force and moment continuous (a tenth of a step changes them by at most a third as much) |
 | Inner cylinder deep inside any shape | finite push-out out of the shape; moving by the depth clears it |
@@ -675,7 +733,7 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Same, 10 degrees down on its own body | within 10 % (measured 0.9 to 4.7 % over) |
 | 10 m climb of 15 degrees at 30 % power (Hauler, Scout, Dune Runner) | slowed below 95 % on it; on the level after it never more than 5 % over the set speed |
 | Moon Buggy at a set speed, full steer for 6 s | curves no tighter than the steering limit allows at its speed; keeps at least 95 % of the speed full throttle limited to the set speed keeps in the same turn (7.08 against 7.30 m/s); set to 0 it stops (under 0.02 m/s) and the hold parks it |
-| `SetSpeed.Step` | 2 s of W reach half of an 8 m/s top; released it stays; never past top; 1 m/s top with Shift falls at 1.5 m/s2, waits 0.25 s at zero, then reverses; from rest it starts at once |
+| `SetSpeed.Step` | 2 s of W reach half of an 8 m/s top; released it stays; never past top; 1 m/s top with Shift falls at 1.5 m/s2, waits 0.5 s at zero, then reverses; from rest it starts at once |
 | Top speed on level at full throttle, every ready-made rover with aids off, mean of 9 to 12 s | the motors' torque at the measured spin, as a share of the weight, between the wheel's rolling resistance and 0.25; slip -0.02 to 0.15 (measured 0.02 to 0.17 of the weight, slip -0.008 to 0.13) |
 | Ballistic flight over `ridge-jump`'s crest at 15 m/s (Hauler, Moon Buggy, Tank Crawler on `luna`) | in the air the centre of mass falls at g within 1e-3 g and keeps its speed along; the longest flight lasts within 15 % of the time ballistics give for the lowest wheel to come back to its take-off height, with the rover's turning as recorded (1.85 against 1.87 s, 1.00 against 1.07, 1.77 against 1.78) |
 | Sliding sideways into a kerb 0.2 m high (Dune Runner on `earth`, Moon Buggy and Hauler on `luna`) | at 0.6 of the rigid tipping speed `v^2 = 2 g (r - a) I / (m a^2)` it stays under 45 degrees, at 1.6 of it it rolls past 75 (measured: tips from about 0.9 to 1.0 of it) |
@@ -698,7 +756,8 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | One, three and eight wheels; wheels on the roof and lying flat; no gravity | settle (below 10 mm/s after 5 s) or stay finite, never fail |
 | Hauler's parts on a craft of 1 kg, 30 kg and 50 t, at 1/60 and 1/20 s, driving and steering over bumps at 1 g for 10 s | finite, nothing thrown, below 20 m/s (50 t: 25, it bottoms the wheels and bounces off the rims: 21 at 1/60 s; at 1/20 s 26 m/s and 26 rad/s with the rim's give, not met yet) and 20 rad/s, at most 1 % of the steps failed (1 kg: 2 of 599) |
 | Dune Runner at 20 and 30 m/s on `mars` into a loose rock of 5, 50 and 500 kg | no failed step; rover and rock momentum add up within 2 % in every step |
-| Step given NaN; a step that throws after its state has moved | `Failed`, the body keeps its velocity, state bit-identical to before |
+| Step given NaN, a throw after movement or rejection by the host | `Failed`, the body keeps its velocity and all eight checkpoint arrays match bit for bit. The failure count advances once. |
+| Cholesky factorisation and substitution with NaN above the diagonal | The exact solution is independent of upper entries. |
 | Any tread contact: all soils and wheels at 1 g, overlap from none to past the inner stop, slopes along and across, a pit, ruts shallower and deeper than the tread, every mix of unload shares, both ways | never throws, every result and state value finite |
 | Tread torque across the axle, tilted and steered, three wheels on `luna` and `earth` | within 5 % of `-dU/dangle`, `U` the work of pressing the wheel in at that angle |
 | Hauler coasting 40 s through a bumpy hollow, over a boulder and a floor edge | kinetic + potential + spring + tread `N^2 / 2k` never rises above its running minimum by more than 0.5 % of the drop's potential energy + 2 J |
@@ -706,16 +765,46 @@ Every line is a test in `tests/PreGame.Rovers.Physics.Tests`. Tolerances are par
 | Floor of 2 m tiles, two side by side and four at a corner, every wheel steered 0 to 90 degrees across the seams | total depth within 1 % of one floor's at every offset; force and moment continuous |
 | Floor beside a 3 cm kerb or a boulder | not merged: the same contacts as each alone |
 | Warm start, from a pose 2 cm and 5 degrees away and from another shape under the same id | each search, cold and warm, against the brute-force least way out (`LeastWayOut`, ruling of 2026-12-16): depth within 0.1 mm of the true least depth, direction a way out no more than 0.1 mm deeper; warm and cold apart in direction or place by more than 0.1 mm only on two different ways out (except a thin plate, as the way-out rule calls it, pressed deep with another shape's memory, whose side the memory decides) |
+| Wheel or plate moving at 5, 10, 20 and 30 m/s, with 1, 2 and 4 cm plates approached from either face | continuous relative sweeps keep pushing toward the entry face after the hub crosses the middle. A discontinuous jump inside the plate uses the nearer face |
 | Obstacle benchmark | `WheelContact.Find` on a hull of 32 vertices, touching, with the wheel's memory one step old: reports cold and warm per call (no target; fails only above 6 microseconds, as a busy machine reads high); skipped on CI |
 
-## Known faults
+In the isolated soil benchmark on the same host and with the same obstacle code, the slowest tread case went from
+1.908 to 2.095 µs and the typical four-substep rover step went from 97.2 to 106.4 µs. Both stayed within the existing
+test limits of 2.5 and 240 µs. These results leave the original 1 and 60 µs performance targets open.
 
-What was tried and the next step: [known issues](known-issues.md), R2.
+## Solver performance check
 
-Two contact checks miss their limits; the release workflow reports them and goes on as long as they get no worse
-(`KnownFaults` in the physics tests). Both need a wheel pressed past its rigid core into a rock, which happened in none of
-about 290,000 contacts of the courses.
+On 2026-12-17, a Release comparison with `378ce10` ran all seven lab rovers on all eleven courses. Across
+31,559 steps and 140,224 substeps the per-course SHA-256 digests matched for step reports, wheel and suspension
+state, contact caches, rut journals and obstacle impulses. A separate instrumented replay matched all
+23,501,211 lower-triangle entries passed to 213,252 factorisations bit for bit. Both versions evaluated the
+tread 600,313 times. Preliminary terrain checks fell from 694,791 to 142,633 and `AddOuter` matrix updates
+from 169,610,840 to 99,250,466.
 
-- One rock in 200 pushes a fine-tread wheel out 1.43 mm deeper than the shortest way (limit 1 mm).
-- Deep in a shape, the place of the contact differs by up to 1.53 mm between a search with and without the last step's
-  memory (limit 0.1 mm); its depth agrees within 0.011 mm.
+All 143 headless physics checks passed. A separate rollback probe applied 5,400 deliberate double handoff
+rejections, including 1,717 rejected compound pushes. Every following accepted step matched its control run.
+
+For timing, each pair ran the same course with both builds on one logical processor, alternating order after five
+warm-up pairs. The median reduction in solver time per step was 7.1% over 136 pairs and 9.3% over 152 pairs with the
+build order reversed. The eight cases covered the Hauler on `level`, `rocks-small` and `ridge-jump`, Moon Buggy on
+`level`, Dune Runner on `bumps-fast`, Scout on `rocks-big`, Surveyor on `slope15` and Tank Crawler on `rocks-small`.
+These are headless solver timings. Whole-frame cost is tracked separately in [R7](known-issues.md#not-proven-yet).
+
+With the rig already built, constructing a Hauler solver allocated 203,872 bytes, down from 371,592. Removing
+the unused backup caches saved 167,720 bytes per six-wheel solver and 166,504 per four-wheel solver. The solver
+allocated zero bytes per step in these runs. Preparing an unusually large obstacle set can still grow the vertex
+buffers before the solve ([R17](known-issues.md#r17-obstacle-vertex-buffers-can-grow-on-a-worker)).
+
+All 143 physics checks passed. With other work running, the six-wheel benchmark measured 98.1 µs for four
+substeps and 266.7 and 136.3 µs for the two 12-piece cases. These passed the regression thresholds. The 60 and
+250 µs design goals remain open. A separate rollback check across three rovers, three soils and three step lengths
+rejected 5,400 trial steps, including 1,717 with a nonzero compound reaction. All 5,400 subsequent accepted
+steps matched a control solver that had never seen those trials.
+
+## Contact verification
+
+The 200-rock sweep passes the existing limits for all five wheel types. Its worst depth error is 0.690 mm and the
+push-out directions add at most 0.099 mm beyond the shortest exit, down from 1.428 mm. The warm-start check covers
+14,047 contacts across six shape classes. The worst error against the reference is 0.0109 mm, and no change in contact
+position registers at 0.0001 mm output precision. Both former known-fault entries were removed from the test runner.
+The reference search now checks separating hull edges and refines overlapping hull ridges independently of the solver.

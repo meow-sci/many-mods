@@ -29,7 +29,7 @@ internal sealed partial class RoverInstance
         public readonly RoverSnapshot Shown = new(rig.WheelCount, rig.CoordCount);
         public readonly RigPose Pose = new(rig);
         public PosePlan? Looks;
-        public readonly float TopSpeed = SetSpeed.Top(rig);
+        public int WheelVersion = -1;
         public readonly Vector3 CentreOfMass = centreOfMass;
         public readonly Celestial? Body = body;
         public readonly string[] Warnings = warnings;
@@ -50,6 +50,10 @@ internal sealed partial class RoverInstance
     private bool _solvedThisStep, _touchingThisStep;
     private float _speed, _angularSpeed, _stepDt;
     private int _touching;
+    private readonly record struct NativePush(BodyHandle Handle, BodyVelocity Velocity);
+    private readonly NativePush[] _nativePushes = new NativePush[ObstacleSet.MaxObstacles];
+
+    public int NativeHandoffRejections { get; private set; }
 
     /// <summary>Main thread writes, the worker reads: the rover's main switch, and whether anyone drives it (keys, a set speed, a test).</summary>
     public volatile bool PowerOn = true, Driven;
@@ -59,6 +63,8 @@ internal sealed partial class RoverInstance
 
     /// <summary>The rover's own driving state from keys and HUD (main thread).</summary>
     public DriveKeys Keys { get; } = new();
+    public DriveMode DriveMode { get => Keys.Mode; set => Keys.Mode = value; }
+    public bool Coasting => _command.Coast;
 
     /// <summary>The last step's speed and turn rate as parking saw them (diagnostics).</summary>
     public float ParkSpeed => _speed;
@@ -78,8 +84,38 @@ internal sealed partial class RoverInstance
     public float SpeedChange { get { RefreshLimits(); return _change; } }
 
     private float _top, _change = PreGameMotor.DefaultSpeedChange;
-    private int _limitsVersion = -1;
+    private int _limitsVersion = -1, _limitsWheelVersion = -1;
     private Rigged? _limitsRig;
+
+    // UI and save callbacks can run during a physics step. Read and write the wheel part here and only
+    // pass a copy to the worker's solver in Prepare, once the previous step has finished.
+    private Part? WheelPart(int i)
+    {
+        if (_rigged is not { } rigged || (uint)i >= (uint)rigged.Rig.WheelCount || Vehicle.IsDisposed) return null;
+        int index = rigged.Layout.WheelParts[i];
+        var parts = Vehicle.Parts.Parts;
+        return (uint)index < (uint)parts.Length && parts[index].InstanceId == rigged.Ids[index] ? parts[index] : null;
+    }
+
+    public WheelControl GetWheelControl(int i) => WheelPart(i) is { } wheel
+        ? WheelSettings.Of(wheel).ForMount(_rigged!.Rig.Wheels[i]) : default;
+
+    public bool SetWheelControl(int i, WheelControl control)
+    {
+        if (WheelPart(i) is not { } wheel) return false;
+        WheelSettings.Edit(wheel, _rigged!.Rig.Wheels[i], control);
+        return true;
+    }
+
+    private void RefreshWheelControls(Rigged rigged)
+    {
+        int version = WheelSettings.Version;
+        if (rigged.WheelVersion == version) return;
+        Span<WheelControl> controls = stackalloc WheelControl[rigged.Rig.WheelCount];
+        for (int i = 0; i < controls.Length; i++) controls[i] = GetWheelControl(i);
+        rigged.Solver.Drive.SetWheelControls(controls);
+        rigged.WheelVersion = version;
+    }
 
     /// <summary>
     /// Puts the player's settings on every driven motor of the rover at once (the window): <paramref name="maxSpeed"/> m/s at
@@ -106,9 +142,10 @@ internal sealed partial class RoverInstance
     private void RefreshLimits()
     {
         Rigged? rigged = _rigged;
-        if (rigged == _limitsRig && _limitsVersion == MotorSettings.Version) return;
+        if (rigged == _limitsRig && _limitsVersion == MotorSettings.Version && _limitsWheelVersion == WheelSettings.Version) return;
         _limitsRig = rigged;
         _limitsVersion = MotorSettings.Version;
+        _limitsWheelVersion = WheelSettings.Version;
         if (rigged == null) { _top = 0; _change = PreGameMotor.DefaultSpeedChange; return; }
         ReadOnlySpan<Part> parts = Vehicle.Parts.Parts;
         float top = float.MaxValue, change = float.MaxValue;
@@ -117,7 +154,7 @@ internal sealed partial class RoverInstance
         {
             int motorPart = i < rigged.Layout.MotorParts.Length ? rigged.Layout.MotorParts[i] : -1;
             i++;
-            if (w.Motor is null) continue;
+            if (w.Motor is null || GetWheelControl(i - 1) is not { Mode: WheelMode.Drive, TorquePercent: > 0 }) continue;
             float wheelTop = w.Motor.NoLoadSpeed * (1 - MotorModel.NoLoadFall) * w.Wheel.Radius;
             float rate = PreGameMotor.DefaultSpeedChange;
             if (motorPart >= 0 && motorPart < parts.Length && motorPart < Layout.Parts.Length)
@@ -170,6 +207,41 @@ internal sealed partial class RoverInstance
 
     /// <summary>The player switched the rover on again: it may try the solver once more. Main thread.</summary>
     public void ClearFault() => SwitchedOff = false;
+
+    /// <summary>Discards transient wheel and drive state after a successful main-thread reposition.</summary>
+    internal void ResetPhysics()
+    {
+        EndScript();
+        Keys.Reset();
+        Parking.Reset();
+        ClearFault();
+        Driven = false;
+        OnWheels = false;
+        AirSince = double.NaN;
+        _speed = _angularSpeed = 0;
+        _touching = _hitCount = 0;
+        _touchingThisStep = _solvedThisStep = ChassisTouchedLastStep = false;
+        LastFallback = StepFallback.None;
+        LastSolverException = null;
+        LastFault = null;
+        Ground = new GroundMaps(Ground.Spacing);
+        Obstacles.Clear();
+        _shown = null;
+        WakeInputUntil = double.NegativeInfinity;
+        Volatile.Write(ref _latest, null);
+        PosedStep = -1;
+
+        if (_rigged is not { } current) return;
+        SoilDef soil = current.Body is { } body ? Soils.ForBody(body.Id, body.GetAtmosphereReference() != null) : Soils.Luna;
+        _rigged = new Rigged(current.Rig, current.Layout, new RoverSolver(current.Rig, soil), current.CentreOfMass,
+            current.Body, current.Warnings, current.Ids) { Looks = current.Looks };
+        RefreshWheelControls(_rigged);
+        _givenInverseMass = float.NaN;
+    }
+
+#if RECOVERY_TEST
+    internal void SuspendSolverForTest() => SwitchedOff = true;
+#endif
 
     /// <summary>The game's motionless time found when the last parked step set it (diagnostics: under 1 s means the game reset it).</summary>
     public float MotionlessBefore;
@@ -244,6 +316,7 @@ internal sealed partial class RoverInstance
     /// <summary>The last snapshot step the main thread saw, and when (real seconds): a rover stepped lately is in use.</summary>
     public long SeenStep;
     public double SeenStepReal = double.NegativeInfinity;
+    public double WakeInputUntil = double.NegativeInfinity;
 
     /// <summary>
     /// Standing on its own wheels: a step had a wheel touching, and no step since has been without one for longer than
@@ -360,7 +433,9 @@ internal sealed partial class RoverInstance
             rigged = _rigged = Build(catalogue, props, com, body);
             if (before != null && rigged != null) HandOverFrom(before, rigged);
         }
-        if (rigged != null && body != null) rigged.Solver.SetSoil(Soils.ForBody(body.Id, body.GetAtmosphereReference() != null));
+        if (rigged == null) return;
+        RefreshWheelControls(rigged);
+        if (body != null) rigged.Solver.SetSoil(Soils.ForBody(body.Id, body.GetAtmosphereReference() != null));
     }
 
     /// <summary>Distance driven, m, as the main thread sees the speed (window, saves, the rover service).</summary>
@@ -436,6 +511,8 @@ internal sealed partial class RoverInstance
         RoverSnapshot snapshot = rigged.Snapshots[rigged.Next];
         snapshot.Solved = false;
         snapshot.Fallback = StepFallback.None;
+        snapshot.Substeps = 0;
+        snapshot.HasForces = snapshot.ChassisContact = false;
         try
         {
             Solve(sim, state, rigged, (float)dt, time, snapshot);
@@ -446,6 +523,17 @@ internal sealed partial class RoverInstance
             Fallbacks++;
             LastFallback = snapshot.Fallback = StepFallback.Threw;
             LastSolverException = ex;
+        }
+        if (!snapshot.Solved)
+        {
+            snapshot.WheelsTouching = 0;
+            snapshot.Velocity = _velocity.Linear;
+            snapshot.ForwardSpeed = Vector3.Dot(_velocity.Linear, Vector3.Transform(Vector3.UnitZ, _pose.Orientation));
+            snapshot.SideSpeed = Vector3.Dot(_velocity.Linear, Vector3.Transform(Vector3.UnitY, _pose.Orientation));
+            snapshot.AngularSpeed = _velocity.Angular.Length();
+            Array.Clear(snapshot.Wheels);
+            Array.Clear(snapshot.Give);
+            snapshot.CopyPose(rigged.Solver.State);
         }
         long end = Stopwatch.GetTimestamp();
         double solve = (end - solveStart) * 1e6 / Stopwatch.Frequency, whole = (end - start) * 1e6 / Stopwatch.Frequency;
@@ -471,7 +559,8 @@ internal sealed partial class RoverInstance
         DriveCommand command = CommandAt(time);
 
         // The body's own mass and inertia: fuel burnt or a part dropped that is not part of the rig.
-        ref BodyInertia inertia = ref body.LocalInertia;
+        // Waking the body below can return its sleeping set to Bepu's pool. Keep the mass by value across that move.
+        BodyInertia inertia = body.LocalInertia;
         if (inertia.InverseMass != _givenInverseMass || !Same(inertia.InverseInertiaTensor, _givenInverseInertia))
         {
             ref Symmetric3x3 inv = ref inertia.InverseInertiaTensor;
@@ -498,16 +587,29 @@ internal sealed partial class RoverInstance
             AngularAcceleration = angularAcceleration,
             Up = _upPhys,
             Gravity = (float)disturbances.GravitationMagnitude,
+            MeasureForces = ReferenceEquals(RoverControl.Showing?.Rover, this),
         };
         StepReport report = rigged.Report;
         solver.Step(input, Patch, Obstacles, command, report);
-        snapshot.CopyFrom(report);
-        SoftWheelLooks.Fill(snapshot, rigged.Rig, _pose.Orientation);
+#if RECOVERY_TEST
+        RecoveryTestProbe.BeforeHandoff(Vehicle, report);
+#endif
+        _hitMass = inertia.InverseMass > 0 ? 1 / inertia.InverseMass : 0;
+        int pushCount = 0;
+        bool rejected = !report.Failed && (!HandOver.ValidNativeVelocity(report.Velocity, report.AngularVelocity)
+            || !TryPreparePushes(sim, report, out pushCount));
+        if (rejected)
+        {
+            solver.RejectHandoff(input, Obstacles, report);
+            NativeHandoffRejections++;
+            _hitCount = 0;
+        }
         if (report.Failed)
         {
+            snapshot.Substeps = report.Substeps;
             SolverFailures++;
             Fallbacks++;
-            LastFallback = snapshot.Fallback = StepFallback.SolverFailed;
+            LastFallback = snapshot.Fallback = rejected ? StepFallback.NativeHandoff : StepFallback.SolverFailed;
             if (solver.State.FailedInRow >= FailuresToSwitchOff)
             {
                 SwitchedOff = true;
@@ -516,17 +618,37 @@ internal sealed partial class RoverInstance
             return;
         }
 
-        body.Velocity.Linear = report.Velocity;
-        body.Velocity.Angular = report.AngularVelocity;
-        if (!body.Awake) body.Awake = true;
-        snapshot.Solved = true;
         // The rover's own velocity is the handed-back one plus what the game's step adds (gravity, thrust): read without
         // it, a rover standing on the Moon seemed to move at g dt, 0.018 to 0.027 m/s, and never parked.
         Vector3 linear = report.Velocity + acceleration * dt, angular = report.AngularVelocity + angularAcceleration * dt;
         snapshot.Velocity = linear;
         snapshot.ForwardSpeed = Vector3.Dot(linear, Vector3.Transform(Vector3.UnitZ, orientation));
+        snapshot.SideSpeed = Vector3.Dot(linear, Vector3.Transform(Vector3.UnitY, orientation));
         snapshot.AngularSpeed = angular.Length();
         snapshot.CopyPose(solver.State);
+        snapshot.CopyFrom(report);
+        if (input.MeasureForces)
+        {
+            snapshot.HasForces = true;
+            snapshot.WheelForce = report.WheelForce;
+            snapshot.Forward = Vector3.Transform(Vector3.UnitZ, orientation);
+            snapshot.Weight = report.Weight;
+            snapshot.Gravity = -input.Up * snapshot.Weight;
+            snapshot.DriveDemand = command.Brake > 0 || command.Spin != 0 ? 0
+                : command.HasTargetSpeed ? command.TargetSpeed : command.Throttle;
+        }
+        SoftWheelLooks.Fill(snapshot, rigged.Rig, _pose.Orientation);
+
+        body.Velocity = new BodyVelocity(report.Velocity, report.AngularVelocity);
+        if (!body.Awake) body.Awake = true;
+        for (int i = 0; i < pushCount; i++)
+        {
+            ref readonly NativePush push = ref _nativePushes[i];
+            BodyReference other = sim.Simulation.Bodies[push.Handle];
+            other.Velocity = push.Velocity;
+            if (!other.Awake) other.Awake = true;
+        }
+        snapshot.Solved = true;
         _speed = linear.Length();
         _angularSpeed = snapshot.AngularSpeed;
         _touching = report.WheelsTouching;
@@ -534,26 +656,39 @@ internal sealed partial class RoverInstance
         Solved++;
         _solvedThisStep = true;
         _touchingThisStep = report.WheelsTouching > 0;
-        _hitMass = inertia.InverseMass > 0 ? 1 / inertia.InverseMass : 0;
-        PushObstacles(sim, report);
+        Pushes += pushCount;
     }
 
-    // Loose bodies take the opposite impulse now; hits on fixed boulders wait for the postfix, where the game counts them.
-    private void PushObstacles(ConstraintSim sim, StepReport report)
+    // Verify every new velocity before changing any native body. The solver groups compound children by body and
+    // produces one linear and one centre-of-mass angular impulse for each recipient.
+    private bool TryPreparePushes(ConstraintSim sim, StepReport report, out int count)
     {
+        count = 0;
+        var bodies = sim.Simulation.Bodies;
         for (int o = 0; o < Obstacles.Count; o++)
         {
             Vector3 impulse = Obstacles.ImpulseOn(o);
-            if (impulse == default) continue;
+            Vector3 torque = Obstacles.AngularImpulseOn(o);
+            if (impulse == default && torque == default) continue;
             ref ConvexShape shape = ref Obstacles[o];
             ObstacleInfo info = Gather.Info[o];
             if (shape.InverseMass > 0 && info.Source is ObstacleSource.LooseBoulder or ObstacleSource.Vehicle or ObstacleSource.Body)
             {
-                BodyReference other = sim.Simulation.Bodies[new BodyHandle(info.Handle)];
-                other.ApplyLinearImpulse(impulse);
-                other.ApplyAngularImpulse(HandOver.AboutCentre(Obstacles.AngularImpulseOn(o), shape.Position + _pose.Position, info.BodyCentre, impulse));
-                if (!other.Awake) other.Awake = true;
-                Pushes++;
+                var handle = new BodyHandle(info.Handle);
+                if (!bodies.BodyExists(handle)) return false;
+                BodyReference other = bodies[handle];
+                BodyInertia target = other.LocalInertia;
+                // The current body must still be a valid dynamic recipient. No pooled body refs are retained.
+                if (!(target.InverseMass > 0) || !float.IsFinite(target.InverseMass)) return false;
+                Quaternion orientation = other.Pose.Orientation;
+                float orientationSquared = orientation.LengthSquared();
+                if (!(orientationSquared > 0) || !float.IsFinite(orientationSquared)) return false;
+                BodyVelocity next = other.Velocity;
+                PoseIntegration.RotateInverseInertia(in target.InverseInertiaTensor, orientation, out var tensor);
+                BodyReference.ApplyLinearImpulse(impulse, target.InverseMass, ref next.Linear);
+                BodyReference.ApplyAngularImpulse(torque, in tensor, ref next.Angular);
+                if (!HandOver.ValidNativeVelocity(next.Linear, next.Angular)) return false;
+                _nativePushes[count++] = new NativePush(handle, next);
             }
             else if (info.Source == ObstacleSource.Boulder && _hitCount < _hitStatic.Length)
             {
@@ -566,6 +701,7 @@ internal sealed partial class RoverInstance
                 _hitCount++;
             }
         }
+        return true;
     }
 
     // The rock contact of the wheel nearest to the obstacle, relative to the centre of mass.
@@ -596,27 +732,40 @@ internal sealed partial class RoverInstance
         if (!_solvedThisStep) return false;
         _solvedThisStep = false;
         BodyHandle handle = state.BepuHandles.Body;
-        Rigged? rigged = _rigged;
-        if (rigged != null && Parking.Update(new ParkingInput(PowerOn, Driven, _speed, _angularSpeed, _touching, rigged.Rig.WheelCount, _stepDt)))
+        bool reported = false, displacing = false;
+        if (_hitCount > 0 && sim.ClutterStatics is { } clutter)
         {
-            // At rest: the game puts it on rails as Landed in this step's end (integration.md, "Parking").
+            // A dislodged rock applies a reaction to us in ApplyPendingHits. A resting touch has no reaction.
+            for (int k = 0; k < _hitCount; k++)
+                displacing |= clutter.ReportHit(0, new StaticHandle(_hitStatic[k]), _hitEnergy[k], handle, _hitMass, _hitOffset[k], _hitSeparation[k]);
+            BoulderHits += _hitCount;
+            _hitCount = 0;
+            reported = true;
+        }
+        Rigged? rigged = _rigged;
+        BodyReference body = sim.Simulation.Bodies[handle];
+        MotionState motion = body.MotionState;
+        if (rigged != null && Parking.UpdateAfterStep(new ParkingInput(PowerOn, Driven, _speed, _angularSpeed, _touching, rigged.Rig.WheelCount, _stepDt),
+                motion.Pose.Position, motion.Pose.Orientation, motion.Velocity.Linear, motion.Velocity.Angular)
+            && !displacing && ContactImpulseGuard.CanSleepAlone(sim.Simulation.Solver, body))
+        {
+            // Bepu tests for sleep before adding gravity. At rest on Earth the hand-over velocity alone
+            // exceeds its threshold. Only sleep this rover when no other body or pending hit depends on it.
+            body.Awake = false;
+            body.Velocity = default;
+            // ReadBackFromSim leaves a sleeping body on rails. An awake body would reset MotionlessTime.
             ref VehicleProperties props = ref state.GetNewProps();
             MotionlessBefore = props.MotionlessTime;
             props.MotionlessTime = Math.Max(props.MotionlessTime, 1f);
-            // Something in the game's step zeroes the motionless time before its rails check sees it (found 2026-12-16), so
-            // also do what the game does for a body Bepu put to sleep on the ground (ConstraintSim.ReadBackFromSim).
             props.Situation = props.Situation.WithOnRails(isOnRails: true);
-            // The game's read-back puts only a sleeping body on rails and wakes the rest. Bepu's own sleep needs a squared speed
-            // under 0.005, but the body carries one step of gravity (the wheels take it in the next step): 0.0007 on the Moon,
-            // 0.027 on Earth, where a parked rover therefore never slept and held fast time at about 30x. So it sleeps here.
-            BodyReference body = sim.Simulation.Bodies[handle];
-            body.Velocity.Linear = default;
-            body.Velocity.Angular = default;
-            if (body.Awake) body.Awake = false;
             ParkedSteps++;
         }
-        if (Volatile.Read(ref _latest) is { } latest) latest.Park = Parking.State;
         bool chassis = sim.BodyHasFreshTerrainContact.Contains(handle.Value);
+        if (Volatile.Read(ref _latest) is { } latest)
+        {
+            latest.Park = Parking.State;
+            latest.ChassisContact = chassis;
+        }
         ChassisTouchedLastStep = chassis;
         if (chassis) ChassisContacts++;
         else
@@ -624,12 +773,7 @@ internal sealed partial class RoverInstance
             sim.BodyTerrainAccumulatedImpulse[handle] = 0;
             if (_touchingThisStep) sim.BodyHasFreshTerrainContact.Add(handle.Value, sim.BufferPool);
         }
-        if (_hitCount == 0 || sim.ClutterStatics is not { } clutter) return false;
-        for (int k = 0; k < _hitCount; k++)
-            clutter.ReportHit(0, new StaticHandle(_hitStatic[k]), _hitEnergy[k], handle, _hitMass, _hitOffset[k], _hitSeparation[k]);
-        BoulderHits += _hitCount;
-        _hitCount = 0;
-        return true;
+        return reported;
     }
 
     private static bool Same(in Symmetric3x3 a, in Symmetric3x3 b) =>

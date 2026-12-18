@@ -39,10 +39,12 @@ internal static class TreadTests
         ("Spun_wheel_digs_and_backs_out", Spun_wheel_digs_and_backs_out),
         ("Energy_never_rises", Energy_never_rises),
         ("Knocked_sideways_comes_to_rest", Knocked_sideways_comes_to_rest),
+        ("Live_terrain_tuning_changes_lateral_force", Live_terrain_tuning_changes_lateral_force),
         ("Braked_on_a_slope_holds", Braked_on_a_slope_holds),
         ("Load_doubled_while_sliding", Load_doubled_while_sliding),
         ("Force_is_continuous_over_rut_cells", Force_is_continuous_over_rut_cells),
         ("Rut_read_is_continuous_at_rest", Rut_read_is_continuous_at_rest),
+        ("Tread_pressure_is_continuous_at_zero_unload", Tread_pressure_is_continuous_at_zero_unload),
         ("Ruts_undo_to_the_mark", Ruts_undo_to_the_mark),
         ("Bad_input_does_not_stick", Bad_input_does_not_stick),
         ("Any_contact_is_finite_and_never_throws", Any_contact_is_finite_and_never_throws),
@@ -575,6 +577,34 @@ internal static class TreadTests
         Check.Below("sideways speed after 2 s (m/s)", fastest, 0.005);
     }
 
+    private static void Live_terrain_tuning_changes_lateral_force()
+    {
+        var rig = new WheelRig(Lrv, Soils.Earth, EarthG, 175 * EarthG);
+        rig.Settle();
+        TreadResult Measure(Vector3 velocity, float grip, float response, int steps)
+        {
+            ShearState state = default;
+            TreadResult result = default;
+            for (int i = 0; i < steps; i++)
+                TreadContact.Evaluate(Lrv, Soils.Earth, rig.Table, rig.Ground, null, rig.Hub, WheelRig.Axle,
+                    velocity, Vector3.Zero, EarthG, 0.001f, ref state, out result, grip, response);
+            return result;
+        }
+
+        var slip = new Vector3(0, 0.25f, 0);
+        var stock = Measure(slip, 1, 1, 200);
+        var grippy = Measure(slip, 1.5f, 1, 200);
+        Check.Near("lateral force ceiling scales with grip", grippy.Force.Y / stock.Force.Y, 1.5, 0.01);
+        var smallSlip = new Vector3(0, 0.01f, 0);
+        var early = Measure(smallSlip, 1, 1, 2);
+        var responsive = Measure(smallSlip, 1, 2, 2);
+        Check.Near("early side force scales with response", responsive.Force.Y / early.Force.Y, 2, 0.02);
+        var straight = Vector3.UnitZ;
+        Check.Near("straight-line force (N)", Measure(straight, 1.5f, 2, 200).Force.Z,
+            Measure(straight, 1, 1, 200).Force.Z, 1e-5);
+        Check.Near("normal force (N)", grippy.NormalForce, stock.NormalForce, 1e-5);
+    }
+
     /// <summary>
     /// The suspension's damper on the hub's bounce, at 0.3 of critical. Standing, the soil presses back along the
     /// curve it was pressed in, so without it nothing damps a lone wheel's bounce.
@@ -854,6 +884,24 @@ internal static class TreadTests
             Check.Below($"{wheel.Id}: force change / load, shares leaning the other way", lean, 0.01);
             Check.Below($"{wheel.Id}: force change / load, rut starting to count", start, 0.01);
         }
+    }
+
+    /// <summary>Starting to unload on the other side cannot move the pressure sampling points at a fixed pose.</summary>
+    private static void Tread_pressure_is_continuous_at_zero_unload()
+    {
+        // Reproduce the deep pit contact that gained energy as the wheel reversed in Energy_never_rises.
+        var rig = new WheelRig(Lrv, Soils.Earth, EarthG, 175 * EarthG)
+        {
+            Hub = new Vector3(0.23661108f, 0, -1.7177733f),
+            State = new ShearState { Dig = 0.08487221f, PitCentre = new Vector2(10.052902f, 6), UnloadBehind = 1 },
+        };
+        var before = rig.Probe();
+        rig.State.UnloadAhead = 5e-6f;
+        var after = rig.Probe();
+        Check.True(before.Touching && before.NormalForce > rig.Load, "the wheel is deeply pressed into the pit");
+        float change = (after.Force - before.Force).Length();
+        Report($"starting to unload at a fixed pose changes {before.NormalForce:F0} N by {change:F3} N");
+        Check.Below("force change / normal load", change / before.NormalForce, 1e-4);
     }
 
     /// <summary>

@@ -1,7 +1,9 @@
 # pre-game: agent notes and constitution
 
-Read the root [AGENTS.md](../../AGENTS.md) first; it binds here too. Mod knowledge: [docs/index.md](docs/index.md),
-starting with [docs/overview.md](docs/overview.md). Open faults and work left to do: [docs/known-issues.md](docs/known-issues.md).
+Read the root [AGENTS.md](../../AGENTS.md) first. Start with the [overview](docs/overview.md) for what's implemented
+and the [known issues](docs/known-issues.md) for what's open. The [OKF index](docs/index.md) links to the feature
+sets and design docs. Use the [test guide](docs/game-tests.md) to build, run the headless suites and verify both
+systems in an isolated KSA instance.
 
 pre-game turns KSA into a game to play through (missions, goals, science trees) and, until the game has them, fills the
 gaps that needs. It has two systems: **rovers** and the **launch complex**.

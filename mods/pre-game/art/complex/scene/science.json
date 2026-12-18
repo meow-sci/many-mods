@@ -251,7 +251,7 @@
    "shadow": true,
    "interior": true,
    "material": "WhiteSteel",
-   "triangles": 900
+   "triangles": 852
   },
   {
    "object": "PreGameComplex_Science_CleanCeiling",
@@ -496,14 +496,14 @@
    "sphere": [
     -297.35,
     -137.0,
-    0.6075,
+    0.609,
     11.1708
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 240
+   "triangles": 80
   },
   {
    "object": "PreGameComplex_Science_Partitions",
@@ -881,7 +881,7 @@
    "shadow": true,
    "interior": true,
    "material": "RedSand",
-   "triangles": 1064
+   "triangles": 728
   },
   {
    "object": "PreGameComplex_Science_YardStep",
@@ -944,7 +944,7 @@
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 588
+   "triangles": 516
   },
   {
    "object": "PreGameComplex_Science_YardRover",
@@ -1073,90 +1073,6 @@
    "triangles": 72
   },
   {
-   "object": "PreGameComplex_Science_Monitors",
-   "zone": "science",
-   "pos": [
-    -313.9,
-    -157.06,
-    1.2
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -313.8987,
-    -157.0633,
-    1.371,
-    0.6494
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 72
-  },
-  {
-   "object": "PreGameComplex_Science_Monitors_2",
-   "zone": "science",
-   "pos": [
-    -313.2,
-    -140.94,
-    0.6
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -313.1974,
-    -140.9388,
-    1.355,
-    6.0966
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 120
-  },
-  {
-   "object": "PreGameComplex_Science_Monitors_3",
-   "zone": "science",
-   "pos": [
-    -295.26,
-    -142.63,
-    0.6
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -295.2558,
-    -142.6308,
-    1.355,
-    12.341
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 468
-  },
-  {
-   "object": "PreGameComplex_Science_Monitors_4",
-   "zone": "science",
-   "pos": [
-    -296.75,
-    -114.72,
-    1.2
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -296.75,
-    -114.715,
-    1.371,
-    5.3748
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Props",
-   "triangles": 144
-  },
-  {
    "object": "PreGameComplex_Science_Screens",
    "zone": "science",
    "pos": [
@@ -1166,16 +1082,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -313.9002,
-    -157.0347,
+    -313.9005,
+    -157.0317,
     1.405,
-    0.6238
+    0.6234
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 24
+   "triangles": 8
   },
   {
    "object": "PreGameComplex_Science_Screens_2",
@@ -1187,16 +1103,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -313.1967,
-    -140.8324,
+    -313.1962,
+    -140.8294,
     1.685,
-    6.0503
+    6.0483
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 24
+   "triangles": 8
   },
   {
    "object": "PreGameComplex_Science_Screens_3",
@@ -1209,15 +1125,15 @@
    "yaw": 0.0,
    "sphere": [
     -295.1874,
-    -142.6474,
+    -142.6489,
     1.685,
-    12.3148
+    12.3159
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 108
+   "triangles": 36
   },
   {
    "object": "PreGameComplex_Science_Screens_4",
@@ -1230,7 +1146,7 @@
    "yaw": 0.0,
    "sphere": [
     -296.75,
-    -114.749,
+    -114.752,
     1.405,
     5.3615
    ],
@@ -1238,7 +1154,7 @@
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 48
+   "triangles": 16
   },
   {
    "object": "PreGameComplex_Science_Screens_5",
@@ -1250,7 +1166,7 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -267.999,
+    -268.002,
     -133.0,
     1.58,
     0.7064
@@ -1259,49 +1175,28 @@
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 12
+   "triangles": 4
   },
   {
    "object": "PreGameComplex_Science_Screens_6",
    "zone": "science",
    "pos": [
-    -272.75,
-    -123.92,
+    -274.33,
+    -119.27,
     1.18
    ],
    "yaw": 0.0,
    "sphere": [
-    -272.7536,
-    -123.9167,
-    1.58,
-    7.3106
+    -274.3334,
+    -119.2692,
+    1.79,
+    12.1489
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Screens",
-   "triangles": 48
-  },
-  {
-   "object": "PreGameComplex_Science_Screens_7",
-   "zone": "science",
-   "pos": [
-    -281.1,
-    -110.0,
-    1.25
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -281.1,
-    -109.999,
-    1.825,
-    1.2071
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "Screens",
-   "triangles": 12
+   "triangles": 20
   },
   {
    "object": "PreGameComplex_Science_SignPosts",
@@ -1868,6 +1763,40 @@
    "sphere": 0.46577399501409816,
    "distance": 45,
    "triangles": 52
+  },
+  {
+   "name": "RollingMonitor",
+   "object": "PreGameComplex_Prop_RollingMonitor",
+   "material": "Props",
+   "height": 1.5099999904632568,
+   "sphere": 1.5558277142528785,
+   "distance": 900,
+   "interior": true,
+   "shadow": true,
+   "bounds": [
+    0.0,
+    0.0,
+    0.755,
+    0.8529
+   ],
+   "triangles": 84
+  },
+  {
+   "name": "BenchMonitor",
+   "object": "PreGameComplex_Prop_BenchMonitor",
+   "material": "Props",
+   "height": 0.34200000762939453,
+   "sphere": 0.4043612300808489,
+   "distance": 900,
+   "interior": true,
+   "shadow": true,
+   "bounds": [
+    -0.035,
+    0.0,
+    0.171,
+    0.284
+   ],
+   "triangles": 36
   }
  ],
  "placements": [
@@ -3365,6 +3294,193 @@
     0.6
    ],
    "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -297.0,
+    -144.05,
+    1.2
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -296.4,
+    -144.1,
+    1.2
+   ],
+   "yaw": 95.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -294.6,
+    -144.05,
+    1.2
+   ],
+   "yaw": 88.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -308.05,
+    -137.9,
+    1.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "RollingMonitor",
+   "zone": "science",
+   "pos": [
+    -301.5,
+    -142.4,
+    0.6
+   ],
+   "yaw": 150.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "RollingMonitor",
+   "zone": "science",
+   "pos": [
+    -303.0,
+    -133.6,
+    0.6
+   ],
+   "yaw": -150.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "RollingMonitor",
+   "zone": "science",
+   "pos": [
+    -294.6,
+    -139.3,
+    0.6
+   ],
+   "yaw": 30.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -301.9,
+    -114.75,
+    1.2
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -299.7,
+    -114.75,
+    1.2
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -297.2,
+    -114.75,
+    1.2
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -291.6,
+    -114.75,
+    1.2
+   ],
+   "yaw": -90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -314.3,
+    -157.0,
+    1.2
+   ],
+   "yaw": 90.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -313.5,
+    -157.05,
+    1.2
+   ],
+   "yaw": 95.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "RollingMonitor",
+   "zone": "science",
+   "pos": [
+    -318.0,
+    -143.9,
+    0.6
+   ],
+   "yaw": 80.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -287.25,
+    -151.8,
+    1.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -287.2,
+    -151.2,
+    1.2
+   ],
+   "yaw": 0.0,
+   "scale": 1.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -287.25,
+    -150.6,
+    1.2
+   ],
+   "yaw": 0.0,
    "scale": 1.0
   }
  ],

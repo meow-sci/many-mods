@@ -22,6 +22,8 @@ Site frame throughout: metres, x east, y north, z up (layout.py). Every size com
         s.box((-.25, -.4, 0), (.25, .4, 1.3))
     M.place('Rack', (x, y, z), yaw=90)            # yaw in degrees counter-clockwise from east; scale optional
     M.desk((x, y, z_top), yaw=0)                  # one of the four desk clusters (mug, pad, pens, notes, frame)
+    # Repeated architecture: prop(..., structure='interior' or 'exterior'), then place at scale 1. Each placement
+    # becomes a scene piece with its own culling sphere and offscreen shadows, all sharing one mesh and model.
 
     # Colliders (boxes, cylinders, convex hulls only), grouped per building into collider-only static objects.
     M.collider_box(centre, (sx, sy, sz), yaw=0)   # or rot=((ax), (ay), (az)) for tilted boxes
@@ -65,10 +67,11 @@ L = layout.L
 
 BUDGETS = {'shells': 220000, 'vab': 90000, 'railway': 70000, 'pad': 120000, 'admin': 90000, 'science': 80000,
            'crew': 70000, 'grounds': 60000, 'dish': 60000, 'cart': 12000,
-           'proving': 60000, 'engines': 60000}
+           'proving': 60000, 'engines': 60000, 'mcdeans': 4000, 'catman': 200}
 MODULES = list(BUDGETS)
 
 PROPS = {   # name: (owner module, triangles)
+    'CatmanBadge': ('catman', 4),
     'Mug': ('admin', 60), 'PaperPad': ('admin', 12), 'Pen': ('admin', 12), 'Keyboard': ('admin', 12),
     'Mouse': ('admin', 20), 'Monitor': ('admin', 40), 'DeskPhone': ('admin', 40), 'Lamp': ('admin', 60),
     'Bin': ('admin', 30), 'Chair': ('admin', 220), 'Cubicle': ('admin', 120), 'Console': ('admin', 260),
@@ -77,11 +80,17 @@ PROPS = {   # name: (owner module, triangles)
     'DeskClusterD': ('admin', 160),
     'Headset': ('admin', 60), 'Binder': ('admin', 12), 'Jacket': ('admin', 60), 'CatToy': ('admin', 40),
     'Stool': ('admin', 60), 'FilingCabinet': ('admin', 36),
+    'AdminArch': ('admin', 296), 'AdminArchLong': ('admin', 360), 'AdminArchRear': ('admin', 360),
+    'AdminArchFoot': ('admin', 56), 'AdminDownlight': ('admin', 40), 'OfficePendant': ('admin', 48),
+    'AdminPlanter': ('admin', 112), 'AdminSoil': ('admin', 96),
     'Locker': ('crew', 80), 'Bunk': ('crew', 600), 'Suit': ('crew', 1400), 'Recliner': ('crew', 260),
     'Treadmill': ('crew', 220), 'ExerciseBike': ('crew', 200), 'Helmet': ('crew', 400), 'Boots': ('crew', 80),
+    'CrewDesk': ('crew', 84), 'CrewRackFace': ('crew', 48), 'CrewMonitor': ('crew', 64),
+    'CrewDeckLight': ('crew', 12), 'CrewCableTray': ('crew', 40), 'CrewShortTray': ('crew', 40), 'CrewTrayHanger': ('crew', 60),
     'ToolChest': ('vab', 60), 'Cone': ('vab', 40), 'Barrel': ('vab', 50), 'Crate': ('vab', 12),
     'Extinguisher': ('vab', 60),
     'Rack': ('science', 40), 'Workbench': ('science', 60),
+    'BenchMonitor': ('science', 36), 'RollingMonitor': ('science', 84),
     'ToolTrolley': ('science', 160), 'PartTray': ('science', 40), 'CableReel': ('science', 120), 'CompCase': ('science', 40),
     'CleanSuit': ('science', 160), 'Glassware': ('science', 160), 'Microscope': ('science', 120), 'CamTripod': ('science', 120),
     'GrowRack': ('science', 600), 'Printer3D': ('science', 120), 'Whiteboard': ('science', 80), 'FumeHood': ('science', 160),
@@ -91,13 +100,21 @@ PROPS = {   # name: (owner module, triangles)
     'Shrub': ('grounds', 300), 'TreePalm': ('grounds', 900), 'PlantPalm': ('grounds', 150), 'PlantFern': ('grounds', 150),
     'ParkBench': ('grounds', 220), 'BikeRack': ('grounds', 120), 'ChargePost': ('grounds', 140), 'LitterBin': ('grounds', 100),
     'FlagPole': ('grounds', 140),
+    'McDeans': ('mcdeans', 4000),
     'StreetLamp': ('grounds', 160), 'PlazaLamp': ('grounds', 260), 'FloodPole': ('grounds', 200), 'Uplight': ('grounds', 40),
-    'Cart': ('cart', 4000), 'CartBlue': ('cart', 4000), 'CartOrange': ('cart', 4000), 'CartScreen': ('cart', 40),
-    'CartBody': ('cart', 3200), 'CartBodyBlue': ('cart', 3200), 'CartWheel': ('cart', 400), 'CartAxle': ('cart', 400),   # parts of the drivable cart
+    'Cart': ('cart', 9000), 'CartBlue': ('cart', 9000), 'CartOrange': ('cart', 9000),
+    'CartBody': ('cart', 2500), 'CartBodyBlue': ('cart', 2500), 'CartBodyPink': ('cart', 2500),
+    'CartWheel': ('cart', 1400), 'CartAxle': ('cart', 100),
+    'CartArm': ('cart', 100), 'CartUpright': ('cart', 100), 'CartSpringUpper': ('cart', 100),
+    'CartSpringLower': ('cart', 100), 'CartCoil': ('cart', 620),
     'Sleeper': ('railway', 160), 'TrackBox': ('railway', 300), 'RailFloodlight': ('railway', 400),
     'Boulder1': ('proving', 700), 'Boulder2': ('proving', 700), 'Boulder3': ('proving', 700), 'Boulder4': ('proving', 700),
     'Boulder5': ('proving', 700), 'MarkerPost': ('proving', 80), 'TyreStack': ('proving', 700), 'SlalomPost': ('proving', 80),
     'SpareWheel': ('proving', 500), 'FloodMast': ('proving', 600),
+    'VabLiftFrame': ('vab', 420),
+    'VabStairFrameN': ('vab', 600), 'VabStairFrameS': ('vab', 600),
+    'VabStairGrateN': ('vab', 240), 'VabStairGrateS': ('vab', 240),
+    'PadLightningFrame': ('pad', 2400), 'PadTowerStairs': ('pad', 640), 'PadRainbird': ('pad', 760),
     'EngHut': ('engines', 420), 'EngCamBox': ('engines', 160), 'EngBeacon': ('engines', 260), 'EngSmall': ('engines', 700),
 }
 # Furniture over 0.4 m gets one box collider wherever it is placed: full sizes (along the prop's x, y, z), centred over
@@ -311,7 +328,7 @@ class Module:
     # pieces
     @contextlib.contextmanager
     def piece(self, name, material, zone=None, interior=False, distance=None, shadow=None, moves=None, pivot=None,
-              axis=(0, 0, 1), yaw=0.0, smooth=35, cell=None):
+              axis=(0, 0, 1), yaw=0.0, smooth=35, cell=None, chunk=None):
         assert material in materials.TABLE, f'{name}: unknown material {material}'
         p = self.pieces.get(name)
         if p is None:
@@ -319,22 +336,32 @@ class Module:
                                          interior=interior, distance=distance or (DIST_INTERIOR if interior else DIST_EXTERIOR),
                                          shadow=(not materials.blended(material)) if shadow is None else shadow,
                                          moves=moves, pivot=pivot, axis=axis, yaw=yaw, smooth=smooth, cell=cell)
+            if chunk is not None:
+                assert not moves and chunk > 0, 'chunks require stationary geometry and a positive cell size'
+                p['chunk'] = chunk
         assert p['material'] == material, f'{name}: one material per piece ({p["material"]} and {material})'
         yield p['mesh']
 
     @contextlib.contextmanager
-    def prop(self, name, material, distance=None, cell=None):
+    def prop(self, name, material, distance=None, cell=None, smooth=35, structure=None, shadow=None):
         assert name in PROPS, f'{name}: not in kit.PROPS'
         assert PROPS[name][0] == self.name, f'{name} belongs to module {PROPS[name][0]}'
         p = self.props.get(name)
         if p is None:
-            p = self.props[name] = dict(name=name, mesh=Mesh(), material=material, distance=distance, cell=cell)
+            p = self.props[name] = dict(name=name, mesh=Mesh(), material=material, distance=distance, cell=cell, smooth=smooth)
+            if structure is not None:
+                assert structure in ('interior', 'exterior'), f'{name}: unknown structure type {structure}'
+                p['interior'] = structure == 'interior'
+                p['distance'] = distance or (DIST_INTERIOR if p['interior'] else DIST_EXTERIOR)
+                p['shadow'] = not materials.blended(material) if shadow is None else shadow
         yield p['mesh']
 
-    def place(self, prop, pos, yaw=0.0, scale=1.0, zone=None, collider=True, building=None):
+    def place(self, prop, pos, yaw=0.0, scale=1.0, zone=None, collider=True, building=None, distance=None):
         """Place a prop; furniture in PROP_BOX gets its box collider too (collider=False to leave it out)."""
         assert prop in PROPS, f'{prop}: not in kit.PROPS'
         self.placements.append(dict(prop=prop, zone=zone or self.zone, pos=list(map(float, pos)), yaw=float(yaw), scale=float(scale)))
+        if distance is not None:
+            self.placements[-1]['distance'] = float(distance)
         if collider and prop in PROP_BOX:
             sx, sy, sz = (x * scale for x in PROP_BOX[prop])
             self.collider_box((pos[0], pos[1], pos[2] + sz / 2), (sx, sy, sz), yaw=yaw, building=building)
@@ -433,10 +460,13 @@ class Module:
 
     # lights, interactables, visit places
     def light(self, kind, pos, dir=(0, 0, -1), range=12.0, outer=60.0, inner=40.0, color=(1, .95, .85), intensity=300.0,
-              when='indoor'):
+              when='indoor', switch_group=None):
         assert kind in ('point', 'spot') and when in ('always', 'night', 'indoor')
-        self.lights.append(dict(kind=kind, pos=list(pos), dir=list(layout.norm(dir)), range=range, outer=outer, inner=inner,
-                                color=list(color), intensity=intensity, when=when))
+        light = dict(kind=kind, pos=list(pos), dir=list(layout.norm(dir)), range=range, outer=outer, inner=inner,
+                     color=list(color), intensity=intensity, when=when)
+        if switch_group is not None:
+            light['switchGroup'] = switch_group
+        self.lights.append(light)
 
     def interactable(self, id, shape, pos, size, yaw=0.0):
         assert shape in ('box', 'cylinder')
@@ -524,26 +554,28 @@ def blender_material(name):
         m.use_backface_culling = True
         if name == 'NetGlass':
             net_glass_preview(m)
-        else:
+        elif name not in materials.STOCK:
             textured_preview(m, name)
     return m
 
 
 def textured_preview(m, name):
-    """Wire the material's real maps (art/textures) into the preview shader once they exist and are larger than a
-    placeholder: diffuse (sRGB), normal (OpenGL, as Blender), ORM (rough in G, metal in B), emissive and alpha (.r).
+    """Wire the material's own or shared maps into the preview shader when the masters are ready:
+    diffuse (sRGB), normal (OpenGL, as Blender), ORM (rough in G, metal in B), emissive and alpha (.r).
     Images load lazily, so a build that never renders pays nothing."""
     import bpy
     nt = m.node_tree
     b = nt.nodes['Principled BSDF']
-    images = {}
+    images, shared = {}, materials.shared()
     for which in materials.maps(name):
         path = layout.TEXTURES / f'{materials.tex_name(name, which)}.png'
+        if not path.exists():                             # a freshly drawn master wins until compact.py runs again
+            path = layout.TEXTURES / f'{materials.tex_file(name, which, shared)}.png'
         if not path.exists():
             return
         with open(path, 'rb') as f:                       # width from the PNG header: img.size would decode the file
             width = int.from_bytes(f.read(24)[16:20], 'big')
-        if width <= materials.PLACEHOLDER:
+        if width == materials.PLACEHOLDER and not path.stem.startswith('Complex_Flat_'):
             return
         img = bpy.data.images.load(str(path), check_existing=True)
         img.colorspace_settings.name = 'sRGB' if which in ('Diffuse', 'Emissive') else 'Non-Color'
@@ -652,27 +684,79 @@ def finish(bm, material, smooth, cell=None):
         return                                      # a shared atlas piece: faces on cells, the rest on its default cell
     if not materials.is_tiling(material) and bm.loops.layers.uv.active is not None:
         return                                      # an atlas piece that brings its own UVs keeps them
-    uv = bm.loops.layers.uv.verify()
+    project_tiles(bm, material)
+
+
+def oak_boards(s, sections, board=0):
+    """Run OakSlats along each straight span, keeping the 10 cm pitch at mitred joins.
+
+    Sections are the four corners of a vertical cut, lower near/far then upper far/near.
+    Make the UV layers before building them, since adding a layer invalidates BMesh handles.
+    """
+    uv = s.bm.loops.layers.uv.active
+    mark = s.bm.faces.layers.int[materials.MAPPED]
+    tile = materials.tile('OakSlats')
+    start = (board % 20) * .1 + .02                    # cut into the 8 cm board, clear of its 2 cm gap
+    run = 0.
+    for a, b in zip(sections, sections[1:]):
+        along = (b[0].co - a[0].co).normalized()
+        across = (a[1].co - a[0].co)
+        across = (across - across.dot(along) * along).normalized()
+        verts = set(a + b)
+        for f in {face for v in verts for face in v.link_faces}:
+            if f[mark] or not all(v in verts for v in f.verts):
+                continue
+            # A long edge shows a single board, grain still lengthwise. At either
+            # cross-cut the grooves continue down from the top.
+            end = all(v in a for v in f.verts) or all(v in b for v in f.verts)
+            edge = not end and any(all(v in side for v in f.verts) for side in
+                                   ((a[0], a[3], b[0], b[3]), (a[1], a[2], b[1], b[2])))
+            for loop in f.loops:
+                p = loop.vert.co
+                u = start + (p - a[0].co).dot(across)
+                v = run + (p - a[0].co).dot(along)
+                if edge:
+                    u = math.floor(u / .1) * .1 + .04 + p.z - (a[0].co.z + a[3].co.z) / 2
+                if end:
+                    cut = a if loop.vert in a else b
+                    u = start + (cut[1].co - cut[0].co).length if loop.vert in cut[1:3] else start
+                    v = p.z
+                loop[uv].uv = (u / tile, v / tile)
+            f[mark] = 1
+        run += (b[0].co - a[0].co).length
+
+
+def project_tiles(bm, material, local=False):
+    """Project in site metres, or before placement for pieces with their own tile axes."""
+    if local:
+        bm.normal_update()
+        uv, mark = materials.ensure_layers(bm)
+    else:
+        uv = bm.loops.layers.uv.verify()
+        mark = bm.faces.layers.int.get(materials.MAPPED)
     t = materials.tile(material) if materials.is_tiling(material) else None
     for f in bm.faces:
+        if mark is not None and f[mark]:
+            continue
         k = max(range(3), key=lambda i: abs(f.normal[i]))
         a, b = [(1, 2), (0, 2), (0, 1)][k]
         for lp in f.loops:
             lp[uv].uv = (lp.vert.co[a] / t, lp.vert.co[b] / t) if t else (.5, .5)
+        if local:
+            f[mark] = 1
 
 
 MAX_INDOOR, SPLIT_CELL = 40.0, 22.0
 
 
-def split_indoor(name, bm):
-    """An indoor piece over MAX_INDOOR across is cut into its connected islands, gathered by SPLIT_CELL cells (pieces
-    are culled by their spheres, so a long one would be drawn whenever any end of it is in view). Names: <name>, <name>_2, ..."""
+def split_components(name, bm, cell=SPLIT_CELL, max_extent=MAX_INDOOR, keep_edges=False):
+    """Group a large piece's connected islands into spatial cells to give each group a cullable bounding sphere."""
     import bmesh
     from mathutils import Vector
     co = [v.co for v in bm.verts]
     lo = Vector((min(c.x for c in co), min(c.y for c in co), min(c.z for c in co)))
     hi = Vector((max(c.x for c in co), max(c.y for c in co), max(c.z for c in co)))
-    if (hi - lo).length <= MAX_INDOOR:
+    if (hi - lo).length <= max_extent:
         return [(name, bm)]
     bm.faces.index_update()
     seen, islands = set(), []
@@ -694,7 +778,7 @@ def split_indoor(name, bm):
     for isl in islands:
         vs = {v for f in isl for v in f.verts}
         c = sum((v.co for v in vs), Vector()) / len(vs)
-        key = (math.floor(c.x / SPLIT_CELL), math.floor(c.y / SPLIT_CELL), math.floor(c.z / SPLIT_CELL))
+        key = (math.floor(c.x / cell), math.floor(c.y / cell), math.floor(c.z / cell))
         cells.setdefault(key, []).append(isl)
     out = []
     uv_src = bm.loops.layers.uv.active
@@ -715,11 +799,48 @@ def split_indoor(name, bm):
                 nf.smooth = f.smooth
                 for lay in bm.faces.layers.int.keys():             # cells, surfaces
                     nf[nb.faces.layers.int[lay]] = f[bm.faces.layers.int[lay]]
-                if uv_src:
-                    for la, lb in zip(f.loops, nf.loops):
+                for la, lb in zip(f.loops, nf.loops):
+                    if uv_src:
                         lb[uv_dst].uv = la[uv_src].uv
+                    if keep_edges:
+                        lb.edge.smooth = la.edge.smooth
+                        lb.edge.seam = la.edge.seam
         out.append((name if k == 0 else f'{name}_{k + 1}', nb))
     return out
+
+
+def chunk_baked_pieces(module, pieces, collection):
+    """Separate widely spread static detail after atlas packing, keeping its original UVs and material."""
+    import bmesh
+    import bpy
+    result = []
+    for entry in pieces:
+        cell = entry.pop('chunk', None)
+        if cell is None:
+            result.append(entry)
+            continue
+        source = collection.objects[entry['object']]
+        bm = bmesh.new()
+        bm.from_mesh(source.data)
+        parts = split_components(entry['name'], bm, cell, 2 * cell, keep_edges=True)
+        if len(parts) == 1:
+            bm.free()
+            result.append(entry)
+            continue
+        material = source.data.materials[0]
+        old_mesh = source.data
+        bpy.data.objects.remove(source, do_unlink=True)
+        bpy.data.meshes.remove(old_mesh)
+        for name, part in parts:
+            key = mesh_id(module, name)
+            mesh = bpy.data.meshes.new(key)
+            part.to_mesh(mesh)
+            part.free()
+            mesh.materials.append(material)
+            collection.objects.link(bpy.data.objects.new(key, mesh))
+            result.append(entry | dict(name=name, object=key))
+        bm.free()
+    return result
 
 
 def build(module):
@@ -750,7 +871,7 @@ def build(module):
         finish(bm, p['material'], p['smooth'], p.get('cell'))
         parts = [(p['name'], bm)]
         if p['interior'] and not p['moves'] and module != 'shells':
-            parts = split_indoor(p['name'], bm)
+            parts = split_components(p['name'], bm)
         for pname, pbm in parts:
             name = mesh_id(module, pname)
             me = bpy.data.meshes.new(name)
@@ -763,7 +884,7 @@ def build(module):
     for p in M.props.values():
         bm = p['mesh'].bm
         name = prop_id(p['name'])
-        finish(bm, p['material'], 35, p.get('cell'))
+        finish(bm, p['material'], p['smooth'], p.get('cell'))
         me = bpy.data.meshes.new(name)
         bm.to_mesh(me)
         bend_normals(me, p['mesh'].__dict__.get('bents'))
@@ -772,12 +893,16 @@ def build(module):
         cr.objects.link(ob)
         h = max((v.co.z for v in me.vertices), default=0)
         rad = max((v.co.length for v in me.vertices), default=.1)
-        meta['props'].append(dict(name=p['name'], object=name, material=p['material'], height=h, sphere=rad,
-                                  distance=p['distance'] or (45 if h < SMALL_PROP else 120)))
+        prop = dict(name=p['name'], object=name, material=p['material'], height=h, sphere=rad,
+                    distance=p['distance'] or (45 if h < SMALL_PROP else 120))
+        if 'interior' in p:
+            prop.update(interior=p['interior'], shadow=p['shadow'])
+        meta['props'].append(prop)
     # Module atlas pieces with named surfaces (s.surface) get packed UVs over their whole atlas; bake.py paints them.
     if any('surface' in o.data.attributes for c in (cp, cr) for o in c.objects):
         import bake
         bake.unwrap([o for c in (cp, cr) for o in c.objects])
+    meta['pieces'] = chunk_baked_pieces(module, meta['pieces'], cp)
     # Placed props of this module's own props, linked, so the .blend shows them in place.
     for pl in M.placements:
         src = bpy.data.objects.get(prop_id(pl['prop']))

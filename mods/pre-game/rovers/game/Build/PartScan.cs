@@ -34,9 +34,10 @@ internal sealed class RoverLayout(PlacedPart[] parts, RoverWheel[] wheels, int c
 internal static class PartScan
 {
     /// <summary>Changes when parts are added, removed or replaced, or the vehicle gets a new tree.</summary>
-    public static long Signature(Vehicle vehicle)
+    public static long Signature(Vehicle vehicle) => Signature(vehicle.Parts);
+
+    public static long Signature(PartTree tree)
     {
-        PartTree tree = vehicle.Parts;
         ReadOnlySpan<Part> parts = tree.Parts;
         long hash = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(tree) * 31L + parts.Length;
         foreach (Part part in parts) hash = hash * 1_000_003L + part.InstanceId + (part.TreeParent?.InstanceId ?? 0) * 7919L;
@@ -45,6 +46,16 @@ internal static class PartScan
 
     /// <summary>The vehicle's parts and its rover parts, or null when it has no wheel from the list.</summary>
     public static RoverLayout? Scan(Vehicle vehicle, RoverPartList list) => Scan(vehicle.Parts.Parts, list);
+
+    /// <summary>Builds a preview from the same craft mass properties the editor uses for launch.</summary>
+    public static RoverRig PreviewRig(PartTree tree, PartCatalogue catalogue, RoverLayout parts, List<string> warnings,
+        out RigLayout layout)
+    {
+        OffsetMassProperties mass = tree.ComputeInertMassPropertiesAsmb() + tree.ComputePropellantMassPropertiesAsmb();
+        var i = mass.Props.Inertia;
+        return RigBuilder.Build(catalogue, parts.Parts, mass.Props.Mass, HandOver.Symmetric(i.XX, i.YX, i.YY, i.ZX, i.ZY, i.ZZ),
+            mass.Offset.ToBepu(), 9.81f, warnings, out layout, parts.Core);
+    }
 
     /// <summary>The same for any part tree (the editor's craft).</summary>
     public static RoverLayout? Scan(ReadOnlySpan<Part> tree, RoverPartList list)
