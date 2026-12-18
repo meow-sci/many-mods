@@ -1,0 +1,31 @@
+# Changelog
+
+Stable releases of `zoomies`, generated from Conventional Commits (see AGENTS.md).
+
+## 1.5.0 (2026-12-18)
+
+First release of this mod from the many-mods repository.
+
+### Breaking changes
+
+- **pre-game,zoomies,moar-lights:** split rover simulation and light parts into independent mods (4422c20)
+
+### Features
+
+- default tire marks to 2048 (b5a6bb6)
+- persist compressed tire track histories (ca53014)
+- render bounded instanced tire tracks (d18b444)
+- refine aid panel and add J/L spin shortcuts (9d744cd)
+- add interactive driver-aid indicators to the rover HUD (1e13b75)
+- allow higher motor torque and RPM with rated defaults (ffb1187)
+
+### Fixes
+
+- stabilize overloaded rovers during long physics steps (94aef9d)
+- preserve actual suspension spring adjustments across saves (4140445)
+- keep telemetry help inside the game viewport (89b6254)
+- explain both undo steps after replacing a design (fd335a7)
+- correct motor UI text and clear stale editor status (aa52fcf)
+- release tire track renderer before Vulkan shutdown (974a569)
+- **packaging:** display Zoomies and Moar Lights with friendly names (aed05bc)
+- stabilize low-gravity driving and survey stock terrain bodies (b63d720)
