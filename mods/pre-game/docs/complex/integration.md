@@ -587,9 +587,13 @@ locations, occupants and the rest of their saved part data stay with the same ve
 * switches a cart on when control passes to it (`IRoverService.TrySetPower`), and when its kitten gets out stands the
   kitten up 1.1 m beside the driver's door (the game's `EVADoor` puts it out lying in the cart's frame);
 * every 2 s fills the battery of an empty cart standing in its bay;
-* "Return carts to their bays" first records a request and then completes it at the input join. It leaves occupied and controlled carts in place,
-  applies KSA's `TeleportInputData` to the others there, and recreates missing carts. It counts successful moves, recreations, carts in use and failed
-  operations. The completed counts and error state replace the request in Site Controls, including after closing and reopening the window.
+* "Return carts to their bays" first records a request. At the input join it leaves occupied and controlled carts in place, leaves stationary
+  upright carts aligned within 5° and 0.3 m of their assigned parking pose alone, recreates missing carts, and sends the remaining moves through
+  KSA's `TeleportInputBuffer`. A narrow prefix on `TeleportInputData.Apply` checks each return's exact vehicle and orbit object again before the
+  native teleport, so a cart that has become occupied, controlled, missing or invalid since the request is left alone. Other teleports retain their
+  usual path. Once the native buffer and the following simulation frame have run, the return confirms that the same cart objects reached their bays.
+  Completed moves, recreations, already-parked carts, carts in use and failed operations replace the request in Site Controls, including after
+  closing and reopening the window.
 
 Use the game's board key at either door or "Drive" on the part's right-click menu. The `Part.ShowContextMenu` postfix
 uses `KittenEva.CheckBoarding` to select a reachable door and `InputEvents.KittenBoardBuffer` to board the seat.

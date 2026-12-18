@@ -108,8 +108,10 @@ internal static class CartAgentCommands
             {
                 ["moved"] = returned.Moved,
                 ["recreated"] = returned.Recreated,
+                ["alreadyParked"] = returned.AlreadyParked,
                 ["busy"] = returned.Busy,
                 ["failed"] = returned.Failed,
+                ["guarded"] = returned.Guarded,
             } : null,
             ["placed"] = CartFleet.PlacedIds.Count,
             ["stoodUp"] = CartFleet.StoodUp,

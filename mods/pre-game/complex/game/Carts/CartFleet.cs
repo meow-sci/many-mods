@@ -46,13 +46,32 @@ internal static class CartFleet
     private static bool _hiddenDirty = true;
     private static SiteRenderer? _hiddenFor;
     private static bool _returnRequested;
-    internal readonly record struct ReturnResult(int Moved, int Recreated, int Busy, int Failed)
+    private static ReturnBatch? _returnBatch;
+    private sealed class ReturnBatch(CelestialSystem world, KittenRosterData roster)
     {
-        internal string Describe() => $"{Moved} returned, {Recreated} recreated, {Busy} in use left in place"
+        internal CelestialSystem World { get; } = world;
+        internal KittenRosterData Roster { get; } = roster;
+        internal List<ReturnMove> Moves { get; } = [];
+        internal int Recreated, AlreadyParked, Busy, Failed, Age;
+        internal bool Cancelled;
+    }
+
+    private sealed class ReturnMove(Vehicle vehicle, Orbit orbit, double3 bay)
+    {
+        internal Vehicle Vehicle { get; } = vehicle;
+        internal Orbit Orbit { get; } = orbit;
+        internal double3 Bay { get; } = bay;
+        internal Part? Root { get; } = vehicle.Parts.Root;
+        internal bool Guarded, Busy, Failed;
+    }
+
+    internal readonly record struct ReturnResult(int Moved, int Recreated, int AlreadyParked, int Busy, int Failed, int Guarded)
+    {
+        internal string Describe() => $"{Moved} returned, {Recreated} recreated, {AlreadyParked} already parked, {Busy} in use left in place"
             + (Failed > 0 ? $", {Failed} failed." : ".");
     }
 
-    public static bool ReturnPending => _returnRequested;
+    public static bool ReturnPending => _returnRequested || _returnBatch is { Cancelled: false };
     public static ReturnResult? LastReturn { get; private set; }
     public static string? ReturnMessage { get; private set; }
     public static bool ReturnIsError { get; private set; }
@@ -138,6 +157,9 @@ internal static class CartFleet
         var menu = AccessTools.Method(typeof(Part), nameof(Part.ShowContextMenu), [typeof(Vehicle), typeof(Vehicle)])
             ?? throw new MissingMethodException("Part.ShowContextMenu(Vehicle, Vehicle) is gone");
         harmony.Patch(menu, postfix: new HarmonyMethod(typeof(CartFleet), nameof(AfterPartMenu)));
+        var teleport = AccessTools.Method(typeof(InputEvents.TeleportInputData), nameof(InputEvents.TeleportInputData.Apply))
+            ?? throw new MissingMethodException("InputEvents.TeleportInputData.Apply is gone");
+        harmony.Patch(teleport, prefix: new HarmonyMethod(typeof(CartFleet), nameof(GuardReturnTeleport)));
     }
 
     private static int _failures;
@@ -161,6 +183,7 @@ internal static class CartFleet
         _hiddenDirty = true;
         Message = null;
         _returnRequested = false;
+        if (_returnBatch != null) _returnBatch.Cancelled = true;
         LastReturn = null;
         ComplexPanels.ClearIf(ReturnMessage);
         ReturnMessage = null;
@@ -177,7 +200,7 @@ internal static class CartFleet
     /// <summary>The window's "Return carts to their bays" (done at the next input stage).</summary>
     public static void RequestReturn()
     {
-        if (_returnRequested) return;
+        if (ReturnPending) return;
         _returnRequested = true;
         LastReturn = null;
         ReturnFeedback("Return requested.", false);
@@ -192,8 +215,9 @@ internal static class CartFleet
 
     private static void RefuseReturn(string reason)
     {
-        if (!_returnRequested) return;
+        if (!ReturnPending) return;
         _returnRequested = false;
+        if (_returnBatch != null) _returnBatch.Cancelled = true;
         ReturnFeedback(reason, true);
     }
 
@@ -295,6 +319,7 @@ internal static class CartFleet
     /// <summary>At the input stage of every frame.</summary>
     public static void Tick()
     {
+        if (_returnBatch is { Cancelled: true }) _returnBatch = null;
         if (_failures >= 3) { RefuseReturn("The cart system is unavailable."); return; }
         if (LaunchComplexSystem.Current is not { State: SystemState.Running } system || system.Scene is not { } scene || scene.Carts.Count == 0)
         {
@@ -327,12 +352,14 @@ internal static class CartFleet
         Vehicle? controlled = Program.ControlledVehicle;
         WatchControl(system, site, rovers, controlled);
 
+        // The native teleport buffer has drained before this join. Give its moves one simulation frame to update the
+        // live position, then report which exact cart objects arrived.
+        if (_returnBatch is { } pending && ++pending.Age >= 2) CompleteReturn(pending, site);
         if (_returnRequested)
         {
             _returnRequested = false;
-            var returned = ReturnAll(system, site, universe);
-            LastReturn = returned;
-            ReturnFeedback(returned.Describe(), returned.Failed > 0);
+            _returnBatch = ReturnAll(system, site, universe);
+            if (_returnBatch.Moves.Count == 0) CompleteReturn(_returnBatch, site);
         }
 
         if (_settleFrames > 0) _settleFrames--;
@@ -465,9 +492,9 @@ internal static class CartFleet
     private static int _settleFrames;
 
     /// <summary>Every unoccupied, uncontrolled cart back to its place, and a missing one made again.</summary>
-    private static ReturnResult ReturnAll(LaunchComplexSystem system, SiteFrame site, CelestialSystem universe)
+    private static ReturnBatch ReturnAll(LaunchComplexSystem system, SiteFrame site, CelestialSystem universe)
     {
-        int moved = 0, made = 0, busy = 0, failed = 0;
+        var batch = new ReturnBatch(universe, Universe.KittenRoster);
         foreach (var cart in system.Scene!.Carts)
         {
             try
@@ -477,27 +504,98 @@ internal static class CartFleet
                 if (vehicle == null)
                 {
                     Make(system, site, universe, cart);
-                    made++;
+                    batch.Recreated++;
                     Placed.Add(cart.Id);
                     continue;
                 }
-                if (InUse(vehicle)) { busy++; continue; }
+                if (InUse(vehicle)) { batch.Busy++; continue; }
                 double ground = Math.Max(at.Z, site.TerrainHeight(at.X, at.Y) - site.OriginHeight);
+                var centre = ParkingCentre(vehicle, at, ground, yaw);
+                if (AlreadyParked(vehicle, site, centre, yaw)) { batch.AlreadyParked++; continue; }
                 Pose(site, new double3(at.X, at.Y, ground + DropClearance), yaw, vehicle.CenterOfMassAsmb, vehicle.Orbit.OrbitLineColor,
                     out Orbit orbit, out doubleQuat body2Cce, out double3 rates);
-                // This is already the safe input join. Finish the native teleport here while the cart is still unoccupied
-                // and uncontrolled, so the result counts completed moves rather than requests for another frame.
-                new InputEvents.TeleportInputData { Vehicle = vehicle, Orbit = orbit, Body2Cce = body2Cce, BodyRates = rates }.Apply();
-                moved++;
+                batch.Moves.Add(new ReturnMove(vehicle, orbit, centre));
+                InputEvents.TeleportInputBuffer.Add(new InputEvents.TeleportInputData { Vehicle = vehicle, Orbit = orbit, Body2Cce = body2Cce, BodyRates = rates });
             }
             catch (Exception ex)
             {
-                failed++;
+                batch.Failed++;
                 Console.WriteLine($"pre-game: launch-complex: cart {cart.Id} not returned: {ex.Message}");
             }
         }
         _hiddenDirty = true;
-        return new ReturnResult(moved, made, busy, failed);
+        return batch;
+    }
+
+    private static double3 ParkingCentre(Vehicle vehicle, double3 at, double ground, double yaw)
+    {
+        var com = vehicle.CenterOfMassAsmb;
+        var forward = new double3(Math.Cos(yaw), Math.Sin(yaw), 0);
+        var right = new double3(forward.Y, -forward.X, 0);
+        return new double3(at.X, at.Y, ground + DropClearance + com.X) + right * com.Y + forward * com.Z;
+    }
+
+    private static bool AlreadyParked(Vehicle vehicle, SiteFrame site, double3 centre, double yaw)
+    {
+        if (!ReferenceEquals(vehicle.Parent, site.Body) || !vehicle.Situation.HasAnyContact()
+            || (SiteProbe.Position(vehicle, site) - centre).Length() > .3
+            || SiteProbe.GroundVelocity(vehicle, site).Length() > .3) return false;
+        const double uprightAndAligned = .9961946980917455; // cos(5 degrees)
+        if (SiteProbe.AxesUp(vehicle, site).X < uprightAndAligned) return false;
+        var body2Ccf = vehicle.GetBody2Cci().Concatenate(site.Body.GetCci2Ccf());
+        var forward = site.DirectionFromCcf(double3.UnitZ.Transform(body2Ccf));
+        return forward.X * Math.Cos(yaw) + forward.Y * Math.Sin(yaw) >= uprightAndAligned;
+    }
+
+    private static bool SameWorld(ReturnBatch batch) => ReferenceEquals(batch.World, Universe.CurrentSystem)
+        && ReferenceEquals(batch.Roster, Universe.KittenRoster);
+
+    private static bool LiveReturnMove(ReturnBatch batch, ReturnMove move)
+    {
+        if (!SameWorld(batch) || move.Vehicle is not { IsDisposed: false, Parts.IsDisposed: false } vehicle
+            || !ReferenceEquals(vehicle.Parts.Root, move.Root)) return false;
+        var all = batch.World.All.AsSpan();
+        return (uint)vehicle.LookupIndex < (uint)all.Length && ReferenceEquals(all[vehicle.LookupIndex], vehicle);
+    }
+
+    /// <summary>Normal native input ordering is preserved. Only our exact orbit and vehicle pair can be refused here.</summary>
+    private static bool GuardReturnTeleport(ref InputEvents.TeleportInputData __instance)
+    {
+        if (_returnBatch is not { } batch) return true;
+        foreach (var move in batch.Moves)
+        {
+            if (!ReferenceEquals(move.Vehicle, __instance.Vehicle) || !ReferenceEquals(move.Orbit, __instance.Orbit)) continue;
+            move.Guarded = true;
+            if (batch.Cancelled || !ComplexOptions.Site || Program.IsEditorOpen || !LiveReturnMove(batch, move))
+            {
+                move.Failed = true;
+                return false;
+            }
+            if (InUse(move.Vehicle)) { move.Busy = true; return false; }
+            return true;
+        }
+        return true;
+    }
+
+    private static void CompleteReturn(ReturnBatch batch, SiteFrame site)
+    {
+        _returnBatch = null;
+        int moved = 0, guarded = 0;
+        foreach (var move in batch.Moves)
+        {
+            if (move.Guarded) guarded++;
+            if (move.Busy) { batch.Busy++; continue; }
+            if (move.Failed || !LiveReturnMove(batch, move) || !ReferenceEquals(move.Vehicle.Parent, site.Body)
+                || (SiteProbe.Position(move.Vehicle, site) - move.Bay).Length() > .5)
+            {
+                batch.Failed++;
+                continue;
+            }
+            moved++;
+        }
+        var returned = new ReturnResult(moved, batch.Recreated, batch.AlreadyParked, batch.Busy, batch.Failed, guarded);
+        LastReturn = returned;
+        ReturnFeedback(returned.Describe(), returned.Failed > 0);
     }
 
     /// <summary>Boarded: the cart is switched on. Got out: the kitten stands beside the driver's door.</summary>
