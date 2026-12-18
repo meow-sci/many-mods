@@ -28,13 +28,13 @@ style UI) and **RuntimeBootstrap** (no game coupling; .NET networking assemblies
 
 | Module | Compiled into (`.props` importers) | Also linked by tests |
 |---|---|---|
-| ProjectedDecals | `mods/influenced`, `mods/unscience/graffiti.lib` | `mods/influenced/tests/Influenced.Tests` (`DecalAtlas.cs`) |
-| ExternalCrew | `mods/wing-walker/lib`, `mods/pre-game/rovers/game` | `mods/wing-walker/tests/WingWalker.Tests` (all of it, against KSA stubs) |
+| ProjectedDecals | `mods/influenced`, `mods/unscience/graffiti.lib`, `mods/zoomies/rovers/game` (`DecalPassHook.cs` only) | `mods/influenced/tests/Influenced.Tests` (`DecalAtlas.cs`) |
+| ExternalCrew | `mods/wing-walker/lib`, `mods/zoomies/rovers/game` | `mods/wing-walker/tests/WingWalker.Tests` (all of it, against KSA stubs) |
 | ThugLife | `mods/unscience/thug-life.lib` (also built into the `thug-life/` development host through it), `mods/spacecat-spiff` | - |
 | IvaRendering | `mods/floaty-mcfloatface`, `mods/unscience/ksa-abstractions.lib` | `mods/unscience/ksa-upgrade.tests` (`IvaForceRender.cs`) |
 | IvaCamera | `mods/floaty-mcfloatface`, `mods/unscience/kitchen-sink.lib` | `mods/unscience/kitchen-sink.tests` |
 | KsaAbstractions | `mods/influenced`, `mods/unscience/ksa-abstractions.lib`, `mods/wing-walker/lib` | - |
-| GameProfiler | `mods/influenced`, `mods/purr2d2`, `mods/the-dish` | - |
+| GameProfiler | `mods/influenced`, `mods/purr2d2`, `mods/the-dish`, `mods/zoomies/rovers/game` | - |
 | MediaLibrary | `mods/influenced`, `mods/unscience/ksa-abstractions.lib` | byo-music, pebbles and Influenced tests link `SharedFileLibrary.cs` |
 | RuntimeBootstrap | `mods/purr2d2`, `mods/unscience` (`Unscience.csproj`) | `mods/purr2d2/tests/runtime-bootstrap/` fixtures |
 | ConsoleUi | `mods/blasto`, `mods/purrtty` (`purrTTY.GameMod.csproj`), `mods/sky-fawkes`, `mods/the-dish`, `mods/unscience/ksa-abstractions.lib` (its other libraries use it through `InternalsVisibleTo`) | - |
@@ -120,7 +120,7 @@ and draws only its own entries.
 
 The full rows, with the history of each target, are Wing Walker's ([wing-walker](wing-walker.md), "Renderer" and "IVA and crew");
 the module was lifted out of it on 2026-12-16. A break shows in both consumers: Wing Walker's `riders`, `editor`, `probe`
-scenarios and pre-game's `open-seats`.
+scenarios and Zoomies' `open-seats`.
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|

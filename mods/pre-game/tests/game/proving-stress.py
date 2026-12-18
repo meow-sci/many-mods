@@ -7,7 +7,9 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "zoomies/tests/game"))
 from scenario_steps import call, expect, wait
 
 SITE = "Jazzy Rover Proving Grounds"
@@ -83,7 +85,9 @@ def legs(case, i, push):
 def scenario(case, cycles, native, no_collide=False, contacts=False, push=0.09):
     designs, lanes = CASES[case]
     ids = ["${launch%d.launched}" % i for i in range(len(designs))]
-    steps = [call("bridge.rescan"), call("time.set", {"speed": 1}), call("rover.debugViews", {"on": False}),
+    steps = [call("bridge.rescan"), call("editor.exit", optional=True), call("time.set", {"speed": 1}),
+             call("rover.debugViews", {"on": False}), call("complex.carts", {"do": "reset"}), wait(frames=5),
+             call("rover.clear", {"keep": []}),
              call("complex.visit", {"place": "vab-floor"}), wait(frames=60)]
     if native:
         steps.append(call("rover.nativeTrace", {"start": True}))
@@ -97,7 +101,7 @@ def scenario(case, cycles, native, no_collide=False, contacts=False, push=0.09):
     # Bound the largest three-driver reply below the bridge's 4 MiB limit.
     sample = 1 if cycles > 30 else 0.5 if cycles > 4 else 0.2
     steps += [
-        call("complex.carts", save="before"), expect("before.vehicles", equals=11),
+        call("complex.carts", save="before"), expect("before.vehicles", equals=3),
         call("vehicle.control", {"id": ids[min(1, len(ids) - 1)]}),
     ]
     if case in PUSH_TESTS:
@@ -123,7 +127,7 @@ def scenario(case, cycles, native, no_collide=False, contacts=False, push=0.09):
         call("bridge.pacing", {"fps": 30}), wait(frames=70),
         call("rover.state", save="final"), call("complex.carts", save="after"),
         expect("run.done", equals=True), expect("clock.paused", equals=False),
-        expect("popups.open.0", exists=False), expect("after.vehicles", equals=11), expect("final.faults.0", exists=False),
+        expect("popups.open.0", exists=False), expect("after.vehicles", equals=3), expect("final.faults.0", exists=False),
         expect("contacts.guardInstalled", equals=True),
         expect("run.movingTogetherSeconds", min=0.5 * cycles),
     ]
@@ -146,7 +150,7 @@ def scenario(case, cycles, native, no_collide=False, contacts=False, push=0.09):
                       expect(path + "solved", min=1), expect(path + "fallbacks", equals=0),
                       expect(path + "nativeRecoveries", equals=0), expect(path + "partsAfter", equals="${parts%d.parts}" % i)]
     return {"name": "proving-fleet" if case == "trio" else "proving-fleet-" + case, "description": "Launch " + ", ".join(designs) +
-            " at the proving grounds. Drive together with all eleven carts present and check for faults or damage.", "steps": steps}
+            " at the proving grounds. Drive together with all three plaza carts present and check for faults or damage.", "steps": steps}
 
 
 def summarize(folder, case, cycles):
@@ -231,7 +235,7 @@ def main():
     script = folder / "scenario.json"
     case = scenario(args.case, args.cycles, args.native_trace, args.no_collide, args.contact_trace, args.push)
     script.write_text(json.dumps(case, indent=2), encoding="utf-8")
-    cli = ["dotnet", "harness/artifacts/bin/ksa-agent.dll", "--mod", "pre-game", "--instance", args.instance]
+    cli = ["dotnet", "harness/artifacts/bin/ksa-agent.dll", "--mod", "zoomies,pre-game", "--instance", args.instance]
     print(folder, flush=True)
     if args.check:
         return subprocess.call([*cli, "run", script, "--check"])

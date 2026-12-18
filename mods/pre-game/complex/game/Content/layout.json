@@ -63,12 +63,12 @@
     "bay": [1.9, 3.2],
     "rows": [
       { "id": "admin", "from": [-262, -54], "heading": 270, "along": 0, "bays": 6, "carts": 3 },
-      { "id": "science", "from": [-224, -160], "heading": 180, "along": 90, "bays": 4, "carts": 2 },
-      { "id": "pad", "from": [-12, -108], "heading": 90, "along": 0, "bays": 4, "carts": 2 },
-      { "id": "dish", "from": [-131, -201], "heading": 90, "along": 0, "bays": 2, "carts": 1 },
-      { "id": "crew", "from": [-408, -170], "heading": 90, "along": 0, "bays": 3, "carts": 1 },
-      { "id": "proving", "from": [-232, -272], "heading": 90, "along": 0, "bays": 4, "carts": 1 },
-      { "id": "engines", "from": [56, -312], "heading": 90, "along": 0, "bays": 3, "carts": 1 }
+      { "id": "science", "from": [-224, -160], "heading": 180, "along": 90, "bays": 4, "carts": 0 },
+      { "id": "pad", "from": [-12, -108], "heading": 90, "along": 0, "bays": 4, "carts": 0 },
+      { "id": "dish", "from": [-131, -201], "heading": 90, "along": 0, "bays": 2, "carts": 0 },
+      { "id": "crew", "from": [-408, -170], "heading": 90, "along": 0, "bays": 3, "carts": 0 },
+      { "id": "proving", "from": [-232, -272], "heading": 90, "along": 0, "bays": 4, "carts": 0 },
+      { "id": "engines", "from": [56, -312], "heading": 90, "along": 0, "bays": 3, "carts": 0 }
     ]
   }
 }

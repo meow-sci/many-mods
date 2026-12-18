@@ -1,0 +1,1009 @@
+{
+  "name": "rover-spin-shortcuts",
+  "description": "Native HUD spin icons use the same J/L held commands, combine independent physical and mouse input, release on mouse-up, pause, UI hide and switching. RESET stays functional in the fourth row.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": false,
+        "clear": true
+      }
+    },
+    {
+      "call": "vehicle.saves",
+      "params": {
+        "refresh": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "id": "SpinBuggy",
+        "save": "MoonBuggy",
+        "replace": true,
+        "clearSite": true,
+        "body": "Earth",
+        "latitude": 28.6717179469,
+        "longitude": -80.7229444782,
+        "site": "Jazzy Rover Proving Grounds"
+      }
+    },
+    {
+      "call": "rover.seats",
+      "params": {
+        "id": "SpinBuggy",
+        "kitten": "auto"
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "SpinBuggy",
+        "body": "Earth",
+        "latitude": 28.6717179469,
+        "longitude": -80.7229444782,
+        "heading": 90
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpinBuggy"
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "SpinBuggy",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.hudReset"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 6
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "idle"
+    },
+    {
+      "expect": {
+        "path": "idle.rovers.0.controllable",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.rovers.0.drive.hudSpin.ready",
+        "equals": true
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "layout"
+    },
+    {
+      "expect": {
+        "path": "idle.rovers.0.drive.hudSpin.left.0",
+        "min": "${idle.rovers.0.drive.hudBrake.0}"
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.rovers.0.drive.hudSpin.right.0",
+        "min": "${idle.rovers.0.drive.hudSpin.left.0}"
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.rovers.0.drive.hudCrab.left.0",
+        "min": "${idle.rovers.0.drive.hudSpin.right.0}"
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.rovers.0.drive.hudCrab.right.0",
+        "min": "${idle.rovers.0.drive.hudCrab.left.0}"
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.rovers.0.drive.hudSpin.eye.0",
+        "min": "${idle.rovers.0.drive.hudCrab.right.0}"
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.rovers.0.drive.hudReset.0",
+        "equals": "${layout.buttons.0.centre.0}"
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.rovers.0.drive.hudReset.1",
+        "min": "${layout.buttons.2.max.1}"
+      }
+    },
+    {
+      "shot": "spin-hud-layout",
+      "ui": true
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "J",
+        "down": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "j"
+    },
+    {
+      "expect": {
+        "path": "j.rovers.0.drive.hudSpin.command",
+        "equals": -1
+      }
+    },
+    {
+      "expect": {
+        "path": "j.rovers.0.drive.keys",
+        "equals": "SpinLeft"
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "J",
+        "down": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "jUp"
+    },
+    {
+      "expect": {
+        "path": "jUp.rovers.0.drive.hudSpin.command",
+        "equals": 0
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${idle.rovers.0.drive.hudSpin.left.0}",
+        "y": "${idle.rovers.0.drive.hudSpin.left.1}",
+        "down": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 6
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "left"
+    },
+    {
+      "expect": {
+        "path": "left.rovers.0.drive.hudSpin.command",
+        "equals": "${j.rovers.0.drive.hudSpin.command}"
+      }
+    },
+    {
+      "expect": {
+        "path": "left.rovers.0.drive.hudSpin.held",
+        "equals": "SpinLeft"
+      }
+    },
+    {
+      "expect": {
+        "path": "left.rovers.0.drive.keys",
+        "equals": "SpinLeft"
+      }
+    },
+    {
+      "shot": "spin-left-held",
+      "ui": true
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "L",
+        "down": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "opposite"
+    },
+    {
+      "expect": {
+        "path": "opposite.rovers.0.drive.hudSpin.command",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "opposite.rovers.0.drive.keys",
+        "equals": "SpinLeft, SpinRight"
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "L",
+        "down": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "stillLeft"
+    },
+    {
+      "expect": {
+        "path": "stillLeft.rovers.0.drive.hudSpin.command",
+        "equals": -1
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "J",
+        "down": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${idle.rovers.0.drive.hudSpin.left.0}",
+        "y": "${idle.rovers.0.drive.hudSpin.left.1}",
+        "down": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "mouseReleased"
+    },
+    {
+      "expect": {
+        "path": "mouseReleased.rovers.0.drive.hudSpin.held",
+        "equals": "None"
+      }
+    },
+    {
+      "expect": {
+        "path": "mouseReleased.rovers.0.drive.keys",
+        "equals": "SpinLeft"
+      }
+    },
+    {
+      "expect": {
+        "path": "mouseReleased.rovers.0.drive.hudSpin.command",
+        "equals": -1
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "J",
+        "down": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "allReleased"
+    },
+    {
+      "expect": {
+        "path": "allReleased.rovers.0.drive.hudSpin.command",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "allReleased.rovers.0.drive.keys",
+        "equals": "None"
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "SpinBuggy",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "L",
+        "down": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "l"
+    },
+    {
+      "expect": {
+        "path": "l.rovers.0.drive.hudSpin.command",
+        "equals": 1
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "L",
+        "down": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${idle.rovers.0.drive.hudSpin.right.0}",
+        "y": "${idle.rovers.0.drive.hudSpin.right.1}",
+        "down": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 6
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "right"
+    },
+    {
+      "expect": {
+        "path": "right.rovers.0.drive.hudSpin.command",
+        "equals": "${l.rovers.0.drive.hudSpin.command}"
+      }
+    },
+    {
+      "expect": {
+        "path": "right.rovers.0.drive.hudSpin.held",
+        "equals": "SpinRight"
+      }
+    },
+    {
+      "shot": "spin-right-held",
+      "ui": true
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${idle.rovers.0.drive.hudSpin.right.0}",
+        "y": "${idle.rovers.0.drive.hudSpin.right.1}",
+        "down": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "rightUp"
+    },
+    {
+      "expect": {
+        "path": "rightUp.rovers.0.drive.hudSpin.held",
+        "equals": "None"
+      }
+    },
+    {
+      "expect": {
+        "path": "rightUp.rovers.0.drive.hudSpin.command",
+        "equals": 0
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "SpinBuggy",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${idle.rovers.0.drive.hudSpin.left.0}",
+        "y": "${idle.rovers.0.drive.hudSpin.left.1}",
+        "down": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "beforePause"
+    },
+    {
+      "expect": {
+        "path": "beforePause.rovers.0.drive.hudSpin.held",
+        "equals": "SpinLeft"
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "paused"
+    },
+    {
+      "expect": {
+        "path": "paused.rovers.0.drive.hudSpin.held",
+        "equals": "None"
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "resumed"
+    },
+    {
+      "expect": {
+        "path": "resumed.rovers.0.drive.hudSpin.held",
+        "equals": "None"
+      }
+    },
+    {
+      "expect": {
+        "path": "resumed.rovers.0.drive.hudSpin.command",
+        "equals": 0
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${idle.rovers.0.drive.hudSpin.left.0}",
+        "y": "${idle.rovers.0.drive.hudSpin.left.1}",
+        "down": false
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "SpinBuggy",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${idle.rovers.0.drive.hudSpin.right.0}",
+        "y": "${idle.rovers.0.drive.hudSpin.right.1}",
+        "down": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "beforeHide"
+    },
+    {
+      "expect": {
+        "path": "beforeHide.rovers.0.drive.hudSpin.held",
+        "equals": "SpinRight"
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "hidden"
+    },
+    {
+      "expect": {
+        "path": "hidden.rovers.0.drive.keys",
+        "equals": "None"
+      }
+    },
+    {
+      "expect": {
+        "path": "hidden.rovers.0.drive.hudSpin.command",
+        "equals": 0
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "reshown"
+    },
+    {
+      "expect": {
+        "path": "reshown.rovers.0.drive.hudSpin.held",
+        "equals": "None"
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${idle.rovers.0.drive.hudSpin.right.0}",
+        "y": "${idle.rovers.0.drive.hudSpin.right.1}",
+        "down": false
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "SpinBuggy",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "reset"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${reset.rovers.0.drive.hudReset.0}",
+        "y": "${reset.rovers.0.drive.hudReset.1}",
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "popup"
+    },
+    {
+      "expect": {
+        "path": "popup.rovers.0.drive.hudResetPopup.height",
+        "equals": 0.5
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": 1050,
+        "y": 100,
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "id": "SpinOther",
+        "save": "MoonBuggy",
+        "replace": true,
+        "clearSite": true,
+        "body": "Earth",
+        "latitude": 20,
+        "longitude": -99.95
+      }
+    },
+    {
+      "call": "rover.seats",
+      "params": {
+        "id": "SpinOther",
+        "kitten": "auto"
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "SpinOther",
+        "body": "Earth",
+        "latitude": 20,
+        "longitude": -99.95,
+        "heading": 90
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpinOther"
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "SpinOther",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpinBuggy"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "firstBack"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${firstBack.rovers.0.drive.hudSpin.left.0}",
+        "y": "${firstBack.rovers.0.drive.hudSpin.left.1}",
+        "down": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "beforeSwitch"
+    },
+    {
+      "expect": {
+        "path": "beforeSwitch.rovers.0.drive.hudSpin.held",
+        "equals": "SpinLeft"
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpinOther"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinOther"
+      },
+      "save": "other"
+    },
+    {
+      "expect": {
+        "path": "other.rovers.0.drive.hudSpin.held",
+        "equals": "None"
+      }
+    },
+    {
+      "expect": {
+        "path": "other.rovers.0.drive.hudSpin.command",
+        "equals": 0
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "SpinBuggy"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "SpinBuggy"
+      },
+      "save": "return"
+    },
+    {
+      "expect": {
+        "path": "return.rovers.0.drive.hudSpin.held",
+        "equals": "None"
+      }
+    },
+    {
+      "expect": {
+        "path": "return.rovers.0.drive.hudSpin.command",
+        "equals": 0
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${firstBack.rovers.0.drive.hudSpin.left.0}",
+        "y": "${firstBack.rovers.0.drive.hudSpin.left.1}",
+        "down": false
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "SpinBuggy",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    }
+  ]
+}

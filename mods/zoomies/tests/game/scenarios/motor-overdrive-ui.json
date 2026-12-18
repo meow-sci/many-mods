@@ -1,0 +1,548 @@
+{
+  "name": "motor-overdrive-ui",
+  "description": "Use actual motor part controls in editor and flight, undo/redo/reset, keep independent wheel settings and load saved design.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "vehicle.saves",
+      "params": {
+        "refresh": true
+      }
+    },
+    {
+      "call": "editor.open"
+    },
+    {
+      "call": "editor.load",
+      "params": {
+        "name": "MoonBuggy"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true,
+        "open": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true
+      },
+      "save": "rated"
+    },
+    {
+      "expect": {
+        "path": "rated.motor.default",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "rated.motor.stallTorque",
+        "equals": 160
+      }
+    },
+    {
+      "expect": {
+        "path": "rated.motor.torqueScale",
+        "equals": 1
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${rated.controls.stall-torque.0}",
+        "y": "${rated.controls.stall-torque.1}",
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true
+      },
+      "save": "boosted"
+    },
+    {
+      "expect": {
+        "path": "boosted.motor.torqueScale",
+        "min": 2.8,
+        "max": 3.2
+      }
+    },
+    {
+      "expect": {
+        "path": "boosted.unsaved",
+        "equals": true
+      }
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true,
+        "undo": true
+      },
+      "save": "undo"
+    },
+    {
+      "expect": {
+        "path": "undo.motor.default",
+        "equals": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true,
+        "redo": true
+      },
+      "save": "redo"
+    },
+    {
+      "expect": {
+        "path": "redo.motor.stallTorque",
+        "equals": "${boosted.motor.stallTorque}"
+      }
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true,
+        "open": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true
+      },
+      "save": "rpm"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${rpm.controls.no-load-rpm.0}",
+        "y": "${rpm.controls.no-load-rpm.1}",
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true
+      },
+      "save": "rpmSet"
+    },
+    {
+      "expect": {
+        "path": "rpmSet.motor.rpmScale",
+        "min": 1.8,
+        "max": 2.2
+      }
+    },
+    {
+      "expect": {
+        "path": "rpmSet.motor.stallTorque",
+        "equals": "${boosted.motor.stallTorque}"
+      }
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true,
+        "copyCheck": true
+      },
+      "save": "cloned"
+    },
+    {
+      "expect": {
+        "path": "cloned.copy.stallTorque",
+        "equals": "${rpmSet.motor.stallTorque}"
+      }
+    },
+    {
+      "expect": {
+        "path": "cloned.copy.noLoadRpm",
+        "equals": "${rpmSet.motor.noLoadRpm}"
+      }
+    },
+    {
+      "expect": {
+        "path": "cloned.copy.reset.default",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "cloned.motor.stallTorque",
+        "equals": "${rpmSet.motor.stallTorque}"
+      }
+    },
+    {
+      "expect": {
+        "path": "cloned.motor.noLoadRpm",
+        "equals": "${rpmSet.motor.noLoadRpm}"
+      }
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true,
+        "wheel": 1
+      },
+      "save": "other"
+    },
+    {
+      "expect": {
+        "path": "other.motor.default",
+        "equals": true
+      }
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true
+      },
+      "save": "resetRow"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${resetRow.controls.reset-motor.0}",
+        "y": "${resetRow.controls.reset-motor.1}",
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true
+      },
+      "save": "reset"
+    },
+    {
+      "expect": {
+        "path": "reset.motor.default",
+        "equals": true
+      }
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true,
+        "undo": true
+      },
+      "save": "undoReset"
+    },
+    {
+      "expect": {
+        "path": "undoReset.motor.noLoadRpm",
+        "equals": "${rpmSet.motor.noLoadRpm}"
+      }
+    },
+    {
+      "expect": {
+        "path": "undoReset.motor.stallTorque",
+        "equals": "${rpmSet.motor.stallTorque}"
+      }
+    },
+    {
+      "call": "editor.save",
+      "params": {
+        "name": "pg-motor-overdrive"
+      }
+    },
+    {
+      "call": "editor.exit"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.saves",
+      "params": {
+        "refresh": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-motor-overdrive",
+        "id": "MotorUiBuggy",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "vehicle.land",
+      "params": {
+        "id": "MotorUiBuggy",
+        "body": "Luna",
+        "latitude": 0,
+        "longitude": 26.15
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "MotorUiBuggy",
+        "body": "Luna",
+        "latitude": 0,
+        "longitude": 26.15,
+        "heading": 90
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "MotorUiBuggy"
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "MotorUiBuggy",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ],
+        "sample": 0.25
+      },
+      "timeoutMs": 180000
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "MotorUiBuggy"
+      },
+      "save": "designCopy"
+    },
+    {
+      "expect": {
+        "path": "designCopy.motors.0.stallTorque",
+        "equals": "${rpmSet.motor.stallTorque}"
+      }
+    },
+    {
+      "expect": {
+        "path": "designCopy.motors.0.noLoadRpm",
+        "equals": "${rpmSet.motor.noLoadRpm}"
+      }
+    },
+    {
+      "expect": {
+        "path": "designCopy.motors.1.default",
+        "equals": true
+      }
+    },
+    {
+      "call": "rover.wheelControls",
+      "params": {
+        "id": "MotorUiBuggy",
+        "wheel": 0,
+        "mode": "Locked",
+        "torquePercent": 25,
+        "steering": false
+      },
+      "save": "cap"
+    },
+    {
+      "expect": {
+        "path": "cap.wheels.0.torquePercent",
+        "equals": 25
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": 620,
+        "y": 260
+      }
+    },
+    {
+      "call": "rover.wheelControls",
+      "params": {
+        "id": "MotorUiBuggy",
+        "wheel": 0,
+        "partMenu": "motor"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.wheelControls",
+      "params": {
+        "id": "MotorUiBuggy",
+        "wheel": 0,
+        "inspectPart": "motor"
+      },
+      "save": "actualMotor"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${actualMotor.partControls.reset-motor.0}",
+        "y": "${actualMotor.partControls.reset-motor.1}",
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "MotorUiBuggy"
+      },
+      "save": "flightReset"
+    },
+    {
+      "expect": {
+        "path": "flightReset.motors.0.default",
+        "equals": true
+      }
+    },
+    {
+      "call": "rover.wheelControls",
+      "params": {
+        "id": "MotorUiBuggy"
+      },
+      "save": "after"
+    },
+    {
+      "expect": {
+        "path": "after.wheels.0.mode",
+        "equals": "Locked"
+      }
+    },
+    {
+      "expect": {
+        "path": "after.wheels.0.torquePercent",
+        "equals": 25
+      }
+    },
+    {
+      "expect": {
+        "path": "after.wheels.0.steering",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "after.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "after.solverThrows",
+        "equals": 0
+      }
+    }
+  ]
+}

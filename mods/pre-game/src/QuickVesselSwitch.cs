@@ -170,7 +170,7 @@ internal static partial class QuickVesselSwitch
         finally { ConsoleStyle.EndWindow(); }
     }
 
-    /// <summary>Called by the entry point's launch-complex column only while the expanded HUD is visible.</summary>
+    /// <summary>Called by the entry point's launch-complex column only while the expanded HUD and column are visible.</summary>
     public static void DrawHud(float em)
     {
         ConsoleStyle.BeginGaugeHostScope(em * GameSettings.GetInterfaceScale() / ConsoleStyle.InterfaceFontSize);
@@ -182,7 +182,6 @@ internal static partial class QuickVesselSwitch
         ImGui.PushStyleColor(ImGuiCol.ButtonHovered, new ImColor8(228, 236, 244, 62));
         try
         {
-            ImGui.TextColored(Gold.AsFloat4(), "QUICK VESSEL SWITCH"u8);
             if (_dispatch == null)
             {
                 ImGui.TextDisabled("Switching unavailable"u8);

@@ -7,7 +7,7 @@
            until surfaces/*.py exist; -Force rewrites them)
   export   writes assets/Meshes/Complex/<Module>.glb, assets/PreGameComplex_<Module>.xml, art/complex/scene/<module>.json,
            out/<module>.check.json and merges complex/game/Content/scene.json
-  textures compresses changed PNG masters (art/textures, rovers too) into assets/Textures/*.ktx2 (basis.py --all)
+  textures compresses changed PNG masters (art/textures) into assets/Textures/*.ktx2 (basis.py --all)
   check    check.py over the modules given (budgets, closed shells, colliders) and always the walks and the craft's room
   preview  preview.py: every fixed view in daylight and a sheet (out/previews/sheet-day.png); -Night adds the night views
 -Module limits model and export to some modules (the merge and the walks always take every exported module). BLENDER names
@@ -30,7 +30,7 @@ Set-Location $PSScriptRoot
 $B = if ($env:BLENDER) { $env:BLENDER } else { 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' }
 $PY = Join-Path (Split-Path $B) '5.3\python\bin\python.exe'
 if (-not (Test-Path $PY)) { $PY = (Get-ChildItem (Split-Path $B) -Recurse -Filter python.exe | Select-Object -First 1).FullName }
-$all = @('shells', 'vab', 'railway', 'pad', 'admin', 'science', 'crew', 'grounds', 'dish', 'cart', 'proving', 'engines', 'mcdeans', 'catman') | Where-Object { Test-Path "m_$_.py" }   # modules not started yet are left out
+$all = @('shells', 'vab', 'railway', 'pad', 'admin', 'science', 'crew', 'grounds', 'dish', 'cart', 'proving', 'engines', 'mcdeans', 'catman', 'roverlab') | Where-Object { Test-Path "m_$_.py" }   # modules not started yet are left out
 $mods = if ($Module.Count) { $Module } else { $all }
 $run = { param($s) $Stage -contains 'all' -or $Stage -contains $s }
 
@@ -48,6 +48,7 @@ if (& $run 'surfaces') {
   if ($Force) { & $PY materials.py --force } else { & $PY materials.py }
   if ($LASTEXITCODE -ne 0) { throw 'materials.py failed' }
   & ./catman-art.ps1
+  & ./roverlab-art.ps1
 }
 if (& $run 'model') {
   foreach ($m in $mods) { Invoke-Blender @('--python', 'kit.py', '--', '--module', $m) }

@@ -1,0 +1,1122 @@
+{
+  "name": "tire-tracks-capacity",
+  "description": "Compare the same real multi-rover scene at 8192 and 2048 retained tire strips, with matched off/on/off frame time, native CPU/GPU rows, actual strip lengths, bounded buffers, distance culling and complete disable. Run on the perf profile.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": false,
+        "clear": true
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "vehicle.saves",
+      "params": {
+        "refresh": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "count": 8192,
+        "clear": true,
+        "reset": true,
+        "suppress": false
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "MoonBuggy",
+        "id": "TrackPerf0",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "vehicle.land",
+      "params": {
+        "id": "TrackPerf0",
+        "body": "Luna",
+        "latitude": 0,
+        "longitude": 26.15
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "TrackPerf0",
+        "body": "Luna",
+        "latitude": 0,
+        "longitude": 26.15,
+        "heading": 90
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "TrackPerf0"
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "Surveyor",
+        "id": "TrackPerf1",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "vehicle.land",
+      "params": {
+        "id": "TrackPerf1",
+        "body": "Luna",
+        "latitude": 0.0014,
+        "longitude": 26.15
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "TrackPerf1",
+        "body": "Luna",
+        "latitude": 0.0014,
+        "longitude": 26.15,
+        "heading": 90
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "MoonBuggy",
+        "id": "TrackPerf2",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "vehicle.land",
+      "params": {
+        "id": "TrackPerf2",
+        "body": "Luna",
+        "latitude": -0.0014,
+        "longitude": 26.15
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "TrackPerf2",
+        "body": "Luna",
+        "latitude": -0.0014,
+        "longitude": 26.15,
+        "heading": 90
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "Surveyor",
+        "id": "TrackPerf3",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "vehicle.land",
+      "params": {
+        "id": "TrackPerf3",
+        "body": "Luna",
+        "latitude": 0,
+        "longitude": 26.1514
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "TrackPerf3",
+        "body": "Luna",
+        "latitude": 0,
+        "longitude": 26.1514,
+        "heading": 0
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "TrackPerf0"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "TrackPerf0",
+        "frame": "Chase",
+        "azimuth": 180,
+        "elevation": 45,
+        "distance": 85,
+        "fieldOfView": 80
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "TrackPerf0",
+        "targetSpeed": 1.75,
+        "steer": 0.15,
+        "seconds": 12
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "TrackPerf1",
+        "targetSpeed": 1.75,
+        "steer": 0.15,
+        "seconds": 12
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "TrackPerf2",
+        "targetSpeed": 1.75,
+        "steer": 0.15,
+        "seconds": 12
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "TrackPerf3",
+        "targetSpeed": 1.75,
+        "steer": 0.15,
+        "seconds": 12
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 15
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "spacing"
+    },
+    {
+      "expect": {
+        "path": "spacing.segments",
+        "min": 40
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "clear": true,
+        "reset": true
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 8
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "TrackPerf0",
+        "targetSpeed": 3,
+        "steer": 0.35,
+        "seconds": 340
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "TrackPerf1",
+        "targetSpeed": 2,
+        "steer": 0.4,
+        "seconds": 340
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "TrackPerf2",
+        "targetSpeed": 3,
+        "steer": 0.35,
+        "seconds": 340
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "TrackPerf3",
+        "targetSpeed": 2,
+        "steer": 0.4,
+        "seconds": 340
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 47
+      },
+      "timeoutMs": 180000
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "TrackPerf0",
+        "body": "Luna",
+        "latitude": 0,
+        "longitude": 26.15,
+        "heading": 270
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "TrackPerf2",
+        "body": "Luna",
+        "latitude": -0.0007,
+        "longitude": 26.151,
+        "heading": 270
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "TrackPerf3",
+        "body": "Luna",
+        "latitude": 0.0007,
+        "longitude": 26.1514,
+        "heading": 180
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 8
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "TrackPerf0",
+        "targetSpeed": 3,
+        "steer": -0.35,
+        "seconds": 240
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "TrackPerf1",
+        "targetSpeed": 2,
+        "steer": 0.4,
+        "seconds": 240
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "TrackPerf2",
+        "targetSpeed": 3,
+        "steer": 0.35,
+        "seconds": 240
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "TrackPerf3",
+        "targetSpeed": 2,
+        "steer": 0.4,
+        "seconds": 240
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 32
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "TrackPerf0",
+        "frame": "Chase",
+        "azimuth": 180,
+        "elevation": 45,
+        "distance": 85,
+        "fieldOfView": 80
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "full8192"
+    },
+    {
+      "expect": {
+        "path": "full8192.retained",
+        "equals": 8192
+      }
+    },
+    {
+      "expect": {
+        "path": "full8192.visible",
+        "min": 6000
+      }
+    },
+    {
+      "expect": {
+        "path": "full8192.fault",
+        "equals": null
+      }
+    },
+    {
+      "call": "rover.state",
+      "save": "solver8192"
+    },
+    {
+      "expect": {
+        "path": "solver8192.rovers.0.faults",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "solver8192.rovers.1.faults",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "solver8192.rovers.2.faults",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "solver8192.rovers.3.faults",
+        "equals": 0
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "suppress": true,
+        "reset": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "bridge.frameTimes",
+      "params": {
+        "frames": 600,
+        "uncapped": true
+      },
+      "save": "cap8192Off1",
+      "timeoutMs": 120000
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "cap8192OffStats1"
+    },
+    {
+      "expect": {
+        "path": "cap8192OffStats1.draws",
+        "equals": 0
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "suppress": false,
+        "reset": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "bridge.frameTimes",
+      "params": {
+        "frames": 600,
+        "uncapped": true
+      },
+      "save": "cap8192On",
+      "timeoutMs": 120000
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "cap8192OnStats"
+    },
+    {
+      "expect": {
+        "path": "cap8192OnStats.draws",
+        "min": 600
+      }
+    },
+    {
+      "expect": {
+        "path": "cap8192OnStats.draws",
+        "equals": "${cap8192OnStats.uploads}"
+      }
+    },
+    {
+      "expect": {
+        "path": "cap8192OnStats.draws",
+        "equals": "${cap8192OnStats.frames}"
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "suppress": true,
+        "reset": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "bridge.frameTimes",
+      "params": {
+        "frames": 600,
+        "uncapped": true
+      },
+      "save": "cap8192Off2",
+      "timeoutMs": 120000
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "cap8192OffStats2"
+    },
+    {
+      "expect": {
+        "path": "cap8192OffStats2.draws",
+        "equals": 0
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "suppress": false
+      }
+    },
+    {
+      "call": "reflect.call",
+      "params": {
+        "path": "KSA.ProfilerUi",
+        "method": "ToggleWindow"
+      }
+    },
+    {
+      "call": "bridge.frameTimes",
+      "params": {
+        "frames": 340,
+        "uncapped": true
+      },
+      "save": "cap8192ProfileFrames",
+      "timeoutMs": 120000
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "cap8192Profile"
+    },
+    {
+      "expect": {
+        "path": "cap8192Profile.gameProfiler.registered",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "cap8192Profile.gameProfiler.gpu.pass.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "cap8192Profile.gameProfiler.cpu.pass.allocBytesPerFrame",
+        "equals": 0
+      }
+    },
+    {
+      "call": "reflect.call",
+      "params": {
+        "path": "KSA.ProfilerUi",
+        "method": "ToggleWindow"
+      }
+    },
+    {
+      "shot": "cap8192"
+    },
+    {
+      "log": "8192 cap same-scene off/on/off: ${cap8192Off1} / ${cap8192On} / ${cap8192Off2}; native rows ${cap8192Profile.gameProfiler}"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "TrackPerf0",
+        "frame": "Chase",
+        "azimuth": 180,
+        "elevation": 45,
+        "distance": 400,
+        "fieldOfView": 80
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "distant"
+    },
+    {
+      "expect": {
+        "path": "distant.retained",
+        "equals": 8192
+      }
+    },
+    {
+      "expect": {
+        "path": "distant.visible",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "distant.draws",
+        "equals": 0
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "TrackPerf0",
+        "frame": "Chase",
+        "azimuth": 180,
+        "elevation": 45,
+        "distance": 85,
+        "fieldOfView": 80
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "count": 2048
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "full2048"
+    },
+    {
+      "expect": {
+        "path": "full2048.retained",
+        "equals": 2048
+      }
+    },
+    {
+      "expect": {
+        "path": "full2048.visible",
+        "min": 1000
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "suppress": true,
+        "reset": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "bridge.frameTimes",
+      "params": {
+        "frames": 600,
+        "uncapped": true
+      },
+      "save": "cap2048Off1",
+      "timeoutMs": 120000
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "cap2048OffStats1"
+    },
+    {
+      "expect": {
+        "path": "cap2048OffStats1.draws",
+        "equals": 0
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "suppress": false,
+        "reset": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "bridge.frameTimes",
+      "params": {
+        "frames": 600,
+        "uncapped": true
+      },
+      "save": "cap2048On",
+      "timeoutMs": 120000
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "cap2048OnStats"
+    },
+    {
+      "expect": {
+        "path": "cap2048OnStats.draws",
+        "min": 600
+      }
+    },
+    {
+      "expect": {
+        "path": "cap2048OnStats.draws",
+        "equals": "${cap2048OnStats.uploads}"
+      }
+    },
+    {
+      "expect": {
+        "path": "cap2048OnStats.draws",
+        "equals": "${cap2048OnStats.frames}"
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "suppress": true,
+        "reset": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "bridge.frameTimes",
+      "params": {
+        "frames": 600,
+        "uncapped": true
+      },
+      "save": "cap2048Off2",
+      "timeoutMs": 120000
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "cap2048OffStats2"
+    },
+    {
+      "expect": {
+        "path": "cap2048OffStats2.draws",
+        "equals": 0
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "suppress": false
+      }
+    },
+    {
+      "call": "reflect.call",
+      "params": {
+        "path": "KSA.ProfilerUi",
+        "method": "ToggleWindow"
+      }
+    },
+    {
+      "call": "bridge.frameTimes",
+      "params": {
+        "frames": 340,
+        "uncapped": true
+      },
+      "save": "cap2048ProfileFrames",
+      "timeoutMs": 120000
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "cap2048Profile"
+    },
+    {
+      "expect": {
+        "path": "cap2048Profile.gameProfiler.registered",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "cap2048Profile.gameProfiler.gpu.pass.average",
+        "min": 0.0001
+      }
+    },
+    {
+      "expect": {
+        "path": "cap2048Profile.gameProfiler.cpu.pass.allocBytesPerFrame",
+        "equals": 0
+      }
+    },
+    {
+      "call": "reflect.call",
+      "params": {
+        "path": "KSA.ProfilerUi",
+        "method": "ToggleWindow"
+      }
+    },
+    {
+      "shot": "cap2048"
+    },
+    {
+      "log": "2048 cap same-scene off/on/off: ${cap2048Off1} / ${cap2048On} / ${cap2048Off2}; native rows ${cap2048Profile.gameProfiler}"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "call": "vehicle.land",
+      "params": {
+        "id": "TrackPerf0",
+        "body": "Mars",
+        "latitude": 18,
+        "longitude": 77
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "TrackPerf0",
+        "body": "Mars",
+        "latitude": 18,
+        "longitude": 77,
+        "heading": 90
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "TrackPerf0"
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "TrackPerf0",
+        "frame": "Chase",
+        "azimuth": 180,
+        "elevation": 45,
+        "distance": 10,
+        "fieldOfView": 50
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "otherBody"
+    },
+    {
+      "expect": {
+        "path": "otherBody.retained",
+        "equals": 2048
+      }
+    },
+    {
+      "expect": {
+        "path": "otherBody.visible",
+        "equals": 0
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "TrackPerf0",
+        "legs": [
+          {
+            "targetSpeed": 2.2,
+            "seconds": 7
+          },
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "mars"
+    },
+    {
+      "expect": {
+        "path": "mars.retained",
+        "equals": 2048
+      }
+    },
+    {
+      "expect": {
+        "path": "mars.visible",
+        "min": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "mars.segments",
+        "min": 4
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "TrackPerf1",
+        "frame": "Chase",
+        "azimuth": 180,
+        "elevation": 45,
+        "distance": 85,
+        "fieldOfView": 80
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "backLuna"
+    },
+    {
+      "expect": {
+        "path": "backLuna.retained",
+        "equals": 2048
+      }
+    },
+    {
+      "expect": {
+        "path": "backLuna.visible",
+        "min": 4
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "count": 0,
+        "reset": true
+      },
+      "save": "disabled"
+    },
+    {
+      "expect": {
+        "path": "disabled.retained",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "disabled.gpuBufferBytes",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "disabled.enabled",
+        "equals": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "save": "off"
+    },
+    {
+      "expect": {
+        "path": "off.draws",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "off.collectMicros",
+        "equals": 0
+      }
+    },
+    {
+      "call": "rover.tireTracks",
+      "params": {
+        "count": 2048,
+        "suppress": false
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    }
+  ]
+}

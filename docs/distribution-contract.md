@@ -25,13 +25,17 @@ No Python, shell or `Exec` step assembles the payload. Scripts only validate it 
 ```xml
 <PropertyGroup>
   <IsKsaMod>true</IsKsaMod>
-  <ModId>sky-fawkes</ModId>      <!-- installed folder name = mod.toml name -->
+  <ModId>sky-fawkes</ModId>      <!-- installed folder and ZIP id -->
   <Version>0.1.0</Version>        <!-- = mod.toml version; CI stamps both -->
 </PropertyGroup>
 <ItemGroup>
   <ModContent Include="Assets/**/*.xml" ModPath="Assets/%(RecursiveDir)%(Filename)%(Extension)" />
 </ItemGroup>
 ```
+
+The manifest `name` defaults to `ModId`. A project may explicitly declare one literal `ModDisplayName`
+to use a friendly manifest name. Its `mod.toml` must contain that exact name. `ModId` still determines the
+stage folder, archive name and folder inside the archive.
 
 The payload is: the entry assembly; its `.deps.json`; `mod.toml`; `LICENSE` (the mod's own if it has one,
 otherwise the repository's); every DLL of the project's `ProjectReference` graph (owned libraries); and every
@@ -49,7 +53,7 @@ checksum, workflow) is the same as for a code mod, which is why it still has a `
 ## Failures
 
 The build fails when a payload input is missing, when `mod.toml`'s name or version disagrees with the
-project, or when a host assembly would be shipped: the loader's (StarMap\*, 0Harmony) or any DLL the pinned
+project's `ModDisplayName` (default `ModId`) or `Version`, or when a host assembly would be shipped: the loader's (StarMap\*, 0Harmony) or any DLL the pinned
 game snapshot itself contains (KSA, Brutal.\*, Planet.\*, Bepu\*, CommunityToolkit.\*, ...), compared by
 file name against `$(KSAFolder)`.
 `BuildModDistribution=false` skips staging (for check or test variants of an entry project).
@@ -61,3 +65,10 @@ table no DLL at all and every file of its `assets` list, no host assemblies in t
 or in `.deps.json`, checked against `$KSA_DLL_DIR`) and
 `tools/release/check-release-archive.py` (ZIP equals the stage byte for byte; checksum matches). A mod may
 add stricter checks of its own (exact inventory, shader validation) in its workflow's `checks`.
+
+## Imported provider assemblies
+
+A StarMap service provider ships its exported contract assembly with its own payload. A consumer declares the provider
+and imports its exported assembly in `mod.toml`. Its contract ProjectReference has `Private="false"`, so the consumer's
+Release stage excludes the provider DLL. Validate both payloads separately and test their combined installation.
+See [shared code](shared-code.md#starmap-provider-contracts).

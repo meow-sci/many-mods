@@ -26,21 +26,25 @@ internal static class HudPreferencesTests
         try
         {
             var defaults = ComplexHudPreferences.Load(path);
-            Check.That(defaults.Launcher == null && defaults.Panel == null && defaults.Scale == 1 && !defaults.GuideSeen, "fresh install");
+            Check.That(defaults.Launcher == null && defaults.Panel == null && defaults.Scale == 1 && !defaults.GuideSeen
+                && defaults.QuickSwitchShown, "fresh install shows Quick Vessel Switch");
             defaults.Launcher = new HudCorner(.25f, .4f);
             defaults.Panel = new HudCorner(.55f, .6f);
             defaults.Scale = 1.35f;
             defaults.GuideSeen = true;
+            defaults.QuickSwitchShown = false;
             defaults.Save(path);
             var restored = ComplexHudPreferences.Load(path);
             Check.Equal(defaults.Launcher, restored.Launcher, "launcher");
             Check.Equal(defaults.Panel, restored.Panel, "panel");
             Check.Near(1.35, restored.Scale, 1e-6, "map scale");
             Check.That(restored.GuideSeen, "guide acknowledgment survives a restart");
+            Check.That(!restored.QuickSwitchShown, "hidden switch column survives a restart");
             restored.ResetLayout();
             restored.Save(path);
             var reset = ComplexHudPreferences.Load(path);
-            Check.That(reset.Launcher == null && reset.Panel == null && reset.Scale == 1 && reset.GuideSeen, "reset layout preserves guide acknowledgment");
+            Check.That(reset.Launcher == null && reset.Panel == null && reset.Scale == 1 && reset.GuideSeen
+                && reset.QuickSwitchShown, "reset layout restores the switch column and preserves guide acknowledgment");
         }
         finally { File.Delete(path); }
     }
@@ -59,7 +63,8 @@ internal static class HudPreferencesTests
             Check.Equal(future, File.ReadAllText(path), "future data untouched even after a layout change");
             File.WriteAllText(path, "{\"schema\":1,\"launcher\":{\"x\":-3,\"y\":8},\"scale\":99}");
             var clamped = ComplexHudPreferences.Load(path);
-            Check.That(clamped.CanSave && clamped.Launcher is { X: 0, Y: 1 } && clamped.Scale == 1.8f, "out-of-range fields clamped");
+            Check.That(clamped.CanSave && clamped.Launcher is { X: 0, Y: 1 } && clamped.Scale == 1.8f
+                && clamped.QuickSwitchShown, "out-of-range fields clamped, and older files default to showing the switch column");
             File.WriteAllText(path, "{ broken file");
             var repaired = ComplexHudPreferences.Load(path);
             Check.That(repaired.CanSave && repaired.Launcher == null && repaired.Panel == null && repaired.Scale == 1, "corrupt preferences reset to defaults");

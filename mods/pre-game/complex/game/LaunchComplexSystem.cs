@@ -6,6 +6,7 @@ using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Complex.Physics;
 using MeowSci.PreGame.Complex.Core;
 using MeowSci.PreGame.Contracts;
+using MeowSci.Zoomies.Contracts;
 
 namespace MeowSci.PreGame.Complex;
 
@@ -15,13 +16,12 @@ namespace MeowSci.PreGame.Complex;
 /// Without a scene, a landmark or Earth it idles: nothing drawn, nothing patched, nothing logged per frame.
 /// Drawing, collision, the platform and the rest join it in later steps, each undone by <see cref="Stop"/>.
 /// </summary>
-public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace clock, Action<string> log, string? contentFolder = null) : ISystem
+public sealed class LaunchComplexSystem(IContractRegistry contracts, IZoomiesService zoomies, Action<string> log, string? contentFolder = null) : ISystem
 {
     public const string EarthId = "Earth";
     public const string PadLandmark = "Meow Space Center LC-1";
     public const string VabLandmark = "Meow Space Center VAB";
     public const string ProvingLandmark = "Jazzy Rover Proving Grounds";
-    private const string FormerProvingLandmark = "Meow Space Center Rover Proving Grounds";
 
     private const string HarmonyId = "MeowSci.PreGame.Complex";
 
@@ -42,7 +42,8 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
     /// <summary>The running system, for the harness commands; null while stopped.</summary>
     internal static LaunchComplexSystem? Current { get; private set; }
 
-    internal IClockPace Clock => clock;
+    internal IClockPace Clock => zoomies.Clock;
+    internal IZoomiesService Zoomies => zoomies;
 
     internal IContractRegistry Contracts => contracts;
 
@@ -88,11 +89,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
 
     public void Start()
     {
-        // The native new-game settings store the landmark key, even when the start menu is skipped.
-        var systemSettings = GameSettings.Current.System;
-        if (systemSettings.StartParent == EarthId && systemSettings.StartSituation == FormerProvingLandmark)
-            systemSettings.StartSituation = ProvingLandmark;
-
+        SiteViews.Layout = zoomies.Cameras;
         Problem = null;
         Exception? layoutError = null;
         try
@@ -148,6 +145,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         Ui.ComplexHud.Reset();
         Ui.KittenHud.Reset();
         Launch.EditorVisit.Reset();
+        Launch.LaunchLocations.Reset();
         SiteViews.Clear();
         Ui.RenderDiagnosticsWindow.Close();
         SiteRenderer.Current = null;

@@ -16,7 +16,7 @@ status: stable
 | `_mod-release.yml` | `workflow_call` only | build (Release), validate, mod checks, release notes, publish, changelog commit, prune |
 | `libghostty-vt.yml` | changes to `natives/libghostty-vt/` producer files, manual dispatch | cross-builds libghostty-vt for every platform on Linux and publishes a new `libghostty-vt-<version>` release once per tag ([natives/libghostty-vt/README.md](../natives/libghostty-vt/README.md)); never releases a mod |
 | `fontstack.yml` | changes to `natives/fontstack/` producer files (pin, script, shim, smoke test), manual dispatch | cross-builds the FreeType + HarfBuzz library for every platform on Linux, checks its exports, smoke-tests the Linux build and publishes a new `fontstack-ft<freetype>-hb<harfbuzz>` release once per tag ([natives/fontstack/README.md](../natives/fontstack/README.md)); never releases a mod |
-| `harness.yml` | `harness/**`, `mods/*/ksa-agent.json`, `mods/*/tests/game/scenarios/**`, `mods/*/tests/game/shots/**`, root build files | builds the harness in Release, runs its checks, loads every mod layer and format-checks every scenario and shot list; never releases |
+| `harness.yml` | `harness/**`, `mods/*/ksa-agent.json`, the Zoomies fixture config, `mods/*/tests/game/scenarios/**`, `mods/*/tests/game/shots/**`, root build files | builds the harness in Release, runs its checks, loads every mod layer and the explicit fixture config, and format-checks every scenario and shot list; never releases |
 | `commits.yml` | PRs to main | every commit subject is a Conventional Commit |
 
 # Isolation by paths
@@ -44,6 +44,9 @@ paths: &mod-paths
 Exclusions must follow the include they narrow. Changing the shared build layer builds every mod; that is
 intended. Keep the workflow file name stable: its run number is the mod's version counter
 ([Releases](releases.md)).
+
+A declared StarMap dependency may also supply a compile-time contract project. Include its source directory in the
+consumer's trigger paths. Provider internals and assets do not trigger the consumer's release.
 
 # Calling the reusable workflow
 

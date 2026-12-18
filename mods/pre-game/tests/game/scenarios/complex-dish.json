@@ -129,9 +129,9 @@
     {"expect": {"path": "m4.open", "equals": "design-station"}},
     {"call": "complex.menu", "params": {"close": true}},
 
-    {"call": "complex.camera", "params": {"pos": [-11, -98, 3], "at": [-11.05, -106.4, 0.9], "fov": 60}},
+    {"call": "complex.camera", "params": {"pos": [-261, -64, 3], "at": [-261.05, -55.6, 0.9], "fov": 60}},
     {"sleep": 2},
-    {"call": "complex.menu", "params": {"locate": "cart-pad-0"}, "save": "l5"},
+    {"call": "complex.menu", "params": {"locate": "cart-admin-0"}, "save": "l5"},
     {"call": "ui.pointer", "params": {"x": "${l5.screen.0}", "y": "${l5.screen.1}"}},
     {"call": "bridge.wait", "params": {"frames": 5}},
     {"call": "ui.pointer", "params": {"button": 1, "click": true}},

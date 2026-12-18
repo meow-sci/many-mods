@@ -22,12 +22,33 @@ internal static class ProjectRules
             OnlyBaseLibrary(dll);
     }
 
-    public static void Physics_references_nothing_of_ours_or_the_game()
+    public static void Zoomies_contracts_are_game_free_and_consumer_imports_only_them()
     {
-        string project = Path.Combine(Root.Value, "rovers", "physics", "PreGame.Rovers.Physics.csproj");
-        NoReferences(project);
-        foreach (string dll in Built(project, "MeowSci.PreGame.Rovers.Physics.dll"))
-            OnlyBaseLibrary(dll);
+        string provider = Path.GetFullPath(Path.Combine(Root.Value, "..", "zoomies"));
+        string contract = Path.Combine(provider, "contracts", "Zoomies.Contracts.csproj");
+        NoReferences(contract);
+        foreach (string dll in Built(contract, "MeowSci.Zoomies.Contracts.dll")) OnlyBaseLibrary(dll);
+
+        foreach (string project in new[] { Path.Combine(Root.Value, "PreGame.csproj"), Path.Combine(Root.Value, "complex/game/PreGame.Complex.csproj") })
+        {
+            var references = XDocument.Load(project).Root!.Descendants("ProjectReference")
+                .Where(r => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(project)!, r.Attribute("Include")!.Value))
+                    .StartsWith(provider + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)).ToArray();
+            Check.Equal(1, references.Length, $"{Relative(project)} cross-mod reference count");
+            Check.Equal(contract, Path.GetFullPath(Path.Combine(Path.GetDirectoryName(project)!, references[0].Attribute("Include")!.Value)),
+                $"{Relative(project)} imports only the service contracts");
+            Check.Equal("false", references[0].Attribute("Private")?.Value, $"{Relative(project)} must not copy the imported assembly");
+        }
+
+        string stage = Path.Combine(Root.Value, "..", "..", "artifacts", "stage", "pre-game");
+        if (Directory.Exists(stage))
+            Check.That(!Directory.EnumerateFiles(stage, "MeowSci.Zoomies*.dll").Any(), "consumer stage must not ship Zoomies assemblies");
+
+        string manifest = File.ReadAllText(Path.Combine(Root.Value, "mod.toml"));
+        Check.That(manifest.Contains("""ModId = "zoomies" """ .Trim()) && manifest.Contains("Optional = false")
+            && manifest.Contains("""ImportedAssemblies = ["MeowSci.Zoomies.Contracts"]"""), "missing required contract import");
+        Check.That(File.ReadAllText(Path.Combine(provider, "mod.toml")).Contains("""ExportedAssemblies = ["MeowSci.Zoomies.Contracts"]"""),
+            "missing service contract export");
     }
 
     public static void Complex_core_references_nothing_of_ours_or_the_game()

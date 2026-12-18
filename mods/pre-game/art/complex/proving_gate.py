@@ -9,6 +9,7 @@ import math
 
 import proving_entrance
 import proving_terrain as PT
+from proving_stunt import AXIS, OPENING
 from kit import layout as lay, L
 from proving_track import gz, digits, text, START
 
@@ -416,6 +417,9 @@ def floods(M, L_):
             if best:
                 break
         _, x, y = best
+        if name == 'skills':
+            # The original position was in the eastern stunt landing corridor. Keep the target and light settings.
+            x, y = -194.4, -332.57
         z = gz(x, y)
         yaw = math.degrees(math.atan2(ty - y, tx - x))
         M.place('FloodMast', (x, y, z), yaw)
@@ -428,42 +432,63 @@ def floods(M, L_):
 # -- fence ----------------------------------------------------------------------------------------------------------------------
 def fence(M):
     """A post-and-rail fence 1 m high just inside the ellipse's edge (where the ground has come back to zero), posts every
-    3 m, two rails; a gap 26 m wide at the gate and the parking row, its ends marked by taller white posts."""
+    3 m, two rails; a gap 26 m wide at the gate and the parking row, plus two 24 m stunt openings."""
     gate_c = (-236.0, -266.0)
-    pts = []
-    k = 0
+    rx, ry = PT.SA * .985, PT.SB * .985
+    half_open = OPENING / 2 + .06  # allow for the terminal posts themselves
+    angles = []
     th = 0.0
     while th < math.tau:
-        pts.append((PT.CX + PT.SA * .985 * math.cos(th), PT.CY + PT.SB * .985 * math.sin(th)))
-        x, y = pts[-1]
+        angles.append(th)
         # next post 3 m on
         dx, dy = -PT.SA * math.sin(th), PT.SB * math.cos(th)
         th += 3.0 / math.hypot(dx, dy)
+
+    def at(angle):
+        return (PT.CX + rx * math.cos(angle), PT.CY + ry * math.sin(angle))
+
+    def stunt_open(p):
+        return abs(p[1] - AXIS) < half_open - 1e-6
+
+    # Insert terminal posts at the exact edges; no span or grouped collider may cross an opening.
+    angles = [angle for angle in angles if not stunt_open(at(angle))]
+    for y in (AXIS - half_open, AXIS + half_open):
+        angle = math.asin((y - PT.CY) / ry)
+        angles.extend((angle % math.tau, (math.pi - angle) % math.tau))
+    angles.sort()
+    pts = list(map(at, angles))
     open_ = [math.dist(p, gate_c) < 14.0 for p in pts]
+    runs = []
     with M.piece('Fence', 'Proving', interior=False, distance=500, chunk=40) as s, s.surface('Galvanised'):
         run = []
+        closed = []
+        for i, p in enumerate(pts):
+            q = pts[(i + 1) % len(pts)]
+            mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+            closed.append(not (open_[i] or open_[(i + 1) % len(pts)] or stunt_open(mid)))
         for i, p in enumerate(pts):
             q = pts[(i + 1) % len(pts)]
             if open_[i]:
                 continue
             z = gz(*p)
-            end = open_[(i + 1) % len(pts)] or open_[i - 1]
+            end = not closed[i] or not closed[i - 1]
             s.box((p[0] - .04, p[1] - .04, z - .3), (p[0] + .04, p[1] + .04, z + (1.25 if end else 1.0)))
-            if open_[(i + 1) % len(pts)]:
+            if not closed[i]:
+                if run:
+                    runs.append(run)
+                    run = []
                 continue
             zq = gz(*q)
             for h in (.45, .9):
                 s.beam((p[0], p[1], z + h), (q[0], q[1], zq + h), .035, .06, up=(0, 0, 1))
             run.append((p, q, z, zq))
-    # colliders: one box over four spans
-    for i in range(0, len(run), 4):
-        part = run[i:i + 4]
-        a, b = part[0][0], part[-1][1]
-        if math.dist(a, b) > 13.0:        # broken by the gap: one per span
-            for p, q, z, zq in part:
-                M.collider_box(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (z + zq) / 2 + .5), (math.dist(p, q), .1, 1.0),
-                               yaw=math.degrees(math.atan2(q[1] - p[1], q[0] - p[0])), building='proving')
-            continue
-        z = sum(r[2] for r in part) / len(part)
-        M.collider_box(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z + .5), (math.dist(a, b), .3, 1.0),
-                       yaw=math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])), building='proving')
+        if run:
+            runs.append(run)
+    # Colliders cover at most four consecutive spans, never bridging an opening.
+    for run in runs:
+        for i in range(0, len(run), 4):
+            part = run[i:i + 4]
+            a, b = part[0][0], part[-1][1]
+            z = sum(r[2] for r in part) / len(part)
+            M.collider_box(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, z + .5), (math.dist(a, b), .3, 1.0),
+                           yaw=math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])), building='proving')

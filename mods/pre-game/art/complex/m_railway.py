@@ -18,6 +18,7 @@ import math
 
 import kit
 import railway_kit as rk
+import railway_daishi
 from kit import Module, layout as lay, L
 
 M = Module('railway')
@@ -1015,3 +1016,6 @@ for l in M.lights[-4:]:
     l['moves'] = 'platform'
 
 rk.layout_uvs(M)
+# The admin-side locomotive has a single pencil mark. Apply after shared-instance UV layout so
+# neither the opposite locomotive nor the inward face inherits the painted atlas island.
+railway_daishi.add_mark(M, LOCOS[1])

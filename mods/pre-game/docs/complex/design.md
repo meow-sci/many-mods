@@ -41,7 +41,7 @@ Markers in a busy parking bay spread out with short leaders to their actual posi
 **Spawn Kitten** lets you choose a named free kitten from the roster and then a destination grouped by facility.
 The kittens already there stay available on the map. **Teleport** moves the currently controlled EVA kitten on the complex's celestial body
 to those same destinations and is disabled while controlling a vehicle. **Build Rover** and **Build Rocket** open a compact
-chooser for a blank craft, a native saved design or a ready-made rover. Simon’s Shed is the default launch site, LC-1
+chooser for a blank craft, a native saved design or a ready-made rover. Simon’s Shed is the default launch site and targets the actual platform, wherever it stands. LC-1
 is available for both choices and Jazzy Rover Proving Grounds is available for rovers. Other game locations can be selected
 inside the native editor. The editor opens horizontally for rovers and vertically for rockets; the rover setup window
 can be opened with its forward direction arrow. After a launch, **Last Launched** offers direct control of that craft
@@ -130,6 +130,11 @@ on stands without wheels, a nearly finished rover, an open probe bus with a fold
 tool chests, an instrument lab with racks and fume hoods, a vacuum chamber, a test yard of red sand and rocks with a rover
 wheel rig, a lecture corner, samples in show cases.
 
+On the left as you enter, the Catman development benches overlook the test yard. Three open plinths present a
+Chevron wheel, a long-travel suspension corner and a rover core. The wheel bench has a Scout wheel laid on its side
+with a socket set and driver. The other bench has test leads running from a power supply to a tiny core. The exhibit
+is scenery. The entrance, airlock and route to Mission Control keep their original walk surfaces.
+
 # Astronaut Hall
 
 Training below: centrifuge with a 7 m arm that turns, a round pool with a sunken module mock-up, capsule simulator, treadmills
@@ -141,7 +146,9 @@ a wall of crew portraits (paintings of ours, no real people).
 Two standard-gauge tracks 14 m apart on one slab, as at the ITL, 345 m from the VAB to the pad in one gentle arc. The
 **platform** is a steel table 24 x 22 m, deck at 8 m, on two rows of bogies over the two tracks, so it stands astride the flame
 deflector. The flame hole in the middle is covered by a heavy open grate, so a craft of any size stands on it. 2 m/s, three minutes to
-the pad; time compression works. A small diesel locomotive at each end of one side is part of the model.
+the pad; time compression works. Two small diesel locomotives sit side by side at the west end. A single 300 mm
+`Daishi was here` tribute is drawn on locomotive 02's exterior service door, facing Admin when in the VAB.
+It is discoverable from the trackside at kitten height and travels with the crawler.
 
 # Pad
 
@@ -158,10 +165,10 @@ the observatory's night fixtures.
 
 # Carts and paths
 
-Asphalt paths 6 m wide after the mockup, kerbs level with the lawn where carts cross, 6 m street lamps on alternating sides with warm pools that just touch, bollards at steps and ramps, the bubbles uplit from their rib feet, the far fields dark. Marked bays with carts at the plaza, the Science
-Center, the pad, the dish, the Astronaut Hall, the proving grounds and the engine test site; eleven carts for twenty-six bays.
-Each parking area starts with Hunter (Gulf-inspired blue and orange), followed by Polaris (Martini-inspired stripes) and
-Banjo (Pink Pig-inspired pink with dark dashed markings), and repeats that order. Each cart has one centered seat on a
+Asphalt paths 6 m wide after the mockup, kerbs level with the lawn where carts cross, 6 m street lamps on alternating sides with warm pools that just touch, bollards at steps and ramps, the bubbles uplit from their rib feet, the far fields dark. Twenty-six marked parking bays with charging posts at the plaza, the Science
+Center, the pad, the dish, the Astronaut Hall, the proving grounds and the engine test site. Three carts start at the plaza,
+from left to right Hunter (Gulf-inspired blue and orange), Polaris (Martini-inspired stripes) and Banjo (Pink Pig-inspired pink
+with dark dashed markings). Each cart has one centered seat on a
 bench, an open front under the roof, lifted suspension, and round off-road tires. The kittenaut's name is on the left side.
 
 # Rover proving grounds
@@ -171,11 +178,21 @@ wheels, soil, carts, kittens and craft need nothing special. Tracks after Alex's
 
 * **Main loop**: banked turns (8 to 15 degrees), two crests, a dip, a straight with whoops (a row of 0.3 m waves), a chicane between tyre stacks.
 * **Link** climbs over the original 5 m hill on the marked climb.
-* **Inner spur** runs through a single field of 230 solid boulders and ends at the summit flag. Five rock shapes span
+* **Inner spur** runs through the original field of 230 solid boulders and ends at the summit flag. Five rock shapes span
   0.18–4.6 m. Four of the largest sit partly underground with low tops a rover can climb. The running lane has room to bypass them.
 * **Outer spur**: skills lane: step blocks of 0.1, 0.2 and 0.3 m, a side slope, a see-saw-like ramp (fixed), slalom posts, a stop box.
 * The southwest hill rises about 9 m with a steeper southwest face and gentler approaches on the other sides. The southeast
   impact crater has a 31 m raised rim, a depression about 3.6 m below grade, and a lower entry on the northwest rim.
+* Ten strips of 140 additional rocks span roughly 40% of the hills' and crater's nominal footprints. Small partly buried rounded rocks form approachable
+  shoulders, and broad rounded rocks and slabs offer progressively longer and more difficult roll-overs. Three
+  steeper wedges, four large boulders and four upright outcrops provide sparse avoidance challenges. At least 2.12 m
+  separates visible cap envelopes, with wider openings for drivers to weave between stones. The original 230 garden
+  rocks, running lanes, hill-climb lane,
+  original embedded rock ramps and the northwestern crater entry remain accessible.
+* Two mirrored stunt lanes are aligned east–west at site y = -350.5 m. Each has a 22 m level run-up, a 12 m ramp rising
+  smoothly to 2 m over the level apron, and an open landing corridor inside a 24 m wide fence opening. The two 9 m
+  side passages let drivers travel outside the fence and line up for the ramp's outside run-up. The concrete ramps
+  use one convex collider per metre and their lips have a 1:3 tangent. The eastern flood mast stands clear of the landing.
 * At the gate: a workshop tent with two bays and a jack, a timing gantry with a clock, a small stand for spectators, a sign with the map, flood lights.
 * The **Jazzy Rover Proving Grounds** launch location sets craft just above level ground between the workshop
   and the start of the course. Move any craft out of the launch area before launching another.
@@ -230,15 +247,15 @@ keys for the two platform stops. The rover launch coordinates and footprint rema
 |---|---|
 | Visit | Mods menu, "pre-game: Launch complex", or the ready-made button: puts a kitten of the roster at a chosen spot and gives control |
 | Build | In the VAB: "Open the vehicle editor" (key or right click at the design station, button in the window). The editor opens with the VAB around the craft |
-| Launch from the VAB | Location **Meow Space Center VAB** in the editor's launch panel or the game's launch menu. The craft stands on the platform in the VAB, with the game's own checks and crew. Leaving the editor by the launch button returns control to the kitten who opened it, standing in the VAB; a button switches to the craft |
+| Launch onto the platform | Location **Meow Space Center VAB** in the editor's launch panel or the game's launch menu. The craft stands on the platform wherever it is along the railway, with the game's own checks and crew. The platform stops in place if rolling. Leaving the editor by the launch button returns control to the kitten who opened it; a button switches to the craft |
 | Roll out, roll back | Window, or right click on the platform or the console in mission control |
 | Lift off | Once the entire platform clears the VAB, take control of the rocket and ignite as usual. Use Stop to launch from a stationary deck, or ignite while rolling and let the crawler brake automatically. LC-1 arrival is optional. |
-| Launch the old way | Location **Meow Space Center LC-1**: the platform is already there |
+| Launch directly at LC-1 | Location **Meow Space Center LC-1**: bring the empty platform to the pad before placing the craft there |
 | Launch a rover directly | Choose **Jazzy Rover Proving Grounds** under Earth in the editor's launch panel |
 | Drive | Walk to a parked cart, press the game's Board key, drive |
 | Point the dish | Right click on it |
 
 Platform rules: one craft at a time. It does not move while engines run or a craft overhangs the opening's clearance: the window
 says why and offers the pad directly. When a second craft is launched to an occupied platform the player
-chooses: recover the one standing there, or cancel.
+chooses after the game's launch confirmations whether to recover the one standing there or cancel. The craft and clearance are checked again before any recovery and launch creation.
 When an in-place edit adds a part below the parked craft's previous underside, the craft lifts enough to clear the platform deck.

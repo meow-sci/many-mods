@@ -5,6 +5,7 @@
     {"call": "bridge.rescan"},
     {"call": "time.set", "params": {"speed": 1}},
     {"call": "rover.debugViews", "params": {"on": false}},
+    {"call": "complex.platform", "params": {"at": "vab"}},
     {"call": "vehicle.spawn", "params": {"save": "Rocket", "id": "ProvingLaunchPlatformRocket", "replace": true, "clearSite": true, "body": "Earth", "site": "Meow Space Center VAB"}},
     {"sleep": 6},
     {"call": "complex.platform", "save": "before"},

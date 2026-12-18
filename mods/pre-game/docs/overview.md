@@ -1,51 +1,41 @@
 ---
 type: Mod Overview
-title: pre-game overview
-description: What the pre-game mod is for, its projects and their allowed references, its systems and how it starts.
+title: Pre Game overview
+description: Launch complex projects, startup and dependency on Zoomies.
 tags: [overview, pre-game]
-generated: { by: claude-code, at: 2026-12-15T23:00:00Z }
 status: stable
 ---
 
 # What it is
 
-pre-game will add missions, goals and unlocks to KSA. The game still lacks things those need, so the mod also supplies
-them for as long as it must. Each is a **system** that can be taken out again (constitution in [AGENTS.md](../AGENTS.md)).
+Pre Game supplies a launch complex on Earth, a foundation for future missions, goals and unlocks. The PSSPS site has a
+VAB, pad, rollout platform, buildings, walkable routes, dish, Jazzy proving grounds, carts, map HUD and secondary cameras.
+It also provides [Quick Vessel Switch](quick-vessel-switch.md). The [native feature exit](systems/launch-complex.md) describes
+how to hand over when the game catches up.
+
+Its display name is **Pre Game** in the Borea listing, release title and `mod.toml`. The installed package id is
+`pre-game`. KSA and StarMap use that folder/manifest id for loading, and KSA's native mod settings and confirmation popup
+also show the id. The Launch Complex and Quick Vessel Switch actions retain their familiar names.
 
 # Projects
 
 | Project | Assembly | May reference |
 |---|---|---|
-| `PreGame.csproj` (`src/`) | `MeowSci.PreGame` | everything below; owns the payload, startup, the Mods menu entry |
-| `contracts/PreGame.Contracts.csproj` | `MeowSci.PreGame.Contracts` | nothing of ours; no game types beyond a vehicle's id |
-| `rovers/physics/PreGame.Rovers.Physics.csproj` | `MeowSci.PreGame.Rovers.Physics` | only the .NET base library |
-| `rovers/game/PreGame.Rovers.csproj` | `MeowSci.PreGame.Rovers` | Contracts, Rovers.Physics, the game |
-| `rovers/lab/RoversLab.csproj` | `rovers-lab` (not shipped) | Rovers.Physics |
-| `complex/core/PreGame.Complex.Core.csproj` | `MeowSci.PreGame.Complex.Core` | only the .NET base library |
-| `complex/game/PreGame.Complex.csproj` | `MeowSci.PreGame.Complex` | Contracts, Complex.Core, the game |
+| `PreGame.csproj` (`src/`) | `MeowSci.PreGame` | pre-game contracts and complex; imports the Zoomies provider contract |
+| `contracts/PreGame.Contracts.csproj` | `MeowSci.PreGame.Contracts` | .NET base types |
+| `complex/core/PreGame.Complex.Core.csproj` | `MeowSci.PreGame.Complex.Core` | .NET base library |
+| `complex/game/PreGame.Complex.csproj` | `MeowSci.PreGame.Complex` | local contract, core, KSA and imported Zoomies contract |
 | `tests/PreGame.Complex.Core.Tests` | test program | Complex.Core |
-| `tests/PreGame.Rovers.Physics.Tests` | test program | Rovers.Physics |
-| `tests/PreGame.Rovers.Game.Tests` | test program | Rovers (HUD, window, settings, set speed, part loss; no running game) |
 | `tests/PreGame.Architecture.Tests` | test program | reads project files and built assemblies |
 
-# Systems
+# Startup and interoperability
 
-| System | Implemented | Open | Feature set | How to remove it |
-|---|---|---|---|---|
-| Rovers | Buildable wheel, suspension, motor and seat parts, ready-made craft, wheel and soil simulation, driving controls and HUD, parking and time compression | Rover movement during crew changes, difficult rock contacts and coverage at high speeds. Dust, tracks and final part art are postponed. [Known issues](rovers/known-issues.md) | [Features](features/rovers.md) | [Stopgap](systems/rovers.md) |
-| Launch complex | PSSPS launch site, map HUD and site cameras, walkable rooms, golf carts, VAB editor, rollout platform and pad, dish, proving grounds and save support | Night lighting, art refinements and gaps in walking, editor and performance checks. Engine stands are scenery. [Known issues](complex/known-issues.md) | [Features](features/launch-complex.md) | [Stopgap](systems/launch-complex.md) |
+Install and enable Zoomies with StarMap as a required dependency. pre-game resolves the exported `IZoomiesService`, registers
+its own Vehicles folder with the provider's design catalogue and starts the complex against its rover, design, clock and camera
+contracts. The provider owns rover physics, pause holds, camera placement, ready-made rover designs and rover saves. The complex
+owns the launch site, carts and their designs, site menus, lighting and its own save section. The hard dependency is declared in
+`mod.toml`; the StarMap contract assembly is shipped only by Zoomies.
 
-Missions, goals and unlocks are planned. The [test guide](game-tests.md) records how to verify the two implemented systems.
-The mod also provides [Quick Vessel Switch](quick-vessel-switch.md) for cycling through selected vessels with the game's shortcuts.
-
-# Startup
-
-`Mod` (StarMap entry) creates a `SystemHost`, registers each system and starts them one by one. A system that fails to
-start is rolled back, logged and reported `Unavailable` with a one-line problem by the host (`StateOf`, `ProblemOf`),
-whatever the system says itself; the others continue.
-
-Before the systems it makes the `ContractRegistry` and the `ClockPace` (offered as `IClockPace`) and installs `ClockPacer`,
-one postfix on `Universe.ApplyVehicleSolvers` that ends the next step early only while someone holds the clock
-([integration](rovers/integration.md), "Parking and time compression"). If that patch fails the clock simply stays free.
-Each system's own patches belong to the system. `pregame.state` reports all of it to the harness
-([game tests](game-tests.md)).
+`pregame.state` reports complex readiness, problems and the provider connection. The [contracts](contracts.md),
+[test guide](game-tests.md), [feature set](features/launch-complex.md) and [known issues](known-issues.md) describe how the systems
+meet and how to verify the integrated installation.

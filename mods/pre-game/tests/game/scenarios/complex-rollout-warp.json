@@ -1,0 +1,569 @@
+{
+  "name": "complex-rollout-warp",
+  "description": "Roll the loaded launch platform at 100x and 1000x with a kitten-following main camera and secondary site view. Check the displayed rocket and deck during curved travel, free camera travel and the final moving step. Sampled maximum errors include every rendered viewport until arrival.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "editor.exit",
+      "optional": true
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "complex.cameras",
+      "params": {
+        "clear": true
+      }
+    },
+    {
+      "call": "complex.camera",
+      "params": {
+        "release": true
+      },
+      "optional": true
+    },
+    {
+      "call": "complex.platform",
+      "params": {
+        "at": "vab"
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "Rocket",
+        "id": "WarpRolloutRocket",
+        "replace": true,
+        "clearSite": true,
+        "body": "Earth",
+        "site": "Meow Space Center VAB"
+      }
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.visit",
+      "params": {
+        "at": [
+          -349.886,
+          -14.32,
+          8.0
+        ],
+        "yaw": 8
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "complex.platform",
+      "params": {
+        "measureRender": true
+      },
+      "save": "vab"
+    },
+    {
+      "expect": {
+        "path": "vab.state",
+        "equals": "AtVab"
+      }
+    },
+    {
+      "expect": {
+        "path": "vab.onDeck",
+        "equals": "WarpRolloutRocket"
+      }
+    },
+    {
+      "call": "complex.cameras",
+      "params": {
+        "toggle": 7
+      },
+      "save": "siteCamera"
+    },
+    {
+      "call": "complex.roll",
+      "params": {
+        "to": "pad"
+      },
+      "save": "started"
+    },
+    {
+      "expect": {
+        "path": "started.ok",
+        "equals": true
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 100
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 12
+      }
+    },
+    {
+      "call": "complex.platform",
+      "save": "warp100"
+    },
+    {
+      "expect": {
+        "path": "warp100.state",
+        "equals": "Rolling"
+      }
+    },
+    {
+      "expect": {
+        "path": "warp100.held",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "warp100.craft",
+        "equals": "WarpRolloutRocket"
+      }
+    },
+    {
+      "expect": {
+        "path": "warp100.drawnCraftOffset.0",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "warp100.drawnCraftOffset.1",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "warp100.drawnCraftOffset.2",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "warp100.drawnCraftOffset.3",
+        "min": -0.1,
+        "max": 0.1
+      }
+    },
+    {
+      "expect": {
+        "path": "warp100.craftOffset.0",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "warp100.renderedDistance",
+        "min": 1
+      }
+    },
+    {
+      "call": "time.get",
+      "save": "clock100"
+    },
+    {
+      "expect": {
+        "path": "clock100.speed",
+        "equals": 100
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 17
+      }
+    },
+    {
+      "call": "complex.platform",
+      "save": "warpCurve"
+    },
+    {
+      "expect": {
+        "path": "warpCurve.state",
+        "equals": "Rolling"
+      }
+    },
+    {
+      "expect": {
+        "path": "warpCurve.held",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "warpCurve.craft",
+        "equals": "WarpRolloutRocket"
+      }
+    },
+    {
+      "expect": {
+        "path": "warpCurve.drawnCraftOffset.0",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "warpCurve.drawnCraftOffset.1",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "warpCurve.drawnCraftOffset.2",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "warpCurve.drawnCraftOffset.3",
+        "min": -0.1,
+        "max": 0.1
+      }
+    },
+    {
+      "expect": {
+        "path": "warpCurve.craftOffset.0",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "warpCurve.maximumRenderOffset",
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "warpCurve.maximumRenderTurn",
+        "max": 0.1
+      }
+    },
+    {
+      "expect": {
+        "path": "warpCurve.secondaryRenderSamples",
+        "min": 1
+      }
+    },
+    {
+      "shot": "rollout-moving-100x",
+      "ui": true
+    },
+    {
+      "call": "complex.camera",
+      "params": {
+        "pos": [
+          -165,
+          -185,
+          60
+        ],
+        "at": [
+          -165,
+          0,
+          10
+        ],
+        "fov": 75
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1000
+      }
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "complex.platform",
+      "save": "pad"
+    },
+    {
+      "expect": {
+        "path": "pad.state",
+        "equals": "AtPad"
+      }
+    },
+    {
+      "expect": {
+        "path": "pad.craftOffset.0",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "pad.maximumRenderOffset",
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "pad.maximumRenderTurn",
+        "max": 0.1
+      }
+    },
+    {
+      "expect": {
+        "path": "pad.secondaryRenderSamples",
+        "min": 1
+      }
+    },
+    {
+      "call": "complex.camera",
+      "params": {
+        "release": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "complex.cameras",
+      "params": {
+        "clear": true
+      }
+    },
+    {
+      "call": "complex.cameras",
+      "params": {
+        "toggle": 7
+      }
+    },
+    {
+      "call": "complex.platform",
+      "params": {
+        "measureRender": true
+      }
+    },
+    {
+      "call": "complex.roll",
+      "params": {
+        "to": "vab"
+      },
+      "save": "return"
+    },
+    {
+      "expect": {
+        "path": "return.ok",
+        "equals": true
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1000
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 6
+      }
+    },
+    {
+      "call": "complex.platform",
+      "save": "warp1000"
+    },
+    {
+      "expect": {
+        "path": "warp1000.state",
+        "equals": "Rolling"
+      }
+    },
+    {
+      "expect": {
+        "path": "warp1000.held",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "warp1000.craft",
+        "equals": "WarpRolloutRocket"
+      }
+    },
+    {
+      "expect": {
+        "path": "warp1000.drawnCraftOffset.0",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "warp1000.drawnCraftOffset.1",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "warp1000.drawnCraftOffset.2",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "warp1000.drawnCraftOffset.3",
+        "min": -0.1,
+        "max": 0.1
+      }
+    },
+    {
+      "expect": {
+        "path": "warp1000.craftOffset.0",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "warp1000.renderedDistance",
+        "min": 1,
+        "max": 340
+      }
+    },
+    {
+      "call": "time.get",
+      "save": "clock1000"
+    },
+    {
+      "expect": {
+        "path": "clock1000.speed",
+        "equals": 1000
+      }
+    },
+    {
+      "shot": "rollout-returning-1000x",
+      "ui": true
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "complex.platform",
+      "save": "home"
+    },
+    {
+      "expect": {
+        "path": "home.state",
+        "equals": "AtVab"
+      }
+    },
+    {
+      "expect": {
+        "path": "home.craftOffset.0",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "home.craftOffset.1",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "home.craftOffset.2",
+        "min": -0.02,
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "home.failures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "home.maximumRenderOffset",
+        "max": 0.02
+      }
+    },
+    {
+      "expect": {
+        "path": "home.maximumRenderTurn",
+        "max": 0.1
+      }
+    },
+    {
+      "expect": {
+        "path": "home.secondaryRenderSamples",
+        "min": 1
+      }
+    },
+    {
+      "call": "complex.cameras",
+      "params": {
+        "clear": true
+      }
+    },
+    {
+      "call": "complex.camera",
+      "params": {
+        "release": true
+      },
+      "optional": true
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "WarpRolloutRocket"
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "complex-hud-placement",
-  "description": "Open the Launch Complex guide, reset its layout, drag the launcher and map panel, and enlarge the map. Check that settings are saved at release and that the guide and fixed-size controls remain reachable. Restart the same isolated instance and run complex-hud-placement-restart.",
+  "description": "Open the Launch Complex guide, reset its layout, drag the launcher and map panel, enlarge the map and hide the switch column. Check that settings are saved at release and that the guide and fixed-size controls remain reachable. Restart the same isolated instance and run complex-hud-placement-restart.",
   "steps": [
     {"call":"bridge.rescan"},
     {"call":"ui.set","params":{"visible":true}},
@@ -40,6 +40,7 @@
     {"expect":{"path":"reset.launcherPlacement","equals":null}},
     {"expect":{"path":"reset.panelPlacement","equals":null}},
     {"expect":{"path":"reset.placementScale","equals":1}},
+    {"expect":{"path":"reset.quickSwitchShown","equals":true}},
     {"call":"ui.pointer","params":{"x":"${reset.guideClose.0}","y":"${reset.guideClose.1}"}},
     {"call":"bridge.wait","params":{"frames":5}},
     {"call":"ui.pointer","params":{"click":true}},
@@ -99,6 +100,17 @@
     {"expect":{"path":"persisted.actionButtonSize","equals":"${panelMoved.actionButtonSize}"}},
     {"expect":{"path":"persisted.mapSize.0","min":"${panelMoved.mapSize.0}"}},
     {"log":"Persisted launcher ${persisted.launcherPlacement}, panel ${persisted.panelPlacement}, scale ${persisted.placementScale}."},
-    {"shot":"complex-hud-persisted","ui":true}
+    {"shot":"complex-hud-persisted","ui":true},
+    {"call":"ui.pointer","params":{"x":"${persisted.quickSwitchToggle.0}","y":"${persisted.quickSwitchToggle.1}"}},
+    {"call":"bridge.wait","params":{"frames":5}},
+    {"call":"ui.pointer","params":{"click":true}},
+    {"call":"bridge.wait","params":{"frames":10}},
+    {"call":"complex.hud","save":"persistedHidden"},
+    {"expect":{"path":"persistedHidden.quickSwitchShown","equals":false}},
+    {"expect":{"path":"persistedHidden.quickSwitchWidth","equals":0}},
+    {"expect":{"path":"persistedHidden.corner","equals":"${persisted.corner}"}},
+    {"expect":{"path":"persistedHidden.placementScale","equals":"${persisted.placementScale}"}},
+    {"expect":{"path":"persistedHidden.mapSize","equals":"${persisted.mapSize}"}},
+    {"shot":"complex-hud-persisted-hidden","ui":true}
   ]
 }

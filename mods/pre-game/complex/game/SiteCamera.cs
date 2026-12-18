@@ -55,6 +55,7 @@ internal static class SiteCamera
         catch (Exception ex) { JointWalk.Fail(ex.Message); }
         try { Carts.CartFleet.Tick(); }
         catch (Exception ex) { Carts.CartFleet.Failed(ex); }
+        Launch.LaunchLocations.Tick();
     }
 
     internal static void Hold(double3 position, double3 target, float? fov)
@@ -99,7 +100,6 @@ internal static class SiteCamera
         if (LaunchComplexSystem.Current is { } system) Physics.SiteColliders.Refresh(system);
         PhysicsAgentCommands.Frame();
         KittenWalker.Tick();
-        Launch.LaunchLocations.Tick();
         ApplyToMainCamera(inViewport);
     }
 

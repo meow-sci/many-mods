@@ -5,12 +5,12 @@ a hidden hub motor on each and a cart wheel on each motor, the hubs where art/co
 
     python3 mods/pre-game/tools/make-cart-craft.py
 
-Uses the craft writer of tests/game/make-part-vehicles.py (part axes +X up, +Y right, +Z forward)."""
+Uses the craft writer in Zoomies (part axes +X up, +Y right, +Z forward)."""
 import importlib.util
 from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location('vehicles', MOD / 'tests/game/make-part-vehicles.py')
+spec = importlib.util.spec_from_file_location('vehicles', MOD.parent / 'zoomies/tests/game/make-part-vehicles.py')
 V = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(V)
 V.PARTS.update(V.our_parts(MOD / 'assets/PreGameCarts.xml'))

@@ -1,5 +1,7 @@
 # Update log
 
+* 2026-12-18 — The shared open-seat module's rover consumer moved from pre-game to Zoomies. [Overview](overview.md) records its new owner.
+
 ## 2026-12-16 (shared open-seat drawing)
 * **Update**: [Overview](overview.md) and `lib/README.md`: the crew drawing, helmet and editor release moved to the repository's `shared/ExternalCrew/` (pre-game uses it for its rover seats); Wing Walker keeps its standing posture and stats through the shared hooks. The `smoke`, `riders`, `editor`, `boarding`, `probe` and `saves` scenarios passed unchanged on KSA 6067, and `riders` and `editor` again with pre-game loaded.
 

@@ -9,7 +9,7 @@
     {"call": "complex.visit", "params": {"place": "plaza"}},
     {"sleep": 3},
     {"call": "complex.carts", "save": "c0"},
-    {"expect": {"path": "c0.vehicles", "equals": 11}},
+    {"expect": {"path": "c0.vehicles", "equals": 3}},
     {"call": "complex.physics", "save": "p0"},
     {"call": "complex.options", "params": {"site": false}, "save": "o1"},
     {"sleep": 2},
@@ -28,7 +28,7 @@
     {"call": "complex.state", "save": "s2"},
     {"expect": {"path": "s2.siteReason", "equals": null}},
     {"call": "complex.carts", "save": "c2"},
-    {"expect": {"path": "c2.vehicles", "equals": 11}},
+    {"expect": {"path": "c2.vehicles", "equals": 3}},
     {"expect": {"path": "c2.problem", "equals": null}},
     {"expect": {"path": "c2.carts.0.tiltDeg", "max": 3}},
     {"expect": {"path": "c2.carts.0.offBay", "max": 0.3}}

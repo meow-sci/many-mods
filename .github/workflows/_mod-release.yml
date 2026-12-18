@@ -15,7 +15,7 @@ on:
   workflow_call:
     inputs:
       mod-id:
-        description: Mod folder name, mod.toml name and release tag prefix
+        description: Mod source folder and release tag prefix
         required: true
         type: string
       title:
@@ -27,7 +27,7 @@ on:
         required: true
         type: string
       mod-name:
-        description: Installed folder / mod.toml name when it differs from mod-id (e.g. purrTTY); defaults to mod-id
+        description: Installed folder and ZIP id when it differs from mod-id (e.g. purrTTY); defaults to mod-id
         required: false
         type: string
         default: ''

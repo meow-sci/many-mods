@@ -1,0 +1,29 @@
+{
+  "name": "stock-moon-launch",
+  "description": "Launch the ready-made Moon Buggy on stock Lunar terrain with native launch bounds and vehicle damage enabled. Let the wheels settle without manually positioning the rover, then drive and brake.",
+  "steps": [
+    {"call":"bridge.rescan"},
+    {"call":"editor.exit","optional":true},
+    {"call":"time.set","params":{"speed":1}},
+    {"call":"rover.clear","params":{"keep":[]}},
+    {"call":"vehicle.protect","params":{"enabled":false,"clear":true}},
+    {"call":"vehicle.spawn","params":{"save":"MoonBuggy","id":"NativeMoonBuggy","replace":true,"clearSite":true,"body":"Luna","latitude":0,"longitude":26.15},"save":"spawn"},
+    {"expect":{"path":"spawn.parts","equals":18}},
+    {"call":"bridge.wait","params":{"frames":90}},
+    {"call":"vehicle.info","params":{"id":"NativeMoonBuggy"},"save":"landed"},
+    {"expect":{"path":"landed.parts","equals":18}},
+    {"expect":{"path":"landed.parent","equals":"Luna"}},
+    {"call":"rover.state","params":{"id":"NativeMoonBuggy"},"save":"wheels"},
+    {"expect":{"path":"wheels.rovers.0.drive.wheelsTouching","equals":4}},
+    {"expect":{"path":"wheels.rovers.0.faults","equals":0}},
+    {"call":"rover.course","params":{"id":"NativeMoonBuggy","legs":[{"throttle":0.25,"metres":6},{"brake":1,"seconds":3}],"maxSeconds":30},"timeoutMs":60000},
+    {"call":"rover.trace","save":"drive"},
+    {"expect":{"path":"drive.distance","min":6}},
+    {"expect":{"path":"drive.fallbacks","equals":0}},
+    {"call":"vehicle.info","params":{"id":"NativeMoonBuggy"},"save":"stopped"},
+    {"expect":{"path":"stopped.parts","equals":18}},
+    {"expect":{"path":"stopped.surfaceSpeed","max":0.2}},
+    {"shot":"native-moon-rover","ui":true},
+    {"call":"vehicle.destroy","params":{"id":"NativeMoonBuggy"}}
+  ]
+}

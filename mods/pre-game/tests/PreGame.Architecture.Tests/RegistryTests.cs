@@ -4,17 +4,20 @@ namespace MeowSci.PreGame.Architecture.Tests;
 
 internal static class RegistryTests
 {
+    private interface ITestService { }
+    private sealed class TestService : ITestService { }
+
     public static void Find_returns_null_after_withdraw()
     {
         var registry = new ContractRegistry();
-        Check.Equal<IClockPace?>(null, registry.Find<IClockPace>(), "before any offer");
-        var pace = new ClockPace();
-        registry.Offer<IClockPace>(pace);
-        Check.That(ReferenceEquals(pace, registry.Find<IClockPace>()), "the offered implementation is found");
-        registry.Withdraw<IClockPace>(new ClockPace());
-        Check.That(ReferenceEquals(pace, registry.Find<IClockPace>()), "withdrawing another implementation changes nothing");
-        registry.Withdraw<IClockPace>(pace);
-        Check.Equal<IClockPace?>(null, registry.Find<IClockPace>(), "after withdraw");
-        registry.Withdraw<IClockPace>(pace);
+        Check.Equal<ITestService?>(null, registry.Find<ITestService>(), "before any offer");
+        var pace = new TestService();
+        registry.Offer<ITestService>(pace);
+        Check.That(ReferenceEquals(pace, registry.Find<ITestService>()), "the offered implementation is found");
+        registry.Withdraw<ITestService>(new TestService());
+        Check.That(ReferenceEquals(pace, registry.Find<ITestService>()), "withdrawing another implementation changes nothing");
+        registry.Withdraw<ITestService>(pace);
+        Check.Equal<ITestService?>(null, registry.Find<ITestService>(), "after withdraw");
+        registry.Withdraw<ITestService>(pace);
     }
 }

@@ -1,0 +1,836 @@
+{
+  "name": "complex-proving-gaps",
+  "description": "Drive Hauler and Scout between the visible caps of rocks on three strips, and steer on the south rise after passing the gap. Require native wheel clearance, distance, intact parts and zero faults.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "editor.exit",
+      "optional": true
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "complex.visit",
+      "params": {
+        "place": "vab-floor"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "open": true,
+        "location": "Jazzy Rover Proving Grounds"
+      }
+    },
+    {
+      "call": "rover.window",
+      "params": {
+        "load": "Hauler"
+      },
+      "save": "design"
+    },
+    {
+      "expect": {
+        "path": "design.message",
+        "equals": "Loaded Hauler."
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "launch": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "confirm": true
+      }
+    },
+    {
+      "sleep": 6
+    },
+    {
+      "call": "complex.editor",
+      "params": {},
+      "save": "launched"
+    },
+    {
+      "expect": {
+        "path": "launched.open",
+        "equals": false
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "parts"
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "switch": true
+      }
+    },
+    {
+      "log": "Hauler through 4.82 m visible gap in south rise."
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launched.launched}",
+        "body": "Earth",
+        "latitude": 28.67061237532,
+        "longitude": -80.72362627785,
+        "heading": 188.7461622625552
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launched.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.05,
+            "metres": 3.5
+          },
+          {
+            "targetSpeed": 1.05,
+            "steer": 0.18,
+            "metres": 2.25
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 25,
+        "sample": 0.15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "Hauler_south_rise"
+    },
+    {
+      "expect": {
+        "path": "Hauler_south_rise.distance",
+        "min": 5.75
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_south_rise.wheelOnRockSteps",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_south_rise.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_south_rise.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_south_rise.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_south_rise.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_south_rise.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "Hauler_south_riseState"
+    },
+    {
+      "expect": {
+        "path": "Hauler_south_riseState.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "log": "Hauler through 3.51 m visible gap in crest north."
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launched.launched}",
+        "body": "Earth",
+        "latitude": 28.67147324615,
+        "longitude": -80.72411681826,
+        "heading": 318.81407483429035
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launched.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.05,
+            "metres": 3.5
+          },
+          {
+            "targetSpeed": 1.05,
+            "metres": 1.0
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 25,
+        "sample": 0.15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "Hauler_crest_north"
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_north.distance",
+        "min": 4.5
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_north.wheelOnRockSteps",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_north.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_north.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_north.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_north.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_north.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "Hauler_crest_northState"
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_northState.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "log": "Hauler through 3.79 m visible gap in crest east."
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launched.launched}",
+        "body": "Earth",
+        "latitude": 28.67101672276,
+        "longitude": -80.72322979634,
+        "heading": 327.9946167919165
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launched.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.05,
+            "metres": 3.5
+          },
+          {
+            "targetSpeed": 1.05,
+            "metres": 1.0
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 25,
+        "sample": 0.15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "Hauler_crest_east"
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_east.distance",
+        "min": 4.5
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_east.wheelOnRockSteps",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_east.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_east.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_east.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_east.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_east.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "Hauler_crest_eastState"
+    },
+    {
+      "expect": {
+        "path": "Hauler_crest_eastState.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "${launched.launched}"
+      }
+    },
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "editor.exit",
+      "optional": true
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "complex.visit",
+      "params": {
+        "place": "vab-floor"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "open": true,
+        "location": "Jazzy Rover Proving Grounds"
+      }
+    },
+    {
+      "call": "rover.window",
+      "params": {
+        "load": "Scout"
+      },
+      "save": "design"
+    },
+    {
+      "expect": {
+        "path": "design.message",
+        "equals": "Loaded Scout."
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "launch": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "confirm": true
+      }
+    },
+    {
+      "sleep": 6
+    },
+    {
+      "call": "complex.editor",
+      "params": {},
+      "save": "launched"
+    },
+    {
+      "expect": {
+        "path": "launched.open",
+        "equals": false
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "parts"
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "switch": true
+      }
+    },
+    {
+      "log": "Scout through 4.82 m visible gap in south rise."
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launched.launched}",
+        "body": "Earth",
+        "latitude": 28.67061237532,
+        "longitude": -80.72362627785,
+        "heading": 188.7461622625552
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launched.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.05,
+            "metres": 3.5
+          },
+          {
+            "targetSpeed": 1.05,
+            "steer": 0.18,
+            "metres": 2.25
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 25,
+        "sample": 0.15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "Scout_south_rise"
+    },
+    {
+      "expect": {
+        "path": "Scout_south_rise.distance",
+        "min": 5.75
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_south_rise.wheelOnRockSteps",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_south_rise.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_south_rise.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_south_rise.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_south_rise.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_south_rise.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "Scout_south_riseState"
+    },
+    {
+      "expect": {
+        "path": "Scout_south_riseState.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "log": "Scout through 3.51 m visible gap in crest north."
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launched.launched}",
+        "body": "Earth",
+        "latitude": 28.67147324615,
+        "longitude": -80.72411681826,
+        "heading": 318.81407483429035
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launched.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.05,
+            "metres": 3.5
+          },
+          {
+            "targetSpeed": 1.05,
+            "metres": 1.0
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 25,
+        "sample": 0.15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "Scout_crest_north"
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_north.distance",
+        "min": 4.5
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_north.wheelOnRockSteps",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_north.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_north.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_north.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_north.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_north.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "Scout_crest_northState"
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_northState.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "log": "Scout through 3.79 m visible gap in crest east."
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launched.launched}",
+        "body": "Earth",
+        "latitude": 28.67101672276,
+        "longitude": -80.72322979634,
+        "heading": 327.9946167919165
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launched.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.05,
+            "metres": 3.5
+          },
+          {
+            "targetSpeed": 1.05,
+            "metres": 1.0
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 25,
+        "sample": 0.15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "Scout_crest_east"
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_east.distance",
+        "min": 4.5
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_east.wheelOnRockSteps",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_east.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_east.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_east.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_east.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_east.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "${launched.launched}"
+      },
+      "save": "Scout_crest_eastState"
+    },
+    {
+      "expect": {
+        "path": "Scout_crest_eastState.faults.0",
+        "exists": false
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "${launched.launched}"
+      }
+    }
+  ]
+}

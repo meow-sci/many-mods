@@ -92,7 +92,7 @@ only when it is missing, and so does nothing for a controller that is merely out
 | `setup` | Downloads StarMap (checking its SHA-256), creates the instance, builds what has never been built, deploys. Safe to repeat. |
 | `build` | Runs the build command of the bridge and of each enabled mod. |
 | `deploy` | Brings the instance up to date: mods, `manifest.toml`, content folders, vehicle designs, `settings.toml`. `--build` builds first. It is refused while the game runs unless `--force` is given; the game keeps the assemblies it loaded, and picks up shaders and vehicle designs when asked to (below). |
-| `launch`, `restart`, `stop`, `status` | The game's lifecycle. `--build` on `launch` and `restart` builds and deploys first. `status` tells `stopped`, `starting`, `loading`, `ready`, `unresponsive` and `crashed` apart. `stop` asks the game to quit and kills it only if it does not; `stop --kill` does not ask. |
+| `launch`, `restart`, `stop`, `status` | The game's lifecycle. `--build` on `launch` and `restart` builds and deploys first. `status` tells `stopped`, `starting`, `loading`, `ready`, `unresponsive` and `crashed` apart. `stop` asks the game to quit and kills it only if it does not; `stop --kill` does not ask. On Windows, a verified game process that exits with a nonzero native code after accepting quit is reported as `exit-error`, with the exit code recorded in the run. |
 | `call <method> [key=value ...]` | One bridge command. `commands [prefix]` lists what the running game offers. |
 | `shot` | A screenshot, plus a smaller copy for reading when it is wider than `--max-width` (default 1280). |
 | `shots <list.json>` | A whole list of pictures in one go: the game sets each scene, waits until it has settled, takes the picture and moves straight on. `--sheet` adds a labelled grid, `--check` only validates the file. See [Shot lists](#shot-lists). |
@@ -148,7 +148,9 @@ It is assembled from up to three files, in this order:
 2. **The selected mods' layers**, `mods/<name>/ksa-agent.json` (`--mod`, else `KSA_AGENT_MOD`, else the mod folder
    the command runs in; a ksa-agent.json without a `bridge` is a layer). A layer's relative paths are relative to
    its own folder. Objects merge key by key; `mods`, `content`, `vehicles`, `launch.args` and `launch.startup` are
-   appended to; other values replace. A layer may not set `repoRoot`, `modsDir`, `home` or `bridge`.
+   appended to; other values replace. Identical mod and vehicle-folder entries shared across layers keep their first
+   position. Conflicting mod declarations with the same ID remain an error. A layer may not set `repoRoot`,
+   `modsDir`, `home` or `bridge`.
 3. **The local file**, `harness/ksa-agent.local.json`, ignored by git: machine-specific values (`game.path`, for
    one). Merged last; there, objects merge key by key and everything else replaces.
 
@@ -165,7 +167,7 @@ files were used.
 | `starmap.version`, `starmap.sha256` | A pinned release and its checksum, or `"latest"`. |
 | `instance` | Name of the instance folder. `KSA_AGENT_INSTANCE` and `--instance` override it. |
 | `bridge` | Base only. `id`, `stage` (the folder its build leaves the finished mod in) and `build` (a command, as a list of words). |
-| `mods[]` | The mods under test: `id` (the installed folder name, = mod.toml `name`), `solution` or `build`, `stage`, `enabled`. `solution` (a layer's `.slnx` or `.csproj`) stands for `dotnet build <solution> -c Release -v q -nologo`; `stage` defaults to `artifacts/stage/<id>` under the repository root, where every mod's Release build stages it. Loaded in this order after `Core` and the bridge. |
+| `mods[]` | The mods under test: `id` (the installed folder name, the project's `ModId`), `solution` or `build`, `stage`, `enabled`. `solution` (a layer's `.slnx` or `.csproj`) stands for `dotnet build <solution> -c Release -v q -nologo`; `stage` defaults to `artifacts/stage/<id>` under the repository root, where every mod's Release build stages it. Loaded in this order after `Core` and the bridge. |
 | `content[]` | `{from, to}`: folders copied into `<instance>/<to>` on every deploy. |
 | `vehicles[]` | Folders of vehicle designs to install, see [Vehicle designs](#vehicle-designs). |
 | `settings` | `"section.key": value` pairs for `settings.toml`, over the built-in unattended defaults. |

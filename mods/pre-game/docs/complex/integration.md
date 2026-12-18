@@ -29,8 +29,7 @@ terrain decals provide the ground.
 
 KSA presents each location by its key. The LC-1 and VAB keep their original Meow Space Center keys.
 The proving grounds key is `Jazzy Rover Proving Grounds` in `PreGameComplexSite.xml`, `LaunchComplexSystem`,
-the editor selection and bridge payloads. At startup the complex translates the former proving grounds key in
-Earth's loaded new-game start setting. The game can persist that setting when it next saves its settings.
+the editor selection and bridge payloads.
 All three keys are explicitly recognized by the complex for clutter and editor behaviour.
 `LaunchLocations.DisplayName` supplies the player-facing names for the mod's recovery question and editor result,
 including Simon’s Shed. The map, camera picker and kitten spawn picker use the facility nicknames.
@@ -112,9 +111,15 @@ Schema 1, site frame (metres, x east, y north, z up), yaw in degrees counter-clo
 | `colliders` | `object` (collider-only static object), `zone`, `pos`, `yaw`, `sphere` (holding all its shapes); `moves` and `pivot` as for pieces |
 
 Loading order: `Content/scene.json` (the art export's), then `Content/scene-actions.json` (the hand-written interactable amendments,
-parked cart assignments, and the stock meshes used by the McDEANS stand), then `ComplexScenes/*.json` of every enabled mod in
+parked cart assignments, stock meshes in the McDEANS stand and five Zoomies displays in the Science Center), then `ComplexScenes/*.json` of every enabled mod in
 the manifest's order, files by name. A later file adds to the lists; an interactable or place id that is already taken refuses the whole
 file (`SceneFile.Merge`).
+
+The Catman stations use the same floor poses for the fittings in `m_roverlab.py` and the static objects in
+`PreGameComplex_RoverDisplays.xml`. Each original Zoomies render mesh and PBR material is referenced by name.
+The source sub-part pivots are fixed at rest. The two bench assemblies cull at 18 m and the three on plinths at
+24 m. Their shadows are off so offscreen shadow submission cannot keep these detailed models alive at a distance.
+The exhibit adds no craft, colliders, lights, interactions or save data.
 
 # Drawing
 
@@ -304,9 +309,20 @@ category `TerrainHeight`, made by `art/complex/proving_terrain.py`). The PNG is 
 and the game crashes at the first height asked for there. No sandy biome: a decal has no biome of its own (a colour mask was not tried).
 The script's height function is the one truth: it also writes `proving_heights.json` for placing boulders and posts. Checked with
 `complex.heights` (game height above the flat ground, `SiteFrame.TerrainHeight` less the origin height and the flat ground's z).
-The `complex-proving` scenario samples every track, the southwest hill, and the impact crater floor, rim and entry.
+The `complex-proving` scenario samples every track, all ten rock strips with clear approaches, the impact crater floor,
+rim and entry, and the stunt lanes. Short vertical rays through the strips hit their hulls, while rays stopping above
+the running surface in the approaches encounter open air. The ramps' visible tops and solid wedge heights agree.
 The embedded boulders reuse the same model and collision hull as the other boulders. `proving_rocks.py` sinks each
 obstacle to a specified height above the local terrain and keeps the adjoining courses clear.
+The 140 strip placements load from `proving_bands.json` after the original garden and gravel. Every boulder uses one
+convex hull and shares the existing prop distance bands. Small and broad embedded training surfaces have terrain-
+matched cap heights, and eight larger or taller obstacles are planted beneath the ground surface. Their visible
+envelopes maintain at least a 2.12 m gap. Each stunt lane has a box below its 22 m run-up, one
+small entrance wedge and twelve convex wedges matching the ramp's continuous profile. The perimeter fence is grouped into four consecutive spans at
+most, terminating each group at the gate or stunt opening. The eastern skills flood mesh, base collider and spot emitter
+share the relocated position.
+Each 24 m stunt opening has a 9 m side passage alongside the 6 m ramp on both sides. The four passages use the local
+terrain with no scenery shapes. Native rover steering can exit one of those passages, turn outside and enter the runway.
 The rovers read heights through `GetTerrainHeightFromDirCcf` on a 0.5 m grid, so waves are at least 3 m long and every sharp edge is a box or hull; at most 24 obstacles near one rover. Compare with `rover.probe` once both branches meet.
 If the terrain's own mesh is too coarse for the 0.3 m whoops, those become static hulls.
 
@@ -358,6 +374,9 @@ the servo budget, adds the normal. Friction stays the stock pair friction.
 give the same end, so it works under time compression.
 
 * **Pose**: the chord between the two bogie groups on the path.
+* **Locomotive tribute**: the exterior service door of locomotive 02 has a unique UV island in the existing
+  `PreGameComplex_Railway_Locomotives` piece, whose `moves = platform` transform carries it to LC-1 along this chord.
+  The adjacent paint and other locomotive retain their original UVs. The existing collision geometry is shared.
 * **Standing**: an ordinary static under the craft. Nothing holds the craft; the game puts it on rails as `Landed`.
 * **Moving**: a prefix on `Vehicle.PrepareWorker` writes the state of the craft standing on it each frame with
   `PhysicsStates.UpdateFromSurface(..., Situation.Landed)` at the pose at the end of that step, after RhensSpaceLaunchCatapult's sled (MIT). Other
@@ -371,8 +390,8 @@ inlined; the call made for each vehicle on the main thread before its worker cop
 
 * The first call of a simulation step advances `PlatformRun` by `SimStep.DeltaTime` (any length), checks engines and the rail ahead, and
   moves the platform's colliders in place (`SiteColliders.MovePlatform`: the set stays published, only the platform's poses are rewritten
-  and a stamp bumped; each simulation's contact pass re-poses those statics, no allocation). Drawing, colliders and riders use the same
-  rail distance, the end of the step.
+  and a stamp bumped; each simulation's contact pass re-poses those statics, no allocation). The physical deck, colliders and riders
+  use the same rail distance at the end of the step.
 * The craft is chosen when a roll is asked for: not a kitten, centre within the deck's outline, centre of mass no higher over the deck
   than its bounding radius plus 1 m (the stand-in for "lowest point within 1 m"), the heaviest. Its centre of mass in the platform's axes and
   its attitude are taken at the first step of the roll; every step after, `UpdateFromSurface(..., Situation.Landed)` puts it there for the
@@ -389,22 +408,40 @@ inlined; the call made for each vehicle on the main thread before its worker cop
 * The craft lost (destroyed, recovered) while it rolls: it rolls on empty. A craft more than its radius plus 5 m over the deck has lifted off.
   Each raises the contract's events.
 * A launch or `complex.platform {at}` that puts the platform somewhere at once is a jump: nothing rides it.
-* Drawn at `PlatformCarrier.DrawnDistance`: under the held craft as the game draws it (Sled's projection); measured equal to the
-  run's distance, so what is drawn this frame is the state at the end of the step.
+* The render step can display the carried craft behind its physical pose. At high time compression on a curved track the
+  former rail-distance projection yielded a 0.243 m rendered error and 1.662 m on the final moving frame, even with zero
+  physical `craftOffset`. `PlatformCarrier.DrawnPose` reconstructs the deck pose from the exact viewport-visible
+  craft centre (`Camera.GetPositionEgo(craft)` in the site frame) and heading from `Vehicle.Body2Cce`, with the captured
+  deck-relative centre and heading. It keeps this held pose through the final prepared moving step.
+* The existing `Universe.UpdateRenderData` postfix applies the same per-viewport `PlatformPose` to the moving meshes,
+  light positions and culling bounds. Site menu picking uses the main viewport pose. The rail distance remains a diagnostic
+  readout while the physics step and platform colliders continue to use the end-of-step pose. The game-free `MovingPose`
+  transform handles both ordinary rail positions and the displayed rigid pose.
 
 # Launch and editor
 
 As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
 
 * `Vehicle.GetInitialKinematicStateForLocation` (called by the launch menu, the editor's launch and the harness's `vehicle.spawn`),
-  prefix: at our VAB or LC-1 landmark (latitude and longitude equal to 1e-7 degrees) the platform is put there at once, empty, before the
-  craft is made; a craft still on it then (the question was not asked: a launch by another way) is recovered with a line in the log. Also
-  when the platform rolls at that moment.
-* `LaunchCheck.Run(PartTree, Action, LaunchFixes)` (the three-argument one; the two-argument one is a one-line forward that the JIT may
-  copy into its caller), prefix: when the location chosen in the open editor (`VehicleEditor._selectedLocation`) or the launch menu
-  (`VehicleLaunchMenu._selectedLocation`) is at the VAB or LC-1 and a craft stands on the platform, the game's own confirm popup asks "PLATFORM OCCUPIED";
-  confirmed, that craft is recovered through `InputEvents.VehicleDestroyBuffer` and the game's launch check runs three frames later (the
-  recovery is done at the start of the next frame, so the two never overlap); cancelled, nothing happens.
+  prefix: **Meow Space Center VAB** targets the platform at its actual rail distance, whether it is still in Simon’s Shed, between the
+  stops or at LC-1. A rolling platform stops at that distance before creation. The distinct **Meow Space Center LC-1** location brings
+  the empty platform to the pad. Both use the exact bogie chord centre and heading from `RailPath.PlatformPrecise`, the site plane at
+  `layout.deckZ`, and the native spawn box including the Zoomies wheel envelope. The box's minimum assembly X sits on the deck, its
+  mass centre stands on the deck's centreline, and body +Y and +Z point along the deck and to its left. The initial orbit, attitude and
+  rates use the body's rotation and angular velocity at the native launch epoch. `Vehicle.TeleportToLocation` uses the same helper but
+  retains its own position and never changes the platform.
+* After KSA's crew, supplies and unsaved-design questions, the editor's `FinalizeExit(true)` and the launch menu's `LaunchVehicle`
+  defer the actual launch to the safe `InputEvents.ApplyInputEvents` boundary. They check the selected body, current deck and incoming
+  spawn bounds. One resting craft can be recovered with the native **PLATFORM OCCUPIED** question. Cancellation leaves the existing
+  craft and platform alone. After approval the request is checked again and the native `VehicleDestroyData.Apply` recovery is applied
+  at the safe input boundary, before a final clearance check and creation. An occupied destination, a kitten within the new craft's space, another vehicle in the way or a
+  craft whose mass-centred spawn box exceeds the deck blocks the attempt. The VAB height limit applies while the deck overlaps the Shed.
+  Tall craft that fit the deck can launch directly at LC-1 or farther along the rail. The native editor creates immediately after that input pass, with a final
+  clearance check at Dispose. The native saved-vehicle menu queues creation, so `CreateVehicleData.Apply` checks the platform again,
+  updates the spawn state at `Universe.GetElapsedTime()` and stops the deck only when the queued vehicle can be created. The queued
+  marker was made before the intervening simulation step, so its epoch can lag the body and deck when time runs. A refused queued preview releases its crew
+  reservations and its part tree. Direct scripted spawns must clear occupants explicitly. These checks do no per-frame work when no
+  launch is pending.
 * From a kitten (window or design station) or the HUD build chooser: `VehicleEditor.StartingLocation` set to the selected complex landmark for the constructor only,
   `Program.Editor = new VehicleEditor(controlled, newVehicle: true)`, `ControlledVehicle = null`, `EditorFlag = true`, as the game's menu does.
   A postfix on `VehicleEditor.Dispose` handles only the exact session we opened. A real launch (`LaunchNewVehicle` with a live `ExistingVehicle`)
@@ -447,9 +484,10 @@ Map coordinates use `SiteLayout` and `RailPath`, and spawn choices come from the
 The launcher and panel offsets are fractions of the available viewport work area around each window. Their temporary pixel
 positions remain during a drag or resize; on release the new fractions and map scale are written, so resizing a display or
 changing font scale still clamps them into the available area. A right click on the resize grip resets scale; Reset layout
-clears both positions and returns scale to one. The launcher still starts visible and folded. Unsupported newer preference
+clears both positions, returns scale to one and restores the right-hand Quick Vessel Switch column. The launcher still starts visible and folded. Unsupported newer preference
 files are left intact. The guide's first-use acknowledgment is saved in the same file, and the guide reads current game
 bindings for walking, sprinting, boarding and vessel switching.
+The top-right side-panel button remembers the switch column's visibility in the same preference file (schema 1 files without this field default to shown). Its width is omitted when hidden. The map and controls use the same scale budget in either mode, and the resize grip follows the visible window dimensions. Toggling keeps the map's top-left position, clamps to the work area and keeps the launcher clear where there is room. The new normalized panel position is saved with visibility. Only the column's picker is closed when it disappears. The standalone Quick Vessel Switch window, map pins and shortcut state remain available.
 The panel looks up the current EVA vessels, occupied roster seats, live rover IDs and conventional craft each time it draws.
 It uses the site frame to locate them and resolves the vessel again when the player clicks a marker. Hull position
 represents a seated kitten. `IRoverService` identifies rovers across the system boundary, including carts. Conventional
@@ -494,7 +532,7 @@ views keep their own light-selection histories and leave the main view and contr
 map leaves camera windows open. Entering the editor, hiding the game interface or changing the loaded site closes them.
 
 The site camera picker always reports free camera slots, with reserved space for its status text and layout actions.
-Site and rover camera windows use the entry project's shared `CameraLayout` coordinator to avoid overlapping one
+Site and rover camera windows use Zoomies' shared `CameraLayout` coordinator to avoid overlapping one
 another on opening. It considers each camera's measured size and the viewport work area. **Arrange cameras** moves all
 open pre-game camera windows using their current sizes where they fit, and **Reset camera layout** restores their
 normal opening sizes and positions. Both actions preserve the selected shots and their leases. Manual changes persist
@@ -562,19 +600,24 @@ and is saved per world. The enabled fixtures come on at dusk.
 # Carts
 
 Carts are **real landed vehicles from the start**. `PreGameCarts.xml` holds the ordinary parts with rover data
-([parts](../rovers/parts.md)). Each of the three bodies has one centered IVA seat accessible through an EVA door on either
+([parts](../../../zoomies/docs/rovers/parts.md)). Each of the three bodies has one centered IVA seat accessible through an EVA door on either
 side, Habitat and Control so a kitten drives it, a 40 MJ battery and the rover core. The front corners steer, and both axles
 use the rover's spring and damper animation. Four 2.8 kW motors on 0.30 m tires give a commanded speed cap of 7.436 m/s.
 The battery mass sits low under the footwell, and the increased suspension damping limits roll. `tools/make-cart-craft.py`
 writes the three ready craft. The existing body IDs
 and craft paths `GolfCartBlue` and `GolfCart` now carry Hunter and Polaris respectively. `GolfCartPink` carries Banjo.
+Each body is 300 kg and its seat is at assembly (1.08, 0, −0.42). The front and rear corners are 4 kg each,
+with 0.12 m bump and 0.13 m rebound travel; each wheel is 9 kg and 0.19 m wide, and each hub motor is 8 kg.
+The models and joint pivots are in [cart parts](../../art/complex/cart_parts.md).
 
 The scene's `carts` list (`scene-actions.json`, merged like every scene list) names each cart: `id`, `craft`, a `bay`
 (`row-index` of `layout.json`'s parking rows) or `pos`, `yaw`, `colour` and `replaces` (prop objects within 1 m of its
 place that stop being drawn once it stands there). The parked props use those same craft assignments and bay headings.
-The three plaza bays start at the parking sign with Hunter, then Polaris, then Banjo. Loading a world with the old
-factory liveries updates the saved body templates for the affected fleet carts before KSA reconstructs them. Cart
-locations, occupants and the rest of their saved part data stay with the same vehicles.
+The default fleet occupies the first three plaza bays from the parking sign with Hunter, then Polaris, then Banjo. The
+remaining twenty-three bays keep their positions and charging posts. Loading a world with the old factory liveries updates
+the saved body templates for the affected fleet carts before KSA reconstructs them. Cart locations, occupants and the rest
+of their saved part data stay with the same vehicles. Extra carts already in older worlds remain ordinary saved rovers.
+The site creates and returns only the three carts in its current default fleet.
 `Carts/CartFleet.cs`, at the input stage (`SiteCamera`'s postfix on
 `InputEvents.ApplyInputEvents`):
 
@@ -597,10 +640,8 @@ locations, occupants and the rest of their saved part data stay with the same ve
 
 Use the game's board key at either door or "Drive" on the part's right-click menu. The `Part.ShowContextMenu` postfix
 uses `KittenEva.CheckBoarding` to select a reachable door and `InputEvents.KittenBoardBuffer` to board the seat.
-Without the rovers system (`IContractRegistry.Find<IRoverService>()` is null), the props stay and the window says why.
+pre-game declares Zoomies as a required provider. The cart fleet uses its `IRoverService` after the provider starts.
 Parked cart physics previously measured about 25 µs per frame at 1x before the rover's parking logic puts it on rails.
-On load of an older two-seat cart, a saved passenger moves into the center seat if it is free. If the driver is already
-seated, the previous passenger returns to the roster through KSA's usual crew release and keeps accrued mission time.
 
 # Contract
 
@@ -611,8 +652,7 @@ events when one arrives, is put on and lifts off. Missions need no more.
 
 As built (`complex/core/ComplexSave.cs`, `complex/game/ComplexSaves.cs`): section `launchComplex` of `pre-game.json` beside the save,
 `"schema": 1`: `platform` (`distance`, `target`, `state`, `craft`: the held vehicle's id), `dish` (angles, target angles, `tracking`),
-`options` (the window's switches by name, and `buildHorizontal`). Other sections of the file (rovers) are kept; a
-section of a newer schema is neither read nor overwritten (a log line). Hooks as The Dish: postfixes on `UncompressedSave.Write` (writes),
+`options` (the window's switches by name, and `buildHorizontal`). Other sections of the file are kept, and a newer schema is neither read nor overwritten (a log line). Zoomies owns its separate `zoomies.json`. Hooks as The Dish: postfixes on `UncompressedSave.Write` (writes),
 `Universe.CreateSystem(string)` and `Universe.DeserializeSave` (a new world: platform in the VAB, dish stowed) and
 `UncompressedSave.ApplyLoaded` (reads). Loading puts the platform at its distance first (`PlatformCarrier.Place`), where the saved craft
 stands on it, and rolls on if it was rolling. A save without the section loads as a new game. `complex.saved` shows what the last save

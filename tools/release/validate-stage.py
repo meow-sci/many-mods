@@ -4,8 +4,8 @@
     validate-stage.py <stage-dir> --mod-id <id> --project <entry.csproj> [--manifest <mod.toml>]
 
 - the folder is named after the mod id; no symlinks; no empty files
-- mod.toml is the source manifest byte for byte; its name is the mod id; its version is the
-  project's <Version>; [StarMap].EntryAssembly names a DLL in the folder
+- mod.toml is the source manifest byte for byte; its name is the project's <ModDisplayName>
+  (defaults to <ModId>); its version is <Version>; [StarMap].EntryAssembly names a DLL in the folder
 - a mod without a [StarMap] table is asset-only: it ships no DLL and every file of its `assets` list
 - no host assembly is shipped and the entry .deps.json lists no host library: the loader's
   (StarMap*, 0Harmony) and every assembly the game itself provides - KSA, Brutal.*, Planet.*, and any
@@ -50,12 +50,19 @@ def read_manifest(text):
     return data
 
 
-def project_version(project):
+def project_distribution(project, mod_id):
     root = ET.parse(project).getroot()
     versions = [element.text for element in root.iter('Version')]
     if len(versions) != 1 or not versions[0]:
         raise ValueError(f'{project}: expected exactly one <Version>')
-    return versions[0]
+    ids = [element.text for element in root.iter('ModId')]
+    if ids != [mod_id]:
+        raise ValueError(f'{project}: expected exactly one <ModId> equal to {mod_id!r}')
+    names = [element.text for element in root.iter('ModDisplayName')]
+    if len(names) > 1:
+        raise ValueError(f'{project}: expected at most one <ModDisplayName>')
+    display_name = names[0] if names else None
+    return versions[0], display_name or mod_id
 
 
 def host_names(host_dir):
@@ -110,9 +117,9 @@ def check(stage, mod_id, project, manifest, host_dir=None):
     if staged.read_bytes() != manifest.read_bytes():
         raise ValueError('Staged mod.toml differs from source manifest')
     data = read_manifest(staged.read_text())
-    version = project_version(project)
-    if data.get('name') != mod_id:
-        raise ValueError(f"mod.toml name {data.get('name')!r} is not {mod_id!r}")
+    version, display_name = project_distribution(project, mod_id)
+    if data.get('name') != display_name:
+        raise ValueError(f"mod.toml name {data.get('name')!r} differs from ModDisplayName {display_name!r} (defaults to ModId)")
     if data.get('version') != version:
         raise ValueError(f"mod.toml version {data.get('version')!r} differs from project Version {version!r}")
     if 'StarMap' not in data:

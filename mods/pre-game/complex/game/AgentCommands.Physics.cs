@@ -53,7 +53,7 @@ internal static class PhysicsAgentCommands
     [AgentCommand("complex.ray",
         Summary = "Casts a ray straight down from a site point through the physics of the site's body and lists every hit: distance, "
             + "whether it is one of our statics, the game's ground, another static or a body (tests only).",
-        Params = ["x:number!", "y:number!", "z:number!", "length:number - default 40"])]
+        Params = ["x:number!", "y:number!", "z:number!", "length:number - default 40", "oursOnly:boolean - use the installed site collider origin and report only its statics"])]
     internal static string Ray(string parameters)
     {
         var p = Parse(parameters);
@@ -61,7 +61,8 @@ internal static class PhysicsAgentCommands
         if (!system.TryGetSite(out SiteFrame site)) throw new InvalidOperationException(system.SiteObstacle);
         double x = p.GetProperty("x").GetDouble(), y = p.GetProperty("y").GetDouble(), z = p.GetProperty("z").GetDouble();
         float length = p.TryGetProperty("length", out var l) ? (float)l.GetDouble() : 40f;
-        return SitePhysicsPatches.Ray(site.ToCcf(new double3(x, y, z)), -site.UpCcf, length).ToJsonString();
+        bool oursOnly = p.TryGetProperty("oursOnly", out var only) && only.GetBoolean();
+        return SitePhysicsPatches.Ray(site.ToCcf(new double3(x, y, z)), -site.UpCcf, length, oursOnly).ToJsonString();
     }
 
     [AgentCommand("complex.where",
@@ -233,10 +234,12 @@ internal static class PhysicsAgentCommands
             + "when the roll began (craftOffset: along, across, up metres, tilt degrees from upright, turn degrees against the platform), "
             + "riders carried in the last step, the drawn distance, the colliders' distance, the last message. at \"vab\" or \"pad\" puts it "
             + "there at once, empty (refused while something is on it).",
-        Params = ["at:string - vab or pad"])]
+        Params = ["at:string - vab or pad", "measureRender:boolean - reset the rendered position and heading error measurements"])]
     internal static string Platform(string parameters)
     {
         var p = Parse(parameters);
+        if (p.TryGetProperty("measureRender", out var measure) && measure.ValueKind == JsonValueKind.True)
+            SiteRenderer.Current?.ResetRenderAlignment();
         var system = System();
         if (system.Run is not { } run || system.Rail is not { } rail || system.Layout is not { } layout)
             throw new InvalidOperationException("no layout");
@@ -260,6 +263,25 @@ internal static class PhysicsAgentCommands
     {
         var run = system.Run!;
         var offset = Carrier.CraftOffset(system, site);
+        var poseMover = system.Moving!;
+        var siteLayout = system.Layout!;
+        var deck = poseMover.AtDistance(run.Distance);
+        site.ToLatLon(new double3(deck.X, deck.Y, siteLayout.DeckZ), out double latitude, out double longitude, out double height);
+        poseMover.FromLocal(run.Distance, 0.35 * siteLayout.Platform.Length, 0.35 * siteLayout.Platform.Width,
+            out double deckEdgeX, out double deckEdgeY);
+        var standing = Carrier.FindCraft(site, siteLayout, poseMover, run.Distance);
+        JsonArray? standingPose = null;
+        if (standing != null)
+        {
+            var p = SiteProbe.Position(standing, site);
+            deck.Local(p.X, p.Y, out double along, out double across);
+            var body2Ccf = standing.GetBody2Cci().Concatenate(site.Body.GetCci2Ccf());
+            var alongAxis = site.DirectionFromCcf(double3.UnitY.Transform(body2Ccf));
+            double heading = Math.IEEERemainder(Math.Atan2(alongAxis.Y, alongAxis.X) - deck.Heading, 2 * Math.PI) * 180 / Math.PI;
+            double bottom = p.Z + PlatformEdits.BottomFromMass(standing, body2Ccf, site.UpCcf) - siteLayout.DeckZ;
+            standingPose = new JsonArray(Math.Round(along, 4), Math.Round(across, 4), Math.Round(bottom, 4), Math.Round(heading, 4));
+        }
+        if (SiteRenderer.Current is { } diagnostics) diagnostics.MeasureRenderAlignment = true;
         return new JsonObject
         {
             ["at"] = run.State == RunState.AtPad ? "pad" : run.State == RunState.AtVab ? "vab" : "between",
@@ -269,7 +291,11 @@ internal static class PhysicsAgentCommands
             ["target"] = run.Target,
             ["length"] = Math.Round(run.Length, 3),
             ["craft"] = Carrier.Craft?.Id,
-            ["onDeck"] = system.Layout is { } layout && system.Moving is { } moving ? Carrier.FindCraft(site, layout, moving, run.Distance)?.Id : null,
+            ["onDeck"] = standing?.Id,
+            ["onDeckPose"] = standingPose,
+            ["deckPose"] = new JsonArray(Math.Round(deck.X, 4), Math.Round(deck.Y, 4), siteLayout.DeckZ, Math.Round(deck.Heading * 180 / Math.PI, 4)),
+            ["deckLocation"] = new JsonArray(latitude, longitude, height),
+            ["deckEdge"] = new JsonArray(deckEdgeX, deckEdgeY, siteLayout.DeckZ),
             ["held"] = Carrier.Held,
             ["craftSituation"] = Carrier.Craft?.GetPhysicsStatesMutable().Props.Situation.ToString(),
             ["craftOffset"] = offset is { } o
@@ -278,6 +304,15 @@ internal static class PhysicsAgentCommands
             ["offRails"] = Carrier.OffRails,
             ["riders"] = Carrier.Riders,
             ["drawnDistance"] = Math.Round(Carrier.DrawnDistance(system, site), 4),
+            ["renderedDistance"] = SiteRenderer.Current is { } renderer && double.IsFinite(renderer.RenderedPlatformDistance)
+                ? Math.Round(renderer.RenderedPlatformDistance, 4) : null,
+            ["maximumRenderOffset"] = SiteRenderer.Current?.MaximumRenderOffset,
+            ["maximumRenderTurn"] = SiteRenderer.Current?.MaximumRenderTurn,
+            ["secondaryRenderSamples"] = SiteRenderer.Current?.SecondaryRenderSamples,
+            ["worstRenderDistance"] = SiteRenderer.Current?.WorstRenderDistance,
+            ["drawnCraftOffset"] = SiteRenderer.Current?.RenderedCraftOffset is { } rendered
+                ? new JsonArray(Math.Round(rendered.Along, 4), Math.Round(rendered.Across, 4), Math.Round(rendered.Up, 4), Math.Round(rendered.Turn, 4))
+                : null,
             ["collidersAt"] = SiteColliders.Current?.PlatformDistance,
             ["message"] = Carrier.Message,
             ["failures"] = Carrier.Failures,

@@ -9,14 +9,14 @@ status: stable
 
 # Principle
 
-Large surfaces share **tiling materials** laid out in metres. Small things share **atlases**. The 53 local materials
+Large surfaces share **tiling materials** laid out in metres. Small things share **atlases**. The 55 local materials
 and one stock foil reference in `materials.py` cover the site, its interiors and the carts. Smooth normals let a 12-sided column look round.
 Photographs in `art/reference/complex/` guide the eye. The local texture artwork is original. Sizes come from `layout.json`.
 
 # Pipeline (`art/complex/`)
 
-Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|textures|check|preview]`. It may import `art/geo.py`
-(`Shape`: boxes, lathes, sweeps, tubes) but not change it.
+Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|textures|check|preview]`. It uses the geometry helper in `mods/zoomies/art/geo.py`
+(`Shape`: boxes, lathes, sweeps, tubes).
 
 | File | Does |
 |---|---|
@@ -53,8 +53,9 @@ Pieces are cut so that a frustum test is worth something: at most 40 m across in
 | `pad` | disc, bay, trench, deflector, banks, ramp, service tower, deluge, lightning towers, tanks, lights | 120 000 |
 | `admin` | atrium, reception, offices, stair, second floor with ribs, tiers, gallery | 90 000 |
 | `science` | clean room, crane, labs, test yard, the builds | 80 000 |
+| `roverlab` | Catman exhibit fittings, plinth and workbench tools in the Science Center | 3 000 |
 | `crew` | training, pool, centrifuge (arm as own piece), upper floor | 70 000 |
-| `grounds` | paths, plaza, kerbs, parking, the site's night lighting (`grounds_lights.py`), planters, trees, signs, fences | 60 000 |
+| `grounds` | paths, plaza, kerbs, 26 parking bays and three plaza cart props, the site's night lighting (`grounds_lights.py`), planters, trees, signs, fences | 60 000 |
 | `dish` | the Parkes meshes of The Dish, thinned for the distance they are seen from | 60 000 |
 | `props` | every repeated small thing, each once | see below |
 | `cart` | the golf cart: body, wheels, motors | 12 000 |
@@ -95,11 +96,11 @@ layout and uses a lower collapse ratio on the heavier meshes. The simpler shrub 
 the chair combines the five glides into its base. Shared foliage and chair meshes remove 38,520 placed prop triangles
 before distance and frustum culling.
 
-The proving grounds fence retains all 8,184 triangles and its baked atlas. The authoring pipeline groups connected
-components into 40 m cells after unwrapping. Its 20 draw bounds follow the perimeter and leave the original colliders
-intact. At the proving grounds, 165 small boulder placements use a 120 or 180 m range, and 33 medium rocks use 260 m.
-Large rocks retain the original 400 m range. The range is a property of the placement group, and all ranges share the
-same five source meshes and atlas. The placement and collision shapes are identical across the pass.
+The proving grounds fence uses 7,668 triangles after widening the new stunt openings to 24 m. The authoring pipeline groups connected
+components into 40 m cells after unwrapping. Its 20 draw bounds follow the perimeter and its collider groups end at
+the three clear openings. At the proving grounds, 171 small boulder placements use a 120 or 180 m range, 86 medium
+rocks use 260 m and 113 larger rocks use 400 m. The range is a property of the placement group, and all ranges share
+the same five source meshes and atlas.
 
 After that reuse pass the scene had 606,138 triangles across distinct render meshes and 1,191,106 across all placements, down from
 1,231,483 before the pass. Across 5,377 site placements, 4,170 reference one of 116 models used at least twice.
@@ -293,6 +294,35 @@ and printer plates sit towards the edges of a housing. Chargers, tool chest, cen
 their approved original positions.
 The model pass writes the camera list into `out/complex-catman.json` for matched equipment close-ups and wider views.
 
+**Catman exhibit.** Build with `make.ps1 -Module roverlab -Stage model,export,check`. This separate module in
+the science zone leaves the room's baked Builds atlas and geometry intact. It uses 1,220 of the module's 3,000
+triangles, including one 180-triangle plinth. The 48-triangle bench uses the science workbench design with a
+powder-coated top to cut glare. With repeated plinths, benches and shared props the fittings draw 2,180 triangles.
+The five specimens reference 58,156 more from Zoomies. `check.py` checks those references against the
+part XML and measures the transformed GLB vertices against each culling sphere. Rebuild when the source pivots change.
+
+`roverlab-art.ps1` uses `branding/catman/horizontal-dark.png` for the two-sided sign. Three numbered plates share
+its 512 × 512 sheet. The diffuse sheet doubles as the backlight. The supplier's flat normal and ORM are reused.
+This adds 36,440 bytes on disk and 0.33 MiB in BC7 blocks with mips.
+Run `make.ps1 -Stage textures` after changing the sheet. The Blender preview
+`science_preview.py -- --views catman,plinths,benches` loads the original Zoomies meshes for inspection only.
+Use `complex-roverlab` for the native materials and the actual display transforms.
+
+**Daishi locomotive tribute.** `railway_daishi.py` samples the approved V01 artwork from
+`mods/zoomies/art/reference/daishi/D01-grease-pencil-variants.png` and keeps its original pencil strokes, in warm pale
+grease pencil on the navy hood. The 300 mm-wide mark tilts 7° upwards and is centred at locomotive-local (-3.07,
+-0.995, 2.49) m on locomotive 02's Admin-facing service door below the PSSPS board and handrail. It clears the door
+handle, number plate and catman badge. After shared-instance UV layout the model substitutes five coplanar quads for
+the single door face, using a 420 mm square paint island in an unused 168 × 168 px area of the Railway atlas. The
+original paint and tangent-space orientation are sampled from the corresponding unmarked door. Existing Diffuse and
+ORM maps carry the pencil colour and roughness. The other doors share their original charts. No additional texture,
+material, static object or collider is required. The mesh adds eight triangles to the existing moving Locomotives piece.
+`railway_daishi.py` can update the existing PNG masters from the rebuilt `out/railway.blend`, and `railway_bake.py` applies
+the same decoration during a full bake. The Blender views `rw-daishi-detail`, `rw-daishi-context` and `rw-daishi-control`
+are complemented by `complex-daishi` game shots at the VAB, while rolling around the bend and at LC-1.
+In direct sunlight at very close range, the existing ETC1S/BC1 colour dithering has a finer pitch in the higher-density
+island than on the surrounding door panel. The owner approved the in-game appearance with the existing atlas compression.
+
 **Reception floor.** The brass ring in front of the desk has a radius of 5.5 m. Its centre and radius in
 `admin_common.py` guide both the inlay and the concrete paths. The entrance path stops at the emblem and resumes
 on the desk side. The paths to the VAB and oak also stop outside the ring. Keep the terrazzo border clear across
@@ -318,6 +348,20 @@ the previous GLB before reusing the textures.
 The proving grounds use one 2048-pixel height decal for the southwest hill and impact crater. Height, props and collision
 hulls come from the same site coordinates. The rock field uses five source meshes, placed as Blender instances and in
 KSA's prop table. Bake the `Proving` atlas from the original pieces and source props so each set of UVs is painted once.
+The 140 hill and crater placements are fixed in `art/complex/proving_bands.json` (site x, y, body size in metres,
+yaw, shape, centre cap height, training category and heading). The original strip layout uses seed 614 against the
+230-rock garden, with 32 later additions sampled using seeds 83214 and 83222. The 370 total rocks share the five meshes (346–664 triangles each). Within a six-metre circle there are at most
+12 boulders. The new embedded training profiles include 64 small rounded stones, 33 low rounded rocks, 18 broad
+embedded rocks, 14 low flat slabs and three harder roll-over wedges. Eight sparse planted large and tall obstacles
+offer avoidance challenges with centres exposed 0.99–1.61 m above ground. Minimum visible cap gap is 2.12 m, with
+some considerably wider gaps. The existing rock garden and atlases are unchanged.
+The two concrete stunt lanes and their eased entrances add 240 triangles of unique geometry. The altered fence opens onto both stunt lanes, and
+its changed packing requires rebaking all Proving maps at 2048 pixels. The existing Signs-atlas foil UVs remain intact.
+The exported module has 38,014 unique render triangles including reusable props and 543 collision shapes in the six
+proving collision compounds. The original 230 garden transforms match exactly. The measured clear openings between
+fence collider bounds are 24.050 m west and 24.047 m east, with each adjacent driving envelope verified free of scenery.
+The `complex-proving-redesign` shot list covers both aerial and ground views of every strip, both ramps and their clear
+landings and the night lamps. `complex-proving-stunt-action` captures the live airborne rovers.
 The dish's hut window and lamp use one glow piece. The three local light emitters carry the `dish` switch group.
 
 The cart's 2048-pixel atlas uses hand-laid UVs shared by the parked and drivable meshes, with dedicated texel density for the
@@ -392,11 +436,12 @@ The compactor averages glow in linear light and preserves the alpha scale. The s
 | 2 · BC1 | 38 diffuse and 30 ORM | 8 |
 | 4 · BC4 | Glass and CrewWater masks sampled through red | 8 |
 | 5 · BC5 | 40 normals, with Basis colour and alpha supplying X and Y | 16 |
-| 6 · BC7 | 54 remaining maps, including lettering, emission and sharp masks | 16 |
+| 6 · BC7 | 56 remaining maps, including lettering, emission and sharp masks | 16 |
 
 These figures compare the 164 material textures over the two 2026-12-17 passes and sum the stored mips at or below
 the game's vessel texture cap. They match libktx's full transcode sizes before driver alignment.
-The separate proving ground height map and rover parts are excluded. All 219 KTX2 files in the mod total 73.2 MB on disk.
+The separate proving ground height map and rover parts are excluded. With the supplier plates and Catman exhibit
+the current 166 KTX2 files total 49.3 MB on disk and 317.33 MiB at full resolution.
 
 | Vessel cap | Original | First pass | Whole-complex audit |
 |---|---:|---:|---:|

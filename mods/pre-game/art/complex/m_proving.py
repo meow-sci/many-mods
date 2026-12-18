@@ -14,6 +14,7 @@ import random
 
 import proving_gate as G
 import proving_rocks as R
+import proving_stunt as S
 import proving_track as T
 from kit import Module
 
@@ -35,6 +36,8 @@ T.skills_lane(M, LINES)
 T.summit_flag(M)
 G.build(M, LINES)
 R.gravel(M, rng, LINES)
+R.bands(M)
+S.build(M)
 
 print(f'PROVING boulders {len(R.PLACED)}, most colliders in a 6 m circle {R.count_crowding()}', flush=True)
 

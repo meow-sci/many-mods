@@ -1,0 +1,324 @@
+{
+ "module": "roverlab",
+ "pieces": [
+  {
+   "object": "PreGameComplex_Roverlab_Fixtures",
+   "zone": "science",
+   "pos": [
+    -275.0,
+    -141.92,
+    1.21
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -274.9988,
+    -141.9172,
+    1.592,
+    2.1436
+   ],
+   "distance": 30,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 264
+  },
+  {
+   "object": "PreGameComplex_Roverlab_Readouts",
+   "zone": "science",
+   "pos": [
+    -274.84,
+    -144.57,
+    1.28
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -274.84,
+    -144.572,
+    1.405,
+    1.6648
+   ],
+   "distance": 24,
+   "shadow": false,
+   "interior": true,
+   "material": "Screens",
+   "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Roverlab_Instruments",
+   "zone": "science",
+   "pos": [
+    -275.0,
+    -144.19,
+    0.75
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -275.0,
+    -144.193,
+    1.105,
+    2.0733
+   ],
+   "distance": 24,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 564
+  },
+  {
+   "object": "PreGameComplex_Roverlab_Gantry",
+   "zone": "science",
+   "pos": [
+    -275.0,
+    -144.59,
+    0.6
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -275.0,
+    -144.592,
+    2.088,
+    2.6165
+   ],
+   "distance": 48,
+   "shadow": true,
+   "interior": true,
+   "material": "Props",
+   "triangles": 180
+  },
+  {
+   "object": "PreGameComplex_Roverlab_Enamel",
+   "zone": "science",
+   "pos": [
+    -275.0,
+    -142.85,
+    0.85
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -275.0,
+    -142.846,
+    2.1975,
+    2.8883
+   ],
+   "distance": 36,
+   "shadow": false,
+   "interior": true,
+   "material": "RoverLab",
+   "triangles": 20
+  }
+ ],
+ "props": [
+  {
+   "name": "RoverPlinth",
+   "object": "PreGameComplex_Prop_RoverPlinth",
+   "material": "Props",
+   "height": 0.6119999885559082,
+   "sphere": 0.8498382303977803,
+   "distance": 42,
+   "interior": true,
+   "shadow": true,
+   "bounds": [
+    0.0,
+    0.0,
+    0.306,
+    0.6798
+   ],
+   "triangles": 180
+  },
+  {
+   "name": "RoverWorkbench",
+   "object": "PreGameComplex_Prop_RoverWorkbench",
+   "material": "Props",
+   "height": 0.6000000238418579,
+   "sphere": 1.2328828109881318,
+   "distance": 120,
+   "triangles": 48
+  }
+ ],
+ "placements": [
+  {
+   "prop": "RoverPlinth",
+   "zone": "science",
+   "pos": [
+    -273.15,
+    -142.0,
+    0.6
+   ],
+   "yaw": 192.0,
+   "scale": 1.0,
+   "distance": 42.0
+  },
+  {
+   "prop": "RoverPlinth",
+   "zone": "science",
+   "pos": [
+    -275.0,
+    -141.64,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "distance": 42.0
+  },
+  {
+   "prop": "RoverPlinth",
+   "zone": "science",
+   "pos": [
+    -276.85,
+    -142.0,
+    0.6
+   ],
+   "yaw": 168.0,
+   "scale": 1.0,
+   "distance": 42.0
+  },
+  {
+   "prop": "RoverWorkbench",
+   "zone": "science",
+   "pos": [
+    -273.95,
+    -144.3,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "distance": 36.0
+  },
+  {
+   "prop": "RoverWorkbench",
+   "zone": "science",
+   "pos": [
+    -276.05,
+    -144.3,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "distance": 36.0
+  },
+  {
+   "prop": "ToolTrolley",
+   "zone": "science",
+   "pos": [
+    -272.44,
+    -144.22,
+    0.6
+   ],
+   "yaw": 102.0,
+   "scale": 1.0,
+   "distance": 36.0
+  },
+  {
+   "prop": "PartTray",
+   "zone": "science",
+   "pos": [
+    -274.606,
+    -144.443,
+    1.2
+   ],
+   "yaw": 172.0,
+   "scale": 1.0,
+   "distance": 36.0
+  },
+  {
+   "prop": "CompCase",
+   "zone": "science",
+   "pos": [
+    -273.5,
+    -144.263,
+    0.74
+   ],
+   "yaw": 175.0,
+   "scale": 1.0,
+   "distance": 36.0
+  },
+  {
+   "prop": "Stool",
+   "zone": "science",
+   "pos": [
+    -276.295,
+    -143.71,
+    0.6
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "distance": 36.0
+  },
+  {
+   "prop": "PartTray",
+   "zone": "science",
+   "pos": [
+    -276.714,
+    -144.15800000000002,
+    1.2
+   ],
+   "yaw": 191.0,
+   "scale": 1.0,
+   "distance": 36.0
+  },
+  {
+   "prop": "CompCase",
+   "zone": "science",
+   "pos": [
+    -276.52000000000004,
+    -144.32500000000002,
+    0.74
+   ],
+   "yaw": 180.0,
+   "scale": 1.0,
+   "distance": 36.0
+  },
+  {
+   "prop": "CompCase",
+   "zone": "science",
+   "pos": [
+    -275.71500000000003,
+    -144.35000000000002,
+    0.74
+   ],
+   "yaw": 185.0,
+   "scale": 1.0,
+   "distance": 36.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -273.39,
+    -144.56,
+    1.2
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "distance": 36.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -275.84000000000003,
+    -144.58800000000002,
+    1.2
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "distance": 36.0
+  },
+  {
+   "prop": "BenchMonitor",
+   "zone": "science",
+   "pos": [
+    -276.29,
+    -144.58800000000002,
+    1.2
+   ],
+   "yaw": 90.0,
+   "scale": 1.0,
+   "distance": 36.0
+  }
+ ],
+ "colliders": [],
+ "lights": [],
+ "interactables": [],
+ "places": []
+}

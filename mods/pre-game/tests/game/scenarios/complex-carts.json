@@ -1,6 +1,6 @@
 {
  "name": "complex-carts",
- "description": "The launch complex's golf carts (integration.md, \"Carts\"; features U1): from a world without carts, a kitten at the plaza makes the eleven carts of the scene's data as landed vehicles in their bays, upright and still, never twice; a kitten boards one with the game's own board key, the cart is switched on, backs out of its bay; set on the road at the pad ramp's foot it drives up the ramp onto the deck; on the loop road it turns at full speed without tipping (top speed about 30 km/h); the kitten gets out standing beside it; saved and loaded, there are still eleven carts, none made again; time compression at 1000x throws no parked cart over; Return puts it back in its bay, where it is charged. About 2 minutes.",
+ "description": "The launch complex's golf carts (integration.md, \"Carts\"; features U1): from a world without carts, a kitten at the plaza makes the three plaza carts of the scene's data as landed vehicles in their bays, upright and still, never twice; a kitten boards one with the game's own board key, the cart is switched on, backs out of its bay; set on the road at the pad ramp's foot it drives up the ramp onto the deck; on the loop road it turns at full speed without tipping (top speed about 30 km/h); the kitten gets out standing beside it; saved and loaded, there are still three plaza carts, none made again; time compression at 1000x throws no parked cart over; Return puts it back in its bay, where it is charged. About 2 minutes.",
  "steps": [
   {
    "call": "bridge.rescan"
@@ -51,18 +51,18 @@
    "save": "c0"
   },
   {
-   "log": "${c0.vehicles} cart vehicles, ${c0.placed} placed; admin-0 at ${c0.carts.0.pos}, tilt ${c0.carts.0.tiltDeg}, ${c0.carts.0.situation}; pad-1 at ${c0.carts.6.pos}"
+   "log": "${c0.vehicles} cart vehicles, ${c0.placed} placed; admin-0 at ${c0.carts.0.pos}, tilt ${c0.carts.0.tiltDeg}, ${c0.carts.0.situation}; admin-2 at ${c0.carts.2.pos}"
   },
   {
    "expect": {
     "path": "c0.vehicles",
-    "equals": 11
+    "equals": 3
    }
   },
   {
    "expect": {
     "path": "c0.placed",
-    "equals": 11
+    "equals": 3
    }
   },
   {
@@ -85,7 +85,7 @@
   },
   {
    "expect": {
-    "path": "c0.carts.6.tiltDeg",
+    "path": "c0.carts.2.tiltDeg",
     "max": 3
    }
   },
@@ -419,7 +419,7 @@
    }
   },
   {
-   "log": "save and load: the same eleven carts"
+   "log": "save and load: the same three plaza carts"
   },
   {
    "call": "game.save",
@@ -469,13 +469,13 @@
   {
    "expect": {
     "path": "ld.vehicles",
-    "equals": 11
+    "equals": 3
    }
   },
   {
    "expect": {
     "path": "ld.placed",
-    "equals": 11
+    "equals": 3
    }
   },
   {
@@ -513,12 +513,12 @@
    }
   },
   {
-   "log": "at 1000x: ${w.vehicles} cart vehicles, ${w.held} holds, admin-1 tilt ${w.carts.1.tiltDeg}, pad-1 tilt ${w.carts.6.tiltDeg}, doubles removed ${w.doublesRemoved}"
+   "log": "at 1000x: ${w.vehicles} cart vehicles, ${w.held} holds, admin-1 tilt ${w.carts.1.tiltDeg}, admin-2 tilt ${w.carts.2.tiltDeg}, doubles removed ${w.doublesRemoved}"
   },
   {
    "expect": {
     "path": "w.vehicles",
-    "equals": 11
+    "equals": 3
    }
   },
   {
@@ -529,7 +529,7 @@
   },
   {
    "expect": {
-    "path": "w.carts.6.tiltDeg",
+    "path": "w.carts.2.tiltDeg",
     "max": 3
    }
   },
@@ -573,7 +573,7 @@
   {
    "expect": {
     "path": "rt.vehicles",
-    "equals": 11
+    "equals": 3
    }
   }
  ]

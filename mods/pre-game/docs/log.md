@@ -6,13 +6,19 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-18 — Extracted the rover provider into [Zoomies](../../zoomies/docs/index.md); pre-game owns the site and carts and imports the provider contract. The earlier entries record the original combined package.
+
+* 2026-12-18 — Corrected the moving crawler render pose so the visible deck follows the rocket in every viewport at
+  high time compression. [Integration](complex/integration.md#platform) records the transform and
+  [game tests](game-tests.md#verification-history) the 100x and 1000x measurements.
+
 * 2026-12-18 — Completed the [player interface review](game-tests.md#player-interface-review-2026-12-18): site map and EVA teleport, integrated Quick Vessel Switch, contextual kitten controls, build and launch handoff, persistent layout and guide, rover status/SETTINGS, shared camera placement, and confirmed cart return and dish status. Added live scenarios and the shared camera/layout contracts.
 
-* 2026-12-17 — Added the [Sticky/Car mode toggle](rovers/integration.md#sticky-and-car) beside the driving HUD's set-speed readout.
+* 2026-12-17 — Added the [Sticky/Car mode toggle](../../zoomies/docs/rovers/integration.md#sticky-and-car) beside the driving HUD's set-speed readout.
 
 * 2026-12-17 — Repositioned the [PSSPS dome lettering](complex/art.md#materials) left along the Mission Control sphere with curved glyphs, rails and rib attachments, with matched day, sunset and night views.
 
-* 2026-12-17 — Applied the three approved Daishi inspection-mark variants to eight rover parts with [physical-size UV projection](rovers/art.md#daishi-inspection-marks).
+* 2026-12-17 — Applied the three approved Daishi inspection-mark variants to eight rover parts with [physical-size UV projection](../../zoomies/docs/rovers/art.md#daishi-inspection-marks).
 
 * 2026-12-17 — Added catman equipment maker's plates and the [complex-catman review shots](game-tests.md), using a shared opaque 256 px map and moving crawler geometry.
 
@@ -26,7 +32,7 @@ description: Structural changes to this bundle, newest first.
 
 * 2026-12-17 — Added the [memorial signs](complex/design.md#facility-signs) and [matched game views](game-tests.md) for Simon’s Shed, Jazzy Proving Grounds and the PSSPS dome letters.
 
-* 2026-12-17 — Recorded [wheel and HUD performance measurements](game-tests.md#wheel-and-hud-performance-review) and the [bit-for-bit solver comparison](rovers/physics.md#solver-performance-check).
+* 2026-12-17 — Recorded [wheel and HUD performance measurements](game-tests.md#wheel-and-hud-performance-review) and the [bit-for-bit solver comparison](../../zoomies/docs/rovers/physics.md#solver-performance-check).
 
 * 2026-12-17 — Added an [in-game regression scenario](game-tests.md#scenarios) for lift-off from the crawler before LC-1, both rolling and stopped.
 
@@ -40,25 +46,25 @@ description: Structural changes to this bundle, newest first.
 
 * 2026-12-17 — The [complex design](complex/design.md#mission-control) and [art guide](complex/art.md) cover the larger dome panes and Mission Control's pad-facing observation bay.
 
-* 2026-12-17 — The [rover parts guide](rovers/parts.md#building-a-rover-in-the-editor) and [test guide](game-tests.md#in-the-editor) cover assembly from an empty editor, stock structural parts and proving-grounds drives.
+* 2026-12-17 — The [rover parts guide](../../zoomies/docs/rovers/parts.md#building-a-rover-in-the-editor) and [test guide](game-tests.md#in-the-editor) cover assembly from an empty editor, stock structural parts and proving-grounds drives.
 
-* 2026-12-17 — Added [inspection cameras](rovers/integration.md#inspection-cameras) and their [game tests](game-tests.md#rover-controls-and-hud).
+* 2026-12-17 — Added [inspection cameras](../../zoomies/docs/rovers/integration.md#inspection-cameras) and their [game tests](game-tests.md#rover-controls-and-hud).
 
 * 2026-12-17 — The [facility signs](complex/design.md#facility-signs), [art guide](complex/art.md) and [test guide](game-tests.md) cover the PSSPS seal, site lettering and matched game views.
 
-* 2026-12-17 — The [rover controls](rovers/integration.md#keys-while-a-rover-is-controlled-switched-on-controllable-and-the-map-is-not-open) and [test guide](game-tests.md#rover-controls-and-hud) record the input capture fix, faster speed commands and compact HUD.
+* 2026-12-17 — The [rover controls](../../zoomies/docs/rovers/integration.md#keys-while-a-rover-is-controlled-switched-on-controllable-and-the-map-is-not-open) and [test guide](game-tests.md#rover-controls-and-hud) record the input capture fix, faster speed commands and compact HUD.
 
 * 2026-12-17 — The [art guide](complex/art.md), [render diagnostics](complex/render-diagnostics.md), and [test guide](game-tests.md#launch-complex-hotspot-survey) document the launch complex hotspot survey, targeted geometry and texture changes, and held-view comparisons.
 
-* 2026-12-17 — The [rover integration guide](rovers/integration.md#native-physics-recovery) records the collider transform race and recovery safeguards. The [test guide](game-tests.md#proving-grounds-stress-drives) adds repeatable single-rover and shared-physics drives.
+* 2026-12-17 — The [rover integration guide](../../zoomies/docs/rovers/integration.md#native-physics-recovery) records the collider transform race and recovery safeguards. The [test guide](game-tests.md#proving-grounds-stress-drives) adds repeatable single-rover and shared-physics drives.
 
-* 2026-12-16 — The [complex design](complex/design.md) records the proving grounds terrain, embedded rocks and Parkes controls. The [rover integration guide](rovers/integration.md) records the reset grid and shared physics pause.
+* 2026-12-16 — The [complex design](complex/design.md) records the proving grounds terrain, embedded rocks and Parkes controls. The [rover integration guide](../../zoomies/docs/rovers/integration.md) records the reset grid and shared physics pause.
 
-* 2026-12-16 — The [rover integration](rovers/integration.md#rover-physics-tuning) and [physics](rovers/physics.md#live-terrain-tuning) guides record the live terrain tuning window and its effect on the solver.
+* 2026-12-16 — The [rover integration](../../zoomies/docs/rovers/integration.md#rover-physics-tuning) and [physics](../../zoomies/docs/rovers/physics.md#live-terrain-tuning) guides record the live terrain tuning window and its effect on the solver.
 
-* 2026-12-16 — The [rover integration guide](rovers/integration.md) documents the HUD Reset, shared physics pause and cached-impulse check. The [rover issues](rovers/known-issues.md) record the Proving Grounds access violation.
+* 2026-12-16 — The [rover integration guide](../../zoomies/docs/rovers/integration.md) documents the HUD Reset, shared physics pause and cached-impulse check. The [rover issues](../../zoomies/docs/rovers/known-issues.md) record the Proving Grounds access violation.
 
-* 2026-12-16 — The [rover integration guide](rovers/integration.md#native-physics-recovery) documents the native NaN recovery prototype and the [test guide](game-tests.md#native-rover-recovery) lists the fault-injection cases.
+* 2026-12-16 — The [rover integration guide](../../zoomies/docs/rovers/integration.md#native-physics-recovery) documents the native NaN recovery prototype and the [test guide](../../zoomies/docs/game-tests.md#native-rover-recovery) lists the fault-injection cases.
 
 * 2026-12-16 — The launch complex [design](complex/design.md) and [integration guide](complex/integration.md) document the proving grounds launch location. The [test guide](game-tests.md) covers an editor launch with the crawler occupied.
 

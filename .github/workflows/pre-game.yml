@@ -10,8 +10,8 @@ on:
       - '!mods/pre-game/docs/**'
       - '!mods/pre-game/art/**'
       - '!mods/pre-game/CHANGELOG.md'
+      - 'mods/zoomies/contracts/**'
       - 'shared/ConsoleUi/**'
-      - 'shared/ExternalCrew/**'
       - 'harness/sdk/**'
       - 'build/**'
       - 'tools/release/**'
@@ -38,15 +38,12 @@ jobs:
       contents: write
     with:
       mod-id: pre-game
-      title: pre-game
+      title: Pre Game
       solution: mods/pre-game/PreGame.slnx
       project: mods/pre-game/PreGame.csproj
       checks: |
         dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Architecture.Tests/PreGame.Architecture.Tests.csproj
         dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Complex.Core.Tests/PreGame.Complex.Core.Tests.csproj
-        dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Rovers.Physics.Tests/PreGame.Rovers.Physics.Tests.csproj
-        dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Rovers.Game.Tests/PreGame.Rovers.Game.Tests.csproj
         python3 mods/pre-game/tools/check-stage.py artifacts/stage/pre-game
-        python3 mods/pre-game/tools/check-parts.py
     secrets:
       KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

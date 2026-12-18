@@ -40,6 +40,7 @@ def rail_frame(s, v0=0.0):
 def my_views(at):
     F = frame(at)
     G = rail_frame(150.0)
+    loco = -L['platform']['length'] / 2 - 7.1
     return {
         'rw-side': (F(-6, -17, TOP + .9), F(0, 0, 5.0), 20),
         'rw-corner': (F(-22, -20, TOP + .9), F(0, 0, 4.0), 20),
@@ -49,6 +50,9 @@ def my_views(at):
         'rw-grate': (F(-6, -3, D + 1.0), F(0, 0, D), 22),
         'rw-locos': (F(-36, -8, TOP + 1.2), F(-19, 0, 2.8), 24),
         'rw-loco-near': (F(-22, -HALF - 3.0, TOP + 1.3), F(-17, -HALF, 3.0), 18),
+        'rw-daishi-detail': (F(loco-3.07, -HALF-2.35, 2.42), F(loco-3.07, -HALF-.995, 2.49), 46),
+        'rw-daishi-context': (F(loco-1.2, -HALF-5.5, TOP+.9), F(loco-1.3, -HALF-.995, 2.9), 25),
+        'rw-daishi-control': (F(loco-3.07, HALF+2.35, 2.42), F(loco-3.07, HALF+.995, 2.49), 46),
         'rw-cab': (F(-14.5, HALF - .7, 1.8 + .9), F(-20, HALF + .5, 3.2), 14),
         'rw-track': (G(0, 0, TOP + .9), G(30, 0, TOP), 24),
         'rw-rail': (G(0, -HALF - 1.4, TOP + .6), G(4, -HALF - .7, TOP), 30),

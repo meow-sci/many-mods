@@ -3,6 +3,7 @@ using HarmonyLib;
 using KSA;
 using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Contracts;
+using MeowSci.Zoomies.Contracts;
 
 namespace MeowSci.PreGame.Complex;
 
@@ -30,8 +31,7 @@ internal static partial class SiteViews
     private static readonly Window[] Windows = Enumerable.Range(0, Shots.Length).Select(i => new Window(i)).ToArray();
     private static bool _installed;
     private static string? _fault;
-    private static readonly CameraLayout FallbackLayout = new();
-    internal static CameraLayout Layout => LaunchComplexSystem.Current?.Contracts.Find<CameraLayout>() ?? FallbackLayout;
+    internal static CameraLayout Layout { get; set; } = null!;
 
     internal static int Count => Shots.Length;
     internal static string Label(int index) => Shots[index].Label;

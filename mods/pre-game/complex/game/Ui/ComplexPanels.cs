@@ -70,7 +70,7 @@ internal static class ComplexPanels
     public static void Editor(LaunchComplexSystem system)
     {
         if (ConsoleUi.ActionRow("Vehicle editor", "", "complex-editor", EditorButton,
-                tip: "Opens the vehicle editor for the kitten you control; a launch puts the craft on the platform in the VAB and gives you the kitten back.") == 0)
+                tip: "Opens the vehicle editor for the kitten you control; a launch puts the craft on the platform wherever it stands, stopping it if rolling and gives you the kitten back.") == 0)
         {
             try { Say(EditorVisit.Open(system), false); }
             catch (Exception ex) { Say(ex.Message, true); }

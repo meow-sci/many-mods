@@ -9,88 +9,246 @@ status: stable
 
 # Running the checks
 
-Run these from the Many Mods repository root. The build uses the [pinned game assemblies](../../../build/ksa-game-assemblies.env).
-Compare the following headless and payload checks with the [pre-game CI workflow](../../../.github/workflows/pre-game.yml).
+From the repository root use the [pinned game assemblies](../../../build/ksa-game-assemblies.env).
+The [pre-game workflow](../../../.github/workflows/pre-game.yml) checks its own Release package.
+Zoomies is a required dependency; its [test guide](../../zoomies/docs/game-tests.md) covers the standalone rover suites.
 
 ```sh
+dotnet build mods/zoomies/Zoomies.slnx -c Release
 dotnet build mods/pre-game/PreGame.slnx -c Release
 dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Architecture.Tests
 dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Complex.Core.Tests
-dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Rovers.Game.Tests
-dotnet run -c Release --no-build --project mods/pre-game/tests/PreGame.Rovers.Physics.Tests
 python mods/pre-game/tools/check-stage.py artifacts/stage/pre-game
-python mods/pre-game/tools/check-parts.py
 ```
-
-The physics suite can take several minutes. Read the count of known faults as well as the exit code.
-The [rover issues](rovers/known-issues.md#r2-two-contact-checks-miss-their-limits-deep-inside-a-rock) track the two contact checks.
 
 ## Run in KSA
 
-Use the installed KSA version matching the assembly pin and a desktop session with GPU access. The shared
-[harness guide](../../../harness/docs/HARNESS.md) covers prerequisites and profiles. This mod's
-[harness layer](../ksa-agent.json) adds its test craft and asset-only fixtures. Use a dedicated instance name
-to keep its data and deployed mods separate from other tests. Run `setup` when creating the instance. It also
-deploys the current stage, so run `deploy` after a new Release build and before launching an existing instance.
+Follow the [harness guide](../../../harness/docs/HARNESS.md). Use a dedicated instance with both Zoomies and pre-game.
+The two harness layers supply ordinary rover designs and the complex's cart and test fixtures.
 
 ```sh
 dotnet build harness/Harness.slnx -c Release
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game setup
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game launch
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run smoke
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run complex-visit
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run complex-site
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game run drive
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game stop
+harness/ksa-agent --mod zoomies,pre-game --instance pre-game launch --build
+harness/ksa-agent --mod zoomies,pre-game --instance pre-game run shared-provider-catalogue
+harness/ksa-agent --mod zoomies,pre-game --instance pre-game run complex-visit
+harness/ksa-agent --mod zoomies,pre-game --instance pre-game run complex-site
+harness/ksa-agent --mod zoomies,pre-game --instance pre-game stop
 ```
 
-Each `run` prints its report path. The report has the observations and assertions, and the output directory holds
-any screenshots. Optional steps can fail while the scenario passes, as when a cleanup step closes an editor
-that is already closed. Use the scenario list below for coverage beyond these initial checks.
+On Windows use `harness\ksa-agent.cmd`. Format-check any scenario with `run <name> --check`.
+Each run prints a report path and saves screenshots alongside the observations and assertions. The combined
+[Moar Lights game tests](../../moar-lights/docs/game-tests.md) additionally install Moar Lights.
 
-## Native rover recovery
+## Verification history
 
-Build the recovery test version in an isolated checkout and deploy it to a separate KSA test instance.
+The Daishi locomotive tribute passed the Release build, eight architecture and 55 complex-core checks, stage validation,
+the Railway art check and all ten `complex-daishi` pictures in a fresh high-profile installation. The rolling image
+recorded a platform distance of 143.24 m, heading 4.0246° and the `Rolling` state. At LC-1 the mark remained on the
+same hood door, with both control doors unmarked. The night shots showed the naturally dark, unlit pencil mark.
+The owner approved the native game views. The art audit found only one door face changed to five coplanar quads,
+unchanged collision GLB and material XML, and no changed pixels outside the two atlas rectangles. `complex-rollout-warp`
+passed all 91 required steps, with zero physical offsets at both destinations, displayed offsets below 3 × 10⁻¹⁴ m,
+zero heading error, and 162 outbound and 52 return secondary-viewport samples.
+The regular `complex-rollout` passed all 113 steps in the same instance. A kitten walked on the moving deck at 8 m,
+the loaded platform arrived at LC-1 with zero craft offsets, the moving rail obstruction stopped it at 306.1282 m,
+and the engine ignition test braked the train and released the craft. It returned to the VAB empty after the craft was lost.
 
-```sh
-dotnet build mods/pre-game/PreGame.slnx -c Release -p:DefineConstants=RECOVERY_TEST
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-native-recovery launch --deploy
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-native-recovery run rover-native-recovery
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-native-recovery run rover-native-recovery-fallback
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-native-recovery stop
-```
+On 2026-12-18 the split Release build succeeded with zero warnings and errors. The 53 complex-core checks and eight
+architecture checks passed, including the consumer's imported assembly ownership checks. The stage and release
+archive validated independently of Zoomies' package.
+After the platform render-pose correction the complex-core suite passed 54 checks, including the new game-free
+deck-relative transform test.
 
-The first scenario injects a NaN before the Moon Buggy's native readback and verifies the rover comes to rest with
-all parts present. An unrelated Earth vessel continues its descent and both vehicles survive a save and reload.
-The second scenario keeps injecting after the automatic retry to exercise the paused Recover prompt. The
-`rover.recoveryTest` command is compiled only with `RECOVERY_TEST`.
+The away-platform launch update passed 55 complex-core checks, eight architecture checks, the Release build and stage validation.
+The live `complex-launch-on-away-platform` passed all 199 required steps (one optional closed-editor preflight).
+The editor and native saved-launch menu placed the Rocket at the actual deck distance, including stationary 102.14 m and
+stopped outbound/inbound 153.19 m and 116.07 m. At observation the centre was within 0.4 mm of the deck centreline,
+the lowest point within 0.1 mm of the deck, and the heading error within 0.0001°. Reloading preserved the deck distance,
+with 0.2 mm centre offsets and 0.0002° heading error. A deck rider's feet stayed at 8 m.
+Cancellation and changed occupancy kept the prior craft intact, an oversize colliding fuel-tank offset was refused while
+the editor stayed open, and ignition reached 150 m altitude from the stopped crawler. A Dune Runner launched onto the
+deck at LC-1 using the VAB selection had four wheel contacts, zero faults and zero fallbacks after settling. The native
+teleport of another Rocket to the VAB reached site x = −340.005 m and left the occupied crawler at its 341.2035 m pad distance.
+The inherited `complex-build-workflow` exact marker counts were corrected to the current three-cart plaza fleet and four
+rover markers after launch. The full 230-step workflow and all 62 steps of `complex-proving-launch` passed on the same build.
+`complex-launch` passed 116 required steps and `complex-launch-outside-vab` 61/61. The 69 required platform-edit steps
+kept the added engine 2 cm clear of the deck. The 91 required `complex-rollout-warp` steps kept physical offsets at zero,
+with maximum displayed offsets of 2.87 × 10⁻¹⁴ m outbound and 1.71 × 10⁻¹⁴ m returning, zero heading error, and 60 and 19
+secondary viewport samples respectively.
+The 113 regular rollout steps passed with the held craft and rider, both rail obstruction methods, ignition braking and an empty return.
+All 68 required `complex-save` steps passed, saving while rolling at 66.34 m, continuing from that distance after reloading with the
+Rocket held and the dish still aimed, and reaching LC-1.
 
-On KSA `2026.12.7.6067` the single-fault scenario passed 41 checks with one native NaN in the log. The repeated-fault
-scenario passed 31 checks with two native NaNs. The Recover action removed the test rover, after which the Earth
-vessel resumed flight within the same session.
+The unpaused saved-menu regression `complex-launch-menu-live` passed all 47 required steps on the corrected Release build.
+At 1x, the queued marker's epoch preceded actual creation by 0.03333245 s. The recalculated orbit's epoch matched the applied
+simulation time exactly. The deck stayed at 102.2101 m, with zero recorded horizontal offset and heading error and a
+0.1 mm bottom offset. The 45 required geometry checks also passed on the previous DLL before the epoch assertions were added.
 
-Use a fresh test instance per scenario for `rover-native-shared-recovery`, `rover-native-contact-impulse-guard`,
-`rover-native-manifold-guard` and `rover-hud-reset-solver-off`. A bad shared-bubble readback paused the game for both a stock rocket and the Moon Buggy
-in the 57-step test. The 28-step contact test injected an invalid batch index into the cached impulse read and verified
-the buggy still drove 4 m. The paused solver-off HUD test passed 28 steps. `rover-hud-vehicle-reset` also runs on a
-normal Release build. It adjusts both sliders, checks that reopening restores their defaults, and uses a real HUD
-click to check the directional lift, settling, intact craft and resumed driving.
-On the final Release build, the 5 m lunar drop settled below 0.2 m/s in both graphics profiles after about 6.2
-simulation seconds. The test waits for that speed within a bounded settling period and verifies all wheels touch
-with no native recovery. The cart obstacle, proving grounds slab and Hauler launch scenarios also passed.
+On the pinned game build (Windows, StarMap 0.5.4), the integrated `pre-game,zoomies` `perf` instance passed
+`shared-provider-catalogue` (38 required steps), `ready-made-launch-names` (43 required steps), `complex-carts`
+(103/103) and `complex-cart-obstacles` (103/103). The two catalogue tests verified all ten ready-made designs and
+reported only the optional editor-exit cleanup when no editor was open. The carts crossed the rail beds and stairs.
+The `pg-complex-carts` save contains separate provider state in `zoomies.json` (11 vehicles) and site state in
+`pre-game.json` (the `launchComplex` section). Both include their schema version.
 
-`rover-native-handoff` rejected an injected nonfinite angular velocity, then drove the Moon Buggy over 4 m with all
-18 parts intact and finite native motion. `rover-native-manifold-guard` passed 33 steps. The synthetic cases removed
-six bad points across four manifolds and preserved the valid feature IDs. The live drive checked 346 more manifolds,
-rejected none, and drove 5.585 m with zero fallbacks.
+In the same combined installation, `complex-editor` passed 133 required steps, `complex-rollout` 113/113,
+`complex-save` 67 required steps, `rover-wheel-controls` 91/91 and `rover-telemetry` 126/126. The optional
+cleanup steps that found an already-closed editor or stale vehicle ID did not affect those results.
+
+A fresh `zoomies,pre-game` instance also passed `shared-provider-catalogue` (38 required steps). It loaded
+all ten design names in the reversed manifest order. With an explicit cart reset, `quick-vessel-switch` passed 230/230.
+The shared camera layout passed 107/107. With cart and rover cleanup before launch, the proving grounds fleet passed
+105 required steps with one optional editor-exit cleanup, driving all three rovers together with eleven carts present.
+
+The render-focused `complex-rollout-warp` then passed all 91 required steps on the fixed build, and repeated
+on the final build alongside a 113/113 regular `complex-rollout` regression. The test followed
+a kitten, switched to a fixed camera and enabled a secondary site viewport. It crossed the curved rail and reached both
+destinations at 100x and 1000x. Before the correction the rendered deck separation peaked at 0.243 m while moving
+and 1.662 m on the final moving frame. In the final run the maximum displayed offsets were 4.85 × 10⁻¹⁴ m
+outbound and 2.44 × 10⁻¹⁴ m returning (floating-point roundoff), heading error was 0°, 58 outbound and 19 return
+samples came from secondary views, and the physical offsets were all zero at both arrivals.
+
+The three-cart plaza update passed the 54 complex-core and eight architecture checks, stage validation and the grounds
+art check (23,828 triangles, all eight walks and craft clearance). In a fresh combined installation, the plaza capture
+showed the three liveries in order, each landed with 0.081 m bay offset and 0.035° tilt. `complex-carts` passed 103/103
+including save/load and 1000x, `complex-cart-obstacles` 87/87, `complex-site-feedback` 97/97, `quick-vessel-switch`
+232/232, `complex-switch` 30/30, `complex-dish` 144/144 and the fresh `complex-hud` 351/351. `proving-fleet` and `shared-provider-catalogue`
+passed all 105 and 38 required steps, respectively, with only the optional already-closed editor cleanup. A separate
+29-step check loaded a copy of the previous eleven-cart save and verified that all eleven vessels remained after Return,
+including every saved cart from the six other parking areas.
+
+The optional Quick Vessel Switch column passed the Release build, all 54 core and eight architecture checks and stage validation.
+On build 2026.12.7.6067, `complex-hud-quick-switch` passed 173/173 on the final combined stage and `quick-vessel-switch` passed 275/275. At standard scale the HUD narrowed from 670 to 360 px while the map stayed at 342×250 px and the action buttons at 121×29 px. At enlarged scale the HUD narrowed from 759 to 449 px with the same map and action sizes across the toggle. The map corner stayed at (184, 237) in both modes and scales. Hiding the column with its filter open released its input and both brackets continued cycling. The separate Mods window shared the list throughout. The general HUD regression passed 367/367 after the anchor fix, with a reachable launcher after restoring the wide panel. The placement scenario passed 110/110 and the full game restart passed 60/60 on the combined stage, including saved hidden visibility and layout reset.
+
+The historical results below are from the original combined package, before the separation.
 
 ## Proving grounds stress drives
+
+The expanded Jazzy course has 370 boulders across ten hillside strips and the existing garden. The 140 new ones have
+deeply embedded rock caps, low broad slabs, a few steep roll-over wedges and eight harder avoidance obstacles, with at
+least 2.12 m between visible enclosing footprints. After regenerating the
+proving module, run `tests/game/proving-layout-check.py` with Blender's bundled Python. It checks the approved placement
+counts, each exported transform, clearance from the tracks and flood masts, crowding, the five shared mesh budgets,
+and the exact 14 intended colliders per stunt lane. `proving-points.py` regenerates source height sample coordinates.
+The layout check also requires all four 9 m side passages to be free of other scenery and their four-metre driving
+envelopes to have gradients below 0.07. After launching the `perf` instance, run `python mods/pre-game/tests/game/proving-bypass.py`
+to drive through each side passage, turn outside the perimeter, line up and enter the concrete run-up under native rover
+controls. The script writes a report, command trace and pictures outside the opening and on the driveway.
+With `--obstacles` the same script approaches a large boulder and an upright outcrop, confirms that native obstacle
+sensing finds the solid hulls ahead, and steers around each while keeping the running wheels clear.
+Its `--game` mode predicts the exact R16 sample with KSA's float32 site-position rounding. The original ideal-height
+samples retain their 0.05 m limit, and all new strip and ramp samples compare to the game's predicted height within
+0.001 m. On steep slopes the finite position cells can shift the height relative to the ideal terrain function.
+
+In a Release instance with `zoomies,pre-game`, run `complex-proving` for all terrain and short collision rays,
+`complex-proving-bands` for native rover traverses completely over a selected rock and clear drives at every strip,
+`complex-proving-driveovers` for Hauler and Scout traverses over embedded profiles,
+`complex-proving-density-driveovers` for four new additions representing the denser mix,
+`complex-proving-gaps` for Hauler and Scout drives and steering through representative gaps, and
+`complex-proving-stunts` for Dune Runner and Hauler on both actual east–west stunt approaches. Each design launches
+through the Jazzy editor site. The test places it on the level run-up at 13 m/s, drives through the ramp, checks solid
+contact, flight duration, travel, touch-down, braking, intact parts, solver counters and a second drive after landing.
+The mixed-rock revision drove Dune Runner completely across a selected cap on all ten strips, covering 5.22–8.68 m
+per traversal with 39–137 solid wheel-contact steps, zero fallbacks or native recoveries and intact parts.
+The initial uphill summit route stalled before reaching its slab, so the tested summit crossing follows a gentler,
+near-level shoulder. Hauler and Scout completed six additional full traversals and six clear gap drives. All contact
+drives started and finished with the wheels off the rock, with a positive solid contact count during the traverse.
+Both difficult obstacle detours sensed the intended convex compound child in the rover's native gather, matched it to
+the site ray, stopped safely, steered clear and passed without wheel contacts or faults. The route around the broad
+boulder covered 15.98 m, and the one around the tall outcrop covered 13.99 m. Final art review captured 31 daylight
+views, four actual twilight views at solar elevation −1.14 to −1.15 degrees, and six stunt frames with both mirrored
+take-offs, mid-flight poses and actual wheel contact on touchdown. The original 230 garden placements and distance
+bands match the earlier export exactly.
+The 140-rock revision preserves those 108 approved strip placements and adds 32 planted profiles. The same ten
+Dune Runner crossings and clear approaches passed again, with 5.209–8.681 m travel and 40–136 solid wheel-contact
+steps per crossing. The six unchanged Hauler and Scout crossings also passed with 3.782–7.940 m travel and 56–135
+wheel-contact steps. All completed with wheels off the target rocks, intact parts and zero solver faults or fallbacks.
+The six Hauler and Scout gap traversals passed with 4.634–5.875 m travel, including the south-rise steering leg,
+zero wheel-on-rock steps and no loss of parts.
+Four additional crossings in `complex-proving-density-driveovers` tested the new 3.05 m slab, 2.85 m broad
+embedded shoulder, 1.96 m rounded rock and 0.84 m small stone. Dune Runner and Scout completed 4.046–7.693 m
+per crossing with 62–123 solid wheel-contact steps, intact parts and zero solver fallbacks or recoveries.
+The four Dune Runner and Hauler stunt runs passed again (51.559–52.198 m drive, 12.671–12.973 m/s peak speed)
+with ramp contact, airborne travel, touchdown, brake and post-landing drive. Scout also passed both eased concrete
+entry approaches.
+The cart gate drive and the three-rover fleet also passed in the same Release session. The repeated difficult
+obstacle drives covered 16.082 m and 14.001 m respectively, again sensing the matching compound hull, successfully
+stopping and passing around it with zero solid wheel contacts, no fallbacks and all parts intact.
+The occupied-spawn Hauler regression's calculated `spawnBottom` bound misses its existing −0.250 m limit in both
+the same-runtime original-art baseline (−0.259 m) and the final-art run (−0.258 m). Both craft landed upright at
+the same site coordinates. The original test assertion is retained. In a separate follow-through diagnostic, all
+17 remaining checks passed for the same landed craft in each version, including six wheels touching, 21 parts,
+8.935 m and 8.924 m driven, respectively, and no fallbacks. The nearest new rock centre is 52.709 m from the spawn.
+Re-run `complex-proving-launch`, `complex-proving-hauler`, `complex-jazzy-gate`, `proving-fleet` and
+`complex-cart-obstacles` for the original course, launch and site workflows. Capture `shots complex-proving-redesign --sheet`
+for all ten strips, both ramps and dusk lighting, then `shots complex-proving-stunt-action --sheet` for the actual jumps.
+
+For a before/after render comparison use `shots complex-proving-perf --sheet` in both versions with the same `perf`
+profile and runtime. Retain both uncapped frame windows, GPU samples, draw counts and model attribution for the gate,
+overview, garden and both ramp cameras. For rover timings compare solo, pair, trio, contact and parked runs with the
+three plaza carts and the same cameras, physics configuration and frame caps.
+
+### Matched mixed-rock performance
+
+On 18 December, the original proving module and the initial 108-rock mixed-field revision ran in the same dedicated Release
+instance at 1920 × 1080 with the `perf` profile, tire marks disabled and identical frozen runtime assemblies. Only
+the proving render/collision files, textures, static XML and proving scene entries were substituted for the baseline.
+The original module has 38,290 unique triangles and 381 collision shapes. The initial mixed-field revision has 38,014 unique triangles
+and 511 shapes, with 159,700 versus 111,824 rock triangles across instances before culling. Two uncapped 220-frame
+windows were averaged at each of the same five camera positions.
+
+| Camera | Wall median / p95 ms, original → final | GPU median / p95 ms, original → final | Proving visible instances | Proving visible triangles | Proving draw batches |
+|---|---:|---:|---:|---:|---:|
+| Gate | 3.474 / 4.216 → 3.436 / 4.162 | 3.454 / 4.146 → 3.426 / 4.090 | 328 → 422 | 133,076 → 173,610 | 42 → 44 |
+| Overview | 3.570 / 4.277 → 3.567 / 4.244 | 3.570 / 4.199 → 3.558 / 4.226 | 107 → 213 | 62,182 → 107,130 | 42 → 46 |
+| Garden | 3.764 / 4.525 → 3.757 / 4.470 | 3.788 / 4.505 → 3.747 / 4.397 | 315 → 415 | 130,430 → 173,524 | 23 → 25 |
+| West stunt lane | 3.929 / 4.671 → 3.873 / 4.676 | 3.908 / 4.579 → 3.881 / 4.564 | 263 → 330 | 111,132 → 138,466 | 44 → 48 |
+| East stunt lane | 3.928 / 4.596 → 3.860 / 4.582 | 3.923 / 4.541 → 3.844 / 4.546 | 292 → 371 | 134,020 → 167,398 | 45 → 49 |
+
+The largest increase in the static opaque median was 0.022 ms at the west ramp. The five native stress cases
+kept the same garden camera and all three plaza carts. The solver and step values below take the highest value
+among active drivers in each run; obstacle gather mean/peak are measured in microseconds per sensed step.
+
+| Native stress case | Frame median / p95 ms, original → final | Solver mean µs | Driver step p95 µs | Obstacle gather mean / peak µs |
+|---|---:|---:|---:|---:|
+| Solo | 3.89 / 4.64 → 3.93 / 4.70 | 116.97 → 128.98 | 164.8 → 172.0 | 1.46 / 22.7 → 1.77 / 11.7 |
+| Pair | 3.97 / 4.70 → 4.02 / 4.73 | 125.64 → 125.69 | 167.8 → 165.1 | 4.34 / 102.8 → 4.70 / 26.4 |
+| Trio | 4.06 / 4.76 → 4.12 / 4.85 | 114.88 → 119.33 | 160.4 → 161.9 | 4.28 / 28.0 → 4.42 / 16.4 |
+| Contact | 3.99 / 4.66 → 4.02 / 4.71 | 85.28 → 82.11 | 142.0 → 142.1 | 4.50 / 29.7 → 4.50 / 41.5 |
+| Parked target | 3.99 / 4.69 → 4.01 / 4.74 | 92.90 → 86.10 | 155.3 → 152.5 | 4.41 / 24.6 → 4.89 / 31.4 |
+
+All ten baseline and final stress runs passed with intact parts, no solver fallbacks or native recoveries, and
+zero rejected manifolds or contacts. The solo solver mean increased by 12 µs, and the largest measured frame
+p95 change was 0.09 ms for the trio. The full native contacts and clear traversals above passed independently.
+
+### Denser 140-rock field performance
+
+The same five camera windows and trio stress case were repeated after adding 32 rocks to the approved 108-rock strip
+layout. Both Release sessions used the same eight runtime assembly hashes, 1920 × 1080 `perf` profile, tire marks
+disabled, the same noon cameras and the three plaza carts. Only the proving collision GLB, static XML and merged
+scene placements changed. The render meshes and texture files matched byte for byte. The 140-rock module still has
+38,014 unique render triangles, with 543 collision shapes and 173,954 rock triangles across all instances before culling.
+
+| Camera | Wall median / p95 ms, 108 → 140 | GPU median / p95 ms, 108 → 140 | Visible instances | Visible triangles | Draw batches in both |
+|---|---:|---:|---:|---:|---:|
+| Gate | 3.399 / 4.229 → 3.412 / 4.194 | 3.412 / 4.117 → 3.439 / 4.100 | 422 → 449 | 173,610 → 185,546 | 44 |
+| Overview | 3.524 / 4.312 → 3.593 / 4.353 | 3.524 / 4.209 → 3.628 / 4.251 | 213 → 245 | 107,130 → 121,384 | 46 |
+| Garden | 3.753 / 4.545 → 3.757 / 4.438 | 3.760 / 4.390 → 3.769 / 4.365 | 415 → 444 | 173,524 → 186,398 | 25 |
+| West stunt lane | 3.827 / 4.660 → 3.869 / 4.582 | 3.862 / 4.528 → 3.880 / 4.537 | 330 → 350 | 138,466 → 147,388 | 48 |
+| East stunt lane | 3.857 / 4.665 → 3.870 / 4.561 | 3.858 / 4.473 → 3.873 / 4.574 | 371 → 392 | 167,398 → 176,766 | 49 |
+
+Across the five views, the largest measured increase was 0.069 ms for the wall median, 0.041 ms for wall p95
+and 0.0025 ms for the static opaque GPU median. Draw batches remained identical at every camera.
+The trio stress frame median / p95 changed from 4.17 / 4.91 ms to 4.19 / 4.92 ms, with the largest active-driver
+solver mean changing from 122.54 to 123.65 µs and step p95 from 166.8 to 171.7 µs. The largest obstacle gather
+mean changed from 4.520 to 4.572 µs and the observed maximum from 92.0 to 113.1 µs. All drivers covered 38–42 m
+with identical part counts, zero fallbacks or native recoveries and zero rejected manifolds or contacts in both runs.
 
 Build Release and the harness as above. From the repository root, set up the dedicated instance once. Each Python
 invocation deploys the current stage, starts KSA with the `perf` profile and stops it after one scenario.
 
 ```sh
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-rover-stress setup
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies,pre-game --instance pre-game-rover-stress setup
 python mods/pre-game/tests/game/proving-stress.py solo --cycles 8
 python mods/pre-game/tests/game/proving-stress.py pair --cycles 4 --native-trace --contact-trace
 python mods/pre-game/tests/game/proving-stress.py trio
@@ -100,7 +258,7 @@ python mods/pre-game/tests/game/proving-stress.py parked --cycles 2 --push 0.32 
 ```
 
 Each rover launches from the editor at **Jazzy Rover Proving Grounds**. The script checks its spawn
-and moves it to its test lane before launching the next. It keeps the eleven carts and leaves part damage enabled.
+and moves it to its test lane before launching the next. It keeps the three plaza carts and leaves part damage enabled.
 The drivers start together. Repeating a cycle keeps each rover where the previous cycle ended, so heading and
 position can drift. The script measures travel and time moving together to catch a stalled drive.
 For the three approach cases, `--push` sets Hauler's forward throttle. It defaults to 0.09.
@@ -184,39 +342,20 @@ Twelve of the 14 selected in-game scenarios passed all required steps.
 * `ManyMods.slnx` and `PreGame.slnx` built in Release with zero warnings and errors. On this Windows runner,
   `-m:1 --disable-build-servers` let the solution builds complete.
 * Architecture passed 12/12, launch-complex core 41/41 and rover adapter 61/61. The payload and parts checks passed.
-* Rover physics reported 123/125 passed and two deep-contact faults in this baseline. See the [subsequent contact verification](rovers/physics.md#contact-verification).
+* Rover physics reported 123/125 passed and two deep-contact faults in this baseline. See the [subsequent contact verification](../../zoomies/docs/rovers/physics.md#contact-verification).
 * The shared harness passed 603 checks. All 42 pre-game scenarios and 12 shot lists passed format validation.
 
 | In-game scenarios | Result |
 |---|---|
 | `smoke`, `drive` | Passed startup and clock hold/release. Driving checked the key actions, HUD, cruise, braking and parking. |
 | `parts`, `sample-wheel` | Passed loading the representative rover designs and driving on a wheel from the asset-only fixture. |
-| `ridge` | Passed with a 22.53 m/s takeoff, 6.084 s airborne and zero faults or fallbacks. See [R6](rovers/known-issues.md#r6-the-ridge-jump-sometimes-takes-off-below-20-ms) for earlier runs. |
-| `moon7` | The Scout stopped at a rock after 36.192 m (minimum 50 m). All six wheels drove with zero faults or fallbacks. The scenario stopped before the other six rovers. [R13](rovers/known-issues.md#r13-the-scout-stopped-at-a-rock-in-the-moon-distance-check) |
-| `crew` | The Moon Buggy's centre of mass moved 5.37 cm on boarding against the 5 cm limit used at the time. [R4](rovers/known-issues.md#r4-the-parked-moon-buggy-can-move-more-than-5-cm-during-a-crew-change) |
+| `ridge` | Passed with a 22.53 m/s takeoff, 6.084 s airborne and zero faults or fallbacks. See [R6](../../zoomies/docs/rovers/known-issues.md#r6-the-ridge-jump-sometimes-takes-off-below-20-ms) for earlier runs. |
+| `moon7` | The Scout stopped at a rock after 36.192 m (minimum 50 m). All six wheels drove with zero faults or fallbacks. The scenario stopped before the other six rovers. [R13](../../zoomies/docs/rovers/known-issues.md#r13-the-scout-stopped-at-a-rock-in-the-moon-distance-check) |
+| `crew` | The Moon Buggy's centre of mass moved 5.37 cm on boarding against the 5 cm limit used at the time. [R4](../../zoomies/docs/rovers/known-issues.md#r4-the-parked-moon-buggy-can-move-more-than-5-cm-during-a-crew-change) |
 | `complex-visit`, `complex-site`, `complex-proving` | Passed visits, pad placement and clutter zones. The flattened ground was within 3.39 cm of its target and the 40 proving-ground samples were within 2.63 cm of their reference heights. |
 | `complex-carts`, `complex-switch` | Passed cart boarding, driving, return and save/load, and the complex's off/on cycle. |
 | `complex-rollout` | Passed all 113 steps. The platform carried the rocket and a walking kitten along the 341.2 m rail, handled an obstruction and running engines, and kept rolling empty after the rocket was destroyed. |
 | `complex-launch` | Passed the VAB editor and handoff checks, LC-1 launches with the platform at the VAB and while rolling, and liftoff from the pad to 1 km. |
-
-## Rover physics follow-up
-
-Release verification on Windows used KSA `2026.12.7.6067`, StarMap `0.5.4` and the isolated `pre-game-physics`
-instance. The test guide above preserves the original baseline outcomes. The new soil and contact checks and their
-results are in [rover physics](rovers/physics.md#contact-verification).
-
-* The Release build, the 12 architecture, 41 complex-core and 61 rover-adapter checks, and the stage and part checks passed.
-* The complete physics suite passed 127 of 128 on the first run. The tread benchmark was 2.514 µs against a 2.5 µs limit.
-  Its rerun on the same build passed at 2.368 µs. Both previous contact checks passed with their waivers removed.
-
-| In-game scenario | Result on the updated solver |
-|---|---|
-| `crew` | Crew weight, driving and boarding worked. One run recorded 5.92 cm of 3D wheel-hub travel after EVA. The refreshed build recorded 3.73 cm after EVA and 3.81 cm after boarding. The 5 cm limit remains. [R4](rovers/known-issues.md#r4-the-parked-moon-buggy-can-move-more-than-5-cm-during-a-crew-change) |
-| `ridge` | Three runs passed with takeoff at 22.52–22.54 m/s, more than 6 s airborne each, and zero solver faults or fallbacks. |
-| `surveyor-mars`, original lane | The five standing spots met the tilt limit. The driven course stopped at the compound boulder after 23.927 m, with zero solver faults or fallbacks. |
-| `surveyor-mars`, 18°, 77° | Both runs passed the five standing spots and a separate powered drive with solid boulders. The exact checked-in rerun reached 50.038 m at 18.76° peak tilt with zero solver faults or fallbacks. |
-| `moon7` | Six rovers drove 50.960–66.938 m on the original lanes. The Scout stopped at 44.616 m. A surveyed alternate lane passed a Scout-only run at 50.822 m, then stopped at 32.363 m in the full scenario. Both stops logged native Bepu invalid-state errors with zero rover solver faults or fallbacks. The original lane remains in the scenario. [R13](rovers/known-issues.md#r13-the-scout-stopped-at-a-rock-in-the-moon-distance-check) |
-| `stand` | Six wheels touching, zero drift, and zero solver faults or fallbacks. The refreshed run missed the timing limit and the Moon load-spread and sinkage limits. [R14](rovers/known-issues.md#r14-the-in-game-stand-check-still-misses-load-sinkage-and-timing-limits) |
 
 ## Launch complex polish
 
@@ -244,9 +383,9 @@ timings. Eight additional matched night views covered glass, screens and interio
 commit `efbcd02` and the optimized build on the same GPU. Start each sweep from a fresh launch.
 
 ```sh
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-complex-assets launch --profile perf --deploy
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-complex-assets shots complex-asset-perf --sheet
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-complex-assets stop
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies,pre-game --instance pre-game-complex-assets launch --profile perf --deploy
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies,pre-game --instance pre-game-complex-assets shots complex-asset-perf --sheet
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies,pre-game --instance pre-game-complex-assets stop
 ```
 
 The [integration guide](complex/integration.md#drawing) records the camera sweep results and the [art guide](complex/art.md)
@@ -261,8 +400,7 @@ records the geometry and texture budgets.
 ## Plaza parking and the McDEANS stand
 
 On KSA `2026.12.7.6067`, the `plaza-bay-order` picture shows Hunter, Polaris and Banjo starting from the parking sign.
-A test save edited to carry the eight legacy body assignments loaded with all eleven carts in the expected liveries,
-with their IDs, positions and the seated driver preserved. `complex-cart-obstacles` passed all 103 steps, including
+`complex-cart-obstacles` passed all 103 steps, including
 the three bay positions and both obstacle drives with zero solver fallbacks. The six `complex-mcdeans` pictures cover
 the placement, all six tins, and the sign in daylight and at night. `complex-visit` passed all 64 steps with the stand installed.
 
@@ -335,8 +473,7 @@ on the crawler. KSA's refreshed stock save list picked up the design after its f
 
 After the landmark was renamed to **Jazzy Rover Proving Grounds**, the `perf` Release run passed all 60
 `complex-site` steps and 61 `complex-proving-launch` steps. The rover landed at site coordinates
-(-258.001, -286.006) with a lower bound 0.066 m above the ground. Starting KSA with the former site key
-in the isolated instance's new-game settings also placed the stock Rocket at (-258, -286).
+(-258.001, -286.006) with a lower bound 0.066 m above the ground.
 
 ## Per-cascade shadow culling
 
@@ -360,9 +497,9 @@ report script from this change. After building and staging the baseline, run the
 Repeat with the candidate and change the output folder from `hotspots-before` to `hotspots-after`.
 
 ```sh
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-art-opt launch --profile perf --deploy
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-art-opt shots complex-hotspots --out .harness/out/hotspots-before --sheet
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game-art-opt stop
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies,pre-game --instance pre-game-art-opt launch --profile perf --deploy
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies,pre-game --instance pre-game-art-opt shots complex-hotspots --out .harness/out/hotspots-before --sheet
+dotnet harness/artifacts/bin/ksa-agent.dll --mod zoomies,pre-game --instance pre-game-art-opt stop
 python mods/pre-game/tests/game/complex-hotspots.py .harness/out/hotspots-before
 ```
 
@@ -513,7 +650,7 @@ chooser at standard and compact sizes.
 At the end of the matched five-rover `perf` runs on KSA v2026.12.7.6067, the mean of the five solver times fell
 from 87.08 to 81.00 µs. Managed allocations attributed to the main-thread rover frame fell from 111,136 to 72,480
 bytes over the 600-frame window. The worker hooks allocated zero bytes during both windows. Mean full-frame
-time was 2.203 and 2.212 ms. See the [wheel solver review](rovers/physics.md) for the isolated construction,
+time was 2.203 and 2.212 ms. See the [wheel solver review](../../zoomies/docs/rovers/physics.md) for the isolated construction,
 operation-count and bit-for-bit replay checks.
 
 For HUD timings, a local Harmony probe sampled elapsed draw time and managed bytes allocated on the draw thread.
@@ -593,12 +730,13 @@ on an unchecked vessel name while bracket filtering was on and while it was off.
 
 # Bridge commands
 
+The rover commands are listed in [Zoomies](../../zoomies/docs/game-tests.md#bridge-commands).
+
 | Command | What it does |
 |---|---|
-| `pregame.state` | Startup, each system's state and problem (`systems.<id>`, `problems.<id>`), whether `IClockPace` is offered, and the clock: the pace patch, the pace held and why, the last step limit, the chosen speed and the measured pace (game seconds per real second over the last half second; measured only once a `pregame.*` command has been called, so null in the first reply) |
+| `pregame.state` | Reports the launch complex startup state, problem, whether Zoomies connected and whether its clock service is offered. |
 | `complex.gpu` | Native Vulkan timestamp samples from KSA's GPU profiler. `active` controls sampling, and `frames` selects how many completed frames to summarize. Returns the full GPU frame, static opaque color pass, cascaded shadows, and dropped sample counts. |
 | `complex.renderDiagnostics` | Opens the diagnostics window or HUD, snapshots live timings and geometry, and drives held-view render comparisons for the harness. Set `details` true to return the full `details.Zones` and `details.Models` rows, with camera, offscreen and shadow loads and batch counts. |
-| `pregame.clock` | Holds the clock at `pace` as a system would; without `pace` lets it go |
 | `pregame.quickSwitch` | Quick Vessel Switch state, listed vessels, checked count, paused state, current bindings and UI control positions. `surface: hud` or `surface: window` selects the traced controls. `open` shows or hides the standalone window. `key` sends `left` or `right` bracket to KSA's native key handler. |
 | `complex.state` | The launch complex: running, rail length, the scene (counts, or why there is none), the site on the loaded world (latitude, longitude, height of the paths over the mean radius) or why there is none, the platform and the contract's status |
 | `complex.survey` | Earth's ground for the complex. `latitude`, `longitude` (the pad), `radius` (350), `step` (25), `seaSearch` (6000): the flat disc around the layout's `flatten.centre` from the pad (range, slope, plane residuals), the decal's disc, the sea, biomes, the nearest stock pads and the site rule. `south`, `north`, `west`, `east`, `spacing` (500), `step` (50), `top` (10): every candidate pad in an area from one height grid, best first (Cape Canaveral at 25 m and 100 m spacing: 1.6 M samples, 3 s) |
@@ -610,10 +748,11 @@ on an unchecked vessel name while bracket filtering was on and while it was off.
 | `complex.visit` | Sends the visiting kitten to a scene place (`place`) or, for tests, to `at` [x, y, zFloor] facing `yaw` degrees: the controlled or last visiting EVA kitten at the site is moved; only when there is none a free roster kitten comes out. Returns the result line, the visitor and the roster |
 | `complex.where` | A vehicle (default the controlled one) in site metres: `pos`, `feet` (z minus the standing kitten's 0.404 m), `spawnBottom` (craft spawn bounds above the site origin), speed, situation, each body axis dotted with up (`axesUp`; a standing kitten has z near -1), locomotion `mode`, tilt, every EVA kitten |
 | `complex.walk` | `onPlatform`: waypoints in the platform's axes, riding with it. Walks the controlled kitten through `route` [[x, y, zFloor], ...] by real input (forward key, camera behind it looking at the next waypoint), `sprint`; without `route` the state: `running`, `outcome` (`arrived`, `stuck at ...`, `fell under the floor ...`), each waypoint reached, the deepest dip under the floor hints, a trace with `trace` |
-| `complex.ray` | A ray straight down from `x`, `y`, `z` (`length` 40) through the simulations of the site's body: every hit with its distance, ours (`h` the static, `child` the collider), the game's ground or a body. Only what is in a simulation now, so near a body |
-| `complex.platform` | The platform's state: `at` (vab, pad, between), `state`, `distance`, `speed`, `target`, `craft`, `onDeck`, `held`, `craftSituation`, `craftOffset` [along, across, up, tilt, turn] (metres and degrees off where it was taken on), `offRails`, `riders`, `drawnDistance`, `collidersAt`, `message`, `failures`, `problem`. `at` `vab` or `pad` puts it there at once (a jump: refused while something is on it) |
+| `complex.ray` | A ray straight down from `x`, `y`, `z` (`length` 40) through the simulations of the site's body: every hit with its distance, ours (`h` the static, `child` the collider), the game's ground or a body. Only what is in a simulation now, so near a body. `oursOnly: true` probes only installed site statics in the contact pass's cached physics origin. |
+| `complex.platform` | The platform's state: `at` (vab, pad, between), `state`, `distance`, `speed`, `target`, `craft`, `onDeck`, `held`, `craftSituation`, `craftOffset` [along, across, up, tilt, turn] (metres and degrees off where it was taken on), `offRails`, `riders`, `drawnDistance`, `collidersAt`, `message`, `failures`, `problem`. `onDeckPose` is the standing vehicle's mass-centre offset, lowest point above the deck and body +Y heading relative to the deck [along, across, bottom, heading]. `deckPose` gives the precise site centre and heading, `deckLocation` gives latitude, longitude and height over the planet's mean radius, and `deckEdge` gives a deck corner point in site coordinates for rider tests. `at` `vab` or `pad` puts it there at once (a jump: refused while something is on it) `measureRender: true` resets the render-pass diagnostics. `drawnCraftOffset` reports the displayed offset; `maximumRenderOffset`, `maximumRenderTurn`, `secondaryRenderSamples`, `renderedDistance` and `worstRenderDistance` report actual viewport samples. |
 | `complex.roll` | `to` `pad`, `vab` or `stop`: as the window's buttons; `ok`, `message`, `obstacle` |
 | `complex.editor` | `open` (the controlled kitten opens the vehicle editor), `location` (initial entry from the game's launch list, defaults to the VAB), `launch` (the editor's launch through `LaunchCheck.Run`), `confirm` (confirms open confirmation popups), `switch` (control to the craft launched last). Returns `open`, `location`, `opener`, `controlled`, `launched`, `lastLaunch` |
+| `complex.launchMenu` | `open` opens the native saved-vehicle menu, `save` selects a saved design, `id` sets its name, `location` defaults to the VAB, and `launch` invokes the native launch action through `LaunchCheck.Run`. Answer its popups in `complex.editor` or close with `ui.popups`. The queued platform launch reports `queuedMarkerAge` and `creationEpochError` in seconds. |
 | `complex.menu` | Without parameters: `open` menu, `hint`, `hintId`, `lastPick`, `blockedAt`. `locate` an interactable's screen point (`screen` [x, y], for `ui.pointer`), `open` or `close` a menu; `pick` an id: what a right click at its centre picks now (`picked`: the id, "nothing" or "hidden by a wall") |
 | `complex.vab` | The editor in the VAB: `room`, `everywhere`, `horizontal` set the options, `spawn` a part id as the parts list does, `distance` the orbit camera's metres. Returns `active`, `problem`, `anchor`/`deck`, camera clamps and `cameraInside`, `horizontal`/`turned`, each part's asmb +X axis (`parts`, `held`), `bounds`, and `endZ`/`endX` screen points for `ui.pointer` |
 | `complex.heights` | `points` [[name, x, y, h], ...]: the game's height above the flat ground (`SiteFrame.TerrainHeight`) against `h`; `maxError`, `worst`, `rms`, each row |
@@ -625,177 +764,80 @@ on an unchecked vessel name while bracket filtering was on and while it was off.
 | `complex.hud` | Invokes the launcher's Mods menu toggle or reads the launcher, scale and real ImGui control centres for pointer tests |
 | `complex.cameras` | Reports the site's secondary views, their shared capacity, ownership, render state and window controls |
 | `complex.walk.joints` | `hops` [[[x, y, z], ...], ...] starts the joint walk inside the game (kittens made and moved at the simulation's safe point); without: `running`, `done`, `hopsDone`, `hops`, `seconds`, `worstDip`, `failed`, `failures` [[hop, x, y, z, what], ...]; `stop` ends it |
-| `rover.state` | (`id`: only that vehicle's rover) The rovers system (with `drive`: power switch, set speed, keys, parking, clock pace, motor watts and charge, posing counts, HUD size and place): ready, faults, the physics hook's calls and time (`hook.meanMicros` per call, `reset` zeroes it), and per rover its parts (`parts: true` lists them as written down for the rig, with wheel hubs), near ground or not, microseconds per step for ground and for obstacles, obstacle counts by shape kind |
-| `rover.probe` | Runs one rover's ground and obstacle search now (also for a rover standing on rails): patch heights (`heights: true`), `compare` (heights between grid points against the terrain function, grid points and cell centres against the game's contact ground by a ray), obstacles with kind, source, distance, size and clutter id, `sources.padColliders` (must be 1 on a pad), and the game's own nearest clutter with the obstacle each matched (`clutter.matched`). `spacing` sets the grid for every rover; `reach` looks further out for this probe only; `markers: true` draws the sampled heights cyan and the contact ground red |
-| `rover.findBoulder` | The boulders the game loaded around a vehicle, nearest first, and a spot beside the nearest of at least `minSize` (for `vehicle.land`) |
-| `rover.place` | (`speed`: set down already rolling along its heading at that many m/s, for hits faster than the motors drive; `besideBoulder` instead of latitude and longitude: beside the nearest boulder as `rover.findBoulder` picks it; `onWheel`: sideways so the right-hand wheels run over that spot's line) Sets a rover down on its wheels at a latitude and longitude (default: where it is) with a `heading`, its lowest wheel `clearance` (0.05 m) above the highest ground or pad under any wheel, moving with the ground. `vehicle.land` stands every craft on its nose, which for a rover is on its side |
-| `rover.softWheels` | Task 9c, on by default: soft wheels drawn flattened with the game's part dents (`on`, `reset`); reports frames with dents, dents added, the largest give last frame and the hook's main-thread time |
-| `rover.drive` | Drives a rover with one command (`throttle`, `steer`, `brake`, `spin`, `crab`, `power`) for `seconds` of game time, then parks it (brakes); takes it off rails. No keys needed |
-| `rover.course` | Drives a rover through `legs` (each a command held for `seconds` or until `metres` are driven) or a named course (`stand`: brakes 20 s; `roll`: full throttle 50 m then brakes 6 s; `creep`), and waits until done |
-| `rover.fleet` | Runs a list of `drivers` with distinct vehicle ids and the same `legs` or `name` options as `rover.course`. A pause, loss of parts, recovery or solver fault stops the drive. `progress` writes positions and counters every two game seconds to stdout. |
-| `rover.trace` | Reports the last course or fleet, including start position, distance, offset, top speed, tilt, fallbacks, step timings, loads and sinkage. Fleet results also include time when every driver moved at least 0.2 m/s along its axis and time in a common physics bubble. Body-fixed distance uses the rotation at the time of each orbit state, so stale states cannot advance the measured course. |
-| `rover.dropWheel` | Breaks one wheel part off (the game's own `PartFailureEvent`; refused while `vehicle.protect` is on) |
-| `rover.spotNear` | Latitude and longitude of a point `east` and `north` metres from a vehicle |
-| `rover.hudReset` | Puts the drive HUD back in its default place, as the Mods menu entry does |
-| `rover.cameras` | Reads the HUD camera button, picker, toggles, window positions, chevrons, slot counts, camera mounts and angles. `toggle` takes a zero-based view index. `reassign` simulates KSA giving a rover's camera to another owner. `release: true` returns the test owner's slot. |
-| `rover.physicsTuning` | Reports the selected terrain profile, current tuning values and click targets for the real window controls. `toggle` runs the menu action. `rover.state` reports what each solver received. |
-| `rover.wheelControls` | Reads or changes one wheel's drive mode, cap and steering setting. Reports resolved settings, actual motor torque, tread speed and steering angle across the rover. `partMenu` opens the stock wheel or motor popup. `inspectPart` reports its control positions. |
-| `rover.throttleMode` | Reports the selected Sticky/Car mode, whether the rover is coasting, the HUD button centre and the selector positions in the Rover window. |
-| `rover.stopAll` | Every rover's set speed to zero, as "Pre-game: stop all rovers" in the Mods menu |
-| `rover.clear` | Removes every rover but those in `keep` (no explosion); rover scenarios start and end with it, so no rover from an earlier run stands in the way |
-| `rover.pieces` | The rovers whose id starts with `prefix` (a broken craft's pieces are named after it): parts, wheels, core; `withCore` is the piece with a core and the most parts |
-| `rover.key` | Sends a press or release through `Program.OnKey` (`key` W, A, S, D or LeftShift, `down` true or false, optional `shift` modifier). Returns `captured`, `typing` and `held`. Pair each press with a release. Use `vehicle.input` for direct game actions. |
-| `rover.motorSettings` | The player's motor settings of a rover: `maxSpeed` (m/s) and `speedChange` (m/s per second) on all its driven motors, `reset` back to the parts' own; returns top speed, speed change and set speed |
-| `rover.window` | The rover window: `open`, `load` a ready-made rover into the open editor, `maxSpeed`/`speedChange` on all motors of the editor's craft; returns open, ready-made rovers, the editor craft's setup lines with wheels and driven wheels, the boulder collision setting, the last message and the last save outcome |
-| `rover.debugViews` | Collision debug views for wheel tests, on (default) or off: the game's physics terrain mesh (`Program.ShowPhysicsDebug`, `Vehicle._showTerrain`, `BubbleTerrainBlocks.DebugDraw`; only in the controlled vehicle's bubble, and with the interface shown it opens the craft's Physics window), boulder colliders (`ClutterEcotypePhysicalData.DebugDrawColliders`), and our layer over the controlled rover: the height grid its wheels use (cyan), contact points (red, magenta on rock) and normals (yellow). Every pre-game launch turns it on (`ksa-agent.json` `launch.startup`); scenarios that time steps or judge looks turn it off and say so |
-| `rover.findRidge` | A ridge crest near a point on a body (terrain function only): rising `minRise` m over the 20 m before it and falling `minDrop` m after; returns a run-up start, heading, rise and drop for a jump test. `rover.trace` gives `takeOffSpeed` and `longestAirSeconds` |
-| `rover.mark` | Remembers a rover's centre of mass (`name`) or returns its distance from a mark (`compare`). Set `footprint: true` on both calls for full 3D movement and ground drift of the fixed assembly origin and posed wheel hubs. |
-| `rover.charge` | Empties or fills a rover's batteries, for the out-of-power check |
-| `rover.seats` | Open seats (parts with `PreGameSeat`): patches in and the problem, counters (`flightSeatSubmits`, `editorSeatSubmits`, `probeSeatSubmits`, `probeFaceSkips`, `appearances`, `editorCrewReleased`; `reset` zeroes them), per id in `parts` whether loaded, `hasSeat` and `open`, per vessel (or the editor) its open seats and kittens; `kitten` (roster name, `auto`, or empty) with `id` and `seat` seats or unseats a kitten as the Crew controls do, `all` empties every open seat. Works without Wing Walker |
 
-`complex.*` live in the system's own assembly, which loads after the bridge's first scan: call `bridge.rescan` once after launch.
+`complex.*` loads with the system after the first bridge scan; call `bridge.rescan` once after launch.
 
 # Scenarios
 
-**Test only where it can fail, and wait on conditions.** A long scenario tests the joints (floor height changes, edges, doors), not
-the flat middles that `art/complex/check.py` already proves; a loop that waits runs inside the game behind one command the scenario
-polls, ends each step the moment it is done and returns one table of failures. Full runs stay as `*-full`, for releases.
+These scenarios use the combined harness layer. Standalone cases are [listed by Zoomies](../../zoomies/docs/game-tests.md#scenarios).
 
 | Scenario | Proves |
 |---|---|
-| `smoke` | The mod loads, every system runs (`rovers: Running`), the pace patch is in and time compression is free: with no hold the clock runs at the chosen 100x; held at 5x only the pace drops (measured 5x, chosen still 100x); let go, it returns to 100x by itself |
+| `complex-rollout-warp` | The loaded platform travels at 100x and 1000x. Samples every rendered viewport, including a secondary site view, for deck-relative craft position and heading through curved rail, camera changes and the final moving step, separately from the physical arrival. |
+| `shared-provider-catalogue` | Both packages start through StarMap with one rover hook owner, one clock pacer and exactly ten ready-made design names (seven rovers and three carts). |
 | `complex-site` | The site: all three landmarks among Earth's pads, including Jazzy Rover Proving Grounds, the ground at `terrainZ` within 0.1 m (worst point logged), the clutter zones ours with and without a rival fill, the far stock pad Mahia LC-1A getting its zone back when the camera is there; at noon with the camera outdoors no light of the site sent or even ranked; pictures of the clearing. Run it with profiles `low` and `high` (clutter on) and with clutter off (a local profile setting `graphics.groundClutter` false); the game's clutter collisions are off by default (`simulation.groundClutterCollisions`) |
 | `complex-visit` | One visiting kitten at every scene place: made once from a free roster kitten, then moved; upright (`axesUp` z under -0.98), centre of mass 0.40 m over each floor (plaza, reception, Mission Control at 14.6, VAB gallery at 8, VAB floor, Science Center, Astronaut Hall, the LC-1 deck, the ground station), one EVA kitten in all. Checks for missing objects from the upper deck and captures Mission Control, the observation bay and the window. Run it right after launch. |
-| `complex-hud` | Drag and click the launcher, resize the map HUD, spawn two kittens at separate places and click a map marker to take control. Roll the platform both ways, open the two build modes, select a rover and cart from their markers, and verify marker cleanup on recovery. Run on a fresh `perf` launch. |
-| `complex-hud-quick-switch` | Pin live EVA, seated crew's host, rover, cart and spacecraft from map markers. Verify duplicate prevention, fixed-width switch column when the map grows, and pruning on destruction. |
+| `complex-hud` | Drag and click the launcher, hide the switch column, resize the map HUD, spawn two kittens at separate places and click a map marker to take control. Roll the platform both ways, open the two build modes, select a rover and cart from their markers, and verify marker cleanup on recovery. Restore the column. Run on a fresh `perf` launch. |
+| `complex-hud-quick-switch` | Use the real header button to hide the switch column. Pin live EVA, seated crew's host, rover, cart and spacecraft from map markers while hidden. Verify duplicate prevention, fixed-width switch column when the map grows, stable map position and map/action size when toggling at either scale, and pruning on destruction. |
+| `complex-hud-reachability` | Click and drag the saved launcher into the panel's old position, verify the launcher still collapses the focused panel, open and leave the native editor without obstructing it, then spawn eight kittens through the HUD including Engine Stand 3 at the bottom of the restored destination list. The final review reproduced the former launcher failure, then passed all 334 required steps including 80 assertions with the fixes. |
 | `complex-build-workflow` | Choose a blank or ready-made design, build horizontally at Jazzy and vertically at LC-1, verify setup/forward guidance, cancellation and occupied launch checks; take control of the actual launched vehicle with and without a local EVA opener. |
 | `complex-build-compact` | At 960×540 and 1280×720, scroll the build catalogue and click its fixed Open Editor and Cancel controls. Restore the original window size after the checks. |
 | `complex-kitten-hud` | Real-click the contextual kitten panel and hotkey guide. Check absent or full boarding targets, board and exit a cart, exit the named occupant of a multiseat rover while retaining its other crew, and verify map coexistence, destruction and editor/UI visibility. |
-| `complex-hud-placement`, `complex-hud-placement-restart` | Open and dismiss the complex guide, drag launcher and panel, resize the map, and verify saved placement. Fully restart KSA with the same isolated instance and profile, then run the restart scenario to check normalized placement and reset. |
+| `complex-hud-placement`, `complex-hud-placement-restart` | Open and dismiss the complex guide, drag launcher and panel, resize the map, hide the switch column and verify saved placement. Fully restart KSA with the same isolated instance and profile, then run the restart scenario to check normalized placement, hidden-column persistence and reset. |
 | `complex-hud-dish` | Verify the launcher starts visible and folded, open **Dish** from the map and click both angle sliders, Track, Stow and Lights. Verify target name, actual tracking state and wrong-body feedback. Check that the menu toggle still hides and shows the launcher. |
-| `complex-site-feedback` | Exercise live cart return outcomes, refusal and latest action feedback, and the advanced site options fold with diagnostic access. |
+| `complex-site-feedback` | Exercise live cart return outcomes over two requests (moved, recreated, busy and already parked), refusal and latest action feedback, and the advanced site options fold with diagnostic access. |
 | `complex-cameras` | Open and cycle live secondary views, verify slot ownership and resize/close controls, and confirm that the main camera and controlled vessel stay put. |
 | `complex-walk` | The fast walk, about 95 s: `complex.walk.joints` runs 28 hops inside the game, one across each joint of the full walk's routes (a change of floor height: ramp and stair ends, steps; joints within 2 m are one hop), from 1 m before to 1.5 m past, by real input; a hop ends on arrival or after 2 s without headway. Hops come from `tests/game/walk-joints.py` (run it after a route changes). Known failure: the last hop on the pad stair, stuck at (12.0, -47.3). |
 | `complex-walk-full` | For releases only (about 20 minutes, 1056 s of sleeps). A kitten walks the eight routes of `art/complex/check.py` (`tests/game/complex/routes.json`, written by `dump_routes.py` with Blender's Python) by real input, each ending `arrived` and never more than 0.35 m under the floor hints. The four stops measured on 2026-12-16 (both ramp feet, the VAB stair head, the gallery balustrade) are fixed in the models and the route. About 20 minutes |
 | `complex-rollout` | The platform with the default Rocket rolls to the pad (a kitten walks on the rolling deck, then 1000x), stops at the pad with the craft 0 m and 0 degrees off; engines running and a kitten on the rail refuse a roll; a kitten put on the rail ahead stops it; the rocket destroyed while rolling leaves it rolling empty. Pictures from Mission Control and at the pad. About 6 minutes |
 | `complex-launch-outside-vab` | Roll the stock Rocket clear of the VAB and ignite before LC-1. Verify flight above 150 m from the rolling and stationary crawler, braking on ignition while rolling, and an empty deck after both launches. |
+| `complex-launch-on-away-platform` | Launch a saved Rocket from the editor and native launch menu onto the actual deck on the curve. Cancel recovery, change occupancy while a confirmation is open, and verify clearance and heading in both directions of travel and at the pad. Check oversize refusal, save/reload and ignition from the deck between the stops. Start in a fresh instance. |
+| `complex-launch-menu-live` | Keep simulation time running while the native menu queues and creates a Rocket on the stopped crawler on the curve. Check the elapsed queue time, exact creation epoch, deck position, heading, bottom clearance and unchanged rail distance. |
 | `complex-launch` | The kitten opens the editor at the VAB, launches the Rocket onto the platform and gets control back; a second launch asks (platform occupied) and recovers the first; leaving without a launch returns control; LC-1 launches with the platform in the VAB and while rolling put it at the pad first; a rolled-out rocket flies off it to 1 km. About 5 minutes |
-| `complex-carts` | From no carts: a kitten at the plaza makes the eleven carts in their bays. The board key at admin-0's door boards the cart and powers it on. Drive backwards out of the bay and up the pad ramp, run a full-lock turn at full speed, and exit standing. Save and load keep eleven carts, then exercise 1000x, Return and charging. |
+| `complex-carts` | From no carts: a kitten at the plaza makes exactly three carts in their plaza bays. The board key at admin-0's door boards the cart and powers it on. Drive backwards out of the bay and up the pad ramp, run a full-lock turn at full speed, and exit standing. Save and load keep three carts, then exercise 1000x, Return and charging. |
 | `complex-dish` | Opens the Parkes menu by right click, checks night fixture submission with Lights on and off, slews to altitude 50° and azimuth 90°, stows, and tracks a rocket at LC-1. |
 | `complex-editor` | The editor opened from the VAB floor stands in the VAB (camera kept inside when pulled out to 100 m), with a fixed room origin while the assembly bounds change. With the option off the stock room appears. Horizontal lays the first tank and a held tank along north, a rover core stays as built, and a horizontal launch stands on its side at deck height. Pictures of a rocket and a rover in the VAB |
 | `complex-platform-edit` | Roll a capsule and tank on the platform to LC-1, close the stock editor without changes, then reopen it and attach an engine with the editor snap. Measure the new underside at deck clearance and light the engine in flight. |
 | `complex-cart-obstacles` | Check the models and world positions in the three plaza bays, then drive fleet carts across both running rails and up the grand staircase. Measures progress, upright angle and whether the wheel solver used fallback steps. |
-| `quick-vessel-switch` | Use the dropdown and its keyboard filter to add fleet carts. Follow an unchecked vessel by clicking its name with the shortcut toggle on and off. Exercise both native bracket shortcuts, live removal, and stock behavior when disabled. |
+| `quick-vessel-switch` | Use the dropdown and its keyboard filter to add fleet carts and a test rover outside the list. Follow an unchecked vessel by clicking its name with the shortcut toggle on and off. Exercise both native bracket shortcuts, live removal, and stock behavior when disabled. Hide the HUD column with its picker filter focused, cycle while hidden, open the separate Mods window, and restore the shared list. |
 | `complex-render-diagnostics` | Check live KSA timings and submitted scene work, click Capture, compare hidden layers, switch between orbit and free-flight capture, and verify the HUD and cleanup. |
 | `complex-admin-lights` | Move the camera between the Admin interior and outside after dark. Check light counts on the first frame and after fades in each direction. |
-| `complex-proving` | Compares KSA terrain with `tests/game/proving-points.py` within 5 cm and captures the course, southwest hill, impact crater and boulder field. |
+| `complex-proving` | Compares the original terrain samples within 5 cm and all 32 new R16 prediction samples within 1 mm, probes new and clear static geometry, and captures the course. |
+| `complex-proving-bands` | Drives both a clear approach and completely over a representative embedded rock in each of the ten strips with a native Dune Runner launched from Jazzy. Checks real wheel contact, final wheel clearance, travel, intact parts, solver faults and fallbacks. |
+| `complex-proving-driveovers` | Drives Hauler and Scout fully over selected flat and rounded embedded caps and records contact and subsequent wheel clearance. |
+| `complex-proving-density-driveovers` | Drives Dune Runner and Scout fully across four additional flat, broad, low rounded and small rounded stones in the 140-rock strip layout, preserving parts and ending with the wheels clear. |
+| `complex-proving-gaps` | Drives Hauler and Scout through wider rock gaps on the south rise and north and east crests and gently steers beyond the south rise opening. Checks wheel clearance and intact parts. |
+| `complex-proving-entry` | Drives small-wheeled Scout from the terrain across both eased runway entrances. |
+| `complex-proving-stunts` | Drives Dune Runner and Hauler from both run-ups through the ramp into actual flight, landing, braking and a second drive. |
 | `complex-proving-launch` | Launches a Dune Runner at Jazzy Rover Proving Grounds with the crawler occupied, drives 6 m from the spawn and crosses an embedded boulder on the inner spur. Checks wheel contact with the rock. |
 | `complex-jazzy-gate` | Board a golf cart, drive the final stretch of the cart spur under the gateway and verify that the passenger reaches the other side upright and without a physics fallback. |
 | `complex-proving-hauler` | Blocks an editor launch onto an existing Plank and keeps it intact. After the Plank is moved, launches Hauler and checks six loaded wheels, all 21 parts and an 8 m drive. |
-| `proving-fleet` | One simultaneous Moon Buggy, Hauler and Dune Runner drive on the slab, bumps and climb. See [Proving grounds stress drives](#proving-grounds-stress-drives) for repetitions and contact tests. |
+| `proving-fleet` | One simultaneous Moon Buggy, Hauler and Dune Runner drive on the slab, bumps and climb with all three plaza carts present. See [Proving grounds stress drives](#proving-grounds-stress-drives) for repetitions and contact tests. |
 | `complex-save` | Fixtures `tests/game/mods/complex-testmod` and `-broken` (deployed by `ksa-agent.json`): one file added, two skipped by name; the hut's sign opens by action from outside and is hidden by its wall from inside; saved with the Rocket rolling out and the dish aimed, loaded after moving both: platform rolling from its distance with the rocket held, dish where it was, arrives at the pad |
-| `complex-switch` | The whole complex off and on: no site, no unused carts, then eleven carts in their bays again. |
-| `probe` | Rover wheels read the ground and obstacles: the Scout rover on the Earth pad beside a second craft (the pad counts once), on open ground on Earth, the Moon and Mars at 0.5 m and 0.25 m (no bad samples; heights between grid points within 0.15 m and 0.05 m of the terrain function), beside a Moon boulder (the game's boulder is in the obstacle list, same place and size to 1 cm), then eleven rovers in orbit (the physics hook never steps a rover) |
-| `stand` | The Surveyor stand-in (`pg-on-chassis-m`) set down on its wheels on the Earth pad and on the Moon at latitude 0, longitude 26.15, brakes on for 20 s each: six wheels touching, loads within 25 % of even, sinkage on the Moon within the physics page's range, drift under 2 cm, no step left to the game, step within 120 microseconds |
-| `signal` | D13: an uncrewed Surveyor on the Moon's far side (latitude 0, longitude 130) has attitude control only from the game (`authority` AttitudeOnly, signal Lost); `rover.state` gives `blocked` NoSignal and the HUD's `hudReason` NoSignal, at the same HUD size. Picture `hud-no-signal` (2026-12-16: the HUD's red line reads "NO SIGNAL: OUT OF COMMS RANGE") |
-| `surveyor-mars` | The Surveyor stands below 30° tilt at five Mars sites, then drives a measured 50 m under power at latitude 18°, longitude 77° with solid boulders enabled. Braking is a separate leg. The old drive at 4°, −12° remains a [large-boulder reproduction](rovers/known-issues.md#r5-the-original-mars-lane-jams-the-surveyor-on-a-large-boulder). |
-| `roll` | The Surveyor, Tank Crawler and Plank stand-ins each roll 50 m on the Moon and brake; two Surveyors drive side by side 4 m apart; a Surveyor loses a wheel while rolling and drives on with five; no step left to the game |
-| `boulder` | Each stand-in is set down (`rover.place` `onWheel`) with its right-hand wheels in line with, and 2 m East of, a Moon boulder of 0.3 to 0.6 m (`rover.findBoulder` `maxSize`), checked within 3.5 m of it after the move, and drives 7 m West: a wheel stands on the rock (`wheelOnRockSteps`), it tilts as it climbs, and no step is left to the game. Before 2026-12-16 the rock passed between the wheel tracks under the body; pictures: the rock ahead, then a wheel on it, with collision meshes and contacts (debug views), before the measured drive from the same place |
-| `drive` | Start at 1920×1080 with default movement bindings. The lunar Surveyor checks set speed, steering, power, time compression, parking, wheel poses and HUD size at 1080p and 720p. It holds A through mouse-down on BRAKE, presses W while ImGui captures the keyboard, releases both keys under Shift and checks the brake on mouse-up. W and D work immediately after the click. A Shift-first S press tests the reverse modifier order. |
+| `complex-switch` | The whole complex off and on: no site, no unused carts, then three carts in their plaza bays again. |
 | `rover-physics-tuning` | Click all three live tuning sliders and verify their values reach a Moon Buggy on Earth. Drive a turn, switch to the Moon profile, close and reopen the window, then reset Earth and verify the solver defaults. |
-| `multi` | Two Surveyor stand-ins at set speeds 0.5 and 1 m/s (H), control switched between them and to a rover core alone: both keep their set speed and drive within 5 % of it, no faults; `rover.stopAll` zeroes both; then one drives on while control goes to the Rocket on Earth, logging what the game does with a rover outside the controlled bubble |
-| `collide` | A Surveyor stand-in set down rolling at 25 m/s hits the side of a parked one, protection off: the game's own collision and breakage between the bodies, our wheels. The rammer must break into pieces; no fallbacks; then a piece with the core and wheels drives away (optional: the game decides what breaks). Seen 2026-12-16: at 7.6 to 20 m/s the rammer's wheels climb the other rover and nothing breaks, at 25 m/s parts break, at 30 m/s both shatter. Three pictures just after the hit |
-| `pullaway` | Hauler, Surveyor and Tank Crawler stand-ins each hold W for 8 s from rest on the Moon, state read every 0.25 s: speed, set speed and the largest wheel slip over time (feature D10); measured from the report, not checked |
-| `sample-wheel` | The part data line: `tests/game/mods/pre-game-sample-wheel`, an asset-only mod made from rovers/making-parts.md alone (deployed by ksa-agent.json, never shipped), gives `Sample_KnobblyWheel` with four attributes; the editor loads `pg-sample-wheel` (the Scout craft on those wheels), and on the Moon it is a 6-wheel rover that W drives faster than 0.3 m/s with no fallbacks; picture of it driving |
-| `open-seats` | Feature D15: the sample mod's `Sample_OpenSeat` (with `PreGameSeat`) is open and `Sample_ClosedSeat` (the same seat without it) is not; in the editor (`pg-open-seat`) the open seat is drawn with its kitten in a helmet (`editorSeatSubmits`, `appearances`); in flight a kitten in an open seat of a craft not controlled is drawn by pre-game (`flightSeatSubmits`) and both seated kittens take the helmet; two pictures. Without Wing Walker. On 2026-12-16 (KSA 6067): every required step passed (56), alone and with `--mod pre-game,wing-walker`; Wing Walker's `riders` and `editor` passed in the same game |
-| `motor-settings` | Feature D11: a Hauler stand-in's maximum 2 m/s and change 0.5 m/s2: W ramps at the change to the maximum, a maximum lowered to 1 brings the set speed down at the change, and 1.5 m/s and 0.7 survive a game save and load (`pg-motor-settings`) and a design saved in the editor and spawned again |
-| `damaged` | Feature P8: a Hauler stand-in driving on the Moon has a wheel deleted in the editor (in flight); back in flight it has one wheel less, the rig was handed over (`handOvers`), and it drives on more than 1 m in 5 s with no fallbacks |
-| `window` | Task 10: every ready-made rover loads from the window into the editor with at least four driven wheels; a Scout without its right rocker-bogie is named as lone; motor settings put on all motors in the editor travel with the saved design; picture of the window in flight |
-| `save` | Task 10: a Hauler stand-in driving on the Moon is saved and loaded: the set speed comes back from pre-game.json and it does not jump in the first second (speed under 5 m/s); position before and after logged, not checked to 5 cm |
-| `parts` | Every rover part loads and attaches: each of the seven test craft below spawns on the pad, keeps every part of its design for two seconds (a part whose template failed, or a joint that broke, would drop out) and weighs what parts.md says. Between them they use all 25 rover parts, on our chassis and on a stock tank, panel and strut |
-| `functions` | Batch C checks J/L, I/K and the 500 ms W/S pause at zero in both directions through the game's input actions. It also covers HUD dragging, part loss, loss of power, parking on rails and the boulder notice. |
-| `carried` | Review finding 1: a rocket carrying a complete rover (`pg-carried`, `tests/game/make-carried.py`) keeps its own keys and throttle on the pad, in flight and in orbit with the clock untouched; freed and set on its wheels, the rover takes the keys and drives; a jump keeps the set speed |
-| `crew` | The Moon Buggy and Dune Runner drive with two kittens at 50 kg each. After a kitten leaves and boards the Moon Buggy, every wheel hub must stay within 5 cm in three dimensions once the suspension settles. The centre of mass and fixed assembly origin are logged for comparison. Uses `rover.seatEva` and `rover.seatBoard` with `--mod pre-game`. |
-| `saves` | Steering mode, aids, ride height and joints kept over a game save and load; the loaded rover takes the keys and stands within 5 cm |
-| `moon7` | Task 11: every ready-made rover drives 50 m on the Moon (no fallback, no fault, every wheel driven); the Tank Crawler's speed after 8 s of W within 20 % of the lab's 3.65 m/s |
-| `boulderfield` | Task 11: Surveyor and Moon Buggy drive 30 m through a Moon boulder (clutter collisions on): 25 m or more, a wheel on rock, no fallback |
-| `ridge` | Task 11: the Dune Runner leaves a Moon ridge found by `rover.findRidge` at 20 m/s or more, flies 0.5 s or more and lands or tumbles by physics with no fault |
-| `planets` | Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth |
-| `perf` | Task 11: frame times over 600 uncapped frames with no rover and with five rovers driving, step and solver time per rover, managed allocations; frame caps and vsync logged |
-| `soft-wheels-perf` | Task 9c: the `perf` scenario plus frame times with `rover.softWheels` off, on and off again (2026-12-16, `--profile perf`: 2.569, 2.568, 2.560 ms mean) |
-| `warp` | Task 11: an orbiting craft at 100 000x with a parked rover on the Moon runs as fast as without it |
-| `parking` | The parking fix: a Hauler goes on rails within 1.5 s of standing still (`rover.trace` `standToRails`) on the Moon, Mars and Earth, flat and on a slope; parked on Earth it leaves 100 000x alone; a push from a second rover and W wake it |
-
-Batch C scenarios are written by `python3 tests/game/make-batch-c.py` (pass limits at its top, written before the runs); `functions`, `crew`, `moon7`, `ridge` and `planets` need only `--mod pre-game` (the crewed rovers carry our own seats).
-
-`moon7` turns boulder collisions on. The Surveyor drives on latitude 0.0008, not 0: on latitude 0 it meets a rock taller than
-itself after 26 m. It used to hang there on the game's wheel hub colliders, left at their build pose while the drawn wheels
-moved (2026-12-16, fixed: rovers/integration.md, "Looks"). Since then it passes the rock or, in about half the runs, climbs it
-and rolls over. That was judged physics, not a fault: the impact takes energy out (1.64 to 0.77 m of height equivalent), the
-motors at full set speed then walk it up over 8 s, and it goes over at 58 to 60 degrees, its own tipping angle (`tipSide`
-58.3). With the new lane all seven passed with solid boulders (2026-12-16: 51 to 67 m, tilt at most 22 degrees; Tank Crawler
-3.62 m/s after 8 s against the lab's 3.65).
-
-Measured with `probe` (2026-12-16, build 6067, profile low; terrain tessellation on, the game's only terrain detail
-setting; heights and contact ground do not depend on graphics settings):
-
-| Place | Grid points vs terrain function, max (0.5 m / 0.25 m) | Contact ground vs function, max | Hook per rover step after landing: ground, obstacles (mean) |
-|---|---|---|---|
-| Earth | 0.7 mm / 0.7 mm | 12 mm | 2.9 us, 0.9 us |
-| Moon | 0.6 mm / 0.3 mm | 1.7 mm | 6.0 us, 1.0 us |
-| Moon, beside a boulder | 0.7 mm | 2.3 mm | 4.0 us, 1.0 us |
-| Mars | 0.3 mm / 0.2 mm | 0.3 mm | 2.3 us, 1.0 us |
-
-The first step on new ground fills the patch at once: 35 to 100 samples in 0.09 to 0.96 ms, since the terrain function
-costs some 7 to 10 us a sample on ground it has not touched yet against about 0.2 us after. A wheeled craft 5 km up at
-300 m/s costs 1.4 us a check; over a boulder it is sensed as on raised ground up to 9 m above it (4 to 5 us), and passed
-over at 12 m. Heights with the map's anchor 900 m away match the contact ground to 1.6 mm, 1.01 samples a point. Each
-wheel's height over our patch matches its height over the game's contact ground by ray to 1 mm (Moon, Mars; 5 mm Earth). With twelve rovers in orbit the physics hook is never called. Boulders are solid only with
-the game's experimental clutter collisions, which pre-game's `ksa-agent.json` turns on for the test instance.
-
-Give `vehicle.land` about 3 s (90 frames) before the first `rover.place`: a place sooner can lose to the game's own landing,
-which stands the craft on its nose; the tall Surveyor then falls on its back (Mars, 2026-12-16). The physics plays no part: the rover
-flies with no wheel load from the first step.
-
-# Test craft
-
-`tests/game/vehicles/pg-on-*`, written by `python3 tests/game/make-part-vehicles.py` from `assets/PreGameRovers.xml` (connector
-and sub-part order) and the stock parts' XML beside the repository. Run it again after changing a part's connectors or
-sub-parts. `ksa-agent.json` names the folder, so `deploy` installs them.
-`pg-open-seat` is written by hand, not by the script: the sample mod's `Sample_OpenSeat` alone as the root (the `open-seats` scenario).
-
-| Craft | Parts | Mass (kg) |
-|---|---|---|
-| `pg-on-chassis-s` | Rover Body S, CoreS, BatteryS, both RockerBogieS, 6 MotorS and WheelScout | 45.7 |
-| `pg-on-chassis-m` | Rover Body M, CoreM, BatteryM, the mast, both RockerBogieM, 6 MotorM, WheelChevron in front, WheelFineTread behind | 357.0 |
-| `pg-on-chassis-l` | Rover Frame L, BatteryL in the open front bay, CoreM on the rear deck, 4 CornerL, MotorL and WheelMesh | 244.6 |
-| `pg-on-chassis-dune` | Dune Frame, CoreM on the hood, 2 BatteryL in the rear tray, 4 CornerXL, MotorXL and WheelSpring | 552.0 |
-| `pg-on-tank` | a stock 1 m tank lying down (96.6 kg dry), CoreM and BatteryM on top, a CornerL with MotorL and WheelMesh on each side, a bare MotorS with WheelScout and a bare WheelScout on its skin | 176.6 |
-| `pg-on-panel` | a stock panel (0 kg in the game), CoreS, BatteryS, 4 MotorS with WheelScout on its edges | 13.3 |
-| `pg-on-strut` | a stock strut cube (0 kg in the game), CoreM, BatteryS, CornerXL with MotorXL and WheelSpring on both sides, a CornerL stacked on its end node with MotorL and WheelMesh, a bare MotorS with WheelScout and a bare WheelScout | 186.6 |
-
-The script also writes `pg-show-<part>`, each rover part alone as the root of a craft (a core or battery alone loads from
-a file, though the editor would not take it as the root), for the close pictures below, and the seat craft of "Seats".
-
-# Seats
-
-`pg-seats-chassis-l` and `pg-seats-chassis-dune` are `pg-on-chassis-l` and `pg-on-chassis-dune` with two of our seats side
-by side (Y +-0.46 on a stock plate across the frame): Rover Seats on Frame L, Rover Bucket Seats across the Dune Frame's upper
-side rails. They are ordinary pre-game test craft; `shots/seats.json` seats two kittens in each with `rover.seats` and
-pictures them from five sides:
-
-```sh
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game shots mods/pre-game/tests/game/shots/seats.json --sheet
-```
-
-Until 2026-12-16 these craft carried Wing Walker's External Seats and needed both mods; ours keep that seat's axes, eye
-point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swapped the part.
+| `ready-made-launch-names` | Launch the six renamed bundled designs using the default name from each save. |
+| `rover-cameras` | Open rover cameras from the HUD and test the image, footer view cycling, drag, resize, shared capacity and lease cleanup. |
+| `rover-car-controls` | Verify Sticky holds speed, Car coasts when W/S are released and still steers and brakes, and custom modes survive saving. |
+| `rover-crab-assist` | Hold the mirrored HUD buttons for controlled diagonal creep, verify that ordinary driving is suspended, and cancel on release, loss of the HUD, or loss of steering. |
+| `rover-editor-catalogue` | Use the low profile at 1920×1080 with interface scale 100, HUD scale 50 and default key bindings. Start with an empty editor. Pick 13 parts in the catalogue and use the mouse to snap three stock truss cubes, four hub motors, four spring wheels, a battery and a core together. Name and launch TrussBug, then use W, S and the HUD brake. |
+| `rover-editor-four` | At 1920x1080 with 50% HUD scale, pick a Wishbone Corner from the catalogue. Build a 16-part four-wheel rover with a stock spotlight in the empty editor, launch it at the proving grounds, accelerate, turn and brake. |
+| `rover-editor-six` | Start in Build New Vehicle with zero parts. Build a six-wheel rover on a stock strut cube, launch at the proving grounds and drive with W, D and the HUD brake. |
+| `rover-hotkeys` | Open the rover control and status guide from the driving HUD, keep driving with it open, open Rover settings, and close the guide from both controls. |
+| `rover-hud-drive-mode` | Click the main HUD's Sticky/Car mode button in both directions, verify its stable position and scale, and photograph both drive modes and coasting. |
+| `rover-hud-scale` | Resize both rover HUDs by mouse drag, verify TELEM still expands, and restore the original scale by right-click. |
+| `rover-native-recovery-fallback` | Test build with RECOVERY_TEST. Keep injecting bad readbacks, confirm KSA pauses and offers rover recovery, then resume in the same session. |
+| `rover-native-shared-recovery` | Test build with RECOVERY_TEST. Bad stock and rover readbacks in a shared bubble pause the game and leave both vessels intact after the popup is confirmed. |
+| `rover-telemetry` | Open TELEM, measure wheel torque and ground push, hover the matching wheel in its diagram, tile and SETTINGS, and close TELEM. |
+| `rover-wheel-configurations` | Drive front, rear and all-wheel steering configurations, mix drive modes and torque caps on four and six wheels, and reload custom settings. |
+| `rover-wheel-controls` | Use the stock wheel and motor context menus and the TELEM SETTINGS panel to edit the same physical wheel. |
+| `rover-wheel-editor` | Change one wheel through the editor's part window, undo and redo both a switch and a slider, then fly a saved copy. |
+| `shared-camera-layout` | Use the real site and rover pickers, verify their shared slot and layout counts, manually resize and overlap feeds, arrange from the rover picker and reset from the site picker. |
 
 # Shot lists
 
 | List | Shows |
 |---|---|
-| `parts` | The seven test craft held 250 km over Earth by day, each from ahead and from behind (14 pictures). Look for parts off their mounts, wheels not on their hubs, parts inside one another |
 | `complex-survey` | The launch complex's site candidates: a Surveyor rover at the centre of each candidate's flat disc, from kitten height to the north and south and from 1.4 km. Look for the ground cover (it was pine forest on grass) and the light |
 | `complex` | The launch complex's fixed views, kept until the project ends: from the air (south-east, pad side), plaza toward Mission Control, the VAB door, reception, Mission Control toward the pad, the gallery over the platform, Science Center, Astronaut Hall, pad and trench, dish, at 12.5 h local solar time; the whole site at dusk (17.2 h) and night (21 h). Cameras by site coordinates or scene places (`complex.camera`), time by `complex.sun`, so they follow the layout. Look for glass that reads as glass, shadows under the frames, lit rooms at dusk |
 | `complex-night` | The site by night (integration.md, "Lights"): lights sent and frame time at noon outdoors and in reception with lights on and off, the plaza and the site at dusk (17 h), then at 21 h the plaza at outdoor gains 0.3 to 2.4 and the reception steps at indoor gains 0.3 and 1.2 (defaults 0.6), frame time on the plaza on and off, the road to the pad, the pad with a rocket, the VAB door, the reception steps, the site from 400 m and 1.5 km. Look for warm pools that just touch, no burnt-out spots, faces readable, dark fields |
@@ -805,6 +847,8 @@ point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swappe
 | `complex-pssps-dome` | Nine matched captures of the curved, relocated Mission Control sign, from the plaza, face-on and oblique, at 09:30, 17:12 and 22:00 local solar time. |
 | `complex-jazzy-lighting` | Matched views of the whole gateway and the foil letters at local solar times 07:42, 10:30, 14:00, 17:00 and 22:00. The native foil highlights change with sun direction and the letter outlines illuminate in darkness. |
 | `complex-catman` | Matched close and contextual views of the seven approved equipment locations, including the two crane hoists, crawler cabinet and locomotive, Science Center machinery, proving-ground clock and workshop, centrifuge and Mission Control equipment. The crawler is photographed at the VAB and LC-1, with the same plates following its pose. |
+| `complex-roverlab` | Thirteen Science Center views from the entrance, in front of the open stands and at both workbenches. List pre-game before Zoomies and check for zero missing objects. Inspect the wheel tread and spokes, suspension links and spring, both core sizes and the sign in morning, afternoon and night lighting. All 13 native 1920 × 1080 views and three culling diagnostics passed with zero missing objects. The original Zoomies display models drew 58,156, 42,996 and zero triangles at approximately 6, 20 and 31 m, with zero shadow submissions. All eight walks and the craft clearance check passed with the original 7,498 colliders. |
+| `complex-daishi` | VAB detail, kitten-height and locomotive context of the 300 mm pencil tribute on the Admin-facing side of locomotive 02. The opposite engine and inward-facing door are controls. The empty platform rolls live through the curve and arrives at LC-1, with the distance and deck pose recorded for each view. LC-1 detail and context are repeated at night. |
 | `complex-admin-polish` | Matched daylight and night views of the grand staircase landings, lounge sofas, office cubicles, Mission Control seating and the viewing gallery. Nearby viewpoints exercise the surfaces as the camera moves. |
 | `complex-mission-dome` | [Observation bay and glazing](#mission-control-observation-bay) from five deck positions, a close look at LC-1, the original pad camera, plaza, VAB, Science Center, Astronaut Hall and all four shells from the air. |
 | `complex-asset-perf` | Matched visual and performance samples at 11 fixed views. Launch with `--profile perf`. Pauses at solar hour 12.5 and records two 220-frame uncapped windows and two 180-frame GPU samples at each view. Then releases the camera and restores 1x. |
@@ -814,17 +858,8 @@ point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swappe
 | `complex-shadow-cascades` | Compares site-wide and per-cascade shadow culling at eleven midday and late-afternoon views. Captures matched images, native GPU timing, frame timing and submitted caster counts in the `perf` profile. |
 | `complex-mcdeans` | Shows the McDEANS stand in the plaza, the six stock packages in the recessed well, and matched daytime and nighttime views of the marquee. |
 | `complex-cart-liveries` | The plaza row from the parking sign side, then the three carts posed in the plaza at 14.3 h. Check the bay order, names, race numbers, PSSPS sidewall and compass hub, tread, front springs, rear lamps and the seated kitten's helmet and feet. |
-| `parts-close` | Written by `tests/game/make-close-shots.py`. Every part alone (`pg-show-*`) from 1.6 to 5 m by day, from ahead, side and behind; bodies also from above; cores also on the night side; both hands of each rocker-bogie also from 1.6 m on either side. Then six test craft from 1.8 to 4 m, five views each (119 pictures, about a minute). Use `--profile high` on `launch`. A part alone shows its bare metal far darker than the same part on a craft (seen 2026-12-16, with and without vessel cubemap reflections): judge metal on the `on-*` pictures, shapes and paint on the single ones |
-| `parts-daishi` | Written by `tests/game/make-close-shots.py --daishi`. The eight marked rover parts, two inspection angles each in orbit above Earth. |
-| `parts-ground` | Written by `tests/game/make-close-shots.py --luna-noon <longitude>`. The four rover test craft standing on the Moon, sun 55 degrees up in the east, from four sides and from low down (20 pictures). The game starts every launch at the same moment, when Luna's noon (`call game.bodies`, Luna's `subsolar`) is at longitude 61.15. Nothing lights a shadow on airless ground, so these show how paint and metal read in sun alone |
-| `wheels-ground` | The Surveyor and Dune stand-ins set down with `rover.place` on the Moon at latitude 0, longitude 26.15 (low sun at the game's start moment), braked 20 s, from low and close (8 pictures): every wheel on the visible ground, at most 3 cm off beyond the sinkage `rover.state` reports |
-| `soft-wheels` | Task 9c: the Moon Buggy with `rover.softWheels` on, standing and rolling on the Earth pad (one picture off for comparison), standing on the Moon and on a Moon boulder, from 4 to 6 m with a narrow field of view |
-| `seats` | The seat craft of "Seats", kittens in both seats, from 5 m (10 pictures) |
-| `rovers` | Rovers moving on screen: the Hauler stand-in with A held (corner wheels turned left) from the front and close, the drive HUD over it at its default place, the Surveyor stand-in 4 s and 7 s into driving over a Moon boulder (`rover.place` `besideBoulder`, `onWheel`) |
-
-```sh
-dotnet harness/artifacts/bin/ksa-agent.dll --mod pre-game --instance pre-game shots parts --sheet
-```
+| `complex-uv` | Daylight views along the grand stair nosings, VAB grating and oak bench edges. |
+| `complex-vab-night` | The VAB and the domes by night (docs/complex/integration.md, "Lights"): at 21 h the VAB floor (frame time with lights on and off), the gallery, the crown from the floor, the VAB from inside Mission Control's glass, Mission Control's steps, the VAB door from outside, Astronaut Hall from outside, the pad from across the field, the site from 400 m and the VAB from 1 km. Look for the egg's white steel washed from its foot and fading toward the crown, no burnt-out lamps, the egg reading as a lantern from afar. |
 
 # In the editor
 
@@ -844,10 +879,10 @@ traveled 10.2 m and 8.1 m. TrussBug traveled 14.8 m forward and 14.9 m in revers
 `editor.place` supplies the camera and cursor position for KSA's snap preview, then accepts that preview through the
 editor's drop action. The catalogue scenario sends mouse and key events through the game, including the editor's camera
 controls. Use the viewport size and HUD scale in each scenario description so the catalogue clicks land on the correct icons.
-Pass the scenario name to `ksa-agent run` with the pre-game mod and a prepared instance, as in [Run in KSA](#run-in-ksa).
+Pass the scenario name to `ksa-agent run` with both Zoomies and pre-game and a prepared instance, as in [Run in KSA](#run-in-ksa).
 For a windowed `low` session, use `call window.set width=1920 height=1080` before the catalogue run.
 
-`complex-editor` covers the VAB room and `window` covers loading the ready-made rovers. The broader manual catalogue
+`complex-editor` covers the VAB room and Zoomies' `window` covers loading the ready-made rovers. The broader manual catalogue
 check on 2026-12-15 found icons for every rover part family and checked attachment to the mod chassis and stock tank, panel
 and strut parts.
 

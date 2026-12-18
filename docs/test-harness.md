@@ -21,6 +21,8 @@ hooks on top from its own folder (`mods/<id>/ksa-agent.json`, `mods/<id>/tests/g
   (which solution to build, extra mods, saves, vehicles, launch steps). Every top-level mod has one.
 * Choose the mod with `harness/ksa-agent --mod <id> ...`, `KSA_AGENT_MOD`, or by running inside the mod's
   folder; the MCP server (root `.mcp.json`) has a `ksa_mods` tool to select it for the session.
+  Select multiple layers with `--mod a,b`. Identical mod and vehicle-folder entries shared across layers are included
+  once in their first position. Distinct entries with the same mod ID still fail configuration validation.
 * Scenarios: `harness/scenarios/smoke.json` works for any mod; mod-specific ones live in
   `mods/<id>/tests/game/scenarios/` and are found by name.
 * Bridge commands specific to a mod are compiled into the mod as source from `harness/sdk/AgentHooks.props`.

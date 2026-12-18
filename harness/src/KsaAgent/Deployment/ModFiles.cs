@@ -6,7 +6,7 @@ namespace KsaAgent.Deployment;
 internal sealed record ManifestEntry(string Id, bool Enabled);
 
 /// <summary>What the harness needs from a mod's mod.toml.</summary>
-/// <param name="Name">The top-level <c>name</c>, which StarMap expects to equal the folder name.</param>
+/// <param name="Name">The top-level display <c>name</c>. The installed folder identifies the mod.</param>
 /// <param name="EntryAssembly">The assembly StarMap loads, without ".dll".</param>
 /// <param name="Declared">The file has a <c>[StarMap]</c> table, so the mod is meant to carry code.</param>
 internal sealed record ModInfo(string? Name, string EntryAssembly, bool Declared);

@@ -1,47 +1,25 @@
 ---
 type: Known Issues
 title: pre-game known issues
-description: Where every open fault and postponed piece of work of pre-game is written down, which to pick first, how to keep the lists, and limits of the game that are not ours to fix.
+description: Open launch complex faults, postponed work and KSA limits.
 tags: [issues, pre-game]
-generated: { by: claude-code, at: 2026-12-16T18:30:00Z }
 status: stable
 ---
 
-# The lists
+# Open points
 
-| System | List | Worst open point |
-|---|---|---|
-| Rovers | [rovers/known-issues.md](rovers/known-issues.md) | rock contact and course edge cases |
-| Launch complex | [complex/known-issues.md](complex/known-issues.md) | at night some lamps burn out to white while other places are nearly black |
-
-For each point they name how to see it, what is known, the files and the next step, so that it can be taken up without asking.
-
-# Pick one
-
-| If you want to | Take |
-|---|---|
-| turn a red check green | R4 (`crew`), R13 (`moon7`), R14 (`stand`) |
-| improve the rover physics | R5 and R13, using course traces and collision debug views |
-| find out quickly whether something is still wrong | R5, R7 |
-| add something players see | dust and wheel tracks (rovers), the lights (launch complex) |
-| do an art pass | rovers "Postponed work", launch complex "Models and textures" |
-
-# Keeping them
-
-* An open fault, a check that stays red, work put off and anything claimed but not proven get an entry in the system's list, in the
-  commit that leaves them open: what one sees, how to bring it about, what is known and was tried (also what failed), the files, the
-  next step.
-* The commit that fixes one deletes its entry and sets its row in the system's feature set. History stays in git.
-* A new system brings its own `known-issues.md` and a row above.
+See [launch complex known issues](complex/known-issues.md) for the complete list. Every entry records how to reproduce the
+fault, what is known and what is next. Delete a fixed entry and update the [feature row](features/launch-complex.md) in the same change.
+Rover physics and its existing red checks are tracked by [Zoomies](../../zoomies/docs/known-issues.md).
 
 # Limits of the game (build 2026.12.7.6067)
 
-Not ours. Check them again after a KSA upgrade.
-
-* **G1. The ground drawn on slopes is not the ground touched.** With Terrain Tessellation on, wheels and any other craft can look buried
-  or floating. The KSA developers confirmed to the owner on 2026-12-16 that it is expected and cannot be fixed. Explained with numbers
-  in [integration](rovers/integration.md), "The ground you see is not the ground you touch".
-* **G2. The game can stop when the editor opens on a craft just spawned** ("Collection was modified" in
-  `SequencePerformanceList.Compute`). Seen in test runs only; start the run again. Details in the
-  [launch complex list](complex/known-issues.md), "Function and proof".
-* **G3. The game does not start with a system in which no body has an ocean**, so the launch complex without Earth cannot be tried.
+* The game can stop when the editor opens on a craft just spawned ("Collection was modified" in `SequencePerformanceList.Compute`).
+  Seen in test runs only; start the run again. See the [complex list](complex/known-issues.md).
+* KSA does not start with a system in which no body has an ocean, so the launch complex without Earth cannot be tested there.
+* In the final review, a four-part crewed Mk1 capsule, LF tank and LR91 rocket launched intact at full throttle on both
+  ordinary CCSFS LC-39A and PSSPS LC-1. After saving and reloading the parked rocket, full throttle broke it up in the first
+  physics frame on both pads, even without editing or moving the platform. A separate Core + test bridge instance with
+  neither Pre Game nor Zoomies reproduced the same breakup on CCSFS LC-39A. The matched loaded stock rocket launched
+  intact at 30% throttle. Changing the custom deck clearance and disabling the complex colliders did not resolve the
+  full-throttle failure. The native game behavior needs investigation independently of the launch complex.

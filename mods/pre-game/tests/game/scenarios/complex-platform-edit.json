@@ -13,6 +13,7 @@
     {"call": "editor.edit", "params": {"action": "delete", "part": "${original.trees.0.parts.1.id}"}, "save": "seed"},
     {"call": "editor.save", "params": {"name": "pg-platform-edit-seed"}},
     {"call": "editor.exit"},
+    {"call": "complex.platform", "params": {"at": "vab"}},
     {"call": "vehicle.spawn", "params": {"save": "pg-platform-edit-seed", "id": "PlatformEdit", "replace": true, "clearSite": true, "body": "Earth", "site": "Meow Space Center VAB"}},
     {"sleep": 6},
     {"call": "complex.roll", "params": {"to": "pad"}, "save": "roll"},

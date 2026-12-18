@@ -348,7 +348,7 @@ internal static class FakeGame
 
         // Give the reply to game.quit a moment to leave before the server closes.
         Thread.Sleep(100);
-        return 0;
+        return mode == "quit-error" ? 23 : 0;
     }
 
     /// <summary>A program that prints a line, then sleeps: the stand-in for a long-running child.</summary>

@@ -1,0 +1,318 @@
+{
+  "name": "complex-proving-entry",
+  "description": "Launch the small-wheeled Scout at Jazzy, start on the bare ground outside each stunt lane, and drive slowly across the eased metre-long concrete entrance onto the full level run-up. Verify contacts, intact parts, stable tilt, and braking.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "editor.exit",
+      "optional": true
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "complex.visit",
+      "params": {
+        "place": "vab-floor"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "open": true,
+        "location": "Jazzy Rover Proving Grounds"
+      }
+    },
+    {
+      "call": "rover.window",
+      "params": {
+        "load": "Scout"
+      },
+      "save": "design"
+    },
+    {
+      "expect": {
+        "path": "design.message",
+        "equals": "Loaded Scout."
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "launch": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "confirm": true
+      }
+    },
+    {
+      "sleep": 6
+    },
+    {
+      "call": "complex.editor",
+      "params": {},
+      "save": "launch"
+    },
+    {
+      "expect": {
+        "path": "launch.open",
+        "equals": false
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "${launch.launched}"
+      },
+      "save": "parts"
+    },
+    {
+      "call": "complex.editor",
+      "params": {
+        "switch": true
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launch.launched}",
+        "body": "Earth",
+        "latitude": 28.6711378623,
+        "longitude": -80.72499456354,
+        "heading": 90
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launch.launched}"
+      },
+      "save": "westStart"
+    },
+    {
+      "expect": {
+        "path": "westStart.pos.0",
+        "min": -458.5,
+        "max": -457.5
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launch.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.2,
+            "metres": 7
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "westEntry"
+    },
+    {
+      "expect": {
+        "path": "westEntry.distance",
+        "min": 7
+      }
+    },
+    {
+      "expect": {
+        "path": "westEntry.wheelOnRockSteps",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "westEntry.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "westEntry.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "expect": {
+        "path": "westEntry.maxTilt",
+        "max": 15
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launch.launched}"
+      },
+      "save": "westEnd"
+    },
+    {
+      "expect": {
+        "path": "westEnd.pos.0",
+        "min": -452
+      }
+    },
+    {
+      "expect": {
+        "path": "westEnd.speed",
+        "max": 0.3
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "${launch.launched}",
+        "body": "Earth",
+        "latitude": 28.6711378623,
+        "longitude": -80.72175543155,
+        "heading": 270
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launch.launched}"
+      },
+      "save": "eastStart"
+    },
+    {
+      "expect": {
+        "path": "eastStart.pos.0",
+        "min": -142.5,
+        "max": -141.5
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "${launch.launched}",
+        "legs": [
+          {
+            "targetSpeed": 1.2,
+            "metres": 7
+          },
+          {
+            "brake": 1,
+            "seconds": 1.5
+          }
+        ],
+        "maxSeconds": 15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "params": {},
+      "save": "eastEntry"
+    },
+    {
+      "expect": {
+        "path": "eastEntry.distance",
+        "min": 7
+      }
+    },
+    {
+      "expect": {
+        "path": "eastEntry.wheelOnRockSteps",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "eastEntry.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "eastEntry.partsAfter",
+        "equals": "${parts.parts}"
+      }
+    },
+    {
+      "expect": {
+        "path": "eastEntry.maxTilt",
+        "max": 15
+      }
+    },
+    {
+      "call": "complex.where",
+      "params": {
+        "vehicle": "${launch.launched}"
+      },
+      "save": "eastEnd"
+    },
+    {
+      "expect": {
+        "path": "eastEnd.pos.0",
+        "max": -148
+      }
+    },
+    {
+      "expect": {
+        "path": "eastEnd.speed",
+        "max": 0.3
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "${launch.launched}"
+      }
+    }
+  ]
+}

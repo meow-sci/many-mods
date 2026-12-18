@@ -1,0 +1,1385 @@
+{
+  "name": "rover-aids-hud",
+  "description": "Real driver-aid HUD clicks, transparent enabled rows, gray hover tooltip, disabled tint, actual interventions, Shift bypass, fourth-row RESET, scale and per-rover saves.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": false,
+        "clear": true
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "vehicle.saves",
+      "params": {
+        "refresh": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "MoonBuggy",
+        "id": "AidOne",
+        "replace": true,
+        "clearSite": true,
+        "body": "Earth",
+        "latitude": 28.6717179469,
+        "longitude": -80.7229444782,
+        "site": "Jazzy Rover Proving Grounds"
+      }
+    },
+    {
+      "call": "rover.seats",
+      "params": {
+        "id": "AidOne",
+        "kitten": "auto"
+      },
+      "save": "AidOnecrew"
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "AidOne",
+        "body": "Earth",
+        "latitude": 28.6717179469,
+        "longitude": -80.7229444782,
+        "heading": 90
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "AidOne"
+      }
+    },
+    {
+      "call": "rover.hudReset"
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "AidOne",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": 1200,
+        "y": 100
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "AidOne"
+      },
+      "save": "controlled"
+    },
+    {
+      "expect": {
+        "path": "controlled.rovers.0.controllable",
+        "equals": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "idle"
+    },
+    {
+      "expect": {
+        "path": "idle.saved",
+        "equals": 7
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.effective",
+        "equals": 7
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.active",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.buttons.0.fill",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.buttons.1.dotInsetChars",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.buttons.1.labelInsetChars",
+        "equals": 1.5
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.buttons.1.gapChars",
+        "min": 2.5,
+        "max": 2.7
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.buttons.0.dotColor",
+        "equals": 3702828712
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.buttons.1.min.0",
+        "equals": "${idle.buttons.0.min.0}"
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.buttons.2.min.0",
+        "equals": "${idle.buttons.0.min.0}"
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.buttons.1.max.0",
+        "equals": "${idle.buttons.0.max.0}"
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.buttons.2.max.0",
+        "equals": "${idle.buttons.0.max.0}"
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.resize.0",
+        "min": "${idle.buttons.2.max.0}"
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.buttons.1.fill",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "idle.buttons.2.fill",
+        "equals": 0
+      }
+    },
+    {
+      "shot": "aid-hud-idle",
+      "ui": true
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "AidOne",
+        "targetSpeed": 0.2,
+        "seconds": 2
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 0.6
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "AidOne",
+        "seconds": 1.5
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "hold"
+    },
+    {
+      "expect": {
+        "path": "hold.buttons.2.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "hold.buttons.2.dotColor",
+        "equals": 4284142335
+      }
+    },
+    {
+      "expect": {
+        "path": "hold.buttons.2.fill",
+        "equals": 0
+      }
+    },
+    {
+      "shot": "aid-hud-hold-active",
+      "ui": true
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "AidOne",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 0.5
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "switches"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${switches.buttons.1.centre.0}",
+        "y": "${switches.buttons.1.centre.1}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 60
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "hovered"
+    },
+    {
+      "expect": {
+        "path": "hovered.buttons.1.fill",
+        "equals": 1056238820
+      }
+    },
+    {
+      "expect": {
+        "path": "hovered.buttons.0.fill",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "hovered.buttons.2.fill",
+        "equals": 0
+      }
+    },
+    {
+      "shot": "aid-hud-hover",
+      "ui": true
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${switches.buttons.1.centre.0}",
+        "y": "${switches.buttons.1.centre.1}",
+        "click": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": 1200,
+        "y": 100
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "disabled"
+    },
+    {
+      "expect": {
+        "path": "disabled.saved",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "disabled.effective",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "disabled.buttons.1.fill",
+        "equals": 981500159
+      }
+    },
+    {
+      "expect": {
+        "path": "disabled.buttons.1.dotColor",
+        "equals": 3702828712
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "W",
+        "down": true,
+        "shift": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "pulling"
+    },
+    {
+      "expect": {
+        "path": "pulling.buttons.0.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "pulling.buttons.0.dotColor",
+        "equals": 4284142335
+      }
+    },
+    {
+      "expect": {
+        "path": "pulling.buttons.1.enabled",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "pulling.buttons.0.fill",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "pulling.buttons.2.fill",
+        "equals": 0
+      }
+    },
+    {
+      "shot": "aid-hud-traction-active",
+      "ui": true
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 0
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 3
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "paused"
+    },
+    {
+      "expect": {
+        "path": "paused.active",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "paused.saved",
+        "equals": 5
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 3
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "W",
+        "down": true,
+        "shift": false
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "LeftShift",
+        "down": true,
+        "shift": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "bypass"
+    },
+    {
+      "expect": {
+        "path": "bypass.saved",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "bypass.effective",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "bypass.buttons.0.active",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "bypass.buttons.0.fill",
+        "equals": 981500159
+      }
+    },
+    {
+      "expect": {
+        "path": "bypass.buttons.0.dotColor",
+        "equals": 3702828712
+      }
+    },
+    {
+      "shot": "aid-hud-shift-bypass",
+      "ui": true
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "LeftShift",
+        "down": false,
+        "shift": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "released"
+    },
+    {
+      "expect": {
+        "path": "released.saved",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "released.effective",
+        "equals": 5
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "W",
+        "down": false,
+        "shift": false
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "AidOne"
+      },
+      "save": "clearTarget"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${clearTarget.rovers.0.drive.hudBrake.0}",
+        "y": "${clearTarget.rovers.0.drive.hudBrake.1}",
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "AidOne"
+      },
+      "save": "clearedTarget"
+    },
+    {
+      "expect": {
+        "path": "clearedTarget.rovers.0.drive.setSpeed",
+        "equals": 0
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "AidOne",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.window",
+      "params": {
+        "open": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "menu"
+    },
+    {
+      "expect": {
+        "path": "menu.menu.1.0",
+        "exists": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${menu.menu.1.0}",
+        "y": "${menu.menu.1.1}",
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "menuOn"
+    },
+    {
+      "expect": {
+        "path": "menuOn.saved",
+        "equals": 7
+      }
+    },
+    {
+      "expect": {
+        "path": "menuOn.buttons.1.enabled",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${menuOn.menu.2.0}",
+        "y": "${menuOn.menu.2.1}",
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "menuHoldOff"
+    },
+    {
+      "expect": {
+        "path": "menuHoldOff.saved",
+        "equals": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "menuHoldOff.buttons.2.enabled",
+        "equals": false
+      }
+    },
+    {
+      "call": "rover.window",
+      "params": {
+        "open": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${menuHoldOff.buttons.2.centre.0}",
+        "y": "${menuHoldOff.buttons.2.centre.1}",
+        "click": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": 1200,
+        "y": 100
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "holdRestored"
+    },
+    {
+      "expect": {
+        "path": "holdRestored.saved",
+        "equals": 7
+      }
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "AidOne",
+        "torqueScale": 3
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "AidOne",
+        "targetSpeed": 10,
+        "seconds": 8
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 4
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "AidOne",
+        "targetSpeed": 10,
+        "steer": 1,
+        "seconds": 2
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 6
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "turn"
+    },
+    {
+      "expect": {
+        "path": "turn.buttons.1.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "turn.buttons.1.dotColor",
+        "equals": 4284142335
+      }
+    },
+    {
+      "expect": {
+        "path": "turn.buttons.1.fill",
+        "equals": 0
+      }
+    },
+    {
+      "shot": "aid-hud-steering-active",
+      "ui": true
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "AidOne",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 4
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "AidOne",
+        "reset": true
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "AidOne"
+      },
+      "save": "normal"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${normal.rovers.0.drive.hudResize.0}",
+        "y": "${normal.rovers.0.drive.hudResize.1}",
+        "click": true,
+        "button": 1
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "AidOne"
+      },
+      "save": "normal"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${normal.rovers.0.drive.hudResize.0}",
+        "y": "${normal.rovers.0.drive.hudResize.1}",
+        "down": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 3
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${normal.rovers.0.drive.hudResizeGrow.0}",
+        "y": "${normal.rovers.0.drive.hudResize.1}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 4
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${normal.rovers.0.drive.hudResizeGrow.0}",
+        "y": "${normal.rovers.0.drive.hudResize.1}",
+        "down": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "AidOne"
+      },
+      "save": "largeState"
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "large"
+    },
+    {
+      "expect": {
+        "path": "largeState.rovers.0.drive.hudScale",
+        "min": 1.2
+      }
+    },
+    {
+      "expect": {
+        "path": "large.pad",
+        "min": "${idle.pad}"
+      }
+    },
+    {
+      "expect": {
+        "path": "large.buttons.1.gapChars",
+        "min": 2.5,
+        "max": 2.7
+      }
+    },
+    {
+      "expect": {
+        "path": "large.buttons.1.labelInsetChars",
+        "equals": 1.5
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${large.buttons.1.centre.0}",
+        "y": "${large.buttons.1.centre.1}",
+        "click": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": 1200,
+        "y": 100
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      }
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "AidOne",
+        "targetSpeed": 8,
+        "seconds": 2
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "largePull"
+    },
+    {
+      "expect": {
+        "path": "largePull.saved",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "largePull.buttons.0.active",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "largePull.buttons.1.fill",
+        "equals": 981500159
+      }
+    },
+    {
+      "expect": {
+        "path": "largePull.buttons.0.fill",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "largePull.buttons.2.fill",
+        "equals": 0
+      }
+    },
+    {
+      "shot": "aid-hud-enlarged",
+      "ui": true
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "AidOne",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "AidOne"
+      },
+      "save": "largeStop"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${largeStop.rovers.0.drive.hudResize.0}",
+        "y": "${largeStop.rovers.0.drive.hudResize.1}",
+        "click": true,
+        "button": 1
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 6
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "AidOne"
+      },
+      "save": "sizeReset"
+    },
+    {
+      "expect": {
+        "path": "sizeReset.rovers.0.drive.hudScale",
+        "equals": 1
+      }
+    },
+    {
+      "call": "window.set",
+      "params": {
+        "framebufferWidth": 1280,
+        "framebufferHeight": 720
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "narrow"
+    },
+    {
+      "expect": {
+        "path": "narrow.buttons.2.max.0",
+        "max": 460
+      }
+    },
+    {
+      "expect": {
+        "path": "narrow.buttons.2.max.1",
+        "max": 720
+      }
+    },
+    {
+      "expect": {
+        "path": "narrow.buttons.0.fill",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "narrow.buttons.2.fill",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "narrow.buttons.1.gapChars",
+        "min": 2.5,
+        "max": 2.7
+      }
+    },
+    {
+      "expect": {
+        "path": "narrow.buttons.1.dotInsetChars",
+        "equals": 1
+      }
+    },
+    {
+      "shot": "aid-hud-720p",
+      "ui": true
+    },
+    {
+      "call": "window.set",
+      "params": {
+        "framebufferWidth": 1920,
+        "framebufferHeight": 1080
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "AidOne"
+      },
+      "save": "beforeSwitch"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${beforeSwitch.rovers.0.drive.hudBrake.0}",
+        "y": "${beforeSwitch.rovers.0.drive.hudBrake.1}",
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "firstParked"
+    },
+    {
+      "expect": {
+        "path": "firstParked.active",
+        "equals": 0
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "MoonBuggy",
+        "id": "AidTwo",
+        "replace": true,
+        "clearSite": true,
+        "body": "Earth",
+        "latitude": 20,
+        "longitude": -99.95
+      }
+    },
+    {
+      "call": "rover.seats",
+      "params": {
+        "id": "AidTwo",
+        "kitten": "auto"
+      },
+      "save": "AidTwocrew"
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "AidTwo",
+        "body": "Earth",
+        "latitude": 20,
+        "longitude": -99.95,
+        "heading": 90
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "AidTwo"
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "AidTwo",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "second"
+    },
+    {
+      "expect": {
+        "path": "second.vehicle",
+        "equals": "AidTwo"
+      }
+    },
+    {
+      "expect": {
+        "path": "second.saved",
+        "equals": 7
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${second.buttons.2.centre.0}",
+        "y": "${second.buttons.2.centre.1}",
+        "click": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": 1200,
+        "y": 100
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 5
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "secondOff"
+    },
+    {
+      "expect": {
+        "path": "secondOff.saved",
+        "equals": 3
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "AidOne"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "firstBack"
+    },
+    {
+      "expect": {
+        "path": "firstBack.vehicle",
+        "equals": "AidOne"
+      }
+    },
+    {
+      "expect": {
+        "path": "firstBack.saved",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "firstBack.active",
+        "equals": 0
+      }
+    },
+    {
+      "call": "game.save",
+      "params": {
+        "name": "pg-driver-aids-hud"
+      }
+    },
+    {
+      "call": "game.load",
+      "params": {
+        "name": "pg-driver-aids-hud"
+      },
+      "timeoutMs": 180000
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "AidOne"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "firstLoaded"
+    },
+    {
+      "expect": {
+        "path": "firstLoaded.saved",
+        "equals": 5
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "AidTwo"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "rover.aidsHud",
+      "save": "secondLoaded"
+    },
+    {
+      "expect": {
+        "path": "secondLoaded.saved",
+        "equals": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "secondLoaded.active",
+        "equals": 0
+      }
+    }
+  ]
+}

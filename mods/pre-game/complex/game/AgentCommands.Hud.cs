@@ -101,6 +101,8 @@ internal static class ComplexHudAgentCommands
             ["size"] = Point(ComplexHud.Size),
             ["mapSize"] = Point(ComplexHud.MapSize),
             ["quickSwitchWidth"] = ComplexHud.Expanded ? Round(ComplexHud.QuickSwitchWidth) : null,
+            ["quickSwitchShown"] = placement.QuickSwitchShown,
+            ["quickSwitchToggle"] = ComplexHud.QuickSwitchToggleCentre is { } columnToggle ? Point(columnToggle) : null,
             ["quickSwitchContext"] = ComplexHud.Expanded && ComplexHud.QuickSwitchContextCentre is { } context ? Point(context) : null,
             ["quickSwitchTarget"] = ComplexHud.Expanded ? ComplexHud.QuickSwitchContextTarget : null,
             ["actionButtonSize"] = Point(ComplexHud.ActionButtonSize),

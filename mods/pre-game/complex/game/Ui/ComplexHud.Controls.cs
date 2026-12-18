@@ -120,7 +120,8 @@ internal static partial class ComplexHud
         float x = room.X - left - Size.X >= left ? Corner.X + Size.X + gap : Corner.X - width - gap;
         var pos = Clamp(new float2(x, Corner.Y + (Size.Y - height) / 2), new float2(width, height), viewport);
         ImGui.SetNextWindowViewport(viewport.ID);
-        ImGui.SetNextWindowPos(viewport.Pos + pos, ImGuiCond.Appearing);
+        // Choosing a kitten replaces the short roster with a longer destination list in the same popup.
+        ImGui.SetNextWindowPos(viewport.Pos + pos);
         ImGui.SetNextWindowSize(new float2(width, height));
         ImGui.PushFont(ImGui.GetFont(), .87f * em / (style.FontScaleMain * style.FontScaleDpi));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(pad));
@@ -145,7 +146,10 @@ internal static partial class ComplexHud
                     {
                         string name = eligible![i];
                         if (ImGui.Selectable(name, false, ImGuiSelectableFlags.NoAutoClosePopups, new float2(0, 1.2f * em)))
+                        {
                             _destinationActor = name;
+                            ImGui.SetScrollY(0);
+                        }
                         if (ImGui.IsItemVisible()) Actors[name] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) / 2 - viewport.Pos;
                     }
                     if (count == 0) ImGui.TextDisabled("No free kittens available."u8);
@@ -156,7 +160,11 @@ internal static partial class ComplexHud
                     if (!_teleporting)
                     {
                         ImGui.SameLine();
-                        if (ImGui.SmallButton("Change kitten"u8)) _destinationActor = null;
+                        if (ImGui.SmallButton("Change kitten"u8))
+                        {
+                            _destinationActor = null;
+                            ImGui.SetScrollY(0);
+                        }
                     }
                     foreach (var group in DestinationGroups)
                     {

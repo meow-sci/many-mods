@@ -38,7 +38,16 @@ internal sealed class SiteRenderer
     private readonly bool[] _drawn;
     // Pieces that ride the platform, put where the platform stands (MovingPose) whenever its rail distance changes.
     private readonly int[] _platformPieces;
-    private double _platformDistance;
+    private PlatformPose? _platformPose;
+    internal PlatformPose? MainPlatformPose { get; private set; }
+
+    internal bool MeasureRenderAlignment { get; set; }
+    internal double MaximumRenderOffset { get; private set; }
+    internal double MaximumRenderTurn { get; private set; }
+    internal int SecondaryRenderSamples { get; private set; }
+    internal double WorstRenderDistance { get; private set; }
+    internal double RenderedPlatformDistance { get; private set; } = double.NaN;
+    internal (double Along, double Across, double Up, double Turn)? RenderedCraftOffset { get; private set; }
     // Pieces of the dish, turned by DishControl whenever its angles change.
     private readonly int[] _dishPieces;
     private readonly int _dishGlowPiece;
@@ -154,6 +163,15 @@ internal sealed class SiteRenderer
         MaxTicks = 0;
     }
 
+    internal void ResetRenderAlignment()
+    {
+        MaximumRenderOffset = 0;
+        MaximumRenderTurn = 0;
+        SecondaryRenderSamples = 0;
+        WorstRenderDistance = 0;
+        RenderedCraftOffset = null;
+    }
+
     internal static void Install(Harmony harmony)
     {
         var target = AccessTools.Method(typeof(Universe), nameof(Universe.UpdateRenderData), [typeof(IViewport), typeof(int)])
@@ -177,15 +195,39 @@ internal sealed class SiteRenderer
         {
             if (!_system.TryGetSite(out SiteFrame site)) return;
             if (!_resolved) Resolve();
+            var camera = viewport.GetCamera();
             if (_system.Moving is { } moving && _system.Run != null)
             {
-                // In the editor's VAB the platform waits at the VAB, where a launch from the editor puts it.
-                double drawn = Editor.VabRoom.Active ? 0 : Platform.PlatformCarrier.DrawnDistance(_system, site);
-                if (drawn != _platformDistance) PlacePlatform(moving, drawn);
+                // In the editor the platform waits where a VAB launch puts it. In flight the render pose
+                // follows the displayed craft, which can be a step behind the physical deck.
+                var (distance, pose) = Editor.VabRoom.Active
+                    ? (0.0, moving.AtDistance(0)) : Platform.PlatformCarrier.DrawnPose(_system, site, camera, MeasureRenderAlignment);
+                if (pose != _platformPose) PlacePlatform(moving, pose);
+                bool main = viewport.IsMain();
+                if (main) MainPlatformPose = pose;
+                if (MeasureRenderAlignment)
+                {
+                    var sampled = Platform.PlatformCarrier.RenderedOffset(site, camera, pose);
+                    if (main)
+                    {
+                        RenderedPlatformDistance = distance;
+                        RenderedCraftOffset = sampled;
+                    }
+                    if (sampled is { } offset)
+                    {
+                        if (!main) SecondaryRenderSamples++;
+                        double error = Math.Sqrt(offset.Along * offset.Along + offset.Across * offset.Across + offset.Up * offset.Up);
+                        if (error > MaximumRenderOffset)
+                        {
+                            MaximumRenderOffset = error;
+                            WorstRenderDistance = distance;
+                        }
+                        MaximumRenderTurn = Math.Max(MaximumRenderTurn, Math.Abs(offset.Turn));
+                    }
+                }
             }
             var dish = _system.Dish.Motion;
             if (dish.Azimuth != _dishAzimuth || dish.Zenith != _dishZenith) PlaceDish();
-            var camera = viewport.GetCamera();
             var body = site.Body;
             doubleQuat ccf2cce = body.GetCcf2Cce();
             doubleQuat cce2ccf = body.GetCce2Ccf();
@@ -317,18 +359,18 @@ internal sealed class SiteRenderer
     }
 
     /// <summary>Puts the platform's pieces at a rail distance (scene.json gives them at rest in the VAB, distance 0).</summary>
-    private void PlacePlatform(MovingPose moving, double distance)
+    private void PlacePlatform(MovingPose moving, PlatformPose pose)
     {
-        _platformDistance = distance;
+        _platformPose = pose;
         foreach (int i in _platformPieces)
         {
             var piece = _scene.Pieces[i];
-            moving.Platform(distance, piece.Position, piece.Yaw, piece.Pivot, out double x, out double y, out double z, out double yaw);
+            moving.Platform(pose, piece.Position, piece.Yaw, piece.Pivot, out double x, out double y, out double z, out double yaw);
             Axes((float)yaw, 1, out _pieceEast[i], out _pieceNorth[i]);
             _piecePos[i] = new double3(x, y, z);
-            _culler.MovePiece(i, moving.PlatformPoint(distance, piece.SphereCentre));
+            _culler.MovePiece(i, moving.PlatformPoint(pose, piece.SphereCentre));
         }
-        if (Lights is { } lights) lights.PlacePlatform(moving, distance);
+        if (Lights is { } lights) lights.PlacePlatform(moving, pose);
     }
 
     /// <summary>The dish's turret and bowl at its current angles, turned about their pivots (scene.json gives them at rest).</summary>

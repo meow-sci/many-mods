@@ -55,7 +55,7 @@ internal static class PlatformCarrier
 
     private static double _stepTime = double.NaN;
     private static double _from, _to, _lastTo = double.NaN;
-    private static bool _carry;
+    private static bool _carry, _renderHeld;
     private static SiteFrame? _site;
     private static LaunchComplexSystem? _system;
 
@@ -63,7 +63,8 @@ internal static class PlatformCarrier
     private static Vehicle? _craft;
     private static double _craftAlong, _craftAcross, _craftZ, _craftHeading;
     private static doubleQuat _craftBody2Ccf;
-    private static double _seenAlong, _seenAcross;
+    private static double3 _craftHeadingAxis;
+    private static double _craftAxisHeading;
     private static bool _held, _capturePending;
     private static double _pendingTarget = double.NaN;
     private static Vehicle? _pendingCraft;
@@ -115,6 +116,7 @@ internal static class PlatformCarrier
         PlatformEdits.Reset();
         _craft = null;
         _held = false;
+        _renderHeld = false;
         _capturePending = false;
         _pendingCraft = null;
         _pendingTarget = double.NaN;
@@ -183,11 +185,28 @@ internal static class PlatformCarrier
     {
         if (system.Run is not { } run) return;
         PlatformEdits.Reset();
+        _carry = false;
         _capturePending = false;
+        _pendingCraft = null;
+        _pendingTarget = double.NaN;
         _held = false;
+        _renderHeld = false;
         _craft = null;
         _message = null;
         run.Place(distance);
+    }
+
+    /// <summary>Clears any pending roll and holds the empty crawler for vehicle creation.</summary>
+    public static void PlaceForLaunch(LaunchComplexSystem system, double distance)
+    {
+        bool rollingHere = system.Run is { State: RunState.Rolling } run && run.Distance == distance;
+        Place(system, distance);
+        if (rollingHere)
+        {
+            const string status = "Platform stopped in place for the new launch.";
+            Message = status;
+            TimedAlert.Create(status, Color.Cyan);
+        }
     }
 
     /// <summary>The vehicle standing on the deck at <paramref name="distance"/> that the platform carries: not a kitten, centre over the deck, resting on it; the heaviest.</summary>
@@ -292,6 +311,7 @@ internal static class PlatformCarrier
     private static void BeginStep(SimStep simStep)
     {
         _carry = false;
+        _renderHeld = false;
         var system = LaunchComplexSystem.Current;
         if (system?.Run is not { } run || system.Moving is not { } moving || system.Layout is not { } layout || !system.TryGetSite(out SiteFrame site))
             return;
@@ -362,6 +382,7 @@ internal static class PlatformCarrier
         _to = run.Distance;
         _lastTo = _to;
         _carry = !jumped && _to != _from;
+        _renderHeld = _held;
         if (!_carry) Riders = 0;
         SiteColliders.Current?.MovePlatform(moving, _to);
 
@@ -392,8 +413,10 @@ internal static class PlatformCarrier
         _craftZ = p.Z;
         _craftBody2Ccf = ps.Kinematic.Body2Phys;
         system_rail(distance, out _craftHeading);
-        var seen = SiteProbe.Position(craft, site);
-        moving.Local(distance, seen.X, seen.Y, out _seenAlong, out _seenAcross);
+        double3 up = BodyUp(_craftBody2Ccf, site);
+        _craftHeadingAxis = Math.Abs(up.X) < 0.9 ? double3.UnitX : double3.UnitY;
+        var direction = site.DirectionFromCcf(_craftHeadingAxis.Transform(_craftBody2Ccf));
+        _craftAxisHeading = Math.Atan2(direction.Y, direction.X);
         _held = true;
         OffRails = 0;
 
@@ -439,23 +462,48 @@ internal static class PlatformCarrier
 
     // ------------------------------------------------------------------ for drawing and tests
 
-    /// <summary>
-    /// The rail distance to draw the platform at: under the held craft as the game draws it this frame (the craft's state is
-    /// written for the end of the step, and what is on screen can be a step behind), else where it stands.
-    /// </summary>
-    public static double DrawnDistance(LaunchComplexSystem system, SiteFrame site)
+    /// <summary>The visible deck pose in this viewport. The game's physics prepares the next step before drawing
+    /// and the camera may use a different position from the craft's orbit. While carrying a craft, including the
+    /// last moving step, reconstruct the deck's rigid pose from the exact visible centre and heading of that craft.</summary>
+    public static (double Distance, PlatformPose Pose) DrawnPose(LaunchComplexSystem system, SiteFrame site, Camera camera, bool measureDistance = false)
     {
         var run = system.Run!;
-        if (!_held || Craft is not { } craft || system.Moving is not { } moving) return run.Distance;
-        var seen = SiteProbe.Position(craft, site);
-        double d = run.Distance;
+        var moving = system.Moving!;
+        if (!_renderHeld || Craft is not { } craft) return (run.Distance, moving.AtDistance(run.Distance));
+
+        double3 seen = site.FromEgo(camera.GetPositionEgo(craft), camera);
+        PlatformPose pose = PlatformPose.FromCarriedPoint(seen.X, seen.Y, seen.Z - _craftZ,
+            DrawnHeading(craft, site), _craftAlong, _craftAcross);
+        // Rail distance is a readout, not the visual transform: the native rendered centre can be slightly
+        // off the centre line when a following camera uses the next step's relative position.
+        if (!measureDistance) return (run.Distance, pose);
+        double distance = run.Distance;
         for (int k = 0; k < 3; k++)
         {
-            moving.Local(d, seen.X, seen.Y, out double along, out _);
-            d += along - _seenAlong;
+            moving.Local(distance, pose.X, pose.Y, out double along, out _);
+            distance += along;
         }
-        double slack = Math.Abs(_to - _from) * 3 + 1;
-        return Math.Clamp(d, run.Distance - slack, run.Distance + slack);
+        return (Math.Clamp(distance, 0, run.Length), pose);
+    }
+
+    private static double DrawnHeading(Vehicle craft, SiteFrame site)
+    {
+        var body2Ccf = craft.Body2Cce.Concatenate(site.Body.GetCce2Ccf());
+        var direction = site.DirectionFromCcf(_craftHeadingAxis.Transform(body2Ccf));
+        return _craftHeading + Math.IEEERemainder(Math.Atan2(direction.Y, direction.X) - _craftAxisHeading, 2 * Math.PI);
+    }
+
+    public static double DrawnDistance(LaunchComplexSystem system, SiteFrame site) =>
+        DrawnPose(system, site, Program.MainViewport.GetCamera(), measureDistance: true).Distance;
+
+    /// <summary>Diagnostics sampled from the same viewport and pose that drew the deck.</summary>
+    internal static (double Along, double Across, double Up, double Turn)? RenderedOffset(SiteFrame site, Camera camera, PlatformPose pose)
+    {
+        if (!_renderHeld || Craft is not { } craft) return null;
+        var seen = site.FromEgo(camera.GetPositionEgo(craft), camera);
+        pose.Local(seen.X, seen.Y, out double along, out double across);
+        double turn = Math.IEEERemainder(DrawnHeading(craft, site) - pose.Heading, 2 * Math.PI) * 180 / Math.PI;
+        return (along - _craftAlong, across - _craftAcross, seen.Z - _craftZ - pose.HeightOffset, turn);
     }
 
     /// <summary>

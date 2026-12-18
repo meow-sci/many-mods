@@ -237,6 +237,13 @@
     <Normal Ref="PreGameComplex_Flat_Normal" />
     <AoRoughMetal Ref="PreGameComplex_Flat_ORM_ff8c00" />
   </PbrMaterial>
+  <Texture Id="PreGameComplex_RoverLab_Diffuse" Path="Textures/Complex_RoverLab_Diffuse.ktx2" Category="Vessel" />
+  <PbrMaterial Id="PreGameComplex_RoverLab">
+    <Diffuse Ref="PreGameComplex_RoverLab_Diffuse" />
+    <Normal Ref="PreGameComplex_Flat_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_Flat_ORM_ff8c00" />
+    <Emissive Ref="PreGameComplex_RoverLab_Diffuse" />
+  </PbrMaterial>
   <Texture Id="PreGameComplex_Foliage_Diffuse" Path="Textures/Complex_Foliage_Diffuse.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_Foliage_Normal" Path="Textures/Complex_Foliage_Normal.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_Foliage_ORM" Path="Textures/Complex_Foliage_ORM.ktx2" Category="Vessel" />

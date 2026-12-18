@@ -5,6 +5,7 @@
     {"call": "bridge.rescan"},
     {"call": "rover.debugViews", "params": {"on": false}},
     {"call": "time.set", "params": {"speed": 0}},
+    {"call": "complex.platform", "params": {"at": "vab"}},
     {"call": "vehicle.spawn", "params": {"save": "Rocket", "id": "RollingLaunch", "replace": true, "clearSite": true, "body": "Earth", "site": "Meow Space Center VAB"}},
     {"call": "time.advance", "params": {"seconds": 4}},
     {"call": "complex.platform", "save": "vab"},
@@ -35,6 +36,7 @@
     {"call": "vehicle.destroy", "params": {"id": "RollingLaunch"}},
 
     {"call": "time.set", "params": {"speed": 0}},
+    {"call": "complex.platform", "params": {"at": "vab"}},
     {"call": "vehicle.spawn", "params": {"save": "Rocket", "id": "ParkedLaunch", "replace": true, "clearSite": true, "body": "Earth", "site": "Meow Space Center VAB"}},
     {"call": "time.advance", "params": {"seconds": 4}},
     {"call": "complex.platform", "save": "vabAgain"},

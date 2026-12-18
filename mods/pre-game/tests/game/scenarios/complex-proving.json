@@ -16,6 +16,12 @@
    }
   },
   {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
    "call": "complex.heights",
    "params": {
     "points": [
@@ -297,6 +303,215 @@
    }
   },
   {
+   "call": "complex.heights",
+   "params": {
+    "points": [
+     [
+      "south rise-rock",
+      -276.5,
+      -412.0,
+      0.5575
+     ],
+     [
+      "south rise-approach",
+      -282.57,
+      -399.94,
+      1.4282
+     ],
+     [
+      "link hill-rock",
+      -328.5,
+      -336.0,
+      3.9339
+     ],
+     [
+      "link hill-approach",
+      -336.49,
+      -341.0,
+      4.1177
+     ],
+     [
+      "southwest hill-rock",
+      -386.0,
+      -370.5,
+      8.8883
+     ],
+     [
+      "southwest hill-approach",
+      -375.64,
+      -353.18,
+      0.2986
+     ],
+     [
+      "summit-rock",
+      -311.0,
+      -320.0,
+      1.2799
+     ],
+     [
+      "summit-approach",
+      -309.0,
+      -335.2,
+      3.081
+     ],
+     [
+      "crest north-rock",
+      -368.5,
+      -314.0,
+      1.0205
+     ],
+     [
+      "crest north-approach",
+      -368.54,
+      -298.04,
+      2.0486
+     ],
+     [
+      "crest east-rock",
+      -288.0,
+      -376.0,
+      0.6779
+     ],
+     [
+      "crest east-approach",
+      -268.75,
+      -374.33,
+      2.0985
+     ],
+     [
+      "impact crater-rock",
+      -229.5,
+      -385.0,
+      -2.0737
+     ],
+     [
+      "impact crater-approach",
+      -250,
+      -371,
+      1.1031
+     ],
+     [
+      "west knoll-rock",
+      -400.0,
+      -373.0,
+      4.7558
+     ],
+     [
+      "west knoll-approach",
+      -385.61,
+      -347.47,
+      0.0965
+     ],
+     [
+      "infield knoll-rock",
+      -312.5,
+      -309.0,
+      0.1892
+     ],
+     [
+      "infield knoll-approach",
+      -309.54,
+      -298.17,
+      -0.0379
+     ],
+     [
+      "garden mound-rock",
+      -276.0,
+      -349.5,
+      0.8078
+     ],
+     [
+      "garden mound-approach",
+      -268.75,
+      -355.69,
+      1.5235
+     ],
+     [
+      "west-stunt--448",
+      -448,
+      -350.5,
+      0.0
+     ],
+     [
+      "west-stunt--432",
+      -432,
+      -350.5,
+      0.0002
+     ],
+     [
+      "west-stunt--426",
+      -426,
+      -350.5,
+      0.0197
+     ],
+     [
+      "west-stunt--420",
+      -420,
+      -350.5,
+      0.0157
+     ],
+     [
+      "west-stunt--410",
+      -410,
+      -350.5,
+      -0.0621
+     ],
+     [
+      "west-stunt--399",
+      -399,
+      -350.5,
+      -0.0796
+     ],
+     [
+      "east-stunt--152",
+      -152,
+      -350.5,
+      0.0
+     ],
+     [
+      "east-stunt--168",
+      -168,
+      -350.5,
+      0.0002
+     ],
+     [
+      "east-stunt--174",
+      -174,
+      -350.5,
+      0.0093
+     ],
+     [
+      "east-stunt--180",
+      -180,
+      -350.5,
+      0.0072
+     ],
+     [
+      "east-stunt--190",
+      -190,
+      -350.5,
+      0.0002
+     ],
+     [
+      "east-stunt--197",
+      -197,
+      -350.5,
+      0.0002
+     ]
+    ]
+   },
+   "save": "stripHeights"
+  },
+  {
+   "log": "KSA R16 height prediction for all strips and stunt lanes: max ${stripHeights.maxError} m, rms ${stripHeights.rms} m."
+  },
+  {
+   "expect": {
+    "path": "stripHeights.maxError",
+    "max": 0.001
+   }
+  },
+  {
    "call": "complex.sun",
    "params": {
     "hours": 11
@@ -382,6 +597,1012 @@
   },
   {
    "log": "ray on the garden mound: ${r2}"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -282.57,
+     -399.94,
+     2.2279
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 45
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -276.5,
+    "y": -412.0,
+    "z": 3.2124,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "south_rise_rock"
+  },
+  {
+   "expect": {
+    "path": "south_rise_rock.0",
+    "exists": true
+   }
+  },
+  {
+   "log": "south rise-rock: ${south_rise_rock}"
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -282.57,
+    "y": -399.94,
+    "z": 4.0279,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "south_rise_approach"
+  },
+  {
+   "expect": {
+    "path": "south_rise_approach.0",
+    "exists": false
+   }
+  },
+  {
+   "log": "south rise-approach: ${south_rise_approach}"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -336.49,
+     -341.0,
+     4.9964
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 45
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -328.5,
+    "y": -336.0,
+    "z": 6.5921,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "link_hill_rock"
+  },
+  {
+   "expect": {
+    "path": "link_hill_rock.0",
+    "exists": true
+   }
+  },
+  {
+   "log": "link hill-rock: ${link_hill_rock}"
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -336.49,
+    "y": -341.0,
+    "z": 6.7964,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "link_hill_approach"
+  },
+  {
+   "expect": {
+    "path": "link_hill_approach.0",
+    "exists": false
+   }
+  },
+  {
+   "log": "link hill-approach: ${link_hill_approach}"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -375.64,
+     -353.18,
+     1.1548
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 45
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -386.0,
+    "y": -370.5,
+    "z": 11.5026,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "southwest_hill_rock"
+  },
+  {
+   "expect": {
+    "path": "southwest_hill_rock.0",
+    "exists": true
+   }
+  },
+  {
+   "log": "southwest hill-rock: ${southwest_hill_rock}"
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -375.64,
+    "y": -353.18,
+    "z": 2.9548,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "southwest_hill_approach"
+  },
+  {
+   "expect": {
+    "path": "southwest_hill_approach.0",
+    "exists": false
+   }
+  },
+  {
+   "log": "southwest hill-approach: ${southwest_hill_approach}"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -309.0,
+     -335.2,
+     3.9307
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 45
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -311.0,
+    "y": -320.0,
+    "z": 3.8711,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "summit_rock"
+  },
+  {
+   "expect": {
+    "path": "summit_rock.0",
+    "exists": true
+   }
+  },
+  {
+   "log": "summit-rock: ${summit_rock}"
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -309.0,
+    "y": -335.2,
+    "z": 5.7307,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "summit_approach"
+  },
+  {
+   "expect": {
+    "path": "summit_approach.0",
+    "exists": false
+   }
+  },
+  {
+   "log": "summit-approach: ${summit_approach}"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -368.54,
+     -298.04,
+     2.9081
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 45
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -368.5,
+    "y": -314.0,
+    "z": 3.6716,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "crest_north_rock"
+  },
+  {
+   "expect": {
+    "path": "crest_north_rock.0",
+    "exists": true
+   }
+  },
+  {
+   "log": "crest north-rock: ${crest_north_rock}"
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -368.54,
+    "y": -298.04,
+    "z": 4.7081,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "crest_north_approach"
+  },
+  {
+   "expect": {
+    "path": "crest_north_approach.0",
+    "exists": false
+   }
+  },
+  {
+   "log": "crest north-approach: ${crest_north_approach}"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -268.75,
+     -374.33,
+     2.9801
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 45
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -288.0,
+    "y": -376.0,
+    "z": 3.3295,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "crest_east_rock"
+  },
+  {
+   "expect": {
+    "path": "crest_east_rock.0",
+    "exists": true
+   }
+  },
+  {
+   "log": "crest east-rock: ${crest_east_rock}"
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -268.75,
+    "y": -374.33,
+    "z": 4.7801,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "crest_east_approach"
+  },
+  {
+   "expect": {
+    "path": "crest_east_approach.0",
+    "exists": false
+   }
+  },
+  {
+   "log": "crest east-approach: ${crest_east_approach}"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -250,
+     -371,
+     1.9502
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 45
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -229.5,
+    "y": -385.0,
+    "z": 0.5417,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "impact_crater_rock"
+  },
+  {
+   "expect": {
+    "path": "impact_crater_rock.0",
+    "exists": true
+   }
+  },
+  {
+   "log": "impact crater-rock: ${impact_crater_rock}"
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -250,
+    "y": -371,
+    "z": 3.7502,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "impact_crater_approach"
+  },
+  {
+   "expect": {
+    "path": "impact_crater_approach.0",
+    "exists": false
+   }
+  },
+  {
+   "log": "impact crater-approach: ${impact_crater_approach}"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -385.61,
+     -347.47,
+     0.9475
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 45
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -400.0,
+    "y": -373.0,
+    "z": 7.3757,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "west_knoll_rock"
+  },
+  {
+   "expect": {
+    "path": "west_knoll_rock.0",
+    "exists": true
+   }
+  },
+  {
+   "log": "west knoll-rock: ${west_knoll_rock}"
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -385.61,
+    "y": -347.47,
+    "z": 2.7475,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "west_knoll_approach"
+  },
+  {
+   "expect": {
+    "path": "west_knoll_approach.0",
+    "exists": false
+   }
+  },
+  {
+   "log": "west knoll-approach: ${west_knoll_approach}"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -309.54,
+     -298.17,
+     0.8076
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 45
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -312.5,
+    "y": -309.0,
+    "z": 2.8261,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "infield_knoll_rock"
+  },
+  {
+   "expect": {
+    "path": "infield_knoll_rock.0",
+    "exists": true
+   }
+  },
+  {
+   "log": "infield knoll-rock: ${infield_knoll_rock}"
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -309.54,
+    "y": -298.17,
+    "z": 2.6076,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "infield_knoll_approach"
+  },
+  {
+   "expect": {
+    "path": "infield_knoll_approach.0",
+    "exists": false
+   }
+  },
+  {
+   "log": "infield knoll-approach: ${infield_knoll_approach}"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -268.75,
+     -355.69,
+     2.3628
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 45
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -276.0,
+    "y": -349.5,
+    "z": 3.4515,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "garden_mound_rock"
+  },
+  {
+   "expect": {
+    "path": "garden_mound_rock.0",
+    "exists": true
+   }
+  },
+  {
+   "log": "garden mound-rock: ${garden_mound_rock}"
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -268.75,
+    "y": -355.69,
+    "z": 4.1628,
+    "length": 2.79,
+    "oursOnly": true
+   },
+   "save": "garden_mound_approach"
+  },
+  {
+   "expect": {
+    "path": "garden_mound_approach.0",
+    "exists": false
+   }
+  },
+  {
+   "log": "garden mound-approach: ${garden_mound_approach}"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -409,
+     -341,
+     1.2
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "sleep": 3
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -428,
+    "y": -358,
+    "z": 3,
+    "length": 3.1,
+    "oursOnly": true
+   },
+   "save": "westSouthFenceGap"
+  },
+  {
+   "expect": {
+    "path": "westSouthFenceGap.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -428,
+    "y": -343,
+    "z": 3,
+    "length": 3.1,
+    "oursOnly": true
+   },
+   "save": "westNorthFenceGap"
+  },
+  {
+   "expect": {
+    "path": "westNorthFenceGap.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -454.5,
+    "y": -350.5,
+    "z": 0.883,
+    "length": 1.025,
+    "oursOnly": true
+   },
+   "save": "westEntrySolid"
+  },
+  {
+   "expect": {
+    "path": "westEntrySolid.0",
+    "exists": true
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -454.5,
+    "y": -350.5,
+    "z": 0.883,
+    "length": 0.975,
+    "oursOnly": true
+   },
+   "save": "westEntryOpen"
+  },
+  {
+   "expect": {
+    "path": "westEntryOpen.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -448,
+    "y": -350.5,
+    "z": 0.912,
+    "length": 1.025,
+    "oursOnly": true
+   },
+   "save": "westRunupSolid"
+  },
+  {
+   "expect": {
+    "path": "westRunupSolid.0",
+    "exists": true
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -448,
+    "y": -350.5,
+    "z": 0.912,
+    "length": 0.975,
+    "oursOnly": true
+   },
+   "save": "westRunupOpen"
+  },
+  {
+   "expect": {
+    "path": "westRunupOpen.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -426,
+    "y": -350.5,
+    "z": 1.412,
+    "length": 1.09,
+    "oursOnly": true
+   },
+   "save": "ray_west_426solid"
+  },
+  {
+   "expect": {
+    "path": "ray_west_426solid.0",
+    "exists": true
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -426,
+    "y": -350.5,
+    "z": 1.412,
+    "length": 0.88,
+    "oursOnly": true
+   },
+   "save": "ray_west_426open"
+  },
+  {
+   "expect": {
+    "path": "ray_west_426open.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -420.1,
+    "y": -350.5,
+    "z": 2.912,
+    "length": 1.09,
+    "oursOnly": true
+   },
+   "save": "ray_west_420solid"
+  },
+  {
+   "expect": {
+    "path": "ray_west_420solid.0",
+    "exists": true
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -420.1,
+    "y": -350.5,
+    "z": 2.912,
+    "length": 0.88,
+    "oursOnly": true
+   },
+   "save": "ray_west_420open"
+  },
+  {
+   "expect": {
+    "path": "ray_west_420open.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -410,
+    "y": -350.5,
+    "z": 2.5877,
+    "length": 2.6,
+    "oursOnly": true
+   },
+   "save": "ray_west_410"
+  },
+  {
+   "expect": {
+    "path": "ray_west_410.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -399,
+    "y": -350.5,
+    "z": 2.566,
+    "length": 2.6,
+    "oursOnly": true
+   },
+   "save": "ray_west_399"
+  },
+  {
+   "expect": {
+    "path": "ray_west_399.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -195,
+     -340,
+     1.2
+    ],
+    "yaw": 270
+   }
+  },
+  {
+   "sleep": 3
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -172,
+    "y": -358,
+    "z": 3,
+    "length": 3.1,
+    "oursOnly": true
+   },
+   "save": "eastSouthFenceGap"
+  },
+  {
+   "expect": {
+    "path": "eastSouthFenceGap.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -172,
+    "y": -343,
+    "z": 3,
+    "length": 3.1,
+    "oursOnly": true
+   },
+   "save": "eastNorthFenceGap"
+  },
+  {
+   "expect": {
+    "path": "eastNorthFenceGap.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -145.5,
+    "y": -350.5,
+    "z": 0.883,
+    "length": 1.025,
+    "oursOnly": true
+   },
+   "save": "eastEntrySolid"
+  },
+  {
+   "expect": {
+    "path": "eastEntrySolid.0",
+    "exists": true
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -145.5,
+    "y": -350.5,
+    "z": 0.883,
+    "length": 0.975,
+    "oursOnly": true
+   },
+   "save": "eastEntryOpen"
+  },
+  {
+   "expect": {
+    "path": "eastEntryOpen.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -152,
+    "y": -350.5,
+    "z": 0.912,
+    "length": 1.025,
+    "oursOnly": true
+   },
+   "save": "eastRunupSolid"
+  },
+  {
+   "expect": {
+    "path": "eastRunupSolid.0",
+    "exists": true
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -152,
+    "y": -350.5,
+    "z": 0.912,
+    "length": 0.975,
+    "oursOnly": true
+   },
+   "save": "eastRunupOpen"
+  },
+  {
+   "expect": {
+    "path": "eastRunupOpen.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -174,
+    "y": -350.5,
+    "z": 1.412,
+    "length": 1.09,
+    "oursOnly": true
+   },
+   "save": "ray_east_174solid"
+  },
+  {
+   "expect": {
+    "path": "ray_east_174solid.0",
+    "exists": true
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -174,
+    "y": -350.5,
+    "z": 1.412,
+    "length": 0.88,
+    "oursOnly": true
+   },
+   "save": "ray_east_174open"
+  },
+  {
+   "expect": {
+    "path": "ray_east_174open.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -179.9,
+    "y": -350.5,
+    "z": 2.912,
+    "length": 1.09,
+    "oursOnly": true
+   },
+   "save": "ray_east_180solid"
+  },
+  {
+   "expect": {
+    "path": "ray_east_180solid.0",
+    "exists": true
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -179.9,
+    "y": -350.5,
+    "z": 2.912,
+    "length": 0.88,
+    "oursOnly": true
+   },
+   "save": "ray_east_180open"
+  },
+  {
+   "expect": {
+    "path": "ray_east_180open.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -190,
+    "y": -350.5,
+    "z": 2.65,
+    "length": 2.6,
+    "oursOnly": true
+   },
+   "save": "ray_east_190"
+  },
+  {
+   "expect": {
+    "path": "ray_east_190.0",
+    "exists": false
+   }
+  },
+  {
+   "call": "complex.ray",
+   "params": {
+    "x": -197,
+    "y": -350.5,
+    "z": 2.65,
+    "length": 2.6,
+    "oursOnly": true
+   },
+   "save": "ray_east_197"
+  },
+  {
+   "expect": {
+    "path": "ray_east_197.0",
+    "exists": false
+   }
   },
   {
    "call": "complex.camera",

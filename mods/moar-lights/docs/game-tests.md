@@ -1,0 +1,101 @@
+---
+type: Validation Guide
+title: Testing Moar Lights
+description: Exercise all ten parts on a stock assembly and compare beams on a Dune Runner with Zoomies and pre-game installed.
+tags: [moar-lights, harness, testing]
+resource: ../tests/game/scenarios/
+generated: { by: codex, at: 2026-12-17T18:21:00Z }
+status: stable
+---
+
+# Standalone parts
+
+Run the [package checks](overview.md#build-and-check) first. [ksa-agent.json](../ksa-agent.json)
+deploys the Release stage. The [harness](../../../docs/test-harness.md) uses StarMap for its own bridge.
+The mod adds no bridge commands. On Windows use `harness\ksa-agent.cmd` in place of `harness/ksa-agent`.
+
+```sh
+harness/ksa-agent --mod moar-lights --instance rl-stock launch --build
+harness/ksa-agent --mod moar-lights --instance rl-stock run stock-lights
+harness/ksa-agent --mod moar-lights --instance rl-stock stop
+```
+
+[stock-lights](../tests/game/scenarios/stock-lights.json) mounts a battery beneath a stock strut cube,
+places all ten lights on a panel above it and launches the assembly. It checks each part ID before operating the
+corresponding power consumer.
+
+* Each marker draws its rated power while all eight beams stay off.
+* With every fixture on, each consumer draws the [listed wattage](../README.md#choose-a-light)
+  and all eight beams are active. The twin bar and long white strip each have two beams.
+* All four pivoting heads travel from 10° down through level to 30° up.
+* Switching everything off returns each reading to zero and deactivates every beam.
+
+Inspect the screenshots for floating mounts, white or missing materials, or optics that glow with the
+switch off. A module reporting active cannot tell you whether the projected light hits the right spot.
+
+# With Zoomies and pre-game
+
+```sh
+harness/ksa-agent --mod zoomies,pre-game,moar-lights --instance rl-pg launch --build --profile high
+harness/ksa-agent --mod zoomies,pre-game,moar-lights --instance rl-pg run moar-lights
+harness/ksa-agent --mod zoomies,pre-game,moar-lights --instance rl-pg stop
+harness/ksa-agent --mod zoomies,pre-game,moar-lights --instance rl-catman launch --build --profile high
+harness/ksa-agent --mod zoomies,pre-game,moar-lights --instance rl-catman run catman-lights
+harness/ksa-agent --mod zoomies,pre-game,moar-lights --instance rl-catman stop
+```
+
+[moar-lights](../tests/game/scenarios/moar-lights.json) uses Zoomies' Dune Runner and pre-game's proving grounds.
+It checks placement, switching, power and aiming under load. Compare the fixed-camera `beams-off`,
+`flood`, `twin` and `spot` views for the width and direction of each beam. The scenario also captures
+the markers and switches between daytime and night.
+
+[catman-lights](../tests/game/scenarios/catman-lights.json) uses the same combined mod setup. It mounts all four
+branded tilting fixtures on a powered stock panel, launches at Jazzy Rover Proving Grounds and captures their
+housing plates in daylight, both as a group and individually. Inspect all five prints for the lowercase catman
+wordmark, the **all the W** lettering and the yellow final stroke of the W. The Release run on KSA
+2026.12.7.6067 passed all 48 steps. The parts and archive checks confirmed the original triangle count and
+texture allocation budget.
+
+# Without a loader
+
+For a direct test, start KSA without StarMap in a clean test profile containing Core and the unpacked
+`moar-lights` folder. Enable the mod, check the log for content errors and confirm all ten parts appear
+under **Lights**. Mount one of each type on a powered vehicle. Use **Light Switch** and **Actuate**
+on a tilting part, then save and reopen the craft to confirm the parts and controls still work.
+
+# Verification
+
+On 2026-12-18, the revised Catman artwork was projected onto all five 50 × 18 mm plates in the existing
+diffuse atlases. The source PNG comparison confirmed that no texels outside the five original plate UV bounds
+changed. Both diffuse masters were re-encoded. The mesh and UV check, Release build, package validation and
+archive checksum passed. All ten parts retained 13,764 visible triangles and 6,990,464 texture block bytes.
+The combined `catman-lights` scenario passed all 48 steps on KSA 2026.12.7.6067 in the `high` graphics profile.
+Its group and individual in-game captures showed the five new prints and the integrated lightning stroke.
+The standalone `stock-lights` scenario passed all 227 steps in a fresh `low` profile, including placement,
+switching, consumer power and aiming. Both instances stopped normally.
+
+On 2026-12-18, the renamed package built in Release with zero warnings and errors. The stage contains 43 files,
+including the manifest and license. All ten parts, 13,764 visible triangles and 6,990,464 texture block bytes match
+the prior build. The part check, archive checksum and comparison with the installed stage passed. The read-only
+art check verified all ten exported meshes and both UV atlases.
+
+The standalone `stock-lights` scenario passed all 227 steps on KSA 2026.12.7.6067 (StarMap 0.5.4 for the harness bridge).
+The same 227 steps passed in a fresh `zoomies,moar-lights` instance, exercising the native light parts alongside
+Zoomies' rover provider without pre-game installed.
+With all three packages enabled, `moar-lights` passed all 222 steps in the `high` graphics profile. The fixed night
+captures showed a broad flood, separate twin headlight cones, a focused spot, and darkness with the beams off.
+The fresh all-three `catman-lights` run passed all 48 steps in the same profile. The daylight closeups show the five
+service plates legibly on the four fixtures.
+The native-only profile loaded exactly Core and Moar Lights from the checked ZIP, reported all eight KTX2 maps,
+instantiated Sol, completed initialization and exited with code zero. The KSA log recorded a DNS error reaching its
+master server after initialization; there were no content errors. This run verifies native loading and the harness
+run verifies placement, power, aiming and switching.
+
+On 2026-12-17, before the package rename, `stock-lights` passed all 227 steps with the optimized texture
+sizes. The ten lights drew 61.4 W together. The combined rover scenario passed all 222 steps with pre-game.
+Both runs used KSA 2026.12.7.6067 on Windows and the harness's StarMap bridge.
+
+A separate direct launch used an isolated Windows `USERPROFILE` with only Core and the extracted Release
+ZIP enabled. The test profile's `[console]` section used `onLoad = [ "mods", "textures", "textures summarize", "exit" ]`.
+KSA loaded all eight texture maps, completed initialization without content errors and exited normally.
+This launch checked native loading only. Placement and switching used the harness.

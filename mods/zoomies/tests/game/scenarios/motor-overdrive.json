@@ -1,0 +1,434 @@
+{
+  "name": "motor-overdrive",
+  "description": "Maximum boost on a powered Moon Buggy, independent wheel caps, mixed settings, actual battery draw, braking and zero power, persistence and defaults.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "vehicle.saves",
+      "params": {
+        "refresh": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "MoonBuggy",
+        "id": "BoostBuggy",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "vehicle.land",
+      "params": {
+        "id": "BoostBuggy",
+        "body": "Earth",
+        "latitude": 20,
+        "longitude": -100
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "BoostBuggy",
+        "body": "Earth",
+        "latitude": 20,
+        "longitude": -100,
+        "heading": 90
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "BoostBuggy"
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "BoostBuggy",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ],
+        "sample": 0.25
+      },
+      "timeoutMs": 180000
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "BoostBuggy"
+      },
+      "save": "rated"
+    },
+    {
+      "expect": {
+        "path": "rated.motors.0.default",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "rated.motors.0.torqueScale",
+        "equals": 1
+      }
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "BoostBuggy",
+        "torqueScale": 999,
+        "rpmScale": 999
+      },
+      "save": "boost"
+    },
+    {
+      "expect": {
+        "path": "boost.motors.0.torqueScale",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "boost.motors.0.rpmScale",
+        "equals": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "boost.motors.0.stallTorque",
+        "equals": 800
+      }
+    },
+    {
+      "expect": {
+        "path": "boost.motors.0.peakPower",
+        "equals": 45000
+      }
+    },
+    {
+      "call": "rover.wheelControls",
+      "params": {
+        "id": "BoostBuggy",
+        "wheel": 0,
+        "torquePercent": 25
+      },
+      "save": "cap"
+    },
+    {
+      "expect": {
+        "path": "cap.wheels.0.maxTorque",
+        "equals": 200
+      }
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "BoostBuggy",
+        "wheel": 1,
+        "reset": true
+      },
+      "save": "mixed"
+    },
+    {
+      "expect": {
+        "path": "mixed.motors.0.torqueScale",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "mixed.motors.1.torqueScale",
+        "equals": 1
+      }
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "BoostBuggy",
+        "torqueScale": 5,
+        "rpmScale": 3
+      },
+      "save": "all"
+    },
+    {
+      "call": "rover.wheelControls",
+      "params": {
+        "id": "BoostBuggy",
+        "wheel": 0,
+        "torquePercent": 100
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "BoostBuggy"
+      },
+      "save": "before"
+    },
+    {
+      "call": "rover.drive",
+      "params": {
+        "id": "BoostBuggy",
+        "targetSpeed": 8,
+        "seconds": 5
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "BoostBuggy"
+      },
+      "save": "draw"
+    },
+    {
+      "expect": {
+        "path": "draw.rovers.0.drive.watts",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "draw.rovers.0.drive.charge",
+        "max": "${before.rovers.0.drive.charge}"
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "BoostBuggy",
+        "legs": [
+          {
+            "targetSpeed": 12,
+            "seconds": 5
+          },
+          {
+            "brake": 1,
+            "seconds": 3
+          }
+        ],
+        "sample": 0.25
+      },
+      "timeoutMs": 180000
+    },
+    {
+      "call": "rover.trace",
+      "save": "boostRun"
+    },
+    {
+      "expect": {
+        "path": "boostRun.partsAfter",
+        "equals": "${boostRun.partsBefore}"
+      }
+    },
+    {
+      "expect": {
+        "path": "boostRun.distance",
+        "min": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "boostRun.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "boostRun.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "boostRun.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "BoostBuggy"
+      },
+      "save": "braked"
+    },
+    {
+      "expect": {
+        "path": "braked.rovers.0.drive.velocity",
+        "max": 0.5
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "BoostBuggy",
+        "legs": [
+          {
+            "targetSpeed": 8,
+            "power": 0,
+            "seconds": 2
+          }
+        ],
+        "sample": 0.25
+      },
+      "timeoutMs": 180000
+    },
+    {
+      "call": "rover.wheelControls",
+      "params": {
+        "id": "BoostBuggy"
+      },
+      "save": "noPower"
+    },
+    {
+      "expect": {
+        "path": "noPower.wheels.0.torque",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "noPower.wheels.1.torque",
+        "equals": 0
+      }
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "BoostBuggy",
+        "wheel": 0,
+        "torqueScale": 2,
+        "rpmScale": 2,
+        "maxSpeed": 1.5,
+        "speedChange": 0.7
+      },
+      "save": "one"
+    },
+    {
+      "expect": {
+        "path": "one.motors.0.cruise",
+        "equals": 1.5
+      }
+    },
+    {
+      "call": "game.save",
+      "params": {
+        "name": "pg-motor-overdrive"
+      }
+    },
+    {
+      "call": "game.load",
+      "params": {
+        "name": "pg-motor-overdrive"
+      },
+      "timeoutMs": 180000
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "BoostBuggy"
+      },
+      "save": "loaded"
+    },
+    {
+      "expect": {
+        "path": "loaded.motors.0.torqueScale",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.motors.0.rpmScale",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.motors.1.torqueScale",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "loaded.motors.0.cruise",
+        "equals": 1.5
+      }
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "BoostBuggy",
+        "reset": true
+      },
+      "save": "reset"
+    },
+    {
+      "expect": {
+        "path": "reset.motors.0.default",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "reset.motors.1.default",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "reset.topSpeed",
+        "equals": "${rated.topSpeed}"
+      }
+    }
+  ]
+}

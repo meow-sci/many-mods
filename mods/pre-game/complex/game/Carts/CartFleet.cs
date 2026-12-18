@@ -10,6 +10,7 @@ using MeowSci.PreGame.Complex.Drawing;
 using MeowSci.PreGame.Complex.Launch;
 using MeowSci.PreGame.Complex.Ui;
 using MeowSci.PreGame.Contracts;
+using MeowSci.Zoomies.Contracts;
 
 namespace MeowSci.PreGame.Complex.Carts;
 
@@ -93,64 +94,6 @@ internal static class CartFleet
     /// <summary>The vehicle id of a cart of the data.</summary>
     private const string VehiclePrefix = "Golf Cart ";
     public static string VehicleId(SceneCart cart) => VehiclePrefix + cart.Id;
-
-    /// <summary>Update the old fleet's paint before KSA constructs the saved vehicles, retaining the saved part state.</summary>
-    internal static void RestoreLegacyLiveries(UniverseData saved)
-    {
-        if (LaunchComplexSystem.Current?.Scene is not { } scene || saved.CelestialSystems.Count == 0) return;
-        foreach (VehicleData vehicle in saved.CelestialSystems[0].Vehicles)
-        {
-            if (vehicle.RootPartInstance is not { } root || CartIdOf(vehicle.Id) is not { } id) continue;
-            foreach (var cart in scene.Carts)
-            {
-                if (cart.Id != id) continue;
-                string? suffix = (id, root.InstanceOf, cart.Craft) switch
-                {
-                    ("admin-2", "PreGame_Cart_BodyBlue", "GolfCartPink") => "Pink",
-                    ("admin-0" or "science-0" or "pad-0" or "dish-0" or "crew-0" or "proving-0" or "engines-0",
-                        "PreGame_Cart_Body", "GolfCartBlue") => "Blue",
-                    _ => null,
-                };
-                if (suffix == null) break;
-                string body = "PreGame_Cart_Body" + suffix;
-                if (ModLibrary.Get<PartTemplate>(body).LoadFailed) break;
-                string oldFrame = root.InstanceOf == "PreGame_Cart_BodyBlue" ? "PreGame_Cart_Body_FrameBlue" : "PreGame_Cart_Body_Frame";
-                root.InstanceOf = body;
-                if (root.SubPartInstances != null)
-                    foreach (var part in root.SubPartInstances)
-                        if (part.InstanceOf == oldFrame) part.InstanceOf = "PreGame_Cart_Body_Frame" + suffix;
-                break;
-            }
-        }
-    }
-
-    /// <summary>
-    /// Old carts had a second seat. Only an explicit passenger record on one of those bodies can recover crew.
-    /// The native loader already restored whichever kitten owned the driver's seat.
-    /// </summary>
-    internal static void RestoreLegacyPassengers(UniverseData saved)
-    {
-        if (Universe.CurrentSystem is not { } world || saved.CelestialSystems.Count == 0) return;
-        foreach (VehicleData entry in saved.CelestialSystems[0].Vehicles)
-        {
-            if (entry.RootPartInstance is not { InstanceOf: "PreGame_Cart_Body" or "PreGame_Cart_BodyBlue" or "PreGame_Cart_BodyPink" } root) continue;
-            foreach (ModuleBase.SaveDataBase component in root.Components)
-            {
-                if (component is not IVASeat.SaveData { InstanceOf: "PreGame_Cart_SeatPassenger" } passenger) continue;
-                if (!world.All.TryGet(entry.Id, out Vehicle? vehicle) || vehicle is not { IsDisposed: false }
-                    || vehicle.Parts.Root is not { } body || body.Template.Id != root.InstanceOf) continue;
-                if (Universe.KittenRoster.Find(KeyHash.Make(passenger.AssignedKittenName)) is not { } kitten
-                    || kitten.AssignedVehicleId != entry.Id || Vehicle.FindCrewSeat(vehicle.Parts, kitten.NameHash) != null) continue;
-
-                var driver = body.Modules.Get<IVASeat>();
-                if (driver.Length == 1 && driver[0].TemplateId == "PreGame_Cart_SeatDriver"
-                    && vehicle.AddCrew(kitten.NameHash, driver[0]) == CrewSeatResult.Seated)
-                    vehicle.UpdateAfterPartTreeModification();
-                else
-                    kitten.LeaveVehicle(vehicle.HasLaunched);
-            }
-        }
-    }
 
     public static void Install(Harmony harmony)
     {
@@ -338,13 +281,7 @@ internal static class CartFleet
             RefuseReturn(system.SiteObstacle);
             return;
         }
-        var rovers = system.Contracts.Find<IRoverService>();
-        if (rovers == null)
-        {
-            Problem = "The golf carts need pre-game's rovers system, which is off: they stay parked as models.";
-            RefuseReturn(Problem);
-            return;
-        }
+        var rovers = system.Zoomies.Rovers;
         Problem = null;
         HoldParked(system, site);
         if (Program.IsEditorOpen) { RefuseReturn("Leave the vehicle editor before returning carts."); return; }
@@ -719,7 +656,8 @@ internal static class CartFleet
         try
         {
             if (__result || vehicle == null || controlledVehicle is not KittenEva kitten || vehicle is KittenEva) return;
-            if (LaunchComplexSystem.Current is not { } system || system.Contracts.Find<IRoverService>() is not { } rovers) return;
+            if (LaunchComplexSystem.Current is not { } system) return;
+            var rovers = system.Zoomies.Rovers;
             if (vehicle.Id is not { } id || !rovers.IsRover(id)) return;
             if ((vehicle.GetPositionCci() - kitten.GetPositionCci()).Length() > DriveReach) return;
             if (DoorFor(vehicle, kitten) is not { } door) return;

@@ -144,7 +144,7 @@ class StageAndArchive(unittest.TestCase):
         manifest = b'name = "demo-mod"\nversion = "2.1.0"\n\n[StarMap]\nEntryAssembly = "Demo"\n'
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp, 'Demo.csproj')
-            project.write_text('<Project><PropertyGroup><Version>2.1.0</Version></PropertyGroup></Project>')
+            project.write_text('<Project><PropertyGroup><ModId>demo-mod</ModId><Version>2.1.0</Version></PropertyGroup></Project>')
             source = Path(tmp, 'mod.toml')
             source.write_bytes(manifest)
             stage = self.make(tmp, {'Demo.dll': b'x', 'mod.toml': manifest,
@@ -162,15 +162,49 @@ class StageAndArchive(unittest.TestCase):
             with self.assertRaises(ValueError):
                 stage_check.check(stage, 'demo-mod', project, source, host)
             Path(stage, 'BepuPhysics.dll').unlink()
-            project.write_text('<Project><PropertyGroup><Version>2.2.0</Version></PropertyGroup></Project>')
+            project.write_text('<Project><PropertyGroup><ModId>demo-mod</ModId><Version>2.2.0</Version></PropertyGroup></Project>')
             with self.assertRaises(ValueError):
+                stage_check.check(stage, 'demo-mod', project, source)
+
+    def test_stage_display_name_requires_explicit_project_opt_in(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp, 'Demo.csproj')
+            source = Path(tmp, 'mod.toml')
+            stage = self.make(tmp, {'Demo.dll': b'x'})
+
+            def set_project(display_name='', mod_id='demo-mod'):
+                project.write_text(f'<Project><PropertyGroup><ModId>{mod_id}</ModId>'
+                                   f'<Version>2.1.0</Version>{display_name}</PropertyGroup></Project>')
+
+            def set_manifest(name):
+                manifest = f'name = "{name}"\nversion = "2.1.0"\n\n[StarMap]\nEntryAssembly = "Demo"\n'
+                source.write_text(manifest)
+                Path(stage, 'mod.toml').write_text(manifest)
+
+            set_project()
+            set_manifest('demo-mod')
+            stage_check.check(stage, 'demo-mod', project, source)
+            set_manifest('Demo Mod')
+            with self.assertRaisesRegex(ValueError, 'differs from ModDisplayName'):
+                stage_check.check(stage, 'demo-mod', project, source)
+
+            set_project('<ModDisplayName>Demo Mod</ModDisplayName>')
+            stage_check.check(stage, 'demo-mod', project, source)
+            for wrong in ('demo-mod', 'Demo mod'):
+                set_manifest(wrong)
+                with self.assertRaisesRegex(ValueError, 'differs from ModDisplayName'):
+                    stage_check.check(stage, 'demo-mod', project, source)
+
+            set_manifest('Demo Mod')
+            set_project('<ModDisplayName>Demo Mod</ModDisplayName>', 'wrong-id')
+            with self.assertRaisesRegex(ValueError, 'expected exactly one <ModId>'):
                 stage_check.check(stage, 'demo-mod', project, source)
 
     def test_asset_only_stage(self):
         manifest = b'name = "demo-mod"\nversion = "2.1.0"\nassets = [ "Demo.xml", "Sub/More.xml" ]\n'
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp, 'Demo.csproj')
-            project.write_text('<Project><PropertyGroup><Version>2.1.0</Version></PropertyGroup></Project>')
+            project.write_text('<Project><PropertyGroup><ModId>demo-mod</ModId><Version>2.1.0</Version></PropertyGroup></Project>')
             source = Path(tmp, 'mod.toml')
             source.write_bytes(manifest)
             stage = self.make(tmp, {'mod.toml': manifest, 'Demo.xml': b'<Assets/>', 'Sub/More.xml': b'<Assets/>'})

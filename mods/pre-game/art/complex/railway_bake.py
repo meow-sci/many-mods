@@ -793,6 +793,10 @@ def main():
                 'orm': np.tile(np.array([1, .6, 0], np.float32), (N, N, 1)), 'em': np.zeros((N, N, 4), np.float32)}
         paint_auto(atlas, P, maps)
         put_cells(atlas, cells(), maps)
+        if atlas == 'Railway':
+            import railway_daishi
+            railway_daishi.decorate({'Diffuse': maps['col'], 'Normal': maps['nrm'],
+                                     'ORM': maps['orm'], 'Emissive': maps['em']})
         save(atlas, maps)
 
 

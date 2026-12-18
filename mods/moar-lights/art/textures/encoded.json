@@ -1,0 +1,10 @@
+{
+ "PreGame_Rover_Lights_Diffuse": "925f50e9557bb8588a40 etc1s-224 dither-8 uastc-40 size-1024",
+ "PreGame_Rover_Lights_Emissive": "a32f744cca301f2b6bd1 etc1s-224 dither-8 uastc-40 size-1024",
+ "PreGame_Rover_Lights_Normal": "5ed2b06947090323b56e etc1s-224 dither-8 uastc-40 size-512",
+ "PreGame_Rover_Lights_ORM": "40dec6f23970e0435523 etc1s-224 dither-8 uastc-40 size-512",
+ "PreGame_Rover_LightsMini_Diffuse": "569f3f4f5b1ed3634c47 etc1s-224 dither-8 uastc-40 size-1024",
+ "PreGame_Rover_LightsMini_Emissive": "39b0dfa52b64255b0463 etc1s-224 dither-8 uastc-40 size-1024",
+ "PreGame_Rover_LightsMini_Normal": "97d26e69b9b1d13142a2 etc1s-224 dither-8 uastc-40 size-512",
+ "PreGame_Rover_LightsMini_ORM": "bb8f0f047450a9dc232c etc1s-224 dither-8 uastc-40 size-512"
+}

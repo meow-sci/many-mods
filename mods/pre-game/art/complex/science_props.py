@@ -10,14 +10,19 @@ import math
 BENCH_Z = .6
 
 
-def build(M):
-    # -- furniture ------------------------------------------------------------------------------------------------------
-    with M.prop('Workbench', 'Props', cell='PaintedGreyMetal') as s:      # stainless clean-room bench, 2.0 x 0.8
-        with s.cell('BrushedSteel'):
+def workbench(M, name='Workbench', top='BrushedSteel'):
+    """2.0 x 0.8 m. The Catman benches by the dome use powder coat to cut glare."""
+    with M.prop(name, 'Props', cell='PaintedGreyMetal') as s:
+        with s.cell(top):
             s.box((-1.0, -.4, BENCH_Z - .04), (1.0, .4, BENCH_Z))
         for x in (-.94, .94):
             s.box((x - .03, -.36, 0), (x + .03, .36, BENCH_Z - .04))          # end frames
         s.box((-.94, -.32, .12), (.94, .32, .14))                             # lower shelf
+
+
+def build(M):
+    # -- furniture ------------------------------------------------------------------------------------------------------
+    workbench(M)
     with M.prop('Rack', 'Props', cell='PaintedGreyMetal') as s:           # ground support equipment rack, front +x
         with s.cell('BlackPlastic'):
             s.box((-.3, -.4, 0), (.3, .4, .06))

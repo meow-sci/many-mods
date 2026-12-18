@@ -16,6 +16,7 @@
   <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
   <ItemGroup>
     <ProjectReference Include="../../contracts/PreGame.Contracts.csproj" />
+    <ProjectReference Include="../../../zoomies/contracts/Zoomies.Contracts.csproj" Private="false" />
     <ProjectReference Include="../core/PreGame.Complex.Core.csproj" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Planet.Core;Planet.Render.Core;Brutal.ShaderC;Brutal.Memory;Brutal.Strings;BepuUtilities;BepuPhysics;Brutal.Glfw" />
   </ItemGroup>

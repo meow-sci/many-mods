@@ -320,16 +320,16 @@
    "object": "PreGameComplex_Proving_Fence_2",
    "zone": "proving",
    "pos": [
-    -415.25,
-    -380.14,
+    -415.07,
+    -380.89,
     -0.46
    ],
    "yaw": 0.0,
    "sphere": [
-    -415.2539,
-    -380.1403,
-    0.1979,
-    22.0536
+    -415.0657,
+    -380.8938,
+    0.3227,
+    21.3116
    ],
    "distance": 500,
    "shadow": true,
@@ -341,22 +341,22 @@
    "object": "PreGameComplex_Proving_Fence_3",
    "zone": "proving",
    "pos": [
-    -425.79,
-    -340.71,
+    -425.64,
+    -329.42,
     -0.46
    ],
    "yaw": 0.0,
    "sphere": [
-    -425.791,
-    -340.7092,
-    0.1979,
-    20.4958
+    -425.6408,
+    -329.4209,
+    0.3203,
+    9.3499
    ],
    "distance": 500,
    "shadow": true,
    "interior": false,
    "material": "Proving",
-   "triangles": 504
+   "triangles": 264
   },
   {
    "object": "PreGameComplex_Proving_Fence_4",
@@ -656,43 +656,43 @@
    "object": "PreGameComplex_Proving_Fence_18",
    "zone": "proving",
    "pos": [
-    -185.05,
-    -379.97,
+    -185.38,
+    -381.34,
     -0.46
    ],
    "yaw": 0.0,
    "sphere": [
-    -185.0535,
-    -379.9692,
-    0.1953,
-    23.2564
+    -185.3759,
+    -381.3419,
+    0.3203,
+    21.9215
    ],
    "distance": 500,
    "shadow": true,
    "interior": false,
    "material": "Proving",
-   "triangles": 564
+   "triangles": 576
   },
   {
    "object": "PreGameComplex_Proving_Fence_19",
    "zone": "proving",
    "pos": [
-    -174.46,
-    -339.41,
+    -174.62,
+    -328.74,
     -0.45
    ],
    "yaw": 0.0,
    "sphere": [
-    -174.459,
-    -339.4069,
-    0.2028,
-    20.5845
+    -174.6166,
+    -328.7375,
+    0.3253,
+    10.0717
    ],
    "distance": 500,
    "shadow": true,
    "interior": false,
    "material": "Proving",
-   "triangles": 540
+   "triangles": 252
   },
   {
    "object": "PreGameComplex_Proving_Fence_20",
@@ -777,6 +777,90 @@
    "interior": false,
    "material": "Proving",
    "triangles": 6058
+  },
+  {
+   "object": "PreGameComplex_Proving_StuntWestRunup",
+   "zone": "proving",
+   "pos": [
+    -443.5,
+    -350.5,
+    -0.5
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -443.5,
+    -350.5,
+    -0.294,
+    11.8966
+   ],
+   "distance": 650,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 20
+  },
+  {
+   "object": "PreGameComplex_Proving_StuntWestRamp",
+   "zone": "proving",
+   "pos": [
+    -426.0,
+    -350.5,
+    -0.5
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -426.0,
+    -350.5,
+    0.706,
+    6.8257
+   ],
+   "distance": 650,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 100
+  },
+  {
+   "object": "PreGameComplex_Proving_StuntEastRunup",
+   "zone": "proving",
+   "pos": [
+    -156.5,
+    -350.5,
+    -0.5
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -156.5,
+    -350.5,
+    -0.294,
+    11.8966
+   ],
+   "distance": 650,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 20
+  },
+  {
+   "object": "PreGameComplex_Proving_StuntEastRamp",
+   "zone": "proving",
+   "pos": [
+    -174.0,
+    -350.5,
+    -0.5
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -174.0,
+    -350.5,
+    0.706,
+    6.8257
+   ],
+   "distance": 650,
+   "shadow": true,
+   "interior": false,
+   "material": "CastConcrete",
+   "triangles": 100
   }
  ],
  "props": [
@@ -4979,11 +5063,11 @@
    "prop": "FloodMast",
    "zone": "proving",
    "pos": [
-    -183.39958655460097,
-    -351.62223582637637,
-    -0.14402717336168286
+    -194.4,
+    -332.57,
+    -0.15
    ],
-   "yaw": 119.99999999999997,
+   "yaw": -59.99729362807535,
    "scale": 1.0
   },
   {
@@ -5007,6 +5091,1605 @@
    ],
    "yaw": -14.999999999999982,
    "scale": 1.0
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -301.5,
+    -412.0,
+    0.35253714256076885
+   ],
+   "yaw": 3.304,
+   "scale": 2.25
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -313.0,
+    -412.5,
+    -0.9878461777203391
+   ],
+   "yaw": 333.504,
+   "scale": 3.71
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -286.5,
+    -411.5,
+    -0.07133343015233906
+   ],
+   "yaw": 36.238,
+   "scale": 2.09
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -293.0,
+    -411.5,
+    -0.7146309296455293
+   ],
+   "yaw": 16.59,
+   "scale": 3.61
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -321.0,
+    -412.0,
+    -0.17447611289910447
+   ],
+   "yaw": 317.106,
+   "scale": 3.27
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -282.0,
+    -413.0,
+    -0.1624258126566761
+   ],
+   "yaw": 24.916,
+   "scale": 3.22
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -307.0,
+    -415.5,
+    -0.0932239788360647
+   ],
+   "yaw": 347.135,
+   "scale": 1.72
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -316.5,
+    -414.5,
+    0.2739860638526101
+   ],
+   "yaw": 338.505,
+   "scale": 0.71,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -306.5,
+    -408.5,
+    0.5198682859207122
+   ],
+   "yaw": 325.371,
+   "scale": 1.68
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -297.5,
+    -407.5,
+    1.2217464291637075
+   ],
+   "yaw": 17.24,
+   "scale": 0.65,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -318.0,
+    -409.0,
+    0.5729425114684124
+   ],
+   "yaw": 310.563,
+   "scale": 0.6,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -327.5,
+    -411.0,
+    0.09825537188933814
+   ],
+   "yaw": 317.79,
+   "scale": 0.59,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -282.0,
+    -408.5,
+    0.6656867183655621
+   ],
+   "yaw": 24.917,
+   "scale": 0.59,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -297.5,
+    -416.0,
+    0.4877804519669774
+   ],
+   "yaw": 2.44,
+   "scale": 0.57,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -276.5,
+    -412.0,
+    0.006619719731045581
+   ],
+   "yaw": 243.755,
+   "scale": 3.35
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -308.5,
+    -412.0,
+    0.723275217270692
+   ],
+   "yaw": 167.092,
+   "scale": 0.65,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -288.0,
+    -415.0,
+    0.3021425752836908
+   ],
+   "yaw": 206.535,
+   "scale": 0.75,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -311.5,
+    -407.0,
+    -0.24326692336132316
+   ],
+   "yaw": 99.278,
+   "scale": 3.45
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -302.5,
+    -417.0,
+    0.04620404036785031
+   ],
+   "yaw": 179.805,
+   "scale": 3.05
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -291.5,
+    -406.5,
+    0.9174653801243582
+   ],
+   "yaw": 191.713,
+   "scale": 1.96
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -302.5,
+    -407.5,
+    0.5870055038254465
+   ],
+   "yaw": 167.407,
+   "scale": 1.96
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -291.5,
+    -416.0,
+    0.3355821108381533
+   ],
+   "yaw": 148.683,
+   "scale": 0.84,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -330.0,
+    -325.5,
+    3.085865302877056
+   ],
+   "yaw": 296.008,
+   "scale": 2.25
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -324.5,
+    -331.5,
+    2.2775242971009493
+   ],
+   "yaw": 300.586,
+   "scale": 3.49
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -323.0,
+    -339.5,
+    1.8875319465029652
+   ],
+   "yaw": 18.343,
+   "scale": 3.4
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -330.5,
+    -331.0,
+    2.909005277903341
+   ],
+   "yaw": 271.293,
+   "scale": 3.26
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -328.0,
+    -322.0,
+    1.8839522723465432
+   ],
+   "yaw": 300.799,
+   "scale": 1.79
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -326.5,
+    -325.5,
+    2.455302148066825
+   ],
+   "yaw": 290.927,
+   "scale": 0.77,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -332.0,
+    -316.5,
+    0.8373636026791831
+   ],
+   "yaw": 337.521,
+   "scale": 3.14
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -335.5,
+    -322.0,
+    3.419703306128162
+   ],
+   "yaw": 332.049,
+   "scale": 1.75
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -336.0,
+    -316.5,
+    2.4261388213501496
+   ],
+   "yaw": 344.712,
+   "scale": 0.73,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -334.5,
+    -327.0,
+    3.904759487226428
+   ],
+   "yaw": 292.086,
+   "scale": 1.72
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -321.0,
+    -334.5,
+    2.573649293929637
+   ],
+   "yaw": 275.249,
+   "scale": 0.7,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -323.5,
+    -324.5,
+    1.5564017706314832
+   ],
+   "yaw": 309.258,
+   "scale": 0.64,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -320.5,
+    -330.5,
+    2.3027312208876105
+   ],
+   "yaw": 340.403,
+   "scale": 0.61,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder1",
+   "zone": "proving",
+   "pos": [
+    -328.5,
+    -336.0,
+    3.1587233849721885
+   ],
+   "yaw": 112.02,
+   "scale": 3.35
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -338.0,
+    -313.0,
+    1.2127635150653677
+   ],
+   "yaw": 347.177,
+   "scale": 0.75,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -338.0,
+    -319.0,
+    3.2908682356058354
+   ],
+   "yaw": 14.738,
+   "scale": 0.75,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -335.5,
+    -332.5,
+    3.141345023349959
+   ],
+   "yaw": 156.502,
+   "scale": 3.15
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -328.0,
+    -341.5,
+    2.209272219572796
+   ],
+   "yaw": 229.005,
+   "scale": 1.58
+  },
+  {
+   "prop": "Boulder1",
+   "zone": "proving",
+   "pos": [
+    -339.0,
+    -324.0,
+    3.5722122636305005
+   ],
+   "yaw": 79.739,
+   "scale": 1.58
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -324.0,
+    -344.0,
+    1.203959995460988
+   ],
+   "yaw": 191.483,
+   "scale": 1.06
+  },
+  {
+   "prop": "Boulder1",
+   "zone": "proving",
+   "pos": [
+    -321.5,
+    -327.5,
+    1.7033735070556775
+   ],
+   "yaw": 332.532,
+   "scale": 0.84,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -375.0,
+    -371.0,
+    5.526007404270308
+   ],
+   "yaw": 303.14,
+   "scale": 1.95
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -387.5,
+    -367.5,
+    7.31704702321849
+   ],
+   "yaw": 13.599,
+   "scale": 0.82,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -381.5,
+    -374.0,
+    8.086107835137943
+   ],
+   "yaw": 295.13,
+   "scale": 3.32
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -368.5,
+    -378.0,
+    2.740959241490838
+   ],
+   "yaw": 273.511,
+   "scale": 3.22
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -385.5,
+    -364.0,
+    4.6664363092235135
+   ],
+   "yaw": 359.689,
+   "scale": 3.22
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -375.0,
+    -376.5,
+    6.639226028572715
+   ],
+   "yaw": 281.668,
+   "scale": 1.74
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -392.0,
+    -364.5,
+    4.646025946268589
+   ],
+   "yaw": 32.252,
+   "scale": 1.7
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -363.5,
+    -380.5,
+    1.3053118682177602
+   ],
+   "yaw": 88.419,
+   "scale": 0.65,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -362.5,
+    -383.5,
+    0.798235411635126
+   ],
+   "yaw": 80.317,
+   "scale": 0.59,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder3",
+   "zone": "proving",
+   "pos": [
+    -386.0,
+    -370.5,
+    8.306976796554933
+   ],
+   "yaw": 172.521,
+   "scale": 2.05
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -393.0,
+    -358.0,
+    1.5577535305212455
+   ],
+   "yaw": 25.455,
+   "scale": 0.75,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -378.5,
+    -365.5,
+    4.095833544080286
+   ],
+   "yaw": 326.157,
+   "scale": 3.45
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -368.0,
+    -371.0,
+    2.2947553592824073
+   ],
+   "yaw": 298.466,
+   "scale": 1.58
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -369.0,
+    -384.5,
+    3.5066945856470118
+   ],
+   "yaw": 239.174,
+   "scale": 1.06
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -296.5,
+    -326.0,
+    1.437499517798416
+   ],
+   "yaw": 320.523,
+   "scale": 0.93,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -306.5,
+    -327.0,
+    2.0302314683521816
+   ],
+   "yaw": 358.47,
+   "scale": 3.64
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -300.0,
+    -325.0,
+    1.3033581686490003
+   ],
+   "yaw": 335.436,
+   "scale": 1.98
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -305.0,
+    -322.0,
+    0.8217294045626661
+   ],
+   "yaw": 352.864,
+   "scale": 1.94
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -299.5,
+    -320.5,
+    -0.6236701235686579
+   ],
+   "yaw": 342.134,
+   "scale": 3.18
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -313.5,
+    -324.5,
+    0.6010885218102482
+   ],
+   "yaw": 27.475,
+   "scale": 3.17
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -294.0,
+    -324.5,
+    0.6755080426231796
+   ],
+   "yaw": 317.996,
+   "scale": 0.7,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -305.0,
+    -318.5,
+    0.27833017299393537
+   ],
+   "yaw": 347.758,
+   "scale": 0.66,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -316.0,
+    -320.5,
+    0.6246907825098779
+   ],
+   "yaw": 24.74,
+   "scale": 0.63,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -317.5,
+    -324.0,
+    1.097872915758201
+   ],
+   "yaw": 26.574,
+   "scale": 0.55,
+   "distance": 180.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -309.5,
+    -330.5,
+    2.616214822901483
+   ],
+   "yaw": 355.5,
+   "scale": 0.55,
+   "distance": 180.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -311.0,
+    -320.0,
+    0.44353492780843684
+   ],
+   "yaw": 246.861,
+   "scale": 2.85
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -293.5,
+    -328.5,
+    1.3918146506565086
+   ],
+   "yaw": 308.276,
+   "scale": 0.75,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -294.5,
+    -320.5,
+    -0.5106306856682007
+   ],
+   "yaw": 147.344,
+   "scale": 3.05
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -315.0,
+    -317.0,
+    -0.3059218993477938
+   ],
+   "yaw": 341.078,
+   "scale": 1.58
+  },
+  {
+   "prop": "Boulder1",
+   "zone": "proving",
+   "pos": [
+    -301.5,
+    -316.5,
+    -0.9356917426826488
+   ],
+   "yaw": 348.019,
+   "scale": 1.77
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -308.5,
+    -323.0,
+    1.6665476134648842
+   ],
+   "yaw": 5.836,
+   "scale": 0.84,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -368.5,
+    -314.0,
+    0.027045384697439
+   ],
+   "yaw": 346.395,
+   "scale": 2.25
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -364.0,
+    -313.5,
+    0.42376861257896226
+   ],
+   "yaw": 4.164,
+   "scale": 1.04
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -366.5,
+    -310.5,
+    0.30339581690430384
+   ],
+   "yaw": 356.298,
+   "scale": 2.04
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -359.5,
+    -313.5,
+    -0.05604462609978467
+   ],
+   "yaw": 46.05,
+   "scale": 3.69
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -369.5,
+    -318.5,
+    -0.31908606657846283
+   ],
+   "yaw": 345.294,
+   "scale": 1.87
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -365.0,
+    -318.5,
+    -1.0443817486932212
+   ],
+   "yaw": 8.079,
+   "scale": 3.29
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -374.0,
+    -318.5,
+    -1.1673206803732934
+   ],
+   "yaw": 74.688,
+   "scale": 3.2
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -376.5,
+    -313.5,
+    -0.23778758392882293
+   ],
+   "yaw": 302.576,
+   "scale": 3.28
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -356.0,
+    -316.5,
+    0.9940181931822702
+   ],
+   "yaw": 40.946,
+   "scale": 0.73,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -354.5,
+    -310.0,
+    -0.19873216212301859
+   ],
+   "yaw": 59.607,
+   "scale": 1.71
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -372.5,
+    -310.0,
+    0.6933322475446435
+   ],
+   "yaw": 304.393,
+   "scale": 0.64,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -369.0,
+    -308.0,
+    1.074798843193653
+   ],
+   "yaw": 330.382,
+   "scale": 0.64,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -357.5,
+    -308.0,
+    0.740093873310359
+   ],
+   "yaw": 52.435,
+   "scale": 0.59,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -362.0,
+    -307.0,
+    1.1412049602918315
+   ],
+   "yaw": 52.462,
+   "scale": 0.55,
+   "distance": 180.0
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -359.5,
+    -319.5,
+    0.3380409460904972
+   ],
+   "yaw": 247.296,
+   "scale": 3.28
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -368.0,
+    -322.5,
+    -1.1987181132864435
+   ],
+   "yaw": 170.888,
+   "scale": 2.85
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -350.5,
+    -312.0,
+    1.0302850753608834
+   ],
+   "yaw": 29.545,
+   "scale": 1.42
+  },
+  {
+   "prop": "Boulder1",
+   "zone": "proving",
+   "pos": [
+    -381.0,
+    -311.0,
+    -0.17955574782630573
+   ],
+   "yaw": 259.152,
+   "scale": 0.84,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -284.0,
+    -370.5,
+    0.11608893315843316
+   ],
+   "yaw": 87.324,
+   "scale": 4.05
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -284.5,
+    -379.5,
+    -0.22652002987475028
+   ],
+   "yaw": 318.538,
+   "scale": 1.68
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -285.0,
+    -360.5,
+    -0.2088324152809754
+   ],
+   "yaw": 62.592,
+   "scale": 1.64
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -289.0,
+    -363.0,
+    0.06945198008771086
+   ],
+   "yaw": 66.761,
+   "scale": 0.65,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -281.0,
+    -380.5,
+    0.487629011642505
+   ],
+   "yaw": 325.939,
+   "scale": 0.64,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -280.5,
+    -365.0,
+    1.0193995334706683
+   ],
+   "yaw": 56.45,
+   "scale": 0.61,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -287.5,
+    -380.5,
+    0.11229295417852792
+   ],
+   "yaw": 306.645,
+   "scale": 0.61,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -290.0,
+    -370.5,
+    0.13494231862299283
+   ],
+   "yaw": 282.453,
+   "scale": 0.59,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -281.0,
+    -359.0,
+    0.5865538305159579
+   ],
+   "yaw": 50.428,
+   "scale": 0.58,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -283.5,
+    -383.0,
+    0.19991636997539236
+   ],
+   "yaw": 312.67,
+   "scale": 0.58,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -278.0,
+    -371.5,
+    1.4414842909455454
+   ],
+   "yaw": 289.561,
+   "scale": 0.55,
+   "distance": 180.0
+  },
+  {
+   "prop": "Boulder1",
+   "zone": "proving",
+   "pos": [
+    -288.0,
+    -376.0,
+    0.06917134167693129
+   ],
+   "yaw": 41.403,
+   "scale": 3.35
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -280.0,
+    -375.5,
+    0.9137460487419093
+   ],
+   "yaw": 132.637,
+   "scale": 0.75,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -288.5,
+    -367.0,
+    -0.09139612184071222
+   ],
+   "yaw": 76.026,
+   "scale": 2.86
+  },
+  {
+   "prop": "Boulder1",
+   "zone": "proving",
+   "pos": [
+    -277.5,
+    -367.5,
+    0.865167652785588
+   ],
+   "yaw": 95.197,
+   "scale": 1.96
+  },
+  {
+   "prop": "Boulder1",
+   "zone": "proving",
+   "pos": [
+    -278.5,
+    -378.5,
+    0.6424784224712421
+   ],
+   "yaw": 135.441,
+   "scale": 0.97,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -283.5,
+    -375.5,
+    0.4252953233612564
+   ],
+   "yaw": 300.517,
+   "scale": 1.06
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -233.5,
+    -389.0,
+    -3.225087715151367
+   ],
+   "yaw": 13.516,
+   "scale": 3.85
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -239.0,
+    -390.5,
+    -1.5298324147280327
+   ],
+   "yaw": 4.277,
+   "scale": 0.91,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -223.5,
+    -384.0,
+    -0.13164312597167982
+   ],
+   "yaw": 74.007,
+   "scale": 1.84
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -242.5,
+    -392.5,
+    -0.6297284155108915
+   ],
+   "yaw": 345.848,
+   "scale": 1.75
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -229.0,
+    -388.5,
+    -0.9486781174179725
+   ],
+   "yaw": 36.112,
+   "scale": 0.75,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -233.5,
+    -384.0,
+    -3.8314509041950506
+   ],
+   "yaw": 33.784,
+   "scale": 0.59,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -219.5,
+    -383.5,
+    0.6038074105050935
+   ],
+   "yaw": 79.257,
+   "scale": 0.57,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -247.5,
+    -393.5,
+    0.6234301340257652
+   ],
+   "yaw": 340.929,
+   "scale": 0.55,
+   "distance": 180.0
+  },
+  {
+   "prop": "Boulder3",
+   "zone": "proving",
+   "pos": [
+    -229.5,
+    -385.0,
+    -2.797958298642432
+   ],
+   "yaw": 301.732,
+   "scale": 2.05
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -241.0,
+    -387.0,
+    -3.072686389317314
+   ],
+   "yaw": 331.421,
+   "scale": 0.75,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -224.0,
+    -389.5,
+    -0.3827424256850869
+   ],
+   "yaw": 241.955,
+   "scale": 2.85
+  },
+  {
+   "prop": "Boulder1",
+   "zone": "proving",
+   "pos": [
+    -228.0,
+    -380.0,
+    -3.17979111572454
+   ],
+   "yaw": 87.936,
+   "scale": 1.77
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -235.0,
+    -394.5,
+    0.5794540971203661
+   ],
+   "yaw": 148.57,
+   "scale": 0.84,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -397.0,
+    -368.5,
+    3.309829010936481
+   ],
+   "yaw": 55.159,
+   "scale": 3.85
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -402.5,
+    -366.0,
+    0.8682629162284766
+   ],
+   "yaw": 56.174,
+   "scale": 1.87
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -399.5,
+    -364.5,
+    2.163958889404871
+   ],
+   "yaw": 50.469,
+   "scale": 0.77,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -402.0,
+    -358.5,
+    -0.7429546778846127
+   ],
+   "yaw": 44.715,
+   "scale": 1.69
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -392.5,
+    -375.0,
+    7.9617211935104475
+   ],
+   "yaw": 80.356,
+   "scale": 0.55,
+   "distance": 180.0
+  },
+  {
+   "prop": "Boulder3",
+   "zone": "proving",
+   "pos": [
+    -400.0,
+    -373.0,
+    3.8820244321321153
+   ],
+   "yaw": 197.653,
+   "scale": 2.05
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -396.5,
+    -377.0,
+    5.07133129773848
+   ],
+   "yaw": 88.831,
+   "scale": 3.72
+  },
+  {
+   "prop": "Boulder4",
+   "zone": "proving",
+   "pos": [
+    -392.5,
+    -371.0,
+    7.204861786035707
+   ],
+   "yaw": 233.554,
+   "scale": 1.06
+  },
+  {
+   "prop": "Boulder2",
+   "zone": "proving",
+   "pos": [
+    -318.5,
+    -307.5,
+    -0.7562760752370387
+   ],
+   "yaw": 328.512,
+   "scale": 4.05
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -327.5,
+    -305.5,
+    -0.6927463405349714
+   ],
+   "yaw": 14.72,
+   "scale": 1.7
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -323.5,
+    -306.0,
+    -0.1484583677814687
+   ],
+   "yaw": 349.922,
+   "scale": 0.72,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder3",
+   "zone": "proving",
+   "pos": [
+    -312.5,
+    -309.0,
+    -0.2145460849401739
+   ],
+   "yaw": 128.666,
+   "scale": 2.05
+  },
+  {
+   "prop": "Boulder1",
+   "zone": "proving",
+   "pos": [
+    -316.5,
+    -312.5,
+    -0.6722870930185423
+   ],
+   "yaw": 306.169,
+   "scale": 2.16
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -276.0,
+    -349.5,
+    -0.2454876229490911
+   ],
+   "yaw": 36.098,
+   "scale": 1.83
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -279.5,
+    -353.0,
+    0.3004974795980854
+   ],
+   "yaw": 51.527,
+   "scale": 0.71,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -280.0,
+    -350.0,
+    0.15172715236020295
+   ],
+   "yaw": 48.813,
+   "scale": 0.7,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder5",
+   "zone": "proving",
+   "pos": [
+    -283.0,
+    -353.5,
+    0.1852237120510416
+   ],
+   "yaw": 59.187,
+   "scale": 0.6,
+   "distance": 260.0
+  },
+  {
+   "prop": "Boulder1",
+   "zone": "proving",
+   "pos": [
+    -272.0,
+    -350.0,
+    1.059937853526923
+   ],
+   "yaw": 33.227,
+   "scale": 0.84,
+   "distance": 260.0
   }
  ],
  "colliders": [
@@ -5014,103 +6697,103 @@
    "object": "PreGameComplex_Proving_Proving0_Colliders",
    "zone": "proving",
    "pos": [
-    -396.03,
-    -391.89,
+    -394.08,
+    -394.66,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -396.0347,
-    -391.8922,
-    6.2673,
-    46.1657
+    -394.0824,
+    -394.6638,
+    6.2672,
+    45.6411
    ],
-   "count": 10
+   "count": 30
   },
   {
    "object": "PreGameComplex_Proving_Proving1_Colliders",
    "zone": "proving",
    "pos": [
-    -392.84,
-    -309.72,
+    -404.86,
+    -309.8,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -392.8432,
-    -309.7239,
-    4.3319,
-    60.0819
+    -404.8638,
+    -309.7993,
+    3.8824,
+    70.5157
    ],
-   "count": 15
+   "count": 42
   },
   {
    "object": "PreGameComplex_Proving_Proving2_Colliders",
    "zone": "proving",
    "pos": [
-    -301.8,
-    -399.47,
+    -299.07,
+    -399.18,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -301.7973,
-    -399.4703,
-    1.6497,
-    69.2834
+    -299.0667,
+    -399.1771,
+    0.2354,
+    69.2371
    ],
-   "count": 18
+   "count": 59
   },
   {
    "object": "PreGameComplex_Proving_Proving3_Colliders",
    "zone": "proving",
    "pos": [
-    -297.35,
-    -306.12,
+    -298.97,
+    -306.13,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -297.3497,
-    -306.1163,
+    -298.9685,
+    -306.1313,
     4.0758,
-    76.3603
+    77.6634
    ],
-   "count": 292
+   "count": 346
   },
   {
    "object": "PreGameComplex_Proving_Proving4_Colliders",
    "zone": "proving",
    "pos": [
-    -206.27,
-    -394.88,
+    -206.76,
+    -394.28,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -206.2727,
-    -394.8796,
-    0.3505,
-    45.5167
+    -206.7579,
+    -394.2757,
+    -1.2973,
+    45.5645
    ],
-   "count": 8
+   "count": 18
   },
   {
    "object": "PreGameComplex_Proving_Proving5_Colliders",
    "zone": "proving",
    "pos": [
-    -206.07,
-    -308.16,
+    -192.67,
+    -303.57,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -206.0672,
-    -308.1583,
-    4.203,
-    64.1689
+    -192.6671,
+    -303.573,
+    4.175,
+    69.1961
    ],
-   "count": 38
+   "count": 48
   }
  ],
  "lights": [
@@ -5255,14 +6938,14 @@
   {
    "kind": "spot",
    "pos": [
-    -183.54958655460098,
-    -351.36242820524103,
-    8.255972826638317
+    -194.24998772812816,
+    -332.8298005355804,
+    8.25
    ],
    "dir": [
-    -0.3931800550449639,
-    0.6810078318606071,
-    -0.6177683848007716
+    0.39331783156321487,
+    -0.6811721602398274,
+    -0.6174994505978264
    ],
    "range": 34,
    "outer": 75,

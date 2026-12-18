@@ -346,6 +346,16 @@ public static class LauncherChecks
             checks.Check(WaitUntil(() => (string?)agent.Status()["state"] == "ready", TimeSpan.FromSeconds(30)), "status follows it to ready");
             agent.Stop(null, false);
 
+            if (OperatingSystem.IsWindows())
+            {
+                Agent exiting = project.Agent(SelfProcess.FakeGame("quit-error"));
+                exiting.Launch(new LaunchOptions(TimeoutSeconds: 60));
+                JsonObject crashed = exiting.Stop(null, kill: false);
+                checks.Check((bool?)crashed["ok"] == false && (string?)crashed["how"] == "exit-error"
+                    && (int?)crashed["exitCode"] == 23 && (int?)crashed["run"]?["exitCode"] == 23,
+                    "stop reports a native failure after the game accepted its quit command", crashed.ToJsonString());
+            }
+
             Agent stubborn = project.Agent(SelfProcess.FakeGame("ignore-quit"));
             JsonObject bridgeOnly = stubborn.Launch(new LaunchOptions(Wait: "bridge", TimeoutSeconds: 60));
             checks.Check((string?)bridgeOnly["state"] == "bridge" && ((string?)bridgeOnly["startup"]?["note"])!.Contains("only when the launch waits for ready"),

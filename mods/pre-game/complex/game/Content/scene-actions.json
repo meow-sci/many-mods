@@ -1,7 +1,12 @@
 {
   "schema": 1,
   "pieces": [
-    {"object": "PreGameComplex_McDeansStock", "zone": "grounds", "pos": [-253, -75, 0.01], "yaw": 233.1301, "sphere": [-253, -75, 0.648, 0.45], "distance": 25, "shadow": false}
+    {"object": "PreGameComplex_McDeansStock", "zone": "grounds", "pos": [-253, -75, 0.01], "yaw": 233.1301, "sphere": [-253, -75, 0.648, 0.45], "distance": 25, "shadow": false},
+    {"object": "PreGameComplex_Display_WheelChevron", "zone": "science", "pos": [-273.15, -142, 0.6], "yaw": 192, "sphere": [-273.15, -142, 1.49, 0.42], "distance": 24, "interior": true, "shadow": false},
+    {"object": "PreGameComplex_Display_CornerXL", "zone": "science", "pos": [-275, -141.64, 0.6], "yaw": 180, "sphere": [-275, -141.64, 1.58, 0.55], "distance": 24, "interior": true, "shadow": false},
+    {"object": "PreGameComplex_Display_CoreM", "zone": "science", "pos": [-276.85, -142, 0.6], "yaw": 168, "sphere": [-276.85, -142, 1.44, 0.38], "distance": 24, "interior": true, "shadow": false},
+    {"object": "PreGameComplex_Display_WheelScout", "zone": "science", "pos": [-273.95, -144.3, 0.6], "yaw": 180, "sphere": [-273.95, -144.3, 1.39, 0.32], "distance": 18, "interior": true, "shadow": false},
+    {"object": "PreGameComplex_Display_CoreS", "zone": "science", "pos": [-276.05, -144.3, 0.6], "yaw": 180, "sphere": [-276.05, -144.3, 1.28, 0.26], "distance": 18, "interior": true, "shadow": false}
   ],
   "about": "What the site's interactables do, and the parked golf carts (craft, bay, colour, the props they stand in for; integration.md, \"Carts\") (docs/complex/integration.md, \"Extending with data\"). Read right after scene.json in the same schema: an interactable without a shape amends those with its id, or every id that starts with it when it ends in *. Moves to scene.json once the art export writes these fields itself.",
   "interactables": [
@@ -15,14 +20,6 @@
   "carts": [
     {"id": "admin-0", "craft": "GolfCartBlue", "bay": "admin-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]},
     {"id": "admin-1", "craft": "GolfCart", "bay": "admin-1", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart"]},
-    {"id": "admin-2", "craft": "GolfCartPink", "bay": "admin-2", "colour": "pink", "replaces": ["PreGameComplex_Prop_CartOrange"]},
-    {"id": "science-0", "craft": "GolfCartBlue", "bay": "science-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]},
-    {"id": "science-1", "craft": "GolfCart", "bay": "science-1", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart"]},
-    {"id": "pad-0", "craft": "GolfCartBlue", "bay": "pad-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]},
-    {"id": "pad-1", "craft": "GolfCart", "bay": "pad-1", "colour": "white", "replaces": ["PreGameComplex_Prop_Cart"]},
-    {"id": "dish-0", "craft": "GolfCartBlue", "bay": "dish-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]},
-    {"id": "crew-0", "craft": "GolfCartBlue", "bay": "crew-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]},
-    {"id": "proving-0", "craft": "GolfCartBlue", "bay": "proving-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]},
-    {"id": "engines-0", "craft": "GolfCartBlue", "bay": "engines-0", "colour": "blue", "replaces": ["PreGameComplex_Prop_CartBlue"]}
+    {"id": "admin-2", "craft": "GolfCartPink", "bay": "admin-2", "colour": "pink", "replaces": ["PreGameComplex_Prop_CartOrange"]}
   ]
 }

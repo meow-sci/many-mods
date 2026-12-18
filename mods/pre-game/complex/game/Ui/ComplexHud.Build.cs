@@ -4,6 +4,7 @@ using KSA;
 using MeowSci.PreGame.Complex.Core;
 using MeowSci.PreGame.Complex.Launch;
 using MeowSci.PreGame.Contracts;
+using MeowSci.Zoomies.Contracts;
 
 namespace MeowSci.PreGame.Complex.Ui;
 
@@ -42,7 +43,7 @@ internal static partial class ComplexHud
         _buildChoice = BuildChoice.Default(rover);
         _buildRoster = Universe.KittenRoster;
         _buildWorld = Universe.CurrentSystem;
-        _buildDesigns = rover ? system.Contracts.Find<IRoverDesignService>()?.Designs() ?? [] : [];
+        _buildDesigns = rover ? system.Zoomies.Designs.Designs() : [];
         ImGui.OpenPopup("##build-choice"u8);
     }
 
@@ -147,14 +148,11 @@ internal static partial class ComplexHud
 
             bool selectedSiteAvailable = hasSite && site.Body.GetLocation(EditorVisit.Landmark(_buildChoice.Site)) != null;
             bool designAvailable = _buildChoice.Source != BuildSource.ReadyMadeRover;
-            var designService = system.Contracts.Find<IRoverDesignService>();
             if (_buildChoice.Rover)
             {
                 foreach (var design in _buildDesigns)
                     if (_buildChoice.Source == BuildSource.ReadyMadeRover && _buildChoice.Design == design.Name)
-                        designAvailable = design.Obstacle == null && designService != null;
-                bool available = designService != null;
-                if (!available) ImGui.BeginDisabled();
+                        designAvailable = design.Obstacle == null;
                 bool selectedSetup = _buildChoice.ShowRoverSetup;
                 bool setup = selectedSetup;
                 if (selectedSetup)
@@ -166,7 +164,6 @@ internal static partial class ComplexHud
                 if (selectedSetup) ImGui.PopStyleColor(2);
                 if (changed)
                     _buildChoice = _buildChoice with { ShowRoverSetup = setup };
-                if (!available) ImGui.EndDisabled();
                 if (ImGui.IsItemVisible()) BuildSetupCentre = ItemCentre(viewport);
             }
             ImGui.Separator();
@@ -211,6 +208,8 @@ internal static partial class ComplexHud
             ImGui.PushID((int)destination);
             if (BuildSelectable(LaunchLocations.DisplayName(key) ?? key, _buildChoice.Site == destination, em))
                 _buildChoice = _buildChoice with { Site = destination };
+            if (destination == BuildSite.Shed && ImGui.IsItemHovered())
+                ImGui.SetTooltip("Launch onto the platform at its current position. It stops if rolling."u8);
             ImGui.PopID();
             if (!available) ImGui.EndDisabled();
             TraceChoice(viewport, destination switch

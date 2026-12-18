@@ -33,7 +33,7 @@
   {
    "expect": {
     "path": "fleet.vehicles",
-    "equals": 11
+    "equals": 3
    }
   },
   {"expect": {"path": "fleet.carts.0.pos.0", "min": -261.4, "max": -260.7}},
@@ -130,102 +130,6 @@
     "path": "fleet.carts.2.seatOffsets.0.0",
     "min": 1.07,
     "max": 1.09
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.3.colour",
-    "equals": "blue"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.3.body",
-    "equals": "PreGame_Cart_BodyBlue"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.4.colour",
-    "equals": "white"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.4.body",
-    "equals": "PreGame_Cart_Body"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.5.colour",
-    "equals": "blue"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.5.body",
-    "equals": "PreGame_Cart_BodyBlue"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.6.colour",
-    "equals": "white"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.6.body",
-    "equals": "PreGame_Cart_Body"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.7.colour",
-    "equals": "blue"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.7.body",
-    "equals": "PreGame_Cart_BodyBlue"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.8.colour",
-    "equals": "blue"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.8.body",
-    "equals": "PreGame_Cart_BodyBlue"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.9.colour",
-    "equals": "blue"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.9.body",
-    "equals": "PreGame_Cart_BodyBlue"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.10.colour",
-    "equals": "blue"
-   }
-  },
-  {
-   "expect": {
-    "path": "fleet.carts.10.body",
-    "equals": "PreGame_Cart_BodyBlue"
    }
   },
   {

@@ -62,11 +62,13 @@ players, from what the mod's README says it does.
   `loader_id` and `loader_min` are `null` for a mod without code.
 
 Each mod has two ids in `mods.json`. `id` is the folder under `mods/`, the workflow and the tag prefix, always
-lowercase kebab-case. `mod_id` is the installed folder, `mod.toml` name and ZIP name, and therefore the Borea id and the
+lowercase kebab-case. `mod_id` is the installed folder, project `ModId` and ZIP name, and therefore the Borea id and the
 name of everything the generator writes. They are the same for every mod but purrTTY (`purrtty` and `purrTTY`); a new mod gets no such exception.
 
 The generator stops when `mods.json` misses a mod, when `id` does not match the folder, workflow and tag prefix, or
-when `mod_id` does not match `mod.toml` and the workflow's `mod-name` (its `mod-id` when it sets none).
+when `mod_id` does not match the workflow's `mod-name` (its `mod-id` when it sets none) and the entry project's `ModId`.
+The manifest `name` must also equal `mod_id` by default. An entry project with an explicit literal `ModDisplayName`
+uses that exact value for its manifest, Borea `name` and release title.
 
 # Media
 
