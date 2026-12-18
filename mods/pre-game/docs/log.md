@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-18 — Completed the [player interface review](game-tests.md#player-interface-review-2026-12-18): site map and EVA teleport, integrated Quick Vessel Switch, contextual kitten controls, build and launch handoff, persistent layout and guide, rover status/SETTINGS, shared camera placement, and confirmed cart return and dish status. Added live scenarios and the shared camera/layout contracts.
+
 * 2026-12-17 — Added the [Sticky/Car mode toggle](rovers/integration.md#sticky-and-car) beside the driving HUD's set-speed readout.
 
 * 2026-12-17 — Repositioned the [PSSPS dome lettering](complex/art.md#materials) left along the Mission Control sphere with curved glyphs, rails and rib attachments, with matched day, sunset and night views.

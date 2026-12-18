@@ -477,6 +477,37 @@ main control. The final image shows Mission Control and Parkes at night with ind
 default windows. It moves a feed manually, arranges all owned feeds, resets their default sizes, and verifies that the
 camera slot ownership and main controlled vessel remain intact.
 
+## Player interface review (2026-12-18)
+
+The interface review used an isolated `pre-game-ux-review` instance with KSA 2026.12.7.6067 and StarMap 0.5.4.
+The Release build passed without warnings. The headless suites passed 16 architecture, 53 complex core, 73 rover
+adapter and 143 physics checks (zero known physics faults). Staged payload and part checks also passed.
+
+The following successful live runs cover the new workflows and existing behavior. Each group lists the scenario and
+number of passed steps; every listed run had zero failures and zero skipped steps. Captures and reports are under
+`.harness/out/` and the scenarios are repeatable in the harness.
+
+| Workflow | Successful game scenarios |
+|---|---|
+| Map and vessel switching | `complex-hud` 351, `quick-vessel-switch` 229, `complex-hud-quick-switch` 121 |
+| Build and launch | `complex-build-workflow` 229, `complex-build-compact` 84, `complex-launch-outside-vab` 59 |
+| Kittens and navigation | `complex-kitten-hud` 151, `complex-visit` 72 |
+| Rover instruments and controls | `rover-hotkeys` 45, `rover-telemetry` 126, `rover-crab-assist` 111, `rover-wheel-controls` 91, `rover-hud-vehicle-reset` 73, `rover-hud-scale` 85, `rover-hud-drive-mode` 84 |
+| Camera layout and ownership | `rover-cameras` 214, `shared-camera-layout` 107, `complex-cameras` 216 |
+| Site actions | `complex-hud-dish` 119, `complex-site-feedback` 86, `complex-carts` 103 |
+| Layout and restart | `complex-hud-placement` 98, `complex-hud-placement-restart` 55 |
+| Startup | `smoke` 43 |
+
+The fleet return regression exposed a parked cart that broke apart when every cart was teleported immediately. The fix
+preserves native input ordering, leaves aligned parked carts alone and confirms returned-cart identities and arrival.
+The final feedback scenario found 11 intact carts, one moved, one recreated, eight already parked, one in use and zero
+failures. The original cart scenario also passed. The build chooser fixes keep its footer reachable at 540p and 720p.
+The placement/restart scenario confirmed the actual saved positions and map scale across a full process restart and the
+reset action. Its fixture closes the stock Rocket Physics inspector by visiting a kitten and turning debug views off.
+The themed build popup uses the existing HUD's amber primary control and neutral secondary controls, including the
+checkbox, selected rows and scrollbar. `complex-build-workflow` and `complex-build-compact` capture the rover and rocket
+chooser at standard and compact sizes.
+
 ## Wheel and HUD performance review
 
 At the end of the matched five-rover `perf` runs on KSA v2026.12.7.6067, the mean of the five solver times fell

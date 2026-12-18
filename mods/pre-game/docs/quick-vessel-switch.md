@@ -35,3 +35,4 @@ The `quick-vessel-switch` scenario exercises both surfaces using their real cont
 KSA's `Program.OnKey` entry point. It covers shared state, adding the current vessel, active highlighting, zero checked entries, and clicking **X**
 and adding the same vessel back through the picker with its checkbox checked. `complex-hud-quick-switch` covers adding EVA and seated kittens,
 carts, rovers and spacecraft from map marker context menus, preventing duplicate pins, removing destroyed vessels, and resizing the map independently of the list.
+The KSA verification runs passed 229 and 121 steps respectively.
