@@ -146,6 +146,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
     public void Stop()
     {
         Ui.ComplexHud.Reset();
+        Ui.KittenHud.Reset();
         Launch.EditorVisit.Reset();
         SiteViews.Clear();
         Ui.RenderDiagnosticsWindow.Close();
@@ -278,6 +279,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
         Ui.SiteMenus.Draw(system);
         if (system.TryGetSite(out SiteFrame site)) Launch.KittenVisits.CatchFall(site);
         Ui.ComplexHud.Draw(system, drawQuickSwitch, addQuickSwitch);
+        Ui.KittenHud.Draw(system);
         SiteViews.Draw();
         Ui.ComplexWindow.Draw();
         try { Ui.RenderDiagnosticsWindow.Draw(); }

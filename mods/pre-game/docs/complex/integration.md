@@ -508,6 +508,21 @@ at the site; only when there is none does a free roster kitten (not aboard, not 
 the game's EVA door makes one. A later visit moves it (`Vehicle.Teleport`), never makes a second; a kitten flying elsewhere is never taken.
 No free kitten: one line saying so.
 
+**Kitten HUD** (`Ui/KittenHud.cs`, `KittenHud.Actions.cs`) is independent of the expanded map. It appears while the player
+controls a free EVA kitten within the flattened complex's bounds, outside the editor and map camera with the game interface visible.
+It finds the nearest `scene.json` place in three dimensions, using the same site coordinates as the map. The (i) button folds the
+live input guide, which uses `Input.GetAssignmentString` and the kitten's current control mode. The transparent panel avoids the
+expanded complex map when space permits. Boarding remains one metre from the door, as determined by KSA's `FindBoardTarget`,
+`CheckBoarding` and `Vehicle.ControlsLockout`. The button names the exact reachable vessel and seat. The native world prompt and
+keyboard action remain available. In an occupied vessel at the complex, Exit names the sole occupant or, in a multi-crew vessel,
+the most recently controlled EVA kitten if still seated there. It checks the roster, exact seat and `Vehicle.CheckEva`.
+
+Like the launch complex map, UI clicks wait for the `InputEvents.ApplyInputEvents` safe input join. At that point the HUD
+revalidates the same controlled actor, current world and roster, nearest eligible door, seat and occupant by object identity.
+The native `KittenBoardData` event runs there. For exit, `EVADoor.PerformEvaForSeat` selects the native door and appends one
+`EvaSpawnData` request. The HUD applies that exact request immediately on the main camera, preserving any unrelated queued requests.
+The explicit names and identity checks prevent a pending click from boarding a replacement craft or ejecting a different occupant.
+
 The Mods menu opens the `PSSPS` console with Visit, Platform, Dish and Options. The Dish section shares the Altitude and
 Azimuth sliders, Stow, Track and Lights controls with the right-click menu.
 

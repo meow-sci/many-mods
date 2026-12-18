@@ -49,6 +49,7 @@ internal static class SiteCamera
             Ui.ComplexHud.ApplyPending(system);
             Ui.ComplexHud.ApplyBuildPending(system);
             Ui.ComplexWindow.ApplyVisit(system);
+            Ui.KittenHud.ApplyPending(system);
         }
         try { JointWalk.Tick(); }
         catch (Exception ex) { JointWalk.Fail(ex.Message); }
