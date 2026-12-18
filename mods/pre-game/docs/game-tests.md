@@ -292,6 +292,9 @@ second row of the six-wheel LIMITS view and captures the diagram with steering a
 `rover-wheel-configurations` drives front, rear and all-wheel steering, measures mixed drive, coast, lock and capped
 torque on four- and six-wheel rovers, and reloads the wheel settings from a save. `rover-hud-scale` drags both HUD
 resize grips and checks that the controls still work at the changed scales.
+`rover-hud-drive-mode` clicks the HUD's mode button in both directions, captures Sticky and Car with the driving HUD,
+checks it at an enlarged scale and changes the same mode in the Rover window. The 84-step KSA run passed with the
+same 397 × 151 pixel default HUD as before, and the button worked at 128.8% scale.
 `rover-car-controls` uses the in-game Sticky/Car selector, holds and releases W and S, steers while coasting, stops
 with the brake, and reloads the throttle setting and individual wheel modes.
 `rover-hotkeys` opens the guide from the driving HUD, takes a screenshot, drives with it open, and closes it both
@@ -598,7 +601,7 @@ on an unchecked vessel name while bracket filtering was on and while it was off.
 | `rover.cameras` | Reads the HUD camera button, picker, toggles, window positions, chevrons, slot counts, camera mounts and angles. `toggle` takes a zero-based view index. `reassign` simulates KSA giving a rover's camera to another owner. `release: true` returns the test owner's slot. |
 | `rover.physicsTuning` | Reports the selected terrain profile, current tuning values and click targets for the real window controls. `toggle` runs the menu action. `rover.state` reports what each solver received. |
 | `rover.wheelControls` | Reads or changes one wheel's drive mode, cap and steering setting. Reports resolved settings, actual motor torque, tread speed and steering angle across the rover. `partMenu` opens the stock wheel or motor popup. `inspectPart` reports its control positions. |
-| `rover.throttleMode` | Reports the selected Sticky/Car mode, whether the rover is coasting and the selector positions in the Rover window. |
+| `rover.throttleMode` | Reports the selected Sticky/Car mode, whether the rover is coasting, the HUD button centre and the selector positions in the Rover window. |
 | `rover.stopAll` | Every rover's set speed to zero, as "Pre-game: stop all rovers" in the Mods menu |
 | `rover.clear` | Removes every rover but those in `keep` (no explosion); rover scenarios start and end with it, so no rover from an earlier run stands in the way |
 | `rover.pieces` | The rovers whose id starts with `prefix` (a broken craft's pieces are named after it): parts, wheels, core; `withCore` is the piece with a core and the most parts |

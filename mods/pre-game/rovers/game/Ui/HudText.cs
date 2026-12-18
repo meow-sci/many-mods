@@ -14,7 +14,7 @@ internal readonly ref struct HudText(Span<byte> buffer)
     public const int BufferSize = 32;
     private readonly Span<byte> _buffer = buffer;
     public static ReadOnlySpan<byte> SpeedLabel => "SPEED m/s"u8;
-    public static ReadOnlySpan<byte> SetLabel => "SET m/s"u8;
+    public static ReadOnlySpan<byte> SetLabel => "SET"u8;
 
     public ReadOnlySpan<byte> Speed(float metresPerSecond) => MathF.Abs(metresPerSecond) < .005f
         ? "0.00"u8 : Format(Clamp(metresPerSecond, 888.88f), "0.00", CultureInfo.InvariantCulture);
@@ -103,7 +103,7 @@ internal readonly ref struct HudText(Span<byte> buffer)
     }
 
     /// <summary>Two speed columns, a force column, status row and a full-height throttle target. All sizes in pixels.</summary>
-    public readonly record struct Layout(float Em, float Small, float Large, float Column, Lamps LampWidths)
+    public readonly record struct Layout(float Em, float Small, float Large, float Column, Lamps LampWidths, float ModeWidth)
     {
         public float Gap => .45f * Em;
         public float BarWidth => 1.5f * Em;
@@ -112,6 +112,9 @@ internal readonly ref struct HudText(Span<byte> buffer)
         public float ForceWidth => 5.3f * Em;
         public float BodyHeight => 6.65f * Em;
         public float ButtonHeight => 1.45f * Em;
+        public float ModeFont => .75f * Em;
+        public float ModeHeight => .95f * Em;
+        public float ModeTop => -.10f * Em;
         public float Width => MathF.Ceiling(BarWidth + ForceOffset + ForceWidth + 3 * Gap);
         public float Height => MathF.Ceiling(BodyHeight + 2 * Gap);
     }
@@ -121,10 +124,13 @@ internal readonly ref struct HudText(Span<byte> buffer)
         float small = .85f * em, large = 1.5f * em;
         float W(ReadOnlySpan<byte> text) => width(text, small);
         var lamps = new Lamps(W("PWR 100%"u8), W("SLIP"u8), W("AIR 88"u8), W("8888x"u8) + em);
-        float column = MathF.Max(width("-888.88"u8, large), MathF.Max(W(SpeedLabel), W(SetLabel) + em));
+        float mode = MathF.Ceiling(width("STICKY"u8, .75f * em) + .5f * em);
+        float header = MathF.Max(W("COAST"u8), MathF.Max(W("CRAB"u8), W(SetLabel)));
+        float column = MathF.Max(width("-888.88"u8, large), MathF.Max(W(SpeedLabel), W("SET m/s"u8) + em));
+        column = MathF.Max(column, header + mode + .25f * em);
         column = MathF.Max(column, MathF.Max(W("-88888 rpm"u8), MathF.Max(W("R 888.8 m"u8), W("Straight"u8)) + 1.6f * em));
         foreach (var reason in AllBlocked) column = MathF.Max(column, W(Reason(reason)) / 2);
         column = MathF.Max(column, (lamps.Width + .9f * em) / 2);
-        return new Layout(em, small, large, MathF.Ceiling(column), lamps);
+        return new Layout(em, small, large, MathF.Ceiling(column), lamps, mode);
     }
 }

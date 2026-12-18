@@ -386,7 +386,9 @@ steering capabilities at 100% torque. The remaining wheels keep their own settin
 
 ## Sticky and Car
 
-In **Mods > Pre-game: Rovers**, choose **Sticky** or **Car** under the driving controls. Sticky is the default
+Click **STICKY** or **CAR** above the set-speed number in the driving HUD to switch modes. The button remains visible
+when the target readout shows COAST or CRAB, and turns gold in Car mode. The same setting is also available under the
+driving controls in **Mods > Pre-game: Rovers**. Sticky is the default
 and holds the set speed after W or S is released. Car starts from the rover's measured speed when W or S is
 pressed. W increases the target and S reduces it with motor torque, including the normal wait at zero.
 Releasing W/S coasts, and the driving HUD changes the speed target readout to **COAST**. The saved wheel modes

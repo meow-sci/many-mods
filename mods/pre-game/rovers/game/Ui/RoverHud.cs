@@ -24,6 +24,7 @@ internal static class RoverHud
     public static float2 ResetCentre;
     public static float2 TelemetryCentre;
     public static float2 InfoCentre;
+    public static float2 DriveModeCentre;
     public static float2 CrabLeftCentre, CrabRightCentre;
     public static bool ResetVisible;
 
@@ -132,7 +133,18 @@ internal static class RoverHud
             var draw = ImGui.GetWindowDrawList();
             var origin = ImGui.GetCursorScreenPos();
             var body = origin + new float2(layout.BarWidth + layout.Gap, 0);
+            bool car = rover.DriveMode == DriveMode.Car;
+            ImGui.SetCursorScreenPos(body + new float2(layout.BodyWidth - layout.ModeWidth, layout.ModeTop));
+            if (ActionButton(draw, viewport.Pos, new float2(layout.ModeWidth, layout.ModeHeight), layout.ModeFont, car,
+                    "##pregame_rover_drive_mode"u8, car ? "CAR"u8 : "STICKY"u8,
+                    car ? "Car coasts when W/S are released. Click for Sticky."u8
+                        : "Sticky holds the set speed when W/S are released. Click for Car."u8, out DriveModeCentre))
+            {
+                rover.DriveMode = car ? DriveMode.Sticky : DriveMode.Car;
+                set = assist == 0 ? rover.Keys.SetSpeed : CrabAssist.Speed(rover);
+            }
             var accent = set < 0 ? Reverse : Forward;
+            ImGui.SetCursorScreenPos(origin);
             Throttle(draw, origin, layout, viewport.Pos, top, set, motor, accent);
             Readouts(draw, body, layout, rover, why, speed, set, rpm, accent, assist);
             Lamps(draw, body + new float2(0, 4 * em), layout, rover, snap);
@@ -285,9 +297,8 @@ internal static class RoverHud
         var second = at + new float2(layout.Column + layout.Gap, 0);
         var offset = new float2(0, layout.Small);
         draw.AddText(font, layout.Small, at, Muted, HudText.SpeedLabel);
-        if (assist != 0) draw.AddText(font, layout.Small, second, accent, "CRAB m/s"u8);
+        if (assist != 0) draw.AddText(font, layout.Small, second, accent, "CRAB"u8);
         else if (rover.Coasting) draw.AddText(font, layout.Small, second, Muted, "COAST"u8);
-        else if (rover.DriveMode == DriveMode.Car) draw.AddText(font, layout.Small, second, accent, "CAR m/s"u8);
         else draw.AddText(font, layout.Small, second, accent, HudText.SetLabel);
         var text = new HudText(stackalloc byte[HudText.BufferSize]);
         draw.AddText(font, layout.Large, at + offset, Ink, text.Speed(speed));

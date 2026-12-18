@@ -155,7 +155,7 @@ internal static partial class AgentCommands
         }.ToJsonString();
     }
 
-    [AgentCommand("rover.throttleMode", Summary = "Inspect the rover's Sticky/Car setting and click targets in the Rover window.")]
+    [AgentCommand("rover.throttleMode", Summary = "Inspect the rover's Sticky/Car setting and click targets in the driving HUD and Rover window.")]
     internal static string ThrottleModeCommand()
     {
         ConsoleTrace.Enabled = true;
@@ -163,6 +163,7 @@ internal static partial class AgentCommands
         return new JsonObject
         {
             ["mode"] = rover?.DriveMode.ToString(), ["coasting"] = rover?.Coasting,
+            ["hud"] = rover != null && RoverHud.Drawn > 0 ? Point(RoverHud.DriveModeCentre) : null,
             ["sticky"] = TuningControlRect(RoverWindow.DriveModeId + "-0"),
             ["car"] = TuningControlRect(RoverWindow.DriveModeId + "-1"),
         }.ToJsonString();

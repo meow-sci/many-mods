@@ -48,6 +48,9 @@ internal static class HudTests
             foreach (HudText.Blocked why in HudText.AllBlocked)
                 Check.True(Small(HudText.Reason(why)) <= layout.BodyWidth, $"reason {why} fits");
             Check.True(Small("TELEM"u8) + layout.Gap <= layout.ForceWidth, "telemetry button fits the force column");
+            Check.True(Width("STICKY"u8, layout.ModeFont) + .5f * em <= layout.ModeWidth, "both drive-mode labels fit");
+            Check.True(Small("COAST"u8) + layout.ModeWidth + .25f * em <= layout.Column, "status and drive-mode button fit");
+            Check.True(layout.ModeTop + layout.ModeHeight <= layout.Small + .001f, "drive-mode button clears the hero number");
             Check.True(layout.Width <= 21 * em && layout.Height <= 8 * em, "compact fixed overlay with forces");
             var again = HudText.Measure(Width, em);
             Check.True(again.Width == layout.Width && again.Height == layout.Height, "the layout depends on the font only");
