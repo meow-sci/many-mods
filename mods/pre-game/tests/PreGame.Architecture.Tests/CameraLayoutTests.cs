@@ -16,7 +16,7 @@ internal static class CameraLayoutTests
         for (int i = 0; i < owners.Length; i++)
         {
             CameraGroup group = i % 2 == 0 ? CameraGroup.Site : CameraGroup.Rover;
-            var placement = layout.Prepare(owners[i], group, Size, Work, 5)!.Value;
+            var placement = layout.Prepare(owners[i], group, i / 2, Size, Work, 5)!.Value;
             Check.That(placement.Resize, "new window uses its initial size");
             Check.That(placement.Bounds.Position.X >= Work.Position.X && placement.Bounds.End.X <= Work.End.X
                 && placement.Bounds.Position.Y >= Work.Position.Y && placement.Bounds.End.Y <= Work.End.Y, "window within work area");
@@ -24,7 +24,7 @@ internal static class CameraLayoutTests
         }
         Check.Equal(4, layout.Count, "only these cameras are registered");
         Check.Equal(0, layout.OverlappingPairs, "site and rover windows are disjoint");
-        Check.Equal<CameraPlacement?>(null, layout.Prepare(owners[0], CameraGroup.Site, Size, Work, 5), "existing window remains untouched");
+        Check.Equal<CameraPlacement?>(null, layout.Prepare(owners[0], CameraGroup.Site, 0, Size, Work, 5), "existing window remains untouched");
         layout.Release(new object());
         Check.Equal(4, layout.Count, "unregistered owner has no effect");
         layout.Release(owners[1]);
@@ -35,23 +35,23 @@ internal static class CameraLayoutTests
     {
         var layout = new CameraLayout();
         object site = new(), rover = new();
-        layout.Prepare(site, CameraGroup.Site, Size, Work, 5);
-        layout.Prepare(rover, CameraGroup.Rover, Size, Work, 5);
+        layout.Prepare(site, CameraGroup.Site, 0, Size, Work, 5);
+        layout.Prepare(rover, CameraGroup.Rover, 0, Size, Work, 5);
         var manual = new CameraRect(new Vector2(380, 90), new Vector2(370, 220));
         layout.Observe(site, manual);
         layout.Observe(rover, manual);
         Check.Equal(1, layout.OverlappingPairs, "manual overlap retained");
-        Check.Equal<CameraPlacement?>(null, layout.Prepare(site, CameraGroup.Site, Size, Work, 5), "manual placement persists");
+        Check.Equal<CameraPlacement?>(null, layout.Prepare(site, CameraGroup.Site, 0, Size, Work, 5), "manual placement persists");
         layout.Arrange(Work, 5, reset: false);
         Check.Equal(0, layout.OverlappingPairs, "arrange resolves overlap");
-        var arranged = layout.Prepare(site, CameraGroup.Site, Size, Work, 5)!.Value;
+        var arranged = layout.Prepare(site, CameraGroup.Site, 0, Size, Work, 5)!.Value;
         Check.Equal(manual.Size, arranged.Bounds.Size, "arrange preserves a resized camera");
         Check.That(!arranged.Resize, "arrange moves without resizing");
         layout.Observe(site, arranged.Bounds);
         layout.Arrange(Work, 5, reset: true);
         foreach (object owner in new[] { site, rover })
         {
-            var placement = layout.Prepare(owner, owner == site ? CameraGroup.Site : CameraGroup.Rover, Size, Work, 5)!.Value;
+            var placement = layout.Prepare(owner, owner == site ? CameraGroup.Site : CameraGroup.Rover, 0, Size, Work, 5)!.Value;
             Check.Equal(Size, placement.Bounds.Size, "reset restores default size");
             Check.That(placement.Resize, "reset requests resizing");
         }
@@ -63,11 +63,26 @@ internal static class CameraLayoutTests
         var layout = new CameraLayout();
         var work = new CameraRect(Vector2.Zero, new Vector2(600, 230));
         object rover = new(), site = new();
-        var initial = layout.Prepare(rover, CameraGroup.Rover, Size, work, 0)!.Value;
+        var initial = layout.Prepare(rover, CameraGroup.Rover, 0, Size, work, 0)!.Value;
         layout.Observe(rover, initial.Bounds);
         // The HUD takes up almost all of the otherwise free right half. Camera windows can still fit side by side.
         layout.Avoid(CameraGroup.Site, new CameraRect(new Vector2(310, 0), new Vector2(290, 230)));
-        layout.Prepare(site, CameraGroup.Site, Size, work, 0);
+        layout.Prepare(site, CameraGroup.Site, 0, Size, work, 0);
         Check.Equal(0, layout.OverlappingPairs, "the occupied HUD does not cause the cameras to cover one another");
+    }
+
+    public static void Reopening_camera_reuses_the_available_local_slot_position()
+    {
+        var layout = new CameraLayout();
+        object left = new(), right = new();
+        var first = layout.Prepare(left, CameraGroup.Rover, 0, Size, Work, 5)!.Value;
+        var second = layout.Prepare(right, CameraGroup.Rover, 1, Size, Work, 5)!.Value;
+        layout.Observe(left, first.Bounds);
+        layout.Observe(right, second.Bounds);
+        layout.Release(left);
+        var reopened = layout.Prepare(new object(), CameraGroup.Rover, 0, Size, Work, 5)!.Value;
+        Check.Equal(first.Bounds, reopened.Bounds, "the vacant first slot keeps its initial location");
+        Check.Equal<CameraPlacement?>(null, layout.Prepare(right, CameraGroup.Rover, 1, Size, Work, 5), "the other camera stays put");
+        Check.Equal(0, layout.OverlappingPairs, "reopening leaves both cameras disjoint");
     }
 }

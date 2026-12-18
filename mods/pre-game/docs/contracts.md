@@ -100,10 +100,11 @@ is unavailable.
 ## Camera window layout
 
 The entry project also offers one game-free `CameraLayout` to coordinate the site's preset cameras and rover inspection
-cameras. Both systems register their own window instance, normal size and measured screen bounds after claiming a game
+cameras. Both systems register their own window instance, preferred local slot, normal size and measured screen bounds after claiming a game
 viewport. The layout knows only screen rectangles and window identities. It releases entries when their owning system closes
 the window; it never claims a viewport or reads a game type. Each system still independently owns its actual camera leases.
-The layout places new windows around the existing bounds and the two HUDs, remembers manual changes, and schedules a new
+The layout places new windows around the existing bounds and the two HUDs. Reopening a free local slot uses its preferred position
+again if there is room. The layout remembers manual changes and schedules a new
 placement for both systems when the player asks to arrange or reset. Reset restores normal sizes, while arrange keeps the
 current sizes where they fit the viewport work area.
 

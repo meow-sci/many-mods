@@ -28,7 +28,7 @@ internal sealed partial class RoverView
         var initial = new float2(width, MathF.Min(.43f * work.Y, width * .63f + chrome));
         var minimum = new float2(MathF.Min(17 * em, width), MathF.Min(chrome + 5 * em, initial.Y));
         ImGui.SetNextWindowSizeConstraints(minimum, work - new float2(32));
-        var placement = RoverViews.Layout.Prepare(this, CameraGroup.Rover, new Vector2(initial.X, initial.Y),
+        var placement = RoverViews.Layout.Prepare(this, CameraGroup.Rover, Slot, new Vector2(initial.X, initial.Y),
             RoverViews.CameraWork(main), edge);
         if (placement is { } planned)
             ImGui.SetNextWindowPos(new float2(planned.Bounds.Position.X, planned.Bounds.Position.Y), ImGuiCond.Always);

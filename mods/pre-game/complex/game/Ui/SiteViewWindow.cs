@@ -58,7 +58,7 @@ internal static partial class SiteViews
             var initial = new float2(width, MathF.Min(.42f * work.Y, width * .6f + chrome));
             var minimum = new float2(MathF.Min(17 * em, width), MathF.Min(chrome + 5 * em, initial.Y));
             ImGui.SetNextWindowSizeConstraints(minimum, work - new float2(32));
-            var placement = Layout.Prepare(this, CameraGroup.Site, new Vector2(initial.X, initial.Y), CameraWork(main), edge);
+            var placement = Layout.Prepare(this, CameraGroup.Site, slot, new Vector2(initial.X, initial.Y), CameraWork(main), edge);
             if (placement is { } planned)
                 ImGui.SetNextWindowPos(new float2(planned.Bounds.Position.X, planned.Bounds.Position.Y), ImGuiCond.Always);
             bool resizeWindow = placement is { Resize: true };

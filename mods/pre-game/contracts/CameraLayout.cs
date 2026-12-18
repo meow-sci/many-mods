@@ -20,10 +20,11 @@ public readonly record struct CameraPlacement(CameraRect Bounds, bool Resize);
 /// <summary>Coordinates the positions of our own open camera windows. All callers use screen coordinates on the main thread.</summary>
 public sealed class CameraLayout
 {
-    private sealed class Entry(object owner, CameraGroup group)
+    private sealed class Entry(object owner, CameraGroup group, int slot)
     {
         public readonly object Owner = owner;
         public readonly CameraGroup Group = group;
+        public readonly int Slot = slot;
         public CameraRect Bounds;
         public Vector2 DefaultSize;
         public CameraPlacement? Pending;
@@ -49,15 +50,14 @@ public sealed class CameraLayout
     public void Avoid(CameraGroup group, CameraRect? bounds) => _obstacles[(int)group] = bounds;
 
     /// <summary>Returns a placement once for a new window, or after an explicit arrange or reset.</summary>
-    public CameraPlacement? Prepare(object owner, CameraGroup group, Vector2 defaultSize, CameraRect work, float gap)
+    public CameraPlacement? Prepare(object owner, CameraGroup group, int slot, Vector2 defaultSize, CameraRect work, float gap)
     {
         Entry? entry = Find(owner);
         if (entry == null)
         {
-            entry = new Entry(owner, group) { DefaultSize = defaultSize };
+            entry = new Entry(owner, group, slot) { DefaultSize = defaultSize };
             var occupied = Occupied();
-            int ordinal = _entries.Count(e => e.Group == group);
-            entry.Bounds = Choose(group, ordinal, defaultSize, work, gap, occupied, occupied.Count - Count);
+            entry.Bounds = Choose(group, slot, defaultSize, work, gap, occupied, occupied.Count - Count);
             entry.Pending = new CameraPlacement(entry.Bounds, true);
             _entries.Add(entry);
         }
@@ -86,12 +86,10 @@ public sealed class CameraLayout
         int obstacles = occupied.Count;
         // Larger windows have fewer places to fit. Reset preserves opening order and familiar default positions.
         IEnumerable<Entry> arranged = reset ? _entries : _entries.OrderByDescending(e => e.Bounds.Size.X * e.Bounds.Size.Y);
-        Span<int> groupOrdinals = stackalloc int[2];
-        groupOrdinals.Clear();
         foreach (Entry entry in arranged)
         {
             Vector2 size = reset ? entry.DefaultSize : entry.Bounds.Size;
-            entry.Bounds = Choose(entry.Group, groupOrdinals[(int)entry.Group]++, size, work, gap, occupied, obstacles);
+            entry.Bounds = Choose(entry.Group, entry.Slot, size, work, gap, occupied, obstacles);
             entry.Pending = new CameraPlacement(entry.Bounds, reset || entry.Bounds.Size != size);
             occupied.Add(entry.Bounds);
         }
