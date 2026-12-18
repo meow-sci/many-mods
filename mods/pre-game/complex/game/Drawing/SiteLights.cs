@@ -153,14 +153,14 @@ internal sealed class SiteLights
         _nextActive = new int[Count];
     }
 
-    /// <summary>Puts the platform's lights where the platform stands at rail distance <paramref name="distance"/>.</summary>
-    public void PlacePlatform(MovingPose moving, double distance)
+    /// <summary>Puts the platform's lights where the visible platform stands.</summary>
+    public void PlacePlatform(MovingPose moving, PlatformPose pose)
     {
         foreach (int i in _platform)
         {
             var rest = _restPos[i];
-            var p = moving.PlatformPoint(distance, new System.Numerics.Vector3((float)rest.X, (float)rest.Y, (float)rest.Z));
-            moving.Platform(distance, System.Numerics.Vector3.Zero, 0, System.Numerics.Vector3.Zero, out _, out _, out _, out double turn);
+            var p = moving.PlatformPoint(pose, new System.Numerics.Vector3((float)rest.X, (float)rest.Y, (float)rest.Z));
+            moving.Platform(pose, System.Numerics.Vector3.Zero, 0, System.Numerics.Vector3.Zero, out _, out _, out _, out double turn);
             double c = Math.Cos(turn), s = Math.Sin(turn);
             var d = _restDir[i];
             _pos[i] = new double3(p.X, p.Y, p.Z);

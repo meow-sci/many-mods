@@ -75,4 +75,29 @@ internal static class MovingPoseTests
         Check.Near(px, bx, 1e-9, "local and back x");
         Check.Near(py, by, 1e-9, "local and back y");
     }
+    public static void Rendered_platform_pose_preserves_the_captured_vehicle_offset_and_rotates_its_pieces()
+    {
+        var moving = new MovingPose(new RailPath(ModFiles.Layout));
+        const double along = 2.3, across = -1.2, visibleX = 86.45, visibleY = -12.3;
+        const double heading = 0.073, heightOffset = 0.012;
+        var visual = PlatformPose.FromCarriedPoint(visibleX, visibleY, heightOffset, heading, along, across);
+        visual.Local(visibleX, visibleY, out double a, out double b);
+        Check.Near(along, a, 1e-9, "rendered vehicle along");
+        Check.Near(across, b, 1e-9, "rendered vehicle across");
+
+        var rest = moving.AtDistance(0);
+        var point = new Vector3((float)rest.X, (float)rest.Y, 8);
+        moving.Platform(visual, point, (float)rest.Heading, point, out double x, out double y, out double z, out double yaw);
+        Check.Near(visual.X, x, 1e-4, "visible deck centre X");
+        Check.Near(visual.Y, y, 1e-4, "visible deck centre Y");
+        Check.Near(8 + heightOffset, z, 1e-6, "visible deck height");
+        Check.Near(heading, yaw, 1e-6, "visible deck heading");
+
+        // The original rail pose remains unchanged when the craft's rendered and physical transforms differ.
+        var physical = moving.AtDistance(120);
+        moving.Platform(120, point, (float)rest.Heading, point, out x, out y, out z, out yaw);
+        Check.Near(physical.X, x, 1e-4, "physical centre X");
+        Check.Near(physical.Y, y, 1e-4, "physical centre Y");
+        Check.Near(8, z, 1e-6, "physical height");
+    }
 }

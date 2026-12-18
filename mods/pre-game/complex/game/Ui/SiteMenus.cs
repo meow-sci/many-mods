@@ -73,16 +73,18 @@ internal static class SiteMenus
             _shapes = new RayShape[list.Count];
             _ids = new string[list.Count];
         }
-        double distance = system.Run == null ? 0 : Platform.PlatformCarrier.DrawnDistance(system, site);
+        PlatformPose? platform = Drawing.ComplexOptions.Draw ? Drawing.SiteRenderer.Current?.MainPlatformPose : null;
+        if (platform == null && system.Run != null && system.Moving != null)
+            platform = Platform.PlatformCarrier.DrawnPose(system, site, Program.MainViewport.GetCamera()).Pose;
         for (int i = 0; i < list.Count; i++)
         {
             var it = list[i];
             _ids[i] = it.Id;
             var centre = it.Position;
             float yaw = it.Yaw;
-            if (it.Moves == "platform" && system.Moving is { } moving)
+            if (it.Moves == "platform" && system.Moving is { } moving && platform is { } pose)
             {
-                moving.Platform(distance, it.Position, it.Yaw, it.Position, out double x, out double y, out double z, out double turned);
+                moving.Platform(pose, it.Position, it.Yaw, it.Position, out double x, out double y, out double z, out double turned);
                 centre = new Vector3((float)x, (float)y, (float)z);
                 yaw = (float)turned;
             }

@@ -370,8 +370,8 @@ inlined; the call made for each vehicle on the main thread before its worker cop
 
 * The first call of a simulation step advances `PlatformRun` by `SimStep.DeltaTime` (any length), checks engines and the rail ahead, and
   moves the platform's colliders in place (`SiteColliders.MovePlatform`: the set stays published, only the platform's poses are rewritten
-  and a stamp bumped; each simulation's contact pass re-poses those statics, no allocation). Drawing, colliders and riders use the same
-  rail distance, the end of the step.
+  and a stamp bumped; each simulation's contact pass re-poses those statics, no allocation). The physical deck, colliders and riders
+  use the same rail distance at the end of the step.
 * The craft is chosen when a roll is asked for: not a kitten, centre within the deck's outline, centre of mass no higher over the deck
   than its bounding radius plus 1 m (the stand-in for "lowest point within 1 m"), the heaviest. Its centre of mass in the platform's axes and
   its attitude are taken at the first step of the roll; every step after, `UpdateFromSurface(..., Situation.Landed)` puts it there for the
@@ -388,8 +388,15 @@ inlined; the call made for each vehicle on the main thread before its worker cop
 * The craft lost (destroyed, recovered) while it rolls: it rolls on empty. A craft more than its radius plus 5 m over the deck has lifted off.
   Each raises the contract's events.
 * A launch or `complex.platform {at}` that puts the platform somewhere at once is a jump: nothing rides it.
-* Drawn at `PlatformCarrier.DrawnDistance`: under the held craft as the game draws it (Sled's projection); measured equal to the
-  run's distance, so what is drawn this frame is the state at the end of the step.
+* The render step can display the carried craft behind its physical pose. At high time compression on a curved track the
+  former rail-distance projection yielded a 0.243 m rendered error and 1.662 m on the final moving frame, even with zero
+  physical `craftOffset`. `PlatformCarrier.DrawnPose` reconstructs the deck pose from the exact viewport-visible
+  craft centre (`Camera.GetPositionEgo(craft)` in the site frame) and heading from `Vehicle.Body2Cce`, with the captured
+  deck-relative centre and heading. It keeps this held pose through the final prepared moving step.
+* The existing `Universe.UpdateRenderData` postfix applies the same per-viewport `PlatformPose` to the moving meshes,
+  light positions and culling bounds. Site menu picking uses the main viewport pose. The rail distance remains a diagnostic
+  readout while the physics step and platform colliders continue to use the end-of-step pose. The game-free `MovingPose`
+  transform handles both ordinary rail positions and the displayed rigid pose.
 
 # Launch and editor
 

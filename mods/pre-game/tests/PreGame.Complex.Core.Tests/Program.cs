@@ -56,6 +56,7 @@ internal static class Program
         (nameof(CullerTests.Moving_piece_follows_its_centre), CullerTests.Moving_piece_follows_its_centre),
         (nameof(CullerTests.Culling_allocates_nothing), CullerTests.Culling_allocates_nothing),
         (nameof(MovingPoseTests.Platform_pieces_stay_put_at_rest_and_reach_the_pad), MovingPoseTests.Platform_pieces_stay_put_at_rest_and_reach_the_pad),
+        (nameof(MovingPoseTests.Rendered_platform_pose_preserves_the_captured_vehicle_offset_and_rotates_its_pieces), MovingPoseTests.Rendered_platform_pose_preserves_the_captured_vehicle_offset_and_rotates_its_pieces),
         (nameof(MovingPoseTests.Platform_pose_allocates_nothing), MovingPoseTests.Platform_pose_allocates_nothing),
         (nameof(MovingPoseTests.Carried_points_ride_the_deck_and_come_back), MovingPoseTests.Carried_points_ride_the_deck_and_come_back),
         (nameof(RayTests.Turned_box), RayTests.Turned_box),

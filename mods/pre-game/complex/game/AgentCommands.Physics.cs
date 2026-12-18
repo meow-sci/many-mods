@@ -233,10 +233,12 @@ internal static class PhysicsAgentCommands
             + "when the roll began (craftOffset: along, across, up metres, tilt degrees from upright, turn degrees against the platform), "
             + "riders carried in the last step, the drawn distance, the colliders' distance, the last message. at \"vab\" or \"pad\" puts it "
             + "there at once, empty (refused while something is on it).",
-        Params = ["at:string - vab or pad"])]
+        Params = ["at:string - vab or pad", "measureRender:boolean - reset the rendered position and heading error measurements"])]
     internal static string Platform(string parameters)
     {
         var p = Parse(parameters);
+        if (p.TryGetProperty("measureRender", out var measure) && measure.ValueKind == JsonValueKind.True)
+            SiteRenderer.Current?.ResetRenderAlignment();
         var system = System();
         if (system.Run is not { } run || system.Rail is not { } rail || system.Layout is not { } layout)
             throw new InvalidOperationException("no layout");
@@ -260,6 +262,7 @@ internal static class PhysicsAgentCommands
     {
         var run = system.Run!;
         var offset = Carrier.CraftOffset(system, site);
+        if (SiteRenderer.Current is { } diagnostics) diagnostics.MeasureRenderAlignment = true;
         return new JsonObject
         {
             ["at"] = run.State == RunState.AtPad ? "pad" : run.State == RunState.AtVab ? "vab" : "between",
@@ -278,6 +281,15 @@ internal static class PhysicsAgentCommands
             ["offRails"] = Carrier.OffRails,
             ["riders"] = Carrier.Riders,
             ["drawnDistance"] = Math.Round(Carrier.DrawnDistance(system, site), 4),
+            ["renderedDistance"] = SiteRenderer.Current is { } renderer && double.IsFinite(renderer.RenderedPlatformDistance)
+                ? Math.Round(renderer.RenderedPlatformDistance, 4) : null,
+            ["maximumRenderOffset"] = SiteRenderer.Current?.MaximumRenderOffset,
+            ["maximumRenderTurn"] = SiteRenderer.Current?.MaximumRenderTurn,
+            ["secondaryRenderSamples"] = SiteRenderer.Current?.SecondaryRenderSamples,
+            ["worstRenderDistance"] = SiteRenderer.Current?.WorstRenderDistance,
+            ["drawnCraftOffset"] = SiteRenderer.Current?.RenderedCraftOffset is { } rendered
+                ? new JsonArray(Math.Round(rendered.Along, 4), Math.Round(rendered.Across, 4), Math.Round(rendered.Up, 4), Math.Round(rendered.Turn, 4))
+                : null,
             ["collidersAt"] = SiteColliders.Current?.PlatformDistance,
             ["message"] = Carrier.Message,
             ["failures"] = Carrier.Failures,

@@ -44,6 +44,8 @@ Each run prints a report path and saves screenshots alongside the observations a
 On 2026-12-18 the split Release build succeeded with zero warnings and errors. The 53 complex-core checks and eight
 architecture checks passed, including the consumer's imported assembly ownership checks. The stage and release
 archive validated independently of Zoomies' package.
+After the platform render-pose correction the complex-core suite passed 54 checks, including the new game-free
+deck-relative transform test.
 
 On the pinned game build (Windows, StarMap 0.5.4), the integrated `pre-game,zoomies` `perf` instance passed
 `shared-provider-catalogue` (38 required steps), `ready-made-launch-names` (43 required steps), `complex-carts`
@@ -60,6 +62,14 @@ A fresh `zoomies,pre-game` instance also passed `shared-provider-catalogue` (38 
 all ten design names in the reversed manifest order. With an explicit cart reset, `quick-vessel-switch` passed 230/230.
 The shared camera layout passed 107/107. With cart and rover cleanup before launch, the proving grounds fleet passed
 105 required steps with one optional editor-exit cleanup, driving all three rovers together with eleven carts present.
+
+The render-focused `complex-rollout-warp` then passed all 91 required steps on the fixed build, and repeated
+on the final build alongside a 113/113 regular `complex-rollout` regression. The test followed
+a kitten, switched to a fixed camera and enabled a secondary site viewport. It crossed the curved rail and reached both
+destinations at 100x and 1000x. Before the correction the rendered deck separation peaked at 0.243 m while moving
+and 1.662 m on the final moving frame. In the final run the maximum displayed offsets were 4.85 × 10⁻¹⁴ m
+outbound and 2.44 × 10⁻¹⁴ m returning (floating-point roundoff), heading error was 0°, 58 outbound and 19 return
+samples came from secondary views, and the physical offsets were all zero at both arrivals.
 
 The historical results below are from the original combined package, before the separation.
 
@@ -570,7 +580,7 @@ The rover commands are listed in [Zoomies](../../zoomies/docs/game-tests.md#brid
 | `complex.where` | A vehicle (default the controlled one) in site metres: `pos`, `feet` (z minus the standing kitten's 0.404 m), `spawnBottom` (craft spawn bounds above the site origin), speed, situation, each body axis dotted with up (`axesUp`; a standing kitten has z near -1), locomotion `mode`, tilt, every EVA kitten |
 | `complex.walk` | `onPlatform`: waypoints in the platform's axes, riding with it. Walks the controlled kitten through `route` [[x, y, zFloor], ...] by real input (forward key, camera behind it looking at the next waypoint), `sprint`; without `route` the state: `running`, `outcome` (`arrived`, `stuck at ...`, `fell under the floor ...`), each waypoint reached, the deepest dip under the floor hints, a trace with `trace` |
 | `complex.ray` | A ray straight down from `x`, `y`, `z` (`length` 40) through the simulations of the site's body: every hit with its distance, ours (`h` the static, `child` the collider), the game's ground or a body. Only what is in a simulation now, so near a body |
-| `complex.platform` | The platform's state: `at` (vab, pad, between), `state`, `distance`, `speed`, `target`, `craft`, `onDeck`, `held`, `craftSituation`, `craftOffset` [along, across, up, tilt, turn] (metres and degrees off where it was taken on), `offRails`, `riders`, `drawnDistance`, `collidersAt`, `message`, `failures`, `problem`. `at` `vab` or `pad` puts it there at once (a jump: refused while something is on it) |
+| `complex.platform` | The platform's state: `at` (vab, pad, between), `state`, `distance`, `speed`, `target`, `craft`, `onDeck`, `held`, `craftSituation`, `craftOffset` [along, across, up, tilt, turn] (metres and degrees off where it was taken on), `offRails`, `riders`, `drawnDistance`, `collidersAt`, `message`, `failures`, `problem`. `at` `vab` or `pad` puts it there at once (a jump: refused while something is on it) `measureRender: true` resets the render-pass diagnostics. `drawnCraftOffset` reports the displayed offset; `maximumRenderOffset`, `maximumRenderTurn`, `secondaryRenderSamples`, `renderedDistance` and `worstRenderDistance` report actual viewport samples. |
 | `complex.roll` | `to` `pad`, `vab` or `stop`: as the window's buttons; `ok`, `message`, `obstacle` |
 | `complex.editor` | `open` (the controlled kitten opens the vehicle editor), `location` (initial entry from the game's launch list, defaults to the VAB), `launch` (the editor's launch through `LaunchCheck.Run`), `confirm` (confirms open confirmation popups), `switch` (control to the craft launched last). Returns `open`, `location`, `opener`, `controlled`, `launched`, `lastLaunch` |
 | `complex.menu` | Without parameters: `open` menu, `hint`, `hintId`, `lastPick`, `blockedAt`. `locate` an interactable's screen point (`screen` [x, y], for `ui.pointer`), `open` or `close` a menu; `pick` an id: what a right click at its centre picks now (`picked`: the id, "nothing" or "hidden by a wall") |
@@ -593,6 +603,7 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 
 | Scenario | Proves |
 |---|---|
+| `complex-rollout-warp` | The loaded platform travels at 100x and 1000x. Samples every rendered viewport, including a secondary site view, for deck-relative craft position and heading through curved rail, camera changes and the final moving step, separately from the physical arrival. |
 | `shared-provider-catalogue` | Both packages start through StarMap with one rover hook owner, one clock pacer and exactly ten ready-made design names (seven rovers and three carts). |
 | `complex-site` | The site: all three landmarks among Earth's pads, including Jazzy Rover Proving Grounds, the ground at `terrainZ` within 0.1 m (worst point logged), the clutter zones ours with and without a rival fill, the far stock pad Mahia LC-1A getting its zone back when the camera is there; at noon with the camera outdoors no light of the site sent or even ranked; pictures of the clearing. Run it with profiles `low` and `high` (clutter on) and with clutter off (a local profile setting `graphics.groundClutter` false); the game's clutter collisions are off by default (`simulation.groundClutterCollisions`) |
 | `complex-visit` | One visiting kitten at every scene place: made once from a free roster kitten, then moved; upright (`axesUp` z under -0.98), centre of mass 0.40 m over each floor (plaza, reception, Mission Control at 14.6, VAB gallery at 8, VAB floor, Science Center, Astronaut Hall, the LC-1 deck, the ground station), one EVA kitten in all. Checks for missing objects from the upper deck and captures Mission Control, the observation bay and the window. Run it right after launch. |

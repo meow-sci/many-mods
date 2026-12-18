@@ -8,6 +8,10 @@ description: Structural changes to this bundle, newest first.
 
 * 2026-12-18 — Extracted the rover provider into [Zoomies](../../zoomies/docs/index.md); pre-game owns the site and carts and imports the provider contract. The earlier entries record the original combined package.
 
+* 2026-12-18 — Corrected the moving crawler render pose so the visible deck follows the rocket in every viewport at
+  high time compression. [Integration](complex/integration.md#platform) records the transform and
+  [game tests](game-tests.md#verification-history) the 100x and 1000x measurements.
+
 * 2026-12-18 — Completed the [player interface review](game-tests.md#player-interface-review-2026-12-18): site map and EVA teleport, integrated Quick Vessel Switch, contextual kitten controls, build and launch handoff, persistent layout and guide, rover status/SETTINGS, shared camera placement, and confirmed cart return and dish status. Added live scenarios and the shared camera/layout contracts.
 
 * 2026-12-17 — Added the [Sticky/Car mode toggle](../../zoomies/docs/rovers/integration.md#sticky-and-car) beside the driving HUD's set-speed readout.
