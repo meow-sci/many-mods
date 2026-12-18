@@ -220,7 +220,7 @@ internal static partial class ComplexHud
                 _ => "proving",
             });
         }
-        ImGui.TextDisabled("Other launch sites are available in the native editor."u8);
+        ImGui.TextDisabled("Other sites in the native editor."u8);
         ImGui.SeparatorText("Design"u8);
         DrawSource(viewport, em, BuildSource.Blank, "Blank craft"u8, "blank");
         DrawSource(viewport, em, BuildSource.SavedDesign, "Saved design (Vehicle Saves)"u8, "saved");
