@@ -138,6 +138,8 @@ internal static class LaunchAgentCommands
             ["open"] = Program.LaunchMenu != null,
             ["location"] = LaunchLocations.ChosenLocation(),
             ["lastLaunch"] = LaunchLocations.Last,
+            ["queuedMarkerAge"] = LaunchLocations.LastMenuMarkerAge,
+            ["creationEpochError"] = LaunchLocations.LastMenuEpochError,
         }.ToJsonString();
     }
 

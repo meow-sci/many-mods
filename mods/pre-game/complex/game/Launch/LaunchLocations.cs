@@ -23,7 +23,7 @@ internal static class LaunchLocations
         Action Launch, Vehicle? Approved = null);
 
     private sealed record MenuSpawn(Orbit Marker, CelestialSystem World, KittenRosterData Roster, string Key,
-        SpawnBounds Bounds, UniverseTime Time, byte4 Color, bool Cancelled = false);
+        SpawnBounds Bounds, byte4 Color, bool Cancelled = false);
 
     private readonly record struct SpawnBounds(double3 Min, double3 Max, double3 Center)
     {
@@ -42,6 +42,8 @@ internal static class LaunchLocations
 
     /// <summary>The last launch at one of ours: where and what happened to the platform.</summary>
     public static string? Last { get; private set; }
+    internal static double? LastMenuMarkerAge { get; private set; }
+    internal static double? LastMenuEpochError { get; private set; }
 
     public static void Install(Harmony harmony)
     {
@@ -118,6 +120,7 @@ internal static class LaunchLocations
         _menuLaunching = false;
         if (_menuSpawn is { } spawn) _menuSpawn = spawn with { Cancelled = true };
         Last = null;
+        LastMenuMarkerAge = LastMenuEpochError = null;
     }
 
     private static bool BeforeFinalizeExit(VehicleEditor __instance, bool launchNewVehicle)
@@ -356,7 +359,8 @@ internal static class LaunchLocations
         {
             // The game's menu queues creation, unlike the editor. Revalidate and calculate again at that actual
             // creation boundary; the platform and traffic are still free to move during the intervening step.
-            _menuSpawn = new MenuSpawn(__result.Orbit, Universe.CurrentSystem!, Universe.KittenRoster, key, bounds, time, orbitLineColor);
+            _menuSpawn = new MenuSpawn(__result.Orbit, Universe.CurrentSystem!, Universe.KittenRoster, key, bounds, orbitLineColor);
+            LastMenuMarkerAge = LastMenuEpochError = null;
         }
         else PlacePlatform(system, site, key);
         return false;
@@ -382,7 +386,12 @@ internal static class LaunchLocations
                 DiscardMenuCraft(__instance, spawn);
                 return false;
             }
-            var state = InitialState(system, site, spawn.Key, spawn.Bounds, spawn.Time, spawn.Color);
+            // The input pass follows ApplyVehicleSolvers. The previous pass queued this creation before the
+            // next simulation step ran, so the marker's epoch may be stale when the game consumes the event.
+            UniverseTime now = Universe.GetElapsedTime();
+            var state = InitialState(system, site, spawn.Key, spawn.Bounds, now, spawn.Color);
+            LastMenuMarkerAge = (now - spawn.Marker.StateVectors.StateTime).Seconds();
+            LastMenuEpochError = (state.Orbit.StateVectors.StateTime - now).Seconds();
             __instance.Orbit = state.Orbit;
             __instance.Body2Cce = state.Body2Cce;
             __instance.BodyRates = state.BodyRates;

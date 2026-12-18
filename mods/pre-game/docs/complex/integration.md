@@ -421,7 +421,8 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
   craft whose mass-centred spawn box exceeds the deck blocks the attempt. The VAB height limit applies while the deck overlaps the Shed.
   Tall craft that fit the deck can launch directly at LC-1 or farther along the rail. The native editor creates immediately after that input pass, with a final
   clearance check at Dispose. The native saved-vehicle menu queues creation, so `CreateVehicleData.Apply` checks the platform again,
-  updates the spawn state and stops the deck only when the queued vehicle can be created. A refused queued preview releases its crew
+  updates the spawn state at `Universe.GetElapsedTime()` and stops the deck only when the queued vehicle can be created. The queued
+  marker was made before the intervening simulation step, so its epoch can lag the body and deck when time runs. A refused queued preview releases its crew
   reservations and its part tree. Direct scripted spawns must clear occupants explicitly. These checks do no per-frame work when no
   launch is pending.
 * From a kitten (window or design station) or the HUD build chooser: `VehicleEditor.StartingLocation` set to the selected complex landmark for the constructor only,
