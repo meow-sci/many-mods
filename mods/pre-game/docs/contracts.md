@@ -81,6 +81,16 @@ its events are raised on the main thread from the drive frame, `Moving` above 0.
 
 `IClockPace` is owned by the entry project: several systems may need it, and the lowest pace wins.
 
+## Camera window layout
+
+The entry project also offers one game-free `CameraLayout` to coordinate the site's preset cameras and rover inspection
+cameras. Both systems register their own window instance, normal size and measured screen bounds after claiming a game
+viewport. The layout knows only screen rectangles and window identities. It releases entries when their owning system closes
+the window; it never claims a viewport or reads a game type. Each system still independently owns its actual camera leases.
+The layout places new windows around the existing bounds and the two HUDs, remembers manual changes, and schedules a new
+placement for both systems when the player asks to arrange or reset. Reset restores normal sizes, while arrange keeps the
+current sizes where they fit the viewport work area.
+
 # Launch complex
 
 ```csharp

@@ -2,13 +2,15 @@ using Brutal.ImGuiApi;
 using Brutal.ImGuiApi.Internal;
 using Brutal.Numerics;
 using KSA;
+using MeowSci.PreGame.Contracts;
+using Vector2 = System.Numerics.Vector2;
 using static MeowSci.PreGame.Rovers.RoverHud;
 
 namespace MeowSci.PreGame.Rovers;
 
 internal static partial class RoverViews
 {
-    internal static float2 EyeCentre, PopupSize;
+    internal static float2 EyeCentre, PopupSize, ArrangeCentre, ResetLayoutCentre;
     internal static bool PopupVisible;
     private static ImGuiWindowPtr _picker;
 
@@ -39,6 +41,7 @@ internal static partial class RoverViews
     internal static void DrawPopup(RoverInstance rover, ImGuiViewportPtr viewport, float2 hudTop, float hudHeight, float em)
     {
         PopupVisible = false;
+        ArrangeCentre = ResetLayoutCentre = new float2(float.NaN);
         if (!ImGui.IsPopupOpen("Rover cameras"u8)) return;
         int wheels = rover.Rig?.WheelCount ?? 0;
         int rows = Math.Max(1, Math.Max(wheels, Choices.Length - wheels));
@@ -48,7 +51,7 @@ internal static partial class RoverViews
         float bottom = viewport.WorkPos.Y + viewport.WorkSize.Y;
         float above = hudTop.Y - top, below = bottom - hudTop.Y - hudHeight;
         float left = hudTop.X - viewport.WorkPos.X, right = viewport.WorkSize.X - left - LastSize.X;
-        float lines = 4 + rows * 1.9f;
+        float lines = 5.9f + rows * 1.9f;
         em = MathF.Min(em, MathF.Min(viewport.WorkSize.X / 21, (bottom - top) / lines));
         bool beside = lines * em > MathF.Max(above, below) && 20 * em <= MathF.Max(left, right);
         if (!beside) em = MathF.Min(em, MathF.Max(above, below) / lines);
@@ -57,7 +60,7 @@ internal static partial class RoverViews
         var button = new float2(9.2f, 1.65f) * em;
         float line = ImGui.GetTextLineHeight();
         float width = 2 * (button.X + pad) + gap;
-        float height = rows * (button.Y + gap) + 2 * (line + pad + gap);
+        float height = (rows + 1) * (button.Y + gap) + 2 * (line + pad + gap);
         float x = Math.Clamp(EyeCentre.X + viewport.Pos.X - width / 2,
             viewport.WorkPos.X, viewport.WorkPos.X + viewport.WorkSize.X - width);
         float y = above >= height + gap || above >= below ? hudTop.Y - gap - height : hudTop.Y + hudHeight + gap;
@@ -126,8 +129,21 @@ internal static partial class RoverViews
                 ImGui.EndGroup();
             }
 
-            // Keep the status baseline and window size identical even when the shared camera pool is full.
             ImGui.SetCursorScreenPos(start + new float2(0, line + 2 * gap + rows * (button.Y + gap)));
+            ImGui.BeginDisabled(Layout.Count == 0);
+            try
+            {
+                if (ImGui.Button("Arrange cameras"u8, button)) Arrange(false);
+                ArrangeCentre = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * .5f - viewport.Pos;
+                ImGui.SetItemTooltip("Arrange all open rover and site cameras, keeping their sizes."u8);
+                ImGui.SameLine(0, gap);
+                if (ImGui.Button("Reset layout"u8, button)) Arrange(true);
+                ResetLayoutCentre = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * .5f - viewport.Pos;
+                ImGui.SetItemTooltip("Restore the default sizes and positions of all open rover and site cameras."u8);
+            }
+            finally { ImGui.EndDisabled(); }
+            // Keep the status baseline and window size identical even when the shared camera pool is full.
+            ImGui.SetCursorScreenPos(start + new float2(0, line + 2 * gap + (rows + 1) * (button.Y + gap)));
             if (_error != null) ImGui.TextColored(new float4(1, .58f, .48f, 1), _error);
             else
             {
@@ -143,6 +159,19 @@ internal static partial class RoverViews
             ImGui.PopStyleVar(7);
             ImGui.PopFont();
         }
+    }
+
+    private static void Arrange(bool reset)
+    {
+        var viewport = ImGui.GetMainViewport();
+        Layout.Arrange(CameraWork(viewport), MathF.Ceiling(.28f * ImGui.GetFontSize()), reset);
+    }
+
+    internal static CameraRect CameraWork(ImGuiViewportPtr viewport)
+    {
+        float menu = MathF.Max(0, ImGui.GetFrameHeight() - (viewport.WorkPos.Y - viewport.Pos.Y));
+        return new(new Vector2(viewport.WorkPos.X, viewport.WorkPos.Y + menu),
+            new Vector2(viewport.WorkSize.X, MathF.Max(1, viewport.WorkSize.Y - menu)));
     }
 
     internal static void DrawWindows()

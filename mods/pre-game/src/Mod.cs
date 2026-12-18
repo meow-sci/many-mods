@@ -60,6 +60,7 @@ public sealed class Mod
             var contracts = new ContractRegistry();
             var pace = new ClockPace();
             contracts.Offer<IClockPace>(pace);
+            contracts.Offer(new CameraLayout());
             Contracts = contracts;
             Pace = pace;
 

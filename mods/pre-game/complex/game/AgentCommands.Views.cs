@@ -46,6 +46,7 @@ internal static partial class SiteViews
                 ["button"] = ComplexHud.ViewChoices.TryGetValue(i, out var centre) ? Point(centre) : null,
                 ["slot"] = viewport?.ShaderSlot, ["viewport"] = viewport?.Id.Value,
                 ["title"] = view == null ? null : Point(view.Title), ["size"] = view == null ? null : Point(view.Size),
+                ["corner"] = view == null ? null : Point(view.Corner),
                 ["picture"] = view == null ? null : Point(view.Picture), ["close"] = view == null ? null : Point(view.CloseButton),
                 ["previous"] = view == null ? null : Point(view.Previous), ["next"] = view == null ? null : Point(view.Next),
                 ["grip"] = view == null ? null : Point(view.Grip),
@@ -59,6 +60,9 @@ internal static partial class SiteViews
         return new JsonObject
         {
             ["picker"] = Point(ComplexHud.ViewsCentre), ["popup"] = ComplexHud.ViewChoices.Count != 0,
+            ["arrange"] = ComplexHud.ViewChoices.Count != 0 ? Point(ComplexHud.CameraArrangeCentre) : null,
+            ["resetLayout"] = ComplexHud.ViewChoices.Count != 0 ? Point(ComplexHud.CameraResetLayoutCentre) : null,
+            ["layoutCount"] = Layout.Count, ["layoutOverlaps"] = Layout.OverlappingPairs,
             ["open"] = open, ["views"] = views, ["available"] = CanOpen, ["error"] = Error,
             ["capacity"] = capacity, ["free"] = free, ["other"] = capacity - open - free,
             ["otherSlot"] = ViewportRegistry.TryGetOwned(OtherOwner, out var probe) && probe.Visible

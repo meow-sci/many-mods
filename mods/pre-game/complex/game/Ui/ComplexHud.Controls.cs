@@ -113,7 +113,7 @@ internal static partial class ComplexHud
         float gap = .25f * em, pad = .45f * em;
         var room = viewport.WorkSize;
         float width = Math.Min(room.X, (cameras ? 16 : 18) * em);
-        float height = Math.Min(room.Y, (count * 1.45f + (cameras ? 4.35f : choosingActor ? 2.55f : 15.5f)) * em);
+        float height = Math.Min(room.Y, (count * 1.45f + (cameras ? 9f : choosingActor ? 2.55f : 15.5f)) * em);
         float left = Corner.X + viewport.Pos.X - viewport.WorkPos.X;
         float x = room.X - left - Size.X >= left ? Corner.X + Size.X + gap : Corner.X - width - gap;
         var pos = Clamp(new float2(x, Corner.Y + (Size.Y - height) / 2), new float2(width, height), viewport);
@@ -205,11 +205,7 @@ internal static partial class ComplexHud
                 SiteViews.Toggle(i);
                 canOpen = SiteViews.CanOpen;
             }
-            if (cameras)
-            {
-                if (SiteViews.Error is { } error) ImGui.TextColored(Bad.AsFloat4(), error);
-                else ImGui.TextColored(Muted.AsFloat4(), "Select again to close a view."u8);
-            }
+            DrawCameraFooter(viewport);
         }
         finally
         {

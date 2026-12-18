@@ -473,6 +473,10 @@ The camera scenario opens four live windows with the picker, checks the shared l
 and cycles through all eight presets in the same slot. It tests closing and reclaiming a window while preserving
 main control. The final image shows Mission Control and Parkes at night with independent light histories.
 
+`shared-camera-layout` opens site and rover feeds together, checks the common free-slot count and avoids overlapping
+default windows. It moves a feed manually, arranges all owned feeds, resets their default sizes, and verifies that the
+camera slot ownership and main controlled vessel remain intact.
+
 ## Wheel and HUD performance review
 
 At the end of the matched five-rover `perf` runs on KSA v2026.12.7.6067, the mean of the five solver times fell

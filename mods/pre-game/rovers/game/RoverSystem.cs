@@ -58,6 +58,7 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
     public void Start()
     {
         Problem = null;
+        RoverViews.Layout = contracts.Find<CameraLayout>() ?? new CameraLayout();
         var problems = new List<string>();
         List<(string Mod, byte[] Json)> json = RoverPartXml.ToJson(problems);
         RoverPartList parts = RoverPartList.Load(json, problems);
@@ -107,6 +108,7 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
             _harmony = null;
         }
         if (Service != null) contracts.Withdraw<IRoverService>(Service);
+        RoverViews.Layout.Avoid(CameraGroup.Rover, null);
         Service = null;
         Registry?.Clear();
         Registry = null;

@@ -3,12 +3,40 @@ using Brutal.ImGuiApi.Internal;
 using Brutal.Numerics;
 using KSA;
 using MeowSci.PreGame.Complex.Ui;
+using MeowSci.PreGame.Contracts;
 using MeowSci.Ui;
+using Vector2 = System.Numerics.Vector2;
 
 namespace MeowSci.PreGame.Complex;
 
 internal static partial class SiteViews
 {
+    internal static CameraRect CameraWork(ImGuiViewportPtr viewport)
+    {
+        float menu = MathF.Max(0, ImGui.GetFrameHeight() - (viewport.WorkPos.Y - viewport.Pos.Y));
+        return new(new Vector2(viewport.WorkPos.X, viewport.WorkPos.Y + menu),
+            new Vector2(viewport.WorkSize.X, MathF.Max(1, viewport.WorkSize.Y - menu)));
+    }
+
+    private static void UpdateHudObstacle()
+    {
+        if (!ComplexHud.Visible || !Program.DrawUI)
+        {
+            Layout.Avoid(CameraGroup.Site, null);
+            return;
+        }
+        var viewport = ImGui.GetMainViewport();
+        var size = ComplexHud.Expanded ? ComplexHud.Size : ComplexHud.LauncherSize;
+        var corner = viewport.Pos + (ComplexHud.Expanded ? ComplexHud.Corner : ComplexHud.LauncherCentre - size * .5f);
+        Layout.Avoid(CameraGroup.Site, new CameraRect(new Vector2(corner.X, corner.Y), new Vector2(size.X, size.Y)));
+    }
+
+    internal static void Arrange(bool reset)
+    {
+        UpdateHudObstacle();
+        Layout.Arrange(CameraWork(ImGui.GetMainViewport()), MathF.Ceiling(.28f * ImGui.GetFontSize()), reset);
+    }
+
     private sealed partial class Window
     {
         private readonly string _id = $"pregame-site-camera-{slot}";
@@ -16,6 +44,7 @@ internal static partial class SiteViews
         private int2 _pending;
         private int _stableFrames;
         internal float2 Title, Size, Picture, Grip, CloseButton, Previous, Next, InitialSize;
+        internal float2 Corner;
 
         internal void Draw()
         {
@@ -29,20 +58,17 @@ internal static partial class SiteViews
             var initial = new float2(width, MathF.Min(.42f * work.Y, width * .6f + chrome));
             var minimum = new float2(MathF.Min(17 * em, width), MathF.Min(chrome + 5 * em, initial.Y));
             ImGui.SetNextWindowSizeConstraints(minimum, work - new float2(32));
-            if (_justOpened)
-            {
-                // Start at the right side, clear of the launcher's default position on the left.
-                float x = work.X - (initial.X + edge) * (1 + slot % 2);
-                float y = MathF.Max(0, ImGui.GetFrameHeight() - (main.WorkPos.Y - main.Pos.Y))
-                    + edge + (initial.Y + edge) * (slot / 2);
-                ImGui.SetNextWindowPos(main.WorkPos + new float2(MathF.Max(x, 0), MathF.Min(y, work.Y - initial.Y)));
-            }
+            var placement = Layout.Prepare(this, CameraGroup.Site, new Vector2(initial.X, initial.Y), CameraWork(main), edge);
+            if (placement is { } planned)
+                ImGui.SetNextWindowPos(new float2(planned.Bounds.Position.X, planned.Bounds.Position.Y), ImGuiCond.Always);
+            bool resizeWindow = placement is { Resize: true };
+            if (resizeWindow) initial = new float2(placement!.Value.Bounds.Size.X, placement.Value.Bounds.Size.Y);
 
             bool open = true;
             const ImGuiWindowFlags flags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse
                 | ImGuiWindowFlags.NoDocking | ImGuiWindowFlags.NoFocusOnAppearing;
             if (ConsoleStyle.BeginWindow(_id, Shots[Index].Title, "PSSPS", ref open, initial, flags,
-                    _justOpened ? ImGuiCond.Always : ImGuiCond.FirstUseEver))
+                    resizeWindow ? ImGuiCond.Always : ImGuiCond.FirstUseEver))
             {
                 try
                 {
@@ -53,6 +79,8 @@ internal static partial class SiteViews
                     CloseButton = (close.Min + close.Max) * .5f - main.Pos;
                     Title = layout.TitlebarPos + layout.TitlebarSize * .5f - main.Pos;
                     Size = layout.WindowSize;
+                    Corner = layout.WindowPos - main.Pos;
+                    Layout.Observe(this, new CameraRect(new Vector2(layout.WindowPos.X, layout.WindowPos.Y), new Vector2(Size.X, Size.Y)));
                     if (_justOpened) InitialSize = Size;
                     Grip = layout.WindowPos + Size - main.Pos - new float2(4);
                     var size = layout.BodySize - new float2(2 * edge);

@@ -2,6 +2,7 @@ using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
 using MeowSci.PreGame.Complex.Drawing;
+using MeowSci.PreGame.Contracts;
 
 namespace MeowSci.PreGame.Complex;
 
@@ -29,6 +30,8 @@ internal static partial class SiteViews
     private static readonly Window[] Windows = Enumerable.Range(0, Shots.Length).Select(i => new Window(i)).ToArray();
     private static bool _installed;
     private static string? _fault;
+    private static readonly CameraLayout FallbackLayout = new();
+    internal static CameraLayout Layout => LaunchComplexSystem.Current?.Contracts.Find<CameraLayout>() ?? FallbackLayout;
 
     internal static int Count => Shots.Length;
     internal static string Label(int index) => Shots[index].Label;
@@ -70,6 +73,7 @@ internal static partial class SiteViews
     internal static void Clear()
     {
         foreach (var window in Windows) window.Close();
+        Layout.Avoid(CameraGroup.Site, null);
         ViewportRegistry.ReleaseSecondaryViewport(OtherOwner);
         _fault = null;
     }
@@ -98,6 +102,7 @@ internal static partial class SiteViews
 
     internal static void Draw()
     {
+        UpdateHudObstacle();
         foreach (var window in Windows)
         {
             if (!window.OwnsViewport) continue;
@@ -240,6 +245,7 @@ internal static partial class SiteViews
                 Site = null;
                 Lights = null;
                 Viewport = null;
+                Layout.Release(this);
                 // Release by owner, so a camera reclaimed between frames stays with its new owner.
                 try { ViewportRegistry.ReleaseSecondaryViewport(this); }
                 catch (Exception ex) { Console.WriteLine($"[pre-game] releasing camera: {ex}"); }

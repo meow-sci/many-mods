@@ -1,6 +1,7 @@
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
+using MeowSci.PreGame.Contracts;
 using MeowSci.PreGame.Rovers.Physics;
 
 namespace MeowSci.PreGame.Rovers;
@@ -47,6 +48,7 @@ internal static class RoverHud
             RoverResetPopup.Visible = false;
             if (RoverControl.Showing is not { } shown || shown.Rover.Rig is not { } rig)
             {
+                RoverViews.Layout.Avoid(CameraGroup.Rover, null);
                 if (RoverTelemetryHud.Displayed != null) RoverTelemetryHud.ResetReadings();
                 return;
             }
@@ -122,6 +124,8 @@ internal static class RoverHud
             PlaceX = place.X;
             PlaceY = place.Y;
             Corner = corner - viewport.Pos;
+            RoverViews.Layout.Avoid(CameraGroup.Rover, new CameraRect(new System.Numerics.Vector2(corner.X, corner.Y),
+                new System.Numerics.Vector2(LastSize.X, LastSize.Y)));
             if (_placeDirty && !ImGui.IsMouseDown(ImGuiMouseButton.Left)) SavePlace();
             RoverSnapshot? snap = rover.Latest;
             int assist = CrabAssist.Direction(rover);

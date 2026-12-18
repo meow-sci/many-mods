@@ -2,7 +2,9 @@ using Brutal.ImGuiApi;
 using Brutal.ImGuiApi.Internal;
 using Brutal.Numerics;
 using KSA;
+using MeowSci.PreGame.Contracts;
 using MeowSci.Ui;
+using Vector2 = System.Numerics.Vector2;
 
 namespace MeowSci.PreGame.Rovers;
 
@@ -13,6 +15,7 @@ internal sealed partial class RoverView
     private int2 _pending;
     private int _stableFrames;
     internal float2 Button, Picture, CloseButton, Grip, Title, Size, PreviousView, NextView;
+    internal float2 Corner;
 
     internal int Draw(IGameViewport viewport, ImGuiWindowPtr picker, bool canCycle)
     {
@@ -25,30 +28,18 @@ internal sealed partial class RoverView
         var initial = new float2(width, MathF.Min(.43f * work.Y, width * .63f + chrome));
         var minimum = new float2(MathF.Min(17 * em, width), MathF.Min(chrome + 5 * em, initial.Y));
         ImGui.SetNextWindowSizeConstraints(minimum, work - new float2(32));
-        if (_justOpened)
-        {
-            // First row at opposite corners, next row below it. Leave the driving HUD accessible.
-            float x = Slot % 2 == 0 ? edge : work.X - initial.X - edge;
-            float y = MathF.Max(0, ImGui.GetFrameHeight() - (main.WorkPos.Y - main.Pos.Y))
-                + edge + (initial.Y + edge) * (Slot / 2);
-            var hud = main.Pos + RoverHud.Corner - main.WorkPos;
-            if (x < hud.X + RoverHud.LastSize.X && x + initial.X > hud.X
-                && y < hud.Y + RoverHud.LastSize.Y && y + initial.Y > hud.Y)
-            {
-                // Compact screens put the HUD midway up the left edge. Keep that edge clear.
-                float beside = hud.X + RoverHud.LastSize.X + edge;
-                x = beside + initial.X < work.X ? beside : hud.X - initial.X - edge;
-            }
-            x = Math.Clamp(x, 0, work.X - initial.X);
-            y = Math.Clamp(y, 0, work.Y - initial.Y);
-            ImGui.SetNextWindowPos(main.WorkPos + new float2(x, y), ImGuiCond.Always);
-        }
+        var placement = RoverViews.Layout.Prepare(this, CameraGroup.Rover, new Vector2(initial.X, initial.Y),
+            RoverViews.CameraWork(main), edge);
+        if (placement is { } planned)
+            ImGui.SetNextWindowPos(new float2(planned.Bounds.Position.X, planned.Bounds.Position.Y), ImGuiCond.Always);
+        bool resizeWindow = placement is { Resize: true };
+        if (resizeWindow) initial = new float2(placement!.Value.Bounds.Size.X, placement.Value.Bounds.Size.Y);
         bool open = true;
         int direction = 0;
         const ImGuiWindowFlags flags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse
             | ImGuiWindowFlags.NoDocking | ImGuiWindowFlags.NoFocusOnAppearing;
         if (ConsoleStyle.BeginWindow(_id, _title, "PSSPS", ref open, initial, flags,
-                _justOpened ? ImGuiCond.Always : ImGuiCond.FirstUseEver))
+                resizeWindow ? ImGuiCond.Always : ImGuiCond.FirstUseEver))
         {
             try
             {
@@ -60,6 +51,9 @@ internal sealed partial class RoverView
                 CloseButton = (close.Min + close.Max) * .5f - main.Pos;
                 Title = layout.TitlebarPos + layout.TitlebarSize * .5f - main.Pos;
                 Size = layout.WindowSize;
+                Corner = layout.WindowPos - main.Pos;
+                RoverViews.Layout.Observe(this, new CameraRect(new Vector2(layout.WindowPos.X, layout.WindowPos.Y),
+                    new Vector2(Size.X, Size.Y)));
                 Grip = layout.WindowPos + Size - main.Pos - new float2(4);
                 var picture = layout.BodySize - new float2(2 * edge);
                 if (open && picture.X >= 16 && picture.Y >= 16)

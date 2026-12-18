@@ -479,6 +479,13 @@ Closing a window releases its slot so rover inspection cameras and other viewpor
 views keep their own light-selection histories and leave the main view and control with the player. Folding the
 map leaves camera windows open. Entering the editor, hiding the game interface or changing the loaded site closes them.
 
+The site camera picker always reports free camera slots, with reserved space for its status text and layout actions.
+Site and rover camera windows use the entry project's shared `CameraLayout` coordinator to avoid overlapping one
+another on opening. It considers each camera's measured size and the viewport work area. **Arrange cameras** moves all
+open pre-game camera windows using their current sizes where they fit, and **Reset camera layout** restores their
+normal opening sizes and positions. Both actions preserve the selected shots and their leases. Manual changes persist
+until the player uses one of the layout actions.
+
 # Pointing and menus
 
 Right click without a drag (6 pixels), not over a window and not on something the game picks (`CursorTarget.Current` other than a

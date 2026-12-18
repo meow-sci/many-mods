@@ -1,6 +1,7 @@
 using System.Numerics;
 using Brutal.Numerics;
 using KSA;
+using MeowSci.PreGame.Contracts;
 using MeowSci.PreGame.Rovers.Physics;
 
 namespace MeowSci.PreGame.Rovers;
@@ -13,6 +14,7 @@ internal static partial class RoverViews
     private static string? _error;
     internal static RoverView[] Choices { get; private set; } = [];
     internal static bool Available;
+    internal static CameraLayout Layout { get; set; } = new();
     internal static string? Error => _error;
     internal const string Limit = "Camera limit reached. Close a view.";
 
@@ -30,6 +32,7 @@ internal static partial class RoverViews
     // while retaining the same rig. Part loss and rebuilds likewise invalidate the mounts.
     internal static void Update()
     {
+        if (!Program.DrawUI || RoverControl.Showing == null) Layout.Avoid(CameraGroup.Rover, null);
         if (_rover == null) return;
         if (!ReferenceEquals(RoverControl.Showing?.Rover, _rover) || !ReferenceEquals(_rover.Solver, _solver)
             || !CanInspect(_rover))
@@ -188,6 +191,7 @@ internal sealed partial class RoverView(InspectionView mount) : IViewportOwner
         finally
         {
             Viewport = null;
+            RoverViews.Layout.Release(this);
             try { ViewportRegistry.ReleaseSecondaryViewport(this); }
             catch (Exception ex) { RoverControl.Fault(ex); }
         }

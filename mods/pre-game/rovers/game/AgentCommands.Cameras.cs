@@ -43,8 +43,11 @@ internal static partial class AgentCommands
                 ["eye"] = Vec(view.Mount.Eye, 5), ["direction"] = Vec(direction, 5),
                 ["yaw"] = Round(view.Yaw, 3), ["pitch"] = Round(view.Pitch, 3),
                 ["picture"] = Point(view.Picture), ["close"] = Point(view.CloseButton), ["grip"] = Point(view.Grip),
+                ["resizeGrow"] = Point(view.Grip + new float2(80, 50)),
+                ["resizedMinWidth"] = view.Size.X + 40,
                 ["previous"] = Point(view.PreviousView), ["next"] = Point(view.NextView),
                 ["title"] = Point(view.Title), ["size"] = Point(view.Size),
+                ["corner"] = Point(view.Corner),
                 ["pixels"] = viewport == null ? null : new JsonArray(viewport.Size.X, viewport.Size.Y),
                 ["slot"] = viewport?.ShaderSlot,
             });
@@ -54,6 +57,9 @@ internal static partial class AgentCommands
         {
             ["eye"] = Point(RoverViews.EyeCentre), ["popup"] = RoverViews.PopupVisible,
             ["size"] = Point(RoverViews.PopupSize), ["error"] = RoverViews.Error,
+            ["arrange"] = RoverViews.PopupVisible ? Point(RoverViews.ArrangeCentre) : null,
+            ["resetLayout"] = RoverViews.PopupVisible ? Point(RoverViews.ResetLayoutCentre) : null,
+            ["layoutCount"] = RoverViews.Layout.Count, ["layoutOverlaps"] = RoverViews.Layout.OverlappingPairs,
             ["free"] = ViewportRegistry.AvailableSecondaryCount, ["views"] = cameras,
             ["open"] = views.Count(v => v.Viewport is { } viewport && v.Owns(viewport)),
             ["wheels"] = views.Count(v => !v.Mount.Suspension), ["suspensions"] = views.Count(v => v.Mount.Suspension),

@@ -312,6 +312,11 @@ Click the camera icon beside **RESET**. The left column lists wheels from front 
 A direct wheel mount has no suspension button. Toggle as many views as KSA has spare camera slots. Gold means open.
 The last line shows remaining capacity or explains that a camera must be closed. Click outside to dismiss the picker.
 
+The rover and site cameras share a window layout as well as the viewport pool. New camera windows look for free space
+inside the main viewport, avoiding open cameras and the HUDs where possible. **Arrange cameras** moves all open rover
+and site camera windows using their current sizes. **Reset layout** also restores normal opening sizes. The windows
+retain any manual changes between these actions, and cycling preserves the window and its camera slot.
+
 Drag a title bar to move a window, or its corner to resize it. A left drag on the image looks around from a fixed
 point on the chassis. The **×** and the gold toggle both close a view. Opening it again restores the default angle.
 The footer chevrons cycle through the picker in order, skipping views already open in another window. Cycling restores
