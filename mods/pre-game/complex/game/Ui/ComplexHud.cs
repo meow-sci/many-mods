@@ -23,7 +23,7 @@ internal static partial class ComplexHud
     private static long _messageAt;
     private static float2? _launcher, _panel;
     private static float2 _pressAt, _originalSize;
-    private static readonly float2 PanelUnits = new(18, 23), MapUnits = new(17.1f, 12.5f);
+    private static readonly float2 PanelUnits = new(18, 24.55f), MapUnits = new(17.1f, 12.5f);
     private static bool _dragged;
 
     // The harness clicks the actual controls. All positions in pixels from the main viewport's top left.
@@ -31,12 +31,16 @@ internal static partial class ComplexHud
     internal static float2 LauncherCentre, LauncherSize, Corner, Size, DragCentre, ResizeGrip, SettingsCentre, DishCentre;
     internal static float2 MapSize, ActionButtonSize;
     internal static float ActionEm;
-    internal static float2 SpawnCentre, ViewsCentre, RoverCentre, RocketCentre, VabCentre, PadCentre, StopCentre;
-    private static readonly Dictionary<string, float2> Markers = [], Rovers = [], Places = [];
+    internal static float2 SpawnCentre, TeleportCentre, ViewsCentre, RoverCentre, RocketCentre, VabCentre, PadCentre, StopCentre, OccupantCentre;
+    private static readonly Dictionary<string, float2> Markers = [], Rovers = [], Rockets = [], Places = [], Actors = [];
+    private static readonly Dictionary<string, float2> Filters = [];
     private static readonly Dictionary<int, float2> Cameras = [];
     internal static IReadOnlyDictionary<string, float2> MarkerCentres => Markers;
     internal static IReadOnlyDictionary<string, float2> RoverMarkerCentres => Rovers;
+    internal static IReadOnlyDictionary<string, float2> RocketMarkerCentres => Rockets;
     internal static IReadOnlyDictionary<string, float2> SpawnChoices => Places;
+    internal static IReadOnlyDictionary<string, float2> SpawnActors => Actors;
+    internal static IReadOnlyDictionary<string, float2> FilterCentres => Filters;
     internal static IReadOnlyDictionary<int, float2> ViewChoices => Cameras;
     internal static ImGuiWindowPtr CameraPicker { get; private set; }
 
@@ -59,15 +63,19 @@ internal static partial class ComplexHud
         MessageIsError = false;
         Markers.Clear();
         Rovers.Clear();
+        Rockets.Clear();
         Places.Clear();
+        Actors.Clear();
+        Filters.Clear();
         Cameras.Clear();
+        _showKittens = _showRovers = _showCarts = _showRockets = true;
     }
 
     // A click is consumed once at the input join. A load can replace the roster without changing the solar system.
-    private enum Command { Switch, SwitchRover, Spawn, Rover, Rocket, Vab, Pad, Stop }
-    private static (Command Action, string Id, KittenRosterData Roster)? _pending;
+    private enum Command { Switch, SwitchRover, SwitchRocket, ControlPlatform, Spawn, Teleport, Rover, Rocket, Vab, Pad, Stop }
+    private static (Command Action, string Id, string? Actor, KittenRosterData Roster)? _pending;
 
-    private static void Request(Command action, string id = "") => _pending = (action, id, Universe.KittenRoster);
+    private static void Request(Command action, string id = "", string? actor = null) => _pending = (action, id, actor, Universe.KittenRoster);
 
     internal static void ApplyPending(LaunchComplexSystem system)
     {
@@ -82,7 +90,10 @@ internal static partial class ComplexHud
             {
                 case Command.Switch: success = ComplexActions.TrySwitch(system, click.Id, out message); break;
                 case Command.SwitchRover: success = ComplexActions.TrySwitchRover(system, click.Id, out message); break;
-                case Command.Spawn: success = ComplexActions.TrySpawn(system, click.Id, out message); break;
+                case Command.SwitchRocket: success = ComplexActions.TrySwitchSpacecraft(system, click.Id, out message); break;
+                case Command.ControlPlatform: success = ComplexActions.TryControlPlatform(system, click.Id, out message); break;
+                case Command.Spawn: success = ComplexActions.TrySpawn(system, click.Id, click.Actor!, out message); break;
+                case Command.Teleport: success = ComplexActions.TryTeleport(system, click.Id, click.Actor!, out message); break;
                 case Command.Rover:
                 case Command.Rocket: success = ComplexActions.TryBuild(system, click.Action == Command.Rover, out message); break;
                 case Command.Stop:
@@ -107,7 +118,10 @@ internal static partial class ComplexHud
         CameraPicker = default;
         Markers.Clear();
         Rovers.Clear();
+        Rockets.Clear();
         Places.Clear();
+        Actors.Clear();
+        Filters.Clear();
         Cameras.Clear();
         if (!Visible) return;
 

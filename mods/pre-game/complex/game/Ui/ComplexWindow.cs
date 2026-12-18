@@ -22,8 +22,7 @@ internal static class ComplexWindow
     private static readonly ConsoleWindowFit Fit = new() { MinHeightEm = 12f };
     private static readonly string[] VisitButton = ["Visit"];
     private static bool _open;
-    private static string? _message;
-    private static bool _messageIsError;
+    private static (string Place, KittenRosterData Roster)? _pendingVisit;
 
     public static bool Open => _open;
 
@@ -45,16 +44,24 @@ internal static class ComplexWindow
         try
         {
             string result = KittenVisits.Visit(system, placeId);
-            _message = result;
-            _messageIsError = false;
-            return result;
+            return ComplexPanels.Say(result, false);
         }
         catch (Exception ex)
         {
-            _message = ex.Message;
-            _messageIsError = true;
+            ComplexPanels.Say(ex.Message, true);
             throw;
         }
+    }
+
+    internal static void RequestVisit(string placeId) => _pendingVisit = (placeId, Universe.KittenRoster);
+
+    internal static void ApplyVisit(LaunchComplexSystem system)
+    {
+        if (_pendingVisit is not { } visit) return;
+        _pendingVisit = null;
+        if (!ReferenceEquals(visit.Roster, Universe.KittenRoster)) return;
+        try { Visit(system, visit.Place); }
+        catch (Exception) { /* Visit records the error in the shared footer. */ }
     }
 
     public static void Draw()
@@ -85,7 +92,6 @@ internal static class ComplexWindow
             }
             ConsoleStyle.BeginFooter();
             if (ComplexPanels.Message != null) ConsoleStyle.FooterStatus(ComplexPanels.Message, pending: ComplexPanels.MessageIsError);
-            else if (_message != null) ConsoleStyle.FooterStatus(_message, pending: _messageIsError);
             ConsoleStyle.EndFooter();
         }
         finally
@@ -136,8 +142,7 @@ internal static class ComplexWindow
         if (ConsoleUi.ActionRow("Return carts to their bays", "", "carts-return", ReturnButton) == 0)
         {
             CartFleet.RequestReturn();
-            _message = "Carts return to their bays.";
-            _messageIsError = false;
+            ComplexPanels.Say("Carts return to their bays.", false);
         }
         if (system.CartProblem != null) ConsoleUi.Warning(system.CartProblem);
     }
@@ -150,8 +155,9 @@ internal static class ComplexWindow
         else if (system.Scene is not { } scene) ConsoleUi.Hint(system.SceneProblem ?? "No scene.");
         else
         {
-            string who = KittenVisits.Visitor ?? "a free kitten of the roster";
-            ComplexPanels.LiveHint($"Sends {who} to a place, standing and in your control.");
+            string? who = KittenVisits.PreviewVisitor(system);
+            if (who != null) ComplexPanels.LiveHint($"Sends {who} to a place, standing and in your control.");
+            else ComplexPanels.LiveHint(KittenVisits.NoFreeKitten);
             var places = scene.Places;
             if (!ReferenceEquals(_places, places))
             {
@@ -162,8 +168,7 @@ internal static class ComplexWindow
             for (int i = 0; i < places.Count; i++)
                 if (ConsoleUi.ActionRow(places[i].Title, "", _visitIds[i], VisitButton) == 0)
                 {
-                    try { Visit(system, places[i].Id); }
-                    catch (Exception) { /* the message shows it */ }
+                    RequestVisit(places[i].Id);
                 }
         }
 

@@ -267,8 +267,7 @@ internal static class SiteMenus
                             if (places[i].Id == place) { title = places[i].Title; break; }
                         if (ConsoleUi.ActionRow(title, "", _visitId, GoButton) == 0)
                         {
-                            try { ComplexWindow.Visit(system, place); }
-                            catch (Exception) { /* the window's message says why */ }
+                            ComplexWindow.RequestVisit(place);
                         }
                         break;
                     case "cart":

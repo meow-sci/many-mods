@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using KSA;
 using MeowSci.PreGame.Complex.Launch;
+using MeowSci.PreGame.Complex.Core;
 using MeowSci.PreGame.Complex.Platform;
 using MeowSci.PreGame.Contracts;
 
@@ -13,12 +14,24 @@ internal readonly record struct SiteKitten(string Name, string? Aboard, Vector3 
 
 internal readonly record struct SiteRover(string Id, Vector3 Position, bool Controlled, bool IsCart);
 
+internal readonly record struct SiteSpacecraft(string Id, Vector3 Position, bool Controlled);
+
+internal readonly record struct CartDetails(int Occupied, int Seats, double Charge, ParkingBay? Bay, bool Parked);
+
 /// <summary>Live HUD data and the actions run at the next input stage, between solver steps.</summary>
 internal static class ComplexActions
 {
     private static readonly List<SiteKitten> KittenMarkers = [];
     private static readonly List<SiteRover> RoverMarkers = [];
+    private static readonly List<SiteSpacecraft> SpacecraftMarkers = [];
+    private static readonly List<string> SpawnNames = [];
     private static string?[] _roverIds = [];
+    private static KittenRosterData? _deckRoster;
+    private static CelestialSystem? _deckWorld;
+    private static PlatformRun? _deckRun;
+    private static Vehicle? _deckOccupant;
+    private static double _deckDistance;
+    private static long _deckChecked;
 
     /// <summary>Rebuilt on each call. No vehicle references survive a recovery, boarding or save load.</summary>
     internal static IReadOnlyList<SiteKitten> Kittens(LaunchComplexSystem system)
@@ -26,8 +39,8 @@ internal static class ComplexActions
         KittenMarkers.Clear();
         if (!system.TryGetSite(out SiteFrame site) || Universe.CurrentSystem is not { } world) return KittenMarkers;
 
-        foreach (var eva in world.All.OfType<KittenEva>())
-            Add(eva, eva.Id, null);
+        foreach (var item in world.All.AsSpan())
+            if (item is KittenEva eva) Add(eva, eva.Id, null);
 
         // Only show seated crew once the vessel and its assigned seat exist in the world.
         if (Universe.KittenRoster?.Kittens is { } roster)
@@ -46,6 +59,84 @@ internal static class ComplexActions
             KittenMarkers.Add(new SiteKitten(name, aboard, new Vector3((float)p.X, (float)p.Y, (float)p.Z),
                 ReferenceEquals(Program.ControlledVehicle, vessel)));
         }
+    }
+
+    internal static IReadOnlyList<SiteSpacecraft> Spacecraft(LaunchComplexSystem system)
+    {
+        SpacecraftMarkers.Clear();
+        if (!system.TryGetSite(out SiteFrame site) || Universe.CurrentSystem is not { } world || system.Layout is not { } layout)
+            return SpacecraftMarkers;
+        var rovers = system.Contracts.Find<IRoverService>();
+        foreach (var item in world.All.AsSpan())
+        {
+            if (item is not Vehicle { IsDisposed: false, Parts.IsDisposed: false } craft || craft is KittenEva
+                || rovers?.IsRover(craft.Id) == true || Carts.CartFleet.IsCart(craft, system)
+                || !KittenVisits.AtSite(craft, site, out var p)
+                || !HudNavigation.SpacecraftAtComplex(layout, p.X, p.Y, p.Z)) continue;
+            SpacecraftMarkers.Add(new SiteSpacecraft(craft.Id, new Vector3((float)p.X, (float)p.Y, (float)p.Z),
+                ReferenceEquals(Program.ControlledVehicle, craft)));
+        }
+        return SpacecraftMarkers;
+    }
+
+    internal static CartDetails? CartInfo(LaunchComplexSystem system, string id)
+    {
+        if (!system.TryGetSite(out SiteFrame site) || Universe.CurrentSystem is not { } world
+            || VehicleAtSite(world, site, id, out var position) is not { Parts.IsDisposed: false } cart
+            || !Carts.CartFleet.IsCart(cart, system)) return null;
+        int occupied = 0, seats = 0;
+        foreach (IVASeat seat in cart.Parts.Modules.Get<IVASeat>())
+        {
+            seats++;
+            if (seat.AssignedKittenHash != KeyHash.Zero) occupied++;
+        }
+        ParkingBay? bay = null;
+        if (system.Bays is { } bays)
+        {
+            int nearest = bays.Nearest(position.X, position.Y, out double distance);
+            if (nearest >= 0 && distance <= Carts.CartFleet.BayReach) bay = bays.All[nearest];
+        }
+        bool parked = SiteProbe.GroundVelocity(cart, site).Length() <= 0.3;
+        return new CartDetails(occupied, seats, Carts.CartFleet.ChargeOf(cart), bay, parked);
+    }
+
+    internal static Vehicle? PlatformOccupant(LaunchComplexSystem system)
+    {
+        if (!system.TryGetSite(out SiteFrame site) || system.Run is not { } run || system.Layout is not { } layout
+            || system.Moving is not { } moving) return null;
+        return run.State == RunState.Rolling && PlatformCarrier.Craft is { } carried ? carried
+            : PlatformCarrier.FindCraft(site, layout, moving, run.Distance);
+    }
+
+    /// <summary>Short-lived draw cache only; control commands always resolve the live deck again.</summary>
+    internal static Vehicle? DisplayPlatformOccupant(LaunchComplexSystem system)
+    {
+        if (system.Run is not { } run || Universe.CurrentSystem is not { } world) return null;
+        if (run.State == RunState.Rolling)
+        {
+            _deckRun = null; // refresh immediately when the deck stops
+            return PlatformCarrier.Craft;
+        }
+        long now = Environment.TickCount64;
+        if (!ReferenceEquals(_deckRoster, Universe.KittenRoster) || !ReferenceEquals(_deckWorld, world)
+            || !ReferenceEquals(_deckRun, run) || _deckDistance != run.Distance || _deckOccupant is { IsDisposed: true }
+            || now - _deckChecked >= 100)
+        {
+            _deckRoster = Universe.KittenRoster;
+            _deckWorld = world;
+            _deckRun = run;
+            _deckDistance = run.Distance;
+            _deckChecked = now;
+            _deckOccupant = PlatformOccupant(system);
+        }
+        return _deckOccupant;
+    }
+
+    internal static bool PlatformInShed(LaunchComplexSystem system)
+    {
+        if (system.Run is not { } run || system.Rail is not { } rail || system.Layout is not { } layout) return false;
+        var p = rail.Platform(run.Distance).Position;
+        return HudNavigation.PlatformOverlapsShed(layout, p.X, p.Y);
     }
 
     /// <summary>Read the rover registry in one batch, including the site's golf carts.</summary>
@@ -81,8 +172,60 @@ internal static class ComplexActions
         return KittenVisits.FreeKitten(world) == null ? KittenVisits.NoFreeKitten : null;
     }
 
-    internal static bool TrySpawn(LaunchComplexSystem system, string placeId, out string message) =>
-        Try(() => KittenVisits.Visit(system, placeId, spawnNew: true), out message);
+    internal static IReadOnlyList<string> EligibleKittens()
+    {
+        SpawnNames.Clear();
+        if (Universe.CurrentSystem is { } world && Universe.KittenRoster?.Kittens is { } roster)
+            foreach (var entry in roster)
+                if (KittenVisits.IsFreeKitten(world, entry)) SpawnNames.Add(entry.Name);
+        return SpawnNames;
+    }
+
+    internal static string? TeleportObstacle(LaunchComplexSystem system)
+    {
+        if (!system.TryGetSite(out SiteFrame site)) return system.SiteObstacle;
+        if (system.Scene is not { Places.Count: > 0 }) return system.SceneProblem ?? "No destinations.";
+        if (Program.IsEditorOpen) return "Leave the vehicle editor first.";
+        return Program.ControlledVehicle is KittenEva eva && KittenVisits.CanTeleport(eva, site) ? null
+            : "Control a free EVA kitten on the complex’s body first.";
+    }
+
+    internal static bool TrySpawn(LaunchComplexSystem system, string placeId, string actor, out string message) =>
+        Try(() => KittenVisits.Visit(system, placeId, spawnNew: true, actor: actor), out message);
+
+    internal static bool TryTeleport(LaunchComplexSystem system, string placeId, string actor, out string message) =>
+        Try(() => KittenVisits.Visit(system, placeId, actor: actor, teleport: true), out message);
+
+    internal static Vehicle? ResolveMarker(LaunchComplexSystem system, string id, bool kitten)
+    {
+        if (!system.TryGetSite(out SiteFrame site) || Universe.CurrentSystem is not { } world) return null;
+        if (!kitten) return VehicleAtSite(world, site, id, out _);
+        foreach (var marker in Kittens(system))
+            if (marker.Name == id) return VehicleAtSite(world, site, marker.Aboard ?? id, out _);
+        return null;
+    }
+
+    internal static bool TrySwitchSpacecraft(LaunchComplexSystem system, string id, out string message) =>
+        Try(() =>
+        {
+            foreach (var craft in Spacecraft(system))
+                if (craft.Id == id && Universe.CurrentSystem is { } world && world.All.TryGet(id, out Vehicle? vessel)
+                    && vessel is { IsDisposed: false })
+                {
+                    KittenVisits.Focus(vessel);
+                    return $"Controlling {id}.";
+                }
+            throw new InvalidOperationException($"{id} is no longer at the complex.");
+        }, out message);
+
+    internal static bool TryControlPlatform(LaunchComplexSystem system, string id, out string message) =>
+        Try(() =>
+        {
+            if (PlatformOccupant(system) is not { } craft || craft.Id != id)
+                throw new InvalidOperationException($"{id} is no longer on the platform.");
+            KittenVisits.Focus(craft);
+            return $"Controlling {id}.";
+        }, out message);
 
     internal static bool TrySwitch(LaunchComplexSystem system, string name, out string message) =>
         Try(() =>

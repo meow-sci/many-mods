@@ -24,6 +24,7 @@ internal static class ComplexHudAgentCommands
         var markers = new JsonArray();
         JsonNode? inactiveMarker = null;
         var roverMarkers = new JsonObject();
+        var rocketMarkers = new JsonObject();
         if (ComplexHud.Expanded && LaunchComplexSystem.Current is { } system)
         {
             foreach (var kitten in ComplexActions.Kittens(system))
@@ -49,11 +50,28 @@ internal static class ComplexHudAgentCommands
                         ["position"] = new JsonArray(rover.Position.X, rover.Position.Y, rover.Position.Z),
                         ["point"] = Point(centre),
                     };
+            foreach (var rocket in ComplexActions.Spacecraft(system))
+                if (ComplexHud.RocketMarkerCentres.TryGetValue(rocket.Id, out float2 centre))
+                    rocketMarkers[rocket.Id] = new JsonObject
+                    {
+                        ["controlled"] = rocket.Controlled,
+                        ["position"] = new JsonArray(rocket.Position.X, rocket.Position.Y, rocket.Position.Z),
+                        ["point"] = Point(centre),
+                    };
         }
 
         var spawns = new JsonObject();
         foreach (var (place, centre) in ComplexHud.SpawnChoices)
             spawns[place] = Point(centre);
+        var actors = new JsonObject();
+        JsonNode? firstActor = null;
+        foreach (var (name, centre) in ComplexHud.SpawnActors)
+        {
+            actors[name] = Point(centre);
+            firstActor ??= new JsonObject { ["name"] = name, ["point"] = Point(centre) };
+        }
+        var filters = new JsonObject();
+        foreach (var (kind, centre) in ComplexHud.FilterCentres) filters[kind] = Point(centre);
         var views = new JsonObject();
         foreach (var (index, centre) in ComplexHud.ViewChoices)
             views[index.ToString(System.Globalization.CultureInfo.InvariantCulture)] = Point(centre);
@@ -77,12 +95,20 @@ internal static class ComplexHudAgentCommands
             ["resizeShowcase"] = Point(ComplexHud.ResizeGrip + new float2(195, 145)),
             ["resizeShrink"] = Point(ComplexHud.ResizeGrip - new float2(115, 82)),
             ["spawn"] = Point(ComplexHud.SpawnCentre),
+            ["teleport"] = Point(ComplexHud.TeleportCentre),
+            ["teleportEnabled"] = ComplexHud.TeleportEnabled,
+            ["spawnActors"] = actors,
+            ["firstActor"] = firstActor,
+            ["destinationActor"] = ComplexHud.DestinationActor,
             ["spawns"] = spawns,
             ["markers"] = markers,
             ["markerCount"] = markers.Count,
             ["inactiveMarker"] = inactiveMarker,
             ["roverMarkers"] = roverMarkers,
             ["roverMarkerCount"] = roverMarkers.Count,
+            ["rocketMarkers"] = rocketMarkers,
+            ["rocketMarkerCount"] = rocketMarkers.Count,
+            ["filters"] = filters,
             ["targetRover"] = args.TryGetProperty("rover", out var target) && target.GetString() is { } id
                 ? roverMarkers[id]?.DeepClone() : null,
             ["cameras"] = Point(ComplexHud.ViewsCentre),
@@ -92,9 +118,15 @@ internal static class ComplexHudAgentCommands
             ["vab"] = Point(ComplexHud.VabCentre),
             ["pad"] = Point(ComplexHud.PadCentre),
             ["stop"] = Point(ComplexHud.StopCentre),
+            ["platformControl"] = Point(ComplexHud.OccupantCentre),
+            ["platformOccupant"] = ComplexHud.PlatformOccupantId,
+            ["platformShedAdvisory"] = ComplexHud.PlatformShedAdvisory,
             ["dish"] = ComplexHud.Expanded ? Point(ComplexHud.DishCentre) : null,
             ["settings"] = Point(ComplexHud.SettingsCentre),
             ["settingsOpen"] = ComplexWindow.Open,
+            ["visitActor"] = LaunchComplexSystem.Current is { } complex ? Launch.KittenVisits.PreviewVisitor(complex) : null,
+            ["siteControlsMessage"] = ComplexPanels.Message,
+            ["siteControlsMessageIsError"] = ComplexPanels.MessageIsError,
             ["message"] = ComplexHud.Message,
             ["messageIsError"] = ComplexHud.MessageIsError,
             ["controlled"] = Program.ControlledVehicle?.Id,

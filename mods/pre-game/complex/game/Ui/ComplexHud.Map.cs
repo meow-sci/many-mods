@@ -2,6 +2,7 @@ using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using MeowSci.PreGame.Complex.Core;
 using System.Runtime.InteropServices;
+using KSA;
 
 namespace MeowSci.PreGame.Complex.Ui;
 
@@ -9,7 +10,9 @@ internal static partial class ComplexHud
 {
     private static readonly ImColor8 MapGround = new(6, 16, 25, 134), Road = new(175, 198, 211, 148),
         Shell = new(161, 203, 215, 220), Wash = new(121, 196, 213, 33), Grid = new(191, 222, 233, 18),
-        Ice = new(154, 207, 255, 255), Lilac = new(218, 194, 255, 255), Backing = new(3, 12, 19, 245);
+        Ice = new(154, 207, 255, 255), Lilac = new(218, 194, 255, 255), Coral = new(255, 163, 145, 255), Backing = new(3, 12, 19, 245);
+
+    private static bool _showKittens = true, _showRovers = true, _showCarts = true, _showRockets = true;
 
     private static readonly List<(float2 Centre, float2 Half)> Occupied = [];
     private static readonly float2[] RailSamples = new float2[17];
@@ -52,7 +55,7 @@ internal static partial class ComplexHud
             draw.AddCircleFilled(centre, (float)radius * metre, Wash, 32);
             draw.AddCircle(centre, (float)radius * metre, Shell, 32, stroke);
         }
-        void Label(SitePoint p, float x, float y, ImString label)
+        void Label(SitePoint p, float x, float y, ImString label, ImString description)
         {
             var mid = At(p) + new float2(x, y) * em;
             float size = .73f * em;
@@ -61,6 +64,8 @@ internal static partial class ComplexHud
             Occupied.Add((mid, mid - pos));
             draw.AddText(font, size, pos + new float2(1), ImColor8.Black, label);
             draw.AddText(font, size, pos, Muted, label);
+            var half = mid - pos + new float2(.13f * em);
+            if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(mid - half, mid + half)) ImGui.SetTooltip(description);
         }
 
         ImGui.PushClipRect(top, bottom, true);
@@ -81,19 +86,23 @@ internal static partial class ComplexHud
             if (layout.Domes.TryGetValue("admin", out var control))
             {
                 Ring(control.Centre, control.Radius);
-                Label(control.Centre, -2.55f, -.72f, "CONTROL"u8);
+                Label(control.Centre, -2.4f, -.72f, "CONTROL"u8,
+                    "Mission Control\nReception and the mission control gallery • Spawn or teleport an EVA kitten"u8);
             }
             if (layout.Domes.TryGetValue("crew", out var crew))
             {
                 Ring(crew.Centre, crew.Radius);
-                Label(crew.Centre, -1.32f, 1.08f, "CREW"u8);
+                Label(crew.Centre, -1.32f, 1.08f, "CREW"u8,
+                    "Astronaut Hall and Crew Quarters\nSpawn or teleport an EVA kitten"u8);
             }
             if (layout.Domes.TryGetValue("science", out var science))
             {
                 Ring(science.Centre, science.Radius);
-                Label(science.Centre, -.25f, 1.58f, "SCIENCE"u8);
+                Label(science.Centre, -.25f, 1.58f, "SCIENCE"u8,
+                    "Science Center\nSpawn or teleport an EVA kitten"u8);
             }
-            Label(layout.Vab.Centre, 0, -1.36f, "SIMON’S SHED"u8);
+            Label(layout.Vab.Centre, 0, -.6f, "SIMON’S SHED"u8,
+                "Simon’s Shed • Vehicle Assembly Building (VAB)\nBuild a rocket or rover, visit the floor, gallery or work deck, or roll the platform here"u8);
             var pad = layout.Rail.Pad;
             draw.AddCircle(At(pad), metre * (float)layout.Pad.BermRadius, Road, 32, stroke);
             Ring(pad, layout.Pad.Radius);
@@ -103,13 +112,24 @@ internal static partial class ComplexHud
                 Ring(tank.Centre, tank.Radius);
             }
             draw.AddLine(At(pad), Point(layout.Pad.TrenchEast, pad.Y), Road, stroke);
-            Label(pad, 2.5f, 0, "LC-1"u8);
+            Label(pad, 2.5f, 0, "LC-1"u8,
+                "PSSPS LC-1 Launch Pad\nRoll the platform here to launch, or spawn or teleport a kitten at the pad"u8);
             Railway(system, h, origin, metre);
 
             var dish = layout.Dish;
             Ring(dish.Centre, dish.ClearRadius);
             Ring(dish.Centre, dish.TowerRadius);
-            Label(dish.Centre, 1.9f, 0, "DISH"u8);
+            Label(dish.Centre, 1.9f, 0, "DISH"u8,
+                "Parkes Ground Station\nUse Dish to aim, stow, track or switch its lights"u8);
+
+            for (int i = 0; i < system.Scene!.Places.Count; i++)
+                if (system.Scene.Places[i].Id == "plaza")
+                {
+                    var p = system.Scene.Places[i].Position;
+                    Label(new SitePoint(p.X, p.Y), 1.35f, -.15f, "PLAZA"u8,
+                        "Plaza and McDEANS\nSpawn or teleport an EVA kitten • Golf cart parking"u8);
+                    break;
+                }
 
             if (layout.Proving is { } proving)
             {
@@ -117,7 +137,8 @@ internal static partial class ComplexHud
                 Path(proving.Inner, false, Road);
                 Path(proving.Link, false, Road);
                 Path(proving.Outer, false, Road);
-                Label(proving.Area.Centre, 0, 1.75f, "JAZZY"u8);
+                Label(proving.Area.Centre, 0, 1.75f, "JAZZY"u8,
+                    "Jazzy Rover Proving Grounds\nLaunch and drive rovers on the test course, or visit as an EVA kitten"u8);
             }
             if (layout.EngineTest is { } engines)
             {
@@ -132,31 +153,38 @@ internal static partial class ComplexHud
                     var box = new float2(.17f * em);
                     draw.AddRect(p - box, p + box, Shell, 0, ImDrawFlags.None, stroke);
                 }
-                Label(engines.Centre, 0, .86f, "ENGINES"u8);
+                Label(engines.Centre, 0, .86f, "ENGINES"u8,
+                    "Engine Testing Site\nVisit the bunker and three stands. Engine tests come later."u8);
             }
 
             h.Text(16.73f, 3.21f, .68f, Muted, "N"u8, centred: true);
             draw.AddTriangleFilled(h.P(16.73f, 2.23f), h.P(16.52f, 2.83f), h.P(16.94f, 2.83f), Muted);
             var kittens = ComplexActions.Kittens(system);
             var rovers = ComplexActions.Rovers(system);
+            var rockets = ComplexActions.Spacecraft(system);
             int carts = 0;
             for (int i = 0; i < rovers.Count; i++)
                 if (rovers[i].IsCart) carts++;
-            Cat(draw, h.P(1.33f, 2.82f), em, Mint);
-            h.Text(2.04f, 2.82f, .84f, Mint, $"{kittens.Count}");
-            Car(draw, h.P(3.93f, 2.82f), em, Ice, false);
-            h.Text(4.65f, 2.82f, .84f, Ice, $"{rovers.Count - carts}");
-            Car(draw, h.P(6.53f, 2.82f), em, Lilac, true);
-            h.Text(7.24f, 2.82f, .84f, Lilac, $"{carts}");
-            if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(h.P(.75f, 2.27f), h.P(9.25f, 3.37f)))
-                ImGui.SetTooltip($"Kittens {kittens.Count}   •   Rovers {rovers.Count - carts}   •   Golf carts {carts}");
-            Occupied.Add((h.P(5, 2.82f), new float2(4.25f, .55f) * em));
+            Filter(h, .75f, "kitten", "Kittens"u8, kittens.Count, Mint, ref _showKittens, 0);
+            Filter(h, 3.35f, "rover", "Rovers"u8, rovers.Count - carts, Ice, ref _showRovers, 1);
+            Filter(h, 5.95f, "cart", "Golf carts"u8, carts, Lilac, ref _showCarts, 2);
+            Filter(h, 8.55f, "rocket", "Spacecraft"u8, rockets.Count, Coral, ref _showRockets, 3);
+            Occupied.Add((h.P(5.85f, 2.82f), new float2(5.1f, .55f) * em));
             Occupied.Add((h.P(16.73f, 2.9f), new float2(.4f, .78f) * em));
+            var readout = h.P(.75f, 3.45f);
+            var readoutEnd = h.P(15.95f, 4.45f);
+            ImGui.PushClipRect(readout, readoutEnd, true);
+            h.Text(.85f, 3.95f, .72f, Muted, "CONTROLLING"u8);
+            h.Text(5.15f, 3.95f, .84f, Gold, Program.ControlledVehicle?.Id ?? "None");
+            ImGui.PopClipRect();
+            Occupied.Add(((readout + readoutEnd) / 2, (readoutEnd - readout) / 2));
+            if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(readout, readoutEnd) && Program.ControlledVehicle is { } controlled)
+                ImGui.SetTooltip($"Controlling {controlled.Id}");
 
             // Place all icons and draw leaders first so no line crosses an ear or wheel.
             var cat = new float2(.66f * em);
             var car = new float2(.58f, .44f) * em;
-            for (int i = 0; i < kittens.Count; i++)
+            for (int i = 0; _showKittens && i < kittens.Count; i++)
             {
                 var kitten = kittens[i];
                 Markers[kitten.Name] = Place(h, Point(kitten.Position.X, kitten.Position.Y), top, bottom, cat);
@@ -164,14 +192,19 @@ internal static partial class ComplexHud
             for (int i = 0; i < rovers.Count; i++)
             {
                 var rover = rovers[i];
+                if (rover.IsCart ? !_showCarts : !_showRovers) continue;
                 Rovers[rover.Id] = Place(h, Point(rover.Position.X, rover.Position.Y), top, bottom, car);
             }
-            if (kittens.Count == 0 && rovers.Count == 0) return;
+            for (int i = 0; _showRockets && i < rockets.Count; i++)
+            {
+                var rocket = rockets[i];
+                Rockets[rocket.Id] = Place(h, Point(rocket.Position.X, rocket.Position.Y), top, bottom, cat);
+            }
 
             // One shared ID scope per marker kind. Each button still hashes its own live name or vehicle id.
             ImGui.BeginDisabled(KSA.Program.IsEditorOpen);
             ImGui.PushID((int)Command.Switch);
-            for (int i = 0; i < kittens.Count; i++)
+            for (int i = 0; _showKittens && i < kittens.Count; i++)
             {
                 var kitten = kittens[i];
                 var at = Markers[kitten.Name] + h.Viewport;
@@ -185,16 +218,71 @@ internal static partial class ComplexHud
             for (int i = 0; i < rovers.Count; i++)
             {
                 var rover = rovers[i];
+                if (rover.IsCart ? !_showCarts : !_showRovers) continue;
                 var at = Rovers[rover.Id] + h.Viewport;
                 bool hot = Marker(at, car, Command.SwitchRover, rover.Id);
+                if (hot && rover.IsCart && ComplexActions.CartInfo(system, rover.Id) is { } details) CartTooltip(rover.Id, details);
                 draw.AddRectFilled(at - car, at + car, Backing, .23f * em);
                 if (hot) draw.AddRect(at - car, at + car, Ink, .23f * em);
                 Car(draw, at, em, hot ? Ink : rover.Controlled ? Gold : rover.IsCart ? Lilac : Ice, rover.IsCart);
             }
             ImGui.PopID();
+            ImGui.PushID((int)Command.SwitchRocket);
+            for (int i = 0; _showRockets && i < rockets.Count; i++)
+            {
+                var rocket = rockets[i];
+                var at = Rockets[rocket.Id] + h.Viewport;
+                bool hot = Marker(at, cat, Command.SwitchRocket, rocket.Id);
+                draw.AddCircleFilled(at, cat.X, Backing, 24);
+                if (hot) draw.AddCircle(at, cat.X, Ink, 24, stroke);
+                Rocket(draw, at, em, hot ? Ink : rocket.Controlled ? Gold : Coral);
+            }
+            ImGui.PopID();
             ImGui.EndDisabled();
         }
         finally { ImGui.PopClipRect(); }
+    }
+
+    private static void Filter(Canvas h, float x, string id, ImString kind, int count, ImColor8 ink, ref bool visible, int icon)
+    {
+        float2 at = h.P(x, 2.24f), size = new float2(2.42f, 1.16f) * h.Em;
+        ImGui.SetCursorScreenPos(at);
+        if (ImGui.InvisibleButton(id, size)) visible = !visible;
+        bool hot = ImGui.IsItemHovered();
+        Filters[id] = at + size / 2 - h.Viewport;
+        if (hot)
+        {
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            if (ImGui.BeginTooltip())
+            {
+                ImGui.Text(kind);
+                ImGui.Text($"{count} • Click to {(visible ? "hide" : "show")} markers.");
+                ImGui.EndTooltip();
+            }
+        }
+        h.Draw.AddRectFilled(at, at + size, hot ? Track : Idle, .2f * h.Em);
+        ImColor8 colour = visible ? ink : Dim;
+        float2 glyph = h.P(x + .57f, 2.82f);
+        switch (icon)
+        {
+            case 0: Cat(h.Draw, glyph, h.Em, colour); break;
+            case 1: Car(h.Draw, glyph, h.Em, colour, false); break;
+            case 2: Car(h.Draw, glyph, h.Em, colour, true); break;
+            default: Rocket(h.Draw, glyph, h.Em, colour); break;
+        }
+        h.Text(x + 1.24f, 2.82f, .84f, colour, $"{count}");
+    }
+
+    private static void CartTooltip(string id, CartDetails details)
+    {
+        if (!ImGui.BeginTooltip()) return;
+        ImGui.Text($"Control {id}");
+        ImGui.Text($"Seats occupied: {details.Occupied}/{details.Seats}");
+        if (double.IsFinite(details.Charge)) ImGui.Text($"Charge: {details.Charge:P0}");
+        else ImGui.TextDisabled("Charge unavailable"u8);
+        if (details.Bay is { } bay) ImGui.Text($"{(details.Parked ? "Parked" : "Moving")} at bay {bay.Row}-{bay.Index}");
+        else ImGui.Text(details.Parked ? "Stopped away from a bay"u8 : "Away from parking bays"u8);
+        ImGui.EndTooltip();
     }
 
     private static void Railway(LaunchComplexSystem system, Canvas h, float2 origin, float metre)

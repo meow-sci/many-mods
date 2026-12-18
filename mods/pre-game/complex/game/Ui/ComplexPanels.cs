@@ -104,7 +104,7 @@ internal static class ComplexPanels
             dish.LightsEnabled = lights;
     }
 
-    private static string Say(string text, bool error)
+    internal static string Say(string text, bool error)
     {
         Message = text;
         MessageIsError = error;

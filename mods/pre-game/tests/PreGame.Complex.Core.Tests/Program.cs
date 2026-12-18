@@ -15,6 +15,9 @@ internal static class Program
     [
         (nameof(LayoutTests.Layout_loads_the_numbers_of_the_file), LayoutTests.Layout_loads_the_numbers_of_the_file),
         (nameof(LayoutTests.Every_bad_value_names_its_path), LayoutTests.Every_bad_value_names_its_path),
+        (nameof(HudNavigationTests.Local_spacecraft_excludes_high_and_distant_traffic), HudNavigationTests.Local_spacecraft_excludes_high_and_distant_traffic),
+        (nameof(HudNavigationTests.Shed_clearance_depends_on_where_the_platform_stands), HudNavigationTests.Shed_clearance_depends_on_where_the_platform_stands),
+        (nameof(HudNavigationTests.Destination_groups_include_existing_and_extension_places), HudNavigationTests.Destination_groups_include_existing_and_extension_places),
         (nameof(RailTests.Path_length_is_that_of_the_plan), RailTests.Path_length_is_that_of_the_plan),
         (nameof(RailTests.Path_follows_the_plan_through_the_arc), RailTests.Path_follows_the_plan_through_the_arc),
         (nameof(RailTests.Position_and_heading_are_continuous), RailTests.Position_and_heading_are_continuous),

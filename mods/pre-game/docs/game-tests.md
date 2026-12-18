@@ -462,8 +462,10 @@ entire game thread.
 ## Launch Complex HUD and viewpoint cameras
 
 Run `complex-hud` and `complex-cameras` in separate fresh `perf` launches. The first uses pointer clicks and
-drags for the launcher, map resize, kitten spawn and control, platform rollout and return, VAB build directions
-and rover and cart switching. The screenshots `map-standard` and `map-large` hold the same scene. At 1920×1080
+drags for the launcher, map resize, named kitten spawn and control, grouped teleport with the same EVA identity,
+platform rollout and return, VAB build directions, and rover, cart and spacecraft switching. It checks visibility
+filters, the occupied platform and the advisory to roll clear of the Shed. The screenshots `map-standard` and
+`map-large` hold the same scene. In the earlier 1920×1080 run,
 the map grew from 342×250 to 538×393 px and the Spawn Kitten button measured 168×29 px in both. The test
 also checks the camera follows the rover or cart selected and clears a recovered rover's marker.
 

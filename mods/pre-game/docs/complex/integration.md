@@ -441,9 +441,13 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
 
 `ComplexHud` draws the floating launcher and the scaled map during the same StarMap GUI hook as Site Controls.
 Map coordinates use `SiteLayout` and `RailPath`, and spawn choices come from the merged `SceneFile.Places`.
-The panel looks up the current EVA vessels, occupied roster seats and live rover IDs each time it draws. It uses
-the site frame to locate them and resolves the vessel again when the player clicks a marker. Hull position
-represents a seated kitten. `IRoverService` identifies rovers across the system boundary, including carts.
+The panel looks up the current EVA vessels, occupied roster seats, live rover IDs and conventional craft each time it draws.
+It uses the site frame to locate them and resolves the vessel again when the player clicks a marker. Hull position
+represents a seated kitten. `IRoverService` identifies rovers across the system boundary, including carts. Conventional
+craft excludes EVA bodies, registered rovers and known scene carts. `HudNavigation` restricts the conventional craft
+to the site terrain decal's radius and a vertical band from −10 m to 250 m (or the Shed height plus 100 m if taller).
+Four marker filters toggle display only and preserve the underlying counts. Cart hover reads the live seat assignments,
+battery charge and closest marked bay; the cart's ground speed distinguishes parked and moving.
 A click queues its action for the input-stage join before the physics workers run.
 
 The map samples each `RailPath` once in site metres. It projects those points, the live platform and the markers
@@ -456,9 +460,16 @@ coordinates when the cart list or parking layout changes. Cart counts and distan
 world's vehicles each frame, including carts renamed by KSA. Dynamic hints use ImGui's frame-local UTF-8
 buffer. Keep the font pointer and formatted `ImString` values inside the draw call.
 
-The platform commands go through the existing rail service. Editor shortcuts choose the build direction when
-opening the same native vehicle editor the VAB design station uses. Spawning uses the roster and scene floor
-positions from the existing Visit action, with a separate spawn path that keeps current visitors in place.
+The platform commands go through the existing rail service. The occupant readout uses the carried craft during rollout,
+otherwise the live deck search; taking control revalidates the occupant at the input join. The Shed advisory uses the
+current rail distance and a conservative deck clearance radius, independent of its target. Editor shortcuts choose the
+build direction when opening the same native vehicle editor the VAB design station uses. Spawn chooses a named free
+roster entry and rechecks eligibility before creating an EVA body. Teleport captures the controlled EVA's name on the
+complex's celestial body, rechecks it at execution, and moves that body to the chosen floor position. Both use the same grouped destination
+picker from `SceneFile.Places`, refuse occupied EVA destinations, and focus the moved or created body. The existing
+Site Controls Visit action retains its visitor selection and creation behavior. Its preview uses the same selection as
+the action, and the Visit button and right-click menu queue at the input join. Both report their latest result in the
+shared Site Controls footer. Extensions with unfamiliar place IDs appear in Other locations.
 The HUD's **Dish** button opens the scene's existing Parkes interactable menu. The shortcut and the right-click
 menu share the same angle, tracking and light controls even when the player's camera is far from the site.
 

@@ -30,13 +30,18 @@ The floating site button is visible at startup. **Mods → Launch Complex** togg
 want it and click it to open or collapse the HUD. Drag the HUD's lower corner to grow the map and its labels. The action buttons keep their
 standard size as the map grows. The line map is north-up and follows the site plan. A kitten outline switches
 control and brings the main camera to that kitten
-or the vehicle it is riding in. Car outlines do the same for rovers, and an open-canopy outline identifies golf
-carts. Markers in a busy parking bay spread out with short leaders to their actual positions.
+or the vehicle it is riding in. Car outlines do the same for rovers, an open-canopy outline identifies golf
+carts, and a rocket identifies local conventional craft, including uncrewed craft. Click the icon/count at the
+top of the map to show or hide each kind; the controlled actor's name stays visible. Hover a facility label to
+see its full name and available actions, or hover a cart to see its occupied seats, charge and bay/parking status.
+Markers in a busy parking bay spread out with short leaders to their actual positions.
 
-**Spawn Kitten** puts a free kitten from the roster on site at the selected location. The kittens already there
-stay available on the map. **Build Rover** and **Build Rocket** open a new craft in the VAB editor, ready for
-horizontal and upright building respectively. The platform controls send the crawler to the VAB or LC-1 or
-brake it in place. The existing platform safety checks apply.
+**Spawn Kitten** lets you choose a named free kitten from the roster and then a destination grouped by facility.
+The kittens already there stay available on the map. **Teleport** moves the currently controlled EVA kitten on the complex's celestial body
+to those same destinations and is disabled while controlling a vehicle. **Build Rover** and **Build Rocket** open a
+new craft in the VAB editor, ready for horizontal and upright building respectively. The platform controls show the
+craft standing on the deck and let you take control, send the crawler to the VAB or LC-1, or brake it in place.
+While the occupied deck overlaps Simon’s Shed, its readout advises rolling clear before launch.
 
 **Dish** opens the Parkes controls beside the map. Aim by altitude and azimuth, choose **Stow** or **Track**,
 or switch the observatory's night lights. **Cameras** opens individual live views of the complex. The previous and next chevrons step through the presets
