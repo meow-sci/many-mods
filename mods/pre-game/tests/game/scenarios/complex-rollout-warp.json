@@ -38,8 +38,7 @@
       "call": "complex.platform",
       "params": {
         "at": "vab"
-      },
-      "optional": true
+      }
     },
     {
       "call": "vehicle.spawn",

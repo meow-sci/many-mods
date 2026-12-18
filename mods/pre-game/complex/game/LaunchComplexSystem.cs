@@ -145,6 +145,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IZoomiesSer
         Ui.ComplexHud.Reset();
         Ui.KittenHud.Reset();
         Launch.EditorVisit.Reset();
+        Launch.LaunchLocations.Reset();
         SiteViews.Clear();
         Ui.RenderDiagnosticsWindow.Close();
         SiteRenderer.Current = null;

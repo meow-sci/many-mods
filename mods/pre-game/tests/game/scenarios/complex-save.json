@@ -171,11 +171,7 @@
   },
   {
    "call": "complex.platform",
-   "params": {
-    "at": "vab"
-   },
-   "save": "left",
-   "optional": true
+   "save": "left"
   },
   {
    "call": "vehicle.destroy",
@@ -186,6 +182,12 @@
   },
   {
    "sleep": 1
+  },
+  {
+   "call": "complex.platform",
+   "params": {
+    "at": "vab"
+   }
   },
   {
    "call": "vehicle.spawn",

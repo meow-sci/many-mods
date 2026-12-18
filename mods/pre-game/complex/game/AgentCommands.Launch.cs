@@ -96,6 +96,51 @@ internal static class LaunchAgentCommands
         }.ToJsonString();
     }
 
+    [AgentCommand("complex.launchMenu",
+        Summary = "Open the native saved-vehicle launch menu at the selected landmark, choose a saved design, and press its native launch action.",
+        Params = ["open:boolean", "save:string - a saved design name", "id:string - vehicle name", "location:string - defaults to the VAB", "launch:boolean"])]
+    internal static string LaunchMenu(string parameters)
+    {
+        var p = Parse(parameters);
+        if (Flag(p, "open") == true)
+        {
+            if (Program.Editor != null || Program.LaunchMenu != null) throw new InvalidOperationException("A launch menu or editor is already open.");
+            VehicleSave? selected = null;
+            if (p.TryGetProperty("save", out var saveName))
+            {
+                foreach (var save in VehicleSaves.AsSpan())
+                    if (save.Id == saveName.GetString()) { selected = save; break; }
+                if (selected == null) throw new ArgumentException("No such saved design in the native launch menu.");
+            }
+            string before = VehicleLaunchMenu.StartingLocation;
+            VehicleLaunchMenu.StartingLocation = p.TryGetProperty("location", out var location) ? location.GetString()! : LaunchComplexSystem.VabLandmark;
+            try { Program.LaunchMenu = new VehicleLaunchMenu(); }
+            finally { VehicleLaunchMenu.StartingLocation = before; }
+            var menu = Program.LaunchMenu;
+            if (selected != null)
+            {
+                HarmonyLib.AccessTools.Field(typeof(VehicleLaunchMenu), "_selectedVehicleSave").SetValue(menu, new VehicleSaveObject(selected));
+                HarmonyLib.AccessTools.Field(typeof(VehicleLaunchMenu), "_vehicleName").SetValue(menu, selected.Id);
+            }
+            if (p.TryGetProperty("id", out var id)) HarmonyLib.AccessTools.Field(typeof(VehicleLaunchMenu), "_vehicleName").SetValue(menu, id.GetString());
+            Program.LaunchMenuFlag = true;
+        }
+        if (Flag(p, "launch") == true)
+        {
+            var menu = Program.LaunchMenu ?? throw new InvalidOperationException("The native launch menu is closed.");
+            var tree = HarmonyLib.AccessTools.Field(typeof(VehicleLaunchMenu), "_previewTree").GetValue(menu) as PartTree
+                ?? throw new InvalidOperationException("The saved design has not loaded.");
+            var launch = HarmonyLib.AccessTools.Method(typeof(VehicleLaunchMenu), "LaunchVehicle", [typeof(PartTree)]);
+            LaunchCheck.Run(tree, () => launch.Invoke(menu, [tree]));
+        }
+        return new JsonObject
+        {
+            ["open"] = Program.LaunchMenu != null,
+            ["location"] = LaunchLocations.ChosenLocation(),
+            ["lastLaunch"] = LaunchLocations.Last,
+        }.ToJsonString();
+    }
+
     [AgentCommand("complex.menu",
         Summary = "The right click menus and hints: locate gives an interactable's centre on the screen (window pixels) for ui.pointer; "
             + "open opens its menu as a right click on it does; close closes it. Returns the open menu, what the last right click picked, "

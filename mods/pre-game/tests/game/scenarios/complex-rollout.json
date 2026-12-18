@@ -4,7 +4,7 @@
   "steps": [
     {"call": "bridge.rescan"},
     {"call": "time.set", "params": {"speed": 1}},
-    {"call": "complex.platform", "params": {"at": "vab"}, "save": "start", "optional": true},
+    {"call": "complex.platform", "params": {"at": "vab"}, "save": "start"},
     {"call": "vehicle.spawn", "params": {"save": "Rocket", "id": "RolloutRocket", "replace": true, "clearSite": true, "body": "Earth", "site": "Meow Space Center VAB"}, "save": "rocket"},
     {"sleep": 8},
     {"call": "complex.platform", "save": "vab"},

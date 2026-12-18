@@ -64,7 +64,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | L2 | A platform on rails carries the rocket upright from the VAB to the pad and stays under it at launch | asked | works | `complex-rollout`, `complex-launch` |
 | L3 | Platform deck level with the pad's concrete top | asked | built | design "Levels" |
 | L4 | Pad with flame trench (no engine smoke in it yet, accepted) | asked | built | design "Pad" |
-| L5 | "Launch from VAB": the craft is put on the platform inside the VAB, really there | asked | works | `complex-launch` |
+| L5 | "Launch from VAB": the craft is put on the actual platform, wherever it stands on the railway. A rolling platform stops in place | asked | verified in KSA | `complex-launch`, `complex-launch-on-away-platform` |
 | L6 | Roll out, stop and roll back by right click on the platform, at the console in Mission Control, or in the window from anywhere; about three minutes, faster under time compression | ours, explained to the owner 2026-12-16 | works | `complex-rollout` |
 | L7 | The platform refuses or brakes while engines run or something blocks the rail, and says why | ours | works (engines lit while rolling: brakes and lets the craft go) | `complex-rollout` |
 | L8 | Launching straight from the pad stays possible (location LC-1) | ours | works | `complex-launch` |

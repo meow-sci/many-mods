@@ -114,6 +114,7 @@ internal static class ComplexSaves
 
     internal static void Apply(LaunchComplexSystem system, ComplexSave save)
     {
+        Launch.LaunchLocations.Reset();
         foreach (var (name, on) in save.Options)
             switch (name)
             {
@@ -158,6 +159,7 @@ internal static class ComplexSaves
 
     private static void Reset()
     {
+        Launch.LaunchLocations.Reset();
         if (LaunchComplexSystem.Current is not { } system) return;
         Carts.CartFleet.Reset();
         if (system.Run != null) PlatformCarrier.Place(system, 0);

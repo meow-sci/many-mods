@@ -208,6 +208,8 @@ internal static partial class ComplexHud
             ImGui.PushID((int)destination);
             if (BuildSelectable(LaunchLocations.DisplayName(key) ?? key, _buildChoice.Site == destination, em))
                 _buildChoice = _buildChoice with { Site = destination };
+            if (destination == BuildSite.Shed && ImGui.IsItemHovered())
+                ImGui.SetTooltip("Launch onto the platform at its current position. It stops if rolling."u8);
             ImGui.PopID();
             if (!available) ImGui.EndDisabled();
             TraceChoice(viewport, destination switch

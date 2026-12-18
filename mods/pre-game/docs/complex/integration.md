@@ -403,14 +403,24 @@ inlined; the call made for each vehicle on the main thread before its worker cop
 As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
 
 * `Vehicle.GetInitialKinematicStateForLocation` (called by the launch menu, the editor's launch and the harness's `vehicle.spawn`),
-  prefix: at our VAB or LC-1 landmark (latitude and longitude equal to 1e-7 degrees) the platform is put there at once, empty, before the
-  craft is made; a craft still on it then (the question was not asked: a launch by another way) is recovered with a line in the log. Also
-  when the platform rolls at that moment.
-* `LaunchCheck.Run(PartTree, Action, LaunchFixes)` (the three-argument one; the two-argument one is a one-line forward that the JIT may
-  copy into its caller), prefix: when the location chosen in the open editor (`VehicleEditor._selectedLocation`) or the launch menu
-  (`VehicleLaunchMenu._selectedLocation`) is at the VAB or LC-1 and a craft stands on the platform, the game's own confirm popup asks "PLATFORM OCCUPIED";
-  confirmed, that craft is recovered through `InputEvents.VehicleDestroyBuffer` and the game's launch check runs three frames later (the
-  recovery is done at the start of the next frame, so the two never overlap); cancelled, nothing happens.
+  prefix: **Meow Space Center VAB** targets the platform at its actual rail distance, whether it is still in Simon’s Shed, between the
+  stops or at LC-1. A rolling platform stops at that distance before creation. The distinct **Meow Space Center LC-1** location brings
+  the empty platform to the pad. Both use the exact bogie chord centre and heading from `RailPath.PlatformPrecise`, the site plane at
+  `layout.deckZ`, and the native spawn box including the Zoomies wheel envelope. The box's minimum assembly X sits on the deck, its
+  mass centre stands on the deck's centreline, and body +Y and +Z point along the deck and to its left. The initial orbit, attitude and
+  rates use the body's rotation and angular velocity at the native launch epoch. `Vehicle.TeleportToLocation` uses the same helper but
+  retains its own position and never changes the platform.
+* After KSA's crew, supplies and unsaved-design questions, the editor's `FinalizeExit(true)` and the launch menu's `LaunchVehicle`
+  defer the actual launch to the safe `InputEvents.ApplyInputEvents` boundary. They check the selected body, current deck and incoming
+  spawn bounds. One resting craft can be recovered with the native **PLATFORM OCCUPIED** question. Cancellation leaves the existing
+  craft and platform alone. After approval the request is checked again and the native `VehicleDestroyData.Apply` recovery is applied
+  at the safe input boundary, before a final clearance check and creation. An occupied destination, a kitten within the new craft's space, another vehicle in the way or a
+  craft whose mass-centred spawn box exceeds the deck blocks the attempt. The VAB height limit applies while the deck overlaps the Shed.
+  Tall craft that fit the deck can launch directly at LC-1 or farther along the rail. The native editor creates immediately after that input pass, with a final
+  clearance check at Dispose. The native saved-vehicle menu queues creation, so `CreateVehicleData.Apply` checks the platform again,
+  updates the spawn state and stops the deck only when the queued vehicle can be created. A refused queued preview releases its crew
+  reservations and its part tree. Direct scripted spawns must clear occupants explicitly. These checks do no per-frame work when no
+  launch is pending.
 * From a kitten (window or design station) or the HUD build chooser: `VehicleEditor.StartingLocation` set to the selected complex landmark for the constructor only,
   `Program.Editor = new VehicleEditor(controlled, newVehicle: true)`, `ControlledVehicle = null`, `EditorFlag = true`, as the game's menu does.
   A postfix on `VehicleEditor.Dispose` handles only the exact session we opened. A real launch (`LaunchNewVehicle` with a live `ExistingVehicle`)

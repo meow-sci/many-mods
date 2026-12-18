@@ -185,12 +185,28 @@ internal static class PlatformCarrier
     {
         if (system.Run is not { } run) return;
         PlatformEdits.Reset();
+        _carry = false;
         _capturePending = false;
+        _pendingCraft = null;
+        _pendingTarget = double.NaN;
         _held = false;
         _renderHeld = false;
         _craft = null;
         _message = null;
         run.Place(distance);
+    }
+
+    /// <summary>Clears any pending roll and holds the empty crawler for vehicle creation.</summary>
+    public static void PlaceForLaunch(LaunchComplexSystem system, double distance)
+    {
+        bool rollingHere = system.Run is { State: RunState.Rolling } run && run.Distance == distance;
+        Place(system, distance);
+        if (rollingHere)
+        {
+            const string status = "Platform stopped in place for the new launch.";
+            Message = status;
+            TimedAlert.Create(status, Color.Cyan);
+        }
     }
 
     /// <summary>The vehicle standing on the deck at <paramref name="distance"/> that the platform carries: not a kitten, centre over the deck, resting on it; the heaviest.</summary>

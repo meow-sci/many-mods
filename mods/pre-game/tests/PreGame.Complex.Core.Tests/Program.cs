@@ -59,6 +59,7 @@ internal static class Program
         (nameof(MovingPoseTests.Rendered_platform_pose_preserves_the_captured_vehicle_offset_and_rotates_its_pieces), MovingPoseTests.Rendered_platform_pose_preserves_the_captured_vehicle_offset_and_rotates_its_pieces),
         (nameof(MovingPoseTests.Platform_pose_allocates_nothing), MovingPoseTests.Platform_pose_allocates_nothing),
         (nameof(MovingPoseTests.Carried_points_ride_the_deck_and_come_back), MovingPoseTests.Carried_points_ride_the_deck_and_come_back),
+        (nameof(DeckLaunchTests.Deck_launch_uses_the_actual_chord_heading_and_mass_clearance), DeckLaunchTests.Deck_launch_uses_the_actual_chord_heading_and_mass_clearance),
         (nameof(RayTests.Turned_box), RayTests.Turned_box),
         (nameof(RayTests.Cylinder_side_and_cap), RayTests.Cylinder_side_and_cap),
         (nameof(RayTests.Nearest_target_unless_blocked), RayTests.Nearest_target_unless_blocked),

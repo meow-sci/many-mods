@@ -41,7 +41,7 @@ Markers in a busy parking bay spread out with short leaders to their actual posi
 **Spawn Kitten** lets you choose a named free kitten from the roster and then a destination grouped by facility.
 The kittens already there stay available on the map. **Teleport** moves the currently controlled EVA kitten on the complex's celestial body
 to those same destinations and is disabled while controlling a vehicle. **Build Rover** and **Build Rocket** open a compact
-chooser for a blank craft, a native saved design or a ready-made rover. Simon’s Shed is the default launch site, LC-1
+chooser for a blank craft, a native saved design or a ready-made rover. Simon’s Shed is the default launch site and targets the actual platform, wherever it stands. LC-1
 is available for both choices and Jazzy Rover Proving Grounds is available for rovers. Other game locations can be selected
 inside the native editor. The editor opens horizontally for rovers and vertically for rockets; the rover setup window
 can be opened with its forward direction arrow. After a launch, **Last Launched** offers direct control of that craft
@@ -230,15 +230,15 @@ keys for the two platform stops. The rover launch coordinates and footprint rema
 |---|---|
 | Visit | Mods menu, "pre-game: Launch complex", or the ready-made button: puts a kitten of the roster at a chosen spot and gives control |
 | Build | In the VAB: "Open the vehicle editor" (key or right click at the design station, button in the window). The editor opens with the VAB around the craft |
-| Launch from the VAB | Location **Meow Space Center VAB** in the editor's launch panel or the game's launch menu. The craft stands on the platform in the VAB, with the game's own checks and crew. Leaving the editor by the launch button returns control to the kitten who opened it, standing in the VAB; a button switches to the craft |
+| Launch onto the platform | Location **Meow Space Center VAB** in the editor's launch panel or the game's launch menu. The craft stands on the platform wherever it is along the railway, with the game's own checks and crew. The platform stops in place if rolling. Leaving the editor by the launch button returns control to the kitten who opened it; a button switches to the craft |
 | Roll out, roll back | Window, or right click on the platform or the console in mission control |
 | Lift off | Once the entire platform clears the VAB, take control of the rocket and ignite as usual. Use Stop to launch from a stationary deck, or ignite while rolling and let the crawler brake automatically. LC-1 arrival is optional. |
-| Launch the old way | Location **Meow Space Center LC-1**: the platform is already there |
+| Launch directly at LC-1 | Location **Meow Space Center LC-1**: bring the empty platform to the pad before placing the craft there |
 | Launch a rover directly | Choose **Jazzy Rover Proving Grounds** under Earth in the editor's launch panel |
 | Drive | Walk to a parked cart, press the game's Board key, drive |
 | Point the dish | Right click on it |
 
 Platform rules: one craft at a time. It does not move while engines run or a craft overhangs the opening's clearance: the window
 says why and offers the pad directly. When a second craft is launched to an occupied platform the player
-chooses: recover the one standing there, or cancel.
+chooses after the game's launch confirmations whether to recover the one standing there or cancel. The craft and clearance are checked again before any recovery and launch creation.
 When an in-place edit adds a part below the parked craft's previous underside, the craft lifts enough to clear the platform deck.

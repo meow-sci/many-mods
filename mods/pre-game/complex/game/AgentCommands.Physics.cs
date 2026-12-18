@@ -262,6 +262,24 @@ internal static class PhysicsAgentCommands
     {
         var run = system.Run!;
         var offset = Carrier.CraftOffset(system, site);
+        var poseMover = system.Moving!;
+        var siteLayout = system.Layout!;
+        var deck = poseMover.AtDistance(run.Distance);
+        site.ToLatLon(new double3(deck.X, deck.Y, siteLayout.DeckZ), out double latitude, out double longitude, out double height);
+        poseMover.FromLocal(run.Distance, 0.35 * siteLayout.Platform.Length, 0.35 * siteLayout.Platform.Width,
+            out double deckEdgeX, out double deckEdgeY);
+        var standing = Carrier.FindCraft(site, siteLayout, poseMover, run.Distance);
+        JsonArray? standingPose = null;
+        if (standing != null)
+        {
+            var p = SiteProbe.Position(standing, site);
+            deck.Local(p.X, p.Y, out double along, out double across);
+            var body2Ccf = standing.GetBody2Cci().Concatenate(site.Body.GetCci2Ccf());
+            var alongAxis = site.DirectionFromCcf(double3.UnitY.Transform(body2Ccf));
+            double heading = Math.IEEERemainder(Math.Atan2(alongAxis.Y, alongAxis.X) - deck.Heading, 2 * Math.PI) * 180 / Math.PI;
+            double bottom = p.Z + PlatformEdits.BottomFromMass(standing, body2Ccf, site.UpCcf) - siteLayout.DeckZ;
+            standingPose = new JsonArray(Math.Round(along, 4), Math.Round(across, 4), Math.Round(bottom, 4), Math.Round(heading, 4));
+        }
         if (SiteRenderer.Current is { } diagnostics) diagnostics.MeasureRenderAlignment = true;
         return new JsonObject
         {
@@ -272,7 +290,11 @@ internal static class PhysicsAgentCommands
             ["target"] = run.Target,
             ["length"] = Math.Round(run.Length, 3),
             ["craft"] = Carrier.Craft?.Id,
-            ["onDeck"] = system.Layout is { } layout && system.Moving is { } moving ? Carrier.FindCraft(site, layout, moving, run.Distance)?.Id : null,
+            ["onDeck"] = standing?.Id,
+            ["onDeckPose"] = standingPose,
+            ["deckPose"] = new JsonArray(Math.Round(deck.X, 4), Math.Round(deck.Y, 4), siteLayout.DeckZ, Math.Round(deck.Heading * 180 / Math.PI, 4)),
+            ["deckLocation"] = new JsonArray(latitude, longitude, height),
+            ["deckEdge"] = new JsonArray(deckEdgeX, deckEdgeY, siteLayout.DeckZ),
             ["held"] = Carrier.Held,
             ["craftSituation"] = Carrier.Craft?.GetPhysicsStatesMutable().Props.Situation.ToString(),
             ["craftOffset"] = offset is { } o

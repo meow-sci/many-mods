@@ -69,7 +69,9 @@ internal static class EditorVisit
             || !system.TryGetSite(out SiteFrame site) || !ReferenceEquals(kitten.Parent, site.Body))
             throw new InvalidOperationException("A kitten at the complex opens the vehicle editor.");
         OpenNew(location, kitten, site);
-        return $"{kitten.Id} opened the vehicle editor; launches go to {LaunchLocations.DisplayName(LaunchLocations.ChosenLocation())}.";
+        string? chosen = LaunchLocations.ChosenLocation();
+        string? destination = chosen == LaunchComplexSystem.VabLandmark ? "the launch platform at its current position" : LaunchLocations.DisplayName(chosen);
+        return $"{kitten.Id} opened the vehicle editor; launches go to {destination}.";
     }
 
     /// <summary>The HUD also works without an EVA kitten. In that case KSA handles control on exit as usual.</summary>
