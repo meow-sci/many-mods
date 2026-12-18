@@ -11,4 +11,26 @@ namespace MeowSci.Zoomies.Rovers.Physics;
 /// <param name="CopperLoss">Electrical loss per torque squared, W/(N m)^2.</param>
 /// <param name="SpeedChange">How fast W and S change the set speed, m/s per second at the tread (the part's default).</param>
 public sealed record MotorSpec(string Id, float StallTorque, float PeakPower, float NoLoadSpeed, float Efficiency, float BrakeTorque,
-    float CopperLoss, float SpeedChange = SetSpeed.DefaultRate);
+    float CopperLoss, float SpeedChange = SetSpeed.DefaultRate)
+{
+    public const float MaxTorqueMultiplier = 5, MaxSpeedMultiplier = 3;
+    public const float RpmPerRadSecond = 60 / (2 * MathF.PI);
+
+    public float CruiseSpeed => NoLoadSpeed * (1 - MotorModel.NoLoadFall);
+
+    /// <summary>Creates an overdriven curve; unset or out-of-range settings use the rated minimum.
+    /// Peak power scales with torque times speed; copper loss at the new stall scales by the same amount.
+    /// The brake and efficiency keep their rated values.</summary>
+    public MotorSpec Overdrive(float stallTorque, float noLoadSpeed)
+    {
+        float torque = Limit(stallTorque, StallTorque, MaxTorqueMultiplier);
+        float speed = Limit(noLoadSpeed, NoLoadSpeed, MaxSpeedMultiplier);
+        if (torque == StallTorque && speed == NoLoadSpeed) return this;
+        float torqueScale = torque / StallTorque, speedScale = speed / NoLoadSpeed;
+        return this with { StallTorque = torque, NoLoadSpeed = speed,
+            PeakPower = PeakPower * torqueScale * speedScale, CopperLoss = CopperLoss * speedScale / torqueScale };
+    }
+
+    private static float Limit(float setting, float rated, float multiplier) =>
+        float.IsFinite(setting) ? Math.Clamp(setting, rated, rated * multiplier) : rated;
+}

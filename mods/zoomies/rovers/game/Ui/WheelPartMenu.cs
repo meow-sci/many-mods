@@ -58,25 +58,101 @@ internal static class WheelPartMenu
             var rover = vehicle == null ? null : registry.Find(vehicle);
             RoverRig? rig = rover?.Rig;
             RigLayout? layout = rover?.RigLayout;
-            if (rig == null || layout == null)
-            {
-                if (PreviewOf(tree, registry) is not { } preview) return;
+            if ((rig == null || layout == null) && PreviewOf(tree, registry) is { } preview)
                 (rig, layout) = preview;
-            }
             ReadOnlySpan<Part> parts = tree.Parts;
-            for (int i = 0; i < rig.WheelCount; i++)
-            {
-                int w = layout.WheelParts[i], m = layout.MotorParts[i];
-                if ((uint)w >= (uint)parts.Length || (part != parts[w] && ((uint)m >= (uint)parts.Length || part != parts[m]))) continue;
-                if (rover?.Rig != null && parts[w].InstanceId != rover.Layout.Ids[w]) return;
-                Draw(part, parts[w], rig.Wheels[i], i, vehicle?.IsControllable ?? true);
-                break;
-            }
+            bool enabled = vehicle?.IsControllable ?? true;
+            if (rig != null && layout != null)
+                for (int i = 0; i < rig.WheelCount; i++)
+                {
+                    int w = layout.WheelParts[i], m = layout.MotorParts[i];
+                    if ((uint)w >= (uint)parts.Length || (part != parts[w] && ((uint)m >= (uint)parts.Length || part != parts[m]))) continue;
+                    if (rover?.Rig != null && (parts[w].InstanceId != rover.Layout.Ids[w]
+                        || ((uint)m < (uint)parts.Length && rover.MotorPart(i) != parts[m]))) return;
+                    Part? motor = (uint)m < (uint)parts.Length ? parts[m] : null;
+                    var mount = rig.Wheels[i];
+                    if (part == motor && mount.Motor is { } rated)
+                        DrawMotor(part, motor, rated, mount.Wheel.Radius, enabled);
+                    MotorSpec? effective = mount.Motor is { } r && motor != null ? MotorSettings.Of(motor)?.Effective(r) ?? r : mount.Motor;
+                    Draw(part, parts[w], mount, effective, i, enabled);
+                    if (part != motor && motor != null && mount.Motor is { } paired)
+                        DrawMotor(part, motor, paired, mount.Wheel.Radius, enabled);
+                    return;
+                }
+            // A motor can be placed (or detached) before it has a wheel. It still owns its overdrive and ramp settings.
+            if (registry.Catalogue.Motor(part.Template.Id) is { } standalone)
+                DrawMotor(part, part, standalone, null, enabled);
         }
         catch (Exception ex) { RoverControl.Fault(ex); }
     }
 
-    private static void Draw(Part part, Part wheel, WheelMount mount, int index, bool enabled)
+    private static void DrawMotor(Part shown, Part motor, MotorSpec rated, float? radius, bool enabled)
+    {
+        var original = MotorSettings.Of(motor) ?? new();
+        var effective = original.Effective(rated);
+        ImGui.PushID("pregame-motor"u8);
+        ImGui.BeginDisabled(!enabled);
+        try
+        {
+            ImGui.SeparatorText("Motor settings"u8);
+            ImGui.TextWrapped($"Rated {rated.StallTorque:0.#} N·m, {rated.NoLoadSpeed * MotorSpec.RpmPerRadSecond:0.#} RPM. Cruise is 85% of no-load RPM.");
+            ImGuiHelper.BeginColumns(2);
+            try
+            {
+                float torque = effective.StallTorque;
+                if (MotorSlider(shown, motor, "stall-torque", "Stall torque", ref torque, rated.StallTorque,
+                        rated.StallTorque * MotorSpec.MaxTorqueMultiplier, "%.1f N·m"u8))
+                    MotorSettings.Set(motor, stallTorque: torque);
+                float rpm = effective.NoLoadSpeed * MotorSpec.RpmPerRadSecond;
+                float ratedRpm = rated.NoLoadSpeed * MotorSpec.RpmPerRadSecond;
+                if (MotorSlider(shown, motor, "no-load-rpm", "No-load speed", ref rpm, ratedRpm,
+                        ratedRpm * MotorSpec.MaxSpeedMultiplier, "%.1f RPM"u8))
+                    MotorSettings.Set(motor, noLoadSpeed: rpm / MotorSpec.RpmPerRadSecond);
+                if (radius is { } r)
+                {
+                    float maximum = original.Top(effective, r);
+                    float top = effective.CruiseSpeed * r;
+                    if (MotorSlider(shown, motor, "maximum", "Cruise limit", ref maximum, MathF.Min(MotorSettings.LeastSpeed, top), top, "%.2f m/s"u8))
+                        MotorSettings.Set(motor, maxTurn: maximum / r);
+                }
+                float rate = effective.SpeedChange;
+                if (MotorSlider(shown, motor, "speed-change", "Speed change", ref rate, MotorSettings.LeastChange,
+                        MotorSettings.MostChange, "%.2f m/s²"u8))
+                    MotorSettings.Set(motor, speedChange: rate);
+            }
+            finally { ImGuiHelper.EndColumns(); }
+            if (ImGui.Button("Reset motor to default"u8))
+            {
+                VehicleEditor.SyncHistoryBeforeEditFor(motor.Tree);
+                MotorSettings.Reset(motor);
+                MarkMotorEdit(motor);
+            }
+            Track(shown, "reset-motor");
+        }
+        finally { ImGui.EndDisabled(); ImGui.PopID(); }
+    }
+
+    private static bool MotorSlider(Part shown, Part motor, string key, string label, ref float value, float min, float max, ImString format)
+    {
+        ImGui.Text(label);
+        ImGui.NextColumn();
+        ImGui.SetNextItemWidth(-1f);
+        bool changed = ImGui.SliderFloat($"##{key}", ref value, min, max, format, ImGuiSliderFlags.AlwaysClamp);
+        Track(shown, key);
+        if (ImGui.IsItemActivated()) VehicleEditor.SyncHistoryBeforeEditFor(motor.Tree);
+        if (ImGui.IsItemDeactivatedAfterEdit()) MarkMotorEdit(motor);
+        ImGui.NextColumn();
+        if (changed && Program.Editor != null && motor.Tree is { } tree) tree.HasUnsavedChanges = true;
+        return changed;
+    }
+
+    private static void MarkMotorEdit(Part motor)
+    {
+        VehicleEditor.MarkHistoryStepFor(motor.Tree, EditorHistoryAction.PartSettings);
+        if (Program.Editor != null && motor.Tree is { } tree) tree.HasUnsavedChanges = true;
+    }
+
+    private static void Draw(Part part, Part wheel, WheelMount mount, MotorSpec? effective, int index, bool enabled)
     {
         var control = WheelSettings.Of(wheel).ForMount(mount);
         var before = control;
@@ -99,7 +175,7 @@ internal static class WheelPartMenu
             ImGuiHelper.BeginColumns(2);
             try
             {
-                if (mount.Motor is { } motor)
+                if (effective is { } motor)
                 {
                     float percent = control.TorquePercent;
                     ImGui.Text("Torque limit"u8);

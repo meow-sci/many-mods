@@ -588,7 +588,7 @@ public sealed class RoverSolver
         double kinetic = 0;
         for (int k = 0; k < _n; k++) kinetic += 0.5 * y[k] * _momentum[k];
         double motors = 0;
-        foreach (var mount in _rig.Wheels) if (mount.Motor is not null) motors += mount.Motor.PeakPower * dt;
+        foreach (var motor in _drive.Motors) if (motor is not null) motors += motor.PeakPower * dt;
         double mass = _totalMass;
         double push = mass * input.Acceleration.Length() * dt;
         double speed = input.Velocity.Length() + input.Acceleration.Length() * dt;
@@ -1230,7 +1230,7 @@ public sealed class RoverSolver
             wheel.MotorTorque = _motorTorque[i];
             float torque = _motorTorque[i] + _brakeTorque[i];
             wheel.Torque = torque;
-            wheel.Power = MotorModel.Power(_rig.Wheels[i].Motor, _motorTorque[i], spin);
+            wheel.Power = MotorModel.Power(_drive.Motors[i], _motorTorque[i], spin);
         }
     }
 
@@ -1280,7 +1280,7 @@ public sealed class RoverSolver
     {
         _motorTorque[i] = _brakeTorque[i] = _brakeLimit[i] = _motorGain[i] = 0;
         motorLimit = 0;
-        var motor = mount.Motor;
+        var motor = _drive.Motors[i];
         if (motor is null) return;
         int row = SingleRow(6 + _free + i);
         float throttle = _drive.Throttle[i];

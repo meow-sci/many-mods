@@ -222,7 +222,7 @@ internal static partial class RoverTelemetryHud
         {
             int i = _order[slot];
             var wheelAt = TileAt(at, slot, em);
-            DrawWheel(draw, wheelAt, em, i, rig.Wheels[i], snap);
+            DrawWheel(draw, wheelAt, em, i, rig.Wheels[i], rover.GetEffectiveMotor(i), snap);
         }
         draw.AddLine(at + new float2(16.9f, 1.16f) * em, at + new float2(16.9f, footer - .15f) * em, Track);
         DrawForces(draw, at + new float2(17.2f, 1.24f) * em, em, 2.37f);
@@ -397,7 +397,7 @@ internal static partial class RoverTelemetryHud
         }
     }
 
-    private static void DrawWheel(ImDrawListPtr draw, float2 at, float em, int i, in WheelMount mount, RoverSnapshot? snap)
+    private static void DrawWheel(ImDrawListPtr draw, float2 at, float em, int i, in WheelMount mount, MotorSpec? motor, RoverSnapshot? snap)
     {
         var size = new float2(5.98f, 2.58f) * em;
         draw.AddRectFilled(at, at + size, ButtonFill, .2f * em);
@@ -408,7 +408,7 @@ internal static partial class RoverTelemetryHud
         var label = at + new float2(.99f, .21f) * em;
         Text(draw, label, .61f * em, IsAirborne(snap, i) ? Airborne : slip ? Lit : Muted,
             $"W{i + 1}  {Contact(in wheel, snap != null)}");
-        if (snap != null && mount.Motor is { } motor)
+        if (snap != null && motor != null)
         {
             Bar(draw, at + new float2(.31f, .31f) * em, new float2(.34f, 1.91f) * em,
                 wheel.MotorTorque, motor.StallTorque, color, wheel.MotorTorqueLimit);

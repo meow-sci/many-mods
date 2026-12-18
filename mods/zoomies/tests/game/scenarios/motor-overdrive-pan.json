@@ -1,0 +1,462 @@
+{
+  "name": "motor-overdrive-pan",
+  "description": "The maximum motor boosts preserve the Pan native launch, assisted drive and braking on stock terrain.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "id": "TerrainBuggy",
+        "body": "Pan",
+        "latitude": -20,
+        "longitude": 120,
+        "save": "MoonBuggy",
+        "replace": true,
+        "clearSite": true
+      },
+      "save": "spawn"
+    },
+    {
+      "expect": {
+        "path": "spawn.parts",
+        "equals": 18
+      }
+    },
+    {
+      "expect": {
+        "path": "spawn.parent",
+        "equals": "Pan"
+      }
+    },
+    {
+      "call": "rover.seats",
+      "params": {
+        "id": "TerrainBuggy",
+        "kitten": "auto"
+      },
+      "save": "crew"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 3
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "TerrainBuggy"
+      },
+      "save": "initial"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 3
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "TerrainBuggy",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 51.14621185384141
+          }
+        ],
+        "sample": 0.5,
+        "maxSeconds": 56.14621185384141
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "call": "rover.trace",
+      "save": "settle"
+    },
+    {
+      "expect": {
+        "path": "settle.maxTilt",
+        "max": 30
+      }
+    },
+    {
+      "expect": {
+        "path": "settle.maxWheelsTouching",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "settle.timedOut",
+        "equals": false
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "TerrainBuggy"
+      },
+      "save": "standing"
+    },
+    {
+      "expect": {
+        "path": "standing.count",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "standing.rovers.0.parts",
+        "equals": 18
+      }
+    },
+    {
+      "expect": {
+        "path": "standing.rovers.0.crewKg",
+        "min": 50
+      }
+    },
+    {
+      "expect": {
+        "path": "standing.rovers.0.wheels",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "standing.rovers.0.driven",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "standing.rovers.0.faults",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "standing.rovers.0.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "standing.rovers.0.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "standing.rovers.0.nativeHandoffRejections",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "standing.rovers.0.drive.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "standing.rovers.0.drive.controlFaults",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "standing.rovers.0.drive.wheelsTouching",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "standing.rovers.0.onWheels",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "standing.rovers.0.controllable",
+        "equals": true
+      }
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "TerrainBuggy",
+        "torqueScale": 5,
+        "rpmScale": 3
+      },
+      "save": "boost"
+    },
+    {
+      "expect": {
+        "path": "boost.motors.0.torqueScale",
+        "equals": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "boost.motors.0.rpmScale",
+        "equals": 3
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "TerrainBuggy",
+        "legs": [
+          {
+            "throttle": 0.25,
+            "seconds": 32.347704629528366
+          }
+        ],
+        "sample": 0.5,
+        "maxSeconds": 37.347704629528366
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "call": "rover.trace",
+      "save": "drive"
+    },
+    {
+      "expect": {
+        "path": "drive.distance",
+        "min": 0.04
+      }
+    },
+    {
+      "expect": {
+        "path": "drive.offset",
+        "min": 0.04
+      }
+    },
+    {
+      "expect": {
+        "path": "drive.solved",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "drive.maxWheelsTouching",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "drive.maxTilt",
+        "max": 30
+      }
+    },
+    {
+      "expect": {
+        "path": "drive.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "drive.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "drive.partsAfter",
+        "equals": 18
+      }
+    },
+    {
+      "expect": {
+        "path": "drive.timedOut",
+        "equals": false
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "TerrainBuggy"
+      },
+      "save": "powered"
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "TerrainBuggy",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 32.347704629528366
+          }
+        ],
+        "sample": 0.5,
+        "maxSeconds": 37.347704629528366
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "call": "rover.trace",
+      "save": "brake"
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "TerrainBuggy"
+      },
+      "save": "stopped"
+    },
+    {
+      "expect": {
+        "path": "stopped.count",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.rovers.0.parts",
+        "equals": 18
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.rovers.0.crewKg",
+        "min": 50
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.rovers.0.wheels",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.rovers.0.driven",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.rovers.0.faults",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.rovers.0.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.rovers.0.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.rovers.0.nativeHandoffRejections",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.rovers.0.drive.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.rovers.0.drive.controlFaults",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.rovers.0.drive.wheelsTouching",
+        "min": 3
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.rovers.0.onWheels",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "stopped.rovers.0.controllable",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "brake.timedOut",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "brake.maxTilt",
+        "max": 30
+      }
+    },
+    {
+      "expect": {
+        "path": "brake.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "call": "vehicle.info",
+      "params": {
+        "id": "TerrainBuggy"
+      },
+      "save": "final"
+    },
+    {
+      "expect": {
+        "path": "final.parent",
+        "equals": "Pan"
+      }
+    },
+    {
+      "expect": {
+        "path": "final.parts",
+        "equals": 18
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    }
+  ]
+}

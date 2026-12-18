@@ -139,7 +139,7 @@ internal static partial class AgentCommands
         if (inspect != null)
         {
             Part part = SelectWheelPart(rover, vehicle, selected, inspect);
-            foreach (string name in new[] { "drive", "freespin", "locked", "torque", "steering" })
+            foreach (string name in new[] { "drive", "freespin", "locked", "torque", "steering", "stall-torque", "no-load-rpm", "maximum", "speed-change", "reset-motor" })
                 controls[name] = TuningControlRect(WheelPartMenu.ControlId(part, name));
         }
 
@@ -150,13 +150,14 @@ internal static partial class AgentCommands
         {
             WheelControl current = rover.GetWheelControl(i);
             WheelMount mount = rig.Wheels[i];
+            MotorSpec? motor = rover.GetEffectiveMotor(i);
             if (mount.Motor is not null && current.Mode == WheelMode.Drive && current.TorquePercent > 0) driven++;
             WheelReport w = snap?.Wheels[i] ?? default;
             wheels.Add(new JsonObject
             {
                 ["mode"] = current.Mode.ToString(),
                 ["torquePercent"] = Round(current.TorquePercent, 2),
-                ["maxTorque"] = Round((mount.Motor?.StallTorque ?? 0) * current.TorquePercent / 100, 2),
+                ["maxTorque"] = Round((motor?.StallTorque ?? 0) * current.TorquePercent / 100, 2),
                 ["steering"] = current.Steering,
                 ["steerable"] = mount.SteerLimit > 0 && mount.SteerRate > 0,
                 ["x"] = Round(mount.Hub.Y, 3), ["forward"] = Round(mount.Hub.Z, 3),
@@ -589,18 +590,56 @@ internal static partial class AgentCommands
     }
 
     [AgentCommand("rover.motorSettings",
-        Summary = "The player's motor settings of one rover (integration.md, \"Motor settings\"): sets maxSpeed (m/s) and speedChange (m/s per second) "
-            + "on all its driven motors, or the parts' own with reset; returns the rover's top speed and speed change after.",
-        Params = ["id:string! - vehicle id", "maxSpeed:number - m/s", "speedChange:number - m/s per second", "reset:bool - back to the parts' own"])]
+        Summary = "Set or inspect motor boost and governor settings on all motors or a selected wheel's actual motor.",
+        Params = ["id:string! - vehicle id", "wheel:int - optional zero-based wheel index", "maxSpeed:number - m/s",
+            "speedChange:number - m/s per second", "torqueScale:number - 1 to 5 times rated", "rpmScale:number - 1 to 3 times rated",
+            "stallTorque:number - selected motor only, N m", "noLoadRpm:number - selected motor only, RPM", "reset:bool - back to the parts' own"])]
     internal static string MotorSettingsCommand(string parameters)
     {
         using JsonDocument p = Parse(parameters);
         RoverInstance rover = RoverOf(FindVehicle(p));
-        bool reset = p.RootElement.TryGetProperty("reset", out JsonElement r) && r.ValueKind == JsonValueKind.True;
-        bool any = reset || p.RootElement.TryGetProperty("maxSpeed", out _) || p.RootElement.TryGetProperty("speedChange", out _);
+        bool reset = Flag(p, "reset");
         float? Num(string name) => reset ? float.NaN : p.RootElement.TryGetProperty(name, out JsonElement e) && e.ValueKind == JsonValueKind.Number ? e.GetSingle() : null;
-        if (any) rover.SetMotorSettings(Num("maxSpeed"), Num("speedChange"));
-        return new JsonObject { ["topSpeed"] = Round(rover.TopSpeed, 3), ["speedChange"] = Round(rover.SpeedChange, 3), ["setSpeed"] = Round(rover.Keys.SetSpeed, 3) }.ToJsonString();
+        float? maxSpeed = Num("maxSpeed"), rate = Num("speedChange"), torqueScale = Num("torqueScale"), rpmScale = Num("rpmScale");
+        RoverRig rig = rover.Rig ?? throw new InvalidOperationException("The rover has no rig.");
+        if (p.RootElement.TryGetProperty("wheel", out var w))
+        {
+            int i = w.GetInt32();
+            if (rover.MotorPart(i) is not { } part || rig.Wheels[i].Motor is not { } rated)
+                throw new InvalidOperationException("No motor on that wheel.");
+            float? stall = Num("stallTorque") ?? torqueScale * rated.StallTorque;
+            float? rpm = Num("noLoadRpm") ?? rpmScale * rated.NoLoadSpeed * MotorSpec.RpmPerRadSecond;
+            if (reset) MotorSettings.Reset(part);
+            else if (maxSpeed.HasValue || rate.HasValue || stall.HasValue || rpm.HasValue)
+                MotorSettings.Set(part, maxSpeed / rig.Wheels[i].Wheel.Radius, rate, stall, rpm / MotorSpec.RpmPerRadSecond);
+        }
+        else if (maxSpeed.HasValue || rate.HasValue || torqueScale.HasValue || rpmScale.HasValue)
+            rover.SetMotorSettings(maxSpeed, rate, torqueScale, rpmScale);
+        var motors = new JsonArray();
+        for (int i = 0; i < rig.WheelCount; i++)
+        {
+            MotorSpec? rated = rig.Wheels[i].Motor;
+            MotorSpec? effective = rover.GetEffectiveMotor(i);
+            if (rated == null || effective == null || rover.MotorPart(i) is not { } part) { motors.Add((JsonNode?)null); continue; }
+            motors.Add(MotorDetails(part, rated, rig.Wheels[i].Wheel.Radius));
+        }
+        return new JsonObject { ["topSpeed"] = Round(rover.TopSpeed, 3), ["speedChange"] = Round(rover.SpeedChange, 3),
+            ["setSpeed"] = Round(rover.Keys.SetSpeed, 3), ["motors"] = motors }.ToJsonString();
+    }
+
+    private static JsonObject MotorDetails(Part part, MotorSpec rated, float radius)
+    {
+        var settings = MotorSettings.Of(part) ?? new();
+        var effective = settings.Effective(rated);
+        return new JsonObject
+        {
+            ["partId"] = part.InstanceId, ["stallTorque"] = Round(effective.StallTorque, 3),
+            ["noLoadRpm"] = Round(effective.NoLoadSpeed * MotorSpec.RpmPerRadSecond, 3), ["peakPower"] = Round(effective.PeakPower, 3),
+            ["ratedTorque"] = Round(rated.StallTorque, 3), ["ratedRpm"] = Round(rated.NoLoadSpeed * MotorSpec.RpmPerRadSecond, 3),
+            ["torqueScale"] = Round(effective.StallTorque / rated.StallTorque, 3), ["rpmScale"] = Round(effective.NoLoadSpeed / rated.NoLoadSpeed, 3),
+            ["cruise"] = Round(settings.Top(effective, radius), 3), ["speedChange"] = Round(effective.SpeedChange, 3),
+            ["default"] = settings.IsDefault,
+        };
     }
 
     [AgentCommand("rover.window",

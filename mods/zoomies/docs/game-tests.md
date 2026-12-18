@@ -53,7 +53,38 @@ The [pre-game guide](../../pre-game/docs/game-tests.md) lists scenarios needing 
 rover editor assembly and shared camera layout). Use `--mod zoomies,pre-game` for those.
 Moar Lights is an optional, independent asset package with [its own checks](../../moar-lights/docs/game-tests.md).
 
+## Motor overdrive
+
+Run `motor-settings` for the existing cruise governor and speed-change ramp, `motor-overdrive-ui` for the stock motor
+part popup in the editor and flight, and `motor-overdrive` for boosted torque/RPM, independent wheel cap, battery draw,
+braking, zero power and a game round trip. `motor-overdrive-speed` verifies road speed above the rated cruise on Earth and Luna, and `motor-overdrive-pan` verifies native driving and braking with the low-gravity traction aid. The combined `rover-wheel-controls`, `rover-wheel-configurations` and
+`rover-telemetry` scenarios exercise the shared wheel and telemetry controls. The physics suite's overdrive tests also
+check all four motor curves, mixed motor sizes after part loss and the assisted Pan course at the maximum boosts.
+
+
 ## Verification history
+
+On 2026-12-18 the motor overdrive Release build completed with zero warnings and errors. Stage and part checks passed;
+all 89 game-adapter and 147 game-free physics checks passed. The headless Pan test at 5× torque and
+3× no-load RPM retained all four wheel contacts and zero failures in the same throttle and set-speed courses as the
+rated motor. Native KSA 2026.12.7.6067 with StarMap 0.5.4 (combined Zoomies/pre-game instance):
+
+* `motor-overdrive-ui` passed all 80 steps. Actual motor sliders, undo/redo, resetting a temporary cloned motor without
+  changing the source, design round trip, and flight motor reset with the paired wheel independently locked at 25% torque
+  and steering disabled all passed.
+* `motor-overdrive` passed 60/60. The boosted Moon Buggy reached 12.04 m/s and travelled 56.937 m on Earth; it stopped
+  at 0.001 m/s with all 18 parts, zero fallbacks, solver throws or native recoveries. A driving frame drew 3,403.2 W and
+  battery charge fell from 1 to 0.99999. Zero power share produced zero motor torque. Mixed per-motor settings survived
+  a game reload; the reset restored the rated defaults.
+* `motor-overdrive-speed` passed 37/37. The Surveyor's rated set speed of 1.788 m/s became 5.365 m/s at full boost;
+  it reached 3.950 m/s on Earth and 3.264 m/s on Luna, then stopped at 0 and 0.052 m/s respectively, with no part or
+  solver faults.
+* `motor-overdrive-pan` passed all 70 checks, with 0.242 m travelled, three supporting wheels, peak 0.014 m/s and
+  0 m/s after braking. No fallback or native physics error was logged. The native assisted course retains the
+  previously verified rated limit behavior even with the maximum overdrive.
+* The default `window` scenario passed its 58 required steps after correcting the inherited stale Scout rocker-bogie index (the exact part and three-driven-wheel assertions are unchanged); `motor-settings` passed 57/57, `rover-wheel-controls` 91/91, `rover-wheel-configurations` 106/106, `rover-telemetry` 126/126 and `drive` 219/219.
+* The inherited `saves` wake check remained red at 0.329 m/s versus the existing 0.3 m/s limit (R18). The longer default `planets` and `moon7` scenarios were not rerun for the motor overdrive change; the earlier terrain-body matrix remains recorded below.
+
 
 On 2026-12-18 the low-gravity traction and downhill-hold regression build passed all 144 game-free physics checks,
 including the Pan throttle and two set-speed cases, and all 88 game adapter checks. The stage and part checks passed.

@@ -9,6 +9,7 @@ internal static class DriveTests
     public static readonly (string, Action)[] All =
     [
         ("Motor_at_stall_no_load_and_power_limit", Motor_at_stall_no_load_and_power_limit),
+        ("Motor_overdrive_preserves_the_power_curve_and_brake", Motor_overdrive_preserves_the_power_curve_and_brake),
         ("Steering_angles_follow_Ackermann", Steering_angles_follow_Ackermann),
         ("Live_steering_tuning_scales_the_speed_cap", Live_steering_tuning_scales_the_speed_cap),
         ("Turn_on_the_spot_turns_in_place", Turn_on_the_spot_turns_in_place),
@@ -114,6 +115,31 @@ internal static class DriveTests
             Check.Below($"{id}: |T s| over the power share (W)", worstPower, 1e-3 * m.PeakPower);
             Check.Below($"{id}: copper loss over the power share (W)", worstCopper, 1e-3 * m.PeakPower);
             Check.Below($"{id}: return over efficiency (W)", worstReturn, 1e-3 * m.PeakPower);
+        }
+    }
+
+    private static void Motor_overdrive_preserves_the_power_curve_and_brake()
+    {
+        foreach (string id in new[] { "MotorS", "MotorM", "MotorL", "MotorXL" })
+        {
+            var rated = LabParts.Catalogue.Motor(LabParts.Prefix + id)!;
+            var boosted = rated.Overdrive(float.MaxValue, float.MaxValue);
+            Check.Near("stall factor", boosted.StallTorque / rated.StallTorque, 5, 1e-6);
+            Check.Near("no-load factor", boosted.NoLoadSpeed / rated.NoLoadSpeed, 3, 1e-6);
+            Check.Near("peak power factor", boosted.PeakPower / rated.PeakPower, 15, 1e-6);
+            Check.Near("brake remains rated", boosted.BrakeTorque, rated.BrakeTorque, 0);
+            Check.Near("achieves boosted stall", MotorModel.Torque(boosted, 1, 0, boosted.NoLoadSpeed, boosted.PeakPower, out _), boosted.StallTorque, .001);
+            foreach (float speed in new[] { 0, .2f, .7f, .9f, 1 })
+            foreach (float throttle in new[] { -1, -.25f, .25f, 1 })
+            foreach (float share in new[] { 0, .5f, 1 })
+            {
+                float spin = speed * rated.NoLoadSpeed;
+                float original = MotorModel.Torque(rated, throttle, spin, rated.NoLoadSpeed, rated.PeakPower * share, out _);
+                float overdrive = MotorModel.Torque(boosted, throttle, spin * 3, boosted.NoLoadSpeed, boosted.PeakPower * share, out _);
+                Check.Near("proportional torque incl zero power", overdrive, original * 5, .001 * rated.StallTorque);
+                Check.Near("proportional electrical draw or regeneration", MotorModel.Power(boosted, overdrive, spin * 3),
+                    MotorModel.Power(rated, original, spin) * 15, .001 * rated.PeakPower);
+            }
         }
     }
 

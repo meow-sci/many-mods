@@ -61,7 +61,7 @@ internal static partial class RoverTelemetryHud
                 var original = rover.GetWheelControl(i);
                 var setting = original;
                 ref readonly var wheel = ref rig.Wheels[i];
-                var motor = wheel.Motor;
+                var motor = rover.GetEffectiveMotor(i);
                 float width = SettingsWidth(em);
                 if (HoveredWheel == i)
                     draw.AddRect(pos - new float2(.05f * em), pos + new float2(width + .05f * em, 4.31f * em),

@@ -17,6 +17,7 @@
     <Compile Include="../../rovers/game/Physics/HandOver.cs" Link="Adapter/HandOver.cs" />
     <Compile Include="../../rovers/game/DriveScript.cs" Link="Adapter/DriveScript.cs" />
     <Compile Include="../../rovers/game/Control/DriveKeys.cs" Link="Adapter/DriveKeys.cs" />
+    <Compile Include="../../rovers/game/Control/MotorSettings.Values.cs" Link="Adapter/MotorSettings.Values.cs" />
     <Compile Include="../../rovers/game/Control/Parking.cs" Link="Adapter/Parking.cs" />
     <Compile Include="../../rovers/game/Control/PowerSplit.cs" Link="Adapter/PowerSplit.cs" />
     <Compile Include="../../rovers/game/Ui/SpeedBar.cs" Link="Adapter/SpeedBar.cs" />

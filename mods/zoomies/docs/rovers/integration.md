@@ -505,7 +505,7 @@ zero previous impulse. KSA still processes the current contact.
 
 Console style (`shared/ConsoleUi`), signature `MSC-PGR`, Mods menu "Zoomies: Rovers" (`Ui/RoverWindow.cs`, drawn by the
 `OnDrawUiViewports` postfix). In flight, for the controlled rover: Drive (power, set speed, speed, top, distance driven, limit),
-Motor settings (maximum and speed change for all its motors, back to the parts' own), Wheels (load, slip, sinkage, torque per wheel,
+Motor settings (stall torque and no-load RPM boosts, cruise limit and speed change for all its motors, back to the parts' own), Wheels (load, slip, sinkage, torque per wheel,
 as text), Power (draw, charge, no charge reaching the motors, the solver having given up). In the editor: Setup (wheels found, in the
 rig and driven, cores, batteries, motors, suspensions; no core, no battery, one wheel, no motor, a lone rocker-bogie and the rig
 builder's warnings). The preview uses the assembled craft's mass properties, including loaded propellant, as KSA does at launch.
@@ -528,29 +528,44 @@ KSA can use that name as the suggested vessel ID when launching a bundled design
 
 # Motor settings
 
-Two settings on every motor part, changed by the player in the editor and in flight (asked for by the owner, 2026-12-16):
+Each part carrying `PreGameMotor` has its own settings, using the ratings declared in XML as the defaults:
 
-* **Maximum speed**: from 0.1 m/s to what the part can do with the wheel it turns; kept as the motor's turning speed, shown in m/s at
-  the tread and in rpm. Default: the part's own maximum.
+* **Stall torque** can be raised to five times the rated N·m. **No-load speed** can be raised to three times the rated RPM.
+  Cruise speed is 85% of no-load RPM at the paired wheel; actual road speed depends on load, traction and power.
+* **Cruise limit** lowers the set-speed governor from the effective cruise speed, to a minimum of 0.1 m/s at the tread.
+  It is saved as a rotation rate (`MaxTurn`, rad/s). A legacy governor higher than the rated cruise cannot overdrive the motor.
 * **Speed change** controls how fast W and S adjust the set speed, from 0.05 to 20 m/s per second. Left Shift triples
-  this rate. The XML defaults are 1 for S, 2 for M, 4 for L, 6 for XL and 6 for the golf cart. For example, holding W
-  for half a second from rest sets a Surveyor to 1 m/s. Saved motor settings still override these defaults.
-  Actual acceleration depends on traction, power and terrain.
+  this rate. The XML defaults are 1 for S, 2 for M, 4 for L, 6 for XL and 6 for the golf cart. Actual acceleration
+  depends on traction, power and terrain.
 
-They are in the motor's own part window and, for all motors of the rover at once, in the rover window. The rover drives as one: the lowest
-maximum and the slowest change among its driven wheels count, for keys, speed bar and steps alike; the bar's ends are the maximum.
-A new maximum below the present set speed brings the set speed down at the motor's change rate. The traction limit still applies.
-Copies and mirrored parts take the settings along. They are saved with the craft's design and in games; both still load without
-Zoomies, and a value outside what the part can do today is brought into range.
+Open the actual motor's part details in the editor or right-click it in flight. The panel shows its rated torque and RPM
+alongside the settings, with **Reset motor to default** restoring all four settings. The paired wheel's part details
+also show the motor controls and work on that same motor. An unpaired motor can be tuned before a wheel is attached.
+The wheel still owns its independent 0–100% torque cap, drive mode and steering setting. Resetting a motor leaves
+those wheel settings in force. The Rover window offers relative stall torque and RPM boosts for every motor, including
+mixed motor sizes, and shows their actual current range. Reset there restores all installed motors to their own defaults.
 
-How (`Control/MotorSettings.cs`): the settings live per game `Part`; a postfix on `Part.GetReferenceWithChildren` writes a
-`<PreGameMotorSettings MaxTurn=".." SpeedChange=".." />` into the part's saved components (only when not default), a prefix on
-`PartTree.ApplyModuleSaveData` reads and removes it before the game's modules see it, and a postfix on `PartCloner.ApplySaveData`
-copies it to clones (copies, symmetry). The element is known to the game's save reader through the same
-`XmlHelper.BuildAttributeOverrides` postfix as the part elements. Without Zoomies the saves are read by a plain `XmlSerializer`,
-which skips the unknown element silently (read from `UniverseData`, not run). The ramp is `SetSpeed.Step` at the motors' change
-rate (`SetSpeed.Rate`); the old rule "full speed in 4 s" is gone. `rover.motorSettings` sets both for all motors
-of a rover.
+The rover takes the lowest effective cruise limit and speed change among its driven wheels for the keys and speed bar.
+A new maximum below the present set speed brings the set speed down at the motor's change rate. The traction limit
+still applies, including on very low gravity bodies. The increased torque and speed enlarge the peak power and change
+the equivalent winding losses proportionally (see [drivetrain](physics.md#drivetrain)). Motors draw real battery
+charge through the game's power consumers. Friction brake torque is still rated by its part.
+
+How (`Control/MotorSettings.cs`): immutable settings live per game `Part`; a postfix on `Part.GetReferenceWithChildren`
+writes `<PreGameMotorSettings Schema="2" MaxTurn="..." SpeedChange="..." StallTorque="..." NoLoadSpeed="..." />` into
+its saved components when edited. `NoLoadSpeed` is in rad/s internally. Missing fields use the XML ratings. A prefix on
+`PartTree.ApplyModuleSaveData` reads and removes the element before the game's modules see it. A postfix on
+`PartCloner.ApplySaveData` copies the unchanged entry to clones (copies, symmetry); later edits replace the entry.
+Editor history records slider edits and reset. The element is known to the game's save reader through the existing
+`XmlHelper.BuildAttributeOverrides` postfix. Schema 0/1 reads the governor and ramp as before; schema 2 adds explicit
+override fields, which are clamped to the ratings and maximum boost on use. Newer XML is preserved for round trips.
+
+On a `MotorSettings.Version` change, `RoverInstance.RefreshMotorSpecifications` prepares immutable effective motor
+specifications on the main thread. `Prepare`, when the workers are idle, passes these to the solver without rebuilding
+the rig or changing the wheel and suspension state. `DriveControl`, the torque model, the energy budget, reported wheel
+power and telemetry use the effective specifications. A rebuilt rig reads the surviving motors by their part identities.
+The harness's `rover.motorSettings`, `rover.wheelEditor` and `rover.wheelControls` expose the settings and real UI controls.
+
 
 # Saving
 

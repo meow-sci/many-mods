@@ -12,6 +12,7 @@ public sealed class DriveControl
     private readonly RoverRig _rig;
     private readonly float _longitudinalReach;
     private readonly WheelControl[] _wheelControls;
+    private readonly MotorSpec?[] _motors;
     internal bool AnyLocked { get; private set; }
     private readonly float[] _targets, _drive, _traction;
     private readonly float[] _savedTraction, _savedRideOffset;
@@ -38,6 +39,8 @@ public sealed class DriveControl
     /// <summary>Controls in rig order, restricted to each mount's motor and steering capabilities.</summary>
     public ReadOnlySpan<WheelControl> WheelControls => _wheelControls;
 
+    public ReadOnlySpan<MotorSpec?> Motors => _motors;
+
     /// <summary>Half the track and the centre of mass's height over the ground, standing, m.</summary>
     public float HalfTrack { get; }
     public float Height { get; }
@@ -56,6 +59,7 @@ public sealed class DriveControl
         _rig = rig;
         int n = rig.WheelCount;
         _wheelControls = new WheelControl[n];
+        _motors = new MotorSpec?[n];
         _targets = new float[n];
         _drive = new float[n];
         _traction = new float[n];
@@ -77,6 +81,7 @@ public sealed class DriveControl
         {
             var w = rig.Wheels[i];
             _wheelControls[i] = default(WheelControl).ForMount(w);
+            _motors[i] = w.Motor;
             ground = MathF.Min(ground, w.Hub.X - w.Wheel.Radius);
             feet[i] = new Vector2(w.Hub.Y, w.Hub.Z);
         }
@@ -100,6 +105,13 @@ public sealed class DriveControl
             AnyLocked |= control.Mode == WheelMode.Locked;
         }
         Geometry.Configure(_rig.Wheels, _wheelControls);
+    }
+
+    /// <summary>Refreshes the effective immutable motor specifications between steps. The rig owns the installed motors.</summary>
+    public void SetMotors(ReadOnlySpan<MotorSpec?> motors)
+    {
+        for (int i = 0; i < _motors.Length; i++)
+            _motors[i] = _rig.Wheels[i].Motor is { } rated && i < motors.Length ? motors[i] ?? rated : _rig.Wheels[i].Motor;
     }
 
     public void Reset()
@@ -256,9 +268,10 @@ public sealed class DriveControl
             else steer[i] = 0;
 
             var control = _wheelControls[i];
-            Brake[i] = w.Motor is null || control.Mode == WheelMode.Locked ? 0 : brake;
+            var motor = _motors[i];
+            Brake[i] = motor is null || control.Mode == WheelMode.Locked ? 0 : brake;
             float cap = control.TorquePercent / 100;
-            if (command.Coast || w.Motor is null || control.Mode != WheelMode.Drive || cap == 0)
+            if (command.Coast || motor is null || control.Mode != WheelMode.Drive || cap == 0)
             {
                 SpinTarget[i] = float.NaN;
                 Throttle[i] = 0;
@@ -267,8 +280,8 @@ public sealed class DriveControl
 
             // The first full-strength motor command can lift a tiny moon's rover before slip feedback responds.
             // Feed a longitudinal support budget into the traction aid, retaining manual wheel reaction in flight.
-            float gravityShare = traction && w.Motor.StallTorque > 0
-                ? DriverAids.LightLoadTorqueShare(tipForcePerWheel * w.Wheel.Radius / w.Motor.StallTorque) : 1;
+            float gravityShare = traction && motor.StallTorque > 0
+                ? DriverAids.LightLoadTorqueShare(tipForcePerWheel * w.Wheel.Radius / motor.StallTorque) : 1;
             cap = MathF.Min(cap, gravityShare);
 
             float t = mode switch
@@ -279,7 +292,7 @@ public sealed class DriveControl
             };
             if (setSpeed)
             {
-                float top = w.Motor.NoLoadSpeed * (1 - MotorModel.NoLoadFall);
+                float top = motor.CruiseSpeed;
                 float ratio = Geometry.PathRatio(i, pathCurvature);
                 float wheelSpeed = setTarget * ratio / w.Wheel.Radius;
                 // The traction limit keeps the tread within the best-pulling slip of the ground under it, so a set speed

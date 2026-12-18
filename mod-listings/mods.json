@@ -372,6 +372,7 @@
         "- Drive with W and S (the rover keeps its speed), steer with A and D, and brake with X or the rover gauge",
         "- Wheels sink and slip in soft soil and climb boulders; a rover that loses wheels drives on with the rest",
         "- Set each motor's top speed and how fast it speeds up; settings are kept in designs and saves",
+        "- Tune each motor’s stall torque and no-load RPM up to 5× and 3× its rated values, or reset to the rated defaults; wheel torque caps stay independent",
         "- See signed wheel push and gravity on the driving gauge. TELEM adds per-wheel torque, contact count, stall warnings and a SETTINGS panel for each wheel",
         "- Open the rover controls and status guide from the driving gauge's (i) button, with a shortcut to Rover settings",
         "- Use the camera button beside RESET to watch individual wheels and suspension in movable camera windows while driving",

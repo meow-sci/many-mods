@@ -11,6 +11,7 @@ internal static class WheelControlTests
         ("Wheel_controls_select_steering_axles", SteeringAxles),
         ("Wheel_controls_crab_assist_measures_speed_along_the_treads", CrabPathSpeed),
         ("Wheel_controls_limit_each_motor_in_both_directions", TorqueCaps),
+        ("Wheel_controls_overdrive_keeps_each_cap_and_internal_energy", Overdrive),
         ("Wheel_controls_bound_set_speed_under_load", SetSpeedUnderLoad),
         ("Wheel_controls_freespin_keeps_the_friction_brake", Freespin),
         ("Wheel_controls_coast_temporarily_releases_drive_and_hold", Coast),
@@ -117,6 +118,45 @@ internal static class WheelControlTests
             }
         }
         Check.True(host.Failures == 0, "mixed motors solved");
+    }
+
+    private static void Overdrive()
+    {
+        var rig = ReadyMade.MoonBuggy().Build(MoonG, []);
+        var wheels = rig.Wheels.ToArray();
+        wheels[1] = wheels[1] with { Motor = ReadyMade.Scout().Build(MoonG, []).Wheels[0].Motor };
+        var host = OnMoon(WithWheels(rig, wheels));
+        var drive = host.Solver.Drive;
+        MotorSpec?[] motors = [wheels[0].Motor!.Overdrive(float.MaxValue, float.MaxValue), wheels[1].Motor,
+            wheels[2].Motor!.Overdrive(float.MaxValue, float.MaxValue), wheels[3].Motor];
+        drive.SetMotors(motors);
+        WheelControl[] controls = [new(TorquePercent: 25), new(TorquePercent: 100), new(TorquePercent: 0), default];
+        drive.SetWheelControls(controls);
+        host.Solver.ForcedSubsteps = 1;
+        host.Dt = .001f;
+        foreach (var command in new[] { Full, Full with { Throttle = -1 }, Full with { TargetSpeed = 100 }, Full with { TargetSpeed = -100 }, Full with { PowerShare = 0 } })
+        {
+            host.Place(0, 0, 0, gap: 10);
+            host.Step(command);
+            for (int i = 0; i < motors.Length; i++)
+            {
+                float limit = motors[i]!.StallTorque * controls[i].TorquePercent / 100;
+                var w = host.Report.Wheels[i];
+                Check.InRange("effective wheel torque", MathF.Abs(w.MotorTorque), 0, limit + .0001f);
+                Check.InRange("effective torque cap", w.MotorTorqueLimit, 0, limit + .0001f);
+                if (command.PowerShare == 0 || limit == 0) Check.True(w.MotorTorque == 0 && w.Power == 0, "no torque or draw without power/cap");
+                if (command.HasTargetSpeed && limit > 0) Check.Near("cruise spin from effective motor", MathF.Abs(drive.SpinTarget[i]), motors[i]!.CruiseSpeed, .0001);
+            }
+        }
+        Check.True(host.Failures == 0 && host.AllFinite && host.SolverBytes == 0, "boosted mixed motors solve without allocating");
+        drive.SetMotors(default);
+        Check.True(drive.Motors[0] == wheels[0].Motor && drive.WheelControls.SequenceEqual(controls), "reset keeps wheel cap, restores rating");
+        var withoutMotor = wheels.ToArray();
+        withoutMotor[0] = withoutMotor[0] with { Motor = null, MotorMass = 0 };
+        var next = new RoverSolver(WithWheels(rig, withoutMotor), Soils.Luna);
+        next.TakeOver(host.Solver, [0, 1, 2, 3], [0, 1, 2, 3]);
+        next.Drive.SetMotors(motors);
+        Check.True(next.Drive.Motors[0] == null && next.Drive.Motors[2] == motors[2], "lost motor cannot inherit an override, surviving one does");
     }
 
     private static void CrabPathSpeed()

@@ -134,6 +134,9 @@ internal static class RoverWindow
     }
 
     private static float _maxSpeed = 2, _change = 1, _limit;
+    private static float _editorTorque = 1, _editorRpm = 1;
+
+    private static string BoostRange(float min, float max) => min == max ? $"{min:0.##}×" : $"{min:0.##}–{max:0.##}×";
 
     /// <summary>The OnDrawUiViewports postfix: never lets an exception into the game's frame.</summary>
     public static void DrawSafe()
@@ -229,15 +232,29 @@ internal static class RoverWindow
         Aid(rover, "Downhill hold", "pregame-rovers-aid-hold", DriveAids.DownhillHold, "Brakes hold the rover standing on a slope");
 
         ConsoleUi.Section("Motor settings");
+        if (RoverSystem.Registry is { } registry)
+        {
+            var boosts = MotorSettings.Boosts(rover.Vehicle.Parts, registry.Catalogue);
+            float torque = boosts.MinTorque, rpm = boosts.MinRpm;
+            ConsoleUi.Readout("Current boost", $"{BoostRange(boosts.MinTorque, boosts.MaxTorque)} torque / {BoostRange(boosts.MinRpm, boosts.MaxRpm)} RPM");
+            if (ConsoleUi.SliderRow("Stall torque", "pregame-rovers-boost-torque", ref torque, 1, MotorSpec.MaxTorqueMultiplier, 2, "×",
+                    "All motors: multiple of rated stall torque. One is the rated setting."))
+                rover.SetMotorSettings(null, null, torqueScale: torque);
+            if (ConsoleUi.SliderRow("No-load RPM", "pregame-rovers-boost-rpm", ref rpm, 1, MotorSpec.MaxSpeedMultiplier, 2, "×",
+                    "All motors: multiple of rated no-load RPM; cruise is 85%."))
+                rover.SetMotorSettings(null, null, rpmScale: rpm);
+        }
         _maxSpeed = rover.TopSpeed;
-        if (ConsoleUi.DragRow("Maximum", "pregame-rovers-max", ref _maxSpeed, MotorSettings.LeastSpeed, 100, 0.05f, 2, " m/s",
-                "All motors: the highest speed they drive the rover at") && ConsoleUi.LastReleased)
+        float max = MotorSettings.CruiseCeiling(rover.Vehicle.Parts, rover.Rig, rover.RigLayout);
+        if (ConsoleUi.DragRow("Cruise limit", "pregame-rovers-max", ref _maxSpeed, MathF.Min(MotorSettings.LeastSpeed, max), max, 0.05f, 2, " m/s",
+                "All driven motors: the highest set speed they drive the rover at"))
             rover.SetMotorSettings(_maxSpeed, null);
         _change = rover.SpeedChange;
         if (ConsoleUi.DragRow("Speed change", "pregame-rovers-change", ref _change, MotorSettings.LeastChange, MotorSettings.MostChange, 0.02f, 2,
-                " m/s2", "How fast W and S change the set speed; Shift three times that") && ConsoleUi.LastReleased)
+                " m/s²", "How fast W and S change the set speed; Shift three times that"))
             rover.SetMotorSettings(null, _change);
-        if (ConsoleUi.Button("Back to the parts' own", ConsoleUi.FullWidth, id: "pregame-rovers-reset")) rover.SetMotorSettings(float.NaN, float.NaN);
+        if (ConsoleUi.Button("Back to the parts' own", ConsoleUi.FullWidth, id: "pregame-rovers-reset"))
+            rover.SetMotorSettings(float.NaN, float.NaN, float.NaN, float.NaN);
 
         ConsoleUi.Section("Wheels");
         if (snap == null) ConsoleUi.Hint("Not on the ground yet.");
@@ -316,13 +333,33 @@ internal static class RoverWindow
             ForwardArrow(arrowTree, arrowLayout.Core);
             ConsoleUi.Hint("The amber arrow shows the core's forward: W drives that way.");
         }
-        if (wheels > 0 && driven > 0 && Program.Editor?.EditingSpace.Parts is { } tree)
+        if (Program.Editor?.EditingSpace.Parts is { } tree && RoverSystem.Registry is { } registry)
         {
-            ConsoleUi.Section("Motor settings (all motors)");
-            ConsoleUi.DragRow("Maximum", "pregame-rovers-emax", ref _maxSpeed, MotorSettings.LeastSpeed, 100, 0.05f, 2, " m/s");
-            ConsoleUi.DragRow("Speed change", "pregame-rovers-echange", ref _change, MotorSettings.LeastChange, MotorSettings.MostChange, 0.02f, 2, " m/s2");
-            if (ConsoleUi.Button("Put on all motors", ConsoleUi.FullWidth, id: "pregame-rovers-eapply")) Message = SetEditorMotors(tree, _maxSpeed, _change);
-            if (ConsoleUi.Button("Back to the parts' own", ConsoleUi.FullWidth, id: "pregame-rovers-ereset")) Message = SetEditorMotors(tree, float.NaN, float.NaN);
+            var boosts = MotorSettings.Boosts(tree, registry.Catalogue);
+            if (boosts.Count > 0)
+            {
+                ConsoleUi.Section("Motor settings (all motors)");
+                ConsoleUi.Readout("Current boost", $"{BoostRange(boosts.MinTorque, boosts.MaxTorque)} torque / {BoostRange(boosts.MinRpm, boosts.MaxRpm)} RPM");
+                ConsoleUi.SliderRow("Stall torque", "pregame-rovers-eboost-torque", ref _editorTorque, 1, MotorSpec.MaxTorqueMultiplier, 2, "×");
+                ConsoleUi.SliderRow("No-load RPM", "pregame-rovers-eboost-rpm", ref _editorRpm, 1, MotorSpec.MaxSpeedMultiplier, 2, "×",
+                    "Cruise is 85% of no-load speed.");
+                if (ConsoleUi.Button("Apply boost", ConsoleUi.FullWidth, id: "pregame-rovers-eboost-apply"))
+                    Message = SetEditorMotors(tree, null, null, _editorTorque, _editorRpm);
+                if (WheelPartMenu.PreviewOf(tree, registry) is { } preview)
+                {
+                    float max = MotorSettings.CruiseCeiling(tree, preview.Rig, preview.Layout);
+                    _maxSpeed = Math.Clamp(_maxSpeed, MathF.Min(MotorSettings.LeastSpeed, max), max);
+                    ConsoleUi.DragRow("Cruise limit", "pregame-rovers-emax", ref _maxSpeed, MathF.Min(MotorSettings.LeastSpeed, max), max, 0.05f, 2, " m/s");
+                }
+                ConsoleUi.DragRow("Speed change", "pregame-rovers-echange", ref _change, MotorSettings.LeastChange, MotorSettings.MostChange, 0.02f, 2, " m/s²");
+                if (ConsoleUi.Button("Put on all motors", ConsoleUi.FullWidth, id: "pregame-rovers-eapply"))
+                    Message = SetEditorMotors(tree, driven > 0 ? _maxSpeed : null, _change);
+                if (ConsoleUi.Button("Back to the parts' own", ConsoleUi.FullWidth, id: "pregame-rovers-ereset"))
+                {
+                    Message = SetEditorMotors(tree, float.NaN, float.NaN, float.NaN, float.NaN);
+                    _editorTorque = _editorRpm = 1;
+                }
+            }
         }
         ConsoleUi.Section("Ready-made rovers");
         ConsoleUi.Hint("Loading replaces the current assembly. Use editor Undo to restore it.");
@@ -331,21 +368,17 @@ internal static class RoverWindow
         foreach (var (name, why) in NotOffered()) ConsoleUi.Hint($"{name}: {why}.");
     }
 
-    /// <summary>The settings on every driven motor of the editor's craft. Main thread.</summary>
-    public static string SetEditorMotors(PartTree tree, float maxSpeed, float change)
+    /// <summary>The settings on every motor of the editor's craft. Main thread.</summary>
+    public static string SetEditorMotors(PartTree tree, float? maxSpeed, float? change, float? torqueScale = null, float? rpmScale = null)
     {
-        if (RoverSystem.Registry is not { } registry || PartScan.Scan(tree.Parts, registry.Parts) is not { } layout) return "No rover here.";
-        var warnings = new List<string>();
-        RoverRig rig = PartScan.PreviewRig(tree, registry.Catalogue, layout, warnings, out RigLayout rigLayout);
-        ReadOnlySpan<Part> parts = tree.Parts;
-        int n = 0, i = 0;
-        foreach (var w in rig.Wheels)
+        if (RoverSystem.Registry is not { } registry) return "Rovers are not running.";
+        var preview = WheelPartMenu.PreviewOf(tree, registry);
+        VehicleEditor.SyncHistoryBeforeEditFor(tree);
+        int n = MotorSettings.SetAll(tree, registry.Catalogue, preview?.Rig, preview?.Layout, maxSpeed, change, torqueScale, rpmScale);
+        if (n > 0)
         {
-            int motor = i < rigLayout.MotorParts.Length ? rigLayout.MotorParts[i] : -1;
-            i++;
-            if (w.Motor is null || motor < 0 || motor >= parts.Length) continue;
-            MotorSettings.Set(parts[motor], float.IsFinite(maxSpeed) ? maxSpeed / w.Wheel.Radius : float.NaN, change);
-            n++;
+            tree.HasUnsavedChanges = true;
+            VehicleEditor.MarkHistoryStepFor(tree, EditorHistoryAction.PartSettings);
         }
         return $"Settings on {n} motors.";
     }

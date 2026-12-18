@@ -439,12 +439,19 @@ Each wheel has independent drive mode, torque percentage and steering enable. A 
 **Locked** uses a zero-spin constraint. Engaging it transfers the wheel's angular momentum through the rig,
 and the wheel holds its angle while the chassis and ground contacts continue to move and slip.
 
-The torque percentage caps the motor's nameplate stall torque in either direction. Power, spin speed and the
+The torque percentage caps the motor's effective stall torque in either direction. Power, spin speed and the
 traction aid can reduce the delivered torque further. The speed controller respects the cap in its implicit solve.
 Turning geometry and path ratios use the enabled steering actuators. Disabled actuators slew to straight ahead,
 and a layout with all actuators disabled can steer differentially through its powered wheels.
 Car mode can temporarily coast with the steering actuators active. A coasting command removes motor torque,
 regeneration and automatic downhill hold while keeping explicit friction braking and the wheel's spin constraint.
+
+An explicit overdrive setting can raise a motor's rated stall torque up to 5× and its no-load rotation speed up to 3×.
+For effective torque ratio `a` and speed ratio `b`, peak power scales by `a * b` and the copper-loss coefficient by
+`b / a`. This preserves the proportion of the rated torque and power curves at equivalent fractions of speed and
+throttle. Electrical power and regenerated power therefore grow proportionally, and the battery must supply the actual
+extra draw. Wheel caps remain 0–100% of effective stall torque. The low-load tip-force share uses effective stall torque
+so overdrive cannot evade the traction aid on a small moon. The friction brake stays at its XML rating.
 
 * Motor at wheel `i`: `|T| <= min(stall, P / |s|)` in both directions, `P` the power share the battery gives it; with
   the spin the torque also falls linearly over the last 15 % to no-load speed. Copper loss `r_loss * T^2` may never

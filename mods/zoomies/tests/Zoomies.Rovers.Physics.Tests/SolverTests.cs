@@ -26,7 +26,8 @@ internal static class SolverTests
         ("One_three_and_eight_wheels_settle", One_three_and_eight_wheels_settle),
         ("Wheel_mounted_upside_down_stays_finite", Wheel_mounted_upside_down_stays_finite),
         ("Zero_gravity_stays_finite", Zero_gravity_stays_finite),
-        ("Moon_buggy_drives_in_Pan_gravity", Moon_buggy_drives_in_Pan_gravity),
+        ("Moon_buggy_drives_in_Pan_gravity", () => Moon_buggy_drives_in_Pan_gravity(false)),
+        ("Moon_buggy_overdrive_drives_in_Pan_gravity", () => Moon_buggy_drives_in_Pan_gravity(true)),
         ("Every_rover_drives_and_lands_on_every_soil", Every_rover_drives_and_lands_on_every_soil),
         ("Absurd_mass_and_long_steps_stay_sane", Absurd_mass_and_long_steps_stay_sane),
         ("Grip_follows_the_nearest_contact", Grip_follows_the_nearest_contact),
@@ -417,7 +418,7 @@ internal static class SolverTests
         Check.True(run.AllFinite && run.Failures == 0, "finite");
     }
 
-    private static void Moon_buggy_drives_in_Pan_gravity()
+    private static void Moon_buggy_drives_in_Pan_gravity(bool boosted)
     {
         const float panGravity = 0.00153f;
         var rig = TestRovers.MoonBuggy(mass: 750, gravity: panGravity);
@@ -425,7 +426,9 @@ internal static class SolverTests
                      Drive() with { Aids = DriveAids.All, TargetSpeed = 0.025f },
                      Drive() with { Aids = DriveAids.All, TargetSpeed = 0.005f } })
         {
-            var run = new TestRun(new RoverSolver(rig, Soils.Luna), Ground.Flat, gravity: panGravity);
+            var solver = new RoverSolver(rig, Soils.Luna);
+            if (boosted) solver.Drive.SetMotors(rig.Wheels.ToArray().Select(w => w.Motor?.Overdrive(float.MaxValue, float.MaxValue)).ToArray());
+            var run = new TestRun(solver, Ground.Flat, gravity: panGravity);
             run.Settle(0.01f);
             for (int step = 0; step < 40 * 60; step++) run.Step(Drive(brake: 1));
             int settled = run.Report.WheelsTouching, leastTouching = settled;
@@ -448,6 +451,7 @@ internal static class SolverTests
         }
 
         // Disabling the aid still permits the original wheel reaction, useful when the driver wants it in flight.
+        if (boosted) return;
         var manual = new TestRun(new RoverSolver(rig, Soils.Luna), Ground.Flat, gravity: panGravity);
         manual.Settle(0.01f);
         manual.Step(Drive(throttle: 0.25f));

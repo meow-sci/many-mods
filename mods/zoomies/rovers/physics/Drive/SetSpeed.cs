@@ -50,12 +50,19 @@ public static class SetSpeed
         return rate == float.MaxValue ? DefaultRate : rate;
     }
 
+    /// <summary>One motor's cruise limit at its tread, optionally lowered by the player's set-speed governor.</summary>
+    public static float Top(MotorSpec motor, float radius, float governor = float.NaN, float leastSpeed = 0.1f)
+    {
+        float top = motor.CruiseSpeed * radius;
+        return float.IsFinite(governor) ? Math.Clamp(governor * radius, MathF.Min(leastSpeed, top), top) : top;
+    }
+
     /// <summary>The rover's top set speed, m/s: what its slowest driven wheel turns at full power, short of the motor's no-load fall.</summary>
     public static float Top(RoverRig rig)
     {
         float top = float.MaxValue;
         foreach (var w in rig.Wheels)
-            if (w.Motor is not null) top = MathF.Min(top, w.Motor.NoLoadSpeed * (1 - MotorModel.NoLoadFall) * w.Wheel.Radius);
+            if (w.Motor is not null) top = MathF.Min(top, Top(w.Motor, w.Wheel.Radius));
         return top == float.MaxValue ? 0 : top;
     }
 }

@@ -30,6 +30,7 @@ internal sealed partial class RoverInstance
         public readonly RigPose Pose = new(rig);
         public PosePlan? Looks;
         public int WheelVersion = -1;
+        public int MotorVersion = -1;
         public readonly Vector3 CentreOfMass = centreOfMass;
         public readonly Celestial? Body = body;
         public readonly string[] Warnings = warnings;
@@ -86,6 +87,49 @@ internal sealed partial class RoverInstance
     private float _top, _change = PreGameMotor.DefaultSpeedChange;
     private int _limitsVersion = -1, _limitsWheelVersion = -1;
     private Rigged? _limitsRig;
+    private int _motorsVersion = -1;
+    private Rigged? _motorsRig;
+    private MotorSpec?[] _motors = [];
+
+    public MotorSpec? GetEffectiveMotor(int i)
+    {
+        RefreshMotorSpecifications();
+        return (uint)i < (uint)_motors.Length ? _motors[i] : null;
+    }
+
+    public Part? MotorPart(int i)
+    {
+        if (_rigged is not { } rigged || (uint)i >= (uint)rigged.Rig.WheelCount || Vehicle.IsDisposed) return null;
+        int index = rigged.Layout.MotorParts[i];
+        var parts = Vehicle.Parts.Parts;
+        return (uint)index < (uint)parts.Length && (uint)index < (uint)rigged.Ids.Length
+            && parts[index].InstanceId == rigged.Ids[index] ? parts[index] : null;
+    }
+
+    private void RefreshMotorSpecifications()
+    {
+        Rigged? rigged = _rigged;
+        int version = MotorSettings.Version;
+        if (rigged == _motorsRig && version == _motorsVersion) return;
+        _motorsRig = rigged;
+        _motorsVersion = version;
+        var motors = new MotorSpec?[rigged?.Rig.WheelCount ?? 0];
+        for (int i = 0; i < motors.Length; i++)
+        {
+            var rated = rigged!.Rig.Wheels[i].Motor;
+            motors[i] = rated != null && MotorPart(i) is { } part && MotorSettings.Of(part) is { } settings
+                ? settings.Effective(rated) : rated;
+        }
+        _motors = motors;
+    }
+
+    private void RefreshSolverMotors(Rigged rigged)
+    {
+        RefreshMotorSpecifications();
+        if (rigged.MotorVersion == _motorsVersion) return;
+        rigged.Solver.Drive.SetMotors(_motors);
+        rigged.MotorVersion = _motorsVersion;
+    }
 
     // UI and save callbacks can run during a physics step. Read and write the wheel part here and only
     // pass a copy to the worker's solver in Prepare, once the previous step has finished.
@@ -117,28 +161,14 @@ internal sealed partial class RoverInstance
         rigged.WheelVersion = version;
     }
 
-    /// <summary>
-    /// Puts the player's settings on every driven motor of the rover at once (the window): <paramref name="maxSpeed"/> m/s at
-    /// each motor's own wheel, <paramref name="change"/> m/s per second; NaN for the part's own, null to keep what it has.
-    /// Main thread.
-    /// </summary>
-    public void SetMotorSettings(float? maxSpeed, float? change)
+    /// <summary>Changes all installed motors. Boost values are multiples of the rated part; NaN resets, null keeps.</summary>
+    public void SetMotorSettings(float? maxSpeed, float? change, float? torqueScale = null, float? rpmScale = null)
     {
-        if (_rigged is not { } rigged) return;
-        ReadOnlySpan<Part> parts = Vehicle.Parts.Parts;
-        int i = 0;
-        foreach (var w in rigged.Rig.Wheels)
-        {
-            int motorPart = i < rigged.Layout.MotorParts.Length ? rigged.Layout.MotorParts[i] : -1;
-            i++;
-            if (w.Motor is null || motorPart < 0 || motorPart >= parts.Length) continue;
-            MotorSettings.Values? now = MotorSettings.Of(parts[motorPart]);
-            float turn = maxSpeed is { } m ? (float.IsFinite(m) ? m / w.Wheel.Radius : float.NaN) : now?.MaxTurn ?? float.NaN;
-            MotorSettings.Set(parts[motorPart], turn, change ?? now?.SpeedChange ?? float.NaN);
-        }
+        if (_rigged is not { } rigged || RoverSystem.Registry is not { } registry) return;
+        MotorSettings.SetAll(Vehicle.Parts, registry.Catalogue, rigged.Rig, rigged.Layout, maxSpeed, change, torqueScale, rpmScale);
     }
 
-    // Main thread: the game's parts are read by the rig's part indices.
+    // Main thread: update the cap and the slowest ramp of the driven wheels, preserving the separate governor.
     private void RefreshLimits()
     {
         Rigged? rigged = _rigged;
@@ -146,29 +176,17 @@ internal sealed partial class RoverInstance
         _limitsRig = rigged;
         _limitsVersion = MotorSettings.Version;
         _limitsWheelVersion = WheelSettings.Version;
+        RefreshMotorSpecifications();
         if (rigged == null) { _top = 0; _change = PreGameMotor.DefaultSpeedChange; return; }
-        ReadOnlySpan<Part> parts = Vehicle.Parts.Parts;
         float top = float.MaxValue, change = float.MaxValue;
-        int i = 0;
-        foreach (var w in rigged.Rig.Wheels)
+        for (int i = 0; i < _motors.Length; i++)
         {
-            int motorPart = i < rigged.Layout.MotorParts.Length ? rigged.Layout.MotorParts[i] : -1;
-            i++;
-            if (w.Motor is null || GetWheelControl(i - 1) is not { Mode: WheelMode.Drive, TorquePercent: > 0 }) continue;
-            float wheelTop = w.Motor.NoLoadSpeed * (1 - MotorModel.NoLoadFall) * w.Wheel.Radius;
-            float rate = PreGameMotor.DefaultSpeedChange;
-            if (motorPart >= 0 && motorPart < parts.Length && motorPart < Layout.Parts.Length)
-            {
-                Part part = parts[motorPart];
-                rate = RoverPartXml.SpeedChangeOf(part.Template.Id);
-                if (MotorSettings.Of(part) is { } s)
-                {
-                    if (float.IsFinite(s.MaxTurn)) wheelTop = Math.Clamp(s.MaxTurn * w.Wheel.Radius, MathF.Min(MotorSettings.LeastSpeed, wheelTop), wheelTop);
-                    if (float.IsFinite(s.SpeedChange)) rate = s.SpeedChange;
-                }
-            }
+            if (_motors[i] is not { } motor || GetWheelControl(i) is not { Mode: WheelMode.Drive, TorquePercent: > 0 }) continue;
+            float radius = rigged.Rig.Wheels[i].Wheel.Radius;
+            float wheelTop = MotorPart(i) is { } part && MotorSettings.Of(part) is { } settings
+                ? settings.Top(motor, radius) : motor.CruiseSpeed * radius;
             top = MathF.Min(top, wheelTop);
-            change = MathF.Min(change, rate);
+            change = MathF.Min(change, motor.SpeedChange);
         }
         _top = top == float.MaxValue ? 0 : top;
         _change = change == float.MaxValue ? PreGameMotor.DefaultSpeedChange : change;
@@ -236,6 +254,7 @@ internal sealed partial class RoverInstance
         _rigged = new Rigged(current.Rig, current.Layout, new RoverSolver(current.Rig, soil), current.CentreOfMass,
             current.Body, current.Warnings, current.Ids) { Looks = current.Looks };
         RefreshWheelControls(_rigged);
+        RefreshSolverMotors(_rigged);
         _givenInverseMass = float.NaN;
     }
 
@@ -435,6 +454,7 @@ internal sealed partial class RoverInstance
         }
         if (rigged == null) return;
         RefreshWheelControls(rigged);
+        RefreshSolverMotors(rigged);
         if (body != null) rigged.Solver.SetSoil(Soils.ForBody(body.Id, body.GetAtmosphereReference() != null));
     }
 

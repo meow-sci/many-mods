@@ -1,0 +1,288 @@
+{
+  "name": "motor-overdrive-speed",
+  "description": "The same max-boosted Surveyor exceeds its rated cruise on Earth and Luna, then brakes without solver or part faults.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": false,
+        "clear": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "id": "BoostEarth",
+        "save": "Surveyor",
+        "replace": true,
+        "clearSite": true,
+        "body": "Earth",
+        "latitude": 20,
+        "longitude": -100
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "BoostEarth",
+        "body": "Earth",
+        "latitude": 20,
+        "longitude": -100,
+        "heading": 90
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "BoostEarth"
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "BoostEarth",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "BoostEarth"
+      },
+      "save": "earthrated"
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "BoostEarth",
+        "torqueScale": 5,
+        "rpmScale": 3
+      },
+      "save": "earthboost"
+    },
+    {
+      "expect": {
+        "path": "earthboost.motors.0.rpmScale",
+        "equals": 3
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "BoostEarth",
+        "legs": [
+          {
+            "targetSpeed": 4,
+            "seconds": 10
+          },
+          {
+            "brake": 1,
+            "seconds": 4
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.trace",
+      "save": "earthdrive"
+    },
+    {
+      "expect": {
+        "path": "earthdrive.maxSpeed",
+        "min": "${earthrated.topSpeed}"
+      }
+    },
+    {
+      "expect": {
+        "path": "earthdrive.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "earthdrive.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "earthdrive.partsAfter",
+        "equals": "${earthdrive.partsBefore}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "BoostEarth"
+      },
+      "save": "earthbraked"
+    },
+    {
+      "expect": {
+        "path": "earthbraked.rovers.0.drive.velocity",
+        "max": 0.5
+      }
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "id": "BoostLuna",
+        "save": "Surveyor",
+        "replace": true,
+        "clearSite": true,
+        "body": "Luna",
+        "latitude": 0,
+        "longitude": 26.15
+      }
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "BoostLuna",
+        "body": "Luna",
+        "latitude": 0,
+        "longitude": 26.15,
+        "heading": 90
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "BoostLuna"
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "BoostLuna",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "BoostLuna"
+      },
+      "save": "lunarated"
+    },
+    {
+      "call": "rover.motorSettings",
+      "params": {
+        "id": "BoostLuna",
+        "torqueScale": 5,
+        "rpmScale": 3
+      },
+      "save": "lunaboost"
+    },
+    {
+      "expect": {
+        "path": "lunaboost.motors.0.rpmScale",
+        "equals": 3
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "BoostLuna",
+        "legs": [
+          {
+            "targetSpeed": 4,
+            "seconds": 10
+          },
+          {
+            "brake": 1,
+            "seconds": 4
+          }
+        ]
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.trace",
+      "save": "lunadrive"
+    },
+    {
+      "expect": {
+        "path": "lunadrive.maxSpeed",
+        "min": "${lunarated.topSpeed}"
+      }
+    },
+    {
+      "expect": {
+        "path": "lunadrive.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "lunadrive.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "lunadrive.partsAfter",
+        "equals": "${lunadrive.partsBefore}"
+      }
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "id": "BoostLuna"
+      },
+      "save": "lunabraked"
+    },
+    {
+      "expect": {
+        "path": "lunabraked.rovers.0.drive.velocity",
+        "max": 0.5
+      }
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    }
+  ]
+}

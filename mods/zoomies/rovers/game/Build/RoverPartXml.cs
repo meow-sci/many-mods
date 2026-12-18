@@ -67,14 +67,6 @@ public static class RoverPartXml
         lock (Gate) Parts[__instance.Id] = (mod?.Id ?? "?", found, (float)mass);
     }
 
-    /// <summary>A motor part's default speed change (m/s per second); <see cref="PreGameMotor.DefaultSpeedChange"/> for others.</summary>
-    internal static float SpeedChangeOf(string partId)
-    {
-        lock (Gate)
-            return Parts.TryGetValue(partId, out var p) && p.Element is PreGameMotor m && float.IsFinite(m.SpeedChange)
-                ? Math.Clamp(m.SpeedChange, MotorSettings.LeastChange, MotorSettings.MostChange) : PreGameMotor.DefaultSpeedChange;
-    }
-
     /// <summary>How many loaded parts carry one of our elements.</summary>
     internal static int Count { get { lock (Gate) return Parts.Count; } }
 
@@ -231,7 +223,7 @@ public sealed class PreGameMotor : PreGamePartElement
         Num(w, "stallTorque", StallTorque); Num(w, "peakPower", PeakPower); Num(w, "noLoadSpeed", NoLoadSpeed);
         Num(w, "efficiency", Efficiency); Num(w, "brakeTorque", Has(BrakeTorque) ? BrakeTorque : 2 * StallTorque);
         Num(w, "copperLoss", CopperLoss); Num(w, "mass", mass); Num(w, "diameter", Diameter); Num(w, "length", Length);
-        Num(w, "speedChange", float.IsNaN(SpeedChange) ? DefaultSpeedChange : SpeedChange);
+        Num(w, "speedChange", float.IsFinite(SpeedChange) ? Math.Clamp(SpeedChange, MotorSettings.LeastChange, MotorSettings.MostChange) : DefaultSpeedChange);
     }
 }
 

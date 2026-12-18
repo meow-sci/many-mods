@@ -136,11 +136,11 @@
    "save": "sp"
   },
   {
-   "log": "deleting ${sp.trees.0.parts.3.template}"
+   "log": "deleting ${sp.trees.0.parts.9.template}"
   },
   {
    "expect": {
-    "path": "sp.trees.0.parts.3.template",
+    "path": "sp.trees.0.parts.9.template",
     "equals": "PreGame_Rover_RockerBogieSRight"
    }
   },
@@ -148,7 +148,7 @@
    "call": "editor.edit",
    "params": {
     "action": "delete",
-    "part": "${sp.trees.0.parts.3.id}"
+    "part": "${sp.trees.0.parts.9.id}"
    }
   },
   {
