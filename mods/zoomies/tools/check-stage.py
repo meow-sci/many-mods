@@ -16,7 +16,7 @@ assemblies = {
     "MeowSci.Zoomies.Rovers.dll", "MeowSci.Zoomies.Rovers.Physics.dll",
 }
 manifest = tomllib.loads((stage / "mod.toml").read_text(encoding="utf-8"))
-assert manifest["name"] == "zoomies"
+assert manifest["name"] == "Zoomies"
 assert manifest["StarMap"]["EntryAssembly"] == "MeowSci.Zoomies"
 assert manifest["StarMap"]["ExportedAssemblies"] == ["MeowSci.Zoomies.Contracts"]
 assert not manifest["StarMap"].get("ModDependencies"), "Zoomies must run with just the stock game and loader"

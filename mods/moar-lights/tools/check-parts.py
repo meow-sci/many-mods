@@ -192,7 +192,7 @@ def main():
     args = parser.parse_args()
     folder = args.stage or ROOT / "assets"
     manifest = tomllib.loads(((args.stage or ROOT) / "mod.toml").read_text(encoding="utf-8-sig"))
-    check(manifest["name"] == "moar-lights" and manifest["assets"] == ["RoverLights.xml"], "Unexpected manifest")
+    check(manifest["name"] == "Moar Lights" and manifest["assets"] == ["RoverLights.xml"], "Unexpected manifest")
     dims = json.loads((ROOT / "art/dims.json").read_text(encoding="utf8"))
     root = ET.parse(folder / "RoverLights.xml").getroot()
     ids = [node.get("Id") for node in root]

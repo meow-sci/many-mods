@@ -9,6 +9,7 @@
 
     <IsKsaMod>true</IsKsaMod>
     <ModId>moar-lights</ModId>
+    <ModDisplayName>Moar Lights</ModDisplayName>
     <ModAssetOnly>true</ModAssetOnly>
   </PropertyGroup>
   <ItemGroup>
