@@ -9,9 +9,9 @@ status: stable
 
 # Principle
 
-Large surfaces share **tiling materials** laid out in metres. Small things share **atlases**. The 52 materials
-in `materials.py` cover the site, its interiors and the carts. Smooth normals let a 12-sided column look round.
-Photographs in `art/reference/complex/` guide the eye. All texture artwork is original. Sizes come from `layout.json`.
+Large surfaces share **tiling materials** laid out in metres. Small things share **atlases**. The 53 local materials
+and one stock foil reference in `materials.py` cover the site, its interiors and the carts. Smooth normals let a 12-sided column look round.
+Photographs in `art/reference/complex/` guide the eye. The local texture artwork is original. Sizes come from `layout.json`.
 
 # Pipeline (`art/complex/`)
 
@@ -27,6 +27,7 @@ Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|t
 | `surfaces/*.py` | makes the tiling maps and atlases, procedurally, straight to `art/textures/Complex_<Name>_{Diffuse,Normal,ORM,Emissive,Alpha}.png` |
 | `surfaces/compact.py` | applies the per-map sizes and records shared masters in `surfaces/shared.json` and `assets/PreGameComplex_Materials.xml` |
 | `basis.py` | encodes the masters, refreshes the block format in each sidecar and reports the full-resolution texture budget |
+| `core_foil_preview.py` | optional Blender preview cache for the native Core gold foil atlas; run with Blender's bundled Python and the matching installed game's `Content/Core/Textures` folder as the argument |
 | `m_<module>.py` | one module each, listed below; a module never edits another's file |
 | `export.py` | `assets/Meshes/Complex/<Module>.glb`, `assets/PreGameComplex_<Module>.xml`, and the merged `complex/game/Content/scene.json` |
 | `check.py` | closed shells, winding, one material per mesh, budgets, kitten clearances (doors, stairs, gaps over 0.3 m at floor level), colliders against meshes, nothing in the craft's way |
@@ -265,8 +266,13 @@ from its glazing. Curved 18 cm steel cable rails and six short stays attach the 
 A recessed continuous diffuser along the face return samples the shared `Props` night-only `LampGlow` cell.
 The existing pair of VAB grounds floods reveal the letter faces.
 `proving_entrance.py` puts the **JAZZY PROVING GROUNDS** gateway over the cart spur, with protected footings,
-raised lettering and checkered ends. The gate and the enamel plates use the existing `Props` and `Signs`
-atlases. The cart-road plates, course map and building directions reuse their original Signs atlas cells.
+raised gold foil lettering with ivory steel stencils and a navy sign panel. The matching ivory post accents and
+subtitle use the shared `Props` atlas. The JAZZY foil faces and sides reference the game's existing `CoreSurfacesB_Material`
+and sample its gold foil diffuse, normal and PBR region, just as the gold foil on Wing Walker uses the stock material.
+`core_foil_preview.py` decodes the matching installed game's maps into ignored `out/core-foil` for detailed Blender previews, including
+the BC5 normal map's reconstructed Z component. The portable `.blend` uses a gold material preview. The exported
+mesh references Core and contains its UV coordinates.
+The cart-road plates, course map and building directions reuse their original Signs atlas cells.
 The original map title remains in the Blender packing inputs to preserve the existing Proving UVs. `export.py`
 removes those complete glyphs from the game copy, and the Signs plate supplies the visible title.
 `complex-memorial` captures the same three elevations by day and night and checks the signs close up.
@@ -274,7 +280,9 @@ The signs share the existing texture and light budgets. The eleven Simon’s She
 2,908-triangle `Props` mesh, 1,368 fewer than the earlier channel letters. The export comparison verified the other
 147 shell meshes' vertex, index, normal and UV buffers byte for byte.
 The gate has 6.10 m of vertical clearance across the road. The shot list and `complex-jazzy-gate` verify the
-approach from player height and a drive with a boarded cart.
+approach from player height and a drive with a boarded cart. The revised gate contains 2,294 triangles across the
+shared Props and foil meshes, eight fewer than the previous gate. `check.py` verifies the foil UV bounds, UV triangle
+areas and stock material binding during the art check.
 
 **Reception floor.** The brass ring in front of the desk has a radius of 5.5 m. Its centre and radius in
 `admin_common.py` guide both the inlay and the concrete paths. The entrance path stops at the emblem and resumes

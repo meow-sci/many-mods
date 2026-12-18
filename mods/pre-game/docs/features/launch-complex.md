@@ -53,7 +53,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | R13 | A clear view from the upper Mission Control deck to LC-1 through a wide glazed bay that follows the dome's steelwork | asked | all 19,930 rays from five deck positions passed through glass clear of steel, wires and painted bars | [Observation bay](../game-tests.md#mission-control-observation-bay), `admin_rays.py` |
 | R14 | Align the wood grain with the grand stair and bench edges, and the grating with the VAB stairs | asked | aligned on 112 oak treads, two landings, both gallery stairs, the capsule seats and three Science Center benches | `complex-uv`, [art](../complex/art.md) |
 | R15 | Give the VAB the unofficial name Simon’s Shed, with the name on road and direction signs and two rows of raised ivory letters with individual navy steel backings and subtle night illumination between them, mounted close to the dome's curve | asked | verified in KSA | `complex-memorial`, [facility signs](../complex/design.md#facility-signs) |
-| R16 | Name Jazzy Proving Grounds throughout the complex and place a prominent sign at the cart entrance | asked | verified in KSA | `complex-memorial`, `complex-jazzy-gate`, `complex-proving-launch`, [facility signs](../complex/design.md#facility-signs) |
+| R16 | Name Jazzy Proving Grounds throughout the complex and mark the cart entrance with gold-foil JAZZY letters on ivory outlines, a navy gateway, ivory pillar accents and the subtitle ROVER PROVING GROUNDS | asked | verified in KSA | `complex-memorial`, `complex-jazzy-lighting`, `complex-jazzy-gate`, `complex-proving-launch`, [facility signs](../complex/design.md#facility-signs) |
 
 # Railway, platform, launching
 

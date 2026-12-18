@@ -553,7 +553,7 @@ def blender_material(name):
         m.use_backface_culling = True
         if name == 'NetGlass':
             net_glass_preview(m)
-        else:
+        elif name not in materials.STOCK:
             textured_preview(m, name)
     return m
 

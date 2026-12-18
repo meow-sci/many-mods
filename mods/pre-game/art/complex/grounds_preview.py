@@ -65,8 +65,13 @@ def textured(name, night):
             nt.nodes.remove(n)
     b = nt.nodes['Principled BSDF']
     tex = {}
-    for which in materials.maps(name):
-        path = lay.TEXTURES / f'{materials.tex_file(name, which)}.png'
+    if name == 'CoreFoil':
+        # Optional decoded maps for previews only. The saved .blend keeps its gold proxy.
+        paths = {key: HERE / 'out' / 'core-foil' / f'CoreSurfacesB_{suffix}.png'
+                 for key, suffix in zip(materials.MAPS, ('Diffuse', 'Normal', 'PBR'))}
+    else:
+        paths = {key: lay.TEXTURES / f'{materials.tex_file(name, key)}.png' for key in materials.maps(name)}
+    for which, path in paths.items():
         if not path.exists():
             return
         im = bpy.data.images.load(str(path), check_existing=True)

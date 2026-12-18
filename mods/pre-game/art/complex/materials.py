@@ -15,6 +15,7 @@ name: kind, texture size, metres per tile (tiling only), flat colour (sRGB hex),
   atlases (the others, except NetGlass) are baked by bake.py from named surfaces (`s.surface(...)`, see bake.py), or
   bring their own UVs and maps.
 * NetGlass: one triangular pane of the bubbles with its bars (NET_UV below), drawn by surfaces/netglass.py.
+* STOCK atlases use a Core PbrMaterial directly. Their TABLE values give Blender a portable preview, with no local maps.
 * extras: 'alpha' (Blended bucket, an Alpha map), 'glass' (also a <ThinFilm> marker naming the alpha map: drawn as glass
   by our static shader, integration.md "Glass and glow"), 'emissive' (an Emissive map; its alpha says when it glows: 1
   always, 0 only after dusk; glass with an alpha map of 0 and an emissive map is a glow decal that adds only its
@@ -114,6 +115,7 @@ TABLE = {
     'Grounds':       ('atlas', 2048, None, '#e4e2da', .6, 0, ()),                # grounds: road paint, landmark rocket, flags, sign posts (baked)
     'Dish':          ('atlas', 2048, None, '#d9d9d4', .5, .2, ()),                # dish: fence, hut, cabinets (baked)
     'Proving':       ('atlas', 2048, None, '#b59c72', .7, .1, ('emissive',)),     # proving: boulders, tyres, posts, tent, gantry (baked)
+    'CoreFoil':      ('atlas', 2048, None, '#e8b366', .16, 1, ()),               # proving: wrinkled gold on the gateway
     # dish: The Dish's own baked atlases (mods/the-dish/assets/Textures, our own art), copied at 2048 by dish_textures.py
     'DishTower':     ('atlas', 1024, None, '#c9c5bb', .7, 0, ('open',)),
     'DishMachinery': ('atlas', 1024, None, '#b9bbb8', .5, .4, ('open',)),
@@ -133,6 +135,9 @@ TABLE = {
     'CrewWater':     ('tile', 512, 3.0, '#86c8dc', .04, 0, ('alpha',)),         # crew: the buoyancy tank's water, calm ripples (crew_art.py)
 }
 SHARED_ATLASES = ('Props', 'Screens', 'Signs', 'Foliage')
+STOCK = {'CoreFoil': 'CoreSurfacesB_Material'}
+# Interior of CoreSurfacesB_Subpart_TrussFFoilA, in Blender UVs. glTF flips V to .39–.49.
+CORE_FOIL_UV = (.495, .51, .605, .61)
 
 PLACEHOLDER = 64
 
@@ -382,7 +387,7 @@ def tex_id(stem):
 
 # -- names --------------------------------------------------------------------------------------------------------------------------
 def mat_id(name):
-    return f'PreGameComplex_{name}'
+    return STOCK.get(name, f'PreGameComplex_{name}')
 
 
 def tex_name(name, which):
@@ -390,6 +395,8 @@ def tex_name(name, which):
 
 
 def maps(name):
+    if name in STOCK:
+        return ()
     extra = TABLE[name][6]
     return MAPS + (('Emissive',) if 'emissive' in extra else ()) + (('Alpha',) if 'alpha' in extra or 'cutout' in extra else ())
 
@@ -632,6 +639,8 @@ def xml():
     tags = {'Diffuse': 'Diffuse', 'Normal': 'Normal', 'ORM': 'AoRoughMetal', 'Emissive': 'Emissive', 'Alpha': 'Alpha'}
     sh, written = shared(), set()
     for name in TABLE:
+        if name in STOCK:
+            continue
         for which in maps(name):
             stem = tex_file(name, which, sh)
             if stem not in written:                                # a shared file is one Texture, named by every user

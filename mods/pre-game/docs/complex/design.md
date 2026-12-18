@@ -200,9 +200,9 @@ with short mounts connecting to the underlying frame. Concealed lights between t
 give the sign a subtle glow after dusk. The official seal sits to the right of the portal. The apron road sign pairs the nickname with
 “Vehicle Assembly.” Pedestrian directions use the nickname.
 
-**Jazzy Proving Grounds** is named on the cart-loop direction plate and the course map. A steel gateway with
-raised letters and checkered ends marks the cart entrance from the loop. The gateway spans the road before the
-parking and map area.
+**Jazzy Proving Grounds** is named on the cart-loop direction plate and the course map. A navy steel gateway with
+raised gold-foil JAZZY letters on ivory steel outlines, a ROVER PROVING GROUNDS subtitle and matching ivory pillar
+accents marks the cart entrance from the loop. The gateway spans the road before the parking and map area.
 
 # What the player does
 

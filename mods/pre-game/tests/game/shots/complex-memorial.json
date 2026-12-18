@@ -43,6 +43,10 @@
       "calls": [{"call": "complex.camera", "params": {"pos": [-225.9, -247.4, 1.2], "at": [-236, -258.3, 4.15], "fov": 44}}]
     },
     {
+      "name": "jazzy-gate-detail-day",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-230.429, -257.154, 7.35], "at": [-235.655, -257.935, 7.94], "fov": 42.55}}]
+    },
+    {
       "name": "simons-shed-road-sign",
       "calls": [{"call": "complex.camera", "params": {"pos": [-279.58, -31.71, 1.35], "at": [-285.15, -29.46, 2.28], "fov": 37}}]
     },
@@ -78,6 +82,10 @@
     {
       "name": "jazzy-gate-night",
       "calls": [{"call": "complex.camera", "params": {"pos": [-225.9, -247.4, 1.2], "at": [-236, -258.3, 4.15], "fov": 44}}]
+    },
+    {
+      "name": "jazzy-gate-detail-night",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-230.429, -257.154, 7.35], "at": [-235.655, -257.935, 7.94], "fov": 42.55}}]
     },
     {
       "name": "release", "picture": false,

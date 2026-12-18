@@ -285,6 +285,14 @@
       </PartModel>
     </PartModels>
   </StaticObject>
+  <StaticObject Id="PreGameComplex_Proving_JazzyLetters">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Proving_JazzyLetters_Model">
+        <Mesh Ref="PreGameComplex_Proving_JazzyLetters" />
+        <Material Ref="CoreSurfacesB_Material" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
   <StaticObject Id="PreGameComplex_Proving_Gravel">
     <PartModels>
       <PartModel Key="PreGameComplex_Proving_Gravel_Model">

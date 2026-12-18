@@ -726,15 +726,36 @@
    "yaw": 0.0,
    "sphere": [
     -235.9837,
-    -258.2424,
+    -258.238,
     4.21,
-    7.3927
+    7.3955
    ],
    "distance": 500,
    "shadow": true,
    "interior": false,
    "material": "Props",
-   "triangles": 2302
+   "triangles": 1984
+  },
+  {
+   "object": "PreGameComplex_Proving_JazzyLetters",
+   "zone": "proving",
+   "pos": [
+    -235.63,
+    -257.92,
+    7.4
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -235.6308,
+    -257.9235,
+    7.955,
+    2.835
+   ],
+   "distance": 500,
+   "shadow": true,
+   "interior": false,
+   "material": "CoreFoil",
+   "triangles": 310
   },
   {
    "object": "PreGameComplex_Proving_Gravel",

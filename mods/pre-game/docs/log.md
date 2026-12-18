@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-17 — Revised the [Jazzy Proving Grounds gateway](complex/design.md#facility-signs) with wrinkled gold foil lettering, ivory steel accents and a navy panel.
+
 * 2026-12-17 — Refined [Simon’s Shed](complex/design.md#facility-signs) with ivory faces, individual navy silhouette backings and concealed night lighting.
 
 * 2026-12-17 — Revised the [memorial signs](complex/design.md#facility-signs) with red channel lettering for Simon’s Shed and moved PSSPS onto the dome shoulder.
