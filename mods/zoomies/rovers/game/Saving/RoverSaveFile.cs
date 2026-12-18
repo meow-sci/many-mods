@@ -1,14 +1,48 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using MeowSci.Zoomies.Rovers.Physics;
 
 namespace MeowSci.Zoomies.Rovers;
 
 /// <summary>One rover's settings as saved beside a game save (docs/rovers/integration.md, "Saving").</summary>
 /// <remarks><c>OnWheels</c> (added without a schema step: older files lack it and read as null) says the rover stood on its
 /// own wheels. <c>Steer</c> (A and D: 0 steer, 1 crab, 2 spin), <c>Aids</c> (driver aid flags) and <c>Joints</c> (the
-/// solver's joint angles, then each wheel's steering) were added the same way; missing, they are the defaults and the rest pose.</remarks>
+/// solver's joint angles, then each wheel's steering) and <c>RideOffsets</c> (the current spring adjustments in radians)
+/// are optional. A missing field keeps its default.</remarks>
 internal sealed record RoverSaved(string Vehicle, bool Power, float Limit, float SetSpeed, float RideHeight, double Distance, bool? OnWheels = null,
-    int Steer = 0, int Aids = 7, float[]? Joints = null, DriveMode DriveMode = DriveMode.Sticky);
+    int Steer = 0, int Aids = 7, float[]? Joints = null, DriveMode DriveMode = DriveMode.Sticky, float[]? RideOffsets = null)
+{
+    /// <summary>Restore the saved pose and spring settings together, before the first physics step.</summary>
+    public bool RestoreJoints(RoverSolver? solver)
+    {
+        if (solver == null || Joints == null) return false;
+        RoverState s = solver.State;
+        if (Joints.Length != s.Q.Length + s.Steer.Length || (RideOffsets != null && RideOffsets.Length != s.Q.Length))
+            return false;
+
+        var coords = solver.Rig.Coords;
+        for (int c = 0; c < s.Q.Length; c++)
+        {
+            var spec = coords[c];
+            if (!spec.Locked && float.IsFinite(Joints[c]))
+            {
+                s.Q[c] = Math.Clamp(Joints[c], spec.Min, spec.Max);
+                s.Qd[c] = 0;
+            }
+            // DriveControl ramps the spring's free angle toward the driver's target. A save can catch it mid-travel.
+            float offset = RideOffsets?[c] ?? 0;
+            solver.Drive.RideOffset[c] = !spec.Locked && spec.Spring > 0 && float.IsFinite(offset)
+                ? Math.Clamp(offset, MathF.Min(0, 0.5f * spec.Min), MathF.Max(0, 0.5f * spec.Max)) : 0;
+        }
+        var wheels = solver.Rig.Wheels;
+        for (int i = 0; i < s.Steer.Length; i++)
+        {
+            float v = Joints[s.Q.Length + i];
+            if (float.IsFinite(v)) s.Steer[i] = Math.Clamp(v, -wheels[i].SteerLimit, wheels[i].SteerLimit);
+        }
+        return true;
+    }
+}
 
 /// <summary>
 /// <c>zoomies.json</c> beside a save: <c>{"schema": 1, "rovers": {"vehicles": [...]}}</c>. Game-free, so it is checked headless.
@@ -29,7 +63,7 @@ internal static class RoverSaveFile
                 ["rideHeight"] = Finite(r.RideHeight), ["distance"] = double.IsFinite(r.Distance) ? r.Distance : 0,
                 ["onWheels"] = r.OnWheels, ["steer"] = r.Steer, ["aids"] = r.Aids,
                 ["driveMode"] = r.DriveMode.ToString(),
-                ["joints"] = r.Joints is { } j ? new JsonArray([.. j.Select(v => (JsonNode?)JsonValue.Create(Finite(v)))]) : null,
+                ["joints"] = Angles(r.Joints), ["rideOffsets"] = Angles(r.RideOffsets),
             });
         return new JsonObject { ["schema"] = Schema, ["rovers"] = new JsonObject { ["vehicles"] = list } }
             .ToJsonString(new JsonSerializerOptions { WriteIndented = true });
@@ -53,9 +87,9 @@ internal static class RoverSaveFile
                 result[id] = new RoverSaved(id, n["power"]?.GetValue<bool>() ?? true, Num(n, "limit"), Num(n, "setSpeed"),
                     Math.Clamp(Num(n, "rideHeight"), -1, 1), n["distance"]?.GetValue<double>() ?? 0, n["onWheels"]?.GetValue<bool>(),
                     Math.Clamp(n["steer"]?.GetValue<int>() ?? 0, 0, 2), (n["aids"]?.GetValue<int>() ?? 7) & 7,
-                    n["joints"] is JsonArray ja ? [.. ja.Select(v => v?.GetValue<float>() ?? float.NaN)] : null,
+                    ReadAngles(n["joints"]),
                     n["driveMode"] is JsonValue mode && mode.TryGetValue<string>(out var value) && value == nameof(DriveMode.Car)
-                        ? DriveMode.Car : DriveMode.Sticky);
+                        ? DriveMode.Car : DriveMode.Sticky, ReadAngles(n["rideOffsets"]));
             }
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException)
@@ -80,6 +114,12 @@ internal static class RoverSaveFile
     }
 
     private static float Finite(float v) => float.IsFinite(v) ? v : 0;
+
+    private static JsonArray? Angles(float[]? values) =>
+        values == null ? null : new JsonArray([.. values.Select(v => (JsonNode?)JsonValue.Create(Finite(v)))]);
+
+    private static float[]? ReadAngles(JsonNode? node) =>
+        node is JsonArray array ? [.. array.Select(v => v?.GetValue<float>() ?? float.NaN)] : null;
 
     private static float Num(JsonNode n, string name) => n[name]?.GetValue<float>() is float v && float.IsFinite(v) ? v : 0;
 }

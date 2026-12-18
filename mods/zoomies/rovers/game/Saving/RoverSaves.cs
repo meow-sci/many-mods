@@ -52,7 +52,7 @@ internal static class RoverSaves
             foreach (RoverInstance r in registry.Rovers)
                 if (!r.Vehicle.IsDisposed)
                     live.Add(new RoverSaved(r.Vehicle.Id, r.PowerOn, r.Keys.Limit, r.Keys.SetSpeed, r.Keys.RideHeight, r.Distance, r.OnWheels,
-                        (int)r.SteerKeys, (int)r.Aids, r.SavedJoints(), r.DriveMode));
+                        (int)r.SteerKeys, (int)r.Aids, r.SavedJoints(), r.DriveMode, r.Solver?.Drive.RideOffset.ToArray()));
             List<RoverSaved> list = RoverSaveFile.Merge(live, _pending);
             string path = Path.Combine(__instance.Directory.FullName, RoverSaveFile.FileName);
             // A newer schema someone else wrote stays untouched.
@@ -107,7 +107,7 @@ internal static class RoverSaves
         rover.Distance = s.Distance;
         rover.SteerKeys = (SteerKeys)s.Steer;
         rover.Aids = (MeowSci.Zoomies.Rovers.Physics.DriveAids)s.Aids;
-        if (s.Joints is { } joints) JointsRestored += rover.RestoreJoints(joints) ? 1 : 0;
+        if (s.RestoreJoints(rover.Solver)) JointsRestored++;
         // Files from before onWheels was saved: a rover resting on the ground (on rails with surface contact) stands on it.
         rover.OnWheels = s.OnWheels ?? (rover.Vehicle.Situation.IsOnRails() && rover.Vehicle.Situation.GetSurfaceContact() != 0);
     }

@@ -262,21 +262,26 @@ def crew():
           "leaves its seat and again after it boards. Pictures of the crewed buggy, debug views off. Needs only Zoomies.", s)
 
 
-def saves():
-    v = "SaveBuggy"
+def saved_hauler(v, name):
     s = clean() + [log("save and load: steering mode, aids and joint positions kept; the rover stands within 5 cm and does not jump")]
     s += spawn_rover("Hauler", v, settle=2)
     s += [call("rover.window", {"steer": "Crab", "aids": 5}), key(v, "TranslateUp", "press", 3), wait(seconds=1),
           key(v, "TranslateUp", "release", 3), wait(seconds=6), state(v, "b"), call("rover.mark", {"id": v, "name": "saved"}),
-          call("game.save", {"name": "pg-rover-batch-c"}), call("game.load", {"name": "pg-rover-batch-c"}, timeout=180000),
+          call("game.save", {"name": name}), call("game.load", {"name": name}, timeout=180000),
           wait(seconds=1), call("vehicle.control", {"id": v}), wait(seconds=2), state(v, "a"), call("rover.state", save="top"),
           call("rover.mark", {"id": v, "compare": "saved"}, save="moved"),
           log("after load: steer ${b.rovers.0.steerKeys} -> ${a.rovers.0.steerKeys}, aids ${b.rovers.0.aids} -> ${a.rovers.0.aids}, "
               "ride ${b.rovers.0.drive.rideHeight} -> ${a.rovers.0.drive.rideHeight}, joints restored ${top.jointsRestored}, "
               "moved ${moved.distance} m, situation ${a.rovers.0.drive.situation}, takes keys ${a.rovers.0.takesKeys}"),
           expect("a.rovers.0.steerKeys", equals="Crab"), expect("a.rovers.0.aids", equals=5), expect("top.jointsRestored", min=1),
-          expect("moved.distance", max=0.05), expect("a.rovers.0.takesKeys", equals=True),
-          log("woken by a short W: it comes off rails standing as it stood (no jump), then Space stops it"),
+          expect("moved.distance", max=0.05), expect("a.rovers.0.takesKeys", equals=True)]
+    return s
+
+
+def saves():
+    v = "SaveBuggy"
+    s = saved_hauler(v, "pg-rover-batch-c")
+    s += [log("woken by a short W: it comes off rails standing as it stood (no jump), then Space stops it"),
           key(v, "Forward", "tap", 3), state(v, "w0"), wait(seconds=0.15), state(v, "w1"), wait(seconds=0.15), state(v, "w2"),
           wait(seconds=0.2), state(v, "w3"), key(v, "CameraUp", "tap", 3), wait(seconds=2), state(v, "w4"),
           call("rover.mark", {"id": v, "compare": "saved"}, save="woke"),
@@ -288,6 +293,25 @@ def saves():
     s += [call("rover.window", {"steer": "Steer", "aids": 7}, optional=True), call("vehicle.destroy", {"id": v})] + finish()
     write("saves", "Saves (feature L1, L3): steering mode, driver aids and joint positions survive a save and load; the rover "
           "stands within 5 cm of where it stood and does not jump (surface speed under 0.05 m/s 2 s after the load).", s)
+
+    # Isolate suspension movement from the speed requested by the W tap above.
+    s = saved_hauler(v, "zoomies-ride-wake")
+    s += [expect("b.rovers.0.drive.onRails", equals=True), expect("a.rovers.0.drive.onRails", equals=True),
+          expect("b.rovers.0.drive.rideHeight", min=0.9),
+          expect("a.rovers.0.drive.rideHeight", equals="${b.rovers.0.drive.rideHeight}"),
+          key(v, "CameraUp", "press", 3), state(v, "w0")]
+    for k, delay in enumerate([0.15, 0.15, 0.2], 1):
+        s += [wait(seconds=delay), state(v, f"w{k}")]
+    s += [key(v, "CameraUp", "release", 3), wait(seconds=2), state(v, "w4"),
+          call("rover.mark", {"id": v, "compare": "saved"}, save="woke"),
+          expect("w1.rovers.0.drive.onRails", equals=False), expect("w1.rovers.0.solved", min=1)]
+    for k in range(1, 5):
+        s += [expect(f"w{k}.rovers.0.drive.setSpeed", equals=0), expect(f"w{k}.rovers.0.drive.velocity", max=0.05)]
+    s += [expect("woke.distance", max=0.05), expect("w4.rovers.0.fallbacks", equals=0),
+          expect("w4.rovers.0.solverFailures", equals=0), expect("w4.rovers.0.solverThrows", equals=0),
+          call("rover.window", {"steer": "Steer", "aids": 7}, optional=True), call("vehicle.destroy", {"id": v})] + finish()
+    write("saves-brake", "Wake a raised lunar Hauler with Space after a save and load. At zero target speed it stays "
+          "within 5 cm of its saved position and below 0.05 m/s during the wake.", s)
 
 
 # Task 11 pass limits, written before the runs (physics.md, parts.md, the feature set):

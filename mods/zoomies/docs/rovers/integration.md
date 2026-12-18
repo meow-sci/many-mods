@@ -634,14 +634,25 @@ The harness's `rover.motorSettings`, `rover.wheelEditor` and `rover.wheelControl
 
 # Saving
 
-`zoomies.json` beside the save, `{"schema": 1, "rovers": {"vehicles": [...]}}`, by vehicle id: power, limit, set speed, ride
-height, distance, steering mode, aids and the joint coordinates (`Saving/RoverSaveFile.cs`, `RoverSaves.cs`). A rover that was on
-rails at save is loaded on rails, outside the solver; it still gets its rig from the vehicle's own properties, so its settings and
-joints are applied and it takes the keys (`saves`: steering mode and aids kept, 2 joints restored, 0 m moved; woken with W it stands
-within 0.0104 m of its saved place, joints settle in 0.15 s). Written after `UncompressedSave.Write` succeeded, read in a prefix
-on `UncompressedSave.ApplyLoaded`, and handed to each rover by vehicle id when it next shows up. A newer schema is kept untouched and
-not used; a damaged file leaves defaults and one log line; a non-finite number refuses that rover's entry only. Motor settings
-travel in the part saves instead ("Motor settings"). Steering angles start fresh.
+`Saving/RoverSaves.cs` writes `zoomies.json` beside a successful `UncompressedSave.Write` and reads it in a prefix on
+`UncompressedSave.ApplyLoaded`. Schema 1 stores each vehicle's power, speed limit and target, ride height, distance,
+drive mode, steering mode, aids, wheel contact and suspension state by vehicle id. A rover that loads on rails gets
+its rig from the vehicle's own properties and can take input before its first physics step.
+
+`joints` holds the joint angles followed by each wheel's steering angle. The optional `rideOffsets` array holds the
+actual adjustment to each spring's free angle in radians. While ride height is changing these adjustments lag
+the driver's target. Restoring the angles alone can make the chassis drop and rebound when the rover wakes.
+`RoverSaved.RestoreJoints` checks both array lengths before changing the pose and limits each spring adjustment
+to the range reachable by the ride control. Locked and springless joints use zero. Saves without `rideOffsets`
+keep the original zero starting offsets. The save and restore paths do this work once, outside the physics step.
+See `saves-brake` for a wake at zero target speed and `saves` for the separate W-tap check.
+
+KSA takes its universe snapshot in `GameSave.Populate` before the write. Zoomies reads the solver's joint angles
+and spring settings in the successful write postfix. The lab verifies the saved spring settings even during a
+height change. Whether a moving vehicle's native pose and those values always refer to the same frame is unproven.
+
+The reader skips newer schemas and uses defaults if the file is damaged. Motor settings travel in part saves
+as described under [Motor settings](#motor-settings).
 
 `zoomies-tracks.bin.gz` in the same save directory holds only the current bounded tire-mark history. It is a
 versioned, gzip-compressed binary payload with a table of celestial IDs, oldest-to-newest entries, and 70

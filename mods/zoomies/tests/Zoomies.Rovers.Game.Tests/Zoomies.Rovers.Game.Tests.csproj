@@ -31,6 +31,7 @@
     <Compile Include="../../rovers/game/Control/DriveRules.cs" Link="Adapter/DriveRules.cs" />
     <Compile Include="../../rovers/game/Build/PartJson.cs" Link="Adapter/PartJson.cs" />
     <Compile Include="../../rovers/lab/ReadyMade.cs" Link="Lab/ReadyMade.cs" />
+    <Compile Include="../../rovers/lab/LabHost.cs" Link="Lab/LabHost.cs" />
     <Compile Include="../../rovers/game/Build/WheelEnvelope.cs" Link="Adapter/WheelEnvelope.cs" />
     <Compile Include="../../rovers/game/Build/DesignCatalog.cs" Link="Adapter/DesignCatalog.cs" />
     <Compile Include="../../src/ClockPace.cs" Link="Clock/ClockPace.cs" />

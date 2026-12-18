@@ -361,27 +361,6 @@ internal sealed partial class RoverInstance
         return [.. s.Q, .. s.Steer];
     }
 
-    /// <summary>
-    /// Saved joints back into a rig of the same shape (a load), so the rover stands as it stood instead of settling from
-    /// its rest pose. False when there is no rig yet or the shape differs. Main thread, workers idle.
-    /// </summary>
-    public bool RestoreJoints(float[] joints)
-    {
-        if (_rigged is not { } r) return false;
-        RoverState s = r.Solver.State;
-        if (joints.Length != s.Q.Length + s.Steer.Length) return false;
-        var coords = r.Rig.Coords;
-        for (int c = 0; c < s.Q.Length; c++)
-            if (!coords[c].Locked && float.IsFinite(joints[c])) { s.Q[c] = Math.Clamp(joints[c], coords[c].Min, coords[c].Max); s.Qd[c] = 0; }
-        var wheels = r.Rig.Wheels;
-        for (int i = 0; i < s.Steer.Length; i++)
-        {
-            float v = joints[s.Q.Length + i];
-            if (float.IsFinite(v)) s.Steer[i] = Math.Clamp(v, -wheels[i].SteerLimit, wheels[i].SteerLimit);
-        }
-        return true;
-    }
-
     /// <summary>Game time of the first step without a touching wheel since the last with one; NaN while touching.</summary>
     public double AirSince = double.NaN;
 

@@ -1,0 +1,475 @@
+{
+ "name": "saves-brake",
+ "description": "Wake a raised lunar Hauler with Space after a save and load. At zero target speed it stays within 5 cm of its saved position and below 0.05 m/s during the wake.",
+ "steps": [
+  {
+   "call": "editor.exit",
+   "optional": true
+  },
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "log": "save and load: steering mode, aids and joint positions kept; the rover stands within 5 cm and does not jump"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "Hauler",
+    "id": "SaveBuggy",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "SaveBuggy",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "SaveBuggy",
+    "body": "Luna",
+    "latitude": 0.0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "SaveBuggy"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "SaveBuggy",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.window",
+   "params": {
+    "steer": "Crab",
+    "aids": 5
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "SaveBuggy",
+    "action": "TranslateUp",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "SaveBuggy",
+    "action": "TranslateUp",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 6
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "SaveBuggy"
+   },
+   "save": "b"
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "SaveBuggy",
+    "name": "saved"
+   }
+  },
+  {
+   "call": "game.save",
+   "params": {
+    "name": "zoomies-ride-wake"
+   }
+  },
+  {
+   "call": "game.load",
+   "params": {
+    "name": "zoomies-ride-wake"
+   },
+   "timeoutMs": 180000
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "SaveBuggy"
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "SaveBuggy"
+   },
+   "save": "a"
+  },
+  {
+   "call": "rover.state",
+   "save": "top"
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "SaveBuggy",
+    "compare": "saved"
+   },
+   "save": "moved"
+  },
+  {
+   "log": "after load: steer ${b.rovers.0.steerKeys} -> ${a.rovers.0.steerKeys}, aids ${b.rovers.0.aids} -> ${a.rovers.0.aids}, ride ${b.rovers.0.drive.rideHeight} -> ${a.rovers.0.drive.rideHeight}, joints restored ${top.jointsRestored}, moved ${moved.distance} m, situation ${a.rovers.0.drive.situation}, takes keys ${a.rovers.0.takesKeys}"
+  },
+  {
+   "expect": {
+    "path": "a.rovers.0.steerKeys",
+    "equals": "Crab"
+   }
+  },
+  {
+   "expect": {
+    "path": "a.rovers.0.aids",
+    "equals": 5
+   }
+  },
+  {
+   "expect": {
+    "path": "top.jointsRestored",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "moved.distance",
+    "max": 0.05
+   }
+  },
+  {
+   "expect": {
+    "path": "a.rovers.0.takesKeys",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "b.rovers.0.drive.onRails",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "a.rovers.0.drive.onRails",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "b.rovers.0.drive.rideHeight",
+    "min": 0.9
+   }
+  },
+  {
+   "expect": {
+    "path": "a.rovers.0.drive.rideHeight",
+    "equals": "${b.rovers.0.drive.rideHeight}"
+   }
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "SaveBuggy",
+    "action": "CameraUp",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "SaveBuggy"
+   },
+   "save": "w0"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.15
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "SaveBuggy"
+   },
+   "save": "w1"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.15
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "SaveBuggy"
+   },
+   "save": "w2"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "SaveBuggy"
+   },
+   "save": "w3"
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "SaveBuggy",
+    "action": "CameraUp",
+    "state": "release",
+    "frames": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "SaveBuggy"
+   },
+   "save": "w4"
+  },
+  {
+   "call": "rover.mark",
+   "params": {
+    "id": "SaveBuggy",
+    "compare": "saved"
+   },
+   "save": "woke"
+  },
+  {
+   "expect": {
+    "path": "w1.rovers.0.drive.onRails",
+    "equals": false
+   }
+  },
+  {
+   "expect": {
+    "path": "w1.rovers.0.solved",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "w1.rovers.0.drive.setSpeed",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "w1.rovers.0.drive.velocity",
+    "max": 0.05
+   }
+  },
+  {
+   "expect": {
+    "path": "w2.rovers.0.drive.setSpeed",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "w2.rovers.0.drive.velocity",
+    "max": 0.05
+   }
+  },
+  {
+   "expect": {
+    "path": "w3.rovers.0.drive.setSpeed",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "w3.rovers.0.drive.velocity",
+    "max": 0.05
+   }
+  },
+  {
+   "expect": {
+    "path": "w4.rovers.0.drive.setSpeed",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "w4.rovers.0.drive.velocity",
+    "max": 0.05
+   }
+  },
+  {
+   "expect": {
+    "path": "woke.distance",
+    "max": 0.05
+   }
+  },
+  {
+   "expect": {
+    "path": "w4.rovers.0.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "w4.rovers.0.solverFailures",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "w4.rovers.0.solverThrows",
+    "equals": 0
+   }
+  },
+  {
+   "call": "rover.window",
+   "params": {
+    "steer": "Steer",
+    "aids": 7
+   },
+   "optional": true
+  },
+  {
+   "call": "vehicle.destroy",
+   "params": {
+    "id": "SaveBuggy"
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  }
+ ]
+}

@@ -147,10 +147,23 @@ itself are in the [overview](../known-issues.md).
 * **Brake only.** Holding Space instead of tapping W took both rovers off rails with zero target speed. On a cold
   reload `w0` had no speed sample. Speeds at `w1` through `w4` were 0.251, 0.191, 0.110 and 0.005 m/s. At `w1`
   forward speed was only −0.006 m/s. The rover settled 1.5 mm from its starting point. Without saving, speeds
-  stayed at or below 0.002 m/s and the final offset was 0.5 mm. The transient after loading warrants investigation
-  even though all sampled speeds in the brake-only test stayed below 0.3 m/s.
-* **Next.** Record the native velocity components across the first step in `Saving/RoverSaves.cs` and the parking
-  and wake logic. Compare loaded and unsaved starts at the same target speed. Keep the 0.3 m/s acceptance limit.
+  stayed at or below 0.002 m/s and the final offset was 0.5 mm.
+* **Cause of the lunar brake-only transient.** The solver began with zero spring adjustments despite restoring the
+  raised joint angles. The lunar Hauler in the lab dropped 68 mm before settling. Saves now keep the actual
+  [spring adjustments](integration.md#saving), including partial adjustments. In the stock lab Hauler's
+  brake-only regression the raised chassis moved at most 6.4 mm vertically at 0.0188 m/s peak speed, and
+  the lowered one 1.6 mm at 0.0041 m/s. The physics step is unchanged.
+* **Native lunar retest, 2026-12-18.** The same saved universe with only `rideOffsets` omitted reached 0.228 m/s
+  at `w1`. Restoring all six adjustments gave a maximum recorded speed of 0.032 m/s across the four samples.
+  A separate cold start reached 0.040 m/s. Both runs ended 5.6 mm from the mark. The original `saves` W tap
+  passed at 0.272 m/s. With the speed governor set to 0.264 m/s, `w3` measured 0.271 m/s after loading and
+  0.286 m/s without saving. Keep the 0.3 m/s check because the target from three frames of W can vary.
+* **Open on the Earth launch pad.** Start a Hauler on CCSFS LC-39A, hold Space through a full raise and two more
+  seconds of settling, release it, wait for parking, then repeat the `saves-brake` wake. The same universe on
+  the hard pad reached 0.116 m/s with the adjustment field omitted and 0.160 m/s with it restored, both above
+  the exploratory 0.05 m/s check. Final offsets were 3.1 and 14.2 mm respectively. Without saving, `w1` was
+  0.003 m/s with 0.2 mm final movement. All six wheels contacted the pad with no chassis contacts, pushes
+  or solver faults. The cause of the remaining pad movement is open. Check hard-contact state across loading.
 
 ## R19. KSA native stationary surface orbits fail on ten positive-mass stock bodies
 

@@ -97,6 +97,7 @@ This page is the defined feature set. Code, tests and other pages may change; wh
 | Id | Feature | State | Specified in | Proof |
 |---|---|---|---|---|
 | L1 | All of it is a stopgap that can be taken out when the game has its own, behind clear interfaces | partly: kept behind the game adapter (`rovers/game`) and the game-free physics (`rovers/physics`, ArchitectureTests 12/12); the game's own rules are used, not changed (parking rail rule, crew mass added on our side only); judged in the final review | [contracts](../contracts.md), [rovers](../systems/rovers.md) | architecture tests |
+| L3 | Save and restore a parked rover's ride height and suspension pose | The save keeps each spring's current adjustment, including changes still in progress. A separate brake-only wake checks settling. The powered wake remains under review in [R18](../rovers/known-issues.md#r18-wake-velocity-after-a-loaded-save-exceeds-03-ms). | [Saving](../rovers/integration.md#saving) | `SaveFileTests`, `saves-brake`, `saves` |
 
 # Changed wishes
 
