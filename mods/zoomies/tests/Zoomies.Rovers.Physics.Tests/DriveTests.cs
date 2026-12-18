@@ -601,8 +601,11 @@ internal static class DriveTests
     {
         var parked = Command();
         Check.True(DriverAids.Hold(parked, 0, false) && DriverAids.Hold(parked, 5, true), "nothing asked: holds, and keeps holding");
+        Check.True(DriverAids.Hold(parked with { TargetSpeed = 0 }, 0, false), "zero set speed holds");
         foreach (var (what, command) in new[] { ("throttle", Command(throttle: 0.5f)), ("brake", Command(brake: 0.5f)), ("steer", Command(steer: 0.5f)),
-                     ("spin", Command(spin: 0.5f)), ("crab", parked with { Crab = 0.5f }), ("aid off", Command(aids: DriveAids.None)) })
+                     ("spin", Command(spin: 0.5f)), ("crab", parked with { Crab = 0.5f }), ("aid off", Command(aids: DriveAids.None)),
+                     ("microgravity set speed", parked with { TargetSpeed = 0.005f }),
+                     ("microgravity reverse", parked with { TargetSpeed = -0.005f }) })
             Check.True(!DriverAids.Hold(command, 0, true), $"{what} lets go");
     }
 

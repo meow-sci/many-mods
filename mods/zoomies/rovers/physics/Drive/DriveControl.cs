@@ -10,6 +10,7 @@ namespace MeowSci.Zoomies.Rovers.Physics;
 public sealed class DriveControl
 {
     private readonly RoverRig _rig;
+    private readonly float _longitudinalReach;
     private readonly WheelControl[] _wheelControls;
     internal bool AnyLocked { get; private set; }
     private readonly float[] _targets, _drive, _traction;
@@ -80,6 +81,8 @@ public sealed class DriveControl
             feet[i] = new Vector2(w.Hub.Y, w.Hub.Z);
         }
         HalfTrack = DriverAids.SidewaysReach(feet);
+        for (int i = 0; i < n; i++) feet[i] = new Vector2(feet[i].Y, feet[i].X);
+        _longitudinalReach = DriverAids.SidewaysReach(feet);
         Height = n > 0 ? MathF.Max(-ground, 0) : 0;
     }
 
@@ -239,6 +242,9 @@ public sealed class DriveControl
         bool hold = _holding = DriverAids.Hold(command, new Vector2(velocity.Y, velocity.Z).Length(), _holding);
         float brake = hold ? 1 : Math.Clamp(command.Brake, 0, 1);
         bool traction = (command.Aids & DriveAids.TractionLimit) != 0;
+        float tipForcePerWheel = traction && _longitudinalReach > 0 && n > 0
+            ? _rig.TotalMass * DriverAids.TipShare * DriverAids.TipAcceleration(gravity, _longitudinalReach, Height) / n
+            : float.MaxValue;
         for (int i = 0; i < n; i++)
         {
             var w = wheels[i];
@@ -258,6 +264,12 @@ public sealed class DriveControl
                 Throttle[i] = 0;
                 continue;
             }
+
+            // The first full-strength motor command can lift a tiny moon's rover before slip feedback responds.
+            // Feed a longitudinal support budget into the traction aid, retaining manual wheel reaction in flight.
+            float gravityShare = traction && w.Motor.StallTorque > 0
+                ? DriverAids.LightLoadTorqueShare(tipForcePerWheel * w.Wheel.Radius / w.Motor.StallTorque) : 1;
+            cap = MathF.Min(cap, gravityShare);
 
             float t = mode switch
             {
@@ -282,7 +294,7 @@ public sealed class DriveControl
                 continue;
             }
             SpinTarget[i] = float.NaN;
-            if (traction) t *= _traction[i];
+            if (traction) t *= _traction[i] * gravityShare;
             Throttle[i] = Math.Clamp(t, -cap, cap) * _rig.ForwardSpin[i];
         }
     }

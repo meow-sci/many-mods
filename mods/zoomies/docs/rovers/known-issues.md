@@ -134,6 +134,20 @@ itself are in the [overview](../known-issues.md).
 * **Next:** inspect the native step and wake timing in `Saving/RoverSaves.cs` and the rover parking and wake logic.
   Keep the present 0.3 m/s acceptance limit.
 
+## R19. KSA native stationary surface orbits fail on ten positive-mass stock bodies
+
+* **Reproduce** by launching the standard Moon Buggy in stock Sol on Eris, Haumea, MakemakeComet, Ceres, Pallas,
+  Eros, HalleysComet or HaleBoppComet. The native surface launch throws `Cannot construct a UniverseTime from NaN`.
+  Vesta and Hygiea read back a different latitude and below ground, then lose the vehicle. Positive-mass 3I_ATLAS
+  has a negative sphere of influence and the vehicle leaves it for Sol.
+* **Traced**: fresh Moon Buggies placed with nonzero tangential velocity could run their contact and driving checks on
+  seven bodies, but native `PhysicsBubble.ApplySurfaceMotion` called `Orbit.CreateFromStateCci` repeatedly with an
+  invalid stationary orbital state. The KSA worker stack ended at `Orbit.GetTimeFromPeTo` with NaN time. All seven are
+  red, including 469 native error lines across the group. The game was stopped normally when the errors were reported.
+* **Next**: a KSA fix for the stationary/radial orbit and the interstellar SOI is required before retesting these native
+  limits. The harness now monitors new native update errors, immediately pauses and stops its isolated game on failure,
+  and records an invalid native initializer without inserting the failed orbit. See [the 55-body inventory and evidence](terrain-bodies.md#live-results-2026-12-18).
+
 # Not proven yet
 
 | No. | What | Next |

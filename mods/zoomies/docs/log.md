@@ -6,4 +6,5 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-18 — Added [stock terrain-body tests](rovers/terrain-bodies.md) for positive-gravity solid bodies, native launch eligibility and Pan's microgravity traction regression.
 * 2026-12-18 — Extracted the rover system, its feature set, native parts, physics, game adapter, art, historical plan and open issues from pre-game. The [original log](../../pre-game/docs/log.md) preserves prior combined-package history. Added [public contracts](contracts.md) and standalone [test guide](game-tests.md).

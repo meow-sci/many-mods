@@ -461,6 +461,15 @@ regeneration and automatic downhill hold while keeping explicit friction braking
   tangent to the circle, or left against right when nothing steers).
 * Driver aids, each can be switched off: traction limit (hold slip under about 0.35), steering limit by speed (sideways
   acceleration at most 0.7 of what tips the rover, from the support polygon and centre height), downhill hold.
+  In very low gravity the existing slip controller reacts too late to the first full motor torque, and even its 5%
+  minimum can exceed the rover's support. With traction assistance, `DriveControl` starts from a nominal torque budget
+  of `0.7 M g b R / (h n)` per wheel, with craft mass `M`, gravity `g`, the nearer longitudinal edge of the support
+  polygon `b` from the COM, nominal COM height `h`, wheel radius `R` and wheel count `n`. As a fraction of stall torque,
+  below the traction controller's 5% minimum this is the initial drive range. From 5% to 10% it continuously returns
+  to the usual full range and slip feedback, allowing conventional terrain and obstacle driving. Throttle and set-speed
+  requests use the same range. The aid can be disabled for manual airborne wheel reactions. The existing integration
+  then uses the resulting motor demand with its other forces. Downhill hold releases for every nonzero set speed,
+  including millimetres per second on low-gravity bodies. See [stock terrain-body tests](terrain-bodies.md).
 * Ride height (`DriveCommand.RideHeight`, -1 to 1): an offset on every sprung corner's spring rest angle, up to half the
   droop travel (raise) or half the bump travel (lower), moved at a quarter of the travel per second; locked or springless
   coordinates keep theirs. On the Hauler on `luna` -1, 0, 1 give 0.44, 0.50 and 0.58 m.

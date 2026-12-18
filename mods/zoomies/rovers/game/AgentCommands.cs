@@ -782,6 +782,8 @@ internal static partial class AgentCommands
             ["vehicle"] = vehicle.Id,
             ["parts"] = layout.Parts.Length,
             ["mass"] = Round(vehicle.TotalMass, 1),
+            ["nativeAtmosphericVolume"] = rover.UpdateState is { } volumeState ? Round(volumeState.GetReadOnlyProps().TotalVolume, 3) : null,
+            ["nativeAtmosphericDensity"] = rover.UpdateState is { } airState ? Round(airState.GetReadOnlyEnvironment().AtmosphericDensity, 5) : null,
             ["rigMass"] = rover.Rig is { } massRig ? Round(massRig.TotalMass, 1) : null,
             ["crewKg"] = rover.CrewKg,
             ["rigMassOff"] = rover.Rig is { } offRig ? Round(MathF.Abs(offRig.TotalMass - vehicle.TotalMass - rover.CrewKg), 2) : null,

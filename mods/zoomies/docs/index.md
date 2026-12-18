@@ -14,6 +14,7 @@ description: Ground vehicle simulation, parts, integration, testing and public c
 * [Rovers, the stopgap](systems/rovers.md) - the path to native KSA rover support.
 * [Verification and game tests](game-tests.md) - Release builds, headless checks, harness and live verification.
 * [Testing rovers](rovers/testing.md) - headless checks and rovers-lab.
+* [Stock terrain-body tests](rovers/terrain-bodies.md) - native launch, crew, wheel contact, traction and braking across the Solar System.
 
 ## Rovers in depth
 

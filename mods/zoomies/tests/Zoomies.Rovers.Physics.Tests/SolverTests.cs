@@ -26,6 +26,7 @@ internal static class SolverTests
         ("One_three_and_eight_wheels_settle", One_three_and_eight_wheels_settle),
         ("Wheel_mounted_upside_down_stays_finite", Wheel_mounted_upside_down_stays_finite),
         ("Zero_gravity_stays_finite", Zero_gravity_stays_finite),
+        ("Moon_buggy_drives_in_Pan_gravity", Moon_buggy_drives_in_Pan_gravity),
         ("Every_rover_drives_and_lands_on_every_soil", Every_rover_drives_and_lands_on_every_soil),
         ("Absurd_mass_and_long_steps_stay_sane", Absurd_mass_and_long_steps_stay_sane),
         ("Grip_follows_the_nearest_contact", Grip_follows_the_nearest_contact),
@@ -414,6 +415,44 @@ internal static class SolverTests
         for (int s = 0; s < 600; s++) run.Step(Drive(throttle: 1));
         Console.WriteLine($"     no gravity, driving: speed {run.Velocity.Length():F3} m/s, height {run.Position.X:F2} m, failures {run.Failures}");
         Check.True(run.AllFinite && run.Failures == 0, "finite");
+    }
+
+    private static void Moon_buggy_drives_in_Pan_gravity()
+    {
+        const float panGravity = 0.00153f;
+        var rig = TestRovers.MoonBuggy(mass: 750, gravity: panGravity);
+        foreach (var command in new[] { Drive(throttle: 0.25f) with { Aids = DriveAids.All },
+                     Drive() with { Aids = DriveAids.All, TargetSpeed = 0.025f },
+                     Drive() with { Aids = DriveAids.All, TargetSpeed = 0.005f } })
+        {
+            var run = new TestRun(new RoverSolver(rig, Soils.Luna), Ground.Flat, gravity: panGravity);
+            run.Settle(0.01f);
+            for (int step = 0; step < 40 * 60; step++) run.Step(Drive(brake: 1));
+            int settled = run.Report.WheelsTouching, leastTouching = settled;
+            float start = run.Position.Z;
+            for (int step = 0; step < 25 * 60; step++)
+            {
+                run.Step(command);
+                leastTouching = Math.Min(leastTouching, run.Report.WheelsTouching);
+            }
+            float distance = run.Position.Z - start, speed = run.Velocity.Length();
+            for (int step = 0; step < 50 * 60; step++) run.Step(Drive(brake: 1) with { Aids = DriveAids.All });
+            Console.WriteLine($"     Pan gravity ({(command.HasTargetSpeed ? $"set speed {command.TargetSpeed:F3}" : "throttle")}): {settled} wheels settled, " +
+                $"{leastTouching} minimum while driving; travelled {distance:F4} m at {speed:F4} m/s; " +
+                $"braked to {run.Velocity.Length():F4} m/s with {run.Report.WheelsTouching} wheels, failures {run.Failures}");
+            Check.True(run.AllFinite && run.Failures == 0, "finite, no failed step");
+            Check.True(settled >= 3 && leastTouching >= 3, "at least three wheels support the assisted buggy");
+            Check.True(distance >= 0.025f * panGravity * 25 * 25, "measurable forward motion against Pan gravity");
+            Check.True(run.Report.WheelsTouching >= 3, "the brakes regain support on at least three wheels");
+            Check.Below("speed after braking (m/s)", run.Velocity.Length(), Math.Max(0.003f, 0.6f * speed + 0.003f));
+        }
+
+        // Disabling the aid still permits the original wheel reaction, useful when the driver wants it in flight.
+        var manual = new TestRun(new RoverSolver(rig, Soils.Luna), Ground.Flat, gravity: panGravity);
+        manual.Settle(0.01f);
+        manual.Step(Drive(throttle: 0.25f));
+        Check.Near("manual total motor torque (N m)", manual.Report.Wheels.Sum(w => Math.Abs(w.MotorTorque)),
+            0.25f * rig.Wheels.ToArray().Sum(w => w.Motor!.StallTorque), 0.1);
     }
 
     /// <summary>

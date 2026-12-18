@@ -49,6 +49,16 @@ public static class DriverAids
     private const float TractionRecover = 2f;  // per second, while the slip is under the target
     private const float TractionFloor = 0.05f;
 
+    /// <summary>With a very light supported tyre, its torque budget can be below the slip controller's minimum share.
+    /// Use the supported share there, and let ordinary slip feedback act with its usual motor range once the restoring
+    /// torque exceeds twice its minimum. The transition is continuous as the rover crosses bodies or changes weight.</summary>
+    public static float LightLoadTorqueShare(float supportedShare)
+    {
+        supportedShare = Math.Clamp(supportedShare, 0, 1);
+        float blend = Math.Clamp((supportedShare - TractionFloor) / TractionFloor, 0, 1);
+        return supportedShare + (1 - supportedShare) * blend;
+    }
+
     /// <summary>
     /// Sideways acceleration that lifts the inner wheels: gravity times half the track over the centre of mass's height
     /// above the ground, m/s2.
@@ -142,5 +152,5 @@ public static class DriverAids
     public static bool Hold(in DriveCommand command, float speed, bool holding) =>
         !command.Coast && (command.Aids & DriveAids.DownhillHold) != 0 && MathF.Abs(command.Throttle) < 0.02f && MathF.Abs(command.Spin) < 0.02f
         && MathF.Abs(command.Crab) < 0.02f && MathF.Abs(command.Steer) < 0.02f && command.Brake < 0.02f
-        && !(MathF.Abs(command.TargetSpeed) > 0.01f) && (holding || speed < HoldSpeed);
+        && !(command.HasTargetSpeed && command.TargetSpeed != 0) && (holding || speed < HoldSpeed);
 }

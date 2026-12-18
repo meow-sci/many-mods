@@ -17,7 +17,7 @@ internal static partial class AgentCommands
             + "first. Returns at once with the rover's state.",
         Params = ["id:string - vehicle id (default: the controlled one)", "throttle:number - -1 to 1", "steer:number - -1 (left) to 1",
             "brake:number - 0 to 1", "spin:number - turn on the spot, -1 to 1", "crab:number - -1 to 1", "power:number - share of motor power, 0 to 1 (default 1)",
-            "seconds:number! - how long, game time"])]
+            "seconds:number! - how long, game time", "targetSpeed:number - set speed in m/s instead of throttle"])]
     internal static string Drive(string parameters)
     {
         using JsonDocument p = Parse(parameters);
@@ -35,10 +35,11 @@ internal static partial class AgentCommands
             + "until it is done; the trace is then read with rover.trace. Courses: stand (brakes, 20 s), roll (full throttle 50 m, then "
             + "brakes 6 s), creep (throttle 0.3 for 20 m, then brakes 4 s).",
         Params = ["id:string - vehicle id (default: the controlled one)", "name:string - a named course instead of legs",
-            "legs:array - [{throttle, steer, brake, spin, crab, power, seconds, metres}]", "sample:number - seconds between trace points (default 0.25)",
+            "legs:array - [{throttle, targetSpeed, steer, brake, spin, crab, power, seconds, metres}]", "sample:number - seconds between trace points (default 0.25)",
             "maxSeconds:number - game seconds after which the drive stops (default 300)"])]
     internal static IEnumerator<object?> Course(string parameters)
     {
+        _lastTrace = null;
         JsonDocument p = Parse(parameters);
         Vehicle vehicle;
         RoverInstance rover;
@@ -56,7 +57,6 @@ internal static partial class AgentCommands
         {
             p.Dispose();
         }
-        _lastTrace = null;
         var run = new CourseRun(vehicle, rover, new DriveScript(legs), sample);
         WakeUp(vehicle);
         double start = Universe.GetElapsedSeconds();
@@ -434,7 +434,7 @@ internal static partial class AgentCommands
         float Get(string name, float fallback, float min, float max) =>
             e.TryGetProperty(name, out JsonElement v) && v.ValueKind == JsonValueKind.Number ? Math.Clamp(v.GetSingle(), min, max) : fallback;
         return new DriveCommand(Get("throttle", 0, -1, 1), Get("brake", 0, 0, 1), Get("steer", 0, -1, 1), Get("crab", 0, -1, 1),
-            Get("spin", 0, -1, 1), 0, 0, Get("power", 1, 0, 1), DriveAids.All);
+            Get("spin", 0, -1, 1), 0, 0, Get("power", 1, 0, 1), DriveAids.All, Get("targetSpeed", float.NaN, -float.MaxValue, float.MaxValue));
     }
 
     private static List<DriveLeg> LegsFrom(JsonDocument p)
