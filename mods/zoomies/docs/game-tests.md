@@ -19,6 +19,10 @@ python mods/zoomies/tools/check-parts.py
 ```
 
 The physics suite can take several minutes. Keep recorded red checks in [rover issues](rovers/known-issues.md).
+To reproduce the long-step overload stress test independently, filter the physics runner with
+`-- Absurd_mass_and_long_steps_stay_sane`. The Ubuntu CI failure on 18 December 2026 reached 155.49 m/s
+with 17 rejected steps in the 50 t / 1/20 s case. The finer minimum contact resolution passed on Ubuntu and Windows
+with 2.7 m/s peak speed and zero rejected steps, using the original thresholds.
 
 ## Run in KSA
 

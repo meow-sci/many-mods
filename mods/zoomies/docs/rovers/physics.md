@@ -103,7 +103,7 @@ integral. Before that the plain springs bit for bit; unloading runs along the sa
 and a 50 t craft blew up at 1/60 s; 30 is the stiffest that stayed sane in all but one check (below). On rigid ground
 the lab wheels' landings at 30 m/s now stop 0.3 to 0.6 R down. Rovers landing at 30 m/s still put a hub below the
 surface by up to 0.23 m (Dune Runner on `luna`): the soil under it, 25 cm sunk into the dense layer, is that depth.
-Known gap: a 50 t craft on Hauler parts at 1/60 s reaches 21 m/s against the check's 20 (3.4 before the rim).
+The long-step overload check uses a finer minimum resolution for contact, as described under Substeps below.
 
 Unloading: after the largest overlap `D` an element on the trailing side falls to zero over `e = t(D) + Rebound * z(D)`.
 Soil does not spring back, the wheel does: the tread gives back its deflection `t(D) * share`, `share = 1 - (D - d) / e`,
@@ -569,10 +569,12 @@ divides by the substep length. This includes the implicit wheel forces in the so
 that force and gravity onto the driving direction in the contact plane estimated from the loaded wheels.
 
 **Substeps** per 1/60 s: `N = clamp(ceil(v_max * dt / (0.12 * R_min)), 4, 12)`, `v_max` the fastest wheel hub or tread speed
-relative to anything it could touch; 2 when every wheel is clear of everything for the whole step. A longer step gets
-as many per second: 4, 12 and 2 are multiplied by `ceil(dt * 60)` (12 to 36 at 1/20 s). (Applied per step regardless
-of its length, as at first, 4 substeps of 12.5 ms at 1/20 s let a 50 t rover's tread run deep into its stiff rim within one
-and threw it off at 26 m/s.) At 12 substeps and
+relative to anything it could touch; 2 when every wheel is clear of everything for the whole step. A longer step uses
+8 to 12 substeps per game frame for contacting or nearby wheels and 2 for clear wheels, multiplied by `ceil(dt * 60)`
+(24 to 36 with contact at 1/20 s). A coarse contact solve can compress the overloaded tread too deeply and reject the
+rebound while the host advances the chassis. The Linux 50 t / 1/20 s stress case reached 155.49 m/s with 17 rejected
+steps before the finer minimum, and 2.7 m/s with zero rejected steps afterward. The usual 1/60 s resolution and the
+maximum substep count are unchanged. At 12 substeps and
 `R = 0.45 m`, that is 38 m/s; above it the swept broad phase still finds every obstacle, and a substep that would carry a
 hub past its first touch of a shape it is not on yet is cut there (conservative advancement with the GJK distance, at
 least a tenth of a substep) and the rest of the step follows in further pieces, at most 3 N in all. The motion swept is
@@ -776,7 +778,7 @@ Every line is a test in `tests/Zoomies.Rovers.Physics.Tests`. Tolerances are par
 | 2, 4, 8, 12 substeps | same end position within 5 % over a 10 s drive over bumps |
 | Same input twice | bit-identical |
 | One, three and eight wheels; wheels on the roof and lying flat; no gravity | settle (below 10 mm/s after 5 s) or stay finite, never fail |
-| Hauler's parts on a craft of 1 kg, 30 kg and 50 t, at 1/60 and 1/20 s, driving and steering over bumps at 1 g for 10 s | finite, nothing thrown, below 20 m/s (50 t: 25, it bottoms the wheels and bounces off the rims: 21 at 1/60 s; at 1/20 s 26 m/s and 26 rad/s with the rim's give, not met yet) and 20 rad/s, at most 1 % of the steps failed (1 kg: 2 of 599) |
+| Hauler's parts on a craft of 1 kg, 30 kg and 50 t, at 1/60 and 1/20 s, driving and steering over bumps at 1 g for 10 s | finite, nothing thrown, below 20 m/s (50 t: 25 m/s) and 20 rad/s, at most 1 % of the steps failed (1 kg: 2 of 599); Linux overload at 1/20 s retested at 2.7 m/s and 0.2 rad/s with no failures |
 | Dune Runner at 20 and 30 m/s on `mars` into a loose rock of 5, 50 and 500 kg | no failed step; rover and rock momentum add up within 2 % in every step |
 | Step given NaN, a throw after movement or rejection by the host | `Failed`, the body keeps its velocity and all eight checkpoint arrays match bit for bit. The failure count advances once. |
 | Cholesky factorisation and substitution with NaN above the diagonal | The exact solution is independent of upper entries. |

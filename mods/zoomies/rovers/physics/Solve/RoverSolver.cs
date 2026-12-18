@@ -1581,7 +1581,7 @@ public sealed class RoverSolver
 
     /// <summary>
     /// N = clamp(ceil(v_max dt / (0.12 R_min)), 4 k, 12 k), v_max the fastest hub or tread, k = ceil(dt * 60) the step's
-    /// length in game frames; 2 k when every wheel is clear of the ground and of every shape for the whole step.
+    /// length in game frames. The minimum is 8 k for a longer host step and 2 k when every wheel is clear of contact.
     /// </summary>
     private int CountSubsteps(GroundPatch ground, ObstacleSet obstacles, float dt)
     {
@@ -1611,7 +1611,10 @@ public sealed class RoverSolver
         int perStep = Math.Max(1, (int)MathF.Ceiling(dt * 60 - 1e-3f));
         if (_wheels == 0 || clear) return ClearSubsteps * perStep;
         float needed = MathF.Ceiling(fastest * dt / (SubstepTravel * smallest));
-        int most = MaxSubsteps * perStep, least = MinSubsteps * perStep;
+        // A longer host step also advances the chassis pose less frequently. Start contacting wheels at a finer
+        // resolution to avoid the deep tread compression and rejected rebound seen with an overloaded rover.
+        int least = (perStep > 1 ? 2 * MinSubsteps : MinSubsteps) * perStep;
+        int most = MaxSubsteps * perStep;
         return needed >= most || !float.IsFinite(needed) ? most : Math.Max(least, (int)needed);
     }
 
