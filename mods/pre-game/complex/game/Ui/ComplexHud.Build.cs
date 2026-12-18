@@ -137,62 +137,33 @@ internal static partial class ComplexHud
             ImGui.TextColored(Mint.AsFloat4(), _buildChoice.Rover ? "BUILD ROVER"u8 : "BUILD ROCKET"u8);
             ImGui.SameLine(0, .8f * em);
             ImGui.TextDisabled(_buildChoice.Rover ? "Horizontal"u8 : "Vertical"u8);
-            ImGui.SeparatorText("Launch site"u8);
             bool hasSite = system.TryGetSite(out SiteFrame site);
-            bool selectedSiteAvailable = false;
-            foreach (BuildSite destination in BuildSites)
+            // The catalogue can grow and the popup may be constrained by the game's viewport. Scroll only
+            // the choices and reserve space for the setup checkbox and confirmation buttons on every frame.
+            float footer = ImGui.GetFrameHeightWithSpacing() * (_buildChoice.Rover ? 2 : 1) + .8f * em;
+            float bodyHeight = Math.Max(1, ImGui.GetContentRegionAvail().Y - footer);
+            bool body = ImGui.BeginChild("##build-options"u8, new float2(0, bodyHeight));
+            try
             {
-                if (!_buildChoice.Rover && destination == BuildSite.ProvingGrounds) continue;
-                string key = EditorVisit.Landmark(destination);
-                bool available = hasSite && site.Body.GetLocation(key) != null;
-                if (!available) ImGui.BeginDisabled();
-                ImGui.PushID((int)destination);
-                if (ImGui.Selectable(LaunchLocations.DisplayName(key) ?? key, _buildChoice.Site == destination,
-                        ImGuiSelectableFlags.NoAutoClosePopups, new float2(0, 1.2f * em)))
-                    _buildChoice = _buildChoice with { Site = destination };
-                ImGui.PopID();
-                if (!available) ImGui.EndDisabled();
-                if (ImGui.IsItemVisible()) BuildPoints[destination switch
-                {
-                    BuildSite.Shed => "shed",
-                    BuildSite.LaunchPad => "launchPad",
-                    _ => "proving",
-                }] = ItemCentre(viewport);
-                if (destination == _buildChoice.Site) selectedSiteAvailable = available;
+                if (body) DrawBuildOptions(viewport, em, hasSite, site);
             }
-            ImGui.TextDisabled("Other launch sites are available in the native editor."u8);
-            ImGui.SeparatorText("Design"u8);
-            DrawSource(viewport, em, BuildSource.Blank, "Blank craft"u8, "blank");
-            DrawSource(viewport, em, BuildSource.SavedDesign, "Saved design (Vehicle Saves)"u8, "saved");
+            finally { ImGui.EndChild(); }
+
+            bool selectedSiteAvailable = hasSite && site.Body.GetLocation(EditorVisit.Landmark(_buildChoice.Site)) != null;
             bool designAvailable = _buildChoice.Source != BuildSource.ReadyMadeRover;
+            var designService = system.Contracts.Find<IRoverDesignService>();
             if (_buildChoice.Rover)
             {
-                if (_buildDesigns.Count > 0) ImGui.TextDisabled("Ready-made rovers"u8);
                 foreach (var design in _buildDesigns)
-                {
-                    if (design.Obstacle != null) ImGui.BeginDisabled();
-                    ImGui.PushID(design.Name);
-                    bool selected = _buildChoice.Source == BuildSource.ReadyMadeRover && _buildChoice.Design == design.Name;
-                    if (ImGui.Selectable(design.Name, selected, ImGuiSelectableFlags.NoAutoClosePopups, new float2(0, 1.2f * em)))
-                        _buildChoice = _buildChoice with { Source = BuildSource.ReadyMadeRover, Design = design.Name };
-                    ImGui.PopID();
-                    if (design.Obstacle != null)
-                    {
-                        if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) ImGui.SetTooltip(design.Obstacle);
-                        ImGui.EndDisabled();
-                    }
-                    if (ImGui.IsItemVisible()) BuildPoints[design.Name] = ItemCentre(viewport);
                     if (_buildChoice.Source == BuildSource.ReadyMadeRover && _buildChoice.Design == design.Name)
-                        designAvailable = design.Obstacle == null;
-                }
-                ImGui.TextWrapped("Loading a ready-made rover replaces the current assembly. Use editor Undo to restore it."u8);
-                bool available = system.Contracts.Find<IRoverDesignService>() != null;
+                        designAvailable = design.Obstacle == null && designService != null;
+                bool available = designService != null;
                 if (!available) ImGui.BeginDisabled();
                 bool setup = _buildChoice.ShowRoverSetup;
                 if (ImGui.Checkbox("Show rover setup and forward arrow"u8, ref setup))
                     _buildChoice = _buildChoice with { ShowRoverSetup = setup };
                 if (!available) ImGui.EndDisabled();
-                BuildSetupCentre = ItemCentre(viewport);
+                if (ImGui.IsItemVisible()) BuildSetupCentre = ItemCentre(viewport);
             }
             ImGui.Separator();
             bool canOpen = _buildChoice.Valid && selectedSiteAvailable && designAvailable;
@@ -203,10 +174,10 @@ internal static partial class ComplexHud
                 ImGui.CloseCurrentPopup();
             }
             if (!canOpen) ImGui.EndDisabled();
-            BuildOpenCentre = ItemCentre(viewport);
+            if (ImGui.IsItemVisible()) BuildOpenCentre = ItemCentre(viewport);
             ImGui.SameLine(0, .6f * em);
             if (ImGui.Button(" Cancel "u8)) ImGui.CloseCurrentPopup();
-            BuildCancelCentre = ItemCentre(viewport);
+            if (ImGui.IsItemVisible()) BuildCancelCentre = ItemCentre(viewport);
         }
         finally
         {
@@ -217,11 +188,65 @@ internal static partial class ComplexHud
         }
     }
 
+    private static void DrawBuildOptions(ImGuiViewportPtr viewport, float em, bool hasSite, SiteFrame site)
+    {
+        ImGui.SeparatorText("Launch site"u8);
+        foreach (BuildSite destination in BuildSites)
+        {
+            if (!_buildChoice.Rover && destination == BuildSite.ProvingGrounds) continue;
+            string key = EditorVisit.Landmark(destination);
+            bool available = hasSite && site.Body.GetLocation(key) != null;
+            if (!available) ImGui.BeginDisabled();
+            ImGui.PushID((int)destination);
+            if (ImGui.Selectable(LaunchLocations.DisplayName(key) ?? key, _buildChoice.Site == destination,
+                    ImGuiSelectableFlags.NoAutoClosePopups, new float2(0, 1.2f * em)))
+                _buildChoice = _buildChoice with { Site = destination };
+            ImGui.PopID();
+            if (!available) ImGui.EndDisabled();
+            TraceChoice(viewport, destination switch
+            {
+                BuildSite.Shed => "shed",
+                BuildSite.LaunchPad => "launchPad",
+                _ => "proving",
+            });
+        }
+        ImGui.TextDisabled("Other launch sites are available in the native editor."u8);
+        ImGui.SeparatorText("Design"u8);
+        DrawSource(viewport, em, BuildSource.Blank, "Blank craft"u8, "blank");
+        DrawSource(viewport, em, BuildSource.SavedDesign, "Saved design (Vehicle Saves)"u8, "saved");
+        if (!_buildChoice.Rover) return;
+        if (_buildDesigns.Count > 0) ImGui.TextDisabled("Ready-made rovers"u8);
+        foreach (var design in _buildDesigns)
+        {
+            if (design.Obstacle != null) ImGui.BeginDisabled();
+            ImGui.PushID(design.Name);
+            bool selected = _buildChoice.Source == BuildSource.ReadyMadeRover && _buildChoice.Design == design.Name;
+            if (ImGui.Selectable(design.Name, selected, ImGuiSelectableFlags.NoAutoClosePopups, new float2(0, 1.2f * em)))
+                _buildChoice = _buildChoice with { Source = BuildSource.ReadyMadeRover, Design = design.Name };
+            ImGui.PopID();
+            if (design.Obstacle != null)
+            {
+                if (ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled)) ImGui.SetTooltip(design.Obstacle);
+                ImGui.EndDisabled();
+            }
+            TraceChoice(viewport, design.Name);
+        }
+        ImGui.TextWrapped("Loading a ready-made rover replaces the current assembly. Use editor Undo to restore it."u8);
+    }
+
     private static void DrawSource(ImGuiViewportPtr viewport, float em, BuildSource source, ImString label, string key)
     {
         if (ImGui.Selectable(label, _buildChoice.Source == source, ImGuiSelectableFlags.NoAutoClosePopups, new float2(0, 1.2f * em)))
             _buildChoice = _buildChoice with { Source = source, Design = null };
-        if (ImGui.IsItemVisible()) BuildPoints[key] = ItemCentre(viewport);
+        TraceChoice(viewport, key);
+    }
+
+    private static void TraceChoice(ImGuiViewportPtr viewport, string key)
+    {
+        if (!ImGui.IsItemVisible()) return;
+        var centre = ItemCentre(viewport);
+        var top = ImGui.GetWindowPos() - viewport.Pos;
+        if (centre.Y >= top.Y && centre.Y < top.Y + ImGui.GetWindowSize().Y) BuildPoints[key] = centre;
     }
 
     private static float2 ItemCentre(ImGuiViewportPtr viewport) => (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) / 2 - viewport.Pos;
