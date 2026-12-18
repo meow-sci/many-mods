@@ -146,11 +146,15 @@
     {"expect":{"path":"editor.visible","equals":false}},
     {"call":"editor.exit"},
     {"call":"bridge.wait","params":{"frames":25}},
-    {"call":"vehicle.spawn","params":{"save":"MoonBuggy","id":"OutsideKittenHud","replace":true,"clearSite":false,"body":"Earth","site":"CCSFS LC-39A"}},
-    {"call":"rover.seats","params":{"id":"OutsideKittenHud","seat":0,"kitten":"auto"}},
+    {"call":"vehicle.spawn","params":{"save":"MoonBuggy","id":"OutsideKittenHud","replace":true,"clearSite":false,"body":"Luna","latitude":0,"longitude":26.15}},
+    {"call":"vehicle.land","params":{"id":"OutsideKittenHud","body":"Luna","latitude":0,"longitude":26.15}},
+    {"call":"bridge.wait","params":{"frames":15}},
+    {"call":"rover.seats","params":{"id":"OutsideKittenHud","seat":0,"kitten":"auto"},"save":"outsideCrew"},
+    {"expect":{"path":"outsideCrew.result","equals":"Seated"}},
     {"call":"vehicle.control","params":{"id":"OutsideKittenHud"}},
     {"call":"bridge.wait","params":{"frames":15}},
     {"call":"complex.kittenHud","save":"outside"},
+    {"expect":{"path":"outside.controlled","equals":"OutsideKittenHud"}},
     {"expect":{"path":"outside.visible","equals":false}}
   ]
 }
