@@ -72,6 +72,8 @@ internal static class ComplexHudAgentCommands
         }
         var filters = new JsonObject();
         foreach (var (kind, centre) in ComplexHud.FilterCentres) filters[kind] = Point(centre);
+        var buildChoices = new JsonObject();
+        foreach (var (choice, centre) in ComplexHud.BuildChoices) buildChoices[choice] = Point(centre);
         var views = new JsonObject();
         foreach (var (index, centre) in ComplexHud.ViewChoices)
             views[index.ToString(System.Globalization.CultureInfo.InvariantCulture)] = Point(centre);
@@ -118,6 +120,16 @@ internal static class ComplexHudAgentCommands
             ["views"] = views,
             ["rover"] = Point(ComplexHud.RoverCentre),
             ["rocket"] = Point(ComplexHud.RocketCentre),
+            ["buildChoices"] = buildChoices,
+            ["buildOpen"] = ComplexHud.BuildOpenCentre is { } buildOpen ? Point(buildOpen) : null,
+            ["buildCancel"] = ComplexHud.BuildCancelCentre is { } buildCancel ? Point(buildCancel) : null,
+            ["buildSetup"] = ComplexHud.BuildSetupCentre is { } buildSetup ? Point(buildSetup) : null,
+            ["buildSource"] = ComplexHud.BuildSelection.Source.ToString(),
+            ["buildSite"] = ComplexHud.BuildSelection.Site.ToString(),
+            ["buildDesign"] = ComplexHud.BuildSelection.Design,
+            ["buildShowSetup"] = ComplexHud.BuildSelection.ShowRoverSetup,
+            ["lastLaunched"] = Launch.EditorVisit.Launched?.Id,
+            ["lastLaunchControl"] = ComplexHud.LastLaunchedCentre is { } lastControl ? Point(lastControl) : null,
             ["vab"] = Point(ComplexHud.VabCentre),
             ["pad"] = Point(ComplexHud.PadCentre),
             ["stop"] = Point(ComplexHud.StopCentre),

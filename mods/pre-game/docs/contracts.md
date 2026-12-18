@@ -58,6 +58,16 @@ public interface IRoverService
     event Action<string>? StartedMoving;
 }
 
+public readonly record struct RoverDesignChoice(string Name, string? Obstacle);
+
+/// Ready-made rover designs and the setup controls for a vehicle being built in the editor.
+public interface IRoverDesignService
+{
+    IReadOnlyList<RoverDesignChoice> Designs();
+    bool TryLoad(string name, out string message);
+    void OpenSetup();
+}
+
 /// For simulations that need short steps for a while. The player's chosen time compression stays as it is; the clock
 /// just runs no faster than this until the hold is disposed, then returns to the chosen speed by itself.
 public interface IClockPace
@@ -78,6 +88,12 @@ raised to 0.1, so no system can freeze the clock.
 
 `IRoverService` is offered by the rovers system while it runs (`rovers/game/RoverService.cs`) and withdrawn when it stops;
 its events are raised on the main thread from the drive frame, `Moving` above 0.05 m/s.
+
+`IRoverDesignService` is offered and withdrawn by the same system. The launch complex asks for the list only when the
+build chooser opens. The rover system reports designs with missing parts, loads a selected ready-made design into the
+open native editor and can show the existing rover setup window. Loading replaces the focused assembly using the game's
+editor history. The contract has no game types, and the chooser can still start a blank or saved craft when this service
+is unavailable.
 
 `IClockPace` is owned by the entry project: several systems may need it, and the lowest pace wins.
 

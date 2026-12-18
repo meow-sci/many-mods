@@ -18,6 +18,8 @@ internal static class Program
         (nameof(HudNavigationTests.Local_spacecraft_excludes_high_and_distant_traffic), HudNavigationTests.Local_spacecraft_excludes_high_and_distant_traffic),
         (nameof(HudNavigationTests.Shed_clearance_depends_on_where_the_platform_stands), HudNavigationTests.Shed_clearance_depends_on_where_the_platform_stands),
         (nameof(HudNavigationTests.Destination_groups_include_existing_and_extension_places), HudNavigationTests.Destination_groups_include_existing_and_extension_places),
+        (nameof(BuildChoiceTests.Default_build_choices_open_blank_in_the_shed), BuildChoiceTests.Default_build_choices_open_blank_in_the_shed),
+        (nameof(BuildChoiceTests.Rover_design_and_proving_grounds_are_rover_choices), BuildChoiceTests.Rover_design_and_proving_grounds_are_rover_choices),
         (nameof(RailTests.Path_length_is_that_of_the_plan), RailTests.Path_length_is_that_of_the_plan),
         (nameof(RailTests.Path_follows_the_plan_through_the_arc), RailTests.Path_follows_the_plan_through_the_arc),
         (nameof(RailTests.Position_and_heading_are_continuous), RailTests.Position_and_heading_are_continuous),

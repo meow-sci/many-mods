@@ -252,9 +252,6 @@ internal static class ComplexActions
             return $"Controlling {id}.";
         }, out message);
 
-    internal static bool TryBuild(LaunchComplexSystem system, bool horizontal, out string message) =>
-        Try(() => EditorVisit.Build(system, horizontal), out message);
-
     internal static bool TryRoll(LaunchComplexSystem system, bool toPad, out string message)
     {
         if (system.Service == null)

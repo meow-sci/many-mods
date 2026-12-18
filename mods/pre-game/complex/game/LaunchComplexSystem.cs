@@ -146,6 +146,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IClockPace 
     public void Stop()
     {
         Ui.ComplexHud.Reset();
+        Launch.EditorVisit.Reset();
         SiteViews.Clear();
         Ui.RenderDiagnosticsWindow.Close();
         SiteRenderer.Current = null;

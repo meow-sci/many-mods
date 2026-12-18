@@ -47,6 +47,7 @@ internal static class SiteCamera
         if (LaunchComplexSystem.Current is { } system)
         {
             Ui.ComplexHud.ApplyPending(system);
+            Ui.ComplexHud.ApplyBuildPending(system);
             Ui.ComplexWindow.ApplyVisit(system);
         }
         try { JointWalk.Tick(); }

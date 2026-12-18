@@ -504,7 +504,9 @@ rig and driven, cores, batteries, motors, suspensions; no core, no battery, one 
 builder's warnings). The preview uses the assembled craft's mass properties, including loaded propellant, as KSA does at launch.
 The window also shows motor settings for all motors of the craft and the ready-made rovers (`Vehicles/` of the mod, loaded with
 `UncompressedVehicleSave.FromDirectory` in place of the craft). A ready-made rover whose parts the game lacks is not offered, and the
-window names the parts. In flight also: what A and D do (steer, crab or turn on the spot),
+window names the parts. The native editor history records replacement so the player can use Undo; if deleting the old
+assembly focuses a loose group, loading focuses the new rover and leaves that other group loose. The launch complex
+build chooser calls this same path and can show this setup window through `IRoverDesignService`. In flight also: what A and D do (steer, crab or turn on the spot),
 driving aids (traction limit, steering limit, downhill hold, each on or off), range at the present draw, and the tipping angles forward, back and sideways from track, wheelbase and centre of mass
 height (`Stability.cs`). In the editor the core's forward arrow is drawn over the craft. Always: whether boulders are solid (the
 game's [Experimental] Enable Collisions) and, when off, a button that turns it on and saves the settings; the mod never changes it by

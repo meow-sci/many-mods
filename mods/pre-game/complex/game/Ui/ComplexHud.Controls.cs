@@ -80,22 +80,24 @@ internal static partial class ComplexHud
                 out ViewsCentre, viewing)) ImGui.OpenPopup("##cameras"u8);
 
         bool canBuild = problem == null && !Program.IsEditorOpen;
-        if (h.Button(.45f, 21.3f, 8.4f, "##rover"u8, "BUILD ROVER"u8, "Open the vehicle editor in horizontal mode"u8,
-                out RoverCentre, enabled: canBuild)) Request(Command.Rover);
-        if (h.Button(9.15f, 21.3f, 8.4f, "##rocket"u8, "BUILD ROCKET"u8, "Open the vehicle editor in vertical mode"u8,
-                out RocketCentre, enabled: canBuild)) Request(Command.Rocket);
+        bool building = ImGui.IsPopupOpen("##build-choice"u8);
+        if (h.Button(.45f, 21.3f, 8.4f, "##rover"u8, "BUILD ROVER"u8, "Choose a rover design and launch site"u8,
+                out RoverCentre, building && _buildChoice.Rover, canBuild)) OpenBuildPicker(system, true);
+        if (h.Button(9.15f, 21.3f, 8.4f, "##rocket"u8, "BUILD ROCKET"u8, "Choose a rocket design and launch site"u8,
+                out RocketCentre, building && !_buildChoice.Rover, canBuild)) OpenBuildPicker(system, false);
+        DrawLaunchHandoff(h);
 
         bool recent = Message != null && Environment.TickCount64 - _messageAt < 6500;
         string? note = problem ?? system.PlatformProblem ?? (recent ? Message : PlatformShedAdvisory
             ? "Roll the occupied platform clear of Simon’s Shed before launch." : PlatformCarrier.FreshMessage(system));
-        if (note == null) h.Text(.55f, 23.52f, .76f, Muted, Markers.Count + Rovers.Count + Rockets.Count == 0
+        if (note == null) h.Text(.55f, 25.12f, .76f, Muted, Markers.Count + Rovers.Count + Rockets.Count == 0
             ? "Spawn a kitten to explore the site"u8 : "Select a marker to take control"u8);
         else
         {
-            var left = h.P(.5f, 22.94f);
-            var right = h.P(16.64f, 24.15f);
+            var left = h.P(.5f, 24.54f);
+            var right = h.P(16.64f, 25.75f);
             ImGui.PushClipRect(left, right, true);
-            h.Text(.55f, 23.52f, .76f, problem != null || system.PlatformProblem != null || recent && MessageIsError ? Bad : Mint, note);
+            h.Text(.55f, 25.12f, .76f, problem != null || system.PlatformProblem != null || recent && MessageIsError ? Bad : Mint, note);
             ImGui.PopClipRect();
             if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(left, right)) ImGui.SetTooltip(note);
         }

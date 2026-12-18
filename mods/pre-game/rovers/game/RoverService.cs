@@ -7,7 +7,7 @@ namespace MeowSci.PreGame.Rovers;
 /// <see cref="IRoverService"/> for the rest of the mod (docs/contracts.md): rovers by vehicle id, their status, power, and
 /// parked / started-moving events, raised on the main thread from the drive frame.
 /// </summary>
-internal sealed class RoverService(RoverRegistry registry) : IRoverService
+internal sealed class RoverService(RoverRegistry registry) : IRoverService, IRoverDesignService
 {
     public const float MovingSpeed = 0.05f;
 
@@ -15,6 +15,31 @@ internal sealed class RoverService(RoverRegistry registry) : IRoverService
 
     public event Action<string>? Parked;
     public event Action<string>? StartedMoving;
+
+    public IReadOnlyList<RoverDesignChoice> Designs()
+    {
+        var designs = new List<RoverDesignChoice>();
+        foreach (string name in RoverWindow.ReadyMade()) designs.Add(new RoverDesignChoice(name, null));
+        foreach (var (name, why) in RoverWindow.NotOffered()) designs.Add(new RoverDesignChoice(name, why));
+        return designs;
+    }
+
+    public bool TryLoad(string name, out string message)
+    {
+        if (!RoverWindow.ReadyMade().Contains(name, StringComparer.Ordinal))
+        {
+            message = $"{name} is no longer available as a ready-made rover.";
+            return false;
+        }
+        try { return RoverWindow.TryLoadReadyMade(name, out message); }
+        catch (Exception ex)
+        {
+            message = ex.Message;
+            return false;
+        }
+    }
+
+    public void OpenSetup() => RoverWindow.Visible = true;
 
     private RoverInstance? Find(string vehicleId)
     {

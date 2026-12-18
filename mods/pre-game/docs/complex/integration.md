@@ -405,10 +405,12 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
   (`VehicleLaunchMenu._selectedLocation`) is at the VAB or LC-1 and a craft stands on the platform, the game's own confirm popup asks "PLATFORM OCCUPIED";
   confirmed, that craft is recovered through `InputEvents.VehicleDestroyBuffer` and the game's launch check runs three frames later (the
   recovery is done at the start of the next frame, so the two never overlap); cancelled, nothing happens.
-* From a kitten (window or design station): `VehicleEditor.StartingLocation` set to our VAB landmark for the constructor only,
-  `Program.Editor = new VehicleEditor(kitten, newVehicle: true)`, `ControlledVehicle = null`, `EditorFlag = true`, as the game's menu does.
-  A postfix on `VehicleEditor.Dispose` (every way out ends there) gives control and both cameras back to that kitten if it still lives, and
-  remembers the launched craft for the window's Switch button. Only sessions we opened are touched.
+* From a kitten (window or design station) or the HUD build chooser: `VehicleEditor.StartingLocation` set to the selected complex landmark for the constructor only,
+  `Program.Editor = new VehicleEditor(controlled, newVehicle: true)`, `ControlledVehicle = null`, `EditorFlag = true`, as the game's menu does.
+  A postfix on `VehicleEditor.Dispose` handles only the exact session we opened. A real launch (`LaunchNewVehicle` with a live `ExistingVehicle`)
+  is remembered even when no local EVA kitten opened the editor. If a local opener still lives, both cameras and control return to that kitten.
+  Canceling an editor preserves a previous last launched craft; changing world/roster or deleting the craft invalidates it. The HUD control button
+  rechecks the remembered craft's identity at the input join. The native editor's launch checks and its own subsequent launch site selection remain in charge.
 * KSA lists all three locations under Earth. The proving grounds use the game's terrain spawn with 0.2 m clearance.
   `LaunchCheck.Run` checks the craft's footprint for nearby vehicles and kittens before launch confirmation and again at
   launch. Move any obstruction clear before retrying. The crawler and its payload stay in place.
@@ -462,8 +464,11 @@ buffer. Keep the font pointer and formatted `ImString` values inside the draw ca
 
 The platform commands go through the existing rail service. The occupant readout uses the carried craft during rollout,
 otherwise the live deck search; taking control revalidates the occupant at the input join. The Shed advisory uses the
-current rail distance and a conservative deck clearance radius, independent of its target. Editor shortcuts choose the
-build direction when opening the same native vehicle editor the VAB design station uses. Spawn chooses a named free
+current rail distance and a conservative deck clearance radius, independent of its target. The build chooser records its
+site, design source and optional rover setup request in a game-free `BuildChoice`, then opens the native editor at the input join.
+The `IRoverDesignService` contract supplies the ready-made list and optional setup window. Selecting a native saved design
+opens KSA's `VehicleSaves` window. Selecting a blank craft leaves the editor empty, and a ready-made design loads into its
+focused tree using the existing editor history. Spawn chooses a named free
 roster entry and rechecks eligibility before creating an EVA body. Teleport captures the controlled EVA's name on the
 complex's celestial body, rechecks it at execution, and moves that body to the chosen floor position. Both use the same grouped destination
 picker from `SceneFile.Places`, refuse occupied EVA destinations, and focus the moved or created body. The existing

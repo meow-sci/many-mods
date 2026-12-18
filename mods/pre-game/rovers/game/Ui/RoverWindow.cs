@@ -74,14 +74,31 @@ internal static class RoverWindow
     /// <summary>Loads a ready-made rover into the open editor, as the Vehicle Saves window does. Main thread.</summary>
     public static string LoadReadyMade(string name)
     {
-        if (!Program.EditorFlag || Program.Editor is not { } editor) return Message = "Open the editor to load a rover.";
+        TryLoadReadyMade(name, out string message);
+        return message;
+    }
+
+    public static bool TryLoadReadyMade(string name, out string message)
+    {
+        if (!Program.EditorFlag || Program.Editor is not { } editor)
+        {
+            message = Message = "Open the editor to load a rover.";
+            return false;
+        }
         UncompressedVehicleSave? save = UncompressedVehicleSave.FromDirectory(Path.Combine(VehiclesFolder(), name));
         PartTree? tree = save?.Load(Program.MainViewport);
-        if (tree == null) return Message = $"{name} could not be loaded.";
+        if (tree == null)
+        {
+            message = Message = $"{name} could not be loaded.";
+            return false;
+        }
         // It takes the craft's place (undo brings the old one back), rather than joining it as a loose group.
         if (editor.EditingSpace.Parts?.Root is { } root) editor.DeletePart(root);
         editor.LoadVehicle(tree);
-        return Message = $"Loaded {name}.";
+        // Deleting the previous main tree can focus a pre-existing loose group. Keep the new rover in focus.
+        if (!ReferenceEquals(editor.EditingSpace.Parts, tree)) editor.SetFocusedTree(tree);
+        message = Message = $"Loaded {name}.";
+        return true;
     }
 
     /// <summary>What the editor's craft lacks or has as a rover (the Setup section and the harness).</summary>
@@ -302,6 +319,7 @@ internal static class RoverWindow
             if (ConsoleUi.Button("Back to the parts' own", ConsoleUi.FullWidth, id: "pregame-rovers-ereset")) Message = SetEditorMotors(tree, float.NaN, float.NaN);
         }
         ConsoleUi.Section("Ready-made rovers");
+        ConsoleUi.Hint("Loading replaces the current assembly. Use editor Undo to restore it.");
         foreach (string name in ReadyMade())
             if (ConsoleUi.ActionRow(name, "", "pregame-rovers-load-" + name, ["Load"]) == 0) LoadReadyMade(name);
         foreach (var (name, why) in NotOffered()) ConsoleUi.Hint($"{name}: {why}.");

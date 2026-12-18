@@ -86,6 +86,7 @@ internal static class LaunchAgentCommands
             ["result"] = result,
             ["confirmed"] = confirmed,
             ["open"] = Program.Editor != null,
+            ["vehicleSavesOpen"] = VehicleSaves.IsOpen,
             ["opener"] = EditorVisit.Opener,
             ["launched"] = EditorVisit.Launched?.Id,
             ["location"] = LaunchLocations.ChosenLocation(),

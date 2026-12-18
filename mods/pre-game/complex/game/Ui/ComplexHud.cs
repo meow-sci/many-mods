@@ -24,7 +24,7 @@ internal static partial class ComplexHud
     private static float2? _launcher, _panel;
     private static float2 _pressAt, _originalSize;
     private const float QuickSwitchUnits = 15.5f;
-    private static readonly float2 PanelUnits = new(18, 24.55f), MapUnits = new(17.1f, 12.5f),
+    private static readonly float2 PanelUnits = new(18, 26.15f), MapUnits = new(17.1f, 12.5f),
         WindowUnits = new(PanelUnits.X + QuickSwitchUnits, PanelUnits.Y);
     private static bool _dragged;
 
@@ -74,10 +74,11 @@ internal static partial class ComplexHud
         Filters.Clear();
         Cameras.Clear();
         _showKittens = _showRovers = _showCarts = _showRockets = true;
+        ResetBuildUi();
     }
 
     // A click is consumed once at the input join. A load can replace the roster without changing the solar system.
-    private enum Command { Switch, SwitchRover, SwitchRocket, ControlPlatform, Spawn, Teleport, Rover, Rocket, Vab, Pad, Stop }
+    private enum Command { Switch, SwitchRover, SwitchRocket, ControlPlatform, Spawn, Teleport, Vab, Pad, Stop }
     private static (Command Action, string Id, string? Actor, KittenRosterData Roster)? _pending;
 
     private static void Request(Command action, string id = "", string? actor = null) => _pending = (action, id, actor, Universe.KittenRoster);
@@ -99,8 +100,6 @@ internal static partial class ComplexHud
                 case Command.ControlPlatform: success = ComplexActions.TryControlPlatform(system, click.Id, out message); break;
                 case Command.Spawn: success = ComplexActions.TrySpawn(system, click.Id, click.Actor!, out message); break;
                 case Command.Teleport: success = ComplexActions.TryTeleport(system, click.Id, click.Actor!, out message); break;
-                case Command.Rover:
-                case Command.Rocket: success = ComplexActions.TryBuild(system, click.Action == Command.Rover, out message); break;
                 case Command.Stop:
                     message = ComplexPanels.Roll(system, 2);
                     success = !ComplexPanels.MessageIsError;
@@ -130,6 +129,7 @@ internal static partial class ComplexHud
         Cameras.Clear();
         QuickSwitchContextCentre = null;
         QuickSwitchContextTarget = null;
+        ClearBuildTrace();
         if (!Visible) return;
 
         var viewport = ImGui.GetMainViewport();
@@ -190,6 +190,7 @@ internal static partial class ComplexHud
             QuickSwitchColumn(hud, leftWidth, drawQuickSwitch);
             Resize(hud, standard, maxScale);
             Pickers(system, viewport, ActionEm);
+            DrawBuildPicker(system, viewport, ActionEm);
         }
         finally { ImGui.End(); }
     }

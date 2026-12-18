@@ -90,6 +90,7 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
         Registry = registry;
         Service = new RoverService(registry);
         contracts.Offer<IRoverService>(Service);
+        contracts.Offer<IRoverDesignService>(Service);
         foreach (string problem in problems) log("rovers: " + problem);
         if (GameAccess.Problem != null) log("rovers: " + GameAccess.Problem);
         State = SystemState.Running;
@@ -107,7 +108,11 @@ public sealed class RoverSystem(IContractRegistry contracts, IClockPace clock, A
             RoverSaves.Remove(_harmony);
             _harmony = null;
         }
-        if (Service != null) contracts.Withdraw<IRoverService>(Service);
+        if (Service != null)
+        {
+            contracts.Withdraw<IRoverService>(Service);
+            contracts.Withdraw<IRoverDesignService>(Service);
+        }
         RoverViews.Layout.Avoid(CameraGroup.Rover, null);
         Service = null;
         Registry?.Clear();

@@ -38,8 +38,12 @@ Markers in a busy parking bay spread out with short leaders to their actual posi
 
 **Spawn Kitten** lets you choose a named free kitten from the roster and then a destination grouped by facility.
 The kittens already there stay available on the map. **Teleport** moves the currently controlled EVA kitten on the complex's celestial body
-to those same destinations and is disabled while controlling a vehicle. **Build Rover** and **Build Rocket** open a
-new craft in the VAB editor, ready for horizontal and upright building respectively. The platform controls show the
+to those same destinations and is disabled while controlling a vehicle. **Build Rover** and **Build Rocket** open a compact
+chooser for a blank craft, a native saved design or a ready-made rover. Simon’s Shed is the default launch site, LC-1
+is available for both choices and Jazzy Rover Proving Grounds is available for rovers. Other game locations can be selected
+inside the native editor. The editor opens horizontally for rovers and vertically for rockets; the rover setup window
+can be opened with its forward direction arrow. After a launch, **Last Launched** offers direct control of that craft
+until it is destroyed or the world changes, and returning to a local kitten after launch works as before. The platform controls show the
 craft standing on the deck and let you take control, send the crawler to the VAB or LC-1, or brake it in place.
 While the occupied deck overlaps Simon’s Shed, its readout advises rolling clear before launch.
 
