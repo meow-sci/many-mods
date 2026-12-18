@@ -89,6 +89,8 @@ internal static class ComplexHudAgentCommands
             ["drawn"] = ComplexHud.Drawn,
             ["scale"] = Round(ComplexHud.Scale),
             ["launcher"] = ComplexHud.Visible ? Point(launcher) : null,
+            ["launcherHovered"] = ComplexHud.LauncherHovered,
+            ["launcherActive"] = ComplexHud.LauncherActive,
             ["launcherDrag"] = Point(launcher + new float2(launcher.X > 240 ? -95 : 95, 0)),
             ["launcherPlacement"] = placement.Launcher is { } launcherAt ? Point(new float2(launcherAt.X, launcherAt.Y)) : null,
             ["panelPlacement"] = placement.Panel is { } panelAt ? Point(new float2(panelAt.X, panelAt.Y)) : null,

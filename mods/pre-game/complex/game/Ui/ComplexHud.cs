@@ -30,6 +30,7 @@ internal static partial class ComplexHud
 
     // The harness clicks the actual controls. All positions in pixels from the main viewport's top left.
     internal static long Drawn { get; private set; }
+    internal static bool LauncherHovered, LauncherActive;
     internal static float2 LauncherCentre, LauncherSize, Corner, Size, DragCentre, ResizeGrip, SettingsCentre, DishCentre;
     internal static float2 MapSize, ActionButtonSize;
     internal static float QuickSwitchWidth;
@@ -135,6 +136,7 @@ internal static partial class ComplexHud
         ClearBuildTrace();
         ClearMapHoverTrace();
         InfoCentre = GuideCloseCentre = GuideResetCentre = null;
+        LauncherHovered = LauncherActive = false;
         if (!Visible) return;
 
         var viewport = ImGui.GetMainViewport();
@@ -154,6 +156,8 @@ internal static partial class ComplexHud
                 var at = ImGui.GetWindowPos();
                 LauncherCentre = at + LauncherSize / 2 - viewport.Pos;
                 var drag = Drag("##site"u8, at, LauncherSize, icon, ref _launcher);
+                LauncherHovered = drag.Hovered;
+                LauncherActive = drag.Active;
                 if (drag.Clicked) Expanded = !Expanded;
                 if (drag.Completed) FinishLauncherDrag(viewport, icon);
                 var draw = ImGui.GetWindowDrawList();
