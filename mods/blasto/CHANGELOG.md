@@ -2,6 +2,12 @@
 
 Stable releases of `blasto`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.48.0 (2026-12-18)
+
+Changes since [`blasto-1.45.0`](https://github.com/meow-sci/many-mods/compare/blasto-1.45.0...blasto-1.48.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.45.0 (2026-12-18)
 
 Changes since [`blasto-1.42.0`](https://github.com/meow-sci/many-mods/compare/blasto-1.42.0...blasto-1.45.0).
