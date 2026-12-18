@@ -1,0 +1,437 @@
+{
+  "name": "complex-daishi",
+  "description": "The 300 mm V01 pencil tribute on locomotive 02, photographed from the Admin-facing side at the VAB, on a live bend in the railway, and at LC-1. The opposite engine and inward door are blank controls; record the real platform pose for each image.",
+  "defaults": {
+    "warmFrames": 16,
+    "scale": 1,
+    "record": {
+      "platform": {
+        "call": "complex.platform"
+      }
+    }
+  },
+  "shots": [
+    {
+      "name": "prepare",
+      "picture": false,
+      "calls": [
+        {
+          "call": "bridge.rescan",
+          "params": {}
+        },
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        },
+        {
+          "call": "rover.debugViews",
+          "params": {
+            "on": false
+          }
+        },
+        {
+          "call": "complex.options",
+          "params": {
+            "draw": true,
+            "lights": true,
+            "shadows": true
+          }
+        },
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "complex.platform",
+          "params": {
+            "at": "vab"
+          }
+        },
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 10.6
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 90,
+        "holdFrames": 3
+      }
+    },
+    {
+      "name": "vab-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -360.653,
+              -32.3445,
+              2.42
+            ],
+            "at": [
+              -360.8416,
+              -31.0027,
+              2.49
+            ],
+            "fov": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "vab-eye-height",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -358.3628,
+              -35.2036,
+              1.5
+            ],
+            "at": [
+              -359.0888,
+              -30.7563,
+              2.9
+            ],
+            "fov": 58
+          }
+        }
+      ]
+    },
+    {
+      "name": "vab-engine-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -356.2233,
+              -39.6491,
+              1.5
+            ],
+            "at": [
+              -357.9399,
+              -29.5901,
+              2.8
+            ],
+            "fov": 62
+          }
+        }
+      ]
+    },
+    {
+      "name": "opposite-locomotive",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -363.2555,
+              -13.8265,
+              2.42
+            ],
+            "at": [
+              -363.0669,
+              -15.1683,
+              2.49
+            ],
+            "fov": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "inward-face-control",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -361.3071,
+              -27.6902,
+              2.42
+            ],
+            "at": [
+              -361.1185,
+              -29.032,
+              2.49
+            ],
+            "fov": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "roll-to-bend",
+      "picture": false,
+      "warmFrames": 0,
+      "calls": [
+        {
+          "call": "complex.roll",
+          "params": {
+            "to": "pad"
+          }
+        },
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 10
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.platform",
+        "until": [
+          {
+            "path": "state",
+            "equals": "Rolling"
+          },
+          {
+            "path": "distance",
+            "min": 143.0084
+          }
+        ],
+        "timeoutSeconds": 90,
+        "holdFrames": 1
+      }
+    },
+    {
+      "name": "bend-eye-height-moving",
+      "calls": [
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -216.9224,
+              -16.013,
+              1.5
+            ],
+            "at": [
+              -217.3365,
+              -11.5259,
+              2.9
+            ],
+            "fov": 58
+          }
+        }
+      ],
+      "warmFrames": 2,
+      "settle": {
+        "call": "complex.platform",
+        "until": [
+          {
+            "path": "state",
+            "equals": "Rolling"
+          },
+          {
+            "path": "distance",
+            "min": 143.0084
+          },
+          {
+            "path": "distance",
+            "max": 148.6084
+          }
+        ],
+        "timeoutSeconds": 10,
+        "holdFrames": 1
+      }
+    },
+    {
+      "name": "arrive",
+      "picture": false,
+      "calls": [
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 100
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.platform",
+        "until": [
+          {
+            "path": "state",
+            "equals": "AtPad"
+          }
+        ],
+        "timeoutSeconds": 90,
+        "holdFrames": 3
+      }
+    },
+    {
+      "name": "pad-detail",
+      "calls": [
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -22.17,
+              -9.35,
+              2.42
+            ],
+            "at": [
+              -22.17,
+              -7.995,
+              2.49
+            ],
+            "fov": 30
+          }
+        }
+      ]
+    },
+    {
+      "name": "pad-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -21.3,
+              -10.35,
+              1.8
+            ],
+            "at": [
+              -20.4,
+              -7.995,
+              2.9
+            ],
+            "fov": 66
+          }
+        }
+      ]
+    },
+    {
+      "name": "night",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 21
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 90,
+        "holdFrames": 3
+      }
+    },
+    {
+      "name": "pad-night-detail",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -22.17,
+              -9.35,
+              2.42
+            ],
+            "at": [
+              -22.17,
+              -7.995,
+              2.49
+            ],
+            "fov": 36
+          }
+        }
+      ]
+    },
+    {
+      "name": "pad-night-context",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -21.3,
+              -10.35,
+              1.8
+            ],
+            "at": [
+              -20.4,
+              -7.995,
+              2.9
+            ],
+            "fov": 66
+          }
+        }
+      ]
+    },
+    {
+      "name": "restore",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.platform",
+          "params": {
+            "at": "vab"
+          }
+        },
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 10.6
+          }
+        },
+        {
+          "call": "complex.camera",
+          "params": {
+            "release": true
+          }
+        },
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": true
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 90,
+        "holdFrames": 3
+      }
+    }
+  ]
+}

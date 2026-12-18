@@ -141,7 +141,9 @@ a wall of crew portraits (paintings of ours, no real people).
 Two standard-gauge tracks 14 m apart on one slab, as at the ITL, 345 m from the VAB to the pad in one gentle arc. The
 **platform** is a steel table 24 x 22 m, deck at 8 m, on two rows of bogies over the two tracks, so it stands astride the flame
 deflector. The flame hole in the middle is covered by a heavy open grate, so a craft of any size stands on it. 2 m/s, three minutes to
-the pad; time compression works. A small diesel locomotive at each end of one side is part of the model.
+the pad; time compression works. Two small diesel locomotives sit side by side at the west end. A single 300 mm
+`Daishi was here` tribute is drawn on locomotive 02's exterior service door, facing Admin when in the VAB.
+It is discoverable from the trackside at kitten height and travels with the crawler.
 
 # Pad
 

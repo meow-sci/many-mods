@@ -293,6 +293,21 @@ and printer plates sit towards the edges of a housing. Chargers, tool chest, cen
 their approved original positions.
 The model pass writes the camera list into `out/complex-catman.json` for matched equipment close-ups and wider views.
 
+**Daishi locomotive tribute.** `railway_daishi.py` samples the approved V01 artwork from
+`mods/zoomies/art/reference/daishi/D01-grease-pencil-variants.png` and keeps its original pencil strokes, in warm pale
+grease pencil on the navy hood. The 300 mm-wide mark tilts 7° upwards and is centred at locomotive-local (-3.07,
+-0.995, 2.49) m on locomotive 02's Admin-facing service door below the PSSPS board and handrail. It clears the door
+handle, number plate and catman badge. After shared-instance UV layout the model substitutes five coplanar quads for
+the single door face, using a 420 mm square paint island in an unused 168 × 168 px area of the Railway atlas. The
+original paint and tangent-space orientation are sampled from the corresponding unmarked door. Existing Diffuse and
+ORM maps carry the pencil colour and roughness. The other doors share their original charts. No additional texture,
+material, static object or collider is required. The mesh adds eight triangles to the existing moving Locomotives piece.
+`railway_daishi.py` can update the existing PNG masters from the rebuilt `out/railway.blend`, and `railway_bake.py` applies
+the same decoration during a full bake. The Blender views `rw-daishi-detail`, `rw-daishi-context` and `rw-daishi-control`
+are complemented by `complex-daishi` game shots at the VAB, while rolling around the bend and at LC-1.
+In direct sunlight at very close range, the existing ETC1S/BC1 colour dithering has a finer pitch in the higher-density
+island than on the surrounding door panel. The owner approved the in-game appearance with the existing atlas compression.
+
 **Reception floor.** The brass ring in front of the desk has a radius of 5.5 m. Its centre and radius in
 `admin_common.py` guide both the inlay and the concrete paths. The entrance path stops at the emblem and resumes
 on the desk side. The paths to the VAB and oak also stop outside the ring. Keep the terrazzo border clear across

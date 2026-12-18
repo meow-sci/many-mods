@@ -640,7 +640,7 @@
    "shadow": true,
    "interior": false,
    "material": "Railway",
-   "triangles": 9200,
+   "triangles": 9208,
    "moves": "platform",
    "pivot": [
     -340.0,

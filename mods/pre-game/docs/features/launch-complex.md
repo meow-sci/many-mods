@@ -72,6 +72,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | L10 | Editing a landed craft on the platform can add an engine below the original assembly without leaving the engine through the deck on return to flight | asked | works: stock editor fit an engine after rollout. The underside cleared the deck by 2 cm and the craft climbed past 30 m under thrust | `complex-platform-edit`, [integration](../complex/integration.md) |
 | L11 | Launch a rover directly from the vehicle editor to Jazzy Rover Proving Grounds, using that exact name in the game's launch menus | asked | Spawns with terrain clearance and checks whether another vessel occupies the launch point | `complex-site`, `complex-proving-launch`, `complex-proving-hauler`, [integration](../complex/integration.md#launch-and-editor) |
 | L12 | Lift off from the crawler after it clears the VAB without waiting for LC-1 | asked | Stock engine controls work while rolling or stopped between the VAB and LC-1 | `complex-launch-outside-vab` |
+| L13 | Put a 300 mm `Daishi was here` grease-pencil tribute once on the exterior of the locomotive nearest Admin, facing Admin | asked | works, actual KSA views approved | `complex-daishi`, [art](../complex/art.md) |
 
 # Building craft
 

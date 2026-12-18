@@ -41,6 +41,18 @@ Each run prints a report path and saves screenshots alongside the observations a
 
 ## Verification history
 
+The Daishi locomotive tribute passed the Release build, eight architecture and 55 complex-core checks, stage validation,
+the Railway art check and all ten `complex-daishi` pictures in a fresh high-profile installation. The rolling image
+recorded a platform distance of 143.24 m, heading 4.0246° and the `Rolling` state. At LC-1 the mark remained on the
+same hood door, with both control doors unmarked. The night shots showed the naturally dark, unlit pencil mark.
+The owner approved the native game views. The art audit found only one door face changed to five coplanar quads,
+unchanged collision GLB and material XML, and no changed pixels outside the two atlas rectangles. `complex-rollout-warp`
+passed all 91 required steps, with zero physical offsets at both destinations, displayed offsets below 3 × 10⁻¹⁴ m,
+zero heading error, and 162 outbound and 52 return secondary-viewport samples.
+The regular `complex-rollout` passed all 113 steps in the same instance. A kitten walked on the moving deck at 8 m,
+the loaded platform arrived at LC-1 with zero craft offsets, the moving rail obstruction stopped it at 306.1282 m,
+and the engine ignition test braked the train and released the craft. It returned to the VAB empty after the craft was lost.
+
 On 2026-12-18 the split Release build succeeded with zero warnings and errors. The 53 complex-core checks and eight
 architecture checks passed, including the consumer's imported assembly ownership checks. The stage and release
 archive validated independently of Zoomies' package.
@@ -702,6 +714,7 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `complex-pssps-dome` | Nine matched captures of the curved, relocated Mission Control sign, from the plaza, face-on and oblique, at 09:30, 17:12 and 22:00 local solar time. |
 | `complex-jazzy-lighting` | Matched views of the whole gateway and the foil letters at local solar times 07:42, 10:30, 14:00, 17:00 and 22:00. The native foil highlights change with sun direction and the letter outlines illuminate in darkness. |
 | `complex-catman` | Matched close and contextual views of the seven approved equipment locations, including the two crane hoists, crawler cabinet and locomotive, Science Center machinery, proving-ground clock and workshop, centrifuge and Mission Control equipment. The crawler is photographed at the VAB and LC-1, with the same plates following its pose. |
+| `complex-daishi` | VAB detail, kitten-height and locomotive context of the 300 mm pencil tribute on the Admin-facing side of locomotive 02. The opposite engine and inward-facing door are controls. The empty platform rolls live through the curve and arrives at LC-1, with the distance and deck pose recorded for each view. LC-1 detail and context are repeated at night. |
 | `complex-admin-polish` | Matched daylight and night views of the grand staircase landings, lounge sofas, office cubicles, Mission Control seating and the viewing gallery. Nearby viewpoints exercise the surfaces as the camera moves. |
 | `complex-mission-dome` | [Observation bay and glazing](#mission-control-observation-bay) from five deck positions, a close look at LC-1, the original pad camera, plaza, VAB, Science Center, Astronaut Hall and all four shells from the air. |
 | `complex-asset-perf` | Matched visual and performance samples at 11 fixed views. Launch with `--profile perf`. Pauses at solar hour 12.5 and records two 220-frame uncapped windows and two 180-frame GPU samples at each view. Then releases the camera and restores 1x. |

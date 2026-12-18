@@ -357,6 +357,9 @@ the servo budget, adds the normal. Friction stays the stock pair friction.
 give the same end, so it works under time compression.
 
 * **Pose**: the chord between the two bogie groups on the path.
+* **Locomotive tribute**: the exterior service door of locomotive 02 has a unique UV island in the existing
+  `PreGameComplex_Railway_Locomotives` piece, whose `moves = platform` transform carries it to LC-1 along this chord.
+  The adjacent paint and other locomotive retain their original UVs. The existing collision geometry is shared.
 * **Standing**: an ordinary static under the craft. Nothing holds the craft; the game puts it on rails as `Landed`.
 * **Moving**: a prefix on `Vehicle.PrepareWorker` writes the state of the craft standing on it each frame with
   `PhysicsStates.UpdateFromSurface(..., Situation.Landed)` at the pose at the end of that step, after RhensSpaceLaunchCatapult's sled (MIT). Other
