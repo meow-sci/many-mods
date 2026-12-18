@@ -154,8 +154,6 @@ def canopy(M, name, posts, rp, zt):
     zc = zt + 1.0
     r_in, r_out = B.r_at(zc) + domes.G['offset'] + .35, rf + 5.4
     b0, b1 = posts[0] - 1.0 / rf, posts[-1] + 1.0 / rf
-    if name == 'admin':
-        lettering(M, B, (b0 + b1) / 2, r_in, r_out, zc)
     with M.piece(f'{Name}CanopyGlass', 'Glass', zone=name, smooth=None) as s:
         s.ring(B.c, r_in, r_out - .1, zc + .18, zc + .21, b0, b1, n=240)
     with M.piece(f'{Name}Canopy', 'WhiteSteel', zone=name) as s:
@@ -183,35 +181,43 @@ def canopy(M, name, posts, rp, zt):
             M.collider_cylinder(foot, (foot[0], foot[1], zc - 1.6), .25, building=name)
 
 
-def lettering(M, B, mid, r_in, r_out, roof):
-    """The raised PSSPS letters on the Admin canopy, below the observation bay."""
+def lettering(M):
+    """Raised PSSPS capitals on the white rib left of the observation bay, seen from the plaza."""
     import bmesh
 
-    # Keep the VAB's 8 m capitals and spacing. Each letter sits tangent to the edge beam.
-    radius, baseline = r_out - .3, roof + .68
-    with M.piece('AdminLettering', 'Props', zone='admin', cell='PaintedBlueMetal') as s:
-        for i, ch in enumerate('PSSPS'):
-            a = mid + (i - 2) * 6.5 / radius
-            n, t = (math.cos(a), math.sin(a), 0), (-math.sin(a), math.cos(a), 0)
-            # Bfont bearings, foot offset from the glyph origin and height of the back stay.
-            bearing, x, z = (-.34, -1.55, 5.5) if ch == 'P' else (-.05, 0, 4.0)
-            origin = add(polar(B, radius, a, baseline), mul(t, bearing))
-            foot = add(origin, mul(t, x))
-            # Brass shoes on the curved beam. Steel stays run from the wall plate to the stem or waist.
-            with s.cell('Brass'):
-                s.obox(add(foot, add(mul(n, .16), (0, 0, -.42))), mul(t, .72), mul(n, .23), (0, 0, .08))
-            s.obox(add(foot, add(mul(n, .16), (0, 0, -.21))), mul(t, .44), mul(n, .14), (0, 0, .24))
-            with s.cell('BrushedSteel'):
-                anchor = add(polar(B, r_in, a, roof + .15), mul(t, bearing + x))
-                s.beam(anchor, add(foot, (0, 0, z)), .15, .17, up=(0, 0, 1))
+    # The Science Center rises against this shoulder. Turn the letters towards the plaza and keep
+    # the run between its glass and the launch sightlines through the observation bay.
+    B = lay.BUBBLES['admin']
+    x, mid, baseline = B.c[0] + 46.5, B.c[1] - 7.1, 34.8
+    t = norm((.11, 1, 0))
+    n = (t[1], -t[0], 0)
 
-            # Shape.text uses part axes (up, east, north). Keep the 35 cm navy enamel letters,
-            # with just the bevel on the shared night diffuser cell.
+    def point(u, z, inset=0):
+        return sub(add((x, mid, z), mul(t, u)), mul(n, inset))
+
+    with M.piece('AdminLettering', 'Props', zone='admin', cell='PaintedBlueMetal') as s:
+        # Two rails behind the strokes. Braced stays pick up the steel behind the glass.
+        rails = baseline + .28, baseline + 4.6
+        with s.cell('BrushedSteel'):
+            for z in rails:
+                s.obox(point(-.55, z, .07), mul(n, .09), mul(t, 7.7), (0, 0, .08))
+        for u in (-5.5, 4.5):
+            _, y, z = point(u, 36.2)
+            anchor = (B.c[0] + math.sqrt(B.r_at(z) ** 2 - (y - B.c[1]) ** 2) - .3, y, z)
+            with s.cell('BrushedSteel'):
+                for z in rails:
+                    s.beam(anchor, point(u, z, .10), .16, .16, up=(0, 0, 1))
+            with s.cell('Brass'):
+                s.obox(add(anchor, (.25, 0, 0)), (.34, 0, 0), (0, .27, 0), (0, 0, .25))
+
+        for i, ch in enumerate('PSSPS'):
+            # Centre the Bfont glyphs by their ink bounds. Shape.text takes (up, east, north).
+            x0, y, _ = point((i - 2) * 3.5 - (.215 if ch == 'P' else .03), baseline)
             before = set(s.bm.faces)
-            s.text(ch, (baseline, *origin[:2]), (0, *t[:2]), (1, 0, 0), 8.0, .31)
+            s.text(ch, (baseline, x0, y), (0, *t[:2]), (1, 0, 0), 5.0, .20)
             s.bm.normal_update()
             front = [f for f in s.bm.faces if f not in before and lay.dot(f.normal, n) > .999]
-            rim = bmesh.ops.inset_region(s.bm, faces=front, thickness=.12, depth=.04, use_even_offset=True)
+            rim = bmesh.ops.inset_region(s.bm, faces=front, thickness=.08, depth=.03, use_even_offset=True)
             s.cell_faces(rim['faces'], 'LampGlow', axis=n)
             s.cell_faces(front, 'PaintedBlueMetal', mode='fit', axis=n)
 
@@ -297,4 +303,6 @@ def build(M, name):
     if name != 'vab':
         steps(M, name)
         opening(M, name)
+    if name == 'admin':
+        lettering(M)
     return foot_of_plinth(M, name)

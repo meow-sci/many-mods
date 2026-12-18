@@ -133,15 +133,19 @@ def lettering(M):
     def point(x, z, depth):
         return add(add(c, mul(right, x)), add((0, 0, z), mul(n, depth)))
 
-    with M.piece('VabLettering', 'Props', zone='vab', cell='PaintedBlueMetal') as s:
-        shed_sign.build(s, point)
-        # Stand-offs land on the white frame behind the glazing. The long left end
-        # picks up the diagonal fork, below the row of three upper mounts.
+    with M.piece('VabLettering', 'Props', zone='vab', cell='BlackPlastic') as s:
+        # Hide the two cable rails behind the cap strokes and the lower baseline.
+        # Stand-offs land on the white frame behind the glazing at both heights.
         with s.cell('BrushedSteel'):
-            for x, z in ((-7.5, 5), (3, 5), (9, 5), (-12.5, -2), (-5, -5), (2.5, -5), (12, -5)):
-                p = point(x, z, shed_sign.bow(x) - .18)
-                q = domes.project(B, p)
-                s.beam(p, sub(q, mul(B.normal(q), .25)), .28, .28, up=(0, 0, 1))
+            for z, half, mounts in ((5.52, 11.3, (-7.5, 3, 9)), (-5.72, 8.2, (-5.25, 2.5))):
+                s.rings([[point(x, z + h, shed_sign.bow(x) + d)
+                          for h, d in ((-.11, -.24), (.11, -.24), (.11, 0), (-.11, 0))]
+                         for x in (half * i / 3 for i in range(-3, 4))])
+                for x in mounts:
+                    p = point(x, z, shed_sign.bow(x) - .16)
+                    q = domes.project(B, p)
+                    s.beam(p, sub(q, mul(B.normal(q), .25)), .22, .18, up=(0, 0, 1))
+        shed_sign.build(s, point)
 
 
 def build(M):

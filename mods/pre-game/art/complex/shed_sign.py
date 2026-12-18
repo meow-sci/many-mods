@@ -1,8 +1,9 @@
-"""Simon’s Shed. Raised porcelain-white letters on a bowed enamel sign beside the VAB's high bay.
+"""Simon’s Shed. Open channel letters beside the VAB's high bay.
 
-The lettering is drawn on a 20-unit cap height. Counter vertices match their outer corners
-in order, so a single strip fills each end of the O and D. The apostrophe has its own cut.
+The outlines and socket centres share a 20-unit cap height. Counter vertices match
+their outer corners in order, so a single strip fills each end of the O and D.
 """
+import math
 
 LETTERS = {
     'S': [[(13, 14), (13, 17), (10, 20), (3, 20), (0, 17), (0, 11), (3, 8), (8, 8),
@@ -25,9 +26,25 @@ LETTERS = {
           [(4, 4), (8, 4), (10, 6), (10, 14), (8, 16), (4, 16)]],
 }
 
+# Follow the centre of the enamel stroke, with one bulb in the apostrophe.
+STEM = (2, 6, 10, 14, 18)
+LAMPS = {
+    'S': [(11, 16), (6.5, 18), (2, 16), (2, 11.8), (6.5, 10),
+          (11, 8.2), (11, 4), (6.5, 2), (2, 4)],
+    'I': [(2.25, z) for z in STEM],
+    'M': [(x, z) for x in (2, 15) for z in STEM] + [(5.6, 12.5), (8.5, 7.5), (11.4, 12.5)],
+    'O': [(x, z) for x in (2, 12) for z in (5, 10, 15)] + [(x, z) for x in (5, 9) for z in (2, 18)],
+    'N': [(x, z) for x in (2, 12) for z in STEM] + [(5.4, 13.2), (7, 10), (8.6, 6.8)],
+    '’': [(2.25, 18)],
+    'H': [(x, z) for x in (2, 12) for z in STEM] + [(7, 10)],
+    'E': [(2, z) for z in STEM] + [(x, z) for x in (6.25, 10.5) for z in (2, 18)] + [(8, 10)],
+    'D': [(2, z) for z in STEM] + [(6, 2), (10, 2.5), (12, 6), (12, 10), (12, 14), (10, 17.5), (6, 18)],
+}
+LENS = [(math.cos(math.tau * i / 7), math.sin(math.tau * i / 7)) for i in range(7)]
+
 
 def bow(x, tangent=None):
-    """Backboard depth in metres, or its tangent plane at a letter's centre."""
+    """Rail depth in metres, or its tangent plane at a letter's centre."""
     t = x if tangent is None else tangent
     return -t * (2 * x - t) / 180
 
@@ -44,62 +61,60 @@ def bevel(path, width):
 
 def letter(s, point, ch, x, base, scale, width):
     from mathutils import Vector
-    # Flat caps tangent to the board at each letter's centre. Bury the back edge slightly
-    # so even the ends of the wide M meet the faceted skin.
+    # A flat case sits tangent to the curved rail. Fold the skin back into the
+    # channel over a glint of exposed steel, then step down to the red enamel.
     centre = x + scale * width / 2
 
     def vertex(p, depth):
-        u = x + p.x * scale
-        return point(u, base + p.y * scale, bow(u, centre) + depth)
+        u = x + p[0] * scale
+        return point(u, base + p[1] * scale, bow(u, centre) + depth)
+
+    def band(a, b):
+        for j in range(len(a)):
+            s.face([a[j-1], a[j], b[j], b[j-1]])
 
     rear, front = [], []
     for i, path in enumerate(LETTERS[ch]):
         outer = [Vector(p) for p in path]
-        inset = bevel(outer, (.08 if i == 0 else -.08) / scale)
-        shell = [[vertex(p, d) for p in loop] for loop, d in ((outer, -.09), (outer, .31), (inset, .4))]
-        with s.cell('Brass'):
-            a, _, b = s.rings(shell, cap0=False, cap1=False)
-        rear.append(a)
-        front.append(b)
-    for cap, cell in ((rear, 'PaintedBlueMetal'), (front, 'PaintedWhiteMetal')):
-        with s.cell(cell):
+        sign = 1 if i == 0 else -1
+        edge = list(bevel(outer, sign * .17))
+        inset = list(bevel(outer, sign * .46))
+        profile = ((outer, -.09), (outer, .55), (edge, .60), (inset, .60), (inset, .37))
+        back, side, roll, lip, face = [[s.vert(vertex(p, d)) for p in loop] for loop, d in profile]
+        band(back, side)
+        with s.cell('BrushedSteel'):
+            band(side, roll)
+        band(roll, lip)
+        band(lip, face)
+        rear.append(back)
+        front.append(face)
+    # One continuous patch across the strips of the O and D. Crop both axes
+    # to the glyph's proportions, including the shorter apostrophe.
+    crop = (0, min(z for _, z in LETTERS[ch][0]) / 20, width / 20, 1)
+    for cap, cell in ((rear, 'PaintedGreyMetal'), (front, 'SafetyRed')):
+        with s.cell(cell, mode='fit', rect=crop):
             if len(cap) == 1:
                 s.face(cap[0])
             else:
-                a, b = cap
-                for j in range(len(a)):
-                    s.face([a[j-1], a[j], b[j], b[j-1]])
+                band(*cap)
+
+    # One tapered brass socket and a flush warm lens, recessed below the rim.
+    # Only the lens cap samples the atlas's night-only emissive cell.
+    lenses = []
+    with s.cell('Brass'):
+        for u, z in LAMPS[ch]:
+            _, rim = s.rings([[vertex((u + r * dx, z + r * dz), d) for dx, dz in LENS]
+                              for r, d in ((.78, .35), (.53, .49))], cap1=False)
+            lenses.append(rim)
+    with s.cell('LampGlow', mode='box', rect=(.25, .25, .75, .75)):
+        for rim in lenses:
+            s.face(rim)
 
 
 def build(s, point):
-    # Clipped corners and a continuous folded edge. The skins use the rim's vertices.
-    from mathutils import Vector
-    top = [(-14, 6.65), (-13, 7.65), (-9, 7.65), (-4.5, 7.65), (0, 7.65),
-           (4.5, 7.65), (9, 7.65), (13, 7.65), (14, 6.65)]
-    outline = [Vector(p) for p in top + [(x, -h) for x, h in reversed(top)]]
-    with s.cell('Brass'):
-        rims = [[point(x, z, bow(x) + d) for x, z in path]
-                for path, d in ((outline, -.35), (outline, -.12), (bevel(outline, -.19), 0))]
-        rear, _, front = s.rings(rims, cap0=False, cap1=False)
-    with s.cell('PaintedBlueMetal'):
-        for cap in (rear, front):
-            for i in range(len(top) - 1):
-                s.face([cap[i], cap[i+1], cap[-i-2], cap[-i-1]])
-
     for line, base, scale, gap in (('SIMON’S', .7, .272, 2.4), ('SHED', -6.35, .30, 3.6)):
         widths = [max(u for u, _ in LETTERS[ch][0]) for ch in line]
         x = -.5 * scale * (sum(widths) + gap * (len(line) - 1))
         for ch, width in zip(line, widths):
             letter(s, point, ch, x, base, scale, width)
             x += (width + gap) * scale
-
-    # A pair of four-point stars echoes the compass across the portal.
-    with s.cell('Brass'):
-        for x in (-11.7, 11.7):
-            star = [(0, 1.8), (.32, .38), (1.25, 0), (.32, -.38),
-                    (0, -1.8), (-.32, -.38), (-1.25, 0), (-.32, .38)]
-            _, rim = s.rings([[point(x + u, v - 3.35, bow(x + u) + d) for u, v in star]
-                              for d in (-.06, .15)], cap1=False)
-            apex = s.vert(point(x, -3.35, bow(x) + .5))
-            for i in range(len(star)):
-                s.face([rim[i-1], rim[i], apex])

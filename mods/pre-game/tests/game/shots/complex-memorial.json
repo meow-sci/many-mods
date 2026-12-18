@@ -16,7 +16,7 @@
     },
     {
       "name": "simons-shed-day",
-      "calls": [{"call": "complex.camera", "params": {"pos": [-259, -63, 52], "at": [-307, -43, 66], "fov": 39}}]
+      "calls": [{"call": "complex.camera", "params": {"pos": [-279.94, -65.57, 64.63], "at": [-308.35, -46.88, 66.13], "fov": 35}}]
     },
     {
       "name": "simons-shed-from-lc1",
@@ -24,7 +24,11 @@
     },
     {
       "name": "pssps-dome-day",
-      "calls": [{"call": "complex.camera", "params": {"pos": [-255, -59, 1.5], "at": [-307, -76.4, 9.5], "fov": 35}}]
+      "calls": [{"call": "complex.camera", "params": {"pos": [-237, -64, 1.5], "at": [-314, -83, 24], "fov": 43}}]
+    },
+    {
+      "name": "pssps-dome-detail-day",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-273, -96, 27], "at": [-310, -101, 37], "fov": 21}}]
     },
     {
       "name": "jazzy-gate-day",
@@ -49,11 +53,15 @@
     },
     {
       "name": "simons-shed-night",
-      "calls": [{"call": "complex.camera", "params": {"pos": [-259, -63, 52], "at": [-307, -43, 66], "fov": 39}}]
+      "calls": [{"call": "complex.camera", "params": {"pos": [-279.94, -65.57, 64.63], "at": [-308.35, -46.88, 66.13], "fov": 35}}]
     },
     {
       "name": "pssps-dome-night",
-      "calls": [{"call": "complex.camera", "params": {"pos": [-255, -59, 1.5], "at": [-307, -76.4, 9.5], "fov": 35}}]
+      "calls": [{"call": "complex.camera", "params": {"pos": [-237, -64, 1.5], "at": [-314, -83, 24], "fov": 43}}]
+    },
+    {
+      "name": "pssps-dome-detail-night",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-273, -96, 27], "at": [-310, -101, 37], "fov": 21}}]
     },
     {
       "name": "jazzy-gate-night",
