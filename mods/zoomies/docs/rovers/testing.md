@@ -9,8 +9,7 @@ status: stable
 
 # Order
 
-1. `dotnet run -c Release --project mods/zoomies/tests/Zoomies.Rovers.Physics.Tests`. The 200-rock reference
-   sweep alone took 12 to 14 minutes in recent runs. It reports only after all five wheel types have finished.
+1. `dotnet run -c Release --project mods/zoomies/tests/Zoomies.Rovers.Physics.Tests`. The contact sweep checks 200 rocks per wheel and all 601 positions per rock. The minimum separation depth changes by no more than hub travel, so the independent reference search is performed every 50 positions and whenever its conservative bounds cannot establish a pass. Every force discontinuity is still checked at its actual position. An exhaustive reference comparison on one rock per wheel verifies the bounds. The 19 December Ubuntu measurements were 706.8 s before and 12.8 s after for the sweep, and 772 s before and 88 s after for all 151 checks including build startup.
    Add a name to run only matching checks. Faults we know and have not fixed are listed in `KnownFaults` in
    its `Program.cs`: their checks keep their limits, run and report, and fail if the value gets worse or the fault is gone.
    The game-free parts of the adapter (height cache, nearest obstacles) have their own: `dotnet run -c Release --project mods/zoomies/tests/Zoomies.Rovers.Game.Tests`.

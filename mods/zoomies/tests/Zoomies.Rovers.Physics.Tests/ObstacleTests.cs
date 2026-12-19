@@ -654,7 +654,7 @@ internal static partial class ObstacleTests
             lines.Add($"{wheel.Id}: depth off the truth at most {worstDepth * 1000:F3} mm, direction's depth over it {worstWay * 1000:F3} mm; largest change not between equal ways out {worst * 1000:F3} mm; {switches} passes between equal ways out"
                 + (roughPose >= 0 ? $"; rock {roughPose} allowed up to {OneJump * 1000:F1} mm" : ""));
         }
-        Report("200 rocks per wheel through the inner cylinders' touch, 10 um steps, against the brute-force least way out:");
+        Report("200 rocks per wheel through the inner cylinders' touch, 10 um steps, against the brute-force least way out (conservative error bounds between reference evaluations):");
         foreach (var l in lines) Report("  " + l);
         foreach (var (what, value) in over.OrderByDescending(o => o.Value)) Check.Below(what, value, Jump);
     }
@@ -674,6 +674,8 @@ internal static partial class ObstacleTests
         double worstDepth = 0, worstWay = 0;
         (string, double)? failure = null;
         var jumps = new List<(string, double)>();
+        Vector3 referenceHub = default;
+        double referenceDepth = 0;
         for (int i = 0; i <= 600; i++)
         {
             float s = touch + 0.003f - i * step;
@@ -683,17 +685,43 @@ internal static partial class ObstacleTests
             for (int k = 0; k < n; k++) force += hits[k].Depth * hits[k].Normal;
             float depth = TotalDepth(hits[..n]);
             Vector3 found = force.LengthSquared() > 0 ? Vector3.Normalize(force) : default;
-            if (i % 50 == 0) truth.Narrow(hub, 50 * step + 1e-7);
-            var (least, _) = truth.At(hub);
-            string at = $"{wheel.Id} rock {pose}, step {i}";
-            double off = Math.Abs(depth - Math.Max(least, 0));
+            // The least depth is the minimum of functions that each change by at most the hub's
+            // displacement (unit support directions). Bound it between reference evaluations, and
+            // run the full independent search whenever the bounds cannot establish a pass.
+            bool exact = i % 50 == 0;
+            if (exact)
+            {
+                truth.Narrow(hub, 50 * step + 1e-7);
+                (referenceDepth, _) = truth.At(hub);
+                referenceHub = hub;
+            }
+            double travel = exact ? 0 : Vector3.Distance(referenceHub, hub) + 1e-7;
+            double low = referenceDepth - travel, high = referenceDepth + travel;
+            // Keep an exhaustive reference comparison on the first rock for each wheel to check
+            // the interval bound and the reference search's convergence between anchor poses.
+            if (pose == 0 && !exact)
+            {
+                var (exhaustive, _) = truth.At(hub);
+                if (exhaustive < low || exhaustive > high)
+                    failure ??= ($"{wheel.Id} rock {pose}, step {i}: reference outside its travel bound (m)", double.PositiveInfinity);
+            }
+            double along = n > 0 ? truth.Along(hub, found) : 0;
+            double off = Math.Max(Math.Abs(depth - Math.Max(low, 0)), Math.Abs(depth - Math.Max(high, 0)));
+            double over = n > 0 ? along - low : 0;
+            if (!exact && (off > jump || over > jump))
+            {
+                (referenceDepth, _) = truth.At(hub);
+                referenceHub = hub;
+                off = Math.Abs(depth - Math.Max(referenceDepth, 0));
+                over = n > 0 ? along - referenceDepth : 0;
+                exact = true;
+            }
             worstDepth = Math.Max(worstDepth, off);
-            if (off > jump) failure ??= ($"{at}: depth found off the true least depth (m)", off);
+            if (off > jump) failure ??= ($"{wheel.Id} rock {pose}, step {i}: depth found off the true least depth (m)", off);
             if (n > 0)
             {
-                double over = truth.Along(hub, found) - least;
                 worstWay = Math.Max(worstWay, over);
-                if (over > jump) failure ??= ($"{at}: depth along the direction found over the true least (m)", over);
+                if (over > jump) failure ??= ($"{wheel.Id} rock {pose}, step {i}: depth along the direction found over the true least (m)", over);
             }
             float change = (force - before).Length();
             Vector3 last = wayBefore;
@@ -701,12 +729,20 @@ internal static partial class ObstacleTests
             wayBefore = found;
             if (i == 0 || change <= jump) continue;
             // Two ways out the truth holds equal within the limit: the one found before and the one found now.
-            if (n > 0 && last.LengthSquared() > 0 && Vector3.Dot(last, found) < 1 - 1e-6f && truth.Along(hub, last) - least <= jump)
+            if (n > 0 && last.LengthSquared() > 0 && Vector3.Dot(last, found) < 1 - 1e-6f)
             {
-                switches++;
-                continue;
+                if (!exact)
+                {
+                    (referenceDepth, _) = truth.At(hub);
+                    referenceHub = hub;
+                }
+                if (truth.Along(hub, last) - referenceDepth <= jump)
+                {
+                    switches++;
+                    continue;
+                }
             }
-            jumps.Add(($"{at} (inner cylinders overlapping by {(depth - Rounding(wheel)) * 1000:F3} mm): force change in one step, not between two equal ways out (m)", change));
+            jumps.Add(($"{wheel.Id} rock {pose}, step {i} (inner cylinders overlapping by {(depth - Rounding(wheel)) * 1000:F3} mm): force change in one step, not between two equal ways out (m)", change));
         }
         return new RockRun(switches, worstDepth, worstWay, failure, jumps);
     }
