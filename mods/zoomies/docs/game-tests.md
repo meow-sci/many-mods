@@ -22,7 +22,7 @@ The physics suite can take several minutes. Keep recorded red checks in [rover i
 To reproduce the long-step overload stress test independently, filter the physics runner with
 `-- Absurd_mass_and_long_steps_stay_sane`. The Ubuntu CI failure on 18 December 2026 reached 155.49 m/s
 with 17 rejected steps in the 50 t / 1/20 s case. The finer minimum contact resolution passed on Ubuntu and Windows
-with 2.7 m/s peak speed and zero rejected steps, using the original thresholds.
+with 2.7 m/s peak speed and zero rejected steps, using the original thresholds. The next Ubuntu run exposed a 1 kg craft at 1/20 s exceeding the 20 m/s limit. Consistent scaling of actuator effort and contact damping with the clamped moving-part mass, and finer contact resolution at rim-stiffening loads, brought all six mass/step combinations within the original limits.
 
 ## Run in KSA
 

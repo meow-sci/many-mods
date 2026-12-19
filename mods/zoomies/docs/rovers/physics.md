@@ -596,8 +596,7 @@ relative to anything it could touch; 2 when every wheel is clear of everything f
 8 to 12 substeps per game frame for contacting or nearby wheels and 2 for clear wheels, multiplied by `ceil(dt * 60)`
 (24 to 36 with contact at 1/20 s). A coarse contact solve can compress the overloaded tread too deeply and reject the
 rebound while the host advances the chassis. The Linux 50 t / 1/20 s stress case reached 155.49 m/s with 17 rejected
-steps before the finer minimum, and 2.7 m/s with zero rejected steps afterward. The usual 1/60 s resolution and the
-maximum substep count are unchanged. At 12 substeps and
+steps before the finer minimum, and 2.7 m/s with zero rejected steps afterward. When estimated static wheel load exceeds the lowest tread rim-stiffening onset, contacting wheels start at 12 substeps per game frame. Normal loads retain their usual resolution and the maximum is unchanged. If the host mass is smaller than the moving parts, motor effort and contact damping follow the same mass scale as the solver inertia. At 12 substeps and
 `R = 0.45 m`, that is 38 m/s; above it the swept broad phase still finds every obstacle, and a substep that would carry a
 hub past its first touch of a shape it is not on yet is cut there (conservative advancement with the GJK distance, at
 least a tenth of a substep) and the rest of the step follows in further pieces, at most 3 N in all. The motion swept is

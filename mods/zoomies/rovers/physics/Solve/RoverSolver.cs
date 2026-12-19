@@ -37,10 +37,12 @@ public sealed class RoverSolver
     private readonly RoverState _state;
     private readonly RoverState.Checkpoint _saved;
     private readonly int _n, _wheels, _free;
+    private readonly float _rimStiffeningLoad;
     private SoilDef _soil;
     private PressureTable[] _tables;
     private MassModel _masses;
     private float _totalMass;
+    private float _unsprungMassScale = 1;  // current moving-part mass scale relative to the rig's initial scale
     private double _metRockEnergy;   // rock contacts' energy at the step's first contact search
     private Sym3 _bodyInertia;   // the host body's inertia, rover axes, for its gyroscopic step
     private readonly DriveControl _drive;
@@ -101,6 +103,9 @@ public sealed class RoverSolver
         _n = rig.Unknowns;
         _wheels = rig.WheelCount;
         _free = rig.FreeCoords;
+        _rimStiffeningLoad = float.MaxValue;
+        foreach (var wheel in rig.Wheels)
+            _rimStiffeningLoad = MathF.Min(_rimStiffeningLoad, (float)WheelGive.Curve(wheel.Wheel, 1).AtOnset);
         _masses = rig.Masses;
         _totalMass = rig.TotalMass;
         _bodyInertia = Sym3.FromMatrix(rig.TotalInertia);
@@ -184,6 +189,7 @@ public sealed class RoverSolver
         if (!(totalMass > 0) || !float.IsFinite(totalMass)) return;
         _masses = MassModel.Split(_rig, totalMass, totalInertia);
         _totalMass = totalMass;
+        _unsprungMassScale = _masses.PartScale / _rig.Masses.PartScale;
         _bodyInertia = Sym3.FromMatrix(totalInertia);
     }
 
@@ -295,7 +301,7 @@ public sealed class RoverSolver
         if (_drive.AnyLocked && StopLockedWheels(y)) KeepMomentumAtStops(y);
         _kin.ComputeVelocities(y);
         BroadPhase(obstacles, dt);
-        int substeps = ForcedSubsteps > 0 ? ForcedSubsteps : CountSubsteps(ground, obstacles, dt);
+        int substeps = ForcedSubsteps > 0 ? ForcedSubsteps : CountSubsteps(ground, obstacles, dt, input.Gravity);
         float hBase = dt / substeps;
 
         double startRock = 0;
@@ -594,7 +600,7 @@ public sealed class RoverSolver
         double kinetic = 0;
         for (int k = 0; k < _n; k++) kinetic += 0.5 * y[k] * _momentum[k];
         double motors = 0;
-        foreach (var motor in _drive.Motors) if (motor is not null) motors += motor.PeakPower * dt;
+        foreach (var motor in _drive.Motors) if (motor is not null) motors += motor.PeakPower * dt * _masses.PartScale;
         double mass = _totalMass;
         double push = mass * input.Acceleration.Length() * dt;
         double speed = input.Velocity.Length() + input.Acceleration.Length() * dt;
@@ -898,7 +904,7 @@ public sealed class RoverSolver
         int body = _kin.WheelBody(i);
         Vector3 hub = _kin.Hub[i], axle = _kin.Axle[i];
         Vector3 hubVelocity = _kin.BodyVelocity[body], omega = _kin.BodyOmega[body];
-        float unsprung = _rig.UnsprungMass[i];
+        float unsprung = _rig.UnsprungMass[i] * _unsprungMassScale;
         float load = 0;
 
         // Soil: evaluated once per substep with dt = h, which advances the tread's state by the slip of the velocity
@@ -1289,24 +1295,29 @@ public sealed class RoverSolver
         var motor = _drive.Motors[i];
         if (motor is null) return;
         int row = SingleRow(6 + _free + i);
+        // An inconsistent host mass can require scaling the simulated moving parts down to fit the craft.
+        // Scale actuator effort with them so the reduced inertia is not driven by full-size motors.
+        float partScale = _masses.PartScale;
         float throttle = _drive.Throttle[i];
+        float unassistedThrottle = _drive.UnassistedThrottle[i];
+        float power = motor.PeakPower * Math.Clamp(command.PowerShare, 0, 1);
         float target = _drive.SpinTarget[i];
         if (!float.IsNaN(target))
         {
             // Set speed: a stiff speed law, torque = gain (target - spin), full stall torque for 2 % of the no-load
             // speed off, solved implicitly (a damper toward the target spin); past the motor's limits that way, the
             // limit's torque. No memory, so a rover held back returns to its speed without overshoot.
-            float power = motor.PeakPower * Math.Clamp(command.PowerShare, 0, 1);
-            float gain = motor.StallTorque / (SpeedBand * motor.NoLoadSpeed);
+            float gain = motor.StallTorque / (SpeedBand * motor.NoLoadSpeed) * partScale;
             float want = gain * (target - spin);
-            float limit = MotorModel.Torque(motor, MathF.Sign(want) * throttle, spin, motor.NoLoadSpeed, power, out float slope);
+            float limit = MotorModel.Torque(motor, MathF.Sign(want) * throttle, spin, motor.NoLoadSpeed, power, out float slope) * partScale;
+            slope *= partScale;
             // While the rover is short of its set speed no wheel holds back (in a turn that slides wider than steered,
             // the inner wheels would otherwise brake): it rolls free.
             if (_drive.Behind && want * target < 0) limit = 0;
-            else if ((_drive.ActiveAids & DriveAids.TractionLimit) == 0 && _drive.UnassistedThrottle[i] > throttle && want != 0)
+            else if ((_drive.ActiveAids & DriveAids.TractionLimit) == 0 && unassistedThrottle > throttle && want != 0)
             {
-                float unassisted = MotorModel.Torque(motor, MathF.Sign(want) * _drive.UnassistedThrottle[i], spin,
-                    motor.NoLoadSpeed, power, out _);
+                float unassisted = MotorModel.Torque(motor, MathF.Sign(want) * unassistedThrottle, spin,
+                    motor.NoLoadSpeed, power, out _) * partScale;
                 if (MathF.Abs(unassisted) > MathF.Abs(limit))
                 {
                     _tractionReducedLimits |= 1u << i;
@@ -1339,15 +1350,15 @@ public sealed class RoverSolver
                 if (slope < 0) Linearised(row, -slope, h);
             }
         }
-        else if (throttle != 0 || _drive.UnassistedThrottle[i] != 0)
+        else if (throttle != 0 || unassistedThrottle != 0)
         {
             float topSpeed = motor.NoLoadSpeed;
             if (command.SpeedLimit > 0) topSpeed = MathF.Min(topSpeed, command.SpeedLimit / mount.Wheel.Radius);
-            float power = motor.PeakPower * Math.Clamp(command.PowerShare, 0, 1);
-            float torque = MotorModel.Torque(motor, throttle, spin, topSpeed, power, out float slope);
-            if ((_drive.ActiveAids & DriveAids.TractionLimit) == 0 && _drive.UnassistedThrottle[i] != throttle)
+            float torque = MotorModel.Torque(motor, throttle, spin, topSpeed, power, out float slope) * partScale;
+            slope *= partScale;
+            if ((_drive.ActiveAids & DriveAids.TractionLimit) == 0 && unassistedThrottle != throttle)
             {
-                float unassisted = MotorModel.Torque(motor, _drive.UnassistedThrottle[i], spin, topSpeed, power, out _);
+                float unassisted = MotorModel.Torque(motor, unassistedThrottle, spin, topSpeed, power, out _) * partScale;
                 if (MathF.Abs(unassisted) > MathF.Abs(torque)) _drive.NoteTractionLimit();
             }
             if (throttle != 0)
@@ -1364,7 +1375,7 @@ public sealed class RoverSolver
             }
         }
 
-        float brake = _drive.Brake[i] * motor.BrakeTorque;
+        float brake = _drive.Brake[i] * motor.BrakeTorque * partScale;
         _brakeLimit[i] = brake;
         float angle = _state.SpinAngle[i];
         if (brake > 0)
@@ -1582,9 +1593,10 @@ public sealed class RoverSolver
 
     /// <summary>
     /// N = clamp(ceil(v_max dt / (0.12 R_min)), 4 k, 12 k), v_max the fastest hub or tread, k = ceil(dt * 60) the step's
-    /// length in game frames. The minimum is 8 k for a longer host step and 2 k when every wheel is clear of contact.
+    /// length in game frames. The minimum is 8 k for a longer host step, 12 k when the estimated wheel load reaches the
+    /// onset of rim stiffening, and 2 k when every wheel is clear of contact.
     /// </summary>
-    private int CountSubsteps(GroundPatch ground, ObstacleSet obstacles, float dt)
+    private int CountSubsteps(GroundPatch ground, ObstacleSet obstacles, float dt, float gravity)
     {
         float fastest = 0, smallest = float.MaxValue;
         bool clear = true;
@@ -1612,9 +1624,10 @@ public sealed class RoverSolver
         int perStep = Math.Max(1, (int)MathF.Ceiling(dt * 60 - 1e-3f));
         if (_wheels == 0 || clear) return ClearSubsteps * perStep;
         float needed = MathF.Ceiling(fastest * dt / (SubstepTravel * smallest));
-        // A longer host step also advances the chassis pose less frequently. Start contacting wheels at a finer
-        // resolution to avoid the deep tread compression and rejected rebound seen with an overloaded rover.
-        int least = (perStep > 1 ? 2 * MinSubsteps : MinSubsteps) * perStep;
+        // A longer host step advances the chassis pose less frequently. At rim-stiffening loads the contact
+        // force rises much faster; use the existing finest resolution to avoid deep compression and rebound.
+        bool overloaded = _totalMass * MathF.Max(gravity, 0) / _wheels > _rimStiffeningLoad;
+        int least = (overloaded ? MaxSubsteps : perStep > 1 ? 2 * MinSubsteps : MinSubsteps) * perStep;
         int most = MaxSubsteps * perStep;
         return needed >= most || !float.IsFinite(needed) ? most : Math.Max(least, (int)needed);
     }
