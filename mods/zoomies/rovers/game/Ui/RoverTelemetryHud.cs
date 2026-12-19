@@ -30,6 +30,7 @@ internal static partial class RoverTelemetryHud
     private static HudResize? _resize;
     private static float2? _corner;
     private static float? _lift;
+    private static bool _resetPlace;
     private static long _step = -1;
     private static float _gradeTime;
     private static int _direction;
@@ -52,6 +53,13 @@ internal static partial class RoverTelemetryHud
         ResetReadings();
         _rig = null;
         _order = [];
+    }
+
+    internal static void ResetPlace()
+    {
+        _resetPlace = true;
+        _corner = null;
+        _lift = null;
     }
 
     internal static void ResetReadings()
@@ -113,8 +121,10 @@ internal static partial class RoverTelemetryHud
         {
             // An explicit top left avoids a deferred pivot position being clamped on the second frame.
             float left = MathF.Max(0, view.WorkSize.X - 6.5f * em - size.X);
-            float top = Math.Clamp(view.WorkSize.Y * .27f - expansion, 0, view.WorkSize.Y - size.Y);
-            ImGui.SetNextWindowPos(view.WorkPos + new float2(left, top), _corner.HasValue ? ImGuiCond.Always : ImGuiCond.FirstUseEver);
+            float top = Math.Clamp(view.WorkSize.Y * .75f - .6f * em - size.Y, 0, view.WorkSize.Y - size.Y);
+            ImGui.SetNextWindowPos(view.WorkPos + new float2(left, top), _corner.HasValue || _resetPlace ? ImGuiCond.Always : ImGuiCond.FirstUseEver);
+            if (_resetPlace && LimitsVisible) _lift = expansion;
+            _resetPlace = false;
         }
         ImGui.SetNextWindowSize(size, ImGuiCond.Always);
         ImGui.PushStyleColor(ImGuiCol.WindowBg, Panel);

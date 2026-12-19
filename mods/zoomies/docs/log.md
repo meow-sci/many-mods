@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-19 - Organized the standalone rover window into seven navigable sections, added scratch build guidance, design replacement confirmation and responsive editor/flight placement. See [integration](rovers/integration.md#window).
+
 * 2026-12-19 - Honor native editor running-gear scaling throughout geometry, mass, contact, motor ratings and visual poses. See [editor scale](rovers/physics.md#editor-scale) and [game tests](game-tests.md).
 * 2026-12-19 - Moved shared cart suspension, motors, tires, meshes and atlas into Zoomies for standalone consumers.
 * 2026-12-19 - Consolidated the Mods menu into the Zoomies rover window, added flight-to-editor ready-made selection and a HUD power toggle; renamed the editor category to Rovers. See [integration](rovers/integration.md) and [game tests](game-tests.md).

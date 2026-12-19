@@ -51,6 +51,20 @@ internal static class PartScan
         return hash;
     }
 
+    /// <summary>Unlike a flight rig, an editor preview also changes when a part is moved, rotated or reconnected.</summary>
+    internal static long EditorSignature(PartTree tree)
+    {
+        long hash = Signature(tree);
+        foreach (Part part in tree.Parts)
+        {
+            hash = hash * 1_000_003L + System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(part);
+            hash = hash * 1_000_003L + part.PositionVehicleAsmb.GetHashCode();
+            hash = hash * 1_000_003L + part.Asmb2VehicleAsmb.GetHashCode();
+            hash = hash * 1_000_003L + ParentConnector(part).GetHashCode(StringComparison.Ordinal);
+        }
+        return hash;
+    }
+
     // KSA's scale gizmo sets all three axes uniformly and uses ScaleFactors for mass and connector scaling.
     internal static float ScaleOf(Part part)
     {

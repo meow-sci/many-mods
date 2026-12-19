@@ -179,6 +179,17 @@ itself are in the [overview](../known-issues.md).
   limits. The harness now monitors new native update errors, immediately pauses and stops its isolated game on failure,
   and records an invalid native initializer without inserting the failed orbit. See [the 55-body inventory and evidence](terrain-bodies.md#live-results-2026-12-18).
 
+## R21. A saved telemetry position can carry over the temporary SETTINGS lift
+
+* **Reproduce:** open TELEM and its SETTINGS panel, quit the game while SETTINGS is expanded, then reopen TELEM and
+  SETTINGS in a new session. The previous ImGui window position can already include the lift for the expanded panel;
+  expanding it again moves the panel higher, potentially over the native orbit readouts.
+* **Workaround:** use **Misc > Reset HUD Position** to restore the driving and telemetry HUDs to their default positions,
+  or drag telemetry to a clear position. The default position leaves room above the lower-right flight controls.
+* **Next:** distinguish the telemetry panel's chosen position from the temporary SETTINGS lift when persisting window
+  geometry. Preserve user-dragged positions and the current HUD layout.
+* **Files:** `rovers/game/Ui/RoverTelemetryHud.cs` and KSA's ImGui window placement persistence.
+
 # Not proven yet
 
 | No. | What | Next |

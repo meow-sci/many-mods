@@ -870,7 +870,7 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `rover-editor-four` | At 1920x1080 with 50% HUD scale, pick a Wishbone Corner from the catalogue. Build a 16-part four-wheel rover with a stock spotlight in the empty editor, launch it at the proving grounds, accelerate, turn and brake. |
 | `rover-editor-six` | Start in Build New Vehicle with zero parts. Build a six-wheel rover on a stock strut cube, launch at the proving grounds and drive with W, D and the HUD brake. |
 | `rover-hotkeys` | Open the rover control and status guide from the driving HUD, keep driving with it open, open Rover settings, and close the guide from both controls. |
-| `rover-hud-drive-mode` | Click the main HUD's Sticky/Car mode button in both directions, verify its stable position and scale, and photograph both drive modes and coasting. |
+| `rover-hud-drive-mode` | Click the upper power button and the lower Sticky/Car mode button in both directions, verify their respective positions and scale, and photograph both drive modes and coasting. |
 | `rover-hud-scale` | Resize both rover HUDs by mouse drag, verify TELEM still expands, and restore the original scale by right-click. |
 | `rover-native-recovery-fallback` | Test build with RECOVERY_TEST. Keep injecting bad readbacks, confirm KSA pauses and offers rover recovery, then resume in the same session. |
 | `rover-native-shared-recovery` | Test build with RECOVERY_TEST. Bad stock and rover readbacks in a shared bubble pause the game and leave both vessels intact after the popup is confirmed. |

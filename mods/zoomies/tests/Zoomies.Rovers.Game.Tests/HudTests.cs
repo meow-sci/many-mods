@@ -27,6 +27,7 @@ internal static class HudTests
             static float Width(ReadOnlySpan<byte> value, float size) => Encoding.UTF8.GetCharCount(value) * size * .45f;
             var layout = HudText.Measure(Width, em);
             float Small(ReadOnlySpan<byte> value) => Width(value, layout.Small);
+            float Status(ReadOnlySpan<byte> value) => Width(value, layout.StatusFont);
             float[] speeds = [0, -0f, 0.004f, -0.004f, 1.7f, -1.7f, 12.345f, -888.88f, 888.88f, 5000, -5000, float.NaN, float.PositiveInfinity];
             foreach (float v in speeds)
             {
@@ -40,20 +41,25 @@ internal static class HudTests
             Check.True(text.Turn(false, 0, -1).SequenceEqual("Crab L"u8) && text.Turn(true, 0).SequenceEqual("Pivot"u8), "special steering modes");
             var lamps = layout.LampWidths;
             foreach (float charge in new[] { float.NaN, 0, .5f, 1, 7 })
-                Check.True(Small(text.Power(charge)) <= lamps.Power, $"power {charge} fits");
-            Check.True(Small("SLIP"u8) <= lamps.Slip, "slip fits");
+                Check.True(Status(text.Power(charge)) <= lamps.Power, $"power {charge} fits");
+            Check.True(Status("SLIP"u8) <= lamps.Slip, "slip fits");
             foreach (int wheelsOff in new[] { 0, 1, 88, 500 })
-                Check.True(Small(text.Air(wheelsOff)) <= lamps.Air, $"air {wheelsOff} fits");
+                Check.True(Status(text.Air(wheelsOff)) <= lamps.Air, $"air {wheelsOff} fits");
             foreach (double pace in new[] { double.NaN, 10, 50, 8888, 1e6 })
-                Check.True(Small(text.Clock(pace)) + em <= lamps.Clock, $"clock {pace} fits");
-            Check.True(lamps.Width + layout.PowerButtonSide + .8f * em <= layout.BodyWidth + .001f, "status row and power toggle fit");
-            Check.True(4 * em - .1f * em + layout.PowerButtonSide < layout.BodyHeight - layout.ButtonHeight, "power toggle clears action buttons");
+                Check.True(Status(text.Clock(pace)) + em <= lamps.Clock, $"clock {pace} fits");
+            Check.True(layout.StatusFont >= .65f * em && layout.StatusFont <= layout.Small, "compacted status labels remain readable");
+            Check.True(lamps.Width + layout.ModeWidth + .8f * em <= layout.BodyWidth + .001f, "status row and mode button fit");
+            Check.True(layout.ModeLeft - (lamps.Width + 3 * layout.StatusGap) >= .2f * em - .001f, "clock has a full status gap before mode button");
+            Check.True(layout.ModeTop + layout.ModeHeight < layout.BodyHeight - layout.ButtonHeight, "mode button clears action buttons");
+            Check.True(layout.PowerTop + layout.PowerButtonSide <= layout.Small + .001f, "square power toggle clears the speed number");
+            Check.True(layout.PowerTop + layout.PowerButtonSide * .5f < 0.5f * em, "power toggle centre is in the top header");
+            Check.True(layout.ModeTop + layout.ModeHeight * .5f > layout.StatusTop, "mode button centre is in the status row");
+            Check.Near("both swapped controls keep the same right edge", layout.PowerLeft + layout.PowerButtonSide, layout.ModeLeft + layout.ModeWidth, .001);
             foreach (HudText.Blocked why in HudText.AllBlocked)
                 Check.True(Small(HudText.Reason(why)) <= layout.BodyWidth, $"reason {why} fits");
             Check.True(Small("TELEM"u8) + layout.Gap <= layout.ForceWidth, "telemetry button fits the force column");
             Check.True(Width("STICKY"u8, layout.ModeFont) + .5f * em <= layout.ModeWidth, "both drive-mode labels fit");
-            Check.True(Small("COAST"u8) + layout.ModeWidth + .25f * em <= layout.Column, "status and drive-mode button fit");
-            Check.True(layout.ModeTop + layout.ModeHeight <= layout.Small + .001f, "drive-mode button clears the hero number");
+            Check.True(Small("COAST"u8) + layout.PowerButtonSide + .25f * em <= layout.Column, "status header and square power button fit");
             Check.True(layout.Width <= 26 * em && layout.Height <= 8 * em, "compact fixed overlay with forces");
             var again = HudText.Measure(Width, em);
             Check.True(again.Width == layout.Width && again.Height == layout.Height, "the layout depends on the font only");

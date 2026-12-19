@@ -6,34 +6,20 @@ using MeowSci.Ui;
 
 namespace MeowSci.Zoomies.Rovers;
 
-/// <summary>
-/// The rover window (docs/rovers/integration.md, "Window"), Mods menu "zoomies: Rovers": in flight the controlled rover's
-/// drive, motor settings, wheels and power; in the editor the craft's setup and motor settings. The ready-made picker
-/// opens from either view, and Physics Tuning is a tab.
-/// The game's boulder collision setting is shown and can be turned on here; the mod never changes it by itself.
-/// </summary>
-internal static class RoverWindow
+/// <summary>The standalone Zoomies console window and its flight, editor and world settings.</summary>
+internal static partial class RoverWindow
 {
-    private const string Id = "pregame-rovers", Signature = "MSC-PGR";
     internal const string DriveModeId = "pregame-rovers-drive-mode";
     internal const string TireTracksControlId = "zoomies-tire-tracks";
     private static readonly string[] DriveModes = ["Sticky", "Car"];
     private static readonly string TireTracksHint = $"Global mark limit. Default {TireTracks.DefaultLimit}. 0 disables.";
 
-    public static bool Visible { get; set; }
-    internal static bool ShowTuning { get; set; }
-    internal const string BuildId = "zoomies-build-rover", TuningId = "zoomies-tuning-tab", RoversId = "zoomies-rovers-tab";
-    internal const string StopId = "zoomies-stop-all", ResetHudId = "zoomies-reset-hud";
-    private static (Contracts.RoverDesignChoice Design, string Id)[] _pickerDesigns = [];
-    private static string? _pendingDesign;
-
-    public static void Toggle() => Visible = !Visible;
-
-    internal static void ToggleTuning()
-    {
-        ShowTuning = !RoverTuningWindow.Visible;
-        if (ShowTuning) Visible = true;
-    }
+    internal const string BuildId = "zoomies-build-rover";
+    internal const string ScratchId = "zoomies-build-scratch";
+    internal const string ConfirmId = "zoomies-confirm-design", CancelId = "zoomies-cancel-design";
+    private static (Contracts.RoverDesignChoice Design, string Label, string Id, string Note)[] _pickerDesigns = [];
+    private static string? _pendingDesign, _confirmDesign;
+    private static bool _pendingScratch, _pendingFrame, _scratchFramePending;
 
     internal static string DesignButtonId(string name) => "zoomies-design-" + name;
 
@@ -80,6 +66,8 @@ internal static class RoverWindow
     private static IReadOnlyList<string> Shipped() => Catalog.Names;
 
     private static readonly Dictionary<string, List<string>> _missing = [];
+    private static readonly Dictionary<string, string> _designNotes = [];
+    private static DesignCatalog? _cachedCatalog;
     private static int _catalogVersion = -1;
 
     // ModLibrary.AllParts is internal; the game's own missing-part check (PartInstance.CollectMissingParts) reads it.
@@ -89,25 +77,46 @@ internal static class RoverWindow
     /// <summary>The part ids a design names that the game has not loaded (as UncompressedVehicleSave checks before loading).</summary>
     private static List<string> Missing(string name)
     {
-        if (_catalogVersion != Catalog.Version)
+        if (!ReferenceEquals(_cachedCatalog, Catalog) || _catalogVersion != Catalog.Version)
         {
+            _cachedCatalog = Catalog;
             _catalogVersion = Catalog.Version;
             _missing.Clear();
+            _designNotes.Clear();
         }
         if (_missing.TryGetValue(name, out var known)) return known;
         var missing = new List<string>();
         try
         {
             string xml = File.ReadAllText(Path.Combine(Catalog.Find(name)!, "vehicle.xml"));
+            int wheels = 0, motors = 0, seatParts = 0, suspensions = 0;
+            var parts = AllParts;
             foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(xml, "<(?:RootPartRef|PartRef) InstanceOf=\"([^\"]+)\""))
             {
                 string id = m.Groups[1].Value;
-                PartTemplate? t = AllParts?.Find(KeyHash.Make(id));
+                PartTemplate? t = parts?.Find(KeyHash.Make(id));
                 if ((t == null || t.LoadFailed) && !missing.Contains(id)) missing.Add(id);
+                if (t != null && !t.LoadFailed && OpenSeats.IsOpen(t)) seatParts++;
+                switch (RoverSystem.Registry?.Parts.FamilyOf(id))
+                {
+                    case RoverPartList.Family.Wheel: wheels++; break;
+                    case RoverPartList.Family.Motor: motors++; break;
+                    case RoverPartList.Family.Suspension: suspensions++; break;
+                }
             }
+            if (wheels > 0)
+                _designNotes[name] = $"{wheels} wheels / {motors} {(motors == 1 ? "motor" : "motors")}" +
+                    (seatParts > 0 ? $" / {seatParts} open seat {(seatParts == 1 ? "part" : "parts")}" : "") +
+                    (suspensions == 0 ? " / rigid wheels" : "");
         }
         catch (Exception ex) { missing.Add("(unreadable: " + ex.Message + ")"); }
         return _missing[name] = missing;
+    }
+
+    private static string DesignNote(string name)
+    {
+        Missing(name);
+        return _designNotes.GetValueOrDefault(name, "");
     }
 
     /// <summary>Loads a ready-made rover into the open editor, as the Vehicle Saves window does. Main thread.</summary>
@@ -120,7 +129,7 @@ internal static class RoverWindow
     public static bool TryLoadReadyMade(string name, out string message, bool openEditor = false)
     {
         if ((!Program.EditorFlag || Program.Editor == null) &&
-            (!openEditor || Program.Editor != null || Program.IsEditorOpen || Universe.CurrentSystem == null))
+            (!openEditor || !CanOpenEditor))
         {
             message = Message = "Open the editor to load a rover.";
             return false;
@@ -140,11 +149,12 @@ internal static class RoverWindow
         // Open the editor exactly as the stock Launch Vehicle menu does, after the design has loaded.
         if (Program.Editor == null)
         {
-            Program.Editor = new VehicleEditor(Program.ControlledVehicle, newVehicle: true);
-            Program.ControlledVehicle = null;
-            Program.EditorFlag = true;
+            OpenNewEditor();
+            // A new editor can suggest a design name without overwriting an existing assembly's chosen name.
+            if (Program.Editor is { } newEditor && SuggestedName(name) is { } suggested)
+                newEditor.EditingSpace.Id = suggested;
         }
-        var editor = Program.Editor;
+        var editor = Program.Editor!;
         // It takes the craft's place (undo brings the old one back), rather than joining it as a loose group.
         if (editor.EditingSpace.Parts?.Root is { } root) editor.DeletePart(root);
         editor.LoadVehicle(tree);
@@ -152,37 +162,43 @@ internal static class RoverWindow
         if (!ReferenceEquals(editor.EditingSpace.Parts, tree)) editor.SetFocusedTree(tree);
         message = $"Loaded {name}.";
         EditorMessage(tree, message);
+        Select(Page.Build);
         return true;
     }
 
-    /// <summary>What the editor's craft lacks or has as a rover (the Setup section and the harness).</summary>
-    public static List<string> EditorSetup(out int wheels, out int driven)
+    private static bool CanOpenEditor => Program.Editor == null && !Program.IsEditorOpen && Universe.CurrentSystem != null;
+
+    private static void OpenNewEditor()
     {
-        var lines = new List<string>();
-        wheels = driven = 0;
-        if (RoverSystem.Registry is not { } registry) { lines.Add("Rovers are not running."); return lines; }
-        if (!Program.EditorFlag || Program.Editor?.EditingSpace.Parts is not { } tree) { lines.Add("No craft in the editor."); return lines; }
-        RoverLayout? layout = PartScan.Scan(tree.Parts, registry.Parts);
-        if (layout == null) { lines.Add("No rover wheel on this craft."); return lines; }
-        var warnings = new List<string>();
-        RoverRig rig = PartScan.PreviewRig(tree, registry.Catalogue, layout, warnings, out _);
-        wheels = rig.WheelCount;
-        foreach (var w in rig.Wheels) if (w.Motor is not null) driven++;
-        lines.Add($"{layout.Wheels.Length} {(layout.Wheels.Length == 1 ? "wheel" : "wheels")} found, {wheels} in the rig, {driven} driven; "
-            + $"{layout.Cores} {(layout.Cores == 1 ? "core" : "cores")}, {layout.Batteries} {(layout.Batteries == 1 ? "battery" : "batteries")}, "
-            + $"{layout.Motors} {(layout.Motors == 1 ? "motor" : "motors")}, {layout.Suspensions} {(layout.Suspensions == 1 ? "suspension" : "suspensions")}.");
-        if (layout.Cores > 0 && layout.Batteries == 0) lines.Add("No battery: the core's own charge only.");
-        if (wheels == 1) lines.Add("One wheel only: it will not stand.");
-        if (layout.Cores > 0 && driven == 0 && wheels > 0) lines.Add("No wheel has a motor: it rolls but cannot drive.");
-        int rockers = 0;
-        foreach (PlacedPart p in layout.Parts)
-            if (registry.Catalogue.Suspension(p.PartId) is { Kind: SuspensionKind.RockerBogie }) rockers++;
-        if (rockers % 2 == 1) lines.Add("A rocker-bogie without its partner on the other side.");
-        lines.AddRange(warnings);
-        return lines;
+        Program.Editor = new VehicleEditor(Program.ControlledVehicle, newVehicle: true);
+        Program.ControlledVehicle = null;
+        Program.EditorFlag = true;
     }
 
-    private static float _maxSpeed = 2, _change = 1, _limit;
+    private static string? SuggestedName(string design)
+    {
+        if (Universe.CurrentSystem is not { } system) return null;
+        string stem = new(design.Select(c => char.IsAsciiLetterOrDigit(c) || c == '_' ? c : '_').ToArray());
+        if (stem.Length == 0 || stem.All(c => c == '_')) return null;
+        string candidate = stem;
+        int suffix = 0;
+        while (system.All.TryGet(candidate, out _)) candidate = $"{stem}_{++suffix}";
+        return candidate;
+    }
+
+    /// <summary>What the editor's craft lacks or has as a rover (the Setup section and the harness).</summary>
+    public static IReadOnlyList<string> EditorSetup(out int wheels, out int driven)
+    {
+        wheels = driven = 0;
+        if (RoverSystem.Registry is not { } registry) return ["Rovers are not running."];
+        if (!Program.EditorFlag || Program.Editor?.EditingSpace.Parts is not { } tree) return ["No craft in the editor."];
+        var preview = EditorRoverPreview.For(tree, registry);
+        wheels = preview.Wheels;
+        driven = preview.Driven;
+        return preview.Setup;
+    }
+
+    private static float _editorMaxSpeed = 2, _editorChange = 1;
     private static float _editorTorque = 1, _editorRpm = 1;
 
     private static string BoostRange(float min, float max) => min == max ? $"{min:0.##}×" : $"{min:0.##}–{max:0.##}×";
@@ -197,89 +213,69 @@ internal static class RoverWindow
             if (_pendingDesign is { } design)
             {
                 _pendingDesign = null;
-                try { TryLoadReadyMade(design, out _, openEditor: true); }
+                try
+                {
+                    if (TryLoadReadyMade(design, out _, openEditor: true))
+                    {
+                        _scratchFramePending = false;
+                        FrameLoadedDesign(overview: true);
+                        if (Program.Editor is { } editor) _workflowEditor = new(editor);
+                        _focusWindow = true;
+                    }
+                }
                 catch (Exception ex) { Message = ex.Message; }
+            }
+            if (_pendingScratch)
+            {
+                _pendingScratch = false;
+                if (CanOpenEditor)
+                {
+                    try
+                    {
+                        OpenNewEditor();
+                        if (Program.Editor is { } editor) _workflowEditor = new(editor);
+                        _scratchFramePending = true;
+                        Select(Page.Build);
+                    }
+                    catch (Exception ex) { Message = ex.Message; }
+                }
+            }
+            if (_pendingFrame)
+            {
+                _pendingFrame = false;
+                FrameLoadedDesign();
+            }
+            if (_scratchFramePending)
+            {
+                if (!Program.EditorFlag || _workflowEditor == null || !_workflowEditor.TryGetTarget(out VehicleEditor? editor)
+                    || !ReferenceEquals(editor, Program.Editor)) _scratchFramePending = false;
+                else if (editor.EditingSpace.Parts?.Root != null)
+                {
+                    _scratchFramePending = false;
+                    FrameLoadedDesign(overview: true);
+                }
             }
         }
         catch (Exception ex) { RoverControl.Fault(ex); }
     }
 
-    public static void Draw()
+    private static void FrameLoadedDesign(bool overview = false)
     {
-        if (!Visible) return;
-        bool open = true;
-        ConsoleUi.PlaceFirstUse(0.02f, 0.12f, new float2(0f, 0f));   // left: the game's orbit gauges sit top right
-        if (!ConsoleStyle.BeginWindow(Id, "ROVERS", Signature, ref open, ConsoleUi.InitialSize(30, 34),
-                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse))
-        {
-            if (!open) Visible = false;
-            return;
-        }
-        try
-        {
-            ConsoleStyle.BeginBody("pregame-rovers-body");
-            ConsoleStyle.PushWidgetStyle();
-            try
-            {
-                DrawTabs();
-                float actionsHeight = ConsoleWidgets.ButtonHeight + ImGui.GetStyle().ItemSpacing.Y;
-                bool page = ImGui.BeginChild("##zoomies-page"u8, new float2(0, -actionsHeight));
-                try
-                {
-                    if (page)
-                    {
-                        if (ShowTuning) RoverTuningWindow.DrawBody();
-                        else DrawRovers();
-                    }
-                }
-                finally { ImGui.EndChild(); }
-                DrawActions();
-            }
-            finally
-            {
-                ConsoleStyle.PopWidgetStyle();
-                ConsoleStyle.EndBody();
-            }
-            ConsoleStyle.BeginFooter();
-            ConsoleStyle.FooterStatus(Message.Length > 0 ? Message : (RoverSystem.Registry == null ? "Rovers are not running." : "Ready"), pending: false);
-            ConsoleStyle.EndFooter();
-        }
-        finally { ConsoleStyle.EndWindow(); }
-        if (!open) Visible = false;
+        if (Program.Editor is not { } editor || editor.EditingSpace.Parts is not { } tree || Program.MainViewport.Mode != CameraMode.Orbit) return;
+        var (min, max) = tree.ComputeBoundingBoxAsmb();
+        double radius = (max - min).Length() * .5;
+        double fov = Program.MainViewport.GetCamera().GetFieldOfView();
+        double visibleFraction = ImGui.GetMainViewport().WorkSize.X < 75f * ImGui.GetFontSize() ? .22 : .32;
+        double distance = radius / (visibleFraction * Math.Tan(fov * .5));
+        if (!double.IsFinite(distance) || distance <= 0) return;
+        editor.CameraOffset = ((min + max) * .5).Transform(editor.EditingSpace.Asmb2Ecl);
+        editor.EditingSpace.OrbitView.DistancePower = Math.Clamp(distance, 5, 100);
+        if (overview) editor.EditingSpace.OrbitView.Elevation = -.35;
     }
 
-    private static void DrawTabs()
+    private static void DrawWorld()
     {
-        float width = ConsoleUi.ButtonColumn(2);
-        if (ConsoleUi.Button("Rovers", width, ShowTuning ? ConsoleButton.Normal : ConsoleButton.Primary,
-                id: RoversId)) ShowTuning = false;
-        ImGui.SameLine();
-        if (ConsoleUi.Button("Physics Tuning", width, ShowTuning ? ConsoleButton.Primary : ConsoleButton.Normal,
-                id: TuningId)) ShowTuning = true;
-    }
-
-    private static void DrawActions()
-    {
-        float width = ConsoleUi.ButtonColumn(2);
-        if (ConsoleUi.Button("Stop All Rovers", width, id: StopId))
-        {
-            RoverSystem.StopAllRovers();
-            Message = "All rover set speeds cleared.";
-        }
-        ImGui.SameLine();
-        if (ConsoleUi.Button("Reset HUD Position", width, id: ResetHudId))
-        {
-            RoverSystem.ResetHudPlace();
-            Message = "Rover HUD position reset.";
-        }
-    }
-
-    private static void DrawRovers()
-    {
-        DrawDesignPicker();
-        if (Program.EditorFlag) DrawEditor();
-        else DrawFlight();
-        ConsoleUi.Section("Tire tracks");
+        ConsoleUi.Section("Tire tracks", first: true);
         int marks = TireTracks.Limit;
         ImGui.SetNextItemWidth(ConsoleUi.FullWidth);
         if (ImGui.SliderInt("##zoomies-tire-tracks"u8, ref marks, 0, TireTracks.MaxLimit, "%d marks"u8))
@@ -298,37 +294,122 @@ internal static class RoverWindow
         }
     }
 
-    private static void DrawDesignPicker()
+    private static void DrawBuild()
     {
         bool inEditor = Program.EditorFlag && Program.Editor != null;
-        if (ConsoleUi.Button("Build Ready-made Rover", ConsoleUi.FullWidth, ConsoleButton.Primary, id: BuildId,
-                enabled: inEditor || (Program.Editor == null && Universe.CurrentSystem != null)))
+        if (!inEditor)
         {
-            _pickerDesigns = RoverSystem.Service?.Designs().Select(d => (d, DesignButtonId(d.Name))).ToArray() ?? [];
+            ConsoleUi.Section("Build a rover", first: true);
+            DrawDesignPicker(inEditor);
+            ConsoleUi.Gap();
+            if (ConsoleUi.Button("Build from scratch", ConsoleUi.FullWidth, id: ScratchId, enabled: CanOpenEditor))
+                _pendingScratch = true;
+            ConsoleUi.Hint("Both options open the stock vehicle editor. Choose a launch site there when the rover is ready.");
+            return;
+        }
+
+        ConsoleUi.Section("Your assembly", first: true);
+        if (RoverSystem.Registry is not { } registry)
+        {
+            ConsoleUi.Warning("Rovers are not running.");
+            return;
+        }
+        var editor = Program.Editor!;
+        if (editor.EditingSpace.Parts is not { } tree)
+        {
+            ConsoleUi.Hint("Scroll to Rovers on the left and place a chassis, or choose a ready-made rover.");
+            ConsoleUi.Gap();
+            DrawDesignPicker(inEditor);
+            DrawBuildGuide();
+            return;
+        }
+        var preview = EditorRoverPreview.For(tree, registry);
+        if (preview.Core >= 0) ForwardArrow(tree, preview.Core);
+        bool incomplete = preview.Cores == 0 || preview.Wheels < 2 || preview.Driven == 0;
+        if (preview.Cores == 0) ConsoleUi.Hint("Add a Rover Core and point FWD toward the nose.");
+        else if (preview.Wheels < 2 || preview.Driven == 0)
+            ConsoleUi.Hint("Attach motors and outward-facing wheels on both sides.");
+        ConsoleUi.Hint(preview.DisplaySummary);
+        foreach (string warning in preview.Warnings) ConsoleUi.Warning(warning);
+        ConsoleUi.Gap();
+        if (ConsoleUi.Button("Frame assembly", ConsoleUi.FullWidth, id: "zoomies-frame-assembly",
+                tip: "Fit the craft in the editor orbit view", enabled: Program.MainViewport.Mode == CameraMode.Orbit))
+            _pendingFrame = true;
+        if (!incomplete)
+        {
+            ConsoleUi.Hint("Check the wheel layout, balance and clearance before launching.");
+            if (editor.ExistingVehicle == null)
+                ConsoleUi.Hint("In the Launch panel (bottom right), check Vehicle Name (no spaces), choose Launch Body and Location, then Launch Vehicle.");
+            ConsoleUi.Hint("A powered rover core can drive without crew while in signal range.");
+        }
+        if (preview.Core >= 0) ConsoleUi.Hint("The amber arrow points forward for the driving keys.");
+        ConsoleUi.Gap();
+        DrawDesignPicker(inEditor);
+        if (incomplete) DrawBuildGuide();
+    }
+
+    private static void DrawBuildGuide()
+    {
+        ConsoleUi.Section("Build from parts");
+        ConsoleUi.Hint("Scroll the left parts list to Rovers. Start with a chassis or use an existing structure such as a tank or panel.");
+        ConsoleUi.Hint("Add a Rover Core pointing forward and a battery. Fit corner suspension or a pair of rocker-bogies if desired.");
+        ConsoleUi.Hint("Connect hub motors and outward-facing wheels on both sides. Wheels without motors roll freely. You can tune motors and steering in each part's details.");
+    }
+
+    private static void DrawDesignPicker(bool inEditor)
+    {
+        if (ConsoleUi.Button("Build Ready-made Rover", ConsoleUi.FullWidth, ConsoleButton.Primary, id: BuildId,
+                enabled: inEditor || CanOpenEditor))
+        {
+            _pickerDesigns = RoverSystem.Service?.Designs().Select(d => (d, DisplayName(d.Name), DesignButtonId(d.Name), DesignNote(d.Name))).ToArray() ?? [];
+            _confirmDesign = null;
             ImGui.OpenPopup("##zoomies-ready-made"u8);
         }
 
         if (!ImGui.IsPopupOpen("##zoomies-ready-made"u8)) return;
         float width = MathF.Min(ImGui.GetMainViewport().WorkSize.X * .85f, 23 * ImGui.GetFontSize());
         ImGui.SetNextWindowSizeConstraints(new float2(width, 0), new float2(width, ImGui.GetMainViewport().WorkSize.Y * .8f));
-        if (!ImGui.BeginPopup("##zoomies-ready-made"u8)) return;
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(ConsoleStyle.ContentPaddingPx * 1.5f));
+        bool open = ImGui.BeginPopup("##zoomies-ready-made"u8);
+        ImGui.PopStyleVar();
+        if (!open) return;
         try
         {
             ConsoleUi.Section("Ready-made rovers", first: true);
-            ConsoleUi.Hint(inEditor
-                ? "Loading replaces the current assembly. Undo twice to restore the previous craft."
-                : "Pick a rover to open in the vehicle editor.");
-            foreach (var (design, id) in _pickerDesigns)
+            if (_confirmDesign is { } selected)
             {
-                if (ConsoleUi.Button(design.Name, ConsoleUi.FullWidth, id: id,
+                ConsoleUi.Warning($"Replace the current assembly with {selected}?");
+                ConsoleUi.Hint("Undo twice to restore the previous craft.");
+                if (ConsoleUi.Button("Cancel", ConsoleUi.ButtonColumn(2), id: CancelId)) _confirmDesign = null;
+                ImGui.SameLine();
+                if (ConsoleUi.Button("Replace assembly", ConsoleUi.ButtonColumn(1), ConsoleButton.Danger, id: ConfirmId))
+                    QueueDesign(selected);
+                return;
+            }
+
+            ConsoleUi.Hint(inEditor ? "Choose a rover to load into the editor." : "Choose a rover to open in the vehicle editor.");
+            foreach (var (design, label, id, note) in _pickerDesigns)
+            {
+                if (ConsoleUi.Button(label, ConsoleUi.FullWidth, id: id,
                         enabled: design.Obstacle == null, tip: design.Obstacle))
                 {
-                    _pendingDesign = design.Name;
-                    ImGui.CloseCurrentPopup();
+                    if (inEditor && Program.Editor?.EditingSpace.Parts?.Root != null) _confirmDesign = design.Name;
+                    else QueueDesign(design.Name);
                 }
+                if (design.Obstacle != null) ConsoleUi.Warning(design.Obstacle);
+                else if (note.Length > 0) ConsoleUi.Hint(note);
             }
         }
         finally { ImGui.EndPopup(); }
+    }
+
+    private static string DisplayName(string id) => System.Text.RegularExpressions.Regex.Replace(id, "(?<=[a-z0-9])(?=[A-Z])", " ");
+
+    private static void QueueDesign(string name)
+    {
+        _pendingDesign = name;
+        _confirmDesign = null;
+        ImGui.CloseCurrentPopup();
     }
 
     public static string TurnCollisionsOn()
@@ -338,50 +419,72 @@ internal static class RoverWindow
         return Message = "Boulder collisions on and saved.";
     }
 
-    private static void DrawFlight()
+    private static RoverInstance? ShownRover()
     {
-        RoverInstance? shown = RoverControl.Current?.Rover ?? RoverControl.Showing?.Rover;
-        if (shown is null || shown.Vehicle.IsDisposed)
+        if (Program.EditorFlag) return null;
+        var rover = RoverControl.Current?.Rover ?? RoverControl.Showing?.Rover;
+        return rover is { Vehicle.IsDisposed: false } ? rover : null;
+    }
+
+    private static void DrawDrive()
+    {
+        if (ShownRover() is not { } rover)
         {
             ConsoleUi.Section("Drive", first: true);
-            ConsoleUi.Hint("Take control of a rover to drive it here.");
+            ConsoleUi.Hint(Program.EditorFlag ? "Drive controls become available after launch." : "Take control of a rover to drive it here.");
             return;
         }
-        RoverInstance rover = shown;
         HudText.Blocked why = RoverControl.Showing is { } s && ReferenceEquals(s.Rover, rover) ? s.Why : HudText.Blocked.None;
         RoverSnapshot? snap = rover.Latest;
         ConsoleUi.Section("Drive", first: true);
+        ConsoleUi.Readout("Rover", rover.Vehicle.Id);
         bool on = rover.PowerOn;
         if (ConsoleUi.CheckboxRow("Power", "pregame-rovers-power", ref on, "T"))
             RoverSystem.Service?.TrySetPower(rover.Vehicle.Id, on ? Contracts.RoverPower.On : Contracts.RoverPower.Off);
-        ConsoleUi.Readout("Drives", HudText.ReasonLine(why), "Why the keys do nothing: power, signal, crew, switch, wheels");
+        if (why != HudText.Blocked.None) ConsoleUi.Warning(HudText.ReasonLine(why));
         int driveMode = (int)rover.DriveMode;
         if (ConsoleUi.ChoiceRow("Drive mode", DriveModeId, DriveModes, ref driveMode,
             "Sticky holds the speed you set with W or S. Car coasts when you release both keys. H, N and the speed bar set a target in either mode."))
             rover.DriveMode = (DriveMode)driveMode;
         ConsoleUi.Readout("Set speed", rover.Coasting ? "Coasting" : ConsoleUi.Number(rover.Keys.SetSpeed, 2, " m/s"));
         ConsoleUi.Readout("Speed", ConsoleUi.Number(snap?.ForwardSpeed ?? 0, 2, " m/s"));
-        ConsoleUi.Readout("Top", ConsoleUi.Number(rover.Keys.Top(rover.TopSpeed), 2, " m/s"));
-        ConsoleUi.Readout("Driven", ConsoleUi.Number(rover.Distance, 0, " m"));
-        _limit = rover.Keys.Limit;
-        if (ConsoleUi.DragRow("Limit", "pregame-rovers-limit", ref _limit, 0, 100, 0.05f, 2, " m/s", "0: none")) rover.Keys.Limit = MathF.Max(_limit, 0);
-        var (side, along) = rover.TipAngles;
-        ConsoleUi.Readout("Tips over at", float.IsFinite(side) ? $"{side:F0} deg sideways, {along:F0} deg along" : "-",
-            "Slope at rest past which the centre of mass passes the outer wheels");
+        float limit = rover.Keys.Limit;
+        if (ConsoleUi.DragRow("Limit", "pregame-rovers-limit", ref limit, 0, 100, 0.05f, 2, " m/s", "0: none")) rover.Keys.Limit = MathF.Max(limit, 0);
+        ConsoleUi.Hint(rover.DriveMode == DriveMode.Sticky ? "Sticky holds the speed you set with the driving keys." : "Car coasts when you release both driving keys.");
 
         ConsoleUi.Section("Steering and aids");
-        int mode = ConsoleUi.ActionRow("A and D", SteerNames[(int)rover.SteerKeys], "pregame-rovers-steer", SteerNames);
-        if (mode >= 0) rover.SteerKeys = (SteerKeys)mode;
+        int mode = (int)rover.SteerKeys;
+        if (ConsoleUi.ChoiceRow("Steering mode", "pregame-rovers-steer", SteerNames, ref mode,
+                "Controls what the left and right driving keys do."))
+            rover.SteerKeys = (SteerKeys)mode;
         Aid(rover, "Traction limit", "pregame-rovers-aid-traction", DriveAids.TractionLimit, "Motors back off before the wheels spin (Shift lifts it while held)");
         Aid(rover, "Steering limit", "pregame-rovers-aid-steer", DriveAids.SteeringLimit, "Less steering at speed, so the rover does not tip in a turn");
         Aid(rover, "Downhill hold", "pregame-rovers-aid-hold", DriveAids.DownhillHold, "Brakes hold the rover standing on a slope");
 
-        ConsoleUi.Section("Motor settings");
+        if (rover.SwitchedOff) ConsoleUi.Warning("The simulation gave up on this rover: switch it off and on (T).");
+    }
+
+    private static void DrawMotors()
+    {
+        if (Program.EditorFlag)
+        {
+            DrawEditorMotors();
+            return;
+        }
+        ConsoleUi.Section("Motor settings", first: true);
+        if (ShownRover() is not { } rover)
+        {
+            ConsoleUi.Hint("Take control of a rover to change its motors.");
+            return;
+        }
+        ConsoleUi.Hint("Changes apply to all motors on the controlled rover.");
+        ConsoleUi.Readout("Rover", rover.Vehicle.Id);
         if (RoverSystem.Registry is { } registry)
         {
             var boosts = MotorSettings.Boosts(rover.Vehicle.Parts, registry.Catalogue);
             float torque = boosts.MinTorque, rpm = boosts.MinRpm;
-            ConsoleUi.Readout("Current boost", $"{BoostRange(boosts.MinTorque, boosts.MaxTorque)} torque / {BoostRange(boosts.MinRpm, boosts.MaxRpm)} RPM");
+            ConsoleUi.Readout("Torque boost", BoostRange(boosts.MinTorque, boosts.MaxTorque));
+            ConsoleUi.Readout("RPM boost", BoostRange(boosts.MinRpm, boosts.MaxRpm));
             if (ConsoleUi.SliderRow("Stall torque", "pregame-rovers-boost-torque", ref torque, 1, MotorSpec.MaxTorqueMultiplier, 2, "×",
                     "All motors: multiple of rated stall torque. One is the rated setting."))
                 rover.SetMotorSettings(null, null, torqueScale: torque);
@@ -389,42 +492,69 @@ internal static class RoverWindow
                     "All motors: multiple of rated no-load RPM; cruise is 85 percent."))
                 rover.SetMotorSettings(null, null, rpmScale: rpm);
         }
-        _maxSpeed = rover.TopSpeed;
+        float maxSpeed = rover.TopSpeed;
         float max = MotorSettings.CruiseCeiling(rover.Vehicle.Parts, rover.Rig, rover.RigLayout);
-        if (ConsoleUi.DragRow("Cruise limit", "pregame-rovers-max", ref _maxSpeed, MathF.Min(MotorSettings.LeastSpeed, max), max, 0.05f, 2, " m/s",
+        if (ConsoleUi.DragRow("Cruise limit", "pregame-rovers-max", ref maxSpeed, MathF.Min(MotorSettings.LeastSpeed, max), max, 0.05f, 2, " m/s",
                 "All driven motors: the highest set speed they drive the rover at"))
-            rover.SetMotorSettings(_maxSpeed, null);
-        _change = rover.SpeedChange;
-        if (ConsoleUi.DragRow("Speed change", "pregame-rovers-change", ref _change, MotorSettings.LeastChange, MotorSettings.MostChange, 0.02f, 2,
+            rover.SetMotorSettings(maxSpeed, null);
+        float change = rover.SpeedChange;
+        if (ConsoleUi.DragRow("Speed change", "pregame-rovers-change", ref change, MotorSettings.LeastChange, MotorSettings.MostChange, 0.02f, 2,
                 " m/s²", "How fast W and S change the set speed; Shift three times that"))
-            rover.SetMotorSettings(null, _change);
-        if (ConsoleUi.Button("Back to the parts' own", ConsoleUi.FullWidth, id: "pregame-rovers-reset"))
+            rover.SetMotorSettings(null, change);
+        if (ConsoleUi.Button("Reset all motors to default", ConsoleUi.FullWidth, id: "pregame-rovers-reset"))
             rover.SetMotorSettings(float.NaN, float.NaN, float.NaN, float.NaN);
 
-        ConsoleUi.Section("Wheels");
-        if (snap == null) ConsoleUi.Hint("Not on the ground yet.");
-        else
-        {
-            // Slip means nothing at rest: shown only while the rover or a tread moves, as the HUD's lamp.
-            ReadOnlySpan<WheelMount> mounts = rover.Rig is { } rig ? rig.Wheels : default;
-            for (int i = 0; i < snap.Wheels.Length; i++)
-            {
-                WheelReport w = snap.Wheels[i];
-                float tread = i < mounts.Length && i < snap.SpinRate.Length ? MathF.Abs(snap.SpinRate[i]) * mounts[i].Wheel.Radius : 0;
-                bool moving = MathF.Abs(snap.ForwardSpeed) >= SlipMinSpeed || tread >= SlipMinSpeed;
-                ConsoleUi.Readout($"Wheel {i + 1}", w.Load > 0
-                    ? $"{w.Load:F0} N, {(moving ? $"slip {w.Slip * 100:F0} %, " : "")}sinks {w.Sinkage * 1000:F0} mm, {w.Torque:F0} N m"
-                    : "in the air");
-            }
-        }
+    }
 
-        ConsoleUi.Section("Power");
+    private static void DrawStatus()
+    {
+        ConsoleUi.Section("Rover status", first: true);
+        if (ShownRover() is not { } rover)
+        {
+            ConsoleUi.Hint(Program.EditorFlag ? "Live status becomes available after launch." : "Take control of a rover to view its status.");
+            return;
+        }
+        RoverSnapshot? snap = rover.Latest;
         DrivePower? power = RoverControl.PowerOfRover(rover);
+        ConsoleUi.Readout("Rover", rover.Vehicle.Id);
         ConsoleUi.Readout("Motors draw", ConsoleUi.Number(power?.Watts ?? 0, 0, " W"));
         ConsoleUi.Readout("Battery", power is { } p && float.IsFinite(p.Charge) ? ConsoleUi.Number(p.Charge * 100, 0, " %") : "none");
         ConsoleUi.Readout("Range at this rate", Range(power, snap), "Distance the charge left lasts at the present draw and speed");
         if (power is { Out: true }) ConsoleUi.Warning("No charge reaches the motors.");
-        if (rover.SwitchedOff) ConsoleUi.Warning("The simulation gave up on this rover: switch it off and on (T).");
+        ConsoleUi.Readout("Driven", ConsoleUi.Number(rover.Distance, 0, " m"));
+        ConsoleUi.Readout("Top speed", ConsoleUi.Number(rover.Keys.Top(rover.TopSpeed), 2, " m/s"));
+        var (side, along) = rover.TipAngles;
+        ConsoleUi.Readout("Tips over at", float.IsFinite(side) ? $"{side:F0} deg sideways, {along:F0} deg along" : "-",
+            "Slope at rest past which the centre of mass passes the outer wheels");
+        ConsoleUi.Section("Wheels");
+        if (snap == null) ConsoleUi.Hint("Waiting for wheel readings.");
+        else if (ImGui.BeginTable("##zoomies-wheel-status"u8, 5, ImGuiTableFlags.RowBg | ImGuiTableFlags.SizingStretchSame | ImGuiTableFlags.NoSavedSettings))
+        {
+            try
+            {
+                ImGui.TableSetupColumn("Wheel"u8);
+                ImGui.TableSetupColumn("Load N"u8);
+                ImGui.TableSetupColumn("Slip %"u8);
+                ImGui.TableSetupColumn("Sink mm"u8);
+                ImGui.TableSetupColumn("Torque Nm"u8);
+                ImGui.TableHeadersRow();
+                ReadOnlySpan<WheelMount> mounts = rover.Rig is { } rig ? rig.Wheels : default;
+                for (int i = 0; i < snap.Wheels.Length; i++)
+                {
+                    WheelReport w = snap.Wheels[i];
+                    float tread = i < mounts.Length && i < snap.SpinRate.Length ? MathF.Abs(snap.SpinRate[i]) * mounts[i].Wheel.Radius : 0;
+                    bool moving = MathF.Abs(snap.ForwardSpeed) >= SlipMinSpeed || tread >= SlipMinSpeed;
+                    ImGui.TableNextRow();
+                    ImGui.TableNextColumn(); ImGui.Text($"W{i + 1}");
+                    ImGui.TableNextColumn(); if (w.Load > 0) ImGui.Text($"{w.Load:F0}"); else ImGui.TextDisabled("Air"u8);
+                    ImGui.TableNextColumn(); if (w.Load > 0 && moving) ImGui.Text($"{w.Slip * 100:F0}"); else ImGui.TextDisabled("-"u8);
+                    ImGui.TableNextColumn(); if (w.Load > 0) ImGui.Text($"{w.Sinkage * 1000:F0}"); else ImGui.TextDisabled("-"u8);
+                    ImGui.TableNextColumn(); if (w.Load > 0) ImGui.Text($"{w.Torque:F0}"); else ImGui.TextDisabled("-"u8);
+                }
+            }
+            finally { ImGui.EndTable(); }
+        }
+
     }
 
     private const float SlipMinSpeed = 0.1f;
@@ -467,45 +597,91 @@ internal static class RoverWindow
         draw.AddText(b + n * 12, Colour, "forward");
     }
 
-    private static void DrawEditor()
+    private static WeakReference<PartTree>? _motorTree;
+    private static int _motorRevision = -1, _motorVersion = -1;
+    private static bool _torqueEdited, _rpmEdited, _speedEdited, _changeEdited;
+
+    private static void DrawEditorMotors()
     {
-        ConsoleUi.Section("Setup", first: true);
-        List<string> setup = EditorSetup(out int wheels, out int driven);
-        foreach (string line in setup) ConsoleUi.Hint(line);
-        if (wheels > 0 && Program.Editor?.EditingSpace.Parts is { } arrowTree && RoverSystem.Registry is { } reg
-            && PartScan.Scan(arrowTree.Parts, reg.Parts) is { Core: >= 0 } arrowLayout)
+        ConsoleUi.Section("Motor settings", first: true);
+        if (Program.Editor?.EditingSpace.Parts is not { } tree || RoverSystem.Registry is not { } registry)
         {
-            ForwardArrow(arrowTree, arrowLayout.Core);
-            ConsoleUi.Hint("The amber arrow shows the core's forward: W drives that way.");
+            ConsoleUi.Hint("Add a rover motor to an assembly to tune it here.");
+            return;
         }
-        if (Program.Editor?.EditingSpace.Parts is { } tree && RoverSystem.Registry is { } registry)
+        var boosts = MotorSettings.Boosts(tree, registry.Catalogue);
+        if (boosts.Count == 0)
         {
-            var boosts = MotorSettings.Boosts(tree, registry.Catalogue);
-            if (boosts.Count > 0)
+            ConsoleUi.Hint("Add a rover motor to this assembly to tune it here.");
+            return;
+        }
+
+        var preview = EditorRoverPreview.For(tree, registry);
+        float max = MotorSettings.CruiseCeiling(tree, preview.Built?.Rig, preview.Built?.Layout);
+        if (_motorTree == null || !_motorTree.TryGetTarget(out PartTree? prior) || !ReferenceEquals(prior, tree)
+            || _motorRevision != preview.Revision || _motorVersion != MotorSettings.Version)
+        {
+            _motorTree = new(tree);
+            _motorRevision = preview.Revision;
+            _motorVersion = MotorSettings.Version;
+            _editorTorque = boosts.MinTorque;
+            _editorRpm = boosts.MinRpm;
+            (_editorMaxSpeed, _editorChange) = EditorMotorLimits(tree, registry, preview, max);
+            _torqueEdited = _rpmEdited = _speedEdited = _changeEdited = false;
+        }
+        ConsoleUi.Hint("Changes apply after pressing the action buttons. For one motor, use the part's details.");
+        ConsoleUi.Readout("Torque boost", BoostRange(boosts.MinTorque, boosts.MaxTorque));
+        ConsoleUi.Readout("RPM boost", BoostRange(boosts.MinRpm, boosts.MaxRpm));
+        _torqueEdited |= ConsoleUi.SliderRow("Stall torque", "pregame-rovers-eboost-torque", ref _editorTorque, 1, MotorSpec.MaxTorqueMultiplier, 2, "×");
+        _rpmEdited |= ConsoleUi.SliderRow("No-load RPM", "pregame-rovers-eboost-rpm", ref _editorRpm, 1, MotorSpec.MaxSpeedMultiplier, 2, "×",
+            "Cruise is 85 percent of no-load speed.");
+        if (ConsoleUi.Button("Apply boost", ConsoleUi.FullWidth, id: "pregame-rovers-eboost-apply", enabled: _torqueEdited || _rpmEdited))
+        {
+            EditorMessage(tree, SetEditorMotors(tree, null, null, _torqueEdited ? _editorTorque : null, _rpmEdited ? _editorRpm : null));
+            _motorVersion = MotorSettings.Version;
+            _torqueEdited = _rpmEdited = false;
+            max = MotorSettings.CruiseCeiling(tree, preview.Built?.Rig, preview.Built?.Layout);
+            if (!_speedEdited) (_editorMaxSpeed, _) = EditorMotorLimits(tree, registry, preview, max);
+        }
+        ConsoleUi.Section("Speed control");
+        if (preview.Driven > 0)
+        {
+            _editorMaxSpeed = Math.Clamp(_editorMaxSpeed, MathF.Min(MotorSettings.LeastSpeed, max), max);
+            _speedEdited |= ConsoleUi.DragRow("Cruise limit", "pregame-rovers-emax", ref _editorMaxSpeed, MathF.Min(MotorSettings.LeastSpeed, max), max, 0.05f, 2, " m/s");
+        }
+        else ConsoleUi.Hint("Connect a wheel to a motor to set a cruise limit.");
+        _changeEdited |= ConsoleUi.DragRow("Speed change", "pregame-rovers-echange", ref _editorChange, MotorSettings.LeastChange, MotorSettings.MostChange, 0.02f, 2, " m/s²");
+        if (ConsoleUi.Button("Apply speed settings", ConsoleUi.FullWidth, id: "pregame-rovers-eapply", enabled: _speedEdited || _changeEdited))
+        {
+            EditorMessage(tree, SetEditorMotors(tree, preview.Driven > 0 && _speedEdited ? _editorMaxSpeed : null, _changeEdited ? _editorChange : null));
+            _motorVersion = MotorSettings.Version;
+            _speedEdited = _changeEdited = false;
+        }
+        if (ConsoleUi.Button("Reset all motors to default", ConsoleUi.FullWidth, id: "pregame-rovers-ereset"))
+        {
+            EditorMessage(tree, SetEditorMotors(tree, float.NaN, float.NaN, float.NaN, float.NaN));
+            _editorTorque = _editorRpm = 1;
+            _motorTree = null;
+        }
+    }
+
+    /// <summary>Seed editor controls from the limits actually stored on the motors, including saved and mixed values.</summary>
+    private static (float Top, float Change) EditorMotorLimits(PartTree tree, RoverRegistry registry, EditorRoverPreview preview, float max)
+    {
+        float top = max, change = float.MaxValue;
+        foreach (Part part in tree.Parts)
+            if (MotorSettings.Rated(part, registry.Catalogue) is { } rated)
+                change = MathF.Min(change, MotorSettings.Of(part)?.Effective(rated).SpeedChange ?? rated.SpeedChange);
+
+        if (preview.Built is { } built)
+            for (int i = 0; i < built.Rig.WheelCount; i++)
             {
-                ConsoleUi.Section("Motor settings (all motors)");
-                ConsoleUi.Readout("Current boost", $"{BoostRange(boosts.MinTorque, boosts.MaxTorque)} torque / {BoostRange(boosts.MinRpm, boosts.MaxRpm)} RPM");
-                ConsoleUi.SliderRow("Stall torque", "pregame-rovers-eboost-torque", ref _editorTorque, 1, MotorSpec.MaxTorqueMultiplier, 2, "×");
-                ConsoleUi.SliderRow("No-load RPM", "pregame-rovers-eboost-rpm", ref _editorRpm, 1, MotorSpec.MaxSpeedMultiplier, 2, "×",
-                    "Cruise is 85 percent of no-load speed.");
-                if (ConsoleUi.Button("Apply boost", ConsoleUi.FullWidth, id: "pregame-rovers-eboost-apply"))
-                    EditorMessage(tree, SetEditorMotors(tree, null, null, _editorTorque, _editorRpm));
-                if (WheelPartMenu.PreviewOf(tree, registry) is { } preview)
-                {
-                    float max = MotorSettings.CruiseCeiling(tree, preview.Rig, preview.Layout);
-                    _maxSpeed = Math.Clamp(_maxSpeed, MathF.Min(MotorSettings.LeastSpeed, max), max);
-                    ConsoleUi.DragRow("Cruise limit", "pregame-rovers-emax", ref _maxSpeed, MathF.Min(MotorSettings.LeastSpeed, max), max, 0.05f, 2, " m/s");
-                }
-                ConsoleUi.DragRow("Speed change", "pregame-rovers-echange", ref _change, MotorSettings.LeastChange, MotorSettings.MostChange, 0.02f, 2, " m/s²");
-                if (ConsoleUi.Button("Put on all motors", ConsoleUi.FullWidth, id: "pregame-rovers-eapply"))
-                    EditorMessage(tree, SetEditorMotors(tree, driven > 0 ? _maxSpeed : null, _change));
-                if (ConsoleUi.Button("Back to the parts' own", ConsoleUi.FullWidth, id: "pregame-rovers-ereset"))
-                {
-                    EditorMessage(tree, SetEditorMotors(tree, float.NaN, float.NaN, float.NaN));
-                    _editorTorque = _editorRpm = 1;
-                }
+                int motorPart = built.Layout.MotorParts[i];
+                if (built.Rig.Wheels[i].Motor is not { } rated || (uint)motorPart >= (uint)tree.Parts.Length) continue;
+                var saved = MotorSettings.Of(tree.Parts[motorPart]);
+                if (saved != null) top = MathF.Min(top, saved.Top(saved.Effective(rated), built.Rig.Wheels[i].Wheel.Radius));
             }
-        }
+        return (top, change == float.MaxValue ? ZoomiesMotor.DefaultSpeedChange : change);
     }
 
     /// <summary>The settings on every motor of the editor's craft. Main thread.</summary>

@@ -28,7 +28,7 @@ The wheel, soil and drive simulation, driving controls, HUD, parking and time co
 The Zoomies StarMap entry registers `IZoomiesService` before dependent mods initialize. Its public contract provides
 rover state, design registration, clock pace and the shared camera layout. `RoverSystem` implements the service and owns
 the wheel simulation hooks, driving, setup, content catalogue and saves. The entry installs one clock pacer after the
-worker join. Its single Mods menu entry, **Zoomies: Rovers**, opens rover setup, the ready-made design picker, Physics Tuning, HUD reset and the command to stop all rovers.
+worker join. Its single Mods menu entry, **Zoomies: Rovers**, opens a seven-section console with driving controls, build guidance and design picker, motor settings, rover status, world settings, physics tuning and miscellaneous global actions. The section rail can be hidden, and the window defaults to Build or Drive for the current context.
 
 The [feature set](features/rovers.md), [system exit](systems/rovers.md), [contracts](contracts.md) and
 [known issues](known-issues.md) describe what remains open. `zoomies.state` exposes readiness and clock state in the harness.

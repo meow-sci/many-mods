@@ -308,8 +308,8 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
         if (_boulderNoticed || current is not { On: true } || GameSettings.Current.Simulation.GroundClutterCollisions) return;
         _boulderNoticed = true;
         BoulderNotices++;
-        KSA.TimedAlert.Create("Boulders are not solid for rovers: the game's [Experimental] Enable Collisions is off. "
-            + "Switch it on in the game's settings or in Mods > Zoomies: Rovers.", new Brutal.Numerics.byte4(255, 200, 60, 255), 12);
+        KSA.TimedAlert.Create("Boulder collisions off. See Zoomies: Rovers > World.",
+            new Brutal.Numerics.byte4(255, 200, 60, 255), 12);
         Log("boulder collisions are off: told the player");
     }
 

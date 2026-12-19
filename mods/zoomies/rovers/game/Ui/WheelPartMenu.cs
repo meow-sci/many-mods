@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
@@ -24,30 +23,8 @@ internal static class WheelPartMenu
             DrawSafe(__instance, null);
     }
 
-    // An editor tree has no solver. Use the same pairing and steering rules as flight, rebuilding
-    // only when the player changes the tree, even when several part windows are open.
-    private sealed class Preview
-    {
-        public long Signature = long.MinValue;
-        public (RoverRig Rig, RigLayout Layout)? Built;
-    }
-
-    private static readonly ConditionalWeakTable<PartTree, Preview> Previews = new();
-
     internal static (RoverRig Rig, RigLayout Layout)? PreviewOf(PartTree tree, RoverRegistry registry)
-    {
-        Preview preview = Previews.GetOrCreateValue(tree);
-        long signature = PartScan.Signature(tree);
-        if (signature == preview.Signature) return preview.Built;
-        if (PartScan.Scan(tree.Parts, registry.Parts) is { } scan)
-        {
-            var rig = PartScan.PreviewRig(tree, registry.Catalogue, scan, [], out var map);
-            preview.Built = (rig, map);
-        }
-        else preview.Built = null;
-        preview.Signature = signature;
-        return preview.Built;
-    }
+        => EditorRoverPreview.For(tree, registry).Built;
 
     private static void DrawSafe(Part part, Vehicle? vehicle)
     {
