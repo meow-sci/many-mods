@@ -67,12 +67,12 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | L4 | Pad with flame trench (no engine smoke in it yet, accepted) | asked | built | design "Pad" |
 | L5 | "Launch from VAB": the craft is put on the actual platform, wherever it stands on the railway. A rolling platform stops in place | asked | verified in KSA | `complex-launch`, `complex-launch-on-away-platform` |
 | L6 | Roll out, stop and roll back by right click on the platform, at the console in Mission Control, or in the window from anywhere; about three minutes, faster under time compression | ours, explained to the owner 2026-12-16 | works | `complex-rollout` |
-| L7 | The platform refuses or brakes while engines run or something blocks the rail, and says why | ours | works (engines lit while rolling: brakes and lets the craft go) | `complex-rollout` |
+| L7 | The platform refuses or brakes for an obstruction on the rail, and says why | ours | works (ignition releases the craft while the crawler continues) | `complex-rollout` |
 | L8 | Launching straight from the pad stays possible (location LC-1) | ours | works | `complex-launch` |
 | L9 | Kittens ride and walk on the rolling platform | ours | works | `complex-rollout` |
 | L10 | Editing a landed craft on the platform can add an engine below the original assembly without leaving the engine through the deck on return to flight | asked | works: stock editor fit an engine after rollout. The underside cleared the deck by 2 cm and the craft climbed past 30 m under thrust | `complex-platform-edit`, [integration](../complex/integration.md) |
 | L11 | Launch a rover directly from the vehicle editor to Jazzy Rover Proving Grounds, using that exact name in the game's launch menus | asked | Spawns with terrain clearance and checks whether another vessel occupies the launch point | `complex-site`, `complex-proving-launch`, `complex-proving-hauler`, [integration](../complex/integration.md#launch-and-editor) |
-| L12 | Lift off from the crawler after it clears the VAB without waiting for LC-1 | asked | Stock engine controls work while rolling or stopped between the VAB and LC-1 | `complex-launch-outside-vab` |
+| L12 | Lift off from the crawler at any point along the rail, including while moving | asked | Stock engine controls work anywhere on the rail, including while the crawler continues moving | `complex-launch-outside-vab` |
 | L13 | Put a 300 mm `Daishi was here` grease-pencil tribute once on the exterior of the locomotive nearest Admin, facing Admin | asked | works, actual KSA views approved | `complex-daishi`, [art](../complex/art.md) |
 
 # Building craft

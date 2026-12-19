@@ -61,6 +61,7 @@ internal static class PlatformCarrier
 
     // The held craft: its centre of mass in the platform's axes, its attitude and the heading it had then.
     private static Vehicle? _craft;
+    private static Vehicle? _departingCraft;
     private static double _craftAlong, _craftAcross, _craftZ, _craftHeading;
     private static doubleQuat _craftBody2Ccf;
     private static double3 _craftHeadingAxis;
@@ -115,6 +116,7 @@ internal static class PlatformCarrier
     {
         PlatformEdits.Reset();
         _craft = null;
+        _departingCraft = null;
         _held = false;
         _renderHeld = false;
         _capturePending = false;
@@ -129,7 +131,7 @@ internal static class PlatformCarrier
 
     /// <summary>
     /// Sends the platform to rail distance <paramref name="target"/> with whatever craft stands on it; false and one line
-    /// for the player when it may not go (engines, the craft too big for the door, something on the rail). Main thread.
+    /// for the player when it may not go (the craft too big for the door, something on the rail). Main thread.
     /// </summary>
     public static bool TryGo(LaunchComplexSystem system, double target, out string? obstacle, Vehicle? known = null)
     {
@@ -143,12 +145,6 @@ internal static class PlatformCarrier
 
         // known: the craft a loaded save had on it, found by id (just after a load its position may not be read yet).
         var craft = known ?? (run.State == RunState.Rolling ? Craft : FindCraft(site, layout, moving, run.Distance));
-        if (craft != null && craft.ComputeLiveThrust() > 0)
-        {
-            obstacle = $"{craft.Id} has engines running: the platform does not move.";
-            Message = obstacle;
-            return false;
-        }
         if (craft != null && TooBig(craft, layout) is { } big)
         {
             obstacle = big;
@@ -192,6 +188,7 @@ internal static class PlatformCarrier
         _held = false;
         _renderHeld = false;
         _craft = null;
+        _departingCraft = null;
         _message = null;
         run.Place(distance);
     }
@@ -323,6 +320,7 @@ internal static class PlatformCarrier
         // Placed elsewhere since the last step (a launch at a landmark, the harness): a jump, nothing rides it.
         bool jumped = !double.IsNaN(_lastTo) && run.Distance != _lastTo;
         if (jumped) _held = false;
+        if (_departingCraft is { IsDisposed: true }) _departingCraft = null;
 
         if (_craft is { IsDisposed: true } lost)
         {
@@ -358,10 +356,10 @@ internal static class PlatformCarrier
         {
             if (Craft is { } c && _held && c.ComputeLiveThrust() > 0)
             {
-                // Lift-off or a test firing: let go at once and brake; the craft is the game's again.
+                // Ignition hands the craft back to stock physics without interrupting the platform.
                 _held = false;
-                run.Stop();
-                Message = $"{c.Id} fired its engines: the platform brakes.";
+                _departingCraft = c;
+                Message = $"{c.Id} fired its engines.";
                 system.Service?.RaiseLeftPlatform(c.Id);
                 _craft = null;
             }
@@ -404,6 +402,7 @@ internal static class PlatformCarrier
     private static void Capture(Vehicle craft, SiteFrame site, MovingPose moving, double distance)
     {
         var ps = craft.GetPhysicsStatesMutable();
+        if (ReferenceEquals(craft, _departingCraft)) _departingCraft = null;
         _craft = craft;
         _held = false;
         if (!ps.Origin.BubFrame.IsCcf()) return;           // not near the ground: it is not carried
@@ -428,6 +427,8 @@ internal static class PlatformCarrier
 
     private static void Carry(Vehicle vehicle, SimStep simStep)
     {
+        // A launched craft must not be moved by the generic deck-rider path after release, even on coast.
+        if (ReferenceEquals(vehicle, _departingCraft)) return;
         if (_site is not { } site || _system?.Moving is not { } moving || _system.Layout is not { } layout) return;
         var ps = vehicle.GetPhysicsStatesMutable();
         if (!ps.Origin.BubFrame.IsCcf()) return;

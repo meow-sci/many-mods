@@ -1,6 +1,6 @@
 {
   "name": "complex-rollout",
-  "description": "The launch platform rolls (docs/complex/integration.md, \"Platform\"): the default Rocket launched at the VAB landmark stands on the platform in the VAB; it rolls out with the rocket and a kitten that walks about the deck on the way, at 1x and then at 1000x time compression; at the pad the rocket stands within 2 cm of its place on the deck and 0.1 degrees of where it pointed, the kitten on the deck; pictures from Mission Control and from the pad. Then the rules: engines running refuse a roll; a kitten put on the rail 50 m west of the pad stops the platform rolling back with its edge short of it; engines lit while it rolls brake it and let the rocket go; the rocket destroyed while it rolls back leaves it rolling on empty into the VAB, nothing failing. About 6 minutes.",
+  "description": "The launch platform rolls (docs/complex/integration.md, \"Platform\"): the default Rocket launched at the VAB landmark stands on the platform in the VAB; it rolls out with the rocket and a kitten that walks about the deck on the way, at 1x and then at 1000x time compression; at the pad the rocket stands within 2 cm of its place on the deck and 0.1 degrees of where it pointed, the kitten on the deck; pictures from Mission Control and from the pad. Then the rules: a kitten put on the rail 50 m west of the pad stops the platform rolling back with its edge short of it; engines lit while it rolls let the rocket go while the platform continues; the rocket destroyed while it rolls back leaves it rolling on empty into the VAB, nothing failing. About 6 minutes.",
   "steps": [
     {"call": "bridge.rescan"},
     {"call": "time.set", "params": {"speed": 1}},
@@ -62,15 +62,6 @@
     {"shot": "at-the-pad"},
     {"call": "complex.camera", "params": {"release": true}},
 
-    {"call": "vehicle.control", "params": {"id": "RolloutRocket"}},
-    {"call": "vehicle.engine", "params": {"on": true, "throttle": 0.05}},
-    {"sleep": 1},
-    {"call": "complex.roll", "params": {"to": "vab"}, "save": "engines"},
-    {"log": "engines running: ok ${engines.ok}, ${engines.obstacle}"},
-    {"expect": {"path": "engines.ok", "equals": false}},
-    {"call": "vehicle.engine", "params": {"on": false, "throttle": 0}},
-    {"sleep": 4},
-
     {"call": "complex.visit", "params": {"at": [-60, 0, 0.6], "yaw": 0}, "save": "blocker"},
     {"sleep": 3},
     {"call": "complex.roll", "params": {"to": "vab"}, "save": "refused"},
@@ -102,11 +93,8 @@
     {"sleep": 12},
     {"call": "complex.platform", "save": "lit2"},
     {"log": "and then: ${lit2.state}, speed ${lit2.speed}"},
-    {"expect": {"path": "lit2.state", "equals": "Stopped"}},
+    {"expect": {"path": "lit2.state", "equals": "Rolling"}},
     {"call": "vehicle.engine", "params": {"on": false, "throttle": 0}},
-    {"sleep": 4},
-    {"call": "complex.roll", "params": {"to": "vab"}, "save": "back3"},
-    {"log": "engines off again: ok ${back3.ok}, ${back3.obstacle}"},
     {"sleep": 4},
     {"call": "vehicle.destroy", "params": {"id": "RolloutRocket"}},
     {"sleep": 2},
@@ -120,6 +108,26 @@
     {"call": "complex.platform", "save": "home"},
     {"log": "home: ${home.state} at ${home.distance} m, failures ${home.failures}"},
     {"expect": {"path": "home.state", "equals": "AtVab"}},
-    {"expect": {"path": "home.failures", "equals": 0}}
+    {"expect": {"path": "home.failures", "equals": 0}},
+
+    {"call": "vehicle.spawn", "params": {"save": "Rocket", "id": "HeldLoss", "replace": true, "clearSite": true, "body": "Earth", "site": "Meow Space Center VAB"}},
+    {"call": "time.advance", "params": {"seconds": 4}},
+    {"call": "complex.roll", "params": {"to": "pad"}, "save": "heldGo"},
+    {"expect": {"path": "heldGo.ok", "equals": true}},
+    {"call": "time.advance", "params": {"seconds": 4}},
+    {"call": "complex.platform", "save": "beforeLoss"},
+    {"expect": {"path": "beforeLoss.held", "equals": true}},
+    {"expect": {"path": "beforeLoss.craft", "equals": "HeldLoss"}},
+    {"call": "vehicle.destroy", "params": {"id": "HeldLoss"}},
+    {"call": "time.advance", "params": {"seconds": 2}},
+    {"call": "complex.platform", "save": "heldLoss"},
+    {"expect": {"path": "heldLoss.state", "equals": "Rolling"}},
+    {"expect": {"path": "heldLoss.held", "equals": false}},
+    {"expect": {"path": "heldLoss.craft", "equals": null}},
+    {"expect": {"path": "heldLoss.failures", "equals": 0}},
+    {"call": "time.advance", "params": {"seconds": 180, "speed": 1000}},
+    {"call": "complex.platform", "save": "emptyPad"},
+    {"expect": {"path": "emptyPad.state", "equals": "AtPad"}},
+    {"expect": {"path": "emptyPad.failures", "equals": 0}}
   ]
 }
