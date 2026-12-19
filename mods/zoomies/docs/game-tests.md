@@ -394,6 +394,7 @@ Call `bridge.rescan` after launch to find commands from the rover assembly.
 | `pullaway` | Hauler, Surveyor and Tank Crawler stand-ins each hold W for 8 s from rest on the Moon, state read every 0.25 s: speed, set speed and the largest wheel slip over time (feature D10); measured from the report, not checked |
 | `rover-shift-pullaway` | Two fresh Moon Buggies start on the same lunar ground using W and Shift+W through KSA's `Program.OnKey`. Check target speed, traction intervention and bypass, wheelspin, power draw, braking and restored traction control. After about one second in the live run, W set 4.24 m/s with 38% peak slip and 205 W. Shift+W set 12.72 m/s with 95% peak slip and 4,666 W. |
 | `consolidated-rover-window` | Click the ready-made picker from flight, enter the stock editor and launch the rover; exercise the Physics Tuning tab, HUD power and shared bottom actions. |
+| `surface-attach` | Mount a stock light on the real picking or collider geometry of each supplied rover part using native snap previews. |
 | `standalone-catalogue` | Clean Zoomies startup and hook ownership, exactly seven ready-made designs by name, and stock editor loading, launching and driving a Dune Runner. |
 | `stock-rover-build` | Assemble a 17-part six-wheel rover on a stock strut cube in the normal editor. Save, launch on the Moon, accelerate, steer and brake. |
 | `stock-moon-launch` | Launch the ready-made Moon Buggy on stock lunar terrain with native bounds and vehicle damage enabled. Let its wheels settle, then drive and brake. |

@@ -334,7 +334,10 @@ def check(root_dir, write=False):
     dims_all = json.loads((root_dir / "art/dims.json").read_text(encoding="utf-8"))
     dims = dims_all["parts"]
     sets = dims_all.get("sets", {})
-    _, xparts, xsubs, atlases, textures, materials = read_xml(root_dir / "assets/ZoomiesRovers.xml")
+    root, xparts, xsubs, atlases, textures, materials = read_xml(root_dir / "assets/ZoomiesRovers.xml")
+    tag = root.find("EditorTagDef[@Id='Rovers']")
+    if tag is None or tag.get("FaceSnapTargetWhitelist") != "true":
+        c.fail("EditorTagDef", "Rovers parts must permit surface attachment")
     physics = physics_from_xml(xparts)
     json_path = root_dir / "rovers/game/Content/rover-parts.json"
     if write:

@@ -5,8 +5,9 @@
        art/dims.json, rovers/game/Content/rover-parts.json and the meshes. -->
 
   <!-- The editor category. Root parts allowed: a chassis can start a craft. Held parts never face-snap, so a part with a
-       surface connector tries its stack connectors first, then sits with that connector on any surface target. -->
-  <EditorTagDef Id="Rovers" RootPartWhitelist="true" FaceSnapBlacklist="true" />
+       surface connector tries its stack connectors first, then sits with that connector on any surface target.
+       All Zoomies parts are also face-snap targets using their existing MeshView or chassis collider. -->
+  <EditorTagDef Id="Rovers" RootPartWhitelist="true" FaceSnapBlacklist="true" FaceSnapTargetWhitelist="true" />
 
   <!-- Textures and materials: one set per part family (docs/rovers/art.md). -->
   <Texture Id="Zoomies_Rover_WheelScout_Diffuse" Path="Textures/Zoomies_Rover_WheelScout_Diffuse.ktx2" Category="Vessel" />

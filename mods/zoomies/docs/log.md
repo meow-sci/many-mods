@@ -8,6 +8,7 @@ description: Structural changes to this bundle, newest first.
 
 * 2026-12-19 - Moved shared cart suspension, motors, tires, meshes and atlas into Zoomies for standalone consumers.
 * 2026-12-19 - Consolidated the Mods menu into the Zoomies rover window, added flight-to-editor ready-made selection and a HUD power toggle; renamed the editor category to Rovers. See [integration](rovers/integration.md) and [game tests](game-tests.md).
+* 2026-12-19 - Allow native surface attachments across the rover category using the parts’ existing MeshView and chassis colliders.
 
 * 2026-12-19 — Namespaced the [part XML contract](rovers/making-parts.md), all shipped part, mesh and texture identifiers and the editor category under Zoomies. Revalidated the asset-only sample wheel and seats and the combined Pre Game catalogue and carts.
 
