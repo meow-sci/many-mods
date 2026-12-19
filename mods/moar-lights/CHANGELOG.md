@@ -2,6 +2,12 @@
 
 Stable releases of `moar-lights`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.7.0 (2026-12-19)
+
+Changes since [`moar-lights-1.4.0`](https://github.com/meow-sci/many-mods/compare/moar-lights-1.4.0...moar-lights-1.7.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.4.0 (2026-12-18)
 
 First release of this mod from the many-mods repository.
