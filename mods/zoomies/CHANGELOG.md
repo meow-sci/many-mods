@@ -2,6 +2,21 @@
 
 Stable releases of `zoomies`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.10.0 (2026-12-19)
+
+Changes since [`zoomies-1.5.0`](https://github.com/meow-sci/many-mods/compare/zoomies-1.5.0...zoomies-1.10.0).
+
+### Fixes
+
+- **zoomies,pre-game:** namespace rover XML and asset identifiers under Zoomies (918b382)
+- stabilize inconsistent and overloaded rover masses (bf9ffcf)
+- reduce rover sliding in turns on Luna, Mars and Earth (787ec21)
+- isolate free camera controls and layer editor arrow (4c3e4b1)
+
+### Performance
+
+- bound expensive rock contact reference searches (bf56c75)
+
 ## 1.5.0 (2026-12-18)
 
 First release of this mod from the many-mods repository.
