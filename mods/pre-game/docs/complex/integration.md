@@ -387,7 +387,7 @@ give the same end, so it works under time compression.
   bodies on the deck (kittens, carts) are shifted by the deck's step instead, so kittens can walk about on it. The static is re-posed in the same frame.
 * **Drawn** under the craft as drawn, not by its own clock.
 * The craft on the platform: the vehicle whose lowest point is within 1 m of the deck and centre within the deck's outline, heaviest first;
-  its connected debris does not count. Engines running or thrust: no start, and a moving platform brakes.
+  its connected debris does not count. Positive thrust releases the craft while the platform continues its existing trip.
 
 **As built (Task 7, `Platform/PlatformCarrier.cs`, 2026-12-16).** One prefix on `Vehicle.PrepareWorker` (virtual and large, so never
 inlined; the call made for each vehicle on the main thread before its worker copy is taken, when no physics worker runs):
@@ -403,11 +403,10 @@ inlined; the call made for each vehicle on the main thread before its worker cop
   degrees off its place at the pad after 341 m at 1x and 1000x (`complex-rollout`).
 * Everything else over the deck (outline plus 0.4 m, from 1.5 m under it to 130 m over it) is carried by the deck's step: its position (and,
   on rails, its attitude) is moved with `MovingPose.Carry`. A kitten walks about the rolling deck by its own legs (feet at 8.00 throughout).
-* Refused, with one line for the player: engines running (`Vehicle.ComputeLiveThrust` above 0), a craft wider or taller than the VAB's door
+* Refused, with one line for the player: a craft wider or taller than the VAB's door
   allows (`vab.craftMaxWidth`, `craftMaxHeight`, judged from its bounding box), a vehicle under deck height in the outline swept between
   here and the target. Rolling, the rail is watched every step for the braking distance plus 3 m: a vehicle there stops it (measured:
-  stopped with its edge 8 m short of a kitten put 50 m from the pad). Positive thrust releases a held craft and brakes the
-  crawler at its current point on the rail. A crawler stopped outside the VAB already lets stock physics handle the craft.
+  stopped with its edge 8 m short of a kitten put 50 m from the pad). Positive thrust (`Vehicle.ComputeLiveThrust` above 0) hands the craft to stock physics while the crawler continues. The released craft is excluded from the deck rider transfer, including while coasting. A stopped crawler already lets stock physics handle the craft.
   Either can lift off before LC-1. The mod does not block ignition inside the building, where the craft can hit the structure.
 * The craft lost (destroyed, recovered) while it rolls: it rolls on empty. A craft more than its radius plus 5 m over the deck has lifted off.
   Each raises the contract's events.
