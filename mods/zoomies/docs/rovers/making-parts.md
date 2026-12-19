@@ -24,7 +24,7 @@ examples to copy; [parts.md](parts.md) says why each number is what it is.
 5. **Mass.** `InertMasses` / `CustomMass` as for any part: it is the wheel's mass in the simulation too.
 6. **The element.** `<Components><ZoomiesWheel Radius="0.131" Width="0.16" RadialStiffness="50000" CentreY="-0.02" /></Components>`.
    Only `Radius`, `Width` and `RadialStiffness` are required.
-7. **Editor tag.** `<EditorTag Ref="Zoomies" />` puts it beside ours.
+7. **Editor tag.** `<EditorTag Ref="Zoomies" />` puts it beside ours and makes its existing MeshView or PhysicsCollider eligible for surface attachment.
 8. **Build a rover:** chassis, a rover core (any part with `ZoomiesCore`), a battery, a motor (`ZoomiesMotor`) on a suspension or
    chassis, your wheel on the motor's outer connector. Launch it on the ground and hold W.
 

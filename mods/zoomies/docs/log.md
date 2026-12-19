@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-19 - Allow native surface attachments across the rover category using the parts’ existing MeshView and chassis colliders.
+
 * 2026-12-19 — Namespaced the [part XML contract](rovers/making-parts.md), all shipped part, mesh and texture identifiers and the editor category under Zoomies. Revalidated the asset-only sample wheel and seats and the combined Pre Game catalogue and carts.
 
 * 2026-12-18 — Documented [cornering on soil](rovers/physics.md#cornering-on-soil) and the [native steering and recovery check](game-tests.md) on Earth, Luna and Mars.
