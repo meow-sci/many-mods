@@ -41,6 +41,10 @@ harness/ksa-agent --mod zoomies --instance zoomies stop
 ```
 
 On Windows use `harness\ksa-agent.cmd`. Format-check a scenario offline with `run <name> --check`.
+Run `freecam-keys` to check real key dispatch and held-key cleanup when entering and leaving Free camera mode.
+It passed all 64 steps on KSA 2026.12.7.6067 with Pre Game also loaded. Run `editor-arrow` for the editor and
+motor-detail setup. Capture the editor window using desktop window capture (the native screenshot command is unavailable
+in that scene) and check that the arrow stops at the edge of an overlapping part-detail window.
 The asset-only wheel and open-seat fixtures use a separate instance and [fixture config](../ksa-agent.fixture.json):
 
 ```sh
