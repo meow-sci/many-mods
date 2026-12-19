@@ -18,25 +18,25 @@
     <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussBracingStrutC" LocalInstanceId="10" Stage="0" />
     <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussBracingStrutC" LocalInstanceId="11" Stage="0" />
     <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussBracingStrutC" LocalInstanceId="12" Stage="0" />
-    <PartRef InstanceOf="PreGame_Rover_CoreM" LocalInstanceId="13" Stage="0">
+    <PartRef InstanceOf="Zoomies_Rover_CoreM" LocalInstanceId="13" Stage="0">
       <Transform>
         <Position X="0.25" Y="0" Z="0.3" />
         <Rotation X="0" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
-      <SubPartRef InstanceOf="PreGame_Rover_CoreM_Body" LocalInstanceId="14" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CoreM_Body" LocalInstanceId="14" Stage="0" />
     </PartRef>
-    <PartRef InstanceOf="PreGame_Rover_BatteryS" LocalInstanceId="15" Stage="0">
+    <PartRef InstanceOf="Zoomies_Rover_BatteryS" LocalInstanceId="15" Stage="0">
       <Transform>
         <Position X="0.25" Y="0" Z="-0.4" />
         <Rotation X="0" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
-      <SubPartRef InstanceOf="PreGame_Rover_BatteryS_Body" LocalInstanceId="16" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_BatteryS_Body" LocalInstanceId="16" Stage="0" />
     </PartRef>
-    <PartRef InstanceOf="PreGame_Rover_CornerXL" LocalInstanceId="17" Stage="0">
+    <PartRef InstanceOf="Zoomies_Rover_CornerXL" LocalInstanceId="17" Stage="0">
       <Transform>
         <Position X="0" Y="0.25" Z="0.3" />
         <Rotation X="0" Y="0" Z="0" />
@@ -44,15 +44,15 @@
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
       <PartConnectorRef Index="1" ConnectedLocalInstanceId="26" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_Base" LocalInstanceId="18" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_UpperArm" LocalInstanceId="19" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_LowerArm" LocalInstanceId="20" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_Upright" LocalInstanceId="21" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_SpringUpper" LocalInstanceId="22" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_SpringLower" LocalInstanceId="23" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_Coil" LocalInstanceId="24" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_TieRod" LocalInstanceId="25" Stage="0" />
-      <PartRef InstanceOf="PreGame_Rover_MotorXL" LocalInstanceId="26" Stage="0">
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_Base" LocalInstanceId="18" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_UpperArm" LocalInstanceId="19" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_LowerArm" LocalInstanceId="20" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_Upright" LocalInstanceId="21" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_SpringUpper" LocalInstanceId="22" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_SpringLower" LocalInstanceId="23" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_Coil" LocalInstanceId="24" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_TieRod" LocalInstanceId="25" Stage="0" />
+      <PartRef InstanceOf="Zoomies_Rover_MotorXL" LocalInstanceId="26" Stage="0">
         <Transform>
           <Position X="-0.28" Y="0.87" Z="0.3" />
           <Rotation X="0" Y="0" Z="0" />
@@ -60,21 +60,21 @@
         </Transform>
         <PartConnectorRef Index="0" ConnectedLocalInstanceId="17" />
         <PartConnectorRef Index="1" ConnectedLocalInstanceId="29" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorXL_Stator" LocalInstanceId="27" Stage="0" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorXL_Rotor" LocalInstanceId="28" Stage="0" />
-        <PartRef InstanceOf="PreGame_Rover_WheelSpring" LocalInstanceId="29" Stage="0">
+        <SubPartRef InstanceOf="Zoomies_Rover_MotorXL_Stator" LocalInstanceId="27" Stage="0" />
+        <SubPartRef InstanceOf="Zoomies_Rover_MotorXL_Rotor" LocalInstanceId="28" Stage="0" />
+        <PartRef InstanceOf="Zoomies_Rover_WheelSpring" LocalInstanceId="29" Stage="0">
           <Transform>
             <Position X="-0.28" Y="1.09" Z="0.3" />
             <Rotation X="0" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
           <PartConnectorRef Index="0" ConnectedLocalInstanceId="26" />
-          <SubPartRef InstanceOf="PreGame_Rover_WheelSpring_Wheel" LocalInstanceId="30" Stage="0" />
-          <SubPartRef InstanceOf="PreGame_Rover_WheelSpring_Inner" LocalInstanceId="31" Stage="0" />
+          <SubPartRef InstanceOf="Zoomies_Rover_WheelSpring_Wheel" LocalInstanceId="30" Stage="0" />
+          <SubPartRef InstanceOf="Zoomies_Rover_WheelSpring_Inner" LocalInstanceId="31" Stage="0" />
         </PartRef>
       </PartRef>
     </PartRef>
-    <PartRef InstanceOf="PreGame_Rover_CornerXL" LocalInstanceId="32" Stage="0">
+    <PartRef InstanceOf="Zoomies_Rover_CornerXL" LocalInstanceId="32" Stage="0">
       <Transform>
         <Position X="0" Y="-0.25" Z="0.3" />
         <Rotation X="3.14159" Y="0" Z="0" />
@@ -82,15 +82,15 @@
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
       <PartConnectorRef Index="1" ConnectedLocalInstanceId="41" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_Base" LocalInstanceId="33" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_UpperArm" LocalInstanceId="34" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_LowerArm" LocalInstanceId="35" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_Upright" LocalInstanceId="36" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_SpringUpper" LocalInstanceId="37" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_SpringLower" LocalInstanceId="38" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_Coil" LocalInstanceId="39" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerXL_TieRod" LocalInstanceId="40" Stage="0" />
-      <PartRef InstanceOf="PreGame_Rover_MotorXL" LocalInstanceId="41" Stage="0">
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_Base" LocalInstanceId="33" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_UpperArm" LocalInstanceId="34" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_LowerArm" LocalInstanceId="35" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_Upright" LocalInstanceId="36" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_SpringUpper" LocalInstanceId="37" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_SpringLower" LocalInstanceId="38" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_Coil" LocalInstanceId="39" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerXL_TieRod" LocalInstanceId="40" Stage="0" />
+      <PartRef InstanceOf="Zoomies_Rover_MotorXL" LocalInstanceId="41" Stage="0">
         <Transform>
           <Position X="-0.28" Y="-0.87" Z="0.3" />
           <Rotation X="3.14159" Y="0" Z="0" />
@@ -98,21 +98,21 @@
         </Transform>
         <PartConnectorRef Index="0" ConnectedLocalInstanceId="32" />
         <PartConnectorRef Index="1" ConnectedLocalInstanceId="44" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorXL_Stator" LocalInstanceId="42" Stage="0" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorXL_Rotor" LocalInstanceId="43" Stage="0" />
-        <PartRef InstanceOf="PreGame_Rover_WheelSpring" LocalInstanceId="44" Stage="0">
+        <SubPartRef InstanceOf="Zoomies_Rover_MotorXL_Stator" LocalInstanceId="42" Stage="0" />
+        <SubPartRef InstanceOf="Zoomies_Rover_MotorXL_Rotor" LocalInstanceId="43" Stage="0" />
+        <PartRef InstanceOf="Zoomies_Rover_WheelSpring" LocalInstanceId="44" Stage="0">
           <Transform>
             <Position X="-0.28" Y="-1.09" Z="0.3" />
             <Rotation X="3.14159" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
           <PartConnectorRef Index="0" ConnectedLocalInstanceId="41" />
-          <SubPartRef InstanceOf="PreGame_Rover_WheelSpring_Wheel" LocalInstanceId="45" Stage="0" />
-          <SubPartRef InstanceOf="PreGame_Rover_WheelSpring_Inner" LocalInstanceId="46" Stage="0" />
+          <SubPartRef InstanceOf="Zoomies_Rover_WheelSpring_Wheel" LocalInstanceId="45" Stage="0" />
+          <SubPartRef InstanceOf="Zoomies_Rover_WheelSpring_Inner" LocalInstanceId="46" Stage="0" />
         </PartRef>
       </PartRef>
     </PartRef>
-    <PartRef InstanceOf="PreGame_Rover_CornerL" LocalInstanceId="47" Stage="0">
+    <PartRef InstanceOf="Zoomies_Rover_CornerL" LocalInstanceId="47" Stage="0">
       <Transform>
         <Position X="0" Y="0" Z="0.7506" />
         <Rotation X="1.5708" Y="0" Z="0" />
@@ -120,15 +120,15 @@
       </Transform>
       <PartConnectorRef Index="1" ConnectedLocalInstanceId="56" />
       <PartConnectorRef Index="2" ConnectedLocalInstanceId="1" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerL_Base" LocalInstanceId="48" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerL_UpperArm" LocalInstanceId="49" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerL_LowerArm" LocalInstanceId="50" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerL_Upright" LocalInstanceId="51" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerL_SpringUpper" LocalInstanceId="52" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerL_SpringLower" LocalInstanceId="53" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerL_Coil" LocalInstanceId="54" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_CornerL_TieRod" LocalInstanceId="55" Stage="0" />
-      <PartRef InstanceOf="PreGame_Rover_MotorL" LocalInstanceId="56" Stage="0">
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerL_Base" LocalInstanceId="48" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerL_UpperArm" LocalInstanceId="49" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerL_LowerArm" LocalInstanceId="50" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerL_Upright" LocalInstanceId="51" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerL_SpringUpper" LocalInstanceId="52" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerL_SpringLower" LocalInstanceId="53" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerL_Coil" LocalInstanceId="54" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_CornerL_TieRod" LocalInstanceId="55" Stage="0" />
+      <PartRef InstanceOf="Zoomies_Rover_MotorL" LocalInstanceId="56" Stage="0">
         <Transform>
           <Position X="-0.16" Y="0" Z="1.1706" />
           <Rotation X="1.5708" Y="0" Z="0" />
@@ -136,21 +136,21 @@
         </Transform>
         <PartConnectorRef Index="0" ConnectedLocalInstanceId="47" />
         <PartConnectorRef Index="1" ConnectedLocalInstanceId="59" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorL_Stator" LocalInstanceId="57" Stage="0" />
-        <SubPartRef InstanceOf="PreGame_Rover_MotorL_Rotor" LocalInstanceId="58" Stage="0" />
-        <PartRef InstanceOf="PreGame_Rover_WheelMesh" LocalInstanceId="59" Stage="0">
+        <SubPartRef InstanceOf="Zoomies_Rover_MotorL_Stator" LocalInstanceId="57" Stage="0" />
+        <SubPartRef InstanceOf="Zoomies_Rover_MotorL_Rotor" LocalInstanceId="58" Stage="0" />
+        <PartRef InstanceOf="Zoomies_Rover_WheelMesh" LocalInstanceId="59" Stage="0">
           <Transform>
             <Position X="-0.16" Y="0" Z="1.3306" />
             <Rotation X="1.5708" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
           <PartConnectorRef Index="0" ConnectedLocalInstanceId="56" />
-          <SubPartRef InstanceOf="PreGame_Rover_WheelMesh_Wheel" LocalInstanceId="60" Stage="0" />
-          <SubPartRef InstanceOf="PreGame_Rover_WheelMesh_Inner" LocalInstanceId="61" Stage="0" />
+          <SubPartRef InstanceOf="Zoomies_Rover_WheelMesh_Wheel" LocalInstanceId="60" Stage="0" />
+          <SubPartRef InstanceOf="Zoomies_Rover_WheelMesh_Inner" LocalInstanceId="61" Stage="0" />
         </PartRef>
       </PartRef>
     </PartRef>
-    <PartRef InstanceOf="PreGame_Rover_MotorS" LocalInstanceId="62" Stage="0">
+    <PartRef InstanceOf="Zoomies_Rover_MotorS" LocalInstanceId="62" Stage="0">
       <Transform>
         <Position X="0" Y="-0.25" Z="-0.5" />
         <Rotation X="3.14159" Y="0" Z="0" />
@@ -158,26 +158,26 @@
       </Transform>
       <PartConnectorRef Index="1" ConnectedLocalInstanceId="65" />
       <PartConnectorRef Index="2" ConnectedLocalInstanceId="1" />
-      <SubPartRef InstanceOf="PreGame_Rover_MotorS_Stator" LocalInstanceId="63" Stage="0" />
-      <SubPartRef InstanceOf="PreGame_Rover_MotorS_Rotor" LocalInstanceId="64" Stage="0" />
-      <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="65" Stage="0">
+      <SubPartRef InstanceOf="Zoomies_Rover_MotorS_Stator" LocalInstanceId="63" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_MotorS_Rotor" LocalInstanceId="64" Stage="0" />
+      <PartRef InstanceOf="Zoomies_Rover_WheelScout" LocalInstanceId="65" Stage="0">
         <Transform>
           <Position X="0" Y="-0.37" Z="-0.5" />
           <Rotation X="3.14159" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
         <PartConnectorRef Index="0" ConnectedLocalInstanceId="62" />
-        <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="66" Stage="0" />
+        <SubPartRef InstanceOf="Zoomies_Rover_WheelScout_Wheel" LocalInstanceId="66" Stage="0" />
       </PartRef>
     </PartRef>
-    <PartRef InstanceOf="PreGame_Rover_WheelScout" LocalInstanceId="67" Stage="0">
+    <PartRef InstanceOf="Zoomies_Rover_WheelScout" LocalInstanceId="67" Stage="0">
       <Transform>
         <Position X="0" Y="0.25" Z="-0.5" />
         <Rotation X="0" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="1" ConnectedLocalInstanceId="1" />
-      <SubPartRef InstanceOf="PreGame_Rover_WheelScout_Wheel" LocalInstanceId="68" Stage="0" />
+      <SubPartRef InstanceOf="Zoomies_Rover_WheelScout_Wheel" LocalInstanceId="68" Stage="0" />
     </PartRef>
   </RootPartRef>
 </VehicleSaveData>

@@ -4,7 +4,7 @@
 docs/rovers/parts.md is the contract. This compares it with the four files that carry its numbers:
 
   art/dims.json                        sizes, pivots, connectors and hulls the models are built to
-  assets/PreGameRovers.xml             the parts as the game loads them, with their physics numbers (PreGame* elements)
+  assets/ZoomiesRovers.xml             the parts as the game loads them, with their physics numbers (Zoomies* elements)
   rovers/game/Content/rover-parts.json the same physics numbers, written from the XML for the lab and the physics tests
   assets/Meshes/*.glb                  the meshes and hulls (names only: triangle counts and texture sizes are art's)
 
@@ -28,7 +28,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-PREFIX = "PreGame_Rover_"
+PREFIX = "Zoomies_Rover_"
 EPS = 1e-4
 
 FAMILY_SECTION = {
@@ -256,10 +256,10 @@ def glb_meshes(path):
 
 # ---------------------------------------------------------------- XML physics elements (docs/rovers/making-parts.md)
 
-ELEMENT_SECTION = {"PreGameWheel": ("wheels", None), "PreGameMotor": ("motors", None), "PreGameCore": ("cores", None),
-                   "PreGameBattery": ("batteries", None), "PreGameChassis": ("chassis", None),
-                   "PreGameCorner": ("suspensions", "corner"), "PreGameRockerBogie": ("suspensions", "rockerBogie")}
-JSON_ABOUT = ("Written by tools/check-parts.py --write-json from the PreGame* elements of assets/PreGameRovers.xml, which are the "
+ELEMENT_SECTION = {"ZoomiesWheel": ("wheels", None), "ZoomiesMotor": ("motors", None), "ZoomiesCore": ("cores", None),
+                   "ZoomiesBattery": ("batteries", None), "ZoomiesChassis": ("chassis", None),
+                   "ZoomiesCorner": ("suspensions", "corner"), "ZoomiesRockerBogie": ("suspensions", "rockerBogie")}
+JSON_ABOUT = ("Written by tools/check-parts.py --write-json from the Zoomies* elements of assets/ZoomiesRovers.xml, which are the "
               "one source; only the lab and the physics tests read this file. SI units, angles in radians, positions in part axes.")
 
 
@@ -269,7 +269,7 @@ def xml_number(text):
 
 
 def physics_from_xml(parts):
-    """The rover-parts.json shape, from each part's PreGame* element: attributes and X/Y/Z children, mass from the part."""
+    """The rover-parts.json shape, from each part's Zoomies* element: attributes and X/Y/Z children, mass from the part."""
     out = {"schema": 1, "about": JSON_ABOUT, "wheels": {}, "motors": {}, "suspensions": {}, "cores": {}, "batteries": {},
            "chassis": {}}
     for pid, part in parts.items():
@@ -334,19 +334,19 @@ def check(root_dir, write=False):
     dims_all = json.loads((root_dir / "art/dims.json").read_text(encoding="utf-8"))
     dims = dims_all["parts"]
     sets = dims_all.get("sets", {})
-    _, xparts, xsubs, atlases, textures, materials = read_xml(root_dir / "assets/PreGameRovers.xml")
+    _, xparts, xsubs, atlases, textures, materials = read_xml(root_dir / "assets/ZoomiesRovers.xml")
     physics = physics_from_xml(xparts)
     json_path = root_dir / "rovers/game/Content/rover-parts.json"
     if write:
         write_json(json_path, physics)
     written = json.loads(json_path.read_text(encoding="utf-8"))
     if normalised(written) != normalised(physics):
-        c.fail("rover-parts.json", "differs from the PreGame* elements of the XML: run check-parts.py --write-json")
+        c.fail("rover-parts.json", "differs from the Zoomies* elements of the XML: run check-parts.py --write-json")
     meshes_dir = root_dir / "assets/Meshes"
 
     # The same parts everywhere.
     want_ids = {PREFIX + n for n in page}
-    for what, have in (("assets/PreGameRovers.xml", set(xparts)), ("art/dims.json", {PREFIX + n for n in dims})):
+    for what, have in (("assets/ZoomiesRovers.xml", set(xparts)), ("art/dims.json", {PREFIX + n for n in dims})):
         for missing in sorted(want_ids - have):
             c.fail(missing, f"in parts.md, not in {what}")
         for extra in sorted(have - want_ids):
@@ -375,8 +375,8 @@ def check(root_dir, write=False):
         shown = row["Shown as"] + ((" (Left)" if mirrored else " (Right)") if family == "rocker" else "")
         c.same(pid, "DisplayName", part.get("DisplayName"), shown)
         tags = [t.get("Ref") for t in part.iter("EditorTag")]
-        if "Rovers" not in tags:
-            c.fail(pid, f"editor tags {tags}, want Rovers among them")
+        if "Zoomies" not in tags:
+            c.fail(pid, f"editor tags {tags}, want Zoomies among them")
 
         # Sub-parts: order and names on the page, in dims.json and in the XML; pivots.
         xs = part.find("SubParts")
@@ -423,12 +423,12 @@ def check(root_dir, write=False):
         # Meshes, picking meshes, hulls, materials, textures.
         atlas = atlases.get(f"{pid}_Atlas")
         col_atlas = atlases.get(f"{pid}_CollisionAtlas")
-        glb, col_glb = meshes_dir / f"{name}.glb", meshes_dir / f"{name}_Collision.glb"
+        glb, col_glb = meshes_dir / f"{pid}.glb", meshes_dir / f"{pid}_Collision.glb"
         if atlas is None or col_atlas is None:
             c.fail(pid, "MeshAtlas or CollisionAtlas missing")
         else:
-            c.same(pid, "mesh file", atlas.get("Path"), f"Meshes/{name}.glb")
-            c.same(pid, "hull file", col_atlas.get("Path"), f"Meshes/{name}_Collision.glb")
+            c.same(pid, "mesh file", atlas.get("Path"), f"Meshes/{pid}.glb")
+            c.same(pid, "hull file", col_atlas.get("Path"), f"Meshes/{pid}_Collision.glb")
         have_meshes = set(glb_meshes(glb)) if glb.exists() else None
         have_hulls = set(glb_meshes(col_glb)) if col_glb.exists() else None
         if have_meshes is None:
@@ -451,11 +451,11 @@ def check(root_dir, write=False):
             if len(models) != 1:
                 c.fail(pid, f"sub-part {key} has {len(models)} models, want 1 (the icon keeps only the last)")
             for m in models:
-                c.same(pid, f"sub-part {key} mesh", m.find("Mesh").get("Ref"), f"{name}_{key}")
+                c.same(pid, f"sub-part {key} mesh", m.find("Mesh").get("Ref"), f"{pid}_{key}")
                 c.same(pid, f"sub-part {key} material", m.find("Material").get("Ref"), want_material)
                 named_meshes.add(m.find("Mesh").get("Ref"))
             view = sp.find("Components/MeshView/Mesh")
-            c.same(pid, f"sub-part {key} picking mesh", view.get("Ref") if view is not None else None, f"{name}_{key}_VM")
+            c.same(pid, f"sub-part {key} picking mesh", view.get("Ref") if view is not None else None, f"{pid}_{key}_VM")
             if view is not None:
                 named_meshes.add(view.get("Ref"))
             hulls = [h.find("Mesh").get("Ref") for h in sp.iter("ConvexHull")]
@@ -601,7 +601,7 @@ def check_family(c, pid, family, row, d, j, part, mirrored, page_text):
     elif family == "seat":
         comps = part.find("Components")
         tags = [el.tag for el in comps] if comps is not None else []
-        for tag in ("PreGameSeat", "IVASeat", "Habitat", "Control"):
+        for tag in ("ZoomiesSeat", "IVASeat", "Habitat", "Control"):
             if tag not in tags:
                 c.fail(pid, f"no {tag}")
         seat = component(part, "IVASeat", "CrewSeat")
@@ -694,7 +694,7 @@ def part_bounds(xsub, name, glb):
     meshes = glb_bounds(glb)
     lo, hi = [math.inf] * 3, [-math.inf] * 3
     for key, _ref, pivot in xsub:
-        b = meshes.get(f"{name}_{key}")
+        b = meshes.get(f"{PREFIX}{name}_{key}")
         if b is None or math.inf in b[0]:
             continue
         lo = [min(a, p + v) for a, p, v in zip(lo, pivot, b[0])]

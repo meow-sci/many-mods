@@ -9,7 +9,7 @@ namespace MeowSci.Zoomies.Rovers;
 internal static partial class AgentCommands
 {
     [AgentCommand("rover.seats",
-        Summary = "Open seats (parts with PreGameSeat): whether the patches are in and why not, the counters (flight, editor and probe "
+        Summary = "Open seats (parts with ZoomiesSeat): whether the patches are in and why not, the counters (flight, editor and probe "
             + "seat submits, probe-face skips, helmeted draws, editor crew releases), per asked part id whether it is loaded, has a "
             + "seat and is open, and per vessel (or the editor) its open seats with their kittens. kitten puts a roster kitten in an "
             + "open seat as the part's Crew controls do (Vehicle.SetSeatCrew); empty unassigns; auto picks the first free one. "

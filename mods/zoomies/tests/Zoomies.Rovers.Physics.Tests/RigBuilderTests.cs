@@ -32,13 +32,13 @@ internal static class RigBuilderTests
         Check.True(c.Suspension(P + "CornerL") is { Kind: SuspensionKind.Corner, HubConnector: "Hub" }, "Corner L");
         Check.True(c.Suspension(P + "RockerBogieMLeft") is { Kind: SuspensionKind.RockerBogie, Left: true, Size: "M" }, "Rocker-bogie M left");
         Check.True(c.IsCore(P + "CoreS") && !c.IsCore(P + "BatteryS"), "cores are known as cores");
-        Check.True(c.Wheel("PreGame_Rover_Nothing") is null && c.Mass("") == 0, "unknown parts are not there");
+        Check.True(c.Wheel("Zoomies_Rover_Nothing") is null && c.Mass("") == 0, "unknown parts are not there");
 
         // Other files: a known part again, a part twice in one file, a null entry, absurd numbers, an unreadable file
         // and a stream that fails: each skipped with a problem, the good parts kept, nothing thrown.
         string extra = """
             { "schema": 1,
-              "wheels": { "PreGame_Rover_WheelMesh": { "radius": 0.3, "width": 0.2, "mass": 3, "spinInertia": 0.2, "radialStiffness": 50000 },
+              "wheels": { "Zoomies_Rover_WheelMesh": { "radius": 0.3, "width": 0.2, "mass": 3, "spinInertia": 0.2, "radialStiffness": 50000 },
                           "Other_Wheel": { "radius": 0.3, "width": 0.2, "mass": 3, "spinInertia": 0.2, "radialStiffness": 50000, "rockGrip": 0.6 },
                           "Other_Wheel": { "radius": 0.5, "width": 0.2, "mass": 3, "spinInertia": 0.2, "radialStiffness": 50000 },
                           "Other_Null": null,

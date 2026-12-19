@@ -5,12 +5,12 @@ namespace MeowSci.Zoomies.Rovers.Lab;
 
 /// <summary>
 /// The five wheels as shipped, read from mods/zoomies/rovers/game/Content/rover-parts.json, so what is tuned here is
-/// what ships. Ids drop the part prefix: PreGame_Rover_WheelScout is WheelScout.
+/// what ships. Ids drop the part prefix: Zoomies_Rover_WheelScout is WheelScout.
 /// </summary>
 public static class LabWheels
 {
     private const string PartsFile = "mods/zoomies/rovers/game/Content/rover-parts.json";
-    private const string PartPrefix = "PreGame_Rover_";
+    private const string PartPrefix = "Zoomies_Rover_";
 
     public static readonly WheelSpec[] All = Load();
     public static readonly WheelSpec Scout = Get("WheelScout");

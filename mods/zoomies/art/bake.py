@@ -1,6 +1,6 @@
 """Bake the atlas of the finished part in the open .blend: every material slot <Set>_<Surface> gets its procedural
 surface (surfaces.py), Cycles bakes Diffuse, ORM and Normal into the set's UV atlas, and the maps go straight to
-art/textures/PreGame_Rover_<Set>_{Diffuse,Normal,ORM}.png at the set's size.
+art/textures/Zoomies_Rover_<Set>_{Diffuse,Normal,ORM}.png at the set's size.
 
 Only the sub-parts that turn together are visible while a part bakes, so occlusion never crosses a moving joint; a
 wheel's Wheel and Inner spin as one.

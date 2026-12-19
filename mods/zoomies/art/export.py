@@ -1,5 +1,4 @@
-"""Write the game meshes of the parts found in the open .blend: assets/Meshes/<Name>.glb (render meshes <Name>_<Sub> and
-picking meshes <Name>_<Sub>_VM) and <Name>_Collision.glb (closed convex hulls _ColMesh_<Name>_<n> from dims.json).
+"""Write the game render, picking and collision meshes with the Zoomies_Rover_ namespace defined in spec.py.
 
 Each mesh keeps its sub-part's pivot as origin and is turned into part space (+X up, +Y outboard, +Z forward) with
 geo.TO_PART; glTF's own Y-up turn is switched off, so the file holds part coordinates as they are.
@@ -88,9 +87,9 @@ def export_part(name, p, coll):
             src = bpy.data.objects.get(spec.mesh_name(name, s['name']) + suffix)
             assert src is not None, f'{name}: no object {spec.mesh_name(name, s["name"]) + suffix}'
             objects.append(game_mesh(src, coll))
-    write(objects, spec.MESHES / f'{name}.glb')
+    write(objects, spec.MESHES / spec.mesh_file(name))
     hulls = [hull_mesh(spec.hull_name(name, i), hull_points(h), coll) for i, h in enumerate(p['hulls'])]
-    write(hulls, spec.MESHES / f'{name}_Collision.glb')
+    write(hulls, spec.MESHES / spec.mesh_file(name, collision=True))
 
 
 def main():

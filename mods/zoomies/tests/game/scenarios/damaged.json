@@ -135,7 +135,7 @@
   {
    "expect": {
     "path": "ep.trees.0.parts.5.template",
-    "equals": "PreGame_Rover_WheelMesh"
+    "equals": "Zoomies_Rover_WheelMesh"
    }
   },
   {

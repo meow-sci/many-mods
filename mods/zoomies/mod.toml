@@ -2,7 +2,7 @@ name = "Zoomies"
 description = "Drive and build ground vehicles with simulated rover physics."
 version = "0.1.0"
 author = "meow sci"
-assets = ["PreGameRovers.xml"]
+assets = ["ZoomiesRovers.xml"]
 
 [StarMap]
 EntryAssembly = "MeowSci.Zoomies"

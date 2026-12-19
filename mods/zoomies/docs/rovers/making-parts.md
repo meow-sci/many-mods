@@ -1,14 +1,14 @@
 ---
 type: Guide
-description: How to make a rover wheel, motor, suspension, core, battery or chassis of your own in an asset-only mod - every PreGame element and attribute with unit, range, default and what it changes on the ground.
+description: How to make a rover wheel, motor, suspension, core, battery or chassis of your own in an asset-only mod - every Zoomies element and attribute with unit, range, default and what it changes on the ground.
 ---
 
 # Making rover parts
 
 A rover part is an ordinary KSA part (XML, a mesh, textures) with one element of ours inside `<Part><Components>`. With
 Zoomies installed, every loaded part that carries one is a rover part, whichever mod brought it; no code and no file in
-our folder. The sample `tests/game/mods/pre-game-sample-wheel/` is a whole wheel mod made from this page (the
-`sample-wheel` scenario drives it). Our own 24 parts in `assets/PreGameRovers.xml` write out every attribute and are complete
+our folder. The sample `tests/game/mods/zoomies-sample-wheel/` is a whole wheel mod made from this page (the
+`sample-wheel` scenario drives it). Our own 27 parts in `assets/ZoomiesRovers.xml` write out every attribute and are complete
 examples to copy; [parts.md](parts.md) says why each number is what it is.
 
 ## A wheel, from mesh to rolling
@@ -22,10 +22,10 @@ examples to copy; [parts.md](parts.md) says why each number is what it is.
 4. **Connectors.** `Hub` where it meets a motor or suspension hub, and a `Surface` one at the same place with
    `<Flags>ToSurface</Flags>` so it can sit on a face too. The connector's +X points along the wheel's axle, outward.
 5. **Mass.** `InertMasses` / `CustomMass` as for any part: it is the wheel's mass in the simulation too.
-6. **The element.** `<Components><PreGameWheel Radius="0.131" Width="0.16" RadialStiffness="50000" CentreY="-0.02" /></Components>`.
+6. **The element.** `<Components><ZoomiesWheel Radius="0.131" Width="0.16" RadialStiffness="50000" CentreY="-0.02" /></Components>`.
    Only `Radius`, `Width` and `RadialStiffness` are required.
-7. **Editor tag.** `<EditorTag Ref="Rovers" />` puts it beside ours.
-8. **Build a rover:** chassis, a rover core (any part with `PreGameCore`), a battery, a motor (`PreGameMotor`) on a suspension or
+7. **Editor tag.** `<EditorTag Ref="Zoomies" />` puts it beside ours.
+8. **Build a rover:** chassis, a rover core (any part with `ZoomiesCore`), a battery, a motor (`ZoomiesMotor`) on a suspension or
    chassis, your wheel on the motor's outer connector. Launch it on the ground and hold W.
 
 A part missing a required attribute is left out of the rovers with one log line naming mod, part and attribute; a number
@@ -36,7 +36,7 @@ out of range likewise (`rovers: <mod id>: wheel <part id> has radius ... outside
 Numbers are SI (metres, kilograms, newtons, seconds, watts), angles in radians, places and directions in part axes, given as
 child elements `<Name X=".." Y=".." Z=".." />`. "From the part" means the sum of the part's `CustomMass` masses.
 
-### PreGameWheel
+### ZoomiesWheel
 
 | Attribute | Unit | Range | Default | On the ground |
 |---|---|---|---|---|
@@ -55,7 +55,7 @@ child elements `<Name X=".." Y=".." Z=".." />`. "From the part" means the sum of
 
 Mass from the part (0.05 to 5000 kg).
 
-### PreGameMotor
+### ZoomiesMotor
 
 | Attribute | Unit | Range | Default | On the ground |
 |---|---|---|---|---|
@@ -70,7 +70,7 @@ Mass from the part (0.05 to 5000 kg).
 
 Mass from the part (0.01 to 5000 kg). Power draw shows on the part's own `PowerConsumer`.
 
-### PreGameCorner (a sprung, optionally steered corner)
+### ZoomiesCorner (a sprung, optionally steered corner)
 
 | Attribute | Unit | Range | Default | On the ground |
 |---|---|---|---|---|
@@ -90,7 +90,7 @@ Mass from the part (0.01 to 5000 kg). Power draw shows on the part's own `PowerC
 
 Mass from the part.
 
-### PreGameRockerBogie (one side; a left and a right on one craft share a differential)
+### ZoomiesRockerBogie (one side; a left and a right on one craft share a differential)
 
 Required: `Side` (`left` or `right`), `Pivot`, `PivotAxis`, `BogiePivot`, `HubFront`, `HubMiddle`, `HubRear` (children, m),
 `RockerLimit`, `BogieLimit` (rad, above 0 to π/2), `MassRocker`, `MassBogie` (kg, 0.01 to 5000), `Wheelbase` (m, 0 to 10).
@@ -98,16 +98,16 @@ Defaults: `Size` "" (a label), `SteerMax` 0, `SteerRate` 0, `SteerPivotFront`/`S
 `SteerAxis` (1,0,0), `MassBase` 0, `MassCentreRocker` the pivot, `MassCentreBogie` the bogie pivot, `CentreOfMassBehindPivot` 0.
 The part's mass should be the three masses together; the simulation uses those three.
 
-### PreGameCore, PreGameBattery, PreGameChassis
+### ZoomiesCore, ZoomiesBattery, ZoomiesChassis
 
-Nothing is required. A craft with a `PreGameCore` part and wheels on motors is a rover you can drive. `Size` (child, m, up to 50
-a side) is the outer box for the build checks; `PreGameCore` `Battery` (J) and `Draw` (W) and `PreGameBattery` `Energy` (J) say
+Nothing is required. A craft with a `ZoomiesCore` part and wheels on motors is a rover you can drive. `Size` (child, m, up to 50
+a side) is the outer box for the build checks; `ZoomiesCore` `Battery` (J) and `Draw` (W) and `ZoomiesBattery` `Energy` (J) say
 what the part is for the catalogue, while the energy itself is the part's own game `Battery` module. Mass from the part
 (0.01 to 1e5 kg).
 
-### PreGameSeat (a crew seat open to space)
+### ZoomiesSeat (a crew seat open to space)
 
-`<PreGameSeat Key="OpenSeat" />`, no attributes. Every game `IVASeat` on the part shows its kitten in a helmet with helmet ears,
+`<ZoomiesSeat Key="OpenSeat" />`, no attributes. Every game `IVASeat` on the part shows its kitten in a helmet with helmet ears,
 on every craft and in the editor, also when the craft is not the one the player controls (the game draws crew only inside the
 controlled craft's cabin); in the kitten's own view the helmet is hidden. Picking the part up or copying it in the editor
 lets its kitten go, so no kitten sits in two places. Nothing else changes: the seat, its eye point, `Control`, `Habitat`, tanks,
@@ -117,7 +117,7 @@ not a rover part: the catalogue and the rover checks never see it.
 
 ## Without Zoomies
 
-The game does not know our elements: it logs one content error per part, `<PreGameWheel> is not bound by the type being read`,
+The game does not know our elements: it logs one content error per part, `<ZoomiesWheel> is not bound by the type being read`,
 and `N content error(s) while loading`, with no window; the part itself still loads, as a plain part that does not roll (read
 from `ContentDeserializer` and `ModLibrary.PrintContentErrors`, not run). Name Zoomies (`zoomies`) as a dependency of your mod.
 

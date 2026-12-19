@@ -218,7 +218,7 @@ EXPECT = {'seat': expect_seat, 'wheel': expect_wheel, 'motor': expect_motor, 'ch
 
 
 def check_part(name, p):
-    path = spec.MESHES / f'{name}.glb'
+    path = spec.MESHES / spec.mesh_file(name)
     if not path.exists():
         return fail(f'{name}: no {path.name}')
     meshes = read_glb(path)
@@ -261,7 +261,7 @@ def check_part(name, p):
         fail(f"{name}: {total} triangles over the budget of {p['budget']}")
     if len(box) == len(p['subparts']):
         EXPECT[p['family']](p, box)
-    cpath = spec.MESHES / f'{name}_Collision.glb'
+    cpath = spec.MESHES / spec.mesh_file(name, collision=True)
     if not cpath.exists():
         return fail(f'{name}: no {cpath.name}')
     hulls = read_glb(cpath)
@@ -329,7 +329,7 @@ def main():
     for set_name, meshes in ATLAS.items():
         if set_name in done:
             uv_overlap(set_name, meshes)
-    known = {f'{n}.glb' for n in data['parts']} | {f'{n}_Collision.glb' for n in data['parts']}
+    known = {spec.mesh_file(n, collision) for n in data['parts'] for collision in (False, True)}
     for extra in sorted(f.name for f in spec.MESHES.glob('*.glb') if f.name not in known):
         fail(f'{extra}: not a part of dims.json')
     print('CHECK', 'FAILED' if FAIL else 'PASSED', len(FAIL), 'problems')

@@ -12,7 +12,7 @@ namespace MeowSci.PreGame.Complex.Editor;
 /// <summary>
 /// VERTICAL / HORIZONTAL in the vehicle editor's camera toolbar (design "Building in the VAB"): how a new part lies in the hand.
 /// Vertical is the game's way (part +X along craft +X, up). Horizontal lays it along the craft's forward direction, part +X
-/// along craft +Z, so up stays up and a rover launches the right way round. Parts made for rovers (editor tag <c>Rovers</c>, or
+/// along craft +Z, so up stays up and a rover launches the right way round. Parts made for rovers (editor tag <c>Zoomies</c>, or
 /// an id in any enabled mod's <c>RoverParts/*.json</c>) already lie right and are left alone. A postfix on
 /// <c>VehicleEditor.SpawnPart</c> turns the first part of a craft (the whole tree, <c>PartTree.SetRootPose</c>) or the part now
 /// held (<c>Part.GrabbedUserRotation</c>, which snapping to a connector replaces as it always does). The choice is kept for the
@@ -23,7 +23,7 @@ internal static class BuildDirection
 {
     private static readonly string[] Labels = ["VERTICAL", "HORIZONTAL"];
     private static readonly string[] ShortLabels = ["VERT", "HORIZ"];
-    private static readonly EditorTag RoverTag = new("Rovers");
+    private static readonly EditorTag RoverTag = new("Zoomies");
     private static HashSet<string>? _roverIds;
     private static Func<float>? _labelWidth;
     private static int _failures;
@@ -60,7 +60,7 @@ internal static class BuildDirection
         Installed = true;
     }
 
-    /// <summary>A rover part, made lying: editor tag Rovers, or named in any enabled mod's RoverParts/*.json.</summary>
+    /// <summary>A rover part, made lying: editor tag Zoomies, or named in any enabled mod's RoverParts/*.json.</summary>
     public static bool IsRoverPart(PartTemplate template)
     {
         if (template.HasEditorTag(RoverTag)) return true;

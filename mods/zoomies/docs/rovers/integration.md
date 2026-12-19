@@ -504,7 +504,7 @@ normal rock grip. Terrain covered by visual paving still uses its underlying ter
 
 # Open seats
 
-A part with `<PreGameSeat Key="OpenSeat" />` (making-parts.md) has crew seats open to space. The game draws seated crew only in
+A part with `<ZoomiesSeat Key="OpenSeat" />` (making-parts.md) has crew seats open to space. The game draws seated crew only in
 the controlled craft's cabin pass and never in the editor, and seats them bareheaded. `Looks/OpenSeats.cs` applies the shared
 open-seat drawing (`shared/ExternalCrew`, the code Wing Walker's mounts use) for every `IVASeat` on such a part, whichever mod
 brought it: a postfix on `SuperMeshRenderSystem.ClearBuckets` submits those seats of every vessel but the controlled one (the
@@ -517,7 +517,7 @@ unload. If the game changed and a patch cannot go in, every patch of it comes ou
 (`rover.seats` shows it), and the rovers and everything else run on; the kittens are then drawn only in the controlled craft.
 
 Wing Walker can be loaded too: each mod has its own copy of the module, its own Harmony id and claims only its own seats
-(Wing Walker its two part ids, Zoomies parts with `PreGameSeat`), so no seat is drawn twice, and unloading one leaves the
+(Wing Walker its two part ids, Zoomies parts with `ZoomiesSeat`), so no seat is drawn twice, and unloading one leaves the
 other working.
 
 # Native physics recovery
@@ -597,7 +597,7 @@ KSA can use that name as the suggested vessel ID when launching a bundled design
 
 # Motor settings
 
-Each part carrying `PreGameMotor` has its own settings, using the ratings declared in XML as the defaults:
+Each part carrying `ZoomiesMotor` has its own settings, using the ratings declared in XML as the defaults:
 
 * **Stall torque** can be raised to five times the rated N·m. **No-load speed** can be raised to three times the rated RPM.
   Cruise speed is 85% of no-load RPM at the paired wheel; actual road speed depends on load, traction and power.
@@ -621,7 +621,7 @@ the equivalent winding losses proportionally (see [drivetrain](physics.md#drivet
 charge through the game's power consumers. Friction brake torque is still rated by its part.
 
 How (`Control/MotorSettings.cs`): immutable settings live per game `Part`; a postfix on `Part.GetReferenceWithChildren`
-writes `<PreGameMotorSettings Schema="2" MaxTurn="..." SpeedChange="..." StallTorque="..." NoLoadSpeed="..." />` into
+writes `<ZoomiesMotorSettings Schema="2" MaxTurn="..." SpeedChange="..." StallTorque="..." NoLoadSpeed="..." />` into
 its saved components when edited. `NoLoadSpeed` is in rad/s internally. Missing fields use the XML ratings. A prefix on
 `PartTree.ApplyModuleSaveData` reads and removes the element before the game's modules see it. A postfix on
 `PartCloner.ApplySaveData` copies the unchanged entry to clones (copies, symmetry); later edits replace the entry.

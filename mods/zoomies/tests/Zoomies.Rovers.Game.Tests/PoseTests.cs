@@ -24,10 +24,10 @@ internal static class PoseTests
         string? path = null;
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null && path is null; dir = dir.Parent)
         {
-            string candidate = Path.Combine(dir.FullName, "mods/zoomies/assets/PreGameRovers.xml");
+            string candidate = Path.Combine(dir.FullName, "mods/zoomies/assets/ZoomiesRovers.xml");
             if (File.Exists(candidate)) path = candidate;
         }
-        if (path is null) throw new FileNotFoundException("PreGameRovers.xml");
+        if (path is null) throw new FileNotFoundException("ZoomiesRovers.xml");
         var result = new Dictionary<string, List<SubPartRest>>();
         foreach (XElement part in XDocument.Load(path).Root!.Elements("Part"))
         {

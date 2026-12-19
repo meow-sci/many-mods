@@ -22,7 +22,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[2]
-R = 'PreGame_Rover_'
+R = 'Zoomies_Rover_'
 SIZE = {  # metres from the part's centre
     'Wheel': 1.6, 'Motor': 1.6, 'CoreS': 1.6, 'CoreM': 1.8, 'BatteryS': 1.6, 'BatteryM': 1.8, 'BatteryL': 2.2,
     'CornerL': 2.2, 'CornerXL': 3.0, 'RockerBogieS': 2.6, 'RockerBogieM': 4.0, 'ChassisS': 2.2, 'ChassisM': 3.6,
@@ -129,7 +129,7 @@ def main():
         out = MOD / 'tests/game/shots/parts-ground.json'
         out.write_text(json.dumps(doc, indent=2) + '\n', newline='\n')
         print(f'{out.name}: {sum(1 for s in doc["shots"] if s.get("picture", True))} pictures')
-    names = [p.get('Id')[len(R):] for p in ET.parse(MOD / 'assets/PreGameRovers.xml').getroot().iter('Part')]
+    names = [p.get('Id')[len(R):] for p in ET.parse(MOD / 'assets/ZoomiesRovers.xml').getroot().iter('Part')]
     shots = [{'name': 'start', 'picture': False, 'calls': [
         {'call': 'time.set', 'params': {'speed': 1}},
         {'call': 'vehicle.protect', 'params': {'enabled': True, 'clear': True}},

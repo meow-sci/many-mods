@@ -3,8 +3,8 @@
   <StaticSubObject Id="PreGameComplex_Display_WheelChevron_Wheel">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_WheelChevron_Wheel_Model">
-        <Mesh Ref="WheelChevron_Wheel" />
-        <Material Ref="PreGame_Rover_WheelChevron" />
+        <Mesh Ref="Zoomies_Rover_WheelChevron_Wheel" />
+        <Material Ref="Zoomies_Rover_WheelChevron" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
@@ -12,8 +12,8 @@
   <StaticSubObject Id="PreGameComplex_Display_WheelChevron_Inner">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_WheelChevron_Inner_Model">
-        <Mesh Ref="WheelChevron_Inner" />
-        <Material Ref="PreGame_Rover_WheelChevron" />
+        <Mesh Ref="Zoomies_Rover_WheelChevron_Inner" />
+        <Material Ref="Zoomies_Rover_WheelChevron" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
@@ -37,8 +37,8 @@
   <StaticSubObject Id="PreGameComplex_Display_CornerXL_Base">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_CornerXL_Base_Model">
-        <Mesh Ref="CornerXL_Base" />
-        <Material Ref="PreGame_Rover_CornerXL" />
+        <Mesh Ref="Zoomies_Rover_CornerXL_Base" />
+        <Material Ref="Zoomies_Rover_CornerXL" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
@@ -46,8 +46,8 @@
   <StaticSubObject Id="PreGameComplex_Display_CornerXL_UpperArm">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_CornerXL_UpperArm_Model">
-        <Mesh Ref="CornerXL_UpperArm" />
-        <Material Ref="PreGame_Rover_CornerXL" />
+        <Mesh Ref="Zoomies_Rover_CornerXL_UpperArm" />
+        <Material Ref="Zoomies_Rover_CornerXL" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
@@ -55,8 +55,8 @@
   <StaticSubObject Id="PreGameComplex_Display_CornerXL_LowerArm">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_CornerXL_LowerArm_Model">
-        <Mesh Ref="CornerXL_LowerArm" />
-        <Material Ref="PreGame_Rover_CornerXL" />
+        <Mesh Ref="Zoomies_Rover_CornerXL_LowerArm" />
+        <Material Ref="Zoomies_Rover_CornerXL" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
@@ -64,8 +64,8 @@
   <StaticSubObject Id="PreGameComplex_Display_CornerXL_Upright">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_CornerXL_Upright_Model">
-        <Mesh Ref="CornerXL_Upright" />
-        <Material Ref="PreGame_Rover_CornerXL" />
+        <Mesh Ref="Zoomies_Rover_CornerXL_Upright" />
+        <Material Ref="Zoomies_Rover_CornerXL" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
@@ -73,8 +73,8 @@
   <StaticSubObject Id="PreGameComplex_Display_CornerXL_SpringUpper">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_CornerXL_SpringUpper_Model">
-        <Mesh Ref="CornerXL_SpringUpper" />
-        <Material Ref="PreGame_Rover_CornerXL" />
+        <Mesh Ref="Zoomies_Rover_CornerXL_SpringUpper" />
+        <Material Ref="Zoomies_Rover_CornerXL" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
@@ -82,8 +82,8 @@
   <StaticSubObject Id="PreGameComplex_Display_CornerXL_SpringLower">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_CornerXL_SpringLower_Model">
-        <Mesh Ref="CornerXL_SpringLower" />
-        <Material Ref="PreGame_Rover_CornerXL" />
+        <Mesh Ref="Zoomies_Rover_CornerXL_SpringLower" />
+        <Material Ref="Zoomies_Rover_CornerXL" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
@@ -91,8 +91,8 @@
   <StaticSubObject Id="PreGameComplex_Display_CornerXL_Coil">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_CornerXL_Coil_Model">
-        <Mesh Ref="CornerXL_Coil" />
-        <Material Ref="PreGame_Rover_CornerXL" />
+        <Mesh Ref="Zoomies_Rover_CornerXL_Coil" />
+        <Material Ref="Zoomies_Rover_CornerXL" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
@@ -100,8 +100,8 @@
   <StaticSubObject Id="PreGameComplex_Display_CornerXL_TieRod">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_CornerXL_TieRod_Model">
-        <Mesh Ref="CornerXL_TieRod" />
-        <Material Ref="PreGame_Rover_CornerXL" />
+        <Mesh Ref="Zoomies_Rover_CornerXL_TieRod" />
+        <Material Ref="Zoomies_Rover_CornerXL" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
@@ -161,8 +161,8 @@
   <StaticSubObject Id="PreGameComplex_Display_CoreM_Body">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_CoreM_Body_Model">
-        <Mesh Ref="CoreM_Body" />
-        <Material Ref="PreGame_Rover_Cores" />
+        <Mesh Ref="Zoomies_Rover_CoreM_Body" />
+        <Material Ref="Zoomies_Rover_Cores" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
@@ -180,8 +180,8 @@
   <StaticSubObject Id="PreGameComplex_Display_WheelScout_Wheel">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_WheelScout_Wheel_Model">
-        <Mesh Ref="WheelScout_Wheel" />
-        <Material Ref="PreGame_Rover_WheelScout" />
+        <Mesh Ref="Zoomies_Rover_WheelScout_Wheel" />
+        <Material Ref="Zoomies_Rover_WheelScout" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>
@@ -199,8 +199,8 @@
   <StaticSubObject Id="PreGameComplex_Display_CoreS_Body">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_CoreS_Body_Model">
-        <Mesh Ref="CoreS_Body" />
-        <Material Ref="PreGame_Rover_Cores" />
+        <Mesh Ref="Zoomies_Rover_CoreS_Body" />
+        <Material Ref="Zoomies_Rover_Cores" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>

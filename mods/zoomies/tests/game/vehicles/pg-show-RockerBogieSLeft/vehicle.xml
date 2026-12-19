@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <VehicleSaveData Id="pg-show-RockerBogieSLeft" ActiveSequence="0">
-  <RootPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft" LocalInstanceId="1" Stage="0">
+  <RootPartRef InstanceOf="Zoomies_Rover_RockerBogieSLeft" LocalInstanceId="1" Stage="0">
     <Transform>
       <Position X="0" Y="0" Z="0" />
       <Rotation X="0" Y="0" Z="0" />
       <Scale X="1" Y="1" Z="1" />
     </Transform>
-    <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_Base" LocalInstanceId="2" Stage="0" />
-    <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_Rocker" LocalInstanceId="3" Stage="0" />
-    <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_Bogie" LocalInstanceId="4" Stage="0" />
-    <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_SteerFront" LocalInstanceId="5" Stage="0" />
-    <SubPartRef InstanceOf="PreGame_Rover_RockerBogieSLeft_SteerRear" LocalInstanceId="6" Stage="0" />
+    <SubPartRef InstanceOf="Zoomies_Rover_RockerBogieSLeft_Base" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="Zoomies_Rover_RockerBogieSLeft_Rocker" LocalInstanceId="3" Stage="0" />
+    <SubPartRef InstanceOf="Zoomies_Rover_RockerBogieSLeft_Bogie" LocalInstanceId="4" Stage="0" />
+    <SubPartRef InstanceOf="Zoomies_Rover_RockerBogieSLeft_SteerFront" LocalInstanceId="5" Stage="0" />
+    <SubPartRef InstanceOf="Zoomies_Rover_RockerBogieSLeft_SteerRear" LocalInstanceId="6" Stage="0" />
   </RootPartRef>
 </VehicleSaveData>

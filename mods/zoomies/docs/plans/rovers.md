@@ -97,7 +97,7 @@ mods/pre-game/
     Ui/           RoverWindow.cs  WheelDiagram.cs  SetupPanel.cs
     Saving/       RoverSaveFile.cs  SaveHooks.cs
     AgentCommands.cs
-  assets/         PreGameRovers.xml  Meshes/  Textures/  Vehicles/
+  assets/         ZoomiesRovers.xml  Meshes/  Textures/  Vehicles/
   art/            *.py  make.ps1  *.blend  reference/
   tests/          PreGame.Architecture.Tests/  PreGame.Rovers.Physics.Tests/  game/{scenarios,shots,vehicles}/
   tools/          check-stage.py  check-parts.py  make-rovers.py
@@ -292,12 +292,12 @@ public readonly record struct PlacedPart(int Index, int Parent, string ParentCon
 
 ### Task 6: Parts in the game's catalogue
 
-**Files:** Create `assets/PreGameRovers.xml`, `tools/check-parts.py`, `tests/game/scenarios/parts.json`, `tests/game/shots/parts.json`.
+**Files:** Create `assets/ZoomiesRovers.xml`, `tools/check-parts.py`, `tests/game/scenarios/parts.json`, `tests/game/shots/parts.json`.
 Modify `PreGame.csproj`, `mod.toml`.
 
 **Interfaces:** Consumes parts.md, `rover-parts.json`, meshes from Task 20 (block-out until each model lands under the same name).
 
-- [ ] Part XML for all parts of parts.md, after `mods/the-dish/assets/TheDish.xml`: category `Rovers`, connectors, masses, hulls, batteries,
+- [ ] Part XML for all parts of parts.md, after `mods/the-dish/assets/TheDish.xml`: category `Zoomies`, connectors, masses, hulls, batteries,
   `PowerConsumer`, picking meshes, thumbnails.
 - [ ] `check-parts.py`: ids, sub-part order, connectors, pivots, masses and mesh names agree between parts.md, the XML, the JSON and the GLBs;
   runs in CI. See it fail on a changed pivot, then pass.
@@ -366,12 +366,12 @@ Asked for by Alex, 2026-12-16: the physics numbers are part-level XML, so that a
 data, no code) and it just works with pre-game installed. Runs first in batch B; replaces `rover-parts.json`.
 
 **Files:** Create `rovers/game/Build/RoverPartXml.cs` (element types and the hook), `docs/rovers/making-parts.md`,
-`tests/game/mods/pre-game-sample-wheel/` (the proof, never shipped). Change `PartCatalogue`, `RoverPartList`, the lab's loading,
-`tools/check-parts.py`, `assets/PreGameRovers.xml`. Delete `rover-parts.json` and the `RoverParts/` folder.
+`tests/game/mods/zoomies-sample-wheel/` (the proof, never shipped). Change `PartCatalogue`, `RoverPartList`, the lab's loading,
+`tools/check-parts.py`, `assets/ZoomiesRovers.xml`. Delete `rover-parts.json` and the `RoverParts/` folder.
 
-- [x] One element per family inside `<Part><Components>`: `PreGameWheel`, `PreGameMotor`, `PreGameCorner`, `PreGameRockerBogie`,
-  `PreGameCore`, `PreGameBattery`, `PreGameChassis`. The prefix keeps them clear of what the game may add one day. Attributes carry the
-  names and SI units of the JSON, in the game's capitals: `<PreGameWheel Radius="0.409" Width="0.23" RadialStiffness="6800" .../>`.
+- [x] One element per family inside `<Part><Components>`: `ZoomiesWheel`, `ZoomiesMotor`, `ZoomiesCorner`, `ZoomiesRockerBogie`,
+  `ZoomiesCore`, `ZoomiesBattery`, `ZoomiesChassis`. The prefix keeps them clear of what the game may add one day. Attributes carry the
+  names and SI units of the JSON, in the game's capitals: `<ZoomiesWheel Radius="0.409" Width="0.23" RadialStiffness="6800" .../>`.
   Types extend `ModuleBase.TemplateDataBase`; a postfix on `XmlHelper.BuildAttributeOverrides` adds them to `PartTemplate.Components`
   (branch `feat/party-light`, `mods/party-light/src/Hooks.cs`, does this and is proven in the game). It must run before the game
   first reads content. They are data only: no module is created and nothing is written into saves.

@@ -12,7 +12,7 @@ namespace MeowSci.Zoomies.Rovers;
 public static class WheelSettings
 {
     public const int SchemaNow = 1;
-    internal const string Element = "PreGameWheelSettings";
+    internal const string Element = "ZoomiesWheelSettings";
 
     [XmlType(Element)]
     public sealed class SaveData : ModuleBase.SaveDataBase

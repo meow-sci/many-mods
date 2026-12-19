@@ -9,7 +9,7 @@ for the seat pictures of shots/seats.json (docs/game-tests.md, "Seats").
 
 Part axes are those of docs/rovers/parts.md (+X up, +Y outboard, +Z forward). A craft's parts are saved with their place
 and turn in the craft's frame; a stack joint is listed on both parts, a joint to a surface only on the part that sits
-on it (its ToSurface connector). Connector indexes come from assets/PreGameRovers.xml, so a reordered connector shows
+on it (its ToSurface connector). Connector indexes come from assets/ZoomiesRovers.xml, so a reordered connector shows
 up here as a craft that no longer holds together.
 """
 import math
@@ -18,7 +18,7 @@ from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[2]
 OUT = MOD / 'tests/game/vehicles'
-SEAT, BUCKET = 'PreGame_Rover_Seat', 'PreGame_Rover_SeatBucket'
+SEAT, BUCKET = 'Zoomies_Rover_Seat', 'Zoomies_Rover_SeatBucket'
 VERSION = 'v2026.12.7.6067'
 
 # Stock parts used as bodies: their sub-parts (template order) and connectors, from Content/Core.
@@ -54,7 +54,7 @@ def stock_part(part_id):
     raise SystemExit(f'{part_id} not in {core}')
 
 
-def our_parts(path=MOD / 'assets/PreGameRovers.xml'):
+def our_parts(path=MOD / 'assets/ZoomiesRovers.xml'):
     root = ET.parse(path).getroot()
     parts = {}
     for p in root.iter('Part'):
@@ -174,7 +174,7 @@ def add(a, b):
     return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]
 
 
-R = 'PreGame_Rover_'
+R = 'Zoomies_Rover_'
 MOTOR_LENGTH = {'MotorS': 0.12, 'MotorM': 0.20, 'MotorL': 0.16, 'MotorXL': 0.22}
 
 

@@ -14,7 +14,7 @@ public sealed record Design(string Name, PlacedPart[] Parts, float Mass, Matrix4
 public static class LabParts
 {
     private const string PartsFile = "mods/zoomies/rovers/game/Content/rover-parts.json";
-    public const string Prefix = "PreGame_Rover_";
+    public const string Prefix = "Zoomies_Rover_";
 
     public static readonly PartCatalogue Catalogue = Load();
 
@@ -41,8 +41,8 @@ public static class LabParts
 public static class ReadyMade
 {
     public const float KittenMass = 100;   // a kitten in its suit with what it carries
-    public const float RoverSeatMass = 7;      // PreGame_Rover_Seat (Moon Buggy)
-    public const float BucketSeatMass = 14;    // PreGame_Rover_SeatBucket (Dune Runner)
+    public const float RoverSeatMass = 7;      // Zoomies_Rover_Seat (Moon Buggy)
+    public const float BucketSeatMass = 14;    // Zoomies_Rover_SeatBucket (Dune Runner)
 
     public static IReadOnlyList<Design> All { get; } =
         [Scout(), Surveyor(), Hauler(), MoonBuggy(), DuneRunner(), TankCrawler(), Plank()];

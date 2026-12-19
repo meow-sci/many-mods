@@ -20,8 +20,8 @@ assert manifest["name"] == "Zoomies"
 assert manifest["StarMap"]["EntryAssembly"] == "MeowSci.Zoomies"
 assert manifest["StarMap"]["ExportedAssemblies"] == ["MeowSci.Zoomies.Contracts"]
 assert not manifest["StarMap"].get("ModDependencies"), "Zoomies must run with just the stock game and loader"
-assert manifest["assets"] == ["PreGameRovers.xml"]
-assert {p.name for p in assets.glob("*.xml")} == {"PreGameRovers.xml"}
+assert manifest["assets"] == ["ZoomiesRovers.xml"]
+assert {p.name for p in assets.glob("*.xml")} == {"ZoomiesRovers.xml"}
 
 encoded = json.loads((masters / "encoded.json").read_text(encoding="utf-8"))
 pngs = {p.stem: p for p in masters.glob("*.png")}
@@ -30,7 +30,7 @@ ktx = {p.stem for p in textures.glob("*.ktx2")}
 sidecars = {p.stem for p in textures.glob("*.toml")}
 assert set(encoded) == set(pngs) == ktx == sidecars, "texture masters, fingerprints or sidecars differ"
 for name, png in pngs.items():
-    assert name.startswith("PreGame_Rover_"), f"unexpected atlas {name}"
+    assert name.startswith("Zoomies_Rover_"), f"unexpected atlas {name}"
     fingerprint = hashlib.sha256(png.read_bytes()).hexdigest()[:20]
     assert encoded[name].split(" ")[0] == fingerprint, f"{name} needs recompression"
     width, height = struct.unpack_from(">II", png.read_bytes(), 16)

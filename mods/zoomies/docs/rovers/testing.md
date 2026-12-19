@@ -65,7 +65,7 @@ release. See [R20](known-issues.md#not-proven-yet) for the limits of level-groun
 | `wheel <wheel> <soil> [--load N] [--out dir]` | standing sinkage, towed resistance, then drawbar pull, torque, sinkage, contact length and mean pressure against slip from -30 % to 90 %, as CSV on the console and one SVG in `rovers-lab-out/` or `--out` |
 | `drive <course or file or all> [--rover name] [--out dir]` | drives each ready-made rover (or one) over a course, writes a compact trace CSV and an SVG with a top and a side view per run, and prints a one-line verdict (`pass`, `stuck`, `rolled`, `failed`) with distance, time, entry and top speed, worst tilt and slip, time in the air, energy and solver time per step; exits 1 when a verdict differs from the course file's |
 | `bench [--filter x]` | solver time per step for the ready-made rovers over `rocks-small`, best of three, and the bytes the solver allocates per step (0 as built) |
-| `sweep <course> --param section.part.key=a..b:n [--rover name]` | one verdict line per value of one number in `rover-parts.json` (for example `motors.PreGame_Rover_MotorS.stallTorque=6..12:4`), for tuning |
+| `sweep <course> --param section.part.key=a..b:n [--rover name]` | one verdict line per value of one number in `rover-parts.json` (for example `motors.Zoomies_Rover_MotorS.stallTorque=6..12:4`), for tuning |
 | `slip [--rover name] [--fast]` | per rover, soil and traction limit on or off: pulling away from rest with W's (or Shift+W's) ramp, seconds over 50 % slip and the speed after 8 s |
 
 The lab reads `rovers/game/Content/rover-parts.json`, which `tools/check-parts.py --write-json` writes from the part XML, so what is tuned is what ships; a tuned number goes back into the XML.

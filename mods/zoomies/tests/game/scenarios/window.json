@@ -141,7 +141,7 @@
   {
    "expect": {
     "path": "sp.trees.0.parts.9.template",
-    "equals": "PreGame_Rover_RockerBogieSRight"
+    "equals": "Zoomies_Rover_RockerBogieSRight"
    }
   },
   {

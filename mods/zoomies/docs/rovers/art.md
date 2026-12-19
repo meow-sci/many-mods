@@ -36,7 +36,7 @@ What exists, in `art/` (`out/` is scratch and not in git):
 | `bake.py` | Cycles bakes those surfaces into the set's atlas, straight to `art/textures/` |
 | `keep.py` | `art/<Name>.blend`: the finished part wearing its installed textures (relative paths, nothing packed) |
 | `textures.py` | flat 1024 maps for every set that has no finished part yet; PNG writer |
-| `export.py` | `assets/Meshes/<Name>.glb` (render and `_VM` meshes) and `<Name>_Collision.glb` (hulls from `dims.json`) |
+| `export.py` | `assets/Meshes/Zoomies_Rover_<Name>.glb` (render and `_VM` meshes) and `Zoomies_Rover_<Name>_Collision.glb` (hulls from `dims.json`) |
 | `check.py` | the exported files against `dims.json` (below); plain Python with numpy |
 | `preview.py` | fixed views, a sheet of several, a photograph beside a render; `--light daylight` (what `make.ps1` uses for finished parts) is a high sun and a clear sky over pale ground, the light to judge metal in |
 
@@ -50,13 +50,13 @@ sidecars under Zoomies' assets, and records the hashes in `art/textures/encoded.
 Conventions the scripts keep:
 
 * Blender holds a part upright: part (X, Y, Z) is Blender (Y, Z, X), so +Z is up and +X outboard in the viewport;
-  `geo.TO_PART` turns it back at export, with glTF's own Y-up turn switched off. Objects are named `<Name>_<Sub>` with the
+  `geo.TO_PART` turns it back at export, with glTF's own Y-up turn switched off. Objects are named `Zoomies_Rover_<Name>_<Sub>` with the
   origin at the pivot; their mesh data is relative to it. Each part is one collection.
 * Parts without a moving piece have one sub-part `Body` (chassis, cores, batteries); the mast is `Base` and `Head`.
 * Hulls in `dims.json` are given in the space of the sub-part named by `on`. Wheels and motors have no fixed sub-part:
   their hull is a cylinder on the spin axis, the same in any turn.
 * A wheel's `diameter` is the skin (physics' `R`); grousers stand on it, so the mesh reaches `R + h`.
-* Texture files are named as their ids: `art/textures/PreGame_Rover_<Set>_{Diffuse,Normal,ORM}.png`.
+* Texture files are named as their ids: `art/textures/Zoomies_Rover_<Set>_{Diffuse,Normal,ORM}.png`.
 
 `check.py` refuses: a missing or extra mesh or file, a mesh whose node is moved, more than one primitive, open edges or
 an inside-out shell (after welding seams), a part over its triangle budget, a picking mesh of 400 triangles or more, a hull

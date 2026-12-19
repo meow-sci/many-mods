@@ -53,16 +53,21 @@ def load():
 
 
 def mesh_name(part, sub):
-    return f'{part}_{sub}'
+    return f'Zoomies_Rover_{part}_{sub}'
 
 
 def hull_name(part, i):
-    return f'_ColMesh_{part}_{i + 1}'
+    return f'_ColMesh_Zoomies_Rover_{part}_{i + 1}'
+
+
+def mesh_file(part, collision=False):
+    suffix = '_Collision' if collision else ''
+    return f'Zoomies_Rover_{part}{suffix}.glb'
 
 
 def texture_name(set_name, which):
-    return f'PreGame_Rover_{set_name}_{which}'
+    return f'Zoomies_Rover_{set_name}_{which}'
 
 
 def material_name(set_name):
-    return f'PreGame_Rover_{set_name}'
+    return f'Zoomies_Rover_{set_name}'

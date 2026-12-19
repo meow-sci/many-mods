@@ -1,5 +1,5 @@
 {
- "description": "The part data line (docs/contracts.md): a rover wheel from an asset-only mod made from docs/rovers/making-parts.md alone (tests/game/mods/pre-game-sample-wheel, never shipped; only Radius, Width, RadialStiffness and CentreY given, the rest defaults) loads in the editor, is found as a wheel by its PreGameWheel element and carries a Scout-sized rover on the Moon under W.",
+ "description": "The part data line (docs/contracts.md): a rover wheel from an asset-only mod made from docs/rovers/making-parts.md alone (tests/game/mods/zoomies-sample-wheel, never shipped; only Radius, Width, RadialStiffness and CentreY given, the rest defaults) loads in the editor, is found as a wheel by its ZoomiesWheel element and carries a Scout-sized rover on the Moon under W.",
  "steps": [
   {
    "call": "bridge.rescan"
@@ -62,7 +62,7 @@
    "timeoutMs": 90000
   },
   {
-   "log": "on the Moon it is a rover: six sample wheels found by their PreGameWheel element, driven by W"
+   "log": "on the Moon it is a rover: six sample wheels found by their ZoomiesWheel element, driven by W"
   },
   {
    "call": "vehicle.spawn",

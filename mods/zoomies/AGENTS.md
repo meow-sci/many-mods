@@ -12,7 +12,7 @@ Every structural docs change gets a line in [docs/log.md](docs/log.md).
   language and hand out no game object or implementation type; see [contracts](docs/contracts.md).
 - Physics is deterministic and allocation-free per step. KSA worker-thread hooks must never throw, block, allocate, log per
   step or touch ImGui or the renderer. Never skip physics or block the clock; only active real driving holds its pace.
-- Keep part IDs, sub-part order, connector keys and `PreGame*` XML elements stable. Anyone's asset-only mod should work via
+- Keep part IDs, sub-part order, connector keys and `Zoomies*` XML elements stable. Anyone's asset-only mod should work via
   that XML alone; no part id lists or special cases in code. [Parts](docs/rovers/parts.md) and [making parts](docs/rovers/making-parts.md)
   define the contract, and the sample mod and its scenario prove it.
 - A part's art, pivots, dimensions and XML move together, with `tools/check-parts.py --write-json` and the part checks.

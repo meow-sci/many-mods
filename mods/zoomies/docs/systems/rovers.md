@@ -26,7 +26,7 @@ lists this check under the fast path.
 # Handing over
 
 1. Write `GameRoverService : IRoverService` over the game's feature and offer it instead of ours. Adapt `IRoverDesignService` to the native rover design and setup tools as they become available.
-2. Our parts: give each wheel, motor and suspension part the game's own component in `PreGameRovers.xml`, keeping part
+2. Our parts: give each wheel, motor and suspension part the game's own component in `ZoomiesRovers.xml`, keeping part
    ids, connector keys and sub-part order, so saved craft keep working on the game's physics.
 3. Delete `rovers/game/Physics`, `rovers/game/Patches`, `rovers/physics`, `rovers/lab` and their tests.
 4. Saved rover settings (`rovers` section) are ignored from then on; the migration drops them.

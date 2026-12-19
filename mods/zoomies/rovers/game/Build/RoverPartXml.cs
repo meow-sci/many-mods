@@ -19,12 +19,12 @@ public static class RoverPartXml
 
     private static readonly Type[] Elements =
     [
-        typeof(PreGameWheel), typeof(PreGameMotor), typeof(PreGameCorner), typeof(PreGameRockerBogie), typeof(PreGameCore),
-        typeof(PreGameBattery), typeof(PreGameChassis), typeof(PreGameSeat),
+        typeof(ZoomiesWheel), typeof(ZoomiesMotor), typeof(ZoomiesCorner), typeof(ZoomiesRockerBogie), typeof(ZoomiesCore),
+        typeof(ZoomiesBattery), typeof(ZoomiesChassis), typeof(ZoomiesSeat),
     ];
 
     private static readonly object Gate = new();
-    private static readonly Dictionary<string, (string Mod, PreGamePartElement Element, float Mass)> Parts = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, (string Mod, ZoomiesPartElement Element, float Mass)> Parts = new(StringComparer.Ordinal);
 
     /// <summary>Set when the hooks could not be put in: no rover part will be known.</summary>
     public static string? Problem { get; private set; }
@@ -48,15 +48,15 @@ public static class RoverPartXml
         foreach (Type type in Elements) items.Add(new XmlArrayItemAttribute(type.Name, type));
         // Per-part settings in both designs and games.
         var components = __result[typeof(PartInstance), nameof(PartInstance.Components)]!.XmlElements;
-        components.Add(new XmlElementAttribute("PreGameMotorSettings", typeof(MotorSettings.SaveData)));
+        components.Add(new XmlElementAttribute("ZoomiesMotorSettings", typeof(MotorSettings.SaveData)));
         components.Add(new XmlElementAttribute(WheelSettings.Element, typeof(WheelSettings.SaveData)));
     }
 
     private static void Collect(PartTemplate __instance, Mod mod)
     {
-        PreGamePartElement? found = null;
+        ZoomiesPartElement? found = null;
         foreach (ModuleBase.TemplateDataBase component in __instance.Components)
-            if (component is PreGamePartElement element) { found = element; break; }
+            if (component is ZoomiesPartElement element) { found = element; break; }
         if (found is null) return;
         double mass = 0;
         foreach (AsmbMassTemplate m in __instance.InertMasses)
@@ -76,7 +76,7 @@ public static class RoverPartXml
     /// </summary>
     internal static List<(string Mod, byte[] Json)> ToJson(List<string> problems)
     {
-        (string Id, string Mod, PreGamePartElement Element, float Mass)[] parts;
+        (string Id, string Mod, ZoomiesPartElement Element, float Mass)[] parts;
         lock (Gate) parts = Parts.Select(p => (p.Key, p.Value.Mod, p.Value.Element, p.Value.Mass)).OrderBy(p => p.Key, StringComparer.Ordinal).ToArray();
         var documents = new List<(string, byte[])>();
         foreach (string modId in parts.Select(p => p.Mod).Distinct().Order(StringComparer.Ordinal))
@@ -118,13 +118,13 @@ public static class RoverPartXml
 }
 
 /// <summary>A position or direction in the part's axes (+X up, +Y outboard, +Z forward), metres.</summary>
-public sealed class PreGameVector
+public sealed class ZoomiesVector
 {
     [XmlAttribute] public float X;
     [XmlAttribute] public float Y;
     [XmlAttribute] public float Z;
 
-    internal static void Write(Utf8JsonWriter w, string name, PreGameVector? v)
+    internal static void Write(Utf8JsonWriter w, string name, ZoomiesVector? v)
     {
         if (v is null) return;
         w.WriteStartArray(name);
@@ -136,16 +136,16 @@ public sealed class PreGameVector
 }
 
 /// <summary>
-/// A part whose crew seats are open to space (making-parts.md, "PreGameSeat"): its <c>IVASeat</c>s show their kittens in
+/// A part whose crew seats are open to space (making-parts.md, "ZoomiesSeat"): its <c>IVASeat</c>s show their kittens in
 /// helmets, on every craft and in the editor (<see cref="OpenSeats"/>). Data only, no module, nothing in saves, not a rover
-/// part (it is not in the rover catalogue). Written <c>&lt;PreGameSeat Key="OpenSeat" /&gt;</c>.
+/// part (it is not in the rover catalogue). Written <c>&lt;ZoomiesSeat Key="OpenSeat" /&gt;</c>.
 /// </summary>
-public sealed class PreGameSeat : ModuleBase.TemplateDataBase
+public sealed class ZoomiesSeat : ModuleBase.TemplateDataBase
 {
 }
 
 /// <summary>What all rover part elements share: data only, no module.</summary>
-public abstract class PreGamePartElement : ModuleBase.TemplateDataBase
+public abstract class ZoomiesPartElement : ModuleBase.TemplateDataBase
 {
     internal abstract string Section { get; }
 
@@ -166,8 +166,8 @@ public abstract class PreGamePartElement : ModuleBase.TemplateDataBase
     private protected static void Num(Utf8JsonWriter w, string name, float v) => w.WriteNumber(name, v);
 }
 
-/// <summary>A wheel (making-parts.md, "PreGameWheel"). Required: Radius, Width, RadialStiffness.</summary>
-public sealed class PreGameWheel : PreGamePartElement
+/// <summary>A wheel (making-parts.md, "ZoomiesWheel"). Required: Radius, Width, RadialStiffness.</summary>
+public sealed class ZoomiesWheel : ZoomiesPartElement
 {
     [XmlAttribute] public float Radius = float.NaN;
     [XmlAttribute] public float Width = float.NaN;
@@ -198,7 +198,7 @@ public sealed class PreGameWheel : PreGamePartElement
 }
 
 /// <summary>A hub motor. Required: StallTorque, PeakPower, NoLoadSpeed.</summary>
-public sealed class PreGameMotor : PreGamePartElement
+public sealed class ZoomiesMotor : ZoomiesPartElement
 {
     [XmlAttribute] public float StallTorque = float.NaN;
     [XmlAttribute] public float PeakPower = float.NaN;
@@ -228,7 +228,7 @@ public sealed class PreGameMotor : PreGamePartElement
 }
 
 /// <summary>A corner suspension. Required: Hub, Pivot, PivotAxis, TravelUp, TravelDown, WheelRateMin, WheelRateMax.</summary>
-public sealed class PreGameCorner : PreGamePartElement
+public sealed class ZoomiesCorner : ZoomiesPartElement
 {
     [XmlAttribute] public float TravelUp = float.NaN;
     [XmlAttribute] public float TravelDown = float.NaN;
@@ -240,13 +240,13 @@ public sealed class PreGameCorner : PreGamePartElement
     [XmlAttribute] public float SteerRate;
     [XmlAttribute] public string HubConnector = "Hub";
     [XmlAttribute] public float MassMoving;
-    [XmlElement] public PreGameVector? Hub;
-    [XmlElement] public PreGameVector? Pivot;
-    [XmlElement] public PreGameVector? PivotAxis;
-    [XmlElement] public PreGameVector? SteerPivot;
-    [XmlElement] public PreGameVector? SteerAxis;
-    [XmlElement] public PreGameVector? MassCentreMoving;
-    [XmlElement] public PreGameVector? TieOuter;
+    [XmlElement] public ZoomiesVector? Hub;
+    [XmlElement] public ZoomiesVector? Pivot;
+    [XmlElement] public ZoomiesVector? PivotAxis;
+    [XmlElement] public ZoomiesVector? SteerPivot;
+    [XmlElement] public ZoomiesVector? SteerAxis;
+    [XmlElement] public ZoomiesVector? MassCentreMoving;
+    [XmlElement] public ZoomiesVector? TieOuter;
 
     internal override string Section => "suspensions";
 
@@ -257,19 +257,19 @@ public sealed class PreGameCorner : PreGamePartElement
     internal override void Write(Utf8JsonWriter w, float mass)
     {
         w.WriteString("kind", "corner"); Num(w, "mass", mass);
-        PreGameVector.Write(w, "hub", Hub); PreGameVector.Write(w, "pivot", Pivot); PreGameVector.Write(w, "pivotAxis", PivotAxis);
+        ZoomiesVector.Write(w, "hub", Hub); ZoomiesVector.Write(w, "pivot", Pivot); ZoomiesVector.Write(w, "pivotAxis", PivotAxis);
         Num(w, "travelUp", TravelUp); Num(w, "travelDown", TravelDown); Num(w, "wheelRateMin", WheelRateMin);
         Num(w, "wheelRateMax", WheelRateMax); Num(w, "dampingBump", DampingBump); Num(w, "dampingRebound", DampingRebound);
         Num(w, "steerMax", SteerMax); Num(w, "steerRate", SteerRate); w.WriteString("hubConnector", HubConnector);
-        PreGameVector.Write(w, "steerPivot", SteerPivot ?? Hub);
-        PreGameVector.Write(w, "steerAxis", SteerAxis ?? new PreGameVector { X = 1 });
-        Num(w, "massMoving", MassMoving); PreGameVector.Write(w, "massCentreMoving", MassCentreMoving ?? Hub);
-        PreGameVector.Write(w, "tieOuter", TieOuter);
+        ZoomiesVector.Write(w, "steerPivot", SteerPivot ?? Hub);
+        ZoomiesVector.Write(w, "steerAxis", SteerAxis ?? new ZoomiesVector { X = 1 });
+        Num(w, "massMoving", MassMoving); ZoomiesVector.Write(w, "massCentreMoving", MassCentreMoving ?? Hub);
+        ZoomiesVector.Write(w, "tieOuter", TieOuter);
     }
 }
 
 /// <summary>One side of a rocker-bogie. Required: Side, the pivots and hubs, the limits, MassRocker, MassBogie, Wheelbase.</summary>
-public sealed class PreGameRockerBogie : PreGamePartElement
+public sealed class ZoomiesRockerBogie : ZoomiesPartElement
 {
     [XmlAttribute] public string? Side;
     [XmlAttribute] public string Size = "";
@@ -282,17 +282,17 @@ public sealed class PreGameRockerBogie : PreGamePartElement
     [XmlAttribute] public float MassBase;
     [XmlAttribute] public float CentreOfMassBehindPivot;
     [XmlAttribute] public float Wheelbase = float.NaN;
-    [XmlElement] public PreGameVector? Pivot;
-    [XmlElement] public PreGameVector? PivotAxis;
-    [XmlElement] public PreGameVector? BogiePivot;
-    [XmlElement] public PreGameVector? HubFront;
-    [XmlElement] public PreGameVector? HubMiddle;
-    [XmlElement] public PreGameVector? HubRear;
-    [XmlElement] public PreGameVector? SteerPivotFront;
-    [XmlElement] public PreGameVector? SteerPivotRear;
-    [XmlElement] public PreGameVector? SteerAxis;
-    [XmlElement] public PreGameVector? MassCentreRocker;
-    [XmlElement] public PreGameVector? MassCentreBogie;
+    [XmlElement] public ZoomiesVector? Pivot;
+    [XmlElement] public ZoomiesVector? PivotAxis;
+    [XmlElement] public ZoomiesVector? BogiePivot;
+    [XmlElement] public ZoomiesVector? HubFront;
+    [XmlElement] public ZoomiesVector? HubMiddle;
+    [XmlElement] public ZoomiesVector? HubRear;
+    [XmlElement] public ZoomiesVector? SteerPivotFront;
+    [XmlElement] public ZoomiesVector? SteerPivotRear;
+    [XmlElement] public ZoomiesVector? SteerAxis;
+    [XmlElement] public ZoomiesVector? MassCentreRocker;
+    [XmlElement] public ZoomiesVector? MassCentreBogie;
 
     internal override string Section => "suspensions";
 
@@ -305,31 +305,31 @@ public sealed class PreGameRockerBogie : PreGamePartElement
     internal override void Write(Utf8JsonWriter w, float mass)
     {
         w.WriteString("kind", "rockerBogie"); w.WriteString("size", Size); w.WriteString("side", Side);
-        PreGameVector.Write(w, "pivot", Pivot); PreGameVector.Write(w, "pivotAxis", PivotAxis);
-        PreGameVector.Write(w, "bogiePivot", BogiePivot); PreGameVector.Write(w, "hubFront", HubFront);
-        PreGameVector.Write(w, "hubMiddle", HubMiddle); PreGameVector.Write(w, "hubRear", HubRear);
-        PreGameVector.Write(w, "steerPivotFront", SteerPivotFront ?? HubFront);
-        PreGameVector.Write(w, "steerPivotRear", SteerPivotRear ?? HubRear);
-        PreGameVector.Write(w, "steerAxis", SteerAxis ?? new PreGameVector { X = 1 });
+        ZoomiesVector.Write(w, "pivot", Pivot); ZoomiesVector.Write(w, "pivotAxis", PivotAxis);
+        ZoomiesVector.Write(w, "bogiePivot", BogiePivot); ZoomiesVector.Write(w, "hubFront", HubFront);
+        ZoomiesVector.Write(w, "hubMiddle", HubMiddle); ZoomiesVector.Write(w, "hubRear", HubRear);
+        ZoomiesVector.Write(w, "steerPivotFront", SteerPivotFront ?? HubFront);
+        ZoomiesVector.Write(w, "steerPivotRear", SteerPivotRear ?? HubRear);
+        ZoomiesVector.Write(w, "steerAxis", SteerAxis ?? new ZoomiesVector { X = 1 });
         Num(w, "rockerLimit", RockerLimit); Num(w, "bogieLimit", BogieLimit); Num(w, "steerMax", SteerMax);
         Num(w, "steerRate", SteerRate); Num(w, "massRocker", MassRocker); Num(w, "massBogie", MassBogie); Num(w, "massBase", MassBase);
-        PreGameVector.Write(w, "massCentreRocker", MassCentreRocker ?? Pivot);
-        PreGameVector.Write(w, "massCentreBogie", MassCentreBogie ?? BogiePivot);
+        ZoomiesVector.Write(w, "massCentreRocker", MassCentreRocker ?? Pivot);
+        ZoomiesVector.Write(w, "massCentreBogie", MassCentreBogie ?? BogiePivot);
         Num(w, "centreOfMassBehindPivot", CentreOfMassBehindPivot); Num(w, "wheelbase", Wheelbase);
     }
 }
 
 /// <summary>What cores, batteries and chassis share: an outer size for the debug views and the build checks.</summary>
-public abstract class PreGameBody : PreGamePartElement
+public abstract class ZoomiesBody : ZoomiesPartElement
 {
-    [XmlElement] public PreGameVector? Size;
+    [XmlElement] public ZoomiesVector? Size;
 
     internal override string? Missing() => null;
 
     internal override void Write(Utf8JsonWriter w, float mass)
     {
         Num(w, "mass", mass);
-        PreGameVector.Write(w, "size", Size ?? new PreGameVector());
+        ZoomiesVector.Write(w, "size", Size ?? new ZoomiesVector());
         WriteMore(w);
     }
 
@@ -337,7 +337,7 @@ public abstract class PreGameBody : PreGamePartElement
 }
 
 /// <summary>A rover core: what makes a craft a rover you can drive. Nothing is required.</summary>
-public sealed class PreGameCore : PreGameBody
+public sealed class ZoomiesCore : ZoomiesBody
 {
     [XmlAttribute] public float Battery;
     [XmlAttribute] public float Draw;
@@ -348,7 +348,7 @@ public sealed class PreGameCore : PreGameBody
 }
 
 /// <summary>A battery block (its energy is the game's own Battery module; this element says what it is).</summary>
-public sealed class PreGameBattery : PreGameBody
+public sealed class ZoomiesBattery : ZoomiesBody
 {
     [XmlAttribute] public float Energy;
 
@@ -358,7 +358,7 @@ public sealed class PreGameBattery : PreGameBody
 }
 
 /// <summary>A chassis.</summary>
-public sealed class PreGameChassis : PreGameBody
+public sealed class ZoomiesChassis : ZoomiesBody
 {
     internal override string Section => "chassis";
 }

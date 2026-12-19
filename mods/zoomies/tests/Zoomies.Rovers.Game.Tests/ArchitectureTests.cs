@@ -14,7 +14,7 @@ internal static class ArchitectureTests
         ("Architecture: rover physics references only the base library", Physics_references_nothing_of_ours_or_the_game),
         ("Architecture: no Zoomies project references pre-game", No_pre_game_references),
         ("Architecture: no part id of any asset XML in the code of src, rovers/game and rovers/physics", No_part_ids_in_code),
-        ("Part XML: every attribute and child of our PreGame elements is a field of its type in RoverPartXml.cs", Attributes_are_known),
+        ("Part XML: every attribute and child of our Zoomies elements is a field of its type in RoverPartXml.cs", Attributes_are_known),
     ];
 
     private static DirectoryInfo Mod()
@@ -97,13 +97,13 @@ internal static class ArchitectureTests
         string code = File.ReadAllText(Path.Combine(mod.FullName, "rovers/game/Build/RoverPartXml.cs"));
         // Fields per class: the text from "class X" to the next "class ".
         var fields = new Dictionary<string, HashSet<string>>();
-        foreach (Match c in Regex.Matches(code, @"class (PreGame\w+)\s*:\s*(\w+)"))
+        foreach (Match c in Regex.Matches(code, @"class (Zoomies\w+)\s*:\s*(\w+)"))
         {
             int start = c.Index, end = code.IndexOf("\npublic ", start + 1, StringComparison.Ordinal);
             string body = code[start..(end < 0 ? code.Length : end)];
-            var set = new HashSet<string>(Regex.Matches(body, @"public (?:float|int|string\??|PreGameVector\?) (\w+)").Select(m => m.Groups[1].Value));
-            if (c.Groups[2].Value == "PreGameBody") set.UnionWith(["Size"]);
-            // Every element is a game TemplateDataBase and so also takes the game's Key attribute (PreGameSeat Key="OpenSeat").
+            var set = new HashSet<string>(Regex.Matches(body, @"public (?:float|int|string\??|ZoomiesVector\?) (\w+)").Select(m => m.Groups[1].Value));
+            if (c.Groups[2].Value == "ZoomiesBody") set.UnionWith(["Size"]);
+            // Every element is a game TemplateDataBase and so also takes the game's Key attribute (ZoomiesSeat Key="OpenSeat").
             set.Add("Key");
             fields[c.Groups[1].Value] = set;
         }
@@ -111,14 +111,14 @@ internal static class ArchitectureTests
         int seen = 0;
         var unknown = new List<string>();
         foreach (string xml in Directory.EnumerateFiles(Path.Combine(mod.FullName, "assets"), "*.xml"))
-            foreach (XElement el in XDocument.Load(xml).Descendants().Where(e => e.Name.LocalName.StartsWith("PreGame", StringComparison.Ordinal)))
+            foreach (XElement el in XDocument.Load(xml).Descendants().Where(e => e.Name.LocalName.StartsWith("Zoomies", StringComparison.Ordinal)))
             {
                 seen++;
                 if (!fields.TryGetValue(el.Name.LocalName, out HashSet<string>? known)) { unknown.Add(el.Name.LocalName); continue; }
                 foreach (string name in el.Attributes().Select(a => a.Name.LocalName).Concat(el.Elements().Select(e => e.Name.LocalName)))
                     if (!known.Contains(name)) unknown.Add($"{el.Name.LocalName}.{name}");
             }
-        Check.True(seen >= 24, $"PreGame elements in the XML ({seen})");
+        Check.True(seen >= 24, $"Zoomies elements in the XML ({seen})");
         Check.True(unknown.Count == 0, "unknown: " + string.Join(", ", unknown));
     }
 }

@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-19 — Namespaced the [part XML contract](rovers/making-parts.md), all shipped part, mesh and texture identifiers and the editor category under Zoomies. Revalidated the asset-only sample wheel and seats and the combined Pre Game catalogue and carts.
+
 * 2026-12-18 — Documented [cornering on soil](rovers/physics.md#cornering-on-soil) and the [native steering and recovery check](game-tests.md) on Earth, Luna and Mars.
 
 * 2026-12-18 — Added [stock terrain-body tests](rovers/terrain-bodies.md) for positive-gravity solid bodies, native launch eligibility and Pan's microgravity traction regression.

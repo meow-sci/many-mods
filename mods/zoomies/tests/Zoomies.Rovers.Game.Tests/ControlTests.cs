@@ -106,7 +106,7 @@ internal static class ControlTests
     {
         foreach (var (name, expected) in new[] { ("S", 1f), ("M", 2f), ("L", 4f), ("XL", 6f) })
         {
-            float rate = Lab.LabParts.Catalogue.Motor("PreGame_Rover_Motor" + name)!.SpeedChange;
+            float rate = Lab.LabParts.Catalogue.Motor("Zoomies_Rover_Motor" + name)!.SpeedChange;
             var keys = new DriveKeys();
             for (int i = 0; i < 30; i++) keys.Command(DriveKey.Up, Dt, 10, change: rate);
             Check.Near(name + " W after 500 ms", keys.SetSpeed, expected / 2, 1e-4);

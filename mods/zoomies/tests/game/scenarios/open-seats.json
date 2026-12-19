@@ -1,6 +1,6 @@
 {
  "name": "open-seats",
- "description": "Open seats (feature D15, docs/game-tests.md \"Open seats\"): the sample mod's seat with PreGameSeat is recognised as open and the same seat without it is not; in the editor an open seat is drawn with its kitten in a helmet; in flight a kitten in an open seat of a craft the player does not control is drawn by Zoomies (flightSeatSubmits) and every seated kitten takes the helmet. Needs pre-game-sample-wheel (use ksa-agent.fixture.json); without Wing Walker.",
+ "description": "Open seats (feature D15, docs/game-tests.md \"Open seats\"): the sample mod's seat with ZoomiesSeat is recognised as open and the same seat without it is not; in the editor an open seat is drawn with its kitten in a helmet; in flight a kitten in an open seat of a craft the player does not control is drawn by Zoomies (flightSeatSubmits) and every seated kitten takes the helmet. Needs zoomies-sample-wheel (use ksa-agent.fixture.json); without Wing Walker.",
  "steps": [
   {
    "call": "editor.exit",
@@ -44,8 +44,8 @@
     "parts": [
      "Sample_OpenSeat",
      "Sample_ClosedSeat",
-     "PreGame_Rover_Seat",
-     "PreGame_Rover_SeatBucket"
+     "Zoomies_Rover_Seat",
+     "Zoomies_Rover_SeatBucket"
     ]
    },
    "save": "ready"

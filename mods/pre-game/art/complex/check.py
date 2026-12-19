@@ -138,7 +138,7 @@ def check_rover_displays(frag):
     if any(frag[k] for k in ('colliders', 'lights', 'interactables', 'places')):
         fail('roverlab: the exhibit must remain scenery')
     source = lay.MOD.parent / 'zoomies/assets'
-    parts = ET.parse(source / 'PreGameRovers.xml')
+    parts = ET.parse(source / 'ZoomiesRovers.xml')
     doc = ET.parse(lay.ASSETS / 'PreGameComplex_RoverDisplays.xml')
     allowed = {'Assets', 'StaticObject', 'SubObjects', 'SubObject', 'Transform', 'Position', 'Rotation',
                'StaticSubObject', 'PartModels', 'PartModel', 'Mesh', 'Material', 'ShadowCaster'}
@@ -159,8 +159,8 @@ def check_rover_displays(frag):
         limit = 18 if part in ('WheelScout', 'CoreS') else 24
         if piece['zone'] != 'science' or piece['distance'] > limit or piece['shadow'] or piece.get('moves'):
             fail(f'{name}: expected a stationary, short-range science display')
-        meshes = read_glb(source / f'Meshes/{part}.glb')
-        original = parts.findall(f'Part[@Id="PreGame_Rover_{part}"]/SubParts/SubPart')
+        meshes = read_glb(source / f'Meshes/Zoomies_Rover_{part}.glb')
+        original = parts.findall(f'Part[@Id="Zoomies_Rover_{part}"]/SubParts/SubPart')
         refs = doc.findall(f'StaticObject[@Id="{name}"]/SubObjects/SubObject')
         if not original or [s.get('Key') for s in original] != [s.get('Key') for s in refs]:
             fail(f'{name}: Zoomies sub-part list changed')

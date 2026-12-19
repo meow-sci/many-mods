@@ -107,7 +107,7 @@ textures. Once a system's code is installed, new parts for it load the same way 
 
 | Data, in the part's own XML | Code, in the system |
 |---|---|
-| What the part is: one element of ours in its `<Components>` (`PreGameWheel`, `PreGameMotor`, ...) | What such a part can do, the same for every part with that element |
+| What the part is: one element of ours in its `<Components>` (`ZoomiesWheel`, `ZoomiesMotor`, ...) | What such a part can do, the same for every part with that element |
 | Every number that makes it differ from others: size, stiffness, torque, travel, grip | Laws and limits shared by all: the solver, soil, the allowed range of each number |
 | Mesh, textures, colliders, connectors, mass, editor tags: the game's own XML | Nothing about looks, except moving the sub-parts the data names |
 | Which sub-parts move: their `Key` (`Wheel` turns) | How they move |
@@ -120,17 +120,17 @@ textures. Once a system's code is installed, new parts for it load the same way 
    one log line naming mod, part and attribute. It never stops other parts, the system or the game.
 5. Elements, attributes, units, defaults and keys are public once released. They are added to, never renamed, removed or given
    another meaning; a new attribute's default keeps old parts as they were.
-6. Our elements start with `PreGame`, so they never clash with one the game adds. When the game has its own, the system's exit page
+6. Our elements start with `Zoomies`, so they never clash with one the game adds. When the game has its own, the system's exit page
    says how a part maker moves over.
 7. A system with parts is not finished without: a guide for part makers, an asset-only sample mod made from that guide alone, a game
    scenario that uses it, and an architecture test that finds no part ids in the code.
 
 The rover system has met it since 2026-12-16 (Task 9b of [the rover plan](plans/rovers.md)): the guide is
-[rovers/making-parts.md](rovers/making-parts.md), the sample `tests/game/mods/pre-game-sample-wheel/` and its scenario `sample-wheel`,
-the architecture test in `tests/Zoomies.Rovers.Game.Tests/ArchitectureTests.cs`. Open seats (`PreGameSeat`, 2026-12-16) follow
+[rovers/making-parts.md](rovers/making-parts.md), the sample `tests/game/mods/zoomies-sample-wheel/` and its scenario `sample-wheel`,
+the architecture test in `tests/Zoomies.Rovers.Game.Tests/ArchitectureTests.cs`. Open seats (`ZoomiesSeat`, 2026-12-16) follow
 the same line: the sample mod's `Sample_OpenSeat` and `Sample_ClosedSeat` and the `open-seats` scenario. `rovers/game/Content/rover-parts.json` is still
 written from the XML (`tools/check-parts.py --write-json`) for the lab and the physics tests, which read no XML yet; the game
 never reads it at runtime; the Release package ships it in `Content` as diagnostic metadata.
 
-When the game gets wheels, motors or suspensions of its own, our `PreGame*` elements go: the rovers system's exit page
+When the game gets wheels, motors or suspensions of its own, our `Zoomies*` elements go: the rovers system's exit page
 ([systems/rovers.md](systems/rovers.md)) then gets a section on moving a part over, element by element.

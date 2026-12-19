@@ -5,7 +5,7 @@ the open also needs the kitten in its helmet. This module does that for seats a 
 Walker's patches; compiled into each consumer through `ExternalCrew.props`, as `internal` types in `MeowSci.ExternalCrew`.
 
 Consumers: wing-walker (its two mount templates by id, plus its standing posture through the hooks) and Zoomies (any part
-whose XML carries `<PreGameSeat Key="OpenSeat" />`).
+whose XML carries `<ZoomiesSeat Key="OpenSeat" />`).
 
 | File | What it is |
 | --- | --- |
@@ -20,7 +20,7 @@ whose XML carries `<PreGameSeat Key="OpenSeat" />`).
 Each consumer's copy is its own type in its own assembly: its own static state, its own Harmony id (the consumer's), its
 own patch methods. Both copies patch the same game methods; each copy's seat prefix marks only its own seats and each
 copy's `ClearBuckets` postfix submits only its own seats, so no seat is drawn twice as long as no seat is claimed by
-both (Zoomies claims parts by their `PreGameSeat` element, Wing Walker by its two part ids). Unloading one takes out
+both (Zoomies claims parts by their `ZoomiesSeat` element, Wing Walker by its two part ids). Unloading one takes out
 only its own patches (`Harmony.Unpatch(target, method)`).
 
 ## Game touchpoints

@@ -84,7 +84,7 @@ internal sealed partial class RoverInstance
     /// <summary>How fast W and S change the set speed, m/s per second: the slowest setting among the driven wheels' motors.</summary>
     public float SpeedChange { get { RefreshLimits(); return _change; } }
 
-    private float _top, _change = PreGameMotor.DefaultSpeedChange;
+    private float _top, _change = ZoomiesMotor.DefaultSpeedChange;
     private int _limitsVersion = -1, _limitsWheelVersion = -1;
     private Rigged? _limitsRig;
     private int _motorsVersion = -1;
@@ -177,7 +177,7 @@ internal sealed partial class RoverInstance
         _limitsVersion = MotorSettings.Version;
         _limitsWheelVersion = WheelSettings.Version;
         RefreshMotorSpecifications();
-        if (rigged == null) { _top = 0; _change = PreGameMotor.DefaultSpeedChange; return; }
+        if (rigged == null) { _top = 0; _change = ZoomiesMotor.DefaultSpeedChange; return; }
         float top = float.MaxValue, change = float.MaxValue;
         for (int i = 0; i < _motors.Length; i++)
         {
@@ -189,7 +189,7 @@ internal sealed partial class RoverInstance
             change = MathF.Min(change, motor.SpeedChange);
         }
         _top = top == float.MaxValue ? 0 : top;
-        _change = change == float.MaxValue ? PreGameMotor.DefaultSpeedChange : change;
+        _change = change == float.MaxValue ? ZoomiesMotor.DefaultSpeedChange : change;
     }
 
     /// <summary>The rig's pose and the plan of what to move, for the looks (main thread).</summary>

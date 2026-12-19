@@ -9,7 +9,7 @@ namespace MeowSci.Zoomies.Rovers;
 
 /// <summary>
 /// Crew in open seats (integration.md, "Open seats"): every <c>IVASeat</c> on a part whose XML carries
-/// <see cref="PreGameSeat"/>, whichever mod brought the part, shows its kitten in a helmet on every craft and in the editor,
+/// <see cref="ZoomiesSeat"/>, whichever mod brought the part, shows its kitten in a helmet on every craft and in the editor,
 /// through the shared open-seat drawing (shared/ExternalCrew). Its own Harmony id, apart from the rovers system: if the
 /// game changed and the patches cannot go in, this says so once and the rovers carry on.
 /// </summary>
@@ -19,7 +19,7 @@ public static class OpenSeats
 
     private static Harmony? _harmony;
 
-    // Per part template: does it carry PreGameSeat. Templates live as long as the game's content.
+    // Per part template: does it carry ZoomiesSeat. Templates live as long as the game's content.
     private static readonly ConditionalWeakTable<PartTemplate, object> Open = new();
     private static readonly object Yes = true, No = false;
 
@@ -57,16 +57,16 @@ public static class OpenSeats
         _harmony = null;
     }
 
-    /// <summary>True for a seat on a part that carries <see cref="PreGameSeat"/>.</summary>
+    /// <summary>True for a seat on a part that carries <see cref="ZoomiesSeat"/>.</summary>
     public static bool IsOpen(IVASeat seat) => IsOpen(seat.Parent.FullPart.Template);
 
-    /// <summary>True for a part template that carries <see cref="PreGameSeat"/> in its components.</summary>
+    /// <summary>True for a part template that carries <see cref="ZoomiesSeat"/> in its components.</summary>
     public static bool IsOpen(PartTemplate template)
     {
         if (Open.TryGetValue(template, out object? known)) return (bool)known;
         bool open = false;
         foreach (ModuleBase.TemplateDataBase component in template.Components)
-            if (component is PreGameSeat) { open = true; break; }
+            if (component is ZoomiesSeat) { open = true; break; }
         Open.AddOrUpdate(template, open ? Yes : No);
         return open;
     }

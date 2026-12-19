@@ -35,9 +35,9 @@ assert manifest["StarMap"]["ModDependencies"] == [
 ], "pre-game must consume the required, exported Zoomies contract"
 assert set(manifest["assets"]) == set(xml), "mod.toml must load all and only the complex/cart XML"
 assert len(manifest["assets"]) == len(xml), "duplicate assets in manifest"
-assert "PreGameRovers.xml" not in xml, "rover XML belongs to Zoomies"
+assert "ZoomiesRovers.xml" not in xml, "rover XML belongs to Zoomies"
 assert not list((assets / "Meshes").glob("*.glb")), "loose rover meshes belong to Zoomies"
-assert not list((assets / "Textures").glob("PreGame_Rover_*")), "rover textures belong to Zoomies"
+assert not list((assets / "Textures").glob("Zoomies_Rover_*")), "rover textures belong to Zoomies"
 art = [p.relative_to(assets).as_posix() for d in ("Meshes", "Textures") for p in (assets / d).rglob("*") if p.suffix in (".glb", ".ktx2", ".png", ".toml")]
 masters = assets.parent / "art/textures"
 encoded = json.loads((masters / "encoded.json").read_text(encoding="utf-8"))

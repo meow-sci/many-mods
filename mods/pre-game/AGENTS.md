@@ -13,7 +13,7 @@ Every structural docs change gets a line in [docs/log.md](docs/log.md).
 - Preserve feature requirements in [launch complex features](docs/features/launch-complex.md). Every wish of the owner gets its row there.
 - Record open faults, postponed work and anything not proven in [complex known issues](docs/complex/known-issues.md), including next steps.
 - Version saves by schema and preserve unknown newer versions. pre-game owns `pre-game.json`. Keep part IDs, sub-part order and connectors stable.
-- Preserve the carts, their liveries and models in pre-game. Their `PreGame*` components use the [Zoomies parts contract](../zoomies/docs/contracts.md).
+- Preserve the carts, their liveries and models in pre-game. Their `Zoomies*` components use the [Zoomies parts contract](../zoomies/docs/contracts.md).
   Keep reference material with its model, and edit complex masters in `art/textures`; build them using `art/complex/make.ps1`.
 - Update [the upgrade map](../../docs/upgrade-ksa/mods/pre-game.md) whenever a patch, game call, content id or lifecycle hook changes.
 - Site, platforms and carts: update [design](docs/complex/design.md), [integration](docs/complex/integration.md),

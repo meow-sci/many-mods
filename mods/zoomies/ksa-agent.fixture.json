@@ -3,7 +3,7 @@
 {
   "mods": [
     { "id": "zoomies", "solution": "Zoomies.slnx" },
-    { "id": "pre-game-sample-wheel", "stage": "tests/game/mods/pre-game-sample-wheel" }
+    { "id": "zoomies-sample-wheel", "stage": "tests/game/mods/zoomies-sample-wheel" }
   ],
   // The ready-made rovers too (the Moon Buggy and Dune Runner carry our own seats).
   "vehicles": ["tests/game/vehicles", "assets/Vehicles"],

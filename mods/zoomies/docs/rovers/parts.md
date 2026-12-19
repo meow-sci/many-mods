@@ -33,7 +33,7 @@ status: stable
 * Colliders: simple closed shapes on fixed sub-parts only. **Wheels have no collider of their own size**: a small hub
   cylinder (0.35 R) keeps kittens and wrecks out; it moves with the drawn wheel ([integration.md](integration.md), "Looks"),
   so it stays inside the wheel, clear of anything the wheel rolls over. The simulation does the rest.
-* Physics numbers are part XML: one `PreGame*` element in the part's `<Components>` ([making-parts.md](making-parts.md) lists every
+* Physics numbers are part XML: one `Zoomies*` element in the part's `<Components>` ([making-parts.md](making-parts.md) lists every
   attribute, unit and default), read from every loaded part of every mod. Nothing in one part stops the others: a part missing a
   required attribute, a part id met twice and a part with any number outside its range is skipped and logged with its mod. Ranges: wheel radius 0.02 to 3 m, width 0.01 to 2 m, mass 0.05 to 5 000 kg, crown drop up to half the radius,
   spin inertia above 0 and at most mass x radius^2, radial stiffness 100 to 1e8 N/m, stop travel up to the radius, stop stiffness up
@@ -44,11 +44,11 @@ status: stable
   90 degrees and rate at most 20 rad/s; rocker-bogie masses 0.01 to 5 000 kg (base from 0), rocker and bogie limits above 0 and
   at most 90 degrees, side `left` or `right`, wheelbase up to 10 m; every point within 10 m of the part's origin, pivot axes not
   zero; cores, batteries and bodies 0.01 to 1e5 kg and at most 50 m a side.
-* Editor category: `Rovers` (`EditorTagDef`, `FaceSnapBlacklist`, root allowed because of the chassis).
+* Editor category: `Zoomies` (`EditorTagDef`, `FaceSnapBlacklist`, root allowed because of the chassis).
 * Icons (`ThumbnailRotation`, XYZ radians): wheels and motors -0.61 about X, seen from outboard, ahead and above;
   corners -1.13 (from ahead, both wishbones); rocker-bogies -0.52 (Right) and -2.62 (Left), from outboard; cores and
   batteries (-0.96, 0, 0.35) and bodies (-0.87, 0, 0.52), from above, ahead and to the side; the mast -0.87, upright.
-* Numbers below live in `assets/PreGameRovers.xml` (the `PreGame*` elements; mass, connectors and hulls are the game's own XML).
+* Numbers below live in `assets/ZoomiesRovers.xml` (the `Zoomies*` elements; mass, connectors and hulls are the game's own XML).
   `tools/check-parts.py --write-json` writes them to `rovers/game/Content/rover-parts.json` for the lab and the physics tests, and
   `tools/check-parts.py` compares both with this page's tables and with the meshes.
 
@@ -68,8 +68,8 @@ status: stable
 
 # Names
 
-Part `PreGame_Rover_<Name>`, sub-part `PreGame_Rover_<Name>_<Sub>`, mesh `<Name>_<Sub>`, picking mesh `<Name>_<Sub>_VM`,
-hull `_ColMesh_<Name>_<n>`, material and textures `PreGame_Rover_<Set>` (`_Diffuse`, `_Normal`, `_ORM`).
+Part `Zoomies_Rover_<Name>`, sub-part and render mesh `Zoomies_Rover_<Name>_<Sub>`, picking mesh `Zoomies_Rover_<Name>_<Sub>_VM`,
+hull `_ColMesh_Zoomies_Rover_<Name>_<n>`, material and textures `Zoomies_Rover_<Set>` (`_Diffuse`, `_Normal`, `_ORM`).
 
 # Wheels
 
@@ -254,7 +254,7 @@ stay inside its chair (0.66 m wide at most, X -0.30 to 0.33, nothing above Z -0.
 its short legs out in front, so the pan is on brackets 6 cm above the deck and the surface mount is 0.142 m below the origin, 0.24 m
 higher than Wing Walker's. Sub-parts `Seat` (the model) and `Door` (no model: an `EVADoor` for `CrewSeat` at 0.40, 0, -0.49, where
 kittens leave and board, 0.63 m above the deck as Wing Walker's). Connector `Mount` (facing
-+Z, down, `ToSurface`) and `Node` as `Mount`. Each carries `<PreGameSeat Key="OpenSeat" />`, so its kittens sit in helmets on every
++Z, down, `ToSurface`) and `Node` as `Mount`. Each carries `<ZoomiesSeat Key="OpenSeat" />`, so its kittens sit in helmets on every
 craft and in the editor ([making-parts.md](making-parts.md)), and, as Wing Walker's, `Control`, a `Habitat` of four meals and small
 oxygen and water tanks. Colliders are three boxes (pan, back, brackets or rails), which are also the picking mesh. Mass from the model's
 surface ([art.md](art.md)). Icon turn as Wing Walker's (-1.5708, -0.9599, 1.5708): upright, three-quarters on.

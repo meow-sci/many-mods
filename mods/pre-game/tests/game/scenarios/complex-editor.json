@@ -93,7 +93,7 @@
     {"log": "after the press on its end: ${h3.parts}, bounds ${h3.bounds}"},
     {"expect": {"path": "h3.parts.1.x.2", "min": 0.99}},
     {"call": "bridge.wait", "params": {"frames": 1}},
-    {"call": "complex.vab", "params": {"spawn": "PreGame_Rover_CoreM"}},
+    {"call": "complex.vab", "params": {"spawn": "Zoomies_Rover_CoreM"}},
     {"sleep": 1},
     {"call": "complex.vab", "save": "h4"},
     {"log": "held rover core: ${h4.held}"},

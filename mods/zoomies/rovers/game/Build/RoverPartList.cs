@@ -4,7 +4,7 @@ namespace MeowSci.Zoomies.Rovers;
 
 /// <summary>
 /// Which part ids are rover parts and what kind, with the few wheel numbers the adapter needs to find the ground
-/// (radius, width, hub offset). Read from the PreGame elements of every loaded part, whichever mod brought it
+/// (radius, width, hub offset). Read from the Zoomies elements of every loaded part, whichever mod brought it
 /// (<see cref="RoverPartXml"/>). The full physics catalogue is the physics project's; this list only lets the adapter see rovers.
 /// </summary>
 internal sealed class RoverPartList
@@ -38,7 +38,7 @@ internal sealed class RoverPartList
                 problems.Add($"{mod}: {ex.Message}");
             }
         }
-        if (list.Count == 0) problems.Add("no rover parts found: no loaded part carries a PreGame element");
+        if (list.Count == 0) problems.Add("no rover parts found: no loaded part carries a Zoomies element");
         return list;
     }
 

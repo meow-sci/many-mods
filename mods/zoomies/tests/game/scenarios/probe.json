@@ -81,7 +81,7 @@
     {
       "expect": {
         "path": "state.rovers.0.core",
-        "equals": "PreGame_Rover_CoreS"
+        "equals": "Zoomies_Rover_CoreS"
       }
     },
     {

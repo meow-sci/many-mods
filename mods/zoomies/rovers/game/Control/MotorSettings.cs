@@ -30,7 +30,7 @@ public static partial class MotorSettings
         if (values.IsDefault) Table.Remove(part);
         else Table.AddOrUpdate(part, new Entry(values, new SaveData
         {
-            InstanceOf = "PreGameMotorSettings", Schema = SchemaNow, MaxTurn = values.MaxTurn,
+            InstanceOf = "ZoomiesMotorSettings", Schema = SchemaNow, MaxTurn = values.MaxTurn,
             SpeedChange = values.SpeedChange, StallTorque = values.StallTorque, NoLoadSpeed = values.NoLoadSpeed,
         }));
         Interlocked.Increment(ref _version);
@@ -95,7 +95,7 @@ public static partial class MotorSettings
     private static float Normalize(float value) => float.IsFinite(value) ? value : float.NaN;
 
     /// <summary>The settings as saved: an element in the part's saved components.</summary>
-    [XmlType("PreGameMotorSettings")]
+    [XmlType("ZoomiesMotorSettings")]
     public sealed class SaveData : ModuleBase.SaveDataBase
     {
         /// <summary>Schema 0/1 has only MaxTurn and SpeedChange; schema 2 adds explicit overdrive.</summary>
