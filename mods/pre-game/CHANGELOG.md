@@ -2,6 +2,12 @@
 
 Stable releases of `pre-game`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.29.0 (2026-12-19)
+
+Changes since [`pre-game-1.26.0`](https://github.com/meow-sci/many-mods/compare/pre-game-1.26.0...pre-game-1.29.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.26.0 (2026-12-19)
 
 Changes since [`pre-game-1.23.0`](https://github.com/meow-sci/many-mods/compare/pre-game-1.23.0...pre-game-1.26.0).
