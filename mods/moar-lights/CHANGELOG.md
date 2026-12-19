@@ -2,6 +2,16 @@
 
 Stable releases of `moar-lights`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.10.0 (2026-12-19)
+
+Changes since [`moar-lights-1.7.0`](https://github.com/meow-sci/many-mods/compare/moar-lights-1.7.0...moar-lights-1.10.0).
+
+### Fixes
+
+- **zoomies:** support surface attachment on shared cart meshes (816658f)
+- enlarge markers and add colored illumination (af4f82f)
+- give aimable lamps full rotational travel (a2d8391)
+
 ## 1.7.0 (2026-12-19)
 
 Changes since [`moar-lights-1.4.0`](https://github.com/meow-sci/many-mods/compare/moar-lights-1.4.0...moar-lights-1.7.0).
