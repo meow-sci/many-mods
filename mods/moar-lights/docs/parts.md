@@ -17,10 +17,10 @@ The last column gives the configured distance cutoff and the inner / outer half 
 
 | Suffix | Editor name | Size (mm) | Mass (g) | Draw (W) | Projected light |
 | --- | --- | --- | ---: | ---: | --- |
-| LightButtonAmber | Rover LED Button (Amber) | 36 × 36 × 18 | 18 | 0.2 | None |
-| LightButtonRed | Rover LED Button (Red) | 36 × 36 × 18 | 18 | 0.2 | None |
-| LightAmber | Rover LED Marker (Amber) | 34 × 250 × 20 | 80 | 1 | None |
-| LightRed | Rover LED Marker (Red) | 34 × 250 × 20 | 80 | 1 | None |
+| LightButtonAmber | Rover LED Button (Amber) | 108 × 108 × 54 | 162 | 0.6 | 0.28 m point glow |
+| LightButtonRed | Rover LED Button (Red) | 108 × 108 × 54 | 162 | 0.6 | 0.28 m point glow |
+| LightAmber | Rover LED Marker (Amber) | 68 × 500 × 40 | 320 | 2 | 0.42 m point glow |
+| LightRed | Rover LED Marker (Red) | 68 × 500 × 40 | 320 | 2 | 0.42 m point glow |
 | LightStripS | Rover LED Strip (120 mm) | 16 × 120 × 13 | 32 | 2 | 2.5 m, 35° / 65° |
 | LightStripL | Rover LED Strip (400 mm) | 16 × 400 × 13 | 105 | 6 | Two at 3 m, 35° / 65° |
 | LightFloodS | Rover LED Flood Bar (250 mm) | 82 × 250 × 58 | 400 | 10 | 7 m, 28° / 55° |
@@ -44,14 +44,13 @@ the lens and above the swept head. The `Head` pivot is 55 mm above the deck on e
 # Switching and aiming
 
 Each part uses one native `PowerConsumer` with `LightSwitch` enabled. The table gives watts for the
-complete part when on. All ten together draw 61.4 W. The amber and red parts switch their emissive map
-without adding a projected light. White strips project a fixed wash. The 400 mm strip places a light
+complete part when on. All ten together draw 64.2 W. Each amber and red marker switches one short-range colored point light with its emissive mask. White strips project a fixed wash. The 400 mm strip places a light
 100 mm either side of centre. The twin spaces its projectors 168 mm apart and aims each 6° outwards.
 The virtual sources sit 4 mm in front of the lenses. Bright nearby floodlights can suppress a beam
 on terrain because KSA selects a limited number of lights for the terrain shader.
 
-The native **Actuate** slider drives a one-second `KeyframeAnimationModule`. It starts 10° down,
-reaches level at 25% and finishes 30° up. Each beam is on the same subpart as its optic.
+The native **Actuate** slider drives a two-second `KeyframeAnimationModule`. It starts 10° down,
+sweeps 360° through upward, backward and downward aim, and ends at the original angle. Level forward is about 2.8% of travel. Each beam is on the same subpart as its optic.
 [light_aim.py](../art/light_aim.py) exports a rotating parent with a named `Head` child so KSA binds
 the subpart by key. The animation supplies both the rotation around +Y and the pivot translation.
 

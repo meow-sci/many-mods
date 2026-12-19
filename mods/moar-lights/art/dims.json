@@ -5,7 +5,12 @@
   "sets": {
     "Lights": {
       "size": 1024,
-      "ship": { "Diffuse": 1024, "Normal": 512, "ORM": 512, "Emissive": 1024 },
+      "ship": {
+        "Diffuse": 1024,
+        "Normal": 512,
+        "ORM": 512,
+        "Emissive": 1024
+      },
       "emissive": true,
       "flat": {
         "diffuse": "#34383c",
@@ -15,7 +20,12 @@
     },
     "LightsMini": {
       "size": 1024,
-      "ship": { "Diffuse": 1024, "Normal": 512, "ORM": 512, "Emissive": 1024 },
+      "ship": {
+        "Diffuse": 1024,
+        "Normal": 512,
+        "ORM": 512,
+        "Emissive": 1024
+      },
       "emissive": true,
       "flat": {
         "diffuse": "#34383c",
@@ -31,9 +41,9 @@
       "model": "lights",
       "budget": 1200,
       "size": [
-        0.034,
-        0.25,
-        0.02
+        0.068,
+        0.5,
+        0.04
       ],
       "subparts": [
         {
@@ -60,18 +70,19 @@
           "on": "Body",
           "box": {
             "min": [
-              -0.017,
-              -0.125,
+              -0.034,
+              -0.25,
               0
             ],
             "max": [
-              0.017,
-              0.125,
-              0.02
+              0.034,
+              0.25,
+              0.04
             ]
           }
         }
-      ]
+      ],
+      "modelScale": 2
     },
     "LightRed": {
       "family": "light",
@@ -79,9 +90,9 @@
       "model": "lights",
       "budget": 1200,
       "size": [
-        0.034,
-        0.25,
-        0.02
+        0.068,
+        0.5,
+        0.04
       ],
       "subparts": [
         {
@@ -108,18 +119,19 @@
           "on": "Body",
           "box": {
             "min": [
-              -0.017,
-              -0.125,
+              -0.034,
+              -0.25,
               0
             ],
             "max": [
-              0.017,
-              0.125,
-              0.02
+              0.034,
+              0.25,
+              0.04
             ]
           }
         }
-      ]
+      ],
+      "modelScale": 2
     },
     "LightFlood": {
       "family": "light",
@@ -409,9 +421,9 @@
       "model": "lights",
       "budget": 900,
       "size": [
-        0.036,
-        0.036,
-        0.018
+        0.108,
+        0.108,
+        0.054
       ],
       "subparts": [
         {
@@ -438,18 +450,19 @@
           "on": "Body",
           "box": {
             "min": [
-              -0.018,
-              -0.018,
+              -0.054,
+              -0.054,
               0
             ],
             "max": [
-              0.018,
-              0.018,
-              0.018
+              0.054,
+              0.054,
+              0.054
             ]
           }
         }
-      ]
+      ],
+      "modelScale": 3
     },
     "LightButtonRed": {
       "family": "light",
@@ -457,9 +470,9 @@
       "model": "lights",
       "budget": 900,
       "size": [
-        0.036,
-        0.036,
-        0.018
+        0.108,
+        0.108,
+        0.054
       ],
       "subparts": [
         {
@@ -486,18 +499,19 @@
           "on": "Body",
           "box": {
             "min": [
-              -0.018,
-              -0.018,
+              -0.054,
+              -0.054,
               0
             ],
             "max": [
-              0.018,
-              0.018,
-              0.018
+              0.054,
+              0.054,
+              0.054
             ]
           }
         }
-      ]
+      ],
+      "modelScale": 3
     },
     "LightFloodS": {
       "family": "light",
