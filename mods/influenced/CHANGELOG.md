@@ -2,6 +2,12 @@
 
 Stable releases of `influenced`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.41.0 (2026-12-19)
+
+Changes since [`influenced-1.38.0`](https://github.com/meow-sci/many-mods/compare/influenced-1.38.0...influenced-1.41.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.38.0 (2026-12-18)
 
 Changes since [`influenced-1.35.0`](https://github.com/meow-sci/many-mods/compare/influenced-1.35.0...influenced-1.38.0).
