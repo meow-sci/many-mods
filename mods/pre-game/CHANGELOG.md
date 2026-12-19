@@ -2,6 +2,19 @@
 
 Stable releases of `pre-game`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.22.0 (2026-12-19)
+
+Changes since [`pre-game-1.18.0`](https://github.com/meow-sci/many-mods/compare/pre-game-1.18.0...pre-game-1.22.0).
+
+### Fixes
+
+- keep observatory night lights reliable across cameras (23bd9e3)
+- remove duplicate plaza cart bay colliders (a6d74ae)
+- align engine test scorch decals with exhaust (c8bc85f)
+- eliminate overlapping launch pad ramp statics (3e3b17e)
+- refine launch complex HUD scaling and map spacing (30de5a5)
+- correct interior surfaces, lighting and plaza seal clearance (d8c657b)
+
 ## 1.18.0 (2026-12-18)
 
 Changes since [`pre-game-1.10.0`](https://github.com/meow-sci/many-mods/compare/pre-game-1.10.0...pre-game-1.18.0).
