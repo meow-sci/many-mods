@@ -273,7 +273,9 @@ list, `ClusteredLightSystem.MaxLights` 1024 a frame clustered for everything, an
 important at the camera are sent (intensity x range² over distance², as the game ranks its forward lights; a min-heap, no allocation), a
 light selected in the previous frame counting 1.3 times (hysteresis). A light that loses its slot fades over 0.6 s using its
 last submitted intensity factor, with up to 32 fading lights alongside the selected set. Distant floods rank lower as
-the camera moves into a building so local fixtures keep their light slots. **By day** one sun height check skips the whole night list. Each outdoor lamp has its own
+the camera moves into a building so local fixtures keep their light slots. Each main, site and other secondary viewport has independent
+light selection and fade history. The three enabled night fixtures at Parkes reserve places in the same light budget while in draw range.
+**By day** one sun height check skips the whole night list. Each outdoor lamp has its own
 switch-on height (2 to 6 degrees, fixed per lamp from its place, like photocells) and comes up over the next 3 degrees. `indoor` lights
 by day: only those of the building the camera is in or within 12 m of (the VAB and the domes from `layout.json`; room lights outside any
 bubble within 25 m), at 60 %; at dusk and night all compete, those of other buildings at 0.3 of their weight. Daylight reach inside a room
@@ -600,7 +602,8 @@ A reachable target is Acquired when the current boresight lies within 0.5° of i
 `DishSight` derives these angles and boresight errors in the game-free core, including directly overhead. The readout updates even
 when simulation time is paused, while movement itself stays on the existing simulation step.
 The `dish` switch group covers the point and spot lights at the observatory. The switch also hides the window and lamp glow
-and is saved per world. The enabled fixtures come on at dusk.
+and is saved per world. The enabled fixtures come on at dusk. All static complex lights are independent of vehicle electricity,
+battery state and control authority. The aviation beacon rotates with the bowl about the same elevation pivot as the focus cabin.
 
 # Carts
 

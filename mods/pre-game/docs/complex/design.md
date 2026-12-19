@@ -165,6 +165,7 @@ The deck and grass banks have matching openings for the ramp so their surfaces a
 Right-click the full-size 64 m Parkes dish for Altitude, Azimuth, Stow, Track, and Lights. Altitude measures up from the
 local horizon and the dish moves between 30° and 90°. Azimuth increases clockwise from north. The Lights switch controls
 the observatory's night fixtures.
+The observatory lights use the complex's independent night-light system. The red aviation beacon follows the telescope as it aims.
 
 # Carts and paths
 

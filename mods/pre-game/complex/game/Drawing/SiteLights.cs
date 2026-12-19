@@ -61,6 +61,7 @@ internal sealed class SiteLights
     private long _lastTicks;
     // Lights on the platform ride it ("moves": "platform"): their place and direction at rest in the VAB.
     private readonly int[] _platform;
+    private readonly int[] _dishBowl;
     private readonly double3[] _restPos, _restDir;
 
     public SiteLights(SceneFile scene)
@@ -112,6 +113,7 @@ internal sealed class SiteLights
             else _always[c++] = i;
         }
         _platform = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(System.Linq.Enumerable.Range(0, n), i => _lights[i].Moves == "platform"));
+        _dishBowl = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Where(System.Linq.Enumerable.Range(0, n), i => _lights[i].Moves == "dish-bowl"));
         _restPos = (double3[])_pos.Clone();
         _restDir = (double3[])_dir.Clone();
     }
@@ -138,6 +140,7 @@ internal sealed class SiteLights
         _indoor = source._indoor;
         _always = source._always;
         _platform = source._platform;
+        _dishBowl = source._dishBowl;
         _restPos = source._restPos;
         _restDir = source._restDir;
         _bx = source._bx;
@@ -168,12 +171,27 @@ internal sealed class SiteLights
         }
     }
 
+    /// <summary>The aviation beacon moves with the telescope's focus cabin.</summary>
+    internal void PlaceDish(DishControl dish, double3 pivot)
+    {
+        dish.Rotation(true, out double3 east, out double3 north, out double3 up);
+        foreach (int i in _dishBowl)
+        {
+            double3 rest = _restPos[i] - pivot;
+            double3 direction = _restDir[i];
+            _pos[i] = pivot + east * rest.X + north * rest.Y + up * rest.Z;
+            _dir[i] = east * direction.X + north * direction.Y + up * direction.Z;
+        }
+    }
+
     public int Count => _lights.Length;
 
     /// <summary>Lights sent last frame.</summary>
     public int Sent { get; private set; }
 
     public int DishLightsSent { get; private set; }
+
+    internal double3? DishBeaconPosition => _dishBowl.Length == 0 ? null : _pos[_dishBowl[0]];
 
     /// <summary>Lights ranked last frame (0 outdoors by day).</summary>
     public int Ranked { get; private set; }
@@ -270,6 +288,9 @@ internal sealed class SiteLights
             score *= 1 - 0.95 * roomPriority * outsideReach;
         }
         if (_chosenIn[i] == _frame - 1 && _shown[i] > 0) score *= Hold;
+        // The manually switched observatory lights are few and should be reliable at night.
+        // Reserve their places within the existing cap whenever they are in light draw range.
+        if (_lights[i].SwitchGroup == "dish") score = double.MaxValue;
         Offer(i, score);
     }
 

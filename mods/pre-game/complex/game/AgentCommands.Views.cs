@@ -53,7 +53,8 @@ internal static partial class SiteViews
                 ["resized"] = view != null && view.Size != view.InitialSize,
                 ["pixels"] = viewport == null ? null : new JsonArray(viewport.Size.X, viewport.Size.Y),
                 ["body"] = viewport?.BaseCamera.NearbyCelestial?.Id,
-                ["lights"] = view?.Lights?.Sent, ["building"] = view?.Lights?.CameraBuilding,
+                ["lights"] = view?.Lights?.Sent, ["dishLights"] = view?.Lights?.DishLightsSent,
+                ["building"] = view?.Lights?.CameraBuilding,
             });
         }
         int free = ViewportRegistry.AvailableSecondaryCount;

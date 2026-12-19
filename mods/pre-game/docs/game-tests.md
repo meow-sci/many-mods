@@ -52,6 +52,15 @@ and restart/persistence (60) scenarios passed on KSA 2026.12.7.6067.
 
 ## Verification history
 
+The original Parkes courtyard view submitted two of its three night fixtures. The corrected `complex-dish-night` scenario
+passed 68/68 steps with the controlled cart's charge confirmed at zero. It checks all three in the main camera and independent Parkes and Mission Control viewports, including an additional viewport
+leased to another owner. Each main and site view submitted zero with the manual switch off and three when enabled at night.
+The aviation beacon moved from (-85, -192, 58.65) to (-60.96, -192, 49.90) m with the dish at altitude 50° and azimuth 90°.
+The day transition submitted zero lights while the manual switch remained enabled. The per-view lighting cap remains 160.
+The existing `complex-dish` menu, lighting, slew, stow and tracking regression passed 149/149, after closing the right-click menu
+before the harness clock change. The final combined build also passed `complex-cart-ramp` (156/156), `complex-carts` (103/103),
+and the three native `complex-engine-scorch` pictures show the corrected exhaust directions.
+
 The plaza cart bay support check found 384 duplicate-solid samples beneath parked carts. Removing the completely hidden asphalt
 slab passed all 1,488 support samples, eight kitten walks and 1,215,558 craft clearance points. The geometry has 12 fewer triangles
 and one fewer collider. `complex-cart-uncrewed-reverse` passed 410/410 steps before and after the correction, with native destruction
@@ -831,6 +840,7 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `complex-cart-ramp` | An occupied cart crosses the LC-1 ramp crest and landing on the centreline, near both edges and at crawling speed, then reverses down the ramp. Check peak altitude, tilt, airborne duration, final surface height, intact parts and absence of physics recoveries. Capture the crest and deck join. |
 | `complex-cart-uncrewed-reverse` | Keep native damage enabled. Check empty Polaris's normal control lockout, then use the game's debug control override and real S input to back each empty cart out of its original bay, stopping and returning it each time. Repeat Polaris twice more, checking vehicle integrity and native contact traces. |
 | `complex-dish` | Opens the Parkes menu by right click, checks night fixture submission with Lights on and off, slews to altitude 50° and azimuth 90°, stows, and tracks a rocket at LC-1. |
+| `complex-dish-night` | With the controlled cart's battery depleted, verify three night fixtures in main, site and unrelated auxiliary camera conditions. Verify manual off/on, the beacon's moving position and the automatic day transition. |
 | `complex-editor` | The editor opened from the VAB floor stands in the VAB (camera kept inside when pulled out to 100 m), with a fixed room origin while the assembly bounds change. With the option off the stock room appears. Horizontal lays the first tank and a held tank along north, a rover core stays as built, and a horizontal launch stands on its side at deck height. Pictures of a rocket and a rover in the VAB |
 | `complex-platform-edit` | Roll a capsule and tank on the platform to LC-1, close the stock editor without changes, then reopen it and attach an engine with the editor snap. Measure the new underside at deck clearance and light the engine in flight. |
 | `complex-cart-obstacles` | Check the models and world positions in the three plaza bays, then drive fleet carts across both running rails and up the grand staircase. Measures progress, upright angle and whether the wheel solver used fallback steps. |

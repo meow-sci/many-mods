@@ -2073,7 +2073,7 @@
 {"kind":"point","pos":[-245,-95,5.0],"dir":[0.0,0.0,-1.0],"range":18,"outer":60.0,"inner":40.0,"color":[1,0.95,0.85],"intensity":500,"when":"night"},
 {"kind":"point","pos":[-275,-130,5.0],"dir":[0.0,0.0,-1.0],"range":18,"outer":60.0,"inner":40.0,"color":[1,0.95,0.85],"intensity":500,"when":"night"},
 {"kind":"point","pos":[-235,-150,5.0],"dir":[0.0,0.0,-1.0],"range":18,"outer":60.0,"inner":40.0,"color":[1,0.95,0.85],"intensity":500,"when":"night"},
-{"kind":"point","pos":[-85,-192,58.65],"dir":[0.0,0.0,-1.0],"range":6,"outer":60.0,"inner":40.0,"color":[1,0.1,0.05],"intensity":80,"when":"night","switchGroup":"dish"},
+{"kind":"point","pos":[-85,-192,58.65],"dir":[0.0,0.0,-1.0],"range":6,"outer":60.0,"inner":40.0,"color":[1,0.1,0.05],"intensity":80,"when":"night","switchGroup":"dish","moves":"dish-bowl"},
 {"kind":"point","pos":[-103.7,-207.0,1.6],"dir":[0.0,0.0,-1.0],"range":8,"outer":60.0,"inner":40.0,"color":[1,0.82,0.6],"intensity":90,"when":"night","switchGroup":"dish"},
 {"kind":"spot","pos":[-109.99999999999999,-208.3,3.75],"dir":[0.0,0.0,-1.0],"range":12,"outer":100,"inner":60,"color":[1,0.85,0.65],"intensity":260,"when":"night","switchGroup":"dish"},
 {"kind":"point","pos":[-251.6,-275.0,3.1],"dir":[0.0,0.0,-1.0],"range":7,"outer":60.0,"inner":40.0,"color":[1,0.9,0.75],"intensity":120,"when":"night"},

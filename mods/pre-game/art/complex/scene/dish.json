@@ -451,7 +451,8 @@
    ],
    "intensity": 80,
    "when": "night",
-   "switchGroup": "dish"
+   "switchGroup": "dish",
+   "moves": "dish-bowl"
   },
   {
    "kind": "point",
