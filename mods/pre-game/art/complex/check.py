@@ -65,7 +65,39 @@ def check_foil(name, uv, tris):
         fail(f'{name}: degenerate foil UVs')
 
 
-def read_glb(path, foil=None):
+def check_engine_scorch(pos, uv, tris, piece):
+    """Check the atlas fan's root and downstream axis in exported site coordinates."""
+    if uv is None:
+        fail('engines: missing decal UVs')
+        return
+    # ScorchFan is the top-left quarter of the atlas. glTF V increases down the image.
+    fans = np.all((uv[tris] >= -1e-6) & (uv[tris] <= .5 + 1e-6), axis=(1, 2))
+    expected = [((95., -407.2), (0., -1.)), ((87.2, -407.5), (-.5, -1.)), ((102.8, -407.5), (.5, -1.)),
+                ((128., -368.), (1., 0.))]
+    expected.extend(((x, -394.), (0., -1.)) for x in (-32.9, -27.3, -21.7))
+    roots = np.array([p for p, _ in expected])
+    seen = np.zeros(len(expected), dtype=int)
+    site = to_site(pos, piece['pos'], piece['yaw'])
+    for t in tris[fans]:
+        basis = np.column_stack((uv[t], np.ones(3)))
+        if abs(np.linalg.det(basis)) < 1e-7:
+            continue
+        mapping = np.linalg.solve(basis, site[t, :2])
+        root = np.array([.25, .5, 1.]) @ mapping
+        end = np.array([.25, 0., 1.]) @ mapping
+        i = np.argmin(np.linalg.norm(roots - root, axis=1))
+        axis = end - root
+        direction = np.array(expected[i][1])
+        if np.linalg.norm(root - roots[i]) > .03 or np.dot(axis, direction) < .999 * np.linalg.norm(axis) * np.linalg.norm(direction):
+            fail(f'engines: scorch fan at {tuple(root.round(2))} does not follow exhaust {expected[i]}')
+        seen[i] += 1
+    if not np.all(seen == 2):
+        fail(f'engines: expected two top triangles per scorch fan, found {seen}')
+    elif not FAILS:
+        print('  ok  engines: seven scorch fans follow their exhaust axes', flush=True)
+
+
+def read_glb(path, foil=None, scorch=None):
     raw = path.read_bytes()
     n = struct.unpack_from('<I', raw, 12)[0]
     doc = json.loads(raw[20:20 + n])
@@ -87,6 +119,9 @@ def read_glb(path, foil=None):
             if m['name'] == foil:
                 channel = pr['attributes'].get('TEXCOORD_0')
                 check_foil(foil, accessor(channel, 2) if channel is not None else None, idx)
+            if scorch is not None and m['name'] == scorch['object']:
+                channel = pr['attributes'].get('TEXCOORD_0')
+                check_engine_scorch(pos, accessor(channel, 2) if channel is not None else None, idx, scorch)
             prims.append((pos, idx))
         meshes[m['name']] = prims
     if foil and not meshes.get(foil):
@@ -232,7 +267,10 @@ def load(modules):
         g = lay.MESHES / f'{m.capitalize()}.glb'
         if g.exists():
             foil = kit.mesh_id(m, 'JazzyLetters') if m == 'proving' and m in modules else None
-            glbs[m] = read_glb(g, foil)
+            scorch = None
+            if m == 'engines' and m in modules and m in frags:
+                scorch = next((p for p in frags[m]['pieces'] if p['object'] == 'PreGameComplex_Engines_Decals'), None)
+            glbs[m] = read_glb(g, foil, scorch)
     for m in list(modules):
         if m not in frags and not (Path(__file__).resolve().parent / f'm_{m}.py').exists():
             print(f'  --  {m}: no m_{m}.py yet, left out', flush=True)

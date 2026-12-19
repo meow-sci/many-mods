@@ -32,7 +32,7 @@ import kit
 import engines_kit as EK
 import pad_util as U
 from kit import Module, layout as lay, L
-from pad_util import surf, decal_quad, railing
+from pad_util import surf, decal_quad, scorch_fan, railing
 
 M = Module('engines', zone='engines')
 E = L['engineTest']
@@ -916,10 +916,11 @@ with M.piece('Decals', 'PadDecals', distance=MID) as s:
     decal_quad(s, 'SootWall', (95.0, LEG_Y[0] - .6, LINTEL_Z - .8), (1, 0, 0), LE[0] - LW[1] - .2, 1.4, normal=(0, -1, 0), lift=.03)
     for x in (LW[0] + 3.0, LE[1] - 3.0):
         decal_quad(s, 'SootWall', (x, LEG_Y[0], 6.0), (0, 0, 1), 11.0, 5.0, normal=(0, -1, 0), lift=.03)
-    decal_quad(s, 'SootFloor', (95.0, (LEG_Y[0] + SPILL[3]) / 2, BUCKET_FLOOR), (0, -1, 0), LEG_Y[0] - SPILL[3], 9.6, lift=.02)
-    decal_quad(s, 'ScorchFan', (95.0, -410.0, BUCKET_FLOOR), (0, -1, 0), 14.0, 9.8, lift=.03)
+    spill_top = BUCKET_FLOOR + PL
+    decal_quad(s, 'SootFloor', (95.0, (SPILL[2] + SPILL[3]) / 2, spill_top), (0, -1, 0), SPILL[2] - SPILL[3], 9.6, lift=.02)
+    scorch_fan(s, (95.0, SPILL[2], spill_top), (0, -1, 0), 14.0, 9.8, lift=.03)
     for sg in (-1, 1):
-        decal_quad(s, 'ScorchFan', (95.0 + 10.0 * sg, -412.0, Z0), (sg * .5, -1, 0), 10.0, 9.0, lift=.02)
+        scorch_fan(s, (95.0 + 7.8 * sg, -407.5, Z0), (sg * .5, -1, 0), 10.0, 9.0, lift=.02)
     # weathering: rust run from the pipe clamps, grime up from the feet of the legs, streaks under the deck's edge
     for x in (86.0, 104.0):
         for z in (7.0, 14.0, 21.0):
@@ -932,14 +933,14 @@ with M.piece('Decals', 'PadDecals', distance=MID) as s:
                 decal_quad(s, 'Stain1', (x, y, DECK1 - 2.5 - RNG.uniform(0, 6)), (ny * -1, 0, 0), RNG.uniform(.8, 1.6),
                            RNG.uniform(3.0, 6.0), normal=(0, ny, 0), lift=.022 + .002 * k)
     # stand 2: scorch from the nozzle to the blast wall, soot up the wall's face
-    decal_quad(s, 'ScorchFan', (137.0, S2Y, Z0), (1, 0, 0), 18.0, 18.0, lift=.025)
+    scorch_fan(s, (128.0, S2Y, Z0), (1, 0, 0), 18.0, 18.0, lift=.025)
     decal_quad(s, 'SootFloor', (134.0, S2Y, Z0), (1, 0, 0), 12.0, 3.0, lift=.03)
     decal_quad(s, 'SootWall', (147.3, S2Y, 5.0), (.252, 0, .968), 9.0, 18.0, normal=(-.968, 0, .252), lift=.04)
     decal_quad(s, 'SootWall', (TB[1], S2Y, 3.2), (0, 0, 1), 6.0, 8.0, normal=(1, 0, 0), lift=.04)
     # stand 3: soot out of each cell's mouth, scorch on the apron
     for xc in cells:
         decal_quad(s, 'SootWall', (xc, BACK, 2.2), (0, 0, 1), 4.0, CELL_W - .2, normal=(0, -1, 0), lift=.03)
-        decal_quad(s, 'ScorchFan', (xc, FRONT - 7.0, Z0), (0, -1, 0), 14.0, 8.0, lift=.02 + .002 * cells.index(xc))
+        scorch_fan(s, (xc, FRONT, Z0), (0, -1, 0), 14.0, 8.0, lift=.02 + .002 * cells.index(xc))
         decal_quad(s, 'SootFloor', (xc, (BACK + FRONT) / 2 - .5, Z0), (0, -1, 0), CELL_D + 1.0, 3.0, lift=.03)
     # stains, patches, oil on the aprons; tyre tracks on the roads
     for k, (x0, y0, x1, y1) in enumerate((APRON1, APRON2, APRON3) * 3):

@@ -176,6 +176,15 @@ def decal_quad(s, name, centre, along, length, width, normal=(0, 0, 1), lift=.02
         lp[uvl].uv = (us[i], vs[j])
 
 
+def scorch_fan(s, origin, exhaust, length, width, lift=.02):
+    """Place a horizontal scorch decal with its narrow root at origin and V increasing downstream."""
+    from mathutils import Vector
+    direction = Vector(exhaust).normalized()
+    centre = Vector(origin) + direction * (length / 2)
+    across = (direction.y, -direction.x, 0)
+    decal_quad(s, 'ScorchFan', centre, across, width, length, lift=lift)
+
+
 # -- steel kit -----------------------------------------------------------------------------------------------------------------
 def lerp(a, b, t):
     return tuple(x + (y - x) * t for x, y in zip(a, b))

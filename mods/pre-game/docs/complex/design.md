@@ -209,6 +209,9 @@ South, 230 by 170 m, at the end of its own spur. **Scenery only**; firing engine
 * A small-engine cell row: three open concrete bays with blast doors.
 * An earth-covered control bunker with periscopes and slit windows, instrumentation huts, propellant and water tanks behind berms, pipe racks, camera posts, burn pond, warning lights, fences.
 
+Scorch fans follow the actual exhaust paths south out of the vertical stand spillway and small-engine cells, and east from the
+horizontal nozzle toward the blast wall. The spillway's soot lies on the raised concrete surface.
+
 # Building in the VAB
 
 When building a new craft, the VAB surrounds the game's editor and the craft floats above a fixed virtual deck. Attaching or

@@ -52,6 +52,10 @@ and restart/persistence (60) scenarios passed on KSA 2026.12.7.6067.
 
 ## Verification history
 
+The engine-test scorch UV check identified all seven fans as misaligned on the original asset. After correcting the fan atlas
+direction and spillway height, all seven origins and axes passed, together with the normal mesh, collision, walk and craft clearance
+checks. The exported engine-test geometry remains at 30,944 triangles, and the collision GLB is byte-identical.
+
 The pad ramp art regression found 314 sample points with missing or overlapping support colliders and 24 points with multiple
 coplanar or missing visible driving surfaces in the original assets. Rebuilding the ramp and upper landing as one solid with
 matching deck and bank openings passed all 1,480 collision samples and 740 visible surface samples, the eight kitten walks and

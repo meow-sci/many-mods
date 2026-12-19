@@ -47,6 +47,10 @@ The launch pad's asphalt ramp and upper landing share a continuous mesh and one 
 grass banks terminate against the ramp instead of overlapping it. `check_pad_ramp` samples the exported visible and collision
 geometry across the driving lane, around its crest and across the deck join to catch coplanar tops and duplicate support solids.
 
+The engine-test scorch atlas fans widen along V. `scorch_fan` takes the exhaust origin and direction and maps the downstream
+axis accordingly. `check_engine_scorch` verifies the seven exported origins and UV axes against their stands independently of the
+authoring helper.
+
 # Modules
 
 | Module | Contents | Triangles |
