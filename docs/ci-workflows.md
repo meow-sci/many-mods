@@ -19,6 +19,8 @@ status: stable
 | `harness.yml` | `harness/**`, `mods/*/ksa-agent.json`, the Zoomies fixture config, `mods/*/tests/game/scenarios/**`, `mods/*/tests/game/shots/**`, root build files | builds the harness in Release, runs its checks, loads every mod layer and the explicit fixture config, and format-checks every scenario and shot list; never releases |
 | `commits.yml` | PRs to main | every commit subject is a Conventional Commit |
 
+The shared mod release and both native-library release workflows transfer their build artifacts using `actions/upload-artifact@v7.0.2` and `actions/download-artifact@v8.0.2`. Both actions declare Node.js 24 and preserve the named archive transfer between the build and publish jobs.
+
 # Isolation by paths
 
 A mod's workflow lists only the paths that feed its payload:
