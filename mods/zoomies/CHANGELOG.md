@@ -2,6 +2,12 @@
 
 Stable releases of `zoomies`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.13.0 (2026-12-19)
+
+Changes since [`zoomies-1.10.0`](https://github.com/meow-sci/many-mods/compare/zoomies-1.10.0...zoomies-1.13.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.10.0 (2026-12-19)
 
 Changes since [`zoomies-1.5.0`](https://github.com/meow-sci/many-mods/compare/zoomies-1.5.0...zoomies-1.10.0).
