@@ -918,7 +918,7 @@ internal static partial class AgentCommands
                 parts.Add(new JsonObject
                 {
                     ["index"] = part.Index, ["parent"] = part.Parent, ["connector"] = part.ParentConnector, ["partId"] = part.PartId,
-                    ["position"] = Vec(part.Position, 4), ["orientation"] = new JsonArray(Round(part.Orientation.X, 4), Round(part.Orientation.Y, 4),
+                    ["scale"] = part.Scale, ["position"] = Vec(part.Position, 4), ["orientation"] = new JsonArray(Round(part.Orientation.X, 4), Round(part.Orientation.Y, 4),
                         Round(part.Orientation.Z, 4), Round(part.Orientation.W, 4)),
                 });
             result["partList"] = parts;
@@ -1382,6 +1382,7 @@ internal static partial class AgentCommands
             wheels.Add(new JsonObject
             {
                 ["part"] = i < parts.Length ? parts[i] : null,
+                ["radius"] = rig != null && i < rig.WheelCount ? rig.Wheels[i].Wheel.Radius : null,
                 ["load"] = Round(w.Load, 1), ["slip"] = Round(w.Slip, 3), ["sinkage"] = Round(w.Sinkage, 4), ["torque"] = Round(w.Torque, 2),
                 ["power"] = Round(w.Power, 1), ["soil"] = w.TouchingSoil, ["rock"] = w.TouchingRock,
             });

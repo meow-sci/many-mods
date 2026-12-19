@@ -18,6 +18,15 @@ public sealed record MotorSpec(string Id, float StallTorque, float PeakPower, fl
 
     public float CruiseSpeed => NoLoadSpeed * (1 - MotorModel.NoLoadFall);
 
+    /// <summary>Same torque density, rated angular speed and efficiency at a different physical size.</summary>
+    public MotorSpec AtScale(float scale)
+    {
+        if (scale == 1) return this;
+        float volume = scale * scale * scale;
+        return this with { StallTorque = StallTorque * volume, PeakPower = PeakPower * volume,
+            BrakeTorque = BrakeTorque * volume, CopperLoss = CopperLoss / volume };
+    }
+
     /// <summary>Creates an overdriven curve; unset or out-of-range settings use the rated minimum.
     /// Peak power scales with torque times speed; copper loss at the new stall scales by the same amount.
     /// The brake and efficiency keep their rated values.</summary>

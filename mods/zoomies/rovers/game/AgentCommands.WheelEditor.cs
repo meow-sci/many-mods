@@ -51,6 +51,10 @@ internal static partial class AgentCommands
             points[name] = TuningControlRect(WheelPartMenu.ControlId(part, name));
         return new JsonObject
         {
+            ["wheelScale"] = PartScan.ScaleOf(wheel), ["radius"] = preview.Rig.Wheels[i].Wheel.Radius,
+            ["width"] = preview.Rig.Wheels[i].Wheel.Width, ["wheelMass"] = preview.Rig.Wheels[i].Wheel.Mass,
+            ["motorScale"] = motor == null ? null : PartScan.ScaleOf(motor),
+            ["motorMass"] = preview.Rig.Wheels[i].MotorMass,
             ["mode"] = control.Mode.ToString(), ["torquePercent"] = control.TorquePercent, ["steering"] = control.Steering,
             ["motor"] = motor != null && preview.Rig.Wheels[i].Motor is { } rated ? MotorDetails(motor, rated, preview.Rig.Wheels[i].Wheel.Radius) : null,
             ["copy"] = copied, ["open"] = editor.PartMenus.Contains(menu), ["unsaved"] = tree.HasUnsavedChanges, ["controls"] = points,

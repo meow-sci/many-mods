@@ -37,6 +37,21 @@ of the planet, origin shifted near the vehicle) with every position taken **rela
 Rover frame: +X up, +Y right, +Z forward (right-handed: forward x up = right), matching the part axes in
 [parts.md](parts.md). `Up` is against gravity.
 
+## Editor scale
+
+For a uniform instance scale `s` (the native editor's 0.5–2 range), Zoomies treats each part as a geometrically similar
+component of the same material. Physical dimensions, wheel hub offsets and suspension pivots, travel and wheel-rate
+limits scale by `s`. Moving masses scale by `s³`, consistent with KSA inert mass, and wheel spin inertia by `s⁵`.
+Tread radial and stop stiffness scale by `s`, so the deflection at equal strain follows the elastic geometry. Grouser
+height, crown and stop travel scale by `s`; the grouser count, friction coefficients, steering angles and damping ratios
+stay the same. The suspension solver recomputes preload and damping for the actual weight and geometry.
+
+A motor retains its rated RPM and efficiency. Stall torque, brake torque and peak mechanical power scale by `s³`
+(constant torque density), and its copper-loss coefficient scales by `1/s³` to preserve the relative loss at rated torque.
+The driver's per-motor overdrive limits use those scaled ratings. A larger wheel at the same RPM has a larger unloaded
+tread speed and less tractive force per unit of motor torque. The motor's separate driver speed-change setting is in m/s².
+Each wheel, suspension and motor can be scaled independently.
+
 # The vehicle as a small mechanism
 
 The chassis has 6 unknowns: `v` (velocity of the reference point) and `w` (angular velocity). Suspension adds `n_q`

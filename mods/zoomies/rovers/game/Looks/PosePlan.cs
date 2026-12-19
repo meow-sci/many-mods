@@ -45,9 +45,10 @@ internal struct PoseItem
     public Vector3 PartPivot;
     public Quaternion RestRotation;
 
-    // The part's frame in the rover frame: a part point x is at PartRotation x + PartShift.
+    // The part's frame in the rover frame: a part point x is at PartRotation (PartScale x) + PartShift.
     public Quaternion PartRotation;
     public Vector3 PartShift;
+    public float PartScale;
 
     // This frame's rigid move in the rover frame (rest p to R p + t), and the result in the part's frame.
     public Quaternion R;
@@ -89,7 +90,8 @@ internal sealed class PosePlan
             PlacedPart p = parts[part];
             item.PartRotation = Quaternion.Normalize(toRover * Quaternion.Normalize(p.Orientation));
             item.PartShift = Vector3.Transform(p.Position - centreOfMass, toRover);
-            item.Pivot = Vector3.Transform(item.PartPivot, item.PartRotation) + item.PartShift;
+            item.PartScale = p.Scale;
+            item.Pivot = Vector3.Transform(item.PartPivot * item.PartScale, item.PartRotation) + item.PartShift;
         }
 
         PoseItem New(int part, int sub, SubPartRest rest, PoseRole role)
@@ -153,7 +155,7 @@ internal sealed class PosePlan
                         // outboard (docs/rovers/parts.md, "Corner suspensions").
                         Vector3 dir = spec.Hub - spec.Pivot;
                         Vector3 ball = rest.Pivot + dir * ((spec.SteerPivot.Y - rest.Pivot.Y) / dir.Y);
-                        item.Target = Vector3.Transform(ball, item.PartRotation) + item.PartShift;
+                        item.Target = Vector3.Transform(ball * item.PartScale, item.PartRotation) + item.PartShift;
                         if (rest.Key == "LowerArm") lowerArm = items.Count;
                         break;
                     case "SpringUpper" or "Coil" or "SpringLower" or "TieRod" when spec is { Kind: SuspensionKind.Corner } && carried.Count > 0:
@@ -162,7 +164,7 @@ internal sealed class PosePlan
                         if (rest.Key == "TieRod")
                         {
                             if (!float.IsFinite(spec.TieOuter.X)) continue;
-                            item.Target = Vector3.Transform(spec.TieOuter, item.PartRotation) + item.PartShift;
+                            item.Target = Vector3.Transform(spec.TieOuter * item.PartScale, item.PartRotation) + item.PartShift;
                             item.ViaWheel = true;
                         }
                         break;
@@ -262,21 +264,21 @@ internal sealed class PosePlan
                 it.T = pivot - Vector3.Transform(it.Pivot, r);
             }
         }
-        // Into each part's own frame: x' = G^-1 (M (G x)), G x = Q x + s.
+        // Into each part's own frame: x' = G^-1 (M (G x)), G x = Q (scale x) + s.
         for (int k = 0; k < items.Length; k++)
         {
             ref PoseItem it = ref items[k];
             Quaternion q = it.PartRotation, qi = Quaternion.Conjugate(q);
             Quaternion rp = Quaternion.Normalize(qi * it.R * q);
             Vector3 tp = Vector3.Transform(Vector3.Transform(it.PartShift, it.R) + it.T - it.PartShift, qi);
-            it.Position = Vector3.Transform(it.PartPivot, rp) + tp;
+            it.Position = Vector3.Transform(it.PartPivot, rp) + tp / it.PartScale;
             it.Rotation = Quaternion.Normalize(rp * it.RestRotation);
         }
     }
 
     /// <summary>A point of a posed item's sub-part (its own frame, about its pivot) in the rover frame, for checks.</summary>
     public static Vector3 InRover(in PoseItem it, Vector3 local) =>
-        Vector3.Transform(it.Position + Vector3.Transform(local, it.Rotation), it.PartRotation) + it.PartShift;
+        Vector3.Transform((it.Position + Vector3.Transform(local, it.Rotation)) * it.PartScale, it.PartRotation) + it.PartShift;
 
     private static int Nearest(List<int> candidates, Func<int, Vector3> place, Vector3 to)
     {

@@ -7,6 +7,8 @@ works on stock worlds with StarMap 0.5.4 or later. Its install folder and releas
 
 The rover parts are in the editor's Rovers category (wheels, hub motors, suspensions, rover cores, batteries, bodies and
 a camera mast) and go on any body, a fuel tank, a panel or a strut as well as our own.
+Resize wheels, hub motors and suspension independently in the editor. Their physical dimensions, masses, wheel inertia,
+spring and tread stiffness, and motor ratings follow the chosen scale.
 
 ## Driving
 

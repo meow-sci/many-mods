@@ -38,13 +38,38 @@ public static partial class MotorSettings
 
     public static void Reset(Part part) => Set(part, float.NaN, float.NaN, float.NaN, float.NaN);
 
+    // HUD and standalone part menus also read ratings before a motor is paired with a wheel.
+    private sealed class Rating
+    {
+        public MotorSpec? Template, Scaled;
+        public float Scale;
+    }
+
+    private static readonly ConditionalWeakTable<Part, Rating> Ratings = new();
+
+    internal static MotorSpec? Rated(Part part, PartCatalogue catalogue)
+    {
+        MotorSpec? template = catalogue.Motor(part.Template.Id);
+        if (template == null) return null;
+        float scale = PartScan.ScaleOf(part);
+        if (scale == 1) return template;
+        Rating rating = Ratings.GetOrCreateValue(part);
+        if (!ReferenceEquals(rating.Template, template) || rating.Scale != scale)
+        {
+            rating.Template = template;
+            rating.Scale = scale;
+            rating.Scaled = template.AtScale(scale);
+        }
+        return rating.Scaled;
+    }
+
     internal static (int Count, float MinTorque, float MaxTorque, float MinRpm, float MaxRpm) Boosts(PartTree tree, PartCatalogue catalogue)
     {
         int count = 0;
         float minTorque = float.MaxValue, maxTorque = 1, minRpm = float.MaxValue, maxRpm = 1;
         foreach (Part part in tree.Parts)
         {
-            if (catalogue.Motor(part.Template.Id) is not { } rated) continue;
+            if (Rated(part, catalogue) is not { } rated) continue;
             MotorSpec effective = Of(part)?.Effective(rated) ?? rated;
             float torque = effective.StallTorque / rated.StallTorque, rpm = effective.NoLoadSpeed / rated.NoLoadSpeed;
             minTorque = MathF.Min(minTorque, torque);
@@ -79,7 +104,7 @@ public static partial class MotorSettings
         for (int p = 0; p < parts.Length; p++)
         {
             Part part = parts[p];
-            if (catalogue.Motor(part.Template.Id) is not { } rated) continue;
+            if (Rated(part, catalogue) is not { } rated) continue;
             float? turn = maxSpeed is { } max && !float.IsFinite(max) ? float.NaN : null;
             if (maxSpeed is { } speed && float.IsFinite(speed) && rig != null && layout != null)
                 for (int w = 0; w < rig.WheelCount; w++)

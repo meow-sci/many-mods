@@ -14,6 +14,7 @@ internal static class PoseTests
         ("The posed wheel's centre is the solver's hub within 1 mm at both ends of travel, steered", Hub_follows_solver),
         ("Corner arms meet the upright and the dampers aim at each other over the whole travel", Corner_arms_and_springs),
         ("A spinning wheel keeps its centre on the hub", Spin_keeps_centre),
+        ("Scaled wheel and suspension poses follow the scaled mechanism", Scaled_poses_follow_mechanism),
     ];
 
     private static readonly Lazy<Dictionary<string, List<SubPartRest>>> SubParts = new(LoadSubParts);
@@ -151,6 +152,34 @@ internal static class PoseTests
             if (it.Role != PoseRole.Spinning) continue;
             Check.Near($"spun sub-part {it.Sub} of part {it.Part} pivot, m", Vector3.Distance(PosePlan.InRover(it, Vector3.Zero), it.Pivot), 0, 1e-4);
             Check.Above("and it is turned", 1 - MathF.Abs(Quaternion.Dot(it.Rotation, it.RestRotation)), 0.01);
+        }
+    }
+
+    private static void Scaled_poses_follow_mechanism()
+    {
+        foreach (Design design in new[] { ReadyMade.MoonBuggy(), ReadyMade.Surveyor() })
+        foreach (float scale in new[] { 0.5f, 2f })
+        {
+            float volume = scale * scale * scale;
+            Built b = Make(design with
+            {
+                Parts = design.Parts.Select(p => p with { Position = p.Position * scale, Scale = scale }).ToArray(),
+                CentreOfMass = design.CentreOfMass * scale, Mass = design.Mass * volume,
+                Inertia = design.Inertia * (volume * scale * scale),
+            });
+            foreach (var (_, q, steer) in Extremes(b.Rig))
+            {
+                b.Pose.Update(q, steer);
+                b.Plan.Pose(b.Pose, b.Rig, Enumerable.Repeat(1.3f, b.Rig.WheelCount).ToArray());
+                int count = 0;
+                foreach (ref PoseItem it in b.Plan.Items)
+                {
+                    if (it.Role != PoseRole.Spinning || it.Part != b.Layout.WheelParts[it.Wheel]) continue;
+                    Check.Near("scaled spinning wheel centre", Vector3.Distance(PosePlan.InRover(it, Vector3.Zero), b.Pose.Hub(it.Wheel)), 0, 0.002);
+                    count++;
+                }
+                Check.True(count >= b.Rig.WheelCount, "every wheel is posed");
+            }
         }
     }
 }

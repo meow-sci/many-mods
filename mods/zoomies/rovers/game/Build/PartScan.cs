@@ -8,7 +8,8 @@ namespace MeowSci.Zoomies.Rovers;
 internal readonly record struct RoverWheel(int Part, Vector3 Hub, float Radius, float Width);
 
 /// <summary>What a scan of one vehicle's part tree found.</summary>
-internal sealed class RoverLayout(PlacedPart[] parts, RoverWheel[] wheels, int core, int cores, int batteries, int motors, int suspensions, uint[]? ids = null)
+internal sealed class RoverLayout(PlacedPart[] parts, RoverWheel[] wheels, int core, int cores, int batteries, int motors, int suspensions, uint[]? ids = null,
+    float travelScale = 1)
 {
     /// <summary>The game's instance id of each part, by the same index: what a new rig is matched to the old one by.</summary>
     public uint[] Ids { get; } = ids ?? new uint[parts.Length];
@@ -25,6 +26,7 @@ internal sealed class RoverLayout(PlacedPart[] parts, RoverWheel[] wheels, int c
     public int Batteries { get; } = batteries;
     public int Motors { get; } = motors;
     public int Suspensions { get; } = suspensions;
+    public float TravelScale { get; } = travelScale;
 }
 
 /// <summary>
@@ -33,15 +35,27 @@ internal sealed class RoverLayout(PlacedPart[] parts, RoverWheel[] wheels, int c
 /// </summary>
 internal static class PartScan
 {
-    /// <summary>Changes when parts are added, removed or replaced, or the vehicle gets a new tree.</summary>
+    /// <summary>Changes when parts are added, removed, replaced or resized, or the vehicle gets a new tree.</summary>
     public static long Signature(Vehicle vehicle) => Signature(vehicle.Parts);
 
     public static long Signature(PartTree tree)
     {
         ReadOnlySpan<Part> parts = tree.Parts;
         long hash = System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(tree) * 31L + parts.Length;
-        foreach (Part part in parts) hash = hash * 1_000_003L + part.InstanceId + (part.TreeParent?.InstanceId ?? 0) * 7919L;
+        foreach (Part part in parts)
+        {
+            hash = hash * 1_000_003L + part.InstanceId + (part.TreeParent?.InstanceId ?? 0) * 7919L;
+            float scale = ScaleOf(part);
+            if (scale != 1) hash = hash * 1_000_003L + scale.GetHashCode();
+        }
         return hash;
+    }
+
+    // KSA's scale gizmo sets all three axes uniformly and uses ScaleFactors for mass and connector scaling.
+    internal static float ScaleOf(Part part)
+    {
+        float scale = (float)new ScaleFactors(part.ScaleTotal).Scale;
+        return float.IsFinite(scale) && scale > 0 ? scale : 1;
     }
 
     /// <summary>The vehicle's parts and its rover parts, or null when it has no wheel from the list.</summary>
@@ -75,6 +89,7 @@ internal static class PartScan
         var ids = new uint[tree.Length];
         var wheels = new List<RoverWheel>();
         int core = -1, cores = 0, batteries = 0, motors = 0, suspensions = 0;
+        float travelScale = 1;
         for (int i = 0; i < tree.Length; i++)
         {
             Part part = tree[i];
@@ -83,12 +98,14 @@ internal static class PartScan
             int parent = part.TreeParent != null && index.TryGetValue(part.TreeParent, out int p) ? p : -1;
             var position = part.PositionVehicleAsmb.ToBepu();
             var orientation = Quaternion.Normalize(part.Asmb2VehicleAsmb.ToBepu());
+            float scale = ScaleOf(part);
             ids[i] = part.InstanceId;
-            parts[i] = new PlacedPart(i, parent, ParentConnector(part), family == RoverPartList.Family.None ? "" : id, position, orientation);
+            parts[i] = new PlacedPart(i, parent, ParentConnector(part), family == RoverPartList.Family.None ? "" : id, position, orientation, scale);
             switch (family)
             {
                 case RoverPartList.Family.Wheel when list.TryGetWheel(id, out var size):
-                    wheels.Add(new RoverWheel(i, position + Vector3.Transform(new Vector3(0, size.CentreY, 0), orientation), size.Radius, size.Width));
+                    wheels.Add(new RoverWheel(i, position + Vector3.Transform(new Vector3(0, size.CentreY * scale, 0), orientation),
+                        size.Radius * scale, size.Width * scale));
                     break;
                 case RoverPartList.Family.Core:
                     cores++;
@@ -102,10 +119,11 @@ internal static class PartScan
                     break;
                 case RoverPartList.Family.Suspension:
                     suspensions++;
+                    travelScale = MathF.Max(travelScale, scale);
                     break;
             }
         }
-        return new RoverLayout(parts, [.. wheels], core, cores, batteries, motors, suspensions, ids);
+        return new RoverLayout(parts, [.. wheels], core, cores, batteries, motors, suspensions, ids, travelScale);
     }
 
     /// <summary>The key of the parent's connector this part hangs on; "" when it is mounted on the parent's surface.</summary>

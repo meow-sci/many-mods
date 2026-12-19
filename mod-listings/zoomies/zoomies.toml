@@ -8,6 +8,7 @@ description = """
 Build and drive rovers on stock worlds, with simulated wheels, soil, suspension and motors.
 
 - Wheels, hub motors, suspensions, rover cores, batteries, bodies and open seats in a Rovers category of the editor
+- Resize wheels, motors and suspensions independently in the editor; their physics follows the chosen scale
 - Drive with W and S (the rover keeps its speed), steer with A and D, and brake with X or the rover gauge
 - Wheels sink and slip in soft soil and climb boulders; a rover that loses wheels drives on with the rest
 - Moving wheels leave soil tire tracks saved with the game, with an adjustable global budget of 0–8,192 marks

@@ -14,6 +14,7 @@ internal static class RigBuilderTests
     [
         ("Catalogue_reads_every_part_and_refuses_doubles", Catalogue_reads_every_part_and_refuses_doubles),
         ("Ready_made_rovers_build_cleanly", Ready_made_rovers_build_cleanly),
+        ("Scaled_parts_keep_geometry_and_physical_ratings_consistent", Scaled_parts_keep_geometry_and_physical_ratings_consistent),
         ("Same_wheels_on_a_foreign_body_give_the_same_rig", Same_wheels_on_a_foreign_body_give_the_same_rig),
         ("Forward_follows_the_core_at_any_angle", Forward_follows_the_core_at_any_angle),
         ("Suspension_tilted_on_a_round_tank_still_works", Suspension_tilted_on_a_round_tank_still_works),
@@ -23,6 +24,60 @@ internal static class RigBuilderTests
     ];
 
     private const string P = LabParts.Prefix;
+
+    private static void Scaled_parts_keep_geometry_and_physical_ratings_consistent()
+    {
+        foreach (Design design in new[] { ReadyMade.MoonBuggy(), ReadyMade.Surveyor() })
+        {
+            RoverRig original = Rig(design);
+            foreach (float scale in new[] { 0.5f, 1.5f, 2f })
+            {
+                float volume = scale * scale * scale;
+                var scaled = design with
+                {
+                    Parts = design.Parts.Select(p => p with { Position = p.Position * scale, Scale = scale }).ToArray(),
+                    Mass = design.Mass * volume, Inertia = design.Inertia * (volume * scale * scale),
+                    CentreOfMass = design.CentreOfMass * scale,
+                };
+                RoverRig rig = Rig(scaled);
+                Check.True(rig.WheelCount == original.WheelCount && rig.JointCount == original.JointCount, "same mechanism");
+                for (int i = 0; i < rig.WheelCount; i++)
+                {
+                    var a = original.Wheels[i]; var b = rig.Wheels[i];
+                    Check.Near("hub", Vector3.Distance(b.Hub, a.Hub * scale), 0, 1e-5);
+                    Check.Near("steering pivot", Vector3.Distance(b.SteerPivot, a.SteerPivot * scale), 0, 1e-5);
+                    Check.Near("radius", b.Wheel.Radius, a.Wheel.Radius * scale, 1e-5);
+                    Check.Near("width", b.Wheel.Width, a.Wheel.Width * scale, 1e-5);
+                    Check.Near("crown", b.Wheel.CrownDrop, a.Wheel.CrownDrop * scale, 1e-5);
+                    Check.Near("grouser height", b.Wheel.GrouserHeight, a.Wheel.GrouserHeight * scale, 1e-5);
+                    Check.Near("stop travel", b.Wheel.StopTravel, a.Wheel.StopTravel * scale, 1e-5);
+                    Check.Near("wheel mass", b.Wheel.Mass, a.Wheel.Mass * volume, 1e-4);
+                    Check.Near("spin inertia", b.Wheel.SpinInertia, a.Wheel.SpinInertia * volume * scale * scale, 1e-4);
+                    Check.Near("radial stiffness", b.Wheel.RadialStiffness, a.Wheel.RadialStiffness * scale, 0.01);
+                    Check.Near("stop stiffness", b.Wheel.StopStiffness, a.Wheel.StopStiffness * scale, 0.01);
+                    Check.Near("motor mass", b.MotorMass, a.MotorMass * volume, 1e-4);
+                    Check.Near("motor torque", b.Motor!.StallTorque, a.Motor!.StallTorque * volume, 0.01);
+                    Check.Near("motor power", b.Motor.PeakPower, a.Motor.PeakPower * volume, 0.1);
+                    Check.Near("motor brake", b.Motor.BrakeTorque, a.Motor.BrakeTorque * volume, 0.01);
+                    Check.Near("motor copper loss", b.Motor.CopperLoss, a.Motor.CopperLoss / volume, 1e-6);
+                    Check.Near("RPM", b.Motor.NoLoadSpeed, a.Motor.NoLoadSpeed, 1e-6);
+                    Check.Near("steer limit", b.SteerLimit, a.SteerLimit, 1e-6);
+                    Check.True(ReferenceEquals(rig.Wheels[0].Wheel, b.Wheel), "equal-sized wheels share their specification");
+                }
+                for (int j = 0; j < rig.JointCount; j++)
+                {
+                    Check.Near("suspension pivot", Vector3.Distance(rig.Joints[j].Pivot, original.Joints[j].Pivot * scale), 0, 1e-5);
+                    Check.Near("link centre", Vector3.Distance(rig.Joints[j].MassCentre, original.Joints[j].MassCentre * scale), 0, 1e-5);
+                    Check.Near("link mass", rig.Joints[j].Mass, original.Joints[j].Mass * volume, 1e-4);
+                }
+                for (int c = 0; c < rig.CoordCount; c++)
+                {
+                    Check.Near("droop angle", rig.Coords[c].Min, original.Coords[c].Min, 1e-5);
+                    Check.Near("bump angle", rig.Coords[c].Max, original.Coords[c].Max, 1e-5);
+                }
+            }
+        }
+    }
 
     private static void Catalogue_reads_every_part_and_refuses_doubles()
     {
