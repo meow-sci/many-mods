@@ -45,6 +45,7 @@
     {"call":"ui.pointer","params":{"x":"${expanded.buildButton.0}","y":"${expanded.buildButton.1}","click":true}},
     {"call":"bridge.wait","params":{"frames":8}},
     {"call":"rover.window","save":"picker"},
+    {"expect":{"path":"picker.pickerScrollMax","equals":0}},
     {"call":"ui.pointer","params":{"x":"${picker.choices.MoonBuggy.0}","y":"${picker.choices.MoonBuggy.1}","click":true}},
     {"call":"bridge.wait","params":{"frames":8}},
     {"call":"rover.window","save":"confirmation"},

@@ -588,7 +588,7 @@ compact or manually narrowed windows. Each page scrolls independently. Flight an
 window positions; the initial placement leaves room for the native gauges and editor launch controls and
 adapts when the viewport becomes smaller or larger.
 
-Open the window outside a rover or in the editor to start on **Build**. Open it while controlling a rover
+**Build** is the first section in the rail and compact dropdown. Open the window outside a rover or in the editor to start on **Build**. Open it while controlling a rover
 or from its HUD guide to start on **Drive**. The page list is always available, including when a rover
 cannot drive or there is no assembled rover yet.
 
@@ -602,7 +602,7 @@ cannot drive or there is no assembled rover yet.
   history edit. Individual wheel and motor settings remain available in their part menus.
 * **Status** displays battery charge, draw, estimated range, distance driven, top speed, tipping angles
   and a per-wheel table (load, slip, sinkage, torque).
-* **World** sets the tire-track budget and displays whether the game's experimental boulder collisions are
+* **World** sets the global tire-track budget, estimates the distance it retains for one typical four- or six-wheel rover, and displays whether the game's experimental boulder collisions are
   enabled. Its collision button turns the setting on and saves it only when clicked.
 * **Physics tuning** changes the Earth, Moon or Mars physics profile for all rovers for this session.
 
@@ -614,7 +614,7 @@ driving HUD's lightning-bolt power toggle above the set-speed number and the Dri
 **Build Ready-made Rover** lists the registered designs with wheel/motor counts and open-seat information where
 available, plus an explanation for unavailable designs. The player-facing labels have spaces where appropriate;
 canonical design names and folder ids stay space-free. The picker caches XML-derived missing-part and count
-information per catalogue version. Choosing a design from flight opens a new stock vehicle-editor session with
+information per catalogue version. Entries have a gap before the next button and the popup grows to fit its contents, scrolling only when it runs out of viewport height. Choosing a design from flight opens a new stock vehicle-editor session with
 an available vehicle name suggested from the design id. The UI frames the loaded craft in the orbit camera.
 Selecting a design in an occupied editor requires confirmation. The existing editor's name and the stock two-step
 Undo behavior are preserved. The design replaces the current focused tree; any unrelated loose group stays loose.

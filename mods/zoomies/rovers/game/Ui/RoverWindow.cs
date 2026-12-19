@@ -20,6 +20,7 @@ internal static partial class RoverWindow
     private static (Contracts.RoverDesignChoice Design, string Label, string Id, string Note)[] _pickerDesigns = [];
     private static string? _pendingDesign, _confirmDesign;
     private static bool _pendingScratch, _pendingFrame, _scratchFramePending;
+    internal static float? PickerScrollMax { get; private set; }
 
     internal static string DesignButtonId(string name) => "zoomies-design-" + name;
 
@@ -284,6 +285,10 @@ internal static partial class RoverWindow
         if (ConsoleTrace.Enabled)
             ConsoleTrace.Record(TireTracksControlId, ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
         ConsoleUi.Hint(TireTracksHint);
+        // The native capacity trial measured mean strips of 0.835 m (six wheels) and 0.588 m (four wheels).
+        ImGui.PushStyleColor(ImGuiCol.Text, ConsoleStyle.TextMuted);
+        ImGui.TextWrapped($"Approx. {marks * (0.835 / 6000):F2}–{marks * (0.588 / 4000):F2} km for one typical rover.");
+        ImGui.PopStyleColor();
         ConsoleUi.Section("Boulders");
         if (GameSettings.Current.Simulation.GroundClutterCollisions)
             ConsoleUi.Hint("Boulders are solid (the game's [Experimental] Enable Collisions is on).");
@@ -367,8 +372,13 @@ internal static partial class RoverWindow
         }
 
         if (!ImGui.IsPopupOpen("##zoomies-ready-made"u8)) return;
-        float width = MathF.Min(ImGui.GetMainViewport().WorkSize.X * .85f, 23 * ImGui.GetFontSize());
-        ImGui.SetNextWindowSizeConstraints(new float2(width, 0), new float2(width, ImGui.GetMainViewport().WorkSize.Y * .8f));
+        var viewport = ImGui.GetMainViewport();
+        var work = viewport.WorkSize;
+        float width = MathF.Min(work.X * .85f, 23 * ImGui.GetFontSize());
+        // Let the popup fit its contents, up to the viewport's usable height.
+        float maxHeight = MathF.Max(1, work.Y - 2 * ImGui.GetStyle().DisplaySafeAreaPadding.Y);
+        ImGui.SetNextWindowViewport(viewport.ID);
+        ImGui.SetNextWindowSizeConstraints(new float2(width, 0), new float2(width, maxHeight));
         ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(ConsoleStyle.ContentPaddingPx * 1.5f));
         bool open = ImGui.BeginPopup("##zoomies-ready-made"u8);
         ImGui.PopStyleVar();
@@ -388,8 +398,10 @@ internal static partial class RoverWindow
             }
 
             ConsoleUi.Hint(inEditor ? "Choose a rover to load into the editor." : "Choose a rover to open in the vehicle editor.");
-            foreach (var (design, label, id, note) in _pickerDesigns)
+            for (int i = 0; i < _pickerDesigns.Length; i++)
             {
+                ConsoleUi.Gap();
+                var (design, label, id, note) = _pickerDesigns[i];
                 if (ConsoleUi.Button(label, ConsoleUi.FullWidth, id: id,
                         enabled: design.Obstacle == null, tip: design.Obstacle))
                 {
@@ -400,7 +412,11 @@ internal static partial class RoverWindow
                 else if (note.Length > 0) ConsoleUi.Hint(note);
             }
         }
-        finally { ImGui.EndPopup(); }
+        finally
+        {
+            if (ConsoleTrace.Enabled) PickerScrollMax = ImGui.GetScrollMaxY();
+            ImGui.EndPopup();
+        }
     }
 
     private static string DisplayName(string id) => System.Text.RegularExpressions.Regex.Replace(id, "(?<=[a-z0-9])(?=[A-Z])", " ");
