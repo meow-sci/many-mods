@@ -190,6 +190,7 @@ itself are in the [overview](../known-issues.md).
 | R12 | The fallback to the game's own physics after ten failed solver steps: unit logic only | a harness command that makes the solver fail |
 | R15 | The parked Dune Runner wakes when pushed. At 9% throttle it moved 46 mm with one pusher and 11 mm with two opposing pushers, below the 100 mm check. At 32% with one pusher it moved 192 mm. All three tests had finite motion, intact craft and zero fallbacks. | Repeat [`parked` and `pinched`](../../../pre-game/docs/game-tests.md#proving-grounds-stress-drives) at 9% and compare push force with the target's brake and soil forces to establish expected displacement. |
 | R16 | [`drive`](../game-tests.md) injects movement through KSA's `Program.OnKey` with the default bindings. The OS focus event, typing and custom movement bindings still need a live check. | Remap Forward and hold it through a HUD click. Switch away from the game, release it, then return. The set speed should stop changing. Type the rebound key in a text box and check that driving resumes only on a fresh press outside it. |
+| R20 | [Assisted cornering](physics.md#cornering-on-soil) is checked on level ground. The preset cannot predict the remaining side force during heavy braking or on a side slope. A fast Dune Runner on Luna still needs room to turn. | Repeat [the turn and recovery check](testing.md#checking-cornering) on a cross slope under power and braking. Record ground track and the angle of motion relative to the nose. |
 
 # Postponed work
 

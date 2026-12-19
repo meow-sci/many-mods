@@ -1,0 +1,978 @@
+{
+ "name": "complex-cart-ramp",
+ "description": "Drive the native occupied cart across the launch pad ramp crest and asphalt/concrete seam at speed, in reverse and at crawling speed. Exercise both sides of the ramp and detect transient launches, contact loss, part loss and physics recovery.",
+ "steps": [
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "ui.set",
+   "params": {
+    "visible": false
+   }
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "reset"
+   },
+   "save": "r0"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   }
+  },
+  {
+   "log": "reset: ${r0.done}"
+  },
+  {
+   "log": "first visit: the carts are made in their bays"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "place": "plaza"
+   },
+   "save": "v"
+  },
+  {
+   "sleep": 2
+  },
+  {
+   "call": "complex.carts",
+   "save": "c0"
+  },
+  {
+   "log": "${c0.vehicles} cart vehicles, ${c0.placed} placed; admin-0 at ${c0.carts.0.pos}, tilt ${c0.carts.0.tiltDeg}, ${c0.carts.0.situation}; admin-2 at ${c0.carts.2.pos}"
+  },
+  {
+   "expect": {
+    "path": "c0.vehicles",
+    "equals": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.placed",
+    "equals": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.problem",
+    "equals": null
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.carts.0.offBay",
+    "max": 0.3
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.carts.0.tiltDeg",
+    "max": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.carts.2.tiltDeg",
+    "max": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "save": "rs0"
+  },
+  {
+   "log": "at rest: ${rs0.count} rovers, hook ${rs0.hook.meanMicros} us mean per frame for all of them"
+  },
+  {
+   "log": "board with the game's own board key, standing at the driver's door"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -262.0,
+     -55.8,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "sleep": 1
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "${v.visitor}",
+    "action": "Board",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "complex.carts",
+   "save": "b"
+  },
+  {
+   "log": "controlled ${b.controlled}, seated ${b.carts.0.seated}, switched on ${b.switchedOn} times"
+  },
+  {
+   "expect": {
+    "path": "b.controlled",
+    "equals": "Golf Cart admin-0"
+   }
+  },
+  {
+   "expect": {
+    "path": "b.carts.0.seated",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "b.carts.0.seats",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "b.carts.0.seatOffsets.0.1",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "b.switchedOn",
+    "min": 1
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Golf Cart admin-0"
+   },
+   "save": "rs1"
+  },
+  {
+   "call": "complex.camera",
+   "params": {
+    "pos": [
+     12,
+     -51,
+     10.5
+    ],
+    "at": [
+     12,
+     -43,
+     8
+    ],
+    "fov": 60
+   }
+  },
+  {
+   "shot": "pad-ramp-top",
+   "ui": false
+  },
+  {
+   "call": "complex.camera",
+   "params": {
+    "release": true
+   }
+  },
+  {
+   "call": "complex.camera",
+   "params": {
+    "pos": [
+     9.5,
+     -49,
+     9.5
+    ],
+    "at": [
+     13,
+     -44,
+     8
+    ],
+    "fov": 65
+   }
+  },
+  {
+   "shot": "pad-ramp-oblique",
+   "ui": false
+  },
+  {
+   "call": "complex.camera",
+   "params": {
+    "release": true
+   }
+  },
+  {
+   "log": "centre: cross the ramp and deck seam"
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "move",
+    "cart": "admin-0",
+    "at": [
+     12,
+     -119,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Golf Cart admin-0",
+    "legs": [
+     {
+      "throttle": 1,
+      "targetSpeed": 7.44,
+      "metres": 78
+     },
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ],
+    "sample": 0.04,
+    "maxSeconds": 40
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.trace",
+   "save": "centreTrace"
+  },
+  {
+   "call": "complex.carts",
+   "save": "centreCart"
+  },
+  {
+   "expect": {
+    "path": "centreTrace.done",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "centreTrace.timedOut",
+    "equals": false
+   }
+  },
+  {
+   "expect": {
+    "path": "centreTrace.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "centreTrace.solverFailures",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "centreTrace.solverThrows",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "centreTrace.nativeRecoveries",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "centreTrace.nativeHandoffRejections",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "centreTrace.partsBefore",
+    "equals": 13
+   }
+  },
+  {
+   "expect": {
+    "path": "centreTrace.partsAfter",
+    "equals": 13
+   }
+  },
+  {
+   "expect": {
+    "path": "centreTrace.maxUp",
+    "max": 8.6
+   }
+  },
+  {
+   "expect": {
+    "path": "centreTrace.longestAirSeconds",
+    "max": 0.5
+   }
+  },
+  {
+   "expect": {
+    "path": "centreTrace.maxSpeed",
+    "max": 8.5
+   }
+  },
+  {
+   "expect": {
+    "path": "centreTrace.maxTilt",
+    "max": 15
+   }
+  },
+  {
+   "expect": {
+    "path": "centreCart.carts.0.seated",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "centreCart.carts.0.tiltDeg",
+    "max": 4
+   }
+  },
+  {
+   "expect": {
+    "path": "centreCart.carts.0.pos.1",
+    "min": -44,
+    "max": -30
+   }
+  },
+  {
+   "expect": {
+    "path": "centreCart.carts.0.pos.2",
+    "min": 7.9,
+    "max": 8.8
+   }
+  },
+  {
+   "log": "centre: peak rise ${centreTrace.maxUp} m, airborne ${centreTrace.longestAirSeconds} s, max tilt ${centreTrace.maxTilt} deg, end ${centreCart.carts.0.pos}"
+  },
+  {
+   "log": "reverse: cross the ramp and deck seam"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Golf Cart admin-0",
+    "legs": [
+     {
+      "throttle": -1,
+      "targetSpeed": -5.5,
+      "metres": 78
+     },
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ],
+    "sample": 0.04,
+    "maxSeconds": 40
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.trace",
+   "save": "reverseTrace"
+  },
+  {
+   "call": "complex.carts",
+   "save": "reverseCart"
+  },
+  {
+   "expect": {
+    "path": "reverseTrace.done",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseTrace.timedOut",
+    "equals": false
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseTrace.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseTrace.solverFailures",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseTrace.solverThrows",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseTrace.nativeRecoveries",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseTrace.nativeHandoffRejections",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseTrace.partsBefore",
+    "equals": 13
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseTrace.partsAfter",
+    "equals": 13
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseTrace.maxUp",
+    "max": 0.6
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseTrace.longestAirSeconds",
+    "max": 0.5
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseTrace.maxSpeed",
+    "max": 8.5
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseTrace.maxTilt",
+    "max": 15
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseCart.carts.0.seated",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseCart.carts.0.tiltDeg",
+    "max": 4
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseCart.carts.0.pos.1",
+    "max": -105
+   }
+  },
+  {
+   "expect": {
+    "path": "reverseCart.carts.0.pos.2",
+    "min": 0,
+    "max": 1.2
+   }
+  },
+  {
+   "log": "reverse: peak rise ${reverseTrace.maxUp} m, airborne ${reverseTrace.longestAirSeconds} s, max tilt ${reverseTrace.maxTilt} deg, end ${reverseCart.carts.0.pos}"
+  },
+  {
+   "log": "left: cross the ramp and deck seam"
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "move",
+    "cart": "admin-0",
+    "at": [
+     10.45,
+     -119,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Golf Cart admin-0",
+    "legs": [
+     {
+      "throttle": 1,
+      "targetSpeed": 7.44,
+      "metres": 78
+     },
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ],
+    "sample": 0.04,
+    "maxSeconds": 40
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.trace",
+   "save": "leftTrace"
+  },
+  {
+   "call": "complex.carts",
+   "save": "leftCart"
+  },
+  {
+   "expect": {
+    "path": "leftTrace.done",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "leftTrace.timedOut",
+    "equals": false
+   }
+  },
+  {
+   "expect": {
+    "path": "leftTrace.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "leftTrace.solverFailures",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "leftTrace.solverThrows",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "leftTrace.nativeRecoveries",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "leftTrace.nativeHandoffRejections",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "leftTrace.partsBefore",
+    "equals": 13
+   }
+  },
+  {
+   "expect": {
+    "path": "leftTrace.partsAfter",
+    "equals": 13
+   }
+  },
+  {
+   "expect": {
+    "path": "leftTrace.maxUp",
+    "max": 8.6
+   }
+  },
+  {
+   "expect": {
+    "path": "leftTrace.longestAirSeconds",
+    "max": 0.5
+   }
+  },
+  {
+   "expect": {
+    "path": "leftTrace.maxSpeed",
+    "max": 8.5
+   }
+  },
+  {
+   "expect": {
+    "path": "leftTrace.maxTilt",
+    "max": 15
+   }
+  },
+  {
+   "expect": {
+    "path": "leftCart.carts.0.seated",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "leftCart.carts.0.tiltDeg",
+    "max": 4
+   }
+  },
+  {
+   "expect": {
+    "path": "leftCart.carts.0.pos.1",
+    "min": -44,
+    "max": -30
+   }
+  },
+  {
+   "expect": {
+    "path": "leftCart.carts.0.pos.2",
+    "min": 7.9,
+    "max": 8.8
+   }
+  },
+  {
+   "log": "left: peak rise ${leftTrace.maxUp} m, airborne ${leftTrace.longestAirSeconds} s, max tilt ${leftTrace.maxTilt} deg, end ${leftCart.carts.0.pos}"
+  },
+  {
+   "log": "right: cross the ramp and deck seam"
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "move",
+    "cart": "admin-0",
+    "at": [
+     13.55,
+     -119,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Golf Cart admin-0",
+    "legs": [
+     {
+      "throttle": 1,
+      "targetSpeed": 7.44,
+      "metres": 78
+     },
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ],
+    "sample": 0.04,
+    "maxSeconds": 40
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.trace",
+   "save": "rightTrace"
+  },
+  {
+   "call": "complex.carts",
+   "save": "rightCart"
+  },
+  {
+   "expect": {
+    "path": "rightTrace.done",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "rightTrace.timedOut",
+    "equals": false
+   }
+  },
+  {
+   "expect": {
+    "path": "rightTrace.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "rightTrace.solverFailures",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "rightTrace.solverThrows",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "rightTrace.nativeRecoveries",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "rightTrace.nativeHandoffRejections",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "rightTrace.partsBefore",
+    "equals": 13
+   }
+  },
+  {
+   "expect": {
+    "path": "rightTrace.partsAfter",
+    "equals": 13
+   }
+  },
+  {
+   "expect": {
+    "path": "rightTrace.maxUp",
+    "max": 8.6
+   }
+  },
+  {
+   "expect": {
+    "path": "rightTrace.longestAirSeconds",
+    "max": 0.5
+   }
+  },
+  {
+   "expect": {
+    "path": "rightTrace.maxSpeed",
+    "max": 8.5
+   }
+  },
+  {
+   "expect": {
+    "path": "rightTrace.maxTilt",
+    "max": 15
+   }
+  },
+  {
+   "expect": {
+    "path": "rightCart.carts.0.seated",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "rightCart.carts.0.tiltDeg",
+    "max": 4
+   }
+  },
+  {
+   "expect": {
+    "path": "rightCart.carts.0.pos.1",
+    "min": -44,
+    "max": -30
+   }
+  },
+  {
+   "expect": {
+    "path": "rightCart.carts.0.pos.2",
+    "min": 7.9,
+    "max": 8.8
+   }
+  },
+  {
+   "log": "right: peak rise ${rightTrace.maxUp} m, airborne ${rightTrace.longestAirSeconds} s, max tilt ${rightTrace.maxTilt} deg, end ${rightCart.carts.0.pos}"
+  },
+  {
+   "log": "slow: cross the ramp and deck seam"
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "move",
+    "cart": "admin-0",
+    "at": [
+     12,
+     -61,
+     6.276923076923077
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Golf Cart admin-0",
+    "legs": [
+     {
+      "throttle": 1,
+      "targetSpeed": 3,
+      "metres": 25
+     },
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ],
+    "sample": 0.04,
+    "maxSeconds": 40
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.trace",
+   "save": "slowTrace"
+  },
+  {
+   "call": "complex.carts",
+   "save": "slowCart"
+  },
+  {
+   "expect": {
+    "path": "slowTrace.done",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "slowTrace.timedOut",
+    "equals": false
+   }
+  },
+  {
+   "expect": {
+    "path": "slowTrace.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "slowTrace.solverFailures",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "slowTrace.solverThrows",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "slowTrace.nativeRecoveries",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "slowTrace.nativeHandoffRejections",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "slowTrace.partsBefore",
+    "equals": 13
+   }
+  },
+  {
+   "expect": {
+    "path": "slowTrace.partsAfter",
+    "equals": 13
+   }
+  },
+  {
+   "expect": {
+    "path": "slowTrace.maxUp",
+    "max": 2.4
+   }
+  },
+  {
+   "expect": {
+    "path": "slowTrace.longestAirSeconds",
+    "max": 0.5
+   }
+  },
+  {
+   "expect": {
+    "path": "slowTrace.maxSpeed",
+    "max": 8.5
+   }
+  },
+  {
+   "expect": {
+    "path": "slowTrace.maxTilt",
+    "max": 15
+   }
+  },
+  {
+   "expect": {
+    "path": "slowCart.carts.0.seated",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "slowCart.carts.0.tiltDeg",
+    "max": 4
+   }
+  },
+  {
+   "expect": {
+    "path": "slowCart.carts.0.pos.1",
+    "min": -44,
+    "max": -30
+   }
+  },
+  {
+   "expect": {
+    "path": "slowCart.carts.0.pos.2",
+    "min": 7.9,
+    "max": 8.8
+   }
+  },
+  {
+   "log": "slow: peak rise ${slowTrace.maxUp} m, airborne ${slowTrace.longestAirSeconds} s, max tilt ${slowTrace.maxTilt} deg, end ${slowCart.carts.0.pos}"
+  }
+ ]
+}

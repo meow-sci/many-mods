@@ -1,0 +1,263 @@
+{
+  "name": "complex-polish",
+  "description": "Native closeups of the corrected sink, astronaut photo wall, plaza seal and upstairs lighting.",
+  "defaults": {
+    "warmFrames": 45
+  },
+  "shots": [
+    {
+      "name": "day",
+      "picture": false,
+      "calls": [
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        },
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": true
+          }
+        },
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 12.5
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 90
+      }
+    },
+    {
+      "name": "admin-sink",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -384.78188596298605,
+              -81.56348873921469,
+              2.0
+            ],
+            "at": [
+              -385.4488106280044,
+              -80.20864133408371,
+              1.2
+            ],
+            "fov": 58
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin-sink-oblique",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -386.8687390097372,
+              -81.49246507227738,
+              1.7999999999999998
+            ],
+            "at": [
+              -385.4488106280044,
+              -80.20864133408371,
+              1.2
+            ],
+            "fov": 60
+          }
+        }
+      ]
+    },
+    {
+      "name": "crew-photo-wall",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -442.0,
+              -120.0,
+              6.5
+            ],
+            "at": [
+              -442.0,
+              -114.13,
+              6.3
+            ],
+            "fov": 75
+          }
+        }
+      ]
+    },
+    {
+      "name": "crew-photo-wall-oblique",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -438.0,
+              -116.7,
+              6.1
+            ],
+            "at": [
+              -442.0,
+              -114.13,
+              6.1
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "plaza-seal",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -287.87442608883634,
+              -72.57973859460552,
+              12
+            ],
+            "at": [
+              -288.17442608883636,
+              -75.87973859460551,
+              0
+            ],
+            "fov": 60
+          }
+        }
+      ]
+    },
+    {
+      "name": "night",
+      "picture": false,
+      "calls": [
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": false
+          }
+        },
+        {
+          "call": "complex.options",
+          "params": {
+            "lights": true
+          }
+        },
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 21
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          }
+        ],
+        "timeoutSeconds": 90
+      }
+    },
+    {
+      "name": "crew-common-room",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -432.2,
+              -141.5,
+              6.1
+            ],
+            "at": [
+              -441.0,
+              -130.0,
+              5.8
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "crew-dining",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -434.0,
+              -127.0,
+              6.1
+            ],
+            "at": [
+              -445.0,
+              -116.0,
+              5.8
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "crew-corridor",
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "pos": [
+              -433.0,
+              -116.0,
+              6
+            ],
+            "at": [
+              -434.0,
+              -92.0,
+              6
+            ],
+            "fov": 65
+          }
+        }
+      ]
+    },
+    {
+      "name": "release",
+      "picture": false,
+      "calls": [
+        {
+          "call": "complex.camera",
+          "params": {
+            "release": true
+          }
+        },
+        {
+          "call": "ui.set",
+          "params": {
+            "visible": true
+          }
+        }
+      ]
+    }
+  ]
+}

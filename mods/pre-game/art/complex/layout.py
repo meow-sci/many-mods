@@ -458,6 +458,13 @@ def pad_ramp():
     return (r['x'], r['from'], 0.0), (r['x'], r['to'], L['pad']['topZ']), r['width']
 
 
+def pad_ramp_landing_end():
+    """North edge of the level ramp landing, inside the circular deck at every ramp x."""
+    radius = L['pad']['radius']
+    x = L['pad']['ramp']['x']
+    return -math.sqrt(radius ** 2 - x ** 2) + 1.5
+
+
 def stair_arc():
     """Mission Control's stair: (radius, width, az_bottom, az_top) in the admin frame (radians)."""
     s = L['admin']['stair']

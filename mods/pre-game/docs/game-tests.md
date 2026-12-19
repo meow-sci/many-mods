@@ -39,7 +39,49 @@ On Windows use `harness\ksa-agent.cmd`. Format-check any scenario with `run <nam
 Each run prints a report path and saves screenshots alongside the observations and assertions. The combined
 [Moar Lights game tests](../../moar-lights/docs/game-tests.md) additionally install Moar Lights.
 
+The `complex-polish` shot list captures the kitchenette sink, astronaut corps photo wall, unobstructed plaza seal
+and upstairs lighting in the game. The Blender checks passed with zero geometry, clearance or walk problems.
+The eight native day/night views confirm a clear seal, separated sink and photo-wall surfaces, and controlled upstairs
+light pools without the large bloom patches.
+
+The `complex-hud-4k` scenario runs with a 3840-wide framebuffer (2108 pixels high on the decorated
+Windows test window). The action buttons grew from 121 × 29 px to 145.2 × 34.8 px and then held that size
+while the map increased from 342 × 250 px to 615.6 × 450 px. Filters remained 52 px apart. The 4K run
+passed 58 steps. The regular HUD test passed 367 steps, Quick Switch passed 173, and both the placement (110)
+and restart/persistence (60) scenarios passed on KSA 2026.12.7.6067.
+
 ## Verification history
+
+The original Parkes courtyard view submitted two of its three night fixtures. The corrected `complex-dish-night` scenario
+passed 68/68 steps with the controlled cart's charge confirmed at zero. It checks all three in the main camera and independent Parkes and Mission Control viewports, including an additional viewport
+leased to another owner. Each main and site view submitted zero with the manual switch off and three when enabled at night.
+The aviation beacon moved from (-85, -192, 58.65) to (-60.96, -192, 49.90) m with the dish at altitude 50° and azimuth 90°.
+The day transition submitted zero lights while the manual switch remained enabled. The per-view lighting cap remains 160.
+The existing `complex-dish` menu, lighting, slew, stow and tracking regression passed 149/149, after closing the right-click menu
+before the harness clock change. The final combined build also passed `complex-cart-ramp` (156/156), `complex-carts` (103/103),
+and the three native `complex-engine-scorch` pictures show the corrected exhaust directions.
+
+The plaza cart bay support check found 384 duplicate-solid samples beneath parked carts. Removing the completely hidden asphalt
+slab passed all 1,488 support samples, eight kitten walks and 1,215,558 craft clearance points. The geometry has 12 fewer triangles
+and one fewer collider. `complex-cart-uncrewed-reverse` passed 410/410 steps before and after the correction, with native destruction
+enabled and zero crew mass. All three liveries reversed using S with KSA's debug authority override, including three Polaris departures
+and returns with both neighbours parked. All 13 parts survived each drive without solver faults, fallbacks or recovery. The original
+reported breakup did not recur in the baseline test.
+
+The engine-test scorch UV check identified all seven fans as misaligned on the original asset. After correcting the fan atlas
+direction and spillway height, all seven origins and axes passed, together with the normal mesh, collision, walk and craft clearance
+checks. The exported engine-test geometry remains at 30,944 triangles, and the collision GLB is byte-identical.
+
+The pad ramp art regression found 314 sample points with missing or overlapping support colliders and 24 points with multiple
+coplanar or missing visible driving surfaces in the original assets. Rebuilding the ramp and upper landing as one solid with
+matching deck and bank openings passed all 1,480 collision samples and 740 visible surface samples, the eight kitten walks and
+1,215,558 craft clearance points. The pad mesh has 44 fewer triangles. Native `complex-cart-ramp` passed all 156 steps: three
+full-speed ascents (centre and both sides) each gained 8.02 m, the slow crest ascent gained 1.743 m and the reverse descent rose
+only 0.006 m above its starting position. Every drive kept all 13 parts intact with zero fully airborne time, solver failures,
+fallbacks, throws, native recoveries and rejected native handoffs. Peak tilt was 9.99°. The native pictures show the flush seam.
+The reported intermittent high launch did not recur in the four original straight ascents, so the exact trigger remains unproven.
+The existing full `complex-carts` regression also passed 103/103 steps, including the ramp at unrestricted throttle, the full-speed
+loop-road turn, save/load, 1000x parked carts, returning the fleet and charging.
 
 The Daishi locomotive tribute passed the Release build, eight architecture and 55 complex-core checks, stage validation,
 the Railway art check and all ten `complex-daishi` pictures in a fresh high-profile installation. The rolling image
@@ -778,7 +820,7 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `complex-site` | The site: all three landmarks among Earth's pads, including Jazzy Rover Proving Grounds, the ground at `terrainZ` within 0.1 m (worst point logged), the clutter zones ours with and without a rival fill, the far stock pad Mahia LC-1A getting its zone back when the camera is there; at noon with the camera outdoors no light of the site sent or even ranked; pictures of the clearing. Run it with profiles `low` and `high` (clutter on) and with clutter off (a local profile setting `graphics.groundClutter` false); the game's clutter collisions are off by default (`simulation.groundClutterCollisions`) |
 | `complex-visit` | One visiting kitten at every scene place: made once from a free roster kitten, then moved; upright (`axesUp` z under -0.98), centre of mass 0.40 m over each floor (plaza, reception, Mission Control at 14.6, VAB gallery at 8, VAB floor, Science Center, Astronaut Hall, the LC-1 deck, the ground station), one EVA kitten in all. Checks for missing objects from the upper deck and captures Mission Control, the observation bay and the window. Run it right after launch. |
 | `complex-hud` | Drag and click the launcher, hide the switch column, resize the map HUD, spawn two kittens at separate places and click a map marker to take control. Roll the platform both ways, open the two build modes, select a rover and cart from their markers, and verify marker cleanup on recovery. Restore the column. Run on a fresh `perf` launch. |
-| `complex-hud-quick-switch` | Use the real header button to hide the switch column. Pin live EVA, seated crew's host, rover, cart and spacecraft from map markers while hidden. Verify duplicate prevention, fixed-width switch column when the map grows, stable map position and map/action size when toggling at either scale, and pruning on destruction. |
+| `complex-hud-quick-switch` | Use the real header button to hide the switch column. Pin live EVA, seated crew's host, rover, cart and spacecraft from map markers while hidden. Verify duplicate prevention, switch column scaling with the controls up to their size cap, stable map position and map/action size when toggling at either scale, and pruning on destruction. |
 | `complex-hud-reachability` | Click and drag the saved launcher into the panel's old position, verify the launcher still collapses the focused panel, open and leave the native editor without obstructing it, then spawn eight kittens through the HUD including Engine Stand 3 at the bottom of the restored destination list. The final review reproduced the former launcher failure, then passed all 334 required steps including 80 assertions with the fixes. |
 | `complex-build-workflow` | Choose a blank or ready-made design, build horizontally at Jazzy and vertically at LC-1, verify setup/forward guidance, cancellation and occupied launch checks; take control of the actual launched vehicle with and without a local EVA opener. |
 | `complex-build-compact` | At 960×540 and 1280×720, scroll the build catalogue and click its fixed Open Editor and Cancel controls. Restore the original window size after the checks. |
@@ -795,7 +837,10 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `complex-launch-menu-live` | Keep simulation time running while the native menu queues and creates a Rocket on the stopped crawler on the curve. Check the elapsed queue time, exact creation epoch, deck position, heading, bottom clearance and unchanged rail distance. |
 | `complex-launch` | The kitten opens the editor at the VAB, launches the Rocket onto the platform and gets control back; a second launch asks (platform occupied) and recovers the first; leaving without a launch returns control; LC-1 launches with the platform in the VAB and while rolling put it at the pad first; a rolled-out rocket flies off it to 1 km. About 5 minutes |
 | `complex-carts` | From no carts: a kitten at the plaza makes exactly three carts in their plaza bays. The board key at admin-0's door boards the cart and powers it on. Drive backwards out of the bay and up the pad ramp, run a full-lock turn at full speed, and exit standing. Save and load keep three carts, then exercise 1000x, Return and charging. |
+| `complex-cart-ramp` | An occupied cart crosses the LC-1 ramp crest and landing on the centreline, near both edges and at crawling speed, then reverses down the ramp. Check peak altitude, tilt, airborne duration, final surface height, intact parts and absence of physics recoveries. Capture the crest and deck join. |
+| `complex-cart-uncrewed-reverse` | Keep native damage enabled. Check empty Polaris's normal control lockout, then use the game's debug control override and real S input to back each empty cart out of its original bay, stopping and returning it each time. Repeat Polaris twice more, checking vehicle integrity and native contact traces. |
 | `complex-dish` | Opens the Parkes menu by right click, checks night fixture submission with Lights on and off, slews to altitude 50° and azimuth 90°, stows, and tracks a rocket at LC-1. |
+| `complex-dish-night` | With the controlled cart's battery depleted, verify three night fixtures in main, site and unrelated auxiliary camera conditions. Verify manual off/on, the beacon's moving position and the automatic day transition. |
 | `complex-editor` | The editor opened from the VAB floor stands in the VAB (camera kept inside when pulled out to 100 m), with a fixed room origin while the assembly bounds change. With the option off the stock room appears. Horizontal lays the first tank and a held tank along north, a rover core stays as built, and a horizontal launch stands on its side at deck height. Pictures of a rocket and a rover in the VAB |
 | `complex-platform-edit` | Roll a capsule and tank on the platform to LC-1, close the stock editor without changes, then reopen it and attach an engine with the editor snap. Measure the new underside at deck clearance and light the engine in flight. |
 | `complex-cart-obstacles` | Check the models and world positions in the three plaza bays, then drive fleet carts across both running rails and up the grand staircase. Measures progress, upright angle and whether the wheel solver used fallback steps. |

@@ -29,6 +29,7 @@ internal static class TreadTests
         ("Vertical_force_against_depth", Vertical_force_against_depth),
         ("Normal_stiffness_is_the_derivative", Normal_stiffness_is_the_derivative),
         ("Shear_derivative_matches_the_step", Shear_derivative_matches_the_step),
+        ("Lateral_response_follows_tread_travel_in_either_direction", Lateral_response_follows_tread_travel_in_either_direction),
         ("Lrv_wheel_on_a_hard_floor", Lrv_wheel_on_a_hard_floor),
         ("Drawbar_pull_against_slip", Drawbar_pull_against_slip),
         ("Slip_against_slope", Slip_against_slope),
@@ -166,6 +167,29 @@ internal static class TreadTests
                     : mid.ShearStiffness.Y * dt + mid.ShearDamping.Y;
                 Check.Near($"{name}, {(axis == 0 ? "along" : "across")}: predicted / numeric derivative", predicted / numeric, 1, 0.1);
             }
+        }
+    }
+
+    private static void Lateral_response_follows_tread_travel_in_either_direction()
+    {
+        var rig = new WheelRig(Lrv, Soils.Luna, MoonG, 285);
+        rig.Settle();
+        Vector2 Stiffness(float speed)
+        {
+            ShearState state = default;
+            TreadContact.Evaluate(Lrv, Soils.Luna, rig.Table, rig.Ground, null, rig.Hub, WheelRig.Axle,
+                WheelRig.Forward * speed + WheelRig.Axle * 0.1f, WheelRig.Axle * (speed / rig.Table.ShearRadius),
+                MoonG, 0.002f, ref state, out _);
+            return state.Stiffness;
+        }
+
+        Vector2 locked = Stiffness(0);
+        foreach (float speed in new[] { -1f, -0.25f, 0.25f, 1f })
+        {
+            Vector2 ratio = Stiffness(speed) / locked;
+            float response = MathF.Abs(speed) >= 0.5f ? Soils.Luna.LateralResponse : (1 + Soils.Luna.LateralResponse) / 2;
+            Check.Near($"rolling at {speed} m/s, along", ratio.X, 1, 1e-5);
+            Check.Near($"rolling at {speed} m/s, across", ratio.Y, response, 1e-5);
         }
     }
 

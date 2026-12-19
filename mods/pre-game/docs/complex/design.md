@@ -27,8 +27,8 @@ site layout and its collision geometry. See the [art guide](art.md) for authorin
 # Playing from the launch complex HUD
 
 The floating site button is visible at startup. **Mods → Launch Complex** toggles it. Drag it to where you
-want it and click it to open or collapse the HUD. Drag the HUD's lower corner to grow the map and its labels. The action buttons keep their
-standard size as the map grows. Both positions and the map scale are remembered across game restarts. The circular **i** button opens
+want it and click it to open or collapse the HUD. Drag the HUD's lower corner to grow the map and its labels. The action buttons grow
+up to 120% of their standard size as the map grows. The filter icons remain at their standard size once the HUD reaches its normal scale. Both positions and the map scale are remembered across game restarts. The circular **i** button opens
 a compact guide to arrival, native walking and boarding bindings, map controls, Quick Switch, building, the platform, cameras and Dish.
 The guide offers Reset layout, also available in the Mods menu, and highlights its button until first opened. The line map is north-up and follows the site plan. A kitten outline switches
 control and brings the main camera to that kitten
@@ -157,11 +157,15 @@ centre, and a cart ramp from the south. The **flame trench** runs east from the 
 a steel wedge deflector in the bay turns the flame into it. It lies at path level, so no hole in the terrain is needed. Service tower north of
 the bay with stairs and swing arms held clear of the craft; scorched concrete, rails, nozzles, boxes, cable trays, blast-proof cameras.
 
+The southern cart ramp and its level asphalt landing form one solid. The landing ends on a straight, flush join with the deck.
+The deck and grass banks have matching openings for the ramp so their surfaces and collision bodies do not overlap at the crest.
+
 # Ground station
 
 Right-click the full-size 64 m Parkes dish for Altitude, Azimuth, Stow, Track, and Lights. Altitude measures up from the
 local horizon and the dish moves between 30° and 90°. Azimuth increases clockwise from north. The Lights switch controls
 the observatory's night fixtures.
+The observatory lights use the complex's independent night-light system. The red aviation beacon follows the telescope as it aims.
 
 # Carts and paths
 
@@ -205,6 +209,9 @@ South, 230 by 170 m, at the end of its own spur. **Scenery only**; firing engine
 * A horizontal stand: thrust block, rails, an engine on its cradle, a scorched blast wall and a berm behind.
 * A small-engine cell row: three open concrete bays with blast doors.
 * An earth-covered control bunker with periscopes and slit windows, instrumentation huts, propellant and water tanks behind berms, pipe racks, camera posts, burn pond, warning lights, fences.
+
+Scorch fans follow the actual exhaust paths south out of the vertical stand spillway and small-engine cells, and east from the
+horizontal nozzle toward the blast wall. The spillway's soot lies on the raised concrete surface.
 
 # Building in the VAB
 

@@ -146,7 +146,7 @@
     {"call":"complex.hud","save":"larger"},
     {"expect":{"path":"larger.scale","min":1.06}},
     {"expect":{"path":"larger.mapSize.0","min":"${beforeResize.mapSize.0}"}},
-    {"expect":{"path":"larger.quickSwitchWidth","equals":"${beforeResize.quickSwitchWidth}"}},
+    {"expect":{"path":"larger.quickSwitchWidth","min":"${beforeResize.quickSwitchWidth}"}},
     {"shot":"quick-switch-map-and-list","ui":true},
     {"call":"ui.pointer","params":{"x":"${larger.quickSwitchToggle.0}","y":"${larger.quickSwitchToggle.1}"}},
     {"call":"bridge.wait","params":{"frames":3}},

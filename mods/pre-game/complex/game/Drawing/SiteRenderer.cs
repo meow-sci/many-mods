@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using Brutal.Numerics;
 using HarmonyLib;
 using KSA;
@@ -51,10 +52,12 @@ internal sealed class SiteRenderer
     // Pieces of the dish, turned by DishControl whenever its angles change.
     private readonly int[] _dishPieces;
     private readonly int _dishGlowPiece;
+    private readonly Vector3? _dishBowlPivot;
     private double _dishAzimuth = double.NaN, _dishZenith = double.NaN;
 
     /// <summary>The site's lights, handed to the game's light system each frame.</summary>
     public SiteLights Lights { get; }
+    private readonly ConditionalWeakTable<IViewport, SiteLights> _auxiliaryLights = new();
     private bool _resolved;
 
     /// <summary>Metres from the camera within which casting pieces out of view are handed over for their shadows.</summary>
@@ -79,6 +82,7 @@ internal sealed class SiteRenderer
         {
             var piece = scene.Pieces[i];
             if (piece.Object == "PreGameComplex_Dish_Glow") _dishGlowPiece = i;
+            if (piece.Moves == "dish-bowl") _dishBowlPivot = piece.Pivot;
             Axes(piece.Yaw, 1, out _pieceEast[i], out _pieceNorth[i]);
             _pieceUp[i] = new double3(0, 0, 1);
             _piecePos[i] = new double3(piece.Position.X, piece.Position.Y, piece.Position.Z);
@@ -306,7 +310,7 @@ internal sealed class SiteRenderer
             foreach (int i in _culler.Pieces) _drawn[i] = false;
             ShadowOnlyPieces = casters;
 
-            var lights = SiteViews.LightsFor(viewport) ?? Lights;
+            var lights = LightsFor(viewport);
             if (ComplexOptions.Lights && !RenderDiagnostics.HideLights && CameraDistance < SiteLights.FadeEnd)
                 lights.Add(viewport, camera, cameraSite, origin, east, north, up, dishLights);
             else lights.Clear();
@@ -358,6 +362,18 @@ internal sealed class SiteRenderer
         }
     }
 
+    private SiteLights LightsFor(IViewport viewport)
+    {
+        if (viewport.IsMain()) return Lights;
+        if (SiteViews.LightsFor(viewport) is { } siteLights) return siteLights;
+        // Wheel cameras, crew portraits and other game viewports must not share the main view's
+        // fade history or clear its selected lights. Allocate a history only once per live viewport.
+        if (_auxiliaryLights.TryGetValue(viewport, out var lights)) return lights;
+        lights = Lights.ForCamera();
+        _auxiliaryLights.Add(viewport, lights);
+        return lights;
+    }
+
     /// <summary>Puts the platform's pieces at a rail distance (scene.json gives them at rest in the VAB, distance 0).</summary>
     private void PlacePlatform(MovingPose moving, PlatformPose pose)
     {
@@ -393,6 +409,8 @@ internal sealed class SiteRenderer
             var c = pivot + Turn(new double3(piece.SphereCentre.X, piece.SphereCentre.Y, piece.SphereCentre.Z) - pivot);
             _culler.MovePiece(i, new Vector3((float)c.X, (float)c.Y, (float)c.Z));
         }
+        if (_dishBowlPivot is { } bowlPivot)
+            Lights.PlaceDish(dish, new double3(bowlPivot.X, bowlPivot.Y, bowlPivot.Z));
     }
 
     // Static objects are resolved by the game after the mods load; looked up once, at the first frame.

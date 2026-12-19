@@ -21,7 +21,9 @@ internal static class KeyHooks
     public static DriveKey HudSpin => Keys.HudSpin;
 
     // A button or a dragged HUD window can own ImGui's keyboard. Only actual typing should suspend driving.
-    public static bool CanDrive => Program.IsControlledVehicleActive && !Program.IsEditorOpen
+    private static bool FreeCamera => Program.MainViewport.Mode == CameraMode.Free || Program.InputViewport.Mode == CameraMode.Free;
+
+    public static bool CanDrive => !FreeCamera && Program.IsControlledVehicleActive && !Program.IsEditorOpen
         && !Program.ConsoleWindow.IsOpen && !KSA.Kfs.KfsTextBoxWidget.IsTyping && !ImGui.GetIO().WantTextInput;
 
     // One-shot keys waiting for the next frame: T, X, H, N.
@@ -137,7 +139,7 @@ internal static class KeyHooks
     {
         try
         {
-            if (keyEvent.IsMouse || keyEvent.Action == GlfwKeyAction.Repeat) return true;
+            if (FreeCamera || keyEvent.IsMouse || keyEvent.Action == GlfwKeyAction.Repeat) return true;
             if (RoverControl.Taking(__instance) is not { InAir: false } taking) return true;
             bool press = keyEvent.Action == GlfwKeyAction.Press;
             // Direct keys.
@@ -180,7 +182,7 @@ internal static class KeyHooks
     {
         try
         {
-            if (keyAction == GlfwKeyAction.Repeat || RoverControl.Taking(__instance) is not { } taking) return true;
+            if (FreeCamera || keyAction == GlfwKeyAction.Repeat || RoverControl.Taking(__instance) is not { } taking) return true;
             bool press = keyAction == GlfwKeyAction.Press;
             if (taking.InAir)
             {

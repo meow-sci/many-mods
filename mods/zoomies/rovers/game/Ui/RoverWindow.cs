@@ -348,7 +348,7 @@ internal static class RoverWindow
         float2 a = origin + camera.EgoToScreen(new double3(0, 0, 0).Transform(toEgo));
         float2 b = origin + camera.EgoToScreen(new double3(0, 0, 1.5).Transform(toEgo));
         if (!float.IsFinite(a.X) || !float.IsFinite(b.X) || float2.Distance(a, b) < 4) return;
-        ImDrawListPtr draw = ImGui.GetForegroundDrawList();
+        ImDrawListPtr draw = ImGui.GetBackgroundDrawList(ImGui.GetMainViewport());
         float2 d = (b - a) / float2.Distance(a, b), n = new(-d.Y, d.X);
         const uint Colour = 0xFF30D0FF;   // amber, ABGR
         draw.AddLine(in a, in b, Colour, 4f);

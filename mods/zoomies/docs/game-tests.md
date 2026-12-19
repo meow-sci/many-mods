@@ -41,6 +41,10 @@ harness/ksa-agent --mod zoomies --instance zoomies stop
 ```
 
 On Windows use `harness\ksa-agent.cmd`. Format-check a scenario offline with `run <name> --check`.
+Run `freecam-keys` to check real key dispatch and held-key cleanup when entering and leaving Free camera mode.
+It passed all 64 steps on KSA 2026.12.7.6067 with Pre Game also loaded. Run `editor-arrow` for the editor and
+motor-detail setup. Capture the editor window using desktop window capture (the native screenshot command is unavailable
+in that scene) and check that the arrow stops at the edge of an overlapping part-detail window.
 The asset-only wheel and open-seat fixtures use a separate instance and [fixture config](../ksa-agent.fixture.json):
 
 ```sh
@@ -351,7 +355,7 @@ results are in [rover physics](rovers/physics.md#contact-verification).
 | `rover.drive` | Drives a rover with one command (`throttle`, `targetSpeed` in m/s, `steer`, `brake`, `spin`, `crab`, `power`) for `seconds` of game time, then parks it (brakes); takes it off rails. No keys needed |
 | `rover.course` | Drives a rover through `legs` (each a command held for `seconds` or until `metres` are driven) or a named course (`stand`: brakes 20 s; `roll`: full throttle 50 m then brakes 6 s; `creep`), and waits until done |
 | `rover.fleet` | Runs a list of `drivers` with distinct vehicle ids and the same `legs` or `name` options as `rover.course`. A pause, loss of parts, recovery or solver fault stops the drive. `progress` writes positions and counters every two game seconds to stdout. |
-| `rover.trace` | Reports the last course or fleet, including start position, distance, offset, top speed, tilt, fallbacks, step timings, loads and sinkage. Fleet results also include time when every driver moved at least 0.2 m/s along its axis and time in a common physics bubble. Body-fixed distance uses the rotation at the time of each orbit state, so stale states cannot advance the measured course. |
+| `rover.trace` | Reports the last course or fleet, including start position, distance, offset, top speed, tilt, peak height gain (`maxUp`, measured from the start every frame), fallbacks, step timings, loads and sinkage. Fleet results also include time when every driver moved at least 0.2 m/s along its axis and time in a common physics bubble. Body-fixed distance uses the rotation at the time of each orbit state, so stale states cannot advance the measured course. |
 | `rover.dropWheel` | Breaks one wheel part off (the game's own `PartFailureEvent`; refused while `vehicle.protect` is on) |
 | `rover.spotNear` | Latitude and longitude of a point `east` and `north` metres from a vehicle |
 | `rover.hudReset` | Puts the drive HUD back in its default place, as the Mods menu entry does |
@@ -409,6 +413,7 @@ Call `bridge.rescan` after launch to find commands from the rover assembly.
 | `boulderfield` | Task 11: Surveyor and Moon Buggy drive 30 m through a Moon boulder (clutter collisions on): 25 m or more, a wheel on rock, no fallback |
 | `ridge` | Task 11: the Dune Runner leaves a Moon ridge found by `rover.findRidge` at 20 m/s or more, flies 0.5 s or more and lands or tumbles by physics with no fault |
 | `planets` | Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth |
+| `rover-soil-turns` | Drive east on Mars, Luna and Earth at 5, 2 and 6 m/s. Steer right for three seconds then release for three. Check southward travel, forward speed and residual rotation at the end, tilt and solver health. The first two runs use the Moon Buggy and the last uses the Dune Runner. |
 | `perf` | Task 11: frame times over 600 uncapped frames with no rover and with five rovers driving, step and solver time per rover, managed allocations; frame caps and vsync logged |
 | `soft-wheels-perf` | Task 9c: the `perf` scenario plus frame times with `rover.softWheels` off, on and off again (2026-12-16, `--profile perf`: 2.569, 2.568, 2.560 ms mean) |
 | `warp` | Task 11: an orbiting craft at 100 000x with a parked rover on the Moon runs as fast as without it |

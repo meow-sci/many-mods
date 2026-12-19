@@ -57,10 +57,10 @@ def on_road(p, net, margin):
 def build(M, net):
     aprons(M)
     rings(M)
-    emblem(M)
+    seal = emblem(M)
     flags(M)
     rocket(M)
-    furniture(M, net)
+    furniture(M, net, seal)
     M.visit('plaza', 'Plaza', (-280.0, -75.0, TOP), 194)
     for p in ((-280, -75), (-245, -95), (-275, -130), (-235, -150)):
         M.light('point', (p[0], p[1], 5.0), range=18, intensity=500, when='night')
@@ -198,7 +198,7 @@ def rocket(M):
             color=(1, .9, .75), when='night')
 
 
-def furniture(M, net):
+def furniture(M, net, seal):
     import random
     rng = random.Random(11)
     c = ADMIN['centre']
@@ -220,7 +220,9 @@ def furniture(M, net):
             a = AX + math.radians(-80 + j * 9 + rng.uniform(-2, 2))
             p = P(c, r, a)
             if ok(p, 8.0) and rng.random() < .55:
-                M.place('ParkBench', (p[0], p[1], TOP), math.degrees(a) + 180 + 90)
+                # Keep the seal and its surrounding ring clear; preserve the layout's spacing and random sequence.
+                if math.dist(p, seal) >= 4.1 + .82:
+                    M.place('ParkBench', (p[0], p[1], TOP), math.degrees(a) + 180 + 90)
                 used.append(p)
     # square planters of kerb stone with a shrub, between the rings
     for k in (3, 7, 11):
@@ -240,7 +242,9 @@ def furniture(M, net):
     for p in list(used)[::3]:
         q = (p[0] + 1.6, p[1] + .4)
         if ok(q, 1.0):
-            M.place('LitterBin', (q[0], q[1], TOP), rng.uniform(0, 360))
+            yaw = rng.uniform(0, 360)
+            if math.dist(q, seal) >= 4.1 + .63:
+                M.place('LitterBin', (q[0], q[1], TOP), yaw)
             used.append(q)
     for k in (5, 9, 12):
         r = r0 + 7.0 * k

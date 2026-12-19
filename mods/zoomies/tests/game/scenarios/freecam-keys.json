@@ -1,0 +1,414 @@
+{
+  "name": "freecam-keys",
+  "description": "Free camera owns keyboard movement, releases held rover controls when entered, and returns to rover driving in orbit mode. Uses actual Program.OnKey dispatch.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "log": "KeyRover: the Surveyor stand-in set down on the Moon and driven with keys"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-m",
+        "id": "KeyRover",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "vehicle.land",
+      "params": {
+        "id": "KeyRover",
+        "body": "Luna",
+        "latitude": 0,
+        "longitude": 26.15
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.place",
+      "params": {
+        "id": "KeyRover",
+        "body": "Luna",
+        "latitude": 0,
+        "longitude": 26.15,
+        "heading": 90
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "KeyRover"
+      }
+    },
+    {
+      "call": "rover.hudReset"
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "KeyRover",
+        "legs": [
+          {
+            "brake": 1,
+            "seconds": 3
+          }
+        ]
+      },
+      "timeoutMs": 60000
+    },
+    {
+      "call": "rover.state",
+      "save": "rest"
+    },
+    {
+      "expect": {
+        "path": "rest.rovers.0.drive.controlled",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "rest.rovers.0.drive.setSpeed",
+        "equals": 0
+      }
+    },
+    {
+      "call": "camera.mode",
+      "params": {
+        "mode": "Free"
+      },
+      "save": "free"
+    },
+    {
+      "expect": {
+        "path": "free.mode",
+        "equals": "Free"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "W",
+        "down": true
+      },
+      "save": "free0"
+    },
+    {
+      "expect": {
+        "path": "free0.held",
+        "equals": "None"
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "A",
+        "down": true
+      },
+      "save": "free1"
+    },
+    {
+      "expect": {
+        "path": "free1.held",
+        "equals": "None"
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "S",
+        "down": true
+      },
+      "save": "free2"
+    },
+    {
+      "expect": {
+        "path": "free2.held",
+        "equals": "None"
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "D",
+        "down": true
+      },
+      "save": "free3"
+    },
+    {
+      "expect": {
+        "path": "free3.held",
+        "equals": "None"
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "J",
+        "down": true
+      },
+      "save": "free4"
+    },
+    {
+      "expect": {
+        "path": "free4.held",
+        "equals": "None"
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "L",
+        "down": true
+      },
+      "save": "free5"
+    },
+    {
+      "expect": {
+        "path": "free5.held",
+        "equals": "None"
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "LeftShift",
+        "down": true
+      },
+      "save": "free6"
+    },
+    {
+      "expect": {
+        "path": "free6.held",
+        "equals": "None"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "rover.state",
+      "save": "duringFree"
+    },
+    {
+      "expect": {
+        "path": "duringFree.rovers.0.drive.setSpeed",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "duringFree.rovers.0.drive.keys",
+        "equals": "None"
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "W",
+        "down": false
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "A",
+        "down": false
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "S",
+        "down": false
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "D",
+        "down": false
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "J",
+        "down": false
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "L",
+        "down": false
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "LeftShift",
+        "down": false
+      }
+    },
+    {
+      "call": "camera.mode",
+      "params": {
+        "mode": "Orbit"
+      },
+      "save": "orbit"
+    },
+    {
+      "expect": {
+        "path": "orbit.mode",
+        "equals": "Orbit"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "W",
+        "down": true
+      },
+      "save": "normal"
+    },
+    {
+      "expect": {
+        "path": "normal.held",
+        "equals": "Up"
+      }
+    },
+    {
+      "sleep": 1
+    },
+    {
+      "call": "rover.state",
+      "save": "moving"
+    },
+    {
+      "expect": {
+        "path": "moving.rovers.0.drive.setSpeed",
+        "min": 0.1
+      }
+    },
+    {
+      "call": "camera.mode",
+      "params": {
+        "mode": "Free"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "rover.state",
+      "save": "transition"
+    },
+    {
+      "expect": {
+        "path": "transition.rovers.0.drive.keys",
+        "equals": "None"
+      }
+    },
+    {
+      "call": "rover.key",
+      "params": {
+        "key": "W",
+        "down": false
+      }
+    },
+    {
+      "call": "camera.mode",
+      "params": {
+        "mode": "Orbit"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "rover.state",
+      "save": "returned"
+    },
+    {
+      "expect": {
+        "path": "returned.rovers.0.drive.keys",
+        "equals": "None"
+      }
+    },
+    {
+      "call": "rover.clear",
+      "params": {
+        "keep": []
+      }
+    }
+  ]
+}

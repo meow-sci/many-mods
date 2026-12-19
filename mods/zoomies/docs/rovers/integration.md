@@ -216,6 +216,8 @@ A click or drag on the HUD or another UI control can make ImGui capture the keyb
 `Vehicle.OnKey`, even for a release. `KeyHooks` observes movement presses in `Program.OnKey` before this check,
 without consuming the event. `HeldDriveKeys` remembers the action by physical key until release, even when a
 modifier or binding changes. This also keeps an independent record above 30× when KSA drops held vehicle keys.
+Free camera mode owns the keyboard: the rover forgets held movement and one-shot keys while the main or input
+viewport is free, and resumes taking new key presses on return. Sticky cruise retains its existing target, while Car coasts.
 Opening a text field, the console, editor or map, losing window focus, or leaving the rover clears held controls.
 The set speed stays until changed by the driver or reset by the power and control rules above.
 
@@ -488,7 +490,9 @@ The selected throttle mode is kept in the game save.
 
 Open or close the standalone console window from **Mods > Rover Physics Tuning**. Choose Earth, Moon or Mars to adjust
 all rovers currently using that terrain preset. The sliders change lateral grip, how quickly sideways force builds and the
-fraction of the regular steering cap allowed at speed. Steering at speed requires the rover's **Steering limit** aid.
+fraction of the regular steering cap allowed at speed. Each slider is relative to that preset's
+[cornering values](physics.md#cornering-on-soil). Steering at speed requires the rover's **Steering limit** aid.
+It limits the requested turn using both forward and sideways speed, including on hard surfaces.
 
 The steering and grip values start at the shipped defaults. Closing the window keeps the current settings in effect
 until the game closes or you click **Reset profile** for the selected terrain. The readout shows the controlled rover's
@@ -580,7 +584,7 @@ window names the parts. The native editor history records replacement so the pla
 assembly focuses a loose group, loading focuses the new rover and leaves that other group loose. The launch complex
 build chooser calls this same path and can show this setup window through `IRoverDesignService`. In flight also: what A and D do (steer, crab or turn on the spot),
 driving aids (traction limit, steering limit, downhill hold, each on or off), range at the present draw, and the tipping angles forward, back and sideways from track, wheelbase and centre of mass
-height (`Stability.cs`). In the editor the core's forward arrow is drawn over the craft. Always: whether boulders are solid (the
+height (`Stability.cs`). In the editor the core's forward arrow is drawn over the craft using the background ImGui draw list, beneath part windows. Always: whether boulders are solid (the
 game's [Experimental] Enable Collisions) and, when off, a button that turns it on and saves the settings; the mod never changes it by
 itself. `rover.window` drives all of it from the harness. Wheels are listed as text; there is no top view of the wheels.
 

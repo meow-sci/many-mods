@@ -1,0 +1,346 @@
+{
+  "name": "complex-hud-4k",
+  "description": "Resize the launch complex HUD at a 3840\u00d72160 framebuffer, check action and map growth and toggle Quick Switch without changing their sizes. Start with a fresh HUD layout.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "window.set",
+      "params": {
+        "framebufferWidth": 3840,
+        "framebufferHeight": 2160
+      },
+      "save": "window"
+    },
+    {
+      "expect": {
+        "path": "window.framebufferWidth",
+        "equals": 3840
+      }
+    },
+    {
+      "expect": {
+        "path": "window.framebufferHeight",
+        "min": 2100,
+        "max": 2160
+      }
+    },
+    {
+      "call": "complex.hud",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "launcher"
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${launcher.launcher.0}",
+        "y": "${launcher.launcher.1}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "open"
+    },
+    {
+      "expect": {
+        "path": "open.expanded",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${open.quickSwitchToggle.0}",
+        "y": "${open.quickSwitchToggle.1}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "standard"
+    },
+    {
+      "expect": {
+        "path": "standard.quickSwitchShown",
+        "equals": false
+      }
+    },
+    {
+      "shot": "hud-4k-standard",
+      "ui": true
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${standard.resize.0}",
+        "y": "${standard.resize.1}",
+        "down": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "down": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${standard.resizeShowcase.0}",
+        "y": "${standard.resizeShowcase.1}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "down": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "medium"
+    },
+    {
+      "expect": {
+        "path": "medium.scale",
+        "min": 1.2
+      }
+    },
+    {
+      "expect": {
+        "path": "medium.actionButtonSize.0",
+        "min": "${standard.actionButtonSize.0}"
+      }
+    },
+    {
+      "expect": {
+        "path": "medium.mapSize.0",
+        "min": "${standard.mapSize.0}"
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${medium.resize.0}",
+        "y": "${medium.resize.1}",
+        "down": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "down": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${medium.resizeShowcase.0}",
+        "y": "${medium.resizeShowcase.1}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "down": false
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "large"
+    },
+    {
+      "expect": {
+        "path": "large.scale",
+        "min": 1.25
+      }
+    },
+    {
+      "expect": {
+        "path": "large.actionButtonSize.0",
+        "equals": "${medium.actionButtonSize.0}"
+      }
+    },
+    {
+      "expect": {
+        "path": "large.mapSize.0",
+        "min": "${medium.mapSize.0}"
+      }
+    },
+    {
+      "shot": "hud-4k-large",
+      "ui": true
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${large.quickSwitchToggle.0}",
+        "y": "${large.quickSwitchToggle.1}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 8
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "wide"
+    },
+    {
+      "expect": {
+        "path": "wide.quickSwitchShown",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "wide.mapSize",
+        "equals": "${large.mapSize}"
+      }
+    },
+    {
+      "expect": {
+        "path": "wide.actionButtonSize",
+        "equals": "${large.actionButtonSize}"
+      }
+    },
+    {
+      "shot": "hud-4k-wide",
+      "ui": true
+    },
+    {
+      "call": "complex.hud",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "window.set",
+      "params": {
+        "framebufferWidth": 1920,
+        "framebufferHeight": 1080
+      }
+    }
+  ]
+}

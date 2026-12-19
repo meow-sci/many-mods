@@ -23,8 +23,8 @@ internal static partial class ComplexHud
     private static long _messageAt;
     private static float2? _launcher, _panel;
     private static float2 _pressAt, _originalSize;
-    private const float QuickSwitchUnits = 15.5f;
-    private static readonly float2 PanelUnits = new(18, 26.15f), MapUnits = new(17.1f, 12.5f),
+    private const float QuickSwitchUnits = 15.5f, MapHeaderUnits = 2.65f, MaxActionScale = 1.2f;
+    private static readonly float2 PanelUnits = new(18, 26.15f + MapHeaderUnits), MapUnits = new(17.1f, 12.5f),
         FullWindowUnits = new(PanelUnits.X + QuickSwitchUnits, PanelUnits.Y);
     private static bool _dragged, _resized;
     private static ImGuiID? _quickSwitchColumnId;
@@ -187,14 +187,16 @@ internal static partial class ComplexHud
         }
         bool quickSwitchShown = placement.QuickSwitchShown;
         var windowUnits = quickSwitchShown ? FullWindowUnits : PanelUnits;
-        // At normal size the map and controls share one scale. Beyond that the map gets all extra space.
-        // Budget for the entire HUD in either mode so restoring the column leaves the map and actions at their size.
+        // Grow controls up to 120% of their standard size, then give additional space to the map.
+        // Reserve space for both columns so toggling Quick Switch preserves the map and action sizes.
         float standard = MathF.Min(font, MathF.Min(room.X / FullWindowUnits.X, room.Y / FullWindowUnits.Y));
         float2 trim = windowUnits - MapUnits;
-        float2 available = room - (FullWindowUnits - MapUnits) * standard;
-        float maxScale = MathF.Min(1.8f, MathF.Min(available.X / MapUnits.X, available.Y / MapUnits.Y) / standard);
+        float fullFit = MathF.Min(room.X / FullWindowUnits.X, room.Y / FullWindowUnits.Y) / standard;
+        float2 available = room - (FullWindowUnits - MapUnits) * (standard * MaxActionScale);
+        float maxScale = MathF.Min(1.8f, fullFit <= MaxActionScale ? fullFit
+            : MathF.Min(available.X / MapUnits.X, available.Y / MapUnits.Y) / standard);
         float mapEm = standard * MathF.Min(Scale, maxScale);
-        ActionEm = MathF.Min(standard, mapEm);
+        ActionEm = MathF.Min(standard * MaxActionScale, mapEm);
         MapSize = MapUnits * mapEm;
         Size = MapSize + trim * ActionEm;
         float gap = .35f * font;
@@ -215,11 +217,15 @@ internal static partial class ComplexHud
             Header(hud, viewport, canAimDish, leftWidth, quickSwitchShown);
             bool toggleQuickSwitch = QuickSwitchToggle(hud, quickSwitchShown);
             // Anchor the map below the title and keep the controls centred on the bottom edge.
-            var map = hud with { At = hud.At + new float2(.45f, 1.95f) * (ActionEm - mapEm), Em = mapEm };
-            if (problem == null) Map(map, system, addQuickSwitch);
+            var map = hud with
+            {
+                At = hud.At + new float2(.45f, 1.95f) * (ActionEm - mapEm) + new float2(0, MapHeaderUnits * ActionEm),
+                Em = mapEm
+            };
+            if (problem == null) Map(map, hud, MathF.Min(standard, ActionEm), leftWidth, system, addQuickSwitch);
             else map.Text(9, 8, .95f, Muted, "SITE UNAVAILABLE"u8, centred: true);
             float2 extra = Size - windowUnits * ActionEm;
-            Controls(hud with { At = hud.At + new float2(extra.X / 2, extra.Y) }, system, problem);
+            Controls(hud with { At = hud.At + new float2(extra.X / 2, extra.Y + MapHeaderUnits * ActionEm) }, system, problem);
             if (quickSwitchShown) QuickSwitchColumn(hud, leftWidth, drawQuickSwitch);
             Resize(hud, standard, maxScale, viewport, windowUnits);
             Pickers(system, viewport, ActionEm);
@@ -410,10 +416,10 @@ internal static partial class ComplexHud
         bool active = ImGui.IsItemActive();
         if (active && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
         {
-            // Follow the map diagonal above standard size and the entire panel diagonal when shrinking it.
-            float2 d = _originalSize + (ImGui.GetMousePos() - _pressAt) - windowUnits * standard;
+            // Invert the same two-segment size curve used when drawing the panel.
+            float2 d = _originalSize + (ImGui.GetMousePos() - _pressAt) - windowUnits * (standard * MaxActionScale);
             float2 axis = (d.X * MapUnits.X + d.Y * MapUnits.Y > 0 ? MapUnits : windowUnits) * standard;
-            float scale = Math.Clamp(1 + (d.X * axis.X + d.Y * axis.Y) / (axis.X * axis.X + axis.Y * axis.Y), .6f, maxScale);
+            float scale = Math.Clamp(MaxActionScale + (d.X * axis.X + d.Y * axis.Y) / (axis.X * axis.X + axis.Y * axis.Y), .6f, maxScale);
             _resized |= Math.Abs(Scale - scale) > 1e-4f;
             Scale = scale;
         }

@@ -461,12 +461,14 @@ class Module:
 
     # lights, interactables, visit places
     def light(self, kind, pos, dir=(0, 0, -1), range=12.0, outer=60.0, inner=40.0, color=(1, .95, .85), intensity=300.0,
-              when='indoor', switch_group=None):
+              when='indoor', switch_group=None, moves=None):
         assert kind in ('point', 'spot') and when in ('always', 'night', 'indoor')
         light = dict(kind=kind, pos=list(pos), dir=list(layout.norm(dir)), range=range, outer=outer, inner=inner,
                      color=list(color), intensity=intensity, when=when)
         if switch_group is not None:
             light['switchGroup'] = switch_group
+        if moves is not None:
+            light['moves'] = moves
         self.lights.append(light)
 
     def interactable(self, id, shape, pos, size, yaw=0.0):

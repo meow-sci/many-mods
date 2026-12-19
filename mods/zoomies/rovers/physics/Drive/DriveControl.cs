@@ -177,7 +177,7 @@ public sealed class DriveControl
     /// positive), for the wheels' speeds at a set speed.
     /// </summary>
     public void Plan(in DriveCommand command, Vector3 velocity, float gravity, float dt, Span<float> steer,
-        float yawRate = float.NaN, float steeringAtSpeed = 1)
+        float yawRate = float.NaN, float steeringAtSpeed = 1, float lateralAcceleration = float.MaxValue)
     {
         var wheels = _rig.Wheels;
         int n = wheels.Length;
@@ -185,6 +185,12 @@ public sealed class DriveControl
         float spin = Math.Clamp(command.Spin, -1, 1), crab = Math.Clamp(command.Crab, -1, 1);
         float steerAmount = Math.Clamp(command.Steer, -1, 1);
         float speed = velocity.Z;
+        // A slide trades forward for sideways speed. Letting the steering open up then can turn it into a spin.
+        float planarSpeed = new Vector2(velocity.Y, velocity.Z).Length();
+        float steeringLimit = (command.Aids & DriveAids.SteeringLimit) != 0
+            ? steeringAtSpeed * DriverAids.CurvatureLimit(planarSpeed,
+                DriverAids.TipAcceleration(gravity, HalfTrack, Height), lateralAcceleration)
+            : float.MaxValue;
         ActiveAids = DriveAids.None;
 
         SteerMode mode;
@@ -201,13 +207,8 @@ public sealed class DriveControl
         {
             mode = SteerMode.Ackermann;
             float curvature = steerAmount * Geometry.MaxCurvature;
-            if ((command.Aids & DriveAids.SteeringLimit) != 0)
-            {
-                float limit = steeringAtSpeed * DriverAids.CurvatureLimit(speed, DriverAids.TipAcceleration(gravity, HalfTrack, Height));
-                if (MathF.Abs(curvature) > limit) ActiveAids |= DriveAids.SteeringLimit;
-                curvature = Math.Clamp(curvature, -limit, limit);
-            }
-            Curvature = curvature;
+            Curvature = Math.Clamp(curvature, -steeringLimit, steeringLimit);
+            if (Curvature != curvature) ActiveAids |= DriveAids.SteeringLimit;
         }
         else
         {
@@ -228,14 +229,9 @@ public sealed class DriveControl
         bool skidLimited = false;
         if (setSpeed && mode == SteerMode.Skid)
         {
-            pathCurvature = steerAmount * Geometry.SkidCurvature;
-            if ((command.Aids & DriveAids.SteeringLimit) != 0)
-            {
-                float limit = steeringAtSpeed * DriverAids.CurvatureLimit(speed, DriverAids.TipAcceleration(gravity, HalfTrack, Height));
-                unassistedSkid = pathCurvature;
-                pathCurvature = Math.Clamp(pathCurvature, -limit, limit);
-                skidLimited = pathCurvature != unassistedSkid;
-            }
+            unassistedSkid = steerAmount * Geometry.SkidCurvature;
+            pathCurvature = Math.Clamp(unassistedSkid, -steeringLimit, steeringLimit);
+            skidLimited = pathCurvature != unassistedSkid;
         }
         // The path the rover really takes curves no tighter than it steers: on soil it slides wider, and wheels set to
         // the steered path would hold the rover back on the inside.
@@ -267,7 +263,7 @@ public sealed class DriveControl
             RideOffset[c] += Math.Clamp(target - RideOffset[c], -step, step);
         }
 
-        bool hold = _holding = DriverAids.Hold(command, new Vector2(velocity.Y, velocity.Z).Length(), _holding);
+        bool hold = _holding = DriverAids.Hold(command, planarSpeed, _holding);
         float brake = hold ? 1 : Math.Clamp(command.Brake, 0, 1);
         bool traction = (command.Aids & DriveAids.TractionLimit) != 0;
         float tipForcePerWheel = traction && _longitudinalReach > 0 && n > 0

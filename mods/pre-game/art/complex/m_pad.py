@@ -66,14 +66,25 @@ def clip(poly, hp):
 # Deck: north and south of the bay, and the two strips east of it either side of the trench.
 REGIONS = [[((0, 1), -BW)], [((0, -1), -BW)],
            [((1, 0), -BE), ((0, -1), -TW), ((0, 1), BW)], [((1, 0), -BE), ((0, 1), -TW), ((0, -1), BW)]]
+RAMP = P['ramp']
+RX, RW = RAMP['x'], RAMP['width']
+RAMP_LEFT, RAMP_RIGHT = RX - RW / 2, RX + RW / 2
+LANDING_END = lay.pad_ramp_landing_end()
+
 deck_polys = []
 for k, hp in enumerate(REGIONS):
     poly = clip(disc(R), hp)
     deck_polys.append(poly)
-    M.slab(f'Deck{k}_', poly, TOP, TOP - T0, 'PadConcrete', tile=48, interior=False)
-
-RAMP = P['ramp']
-RX, RW = RAMP['x'], RAMP['width']
+    if k == 1:
+        # The south deck meets the level asphalt landing on a straight seam. Partition its
+        # original polygon into convex pieces to leave a real opening in both mesh and collider.
+        # The original outline still locates the outer kerb and railing.
+        south = ((0, -1), LANDING_END)
+        M.slab('Deck1_', clip(poly, [((0, 1), -LANDING_END)]), TOP, TOP - T0, 'PadConcrete', tile=48, interior=False)
+        M.slab('Deck1Left_', clip(poly, [south, ((-1, 0), RAMP_LEFT)]), TOP, TOP - T0, 'PadConcrete', tile=48, interior=False)
+        M.slab('Deck1Right_', clip(poly, [south, ((1, 0), -RAMP_RIGHT)]), TOP, TOP - T0, 'PadConcrete', tile=48, interior=False)
+    else:
+        M.slab(f'Deck{k}_', poly, TOP, TOP - T0, 'PadConcrete', tile=48, interior=False)
 
 
 def on_arc(p):
@@ -153,8 +164,12 @@ with apiece('Railings', 'Galvanised', distance=MID) as s:
         railing(s, [(BE + 1.2, sg * (TW + .3), TOP), (BE + 1.2, sg * (BW - 1.0), TOP)], post=2.5)
 
 # =====================================================================================================================
-# Grass banks from the disc's edge down to the terrain, open over the bay and the trench (Terrain bucket).
-allowed = [[((0, 1), -BW - .6)], [((0, -1), -BW - .6)], [((1, 0), 0), ((0, -1), -TW - .8), ((0, 1), BW)],
+# Grass banks from the disc's edge down to the terrain, open over the bay, trench and cart ramp.
+# The south bank never extends beneath the asphalt causeway's support solid.
+allowed = [[((0, 1), -BW - .6)],
+           [((0, -1), -BW - .6), ((-1, 0), RAMP_LEFT)],
+           [((0, -1), -BW - .6), ((1, 0), -RAMP_RIGHT)],
+           [((1, 0), 0), ((0, -1), -TW - .8), ((0, 1), BW)],
            [((1, 0), 0), ((0, 1), -TW - .8), ((0, -1), BW)]]
 step = 6
 with M.piece('Banks', 'Lawn') as s:
@@ -1019,16 +1034,15 @@ with apiece('BankStairRails', 'Galvanised', distance=MID) as s:
 (rx, ry0, _), (_, ry1, _), rw = lay.pad_ramp()
 edge = -math.sqrt(R ** 2 - rx ** 2)
 ramp_z = lambda y: TOP * (y - ry0) / (ry1 - ry0)
+# The rising ramp followed by its level landing is one convex solid. The visible shell
+# and collision hull use exactly the same vertices and have no internal face at the crest.
+ramp_bottom = T0 - .3
+ramp_rings = [[(RAMP_LEFT, y, ramp_bottom), (RAMP_RIGHT, y, ramp_bottom),
+               (RAMP_RIGHT, y, z), (RAMP_LEFT, y, z)]
+              for y, z in ((ry0, 0.0), (ry1, TOP), (LANDING_END, TOP))]
 with M.piece('Ramp', 'Asphalt') as s:
-    n = 8
-    for i in range(n):
-        ya, yb = ry0 + (ry1 - ry0) * i / n, ry0 + (ry1 - ry0) * (i + 1) / n
-        za, zb = TOP * i / n, TOP * (i + 1) / n
-        s.rings([[(rx - rw / 2, ya, T0 - .3), (rx + rw / 2, ya, T0 - .3), (rx + rw / 2, ya, za), (rx - rw / 2, ya, za)],
-                 [(rx - rw / 2, yb, T0 - .3), (rx + rw / 2, yb, T0 - .3), (rx + rw / 2, yb, zb), (rx - rw / 2, yb, zb)]])
-    s.box((rx - rw / 2, ry1, T0 - .3), (rx + rw / 2, edge + 1.5, TOP))
-M.ramp((rx, ry0, 0.0), (rx, ry1, TOP), rw, thickness=TOP + .3)
-M.collider_box((rx, (ry1 + edge + 1.5) / 2, (TOP - .3) / 2), (rw, edge + 1.5 - ry1, TOP + .3))   # top flush with the deck
+    s.rings(ramp_rings)
+M.collider_hull([p for ring in ramp_rings for p in ring])
 with M.piece('RampWalls', 'CastConcrete', distance=MID) as s:
     for sg in (-1, 1):
         x0 = rx + sg * (rw / 2 + .15)

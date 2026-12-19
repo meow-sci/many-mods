@@ -1,6 +1,6 @@
 {
   "name": "complex-hud-placement",
-  "description": "Open the Launch Complex guide, reset its layout, drag the launcher and map panel, enlarge the map and hide the switch column. Check that settings are saved at release and that the guide and fixed-size controls remain reachable. Restart the same isolated instance and run complex-hud-placement-restart.",
+  "description": "Open the Launch Complex guide, reset its layout, drag the launcher and map panel, enlarge the map and hide the switch column. Check that settings are saved at release and that the guide and scaled controls remain reachable. Restart the same isolated instance and run complex-hud-placement-restart.",
   "steps": [
     {"call":"bridge.rescan"},
     {"call":"ui.set","params":{"visible":true}},
@@ -97,7 +97,7 @@
     {"call":"complex.hud","save":"persisted"},
     {"expect":{"path":"persisted.placementScale","min":1.02}},
     {"expect":{"path":"persisted.placementScale","equals":"${persisted.scale}"}},
-    {"expect":{"path":"persisted.actionButtonSize","equals":"${panelMoved.actionButtonSize}"}},
+    {"expect":{"path":"persisted.actionButtonSize.0","min":"${panelMoved.actionButtonSize.0}"}},
     {"expect":{"path":"persisted.mapSize.0","min":"${panelMoved.mapSize.0}"}},
     {"log":"Persisted launcher ${persisted.launcherPlacement}, panel ${persisted.panelPlacement}, scale ${persisted.placementScale}."},
     {"shot":"complex-hud-persisted","ui":true},

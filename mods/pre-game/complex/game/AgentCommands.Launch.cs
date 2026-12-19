@@ -244,6 +244,8 @@ internal static class LaunchAgentCommands
             ["reachableAzimuth"] = report.Requested is { } aim ? Math.Round(aim.Azimuth, 3) : null,
             ["lights"] = dish.LightsEnabled,
             ["lightsRendered"] = SiteRenderer.Current?.Lights.DishLightsSent ?? 0,
+            ["beaconPosition"] = SiteRenderer.Current?.Lights.DishBeaconPosition is { } beacon
+                ? new JsonArray(Math.Round(beacon.X, 3), Math.Round(beacon.Y, 3), Math.Round(beacon.Z, 3)) : null,
         }.ToJsonString();
     }
 

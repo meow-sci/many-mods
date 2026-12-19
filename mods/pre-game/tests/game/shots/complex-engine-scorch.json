@@ -1,0 +1,32 @@
+{
+  "name": "complex-engine-scorch",
+  "description": "Check the vertical stand spillway, horizontal stand blast wall and small engine cell aprons for downstream scorch marks.",
+  "defaults": { "warmFrames": 45 },
+  "shots": [
+    {
+      "name": "day",
+      "picture": false,
+      "calls": [
+        { "call": "ui.set", "params": { "visible": false } },
+        { "call": "complex.sun", "params": { "hours": 12.5 } }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [{ "path": "running", "equals": false }],
+        "timeoutSeconds": 90
+      }
+    },
+    {
+      "name": "vertical-stand",
+      "calls": [{ "call": "complex.camera", "params": { "pos": [95, -448, 27], "at": [95, -412, 3], "fov": 65 } }]
+    },
+    {
+      "name": "horizontal-stand",
+      "calls": [{ "call": "complex.camera", "params": { "pos": [135, -391, 23], "at": [135, -368, 1], "fov": 60 } }]
+    },
+    {
+      "name": "small-engine-cells",
+      "calls": [{ "call": "complex.camera", "params": { "pos": [-27, -421, 19], "at": [-27, -396, 1], "fov": 60 } }]
+    }
+  ]
+}

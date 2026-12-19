@@ -65,7 +65,39 @@ def check_foil(name, uv, tris):
         fail(f'{name}: degenerate foil UVs')
 
 
-def read_glb(path, foil=None):
+def check_engine_scorch(pos, uv, tris, piece):
+    """Check the atlas fan's root and downstream axis in exported site coordinates."""
+    if uv is None:
+        fail('engines: missing decal UVs')
+        return
+    # ScorchFan is the top-left quarter of the atlas. glTF V increases down the image.
+    fans = np.all((uv[tris] >= -1e-6) & (uv[tris] <= .5 + 1e-6), axis=(1, 2))
+    expected = [((95., -407.2), (0., -1.)), ((87.2, -407.5), (-.5, -1.)), ((102.8, -407.5), (.5, -1.)),
+                ((128., -368.), (1., 0.))]
+    expected.extend(((x, -394.), (0., -1.)) for x in (-32.9, -27.3, -21.7))
+    roots = np.array([p for p, _ in expected])
+    seen = np.zeros(len(expected), dtype=int)
+    site = to_site(pos, piece['pos'], piece['yaw'])
+    for t in tris[fans]:
+        basis = np.column_stack((uv[t], np.ones(3)))
+        if abs(np.linalg.det(basis)) < 1e-7:
+            continue
+        mapping = np.linalg.solve(basis, site[t, :2])
+        root = np.array([.25, .5, 1.]) @ mapping
+        end = np.array([.25, 0., 1.]) @ mapping
+        i = np.argmin(np.linalg.norm(roots - root, axis=1))
+        axis = end - root
+        direction = np.array(expected[i][1])
+        if np.linalg.norm(root - roots[i]) > .03 or np.dot(axis, direction) < .999 * np.linalg.norm(axis) * np.linalg.norm(direction):
+            fail(f'engines: scorch fan at {tuple(root.round(2))} does not follow exhaust {expected[i]}')
+        seen[i] += 1
+    if not np.all(seen == 2):
+        fail(f'engines: expected two top triangles per scorch fan, found {seen}')
+    elif not FAILS:
+        print('  ok  engines: seven scorch fans follow their exhaust axes', flush=True)
+
+
+def read_glb(path, foil=None, scorch=None):
     raw = path.read_bytes()
     n = struct.unpack_from('<I', raw, 12)[0]
     doc = json.loads(raw[20:20 + n])
@@ -87,6 +119,9 @@ def read_glb(path, foil=None):
             if m['name'] == foil:
                 channel = pr['attributes'].get('TEXCOORD_0')
                 check_foil(foil, accessor(channel, 2) if channel is not None else None, idx)
+            if scorch is not None and m['name'] == scorch['object']:
+                channel = pr['attributes'].get('TEXCOORD_0')
+                check_engine_scorch(pos, accessor(channel, 2) if channel is not None else None, idx, scorch)
             prims.append((pos, idx))
         meshes[m['name']] = prims
     if foil and not meshes.get(foil):
@@ -232,7 +267,10 @@ def load(modules):
         g = lay.MESHES / f'{m.capitalize()}.glb'
         if g.exists():
             foil = kit.mesh_id(m, 'JazzyLetters') if m == 'proving' and m in modules else None
-            glbs[m] = read_glb(g, foil)
+            scorch = None
+            if m == 'engines' and m in modules and m in frags:
+                scorch = next((p for p in frags[m]['pieces'] if p['object'] == 'PreGameComplex_Engines_Decals'), None)
+            glbs[m] = read_glb(g, foil, scorch)
     for m in list(modules):
         if m not in frags and not (Path(__file__).resolve().parent / f'm_{m}.py').exists():
             print(f'  --  {m}: no m_{m}.py yet, left out', flush=True)
@@ -394,6 +432,75 @@ def check_colliders(world, modules):
     for (m, b), n in sorted(counts.items()):
         if m in modules:
             print(f'  {m:8s} {b:12s} {n:5d} colliders', flush=True)
+
+
+def check_pad_ramp(world):
+    """The entire cart ramp has one visible top and one supporting solid, including its flush deck join."""
+    (rx, ry0, _), (_, ry1, top), rw = lay.pad_ramp()
+    end = lay.pad_ramp_landing_end()
+    ys = list(np.arange(ry0 + .137, end + .75, .47)) + [ry1 - .05, ry1 + .05, end - .05, end + .05]
+    xy = np.array([(rx + rw * u, y) for u in (-.39, -.18, .013, .19, .38) for y in ys])
+    surface = top * np.clip((xy[:, 1] - ry0) / (ry1 - ry0), 0, 1)
+    support = np.vstack((np.column_stack((xy, surface - .04)),
+                         np.column_stack((xy, np.full(len(xy), lay.TERRAIN + .05)))))
+    counts = np.zeros(len(support), dtype=int)
+    for i in world.colliders_near(support.min(0), support.max(0)):
+        c = world.cols[i]
+        if c['module'] == 'pad':
+            counts += inside(c['planes'], support, -.0001)
+    bad = np.flatnonzero(counts != 1)
+    if len(bad):
+        i = bad[0]
+        fail(f'pad ramp: {len(bad)} support points with zero or multiple statics; {tuple(support[i].round(3))}: {counts[i]}')
+    # Ignore paint, barriers and the underside. A second top triangle at the same height is z-fighting.
+    owner = [i for i, (m, name, _) in enumerate(world.owner)
+             if m == 'pad' and name.startswith(('PreGameComplex_Pad_Deck', 'PreGameComplex_Pad_Banks',
+                                               'PreGameComplex_Pad_Ramp'))
+             and not name.startswith('PreGameComplex_Pad_RampWalls')]
+    tops = np.zeros(len(xy), dtype=int)
+    for t in world.tris[owner]:
+        a, b, c = t
+        u, v = b[:2] - a[:2], c[:2] - a[:2]
+        det = u[0] * v[1] - u[1] * v[0]
+        if det <= 1e-6:
+            continue
+        d = xy - a[:2]
+        w1 = (d[:, 0] * v[1] - d[:, 1] * v[0]) / det
+        w2 = (u[0] * d[:, 1] - u[1] * d[:, 0]) / det
+        z = a[2] + w1 * (b[2] - a[2]) + w2 * (c[2] - a[2])
+        tops += (w1 > 1e-7) & (w2 > 1e-7) & (w1 + w2 < 1 - 1e-7) & (np.abs(z - surface) < .015)
+    bad_top = np.flatnonzero(tops != 1)
+    if len(bad_top):
+        i = bad_top[0]
+        fail(f'pad ramp: {len(bad_top)} samples without exactly one rendered driving surface; {tuple(xy[i].round(3))}: {tops[i]}')
+    if not len(bad) and not len(bad_top):
+        print(f'  ok  pad ramp: {len(support)} unique support points and {len(xy)} unique top surfaces', flush=True)
+
+
+def check_plaza_cart_bays(world):
+    """The pavers alone support the parked cart and its first metres backing out of the bay."""
+    points = []
+    for bay in lay.bays():
+        if bay['row'] != 'admin':
+            continue
+        c = np.array(bay['centre'])
+        forward = np.array([math.cos(bay['heading']), math.sin(bay['heading'])])
+        across = np.array([-forward[1], forward[0]])
+        for x in (-.43, -.17, .13, .42):
+            for y in np.arange(-9.87, 1.5, .37):
+                xy = c + forward * y + across * x
+                for z in (-.04, -.22):
+                    points.append((*xy, z))
+    support = np.array(points)
+    counts = np.zeros(len(support), dtype=int)
+    for i in world.colliders_near(support.min(0), support.max(0)):
+        counts += inside(world.cols[i]['planes'], support, -.0001)
+    bad = np.flatnonzero(counts != 1)
+    if len(bad):
+        i = bad[0]
+        fail(f'plaza cart bays: {len(bad)} support points with zero or multiple statics; {tuple(support[i].round(3))}: {counts[i]}')
+    else:
+        print(f'  ok  plaza cart bays: {len(support)} unique support points', flush=True)
 
 
 # -- kitten walks --------------------------------------------------------------------------------------------------------------------
@@ -679,6 +786,10 @@ def main():
         check_rover_displays(frags['roverlab'])
     world = World(frags, checks, glbs)
     check_colliders(world, modules)
+    if 'pad' in modules and 'pad' in checks:
+        check_pad_ramp(world)
+    if 'grounds' in modules and 'grounds' in checks:
+        check_plaza_cart_bays(world)
     if '--no-walk' not in argv:
         check_walks(world)
     if '--no-craft' not in argv:

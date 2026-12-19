@@ -273,7 +273,9 @@ list, `ClusteredLightSystem.MaxLights` 1024 a frame clustered for everything, an
 important at the camera are sent (intensity x range² over distance², as the game ranks its forward lights; a min-heap, no allocation), a
 light selected in the previous frame counting 1.3 times (hysteresis). A light that loses its slot fades over 0.6 s using its
 last submitted intensity factor, with up to 32 fading lights alongside the selected set. Distant floods rank lower as
-the camera moves into a building so local fixtures keep their light slots. **By day** one sun height check skips the whole night list. Each outdoor lamp has its own
+the camera moves into a building so local fixtures keep their light slots. Each main, site and other secondary viewport has independent
+light selection and fade history. The three enabled night fixtures at Parkes reserve places in the same light budget while in draw range.
+**By day** one sun height check skips the whole night list. Each outdoor lamp has its own
 switch-on height (2 to 6 degrees, fixed per lamp from its place, like photocells) and comes up over the next 3 degrees. `indoor` lights
 by day: only those of the building the camera is in or within 12 m of (the VAB and the domes from `layout.json`; room lights outside any
 bubble within 25 m), at 60 %; at dusk and night all compete, those of other buildings at 0.3 of their weight. Daylight reach inside a room
@@ -334,6 +336,8 @@ it gives each body only the nearest pad's within 300 m.
 
 * Shapes: the `Colliders` of collider-only static objects (33 in `scene.json`, about 3,400 convex hulls), which the game builds into one
   `BigCompound` each at load. Boxes, cylinders and convex hulls, never triangle meshes (rover wheels drive on them). Stairs are ramps.
+  The pad ramp uses one convex hull from its foot through the flat landing. Matching cutouts in the adjacent deck and banks
+  prevent duplicate contact solids under the cart, and the hull's driving surface matches the exported mesh.
   Dome walls are tilted boxes, inside and outside. `SiteColliders` publishes the set (pose of each object in Ccf, bounding sphere) from the
   main thread, rebuilt only when the site's body or the platform's place changes.
 * Sync: a prefix on `ConstraintSim.DetectCollisions` and on `Simulate`, the two contact passes of a step. Only in a Ccf bubble of the
@@ -487,6 +491,9 @@ changing font scale still clamps them into the available area. A right click on 
 clears both positions, returns scale to one and restores the right-hand Quick Vessel Switch column. The launcher still starts visible and folded. Unsupported newer preference
 files are left intact. The guide's first-use acknowledgment is saved in the same file, and the guide reads current game
 bindings for walking, sprinting, boarding and vessel switching.
+The map’s filter counts and controlled vehicle indicator have a separate header band above the geographic view.
+Controls and their text scale up to 120% of standard size, and filter buttons stop growing at standard size.
+Further resizing grows the map using the remaining work area, with Simon’s Shed labelled clear of the rail lines.
 The top-right side-panel button remembers the switch column's visibility in the same preference file (schema 1 files without this field default to shown). Its width is omitted when hidden. The map and controls use the same scale budget in either mode, and the resize grip follows the visible window dimensions. Toggling keeps the map's top-left position, clamps to the work area and keeps the launcher clear where there is room. The new normalized panel position is saved with visibility. Only the column's picker is closed when it disappears. The standalone Quick Vessel Switch window, map pins and shortcut state remain available.
 The panel looks up the current EVA vessels, occupied roster seats, live rover IDs and conventional craft each time it draws.
 It uses the site frame to locate them and resolves the vessel again when the player clicks a marker. Hull position
@@ -595,7 +602,8 @@ A reachable target is Acquired when the current boresight lies within 0.5° of i
 `DishSight` derives these angles and boresight errors in the game-free core, including directly overhead. The readout updates even
 when simulation time is paused, while movement itself stays on the existing simulation step.
 The `dish` switch group covers the point and spot lights at the observatory. The switch also hides the window and lamp glow
-and is saved per world. The enabled fixtures come on at dusk.
+and is saved per world. The enabled fixtures come on at dusk. All static complex lights are independent of vehicle electricity,
+battery state and control authority. The aviation beacon rotates with the bowl about the same elevation pivot as the focus cabin.
 
 # Carts
 
@@ -603,6 +611,8 @@ Carts are **real landed vehicles from the start**. `PreGameCarts.xml` holds the 
 ([parts](../../../zoomies/docs/rovers/parts.md)). Each of the three bodies has one centered IVA seat accessible through an EVA door on either
 side, Habitat and Control so a kitten drives it, a 40 MJ battery and the rover core. The front corners steer, and both axles
 use the rover's spring and damper animation. Four 2.8 kW motors on 0.30 m tires give a commanded speed cap of 7.436 m/s.
+The three occupied plaza bays use the original paver slab for support, avoiding a second hidden asphalt slab 5 mm underneath it.
+An empty cart respects KSA's control lockout unless the game's own debug control override is enabled.
 The battery mass sits low under the footwell, and the increased suspension damping limits roll. `tools/make-cart-craft.py`
 writes the three ready craft. The existing body IDs
 and craft paths `GolfCartBlue` and `GolfCart` now carry Hunter and Polaris respectively. `GolfCartPink` carries Banjo.

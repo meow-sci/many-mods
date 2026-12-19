@@ -48,42 +48,84 @@
    "zone": "pad",
    "pos": [
     -23.31,
-    -29.64,
+    -28.14,
     -0.15
    ],
    "yaw": 0.0,
    "sphere": [
     -23.311,
-    -29.6354,
+    -28.1379,
     3.925,
-    29.9465
+    29.0534
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "PadConcrete",
-   "triangles": 84
+   "triangles": 68
   },
   {
    "object": "PreGameComplex_Pad_Deck1_1",
    "zone": "pad",
    "pos": [
     23.31,
-    -29.64,
+    -28.14,
     -0.15
    ],
    "yaw": 0.0,
    "sphere": [
     23.311,
-    -29.6354,
+    -28.1379,
     3.925,
-    29.9465
+    29.0534
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "PadConcrete",
-   "triangles": 84
+   "triangles": 68
+  },
+  {
+   "object": "PreGameComplex_Pad_Deck1Left_",
+   "zone": "pad",
+   "pos": [
+    -4.09,
+    -46.47,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -4.0936,
+    -46.4733,
+    3.925,
+    13.3309
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "PadConcrete",
+   "triangles": 40
+  },
+  {
+   "object": "PreGameComplex_Pad_Deck1Right_",
+   "zone": "pad",
+   "pos": [
+    16.09,
+    -45.19,
+    -0.15
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    16.0936,
+    -45.1918,
+    3.925,
+    4.1337
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "PadConcrete",
+   "triangles": 8
   },
   {
    "object": "PreGameComplex_Pad_Deck2_",
@@ -776,7 +818,7 @@
    "shadow": true,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 80
+   "triangles": 20
   },
   {
    "object": "PreGameComplex_Pad_RampWalls",
@@ -1402,18 +1444,18 @@
    "object": "PreGameComplex_Pad_Pad0_Colliders",
    "zone": "pad",
    "pos": [
-    -44.9,
+    -40.65,
     -45.19,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -44.9025,
+    -40.6525,
     -45.1935,
     58.775,
-    81.4788
+    81.8951
    ],
-   "count": 57
+   "count": 58
   },
   {
    "object": "PreGameComplex_Pad_Pad1_Colliders",
@@ -1444,8 +1486,8 @@
    "sphere": [
     45.1624,
     -58.5812,
-    54.85,
-    90.4845
+    58.775,
+    88.6247
    ],
    "count": 99
   },

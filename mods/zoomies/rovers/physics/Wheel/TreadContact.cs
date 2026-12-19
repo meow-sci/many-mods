@@ -286,6 +286,12 @@ public static class TreadContact
         // An element at arm a = rS dir + y axle slips at v + w x a; with dir x tangent = axle, axle x tangent = -dir and
         // dir x axle = -tangent, its slip along the tangent is tangent.v + w.(rS axle - y dir), across axle.v - rS w.tangent.
         float sideStrength = sums.Strength + bulldozeLimit;
+        lateralGrip *= soil.LateralGrip;
+        // On loose soil the extra response counters rolling renewal of the patch. Fade it out as a wheel locks,
+        // even if the hub keeps sliding. The live multiplier still works at rest.
+        lateralResponse *= soil.ResponseRampSpeed > 0
+            ? 1 + (soil.LateralResponse - 1) * MathF.Min(1, rollingSpeed / soil.ResponseRampSpeed)
+            : soil.LateralResponse;
         var strength = new Vector2(sums.Strength + grouserLimit, sideStrength * lateralGrip);
         Vector3 grouserSlip = hubVelocity + treadVelocity;
         Vector3 sideSlip = hubVelocity + Vector3.Cross(wheelOmega, centreArm);
