@@ -39,6 +39,11 @@ On Windows use `harness\ksa-agent.cmd`. Format-check any scenario with `run <nam
 Each run prints a report path and saves screenshots alongside the observations and assertions. The combined
 [Moar Lights game tests](../../moar-lights/docs/game-tests.md) additionally install Moar Lights.
 
+The `complex-polish` shot list captures the kitchenette sink, astronaut corps photo wall, unobstructed plaza seal
+and upstairs lighting in the game. The Blender checks passed with zero geometry, clearance or walk problems.
+The eight native day/night views confirm a clear seal, separated sink and photo-wall surfaces, and controlled upstairs
+light pools without the large bloom patches.
+
 ## Verification history
 
 The Daishi locomotive tribute passed the Release build, eight architecture and 55 complex-core checks, stage validation,

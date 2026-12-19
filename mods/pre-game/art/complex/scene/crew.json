@@ -2579,15 +2579,15 @@
    "zone": "crew",
    "pos": [
     -442.0,
-    -114.19,
+    -114.21,
     5.5
    ],
    "yaw": 0.0,
    "sphere": [
     -442.0,
-    -114.19,
+    -114.21,
     6.5,
-    5.7001
+    5.7006
    ],
    "distance": 900,
    "shadow": true,
@@ -2600,13 +2600,13 @@
    "zone": "crew",
    "pos": [
     -442.0,
-    -114.11,
+    -114.15,
     5.64
    ],
    "yaw": 0.0,
    "sphere": [
     -442.0,
-    -114.1125,
+    -114.1525,
     5.78,
     4.7621
    ],
@@ -2621,13 +2621,13 @@
    "zone": "crew",
    "pos": [
     -441.95,
-    -114.19,
+    -114.23,
     6.06
    ],
    "yaw": 0.0,
    "sphere": [
     -441.95,
-    -114.19,
+    -114.23,
     6.28,
     4.5081
    ],
@@ -2642,13 +2642,13 @@
    "zone": "crew",
    "pos": [
     -441.86,
-    -114.1,
+    -114.14,
     6.3
    ],
    "yaw": 0.0,
    "sphere": [
     -441.8606,
-    -114.0975,
+    -114.1375,
     6.875,
     5.2026
    ],
@@ -2663,13 +2663,13 @@
    "zone": "crew",
    "pos": [
     -442.0,
-    -114.1,
+    -114.14,
     7.35
    ],
    "yaw": 0.0,
    "sphere": [
     -441.9976,
-    -114.096,
+    -114.136,
     7.3938,
     0.792
    ],
@@ -6085,7 +6085,7 @@
    "zone": "crew",
    "pos": [
     -445.0,
-    -114.56,
+    -114.6,
     5.0
    ],
    "yaw": 270.0,
@@ -6096,7 +6096,7 @@
    "zone": "crew",
    "pos": [
     -440.0,
-    -114.56,
+    -114.6,
     5.0
    ],
    "yaw": 340.0,
@@ -6107,7 +6107,7 @@
    "zone": "crew",
    "pos": [
     -437.0,
-    -114.56,
+    -114.6,
     5.0
    ],
    "yaw": 410.0,
@@ -7295,14 +7295,14 @@
    "pos": [
     -438.0,
     -132.0,
-    6.8
+    8.0
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 15,
+   "range": 10,
    "outer": 60.0,
    "inner": 40.0,
    "color": [
@@ -7310,38 +7310,38 @@
     0.82,
     0.62
    ],
-   "intensity": 1000,
+   "intensity": 32,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -441.0,
     -120.2,
-    6.35
+    6.41
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 12,
-   "outer": 60.0,
-   "inner": 40.0,
+   "range": 6,
+   "outer": 145,
+   "inner": 65,
    "color": [
     1.0,
     0.82,
     0.62
    ],
-   "intensity": 650,
+   "intensity": 22,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -447.5,
     -120.2,
-    6.9
+    7.2
    ],
    "dir": [
     0.0,
@@ -7349,110 +7349,110 @@
     -1.0
    ],
    "range": 7,
-   "outer": 60.0,
-   "inner": 40.0,
+   "outer": 145,
+   "inner": 65,
    "color": [
     1.0,
     0.82,
     0.62
    ],
-   "intensity": 160,
+   "intensity": 24,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -435.2,
     -103.0,
-    7.25
+    7.3
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 12,
-   "outer": 60.0,
-   "inner": 40.0,
+   "range": 9,
+   "outer": 145,
+   "inner": 65,
    "color": [
     1.0,
     0.82,
     0.62
    ],
-   "intensity": 380,
+   "intensity": 28,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -441.0,
     -99.0,
-    6.6
+    6.7
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 9,
-   "outer": 60.0,
-   "inner": 40.0,
+   "range": 6,
+   "outer": 145,
+   "inner": 65,
    "color": [
     1.0,
     0.82,
     0.62
    ],
-   "intensity": 280,
+   "intensity": 14,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -443.0,
     -105.0,
-    6.6
+    6.7
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 9,
-   "outer": 60.0,
-   "inner": 40.0,
+   "range": 6,
+   "outer": 145,
+   "inner": 65,
    "color": [
     1.0,
     0.82,
     0.62
    ],
-   "intensity": 280,
+   "intensity": 14,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -444.0,
     -111.0,
-    6.6
+    6.7
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 9,
-   "outer": 60.0,
-   "inner": 40.0,
+   "range": 6,
+   "outer": 145,
+   "inner": 65,
    "color": [
     1.0,
     0.82,
     0.62
    ],
-   "intensity": 280,
+   "intensity": 14,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -435.7,
     -140.45,
@@ -7463,84 +7463,84 @@
     0.0,
     -1.0
    ],
-   "range": 5,
-   "outer": 60.0,
-   "inner": 40.0,
+   "range": 4,
+   "outer": 145,
+   "inner": 65,
    "color": [
     1.0,
     0.82,
     0.62
    ],
-   "intensity": 120,
+   "intensity": 7,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -439.0,
     -93.0,
-    6.6
+    6.7
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 9,
-   "outer": 60.0,
-   "inner": 40.0,
+   "range": 6,
+   "outer": 145,
+   "inner": 65,
    "color": [
     1.0,
     0.82,
     0.62
    ],
-   "intensity": 280,
+   "intensity": 14,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -436.26,
     -130.06,
-    6.3
+    6.39
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 9,
-   "outer": 60.0,
-   "inner": 40.0,
+   "range": 6,
+   "outer": 145,
+   "inner": 65,
    "color": [
     1.0,
     0.82,
     0.62
    ],
-   "intensity": 300,
+   "intensity": 12,
    "when": "indoor"
   },
   {
-   "kind": "point",
+   "kind": "spot",
    "pos": [
     -440.54,
     -134.54,
-    6.3
+    6.39
    ],
    "dir": [
     0.0,
     0.0,
     -1.0
    ],
-   "range": 9,
-   "outer": 60.0,
-   "inner": 40.0,
+   "range": 6,
+   "outer": 145,
+   "inner": 65,
    "color": [
     1.0,
     0.82,
     0.62
    ],
-   "intensity": 300,
+   "intensity": 12,
    "when": "indoor"
   },
   {

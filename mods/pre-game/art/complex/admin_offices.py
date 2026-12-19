@@ -268,7 +268,7 @@ def kitchen(M):
         with s.cell('Laminate'):
             ybox(s, site((u0 + u1) / 2 + .4, vw - .32, F0 + .565), (u1 - u0 - .76, .64, .04), 0)
         with s.cell('BrushedSteel'):
-            ybox(s, site(-24.0, vw - .32, F0 + .57), (.6, .4, .03), 0)                    # sink
+            ybox(s, site(-24.0, vw - .32, F0 + .585), (.6, .4, .03), 0)                    # sink
             c = site(-24.0, vw - .05)
             s.cylinder((c[0], c[1], F0 + .58), (c[0], c[1], F0 + .78), .015, 5)
             ybox(s, site(-24.0, vw - .17, F0 + .78), (.03, .25, .03), 0)

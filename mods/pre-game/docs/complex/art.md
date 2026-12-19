@@ -245,6 +245,9 @@ cone 18 to 52 degrees, 3000 K); 8 cooler lamps (`VabFrameLamps`) clamped to the 
 up the wall to the crown; four broad fills 18 m over the floor.
 
 The Admin atrium, office strips and Mission Control galleries use broad, lower-powered light from above the occupied space.
+The Astronaut Hall upper level uses low-powered warm downlights and an overhead fill at 7–32 intensity to limit bloom near the crew’s eye height.
+The Admin kitchenette sink sits 15 mm proud of its counter and the astronaut corps walnut display projects clear of
+the partition trim. The plaza seal and its outer ring have a furniture clearance radius including prop bounds.
 Honed terrazzo roughness spreads reflections from spill light. The wooden grand staircase landings meet the surrounding floor
 at a seam, and the sofa arms and bases have separate exposed surfaces. The Admin collision meshes are shared with the previous
 layout. `complex-admin-polish` captures the stairs, sofas, atrium, offices and gallery in the game's lighting.

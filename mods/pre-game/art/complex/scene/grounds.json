@@ -8690,17 +8690,6 @@
    "prop": "ParkBench",
    "zone": "grounds",
    "pos": [
-    -290.0178107051279,
-    -77.14230610828633,
-    0.0
-   ],
-   "yaw": 284.1264938249169,
-   "scale": 1.0
-  },
-  {
-   "prop": "ParkBench",
-   "zone": "grounds",
-   "pos": [
     -300.0930492051909,
     -54.854189530449425,
     0.0
@@ -8806,17 +8795,6 @@
    ],
    "yaw": 294.40870180547336,
    "scale": 0.75
-  },
-  {
-   "prop": "LitterBin",
-   "zone": "grounds",
-   "pos": [
-    -288.41781070512786,
-    -76.74230610828633,
-    0.0
-   ],
-   "yaw": 89.81948391452985,
-   "scale": 1.0
   },
   {
    "prop": "LitterBin",
@@ -9183,7 +9161,7 @@
     4.275,
     93.5956
    ],
-   "count": 81
+   "count": 79
   },
   {
    "object": "PreGameComplex_Grounds_Grounds15_Colliders",

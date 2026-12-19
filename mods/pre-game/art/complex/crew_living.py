@@ -210,11 +210,11 @@ def rooms(M):
 
 # -- the wall of the astronaut corps ------------------------------------------------------------------------------------------------
 def corps_wall(M):
-    u = WALLS[-1] + .06
+    u = WALLS[-1] + .10
     f = Fr(u, -19.0, 0)                                   # a out of the wall (+u), b along it (v)
     with M.piece('CorpsWall', 'Props', interior=True, cell='DarkWood') as s:
         ls = LS(s, f)
-        ls.box((0, -5.6, UZ + .5), (.03, 5.6, UZ + 2.5))                                       # walnut panel
+        ls.box((-.04, -5.6, UZ + .5), (.03, 5.6, UZ + 2.5))                                       # walnut panel
         with ls.cell('Oak'):
             ls.box((0, -5.0, UZ + 1.02), (.26, 5.0, UZ + 1.06))                                # trophy shelf
             for b in (-4.6, 0, 4.6):
@@ -580,7 +580,12 @@ def lights(M):
                 ls.cyl((u, v, UZ + 1.715), (u, v, UZ + 1.72), .19, 10)
         for (u, v) in ((-19.0, -18.0), (-13.0, -20.0), (-7.0, -21.0), (-25.0, -16.0)):
             col_cyl(M, ROOT, (u, v, UZ), (u, v, UZ + 1.98), .16)
-    for pos, rng_, inten in (((14.0, -15.0, UZ + 1.8), 15, 1000), ((2.2, -18.0, UZ + 1.35), 12, 650), ((2.2, -24.5, UZ + 1.9), 7, 160),
-                             ((-15.0, -12.2, UZ + 2.25), 12, 380), ((-19.0, -18.0, UZ + 1.6), 9, 280),
-                             ((-13.0, -20.0, UZ + 1.6), 9, 280), ((-7.0, -21.0, UZ + 1.6), 9, 280), ((22.45, -12.7, UZ + .75), 5, 120), ((-25.0, -16.0, UZ + 1.6), 9, 280), ((12.06, -13.26, UZ + 1.3), 9, 300), ((16.54, -17.54, UZ + 1.3), 9, 300)):
-        M.light('point', C.site(*pos), range=rng_, color=WARM, intensity=inten)
+    # Use soft overhead fills and low-powered local downlights. Near-eye point lights
+    # saturate the terrazzo and cause large bloom halos with KSA's exposure at night.
+    M.light('point', C.site(14.0, -15.0, UZ + 3.0), range=10, color=WARM, intensity=32)
+    for pos, rng_, inten in (((2.2, -18.0, UZ + 1.41), 6, 22), ((2.2, -24.5, UZ + 2.2), 7, 24),
+                             ((-15.0, -12.2, UZ + 2.3), 9, 28), ((-19.0, -18.0, UZ + 1.70), 6, 14),
+                             ((-13.0, -20.0, UZ + 1.70), 6, 14), ((-7.0, -21.0, UZ + 1.70), 6, 14),
+                             ((22.45, -12.7, UZ + .75), 4, 7), ((-25.0, -16.0, UZ + 1.70), 6, 14),
+                             ((12.06, -13.26, UZ + 1.39), 6, 12), ((16.54, -17.54, UZ + 1.39), 6, 12)):
+        M.light('spot', C.site(*pos), dir=(0, 0, -1), outer=145, inner=65, range=rng_, color=WARM, intensity=inten)
