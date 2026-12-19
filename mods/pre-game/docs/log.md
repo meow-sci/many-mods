@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-19 - Updated the complex cart bodies and designs to consume Zoomies-owned cart running gear.
+
 * 2026-12-19 — Updated the cart components, editor category and static science exhibits to the Zoomies XML and asset namespace.
 
 * 2026-12-18 — Extracted the rover provider into [Zoomies](../../zoomies/docs/index.md); pre-game owns the site and carts and imports the provider contract. The earlier entries record the original combined package.

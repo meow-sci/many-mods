@@ -30,7 +30,7 @@
   </ItemGroup>
   <ItemGroup>
     <!-- Rover parts (mod.toml `assets`), their art (the physics numbers are in the XML). -->
-    <ModContent Include="assets/ZoomiesRovers.xml" />
+    <ModContent Include="assets/ZoomiesRovers.xml;assets/ZoomiesCartGear.xml" />
     <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
     <!-- Rover textures exported from art/textures. -->
     <ModContent Include="assets/Textures/*.ktx2;assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />

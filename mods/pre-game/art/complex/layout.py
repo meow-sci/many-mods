@@ -16,6 +16,8 @@ SCENE = MOD / 'complex/game/Content/scene.json'
 ASSETS = MOD / 'assets'
 MESHES = ASSETS / 'Meshes' / 'Complex'
 TEXTURES = MOD / 'art' / 'textures'          # the PNG masters; basis.py --all writes assets/Textures/*.ktx2 from them
+ZOOMIES = MOD.parent / 'zoomies'
+ZOOMIES_TEXTURES = ZOOMIES / 'art' / 'textures'
 OUT = HERE / 'out'
 FRAGMENTS = HERE / 'scene'
 

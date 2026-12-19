@@ -649,7 +649,7 @@ The site creates and returns only the three carts in its current default fleet.
 
 Use the game's board key at either door or "Drive" on the part's right-click menu. The `Part.ShowContextMenu` postfix
 uses `KittenEva.CheckBoarding` to select a reachable door and `InputEvents.KittenBoardBuffer` to board the seat.
-pre-game declares Zoomies as a required provider. The cart fleet uses its `IRoverService` after the provider starts.
+pre-game declares Zoomies as a required provider. Its cart bodies and parked props reuse the Zoomies cart material, suspension, hub motor and wheel from `ZoomiesCartGear.xml`. The cart fleet uses its `IRoverService` after the provider starts.
 Parked cart physics previously measured about 25 µs per frame at 1x before the rover's parking logic puts it on rails.
 
 # Contract

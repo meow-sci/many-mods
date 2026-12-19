@@ -152,12 +152,17 @@ def export_module():
         if p.get('moves'):
             entry.update(moves=p['moves'], pivot=[r4(x) for x in p['pivot']], axis=list(p.get('axis') or (0, 0, 1)))
         pieces.append(entry)
-    props = []
+    props, gear = [], []
+    cart_gear = {'CartArm', 'CartUpright', 'CartSpringUpper', 'CartSpringLower', 'CartCoil', 'CartWheel'}
     for p in meta['props']:
         src = bpy.data.objects[p['object']]
         if 'interior' in p:   # repeated architecture has a tight, possibly off-centre sphere
             p['bounds'] = sphere([tuple(v.co) for v in src.data.vertices])
         ob = game_copy(src, (0, 0, 0), 0.0)
+        if module == 'cart' and p['name'] in cart_gear:
+            ob.name = ob.data.name = 'Zoomies_Rover_CartGear_' + p['name'].removeprefix('Cart')
+            gear.append(ob)
+            continue
         objs.append(ob)
         props.append(dict(p, triangles=sum(len(f.vertices) - 2 for f in ob.data.polygons)))
 
@@ -179,6 +184,8 @@ def export_module():
             proving_rocks.order_indices(glb)
     elif glb.exists():
         glb.unlink()
+    if gear:
+        write(gear, layout.ZOOMIES / 'assets/Meshes/Zoomies_Rover_CartGear.glb')
 
     # Colliders: one static object per building (or moving thing), boxes and cylinders as shapes, hulls as meshes.
     groups = {}
@@ -302,7 +309,7 @@ def export_module():
         out.append(f'  <MeshAtlas Id="PreGameComplex_{Mod}_Atlas" Path="Meshes/Complex/{Mod}.glb" />')
     if hulls:
         out.append(f'  <MeshAtlas Id="PreGameComplex_{Mod}_CollisionAtlas" Path="Meshes/Complex/{Mod}_Collision.glb" HostOnly="true" />')
-    for p in list(meta['pieces']) + list(meta['props']):
+    for p in list(meta['pieces']) + props:
         mat = materials.mat_id(p['material'])
         out += [f'  <StaticObject Id="{p["object"]}">', '    <PartModels>', f'      <PartModel Key="{p["object"]}_Model">',
                 f'        <Mesh Ref="{p["object"]}" />', f'        <Material Ref="{mat}" />']

@@ -277,4 +277,4 @@ def draw_atlas(output):
     maps[:, :, 0] = np.clip(1 + .55 * (relief - common.blur(relief, 5, wrap=False)), .58, 1)
     normal = common.normal_from_height(relief, .49, wrap=False)
     for name, pixels in (('Diffuse', c.img[:, :, :3]), ('Normal', normal), ('ORM', maps)):
-        common.write_png(output / f'Complex_Cart_{name}.png', pixels)
+        common.write_png(output / f'Zoomies_Rover_Cart_{name}.png', pixels)

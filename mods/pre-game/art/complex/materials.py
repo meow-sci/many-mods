@@ -138,6 +138,7 @@ TABLE = {
 }
 SHARED_ATLASES = ('Props', 'Screens', 'Signs', 'Foliage')
 STOCK = {'CoreFoil': 'CoreSurfacesB_Material'}
+EXTERNAL = {'Cart': 'Zoomies_Rover_Cart'}
 # Interior of CoreSurfacesB_Subpart_TrussFFoilA, in Blender UVs. glTF flips V to .39–.49.
 CORE_FOIL_UV = (.495, .51, .605, .61)
 
@@ -391,20 +392,22 @@ def tex_file(name, which, table=None):
 
 def tex_id(stem):
     """Texture id of a file stem: Complex_X_Map -> PreGameComplex_X_Map (so a material's own file keeps its id)."""
-    return 'PreGame' + stem
+    return stem if stem.startswith('Zoomies_Rover_') else 'PreGame' + stem
 
 
 # -- names --------------------------------------------------------------------------------------------------------------------------
 def mat_id(name):
-    return STOCK.get(name, f'PreGameComplex_{name}')
+    return EXTERNAL.get(name) or STOCK.get(name, f'PreGameComplex_{name}')
 
 
 def tex_name(name, which):
+    if name in EXTERNAL:
+        return f'{EXTERNAL[name]}_{which}'
     return f'Complex_{name}_{which}'
 
 
 def maps(name):
-    if name in STOCK:
+    if name in STOCK or name in EXTERNAL:
         return ()
     extra = TABLE[name][6]
     return MAPS + (('Emissive',) if 'emissive' in extra else ()) + (('Alpha',) if 'alpha' in extra or 'cutout' in extra else ())
@@ -648,7 +651,7 @@ def xml():
     tags = {'Diffuse': 'Diffuse', 'Normal': 'Normal', 'ORM': 'AoRoughMetal', 'Emissive': 'Emissive', 'Alpha': 'Alpha'}
     sh, written = shared(), set()
     for name in TABLE:
-        if name in STOCK:
+        if name in STOCK or name in EXTERNAL:
             continue
         for which in maps(name):
             stem = tex_file(name, which, sh)

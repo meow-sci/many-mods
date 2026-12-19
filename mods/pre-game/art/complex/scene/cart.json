@@ -57,15 +57,6 @@
    "triangles": 2480
   },
   {
-   "name": "CartWheel",
-   "object": "PreGameComplex_Prop_CartWheel",
-   "material": "Cart",
-   "height": 0.3006375730037689,
-   "sphere": 0.3010083158149843,
-   "distance": 45,
-   "triangles": 1396
-  },
-  {
    "name": "CartAxle",
    "object": "PreGameComplex_Prop_CartAxle",
    "material": "Cart",
@@ -73,51 +64,6 @@
    "sphere": 0.22961504062517119,
    "distance": 45,
    "triangles": 60
-  },
-  {
-   "name": "CartArm",
-   "object": "PreGameComplex_Prop_CartArm",
-   "material": "Cart",
-   "height": 0.014499999582767487,
-   "sphere": 0.23768364807090678,
-   "distance": 45,
-   "triangles": 24
-  },
-  {
-   "name": "CartUpright",
-   "object": "PreGameComplex_Prop_CartUpright",
-   "material": "Cart",
-   "height": 0.07599999755620956,
-   "sphere": 0.08409518300047843,
-   "distance": 45,
-   "triangles": 40
-  },
-  {
-   "name": "CartSpringUpper",
-   "object": "PreGameComplex_Prop_CartSpringUpper",
-   "material": "Cart",
-   "height": 0.010783374309539795,
-   "sphere": 0.23710968449225173,
-   "distance": 45,
-   "triangles": 40
-  },
-  {
-   "name": "CartSpringLower",
-   "object": "PreGameComplex_Prop_CartSpringLower",
-   "material": "Cart",
-   "height": 0.271692156791687,
-   "sphere": 0.2799468896166865,
-   "distance": 45,
-   "triangles": 40
-  },
-  {
-   "name": "CartCoil",
-   "object": "PreGameComplex_Prop_CartCoil",
-   "material": "Cart",
-   "height": -0.03852549195289612,
-   "sphere": 0.39297031033511404,
-   "distance": 45,
-   "triangles": 584
   }
  ],
  "placements": [],

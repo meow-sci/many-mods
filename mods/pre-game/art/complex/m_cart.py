@@ -10,7 +10,7 @@ from cart_liveries import draw_atlas
 from kit import Module, layout
 
 # Draw the shared UV sheet before kit builds the preview material. No smart re-packing or Cycles bake.
-draw_atlas(layout.TEXTURES)
+draw_atlas(layout.ZOOMIES_TEXTURES)
 
 M = Module('cart', zone='grounds')
 for parked, frame, livery in (('Cart', 'CartBody', 'polaris'), ('CartBlue', 'CartBodyBlue', 'hunter'),

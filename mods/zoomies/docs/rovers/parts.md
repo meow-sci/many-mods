@@ -265,7 +265,7 @@ surface ([art.md](art.md)). Icon turn as Wing Walker's (-1.5708, -0.9599, 1.5708
 | `SeatBucket` | Rover Bucket Seat | 0.57 x 0.56, 0.59 high | 14 | after off-road suspension seats: dark tube hoop, black mesh cloth laced to it with bolsters, head pad, orange five-point harness, two flat rails bolted down |
 # Launch complex carts
 
-pre-game owns the three cart liveries and their physical parts, all made using the Zoomies part contract.
+Zoomies owns the four reusable cart parts: `Zoomies_Rover_Cart_CornerFront`, `Zoomies_Rover_Cart_CornerRear`, `Zoomies_Rover_Cart_Motor` and `Zoomies_Rover_Cart_Wheel` in `assets/ZoomiesCartGear.xml`. Pre Game owns the three cart bodies and parked props. The shared atlas and six mechanical meshes are shipped only by Zoomies.
 See [cart parts](../../../pre-game/art/complex/cart_parts.md) for their models and joint pivots.
 
 # Ready-made rovers

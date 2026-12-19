@@ -330,6 +330,17 @@ def main():
         if set_name in done:
             uv_overlap(set_name, meshes)
     known = {spec.mesh_file(n, collision) for n in data['parts'] for collision in (False, True)}
+    gear = 'Zoomies_Rover_CartGear.glb'
+    known.add(gear)
+    gear_meshes = read_glb(spec.MESHES / gear)
+    expected = {'Zoomies_Rover_CartGear_' + name for name in
+                ('Arm', 'Upright', 'SpringUpper', 'SpringLower', 'Coil', 'Wheel')}
+    if set(gear_meshes) != expected:
+        fail(f'{gear}: mesh set differs from the shared cart parts')
+    for which in spec.MAPS:
+        path = spec.TEXTURES / f'{spec.texture_name("Cart", which)}.png'
+        if not path.exists() or textures.read_png_size(path) != (2048, 2048):
+            fail(f'{path.name}: expected shared 2048 cart atlas')
     for extra in sorted(f.name for f in spec.MESHES.glob('*.glb') if f.name not in known):
         fail(f'{extra}: not a part of dims.json')
     print('CHECK', 'FAILED' if FAIL else 'PASSED', len(FAIL), 'problems')

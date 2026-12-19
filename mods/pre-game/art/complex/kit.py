@@ -570,10 +570,12 @@ def textured_preview(m, name):
     nt = m.node_tree
     b = nt.nodes['Principled BSDF']
     images, shared = {}, materials.shared()
-    for which in materials.maps(name):
-        path = layout.TEXTURES / f'{materials.tex_name(name, which)}.png'
+    maps = materials.MAPS if name in materials.EXTERNAL else materials.maps(name)
+    directory = layout.ZOOMIES_TEXTURES if name in materials.EXTERNAL else layout.TEXTURES
+    for which in maps:
+        path = directory / f'{materials.tex_name(name, which)}.png'
         if not path.exists():                             # a freshly drawn master wins until compact.py runs again
-            path = layout.TEXTURES / f'{materials.tex_file(name, which, shared)}.png'
+            path = directory / f'{materials.tex_file(name, which, shared)}.png'
         if not path.exists():
             return
         with open(path, 'rb') as f:                       # width from the PNG header: img.size would decode the file

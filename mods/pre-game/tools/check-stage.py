@@ -16,6 +16,7 @@ import json
 import struct
 import sys
 import tomllib
+import xml.etree.ElementTree as ET
 
 stage = Path(sys.argv[1])
 ASSEMBLIES = ["MeowSci.PreGame.Complex.Core.dll", "MeowSci.PreGame.Complex.dll", "MeowSci.PreGame.Contracts.dll",
@@ -72,6 +73,13 @@ for name in materials.TABLE:
 content = [f"Content/{p.name}" for p in (assets.parent / "complex/game/Content").glob("*.json")]
 # Ready-made carts: every file of assets/Vehicles ships under Vehicles/. Physics numbers live in the part XML.
 assert {p.name for p in (assets / "Vehicles").iterdir()} == {"GolfCart", "GolfCartBlue", "GolfCartPink"}
+cart = ET.parse(assets / "PreGameCarts.xml").getroot()
+provider = ET.parse(assets.parent.parent / "zoomies/assets/ZoomiesCartGear.xml").getroot()
+known = {e.get("Id") for root in (cart, provider) for e in root if e.tag in ("Part", "SubPart")}
+for design in (assets / "Vehicles").glob("*/vehicle.xml"):
+    missing = {e.get("InstanceOf") for e in ET.parse(design).iter()
+               if e.tag in ("PartRef", "RootPartRef", "SubPartRef")} - known
+    assert not missing, f"{design}: unknown cart references {missing}"
 vehicles = [f"Vehicles/{p.relative_to(assets / 'Vehicles').as_posix()}" for p in (assets / "Vehicles").rglob("*") if p.is_file()]
 files = {"mod.toml", "LICENSE", "MeowSci.PreGame.deps.json", *xml, *ASSEMBLIES, *art, *content, *vehicles}
 actual = {p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()}
