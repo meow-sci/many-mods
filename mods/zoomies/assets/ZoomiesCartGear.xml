@@ -16,6 +16,7 @@
         <Mesh Ref="Zoomies_Rover_CartGear_Arm" />
         <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
+      <MeshView><Mesh Ref="Zoomies_Rover_CartGear_Arm" /></MeshView>
     </Components>
   </SubPart>
   <SubPart Id="Zoomies_Rover_Cart_Upright">
@@ -24,6 +25,7 @@
         <Mesh Ref="Zoomies_Rover_CartGear_Upright" />
         <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
+      <MeshView><Mesh Ref="Zoomies_Rover_CartGear_Upright" /></MeshView>
     </Components>
   </SubPart>
   <SubPart Id="Zoomies_Rover_Cart_SpringUpper">
@@ -32,6 +34,7 @@
         <Mesh Ref="Zoomies_Rover_CartGear_SpringUpper" />
         <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
+      <MeshView><Mesh Ref="Zoomies_Rover_CartGear_SpringUpper" /></MeshView>
     </Components>
   </SubPart>
   <SubPart Id="Zoomies_Rover_Cart_SpringLower">
@@ -40,6 +43,7 @@
         <Mesh Ref="Zoomies_Rover_CartGear_SpringLower" />
         <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
+      <MeshView><Mesh Ref="Zoomies_Rover_CartGear_SpringLower" /></MeshView>
     </Components>
   </SubPart>
   <SubPart Id="Zoomies_Rover_Cart_Coil">
@@ -48,6 +52,7 @@
         <Mesh Ref="Zoomies_Rover_CartGear_Coil" />
         <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
+      <MeshView><Mesh Ref="Zoomies_Rover_CartGear_Coil" /></MeshView>
     </Components>
   </SubPart>
 
@@ -193,6 +198,7 @@
         <Mesh Ref="Zoomies_Rover_CartGear_Wheel" />
         <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
+      <MeshView><Mesh Ref="Zoomies_Rover_CartGear_Wheel" /></MeshView>
     </Components>
   </SubPart>
   <Part Id="Zoomies_Rover_Cart_Wheel" DisplayName="Golf Cart Wheel (0.60 m)">

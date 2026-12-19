@@ -48,7 +48,7 @@
     <Components><EVADoor Key="Door" SeatId="PreGame_Cart_SeatDriver" /></Components>
   </SubPart>
 
-  <Part Id="PreGame_Cart_Body" DisplayName="Golf Cart Body (Polaris)">
+  <Part Id="PreGame_Cart_Body" DisplayName="Golf Cart Body (Polaris)" FaceSnapMode="PhysicsCollider">
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
@@ -123,7 +123,7 @@
   </Part>
 
   <!-- The bake gives each livery its own mesh. The three body templates share all ride and seating dimensions. -->
-  <Part Id="PreGame_Cart_BodyBlue" DisplayName="Golf Cart Body (Hunter)">
+  <Part Id="PreGame_Cart_BodyBlue" DisplayName="Golf Cart Body (Hunter)" FaceSnapMode="PhysicsCollider">
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>
@@ -197,7 +197,7 @@
     </Components>
   </Part>
 
-  <Part Id="PreGame_Cart_BodyPink" DisplayName="Golf Cart Body (Banjo)">
+  <Part Id="PreGame_Cart_BodyPink" DisplayName="Golf Cart Body (Banjo)" FaceSnapMode="PhysicsCollider">
     <EditorTags>
       <EditorTag Ref="Rovers" />
     </EditorTags>

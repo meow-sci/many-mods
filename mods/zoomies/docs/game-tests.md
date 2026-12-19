@@ -516,3 +516,11 @@ ready-made design picker while controlling the stock rocket, used the tuning con
 Dune Runner in the native editor, toggled power on and off, cleared a nonzero speed target and reset HUD position.
 All 104 adapter checks passed. The combined `complex-editor` run passed 133 required steps, with its optional
 cleanup skipped because the editor was already closed; it verified the Rovers-tagged core keeps its native orientation.
+
+The consolidated branch's `surface-attach` sweep passed all 275 required steps across the 27 original
+rover part templates, including all wheels, with a stock light. The optional initial editor cleanup was
+not needed. `moar-surface-attach` also passed all 65 required steps with the enlarged Moar Lights button,
+covering a wheel, motor, suspension, core, battery and Dune chassis.
+
+The three visible shared cart gear parts also passed all 35 required `cart-gear-attach` steps. The
+`surface-attach` scenario includes those fixtures. The internal cart hub motor has no visible mesh to hit.

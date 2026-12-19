@@ -102,3 +102,9 @@ A separate direct launch used an isolated Windows `USERPROFILE` with only Core a
 ZIP enabled. The test profile's `[console]` section used `onLoad = [ "mods", "textures", "textures summarize", "exit" ]`.
 KSA loaded all eight texture maps, completed initialization without content errors and exited normally.
 This launch checked native loading only. Placement and switching used the harness.
+
+`moar-surface-attach` passed 65 required steps with the enlarged colored LED button in the combined installation.
+The 341-step standalone fixture test also checked the larger colored markers, native point emitters and full aiming travel.
+The night comparison retained the softer point intensities (0.25 for buttons and 0.45 for strips).
+The consolidated `moar-lights` run passed 222/222 steps using the enlarged strips, the final softened glow and the
+full-travel animation on the Dune Runner.

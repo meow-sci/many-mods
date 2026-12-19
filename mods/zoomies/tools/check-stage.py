@@ -32,6 +32,7 @@ atlas = (assets / "Meshes/Zoomies_Rover_CartGear.glb").read_bytes()
 length = struct.unpack_from("<I", atlas, 12)[0]
 mesh_names = {m["name"] for m in json.loads(atlas[20:20 + length])["meshes"]}
 assert {e.get("Ref") for e in gear.iter("Mesh")} == mesh_names, "shared cart mesh references differ from the atlas"
+assert {e.get("Ref") for e in gear.findall(".//MeshView/Mesh")} == mesh_names, "each visible cart gear mesh must support picking and surface attachment"
 
 encoded = json.loads((masters / "encoded.json").read_text(encoding="utf-8"))
 pngs = {p.stem: p for p in masters.glob("*.png")}

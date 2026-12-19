@@ -93,3 +93,5 @@ fleet preview. Move them along X to 2.41, 0 and -2.41 m. Check a side view from 
 (3.4, 8.8, 4.3) and a low front close-up of the springs. In the background MCP context, get the active object
 through `bpy.context.view_layer.objects.active`. Stop the scratch instance after review. Verify the fitted seat
 and compressed textures in the game's `complex-cart-liveries` shot list.
+
+The six running gear meshes also serve as MeshViews for editor picking and surface attachment. The cart body uses its existing hull boxes as native surface targets, including the roof. The internal hub motor has no visible mesh.
