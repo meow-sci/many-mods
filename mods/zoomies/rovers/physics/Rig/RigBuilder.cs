@@ -87,7 +87,7 @@ public static class RigBuilder
         Quaternion toRover = Quaternion.Conjugate(frame);
         Vector3 Place(Vector3 vehicle) => Vector3.Transform(vehicle - centreOfMass, toRover);
         Vector3 Turn(Vector3 vehicle) => Vector3.Transform(vehicle, toRover);
-        Vector3 PartPoint(int k, Vector3 local) => Place(parts[k].Position + Vector3.Transform(local, Unit(parts[k].Orientation)));
+        Vector3 PartPoint(int k, Vector3 local) => Place(parts[k].Position + Vector3.Transform(local * parts[k].Scale, Unit(parts[k].Orientation)));
         Vector3 PartAxis(int k, Vector3 local) => Turn(Vector3.Transform(local, Unit(parts[k].Orientation)));
 
         // Chains: wheel, its motor (next to it in the tree), the suspension next to that (or to the wheel).
@@ -172,7 +172,7 @@ public static class RigBuilder
             if (rockerJoint.ContainsKey(s)) continue;
             int other = partner.GetValueOrDefault(s, -1);
             int beta = coords.Count;
-            float sideLoad = 0, wheelbase = catalogue.Suspension(parts[s].PartId)!.Wheelbase;
+            float sideLoad = 0, wheelbase = catalogue.Suspension(parts[s].PartId)!.Wheelbase * parts[s].Scale;
             for (int w = 0; w < count; w++) if (suspensionOf[w] == s || suspensionOf[w] == other) sideLoad += share[w] * MathF.Max(gravity, 0);
             if (other < 0) sideLoad *= 2;   // reckoned per side below
             float friction = RockerFriction * 0.5f * sideLoad * MathF.Max(wheelbase, 0.5f);
@@ -185,12 +185,14 @@ public static class RigBuilder
                 Vector3 axis = PartAxis(side, sp.PivotAxis);
                 // The differential: one rocker turns nose up while the other turns nose down.
                 float factor = side == s ? 1 : -1;
-                joints.Add(new JointSpec(-1, PartPoint(side, sp.Pivot), axis, beta, factor, sp.MassRocker, PartPoint(side, sp.MassCentreRocker)));
+                joints.Add(new JointSpec(-1, PartPoint(side, sp.Pivot), axis, beta, factor, sp.MassRocker * parts[side].VolumeScale,
+                    PartPoint(side, sp.MassCentreRocker)));
                 jointParts.Add(side);
                 int rocker = joints.Count - 1;
                 int gamma = coords.Count;
                 coords.Add(new CoordSpec(-sp.BogieLimit, sp.BogieLimit, 0, 0, 0, 0, friction, false));
-                joints.Add(new JointSpec(rocker, PartPoint(side, sp.BogiePivot), axis, gamma, 1, sp.MassBogie, PartPoint(side, sp.MassCentreBogie)));
+                joints.Add(new JointSpec(rocker, PartPoint(side, sp.BogiePivot), axis, gamma, 1, sp.MassBogie * parts[side].VolumeScale,
+                    PartPoint(side, sp.MassCentreBogie)));
                 jointParts.Add(side);
                 rockerJoint[side] = (rocker, joints.Count - 1);
             }
@@ -199,12 +201,22 @@ public static class RigBuilder
         // Wheels in part order: corners get their joint and coordinate as their wheel comes.
         var wheelOut = new List<int>();
         var motorOut = new List<int>();
+        // Identical scaled wheels share a spec (and thus a pressure table) within this rig.
+        Dictionary<(WheelSpec, float), WheelSpec>? scaledWheels = null;
         for (int w = 0; w < count; w++)
         {
             int k = wheelParts[w], s = suspensionOf[w], m = motorOf[w];
             var wheel = catalogue.Wheel(parts[k].PartId)!;
-            MotorSpec? motor = m >= 0 ? catalogue.Motor(parts[m].PartId) : null;
-            float motorMass = m >= 0 ? catalogue.MotorMass(parts[m].PartId) : 0;
+            float scale = parts[k].Scale;
+            if (scale != 1)
+            {
+                scaledWheels ??= new();
+                var key = (wheel, scale);
+                if (!scaledWheels.TryGetValue(key, out WheelSpec? scaled)) scaledWheels[key] = scaled = wheel.AtScale(scale);
+                wheel = scaled;
+            }
+            MotorSpec? motor = m >= 0 ? catalogue.Motor(parts[m].PartId)?.AtScale(parts[m].Scale) : null;
+            float motorMass = m >= 0 ? catalogue.MotorMass(parts[m].PartId) * parts[m].VolumeScale : 0;
             Vector3 hub = hubs[w], axle = axles[w];
             int joint = -1;
             bool camber = false;
@@ -219,7 +231,8 @@ public static class RigBuilder
                     Vector3 pivot = PartPoint(s, spec.Pivot);
                     Vector3 axis = -PartAxis(s, spec.PivotAxis);
                     float lever = Vector3.Cross(axis, steerPivot - pivot).X;
-                    float travelUp = spec.TravelUp, travelDown = spec.TravelDown;
+                    float suspensionScale = parts[s].Scale;
+                    float travelUp = spec.TravelUp * suspensionScale, travelDown = spec.TravelDown * suspensionScale;
                     if (lever < 0)
                     {
                         // Mounted upside down: what was drawn as bump is droop.
@@ -232,8 +245,9 @@ public static class RigBuilder
                         warnings.Add($"Suspension part {s} barely moves its wheel up and down ({lever:0.000} m per radian): it is held fixed.");
                         lever = 0;
                     }
-                    coords.Add(CornerSpring(spec, share[w], wheel.Mass + motorMass, lever, travelUp, travelDown, gravity));
-                    joints.Add(new JointSpec(-1, pivot, axis, lever > 0 ? coords.Count - 1 : -1, 1, spec.MassMoving,
+                    float movingMass = spec.MassMoving * parts[s].VolumeScale;
+                    coords.Add(CornerSpring(spec, share[w], wheel.Mass + motorMass, movingMass, suspensionScale, lever, travelUp, travelDown, gravity));
+                    joints.Add(new JointSpec(-1, pivot, axis, lever > 0 ? coords.Count - 1 : -1, 1, movingMass,
                         PartPoint(s, spec.MassCentreMoving)));
                     jointParts.Add(s);
                     joint = joints.Count - 1;
@@ -280,13 +294,14 @@ public static class RigBuilder
     /// Spring, preload and dampers of a corner so that, carrying its share of the craft at <paramref name="gravity"/>,
     /// the arm rests where it is drawn, with the ride frequency within the part's wheel rate range.
     /// </summary>
-    private static CoordSpec CornerSpring(SuspensionSpec spec, float share, float unsprung, float lever, float travelUp, float travelDown,
+    private static CoordSpec CornerSpring(SuspensionSpec spec, float share, float unsprung, float movingMass, float scale,
+        float lever, float travelUp, float travelDown,
         float gravity)
     {
         if (lever <= 0) return new CoordSpec(0, 0, 0, 0, 0, 0, 0, true);
-        float sprung = MathF.Max(share - unsprung - spec.MassMoving, 0.1f * share);
+        float sprung = MathF.Max(share - unsprung - movingMass, 0.1f * share);
         float omega = 2 * MathF.PI * RideFrequency;
-        float rate = Math.Clamp(sprung * omega * omega, spec.WheelRateMin, spec.WheelRateMax);
+        float rate = Math.Clamp(sprung * omega * omega, spec.WheelRateMin * scale, spec.WheelRateMax * scale);
         float k = rate * lever * lever;
         float preload = sprung * MathF.Max(gravity, 0) * lever;
         float critical = 2 * MathF.Sqrt(rate * sprung) * lever * lever;

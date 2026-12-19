@@ -30,6 +30,7 @@ internal sealed partial class RoverInstance
 
     // Room around the hubs for suspension travel before something counts as in a wheel's way, and around the patch.
     private const float TravelMargin = 0.3f;
+    private float _travelMargin = TravelMargin;
 
     // Above the near-ground limit by less than this, a rover coming down fills the ground it will land on, in budget.
     private const float ApproachMetres = 30;
@@ -92,6 +93,7 @@ internal sealed partial class RoverInstance
     {
         Layout = layout;
         Signature = signature;
+        _travelMargin = TravelMargin * layout.TravelScale;
         int wheels = Math.Min(layout.Wheels.Length, ObstacleGather.MaxWheels);
         _hubPhys = new Vector3[wheels];
         _hubNext = new Vector3[wheels];
@@ -99,7 +101,7 @@ internal sealed partial class RoverInstance
         _needPad = new float[2 * wheels];
         // Until the first step measures it from the centre of mass, from the vehicle's origin plus a metre.
         _reachOfBody = 1;
-        foreach (RoverWheel wheel in layout.Wheels) _reachOfBody = MathF.Max(_reachOfBody, wheel.Hub.Length() + wheel.Radius + TravelMargin + 1);
+        foreach (RoverWheel wheel in layout.Wheels) _reachOfBody = MathF.Max(_reachOfBody, wheel.Hub.Length() + wheel.Radius + _travelMargin + 1);
         SizePatch();
         RigWanted();
     }
@@ -132,7 +134,7 @@ internal sealed partial class RoverInstance
         foreach (RoverWheel a in Layout.Wheels)
         foreach (RoverWheel b in Layout.Wheels)
             span = MathF.Max(span, Vector3.Distance(a.Hub, b.Hub) + a.Radius + b.Radius);
-        int side = Math.Max(HeightTiles.MaxPatchSide, (int)MathF.Ceiling((span + 2 * MaxStepTravel + 2) / Ground.Spacing) + 4);
+        int side = Math.Max(HeightTiles.MaxPatchSide, (int)MathF.Ceiling((span + 2 * MaxStepTravel + 2 + 2 * (_travelMargin - TravelMargin)) / Ground.Spacing) + 4);
         _patchCapacity = side * side;
         Patch.Reset(Vector3.Zero, Vector3.UnitZ, Vector3.UnitY, Vector3.UnitX, Ground.Spacing, side, side);
     }
@@ -299,7 +301,7 @@ internal sealed partial class RoverInstance
             Vector3 arm = Vector3.Transform(wheels[i].Hub - com, pose.Orientation);
             _hubPhys[i] = pose.Position + arm;
             _hubNext[i] = _hubPhys[i] + (velocity.Linear + Vector3.Cross(velocity.Angular, arm)) * dt;
-            float reach = wheels[i].Radius + TravelMargin + ProbeReach;
+            float reach = wheels[i].Radius + _travelMargin + ProbeReach;
             Gather.AddWheel(_hubPhys[i], _hubNext[i], reach + extra);
             reachOfBody = MathF.Max(reachOfBody, arm.Length() + reach);
         }
@@ -321,7 +323,7 @@ internal sealed partial class RoverInstance
             _needPad[2 * i] = _needPad[2 * i + 1] = wheels[i].Radius;
         }
         Vec3d velocityCcf = new Vec3d(velocity.Linear.X, velocity.Linear.Y, velocity.Linear.Z).Rotate(Quaternion.Inverse(ccfToPhys));
-        Ground.Step(Patch, _hubsCcf, _needPad, TravelMargin, roverCcf, velocityCcf, LookAheadSeconds, ccfToPhys, terrain, fillPatch);
+        Ground.Step(Patch, _hubsCcf, _needPad, _travelMargin, roverCcf, velocityCcf, LookAheadSeconds, ccfToPhys, terrain, fillPatch);
     }
 
     /// <summary>Hub positions of the last step in the physics frame (absolute), for reports.</summary>

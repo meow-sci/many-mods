@@ -13,4 +13,19 @@ namespace MeowSci.Zoomies.Rovers.Physics;
 /// <param name="RollingResistance">Internal rolling loss coefficient (bearings, tread flexing).</param>
 public sealed record WheelSpec(string Id, float Radius, float Width, float CrownDrop, float Mass, float SpinInertia,
     float RadialStiffness, float StopTravel, float StopStiffness, int Grousers, float GrouserHeight, float RockGrip,
-    float RollingResistance);
+    float RollingResistance)
+{
+    /// <summary>Geometrically similar tread of the same material and density, at its instance scale.</summary>
+    internal WheelSpec AtScale(float scale)
+    {
+        if (scale == 1) return this;
+        float area = scale * scale, volume = area * scale;
+        return this with
+        {
+            Radius = Radius * scale, Width = Width * scale, CrownDrop = CrownDrop * scale,
+            Mass = Mass * volume, SpinInertia = SpinInertia * volume * area,
+            RadialStiffness = RadialStiffness * scale, StopTravel = StopTravel * scale,
+            StopStiffness = StopStiffness * scale, GrouserHeight = GrouserHeight * scale,
+        };
+    }
+}

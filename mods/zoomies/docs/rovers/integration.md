@@ -30,10 +30,21 @@ Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
 The driving hooks install together. Recovery, contact storage, manifold and impulse checks and diagnostics install independently.
 
 Rover wheels use a smaller native hub collider than their virtual tread, so KSA's original spawn bounding box can put the
-tread inside the surface on launch. `Build/RoverLaunchBounds.cs` expands that box to the nominal wheel radius and
+tread inside the surface on launch. `Build/RoverLaunchBounds.cs` expands that box to the effective wheel radius and
 width using the scanned hub position and spin axis. KSA still calculates the launch orientation, terrain and placement.
 The game receives its original bounds for stock parts without recognized rover wheels. The harness's
 `rover.launchBounds` probe compares the native and expanded assembly bounds before launch.
+
+## Editor-scaled running gear
+
+`PartScan` reads the uniform instance scale from KSA's `ScaleFactors(Part.ScaleTotal)`, the same convention used for
+native inert mass and connector scaling. The scale is included in the part-tree signature, so changing it (including
+undo and redo) refreshes the editor's cached rig, and the saved craft uses the same dimensions at launch.
+The ground search, launch bounds, solver and tire tracks use the same scaled radius, width and hub offset. Suspension
+travel margins grow with larger suspension parts. The sub-part poser applies the instance scale when converting between
+part-local and rover coordinates, so the tire centres, rotating motors and suspension arms keep their physical alignment.
+Scaled specifications and pressure tables are constructed with the rig, outside the physics step.
+See [scaling rules](physics.md#editor-scale) for the physical quantities that change.
 
 KSA assigns each vehicle a recycled body handle or the next sequential one. Before registration, the upper bound on
 the required capacity is `Bodies.HandlePool.HighestPossiblyClaimedId + 2`. This also covers a vehicle joining a bubble
@@ -596,7 +607,7 @@ KSA can use that name as the suggested vessel ID when launching a bundled design
 
 # Motor settings
 
-Each part carrying `ZoomiesMotor` has its own settings, using the ratings declared in XML as the defaults:
+Each part carrying `ZoomiesMotor` has its own settings, using the ratings declared in XML at the part's current scale as the defaults:
 
 * **Stall torque** can be raised to five times the rated N·m. **No-load speed** can be raised to three times the rated RPM.
   Cruise speed is 85% of no-load RPM at the paired wheel; actual road speed depends on load, traction and power.

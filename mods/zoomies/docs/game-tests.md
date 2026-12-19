@@ -41,6 +41,17 @@ harness/ksa-agent --mod zoomies --instance zoomies stop
 ```
 
 On Windows use `harness\ksa-agent.cmd`. Format-check a scenario offline with `run <name> --check`.
+Run `scaled-running-gear` in a fresh Zoomies-only instance. It resizes a wheel in the native editor, checks half-size
+geometry and mass plus undo and redo, then enlarges the Moon Buggy's four wheels, motors and suspensions independently
+to 1.5×. It checks the virtual launch bounds, native Earth launch, drive and braking, and repeats with the saved craft
+on Luna. The physics and pose suites also test scales of 0.5, 1.5 and 2 with corner and rocker-bogie rigs.
+Run `scaled-rocker-bogie` to verify independent mixed scaling in the live six-wheel Surveyor: 1.5× rocker-bogie
+links, 0.75× motors and 2× wheels, with native launch, articulated contact, turning, reverse and braking on Luna.
+On 2026-12-19, the Moon Buggy's 0.818 m wheel diameter became 1.227 m, its rated motor torque rose from 160 to
+540 N·m, and its expanded launch minimum changed from −0.569 m to −0.8535 m. It drove 15.14 m on Earth and
+20.05 m on Luna. The mixed-scale Surveyor reached six contacts and drove 18.86 m on Luna. Both retained all parts
+with zero solver failures, exceptions, fallbacks, native recoveries or handoff rejections. All 152 physics and 105 adapter
+tests passed.
 Run `freecam-keys` to check real key dispatch and held-key cleanup when entering and leaving Free camera mode.
 It passed all 64 steps on KSA 2026.12.7.6067 with Pre Game also loaded. Run `editor-arrow` for the editor and
 motor-detail setup. Capture the editor window using desktop window capture (the native screenshot command is unavailable

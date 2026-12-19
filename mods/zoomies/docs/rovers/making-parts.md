@@ -35,6 +35,8 @@ out of range likewise (`rovers: <mod id>: wheel <part id> has radius ... outside
 
 Numbers are SI (metres, kilograms, newtons, seconds, watts), angles in radians, places and directions in part axes, given as
 child elements `<Name X=".." Y=".." Z=".." />`. "From the part" means the sum of the part's `CustomMass` masses.
+Author the dimensions and ratings at scale 1. The game and Zoomies handle instance resizing according to the
+[editor scale rules](physics.md#editor-scale) for any part with these elements, including asset-only mods.
 
 ### ZoomiesWheel
 

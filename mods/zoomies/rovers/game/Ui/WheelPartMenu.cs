@@ -80,7 +80,7 @@ internal static class WheelPartMenu
                     return;
                 }
             // A motor can be placed (or detached) before it has a wheel. It still owns its overdrive and ramp settings.
-            if (registry.Catalogue.Motor(part.Template.Id) is { } standalone)
+            if (MotorSettings.Rated(part, registry.Catalogue) is { } standalone)
                 DrawMotor(part, part, standalone, null, enabled);
         }
         catch (Exception ex) { RoverControl.Fault(ex); }
