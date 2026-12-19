@@ -12,8 +12,12 @@ def clip(pivot):
         half = math.radians(degrees) / 2
         return 0, math.sin(half), 0, math.cos(half)
 
-    # +X up, +Y across, +Z forward. Actuate starts at zero. The beam is level at 0.25.
-    payload = struct.pack('<10f', 0, 1, *tilt(-10), *tilt(30))
+    # Keep the factory 10-degree downward aim. It takes two seconds to make one full
+    # revolution, like the stock fixtures. Intermediate quarter-turn keys are essential:
+    # quaternion interpolation between the start and end alone would take the short path.
+    times = (0, .5, 1, 1.5, 2)
+    rotations = [component for i in range(len(times)) for component in tilt(-10 + 90 * i)]
+    payload = struct.pack('<25f', *times, *rotations)
     gltf = {
         'asset': {'version': '2.0'},
         'scene': 0, 'scenes': [{'nodes': [0]}],
@@ -23,10 +27,11 @@ def clip(pivot):
             'channels': [{'sampler': 0, 'target': {'node': 0, 'path': 'rotation'}}],
         }],
         'accessors': [
-            {'bufferView': 0, 'componentType': 5126, 'count': 2, 'type': 'SCALAR', 'min': [0], 'max': [1]},
-            {'bufferView': 1, 'componentType': 5126, 'count': 2, 'type': 'VEC4'},
+            {'bufferView': 0, 'componentType': 5126, 'count': len(times), 'type': 'SCALAR', 'min': [0], 'max': [2]},
+            {'bufferView': 1, 'componentType': 5126, 'count': len(times), 'type': 'VEC4'},
         ],
-        'bufferViews': [{'buffer': 0, 'byteLength': 8}, {'buffer': 0, 'byteOffset': 8, 'byteLength': 32}],
+        'bufferViews': [{'buffer': 0, 'byteLength': 4 * len(times)},
+                        {'buffer': 0, 'byteOffset': 4 * len(times), 'byteLength': 4 * len(rotations)}],
         'buffers': [{'byteLength': len(payload)}],
     }
     doc = json.dumps(gltf, separators=(',', ':')).encode('ascii')

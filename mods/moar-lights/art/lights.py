@@ -300,7 +300,12 @@ def build(atlas, parts):
         for sub in p['subparts']:
             s = Shell(slots)
             make = {'Body': body, 'Base': bracket, 'Head': flood if name.startswith('LightFlood') else spot}[sub['name']]
-            make(s, p)
+            scale = p.get('modelScale', 1)
+            # Author the original proportions, then scale the complete shell and picking mesh together.
+            make(s, dict(p, size=[v / scale for v in p['size']]) if scale != 1 else p)
+            if scale != 1:
+                for shape in (s, s.vm):
+                    bmesh.ops.scale(shape.bm, vec=(scale,) * 3, verts=shape.bm.verts[:])
             objects.append(s.make(name, sub))
     # A 400 mm strip must fit across the whole atlas. Give smaller lenses more density.
     density = {atlas + '_' + s: 3.5 if s.startswith('Plate') else 1.25 if s.startswith('Strip') else 2.25

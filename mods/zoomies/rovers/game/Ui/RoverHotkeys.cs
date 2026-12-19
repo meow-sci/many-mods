@@ -110,6 +110,7 @@ internal static class RoverHotkeys
             Row("TRAC / STEER / HOLD"u8, "Toggle the traction limit, steering limit and automatic downhill brake. Red background means disabled; gold dot means an aid is intervening, gray means idle."u8);
             Row("SLIP / AIR"u8, "Gold indicates wheel slip or wheels off the ground. AIR counts wheels with no contact."u8);
             Row("Clock"u8, "Gold shows time compression is being limited while rover physics needs smaller steps."u8);
+            Row("Lightning bolt"u8, "Click to switch rover power on or off, as T does. Gold is on; red is off."u8);
             Row("TELEM"u8, "Open wheel and force readings. Hover a wheel to find its position and matching controls. SETTINGS expands its wheel modes, steering and torque caps."u8);
             Row("RESET"u8, "Drop the rover upright. Arrows move relative to its nose (up is forward)."u8);
         }

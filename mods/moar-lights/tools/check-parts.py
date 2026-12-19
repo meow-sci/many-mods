@@ -14,10 +14,10 @@ from light_aim import clip
 
 # W, kg. One switch powers the whole part, including both projectors on the twin.
 RATINGS = {
-    "LightAmber": (1, .08), "LightRed": (1, .08),
+    "LightAmber": (2, .32), "LightRed": (2, .32),
     "LightFlood": (20, .68), "LightTwin": (14, .85), "LightPod": (7, .32),
     "LightStripS": (2, .032), "LightStripL": (6, .105),
-    "LightButtonAmber": (.2, .018), "LightButtonRed": (.2, .018), "LightFloodS": (10, .4),
+    "LightButtonAmber": (.6, .162), "LightButtonRed": (.6, .162), "LightFloodS": (10, .4),
 }
 # Lateral offsets, range, intensity per emitter, inner and outer half angles in degrees.
 BEAMS = {
@@ -68,6 +68,17 @@ def meshes(path):
 
 
 def check_beams(name, beams, lens):
+    if name in ("LightAmber", "LightRed", "LightButtonAmber", "LightButtonRed"):
+        check(len(beams) == 1, f"{name}: one native marker glow")
+        glow, = beams
+        check(glow.findtext("Type") == "Point", f"{name}: marker glow type")
+        button = "Button" in name
+        close(vector(one(glow, "Transform/Position")), [0, 0, .082 if button else .11], f"{name}: emitter position")
+        close([float(one(glow, k).get("Value")) for k in ("Range", "Intensity")],
+              [.28, .25] if button else [.42, .45], f"{name}: low-range glow")
+        color = one(glow, "Color")
+        close([float(color.get(k)) for k in "RGB"], [1, .25, .015] if "Amber" in name else [1, .018, .008], f"{name}: glow color")
+        return
     offsets, reach, power, inner, outer = BEAMS.get(name, ([], 0, 0, 0, 0))
     check(len(beams) == len(offsets), f"{name} beam count")
     for beam, y in zip(beams, offsets):
@@ -80,6 +91,35 @@ def check_beams(name, beams, lens):
         close(vector(one(beam, "Transform/Rotation")), rotation, f"{name} rotation")
         values = [float(one(beam, k).get("Value")) for k in ("Range", "Intensity", "InnerAngle", "OuterAngle")]
         close(values, [reach, power, math.radians(inner), math.radians(outer)], f"{name} beam")
+
+
+def check_aim(path, pivot):
+    data = path.read_bytes()
+    size = struct.unpack_from("<I", data, 12)[0]
+    doc = json.loads(data[20:20 + size])
+    payload = data[28 + size:]
+    animation, = doc["animations"]
+    channel, = animation["channels"]
+    sampler = animation["samplers"][channel["sampler"]]
+    check(channel["target"]["path"] == "rotation", f"{path}: hinge rotation channel")
+    close(doc["nodes"][channel["target"]["node"]]["translation"], pivot, f"{path}: hinge pivot")
+
+    def values(index, width):
+        accessor = doc["accessors"][index]
+        view = doc["bufferViews"][accessor["bufferView"]]
+        offset = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+        return list(struct.iter_unpack("<" + "f" * width, payload[offset:offset + accessor["count"] * width * 4]))
+
+    times = [t[0] for t in values(sampler["input"], 1)]
+    rotations = values(sampler["output"], 4)
+    close(times, [0, .5, 1, 1.5, 2], f"{path}: rotation times")
+    check(len(rotations) == len(times), f"{path}: missing rotation keys")
+    angles = []
+    for x, y, z, w in rotations:
+        close([x, z, y*y + w*w], [0, 0, 1], f"{path}: normalized Y-axis rotation")
+        angles.append(math.degrees(2 * math.atan2(y, w)))
+    check(all(abs(a - b) < .001 for a, b in zip(angles, [-10, 80, 170, 260, 350])),
+          f"{path}: expected full continuous rotation, got {angles}")
 
 
 def check_part(folder, root, name, spec, files):
@@ -154,6 +194,7 @@ def check_part(folder, root, name, spec, files):
         path = f"Animations/{name}.glb"
         files.add(path)
         one(root, f"KeyframeAnimation[@Id='{prefix}_Aim'][@Path='{path}']")
+        check_aim(folder / path, spec["subparts"][1]["pivot"])
         check((folder / path).read_bytes() == clip(spec["subparts"][1]["pivot"]),
               f"Stale {path}, rebuild with art/light_aim.py")
     else:

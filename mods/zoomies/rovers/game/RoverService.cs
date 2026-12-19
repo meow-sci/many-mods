@@ -39,7 +39,7 @@ internal sealed class RoverService(RoverRegistry registry) : IRoverService, IRov
         }
     }
 
-    public void OpenSetup() => RoverWindow.Visible = true;
+    public void OpenSetup() { RoverWindow.ShowTuning = false; RoverWindow.Visible = true; }
 
     private RoverInstance? Find(string vehicleId)
     {

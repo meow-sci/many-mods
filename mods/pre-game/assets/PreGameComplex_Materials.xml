@@ -283,14 +283,6 @@
     <AoRoughMetal Ref="PreGameComplex_Flat_ORM_ff804d" />
     <Emissive Ref="PreGameComplex_Flat_Diffuse_000000ff" />
   </PbrMaterial>
-  <Texture Id="PreGameComplex_Cart_Diffuse" Path="Textures/Complex_Cart_Diffuse.ktx2" Category="Vessel" />
-  <Texture Id="PreGameComplex_Cart_Normal" Path="Textures/Complex_Cart_Normal.ktx2" Category="Vessel" />
-  <Texture Id="PreGameComplex_Cart_ORM" Path="Textures/Complex_Cart_ORM.ktx2" Category="Vessel" />
-  <PbrMaterial Id="PreGameComplex_Cart">
-    <Diffuse Ref="PreGameComplex_Cart_Diffuse" />
-    <Normal Ref="PreGameComplex_Cart_Normal" />
-    <AoRoughMetal Ref="PreGameComplex_Cart_ORM" />
-  </PbrMaterial>
   <Texture Id="PreGameComplex_McDeans_Diffuse" Path="Textures/Complex_McDeans_Diffuse.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_McDeans_Normal" Path="Textures/Complex_McDeans_Normal.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_McDeans_ORM" Path="Textures/Complex_McDeans_ORM.ktx2" Category="Vessel" />

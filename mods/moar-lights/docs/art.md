@@ -16,11 +16,11 @@ at authoring time. The game loads the shipped assets directly.
 
 | Mesh | Construction | Render triangles | Atlas |
 | --- | --- | ---: | --- |
-| `LightAmber`, `LightRed` | Gasket, retaining lip and ten dies behind a 250 mm ribbed diffuser | 416 each | Lights |
+| `LightAmber`, `LightRed` | Gasket, retaining lip and ten dies behind a 500 mm ribbed diffuser | 416 each | Lights |
 | `LightFlood` | Eight square spreaders on a 450 mm finned extrusion | 2,644 | Lights |
 | `LightTwin` | Two 7 W projector heads on a 360 mm bar | 3,876 | Lights |
 | `LightPod` | Single 7 W projector on a 120 mm bracket | 2,184 | Lights |
-| `LightButtonAmber`, `LightButtonRed` | A 36 mm round gasket, twelve-sided lock ring and domed lens | 604 each | LightsMini |
+| `LightButtonAmber`, `LightButtonRed` | A 108 mm round gasket, twelve-sided lock ring and domed lens | 604 each | LightsMini |
 | `LightStripS`, `LightStripL` | A 16 mm sealed channel, 120 or 400 mm long, with eight or thirty-two white dies | 456 each | LightsMini |
 | `LightFloodS` | Four square spreaders on a 250 mm tilting body | 2,108 | LightsMini |
 
@@ -28,7 +28,7 @@ at authoring time. The game loads the shipped assets directly.
 +X across and +Y forward. `lights.py` builds closed shells in millimetres relative to each pivot and converts
 to metres before packing and export. Picking meshes have a `_VM` suffix and are hidden in the saved scenes.
 The mounting plane is the back of the pad on fixed lights and the underside of the feet on tilting lights.
-The four tilting heads turn between stationary bracket ears. `light_aim.py` writes the game animation for each one.
+The four tilting heads rotate a full 360° between stationary bracket ears. `light_aim.py` writes the game animation for each one.
 The base bakes separately so the housing never carries an occlusion shadow from the bracket through its travel.
 
 Each atlas has four 1024 × 1024 PNG masters. The texture filenames retain the `PreGame_Rover_` prefix while XML
@@ -49,6 +49,8 @@ material and emission maps are retained. The print uses the current diffuse atla
 materials or texture allocations.
 
 ## Shipping sizes
+
+The four colored marker meshes were uniformly enlarged (strips 2×, buttons 3×), retaining their original topology, normals and atlas UVs. The native short-range colored point lights make the lens color visible at night.
 
 Each atlas has a `ship` block in `dims.json`. The encoder takes the top mip for each channel from these limits
 and records the chosen size with the master hash in `textures/encoded.json`. Both atlases ship 1024 × 1024

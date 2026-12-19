@@ -122,6 +122,7 @@ internal readonly ref struct HudText(Span<byte> buffer)
         public float BodyHeight => 6.65f * Em;
         public float ButtonHeight => 1.45f * Em;
         public float ActionGap => .25f * Em;
+        public float PowerButtonSide => 1.05f * Em;
         public float BrakeWidth => BodyWidth - 5 * (ButtonHeight + ActionGap);
         public float ModeFont => .75f * Em;
         public float ModeHeight => .95f * Em;
@@ -141,7 +142,7 @@ internal readonly ref struct HudText(Span<byte> buffer)
         column = MathF.Max(column, header + mode + .25f * em);
         column = MathF.Max(column, MathF.Max(W("-88888 rpm"u8), MathF.Max(W("R 888.8 m"u8), W("Straight"u8)) + 1.6f * em));
         foreach (var reason in AllBlocked) column = MathF.Max(column, W(Reason(reason)) / 2);
-        column = MathF.Max(column, (lamps.Width + .9f * em) / 2);
+        column = MathF.Max(column, (lamps.Width + 1.05f * em + .35f * em) / 2);
         float aidPad = W("0"u8);
         float aidLabel = MathF.Max(W("STEER"u8), MathF.Max(W("TRAC"u8), W("HOLD"u8)));
         // One digit left, one and a half digits right, and two extra digit widths of breathing room.

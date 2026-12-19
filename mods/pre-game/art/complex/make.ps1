@@ -59,6 +59,16 @@ if (& $run 'export') {
 if (& $run 'textures') {
   & $PY basis.py --all
   if ($LASTEXITCODE -ne 0) { throw 'basis.py failed' }
+  if ($mods -contains 'cart') {
+    $previous = $env:KSA_ROVER_ART_ROOT
+    try {
+      $env:KSA_ROVER_ART_ROOT = (Resolve-Path '../../../zoomies/art').Path
+      & $PY basis.py --all
+      if ($LASTEXITCODE -ne 0) { throw 'Zoomies texture encode failed' }
+    } finally {
+      $env:KSA_ROVER_ART_ROOT = $previous
+    }
+  }
 }
 if (& $run 'check') {
   $ca = @()

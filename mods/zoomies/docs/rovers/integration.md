@@ -202,8 +202,7 @@ hold back within their torque, power and traction limits, so uphill a rover may 
 held to it. The set speed belongs to the rover, not to the keys: it stays with the map open, under time compression, and when the
 player takes another vehicle (held keys end there: steering, crab and spin go back to centre). Several rovers can drive at once,
 each at its own set speed. It goes to zero when the rover is switched off, loses power or is not controllable. A loaded save
-restores each recorded rover's set speed and driving mode from the Zoomies sidecar. "Zoomies: stop all rovers" in the Mods
-menu sets every set speed to zero. A rover
+restores each recorded rover's set speed and driving mode from the Zoomies sidecar. **Stop All Rovers** in the Zoomies window sets every set speed to zero. A rover
 outside the controlled vehicle's physics bubble is not simulated by the game (it stays on rails where it is); it is not taken
 off rails until it is back in a bubble.
 
@@ -360,7 +359,7 @@ keep their places when the numbers change.
   height above the action row. The wider aid column leaves the height and existing columns unchanged, with the outer drag
   and resize grips clear of the hitboxes.
 * **Place**: kept in `zoomies/settings.json` beside the game's documents (`hudX`, `hudY`, fractions of the room the screen leaves
-  around the window). Drag by the dots at the top right or anywhere outside the controls. The Mods menu can reset the HUD position.
+  around the window). Drag by the dots at the top right or anywhere outside the controls. The **Reset HUD Position** button at the bottom of the Zoomies window restores its default placement.
 * **Size**: drag the lower-right grip to scale the whole HUD, including text and controls. Right-click the grip to return
   to 100%. The driving and telemetry HUDs each keep their own size in `zoomies/settings.json`.
 * **(i)** opens the controls and status guide beside the driving HUD. The guide shows the bound movement keys, direct keys,
@@ -488,7 +487,7 @@ The selected throttle mode is kept in the game save.
 
 # Rover Physics Tuning
 
-Open or close the standalone console window from **Mods > Rover Physics Tuning**. Choose Earth, Moon or Mars to adjust
+Open **Mods > Zoomies: Rovers** and choose the **Physics Tuning** tab. Choose Earth, Moon or Mars to adjust
 all rovers currently using that terrain preset. The sliders change lateral grip, how quickly sideways force builds and the
 fraction of the regular steering cap allowed at speed. Each slider is relative to that preset's
 [cornering values](physics.md#cornering-on-soil). Steering at speed requires the rover's **Steering limit** aid.
@@ -578,15 +577,15 @@ Motor settings (stall torque and no-load RPM boosts, cruise limit and speed chan
 as text), Power (draw, charge, no charge reaching the motors, the solver having given up). In the editor: Setup (wheels found, in the
 rig and driven, cores, batteries, motors, suspensions; no core, no battery, one wheel, no motor, a lone rocker-bogie and the rig
 builder's warnings). The preview uses the assembled craft's mass properties, including loaded propellant, as KSA does at launch.
-The window also shows motor settings for all motors of the craft and the ready-made rovers (`Vehicles/` of the mod, loaded with
+The window also shows motor settings for all motors of the craft. The **Build Ready-made Rover** button is available in flight, even without controlling a rover, and in the editor. Its popup lists the available designs (`Vehicles/` of the mod, loaded with
 `UncompressedVehicleSave.FromDirectory` in place of the craft). A ready-made rover whose parts the game lacks is not offered, and the
-window names the parts. The native editor history records replacement so the player can use Undo; if deleting the old
+window explains the missing parts on hover. Selecting a design in flight opens a new native vehicle-editor session; while editing, it replaces the current assembly. The native editor history records replacement so the player can use Undo; if deleting the old
 assembly focuses a loose group, loading focuses the new rover and leaves that other group loose. The launch complex
 build chooser calls this same path and can show this setup window through `IRoverDesignService`. In flight also: what A and D do (steer, crab or turn on the spot),
 driving aids (traction limit, steering limit, downhill hold, each on or off), range at the present draw, and the tipping angles forward, back and sideways from track, wheelbase and centre of mass
 height (`Stability.cs`). In the editor the core's forward arrow is drawn over the craft using the background ImGui draw list, beneath part windows. Always: whether boulders are solid (the
 game's [Experimental] Enable Collisions) and, when off, a button that turns it on and saves the settings; the mod never changes it by
-itself. `rover.window` drives all of it from the harness. Wheels are listed as text; there is no top view of the wheels.
+itself. Both the Rovers and Physics Tuning tabs share a fixed bottom row with **Stop All Rovers** and **Reset HUD Position**. The main driving HUD has a square lightning-bolt power toggle beside the clock (gold on, red off), using the same service as the window power checkbox. `rover.window` drives all of it from the harness. Wheels are listed as text; there is no top view of the wheels.
 
 KSA's `VehicleSaves.Refresh()` discovers designs under the instance's `Vehicles/` folder. The rover window opens
 the mod's bundled designs by path, which can register a design for the current session until the stock list is

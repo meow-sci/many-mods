@@ -6,6 +6,7 @@ from pathlib import Path
 import struct
 import sys
 import tomllib
+import xml.etree.ElementTree as ET
 
 stage = Path(sys.argv[1])
 mod = Path(__file__).resolve().parent.parent
@@ -20,8 +21,18 @@ assert manifest["name"] == "Zoomies"
 assert manifest["StarMap"]["EntryAssembly"] == "MeowSci.Zoomies"
 assert manifest["StarMap"]["ExportedAssemblies"] == ["MeowSci.Zoomies.Contracts"]
 assert not manifest["StarMap"].get("ModDependencies"), "Zoomies must run with just the stock game and loader"
-assert manifest["assets"] == ["ZoomiesRovers.xml"]
-assert {p.name for p in assets.glob("*.xml")} == {"ZoomiesRovers.xml"}
+assert manifest["assets"] == ["ZoomiesRovers.xml", "ZoomiesCartGear.xml"]
+assert {p.name for p in assets.glob("*.xml")} == set(manifest["assets"])
+
+gear = ET.parse(assets / "ZoomiesCartGear.xml").getroot()
+assert {p.get("Id") for p in gear.findall("Part")} == {
+    "Zoomies_Rover_Cart_" + name for name in ("CornerFront", "CornerRear", "Motor", "Wheel")
+}, "shared cart part definitions must live in Zoomies"
+atlas = (assets / "Meshes/Zoomies_Rover_CartGear.glb").read_bytes()
+length = struct.unpack_from("<I", atlas, 12)[0]
+mesh_names = {m["name"] for m in json.loads(atlas[20:20 + length])["meshes"]}
+assert {e.get("Ref") for e in gear.iter("Mesh")} == mesh_names, "shared cart mesh references differ from the atlas"
+assert {e.get("Ref") for e in gear.findall(".//MeshView/Mesh")} == mesh_names, "each visible cart gear mesh must support picking and surface attachment"
 
 encoded = json.loads((masters / "encoded.json").read_text(encoding="utf-8"))
 pngs = {p.stem: p for p in masters.glob("*.png")}

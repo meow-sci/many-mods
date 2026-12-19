@@ -5,8 +5,9 @@
        art/dims.json, rovers/game/Content/rover-parts.json and the meshes. -->
 
   <!-- The editor category. Root parts allowed: a chassis can start a craft. Held parts never face-snap, so a part with a
-       surface connector tries its stack connectors first, then sits with that connector on any surface target. -->
-  <EditorTagDef Id="Zoomies" RootPartWhitelist="true" FaceSnapBlacklist="true" />
+       surface connector tries its stack connectors first, then sits with that connector on any surface target.
+       All Zoomies parts are also face-snap targets using their existing MeshView or chassis collider. -->
+  <EditorTagDef Id="Rovers" RootPartWhitelist="true" FaceSnapBlacklist="true" FaceSnapTargetWhitelist="true" />
 
   <!-- Textures and materials: one set per part family (docs/rovers/art.md). -->
   <Texture Id="Zoomies_Rover_WheelScout_Diffuse" Path="Textures/Zoomies_Rover_WheelScout_Diffuse.ktx2" Category="Vessel" />
@@ -179,7 +180,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_WheelScout" DisplayName="Scout Wheel (0.26 m)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
@@ -248,7 +249,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_WheelChevron" DisplayName="Chevron Wheel (0.5 m)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
@@ -318,7 +319,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_WheelFineTread" DisplayName="Fine-Tread Wheel (0.53 m)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
@@ -388,7 +389,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_WheelMesh" DisplayName="Mesh Wheel (0.82 m)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
@@ -458,7 +459,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_WheelSpring" DisplayName="Spring Wheel (0.9 m)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
@@ -532,7 +533,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_MotorS" DisplayName="Hub Motor S">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
@@ -612,7 +613,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_MotorM" DisplayName="Hub Motor M">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
@@ -692,7 +693,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_MotorL" DisplayName="Hub Motor L">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
@@ -772,7 +773,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_MotorXL" DisplayName="Hub Motor XL">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>
@@ -928,7 +929,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_CornerL" DisplayName="Wishbone Corner L">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-1.13" Y="0" Z="0" />
     <SubParts>
@@ -1097,7 +1098,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_CornerXL" DisplayName="Long-Travel Corner XL">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-1.13" Y="0" Z="0" />
     <SubParts>
@@ -1233,7 +1234,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_RockerBogieSLeft" DisplayName="Rocker-Bogie S (Left)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-2.62" Y="0" Z="0" />
     <SubParts>
@@ -1387,7 +1388,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_RockerBogieSRight" DisplayName="Rocker-Bogie S (Right)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.52" Y="0" Z="0" />
     <SubParts>
@@ -1541,7 +1542,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_RockerBogieMLeft" DisplayName="Rocker-Bogie M (Left)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-2.62" Y="0" Z="0" />
     <SubParts>
@@ -1695,7 +1696,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_RockerBogieMRight" DisplayName="Rocker-Bogie M (Right)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.52" Y="0" Z="0" />
     <SubParts>
@@ -1805,7 +1806,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_CoreS" DisplayName="Rover Core Tiny">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.96" Y="0" Z="0.35" />
     <SubParts>
@@ -1885,7 +1886,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_CoreM" DisplayName="Rover Core">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.96" Y="0" Z="0.35" />
     <SubParts>
@@ -1967,7 +1968,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_BatteryS" DisplayName="Rover Battery S">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.96" Y="0" Z="0.35" />
     <SubParts>
@@ -2035,7 +2036,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_BatteryM" DisplayName="Rover Battery M">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.96" Y="0" Z="0.35" />
     <SubParts>
@@ -2103,7 +2104,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_BatteryL" DisplayName="Rover Battery L">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.96" Y="0" Z="0.35" />
     <SubParts>
@@ -2174,7 +2175,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_ChassisS" DisplayName="Rover Body S" FaceSnapMode="PhysicsCollider">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
       <EditorTag Ref="FaceSnapTarget" />
     </EditorTags>
     <ThumbnailRotation X="-0.87" Y="0" Z="0.52" />
@@ -2246,7 +2247,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_ChassisM" DisplayName="Rover Body M" FaceSnapMode="PhysicsCollider">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
       <EditorTag Ref="FaceSnapTarget" />
     </EditorTags>
     <ThumbnailRotation X="-0.87" Y="0" Z="0.52" />
@@ -2322,7 +2323,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_ChassisL" DisplayName="Rover Frame L" FaceSnapMode="PhysicsCollider">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
       <EditorTag Ref="FaceSnapTarget" />
     </EditorTags>
     <ThumbnailRotation X="-0.87" Y="0" Z="0.52" />
@@ -2401,7 +2402,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_ChassisDune" DisplayName="Dune Frame" FaceSnapMode="PhysicsCollider">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
       <EditorTag Ref="FaceSnapTarget" />
     </EditorTags>
     <ThumbnailRotation X="-0.87" Y="0" Z="0.52" />
@@ -2487,7 +2488,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_Mast" DisplayName="Camera Mast">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.87" Y="0" Z="0" />
     <SubParts>
@@ -2550,7 +2551,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_Seat" DisplayName="Rover Seat">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <!-- Wing Walker's External Seat axes (+X forward, -Z up), and its icon turn: upright, three-quarters on. -->
     <ThumbnailRotation X="-1.5708" Y="-0.9599" Z="1.5708" />
@@ -2639,7 +2640,7 @@
   </SubPart>
   <Part Id="Zoomies_Rover_SeatBucket" DisplayName="Rover Bucket Seat">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <!-- Wing Walker's External Seat axes (+X forward, -Z up), and its icon turn: upright, three-quarters on. -->
     <ThumbnailRotation X="-1.5708" Y="-0.9599" Z="1.5708" />

@@ -5,8 +5,8 @@ uses pearl white with navy, light blue and red, and Banjo uses muted pink and bu
 `cart_model.py` builds the shared geometry and `cart_liveries.py` supplies the paint. The ready craft folders are
 `GolfCartBlue` (Hunter), `GolfCart` (Polaris) and `GolfCartPink` (Banjo).
 
-`m_cart.py` exports the parked props and drivable part meshes to `assets/Meshes/Complex/Cart.glb` as
-`PreGameComplex_Prop_<Name>`. All use the shared `PreGameComplex_Cart` atlas. Parked prop meshes are the fallback when the
+`m_cart.py` authors the parked props and drivable parts. The exporter writes the body, axle and parked prop meshes to `assets/Meshes/Complex/Cart.glb` as
+`PreGameComplex_Prop_<Name>`. The six moving gear meshes are exported to Zoomies as `Zoomies_Rover_CartGear.glb`, with names `Zoomies_Rover_CartGear_*`. All use Zoomies’ shared `Zoomies_Rover_Cart` atlas. The PNG masters and encoded textures live in Zoomies. Parked prop meshes are the fallback when the
 fleet cannot be created. In normal play the fleet is spawned as real landed vehicles and its bay props are hidden.
 `scene-actions.json` assigns Hunter, Polaris and Banjo in that order within each parking area.
 
@@ -75,14 +75,14 @@ session add the absolute `art/complex` and `art` directories to `sys.path` and r
 
 ```python
 import bpy, kit, layout, sys
-layout.TEXTURES = layout.OUT / 'cart-review'
+layout.ZOOMIES_TEXTURES = layout.OUT / 'cart-review'
 for module in ('m_cart', 'cart_model', 'cart_liveries'):
     sys.modules.pop(module, None)
 for material in list(bpy.data.materials):
-    if material.name == 'PreGameComplex_Cart':
+    if material.name == 'Zoomies_Rover_Cart':
         bpy.data.materials.remove(material)
 for image in list(bpy.data.images):
-    if image.name.startswith('Complex_Cart_'):
+    if image.name.startswith('Zoomies_Rover_Cart_'):
         bpy.data.images.remove(image)
 kit.build('cart')
 result = {ob.name: sum(len(f.vertices) - 2 for f in ob.data.polygons) for ob in bpy.data.objects}
@@ -93,3 +93,5 @@ fleet preview. Move them along X to 2.41, 0 and -2.41 m. Check a side view from 
 (3.4, 8.8, 4.3) and a low front close-up of the springs. In the background MCP context, get the active object
 through `bpy.context.view_layer.objects.active`. Stop the scratch instance after review. Verify the fitted seat
 and compressed textures in the game's `complex-cart-liveries` shot list.
+
+The six running gear meshes also serve as MeshViews for editor picking and surface attachment. The cart body uses its existing hull boxes as native surface targets, including the roof. The internal hub motor has no visible mesh.

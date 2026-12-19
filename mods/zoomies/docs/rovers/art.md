@@ -413,3 +413,5 @@ Final pass checklist, per part: outline matches the reference at first glance; p
 recognisable are there (listed in the research page); no flat untextured area larger than a hand; roughness variation
 visible in a moving highlight; seams and joints credible through the whole travel (pose at both ends); nothing floats or
 passes through; icon readable; looks right beside a stock part.
+
+The reusable cart running gear and its atlas are authored with the Pre Game cart body in the [cart Blender pipeline](../../../pre-game/art/complex/cart_parts.md); the separate Zoomies GLB, XML and atlas are exported into this mod.

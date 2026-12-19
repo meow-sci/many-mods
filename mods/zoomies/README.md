@@ -14,13 +14,13 @@ a camera mast) and go on any body, a fuel tank, a panel or a strut as well as ou
   to zero, **A / D** steer, **Q / E** crab, **J / L** turn on the spot, **I / K** ride lower or higher, **Space** brakes,
   **T** switches the rover on and off. On a rocket the rover leaves the rocket its keys until it stands on its own wheels.
 - The HUD beside the navball shows speed, set speed, turn and lamps for brake, slip, wheels in the air, power and the clock.
-  Click or drag its bar to set a speed. Click **Brake** on the gauge to set it to zero.
+  Click or drag its bar to set a speed. Click **Brake** on the gauge to set it to zero, or the lightning bolt to toggle rover power.
 - **Reset** in the rover HUD clears stuck wheel and drive state, lifts the rover about half a metre and lets it settle back onto its wheels.
-- **Mods > Rover Physics Tuning** adjusts lateral terrain grip, grip response and steering at speed for the Earth, Moon or Mars profile. Changes apply live for the session.
+- **Mods > Zoomies: Rovers > Physics Tuning** adjusts lateral terrain grip, grip response and steering at speed for the Earth, Moon or Mars profile. Changes apply live for the session.
 - Wheels sink and slip in soft soil and climb what they can. A rover that loses wheels drives on with the rest.
 - **Mods > Zoomies: Rovers** opens the rover window: drive, motor settings, wheels and power while driving; in the editor
-  what the craft has and lacks as a rover, its forward arrow, and seven ready-made rovers to load (the Moon Buggy and the
-  Dune Runner seat two kittens in their own rover seats). Steering mode, driving aids, range and tipping angles too.
+  what the craft has and lacks as a rover and its forward arrow. The **Build Ready-made Rover** button opens any of seven designs in the editor from flight or while building (the Moon Buggy and the
+  Dune Runner seat two kittens in their own rover seats). Steering mode, driving aids, range and tipping angles too. The bottom row has **Stop All Rovers** and **Reset HUD Position**.
 - Each motor's top speed and how fast it speeds up can be set while driving and in the editor; they are kept in designs.
   Power, limit, set speed, ride height, steering mode and aids are kept in your saves.
 - Two open rover seats in the Rovers category, a tube and webbing one and a bucket seat with a harness; kittens sit in

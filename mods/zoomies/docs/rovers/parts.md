@@ -44,7 +44,7 @@ status: stable
   90 degrees and rate at most 20 rad/s; rocker-bogie masses 0.01 to 5 000 kg (base from 0), rocker and bogie limits above 0 and
   at most 90 degrees, side `left` or `right`, wheelbase up to 10 m; every point within 10 m of the part's origin, pivot axes not
   zero; cores, batteries and bodies 0.01 to 1e5 kg and at most 50 m a side.
-* Editor category: `Zoomies` (`EditorTagDef`, `FaceSnapBlacklist`, root allowed because of the chassis).
+* Editor category: `Rovers` (`EditorTagDef`, `FaceSnapBlacklist`, `FaceSnapTargetWhitelist`, root allowed because of the chassis).
 * Icons (`ThumbnailRotation`, XYZ radians): wheels and motors -0.61 about X, seen from outboard, ahead and above;
   corners -1.13 (from ahead, both wishbones); rocker-bogies -0.52 (Right) and -2.62 (Left), from outboard; cores and
   batteries (-0.96, 0, 0.35) and bodies (-0.87, 0, 0.52), from above, ahead and to the side; the mast -0.87, upright.
@@ -55,7 +55,7 @@ status: stable
 # Building a rover in the editor
 
 1. Start with **Build New Vehicle**. Place a rover body or a stock root part that accepts surface mounts, such as a
-   structural strut cube, panel or tank.
+   structural strut cube, panel or tank. Every supplied rover part also accepts stock surface-mounted accessories, using its existing picking geometry (or the chassis collision hull).
 2. Add a rover core with its **FWD** arrow pointing toward the intended nose, and fit a battery. Use **Mods > Zoomies: Rovers**
    to check the core direction, number of driven wheels, and any setup warnings.
 3. Attach corner suspensions to the sides of the body. The mounting face points toward the body and each hub points
@@ -265,7 +265,7 @@ surface ([art.md](art.md)). Icon turn as Wing Walker's (-1.5708, -0.9599, 1.5708
 | `SeatBucket` | Rover Bucket Seat | 0.57 x 0.56, 0.59 high | 14 | after off-road suspension seats: dark tube hoop, black mesh cloth laced to it with bolsters, head pad, orange five-point harness, two flat rails bolted down |
 # Launch complex carts
 
-pre-game owns the three cart liveries and their physical parts, all made using the Zoomies part contract.
+Zoomies owns the four reusable cart parts: `Zoomies_Rover_Cart_CornerFront`, `Zoomies_Rover_Cart_CornerRear`, `Zoomies_Rover_Cart_Motor` and `Zoomies_Rover_Cart_Wheel` in `assets/ZoomiesCartGear.xml`. Pre Game owns the three cart bodies and parked props. The shared atlas and six mechanical meshes are shipped only by Zoomies.
 See [cart parts](../../../pre-game/art/complex/cart_parts.md) for their models and joint pivots.
 
 # Ready-made rovers

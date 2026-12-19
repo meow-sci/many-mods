@@ -583,7 +583,7 @@ The launch complex HUD settings button opens the `PSSPS` Site Controls console w
 The latest action result and error state remain in the footer, and the cart return result also remains in its section.
 The normally folded Advanced settings area holds the whole-site, solid-surface, kittens-on-craft and editor-room options.
 It explains the effects of disabling the site or collision and offers a Render Diagnostics shortcut and the Mods menu location
-of Rover Physics Tuning. Failures remain reported outside the fold. The Dish section shares the Altitude and Azimuth sliders,
+of the Physics Tuning tab in Zoomies: Rovers. Failures remain reported outside the fold. The Dish section shares the Altitude and Azimuth sliders,
 Stow, Track and Lights controls with the right-click menu.
 
 # Dish
@@ -649,7 +649,7 @@ The site creates and returns only the three carts in its current default fleet.
 
 Use the game's board key at either door or "Drive" on the part's right-click menu. The `Part.ShowContextMenu` postfix
 uses `KittenEva.CheckBoarding` to select a reachable door and `InputEvents.KittenBoardBuffer` to board the seat.
-pre-game declares Zoomies as a required provider. The cart fleet uses its `IRoverService` after the provider starts.
+pre-game declares Zoomies as a required provider. Its cart bodies and parked props reuse the Zoomies cart material, suspension, hub motor and wheel from `ZoomiesCartGear.xml`. The cart fleet uses its `IRoverService` after the provider starts.
 Parked cart physics previously measured about 25 µs per frame at 1x before the rover's parking logic puts it on rails.
 
 # Contract

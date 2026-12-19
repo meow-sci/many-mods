@@ -950,3 +950,6 @@ Things to know for the next one:
   attaches it. The first part of an empty craft needs one more press and release before it lets go of the pointer; a press
   over the picker while a part is held drops it in the bin.
 * A chassis has only node connectors, so it attaches to nodes (a tank's end) and not to faces.
+
+With all three mods installed, `cart-surface-attach` passed all 21 steps: a Moar Lights button can attach on each
+cart roof through its existing PhysicsCollider. The shared-gear transfer also passed all 103 `complex-carts` steps.

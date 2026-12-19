@@ -2,14 +2,13 @@
   <!-- pre-game launch complex: the golf cart as ordinary rover parts (docs/rovers/making-parts.md, docs/complex/integration.md
        "Carts"). Meshes are the cart's own in Meshes/Complex/Cart.glb (art/complex/cart_parts.md), modelled in the asset frame
        +X up, +Y forward, +Z left and turned here by 90 degrees about +X into the part frame +X up, +Y right, +Z forward.
-       Body: core, battery, one centred seat with access from both sides, and open canopy. Each wheel has
-       its own hub motor and articulated coilover corner. The ready craft folders are Golf Cart, Golf Cart Blue and Golf Cart Pink. -->
+       Body: core, battery, one centred seat with access from both sides, and open canopy. Shared wheels, hub motors and coilover corners are provided by Zoomies. The ready craft folders are Golf Cart, Golf Cart Blue and Golf Cart Pink. -->
 
   <SubPart Id="PreGame_Cart_Body_Frame">
     <Components>
       <PartModel Key="PreGame_Cart_Body_Frame_Model">
         <Mesh Ref="PreGameComplex_Prop_CartBody" />
-        <Material Ref="PreGameComplex_Cart" />
+        <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
     </Components>
   </SubPart>
@@ -17,7 +16,7 @@
     <Components>
       <PartModel Key="PreGame_Cart_Body_FrameBlue_Model">
         <Mesh Ref="PreGameComplex_Prop_CartBodyBlue" />
-        <Material Ref="PreGameComplex_Cart" />
+        <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
     </Components>
   </SubPart>
@@ -25,7 +24,7 @@
     <Components>
       <PartModel Key="PreGame_Cart_Body_Axle_Model">
         <Mesh Ref="PreGameComplex_Prop_CartAxle" />
-        <Material Ref="PreGameComplex_Cart" />
+        <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
     </Components>
   </SubPart>
@@ -33,7 +32,7 @@
     <Components>
       <PartModel Key="PreGame_Cart_Body_FramePink_Model">
         <Mesh Ref="PreGameComplex_Prop_CartBodyPink" />
-        <Material Ref="PreGameComplex_Cart" />
+        <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
     </Components>
   </SubPart>
@@ -49,9 +48,9 @@
     <Components><EVADoor Key="Door" SeatId="PreGame_Cart_SeatDriver" /></Components>
   </SubPart>
 
-  <Part Id="PreGame_Cart_Body" DisplayName="Golf Cart Body (Polaris)">
+  <Part Id="PreGame_Cart_Body" DisplayName="Golf Cart Body (Polaris)" FaceSnapMode="PhysicsCollider">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.96" Y="0" Z="0.6" />
     <SubParts>
@@ -124,9 +123,9 @@
   </Part>
 
   <!-- The bake gives each livery its own mesh. The three body templates share all ride and seating dimensions. -->
-  <Part Id="PreGame_Cart_BodyBlue" DisplayName="Golf Cart Body (Hunter)">
+  <Part Id="PreGame_Cart_BodyBlue" DisplayName="Golf Cart Body (Hunter)" FaceSnapMode="PhysicsCollider">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.96" Y="0" Z="0.6" />
     <SubParts>
@@ -198,9 +197,9 @@
     </Components>
   </Part>
 
-  <Part Id="PreGame_Cart_BodyPink" DisplayName="Golf Cart Body (Banjo)">
+  <Part Id="PreGame_Cart_BodyPink" DisplayName="Golf Cart Body (Banjo)" FaceSnapMode="PhysicsCollider">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.96" Y="0" Z="0.6" />
     <SubParts>
@@ -269,228 +268,6 @@
           </Box>
         </Colliders>
       </Collider>
-    </Components>
-  </Part>
-
-  <SubPart Id="PreGame_Cart_LowerArm">
-    <Components>
-      <PartModel Key="PreGame_Cart_LowerArm_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartArm" />
-        <Material Ref="PreGameComplex_Cart" />
-      </PartModel>
-    </Components>
-  </SubPart>
-  <SubPart Id="PreGame_Cart_Upright">
-    <Components>
-      <PartModel Key="PreGame_Cart_Upright_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartUpright" />
-        <Material Ref="PreGameComplex_Cart" />
-      </PartModel>
-    </Components>
-  </SubPart>
-  <SubPart Id="PreGame_Cart_SpringUpper">
-    <Components>
-      <PartModel Key="PreGame_Cart_SpringUpper_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartSpringUpper" />
-        <Material Ref="PreGameComplex_Cart" />
-      </PartModel>
-    </Components>
-  </SubPart>
-  <SubPart Id="PreGame_Cart_SpringLower">
-    <Components>
-      <PartModel Key="PreGame_Cart_SpringLower_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartSpringLower" />
-        <Material Ref="PreGameComplex_Cart" />
-      </PartModel>
-    </Components>
-  </SubPart>
-  <SubPart Id="PreGame_Cart_Coil">
-    <Components>
-      <PartModel Key="PreGame_Cart_Coil_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartCoil" />
-        <Material Ref="PreGameComplex_Cart" />
-      </PartModel>
-    </Components>
-  </SubPart>
-
-  <!-- Same Mount and Hub transforms as the original carts. The animation keys match the rover corner pose system. -->
-  <Part Id="PreGame_Cart_CornerFront" DisplayName="Golf Cart Front Corner">
-    <EditorTags>
-      <EditorTag Ref="Zoomies" />
-    </EditorTags>
-    <SubParts>
-      <SubPart Key="LowerArm" Ref="PreGame_Cart_LowerArm"><Transform><Position X="-0.05" Y="-0.18" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Upright" Ref="PreGame_Cart_Upright"><Transform><Position X="0" Y="0.05" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="SpringUpper" Ref="PreGame_Cart_SpringUpper"><Transform><Position X="0.38" Y="-0.125" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="SpringLower" Ref="PreGame_Cart_SpringLower"><Transform><Position X="-0.05" Y="0.01" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Coil" Ref="PreGame_Cart_Coil"><Transform><Position X="0.38" Y="-0.125" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-    </SubParts>
-    <Connectors>
-      <Connector Key="Mount">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="0" Z="-1.5708" />
-          <Scale X="0.12" Y="0.12" Z="0.12" />
-        </Transform>
-        <Flags>ToSurface</Flags>
-      </Connector>
-      <Connector Key="Hub">
-        <Transform>
-          <Position X="0" Y="0.05" Z="0" />
-          <Rotation X="0" Y="0" Z="1.5708" />
-          <Scale X="0.12" Y="0.12" Z="0.12" />
-        </Transform>
-      </Connector>
-    </Connectors>
-    <InertMasses>
-      <CustomMass>
-        <LocationAsmb X="0" Y="0.02" Z="0" />
-        <Mass Kg="4" />
-        <MassSpecificInertia Ixx="0.004" Iyy="0.004" Izz="0.004" />
-      </CustomMass>
-    </InertMasses>
-    <Components>
-      <ZoomiesCorner TravelUp="0.12" TravelDown="0.13" WheelRateMin="16000" WheelRateMax="44000" DampingBump="0.55" DampingRebound="0.75" SteerMax="0.55" SteerRate="1.2" HubConnector="Hub" MassMoving="2">
-        <Hub X="0" Y="0.05" Z="0" />
-        <Pivot X="0" Y="-0.35" Z="0" />
-        <PivotAxis X="0" Y="0" Z="1" />
-        <SteerPivot X="0" Y="0.05" Z="0" />
-        <SteerAxis X="1" Y="0" Z="0" />
-      </ZoomiesCorner>
-    </Components>
-  </Part>
-  <Part Id="PreGame_Cart_CornerRear" DisplayName="Golf Cart Rear Corner">
-    <EditorTags>
-      <EditorTag Ref="Zoomies" />
-    </EditorTags>
-    <SubParts>
-      <SubPart Key="LowerArm" Ref="PreGame_Cart_LowerArm"><Transform><Position X="-0.05" Y="-0.18" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Upright" Ref="PreGame_Cart_Upright"><Transform><Position X="0" Y="0.05" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="SpringUpper" Ref="PreGame_Cart_SpringUpper"><Transform><Position X="0.38" Y="-0.125" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="SpringLower" Ref="PreGame_Cart_SpringLower"><Transform><Position X="-0.05" Y="0.01" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Coil" Ref="PreGame_Cart_Coil"><Transform><Position X="0.38" Y="-0.125" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-    </SubParts>
-    <Connectors>
-      <Connector Key="Mount">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="0" Z="-1.5708" />
-          <Scale X="0.12" Y="0.12" Z="0.12" />
-        </Transform>
-        <Flags>ToSurface</Flags>
-      </Connector>
-      <Connector Key="Hub">
-        <Transform>
-          <Position X="0" Y="0.05" Z="0" />
-          <Rotation X="0" Y="0" Z="1.5708" />
-          <Scale X="0.12" Y="0.12" Z="0.12" />
-        </Transform>
-      </Connector>
-    </Connectors>
-    <InertMasses>
-      <CustomMass>
-        <LocationAsmb X="0" Y="0.02" Z="0" />
-        <Mass Kg="4" />
-        <MassSpecificInertia Ixx="0.004" Iyy="0.004" Izz="0.004" />
-      </CustomMass>
-    </InertMasses>
-    <Components>
-      <ZoomiesCorner TravelUp="0.12" TravelDown="0.13" WheelRateMin="16000" WheelRateMax="44000" DampingBump="0.55" DampingRebound="0.75" HubConnector="Hub" MassMoving="2">
-        <Hub X="0" Y="0.05" Z="0" />
-        <Pivot X="0" Y="-0.35" Z="0" />
-        <PivotAxis X="0" Y="0" Z="1" />
-        <SteerPivot X="0" Y="0.05" Z="0" />
-      </ZoomiesCorner>
-    </Components>
-  </Part>
-
-  <!-- The 0.30 m tyre and 29.16 rad/s motor raise the original wheel speed by 20%. -->
-  <Part Id="PreGame_Cart_Motor" DisplayName="Golf Cart Hub Motor">
-    <EditorTags>
-      <EditorTag Ref="Zoomies" />
-    </EditorTags>
-    <SubParts />
-    <Connectors>
-      <Connector Key="Inner">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="0" Z="-1.5708" />
-          <Scale X="0.12" Y="0.12" Z="0.12" />
-        </Transform>
-      </Connector>
-      <Connector Key="Outer">
-        <Transform>
-          <Position X="0" Y="0.02" Z="0" />
-          <Rotation X="0" Y="0" Z="1.5708" />
-          <Scale X="0.12" Y="0.12" Z="0.12" />
-        </Transform>
-      </Connector>
-      <Connector Key="Surface">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="0" Z="-1.5708" />
-          <Scale X="0.12" Y="0.12" Z="0.12" />
-        </Transform>
-        <Flags>ToSurface</Flags>
-      </Connector>
-    </Connectors>
-    <InertMasses>
-      <CustomMass>
-        <LocationAsmb X="0" Y="0.01" Z="0" />
-        <Mass Kg="8" />
-        <MassSpecificInertia Ixx="0.005" Iyy="0.007" Izz="0.005" />
-      </CustomMass>
-    </InertMasses>
-    <Components>
-      <PowerConsumer Key="Drive">
-        <Consumed W="2800" />
-      </PowerConsumer>
-      <ZoomiesMotor StallTorque="215" PeakPower="2800" NoLoadSpeed="29.16" Efficiency="0.85" BrakeTorque="210" CopperLoss="0.01" Diameter="0.16" Length="0.02" SpeedChange="6" />
-    </Components>
-  </Part>
-
-  <SubPart Id="PreGame_Cart_Wheel_Wheel">
-    <Components>
-      <PartModel Key="PreGame_Cart_Wheel_Wheel_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartWheel" />
-        <Material Ref="PreGameComplex_Cart" />
-      </PartModel>
-    </Components>
-  </SubPart>
-  <Part Id="PreGame_Cart_Wheel" DisplayName="Golf Cart Wheel (0.60 m)">
-    <EditorTags>
-      <EditorTag Ref="Zoomies" />
-    </EditorTags>
-    <ThumbnailRotation X="-0.61" Y="0" Z="0" />
-    <SubParts>
-      <SubPart Key="Wheel" Ref="PreGame_Cart_Wheel_Wheel"><Transform><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
-    </SubParts>
-    <Connectors>
-      <Connector Key="Hub">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="0" Z="-1.5708" />
-          <Scale X="0.25" Y="0.25" Z="0.25" />
-        </Transform>
-      </Connector>
-      <Connector Key="Surface">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="0" Z="-1.5708" />
-          <Scale X="0.25" Y="0.25" Z="0.25" />
-        </Transform>
-        <Flags>ToSurface</Flags>
-      </Connector>
-    </Connectors>
-    <InertMasses>
-      <CustomMass>
-        <LocationAsmb X="0" Y="0" Z="0" />
-        <Mass Kg="9" />
-        <MassSpecificInertia Ixx="0.025" Iyy="0.045" Izz="0.025" />
-      </CustomMass>
-    </InertMasses>
-    <Components>
-      <ZoomiesWheel Radius="0.30" Width="0.19" RadialStiffness="135000" CrownDrop="0.024" RockGrip="1.0" RollingResistance="0.017" />
     </Components>
   </Part>
 </Assets>

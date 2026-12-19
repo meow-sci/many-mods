@@ -6,7 +6,7 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_Cart_Model">
         <Mesh Ref="PreGameComplex_Prop_Cart" />
-        <Material Ref="PreGameComplex_Cart" />
+        <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -14,7 +14,7 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_CartBody_Model">
         <Mesh Ref="PreGameComplex_Prop_CartBody" />
-        <Material Ref="PreGameComplex_Cart" />
+        <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -22,7 +22,7 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_CartBlue_Model">
         <Mesh Ref="PreGameComplex_Prop_CartBlue" />
-        <Material Ref="PreGameComplex_Cart" />
+        <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -30,7 +30,7 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_CartBodyBlue_Model">
         <Mesh Ref="PreGameComplex_Prop_CartBodyBlue" />
-        <Material Ref="PreGameComplex_Cart" />
+        <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -38,7 +38,7 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_CartOrange_Model">
         <Mesh Ref="PreGameComplex_Prop_CartOrange" />
-        <Material Ref="PreGameComplex_Cart" />
+        <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -46,16 +46,7 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_CartBodyPink_Model">
         <Mesh Ref="PreGameComplex_Prop_CartBodyPink" />
-        <Material Ref="PreGameComplex_Cart" />
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Prop_CartWheel">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Prop_CartWheel_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartWheel" />
-        <Material Ref="PreGameComplex_Cart" />
-        <ShadowCaster>false</ShadowCaster>
+        <Material Ref="Zoomies_Rover_Cart" />
       </PartModel>
     </PartModels>
   </StaticObject>
@@ -63,52 +54,7 @@
     <PartModels>
       <PartModel Key="PreGameComplex_Prop_CartAxle_Model">
         <Mesh Ref="PreGameComplex_Prop_CartAxle" />
-        <Material Ref="PreGameComplex_Cart" />
-        <ShadowCaster>false</ShadowCaster>
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Prop_CartArm">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Prop_CartArm_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartArm" />
-        <Material Ref="PreGameComplex_Cart" />
-        <ShadowCaster>false</ShadowCaster>
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Prop_CartUpright">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Prop_CartUpright_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartUpright" />
-        <Material Ref="PreGameComplex_Cart" />
-        <ShadowCaster>false</ShadowCaster>
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Prop_CartSpringUpper">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Prop_CartSpringUpper_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartSpringUpper" />
-        <Material Ref="PreGameComplex_Cart" />
-        <ShadowCaster>false</ShadowCaster>
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Prop_CartSpringLower">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Prop_CartSpringLower_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartSpringLower" />
-        <Material Ref="PreGameComplex_Cart" />
-        <ShadowCaster>false</ShadowCaster>
-      </PartModel>
-    </PartModels>
-  </StaticObject>
-  <StaticObject Id="PreGameComplex_Prop_CartCoil">
-    <PartModels>
-      <PartModel Key="PreGameComplex_Prop_CartCoil_Model">
-        <Mesh Ref="PreGameComplex_Prop_CartCoil" />
-        <Material Ref="PreGameComplex_Cart" />
+        <Material Ref="Zoomies_Rover_Cart" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
     </PartModels>

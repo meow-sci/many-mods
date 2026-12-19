@@ -8,7 +8,8 @@ namespace MeowSci.Zoomies.Rovers;
 
 /// <summary>
 /// The rover window (docs/rovers/integration.md, "Window"), Mods menu "zoomies: Rovers": in flight the controlled rover's
-/// drive, motor settings, wheels and power; in the editor the craft's setup, its motor settings and the ready-made rovers.
+/// drive, motor settings, wheels and power; in the editor the craft's setup and motor settings. The ready-made picker
+/// opens from either view, and Physics Tuning is a tab.
 /// The game's boulder collision setting is shown and can be turned on here; the mod never changes it by itself.
 /// </summary>
 internal static class RoverWindow
@@ -20,8 +21,21 @@ internal static class RoverWindow
     private static readonly string TireTracksHint = $"Global mark limit. Default {TireTracks.DefaultLimit}. 0 disables.";
 
     public static bool Visible { get; set; }
+    internal static bool ShowTuning { get; set; }
+    internal const string BuildId = "zoomies-build-rover", TuningId = "zoomies-tuning-tab", RoversId = "zoomies-rovers-tab";
+    internal const string StopId = "zoomies-stop-all", ResetHudId = "zoomies-reset-hud";
+    private static (Contracts.RoverDesignChoice Design, string Id)[] _pickerDesigns = [];
+    private static string? _pendingDesign;
 
     public static void Toggle() => Visible = !Visible;
+
+    internal static void ToggleTuning()
+    {
+        ShowTuning = !RoverTuningWindow.Visible;
+        if (ShowTuning) Visible = true;
+    }
+
+    internal static string DesignButtonId(string name) => "zoomies-design-" + name;
 
     /// <summary>The last action's outcome, in the footer.</summary>
     private static string _message = "";
@@ -103,9 +117,10 @@ internal static class RoverWindow
         return message;
     }
 
-    public static bool TryLoadReadyMade(string name, out string message)
+    public static bool TryLoadReadyMade(string name, out string message, bool openEditor = false)
     {
-        if (!Program.EditorFlag || Program.Editor is not { } editor)
+        if ((!Program.EditorFlag || Program.Editor == null) &&
+            (!openEditor || Program.Editor != null || Program.IsEditorOpen || Universe.CurrentSystem == null))
         {
             message = Message = "Open the editor to load a rover.";
             return false;
@@ -122,6 +137,14 @@ internal static class RoverWindow
             message = Message = $"{name} could not be loaded.";
             return false;
         }
+        // Open the editor exactly as the stock Launch Vehicle menu does, after the design has loaded.
+        if (Program.Editor == null)
+        {
+            Program.Editor = new VehicleEditor(Program.ControlledVehicle, newVehicle: true);
+            Program.ControlledVehicle = null;
+            Program.EditorFlag = true;
+        }
+        var editor = Program.Editor;
         // It takes the craft's place (undo brings the old one back), rather than joining it as a loose group.
         if (editor.EditingSpace.Parts?.Root is { } root) editor.DeletePart(root);
         editor.LoadVehicle(tree);
@@ -167,7 +190,17 @@ internal static class RoverWindow
     /// <summary>The OnDrawUiViewports postfix: never lets an exception into the game's frame.</summary>
     public static void DrawSafe()
     {
-        try { Draw(); }
+        try
+        {
+            Draw();
+            // The popup is fully closed before changing the editor or active vehicle.
+            if (_pendingDesign is { } design)
+            {
+                _pendingDesign = null;
+                try { TryLoadReadyMade(design, out _, openEditor: true); }
+                catch (Exception ex) { Message = ex.Message; }
+            }
+        }
         catch (Exception ex) { RoverControl.Fault(ex); }
     }
 
@@ -188,25 +221,19 @@ internal static class RoverWindow
             ConsoleStyle.PushWidgetStyle();
             try
             {
-                if (Program.EditorFlag) DrawEditor();
-                else DrawFlight();
-                ConsoleUi.Section("Tire tracks");
-                int marks = TireTracks.Limit;
-                ImGui.SetNextItemWidth(ConsoleUi.FullWidth);
-                if (ImGui.SliderInt("##zoomies-tire-tracks"u8, ref marks, 0, TireTracks.MaxLimit, "%d marks"u8))
-                    TireTracks.SetLimit(marks, persist: false);
-                if (ImGui.IsItemDeactivatedAfterEdit()) TireTracks.SetLimit(marks, persist: true);
-                if (ConsoleTrace.Enabled)
-                    ConsoleTrace.Record(TireTracksControlId, ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
-                ConsoleUi.Hint(TireTracksHint);
-                ConsoleUi.Section("Boulders");
-                if (GameSettings.Current.Simulation.GroundClutterCollisions)
-                    ConsoleUi.Hint("Boulders are solid (the game's [Experimental] Enable Collisions is on).");
-                else
+                DrawTabs();
+                float actionsHeight = ConsoleWidgets.ButtonHeight + ImGui.GetStyle().ItemSpacing.Y;
+                bool page = ImGui.BeginChild("##zoomies-page"u8, new float2(0, -actionsHeight));
+                try
                 {
-                    ConsoleUi.Warning("Boulders are not solid: the game's [Experimental] Enable Collisions is off, so rovers drive through them.");
-                    if (ConsoleUi.Button("Turn collisions on and save", ConsoleUi.FullWidth, id: "pregame-rovers-collisions")) TurnCollisionsOn();
+                    if (page)
+                    {
+                        if (ShowTuning) RoverTuningWindow.DrawBody();
+                        else DrawRovers();
+                    }
                 }
+                finally { ImGui.EndChild(); }
+                DrawActions();
             }
             finally
             {
@@ -219,6 +246,89 @@ internal static class RoverWindow
         }
         finally { ConsoleStyle.EndWindow(); }
         if (!open) Visible = false;
+    }
+
+    private static void DrawTabs()
+    {
+        float width = ConsoleUi.ButtonColumn(2);
+        if (ConsoleUi.Button("Rovers", width, ShowTuning ? ConsoleButton.Normal : ConsoleButton.Primary,
+                id: RoversId)) ShowTuning = false;
+        ImGui.SameLine();
+        if (ConsoleUi.Button("Physics Tuning", width, ShowTuning ? ConsoleButton.Primary : ConsoleButton.Normal,
+                id: TuningId)) ShowTuning = true;
+    }
+
+    private static void DrawActions()
+    {
+        float width = ConsoleUi.ButtonColumn(2);
+        if (ConsoleUi.Button("Stop All Rovers", width, id: StopId))
+        {
+            RoverSystem.StopAllRovers();
+            Message = "All rover set speeds cleared.";
+        }
+        ImGui.SameLine();
+        if (ConsoleUi.Button("Reset HUD Position", width, id: ResetHudId))
+        {
+            RoverSystem.ResetHudPlace();
+            Message = "Rover HUD position reset.";
+        }
+    }
+
+    private static void DrawRovers()
+    {
+        DrawDesignPicker();
+        if (Program.EditorFlag) DrawEditor();
+        else DrawFlight();
+        ConsoleUi.Section("Tire tracks");
+        int marks = TireTracks.Limit;
+        ImGui.SetNextItemWidth(ConsoleUi.FullWidth);
+        if (ImGui.SliderInt("##zoomies-tire-tracks"u8, ref marks, 0, TireTracks.MaxLimit, "%d marks"u8))
+            TireTracks.SetLimit(marks, persist: false);
+        if (ImGui.IsItemDeactivatedAfterEdit()) TireTracks.SetLimit(marks, persist: true);
+        if (ConsoleTrace.Enabled)
+            ConsoleTrace.Record(TireTracksControlId, ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
+        ConsoleUi.Hint(TireTracksHint);
+        ConsoleUi.Section("Boulders");
+        if (GameSettings.Current.Simulation.GroundClutterCollisions)
+            ConsoleUi.Hint("Boulders are solid (the game's [Experimental] Enable Collisions is on).");
+        else
+        {
+            ConsoleUi.Warning("Boulders are not solid: the game's [Experimental] Enable Collisions is off, so rovers drive through them.");
+            if (ConsoleUi.Button("Turn collisions on and save", ConsoleUi.FullWidth, id: "pregame-rovers-collisions")) TurnCollisionsOn();
+        }
+    }
+
+    private static void DrawDesignPicker()
+    {
+        bool inEditor = Program.EditorFlag && Program.Editor != null;
+        if (ConsoleUi.Button("Build Ready-made Rover", ConsoleUi.FullWidth, ConsoleButton.Primary, id: BuildId,
+                enabled: inEditor || (Program.Editor == null && Universe.CurrentSystem != null)))
+        {
+            _pickerDesigns = RoverSystem.Service?.Designs().Select(d => (d, DesignButtonId(d.Name))).ToArray() ?? [];
+            ImGui.OpenPopup("##zoomies-ready-made"u8);
+        }
+
+        if (!ImGui.IsPopupOpen("##zoomies-ready-made"u8)) return;
+        float width = MathF.Min(ImGui.GetMainViewport().WorkSize.X * .85f, 23 * ImGui.GetFontSize());
+        ImGui.SetNextWindowSizeConstraints(new float2(width, 0), new float2(width, ImGui.GetMainViewport().WorkSize.Y * .8f));
+        if (!ImGui.BeginPopup("##zoomies-ready-made"u8)) return;
+        try
+        {
+            ConsoleUi.Section("Ready-made rovers", first: true);
+            ConsoleUi.Hint(inEditor
+                ? "Loading replaces the current assembly. Undo twice to restore the previous craft."
+                : "Pick a rover to open in the vehicle editor.");
+            foreach (var (design, id) in _pickerDesigns)
+            {
+                if (ConsoleUi.Button(design.Name, ConsoleUi.FullWidth, id: id,
+                        enabled: design.Obstacle == null, tip: design.Obstacle))
+                {
+                    _pendingDesign = design.Name;
+                    ImGui.CloseCurrentPopup();
+                }
+            }
+        }
+        finally { ImGui.EndPopup(); }
     }
 
     public static string TurnCollisionsOn()
@@ -396,11 +506,6 @@ internal static class RoverWindow
                 }
             }
         }
-        ConsoleUi.Section("Ready-made rovers");
-        ConsoleUi.Hint("Loading replaces the current assembly. Undo twice to restore the previous craft.");
-        foreach (string name in ReadyMade())
-            if (ConsoleUi.ActionRow(name, "", "pregame-rovers-load-" + name, ["Load"]) == 0) LoadReadyMade(name);
-        foreach (var (name, why) in NotOffered()) ConsoleUi.Hint($"{name}: {why}.");
     }
 
     /// <summary>The settings on every motor of the editor's craft. Main thread.</summary>

@@ -45,17 +45,13 @@ public sealed class RoverSystem(IClockPace clock, CameraLayout cameras, Action<s
     /// <summary>Why the part list is incomplete (each file that failed), empty when all is well.</summary>
     internal static IReadOnlyList<string> PartProblems { get; private set; } = [];
 
-    /// <summary>Puts the drive HUD back in its default place (the Mods menu).</summary>
+    /// <summary>Puts the drive HUD back in its default place.</summary>
     public static void ResetHudPlace() => RoverHud.ResetPlace();
 
     /// <summary>Shows or hides the rover window (the Mods menu).</summary>
     public static void ToggleWindow() => RoverWindow.Toggle();
 
-    public const string TuningWindowTitle = RoverTuningWindow.Title;
-    public static void ToggleTuningWindow() => RoverTuningWindow.Visible = !RoverTuningWindow.Visible;
-    public static void DrawTuningWindow() => RoverTuningWindow.Draw();
-
-    /// <summary>Every rover's set speed to zero (the Mods menu).</summary>
+    /// <summary>Every rover's set speed to zero.</summary>
     public static void StopAllRovers() => RoverControl.StopAll();
 
     public void Start()
