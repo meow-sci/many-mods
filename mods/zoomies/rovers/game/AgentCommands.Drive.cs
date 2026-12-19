@@ -484,7 +484,7 @@ internal static partial class AgentCommands
         private bool _begun;
         private double _distance, _nextSample, _maxSpeed, _maxTilt, _maxStepMicros, _maxGroundMicros, _stepMicrosSum, _maxLoadSpread;
         private double _minSinkage = double.MaxValue, _maxSinkage, _minLoadSpread = double.MaxValue;
-        private double _maxOrbitLag;
+        private double _maxOrbitLag, _maxUp;
         private long _steps, _fallbacks0 = rover.Fallbacks, _solved0 = rover.Solved, _lastStep = -1;
         private int _mostSamples, _maxTouching;
         private readonly List<double> _sampleTimes = [];
@@ -535,6 +535,7 @@ internal static partial class AgentCommands
             double3 move = here - _lastCcf;
             double3 up = here.Normalized();
             _distance += (move - up * double3.Dot(move, up)).Length();
+            _maxUp = Math.Max(_maxUp, double3.Dot(here - _startCcf, _startCcf.Normalized()));
             _lastCcf = here;
 
             DriveCommand? command = script.Advance(now, _distance);
@@ -648,6 +649,7 @@ internal static partial class AgentCommands
                 ["offset"] = Math.Round(drift, 4),
                 ["maxSpeed"] = Math.Round(_maxSpeed, 3),
                 ["maxTilt"] = Math.Round(_maxTilt, 2),
+                ["maxUp"] = Math.Round(_maxUp, 3),
                 ["maxOrbitLag"] = Math.Round(_maxOrbitLag, 3),
                 ["steps"] = _steps,
                 ["solved"] = rover.Solved - _solved0,
