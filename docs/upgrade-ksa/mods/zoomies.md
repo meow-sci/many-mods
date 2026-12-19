@@ -182,6 +182,8 @@ root part, connector, editor category, thumbnail, part XML. Files: `Universe.cs`
 * `parts`: each of the seven test craft keeps all its parts and weighs what parts.md says (55 steps).
 * `standalone-catalogue`, `stock-rover-build`: exactly seven rover designs, stock editor and one provider hook owner,
   six-wheel rover assembly, launch, steering and braking without pre-game.
+* `rover-soil-turns` checks full steering and recovery on three bodies. Inspect measured travel, speed and angular
+  speed together after a change to terrain, gravity, rover velocity or fixed-step timing.
 * `terrain-bodies.py`: inventories the stock Sol system and probes native surface orbit initialization, then launches a
   crewed Moon Buggy on eligible terrain at gravity-relative speeds. Native update errors stop the dedicated game. The
   [6067 matrix](../../../mods/zoomies/docs/rovers/terrain-bodies.md#live-results-2026-12-18) records the 30 clean native

@@ -281,7 +281,8 @@ public sealed class RoverSolver
         float dt = input.Dt;
         Quaternion orientation = Quaternion.Normalize(input.Orientation);
         _drive.Plan(command, Vector3.Transform(input.Velocity, Quaternion.Conjugate(orientation)), input.Gravity, dt, _state.Steer,
-            Vector3.Transform(input.AngularVelocity, Quaternion.Conjugate(orientation)).X, Tuning.SteeringAtSpeed);
+            Vector3.Transform(input.AngularVelocity, Quaternion.Conjugate(orientation)).X, Tuning.SteeringAtSpeed,
+            _soil.SteeringLimitG * MathF.Max(0, input.Gravity));
 
         // Start: the host's chassis velocity, the state's rates and spins.
         Vector3 origin = default;

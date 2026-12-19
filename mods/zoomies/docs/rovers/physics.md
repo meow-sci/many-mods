@@ -268,6 +268,26 @@ the top of the firm soils' range, so a short contact on firm ground grips (Scout
 | `earth` | Earth and every unlisted body with air | 0.75 | 12 000 | 2 600 000 | 4 000 | 31 | 0.010 | 1 750 | 0.12 | 0.01 | 0.12 | firm dirt |
 | `hard` | launch pads, buildings | rigid contact, see Obstacles | | | | | | | | | | concrete, steel |
 
+## Cornering on soil
+
+Lateral grip multiplies the strength across the tread, including the resistance of soil pushed aside. Response
+multiplies the lateral stiffness target in `ShearStep`. The long shear length on Luna needs the largest correction
+to develop useful side force before rolling replaces the soil in the contact patch. On Luna the multiplier ramps
+linearly from 1 on a locked wheel to its full value at 0.5 m/s of tread travel in either direction. Earth and Mars
+use a constant response. Both factors act through the existing shear state and combined force limit. The pull and
+slope calibrations above use the original longitudinal strength and shear length.
+
+| Preset | Lateral grip | Response | Assisted cornering budget in local gravity |
+|---|---:|---:|---:|
+| `earth` | 1.20 | 1.40 | 0.75 |
+| `mars` | 1.25 | 1.50 | 0.60 |
+| `luna` | 1.40 | 3.00 | 0.50 |
+
+These are driving adjustments chosen from full turns and steering release on level ground. The budget sets a
+steering demand. Actual lateral acceleration depends on the wheels, load and drive or brake force. The body preset
+also limits assisted steering across patches of hard ground, avoiding a jump in commanded steer at an edge. On a
+rigid contact the solver still uses the wheel's `RockGrip` and the collider's grip for available friction.
+
 ## Live terrain tuning
 
 The **Rover Physics Tuning** window edits the Earth, Moon or Mars terrain preset while the game runs.
@@ -466,8 +486,8 @@ so overdrive cannot evade the traction aid on a small moon. The friction brake s
 * Steering: angles follow targets at a limited rate. Targets come from one turning centre for all wheels (Ackermann for any
   layout). Modes: front and rear opposite, front only, crab (all the same way), turn on the spot (steering corners
   tangent to the circle, or left against right when nothing steers).
-* Driver aids, each can be switched off: traction limit (hold slip under about 0.35), steering limit by speed (sideways
-  acceleration at most 0.7 of what tips the rover, from the support polygon and centre height), downhill hold.
+* The driver can switch off each aid independently. Traction control limits slip, assisted steering limits cornering
+  demand by speed, grip and rollover risk, and downhill hold brakes at rest.
   In very low gravity the existing slip controller reacts too late to the first full motor torque, and even its 5%
   minimum can exceed the rover's support. With traction assistance, `DriveControl` starts from a nominal torque budget
   of `0.7 M g b R / (h n)` per wheel, with craft mass `M`, gravity `g`, the nearer longitudinal edge of the support
@@ -517,8 +537,11 @@ while it settles stays parked). The tipping reach of the steering limit is the d
 centre of mass, to the edge of the wheels' support polygon (convex hull of the hubs seen from above): half the track
 for four wheels in a box, half of it for a tricycle with its single wheel on the centre line, 0 when the centre of mass
 is outside the polygon or all wheels are on one line (then the limit allows no turn at speed).
-Steering limit: on the Moon it allows a radius of 11 m at 4 m/s and about 190 m at 16 m/s for the Moon Buggy; since grip,
-not tipping, gives out first on soil, what it really prevents is the spin-out a full turn at speed brings without it.
+At speeds of 0.5 m/s and above, assisted steering limits absolute curvature to
+`steeringAtSpeed × min(0.70 × tipping acceleration, preset budget × g) / (forward² + sideways²)`.
+Both components are in the rover frame. A sideways slide therefore cannot open the steering limit as forward speed
+falls. The same limit applies to Ackermann steering and set-speed skid turns. Slow steering, crab and spin retain
+their usual travel. For the Moon Buggy on Luna the minimum commanded radius is 20 m at 4 m/s and 316 m at 16 m/s.
 In the air throttle and brakes still spin the wheels, and the body turns the other way: full throttle pitches the nose
 up, brakes put it back down.
 
@@ -756,7 +779,7 @@ Every line is a test in `tests/Zoomies.Rovers.Physics.Tests`. Tolerances are par
 | Set speed of half the top, every ready-made rover on level `earth` and `luna`, mean of 7 to 10 s | within 5 % (measured 0.1 to 3.1 %); the solver allocates nothing |
 | Same, 10 degrees down on its own body | within 10 % (measured 0.9 to 4.7 % over) |
 | 10 m climb of 15 degrees at 30 % power (Hauler, Scout, Dune Runner) | slowed below 95 % on it; on the level after it never more than 5 % over the set speed |
-| Moon Buggy at a set speed, full steer for 6 s | curves no tighter than the steering limit allows at its speed; keeps at least 95 % of the speed full throttle limited to the set speed keeps in the same turn (7.08 against 7.30 m/s); set to 0 it stops (under 0.02 m/s) and the hold parks it |
+| Moon Buggy at a set speed, full steer for 6 s | Curves no tighter than the steering limit allows. Keeps at least 95% of the speed achieved at full throttle with the same speed limit (7.76 against 7.69 m/s). Stops under 0.02 m/s and parks on hold. |
 | `SetSpeed.Step` | 2 s of W reach half of an 8 m/s top; released it stays; never past top; 1 m/s top with Shift falls at 1.5 m/s2, waits 0.5 s at zero, then reverses; from rest it starts at once |
 | Top speed on level at full throttle, every ready-made rover with aids off, mean of 9 to 12 s | the motors' torque at the measured spin, as a share of the weight, between the wheel's rolling resistance and 0.25; slip -0.02 to 0.15 (measured 0.02 to 0.17 of the weight, slip -0.008 to 0.13) |
 | Ballistic flight over `ridge-jump`'s crest at 15 m/s (Hauler, Moon Buggy, Tank Crawler on `luna`) | in the air the centre of mass falls at g within 1e-3 g and keeps its speed along; the longest flight lasts within 15 % of the time ballistics give for the lowest wheel to come back to its take-off height, with the rover's turning as recorded (1.85 against 1.87 s, 1.00 against 1.07, 1.77 against 1.78) |
@@ -767,7 +790,8 @@ Every line is a test in `tests/Zoomies.Rovers.Physics.Tests`. Tolerances are par
 | Hand-over: a Hauler coasting at 3 m/s loses one, two or three wheels | for 1.5 s the energy left never rises above the energy before (it falls by the lost wheels' share) |
 | A wheel without a motor, wheels on one side only, two wheels, one wheel (Hauler on `luna`, set speed 2 m/s for 6 s) | nothing thrown, no failed step; the free wheel rolls (slip under 0.1) |
 | Every ready-made rover pulling away from rest with W's ramp, on `luna`, `mars` and `earth`, traction limit on | at most 0.3 s over 50 % slip after the first 0.2 s (measured at most 0.23 s, Plank on `earth`; was 2.3 s), and after 8 s as fast as before the bound (measured on `luna`: Hauler 5.29 against 4.90, 6.27 with the limit off; Moon Buggy 5.10 against 4.57; Dune Runner 4.06 against 4.01 and 13.38 against 13.36 on `mars`; Tank Crawler 4.95 against 4.57). The rest of the limit-off speed comes from slip past 50 %, where `luna`'s pull still grows |
-| Moon Buggy, full steer at 4, 8 and 16.6 m/s with the steering limit | path curvature over the last 3 s within 10 % of what the limit allows, sideways acceleration at most 0.77 of tipping (measured radius 19, 80 and 1970 m against 11, 45 and 193 allowed); keeps 70 % of its speed, turns at least 40, 15 and 3 degrees in 6 s; without the limit the same steer spins it (radius 1 to 3 m). Tilt only reported: grip gives out first, about 2 degrees even spinning |
+| Moon Buggy, full steer at 4, 8 and 16.6 m/s on Luna | Mean yaw rate divided by speed over the last 3 s stays below 110% of the curvature limit. The inferred radii are 24, 137 and 1821 m against minima of 20, 79 and 339 m. The buggy keeps at least 70% of its speed and turns at least 40, 15 and 3 degrees in 6 s. |
+| Three seconds of full steering followed by a straight run on each soil | Check direction of travel independently of yaw. The Moon Buggy and Dune Runner must hold forward speed, turn through a minimum angle, and recover to less than 2° sideslip in three seconds (six for the Dune Runner at 6 m/s on Luna). See `Soil_turns_change_course_and_recover_after_release` and the in-game `rover-soil-turns` scenario. |
 | Braking from 5 m/s (Moon Buggy on `luna`, Dune Runner on `earth`, Hauler on `luna`) | deceleration over g between 0.9 `tan(phi)` and `tan(phi)` plus the cohesion's share `c b r / W` plus 0.1 (0.78, 0.90, 0.78 measured), straight within 5 degrees |
 | Hauler on `luna`, Surveyor on `mars`, 15 degree slope | brakes on, and downhill hold with no input: creeps under 5 mm in 20 s |
 | Dune Runner in the air | throttle pitches the nose up, brakes take it back, wheels stop, angular momentum kept |

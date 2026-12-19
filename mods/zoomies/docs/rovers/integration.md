@@ -490,7 +490,9 @@ The selected throttle mode is kept in the game save.
 
 Open or close the standalone console window from **Mods > Rover Physics Tuning**. Choose Earth, Moon or Mars to adjust
 all rovers currently using that terrain preset. The sliders change lateral grip, how quickly sideways force builds and the
-fraction of the regular steering cap allowed at speed. Steering at speed requires the rover's **Steering limit** aid.
+fraction of the regular steering cap allowed at speed. Each slider is relative to that preset's
+[cornering values](physics.md#cornering-on-soil). Steering at speed requires the rover's **Steering limit** aid.
+It limits the requested turn using both forward and sideways speed, including on hard surfaces.
 
 The steering and grip values start at the shipped defaults. Closing the window keeps the current settings in effect
 until the game closes or you click **Reset profile** for the selected terrain. The readout shows the controlled rover's

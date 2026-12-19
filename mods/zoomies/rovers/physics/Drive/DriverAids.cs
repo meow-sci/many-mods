@@ -11,7 +11,7 @@ public static class DriverAids
     /// <summary>The traction limit holds the wheels' slip near this.</summary>
     public const float TargetSlip = 0.3f;
 
-    /// <summary>The steering limit keeps the sideways acceleration at this share of what tips the rover.</summary>
+    /// <summary>The largest share of the tipping acceleration that assisted steering can ask for.</summary>
     public const float TipShare = 0.7f;
 
     /// <summary>Below this speed the steering limit leaves the wheel alone, m/s.</summary>
@@ -66,11 +66,11 @@ public static class DriverAids
     public static float TipAcceleration(float gravity, float halfTrack, float height) =>
         height > 1e-3f ? MathF.Max(gravity, 0) * halfTrack / height : float.MaxValue;
 
-    /// <summary>The tightest curvature (1/m) the steering limit allows at <paramref name="speed"/>.</summary>
-    public static float CurvatureLimit(float speed, float tipAcceleration)
+    /// <summary>The tightest curvature (1/m) allowed at this planar speed by rollover risk and available lateral acceleration.</summary>
+    public static float CurvatureLimit(float speed, float tipAcceleration, float lateralAcceleration = float.MaxValue)
     {
         if (MathF.Abs(speed) < SteerLimitSpeed) return float.MaxValue;
-        return TipShare * tipAcceleration / (speed * speed);
+        return MathF.Max(0, MathF.Min(TipShare * tipAcceleration, lateralAcceleration)) / (speed * speed);
     }
 
     /// <summary>

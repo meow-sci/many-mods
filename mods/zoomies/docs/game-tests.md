@@ -413,6 +413,7 @@ Call `bridge.rescan` after launch to find commands from the rover assembly.
 | `boulderfield` | Task 11: Surveyor and Moon Buggy drive 30 m through a Moon boulder (clutter collisions on): 25 m or more, a wheel on rock, no fallback |
 | `ridge` | Task 11: the Dune Runner leaves a Moon ridge found by `rover.findRidge` at 20 m/s or more, flies 0.5 s or more and lands or tumbles by physics with no fault |
 | `planets` | Task 11: Surveyor and Dune Runner drive 50 m on Mars and on Earth |
+| `rover-soil-turns` | Drive east on Mars, Luna and Earth at 5, 2 and 6 m/s. Steer right for three seconds then release for three. Check southward travel, forward speed and residual rotation at the end, tilt and solver health. The first two runs use the Moon Buggy and the last uses the Dune Runner. |
 | `perf` | Task 11: frame times over 600 uncapped frames with no rover and with five rovers driving, step and solver time per rover, managed allocations; frame caps and vsync logged |
 | `soft-wheels-perf` | Task 9c: the `perf` scenario plus frame times with `rover.softWheels` off, on and off again (2026-12-16, `--profile perf`: 2.569, 2.568, 2.560 ms mean) |
 | `warp` | Task 11: an orbiting craft at 100 000x with a parked rover on the Moon runs as fast as without it |

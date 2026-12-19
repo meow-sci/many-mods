@@ -17,6 +17,46 @@ status: stable
 2. `rovers-lab` for anything that needs looking at.
 3. The game, scripted.
 
+## Checking cornering
+
+Run the physics tests with the filters `Steering_limit` and `Soil_turns`. The first group checks that changing the
+velocity direction at a fixed speed cannot open assisted steering, including in reverse. The second uses a 60 Hz
+speed ramp and a quarter-second steering ramp, holds right for three seconds and releases. The lab reports the
+change in the direction of world velocity and the angle between motion and the nose. Check both. A vehicle can yaw
+while barely changing course, or show very little slip because it barely turned. For the 6 m/s Dune Runner on
+Luna, allow a 21-second approach and six seconds for recovery. All other lab cases check recovery at three seconds.
+
+Run `rover-soil-turns` in the standalone game. This uses direct drive commands, with no key ramp. Each trace holds
+three points at the start, nine seconds and completion. Inspect the final northward offset, forward speed and
+angular speed together. Unexpected stops with chassis contacts are a reason to check the route for boulders.
+`slipMax` in the native trace reports longitudinal wheel slip. Use the tuning window for the live sideslip angle.
+
+### Cornering measurements on KSA 2026.12.7.6067
+
+A separate instrumented replay used the same Release physics DLL, one kitten, 60% power, all aids and the normal
+drive-key ramp. Ground clutter collisions were off for repeatable flat runs. The table compares the original
+steering and soil values with the [revised profiles](physics.md#cornering-on-soil). Peak sideslip is the absolute
+angle between the nose and velocity above 0.5 m/s, measured through the turn and recovery. It can exceed 90°
+when the vehicle rotates backwards relative to its motion. Course change measures the direction of travel over the
+three-second turn. The last column uses the revised profiles.
+
+| Rover | Site | Entry m/s | Peak sideslip before → after | Course change |
+|---|---|---:|---:|---:|
+| Moon Buggy | Earth | 5.05 | 5.8° → 1.4° | 227.6° |
+| Moon Buggy | Mars | 5.02 | 175.2° → 2.6° | 63.8° |
+| Moon Buggy | Luna | 4.81 | 42.4° → 4.8° | 18.1° |
+| Moon Buggy | Luna | 2.00 | 62.2° → 4.6° | 59.9° |
+| Dune Runner | Earth | 6.00 | 85.8° → 7.5° | 159.3° |
+| Dune Runner | Mars | 5.99 | 99.1° → 5.5° | 37.7° |
+| Dune Runner | Luna | 1.98 | 39.1° → 10.8° | 46.1° |
+| Dune Runner | Luna | 2.97 | 67.3° → 8.1° | 26.3° |
+| Dune Runner | Luna | 5.93 | 20.4° → 5.4° | 6.8° |
+
+On Luna the fast Dune Runner still needs a wide turn. Before tuning it changed course only 2.6° in three seconds.
+The revised rover showed 0.9° sideslip three seconds after release. With a shorter approach it reached only
+4.51 m/s of the 6 m/s target and was still accelerating. It changed course 4.1° and retained 2.5° of slip after
+release. See [R20](known-issues.md#not-proven-yet) for the limits of level-ground comparisons.
+
 # rovers-lab
 
 `dotnet run -c Release --project mods/zoomies/rovers/lab -- <command>`:
