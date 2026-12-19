@@ -82,6 +82,35 @@ def check_beams(name, beams, lens):
         close(values, [reach, power, math.radians(inner), math.radians(outer)], f"{name} beam")
 
 
+def check_aim(path, pivot):
+    data = path.read_bytes()
+    size = struct.unpack_from("<I", data, 12)[0]
+    doc = json.loads(data[20:20 + size])
+    payload = data[28 + size:]
+    animation, = doc["animations"]
+    channel, = animation["channels"]
+    sampler = animation["samplers"][channel["sampler"]]
+    check(channel["target"]["path"] == "rotation", f"{path}: hinge rotation channel")
+    close(doc["nodes"][channel["target"]["node"]]["translation"], pivot, f"{path}: hinge pivot")
+
+    def values(index, width):
+        accessor = doc["accessors"][index]
+        view = doc["bufferViews"][accessor["bufferView"]]
+        offset = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+        return list(struct.iter_unpack("<" + "f" * width, payload[offset:offset + accessor["count"] * width * 4]))
+
+    times = [t[0] for t in values(sampler["input"], 1)]
+    rotations = values(sampler["output"], 4)
+    close(times, [0, .5, 1, 1.5, 2], f"{path}: rotation times")
+    check(len(rotations) == len(times), f"{path}: missing rotation keys")
+    angles = []
+    for x, y, z, w in rotations:
+        close([x, z, y*y + w*w], [0, 0, 1], f"{path}: normalized Y-axis rotation")
+        angles.append(math.degrees(2 * math.atan2(y, w)))
+    check(all(abs(a - b) < .001 for a, b in zip(angles, [-10, 80, 170, 260, 350])),
+          f"{path}: expected full continuous rotation, got {angles}")
+
+
 def check_part(folder, root, name, spec, files):
     prefix = "RoverLights_" + name
     part = one(root, f"Part[@Id='{prefix}']")
@@ -154,6 +183,7 @@ def check_part(folder, root, name, spec, files):
         path = f"Animations/{name}.glb"
         files.add(path)
         one(root, f"KeyframeAnimation[@Id='{prefix}_Aim'][@Path='{path}']")
+        check_aim(folder / path, spec["subparts"][1]["pivot"])
         check((folder / path).read_bytes() == clip(spec["subparts"][1]["pivot"]),
               f"Stale {path}, rebuild with art/light_aim.py")
     else:

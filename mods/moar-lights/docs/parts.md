@@ -50,8 +50,8 @@ without adding a projected light. White strips project a fixed wash. The 400 mm 
 The virtual sources sit 4 mm in front of the lenses. Bright nearby floodlights can suppress a beam
 on terrain because KSA selects a limited number of lights for the terrain shader.
 
-The native **Actuate** slider drives a one-second `KeyframeAnimationModule`. It starts 10° down,
-reaches level at 25% and finishes 30° up. Each beam is on the same subpart as its optic.
+The native **Actuate** slider drives a two-second `KeyframeAnimationModule`. It starts 10° down,
+sweeps 360° through upward, backward and downward aim, and ends at the original angle. Level forward is about 2.8% of travel. Each beam is on the same subpart as its optic.
 [light_aim.py](../art/light_aim.py) exports a rotating parent with a named `Head` child so KSA binds
 the subpart by key. The animation supplies both the rotation around +Y and the pivot translation.
 

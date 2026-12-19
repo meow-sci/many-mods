@@ -10,6 +10,8 @@ status: stable
 
 # Standalone parts
 
+The 2026-12-19 `stock-lights` run passed all 317 steps. It verified the four rotating heads at their factory aim, each quarter turn, the full 360° endpoint and interpolated level aim, plus all ten fixtures’ power and light switches.
+
 Run the [package checks](overview.md#build-and-check) first. [ksa-agent.json](../ksa-agent.json)
 deploys the Release stage. The [harness](../../../docs/test-harness.md) uses StarMap for its own bridge.
 The mod adds no bridge commands. On Windows use `harness\ksa-agent.cmd` in place of `harness/ksa-agent`.
@@ -27,7 +29,7 @@ corresponding power consumer.
 * Each marker draws its rated power while all eight beams stay off.
 * With every fixture on, each consumer draws the [listed wattage](../README.md#choose-a-light)
   and all eight beams are active. The twin bar and long white strip each have two beams.
-* All four pivoting heads travel from 10° down through level to 30° up.
+* All four pivoting heads travel a complete revolution from the 10° down factory angle, with each quadrant and level forward checked.
 * Switching everything off returns each reading to zero and deactivates every beam.
 
 Inspect the screenshots for floating mounts, white or missing materials, or optics that glow with the

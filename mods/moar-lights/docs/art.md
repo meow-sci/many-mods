@@ -28,7 +28,7 @@ at authoring time. The game loads the shipped assets directly.
 +X across and +Y forward. `lights.py` builds closed shells in millimetres relative to each pivot and converts
 to metres before packing and export. Picking meshes have a `_VM` suffix and are hidden in the saved scenes.
 The mounting plane is the back of the pad on fixed lights and the underside of the feet on tilting lights.
-The four tilting heads turn between stationary bracket ears. `light_aim.py` writes the game animation for each one.
+The four tilting heads rotate a full 360° between stationary bracket ears. `light_aim.py` writes the game animation for each one.
 The base bakes separately so the housing never carries an occlusion shadow from the bracket through its travel.
 
 Each atlas has four 1024 × 1024 PNG masters. The texture filenames retain the `PreGame_Rover_` prefix while XML

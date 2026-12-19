@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-19
+
+* Match stock actuator travel with a full two-second 360° sweep for all four aimable fixtures. See [parts](parts.md) and [game tests](game-tests.md).
+
 ## 2026-12-18
 
 * Updated the five [catman service plates](art.md#model-catalogue) with the shared **all the W** print, including

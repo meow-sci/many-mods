@@ -1,6 +1,6 @@
 <Assets>
   <!-- Rover lights use KSA's Light Switch. Markers switch the texture only. The tilting lamps
-       use Actuate on Head, from 10 degrees down to 30 up, with a fixed guard hull on Base.
+       use Actuate on Head, through a complete 360-degree revolution beginning 10 degrees down, with a fixed guard hull on Base.
        The tilting beam transforms use Head space. +X is the stock beam axis, +Z the rover's forward.
        The two driving cones diverge by 6 degrees each to light both sides of the track. -->
   <Texture Id="RoverLights_Lights_Diffuse" Path="Textures/PreGame_Rover_Lights_Diffuse.ktx2" Category="Vessel" />

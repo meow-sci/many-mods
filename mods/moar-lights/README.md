@@ -31,7 +31,7 @@ Give the vehicle a power supply and use **Light Switch** in the part controls. T
 glow without casting a beam.
 
 On a lamp with a tilting head, use **Actuate** to aim the beam. With a level base, the low end points
-10° down, a quarter of the way across is level, and the high end points 30° up.
+10° down, and the slider travels a full 360° around the hinge back to that starting angle.
 
 Before uninstalling, remove the lights from any designs you want to keep using. KSA needs the part
 definitions to load them.
