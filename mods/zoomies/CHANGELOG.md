@@ -2,6 +2,20 @@
 
 Stable releases of `zoomies`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.16.0 (2026-12-19)
+
+Changes since [`zoomies-1.13.0`](https://github.com/meow-sci/many-mods/compare/zoomies-1.13.0...zoomies-1.16.0).
+
+### Features
+
+- consolidate rover settings and ready-made designs (05e1c79)
+- share cart running gear with standalone vehicles (0d1ec1a)
+
+### Fixes
+
+- support surface attachment on shared cart meshes (816658f)
+- enable surface attachments on rover parts (42c76a3)
+
 ## 1.13.0 (2026-12-19)
 
 Changes since [`zoomies-1.10.0`](https://github.com/meow-sci/many-mods/compare/zoomies-1.10.0...zoomies-1.13.0).
