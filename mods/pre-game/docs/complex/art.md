@@ -43,6 +43,10 @@ a full shadow buffer in a complex preview.
 Blender holds the site upright as it is (x east, y north, z up); the exporter turns it into the game's asset frame (+X up, +Y east, +Z north).
 Pieces are cut so that a frustum test is worth something: at most 40 m across indoors, each building's shell in 4 to 8 sectors.
 
+The launch pad's asphalt ramp and upper landing share a continuous mesh and one convex collider. The concrete deck and
+grass banks terminate against the ramp instead of overlapping it. `check_pad_ramp` samples the exported visible and collision
+geometry across the driving lane, around its crest and across the deck join to catch coplanar tops and duplicate support solids.
+
 # Modules
 
 | Module | Contents | Triangles |

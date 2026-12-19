@@ -396,6 +396,49 @@ def check_colliders(world, modules):
             print(f'  {m:8s} {b:12s} {n:5d} colliders', flush=True)
 
 
+def check_pad_ramp(world):
+    """The entire cart ramp has one visible top and one supporting solid, including its flush deck join."""
+    (rx, ry0, _), (_, ry1, top), rw = lay.pad_ramp()
+    end = lay.pad_ramp_landing_end()
+    ys = list(np.arange(ry0 + .137, end + .75, .47)) + [ry1 - .05, ry1 + .05, end - .05, end + .05]
+    xy = np.array([(rx + rw * u, y) for u in (-.39, -.18, .013, .19, .38) for y in ys])
+    surface = top * np.clip((xy[:, 1] - ry0) / (ry1 - ry0), 0, 1)
+    support = np.vstack((np.column_stack((xy, surface - .04)),
+                         np.column_stack((xy, np.full(len(xy), lay.TERRAIN + .05)))))
+    counts = np.zeros(len(support), dtype=int)
+    for i in world.colliders_near(support.min(0), support.max(0)):
+        c = world.cols[i]
+        if c['module'] == 'pad':
+            counts += inside(c['planes'], support, -.0001)
+    bad = np.flatnonzero(counts != 1)
+    if len(bad):
+        i = bad[0]
+        fail(f'pad ramp: {len(bad)} support points with zero or multiple statics; {tuple(support[i].round(3))}: {counts[i]}')
+    # Ignore paint, barriers and the underside. A second top triangle at the same height is z-fighting.
+    owner = [i for i, (m, name, _) in enumerate(world.owner)
+             if m == 'pad' and name.startswith(('PreGameComplex_Pad_Deck', 'PreGameComplex_Pad_Banks',
+                                               'PreGameComplex_Pad_Ramp'))
+             and not name.startswith('PreGameComplex_Pad_RampWalls')]
+    tops = np.zeros(len(xy), dtype=int)
+    for t in world.tris[owner]:
+        a, b, c = t
+        u, v = b[:2] - a[:2], c[:2] - a[:2]
+        det = u[0] * v[1] - u[1] * v[0]
+        if det <= 1e-6:
+            continue
+        d = xy - a[:2]
+        w1 = (d[:, 0] * v[1] - d[:, 1] * v[0]) / det
+        w2 = (u[0] * d[:, 1] - u[1] * d[:, 0]) / det
+        z = a[2] + w1 * (b[2] - a[2]) + w2 * (c[2] - a[2])
+        tops += (w1 > 1e-7) & (w2 > 1e-7) & (w1 + w2 < 1 - 1e-7) & (np.abs(z - surface) < .015)
+    bad_top = np.flatnonzero(tops != 1)
+    if len(bad_top):
+        i = bad_top[0]
+        fail(f'pad ramp: {len(bad_top)} samples without exactly one rendered driving surface; {tuple(xy[i].round(3))}: {tops[i]}')
+    if not len(bad) and not len(bad_top):
+        print(f'  ok  pad ramp: {len(support)} unique support points and {len(xy)} unique top surfaces', flush=True)
+
+
 # -- kitten walks --------------------------------------------------------------------------------------------------------------------
 def frame_pts(frame, uvz):
     return [frame.site(u, v, z) for u, v, z in uvz]
@@ -679,6 +722,8 @@ def main():
         check_rover_displays(frags['roverlab'])
     world = World(frags, checks, glbs)
     check_colliders(world, modules)
+    if 'pad' in modules and 'pad' in checks:
+        check_pad_ramp(world)
     if '--no-walk' not in argv:
         check_walks(world)
     if '--no-craft' not in argv:

@@ -334,6 +334,8 @@ it gives each body only the nearest pad's within 300 m.
 
 * Shapes: the `Colliders` of collider-only static objects (33 in `scene.json`, about 3,400 convex hulls), which the game builds into one
   `BigCompound` each at load. Boxes, cylinders and convex hulls, never triangle meshes (rover wheels drive on them). Stairs are ramps.
+  The pad ramp uses one convex hull from its foot through the flat landing. Matching cutouts in the adjacent deck and banks
+  prevent duplicate contact solids under the cart, and the hull's driving surface matches the exported mesh.
   Dome walls are tilted boxes, inside and outside. `SiteColliders` publishes the set (pose of each object in Ccf, bounding sphere) from the
   main thread, rebuilt only when the site's body or the platform's place changes.
 * Sync: a prefix on `ConstraintSim.DetectCollisions` and on `Simulate`, the two contact passes of a step. Only in a Ccf bubble of the

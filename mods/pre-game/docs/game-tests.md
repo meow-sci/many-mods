@@ -52,6 +52,17 @@ and restart/persistence (60) scenarios passed on KSA 2026.12.7.6067.
 
 ## Verification history
 
+The pad ramp art regression found 314 sample points with missing or overlapping support colliders and 24 points with multiple
+coplanar or missing visible driving surfaces in the original assets. Rebuilding the ramp and upper landing as one solid with
+matching deck and bank openings passed all 1,480 collision samples and 740 visible surface samples, the eight kitten walks and
+1,215,558 craft clearance points. The pad mesh has 44 fewer triangles. Native `complex-cart-ramp` passed all 156 steps: three
+full-speed ascents (centre and both sides) each gained 8.02 m, the slow crest ascent gained 1.743 m and the reverse descent rose
+only 0.006 m above its starting position. Every drive kept all 13 parts intact with zero fully airborne time, solver failures,
+fallbacks, throws, native recoveries and rejected native handoffs. Peak tilt was 9.99°. The native pictures show the flush seam.
+The reported intermittent high launch did not recur in the four original straight ascents, so the exact trigger remains unproven.
+The existing full `complex-carts` regression also passed 103/103 steps, including the ramp at unrestricted throttle, the full-speed
+loop-road turn, save/load, 1000x parked carts, returning the fleet and charging.
+
 The Daishi locomotive tribute passed the Release build, eight architecture and 55 complex-core checks, stage validation,
 the Railway art check and all ten `complex-daishi` pictures in a fresh high-profile installation. The rolling image
 recorded a platform distance of 143.24 m, heading 4.0246° and the `Rolling` state. At LC-1 the mark remained on the
@@ -806,6 +817,7 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `complex-launch-menu-live` | Keep simulation time running while the native menu queues and creates a Rocket on the stopped crawler on the curve. Check the elapsed queue time, exact creation epoch, deck position, heading, bottom clearance and unchanged rail distance. |
 | `complex-launch` | The kitten opens the editor at the VAB, launches the Rocket onto the platform and gets control back; a second launch asks (platform occupied) and recovers the first; leaving without a launch returns control; LC-1 launches with the platform in the VAB and while rolling put it at the pad first; a rolled-out rocket flies off it to 1 km. About 5 minutes |
 | `complex-carts` | From no carts: a kitten at the plaza makes exactly three carts in their plaza bays. The board key at admin-0's door boards the cart and powers it on. Drive backwards out of the bay and up the pad ramp, run a full-lock turn at full speed, and exit standing. Save and load keep three carts, then exercise 1000x, Return and charging. |
+| `complex-cart-ramp` | An occupied cart crosses the LC-1 ramp crest and landing on the centreline, near both edges and at crawling speed, then reverses down the ramp. Check peak altitude, tilt, airborne duration, final surface height, intact parts and absence of physics recoveries. Capture the crest and deck join. |
 | `complex-dish` | Opens the Parkes menu by right click, checks night fixture submission with Lights on and off, slews to altitude 50° and azimuth 90°, stows, and tracks a rocket at LC-1. |
 | `complex-editor` | The editor opened from the VAB floor stands in the VAB (camera kept inside when pulled out to 100 m), with a fixed room origin while the assembly bounds change. With the option off the stock room appears. Horizontal lays the first tank and a held tank along north, a rover core stays as built, and a horizontal launch stands on its side at deck height. Pictures of a rocket and a rover in the VAB |
 | `complex-platform-edit` | Roll a capsule and tank on the platform to LC-1, close the stock editor without changes, then reopen it and attach an engine with the editor snap. Measure the new underside at deck clearance and light the engine in flight. |
