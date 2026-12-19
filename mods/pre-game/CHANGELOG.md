@@ -2,6 +2,19 @@
 
 Stable releases of `pre-game`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.32.0 (2026-12-19)
+
+Changes since [`pre-game-1.29.0`](https://github.com/meow-sci/many-mods/compare/pre-game-1.29.0...pre-game-1.32.0).
+
+### Features
+
+- **zoomies:** consolidate rover settings and ready-made designs (05e1c79)
+- **zoomies:** share cart running gear with standalone vehicles (0d1ec1a)
+
+### Fixes
+
+- **zoomies:** support surface attachment on shared cart meshes (816658f)
+
 ## 1.29.0 (2026-12-19)
 
 Changes since [`pre-game-1.26.0`](https://github.com/meow-sci/many-mods/compare/pre-game-1.26.0...pre-game-1.29.0).
