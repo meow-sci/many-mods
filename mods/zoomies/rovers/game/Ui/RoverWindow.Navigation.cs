@@ -11,12 +11,12 @@ internal static partial class RoverWindow
     internal const string StopId = "zoomies-stop-all", ResetHudId = "zoomies-reset-hud", NavId = "zoomies-list";
     internal const string PickerId = "zoomies-section", TuningId = "zoomies-nav-5", RoversId = "zoomies-nav-1";
 
-    internal enum Page { Drive, Build, Motors, Status, World, Physics, Misc }
+    internal enum Page { Build, Drive, Motors, Status, World, Physics, Misc }
 
-    private static readonly string[] PageNames = ["Drive", "Build", "Motors", "Status", "World", "Physics tuning", "Misc"];
-    private static readonly string[] RailLabels = ["DRIVE", "BUILD", "MOTORS", "STATUS", "WORLD", "PHYSICS TUNING", "MISC"];
-    private static readonly string[] BodyIds = ["zoomies-drive", "zoomies-build", "zoomies-motors", "zoomies-status", "zoomies-world", "zoomies-physics", "zoomies-misc"];
-    private static readonly string[] RailIds = ["zoomies-nav-0", RoversId, "zoomies-nav-2", "zoomies-nav-3", "zoomies-nav-4", TuningId, "zoomies-nav-6"];
+    private static readonly string[] PageNames = ["Build", "Drive", "Motors", "Status", "World", "Physics tuning", "Misc"];
+    private static readonly string[] RailLabels = ["BUILD", "DRIVE", "MOTORS", "STATUS", "WORLD", "PHYSICS TUNING", "MISC"];
+    private static readonly string[] BodyIds = ["zoomies-build", "zoomies-drive", "zoomies-motors", "zoomies-status", "zoomies-world", "zoomies-physics", "zoomies-misc"];
+    private static readonly string[] RailIds = [RoversId, "zoomies-nav-0", "zoomies-nav-2", "zoomies-nav-3", "zoomies-nav-4", TuningId, "zoomies-nav-6"];
     private static Page _page = Page.Build;
     private static bool _visible, _focusWindow, _wasEditor, _drawn, _showRail = true, _toggleRail, _awaitDrive;
     private static float2 _size, _position;
@@ -96,6 +96,7 @@ internal static partial class RoverWindow
 
     public static void Draw()
     {
+        PickerScrollMax = null;
         if (!Visible) return;
         bool editor = Program.EditorFlag;
         bool changedScene = _drawn && editor != _wasEditor;
