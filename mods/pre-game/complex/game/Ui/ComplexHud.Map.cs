@@ -30,7 +30,7 @@ internal static partial class ComplexHud
     private static RailPath? _sampledRail;
 
     /// <summary>North up. Every point, including a passenger and the moving platform, uses one site-metre projection.</summary>
-    private static void Map(Canvas h, LaunchComplexSystem system, Func<Vehicle, bool> addQuickSwitch)
+    private static void Map(Canvas h, Canvas header, float filterEm, float leftWidth, LaunchComplexSystem system, Func<Vehicle, bool> addQuickSwitch)
     {
         var layout = system.Layout!;
         var draw = h.Draw;
@@ -84,6 +84,33 @@ internal static partial class ComplexHud
             }
         }
 
+        var kittens = ComplexActions.Kittens(system);
+        var rovers = ComplexActions.Rovers(system);
+        var rockets = ComplexActions.Spacecraft(system);
+        int carts = 0;
+        for (int i = 0; i < rovers.Count; i++)
+            if (rovers[i].IsCart) carts++;
+        // These controls have their own band above the geographic map. Cap the filters at standard size.
+        var filters = header with
+        {
+            At = header.At + new float2(.75f, 2.24f) * (header.Em - filterEm),
+            Em = filterEm
+        };
+        Filter(filters, .75f, "kitten", "Kittens"u8, kittens.Count, Mint, ref _showKittens, 0);
+        Filter(filters, 3.35f, "rover", "Rovers"u8, rovers.Count - carts, Ice, ref _showRovers, 1);
+        Filter(filters, 5.95f, "cart", "Golf carts"u8, carts, Lilac, ref _showCarts, 2);
+        Filter(filters, 8.55f, "rocket", "Spacecraft"u8, rockets.Count, Coral, ref _showRockets, 3);
+        var readout = header.P(.75f, 3.45f);
+        var readoutEnd = new float2(header.At.X + leftWidth - .45f * header.Em, header.P(0, 4.35f).Y);
+        ImGui.PushClipRect(readout, readoutEnd, true);
+        header.Text(.85f, 3.95f, .72f, Muted, "CONTROLLING"u8);
+        header.Text(5.15f, 3.95f, .84f, Gold, Program.ControlledVehicle?.Id ?? "None");
+        ImGui.PopClipRect();
+        if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(readout, readoutEnd) && Program.ControlledVehicle is { } controlled)
+            ImGui.SetTooltip($"Controlling {controlled.Id}");
+        draw.AddLine(header.P(.45f, 4.45f), new float2(header.At.X + leftWidth - .45f * header.Em, header.P(0, 4.45f).Y), Track);
+        Occupied.Add((h.P(16.73f, 2.9f), new float2(.4f, .78f) * em));
+
         ImGui.PushClipRect(top, bottom, true);
         try
         {
@@ -117,7 +144,7 @@ internal static partial class ComplexHud
                 Label(science.Centre, -.25f, 1.58f, "science", "SCIENCE"u8,
                     "Science Center\nSpawn or teleport an EVA kitten"u8);
             }
-            Label(layout.Vab.Centre, 0, -.6f, "shed", "SIMON’S SHED"u8,
+            Label(layout.Vab.Centre, 0, -1.16f, "shed", "SIMON’S SHED"u8,
                 "Simon’s Shed • Vehicle Assembly Building (VAB)\nBuild a rocket or rover, visit the floor, gallery or work deck, or roll the platform here"u8);
             var pad = layout.Rail.Pad;
             draw.AddCircle(At(pad), metre * (float)layout.Pad.BermRadius, Road, 32, stroke);
@@ -175,28 +202,6 @@ internal static partial class ComplexHud
 
             h.Text(16.73f, 3.21f, .68f, Muted, "N"u8, centred: true);
             draw.AddTriangleFilled(h.P(16.73f, 2.23f), h.P(16.52f, 2.83f), h.P(16.94f, 2.83f), Muted);
-            var kittens = ComplexActions.Kittens(system);
-            var rovers = ComplexActions.Rovers(system);
-            var rockets = ComplexActions.Spacecraft(system);
-            int carts = 0;
-            for (int i = 0; i < rovers.Count; i++)
-                if (rovers[i].IsCart) carts++;
-            Filter(h, .75f, "kitten", "Kittens"u8, kittens.Count, Mint, ref _showKittens, 0);
-            Filter(h, 3.35f, "rover", "Rovers"u8, rovers.Count - carts, Ice, ref _showRovers, 1);
-            Filter(h, 5.95f, "cart", "Golf carts"u8, carts, Lilac, ref _showCarts, 2);
-            Filter(h, 8.55f, "rocket", "Spacecraft"u8, rockets.Count, Coral, ref _showRockets, 3);
-            Occupied.Add((h.P(5.85f, 2.82f), new float2(5.1f, .55f) * em));
-            Occupied.Add((h.P(16.73f, 2.9f), new float2(.4f, .78f) * em));
-            var readout = h.P(.75f, 3.45f);
-            var readoutEnd = h.P(15.95f, 4.45f);
-            ImGui.PushClipRect(readout, readoutEnd, true);
-            h.Text(.85f, 3.95f, .72f, Muted, "CONTROLLING"u8);
-            h.Text(5.15f, 3.95f, .84f, Gold, Program.ControlledVehicle?.Id ?? "None");
-            ImGui.PopClipRect();
-            Occupied.Add(((readout + readoutEnd) / 2, (readoutEnd - readout) / 2));
-            if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(readout, readoutEnd) && Program.ControlledVehicle is { } controlled)
-                ImGui.SetTooltip($"Controlling {controlled.Id}");
-
             // Place all icons and draw leaders first so no line crosses an ear or wheel.
             var cat = new float2(.66f * em);
             var car = new float2(.58f, .44f) * em;

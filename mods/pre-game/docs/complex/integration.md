@@ -487,6 +487,9 @@ changing font scale still clamps them into the available area. A right click on 
 clears both positions, returns scale to one and restores the right-hand Quick Vessel Switch column. The launcher still starts visible and folded. Unsupported newer preference
 files are left intact. The guide's first-use acknowledgment is saved in the same file, and the guide reads current game
 bindings for walking, sprinting, boarding and vessel switching.
+The map’s filter counts and controlled vehicle indicator have a separate header band above the geographic view.
+Controls and their text scale up to 120% of standard size, and filter buttons stop growing at standard size.
+Further resizing grows the map using the remaining work area, with Simon’s Shed labelled clear of the rail lines.
 The top-right side-panel button remembers the switch column's visibility in the same preference file (schema 1 files without this field default to shown). Its width is omitted when hidden. The map and controls use the same scale budget in either mode, and the resize grip follows the visible window dimensions. Toggling keeps the map's top-left position, clamps to the work area and keeps the launcher clear where there is room. The new normalized panel position is saved with visibility. Only the column's picker is closed when it disappears. The standalone Quick Vessel Switch window, map pins and shortcut state remain available.
 The panel looks up the current EVA vessels, occupied roster seats, live rover IDs and conventional craft each time it draws.
 It uses the site frame to locate them and resolves the vessel again when the player clicks a marker. Hull position

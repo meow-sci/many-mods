@@ -44,6 +44,12 @@ and upstairs lighting in the game. The Blender checks passed with zero geometry,
 The eight native day/night views confirm a clear seal, separated sink and photo-wall surfaces, and controlled upstairs
 light pools without the large bloom patches.
 
+The `complex-hud-4k` scenario runs with a 3840-wide framebuffer (2108 pixels high on the decorated
+Windows test window). The action buttons grew from 121 × 29 px to 145.2 × 34.8 px and then held that size
+while the map increased from 342 × 250 px to 615.6 × 450 px. Filters remained 52 px apart. The 4K run
+passed 58 steps. The regular HUD test passed 367 steps, Quick Switch passed 173, and both the placement (110)
+and restart/persistence (60) scenarios passed on KSA 2026.12.7.6067.
+
 ## Verification history
 
 The Daishi locomotive tribute passed the Release build, eight architecture and 55 complex-core checks, stage validation,
@@ -783,7 +789,7 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `complex-site` | The site: all three landmarks among Earth's pads, including Jazzy Rover Proving Grounds, the ground at `terrainZ` within 0.1 m (worst point logged), the clutter zones ours with and without a rival fill, the far stock pad Mahia LC-1A getting its zone back when the camera is there; at noon with the camera outdoors no light of the site sent or even ranked; pictures of the clearing. Run it with profiles `low` and `high` (clutter on) and with clutter off (a local profile setting `graphics.groundClutter` false); the game's clutter collisions are off by default (`simulation.groundClutterCollisions`) |
 | `complex-visit` | One visiting kitten at every scene place: made once from a free roster kitten, then moved; upright (`axesUp` z under -0.98), centre of mass 0.40 m over each floor (plaza, reception, Mission Control at 14.6, VAB gallery at 8, VAB floor, Science Center, Astronaut Hall, the LC-1 deck, the ground station), one EVA kitten in all. Checks for missing objects from the upper deck and captures Mission Control, the observation bay and the window. Run it right after launch. |
 | `complex-hud` | Drag and click the launcher, hide the switch column, resize the map HUD, spawn two kittens at separate places and click a map marker to take control. Roll the platform both ways, open the two build modes, select a rover and cart from their markers, and verify marker cleanup on recovery. Restore the column. Run on a fresh `perf` launch. |
-| `complex-hud-quick-switch` | Use the real header button to hide the switch column. Pin live EVA, seated crew's host, rover, cart and spacecraft from map markers while hidden. Verify duplicate prevention, fixed-width switch column when the map grows, stable map position and map/action size when toggling at either scale, and pruning on destruction. |
+| `complex-hud-quick-switch` | Use the real header button to hide the switch column. Pin live EVA, seated crew's host, rover, cart and spacecraft from map markers while hidden. Verify duplicate prevention, switch column scaling with the controls up to their size cap, stable map position and map/action size when toggling at either scale, and pruning on destruction. |
 | `complex-hud-reachability` | Click and drag the saved launcher into the panel's old position, verify the launcher still collapses the focused panel, open and leave the native editor without obstructing it, then spawn eight kittens through the HUD including Engine Stand 3 at the bottom of the restored destination list. The final review reproduced the former launcher failure, then passed all 334 required steps including 80 assertions with the fixes. |
 | `complex-build-workflow` | Choose a blank or ready-made design, build horizontally at Jazzy and vertically at LC-1, verify setup/forward guidance, cancellation and occupied launch checks; take control of the actual launched vehicle with and without a local EVA opener. |
 | `complex-build-compact` | At 960×540 and 1280×720, scroll the build catalogue and click its fixed Open Editor and Cancel controls. Restore the original window size after the checks. |
