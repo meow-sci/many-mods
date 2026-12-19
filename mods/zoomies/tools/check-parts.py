@@ -375,8 +375,8 @@ def check(root_dir, write=False):
         shown = row["Shown as"] + ((" (Left)" if mirrored else " (Right)") if family == "rocker" else "")
         c.same(pid, "DisplayName", part.get("DisplayName"), shown)
         tags = [t.get("Ref") for t in part.iter("EditorTag")]
-        if "Zoomies" not in tags:
-            c.fail(pid, f"editor tags {tags}, want Zoomies among them")
+        if "Rovers" not in tags:
+            c.fail(pid, f"editor tags {tags}, want Rovers among them")
 
         # Sub-parts: order and names on the page, in dims.json and in the XML; pivots.
         xs = part.find("SubParts")

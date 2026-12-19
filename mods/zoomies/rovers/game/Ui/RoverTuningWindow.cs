@@ -1,5 +1,4 @@
 using Brutal.ImGuiApi;
-using Brutal.Numerics;
 using KSA;
 using MeowSci.Zoomies.Rovers.Physics;
 using MeowSci.Ui;
@@ -8,18 +7,16 @@ namespace MeowSci.Zoomies.Rovers;
 
 internal static class RoverTuningWindow
 {
-    internal const string Title = "Rover Physics Tuning";
     internal const string ProfileId = "rover-physics-profile";
     internal const string GripId = "rover-physics-grip";
     internal const string ResponseId = "rover-physics-response";
     internal const string SteeringId = "rover-physics-steering";
     internal const string ResetId = "rover-physics-reset";
-    private const string WindowId = "pregame-rover-physics";
 
     private static readonly string[] ProfileNames = ["Earth", "Moon", "Mars"];
     private static readonly RoverTuning[] Profiles = [RoverTuning.Default, RoverTuning.Default, RoverTuning.Default];
     private static int _profile;
-    internal static bool Visible;
+    internal static bool Visible => RoverWindow.Visible && RoverWindow.ShowTuning;
     internal static int FrameDrawn { get; private set; } = -1;
     internal static string Selected => ProfileNames[_profile];
     internal static RoverTuning Values => Profiles[_profile];
@@ -28,33 +25,13 @@ internal static class RoverTuningWindow
 
     internal static void Reset()
     {
-        Visible = false;
+        RoverWindow.ShowTuning = false;
         _profile = 0;
         FrameDrawn = -1;
         Array.Fill(Profiles, RoverTuning.Default);
     }
 
-    internal static void Draw()
-    {
-        if (!Visible) return;
-        ConsoleUi.PlaceFirstUse(0.58f, 0.16f, new float2(0.5f, 0f));
-        if (!ConsoleStyle.BeginWindow(WindowId, Title, "", ref Visible, ConsoleUi.InitialSize(34, 18),
-                ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse)) return;
-        try
-        {
-            ConsoleStyle.BeginBody(WindowId + "-body");
-            ConsoleStyle.PushWidgetStyle();
-            try { DrawBody(); }
-            finally
-            {
-                ConsoleStyle.PopWidgetStyle();
-                ConsoleStyle.EndBody();
-            }
-        }
-        finally { ConsoleStyle.EndWindow(); }
-    }
-
-    private static void DrawBody()
+    internal static void DrawBody()
     {
         FrameDrawn = ImGui.GetFrameCount();
         ConsoleUi.ChoiceRow("Terrain profile", ProfileId, ProfileNames, ref _profile);

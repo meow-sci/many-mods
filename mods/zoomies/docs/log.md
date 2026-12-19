@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-19 - Consolidated the Mods menu into the Zoomies rover window, added flight-to-editor ready-made selection and a HUD power toggle; renamed the editor category to Rovers. See [integration](rovers/integration.md) and [game tests](game-tests.md).
+
 * 2026-12-19 — Namespaced the [part XML contract](rovers/making-parts.md), all shipped part, mesh and texture identifiers and the editor category under Zoomies. Revalidated the asset-only sample wheel and seats and the combined Pre Game catalogue and carts.
 
 * 2026-12-18 — Documented [cornering on soil](rovers/physics.md#cornering-on-soil) and the [native steering and recovery check](game-tests.md) on Earth, Luna and Mars.

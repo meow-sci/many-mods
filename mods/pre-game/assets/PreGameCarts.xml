@@ -51,7 +51,7 @@
 
   <Part Id="PreGame_Cart_Body" DisplayName="Golf Cart Body (Polaris)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.96" Y="0" Z="0.6" />
     <SubParts>
@@ -126,7 +126,7 @@
   <!-- The bake gives each livery its own mesh. The three body templates share all ride and seating dimensions. -->
   <Part Id="PreGame_Cart_BodyBlue" DisplayName="Golf Cart Body (Hunter)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.96" Y="0" Z="0.6" />
     <SubParts>
@@ -200,7 +200,7 @@
 
   <Part Id="PreGame_Cart_BodyPink" DisplayName="Golf Cart Body (Banjo)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.96" Y="0" Z="0.6" />
     <SubParts>
@@ -316,7 +316,7 @@
   <!-- Same Mount and Hub transforms as the original carts. The animation keys match the rover corner pose system. -->
   <Part Id="PreGame_Cart_CornerFront" DisplayName="Golf Cart Front Corner">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <SubParts>
       <SubPart Key="LowerArm" Ref="PreGame_Cart_LowerArm"><Transform><Position X="-0.05" Y="-0.18" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
@@ -361,7 +361,7 @@
   </Part>
   <Part Id="PreGame_Cart_CornerRear" DisplayName="Golf Cart Rear Corner">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <SubParts>
       <SubPart Key="LowerArm" Ref="PreGame_Cart_LowerArm"><Transform><Position X="-0.05" Y="-0.18" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
@@ -407,7 +407,7 @@
   <!-- The 0.30 m tyre and 29.16 rad/s motor raise the original wheel speed by 20%. -->
   <Part Id="PreGame_Cart_Motor" DisplayName="Golf Cart Hub Motor">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <SubParts />
     <Connectors>
@@ -459,7 +459,7 @@
   </SubPart>
   <Part Id="PreGame_Cart_Wheel" DisplayName="Golf Cart Wheel (0.60 m)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>

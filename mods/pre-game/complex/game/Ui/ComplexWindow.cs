@@ -219,6 +219,6 @@ internal static class ComplexWindow
         ConsoleUi.Section("Debug tools");
         if (ConsoleUi.Button("Render Diagnostics", ConsoleUi.FullWidth, id: "complex-render-diagnostics"))
             LaunchComplexSystem.ToggleRenderDiagnostics();
-        ConsoleUi.Hint("Mods > Rover Physics Tuning opens the rover physics debug controls.");
+        ConsoleUi.Hint("Mods > Zoomies: Rovers > Physics Tuning opens the rover physics debug controls.");
     }
 }

@@ -6,7 +6,7 @@
 <Assets>
   <Part Id="Sample_KnobblyWheel" DisplayName="Sample Knobbly Wheel (0.26 m)">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-0.61" Y="0" Z="0" />
     <SubParts>

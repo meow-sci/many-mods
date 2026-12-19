@@ -7,7 +7,7 @@
   <!-- Open to space: ZoomiesSeat. -->
   <Part Id="Sample_OpenSeat" DisplayName="Sample Open Seat">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-1.5708" Y="-0.9599" Z="1.5708" />
     <SubParts>
@@ -55,7 +55,7 @@
   <!-- The same seat without ZoomiesSeat. -->
   <Part Id="Sample_ClosedSeat" DisplayName="Sample Closed Seat">
     <EditorTags>
-      <EditorTag Ref="Zoomies" />
+      <EditorTag Ref="Rovers" />
     </EditorTags>
     <ThumbnailRotation X="-1.5708" Y="-0.9599" Z="1.5708" />
     <SubParts>

@@ -77,29 +77,13 @@ public sealed class Mod
             throw;
         }
 
-        AddMenu("Zoomies: reset rover HUD position", RoverSystem.ResetHudPlace);
-        AddMenu("Zoomies: stop all rovers", RoverSystem.StopAllRovers);
         AddMenu("Zoomies: Rovers", RoverSystem.ToggleWindow);
-        AddMenu(RoverSystem.TuningWindowTitle, RoverSystem.ToggleTuningWindow);
     }
 
     private void AddMenu(string label, Action action)
     {
         try { _menuItems.Add(_menu.AddModMenuItem(label, action)); }
         catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
-    }
-
-    private bool _windowFailed;
-
-    [StarMapAfterGui]
-    public void AfterGui(double dt)
-    {
-        try { RoverSystem.DrawTuningWindow(); }
-        catch (Exception ex)
-        {
-            if (!_windowFailed) Log($"{RoverSystem.TuningWindowTitle}: {ex}");
-            _windowFailed = true;
-        }
     }
 
     [StarMapUnload]
