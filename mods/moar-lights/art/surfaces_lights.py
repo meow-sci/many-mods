@@ -170,7 +170,8 @@ def optics(mat, p):
         if kind == 'PlateTwin':
             x = n.add(x, n.mul(n.math('SIGN', x), -.084))
         z = n.add(xyz[1], .005 if kind.startswith('PlateFlood') else .008)
-    coord = n.vec(n.add(.5, n.mul(x, 1000/w)), n.add(.5, n.mul(z, 1000/h)))
+    scale = 3 if kind.startswith('Button') else 2 if kind in ('Amber', 'Red') else 1
+    coord = n.vec(n.add(.5, n.mul(x, 1000/(w*scale))), n.add(.5, n.mul(z, 1000/(h*scale))))
 
     def project(field, name):
         im = bpy.data.images.new(kind + name, width=w*5, height=h*5, float_buffer=True, is_data=True)

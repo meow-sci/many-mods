@@ -19,6 +19,7 @@ The mod adds no bridge commands. On Windows use `harness\ksa-agent.cmd` in place
 ```sh
 harness/ksa-agent --mod moar-lights --instance rl-stock launch --build
 harness/ksa-agent --mod moar-lights --instance rl-stock run stock-lights
+harness/ksa-agent --mod moar-lights --instance rl-stock run marker-night
 harness/ksa-agent --mod moar-lights --instance rl-stock stop
 ```
 
@@ -26,9 +27,9 @@ harness/ksa-agent --mod moar-lights --instance rl-stock stop
 places all ten lights on a panel above it and launches the assembly. It checks each part ID before operating the
 corresponding power consumer.
 
-* Each marker draws its rated power while all eight beams stay off.
+* Each marker draws its rated power and its colored point light is active while all eight white beams stay off.
 * With every fixture on, each consumer draws the [listed wattage](../README.md#choose-a-light)
-  and all eight beams are active. The twin bar and long white strip each have two beams.
+  and all eight beams and four colored marker lights are active. The enlarged markers remain within the original mesh and texture budgets. The twin bar and long white strip each have two beams.
 * All four pivoting heads travel a complete revolution from the 10° down factory angle, with each quadrant and level forward checked.
 * Switching everything off returns each reading to zero and deactivates every beam.
 

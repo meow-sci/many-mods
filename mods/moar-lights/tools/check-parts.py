@@ -14,10 +14,10 @@ from light_aim import clip
 
 # W, kg. One switch powers the whole part, including both projectors on the twin.
 RATINGS = {
-    "LightAmber": (1, .08), "LightRed": (1, .08),
+    "LightAmber": (2, .32), "LightRed": (2, .32),
     "LightFlood": (20, .68), "LightTwin": (14, .85), "LightPod": (7, .32),
     "LightStripS": (2, .032), "LightStripL": (6, .105),
-    "LightButtonAmber": (.2, .018), "LightButtonRed": (.2, .018), "LightFloodS": (10, .4),
+    "LightButtonAmber": (.6, .162), "LightButtonRed": (.6, .162), "LightFloodS": (10, .4),
 }
 # Lateral offsets, range, intensity per emitter, inner and outer half angles in degrees.
 BEAMS = {
@@ -68,6 +68,17 @@ def meshes(path):
 
 
 def check_beams(name, beams, lens):
+    if name in ("LightAmber", "LightRed", "LightButtonAmber", "LightButtonRed"):
+        check(len(beams) == 1, f"{name}: one native marker glow")
+        glow, = beams
+        check(glow.findtext("Type") == "Point", f"{name}: marker glow type")
+        button = "Button" in name
+        close(vector(one(glow, "Transform/Position")), [0, 0, .082 if button else .11], f"{name}: emitter position")
+        close([float(one(glow, k).get("Value")) for k in ("Range", "Intensity")],
+              [.28, .25] if button else [.42, .45], f"{name}: low-range glow")
+        color = one(glow, "Color")
+        close([float(color.get(k)) for k in "RGB"], [1, .25, .015] if "Amber" in name else [1, .018, .008], f"{name}: glow color")
+        return
     offsets, reach, power, inner, outer = BEAMS.get(name, ([], 0, 0, 0, 0))
     check(len(beams) == len(offsets), f"{name} beam count")
     for beam, y in zip(beams, offsets):

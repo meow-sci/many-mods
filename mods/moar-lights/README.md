@@ -17,8 +17,8 @@ mounts and the power draw per part when lit.
 
 | Part | Width | Power | Use |
 | --- | ---: | ---: | --- |
-| Button, amber (orange) or red | 36 mm | 0.2 W | A single round marker for a tight corner |
-| Marker, amber (orange) or red | 250 mm | 1 W | A thin strip to outline the sides or rear |
+| Button, amber (orange) or red | 108 mm | 0.6 W | A single round marker for a tight corner |
+| Marker, amber (orange) or red | 500 mm | 2 W | A thin strip to outline the sides or rear |
 | White strip | 120 mm | 2 W | A little light beside a step or hatch |
 | White strip | 400 mm | 6 W | A wider wash of light along a sill |
 | Short flood bar | 250 mm | 10 W | Four cells for a narrow mounting spot |
@@ -28,7 +28,7 @@ mounts and the power draw per part when lit.
 
 Mount buttons and strips by their flat backs. The flood bars, headlights and spotlight stand on bases.
 Give the vehicle a power supply and use **Light Switch** in the part controls. The amber and red markers
-glow without casting a beam.
+glow with a short-range colored light around the lens.
 
 On a lamp with a tilting head, use **Actuate** to aim the beam. With a level base, the low end points
 10° down, and the slider travels a full 360° around the hinge back to that starting angle.
