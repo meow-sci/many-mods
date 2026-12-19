@@ -9,7 +9,7 @@
     { "call": "rover.tireTracks", "params": { "inspectUi": true }, "save": "fresh" },
     { "expect": { "path": "fresh.limit", "equals": 2048 } },
     { "expect": { "path": "fresh.enabled", "equals": true } },
-    { "call": "rover.window", "params": { "open": true } },
+    { "call": "rover.window", "params": { "open": true, "page": "World" } },
     { "call": "bridge.wait", "params": { "frames": 8 } },
     { "call": "rover.tireTracks", "params": { "inspectUi": true }, "save": "control" },
     { "expect": { "path": "control.settingsSlider.0", "exists": true } },

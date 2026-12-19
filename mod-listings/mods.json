@@ -381,7 +381,7 @@
         "- Open the rover controls and status guide from the driving gauge's (i) button, with a shortcut to Rover settings",
         "- Use the camera button beside RESET to watch individual wheels and suspension in movable camera windows while driving",
         "- Set each wheel to drive, freespin or locked, choose which wheels steer, and switch between sticky speed and car-style coasting",
-        "- A rover window (Mods > Zoomies: Rovers) to open seven ready-made rover designs in the editor from flight, tune terrain physics, stop all rovers and reset HUD position",
+        "- A Zoomies window (Mods > Zoomies: Rovers) with a hideable section list for Build, Drive, Motors, Status, World, Physics tuning and Misc; pick from seven ready-made designs or start a guided scratch build in the stock editor",
         "- Other mods can add their own wheels in part XML, no code needed",
         "- Time compression always works at the speed you choose",
         "",

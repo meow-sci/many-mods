@@ -10,25 +10,40 @@ a camera mast) and go on any body, a fuel tank, a panel or a strut as well as ou
 Resize wheels, hub motors and suspension independently in the editor. Their physical dimensions, masses, wheel inertia,
 spring and tread stiffness, and motor ratings follow the chosen scale.
 
+## Build a rover
+
+Open **Mods > Zoomies: Rovers** and choose **Build**. Click **Build Ready-made Rover** to select one of the
+seven bundled rovers and open it in the stock vehicle editor. The Moon Buggy and Dune Runner have two
+open rover seats. The picker identifies available designs and asks before replacing a populated assembly.
+
+Or choose **Build from scratch** to open an empty editor. Scroll down the left parts catalogue to **Rovers**
+and build on a chassis, tank, panel or strut. Add a core pointing forward, a battery, optional suspension,
+hub motors and wheels. The Build page reports your assembly as you work, points out missing equipment and
+shows the rover's forward direction. Choose **Frame assembly** to fit it in the orbit view. Use the stock Launch
+panel to name the vehicle and select its launch body and site.
+
+The window's section list switches between Build, Drive, Motors, Status, World, Physics tuning and Misc. Hide the
+list with the title-strip icon and use the Section dropdown if you'd like a narrower window.
+
 ## Driving
 
 - **W / S** set the speed up and down with a half-second pause at zero before reversing. Let go and the rover keeps its set speed. **Shift** changes it three times as fast, **X** brakes
   to zero, **A / D** steer, **Q / E** crab, **J / L** turn on the spot, **I / K** ride lower or higher, **Space** brakes,
   **T** switches the rover on and off. On a rocket the rover leaves the rocket its keys until it stands on its own wheels.
 - The HUD beside the navball shows speed, set speed, turn and lamps for brake, slip, wheels in the air, power and the clock.
-  Click or drag its bar to set a speed. Click **Brake** on the gauge to set it to zero, or the lightning bolt to toggle rover power.
+  Click or drag its bar to set a speed. Click **Brake** on the gauge to set it to zero, or the lightning bolt beside the set-speed label to toggle rover power.
+  **Sticky** and **Car** switch driving modes at the right end of the status-light row.
 - **Reset** in the rover HUD clears stuck wheel and drive state, lifts the rover about half a metre and lets it settle back onto its wheels.
 - **Mods > Zoomies: Rovers > Physics Tuning** adjusts lateral terrain grip, grip response and steering at speed for the Earth, Moon or Mars profile. Changes apply live for the session.
 - Wheels sink and slip in soft soil and climb what they can. A rover that loses wheels drives on with the rest.
-- **Mods > Zoomies: Rovers** opens the rover window: drive, motor settings, wheels and power while driving; in the editor
-  what the craft has and lacks as a rover and its forward arrow. The **Build Ready-made Rover** button opens any of seven designs in the editor from flight or while building (the Moon Buggy and the
-  Dune Runner seat two kittens in their own rover seats). Steering mode, driving aids, range and tipping angles too. The bottom row has **Stop All Rovers** and **Reset HUD Position**.
+- **Drive** shows the controlled rover, its drive mode, steering and aids. **Motors** adjusts all motors in flight
+  or the editor, while **Status** displays power, range, distance, tipping angles and wheel readings.
+  The driving HUD's **(i)** guide has a shortcut to Drive. The **Misc** page has **Stop All Rovers** and **Reset HUD Position**.
 - Each motor's top speed and how fast it speeds up can be set while driving and in the editor; they are kept in designs.
   Power, limit, set speed, ride height, steering mode and aids are kept in your saves.
 - Two open rover seats in the Rovers category, a tube and webbing one and a bucket seat with a harness; kittens sit in
   them in helmets. Kittens in the seats add their weight. Out of power a rover rolls to a stop and drives again once charged.
-- Boulders are only solid when the game's experimental Enable Collisions setting is on; the rover window shows it and can
-  turn it on.
+- Boulders are only solid when the game's experimental Enable Collisions setting is on; the **World** page shows it and can turn it on. World also controls the tire-track budget.
 
 Other mods can add wheels and motors in part XML alone: see [docs/rovers/making-parts.md](docs/rovers/making-parts.md).
 
@@ -36,7 +51,7 @@ Open **Mods > Zoomies: Rovers** in the vehicle editor to load a bundled design. 
 **Vehicle Saves** and **Launch Existing Vehicle** menus, put its folder with `vehicle.xml` and `meta.toml` in the KSA
 instance's `Vehicles` folder.
 
-Not finished yet: dust, wheel tracks and the final art of the parts. Faults we know: [docs/known-issues.md](docs/known-issues.md).
+Remaining work includes dust and the final art of the parts. Faults we know: [docs/known-issues.md](docs/known-issues.md).
 
 ## Time compression
 

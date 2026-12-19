@@ -218,6 +218,8 @@ internal static partial class AgentCommands
         {
             ["mode"] = rover?.DriveMode.ToString(), ["coasting"] = rover?.Coasting,
             ["hud"] = rover != null && RoverHud.Drawn > 0 ? Point(RoverHud.DriveModeCentre) : null,
+            ["power"] = rover != null && RoverHud.Drawn > 0 ? Point(RoverHud.PowerCentre) : null,
+            ["modePowerDelta"] = rover != null && RoverHud.Drawn > 0 ? Point(RoverHud.DriveModeCentre - RoverHud.PowerCentre) : null,
             ["sticky"] = TuningControlRect(RoverWindow.DriveModeId + "-0"),
             ["car"] = TuningControlRect(RoverWindow.DriveModeId + "-1"),
         }.ToJsonString();
@@ -677,7 +679,8 @@ internal static partial class AgentCommands
     [AgentCommand("rover.window",
         Summary = "The rover window: show or hide it, load a ready-made rover into the open editor, put motor settings on the editor's craft; "
             + "returns whether it is open, the ready-made rovers, the editor craft's setup lines, the boulder collision setting and the last message.",
-        Params = ["open:bool - show or hide", "load:string - a ready-made rover to load in the editor",
+        Params = ["open:bool - show or hide", "page:string - Drive, Build, Motors, Status, World, Physics tuning or Misc", "load:string - a ready-made rover to load in the editor",
+            "undo:bool - undo the last native editor edit",
             "steer:string - flight: what A and D do for the controlled rover (Steer, Crab, Spin)", "aids:int - flight: driver aid flags (1 traction, 2 steering, 4 downhill)",
             "collisionsOn:bool - as the Boulders section's button: boulder collisions on and the game's settings saved", "maxSpeed:number - editor: on all motors, m/s",
             "speedChange:number - editor: on all motors, m/s per second"])]
@@ -686,7 +689,10 @@ internal static partial class AgentCommands
         using JsonDocument p = Parse(parameters);
         JsonElement root = p.RootElement;
         if (root.TryGetProperty("open", out JsonElement o)) RoverWindow.Visible = o.ValueKind == JsonValueKind.True;
+        if (root.TryGetProperty("page", out JsonElement pg) && pg.GetString() is { } page && !RoverWindow.Select(page))
+            throw new ArgumentException($"Unknown Zoomies page: {page}");
         if (root.TryGetProperty("load", out JsonElement l) && l.GetString() is { } name) RoverWindow.LoadReadyMade(name);
+        if (Flag(p, "undo") && Program.Editor?.Undo() != true) throw new InvalidOperationException("Cannot undo the last editor edit.");
         if (root.TryGetProperty("collisionsOn", out JsonElement co) && co.ValueKind == JsonValueKind.True) RoverWindow.TurnCollisionsOn();
         // In flight, for the controlled rover, as the window's Steering and aids section.
         if (RoverControl.Current?.Rover is { } flying)
@@ -706,12 +712,26 @@ internal static partial class AgentCommands
         ConsoleTrace.Enabled = true;
         var choices = new JsonObject();
         foreach (string n in RoverWindow.ReadyMade()) choices[n] = TuningControlRect(RoverWindow.DesignButtonId(n));
+        var sections = new JsonObject();
+        var sectionChoices = new JsonObject();
+        for (int i = 0; i < RoverWindow.Sections.Count; i++)
+        {
+            sections[RoverWindow.Sections[i]] = TuningControlRect(RoverWindow.SectionId(i));
+            sectionChoices[RoverWindow.Sections[i]] = TuningControlRect(RoverWindow.PickerChoiceId(i));
+        }
         return new JsonObject
         {
             ["open"] = RoverWindow.Visible, ["readyMade"] = ready, ["notOffered"] = notOffered, ["setup"] = setup, ["wheels"] = wheels, ["driven"] = driven,
             ["collisions"] = GameSettings.Current.Simulation.GroundClutterCollisions, ["message"] = RoverWindow.Message,
             ["saves"] = RoverSaves.Status,
+            ["page"] = RoverWindow.Selected, ["railVisible"] = RoverWindow.RailVisible,
+            ["width"] = RoverWindow.Width, ["pageWidth"] = RoverWindow.PageWidth,
+            ["position"] = Point(RoverWindow.Position), ["size"] = Point(RoverWindow.Size), ["bottomRight"] = Point(RoverWindow.Position + RoverWindow.Size),
+            ["navButton"] = TuningControlRect(RoverWindow.NavId), ["sectionPicker"] = TuningControlRect(RoverWindow.PickerId),
+            ["sections"] = sections, ["sectionChoices"] = sectionChoices,
             ["buildButton"] = TuningControlRect(RoverWindow.BuildId), ["choices"] = choices,
+            ["scratchButton"] = TuningControlRect(RoverWindow.ScratchId), ["confirmButton"] = TuningControlRect(RoverWindow.ConfirmId),
+            ["cancelButton"] = TuningControlRect(RoverWindow.CancelId),
             ["tuningTab"] = TuningControlRect(RoverWindow.TuningId), ["roversTab"] = TuningControlRect(RoverWindow.RoversId),
             ["stopAllButton"] = TuningControlRect(RoverWindow.StopId), ["resetHudButton"] = TuningControlRect(RoverWindow.ResetHudId),
         }.ToJsonString();

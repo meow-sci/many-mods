@@ -54,7 +54,7 @@ internal static class RoverHotkeys
             ImGui.SetCursorScreenPos(new float2(right - 9.55f * em, at.Y));
             if (ActionButton(draw, view.Pos, new float2(8f, 1.3f) * em, .83f * em, RoverWindow.Visible,
                     "##rover_settings"u8, "Rover settings"u8, "Open the Rover window for drive, motor and other settings"u8, out var settings))
-                RoverWindow.Visible = true;
+                RoverWindow.Open(RoverWindow.Page.Drive);
             SettingsCentre = settings;
             ImGui.SetCursorScreenPos(new float2(right - 1.3f * em, at.Y));
             if (ActionButton(draw, view.Pos, new float2(1.3f * em), .9f * em, false, "##close_hotkeys"u8,
@@ -87,7 +87,7 @@ internal static class RoverHotkeys
             ImGui.TableHeadersRow();
 
             BoundRow(InputAction.Forward, InputAction.Backward,
-                "Raise / lower set speed. Sticky holds it. Car coasts on release."u8);
+                "Raise / lower set speed (negative is reverse). Sticky holds it. Car coasts on release."u8);
             BoundRow(InputAction.Left, InputAction.Right, steering switch
             {
                 SteerKeys.Crab => "Crab left / right (current steering mode)."u8,
@@ -111,6 +111,8 @@ internal static class RoverHotkeys
             Row("SLIP / AIR"u8, "Gold indicates wheel slip or wheels off the ground. AIR counts wheels with no contact."u8);
             Row("Clock"u8, "Gold shows time compression is being limited while rover physics needs smaller steps."u8);
             Row("Lightning bolt"u8, "Click to switch rover power on or off, as T does. Gold is on; red is off."u8);
+            Row("Camera"u8, "Inspect the wheels or suspension in a separate view."u8);
+            Row("HUD layout"u8, "Drag the background to move. Drag the corner grip to resize."u8);
             Row("TELEM"u8, "Open wheel and force readings. Hover a wheel to find its position and matching controls. SETTINGS expands its wheel modes, steering and torque caps."u8);
             Row("RESET"u8, "Drop the rover upright. Arrows move relative to its nose (up is forward)."u8);
         }

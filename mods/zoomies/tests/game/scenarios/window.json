@@ -156,7 +156,7 @@
    "save": "lone"
   },
   {
-   "log": "lone: ${lone.setup.0} / ${lone.setup.1} / ${lone.setup.2}"
+   "log": "lone: ${lone.setup.0} / ${lone.setup.1}"
   },
   {
    "expect": {

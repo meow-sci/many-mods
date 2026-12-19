@@ -34,6 +34,8 @@ internal static class RoverTuningWindow
     internal static void DrawBody()
     {
         FrameDrawn = ImGui.GetFrameCount();
+        ConsoleUi.Section("Physics tuning", first: true);
+        ConsoleUi.Hint("These settings affect all rovers on the chosen terrain profile for this game session.");
         ConsoleUi.ChoiceRow("Terrain profile", ProfileId, ProfileNames, ref _profile);
         ConsoleUi.Gap();
 
@@ -55,6 +57,6 @@ internal static class RoverTuningWindow
             ConsoleUi.Readout("Sideslip", speed >= 0.5f && snapshot.WheelsTouching > 0
                 ? $"{ConsoleUi.Number(angle, 1)} deg at {ConsoleUi.Number(speed, 1)} m/s" : "—");
         }
-        ConsoleUi.Hint("Live for this session. Grip applies to terrain.");
+        ConsoleUi.Hint("Grip applies to terrain.");
     }
 }

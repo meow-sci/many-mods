@@ -97,7 +97,7 @@ equivalence, opposing and overlapping input, release on pause, hiding the HUD or
 ## Tire tracks
 
 Run `tire-tracks-settings` in a fresh harness instance without `zoomies/tire-tracks.json`. It checks the default
-2048 marks, opens the actual console-skinned Rover window, adjusts the slider by pointer to 8192, 0 and a
+2048 marks, opens the World page of the actual console-skinned Zoomies window, adjusts the slider by pointer to 8192, 0 and a
 chosen intermediate value, and takes UI screenshots. After the last edit, compare the saved `Count` in that
 instance's settings file with `chosen.limit` in the scenario report. Stop and relaunch that same instance,
 then call `rover.tireTracks` to check the exact chosen limit was retained.
@@ -369,9 +369,9 @@ results are in [rover physics](rovers/physics.md#contact-verification).
 | `rover.trace` | Reports the last course or fleet, including start position, distance, offset, top speed, tilt, peak height gain (`maxUp`, measured from the start every frame), fallbacks, step timings, loads and sinkage. Fleet results also include time when every driver moved at least 0.2 m/s along its axis and time in a common physics bubble. Body-fixed distance uses the rotation at the time of each orbit state, so stale states cannot advance the measured course. |
 | `rover.dropWheel` | Breaks one wheel part off (the game's own `PartFailureEvent`; refused while `vehicle.protect` is on) |
 | `rover.spotNear` | Latitude and longitude of a point `east` and `north` metres from a vehicle |
-| `rover.hudReset` | Puts the drive HUD back in its default place, as the Zoomies window bottom button does |
+| `rover.hudReset` | Puts the driving and telemetry HUDs back in their default places, as the Zoomies window's Misc page does |
 | `rover.cameras` | Reads the HUD camera button, picker, toggles, window positions, chevrons, slot counts, camera mounts and angles. `toggle` takes a zero-based view index. `reassign` simulates KSA giving a rover's camera to another owner. `release: true` returns the test owner's slot. |
-| `rover.physicsTuning` | Reports the selected terrain profile, current tuning values and click targets for the real window controls. `toggle` runs the menu action. `rover.state` reports what each solver received. |
+| `rover.physicsTuning` | Reports the selected terrain profile, current tuning values and click targets for the Physics tuning page. `toggle` runs the menu action. `rover.state` reports what each solver received. |
 | `rover.wheelControls` | Reads or changes one wheel's drive mode, cap and steering setting. Reports resolved settings, actual motor torque, tread speed and steering angle across the rover. `partMenu` opens the stock wheel or motor popup. `inspectPart` reports its control positions. |
 | `rover.throttleMode` | Reports the selected Sticky/Car mode, whether the rover is coasting, the HUD button centre and the selector positions in the Rover window. |
 | `rover.stopAll` | Every rover's set speed to zero, as "Stop All Rovers" in the Zoomies window |
@@ -379,7 +379,7 @@ results are in [rover physics](rovers/physics.md#contact-verification).
 | `rover.pieces` | The rovers whose id starts with `prefix` (a broken craft's pieces are named after it): parts, wheels, core; `withCore` is the piece with a core and the most parts |
 | `rover.key` | Sends a press or release through `Program.OnKey` (`key` W, A, S, D or LeftShift, `down` true or false, optional `shift` modifier). Returns `captured`, `typing` and `held`. Pair each press with a release. Use `vehicle.input` for direct game actions. |
 | `rover.motorSettings` | The player's motor settings of a rover: `maxSpeed` (m/s) and `speedChange` (m/s per second) on all its driven motors, `reset` back to the parts' own; returns top speed, speed change and set speed |
-| `rover.window` | The rover window: `open`, `load` a ready-made rover into the open editor, `maxSpeed`/`speedChange` on all motors of the editor's craft; returns open, ready-made rovers, the editor craft's setup lines with wheels and driven wheels, the boulder collision setting, the last message and the last save outcome |
+| `rover.window` | The Zoomies window: `open`, `page` (Drive, Build, Motors, Status, World, Physics tuning or Misc), `load` a ready-made rover into the open editor, `undo` native editor edit, `maxSpeed`/`speedChange` on all motors of the editor's craft; returns page, rail state, geometry, picker/section/action click targets, ready-made designs, setup counts and warnings, collision setting, last message and last save outcome |
 | `rover.debugViews` | Collision debug views for wheel tests, on (default) or off: the game's physics terrain mesh (`Program.ShowPhysicsDebug`, `Vehicle._showTerrain`, `BubbleTerrainBlocks.DebugDraw`; only in the controlled vehicle's bubble, and with the interface shown it opens the craft's Physics window), boulder colliders (`ClutterEcotypePhysicalData.DebugDrawColliders`), and our layer over the controlled rover: the height grid its wheels use (cyan), contact points (red, magenta on rock) and normals (yellow). Every Zoomies launch turns it on (`ksa-agent.json` `launch.startup`); scenarios that time steps or judge looks turn it off and say so |
 | `rover.findRidge` | A ridge crest near a point on a body (terrain function only): rising `minRise` m over the 20 m before it and falling `minDrop` m after; returns a run-up start, heading, rise and drop for a jump test. `rover.trace` gives `takeOffSpeed` and `longestAirSeconds` |
 | `rover.mark` | Remembers a rover's centre of mass (`name`) or returns its distance from a mark (`compare`). Set `footprint: true` on both calls for full 3D movement and ground drift of the fixed assembly origin and posed wheel hubs. |
@@ -404,7 +404,8 @@ Call `bridge.rescan` after launch to find commands from the rover assembly.
 | `collide` | A Surveyor stand-in set down rolling at 25 m/s hits the side of a parked one, protection off: the game's own collision and breakage between the bodies, our wheels. The rammer must break into pieces; no fallbacks; then a piece with the core and wheels drives away (optional: the game decides what breaks). Seen 2026-12-16: at 7.6 to 20 m/s the rammer's wheels climb the other rover and nothing breaks, at 25 m/s parts break, at 30 m/s both shatter. Three pictures just after the hit |
 | `pullaway` | Hauler, Surveyor and Tank Crawler stand-ins each hold W for 8 s from rest on the Moon, state read every 0.25 s: speed, set speed and the largest wheel slip over time (feature D10); measured from the report, not checked |
 | `rover-shift-pullaway` | Two fresh Moon Buggies start on the same lunar ground using W and Shift+W through KSA's `Program.OnKey`. Check target speed, traction intervention and bypass, wheelspin, power draw, braking and restored traction control. After about one second in the live run, W set 4.24 m/s with 38% peak slip and 205 W. Shift+W set 12.72 m/s with 95% peak slip and 4,666 W. |
-| `consolidated-rover-window` | Click the ready-made picker from flight, enter the stock editor and launch the rover; exercise the Physics Tuning tab, HUD power and shared bottom actions. |
+| `consolidated-rover-window` | Hide and restore the section rail, switch sections from the compact dropdown, adjust and reset Physics tuning, load and launch a ready-made rover, use HUD power and the Misc page actions, then select the same design with its first suggested name in use. |
+| `standalone-build-workflow` | Click Build from scratch, place a stock strut, rover battery and core, inspect partial setup, resize 1080p to 720p and back, cancel then confirm a ready-made replacement, and undo both native history steps. |
 | `surface-attach` | Mount a stock light on the real picking or collider geometry of each supplied rover part using native snap previews. |
 | `standalone-catalogue` | Clean Zoomies startup and hook ownership, exactly seven ready-made designs by name, and stock editor loading, launching and driving a Dune Runner. |
 | `stock-rover-build` | Assemble a 17-part six-wheel rover on a stock strut cube in the normal editor. Save, launch on the Moon, accelerate, steer and brake. |
@@ -520,7 +521,9 @@ point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swappe
 
 The combined [editor scenarios](../../pre-game/docs/game-tests.md#in-the-editor) build and launch complete rovers from an empty editor at the proving grounds. The standalone `window` and `parts` scenarios exercise loading, the rover catalogue and the complete part set.
 
-## Consolidated rover window
+## Standalone Zoomies window
+
+Run `consolidated-rover-window` and `standalone-build-workflow` from fresh standalone sessions at default interface scale. Both exercise the actual picker and navigation controls via `rover.window` click targets. The second checks the native editor's window placement at 1920 x 1080 and 1280 x 720. Use `stock-rover-build` for the complete native scratch assembly, save, launch and drive checks.
 
 On 2026-12-19, the standalone `consolidated-rover-window` scenario passed 109/109 steps. It opened the
 ready-made design picker while controlling the stock rocket, used the tuning controls, loaded and launched

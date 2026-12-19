@@ -159,7 +159,7 @@ internal static class RoverHud
             var origin = ImGui.GetCursorScreenPos();
             var body = origin + new float2(layout.BarWidth + layout.Gap, 0);
             bool car = rover.DriveMode == DriveMode.Car;
-            ImGui.SetCursorScreenPos(body + new float2(layout.BodyWidth - layout.ModeWidth, layout.ModeTop));
+            ImGui.SetCursorScreenPos(body + new float2(layout.ModeLeft, layout.ModeTop));
             if (ActionButton(draw, viewport.Pos, new float2(layout.ModeWidth, layout.ModeHeight), layout.ModeFont, car,
                     "##pregame_rover_drive_mode"u8, car ? "CAR"u8 : "STICKY"u8,
                     car ? "Car coasts when W/S are released. Click for Sticky."u8
@@ -168,11 +168,12 @@ internal static class RoverHud
                 rover.DriveMode = car ? DriveMode.Sticky : DriveMode.Car;
                 set = assist == 0 ? rover.Keys.SetSpeed : CrabAssist.Speed(rover);
             }
+            PowerButton(draw, body + new float2(layout.PowerLeft, layout.PowerTop), viewport.Pos, layout.PowerButtonSide, rover);
             var accent = set < 0 ? Reverse : Forward;
             ImGui.SetCursorScreenPos(origin);
             Throttle(draw, origin, layout, viewport.Pos, top, set, motor, accent);
             Readouts(draw, body, layout, rover, why, speed, set, rpm, accent, assist);
-            Lamps(draw, body + new float2(0, 4 * em), layout, rover, snap, viewport.Pos);
+            Lamps(draw, body + new float2(0, layout.StatusTop), layout, rover, snap);
 
             bool brake = (KeyHooks.Held & DriveKey.Brake) != 0 || (!rover.Coasting && set == 0 && snap?.Park != ParkState.Moving);
             var actions = body + new float2(0, layout.BodyHeight - layout.ButtonHeight);
@@ -330,9 +331,23 @@ internal static class RoverHud
         draw.AddText(font, layout.Large, at + offset, Ink, text.Speed(speed));
         if (assist == 0 && rover.Coasting) draw.AddText(font, layout.Large, second + offset, Muted, "—"u8);
         else draw.AddText(font, layout.Large, second + offset, accent, text.Speed(set));
+        ReadoutHelp(at, new float2(layout.Column, 2.4f * em), "Actual forward speed in metres per second (negative is reverse)."u8);
+        ReadoutHelp(second + offset, new float2(layout.Column, 1.55f * em), rover.Coasting
+            ? "Coasting: there is no set speed. Use the drive keys or speed bar to apply power."u8
+            : "Set speed in metres per second. Use the drive keys or speed bar to adjust it; BRAKE stops."u8);
         offset.Y = 2.55f * em;
         if (why != HudText.Blocked.None)
+        {
             draw.AddText(font, layout.Small, at + offset, Bad, HudText.Reason(why));
+            ReadoutHelp(at + offset, new float2(layout.BodyWidth, 1.1f * em), why switch
+            {
+                HudText.Blocked.NoPower => "Recharge the rover's batteries before driving."u8,
+                HudText.Blocked.NoSignal => "Restore communications or board a kitten to drive locally."u8,
+                HudText.Blocked.NoDriver => "Provide a powered core or a kitten able to drive."u8,
+                HudText.Blocked.SwitchedOff => "Click the lightning bolt or press T to switch the rover on."u8,
+                _ => "The rover needs ground contact before the driving controls engage."u8,
+            });
+        }
         else
         {
             float steer = assist == 0 ? rover.Keys.Steer : 0, crab = assist == 0 ? rover.Keys.Crab : assist;
@@ -602,7 +617,7 @@ internal static class RoverHud
             draw.AddCircleFilled(at + new float2(-(i % 2) * .23f, .13f + i / 2 * .22f) * em, .06f * em, Dim);
     }
 
-    private static void Lamps(ImDrawListPtr draw, float2 at, HudText.Layout layout, RoverInstance rover, RoverSnapshot? snap, float2 viewportPos)
+    private static void Lamps(ImDrawListPtr draw, float2 at, HudText.Layout layout, RoverInstance rover, RoverSnapshot? snap)
     {
         float slip = 0, tread = 0;
         int touching = snap?.WheelsTouching ?? 0, wheels = snap?.Wheels.Length ?? 0;
@@ -621,18 +636,20 @@ internal static class RoverHud
         // The clock lamp only while our hold really slows the speed the player chose.
         double pace = RoverControl.Pace;
         bool limiting = double.IsFinite(pace) && Universe.SimulationSpeed > pace;
-        var powerAt = at + new float2(layout.BodyWidth - layout.PowerButtonSide, -.10f * layout.Em);
-        float gap = (layout.BodyWidth - layout.LampWidths.Width - layout.PowerButtonSide) / 4;
+        float gap = layout.StatusGap;
+        var textOffset = new float2(0, (layout.Small - layout.StatusFont) * .5f);
         var font = ImGui.GetFont();
         var charge = power is { Out: true } ? Bad : power != null && power.Charge < .1f ? Lit : Muted;
         var text = new HudText(stackalloc byte[HudText.BufferSize]);
-        draw.AddText(font, layout.Small, at, charge, text.Power(power?.Charge ?? float.NaN));
+        draw.AddText(font, layout.StatusFont, at + textOffset, charge, text.Power(power?.Charge ?? float.NaN));
+        ReadoutHelp(at, new float2(layout.LampWidths.Power, layout.Em),
+            "Battery charge. The lightning bolt switches rover power on or off."u8);
         at.X += layout.LampWidths.Power + gap;
-        draw.AddText(font, layout.Small, at, _slipLit ? Lit : Dim, "SLIP"u8);
+        draw.AddText(font, layout.StatusFont, at + textOffset, _slipLit ? Lit : Dim, "SLIP"u8);
         ReadoutHelp(at, new float2(layout.LampWidths.Slip, layout.Em),
             "Wheel slip. Gold means a moving wheel is slipping on the ground. Ease the throttle for grip."u8);
         at.X += layout.LampWidths.Slip + gap;
-        draw.AddText(font, layout.Small, at, touching < wheels ? Lit : Dim, text.Air(wheels - touching));
+        draw.AddText(font, layout.StatusFont, at + textOffset, touching < wheels ? Lit : Dim, text.Air(wheels - touching));
         ReadoutHelp(at, new float2(layout.LampWidths.Air, layout.Em),
             "Number of wheels off the ground. Gold means some or all wheels have lost contact."u8);
         at.X += layout.LampWidths.Air + gap;
@@ -641,10 +658,9 @@ internal static class RoverHud
         draw.AddCircle(centre, .32f * layout.Em, clock, 16, 1.5f);
         draw.AddLine(centre, centre - new float2(0, .2f * layout.Em), clock);
         draw.AddLine(centre, centre + new float2(.15f * layout.Em, .08f * layout.Em), clock);
-        if (limiting) draw.AddText(font, layout.Small, at + new float2(layout.Em, 0), Lit, text.Clock(pace));
+        if (limiting) draw.AddText(font, layout.StatusFont, at + new float2(layout.Em, textOffset.Y), Lit, text.Clock(pace));
         ReadoutHelp(at, new float2(layout.LampWidths.Clock, layout.Em),
             "Gold means rover simulation is temporarily limiting time compression. The number is the effective speed limit."u8);
-        PowerButton(draw, powerAt, viewportPos, layout.PowerButtonSide, rover);
     }
 
     private static void PowerButton(ImDrawListPtr draw, float2 at, float2 viewportPos, float side, RoverInstance rover)
