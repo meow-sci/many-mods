@@ -2,6 +2,14 @@
 
 Stable releases of `zoomies`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.19.0 (2026-12-19)
+
+Changes since [`zoomies-1.16.0`](https://github.com/meow-sci/many-mods/compare/zoomies-1.16.0...zoomies-1.19.0).
+
+### Fixes
+
+- honor editor scaling of rover running gear (debcdcd)
+
 ## 1.16.0 (2026-12-19)
 
 Changes since [`zoomies-1.13.0`](https://github.com/meow-sci/many-mods/compare/zoomies-1.13.0...zoomies-1.16.0).
