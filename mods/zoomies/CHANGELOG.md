@@ -2,6 +2,14 @@
 
 Stable releases of `zoomies`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.22.0 (2026-12-19)
+
+Changes since [`zoomies-1.19.0`](https://github.com/meow-sci/many-mods/compare/zoomies-1.19.0...zoomies-1.22.0).
+
+### Features
+
+- improve standalone rover controls and editor workflow (52430d3)
+
 ## 1.19.0 (2026-12-19)
 
 Changes since [`zoomies-1.16.0`](https://github.com/meow-sci/many-mods/compare/zoomies-1.16.0...zoomies-1.19.0).
