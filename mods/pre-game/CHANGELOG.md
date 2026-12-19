@@ -2,6 +2,14 @@
 
 Stable releases of `pre-game`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.35.0 (2026-12-19)
+
+Changes since [`pre-game-1.32.0`](https://github.com/meow-sci/many-mods/compare/pre-game-1.32.0...pre-game-1.35.0).
+
+### Features
+
+- **zoomies:** improve standalone rover controls and editor workflow (52430d3)
+
 ## 1.32.0 (2026-12-19)
 
 Changes since [`pre-game-1.29.0`](https://github.com/meow-sci/many-mods/compare/pre-game-1.29.0...pre-game-1.32.0).
