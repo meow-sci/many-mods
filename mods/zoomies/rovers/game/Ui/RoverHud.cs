@@ -27,6 +27,7 @@ internal static class RoverHud
     public static float2 TelemetryCentre;
     public static float2 InfoCentre;
     public static float2 DriveModeCentre;
+    public static float2 PowerCentre;
     public static float2 CrabLeftCentre, CrabRightCentre, SpinLeftCentre, SpinRightCentre;
     public static bool ResetVisible;
 
@@ -171,7 +172,7 @@ internal static class RoverHud
             ImGui.SetCursorScreenPos(origin);
             Throttle(draw, origin, layout, viewport.Pos, top, set, motor, accent);
             Readouts(draw, body, layout, rover, why, speed, set, rpm, accent, assist);
-            Lamps(draw, body + new float2(0, 4 * em), layout, rover, snap);
+            Lamps(draw, body + new float2(0, 4 * em), layout, rover, snap, viewport.Pos);
 
             bool brake = (KeyHooks.Held & DriveKey.Brake) != 0 || (!rover.Coasting && set == 0 && snap?.Park != ParkState.Moving);
             var actions = body + new float2(0, layout.BodyHeight - layout.ButtonHeight);
@@ -256,7 +257,7 @@ internal static class RoverHud
     /// <summary>Screen height, gauge scale and font size the default place was worked out with, for the harness.</summary>
     public static float3 Measures;
 
-    /// <summary>Back to the default place (the mod's menu, rover.hud).</summary>
+    /// <summary>Back to the default place (the Zoomies window, rover.hudReset).</summary>
     public static void ResetPlace()
     {
         Place.Reset();
@@ -601,7 +602,7 @@ internal static class RoverHud
             draw.AddCircleFilled(at + new float2(-(i % 2) * .23f, .13f + i / 2 * .22f) * em, .06f * em, Dim);
     }
 
-    private static void Lamps(ImDrawListPtr draw, float2 at, HudText.Layout layout, RoverInstance rover, RoverSnapshot? snap)
+    private static void Lamps(ImDrawListPtr draw, float2 at, HudText.Layout layout, RoverInstance rover, RoverSnapshot? snap, float2 viewportPos)
     {
         float slip = 0, tread = 0;
         int touching = snap?.WheelsTouching ?? 0, wheels = snap?.Wheels.Length ?? 0;
@@ -620,7 +621,8 @@ internal static class RoverHud
         // The clock lamp only while our hold really slows the speed the player chose.
         double pace = RoverControl.Pace;
         bool limiting = double.IsFinite(pace) && Universe.SimulationSpeed > pace;
-        float gap = (layout.BodyWidth - layout.LampWidths.Width) / 3;
+        var powerAt = at + new float2(layout.BodyWidth - layout.PowerButtonSide, -.10f * layout.Em);
+        float gap = (layout.BodyWidth - layout.LampWidths.Width - layout.PowerButtonSide) / 4;
         var font = ImGui.GetFont();
         var charge = power is { Out: true } ? Bad : power != null && power.Charge < .1f ? Lit : Muted;
         var text = new HudText(stackalloc byte[HudText.BufferSize]);
@@ -642,5 +644,40 @@ internal static class RoverHud
         if (limiting) draw.AddText(font, layout.Small, at + new float2(layout.Em, 0), Lit, text.Clock(pace));
         ReadoutHelp(at, new float2(layout.LampWidths.Clock, layout.Em),
             "Gold means rover simulation is temporarily limiting time compression. The number is the effective speed limit."u8);
+        PowerButton(draw, powerAt, viewportPos, layout.PowerButtonSide, rover);
+    }
+
+    private static void PowerButton(ImDrawListPtr draw, float2 at, float2 viewportPos, float side, RoverInstance rover)
+    {
+        var size = new float2(side);
+        ImGui.SetCursorScreenPos(at);
+        bool available = rover.Layout.Core >= 0 && RoverSystem.Service != null;
+        if (!available) ImGui.BeginDisabled();
+        bool clicked = ImGui.InvisibleButton("##rover-power-toggle"u8, size);
+        bool hovered = ImGui.IsItemHovered();
+        if (!available) ImGui.EndDisabled();
+        if (clicked && available)
+            RoverSystem.Service?.TrySetPower(rover.Vehicle.Id, rover.PowerOn ? RoverPower.Off : RoverPower.On);
+        if (hovered)
+        {
+            ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
+            ImGui.SetTooltip(rover.PowerOn ? "Switch rover power off (T)"u8 : "Switch rover power on (T)"u8);
+        }
+        PowerCentre = at + size * .5f - viewportPos;
+        var fill = rover.PowerOn ? ActiveFill : AidDisabledFill;
+        var ink = rover.PowerOn ? Lit : Bad;
+        if (hovered && available) fill = rover.PowerOn ? new ImColor8(255, 196, 65, 70) : AidDisabledHover;
+        draw.AddRectFilled(at, at + size, fill, .22f * side);
+        if (hovered && available) draw.AddRect(at, at + size, ink, .22f * side);
+        if (!available) ink = Dim;
+        float2 mid = at + size * .5f;
+        float2 P(float x, float y) => mid + new float2(x, y) * side;
+        float stroke = MathF.Max(1, .065f * side);
+        draw.AddLine(P(.05f, -.35f), P(-.25f, .04f), ink, stroke);
+        draw.AddLine(P(-.25f, .04f), P(-.03f, .04f), ink, stroke);
+        draw.AddLine(P(-.03f, .04f), P(-.09f, .35f), ink, stroke);
+        draw.AddLine(P(-.09f, .35f), P(.25f, -.07f), ink, stroke);
+        draw.AddLine(P(.25f, -.07f), P(.03f, -.07f), ink, stroke);
+        draw.AddLine(P(.03f, -.07f), P(.05f, -.35f), ink, stroke);
     }
 }

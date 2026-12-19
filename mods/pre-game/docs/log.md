@@ -7,6 +7,7 @@ description: Structural changes to this bundle, newest first.
 # Log
 
 * 2026-12-19 - Updated the complex cart bodies and designs to consume Zoomies-owned cart running gear.
+* 2026-12-19 - Updated the cart and horizontal build editor tags to the Rovers category shared by Zoomies.
 
 * 2026-12-19 — Updated the cart components, editor category and static science exhibits to the Zoomies XML and asset namespace.
 

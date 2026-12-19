@@ -290,7 +290,7 @@ rigid contact the solver still uses the wheel's `RockGrip` and the collider's gr
 
 ## Live terrain tuning
 
-The **Rover Physics Tuning** window edits the Earth, Moon or Mars terrain preset while the game runs.
+The **Physics Tuning** tab in the Zoomies window edits the Earth, Moon or Mars terrain preset while the game runs.
 **Lateral grip** scales the strength across the tread from 0.50 to 1.50 times the shipped value. Lateral and longitudinal shear
 still share the same elliptical limit. **Grip response** scales the stiffness target across the tread from 0.50 to 2.00.
 The solver follows that target through the existing shear state. Straight-line tread strength, vertical pressure,

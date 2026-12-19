@@ -246,12 +246,12 @@ internal static partial class AgentCommands
             Round(rect.Max.X - origin.X, 1));
     }
 
-    [AgentCommand("rover.physicsTuning", Summary = "Inspect the live rover tuning window, its controls, or toggle it as the Mods menu does.",
-        Params = ["toggle:bool - click the window's Mods menu action"])]
+    [AgentCommand("rover.physicsTuning", Summary = "Inspect the live rover tuning window, its controls, or select or leave its tab in the rover window.",
+        Params = ["toggle:bool - select or leave the Physics Tuning tab"])]
     internal static string PhysicsTuning(string parameters)
     {
         using var json = Parse(parameters);
-        if (Flag(json, "toggle")) RoverSystem.ToggleTuningWindow();
+        if (Flag(json, "toggle")) RoverWindow.ToggleTuning();
         ConsoleTrace.Enabled = true;
         var values = RoverTuningWindow.Values;
         return new JsonObject
@@ -545,7 +545,7 @@ internal static partial class AgentCommands
         return result.ToJsonString();
     }
 
-    [AgentCommand("rover.stopAll", Summary = "Every rover's set speed to zero, as the Mods menu's \"Zoomies: stop all rovers\" does.")]
+    [AgentCommand("rover.stopAll", Summary = "Every rover's set speed to zero, as the Zoomies window's \"Stop All Rovers\" does.")]
     internal static string StopAll()
     {
         RoverControl.StopAll();
@@ -703,11 +703,17 @@ internal static partial class AgentCommands
         foreach (string n in RoverWindow.ReadyMade()) ready.Add(n);
         var notOffered = new JsonObject();
         foreach (var (n, why) in RoverWindow.NotOffered()) notOffered[n] = why;
+        ConsoleTrace.Enabled = true;
+        var choices = new JsonObject();
+        foreach (string n in RoverWindow.ReadyMade()) choices[n] = TuningControlRect(RoverWindow.DesignButtonId(n));
         return new JsonObject
         {
             ["open"] = RoverWindow.Visible, ["readyMade"] = ready, ["notOffered"] = notOffered, ["setup"] = setup, ["wheels"] = wheels, ["driven"] = driven,
             ["collisions"] = GameSettings.Current.Simulation.GroundClutterCollisions, ["message"] = RoverWindow.Message,
             ["saves"] = RoverSaves.Status,
+            ["buildButton"] = TuningControlRect(RoverWindow.BuildId), ["choices"] = choices,
+            ["tuningTab"] = TuningControlRect(RoverWindow.TuningId), ["roversTab"] = TuningControlRect(RoverWindow.RoversId),
+            ["stopAllButton"] = TuningControlRect(RoverWindow.StopId), ["resetHudButton"] = TuningControlRect(RoverWindow.ResetHudId),
         }.ToJsonString();
     }
 
@@ -754,7 +760,7 @@ internal static partial class AgentCommands
         yield return null;
     }
 
-    [AgentCommand("rover.hudReset", Summary = "Puts the drive HUD back in its default place and saves it, as the Mods menu entry does.")]
+    [AgentCommand("rover.hudReset", Summary = "Puts the drive HUD back in its default place and saves it, as the Zoomies window button does.")]
     internal static string HudReset()
     {
         RoverHud.ResetPlace();
@@ -1287,6 +1293,7 @@ internal static partial class AgentCommands
                 ? Point(RoverHotkeys.CloseCentre) : null,
             ["hudRoverSettings"] = showHud && RoverHotkeys.Open && float.IsFinite(RoverHotkeys.SettingsCentre.X)
                 ? Point(RoverHotkeys.SettingsCentre) : null,
+            ["hudPower"] = showHud ? Point(RoverHud.PowerCentre) : null,
             ["hudBrake"] = RoverControl.Showing?.Rover == rover && RoverHud.Drawn > 0
                 ? new JsonArray(Round(RoverHud.BrakeCentre.X, 1), Round(RoverHud.BrakeCentre.Y, 1)) : null,
             ["hudSpin"] = showHud ? new JsonObject

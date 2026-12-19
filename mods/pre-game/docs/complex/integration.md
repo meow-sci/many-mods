@@ -583,7 +583,7 @@ The launch complex HUD settings button opens the `PSSPS` Site Controls console w
 The latest action result and error state remain in the footer, and the cart return result also remains in its section.
 The normally folded Advanced settings area holds the whole-site, solid-surface, kittens-on-craft and editor-room options.
 It explains the effects of disabling the site or collision and offers a Render Diagnostics shortcut and the Mods menu location
-of Rover Physics Tuning. Failures remain reported outside the fold. The Dish section shares the Altitude and Azimuth sliders,
+of the Physics Tuning tab in Zoomies: Rovers. Failures remain reported outside the fold. The Dish section shares the Altitude and Azimuth sliders,
 Stow, Track and Lights controls with the right-click menu.
 
 # Dish

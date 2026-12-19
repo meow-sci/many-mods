@@ -358,12 +358,12 @@ results are in [rover physics](rovers/physics.md#contact-verification).
 | `rover.trace` | Reports the last course or fleet, including start position, distance, offset, top speed, tilt, peak height gain (`maxUp`, measured from the start every frame), fallbacks, step timings, loads and sinkage. Fleet results also include time when every driver moved at least 0.2 m/s along its axis and time in a common physics bubble. Body-fixed distance uses the rotation at the time of each orbit state, so stale states cannot advance the measured course. |
 | `rover.dropWheel` | Breaks one wheel part off (the game's own `PartFailureEvent`; refused while `vehicle.protect` is on) |
 | `rover.spotNear` | Latitude and longitude of a point `east` and `north` metres from a vehicle |
-| `rover.hudReset` | Puts the drive HUD back in its default place, as the Mods menu entry does |
+| `rover.hudReset` | Puts the drive HUD back in its default place, as the Zoomies window bottom button does |
 | `rover.cameras` | Reads the HUD camera button, picker, toggles, window positions, chevrons, slot counts, camera mounts and angles. `toggle` takes a zero-based view index. `reassign` simulates KSA giving a rover's camera to another owner. `release: true` returns the test owner's slot. |
 | `rover.physicsTuning` | Reports the selected terrain profile, current tuning values and click targets for the real window controls. `toggle` runs the menu action. `rover.state` reports what each solver received. |
 | `rover.wheelControls` | Reads or changes one wheel's drive mode, cap and steering setting. Reports resolved settings, actual motor torque, tread speed and steering angle across the rover. `partMenu` opens the stock wheel or motor popup. `inspectPart` reports its control positions. |
 | `rover.throttleMode` | Reports the selected Sticky/Car mode, whether the rover is coasting, the HUD button centre and the selector positions in the Rover window. |
-| `rover.stopAll` | Every rover's set speed to zero, as "Zoomies: stop all rovers" in the Mods menu |
+| `rover.stopAll` | Every rover's set speed to zero, as "Stop All Rovers" in the Zoomies window |
 | `rover.clear` | Removes every rover but those in `keep` (no explosion); rover scenarios start and end with it, so no rover from an earlier run stands in the way |
 | `rover.pieces` | The rovers whose id starts with `prefix` (a broken craft's pieces are named after it): parts, wheels, core; `withCore` is the piece with a core and the most parts |
 | `rover.key` | Sends a press or release through `Program.OnKey` (`key` W, A, S, D or LeftShift, `down` true or false, optional `shift` modifier). Returns `captured`, `typing` and `held`. Pair each press with a release. Use `vehicle.input` for direct game actions. |
@@ -393,6 +393,7 @@ Call `bridge.rescan` after launch to find commands from the rover assembly.
 | `collide` | A Surveyor stand-in set down rolling at 25 m/s hits the side of a parked one, protection off: the game's own collision and breakage between the bodies, our wheels. The rammer must break into pieces; no fallbacks; then a piece with the core and wheels drives away (optional: the game decides what breaks). Seen 2026-12-16: at 7.6 to 20 m/s the rammer's wheels climb the other rover and nothing breaks, at 25 m/s parts break, at 30 m/s both shatter. Three pictures just after the hit |
 | `pullaway` | Hauler, Surveyor and Tank Crawler stand-ins each hold W for 8 s from rest on the Moon, state read every 0.25 s: speed, set speed and the largest wheel slip over time (feature D10); measured from the report, not checked |
 | `rover-shift-pullaway` | Two fresh Moon Buggies start on the same lunar ground using W and Shift+W through KSA's `Program.OnKey`. Check target speed, traction intervention and bypass, wheelspin, power draw, braking and restored traction control. After about one second in the live run, W set 4.24 m/s with 38% peak slip and 205 W. Shift+W set 12.72 m/s with 95% peak slip and 4,666 W. |
+| `consolidated-rover-window` | Click the ready-made picker from flight, enter the stock editor and launch the rover; exercise the Physics Tuning tab, HUD power and shared bottom actions. |
 | `standalone-catalogue` | Clean Zoomies startup and hook ownership, exactly seven ready-made designs by name, and stock editor loading, launching and driving a Dune Runner. |
 | `stock-rover-build` | Assemble a 17-part six-wheel rover on a stock strut cube in the normal editor. Save, launch on the Moon, accelerate, steer and brake. |
 | `stock-moon-launch` | Launch the ready-made Moon Buggy on stock lunar terrain with native bounds and vehicle damage enabled. Let its wheels settle, then drive and brake. |
@@ -506,3 +507,11 @@ point and place ([parts.md](rovers/parts.md), "Seats"), so the craft only swappe
 # In the editor
 
 The combined [editor scenarios](../../pre-game/docs/game-tests.md#in-the-editor) build and launch complete rovers from an empty editor at the proving grounds. The standalone `window` and `parts` scenarios exercise loading, the rover catalogue and the complete part set.
+
+## Consolidated rover window
+
+On 2026-12-19, the standalone `consolidated-rover-window` scenario passed 109/109 steps. It opened the
+ready-made design picker while controlling the stock rocket, used the tuning controls, loaded and launched
+Dune Runner in the native editor, toggled power on and off, cleared a nonzero speed target and reset HUD position.
+All 104 adapter checks passed. The combined `complex-editor` run passed 133 required steps, with its optional
+cleanup skipped because the editor was already closed; it verified the Rovers-tagged core keeps its native orientation.

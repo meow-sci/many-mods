@@ -46,7 +46,8 @@ internal static class HudTests
                 Check.True(Small(text.Air(wheelsOff)) <= lamps.Air, $"air {wheelsOff} fits");
             foreach (double pace in new[] { double.NaN, 10, 50, 8888, 1e6 })
                 Check.True(Small(text.Clock(pace)) + em <= lamps.Clock, $"clock {pace} fits");
-            Check.True(lamps.Width + 3 * layout.Gap <= layout.BodyWidth + .001f, "status row fits");
+            Check.True(lamps.Width + layout.PowerButtonSide + .8f * em <= layout.BodyWidth + .001f, "status row and power toggle fit");
+            Check.True(4 * em - .1f * em + layout.PowerButtonSide < layout.BodyHeight - layout.ButtonHeight, "power toggle clears action buttons");
             foreach (HudText.Blocked why in HudText.AllBlocked)
                 Check.True(Small(HudText.Reason(why)) <= layout.BodyWidth, $"reason {why} fits");
             Check.True(Small("TELEM"u8) + layout.Gap <= layout.ForceWidth, "telemetry button fits the force column");
