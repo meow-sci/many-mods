@@ -2,6 +2,14 @@
 
 Stable releases of `zoomies`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.25.0 (2026-12-19)
+
+Changes since [`zoomies-1.22.0`](https://github.com/meow-sci/many-mods/compare/zoomies-1.22.0...zoomies-1.25.0).
+
+### Fixes
+
+- refine rover picker and show tire track distance (fa030e4)
+
 ## 1.22.0 (2026-12-19)
 
 Changes since [`zoomies-1.19.0`](https://github.com/meow-sci/many-mods/compare/zoomies-1.19.0...zoomies-1.22.0).
