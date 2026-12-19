@@ -42,6 +42,10 @@ with M.piece('Parking', 'Asphalt', zone='grounds', interior=False) as s:
         n = row['bays']
         quad = [(o[0], o[1]), (o[0] + ua[0] * bw * n, o[1] + ua[1] * bw * n),
                 (o[0] + ua[0] * bw * n + uh[0] * bl, o[1] + ua[1] * bw * n + uh[1] * bl), (o[0] + uh[0] * bl, o[1] + uh[1] * bl)]
+        if row['id'] == 'admin' and all(lay.inside_poly(p, plaza) for p in quad):
+            # These bays already sit entirely on the paver slab. A buried asphalt slab
+            # would create a second contact surface just 5 mm below the visible one.
+            continue
         if lay.poly_area(quad) < 0:
             quad = quad[::-1]
         s.prism_z(quad, BOT, TOP + .005)

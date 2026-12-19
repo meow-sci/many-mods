@@ -608,6 +608,8 @@ Carts are **real landed vehicles from the start**. `PreGameCarts.xml` holds the 
 ([parts](../../../zoomies/docs/rovers/parts.md)). Each of the three bodies has one centered IVA seat accessible through an EVA door on either
 side, Habitat and Control so a kitten drives it, a 40 MJ battery and the rover core. The front corners steer, and both axles
 use the rover's spring and damper animation. Four 2.8 kW motors on 0.30 m tires give a commanded speed cap of 7.436 m/s.
+The three occupied plaza bays use the original paver slab for support, avoiding a second hidden asphalt slab 5 mm underneath it.
+An empty cart respects KSA's control lockout unless the game's own debug control override is enabled.
 The battery mass sits low under the footwell, and the increased suspension damping limits roll. `tools/make-cart-craft.py`
 writes the three ready craft. The existing body IDs
 and craft paths `GolfCartBlue` and `GolfCart` now carry Hunter and Polaris respectively. `GolfCartPink` carries Banjo.

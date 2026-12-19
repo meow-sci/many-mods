@@ -477,6 +477,32 @@ def check_pad_ramp(world):
         print(f'  ok  pad ramp: {len(support)} unique support points and {len(xy)} unique top surfaces', flush=True)
 
 
+def check_plaza_cart_bays(world):
+    """The pavers alone support the parked cart and its first metres backing out of the bay."""
+    points = []
+    for bay in lay.bays():
+        if bay['row'] != 'admin':
+            continue
+        c = np.array(bay['centre'])
+        forward = np.array([math.cos(bay['heading']), math.sin(bay['heading'])])
+        across = np.array([-forward[1], forward[0]])
+        for x in (-.43, -.17, .13, .42):
+            for y in np.arange(-9.87, 1.5, .37):
+                xy = c + forward * y + across * x
+                for z in (-.04, -.22):
+                    points.append((*xy, z))
+    support = np.array(points)
+    counts = np.zeros(len(support), dtype=int)
+    for i in world.colliders_near(support.min(0), support.max(0)):
+        counts += inside(world.cols[i]['planes'], support, -.0001)
+    bad = np.flatnonzero(counts != 1)
+    if len(bad):
+        i = bad[0]
+        fail(f'plaza cart bays: {len(bad)} support points with zero or multiple statics; {tuple(support[i].round(3))}: {counts[i]}')
+    else:
+        print(f'  ok  plaza cart bays: {len(support)} unique support points', flush=True)
+
+
 # -- kitten walks --------------------------------------------------------------------------------------------------------------------
 def frame_pts(frame, uvz):
     return [frame.site(u, v, z) for u, v, z in uvz]
@@ -762,6 +788,8 @@ def main():
     check_colliders(world, modules)
     if 'pad' in modules and 'pad' in checks:
         check_pad_ramp(world)
+    if 'grounds' in modules and 'grounds' in checks:
+        check_plaza_cart_bays(world)
     if '--no-walk' not in argv:
         check_walks(world)
     if '--no-craft' not in argv:

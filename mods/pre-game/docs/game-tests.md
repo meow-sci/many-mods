@@ -52,6 +52,13 @@ and restart/persistence (60) scenarios passed on KSA 2026.12.7.6067.
 
 ## Verification history
 
+The plaza cart bay support check found 384 duplicate-solid samples beneath parked carts. Removing the completely hidden asphalt
+slab passed all 1,488 support samples, eight kitten walks and 1,215,558 craft clearance points. The geometry has 12 fewer triangles
+and one fewer collider. `complex-cart-uncrewed-reverse` passed 410/410 steps before and after the correction, with native destruction
+enabled and zero crew mass. All three liveries reversed using S with KSA's debug authority override, including three Polaris departures
+and returns with both neighbours parked. All 13 parts survived each drive without solver faults, fallbacks or recovery. The original
+reported breakup did not recur in the baseline test.
+
 The engine-test scorch UV check identified all seven fans as misaligned on the original asset. After correcting the fan atlas
 direction and spillway height, all seven origins and axes passed, together with the normal mesh, collision, walk and craft clearance
 checks. The exported engine-test geometry remains at 30,944 triangles, and the collision GLB is byte-identical.
@@ -822,6 +829,7 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `complex-launch` | The kitten opens the editor at the VAB, launches the Rocket onto the platform and gets control back; a second launch asks (platform occupied) and recovers the first; leaving without a launch returns control; LC-1 launches with the platform in the VAB and while rolling put it at the pad first; a rolled-out rocket flies off it to 1 km. About 5 minutes |
 | `complex-carts` | From no carts: a kitten at the plaza makes exactly three carts in their plaza bays. The board key at admin-0's door boards the cart and powers it on. Drive backwards out of the bay and up the pad ramp, run a full-lock turn at full speed, and exit standing. Save and load keep three carts, then exercise 1000x, Return and charging. |
 | `complex-cart-ramp` | An occupied cart crosses the LC-1 ramp crest and landing on the centreline, near both edges and at crawling speed, then reverses down the ramp. Check peak altitude, tilt, airborne duration, final surface height, intact parts and absence of physics recoveries. Capture the crest and deck join. |
+| `complex-cart-uncrewed-reverse` | Keep native damage enabled. Check empty Polaris's normal control lockout, then use the game's debug control override and real S input to back each empty cart out of its original bay, stopping and returning it each time. Repeat Polaris twice more, checking vehicle integrity and native contact traces. |
 | `complex-dish` | Opens the Parkes menu by right click, checks night fixture submission with Lights on and off, slews to altitude 50° and azimuth 90°, stows, and tracks a rocket at LC-1. |
 | `complex-editor` | The editor opened from the VAB floor stands in the VAB (camera kept inside when pulled out to 100 m), with a fixed room origin while the assembly bounds change. With the option off the stock room appears. Horizontal lays the first tank and a held tank along north, a rover core stays as built, and a horizontal launch stands on its side at deck height. Pictures of a rocket and a rover in the VAB |
 | `complex-platform-edit` | Roll a capsule and tank on the platform to LC-1, close the stock editor without changes, then reopen it and attach an engine with the editor snap. Measure the new underside at deck clearance and light the engine in flight. |

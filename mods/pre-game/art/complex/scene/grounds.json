@@ -405,21 +405,21 @@
    "zone": "grounds",
    "pos": [
     -173.15,
-    -183.0,
+    -208.4,
     -0.3
    ],
    "yaw": 0.0,
    "sphere": [
     -173.15,
-    -183.0,
+    -208.4,
     -0.1475,
-    267.9569
+    256.6956
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 84
+   "triangles": 72
   },
   {
    "object": "PreGameComplex_Grounds_PlazaRings",
@@ -9161,7 +9161,7 @@
     4.275,
     93.5956
    ],
-   "count": 79
+   "count": 78
   },
   {
    "object": "PreGameComplex_Grounds_Grounds15_Colliders",

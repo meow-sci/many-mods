@@ -19,6 +19,12 @@ built by `make.ps1`; after a texture change run `make.ps1 -Stage textures`.
   and all five native drives in `complex-cart-ramp`. The original launch impulse did not reproduce in the baseline straight ascents.
 * Next: if the impulse occurs again, record a saved game and the approach direction, then inspect the wheel and chassis contact traces.
 
+**Reported uncrewed Polaris cart breakup while reversing from its plaza bay**
+* Known: the original parking slab overlapped the paver collider 5 mm below its visible surface. All three carts shared this
+  geometry, and all 384 affected support samples had duplicate solids. The extra slab has been removed.
+* The original breakup did not recur in the unprotected, uncrewed reverse scenario with the native control override enabled.
+  If the symptom returns, capture the game version, log, control override state and the vehicle's pre-failure save.
+
 ## Light
 
 **Lamps still burn out to white in the Astronaut Hall and the Science Center** (`night-astronaut-hall`, `night-science`)
