@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Developer tool for tuning the rover physics headless, with CSV and SVG plots. Never shipped.
+       Run: dotnet run (Release) with the project mods/ooo-rovers-core/rovers/lab, then the command after a double dash -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>rovers-lab</AssemblyName>
+    <RootNamespace>MeowSci.OutOfOptions.Rovers.Lab</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../physics/OutOfOptions.Rovers.Physics.csproj" />
+  </ItemGroup>
+</Project>

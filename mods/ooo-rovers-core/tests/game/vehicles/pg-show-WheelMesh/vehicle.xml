@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VehicleSaveData Id="pg-show-WheelMesh" ActiveSequence="0">
+  <RootPartRef InstanceOf="OutOfOptions_Rover_WheelMesh" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Wheel" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Inner" LocalInstanceId="3" Stage="0" />
+  </RootPartRef>
+</VehicleSaveData>

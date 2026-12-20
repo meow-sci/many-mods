@@ -1,12 +1,15 @@
 # Update log
 
+## 2026-12-19
+* Added the [Out of Options brand convention](ooo-branding.md) and separated the rover core and official asset pack.
+
 ## 2026-12-18
 * Added [shared branding originals](../branding/README.md), starting with the Catman electrical-part marks and their reusable vector and raster sources.
 * Documented the single-owner StarMap provider contract in [shared code](shared-code.md) and the [distribution contract](distribution-contract.md). Updated the [upgrade corpus](upgrade-ksa/index.md) for the split.
 
 ## 2026-12-16
-* **Update**: [Agent maintenance duties](agent-maintenance.md) says where open faults and postponed work are written down and what an entry needs; pre-game is the first mod with such lists for each system.
-* **Add**: `shared/ExternalCrew` (helmeted crew in open seats, lifted out of Wing Walker for pre-game's rover seats): [Shared code](shared-code.md) lists it, [shared touchpoints](upgrade-ksa/mods/shared.md) gain its rows, [wing-walker](upgrade-ksa/mods/wing-walker.md) and [pre-game](upgrade-ksa/mods/pre-game.md) touchpoints point at it; both workflows list `shared/ExternalCrew/**` (pre-game's also `shared/ConsoleUi/**`, which it already compiled in).
+* **Update**: [Agent maintenance duties](agent-maintenance.md) says where open faults and postponed work are written down and what an entry needs; ooo-launch-complex is the first mod with such lists for each system.
+* **Add**: `shared/ExternalCrew` (helmeted crew in open seats, lifted out of Wing Walker for ooo-launch-complex's rover seats): [Shared code](shared-code.md) lists it, [shared touchpoints](upgrade-ksa/mods/shared.md) gain its rows, [wing-walker](upgrade-ksa/mods/wing-walker.md) and [ooo-launch-complex](upgrade-ksa/mods/ooo-launch-complex.md) touchpoints point at it; both workflows list `shared/ExternalCrew/**` (ooo-launch-complex's also `shared/ConsoleUi/**`, which it already compiled in).
 
 ## 2026-12-13
 * **Update**: [Game test harness](test-harness.md) adds shot lists (sets of pictures taken in one command); [CI workflows](ci-workflows.md): the `harness` workflow checks their format.

@@ -1,5 +1,0 @@
-name = "Moar Lights"
-description = "LED markers, light bars and spotlights for rovers and other vehicles"
-version = "0.1.0"
-author = "meow sci"
-assets = [ "RoverLights.xml" ]

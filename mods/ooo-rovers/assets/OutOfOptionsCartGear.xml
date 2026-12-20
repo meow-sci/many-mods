@@ -1,0 +1,240 @@
+<Assets>
+  <!-- Shared cart running gear. The cart body and parked props in Pre Game reuse this same material. -->
+  <MeshAtlas Id="OutOfOptions_Rover_CartGear_Atlas" Path="Meshes/OutOfOptions_Rover_CartGear.glb" />
+  <Texture Id="OutOfOptions_Rover_Cart_Diffuse" Path="Textures/OutOfOptions_Rover_Cart_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="OutOfOptions_Rover_Cart_Normal" Path="Textures/OutOfOptions_Rover_Cart_Normal.ktx2" Category="Vessel" />
+  <Texture Id="OutOfOptions_Rover_Cart_ORM" Path="Textures/OutOfOptions_Rover_Cart_ORM.ktx2" Category="Vessel" />
+  <PbrMaterial Id="OutOfOptions_Rover_Cart">
+    <Diffuse Ref="OutOfOptions_Rover_Cart_Diffuse" />
+    <Normal Ref="OutOfOptions_Rover_Cart_Normal" />
+    <AoRoughMetal Ref="OutOfOptions_Rover_Cart_ORM" />
+  </PbrMaterial>
+
+  <SubPart Id="OutOfOptions_Rover_Cart_LowerArm">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Cart_LowerArm_Model">
+        <Mesh Ref="OutOfOptions_Rover_CartGear_Arm" />
+        <Material Ref="OutOfOptions_Rover_Cart" />
+      </PartModel>
+      <MeshView><Mesh Ref="OutOfOptions_Rover_CartGear_Arm" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Cart_Upright">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Cart_Upright_Model">
+        <Mesh Ref="OutOfOptions_Rover_CartGear_Upright" />
+        <Material Ref="OutOfOptions_Rover_Cart" />
+      </PartModel>
+      <MeshView><Mesh Ref="OutOfOptions_Rover_CartGear_Upright" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Cart_SpringUpper">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Cart_SpringUpper_Model">
+        <Mesh Ref="OutOfOptions_Rover_CartGear_SpringUpper" />
+        <Material Ref="OutOfOptions_Rover_Cart" />
+      </PartModel>
+      <MeshView><Mesh Ref="OutOfOptions_Rover_CartGear_SpringUpper" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Cart_SpringLower">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Cart_SpringLower_Model">
+        <Mesh Ref="OutOfOptions_Rover_CartGear_SpringLower" />
+        <Material Ref="OutOfOptions_Rover_Cart" />
+      </PartModel>
+      <MeshView><Mesh Ref="OutOfOptions_Rover_CartGear_SpringLower" /></MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Cart_Coil">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Cart_Coil_Model">
+        <Mesh Ref="OutOfOptions_Rover_CartGear_Coil" />
+        <Material Ref="OutOfOptions_Rover_Cart" />
+      </PartModel>
+      <MeshView><Mesh Ref="OutOfOptions_Rover_CartGear_Coil" /></MeshView>
+    </Components>
+  </SubPart>
+
+  <!-- Same Mount and Hub transforms as the original carts. The animation keys match the rover corner pose system. -->
+  <Part Id="OutOfOptions_Rover_Cart_CornerFront" DisplayName="Golf Cart Front Corner">
+    <EditorTags>
+      <EditorTag Ref="Rovers" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="LowerArm" Ref="OutOfOptions_Rover_Cart_LowerArm"><Transform><Position X="-0.05" Y="-0.18" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Upright" Ref="OutOfOptions_Rover_Cart_Upright"><Transform><Position X="0" Y="0.05" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="SpringUpper" Ref="OutOfOptions_Rover_Cart_SpringUpper"><Transform><Position X="0.38" Y="-0.125" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="SpringLower" Ref="OutOfOptions_Rover_Cart_SpringLower"><Transform><Position X="-0.05" Y="0.01" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Coil" Ref="OutOfOptions_Rover_Cart_Coil"><Transform><Position X="0.38" Y="-0.125" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="-1.5708" />
+          <Scale X="0.12" Y="0.12" Z="0.12" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Hub">
+        <Transform>
+          <Position X="0" Y="0.05" Z="0" />
+          <Rotation X="0" Y="0" Z="1.5708" />
+          <Scale X="0.12" Y="0.12" Z="0.12" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0.02" Z="0" />
+        <Mass Kg="4" />
+        <MassSpecificInertia Ixx="0.004" Iyy="0.004" Izz="0.004" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <OutOfOptionsCorner TravelUp="0.12" TravelDown="0.13" WheelRateMin="16000" WheelRateMax="44000" DampingBump="0.55" DampingRebound="0.75" SteerMax="0.55" SteerRate="1.2" HubConnector="Hub" MassMoving="2">
+        <Hub X="0" Y="0.05" Z="0" />
+        <Pivot X="0" Y="-0.35" Z="0" />
+        <PivotAxis X="0" Y="0" Z="1" />
+        <SteerPivot X="0" Y="0.05" Z="0" />
+        <SteerAxis X="1" Y="0" Z="0" />
+      </OutOfOptionsCorner>
+    </Components>
+  </Part>
+  <Part Id="OutOfOptions_Rover_Cart_CornerRear" DisplayName="Golf Cart Rear Corner">
+    <EditorTags>
+      <EditorTag Ref="Rovers" />
+    </EditorTags>
+    <SubParts>
+      <SubPart Key="LowerArm" Ref="OutOfOptions_Rover_Cart_LowerArm"><Transform><Position X="-0.05" Y="-0.18" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Upright" Ref="OutOfOptions_Rover_Cart_Upright"><Transform><Position X="0" Y="0.05" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="SpringUpper" Ref="OutOfOptions_Rover_Cart_SpringUpper"><Transform><Position X="0.38" Y="-0.125" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="SpringLower" Ref="OutOfOptions_Rover_Cart_SpringLower"><Transform><Position X="-0.05" Y="0.01" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Coil" Ref="OutOfOptions_Rover_Cart_Coil"><Transform><Position X="0.38" Y="-0.125" Z="0" /><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="-1.5708" />
+          <Scale X="0.12" Y="0.12" Z="0.12" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Hub">
+        <Transform>
+          <Position X="0" Y="0.05" Z="0" />
+          <Rotation X="0" Y="0" Z="1.5708" />
+          <Scale X="0.12" Y="0.12" Z="0.12" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0.02" Z="0" />
+        <Mass Kg="4" />
+        <MassSpecificInertia Ixx="0.004" Iyy="0.004" Izz="0.004" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <OutOfOptionsCorner TravelUp="0.12" TravelDown="0.13" WheelRateMin="16000" WheelRateMax="44000" DampingBump="0.55" DampingRebound="0.75" HubConnector="Hub" MassMoving="2">
+        <Hub X="0" Y="0.05" Z="0" />
+        <Pivot X="0" Y="-0.35" Z="0" />
+        <PivotAxis X="0" Y="0" Z="1" />
+        <SteerPivot X="0" Y="0.05" Z="0" />
+      </OutOfOptionsCorner>
+    </Components>
+  </Part>
+
+  <!-- The 0.30 m tyre and 29.16 rad/s motor raise the original wheel speed by 20%. -->
+  <Part Id="OutOfOptions_Rover_Cart_Motor" DisplayName="Golf Cart Hub Motor">
+    <EditorTags>
+      <EditorTag Ref="Rovers" />
+    </EditorTags>
+    <SubParts />
+    <Connectors>
+      <Connector Key="Inner">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="-1.5708" />
+          <Scale X="0.12" Y="0.12" Z="0.12" />
+        </Transform>
+      </Connector>
+      <Connector Key="Outer">
+        <Transform>
+          <Position X="0" Y="0.02" Z="0" />
+          <Rotation X="0" Y="0" Z="1.5708" />
+          <Scale X="0.12" Y="0.12" Z="0.12" />
+        </Transform>
+      </Connector>
+      <Connector Key="Surface">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="-1.5708" />
+          <Scale X="0.12" Y="0.12" Z="0.12" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0.01" Z="0" />
+        <Mass Kg="8" />
+        <MassSpecificInertia Ixx="0.005" Iyy="0.007" Izz="0.005" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <PowerConsumer Key="Drive">
+        <Consumed W="2800" />
+      </PowerConsumer>
+      <OutOfOptionsMotor StallTorque="215" PeakPower="2800" NoLoadSpeed="29.16" Efficiency="0.85" BrakeTorque="210" CopperLoss="0.01" Diameter="0.16" Length="0.02" SpeedChange="6" />
+    </Components>
+  </Part>
+
+  <SubPart Id="OutOfOptions_Rover_Cart_Wheel_Wheel">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Cart_Wheel_Wheel_Model">
+        <Mesh Ref="OutOfOptions_Rover_CartGear_Wheel" />
+        <Material Ref="OutOfOptions_Rover_Cart" />
+      </PartModel>
+      <MeshView><Mesh Ref="OutOfOptions_Rover_CartGear_Wheel" /></MeshView>
+    </Components>
+  </SubPart>
+  <Part Id="OutOfOptions_Rover_Cart_Wheel" DisplayName="Golf Cart Wheel (0.60 m)">
+    <EditorTags>
+      <EditorTag Ref="Rovers" />
+    </EditorTags>
+    <ThumbnailRotation X="-0.61" Y="0" Z="0" />
+    <SubParts>
+      <SubPart Key="Wheel" Ref="OutOfOptions_Rover_Cart_Wheel_Wheel"><Transform><Rotation X="1.5708" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Hub">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="-1.5708" />
+          <Scale X="0.25" Y="0.25" Z="0.25" />
+        </Transform>
+      </Connector>
+      <Connector Key="Surface">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="-1.5708" />
+          <Scale X="0.25" Y="0.25" Z="0.25" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="9" />
+        <MassSpecificInertia Ixx="0.025" Iyy="0.045" Izz="0.025" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <OutOfOptionsWheel Radius="0.30" Width="0.19" RadialStiffness="135000" CrownDrop="0.024" RockGrip="1.0" RollingResistance="0.017" />
+    </Components>
+  </Part>
+</Assets>

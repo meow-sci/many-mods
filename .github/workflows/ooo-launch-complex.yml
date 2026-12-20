@@ -1,0 +1,50 @@
+name: ooo-launch-complex
+
+# Keep this file name: its run number is ooo-launch-complex's build counter (ooo-launch-complex-MAJOR.RUN.0).
+# Only inputs to the shipped mod trigger a build; docs-only and art-only changes do not.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/ooo-launch-complex/**'
+      - '!mods/ooo-launch-complex/docs/**'
+      - '!mods/ooo-launch-complex/art/**'
+      - '!mods/ooo-launch-complex/CHANGELOG.md'
+      - 'mods/ooo-rovers-core/contracts/**'
+      - 'mods/ooo-rovers/assets/OutOfOptionsCartGear.xml'
+      - 'shared/ConsoleUi/**'
+      - 'harness/sdk/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/ooo-launch-complex.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: ooo-launch-complex
+      title: Pre Game
+      solution: mods/ooo-launch-complex/OutOfOptions.LaunchComplex.slnx
+      project: mods/ooo-launch-complex/OutOfOptions.LaunchComplex.csproj
+      checks: |
+        dotnet run -c Release --no-build --project mods/ooo-launch-complex/tests/OutOfOptions.LaunchComplex.Architecture.Tests/OutOfOptions.LaunchComplex.Architecture.Tests.csproj
+        dotnet run -c Release --no-build --project mods/ooo-launch-complex/tests/OutOfOptions.LaunchComplex.Complex.Core.Tests/OutOfOptions.LaunchComplex.Complex.Core.Tests.csproj
+        python3 mods/ooo-launch-complex/tools/check-stage.py artifacts/stage/ooo-launch-complex
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

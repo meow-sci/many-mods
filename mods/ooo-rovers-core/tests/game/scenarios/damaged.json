@@ -1,0 +1,232 @@
+{
+ "description": "Damaged rovers (feature P8): a Hauler stand-in loses a wheel (deleted in the editor while it stands in flight); the rebuilt rig takes over and it drives on with three wheels (the stand-in has four), no fallbacks.",
+ "steps": [
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "rover.debugViews",
+   "params": {
+    "on": false
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "log": "Hauler drives at its set speed; in the editor one wheel is deleted; back in flight it drives on with three"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-on-chassis-l",
+    "id": "LossHauler",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "LossHauler",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "LossHauler",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "LossHauler"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "LossHauler",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "LossHauler",
+    "legs": [
+     {
+      "throttle": 0.3,
+      "seconds": 4
+     }
+    ]
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "LossHauler"
+   },
+   "save": "l0"
+  },
+  {
+   "call": "editor.open",
+   "params": {
+    "vessel": true
+   }
+  },
+  {
+   "call": "editor.parts",
+   "save": "ep"
+  },
+  {
+   "log": "deleting part ${ep.trees.0.parts.5.id}: ${ep.trees.0.parts.5.template}"
+  },
+  {
+   "expect": {
+    "path": "ep.trees.0.parts.5.template",
+    "equals": "OutOfOptions_Rover_WheelMesh"
+   }
+  },
+  {
+   "call": "editor.edit",
+   "params": {
+    "action": "delete",
+    "part": "${ep.trees.0.parts.5.id}"
+   }
+  },
+  {
+   "call": "editor.exit"
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 1
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "LossHauler"
+   },
+   "save": "l1"
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "LossHauler",
+    "legs": [
+     {
+      "throttle": 0.5,
+      "seconds": 5
+     }
+    ]
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.trace",
+   "params": {
+    "id": "LossHauler"
+   },
+   "save": "lt"
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "LossHauler"
+   },
+   "save": "l2"
+  },
+  {
+   "log": "wheels ${l0.rovers.0.wheels} -> ${l1.rovers.0.wheels}, hand-overs ${l2.rovers.0.handOvers}, then ${lt.distance} m in 5 s, fallbacks ${lt.fallbacks}"
+  },
+  {
+   "expect": {
+    "path": "l1.rovers.0.wheels",
+    "equals": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "lt.distance",
+    "min": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "lt.fallbacks",
+    "max": 0
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Headless checks of the launch complex core (docs/plans/launch-complex.md, Task 1), against the real layout.json.
+       Run: dotnet run -c Release (project mods/ooo-launch-complex/tests/OutOfOptions.LaunchComplex.Complex.Core.Tests), optional name filter -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>OutOfOptions.LaunchComplex.Complex.Core.Tests</AssemblyName>
+    <RootNamespace>MeowSci.OutOfOptions.LaunchComplex.Complex.Core.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../complex/core/OutOfOptions.LaunchComplex.Complex.Core.csproj" />
+  </ItemGroup>
+</Project>

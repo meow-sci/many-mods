@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The rules that keep ooo-launch-complex's systems apart and replaceable (AGENTS.md articles 2, 4, 6, 7), checked from the
+       project files and built assemblies, plus the host and registry compiled here as source: none of
+       them has a game type.
+       Run: dotnet run -c Release (project mods/ooo-launch-complex/tests/OutOfOptions.LaunchComplex.Architecture.Tests), optional name filter -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>OutOfOptions.LaunchComplex.Architecture.Tests</AssemblyName>
+    <RootNamespace>MeowSci.OutOfOptions.LaunchComplex.Architecture.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="../../contracts/**/*.cs" Exclude="../../contracts/obj/**;../../contracts/bin/**" Link="Contracts/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../src/SystemHost.cs;../../src/ContractRegistry.cs" Link="Host/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

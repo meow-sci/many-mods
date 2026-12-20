@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/contracts/">
+    <Project Path="contracts/OutOfOptions.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/rovers/">
+    <Project Path="rovers/game/OutOfOptions.Rovers.csproj" />
+    <Project Path="rovers/lab/RoversLab.csproj" />
+    <Project Path="rovers/physics/OutOfOptions.Rovers.Physics.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OutOfOptions.Rovers.Game.Tests/OutOfOptions.Rovers.Game.Tests.csproj" />
+    <Project Path="tests/OutOfOptions.Rovers.Physics.Tests/OutOfOptions.Rovers.Physics.Tests.csproj" />
+  </Folder>
+  <Project Path="OutOfOptions.csproj" />
+</Solution>

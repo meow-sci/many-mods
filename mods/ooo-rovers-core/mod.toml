@@ -1,0 +1,9 @@
+name = "Out of Options Rovers (Core)"
+description = "Drive and build ground vehicles with simulated rover physics."
+version = "0.1.0"
+author = "meow sci"
+assets = ["OutOfOptionsEditor.xml"]
+
+[StarMap]
+EntryAssembly = "MeowSci.OutOfOptions"
+ExportedAssemblies = ["MeowSci.OutOfOptions.Contracts"]

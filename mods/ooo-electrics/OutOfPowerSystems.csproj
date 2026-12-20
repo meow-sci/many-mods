@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- KSA loads the assets directly. The project only versions, stages and packages them. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Description>LED markers, light bars and spotlights for Kitten Space Agency.</Description>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPublishable>false</IsPublishable>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>ooo-electrics</ModId>
+    <ModDisplayName>Out of Power Systems</ModDisplayName>
+    <ModAssetOnly>true</ModAssetOnly>
+  </PropertyGroup>
+  <ItemGroup>
+    <ModContent Include="assets/RoverLights.xml" />
+    <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Animations/*.glb" ModPath="Animations/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Textures/*.ktx2;assets/Textures/*.toml" ModPath="Textures/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

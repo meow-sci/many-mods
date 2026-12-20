@@ -1,9 +1,9 @@
 # Update log
 
-* 2026-12-18 — The shared open-seat module's rover consumer moved from pre-game to Zoomies. [Overview](overview.md) records its new owner.
+* 2026-12-18 — The shared open-seat module's rover consumer moved from ooo-launch-complex to OutOfOptions. [Overview](overview.md) records its new owner.
 
 ## 2026-12-16 (shared open-seat drawing)
-* **Update**: [Overview](overview.md) and `lib/README.md`: the crew drawing, helmet and editor release moved to the repository's `shared/ExternalCrew/` (pre-game uses it for its rover seats); Wing Walker keeps its standing posture and stats through the shared hooks. The `smoke`, `riders`, `editor`, `boarding`, `probe` and `saves` scenarios passed unchanged on KSA 6067, and `riders` and `editor` again with pre-game loaded.
+* **Update**: [Overview](overview.md) and `lib/README.md`: the crew drawing, helmet and editor release moved to the repository's `shared/ExternalCrew/` (ooo-launch-complex uses it for its rover seats); Wing Walker keeps its standing posture and stats through the shared hooks. The `smoke`, `riders`, `editor`, `boarding`, `probe` and `saves` scenarios passed unchanged on KSA 6067, and `riders` and `editor` again with ooo-launch-complex loaded.
 
 ## 2026-12-11 (Beverage Cooler)
 * **Update**: The cooler's part icon shows the whole cooler, lid open, in both finishes: [overview](overview.md) explains the appended sub-parts, the icon-only models and the lid's rest pose; [game tests](game-tests.md) check the icon's meshes and every lid piece.

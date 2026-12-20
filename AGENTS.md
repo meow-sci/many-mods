@@ -57,6 +57,10 @@ repository-wide work, a mod's `mods/<id>/AGENTS.md` and `mods/<id>/docs/index.md
     change; never edit the files `mod-listings/generate.ts` writes. Run the generator after such a change, and
     after a stable release that follows a KSA upgrade. → `docs/mod-listings.md`
 
+## Brand canon
+
+The fictional affiliated mod family belongs to Out of Options (OoO). Follow the [brand convention](docs/ooo-branding.md) for package IDs, subsidiary names, UI labels and public XML prefixes.
+
 ## Quick reference
 
 ```sh

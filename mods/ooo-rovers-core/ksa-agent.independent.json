@@ -1,0 +1,41 @@
+{
+  "mods": [
+    {
+      "id": "ooo-rovers-core",
+      "solution": "OutOfOptions.slnx"
+    },
+    {
+      "id": "independent-rover-pack",
+      "stage": "../../.harness/fixtures/independent-rover-pack",
+      "build": [
+        "python",
+        "mods/ooo-rovers-core/tests/game/make-independent-pack.py"
+      ]
+    }
+  ],
+  "vehicles": [],
+  "settings": {
+    "simulation.groundClutterCollisions": true
+  },
+  "launch": {
+    "startup": [
+      {
+        "call": "bridge.rescan"
+      },
+      {
+        "call": "bridge.pacing",
+        "params": {
+          "idleFps": 30
+        }
+      }
+    ]
+  },
+  "profiles": {
+    "low": {
+      "env": {
+        "KSA_AGENT_FPS": "60",
+        "KSA_AGENT_IDLE_FPS": "30"
+      }
+    }
+  }
+}

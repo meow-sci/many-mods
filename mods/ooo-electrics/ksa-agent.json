@@ -1,0 +1,10 @@
+{
+  "mods": [
+    { "id": "ooo-electrics", "solution": "OutOfPowerSystems.slnx" }
+  ],
+  "launch": {
+    "startup": [
+      { "call": "bridge.pacing", "params": { "idleFps": 30 } }
+    ]
+  }
+}

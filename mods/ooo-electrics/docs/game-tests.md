@@ -1,0 +1,112 @@
+---
+type: Validation Guide
+title: Testing Out of Power Systems
+description: Exercise all ten parts on a stock assembly and compare beams on a Dune Runner with OutOfOptions and ooo-launch-complex installed.
+tags: [ooo-electrics, harness, testing]
+resource: ../tests/game/scenarios/
+generated: { by: codex, at: 2026-12-17T18:21:00Z }
+status: stable
+---
+
+# Standalone parts
+
+The 2026-12-19 package-rename verification passed all 341 `stock-lights` steps, including every fixture, switching and full-circle actuation, and all 16 `marker-night` steps with only `ooo-electrics` installed beside the stock game and harness bridge. The `electrics-surface-attach` scenario also passed on the six rover part families both with and without the launch complex installed.
+
+The earlier 2026-12-19 `stock-lights` run passed all 317 steps. It verified the four rotating heads at their factory aim, each quarter turn, the full 360° endpoint and interpolated level aim, plus all ten fixtures’ power and light switches.
+
+Run the [package checks](overview.md#build-and-check) first. [ksa-agent.json](../ksa-agent.json)
+deploys the Release stage. The [harness](../../../docs/test-harness.md) uses StarMap for its own bridge.
+The mod adds no bridge commands. On Windows use `harness\ksa-agent.cmd` in place of `harness/ksa-agent`.
+
+```sh
+harness/ksa-agent --mod ooo-electrics --instance rl-stock launch --build
+harness/ksa-agent --mod ooo-electrics --instance rl-stock run stock-lights
+harness/ksa-agent --mod ooo-electrics --instance rl-stock run marker-night
+harness/ksa-agent --mod ooo-electrics --instance rl-stock stop
+```
+
+[stock-lights](../tests/game/scenarios/stock-lights.json) mounts a battery beneath a stock strut cube,
+places all ten lights on a panel above it and launches the assembly. It checks each part ID before operating the
+corresponding power consumer.
+
+* Each marker draws its rated power and its colored point light is active while all eight white beams stay off.
+* With every fixture on, each consumer draws the [listed wattage](../README.md#choose-a-light)
+  and all eight beams and four colored marker lights are active. The enlarged markers remain within the original mesh and texture budgets. The twin bar and long white strip each have two beams.
+* All four pivoting heads travel a complete revolution from the 10° down factory angle, with each quadrant and level forward checked.
+* Switching everything off returns each reading to zero and deactivates every beam.
+
+Inspect the screenshots for floating mounts, white or missing materials, or optics that glow with the
+switch off. A module reporting active cannot tell you whether the projected light hits the right spot.
+
+# With OutOfOptions and ooo-launch-complex
+
+```sh
+harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-pg launch --build --profile high
+harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-pg run ooo-electrics
+harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-pg stop
+harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-catman launch --build --profile high
+harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-catman run catman-lights
+harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-catman stop
+```
+
+[ooo-electrics](../tests/game/scenarios/ooo-electrics.json) uses OutOfOptions' Dune Runner and ooo-launch-complex's proving grounds.
+It checks placement, switching, power and aiming under load. Compare the fixed-camera `beams-off`,
+`flood`, `twin` and `spot` views for the width and direction of each beam. The scenario also captures
+the markers and switches between daytime and night.
+
+[catman-lights](../tests/game/scenarios/catman-lights.json) uses the same combined mod setup. It mounts all four
+branded tilting fixtures on a powered stock panel, launches at Jazzy Rover Proving Grounds and captures their
+housing plates in daylight, both as a group and individually. Inspect all five prints for the lowercase catman
+wordmark, the **all the W** lettering and the yellow final stroke of the W. The Release run on KSA
+2026.12.7.6067 passed all 48 steps. The parts and archive checks confirmed the original triangle count and
+texture allocation budget.
+
+# Without a loader
+
+For a direct test, start KSA without StarMap in a clean test profile containing Core and the unpacked
+`ooo-electrics` folder. Enable the mod, check the log for content errors and confirm all ten parts appear
+under **Lights**. Mount one of each type on a powered vehicle. Use **Light Switch** and **Actuate**
+on a tilting part, then save and reopen the craft to confirm the parts and controls still work.
+
+# Verification
+
+On 2026-12-18, the revised Catman artwork was projected onto all five 50 × 18 mm plates in the existing
+diffuse atlases. The source PNG comparison confirmed that no texels outside the five original plate UV bounds
+changed. Both diffuse masters were re-encoded. The mesh and UV check, Release build, package validation and
+archive checksum passed. All ten parts retained 13,764 visible triangles and 6,990,464 texture block bytes.
+The combined `catman-lights` scenario passed all 48 steps on KSA 2026.12.7.6067 in the `high` graphics profile.
+Its group and individual in-game captures showed the five new prints and the integrated lightning stroke.
+The standalone `stock-lights` scenario passed all 227 steps in a fresh `low` profile, including placement,
+switching, consumer power and aiming. Both instances stopped normally.
+
+On 2026-12-18, the renamed package built in Release with zero warnings and errors. The stage contains 43 files,
+including the manifest and license. All ten parts, 13,764 visible triangles and 6,990,464 texture block bytes match
+the prior build. The part check, archive checksum and comparison with the installed stage passed. The read-only
+art check verified all ten exported meshes and both UV atlases.
+
+The standalone `stock-lights` scenario passed all 227 steps on KSA 2026.12.7.6067 (StarMap 0.5.4 for the harness bridge).
+The same 227 steps passed in a fresh `ooo-rovers-core,ooo-electrics` instance, exercising the native light parts alongside
+OutOfOptions' rover provider without ooo-launch-complex installed.
+With all three packages enabled, `ooo-electrics` passed all 222 steps in the `high` graphics profile. The fixed night
+captures showed a broad flood, separate twin headlight cones, a focused spot, and darkness with the beams off.
+The fresh all-three `catman-lights` run passed all 48 steps in the same profile. The daylight closeups show the five
+service plates legibly on the four fixtures.
+The native-only profile loaded exactly Core and Out of Power Systems from the checked ZIP, reported all eight KTX2 maps,
+instantiated Sol, completed initialization and exited with code zero. The KSA log recorded a DNS error reaching its
+master server after initialization; there were no content errors. This run verifies native loading and the harness
+run verifies placement, power, aiming and switching.
+
+On 2026-12-17, before the package rename, `stock-lights` passed all 227 steps with the optimized texture
+sizes. The ten lights drew 61.4 W together. The combined rover scenario passed all 222 steps with ooo-launch-complex.
+Both runs used KSA 2026.12.7.6067 on Windows and the harness's StarMap bridge.
+
+A separate direct launch used an isolated Windows `USERPROFILE` with only Core and the extracted Release
+ZIP enabled. The test profile's `[console]` section used `onLoad = [ "mods", "textures", "textures summarize", "exit" ]`.
+KSA loaded all eight texture maps, completed initialization without content errors and exited normally.
+This launch checked native loading only. Placement and switching used the harness.
+
+`electrics-surface-attach` passed 65 required steps with the enlarged colored LED button in the combined installation.
+The 341-step standalone fixture test also checked the larger colored markers, native point emitters and full aiming travel.
+The night comparison retained the softer point intensities (0.25 for buttons and 0.45 for strips).
+The consolidated `ooo-electrics` run passed 222/222 steps using the enlarged strips, the final softened glow and the
+full-travel animation on the Dune Runner.

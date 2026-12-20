@@ -1,0 +1,5 @@
+name = "complex-testmod"
+description = "Test fixture for ooo-launch-complex's launch complex: a hut added by data alone (XML, one mesh, one scene file)"
+version = "0.0.1"
+author = "meow sci"
+assets = [ "TestHut.xml" ]

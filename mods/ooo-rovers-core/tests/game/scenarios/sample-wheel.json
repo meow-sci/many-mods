@@ -1,0 +1,208 @@
+{
+ "description": "The part data line (docs/contracts.md): a rover wheel from an asset-only mod made from docs/rovers/making-parts.md alone (tests/game/mods/ooo-rovers-sample-wheel, never shipped; only Radius, Width, RadialStiffness and CentreY given, the rest defaults) loads in the editor, is found as a wheel by its OutOfOptionsWheel element and carries a Scout-sized rover on the Moon under W.",
+ "steps": [
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": true,
+    "clear": true
+   }
+  },
+  {
+   "call": "vehicle.saves",
+   "params": {
+    "refresh": true
+   }
+  },
+  {
+   "log": "the editor loads a design built with the sample wheel, an asset-only mod's part"
+  },
+  {
+   "call": "editor.open"
+  },
+  {
+   "call": "editor.load",
+   "params": {
+    "name": "pg-sample-wheel"
+   }
+  },
+  {
+   "call": "editor.parts",
+   "save": "ed"
+  },
+  {
+   "call": "editor.exit"
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 30
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "log": "on the Moon it is a rover: six sample wheels found by their OutOfOptionsWheel element, driven by W"
+  },
+  {
+   "call": "vehicle.spawn",
+   "params": {
+    "save": "pg-sample-wheel",
+    "id": "SampleRover",
+    "replace": true,
+    "clearSite": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 10
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "vehicle.land",
+   "params": {
+    "id": "SampleRover",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 2
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.place",
+   "params": {
+    "id": "SampleRover",
+    "body": "Luna",
+    "latitude": 0,
+    "longitude": 26.15,
+    "heading": 90
+   }
+  },
+  {
+   "call": "vehicle.control",
+   "params": {
+    "id": "SampleRover"
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "SampleRover",
+    "legs": [
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ]
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "SampleRover"
+   },
+   "save": "s0"
+  },
+  {
+   "expect": {
+    "path": "s0.rovers.0.wheels",
+    "equals": 6
+   }
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "SampleRover",
+    "legs": [
+     {
+      "throttle": 1,
+      "seconds": 6
+     }
+    ]
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "SampleRover"
+   },
+   "save": "s1"
+  },
+  {
+   "call": "camera.orbit",
+   "params": {
+    "target": "SampleRover",
+    "azimuth": 300,
+    "elevation": -20,
+    "distance": 3
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "seconds": 0.5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "shot": "sample-wheel-rover-driving"
+  },
+  {
+   "log": "sample wheel rover: ${s1.rovers.0.wheels} wheels, ${s1.rovers.0.speed} m/s after 6 s of W, fallbacks ${s1.rovers.0.fallbacks}"
+  },
+  {
+   "expect": {
+    "path": "s1.rovers.0.speed",
+    "min": 0.3
+   }
+  },
+  {
+   "expect": {
+    "path": "s1.rovers.0.fallbacks",
+    "max": 0
+   }
+  },
+  {
+   "call": "rover.clear",
+   "params": {
+    "keep": []
+   }
+  },
+  {
+   "call": "vehicle.protect",
+   "params": {
+    "enabled": false
+   }
+  }
+ ]
+}

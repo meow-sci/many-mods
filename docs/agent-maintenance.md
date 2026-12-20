@@ -46,7 +46,7 @@ status: stable
 | Repository layout, build layer, CI, releases, commits, KSA upgrade procedure | `docs/` (this bundle) |
 | Where a mod or shared module touches the game, and each KSA build's upgrade record | `docs/upgrade-ksa/` |
 | A mod's design, research, compatibility reviews, validation | `mods/<id>/docs/` |
-| Open faults, postponed work, anything claimed but not proven | the mod's `docs/known-issues.md` (unscience: `docs/ISSUES.md`), type `Known Issues`, listed near the top of its index. Each entry: what one sees, how to bring it about, what is known and was tried, the files, the next step. The commit that fixes it deletes the entry. Example: [pre-game](../mods/pre-game/docs/known-issues.md) |
+| Open faults, postponed work, anything claimed but not proven | the mod's `docs/known-issues.md` (unscience: `docs/ISSUES.md`), type `Known Issues`, listed near the top of its index. Each entry: what one sees, how to bring it about, what is known and was tried, the files, the next step. The commit that fixes it deletes the entry. Example: [ooo-launch-complex](../mods/ooo-launch-complex/docs/known-issues.md) |
 | A shared module's purpose and rules | `shared/<Module>/README.md`, linked from [Shared code](shared-code.md) |
 | What Borea and the forum say about a mod | `mod-listings/mods.json`; the process is in [Mod listings](mod-listings.md) |
 | Harness usage and extension points | `harness/docs/`, linked from [Game test harness](test-harness.md) |

@@ -8,8 +8,8 @@ Kitten Space Agency mods, each built and released on its own.
 | [Floaty McFloatface](mods/floaty-mcfloatface/README.md) | A Mk1 pod you can see into, with sardine tins, yarn balls and plushies floating and bouncing around its cabin. |
 | [Influenced](mods/influenced/README.md) | Brand logos on your vessels: place them with a live preview, or plaster them on at launch. |
 | [Magic Legs](mods/magic-legs/README.md) | Landing legs that survive a soft touchdown but still break on a hard one. |
-| [Moar Lights](mods/moar-lights/README.md) | LED markers, light bars and spotlights for rovers and other vehicles, using the game's own lighting controls. |
-| [Pre Game](mods/pre-game/README.md) | An Earth launch complex with a crawler, VAB, proving grounds and drivable golf carts. Requires Zoomies. |
+| [Out of Power Systems](mods/ooo-electrics/README.md) | LED markers, light bars and spotlights for rovers and other vehicles, using the game's own lighting controls. |
+| [Pre Game](mods/ooo-launch-complex/README.md) | An Earth launch complex with a crawler, VAB, proving grounds and drivable golf carts. Requires the rover core and official rover parts. |
 | [purr2d2](mods/purr2d2/README.md) | Kitten-held BFL9K laser blades and the Furce. |
 | [purrTTY](mods/purrtty/README.md) | In-game terminal emulator running real shell sessions. |
 | [Sky Fawkes](mods/sky-fawkes/README.md) | Re-entry plasma, shock glow and ionization trails for vessels. |
@@ -18,4 +18,5 @@ Kitten Space Agency mods, each built and released on its own.
 | [unscience](mods/unscience/README.md) | A supermod of silly submods that break physics and resize, recolor and rearrange the game. |
 | [Wing Walker](mods/wing-walker/README.md) | External seat and standing mount parts that put kittens on the outside of vessels. |
 | [wobbly-windows](mods/wobbly-windows/README.md) | Live spring-driven wobble for floating game windows. |
-| [Zoomies](mods/zoomies/README.md) | Build and drive rovers with wheels, motors, suspension, soil simulation and open seats on stock worlds. |
+| [Out of Options Rovers (Core)](mods/ooo-rovers-core/README.md) | Rover physics, controls, HUD, native XML and prebuilt design support for any compatible parts. |
+| [Out of Alignment Rovers](mods/ooo-rovers/README.md) | Official rover parts, seven ready-made rovers and reusable cart running gear. |

@@ -39,14 +39,14 @@ test("purrTTY's mod_id may differ from its folder, but must match its mod.toml a
   ]);
 });
 
-test("Pre Game has a friendly name and the original installed id", () => {
-  const preGame = data.mods.find(({ id }) => id === "pre-game")!;
-  assert.equal(preGame.mod_id, "pre-game");
+test("Pre Game keeps its provisional friendly name with the new installed id", () => {
+  const preGame = data.mods.find(({ id }) => id === "ooo-launch-complex")!;
+  assert.equal(preGame.mod_id, "ooo-launch-complex");
   assert.equal(preGame.name, "Pre Game");
   const toml = renderToml(data, preGame, release, null, []);
-  assert.match(toml, /^id = "pre-game"$/m);
+  assert.match(toml, /^id = "ooo-launch-complex"$/m);
   assert.match(toml, /^name = "Pre Game"$/m);
-  assert.match(toml, /^tag_prefix = "pre-game-"$/m);
+  assert.match(toml, /^tag_prefix = "ooo-launch-complex-"$/m);
 });
 
 test("a friendly manifest name must match the explicitly configured display name", () => {

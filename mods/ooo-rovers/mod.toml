@@ -1,0 +1,5 @@
+name = "Out of Alignment Rovers"
+description = "Rover parts and ready-made rover designs for Out of Options Rovers (Core)."
+version = "0.1.0"
+author = "meow sci"
+assets = ["OutOfOptionsRovers.xml", "OutOfOptionsCartGear.xml", "OutOfOptionsPrebuilts.xml"]

@@ -1,14 +1,17 @@
 # Update log
 
+## 2026-12-19
+* Adopted the Out of Options package identities, added native prebuilt XML registration to [the rover core](mods/ooo-rovers-core.md), and documented the [official asset pack](mods/ooo-rovers.md).
+
 ## 2026-12-18
-* Split the pre-game touchpoint map into [pre-game](mods/pre-game.md) and [Zoomies](mods/zoomies.md), updated subsystem ownership and renamed [Moar Lights](mods/moar-lights.md).
+* Split the ooo-launch-complex touchpoint map into [ooo-launch-complex](mods/ooo-launch-complex.md) and [OutOfOptions](mods/ooo-rovers-core.md), updated subsystem ownership and renamed [Out of Power Systems](mods/ooo-electrics.md).
 
 ## 2026-12-17
-* Added the [Rover Lights map, now Moar Lights](mods/moar-lights.md) and listed its native parts, lights and controls
+* Added the [Rover Lights map, now Out of Power Systems](mods/ooo-electrics.md) and listed its native parts, lights and controls
   in [game subsystems](game-subsystems.md).
 
 ## 2026-12-15
-* **Create**: [pre-game](mods/pre-game.md) touchpoint map; [game subsystems](game-subsystems.md) adds pre-game and the step limit to the vehicle solvers row.
+* **Create**: [ooo-launch-complex](mods/ooo-launch-complex.md) touchpoint map; [game subsystems](game-subsystems.md) adds ooo-launch-complex and the step limit to the vehicle solvers row.
 
 ## 2026-12-13
 * **Update**: [Upgrade procedure](procedure.md) ends with regenerating the mod listings, whose `game_min` follows the new build.

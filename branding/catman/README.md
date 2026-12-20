@@ -22,7 +22,7 @@ margin for the surrounding metal border and hardware.
 | Service plate | [SVG](plate-dark.svg) · [PNG](plate-dark.png) | [SVG](plate-light.svg) · [PNG](plate-light.png) | 3000 × 1080 |
 
 The canonical approved original is [plate-dark-original.png](plate-dark-original.png), the 1000 × 360 px
-artwork for the 50 × 18 mm dark service plates first used on the five Moar Lights housings. This file is
+artwork for the 50 × 18 mm dark service plates first used on the five Out of Power Systems housings. This file is
 byte-identical to the approved in-game authoring PNG from commit `4aecf0cd`. The outlined plate SVG
 and larger PNG reproduce its design at any suitable resolution. Use the [contact sheet](contact-sheet.png)
 to compare the variants before applying one to future parts.

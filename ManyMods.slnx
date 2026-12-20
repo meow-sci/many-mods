@@ -34,30 +34,33 @@
   <Folder Name="/magic-legs/">
     <Project Path="mods/magic-legs/MagicLegs.csproj" />
   </Folder>
-  <Folder Name="/pre-game/">
-    <Project Path="mods/pre-game/PreGame.csproj" />
-    <Project Path="mods/pre-game/contracts/PreGame.Contracts.csproj" />
+  <Folder Name="/ooo-launch-complex/">
+    <Project Path="mods/ooo-launch-complex/OutOfOptions.LaunchComplex.csproj" />
+    <Project Path="mods/ooo-launch-complex/contracts/OutOfOptions.LaunchComplex.Contracts.csproj" />
   </Folder>
-  <Folder Name="/pre-game/complex/">
-    <Project Path="mods/pre-game/complex/core/PreGame.Complex.Core.csproj" />
-    <Project Path="mods/pre-game/complex/game/PreGame.Complex.csproj" />
+  <Folder Name="/ooo-launch-complex/complex/">
+    <Project Path="mods/ooo-launch-complex/complex/core/OutOfOptions.LaunchComplex.Complex.Core.csproj" />
+    <Project Path="mods/ooo-launch-complex/complex/game/OutOfOptions.LaunchComplex.Complex.csproj" />
   </Folder>
-  <Folder Name="/zoomies/">
-    <Project Path="mods/zoomies/Zoomies.csproj" />
-    <Project Path="mods/zoomies/contracts/Zoomies.Contracts.csproj" />
+  <Folder Name="/ooo-rovers-core/">
+    <Project Path="mods/ooo-rovers-core/OutOfOptions.csproj" />
+    <Project Path="mods/ooo-rovers-core/contracts/OutOfOptions.Contracts.csproj" />
   </Folder>
-  <Folder Name="/zoomies/tests/">
-    <Project Path="mods/zoomies/tests/Zoomies.Rovers.Game.Tests/Zoomies.Rovers.Game.Tests.csproj" />
-    <Project Path="mods/zoomies/tests/Zoomies.Rovers.Physics.Tests/Zoomies.Rovers.Physics.Tests.csproj" />
+  <Folder Name="/ooo-rovers/">
+    <Project Path="mods/ooo-rovers/OutOfAlignmentRovers.csproj" />
   </Folder>
-  <Folder Name="/zoomies/rovers/">
-    <Project Path="mods/zoomies/rovers/game/Zoomies.Rovers.csproj" />
-    <Project Path="mods/zoomies/rovers/lab/RoversLab.csproj" />
-    <Project Path="mods/zoomies/rovers/physics/Zoomies.Rovers.Physics.csproj" />
+  <Folder Name="/ooo-rovers-core/tests/">
+    <Project Path="mods/ooo-rovers-core/tests/OutOfOptions.Rovers.Game.Tests/OutOfOptions.Rovers.Game.Tests.csproj" />
+    <Project Path="mods/ooo-rovers-core/tests/OutOfOptions.Rovers.Physics.Tests/OutOfOptions.Rovers.Physics.Tests.csproj" />
   </Folder>
-  <Folder Name="/pre-game/tests/">
-    <Project Path="mods/pre-game/tests/PreGame.Architecture.Tests/PreGame.Architecture.Tests.csproj" />
-    <Project Path="mods/pre-game/tests/PreGame.Complex.Core.Tests/PreGame.Complex.Core.Tests.csproj" />
+  <Folder Name="/ooo-rovers-core/rovers/">
+    <Project Path="mods/ooo-rovers-core/rovers/game/OutOfOptions.Rovers.csproj" />
+    <Project Path="mods/ooo-rovers-core/rovers/lab/RoversLab.csproj" />
+    <Project Path="mods/ooo-rovers-core/rovers/physics/OutOfOptions.Rovers.Physics.csproj" />
+  </Folder>
+  <Folder Name="/ooo-launch-complex/tests/">
+    <Project Path="mods/ooo-launch-complex/tests/OutOfOptions.LaunchComplex.Architecture.Tests/OutOfOptions.LaunchComplex.Architecture.Tests.csproj" />
+    <Project Path="mods/ooo-launch-complex/tests/OutOfOptions.LaunchComplex.Complex.Core.Tests/OutOfOptions.LaunchComplex.Complex.Core.Tests.csproj" />
   </Folder>
   <Folder Name="/purr2d2/">
     <Project Path="mods/purr2d2/Purr2D2.csproj" />
@@ -89,8 +92,8 @@
   <Folder Name="/purrtty/vendor/">
     <Project Path="mods/purrtty/vendor/Ghostty.Vt/Ghostty.Vt.csproj" />
   </Folder>
-  <Folder Name="/moar-lights/">
-    <Project Path="mods/moar-lights/MoarLights.csproj" />
+  <Folder Name="/ooo-electrics/">
+    <Project Path="mods/ooo-electrics/OutOfPowerSystems.csproj" />
   </Folder>
   <Folder Name="/sky-fawkes/">
     <Project Path="mods/sky-fawkes/SkyFawkes.csproj" />

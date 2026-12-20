@@ -109,8 +109,8 @@
       "loader_min": null
     },
     {
-      "id": "pre-game",
-      "mod_id": "pre-game",
+      "id": "ooo-launch-complex",
+      "mod_id": "ooo-launch-complex",
       "name": "Pre Game",
       "abstract": "A launch complex and the foundations for playing through Kitten Space Agency",
       "description": [
@@ -131,16 +131,16 @@
         "- Watch the pad, Mission Control or the dish in independent camera windows with a shared arrangement and reset control",
         "- Quick Vessel Switch in the Launch Complex HUD and Mods menu lets the vessel switching keys cycle through the vessels you choose",
         "",
-        "Requires Zoomies and StarMap 0.5.4 or later. Moar Lights is an optional companion."
+        "Requires Out of Options Rovers (Core), Out of Alignment Rovers and StarMap 0.5.4 or later. Out of Power Systems is an optional companion."
       ],
       "tags": ["gameplay", "kittens", "launch-complex"],
       "screenshot_count": 0,
       "forum_url": null,
-      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/pre-game",
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/ooo-launch-complex",
       "issues_url": "https://github.com/meow-sci/many-mods/issues",
       "license": "MIT",
       "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
-      "release_tag_prefix": "pre-game-",
+      "release_tag_prefix": "ooo-launch-complex-",
       "spacedock_url": null,
       "loader_id": "StarMap",
       "loader_min": "0.5.4"
@@ -192,9 +192,9 @@
       "loader_min": "0.5.4"
     },
     {
-      "id": "moar-lights",
-      "mod_id": "moar-lights",
-      "name": "Moar Lights",
+      "id": "ooo-electrics",
+      "mod_id": "ooo-electrics",
+      "name": "Out of Power Systems",
       "abstract": "A set of ten LED lights for rovers and other vehicles",
       "description": [
         "Find the parts under **Lights** in the vehicle editor and use the game's own light switches.",
@@ -203,16 +203,16 @@
         "- Fit a short or long white LED strip to a narrow panel or a wide bumper",
         "- Aim a short or full-width flood bar, a twin headlight bar or a single spotlight",
         "",
-        "Moar Lights works with the base game alone. StarMap, Zoomies and pre-game are optional companions."
+        "Out of Power Systems works with the base game alone. StarMap, Out of Options Rovers (Core), Out of Alignment Rovers and Pre Game are optional companions."
       ],
       "tags": ["parts", "rovers", "lights"],
       "screenshot_count": 0,
       "forum_url": null,
-      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/moar-lights",
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/ooo-electrics",
       "issues_url": "https://github.com/meow-sci/many-mods/issues",
       "license": "MIT",
       "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
-      "release_tag_prefix": "moar-lights-",
+      "release_tag_prefix": "ooo-electrics-",
       "spacedock_url": null,
       "loader_id": null,
       "loader_min": null
@@ -362,14 +362,13 @@
       "loader_min": "0.5.4"
     },
     {
-      "id": "zoomies",
-      "mod_id": "zoomies",
-      "name": "Zoomies",
-      "abstract": "A rover parts and ground-vehicle simulation mod",
+      "id": "ooo-rovers-core",
+      "mod_id": "ooo-rovers-core",
+      "name": "Out of Options Rovers (Core)",
+      "abstract": "A part-independent rover physics and ground-vehicle control mod",
       "description": [
         "Build and drive rovers on stock worlds, with simulated wheels, soil, suspension and motors.",
         "",
-        "- Wheels, hub motors, suspensions, rover cores, batteries, bodies and open seats in a Rovers category of the editor",
         "- Resize wheels, motors and suspensions independently in the editor; their physics follows the chosen scale",
         "- Drive with W and S (the rover keeps its speed), steer with A and D, and brake with X or the rover gauge",
         "- Wheels sink and slip in soft soil and climb boulders; a rover that loses wheels drives on with the rest",
@@ -381,25 +380,49 @@
         "- Open the rover controls and status guide from the driving gauge's (i) button, with a shortcut to Rover settings",
         "- Use the camera button beside RESET to watch individual wheels and suspension in movable camera windows while driving",
         "- Set each wheel to drive, freespin or locked, choose which wheels steer, and switch between sticky speed and car-style coasting",
-        "- A Zoomies window (Mods > Zoomies: Rovers) with a hideable section list for Build, Drive, Motors, Status, World, Physics tuning and Misc; pick from seven ready-made designs or start a guided scratch build in the stock editor",
-        "- Other mods can add their own wheels in part XML, no code needed",
+        "- The rover console (Mods > Out of Alignment Rovers) with a hideable section list for Build, Drive, Motors, Status, World, Physics tuning and Misc; pick from designs supplied by enabled asset packs or start a guided scratch build in the stock editor",
+        "- Other mods can add their own rover parts and ready-made craft through ordinary KSA asset XML, with no code needed",
         "- Time compression always works at the speed you choose",
         "",
         "Boulders are only solid with the game's experimental Enable Collisions setting; the rover window can turn it on.",
         "",
-        "Requires StarMap 0.5.4 or later. Zoomies works standalone. Install pre-game alongside it for its launch complex, fleet carts and Jazzy Rover Proving Grounds, or Moar Lights for native LED fixtures."
+        "Requires StarMap 0.5.4 or later. Install Out of Alignment Rovers for the official parts and seven designs, or any compatible third-party parts. Pre Game uses both official packages; Out of Power Systems adds optional native lights."
       ],
-      "tags": ["parts", "rovers", "gameplay", "kittens"],
+      "tags": ["rovers", "gameplay", "kittens"],
       "screenshot_count": 0,
       "forum_url": null,
-      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/zoomies",
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/ooo-rovers-core",
       "issues_url": "https://github.com/meow-sci/many-mods/issues",
       "license": "MIT",
       "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
-      "release_tag_prefix": "zoomies-",
+      "release_tag_prefix": "ooo-rovers-core-",
       "spacedock_url": null,
       "loader_id": "StarMap",
       "loader_min": "0.5.4"
+    },
+    {
+      "id": "ooo-rovers",
+      "mod_id": "ooo-rovers",
+      "name": "Out of Alignment Rovers",
+      "abstract": "A set of official rover parts and seven ready-made rovers",
+      "description": [
+        "Build rovers using wheels, hub motors, suspension, batteries, cores, chassis, open seats and reusable cart running gear.",
+        "",
+        "Seven ready-made rover designs are available from the rover console.",
+        "",
+        "Requires Out of Options Rovers (Core) for physics and driving."
+      ],
+      "tags": ["parts", "rovers", "kittens"],
+      "screenshot_count": 0,
+      "forum_url": null,
+      "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/ooo-rovers",
+      "issues_url": "https://github.com/meow-sci/many-mods/issues",
+      "license": "MIT",
+      "license_url": "https://github.com/meow-sci/many-mods/blob/main/LICENSE",
+      "release_tag_prefix": "ooo-rovers-",
+      "spacedock_url": null,
+      "loader_id": null,
+      "loader_min": null
     }
   ]
 }

@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Description>Out of Alignment Rovers: rover parts and ready-made craft.</Description>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPublishable>false</IsPublishable>
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>ooo-rovers</ModId>
+    <ModDisplayName>Out of Alignment Rovers</ModDisplayName>
+    <ModAssetOnly>true</ModAssetOnly>
+  </PropertyGroup>
+  <ItemGroup>
+    <ModContent Include="assets/OutOfOptionsRovers.xml;assets/OutOfOptionsCartGear.xml;assets/OutOfOptionsPrebuilts.xml" />
+    <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Textures/*.ktx2;assets/Textures/*.png;assets/Textures/*.toml" ModPath="Textures/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Content/rover-parts.json" ModPath="Content/rover-parts.json" />
+    <ModContent Include="assets/Vehicles/**/*" ModPath="Vehicles/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

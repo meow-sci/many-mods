@@ -1,0 +1,44 @@
+name: ooo-rovers
+
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/ooo-rovers/**'
+      - '!mods/ooo-rovers/docs/**'
+      - '!mods/ooo-rovers/art/**'
+      - '!mods/ooo-rovers/CHANGELOG.md'
+      - 'mods/ooo-rovers-core/assets/OutOfOptionsEditor.xml'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/ooo-rovers.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: ooo-rovers
+      title: Out of Alignment Rovers
+      solution: mods/ooo-rovers/OutOfAlignmentRovers.slnx
+      project: mods/ooo-rovers/OutOfAlignmentRovers.csproj
+      checks: |
+        python3 mods/ooo-rovers/tools/check-parts.py
+        python3 mods/ooo-rovers/tools/check-stage.py artifacts/stage/ooo-rovers
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

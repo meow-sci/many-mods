@@ -1,0 +1,63 @@
+<Assets>
+  <!-- ooo-launch-complex launch complex, module roverlab: written by art/complex/export.py from m_roverlab.py.
+       Asset frame +X up, +Y east, +Z north. Drawn and collided by the launch-complex system from scene.json. -->
+  <MeshAtlas Id="PreGameComplex_Roverlab_Atlas" Path="Meshes/Complex/Roverlab.glb" />
+  <StaticObject Id="PreGameComplex_Roverlab_Fixtures">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Roverlab_Fixtures_Model">
+        <Mesh Ref="PreGameComplex_Roverlab_Fixtures" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Roverlab_Readouts">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Roverlab_Readouts_Model">
+        <Mesh Ref="PreGameComplex_Roverlab_Readouts" />
+        <Material Ref="PreGameComplex_Screens" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Roverlab_Instruments">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Roverlab_Instruments_Model">
+        <Mesh Ref="PreGameComplex_Roverlab_Instruments" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Roverlab_Gantry">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Roverlab_Gantry_Model">
+        <Mesh Ref="PreGameComplex_Roverlab_Gantry" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Roverlab_Enamel">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Roverlab_Enamel_Model">
+        <Mesh Ref="PreGameComplex_Roverlab_Enamel" />
+        <Material Ref="PreGameComplex_RoverLab" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_RoverPlinth">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_RoverPlinth_Model">
+        <Mesh Ref="PreGameComplex_Prop_RoverPlinth" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_RoverWorkbench">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_RoverWorkbench_Model">
+        <Mesh Ref="PreGameComplex_Prop_RoverWorkbench" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+</Assets>

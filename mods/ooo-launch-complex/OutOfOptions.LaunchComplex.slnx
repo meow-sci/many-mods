@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/complex/">
+    <Project Path="complex/core/OutOfOptions.LaunchComplex.Complex.Core.csproj" />
+    <Project Path="complex/game/OutOfOptions.LaunchComplex.Complex.csproj" />
+  </Folder>
+  <Folder Name="/contracts/">
+    <Project Path="contracts/OutOfOptions.LaunchComplex.Contracts.csproj" />
+    <Project Path="../ooo-rovers-core/contracts/OutOfOptions.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OutOfOptions.LaunchComplex.Architecture.Tests/OutOfOptions.LaunchComplex.Architecture.Tests.csproj" />
+    <Project Path="tests/OutOfOptions.LaunchComplex.Complex.Core.Tests/OutOfOptions.LaunchComplex.Complex.Core.Tests.csproj" />
+  </Folder>
+  <Project Path="OutOfOptions.LaunchComplex.csproj" />
+</Solution>

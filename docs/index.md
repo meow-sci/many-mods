@@ -12,6 +12,7 @@ internals. Start with the concept for the task at hand; each one links onward.
 
 * [Repository layout](repository-layout.md) - What lives where, which folders are shared, and what each top-level mod folder must contain.
 * [Agent maintenance duties](agent-maintenance.md) - What every change must keep true: instructions, docs and bundles updated in the same change.
+* [Out of Options brand family](ooo-branding.md) - Company and subsidiary identities, package IDs, in-game names and XML prefixes.
 * [Shared branding originals](../branding/README.md) - Reusable electrical-part manufacturer artwork, including the Catman marks, their design source and texture-placement guidance.
 
 ## Building

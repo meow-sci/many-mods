@@ -1,0 +1,122 @@
+using System.Numerics;
+
+namespace MeowSci.OutOfOptions.Rovers.Game.Tests;
+
+internal static class TireTrackTests
+{
+    public static (string, Action)[] All =>
+    [
+        ("Tire tracks retain the newest segments and fade the oldest", Ring),
+        ("Tire tracks use metre-scale travel and continuous tread phase", Travel),
+        ("Tire tracks break at gaps, ledges, contact loss and non-finite input", Breaks),
+        ("Tire tracks cull in double precision at planetary coordinates", Cull),
+        ("Tire tracks wrap an 8192-entry ring without allocating", LargeRing),
+        ("Tire-track render transforms preserve local precision at 160 m", RenderPrecision),
+    ];
+
+    private static void Ring()
+    {
+        var ring = new TrackRing<int>(32);
+        for (int n = 1; n <= 40; n++) ring.Add(n);
+        Check.Equal(32, ring.Count, "at cap");
+        Check.Equal(9, ring.At(0), "oldest");
+        Check.Equal(40, ring.At(31), "newest");
+        Check.Near("oldest fade", ring.Opacity(0), .25, 0);
+        Check.Near("newest opaque", ring.Opacity(31), 1, 0);
+        ring.Limit = 4;
+        Check.Equal(37, ring.At(0), "shrink from oldest");
+        ring.Add(41);
+        Check.Equal(38, ring.At(0), "new cap wraps");
+        ring.Limit = 0;
+        ring.Add(42);
+        Check.Equal(0, ring.Count, "disabled");
+        ring.Limit = 8;
+        ring.Add(43);
+        Check.Equal(43, ring.At(0), "re-enable starts empty");
+        ring.Clear();
+        Check.Equal(0, ring.Count, "clear");
+    }
+
+    private static readonly Vec3d North = new(0, 0, 1), Up = new(0, 1, 0);
+    private static bool Sample(ref TrackChain chain, Vec3d point, out TrackStrip strip) =>
+        chain.Sample(point, Up, .2f, .8f, .4f, 1.2, out strip);
+
+    private static void Travel()
+    {
+        var chain = new TrackChain();
+        Vec3d start = new(0, 6_000_000, 0);
+        Check.True(!Sample(ref chain, start, out _), "first contact does not draw");
+        for (int i = 1; i < 5; i++) Check.True(!Sample(ref chain, start + North * (.1 * i), out _), "accumulates little steps");
+        Check.True(Sample(ref chain, start + North * .5, out var one), "first strip");
+        Check.Near("actual length", one.Length, .5, 1e-6);
+        Check.Near("actual width", one.Width, .2, 1e-6);
+        Check.Equal(start + North * .25, one.Centre, "planetary point precision");
+        Check.True(Sample(ref chain, start + North + new Vec3d(.1, 0, 0), out var two), "next strip turns");
+        Check.Near("continuous period", two.Phase, (one.Length / one.Period) % 1, 1e-5);
+        Check.True(two.Forward.X > 0, "turn");
+        Check.Near("tangent", Vector3.Dot(two.Forward, two.Normal), 0, 1e-6);
+        for (int i = 0; i < 10; i++) Check.True(!Sample(ref chain, start + North + new Vec3d(.1, 0, 0), out _), "no stationary marks");
+    }
+
+    private static void Breaks()
+    {
+        var chain = new TrackChain();
+        Sample(ref chain, default, out _);
+        Check.True(!Sample(ref chain, North * 5, out _), "teleport");
+        Check.True(Sample(ref chain, North * 5.5, out _), "resumed ground");
+        chain.Break();
+        Check.True(!Sample(ref chain, North * 6, out _), "after no contact");
+        Check.True(!Sample(ref chain, North * 6.5 + Up, out _), "ledge");
+        Check.True(!Sample(ref chain, North * 6.5 + Up, out _), "starts at ledge");
+        Check.True(!Sample(ref chain, new Vec3d(double.NaN, 0, 0), out _), "bad point");
+        Check.True(!Sample(ref chain, North * 7, out _), "bad sample broke chain");
+        Check.True(!chain.Sample(North * 7.5, new Vec3d(1, 0, 0), .2f, 1, 0, 1.2, out _), "wall contact normal");
+    }
+
+    private static void Cull()
+    {
+        Vec3d start = new(0, 6_000_000, 0);
+        var strip = new TrackStrip(start, North, Up, .2f, 1, 0, .8f, 0);
+        Check.True(strip.WithinRange(start - start, 160), "camera within strip");
+        Check.True(strip.WithinRange(-North * 160, 160), "range edge");
+        Check.True(!strip.WithinRange(-North * 161, 160), "outside range");
+        Check.True(strip.Radius > .5, "includes the segment ends");
+    }
+
+    private static void LargeRing()
+    {
+        const int cap = 8192;
+        var ring = new TrackRing<TrackStrip>(cap);
+        var chain = new TrackChain();
+        Vec3d start = new(0, 6_000_000, 0);
+        Sample(ref chain, start, out _);
+        if (Sample(ref chain, start + North * .6, out var warm)) ring.Add(warm);
+        long begin = GC.GetAllocatedBytesForCurrentThread();
+        for (int i = 2; i <= cap * 2; i++)
+            if (Sample(ref chain, start + North * (.6 * i), out var strip)) ring.Add(strip);
+        long bytes = GC.GetAllocatedBytesForCurrentThread() - begin;
+        Check.Equal(0L, bytes, "allocation-free warmed samples and ring");
+        Check.Equal(cap, ring.Count, "large cap after two wraps");
+        Check.Near("oldest retained", ring.At(0).Centre.Z, (cap + .5) * .6, 1e-6);
+        Check.Near("newest retained", ring.At(cap - 1).Centre.Z, (cap * 2 - .5) * .6, 1e-6);
+    }
+
+    private static void RenderPrecision()
+    {
+        var random = new Random(42);
+        double maxError = 0;
+        for (int i = 0; i < 2_000; i++)
+        {
+            var q = Quaternion.Normalize(new Quaternion(random.NextSingle(), random.NextSingle(),
+                random.NextSingle(), random.NextSingle()));
+            var matrix = Matrix4x4.CreateFromQuaternion(q);
+            Vec3d offset = new Vec3d(random.NextDouble() - .5, random.NextDouble() - .5, random.NextDouble() - .5)
+                .Normalized() * 160;
+            Vec3d expected = offset.Rotate(q);
+            Vector3 packed = Vector3.TransformNormal(offset.ToFloat(), matrix);
+            double error = (expected - new Vec3d(packed.X, packed.Y, packed.Z)).Length();
+            maxError = Math.Max(maxError, error);
+        }
+        Check.Below("worst local position error, metres", maxError, .0001);
+    }
+}

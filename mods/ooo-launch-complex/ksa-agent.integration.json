@@ -1,0 +1,12 @@
+{
+  "mods": [
+    { "id": "ooo-rovers-core", "solution": "../ooo-rovers-core/OutOfOptions.slnx" },
+    { "id": "ooo-rovers", "solution": "../ooo-rovers/OutOfAlignmentRovers.slnx" },
+    { "id": "ooo-launch-complex", "solution": "OutOfOptions.LaunchComplex.slnx" },
+    { "id": "ooo-electrics", "solution": "../ooo-electrics/OutOfPowerSystems.slnx" }
+  ],
+  "vehicles": ["assets/Vehicles", "../ooo-rovers/assets/Vehicles", "../ooo-rovers-core/tests/game/vehicles"],
+  "settings": { "simulation.groundClutterCollisions": true },
+  "profiles": { "low": { "env": { "KSA_AGENT_FPS": "60", "KSA_AGENT_IDLE_FPS": "30" } } },
+  "launch": { "startup": [{ "call": "bridge.rescan" }, { "call": "bridge.pacing", "params": { "idleFps": 30 } }] }
+}

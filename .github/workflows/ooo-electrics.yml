@@ -1,0 +1,43 @@
+name: ooo-electrics
+
+# The workflow's run number is the build counter for ooo-electrics-MAJOR.RUN.0.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/ooo-electrics/**'
+      - '!mods/ooo-electrics/docs/**'
+      - '!mods/ooo-electrics/art/**'
+      - '!mods/ooo-electrics/CHANGELOG.md'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/ooo-electrics.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: ooo-electrics
+      title: Out of Power Systems
+      solution: mods/ooo-electrics/OutOfPowerSystems.slnx
+      project: mods/ooo-electrics/OutOfPowerSystems.csproj
+      checks: |
+        python3 mods/ooo-electrics/tools/check-parts.py artifacts/stage/ooo-electrics
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

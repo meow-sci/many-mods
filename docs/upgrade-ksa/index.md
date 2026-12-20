@@ -19,8 +19,8 @@ ships about every two weeks; this corpus is kept current by every change to the 
 * [floaty-mcfloatface](mods/floaty-mcfloatface.md) - Game touchpoints of Floaty McFloatface (custom capsule, cabin, colliders, pod swap).
 * [influenced](mods/influenced.md) - Game touchpoints of Influenced (branding decals in the vehicle editor and flight).
 * [magic-legs](mods/magic-legs.md) - Game touchpoints of Magic Legs (one XML patch for the stock landing leg's strength).
-* [moar-lights](mods/moar-lights.md) - Native LED parts, power switches, beam direction and aiming clips.
-* [pre-game](mods/pre-game.md) - Launch complex, site collision and rendering, cart fleet, editor and Quick Vessel Switch.
+* [ooo-electrics](mods/ooo-electrics.md) - Native LED parts, power switches, beam direction and aiming clips.
+* [ooo-launch-complex](mods/ooo-launch-complex.md) - Launch complex, site collision and rendering, cart fleet, editor and Quick Vessel Switch.
 * [purr2d2](mods/purr2d2.md) - Game touchpoints of purr2d2 (sabers, slicing, force powers).
 * [purrtty](mods/purrtty.md) - Game touchpoints of purrTTY (in-game terminal emulator).
 * [sky-fawkes](mods/sky-fawkes.md) - Game touchpoints of Sky Fawkes (re-entry effects).
@@ -29,7 +29,8 @@ ships about every two weeks; this corpus is kept current by every change to the 
 * [unscience](mods/unscience.md) - Game touchpoints of the unscience suite, per submod, with links to its scope/ catalog.
 * [wing-walker](mods/wing-walker.md) - Game touchpoints of Wing Walker (kittens riding outside vehicles).
 * [wobbly-windows](mods/wobbly-windows.md) - Game touchpoints of Wobbly Windows (deformed ImGui windows).
-* [zoomies](mods/zoomies.md) - Rover physics, input, parts, XML, camera layout, clock pacing and exported provider contract.
+* [ooo-rovers](mods/ooo-rovers.md) - Official asset-only rover parts, cart gear and prebuilt craft.
+* [ooo-rovers-core](mods/ooo-rovers-core.md) - Rover physics, input, parts, XML, camera layout, clock pacing and exported provider contract.
 
 ## Build records
 

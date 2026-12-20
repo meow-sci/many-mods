@@ -1,0 +1,4 @@
+name = "complex-testmod-broken"
+description = "Test fixture for ooo-launch-complex's launch complex: a broken scene file and one that clashes, both skipped with their names"
+version = "0.0.1"
+author = "meow sci"

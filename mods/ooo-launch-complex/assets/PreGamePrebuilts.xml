@@ -1,0 +1,5 @@
+<Assets>
+  <OutOfOptionsPrebuilt Id="GolfCart" Name="Golf Cart" Path="Vehicles/GolfCart" />
+  <OutOfOptionsPrebuilt Id="GolfCartBlue" Name="Golf Cart Blue" Path="Vehicles/GolfCartBlue" />
+  <OutOfOptionsPrebuilt Id="GolfCartPink" Name="Golf Cart Pink" Path="Vehicles/GolfCartPink" />
+</Assets>

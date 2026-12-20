@@ -1,0 +1,23 @@
+<Assets>
+  <!-- ooo-launch-complex launch complex, module catman: written by art/complex/export.py from m_catman.py.
+       Asset frame +X up, +Y east, +Z north. Drawn and collided by the launch-complex system from scene.json. -->
+  <MeshAtlas Id="PreGameComplex_Catman_Atlas" Path="Meshes/Complex/Catman.glb" />
+  <StaticObject Id="PreGameComplex_Catman_PlatformBadges">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Catman_PlatformBadges_Model">
+        <Mesh Ref="PreGameComplex_Catman_PlatformBadges" />
+        <Material Ref="PreGameComplex_Catman" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CatmanBadge">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CatmanBadge_Model">
+        <Mesh Ref="PreGameComplex_Prop_CatmanBadge" />
+        <Material Ref="PreGameComplex_Catman" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+</Assets>

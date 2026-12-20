@@ -1,0 +1,75 @@
+{
+  "name": "editor-arrow",
+  "description": "Open the OutOfOptions window and native wheel motor detail popup; verify both are available. Visually inspect the arrow beneath the popup using an editor window capture (KSA does not implement native editor screenshots).",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "editor.open",
+      "params": {
+        "location": "CCSFS LC-39A"
+      }
+    },
+    {
+      "call": "editor.load",
+      "params": {
+        "name": "MoonBuggy"
+      }
+    },
+    {
+      "call": "rover.window",
+      "params": {
+        "open": true
+      },
+      "save": "setup"
+    },
+    {
+      "expect": {
+        "path": "setup.wheels",
+        "equals": 4
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "rover.wheelEditor",
+      "params": {
+        "motor": true,
+        "open": true
+      },
+      "save": "detail"
+    },
+    {
+      "expect": {
+        "path": "detail.open",
+        "equals": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "rover.window",
+      "params": {
+        "open": false
+      }
+    },
+    {
+      "call": "editor.exit"
+    }
+  ]
+}

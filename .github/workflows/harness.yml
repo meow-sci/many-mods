@@ -10,7 +10,8 @@ on:
       - 'harness/**'
       - '!harness/docs/**'
       - 'mods/*/ksa-agent.json'
-      - 'mods/zoomies/ksa-agent.fixture.json'
+      - 'mods/ooo-rovers-core/ksa-agent.*.json'
+      - 'mods/ooo-launch-complex/ksa-agent.integration.json'
       - 'mods/*/tests/game/scenarios/**'
       - 'mods/*/tests/game/shots/**'
       - 'build/**'
@@ -71,10 +72,11 @@ jobs:
               || { dotnet harness/artifacts/bin/ksa-agent.dll --json --mod "$mod" mods; exit 1; }
             echo "ok  $layer"
           done
-          fixture=mods/zoomies/ksa-agent.fixture.json
-          dotnet harness/artifacts/bin/ksa-agent.dll --quiet --json --config "$fixture" mods > /dev/null \
-            || { dotnet harness/artifacts/bin/ksa-agent.dll --json --config "$fixture" mods; exit 1; }
-          echo "ok  $fixture"
+          for fixture in mods/ooo-rovers-core/ksa-agent.fixture.json mods/ooo-rovers-core/ksa-agent.native.json mods/ooo-rovers-core/ksa-agent.independent.json mods/ooo-launch-complex/ksa-agent.integration.json; do
+            dotnet harness/artifacts/bin/ksa-agent.dll --quiet --json --config "$fixture" mods > /dev/null \
+              || { dotnet harness/artifacts/bin/ksa-agent.dll --json --config "$fixture" mods; exit 1; }
+            echo "ok  $fixture"
+          done
       - name: Scenarios (format only, not run)
         run: |
           shopt -s nullglob

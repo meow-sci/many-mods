@@ -1,0 +1,2267 @@
+<Assets>
+  <!-- ooo-launch-complex launch complex, module pad: written by art/complex/export.py from m_pad.py.
+       Asset frame +X up, +Y east, +Z north. Drawn and collided by the launch-complex system from scene.json. -->
+  <MeshAtlas Id="PreGameComplex_Pad_Atlas" Path="Meshes/Complex/Pad.glb" />
+  <MeshAtlas Id="PreGameComplex_Pad_CollisionAtlas" Path="Meshes/Complex/Pad_Collision.glb" HostOnly="true" />
+  <StaticObject Id="PreGameComplex_Pad_Deck0_0">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Deck0_0_Model">
+        <Mesh Ref="PreGameComplex_Pad_Deck0_0" />
+        <Material Ref="PreGameComplex_PadConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Deck0_1">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Deck0_1_Model">
+        <Mesh Ref="PreGameComplex_Pad_Deck0_1" />
+        <Material Ref="PreGameComplex_PadConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Deck1_0">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Deck1_0_Model">
+        <Mesh Ref="PreGameComplex_Pad_Deck1_0" />
+        <Material Ref="PreGameComplex_PadConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Deck1_1">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Deck1_1_Model">
+        <Mesh Ref="PreGameComplex_Pad_Deck1_1" />
+        <Material Ref="PreGameComplex_PadConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Deck1Left_">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Deck1Left__Model">
+        <Mesh Ref="PreGameComplex_Pad_Deck1Left_" />
+        <Material Ref="PreGameComplex_PadConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Deck1Right_">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Deck1Right__Model">
+        <Mesh Ref="PreGameComplex_Pad_Deck1Right_" />
+        <Material Ref="PreGameComplex_PadConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Deck2_">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Deck2__Model">
+        <Mesh Ref="PreGameComplex_Pad_Deck2_" />
+        <Material Ref="PreGameComplex_PadConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Deck3_">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Deck3__Model">
+        <Mesh Ref="PreGameComplex_Pad_Deck3_" />
+        <Material Ref="PreGameComplex_PadConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Kerb">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Kerb_Model">
+        <Mesh Ref="PreGameComplex_Pad_Kerb" />
+        <Material Ref="PreGameComplex_CastConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Railings">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Railings_Model">
+        <Mesh Ref="PreGameComplex_Pad_Railings" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Banks">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Banks_Model">
+        <Mesh Ref="PreGameComplex_Pad_Banks" />
+        <Material Ref="PreGameComplex_Lawn" />
+        <Terrain>true</Terrain>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Walls">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Walls_Model">
+        <Mesh Ref="PreGameComplex_Pad_Walls" />
+        <Material Ref="PreGameComplex_CastConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Apron">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Apron_Model">
+        <Mesh Ref="PreGameComplex_Pad_Apron" />
+        <Material Ref="PreGameComplex_CastConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Formwork">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Formwork_Model">
+        <Mesh Ref="PreGameComplex_Pad_Formwork" />
+        <Material Ref="PreGameComplex_CastConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Trench">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Trench_Model">
+        <Mesh Ref="PreGameComplex_Pad_Trench" />
+        <Material Ref="PreGameComplex_Firebrick" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_TrenchPipes">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_TrenchPipes_Model">
+        <Mesh Ref="PreGameComplex_Pad_TrenchPipes" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Deflector">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Deflector_Model">
+        <Mesh Ref="PreGameComplex_Pad_Deflector" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Bay">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Bay_Model">
+        <Mesh Ref="PreGameComplex_Pad_Bay" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Service">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Service_Model">
+        <Mesh Ref="PreGameComplex_Pad_Service" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_RainbirdDecks">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_RainbirdDecks_Model">
+        <Mesh Ref="PreGameComplex_Pad_RainbirdDecks" />
+        <Material Ref="PreGameComplex_Grating" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_DeckGear">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_DeckGear_Model">
+        <Mesh Ref="PreGameComplex_Pad_DeckGear" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_DeckRails">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_DeckRails_Model">
+        <Mesh Ref="PreGameComplex_Pad_DeckRails" />
+        <Material Ref="PreGameComplex_RailSteel" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Cameras">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Cameras_Model">
+        <Mesh Ref="PreGameComplex_Pad_Cameras" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Tower">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Tower_Model">
+        <Mesh Ref="PreGameComplex_Pad_Tower" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_TowerFloors">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_TowerFloors_Model">
+        <Mesh Ref="PreGameComplex_Pad_TowerFloors" />
+        <Material Ref="PreGameComplex_Grating" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_TowerArms">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_TowerArms_Model">
+        <Mesh Ref="PreGameComplex_Pad_TowerArms" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Lightning">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Lightning_Model">
+        <Mesh Ref="PreGameComplex_Pad_Lightning" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Deluge">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Deluge_Model">
+        <Mesh Ref="PreGameComplex_Pad_Deluge" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_PumpHouse">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_PumpHouse_Model">
+        <Mesh Ref="PreGameComplex_Pad_PumpHouse" />
+        <Material Ref="PreGameComplex_CastConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_PumpGear">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_PumpGear_Model">
+        <Mesh Ref="PreGameComplex_Pad_PumpGear" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Tanks">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Tanks_Model">
+        <Mesh Ref="PreGameComplex_Pad_Tanks" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_PipeRack">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_PipeRack_Model">
+        <Mesh Ref="PreGameComplex_Pad_PipeRack" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Floodlights">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Floodlights_Model">
+        <Mesh Ref="PreGameComplex_Pad_Floodlights" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Lamps">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Lamps_Model">
+        <Mesh Ref="PreGameComplex_Pad_Lamps" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_BankStair1">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_BankStair1_Model">
+        <Mesh Ref="PreGameComplex_Pad_BankStair1" />
+        <Material Ref="PreGameComplex_CastConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_BankStair2">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_BankStair2_Model">
+        <Mesh Ref="PreGameComplex_Pad_BankStair2" />
+        <Material Ref="PreGameComplex_CastConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_BankStairCheeks">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_BankStairCheeks_Model">
+        <Mesh Ref="PreGameComplex_Pad_BankStairCheeks" />
+        <Material Ref="PreGameComplex_CastConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_BankStairRails">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_BankStairRails_Model">
+        <Mesh Ref="PreGameComplex_Pad_BankStairRails" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Ramp">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Ramp_Model">
+        <Mesh Ref="PreGameComplex_Pad_Ramp" />
+        <Material Ref="PreGameComplex_Asphalt" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_RampWalls">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_RampWalls_Model">
+        <Mesh Ref="PreGameComplex_Pad_RampWalls" />
+        <Material Ref="PreGameComplex_CastConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Bunker">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Bunker_Model">
+        <Mesh Ref="PreGameComplex_Pad_Bunker" />
+        <Material Ref="PreGameComplex_CastConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_BunkerMound">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_BunkerMound_Model">
+        <Mesh Ref="PreGameComplex_Pad_BunkerMound" />
+        <Material Ref="PreGameComplex_Lawn" />
+        <Terrain>true</Terrain>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_BunkerGear">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_BunkerGear_Model">
+        <Mesh Ref="PreGameComplex_Pad_BunkerGear" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Sign">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Sign_Model">
+        <Mesh Ref="PreGameComplex_Pad_Sign" />
+        <Material Ref="PreGameComplex_CastConcrete" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_SignLetters">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_SignLetters_Model">
+        <Mesh Ref="PreGameComplex_Pad_SignLetters" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_SignLamps">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_SignLamps_Model">
+        <Mesh Ref="PreGameComplex_Pad_SignLamps" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Decals">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_Decals_Model">
+        <Mesh Ref="PreGameComplex_Pad_Decals" />
+        <Material Ref="PreGameComplex_PadDecals" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_TowerFloods">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Pad_TowerFloods_Model">
+        <Mesh Ref="PreGameComplex_Pad_TowerFloods" />
+        <Material Ref="PreGameComplex_Props" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_PadRainbird">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_PadRainbird_Model">
+        <Mesh Ref="PreGameComplex_Prop_PadRainbird" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_PadTowerStairs">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_PadTowerStairs_Model">
+        <Mesh Ref="PreGameComplex_Prop_PadTowerStairs" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_PadLightningFrame">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_PadLightningFrame_Model">
+        <Mesh Ref="PreGameComplex_Prop_PadLightningFrame" />
+        <Material Ref="PreGameComplex_Pad" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Pad0_Colliders">
+    <Colliders>
+      <Collider Key="Shapes">
+        <Colliders>
+          <ConvexHull Key="C1">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_1" />
+          </ConvexHull>
+          <ConvexHull Key="C2">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_2" />
+          </ConvexHull>
+          <Box Key="B3">
+            <LocationAsmb X="8.6" Y="-5.5187" Z="32.9809" />
+            <Collider2Asmb X="-1.32645" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="1.9897" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B4">
+            <LocationAsmb X="8.6" Y="-4.7638" Z="30.4342" />
+            <Collider2Asmb X="-1.25664" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B5">
+            <LocationAsmb X="8.6" Y="-3.6239" Z="27.3022" />
+            <Collider2Asmb X="-1.18682" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B6">
+            <LocationAsmb X="8.6" Y="-2.2682" Z="24.2574" />
+            <Collider2Asmb X="-1.11701" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B7">
+            <LocationAsmb X="8.6" Y="-0.7035" Z="21.3146" />
+            <Collider2Asmb X="-1.04720" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B8">
+            <LocationAsmb X="8.6" Y="1.0627" Z="18.488" />
+            <Collider2Asmb X="-0.97738" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B9">
+            <LocationAsmb X="8.6" Y="3.0218" Z="15.7916" />
+            <Collider2Asmb X="-0.90757" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B10">
+            <LocationAsmb X="8.6" Y="5.1642" Z="13.2384" />
+            <Collider2Asmb X="-0.83776" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B11">
+            <LocationAsmb X="8.6" Y="7.4794" Z="10.8409" />
+            <Collider2Asmb X="-0.76794" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B12">
+            <LocationAsmb X="8.6" Y="9.9563" Z="8.6107" />
+            <Collider2Asmb X="-0.69813" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B13">
+            <LocationAsmb X="8.6" Y="12.5827" Z="6.5587" />
+            <Collider2Asmb X="-0.62832" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B14">
+            <LocationAsmb X="8.6" Y="15.3459" Z="4.6949" />
+            <Collider2Asmb X="-0.55851" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B15">
+            <LocationAsmb X="8.6" Y="18.2323" Z="3.0285" />
+            <Collider2Asmb X="-0.48869" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B16">
+            <LocationAsmb X="8.6" Y="21.228" Z="1.5674" />
+            <Collider2Asmb X="-0.41888" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B17">
+            <LocationAsmb X="8.6" Y="24.3182" Z="0.3188" />
+            <Collider2Asmb X="-0.34907" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B18">
+            <LocationAsmb X="8.6" Y="27.4881" Z="-0.7111" />
+            <Collider2Asmb X="-0.27925" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B19">
+            <LocationAsmb X="8.6" Y="30.722" Z="-1.5174" />
+            <Collider2Asmb X="-0.20944" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B20">
+            <LocationAsmb X="8.6" Y="34.0044" Z="-2.0962" />
+            <Collider2Asmb X="-0.13963" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B21">
+            <LocationAsmb X="8.6" Y="37.3191" Z="-2.4446" />
+            <Collider2Asmb X="-0.06981" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B22">
+            <LocationAsmb X="8.55" Y="11.0245" Z="33.64" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.1" />
+            <LengthY M="33.4509" />
+            <LengthZ M="0.12" />
+          </Box>
+          <ConvexHull Key="C23">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_3" />
+          </ConvexHull>
+          <ConvexHull Key="C24">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_4" />
+          </ConvexHull>
+          <ConvexHull Key="C25">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_5" />
+          </ConvexHull>
+          <ConvexHull Key="C26">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_6" />
+          </ConvexHull>
+          <ConvexHull Key="C27">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_7" />
+          </ConvexHull>
+          <ConvexHull Key="C28">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_8" />
+          </ConvexHull>
+          <ConvexHull Key="C29">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_9" />
+          </ConvexHull>
+          <ConvexHull Key="C30">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_10" />
+          </ConvexHull>
+          <ConvexHull Key="C31">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_11" />
+          </ConvexHull>
+          <ConvexHull Key="C32">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_12" />
+          </ConvexHull>
+          <ConvexHull Key="C33">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_13" />
+          </ConvexHull>
+          <ConvexHull Key="C34">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_14" />
+          </ConvexHull>
+          <ConvexHull Key="C35">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_15" />
+          </ConvexHull>
+          <ConvexHull Key="C36">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_16" />
+          </ConvexHull>
+          <ConvexHull Key="C37">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_17" />
+          </ConvexHull>
+          <ConvexHull Key="C38">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_18" />
+          </ConvexHull>
+          <ConvexHull Key="C39">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_19" />
+          </ConvexHull>
+          <ConvexHull Key="C40">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_20" />
+          </ConvexHull>
+          <ConvexHull Key="C41">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_21" />
+          </ConvexHull>
+          <ConvexHull Key="C42">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_22" />
+          </ConvexHull>
+          <ConvexHull Key="C43">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_23" />
+          </ConvexHull>
+          <ConvexHull Key="C44">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_24" />
+          </ConvexHull>
+          <Box Key="B45">
+            <LocationAsmb X="3.115" Y="30.25" Z="41.79" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="5.31" />
+            <LengthY M="1.6" />
+            <LengthZ M="1.6" />
+          </Box>
+          <Cylinder Key="C46">
+            <LocationAsmb X="11.7" Y="24.15" Z="28.69" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="7.4" />
+            <Radius M="0.8" />
+          </Cylinder>
+          <Box Key="B47">
+            <LocationAsmb X="8.73" Y="-1.1965" Z="31.5933" />
+            <Collider2Asmb X="-2.82743" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.46" />
+            <LengthY M="0.9" />
+            <LengthZ M="0.9" />
+          </Box>
+          <Box Key="B48">
+            <LocationAsmb X="8.73" Y="24.1673" Z="4.3939" />
+            <Collider2Asmb X="-1.95477" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.46" />
+            <LengthY M="0.9" />
+            <LengthZ M="0.9" />
+          </Box>
+          <Cylinder Key="C49">
+            <LocationAsmb X="10.3" Y="10.5391" Z="11.7485" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="4.6" />
+            <Radius M="0.15" />
+          </Cylinder>
+          <ConvexHull Key="C50">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_25" />
+          </ConvexHull>
+          <Cylinder Key="C51">
+            <LocationAsmb X="106" Y="-9.9089" Z="2.766" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="24" />
+            <Radius M="0.6" />
+          </Cylinder>
+          <Cylinder Key="C52">
+            <LocationAsmb X="16.9625" Y="15.2929" Z="-9.1885" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="26.075" />
+            <Radius M="0.45" />
+          </Cylinder>
+          <Cylinder Key="C53">
+            <LocationAsmb X="2.925" Y="-12.383" Z="-7.843" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="6.15" />
+            <Radius M="0.12" />
+          </Cylinder>
+          <Cylinder Key="C54">
+            <LocationAsmb X="2.925" Y="21.2386" Z="-27.2544" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="6.15" />
+            <Radius M="0.12" />
+          </Cylinder>
+          <Box Key="B55">
+            <LocationAsmb X="1.975" Y="-13.35" Z="-34.81" />
+            <Collider2Asmb X="0.97705" Y="-0.00000" Z="0.00000" />
+            <LengthX M="4.25" />
+            <LengthY M="8.8" />
+            <LengthZ M="14.8" />
+          </Box>
+          <Box Key="B56">
+            <LocationAsmb X="1.425" Y="-16.3991" Z="-39.3272" />
+            <Collider2Asmb X="0.97705" Y="-0.00000" Z="0.00000" />
+            <LengthX M="3.15" />
+            <LengthY M="2.9" />
+            <LengthZ M="4.6" />
+          </Box>
+          <Box Key="B57">
+            <LocationAsmb X="0.775" Y="-45.35" Z="18.19" />
+            <Collider2Asmb X="-1.32842" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.85" />
+            <LengthY M="22" />
+            <LengthZ M="2.4" />
+          </Box>
+          <Box Key="B58">
+            <LocationAsmb X="4.7" Y="-45.35" Z="18.19" />
+            <Collider2Asmb X="-1.32842" Y="-0.00000" Z="0.00000" />
+            <LengthX M="6" />
+            <LengthY M="18" />
+            <LengthZ M="1" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Colliders>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Pad1_Colliders">
+    <Colliders>
+      <Collider Key="Shapes">
+        <Colliders>
+          <ConvexHull Key="C1">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_26" />
+          </ConvexHull>
+          <Box Key="B2">
+            <LocationAsmb X="8.6" Y="42.6691" Z="-8.8754" />
+            <Collider2Asmb X="-3.07178" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B3">
+            <LocationAsmb X="8.6" Y="39.3544" Z="-9.2238" />
+            <Collider2Asmb X="-3.00197" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B4">
+            <LocationAsmb X="8.6" Y="36.072" Z="-9.8026" />
+            <Collider2Asmb X="-2.93215" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B5">
+            <LocationAsmb X="8.6" Y="32.8381" Z="-10.6089" />
+            <Collider2Asmb X="-2.86234" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B6">
+            <LocationAsmb X="8.6" Y="29.6682" Z="-11.6388" />
+            <Collider2Asmb X="-2.79253" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B7">
+            <LocationAsmb X="8.6" Y="26.578" Z="-12.8874" />
+            <Collider2Asmb X="-2.72271" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B8">
+            <LocationAsmb X="8.6" Y="23.5823" Z="-14.3485" />
+            <Collider2Asmb X="-2.65290" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B9">
+            <LocationAsmb X="8.6" Y="20.6959" Z="-16.0149" />
+            <Collider2Asmb X="-2.58309" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B10">
+            <LocationAsmb X="8.6" Y="17.9327" Z="-17.8787" />
+            <Collider2Asmb X="-2.51327" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B11">
+            <LocationAsmb X="8.6" Y="15.3063" Z="-19.9307" />
+            <Collider2Asmb X="-2.44346" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B12">
+            <LocationAsmb X="8.6" Y="12.8294" Z="-22.1609" />
+            <Collider2Asmb X="-2.37365" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B13">
+            <LocationAsmb X="8.6" Y="10.5142" Z="-24.5584" />
+            <Collider2Asmb X="-2.30383" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B14">
+            <LocationAsmb X="8.6" Y="8.3718" Z="-27.1116" />
+            <Collider2Asmb X="-2.23402" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B15">
+            <LocationAsmb X="8.6" Y="6.4127" Z="-29.808" />
+            <Collider2Asmb X="-2.16421" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B16">
+            <LocationAsmb X="8.6" Y="4.6465" Z="-32.6346" />
+            <Collider2Asmb X="-2.09440" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B17">
+            <LocationAsmb X="8.6" Y="3.0818" Z="-35.5774" />
+            <Collider2Asmb X="-2.02458" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B18">
+            <LocationAsmb X="8.6" Y="1.7261" Z="-38.6222" />
+            <Collider2Asmb X="-1.95477" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B19">
+            <LocationAsmb X="8.6" Y="0.5862" Z="-41.7542" />
+            <Collider2Asmb X="-1.88496" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B20">
+            <LocationAsmb X="8.6" Y="-0.1687" Z="-44.3009" />
+            <Collider2Asmb X="-1.81514" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="1.9897" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B21">
+            <LocationAsmb X="8.55" Y="16.3745" Z="-44.96" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.1" />
+            <LengthY M="33.4509" />
+            <LengthZ M="0.12" />
+          </Box>
+          <ConvexHull Key="C22">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_27" />
+          </ConvexHull>
+          <ConvexHull Key="C23">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_28" />
+          </ConvexHull>
+          <ConvexHull Key="C24">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_29" />
+          </ConvexHull>
+          <ConvexHull Key="C25">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_30" />
+          </ConvexHull>
+          <ConvexHull Key="C26">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_31" />
+          </ConvexHull>
+          <ConvexHull Key="C27">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_32" />
+          </ConvexHull>
+          <ConvexHull Key="C28">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_33" />
+          </ConvexHull>
+          <ConvexHull Key="C29">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_34" />
+          </ConvexHull>
+          <ConvexHull Key="C30">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_35" />
+          </ConvexHull>
+          <ConvexHull Key="C31">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_36" />
+          </ConvexHull>
+          <ConvexHull Key="C32">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_37" />
+          </ConvexHull>
+          <ConvexHull Key="C33">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_38" />
+          </ConvexHull>
+          <ConvexHull Key="C34">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_39" />
+          </ConvexHull>
+          <ConvexHull Key="C35">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_40" />
+          </ConvexHull>
+          <ConvexHull Key="C36">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_41" />
+          </ConvexHull>
+          <ConvexHull Key="C37">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_42" />
+          </ConvexHull>
+          <ConvexHull Key="C38">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_43" />
+          </ConvexHull>
+          <ConvexHull Key="C39">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_44" />
+          </ConvexHull>
+          <ConvexHull Key="C40">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_45" />
+          </ConvexHull>
+          <ConvexHull Key="C41">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_46" />
+          </ConvexHull>
+          <ConvexHull Key="C42">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_47" />
+          </ConvexHull>
+          <ConvexHull Key="C43">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_48" />
+          </ConvexHull>
+          <ConvexHull Key="C44">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_49" />
+          </ConvexHull>
+          <ConvexHull Key="C45">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_50" />
+          </ConvexHull>
+          <Box Key="B46">
+            <LocationAsmb X="3.115" Y="35.6" Z="-53.11" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="5.31" />
+            <LengthY M="1.6" />
+            <LengthZ M="1.6" />
+          </Box>
+          <Box Key="B47">
+            <LocationAsmb X="8.65" Y="39" Z="-43.06" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.3" />
+            <LengthY M="1.7" />
+            <LengthZ M="1.2" />
+          </Box>
+          <Box Key="B48">
+            <LocationAsmb X="8.65" Y="45" Z="-43.06" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.3" />
+            <LengthY M="1.7" />
+            <LengthZ M="1.2" />
+          </Box>
+          <Cylinder Key="C49">
+            <LocationAsmb X="11.7" Y="29.5" Z="-40.01" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="7.4" />
+            <Radius M="0.8" />
+          </Cylinder>
+          <Box Key="B50">
+            <LocationAsmb X="8.73" Y="25.3433" Z="-17.6603" />
+            <Collider2Asmb X="2.05949" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.46" />
+            <LengthY M="0.9" />
+            <LengthZ M="0.9" />
+          </Box>
+          <Box Key="B51">
+            <LocationAsmb X="8.73" Y="4.1535" Z="-42.9133" />
+            <Collider2Asmb X="2.82743" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.46" />
+            <LengthY M="0.9" />
+            <LengthZ M="0.9" />
+          </Box>
+          <Cylinder Key="C52">
+            <LocationAsmb X="10.3" Y="42.078" Z="-11.6812" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="4.6" />
+            <Radius M="0.15" />
+          </Cylinder>
+          <Cylinder Key="C53">
+            <LocationAsmb X="11.75" Y="12" Z="-25.51" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="7.5" />
+            <Radius M="0.12" />
+          </Cylinder>
+          <Box Key="B54">
+            <LocationAsmb X="39.2" Y="38.6522" Z="-39.0646" />
+            <Collider2Asmb X="-2.75762" Y="-0.00000" Z="0.00000" />
+            <LengthX M="2.6" />
+            <LengthY M="8.3" />
+            <LengthZ M="2.2" />
+          </Box>
+          <Box Key="B55">
+            <LocationAsmb X="85.2" Y="36.2604" Z="-38.8164" />
+            <Collider2Asmb X="-2.89725" Y="-0.00000" Z="0.00000" />
+            <LengthX M="2.6" />
+            <LengthY M="10.8" />
+            <LengthZ M="2.2" />
+          </Box>
+          <ConvexHull Key="C56">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_51" />
+          </ConvexHull>
+          <Cylinder Key="C57">
+            <LocationAsmb X="106" Y="-4.5589" Z="-14.086" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="24" />
+            <Radius M="0.6" />
+          </Cylinder>
+          <Cylinder Key="C58">
+            <LocationAsmb X="9.925" Y="-16" Z="61.49" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="20.15" />
+            <Radius M="8.55" />
+          </Cylinder>
+          <Cylinder Key="C59">
+            <LocationAsmb X="6.925" Y="-46" Z="55.49" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="14.15" />
+            <Radius M="5.7" />
+          </Cylinder>
+          <Box Key="B60">
+            <LocationAsmb X="1.7" Y="-38" Z="38.04" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="3.6" />
+            <LengthY M="14.8" />
+            <LengthZ M="7" />
+          </Box>
+          <Box Key="B61">
+            <LocationAsmb X="8.7" Y="38" Z="-17.5957" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.4" />
+            <LengthY M="3" />
+            <LengthZ M="15.6286" />
+          </Box>
+          <Cylinder Key="C62">
+            <LocationAsmb X="16.9625" Y="20.6429" Z="-2.1315" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="26.075" />
+            <Radius M="0.45" />
+          </Cylinder>
+          <Cylinder Key="C63">
+            <LocationAsmb X="2.925" Y="26.5886" Z="15.9344" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="6.15" />
+            <Radius M="0.12" />
+          </Cylinder>
+          <Cylinder Key="C64">
+            <LocationAsmb X="2.925" Y="-7.033" Z="-3.477" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="6.15" />
+            <Radius M="0.12" />
+          </Cylinder>
+          <Cylinder Key="C65">
+            <LocationAsmb X="2.925" Y="-26.4444" Z="-37.0986" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="6.15" />
+            <Radius M="0.12" />
+          </Cylinder>
+          <ConvexHull Key="C66">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_52" />
+          </ConvexHull>
+          <Box Key="B67">
+            <LocationAsmb X="0.45" Y="-20.3184" Z="-23.3998" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="0.32" />
+            <LengthZ M="0.32" />
+          </Box>
+          <Box Key="B68">
+            <LocationAsmb X="0.45" Y="-18.5344" Z="-20.0446" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="0.32" />
+            <LengthZ M="0.32" />
+          </Box>
+          <Box Key="B69">
+            <LocationAsmb X="8.6" Y="5.7466" Z="-32.955" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="0.32" />
+            <LengthZ M="0.32" />
+          </Box>
+          <Box Key="B70">
+            <LocationAsmb X="4.35" Y="-31" Z="37.49" />
+            <Collider2Asmb X="1.57080" Y="-0.00000" Z="0.00000" />
+            <LengthX M="9" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Colliders>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Pad2_Colliders">
+    <Colliders>
+      <Collider Key="Shapes">
+        <Colliders>
+          <ConvexHull Key="C1">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_53" />
+          </ConvexHull>
+          <ConvexHull Key="C2">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_54" />
+          </ConvexHull>
+          <ConvexHull Key="C3">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_55" />
+          </ConvexHull>
+          <Box Key="B4">
+            <LocationAsmb X="8.6" Y="-45.16" Z="10.8291" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B5">
+            <LocationAsmb X="8.6" Y="-41.8291" Z="10.9454" />
+            <Collider2Asmb X="0.06981" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B6">
+            <LocationAsmb X="8.6" Y="-38.6314" Z="11.2774" />
+            <Collider2Asmb X="0.13963" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.1129" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B7">
+            <LocationAsmb X="8.6" Y="-28.2971" Z="13.9022" />
+            <Collider2Asmb X="0.34907" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="2.2147" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B8">
+            <LocationAsmb X="8.6" Y="-25.738" Z="14.9574" />
+            <Collider2Asmb X="0.41888" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B9">
+            <LocationAsmb X="8.6" Y="-22.7423" Z="16.4185" />
+            <Collider2Asmb X="0.48869" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B10">
+            <LocationAsmb X="8.6" Y="-19.8559" Z="18.0849" />
+            <Collider2Asmb X="0.55851" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B11">
+            <LocationAsmb X="8.6" Y="-17.0927" Z="19.9487" />
+            <Collider2Asmb X="0.62832" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B12">
+            <LocationAsmb X="8.6" Y="-14.4663" Z="22.0007" />
+            <Collider2Asmb X="0.69813" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B13">
+            <LocationAsmb X="8.6" Y="-11.9894" Z="24.2309" />
+            <Collider2Asmb X="0.76794" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B14">
+            <LocationAsmb X="8.6" Y="-9.6742" Z="26.6284" />
+            <Collider2Asmb X="0.83776" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B15">
+            <LocationAsmb X="8.6" Y="-7.5318" Z="29.1816" />
+            <Collider2Asmb X="0.90757" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B16">
+            <LocationAsmb X="8.6" Y="-5.5727" Z="31.878" />
+            <Collider2Asmb X="0.97738" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B17">
+            <LocationAsmb X="8.6" Y="-3.8065" Z="34.7046" />
+            <Collider2Asmb X="1.04720" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B18">
+            <LocationAsmb X="8.6" Y="-2.2418" Z="37.6474" />
+            <Collider2Asmb X="1.11701" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B19">
+            <LocationAsmb X="8.6" Y="-0.8861" Z="40.6922" />
+            <Collider2Asmb X="1.18682" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B20">
+            <LocationAsmb X="8.6" Y="0.2538" Z="43.8242" />
+            <Collider2Asmb X="1.25664" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B21">
+            <LocationAsmb X="8.6" Y="1.0087" Z="46.3709" />
+            <Collider2Asmb X="1.32645" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="1.9897" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B22">
+            <LocationAsmb X="8.6" Y="1.4121" Z="47.9889" />
+            <Collider2Asmb X="1.32645" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="1.3607" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B23">
+            <LocationAsmb X="8.6" Y="1.8655" Z="50.2881" />
+            <Collider2Asmb X="1.39626" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B24">
+            <LocationAsmb X="8.6" Y="2.2324" Z="52.6671" />
+            <Collider2Asmb X="1.46608" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="1.4885" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B25">
+            <LocationAsmb X="8.55" Y="-14.7482" Z="53.08" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.1" />
+            <LengthY M="33.8235" />
+            <LengthZ M="0.12" />
+          </Box>
+          <ConvexHull Key="C26">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_56" />
+          </ConvexHull>
+          <ConvexHull Key="C27">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_57" />
+          </ConvexHull>
+          <ConvexHull Key="C28">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_58" />
+          </ConvexHull>
+          <ConvexHull Key="C29">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_59" />
+          </ConvexHull>
+          <ConvexHull Key="C30">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_60" />
+          </ConvexHull>
+          <ConvexHull Key="C31">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_61" />
+          </ConvexHull>
+          <ConvexHull Key="C32">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_62" />
+          </ConvexHull>
+          <ConvexHull Key="C33">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_63" />
+          </ConvexHull>
+          <ConvexHull Key="C34">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_64" />
+          </ConvexHull>
+          <ConvexHull Key="C35">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_65" />
+          </ConvexHull>
+          <ConvexHull Key="C36">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_66" />
+          </ConvexHull>
+          <ConvexHull Key="C37">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_67" />
+          </ConvexHull>
+          <ConvexHull Key="C38">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_68" />
+          </ConvexHull>
+          <ConvexHull Key="C39">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_69" />
+          </ConvexHull>
+          <ConvexHull Key="C40">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_70" />
+          </ConvexHull>
+          <ConvexHull Key="C41">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_71" />
+          </ConvexHull>
+          <ConvexHull Key="C42">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_72" />
+          </ConvexHull>
+          <ConvexHull Key="C43">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_73" />
+          </ConvexHull>
+          <ConvexHull Key="C44">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_74" />
+          </ConvexHull>
+          <ConvexHull Key="C45">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_75" />
+          </ConvexHull>
+          <ConvexHull Key="C46">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_76" />
+          </ConvexHull>
+          <ConvexHull Key="C47">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_77" />
+          </ConvexHull>
+          <ConvexHull Key="C48">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_78" />
+          </ConvexHull>
+          <ConvexHull Key="C49">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_79" />
+          </ConvexHull>
+          <ConvexHull Key="C50">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_80" />
+          </ConvexHull>
+          <ConvexHull Key="C51">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_81" />
+          </ConvexHull>
+          <Cylinder Key="C52">
+            <LocationAsmb X="11.7" Y="-28.66" Z="42.08" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="7.4" />
+            <Radius M="0.8" />
+          </Cylinder>
+          <Box Key="B53">
+            <LocationAsmb X="8.73" Y="-23.16" Z="20.4749" />
+            <Collider2Asmb X="-1.04720" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.46" />
+            <LengthY M="0.9" />
+            <LengthZ M="0.9" />
+          </Box>
+          <Box Key="B54">
+            <LocationAsmb X="8.73" Y="-5.6929" Z="44.2152" />
+            <Collider2Asmb X="-0.34907" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.46" />
+            <LengthY M="0.9" />
+            <LengthZ M="0.9" />
+          </Box>
+          <Cylinder Key="C55">
+            <LocationAsmb X="10.3" Y="-15.0491" Z="25.1385" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="4.6" />
+            <Radius M="0.15" />
+          </Cylinder>
+          <ConvexHull Key="C56">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_82" />
+          </ConvexHull>
+          <Cylinder Key="C57">
+            <LocationAsmb X="106" Y="5.3989" Z="16.156" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="24" />
+            <Radius M="0.6" />
+          </Cylinder>
+          <Cylinder Key="C58">
+            <LocationAsmb X="16.9625" Y="-19.8029" Z="4.2015" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="26.075" />
+            <Radius M="0.45" />
+          </Cylinder>
+          <Cylinder Key="C59">
+            <LocationAsmb X="2.925" Y="7.873" Z="5.547" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="6.15" />
+            <Radius M="0.12" />
+          </Cylinder>
+          <Cylinder Key="C60">
+            <LocationAsmb X="2.925" Y="27.2844" Z="39.1686" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="6.15" />
+            <Radius M="0.12" />
+          </Cylinder>
+          <ConvexHull Key="C61">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_83" />
+          </ConvexHull>
+          <ConvexHull Key="C62">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_84" />
+          </ConvexHull>
+          <ConvexHull Key="C63">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_85" />
+          </ConvexHull>
+          <ConvexHull Key="C64">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_86" />
+          </ConvexHull>
+          <ConvexHull Key="C65">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_87" />
+          </ConvexHull>
+          <ConvexHull Key="C66">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_88" />
+          </ConvexHull>
+          <ConvexHull Key="C67">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_89" />
+          </ConvexHull>
+          <ConvexHull Key="C68">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_90" />
+          </ConvexHull>
+          <ConvexHull Key="C69">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_91" />
+          </ConvexHull>
+          <ConvexHull Key="C70">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_92" />
+          </ConvexHull>
+          <ConvexHull Key="C71">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_93" />
+          </ConvexHull>
+          <ConvexHull Key="C72">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_94" />
+          </ConvexHull>
+          <ConvexHull Key="C73">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_95" />
+          </ConvexHull>
+          <ConvexHull Key="C74">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_96" />
+          </ConvexHull>
+          <ConvexHull Key="C75">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_97" />
+          </ConvexHull>
+          <ConvexHull Key="C76">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_98" />
+          </ConvexHull>
+          <ConvexHull Key="C77">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_99" />
+          </ConvexHull>
+          <ConvexHull Key="C78">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_100" />
+          </ConvexHull>
+          <ConvexHull Key="C79">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_101" />
+          </ConvexHull>
+          <ConvexHull Key="C80">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_102" />
+          </ConvexHull>
+          <ConvexHull Key="C81">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_103" />
+          </ConvexHull>
+          <ConvexHull Key="C82">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_104" />
+          </ConvexHull>
+          <ConvexHull Key="C83">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_105" />
+          </ConvexHull>
+          <ConvexHull Key="C84">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_106" />
+          </ConvexHull>
+          <ConvexHull Key="C85">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_107" />
+          </ConvexHull>
+          <ConvexHull Key="C86">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_108" />
+          </ConvexHull>
+          <ConvexHull Key="C87">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_109" />
+          </ConvexHull>
+          <ConvexHull Key="C88">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_110" />
+          </ConvexHull>
+          <ConvexHull Key="C89">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_111" />
+          </ConvexHull>
+          <ConvexHull Key="C90">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_112" />
+          </ConvexHull>
+          <ConvexHull Key="C91">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_113" />
+          </ConvexHull>
+          <ConvexHull Key="C92">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_114" />
+          </ConvexHull>
+          <ConvexHull Key="C93">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_115" />
+          </ConvexHull>
+          <ConvexHull Key="C94">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_116" />
+          </ConvexHull>
+          <Box Key="B95">
+            <LocationAsmb X="3.9" Y="-28.06" Z="-45.42" />
+            <Collider2Asmb X="3.14159" Y="-0.00000" Z="0.00000" />
+            <LengthX M="8.1" />
+            <LengthY M="0.459" />
+            <LengthZ M="0.459" />
+          </Box>
+          <Box Key="B96">
+            <LocationAsmb X="3.9" Y="-28.06" Z="-21.42" />
+            <Collider2Asmb X="3.14159" Y="-0.00000" Z="0.00000" />
+            <LengthX M="8.1" />
+            <LengthY M="0.459" />
+            <LengthZ M="0.459" />
+          </Box>
+          <Box Key="B97">
+            <LocationAsmb X="0.45" Y="21.1584" Z="25.4698" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="0.32" />
+            <LengthZ M="0.32" />
+          </Box>
+          <Box Key="B98">
+            <LocationAsmb X="0.45" Y="19.3744" Z="22.1146" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="0.32" />
+            <LengthZ M="0.32" />
+          </Box>
+          <Box Key="B99">
+            <LocationAsmb X="8.6" Y="-4.9066" Z="35.025" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="0.32" />
+            <LengthZ M="0.32" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Colliders>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Pad3_Colliders">
+    <Colliders>
+      <Collider Key="Shapes">
+        <Colliders>
+          <ConvexHull Key="C1">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_117" />
+          </ConvexHull>
+          <ConvexHull Key="C2">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_118" />
+          </ConvexHull>
+          <Box Key="B3">
+            <LocationAsmb X="8.6" Y="2.6687" Z="-36.8909" />
+            <Collider2Asmb X="1.81514" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="1.9897" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B4">
+            <LocationAsmb X="8.6" Y="1.9138" Z="-34.3442" />
+            <Collider2Asmb X="1.88496" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B5">
+            <LocationAsmb X="8.6" Y="0.7739" Z="-31.2122" />
+            <Collider2Asmb X="1.95477" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B6">
+            <LocationAsmb X="8.6" Y="-0.5818" Z="-28.1674" />
+            <Collider2Asmb X="2.02458" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B7">
+            <LocationAsmb X="8.6" Y="-2.1465" Z="-25.2246" />
+            <Collider2Asmb X="2.09440" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B8">
+            <LocationAsmb X="8.6" Y="-3.9127" Z="-22.398" />
+            <Collider2Asmb X="2.16421" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B9">
+            <LocationAsmb X="8.6" Y="-5.8718" Z="-19.7016" />
+            <Collider2Asmb X="2.23402" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B10">
+            <LocationAsmb X="8.6" Y="-8.0142" Z="-17.1484" />
+            <Collider2Asmb X="2.30383" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B11">
+            <LocationAsmb X="8.6" Y="-10.3294" Z="-14.7509" />
+            <Collider2Asmb X="2.37365" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B12">
+            <LocationAsmb X="8.6" Y="-12.8063" Z="-12.5207" />
+            <Collider2Asmb X="2.44346" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B13">
+            <LocationAsmb X="8.6" Y="-15.4327" Z="-10.4687" />
+            <Collider2Asmb X="2.51327" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B14">
+            <LocationAsmb X="8.6" Y="-18.1959" Z="-8.6049" />
+            <Collider2Asmb X="2.58309" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B15">
+            <LocationAsmb X="8.6" Y="-21.0823" Z="-6.9385" />
+            <Collider2Asmb X="2.65290" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B16">
+            <LocationAsmb X="8.6" Y="-24.078" Z="-5.4774" />
+            <Collider2Asmb X="2.72271" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B17">
+            <LocationAsmb X="8.6" Y="-27.1682" Z="-4.2288" />
+            <Collider2Asmb X="2.79253" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B18">
+            <LocationAsmb X="8.6" Y="-30.3381" Z="-3.1989" />
+            <Collider2Asmb X="2.86234" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B19">
+            <LocationAsmb X="8.6" Y="-33.572" Z="-2.3926" />
+            <Collider2Asmb X="2.93215" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B20">
+            <LocationAsmb X="8.6" Y="-36.8544" Z="-1.8138" />
+            <Collider2Asmb X="3.00197" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B21">
+            <LocationAsmb X="8.6" Y="-40.1691" Z="-1.4654" />
+            <Collider2Asmb X="3.07178" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B22">
+            <LocationAsmb X="8.6" Y="-43.5" Z="-1.3491" />
+            <Collider2Asmb X="3.14159" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B23">
+            <LocationAsmb X="8.6" Y="3.8924" Z="-43.1871" />
+            <Collider2Asmb X="1.67552" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="1.4885" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B24">
+            <LocationAsmb X="8.6" Y="3.5255" Z="-40.8081" />
+            <Collider2Asmb X="1.74533" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="3.3504" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B25">
+            <LocationAsmb X="8.6" Y="3.0721" Z="-38.5089" />
+            <Collider2Asmb X="1.81514" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.2" />
+            <LengthY M="1.3607" />
+            <LengthZ M="0.2" />
+          </Box>
+          <Box Key="B26">
+            <LocationAsmb X="8.55" Y="-13.0882" Z="-43.6" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.1" />
+            <LengthY M="33.8235" />
+            <LengthZ M="0.12" />
+          </Box>
+          <ConvexHull Key="C27">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_119" />
+          </ConvexHull>
+          <ConvexHull Key="C28">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_120" />
+          </ConvexHull>
+          <ConvexHull Key="C29">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_121" />
+          </ConvexHull>
+          <ConvexHull Key="C30">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_122" />
+          </ConvexHull>
+          <ConvexHull Key="C31">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_123" />
+          </ConvexHull>
+          <ConvexHull Key="C32">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_124" />
+          </ConvexHull>
+          <ConvexHull Key="C33">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_125" />
+          </ConvexHull>
+          <ConvexHull Key="C34">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_126" />
+          </ConvexHull>
+          <ConvexHull Key="C35">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_127" />
+          </ConvexHull>
+          <ConvexHull Key="C36">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_128" />
+          </ConvexHull>
+          <ConvexHull Key="C37">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_129" />
+          </ConvexHull>
+          <ConvexHull Key="C38">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_130" />
+          </ConvexHull>
+          <ConvexHull Key="C39">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_131" />
+          </ConvexHull>
+          <ConvexHull Key="C40">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_132" />
+          </ConvexHull>
+          <ConvexHull Key="C41">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_133" />
+          </ConvexHull>
+          <ConvexHull Key="C42">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_134" />
+          </ConvexHull>
+          <ConvexHull Key="C43">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_135" />
+          </ConvexHull>
+          <ConvexHull Key="C44">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_136" />
+          </ConvexHull>
+          <ConvexHull Key="C45">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_137" />
+          </ConvexHull>
+          <ConvexHull Key="C46">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_138" />
+          </ConvexHull>
+          <ConvexHull Key="C47">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_139" />
+          </ConvexHull>
+          <ConvexHull Key="C48">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_140" />
+          </ConvexHull>
+          <ConvexHull Key="C49">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_141" />
+          </ConvexHull>
+          <ConvexHull Key="C50">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_142" />
+          </ConvexHull>
+          <ConvexHull Key="C51">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_143" />
+          </ConvexHull>
+          <ConvexHull Key="C52">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_144" />
+          </ConvexHull>
+          <ConvexHull Key="C53">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_145" />
+          </ConvexHull>
+          <Box Key="B54">
+            <LocationAsmb X="-0.2" Y="1.65" Z="-49.1" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="0.4" />
+            <LengthY M="65.7" />
+            <LengthZ M="10.4" />
+          </Box>
+          <ConvexHull Key="C55">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_146" />
+          </ConvexHull>
+          <ConvexHull Key="C56">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_147" />
+          </ConvexHull>
+          <Box Key="B57">
+            <LocationAsmb X="8.65" Y="-38.5" Z="-35.65" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.3" />
+            <LengthY M="1.7" />
+            <LengthZ M="1.2" />
+          </Box>
+          <Box Key="B58">
+            <LocationAsmb X="8.8" Y="-33.8" Z="-35.85" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.6" />
+            <LengthY M="1.4" />
+            <LengthZ M="0.7" />
+          </Box>
+          <Cylinder Key="C59">
+            <LocationAsmb X="11.7" Y="-27" Z="-32.6" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="7.4" />
+            <Radius M="0.8" />
+          </Cylinder>
+          <Box Key="B60">
+            <LocationAsmb X="8.73" Y="-0.1685" Z="-41.4595" />
+            <Collider2Asmb X="0.17453" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.46" />
+            <LengthY M="0.9" />
+            <LengthZ M="0.9" />
+          </Box>
+          <Box Key="B61">
+            <LocationAsmb X="8.73" Y="-22.8433" Z="-10.2503" />
+            <Collider2Asmb X="1.08210" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.46" />
+            <LengthY M="0.9" />
+            <LengthZ M="0.9" />
+          </Box>
+          <Box Key="B62">
+            <LocationAsmb X="50" Y="-43.5" Z="-25.1" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="84" />
+            <LengthY M="10" />
+            <LengthZ M="10" />
+          </Box>
+          <Box Key="B63">
+            <LocationAsmb X="65.2" Y="-35.0851" Z="-33.5415" />
+            <Collider2Asmb X="-0.61087" Y="-0.00000" Z="0.00000" />
+            <LengthX M="2.6" />
+            <LengthY M="12" />
+            <LengthZ M="2.2" />
+          </Box>
+          <ConvexHull Key="C64">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_148" />
+          </ConvexHull>
+          <Cylinder Key="C65">
+            <LocationAsmb X="106" Y="7.0589" Z="-6.676" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="24" />
+            <Radius M="0.6" />
+          </Cylinder>
+          <ConvexHull Key="C66">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Pad_149" />
+          </ConvexHull>
+          <Cylinder Key="C67">
+            <LocationAsmb X="49.5" Y="8.5" Z="12.9" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="13" />
+            <Radius M="7.2" />
+          </Cylinder>
+          <Box Key="B68">
+            <LocationAsmb X="2.1" Y="23.5" Z="3.9" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="4.5" />
+            <LengthY M="9" />
+            <LengthZ M="6.4" />
+          </Box>
+          <Cylinder Key="C69">
+            <LocationAsmb X="5.925" Y="14.5" Z="60.9" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="12.15" />
+            <Radius M="1.5" />
+          </Cylinder>
+          <Cylinder Key="C70">
+            <LocationAsmb X="5.925" Y="18.5" Z="60.9" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="12.15" />
+            <Radius M="1.5" />
+          </Cylinder>
+          <Cylinder Key="C71">
+            <LocationAsmb X="5.925" Y="22.5" Z="60.9" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="12.15" />
+            <Radius M="1.5" />
+          </Cylinder>
+          <Cylinder Key="C72">
+            <LocationAsmb X="16.9625" Y="-18.1429" Z="5.2785" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="26.075" />
+            <Radius M="0.45" />
+          </Cylinder>
+          <Cylinder Key="C73">
+            <LocationAsmb X="2.925" Y="28.9444" Z="-29.6886" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="6.15" />
+            <Radius M="0.12" />
+          </Cylinder>
+          <Cylinder Key="C74">
+            <LocationAsmb X="2.925" Y="9.533" Z="3.933" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="6.15" />
+            <Radius M="0.12" />
+          </Cylinder>
+          <Cylinder Key="C75">
+            <LocationAsmb X="2.925" Y="-24.0886" Z="23.3444" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="6.15" />
+            <Radius M="0.12" />
+          </Cylinder>
+          <Box Key="B76">
+            <LocationAsmb X="4.35" Y="-3.5" Z="56.9" />
+            <Collider2Asmb X="1.95130" Y="-0.00000" Z="0.00000" />
+            <LengthX M="9" />
+            <LengthY M="0.4" />
+            <LengthZ M="0.4" />
+          </Box>
+        </Colliders>
+      </Collider>
+    </Colliders>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Pad_Pad4_Colliders">
+    <Colliders>
+      <Collider Key="Shapes">
+        <Colliders>
+          <Cylinder Key="C1">
+            <LocationAsmb X="9.925" Y="-23" Z="-13" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="20.15" />
+            <Radius M="8.55" />
+          </Cylinder>
+          <Box Key="B2">
+            <LocationAsmb X="3.2" Y="-3.8" Z="-3.4" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="6.4" />
+            <LengthY M="8.4" />
+            <LengthZ M="5.2" />
+          </Box>
+          <Cylinder Key="C3">
+            <LocationAsmb X="15.675" Y="23" Z="13" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="31.65" />
+            <Radius M="0.5" />
+          </Cylinder>
+        </Colliders>
+      </Collider>
+    </Colliders>
+  </StaticObject>
+</Assets>

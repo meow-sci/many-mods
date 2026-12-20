@@ -1,0 +1,9 @@
+{
+  "mods": [
+    { "id": "ooo-rovers-core", "solution": "OutOfOptions.slnx" },
+    { "id": "ooo-rovers", "solution": "../ooo-rovers/OutOfAlignmentRovers.slnx" }
+  ],
+  "vehicles": [],
+  "settings": { "simulation.groundClutterCollisions": true },
+  "launch": { "startup": [{ "call": "bridge.rescan" }, { "call": "bridge.pacing", "params": { "idleFps": 30 } }] }
+}

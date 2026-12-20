@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.OutOfOptions</AssemblyName>
+    <RootNamespace>MeowSci.OutOfOptions</RootNamespace>
+    <Version>0.1.0</Version>
+    <Description>Out of Options Rovers (Core): rover physics and gameplay.</Description>
+    <!-- The mod root also holds the systems, contracts, tests and tools: compile only src/. -->
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <GenerateDependencyFile>true</GenerateDependencyFile>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>ooo-rovers-core</ModId>
+    <ModDisplayName>Out of Options Rovers (Core)</ModDisplayName>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <!-- [AgentCommand] for the in-game test harness (src/AgentCommands.cs); compiled in, nothing shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <!-- Rover runtime and exported contracts ship beside the entry assembly. -->
+    <ProjectReference Include="contracts/OutOfOptions.Contracts.csproj" />
+    <ProjectReference Include="rovers/game/OutOfOptions.Rovers.csproj" />
+    <HostAssembly Include="KSA;Brutal.Glfw;Brutal.Strings" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The editor category is shared by all rover part packs, even when none is installed. -->
+    <ModContent Include="assets/OutOfOptionsEditor.xml" />
+  </ItemGroup>
+  <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
+</Project>

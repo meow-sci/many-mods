@@ -1,0 +1,19 @@
+---
+type: Convention
+title: Out of Options brand family
+description: The in-game parent company and its subsidiary mod identities, menu and XML naming rules.
+---
+# Out of Options
+
+Out of Options (OoO) is the fictional parent company of the affiliated mod family. Use the dark-humor subsidiary names for the relevant product and player-facing identity. All packages in this family use the lowercase `ooo-` mod ID prefix, irrespective of the subsidiary's name.
+
+| Mod ID | Friendly name | Role |
+| --- | --- | --- |
+| `ooo-rovers-core` | Out of Options Rovers (Core) | Rover code, XML schema and services |
+| `ooo-rovers` | Out of Alignment Rovers | Official rover parts and ready-made vehicles |
+| `ooo-electrics` | Out of Power Systems (OOPS) | Native electric parts |
+| `ooo-launch-complex` | Pre Game (provisional) | Launch complex; final friendly name pending |
+
+Use **Out of Alignment Rovers** for the in-game rover menu item, main console window and player-facing references. Use `OutOfOptions` as the public XML prefix and the parent namespace for new family code. Keep package IDs, folder names, manifest dependencies, release tag prefixes and documentation in alignment.
+
+Existing PSSPS facility signage, Simon's Shed, Jazzy Rover Proving Grounds, Catman manufacturer art and Daishi tribute artwork are part of the existing in-game canon. The [shared branding originals](../branding/README.md) are the reusable master artwork.

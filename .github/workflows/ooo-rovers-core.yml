@@ -1,0 +1,52 @@
+name: ooo-rovers-core
+
+# The workflow's run number is the build counter for ooo-rovers-core-MAJOR.RUN.0.
+on:
+  push:
+    branches: ['**']
+    paths: &mod-paths
+      - 'mods/ooo-rovers-core/**'
+      - '!mods/ooo-rovers-core/docs/**'
+      - '!mods/ooo-rovers-core/CHANGELOG.md'
+      - 'mods/ooo-rovers/assets/Content/rover-parts.json'
+      - 'mods/ooo-rovers/assets/*.xml'
+      - 'mods/ooo-rovers/assets/Vehicles/**'
+      - 'shared/ConsoleUi/**'
+      - 'shared/ExternalCrew/**'
+      - 'shared/ProjectedDecals/DecalPassHook.cs'
+      - 'shared/GameProfiler/**'
+      - 'harness/sdk/**'
+      - 'build/**'
+      - 'tools/release/**'
+      - 'Directory.Build.props'
+      - 'Directory.Build.targets'
+      - 'Directory.Packages.props'
+      - 'NuGet.Config'
+      - 'global.json'
+      - 'LICENSE'
+      - '.github/workflows/ooo-rovers-core.yml'
+      - '.github/workflows/_mod-release.yml'
+  pull_request:
+    branches: [main]
+    paths: *mod-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    uses: ./.github/workflows/_mod-release.yml
+    permissions:
+      contents: write
+    with:
+      mod-id: ooo-rovers-core
+      title: Out of Options Rovers (Core)
+      solution: mods/ooo-rovers-core/OutOfOptions.slnx
+      project: mods/ooo-rovers-core/OutOfOptions.csproj
+      checks: |
+        dotnet run -c Release --no-build --project mods/ooo-rovers-core/tests/OutOfOptions.Rovers.Physics.Tests/OutOfOptions.Rovers.Physics.Tests.csproj
+        dotnet run -c Release --no-build --project mods/ooo-rovers-core/tests/OutOfOptions.Rovers.Game.Tests/OutOfOptions.Rovers.Game.Tests.csproj
+        python3 mods/ooo-rovers-core/tools/check-stage.py artifacts/stage/ooo-rovers-core
+    secrets:
+      KSA_GAME_ASSEMBLIES_PAT: ${{ secrets.KSA_GAME_ASSEMBLIES_PAT }}

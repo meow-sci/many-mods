@@ -1,0 +1,23 @@
+{"name":"cart-body-attach","description":"With OutOfOptions, Pre Game and Out of Power Systems installed, mount a marker on the roof collider of each cart body using the native editor.","steps":[
+    {"call":"bridge.rescan"},
+    {"call":"editor.open","params":{}},
+    {"call":"editor.place","params":{"template":"PreGame_Cart_Body"},"save":"body"},
+    {"call":"editor.place","params":{"template":"RoverLights_LightButtonAmber","parent":"${body.id}","face":"+x","x":1.69,"y":0,"z":-0.215},"save":"lamp"},
+    {"expect":{"path":"lamp.kind","equals":"FaceSnap"}},
+    {"call":"editor.parts","save":"parts"},
+    {"expect":{"path":"parts.trees.0.count","equals":2}},
+    {"call":"editor.edit","params":{"action":"delete","part":"${body.id}"}},
+    {"call":"editor.place","params":{"template":"PreGame_Cart_BodyBlue"},"save":"body"},
+    {"call":"editor.place","params":{"template":"RoverLights_LightButtonAmber","parent":"${body.id}","face":"+x","x":1.69,"y":0,"z":-0.215},"save":"lamp"},
+    {"expect":{"path":"lamp.kind","equals":"FaceSnap"}},
+    {"call":"editor.parts","save":"parts"},
+    {"expect":{"path":"parts.trees.0.count","equals":2}},
+    {"call":"editor.edit","params":{"action":"delete","part":"${body.id}"}},
+    {"call":"editor.place","params":{"template":"PreGame_Cart_BodyPink"},"save":"body"},
+    {"call":"editor.place","params":{"template":"RoverLights_LightButtonAmber","parent":"${body.id}","face":"+x","x":1.69,"y":0,"z":-0.215},"save":"lamp"},
+    {"expect":{"path":"lamp.kind","equals":"FaceSnap"}},
+    {"call":"editor.parts","save":"parts"},
+    {"expect":{"path":"parts.trees.0.count","equals":2}},
+    {"call":"editor.edit","params":{"action":"delete","part":"${body.id}"}},
+    {"call":"editor.exit"}
+]}

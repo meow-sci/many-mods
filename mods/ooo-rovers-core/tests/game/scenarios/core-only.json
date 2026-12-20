@@ -1,0 +1,18 @@
+{
+  "name": "core-only",
+  "description": "A part-free core starts and presents an empty design catalogue with the stock game.",
+  "steps": [
+    {"call":"bridge.mods","save":"mods"},
+    {"expect":{"path":"mods.count","equals":2}},
+    {"call":"ooo-rovers-core.state","save":"provider"},
+    {"expect":{"path":"provider.started","equals":true}},
+    {"expect":{"path":"provider.startupError","equals":null}},
+    {"expect":{"path":"provider.designRoots","equals":[]}},
+    {"call":"rover.window","params":{"open":true,"page":"Build"},"save":"catalogue"},
+    {"expect":{"path":"catalogue.readyMade","equals":[]}},
+    {"expect":{"path":"catalogue.notOffered","equals":{}}},
+    {"call":"bridge.wait","params":{"frames":8}},
+    {"shot":"part-free-build","ui":true},
+    {"call":"rover.window","params":{"open":false}}
+  ]
+}

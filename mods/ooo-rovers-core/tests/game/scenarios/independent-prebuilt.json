@@ -1,0 +1,24 @@
+{
+  "name": "independent-prebuilt",
+  "description": "The official part pack is absent. An independent native XML asset pack provides distinctly named parts and a craft in a nonstandard folder, with an unavailable entry reported gracefully.",
+  "steps": [
+    {"call":"bridge.mods","save":"mods"},
+    {"expect":{"path":"mods.count","equals":3}},
+    {"expect":{"path":"mods.mods.1.id","equals":"independent-rover-pack"}},
+    {"expect":{"path":"mods.mods.2.id","equals":"ooo-rovers-core"}},
+    {"call":"rover.window","params":{"open":true,"page":"Build"},"save":"catalogue"},
+    {"expect":{"path":"catalogue.readyMade","equals":["IndependentBuggy"]}},
+    {"expect":{"path":"catalogue.notOffered.MissingBuggy","exists":true}},
+    {"call":"editor.open","params":{"location":"CCSFS LC-39A"},"save":"editor"},
+    {"call":"rover.window","params":{"load":"IndependentBuggy"},"save":"loaded"},
+    {"expect":{"path":"loaded.wheels","equals":4}},
+    {"expect":{"path":"loaded.driven","equals":4}},
+    {"call":"rover.window","params":{"open":false}},
+    {"call":"editor.exit","params":{"launch":true},"save":"launch"},
+    {"expect":{"path":"launch.controlledVehicle","exists":true}},
+    {"call":"bridge.wait","params":{"frames":90}},
+    {"call":"rover.state","params":{"id":"${launch.controlledVehicle}"},"save":"flight"},
+    {"expect":{"path":"flight.rovers.0.drive.wheelsTouching","equals":4}},
+    {"shot":"independent-rover","ui":true}
+  ]
+}

@@ -1,0 +1,9 @@
+<Assets>
+  <OutOfOptionsPrebuilt Id="DuneRunner" Name="Dune Runner" Path="Vehicles/DuneRunner" />
+  <OutOfOptionsPrebuilt Id="Hauler" Name="Hauler" Path="Vehicles/Hauler" />
+  <OutOfOptionsPrebuilt Id="MoonBuggy" Name="Moon Buggy" Path="Vehicles/MoonBuggy" />
+  <OutOfOptionsPrebuilt Id="Plank" Name="Plank" Path="Vehicles/Plank" />
+  <OutOfOptionsPrebuilt Id="Scout" Name="Scout" Path="Vehicles/Scout" />
+  <OutOfOptionsPrebuilt Id="Surveyor" Name="Surveyor" Path="Vehicles/Surveyor" />
+  <OutOfOptionsPrebuilt Id="TankCrawler" Name="Tank Crawler" Path="Vehicles/TankCrawler" />
+</Assets>

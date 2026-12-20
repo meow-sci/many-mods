@@ -1,0 +1,983 @@
+{
+  "name": "probe",
+  "description": "Rover wheels read the ground and the obstacles around them (docs/rovers/integration.md, One step 1 to 4). The Scout test rover on the Earth pad beside a second craft (the pad must count once), on open ground on Earth, the Moon and Mars at 0.5 m and 0.25 m grid spacing (heights between grid points against the game's terrain function and its contact ground), beside a Moon boulder (the game's own boulder must be in the obstacle list, same place and size), then eleven rovers in orbit (the physics hook must not run for them).",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": true,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "vehicle.saves",
+      "params": {
+        "refresh": true
+      },
+      "save": "saves"
+    },
+    {
+      "log": "Earth, launch pad: the Scout test rover (pg-on-chassis-s) and a stock tank craft 8 m east, which gets its own copy of the pad"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-s",
+        "id": "ProbeRover",
+        "replace": true,
+        "clearSite": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 120
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "parts": true
+      },
+      "save": "state"
+    },
+    {
+      "log": "rovers ${state.count}, ready ${state.ready}, faults ${state.faults}"
+    },
+    {
+      "expect": {
+        "path": "state.ready",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "state.rovers.0.wheels",
+        "equals": 6
+      }
+    },
+    {
+      "expect": {
+        "path": "state.rovers.0.parts",
+        "equals": 17
+      }
+    },
+    {
+      "expect": {
+        "path": "state.rovers.0.core",
+        "equals": "OutOfOptions_Rover_CoreS"
+      }
+    },
+    {
+      "call": "rover.spotNear",
+      "params": {
+        "id": "ProbeRover",
+        "east": 8
+      },
+      "save": "beside"
+    },
+    {
+      "call": "rover.spotNear",
+      "params": {
+        "id": "ProbeRover",
+        "east": 250
+      },
+      "save": "away"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-tank",
+        "id": "ProbeNeighbour",
+        "replace": true,
+        "body": "Earth",
+        "latitude": "${away.latitude}",
+        "longitude": "${away.longitude}"
+      }
+    },
+    {
+      "call": "vehicle.land",
+      "params": {
+        "id": "ProbeNeighbour",
+        "body": "Earth",
+        "latitude": "${beside.latitude}",
+        "longitude": "${beside.longitude}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 120
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "spacing": 0.5,
+        "reach": 4
+      },
+      "save": "earth_pad"
+    },
+    {
+      "log": "earth_pad: 0.5 m grid, near ground ${earth_pad.nearGround}, between grid points vs terrain function max ${earth_pad.compare.centreVsFunction.maxAbs} rms ${earth_pad.compare.centreVsFunction.rms}; grid vs contact ground max ${earth_pad.compare.gridVsContact.maxAbs} mean ${earth_pad.compare.gridVsContact.mean}; contact vs function max ${earth_pad.compare.contactVsFunction.maxAbs}; ${earth_pad.groundMicros} us ground, ${earth_pad.obstacleMicros} us obstacles; obstacles ${earth_pad.sources.counts}"
+    },
+    {
+      "expect": {
+        "path": "earth_pad.map.badSamples",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "earth_pad.compare.centreVsFunction.maxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "log": "earth_pad: wheels over the ground ${earth_pad.wheels}"
+    },
+    {
+      "expect": {
+        "path": "earth_pad.wheelsVsContactMaxAbs",
+        "max": 0.015
+      }
+    },
+    {
+      "log": "pad: ${earth_pad.sources.padColliders} pad collider(s), ${earth_pad.gather.skippedOtherPads} copies of other craft skipped, ${earth_pad.sources.counts.Pad} pad pieces, ${earth_pad.gather.skippedTerrain} terrain skipped"
+    },
+    {
+      "expect": {
+        "path": "earth_pad.sources.padColliders",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "earth_pad.gather.skippedOtherPads",
+        "min": 1
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "ProbeRover",
+        "frame": "Surface",
+        "azimuth": 200,
+        "elevation": -25,
+        "distanceRadii": 6
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "shot": "earth-pad"
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "id": "ProbeNeighbour",
+        "body": "Earth",
+        "periapsisAltitude": 300000
+      }
+    },
+    {
+      "log": "Earth, open ground"
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "call": "vehicle.land",
+      "params": {
+        "id": "ProbeRover",
+        "body": "Earth",
+        "latitude": 20,
+        "longitude": -100
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 180
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {},
+      "save": "earth_steps"
+    },
+    {
+      "log": "earth_steps: physics steps of the rover in the 6 s after landing: ${earth_steps.rovers.0.sensed} sensed, ${earth_steps.rovers.0.skippedOnRails} on rails; ground ${earth_steps.rovers.0.groundMicrosMean} us mean, ${earth_steps.rovers.0.groundMicrosMax} max; obstacles ${earth_steps.rovers.0.obstacleMicrosMean} us mean, ${earth_steps.rovers.0.obstacleMicrosMax} max; hook ${earth_steps.hook.meanMicros} us per call; first step ${earth_steps.rovers.0.firstStepMicros} us; slowest step had ${earth_steps.rovers.0.samplesInSlowestStep} samples, most in a step ${earth_steps.rovers.0.samplesMostInAStep}"
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "offsetUp": 5000,
+        "speed": 300,
+        "repeat": 5000
+      },
+      "save": "flying"
+    },
+    {
+      "log": "flying 5 km up at 300 m/s: ${flying.check.meanMicros} us per check (${flying.check.skippedFar} far above the highest ground, ${flying.check.skippedAboveTerrain} above the terrain with nothing below)"
+    },
+    {
+      "expect": {
+        "path": "flying.check.sensed",
+        "equals": 0
+      }
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "spacing": 0.5
+      },
+      "save": "earth_05"
+    },
+    {
+      "log": "earth_05: 0.5 m grid, near ground ${earth_05.nearGround}, between grid points vs terrain function max ${earth_05.compare.centreVsFunction.maxAbs} rms ${earth_05.compare.centreVsFunction.rms}; grid vs contact ground max ${earth_05.compare.gridVsContact.maxAbs} mean ${earth_05.compare.gridVsContact.mean}; contact vs function max ${earth_05.compare.contactVsFunction.maxAbs}; ${earth_05.groundMicros} us ground, ${earth_05.obstacleMicros} us obstacles; obstacles ${earth_05.sources.counts}"
+    },
+    {
+      "expect": {
+        "path": "earth_05.map.badSamples",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "earth_05.compare.centreVsFunction.maxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "log": "earth_05: wheels over the ground ${earth_05.wheels}"
+    },
+    {
+      "expect": {
+        "path": "earth_05.wheelsVsContactMaxAbs",
+        "max": 0.015
+      }
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "spacing": 0.25
+      },
+      "save": "earth_025"
+    },
+    {
+      "log": "earth_025: 0.25 m grid, near ground ${earth_025.nearGround}, between grid points vs terrain function max ${earth_025.compare.centreVsFunction.maxAbs} rms ${earth_025.compare.centreVsFunction.rms}; grid vs contact ground max ${earth_025.compare.gridVsContact.maxAbs} mean ${earth_025.compare.gridVsContact.mean}; contact vs function max ${earth_025.compare.contactVsFunction.maxAbs}; ${earth_025.groundMicros} us ground, ${earth_025.obstacleMicros} us obstacles; obstacles ${earth_025.sources.counts}"
+    },
+    {
+      "expect": {
+        "path": "earth_025.map.badSamples",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "earth_025.compare.centreVsFunction.maxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "log": "earth_025: wheels over the ground ${earth_025.wheels}"
+    },
+    {
+      "expect": {
+        "path": "earth_025.wheelsVsContactMaxAbs",
+        "max": 0.015
+      }
+    },
+    {
+      "log": "Moon, open ground"
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "call": "vehicle.land",
+      "params": {
+        "id": "ProbeRover",
+        "body": "Luna",
+        "latitude": 5,
+        "longitude": 100
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 180
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {},
+      "save": "moon_steps"
+    },
+    {
+      "log": "moon_steps: physics steps of the rover in the 6 s after landing: ${moon_steps.rovers.0.sensed} sensed, ${moon_steps.rovers.0.skippedOnRails} on rails; ground ${moon_steps.rovers.0.groundMicrosMean} us mean, ${moon_steps.rovers.0.groundMicrosMax} max; obstacles ${moon_steps.rovers.0.obstacleMicrosMean} us mean, ${moon_steps.rovers.0.obstacleMicrosMax} max; hook ${moon_steps.hook.meanMicros} us per call; first step ${moon_steps.rovers.0.firstStepMicros} us; slowest step had ${moon_steps.rovers.0.samplesInSlowestStep} samples, most in a step ${moon_steps.rovers.0.samplesMostInAStep}"
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "spacing": 0.5
+      },
+      "save": "moon_05"
+    },
+    {
+      "log": "moon_05: 0.5 m grid, near ground ${moon_05.nearGround}, between grid points vs terrain function max ${moon_05.compare.centreVsFunction.maxAbs} rms ${moon_05.compare.centreVsFunction.rms}; grid vs contact ground max ${moon_05.compare.gridVsContact.maxAbs} mean ${moon_05.compare.gridVsContact.mean}; contact vs function max ${moon_05.compare.contactVsFunction.maxAbs}; ${moon_05.groundMicros} us ground, ${moon_05.obstacleMicros} us obstacles; obstacles ${moon_05.sources.counts}"
+    },
+    {
+      "expect": {
+        "path": "moon_05.map.badSamples",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "moon_05.compare.centreVsFunction.maxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "log": "moon_05: wheels over the ground ${moon_05.wheels}"
+    },
+    {
+      "expect": {
+        "path": "moon_05.wheelsVsContactMaxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "anchorDistance": 900
+      },
+      "save": "moon_900"
+    },
+    {
+      "log": "moon_900: map anchor ${moon_900.map.distanceFromAnchor} m away; grid vs contact ground max ${moon_900.compare.gridVsContact.maxAbs}; a plain radial sample would differ by ${moon_900.compare.radialVsGrid.maxAbs} m; ${moon_900.map.samplesPerPoint} samples per point"
+    },
+    {
+      "expect": {
+        "path": "moon_900.map.distanceFromAnchor",
+        "min": 890
+      }
+    },
+    {
+      "expect": {
+        "path": "moon_900.compare.gridVsContact.maxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "expect": {
+        "path": "moon_900.compare.centreVsFunction.maxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "spacing": 0.25,
+        "markers": true
+      },
+      "save": "moon_025"
+    },
+    {
+      "log": "moon_025: 0.25 m grid, near ground ${moon_025.nearGround}, between grid points vs terrain function max ${moon_025.compare.centreVsFunction.maxAbs} rms ${moon_025.compare.centreVsFunction.rms}; grid vs contact ground max ${moon_025.compare.gridVsContact.maxAbs} mean ${moon_025.compare.gridVsContact.mean}; contact vs function max ${moon_025.compare.contactVsFunction.maxAbs}; ${moon_025.groundMicros} us ground, ${moon_025.obstacleMicros} us obstacles; obstacles ${moon_025.sources.counts}"
+    },
+    {
+      "expect": {
+        "path": "moon_025.map.badSamples",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "moon_025.compare.centreVsFunction.maxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "log": "moon_025: wheels over the ground ${moon_025.wheels}"
+    },
+    {
+      "expect": {
+        "path": "moon_025.wheelsVsContactMaxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "ProbeRover",
+        "frame": "Surface",
+        "azimuth": 35,
+        "elevation": -35,
+        "distanceRadii": 3
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "shot": "moon-open-markers"
+    },
+    {
+      "log": "Moon, beside a boulder"
+    },
+    {
+      "call": "rover.findBoulder",
+      "params": {
+        "id": "ProbeRover",
+        "reach": 400,
+        "minSize": 0.8,
+        "gap": 1.5
+      },
+      "save": "boulder"
+    },
+    {
+      "log": "${boulder.count} boulders loaded; picked one of ${boulder.pick.size} at ${boulder.pick.latitude}, ${boulder.pick.longitude}"
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "call": "vehicle.land",
+      "params": {
+        "id": "ProbeRover",
+        "body": "Luna",
+        "latitude": "${boulder.pick.spotLatitude}",
+        "longitude": "${boulder.pick.spotLongitude}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 180
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {},
+      "save": "boulder_steps"
+    },
+    {
+      "log": "boulder_steps: physics steps of the rover in the 6 s after landing: ${boulder_steps.rovers.0.sensed} sensed, ${boulder_steps.rovers.0.skippedOnRails} on rails; ground ${boulder_steps.rovers.0.groundMicrosMean} us mean, ${boulder_steps.rovers.0.groundMicrosMax} max; obstacles ${boulder_steps.rovers.0.obstacleMicrosMean} us mean, ${boulder_steps.rovers.0.obstacleMicrosMax} max; hook ${boulder_steps.hook.meanMicros} us per call; first step ${boulder_steps.rovers.0.firstStepMicros} us; slowest step had ${boulder_steps.rovers.0.samplesInSlowestStep} samples, most in a step ${boulder_steps.rovers.0.samplesMostInAStep}"
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "spacing": 0.5,
+        "reach": 4,
+        "markers": true
+      },
+      "save": "moon_boulder"
+    },
+    {
+      "log": "moon_boulder: 0.5 m grid, near ground ${moon_boulder.nearGround}, between grid points vs terrain function max ${moon_boulder.compare.centreVsFunction.maxAbs} rms ${moon_boulder.compare.centreVsFunction.rms}; grid vs contact ground max ${moon_boulder.compare.gridVsContact.maxAbs} mean ${moon_boulder.compare.gridVsContact.mean}; contact vs function max ${moon_boulder.compare.contactVsFunction.maxAbs}; ${moon_boulder.groundMicros} us ground, ${moon_boulder.obstacleMicros} us obstacles; obstacles ${moon_boulder.sources.counts}"
+    },
+    {
+      "expect": {
+        "path": "moon_boulder.map.badSamples",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "moon_boulder.compare.centreVsFunction.maxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "log": "moon_boulder: wheels over the ground ${moon_boulder.wheels}"
+    },
+    {
+      "expect": {
+        "path": "moon_boulder.wheelsVsContactMaxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "log": "game's clutter within 15 m: ${moon_boulder.clutter.count}, matched in our list to 1 cm: ${moon_boulder.clutter.matched}; clutter obstacles ${moon_boulder.sources.clutter}"
+    },
+    {
+      "expect": {
+        "path": "moon_boulder.clutter.matched",
+        "min": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "moon_boulder.clutter.matched",
+        "equals": "${moon_boulder.sources.clutter}"
+      }
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "offsetEast": -11,
+        "offsetUp": 6,
+        "repeat": 200
+      },
+      "save": "floor_6"
+    },
+    {
+      "log": "over the boulder, 6 m up: ${floor_6.check.meanMicros} us per check; above terrain with nothing below ${floor_6.check.skippedAboveTerrain}, on something raised ${floor_6.check.onFloor}, sensed ${floor_6.check.sensed}"
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "offsetEast": -11,
+        "offsetUp": 9,
+        "repeat": 200
+      },
+      "save": "floor_9"
+    },
+    {
+      "log": "over the boulder, 9 m up: ${floor_9.check.meanMicros} us per check; above terrain with nothing below ${floor_9.check.skippedAboveTerrain}, on something raised ${floor_9.check.onFloor}, sensed ${floor_9.check.sensed}"
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "offsetEast": -11,
+        "offsetUp": 12,
+        "repeat": 200
+      },
+      "save": "floor_12"
+    },
+    {
+      "log": "over the boulder, 12 m up: ${floor_12.check.meanMicros} us per check; above terrain with nothing below ${floor_12.check.skippedAboveTerrain}, on something raised ${floor_12.check.onFloor}, sensed ${floor_12.check.sensed}"
+    },
+    {
+      "expect": {
+        "path": "moon_boulder.sources.clutter",
+        "min": 1
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "ProbeRover",
+        "frame": "Surface",
+        "azimuth": 270,
+        "elevation": -25,
+        "distanceRadii": 5
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "shot": "moon-boulder"
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "markers": false
+      }
+    },
+    {
+      "log": "Mars, open ground"
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "reset": true
+      }
+    },
+    {
+      "call": "vehicle.land",
+      "params": {
+        "id": "ProbeRover",
+        "body": "Mars",
+        "latitude": 18,
+        "longitude": 77
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 180
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {},
+      "save": "mars_steps"
+    },
+    {
+      "log": "mars_steps: physics steps of the rover in the 6 s after landing: ${mars_steps.rovers.0.sensed} sensed, ${mars_steps.rovers.0.skippedOnRails} on rails; ground ${mars_steps.rovers.0.groundMicrosMean} us mean, ${mars_steps.rovers.0.groundMicrosMax} max; obstacles ${mars_steps.rovers.0.obstacleMicrosMean} us mean, ${mars_steps.rovers.0.obstacleMicrosMax} max; hook ${mars_steps.hook.meanMicros} us per call; first step ${mars_steps.rovers.0.firstStepMicros} us; slowest step had ${mars_steps.rovers.0.samplesInSlowestStep} samples, most in a step ${mars_steps.rovers.0.samplesMostInAStep}"
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "spacing": 0.5
+      },
+      "save": "mars_05"
+    },
+    {
+      "log": "mars_05: 0.5 m grid, near ground ${mars_05.nearGround}, between grid points vs terrain function max ${mars_05.compare.centreVsFunction.maxAbs} rms ${mars_05.compare.centreVsFunction.rms}; grid vs contact ground max ${mars_05.compare.gridVsContact.maxAbs} mean ${mars_05.compare.gridVsContact.mean}; contact vs function max ${mars_05.compare.contactVsFunction.maxAbs}; ${mars_05.groundMicros} us ground, ${mars_05.obstacleMicros} us obstacles; obstacles ${mars_05.sources.counts}"
+    },
+    {
+      "expect": {
+        "path": "mars_05.map.badSamples",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "mars_05.compare.centreVsFunction.maxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "log": "mars_05: wheels over the ground ${mars_05.wheels}"
+    },
+    {
+      "expect": {
+        "path": "mars_05.wheelsVsContactMaxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "expect": {
+        "path": "mars_05.wheelsVsContactMaxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "log": "mars_05: lowest wheel ${mars_05.lowestWheelClearance} m over the ground by its catalogue radius (see the 7a report: the hubs sit 8 cm low by that radius)"
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "spacing": 0.25,
+        "markers": true
+      },
+      "save": "mars_025"
+    },
+    {
+      "log": "mars_025: 0.25 m grid, near ground ${mars_025.nearGround}, between grid points vs terrain function max ${mars_025.compare.centreVsFunction.maxAbs} rms ${mars_025.compare.centreVsFunction.rms}; grid vs contact ground max ${mars_025.compare.gridVsContact.maxAbs} mean ${mars_025.compare.gridVsContact.mean}; contact vs function max ${mars_025.compare.contactVsFunction.maxAbs}; ${mars_025.groundMicros} us ground, ${mars_025.obstacleMicros} us obstacles; obstacles ${mars_025.sources.counts}"
+    },
+    {
+      "expect": {
+        "path": "mars_025.map.badSamples",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "mars_025.compare.centreVsFunction.maxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "log": "mars_025: wheels over the ground ${mars_025.wheels}"
+    },
+    {
+      "expect": {
+        "path": "mars_025.wheelsVsContactMaxAbs",
+        "max": 0.005
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "ProbeRover",
+        "frame": "Surface",
+        "azimuth": 35,
+        "elevation": -35,
+        "distanceRadii": 3
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "shot": "mars-markers"
+    },
+    {
+      "call": "rover.probe",
+      "params": {
+        "id": "ProbeRover",
+        "spacing": 0.5
+      }
+    },
+    {
+      "log": "Ten rovers and this one in orbit: the physics hook must cost nothing"
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-s",
+        "id": "OrbitRover0",
+        "replace": true
+      }
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "id": "OrbitRover0",
+        "body": "Earth",
+        "periapsisAltitude": 250000
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-s",
+        "id": "OrbitRover1",
+        "replace": true
+      }
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "id": "OrbitRover1",
+        "body": "Earth",
+        "periapsisAltitude": 252000
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-s",
+        "id": "OrbitRover2",
+        "replace": true
+      }
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "id": "OrbitRover2",
+        "body": "Earth",
+        "periapsisAltitude": 254000
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-s",
+        "id": "OrbitRover3",
+        "replace": true
+      }
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "id": "OrbitRover3",
+        "body": "Earth",
+        "periapsisAltitude": 256000
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-s",
+        "id": "OrbitRover4",
+        "replace": true
+      }
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "id": "OrbitRover4",
+        "body": "Earth",
+        "periapsisAltitude": 258000
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-s",
+        "id": "OrbitRover5",
+        "replace": true
+      }
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "id": "OrbitRover5",
+        "body": "Earth",
+        "periapsisAltitude": 260000
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-s",
+        "id": "OrbitRover6",
+        "replace": true
+      }
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "id": "OrbitRover6",
+        "body": "Earth",
+        "periapsisAltitude": 262000
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-s",
+        "id": "OrbitRover7",
+        "replace": true
+      }
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "id": "OrbitRover7",
+        "body": "Earth",
+        "periapsisAltitude": 264000
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-s",
+        "id": "OrbitRover8",
+        "replace": true
+      }
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "id": "OrbitRover8",
+        "body": "Earth",
+        "periapsisAltitude": 266000
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "pg-on-chassis-s",
+        "id": "OrbitRover9",
+        "replace": true
+      }
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "id": "OrbitRover9",
+        "body": "Earth",
+        "periapsisAltitude": 268000
+      }
+    },
+    {
+      "call": "vehicle.setOrbit",
+      "params": {
+        "id": "ProbeRover",
+        "body": "Earth",
+        "periapsisAltitude": 280000
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 30
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {
+        "reset": true
+      },
+      "save": "orbit0"
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 300
+      },
+      "timeoutMs": 90000
+    },
+    {
+      "call": "rover.state",
+      "params": {},
+      "save": "orbit"
+    },
+    {
+      "log": "in orbit: ${orbit.count} rovers; hook calls ${orbit.hook.calls}, rover steps ${orbit.hook.roverSteps}, mean ${orbit.hook.meanMicros} us, max ${orbit.hook.maxMicros} us"
+    },
+    {
+      "expect": {
+        "path": "orbit.count",
+        "min": 11
+      }
+    },
+    {
+      "expect": {
+        "path": "orbit.hook.roverSteps",
+        "equals": 0
+      }
+    }
+  ]
+}

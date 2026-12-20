@@ -1,0 +1,62 @@
+<Assets>
+  <!-- ooo-launch-complex launch complex, module cart: written by art/complex/export.py from m_cart.py.
+       Asset frame +X up, +Y east, +Z north. Drawn and collided by the launch-complex system from scene.json. -->
+  <MeshAtlas Id="PreGameComplex_Cart_Atlas" Path="Meshes/Complex/Cart.glb" />
+  <StaticObject Id="PreGameComplex_Prop_Cart">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_Cart_Model">
+        <Mesh Ref="PreGameComplex_Prop_Cart" />
+        <Material Ref="OutOfOptions_Rover_Cart" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartBody">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartBody_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartBody" />
+        <Material Ref="OutOfOptions_Rover_Cart" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartBlue">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartBlue_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartBlue" />
+        <Material Ref="OutOfOptions_Rover_Cart" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartBodyBlue">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartBodyBlue_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartBodyBlue" />
+        <Material Ref="OutOfOptions_Rover_Cart" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartOrange">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartOrange_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartOrange" />
+        <Material Ref="OutOfOptions_Rover_Cart" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartBodyPink">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartBodyPink_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartBodyPink" />
+        <Material Ref="OutOfOptions_Rover_Cart" />
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+  <StaticObject Id="PreGameComplex_Prop_CartAxle">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Prop_CartAxle_Model">
+        <Mesh Ref="PreGameComplex_Prop_CartAxle" />
+        <Material Ref="OutOfOptions_Rover_Cart" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticObject>
+</Assets>

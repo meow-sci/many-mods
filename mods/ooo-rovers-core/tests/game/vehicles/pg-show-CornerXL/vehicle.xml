@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<VehicleSaveData Id="pg-show-CornerXL" ActiveSequence="0">
+  <RootPartRef InstanceOf="OutOfOptions_Rover_CornerXL" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <SubPartRef InstanceOf="OutOfOptions_Rover_CornerXL_Base" LocalInstanceId="2" Stage="0" />
+    <SubPartRef InstanceOf="OutOfOptions_Rover_CornerXL_UpperArm" LocalInstanceId="3" Stage="0" />
+    <SubPartRef InstanceOf="OutOfOptions_Rover_CornerXL_LowerArm" LocalInstanceId="4" Stage="0" />
+    <SubPartRef InstanceOf="OutOfOptions_Rover_CornerXL_Upright" LocalInstanceId="5" Stage="0" />
+    <SubPartRef InstanceOf="OutOfOptions_Rover_CornerXL_SpringUpper" LocalInstanceId="6" Stage="0" />
+    <SubPartRef InstanceOf="OutOfOptions_Rover_CornerXL_SpringLower" LocalInstanceId="7" Stage="0" />
+    <SubPartRef InstanceOf="OutOfOptions_Rover_CornerXL_Coil" LocalInstanceId="8" Stage="0" />
+    <SubPartRef InstanceOf="OutOfOptions_Rover_CornerXL_TieRod" LocalInstanceId="9" Stage="0" />
+  </RootPartRef>
+</VehicleSaveData>

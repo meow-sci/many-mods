@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Shared OutOfOptions service contract for consuming mods. References no game or implementation assembly, so other mods
+       can use the same runtime types from StarMap's exported assembly. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.OutOfOptions.Contracts</AssemblyName>
+    <RootNamespace>MeowSci.OutOfOptions.Contracts</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>

@@ -35,7 +35,7 @@ original order: the Chair slot holds the straps, Headrest/Runners/Base use empty
 EvaDoor retains its native module. This preserves the positional layout used for saved modules.
 
 Since 2026-12-16 the drawing, helmet and editor release below live in the repository's
-`shared/ExternalCrew/` (compiled in through `ExternalCrew.props`; Zoomies' rover seats use the same
+`shared/ExternalCrew/` (compiled in through `ExternalCrew.props`; OutOfOptions' rover seats use the same
 code). `WingWalkerPatches` passes its two part ids as its own seats, keeps the standing posture
 (`AdjustStandingOrigin` and the ground idle in `WingWalkerPatches.Appearance.cs`, through the shared
 hooks) and turns the shared counters into `WingWalkerStats`.

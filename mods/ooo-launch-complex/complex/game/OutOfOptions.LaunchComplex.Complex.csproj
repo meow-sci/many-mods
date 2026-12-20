@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The launch complex system: the KSA adapter around the game-free core in ../core (docs/complex/integration.md).
+       May reference the contracts, the complex core and the game; never another system. -->
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <AssemblyName>MeowSci.OutOfOptions.LaunchComplex.Complex</AssemblyName>
+    <RootNamespace>MeowSci.OutOfOptions.LaunchComplex.Complex</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <UseHarmony>true</UseHarmony>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <!-- [AgentCommand] for the in-game test harness (AgentCommands.cs); compiled in, nothing shipped. -->
+  <Import Project="$(RepoRoot)harness/sdk/AgentHooks.props" />
+  <ItemGroup>
+    <ProjectReference Include="../../contracts/OutOfOptions.LaunchComplex.Contracts.csproj" />
+    <ProjectReference Include="../../../ooo-rovers-core/contracts/OutOfOptions.Contracts.csproj" Private="false" />
+    <ProjectReference Include="../core/OutOfOptions.LaunchComplex.Complex.Core.csproj" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Planet.Core;Planet.Render.Core;Brutal.ShaderC;Brutal.Memory;Brutal.Strings;BepuUtilities;BepuPhysics;Brutal.Glfw" />
+  </ItemGroup>
+  <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
+</Project>

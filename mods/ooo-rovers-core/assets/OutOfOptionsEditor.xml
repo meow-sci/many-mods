@@ -1,0 +1,4 @@
+<Assets>
+  <!-- Shared category and the attachment behavior for any compatible rover part pack. -->
+  <EditorTagDef Id="Rovers" RootPartWhitelist="true" FaceSnapBlacklist="true" FaceSnapTargetWhitelist="true" />
+</Assets>

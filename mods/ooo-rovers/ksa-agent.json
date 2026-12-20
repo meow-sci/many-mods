@@ -1,0 +1,8 @@
+{
+  "mods": [
+    { "id": "ooo-rovers-core", "solution": "../ooo-rovers-core/OutOfOptions.slnx" },
+    { "id": "ooo-rovers", "solution": "OutOfAlignmentRovers.slnx" }
+  ],
+  "vehicles": ["../ooo-rovers-core/tests/game/vehicles", "assets/Vehicles"],
+  "settings": { "simulation.groundClutterCollisions": true }
+}
