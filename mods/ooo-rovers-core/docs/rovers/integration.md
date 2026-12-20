@@ -348,8 +348,9 @@ keep their places when the numbers change.
   lost signal, no driver or powered core, power switched off (T), and wheels off the ground. Hover the red reason for a corrective hint, also shown on the Drive page. `rover.state` reports it as `blocked` and the last displayed value as `hudReason`.
 * **Reset**, in the fourth row of the right-hand column, opens a grid of square buttons styled like the HUD. Pick **Same** or an arrow relative to the rover's heading.
   The slider label identifies the upward arrow with the rover's nose, regardless of the camera or compass heading.
-  The horizontal slider above the grid sets the distance from 0 to 5 m, including along diagonals. The vertical slider on
-  the left sets the drop height from 0.1 to 10 m. They return to 1 m and 0.5 m respectively every time the popup opens. The selected button
+  The horizontal slider above the grid sets the distance from 0 to 50 m, including along diagonals. The vertical slider on
+  the left sets the drop height from 0.1 to 50 m. The first 70% of each slider covers values up to 5 m in 0.1 m increments,
+  with the remaining 30% covering 5–50 m. They return to 1 m and 0.5 m respectively every time the popup opens. The selected button
   rights the rover, rebuilds wheel and suspension state, and clears set speed and motion. The rover keeps its parts, crew and drive power selection.
   The button works near the ground while paused and after the mod's wheel solver has suspended itself. Resume time to let the rover settle.
 * **Spin arrows** (the first two square icons after BRAKE) hold the existing spin-left and spin-right drive keys, J and L by default. Releasing the icon ends only its own held input, so physical keys still work, including simultaneous inputs. Pausing, hiding the HUD or switching control clears the held shortcut.

@@ -23,6 +23,7 @@
     <Compile Include="../../rovers/game/Ui/SpeedBar.cs" Link="Adapter/SpeedBar.cs" />
     <Compile Include="../../rovers/game/Ui/HudText.cs" Link="Adapter/HudText.cs" />
     <Compile Include="../../rovers/game/Ui/HudPlace.cs" Link="Adapter/HudPlace.cs" />
+    <Compile Include="../../rovers/game/Ui/ResetRange.cs" Link="Adapter/ResetRange.cs" />
     <Compile Include="../../rovers/game/Looks/PosePlan.cs" Link="Adapter/PosePlan.cs" />
     <Compile Include="../../rovers/game/Looks/InspectionView.cs" Link="Adapter/InspectionView.cs" />
     <Compile Include="../../rovers/game/Looks/TireTracks/TrackStrip.cs" Link="Adapter/TrackStrip.cs" />
