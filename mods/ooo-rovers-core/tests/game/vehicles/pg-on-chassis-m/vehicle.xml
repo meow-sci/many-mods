@@ -123,22 +123,22 @@
       <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreFacePlate" LocalInstanceId="110" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreFacePlate" LocalInstanceId="111" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreFacePlate" LocalInstanceId="112" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="113" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="114" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinB" LocalInstanceId="113" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinD" LocalInstanceId="114" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="115" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="116" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="117" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinC" LocalInstanceId="116" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinC" LocalInstanceId="117" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="118" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="119" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="120" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinD" LocalInstanceId="119" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinB" LocalInstanceId="120" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="121" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="122" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="123" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="124" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="125" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="126" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinC" LocalInstanceId="122" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinD" LocalInstanceId="123" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinB" LocalInstanceId="124" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinD" LocalInstanceId="125" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinB" LocalInstanceId="126" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="127" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="128" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinC" LocalInstanceId="128" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreForwardArrow" LocalInstanceId="129" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreFacePlate" LocalInstanceId="130" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreFacePlate" LocalInstanceId="131" Stage="0" />

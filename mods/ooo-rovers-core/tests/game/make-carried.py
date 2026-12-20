@@ -9,7 +9,7 @@ import importlib.util
 from pathlib import Path
 
 MOD = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location('rm', MOD / 'tools/make-ready-made.py')
+spec = importlib.util.spec_from_file_location('rm', MOD.parent / 'ooo-rovers/tools/make-ready-made.py')
 rm = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rm)
 pv = rm.pv

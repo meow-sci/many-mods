@@ -2951,6 +2951,30 @@
       </PartModel>
     </Components>
   </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_CoreCoolingFinB" Model="OutOfOptions_Rover_Visual_CoreCoolingFinB">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_CoreCoolingFinB_Model">
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_CoreCoolingFinC" Model="OutOfOptions_Rover_Visual_CoreCoolingFinC">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_CoreCoolingFinC_Model">
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_CoreCoolingFinD" Model="OutOfOptions_Rover_Visual_CoreCoolingFinD">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_CoreCoolingFinD_Model">
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
   <SubPart Id="OutOfOptions_Rover_Visual_CoreGuard" Model="OutOfOptions_Rover_Visual_CoreGuard">
     <Components>
       <PartModel Key="OutOfOptions_Rover_Visual_CoreGuard_Model">

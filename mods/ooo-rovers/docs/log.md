@@ -4,6 +4,8 @@ description: Changes to the official rover asset knowledge bundle.
 ---
 # Log
 
+* 2026-12-20 - Finished the approved red cooling fins with four independent wear patterns in the existing core atlas. Regenerated models, ready-made vehicles, test craft and Science Center display references.
+
 * 2026-12-20 - Added repeatable Blender views for comparing the two probe cores under showcase lighting and an approximation of the isolated KSA studio.
 
 * 2026-12-20 - Rebuilt both probe cores at 100 mm height with satin steel panels, stainless handles, rough red bases and arrows, Daishi lids and OOPS placards. Aligned the medium picking mesh, hull, connectors and mass properties. Regenerated the vehicle saves, Science Center displays and blueprints.

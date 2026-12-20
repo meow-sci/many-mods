@@ -158,13 +158,13 @@ Measured against the integration starting point `8f82873d`:
 
 | Render geometry | Original | Revised |
 |---|---:|---:|
-| Nine static parts, unique triangles | 101,816 | 71,470 |
+| Nine static parts, unique triangles | 101,816 | 71,602 |
 | Nine static parts, placed triangles | 101,816 | 88,370 |
-| All 27 parts, unique triangles | 416,872 | 386,526 |
+| All 27 parts, unique triangles | 416,872 | 386,658 |
 | All 27 parts, placed triangles | 416,872 | 403,426 |
-| All 27 parts, native mesh storage | 18,067,292 B | 16,921,720 B |
+| All 27 parts, native mesh storage | 18,067,292 B | 16,932,120 B |
 
-The nine static assemblies use 27 distinct render meshes across 507 placements. Those include 394 hex heads,
+The nine static assemblies use 30 distinct render meshes across 507 placements. Those include 394 hex heads,
 24 cooling fins, 12 core face plates and five arrows. The seven non-core picking meshes and their 18 convex hulls
 retain the original vertex sets to 1 µm. The core envelopes, hulls, centers of mass and top connectors follow the
 100 mm case height. The mount plane stays at zero. The counts above exclude the separate cart pack.
@@ -180,7 +180,9 @@ The marked lid materials share the plain lid mesh and normal, with separate diff
 Daishi engravings. Keep distinct PartModel keys for these material variants.
 
 The PNG masters in `art/textures` are the source for the current core finish. Repeated plates, fins and edges
-share painted regions in `CorePanelFinish`. When editing the linked mesh, keep the broad faces separate from the
+share painted regions in `CorePanelFinish`. The red cooling fins have four UV layouts of the same 44-triangle geometry,
+each reused six times across the two cores. Their independently chipped edges and scratches are packed into unused
+regions of the existing atlas and arranged in different orders on each cooling bank. When editing the linked mesh, keep the broad faces separate from the
 thin edge strips. Use the neighboring fasteners and overlapping plate boundaries to place occlusion and wear.
 The shared set flag protects these atlases from placeholder generation. The core textures use full-resolution
 UASTC with encoder quality argument 15. Run `./make.ps1 -Part CoreS,CoreM -Stage textures` after editing masters.
@@ -396,7 +398,7 @@ were almost flat. The battery case also had concentrated wear along seams. The c
 | CorePanelFinish tile interior | Median sRGB (8-bit) | Roughness | Metal |
 | --- | --- | ---: | ---: |
 | Stamped plate | 128/130/131 | 0.576 | 1.00 |
-| Cooling fin | 133/134/136 | 0.584 | 0.98 |
+| Red cooling fin | 156/42/40 | 0.667 | 0.929 |
 | Stainless grip | 183/179/173 | 0.427 | 0.96 |
 | Red arrow | 157/43/41 | 0.655 | 0.93 |
 

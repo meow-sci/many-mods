@@ -203,10 +203,37 @@
       </PartModel>
     </PartModels>
   </StaticSubObject>
+  <StaticSubObject Id="PreGameComplex_Display_Shared_CoreCoolingFinB">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Display_Shared_CoreCoolingFinB_Model">
+        <Mesh Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB" />
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticSubObject>
+  <StaticSubObject Id="PreGameComplex_Display_Shared_CoreCoolingFinD">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Display_Shared_CoreCoolingFinD_Model">
+        <Mesh Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD" />
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticSubObject>
   <StaticSubObject Id="PreGameComplex_Display_Shared_CoreCoolingFin">
     <PartModels>
       <PartModel Key="PreGameComplex_Display_Shared_CoreCoolingFin_Model">
         <Mesh Ref="OutOfOptions_Rover_Visual_CoreCoolingFin" />
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticSubObject>
+  <StaticSubObject Id="PreGameComplex_Display_Shared_CoreCoolingFinC">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Display_Shared_CoreCoolingFinC_Model">
+        <Mesh Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC" />
         <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
         <ShadowCaster>false</ShadowCaster>
       </PartModel>
@@ -477,13 +504,13 @@
           <Scale X="1" Y="1.46" Z="1" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinL01_01" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinL01_01" Ref="PreGameComplex_Display_Shared_CoreCoolingFinB">
         <Transform>
           <Position X="0.815259" Y="-0.142700" Z="-0.084443" />
           <Rotation Y="0.52359878" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinL01_02" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinL01_02" Ref="PreGameComplex_Display_Shared_CoreCoolingFinD">
         <Transform>
           <Position X="0.828249" Y="-0.142700" Z="-0.091943" />
           <Rotation Y="0.52359878" />
@@ -495,13 +522,13 @@
           <Rotation Y="0.52359878" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinL01_04" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinL01_04" Ref="PreGameComplex_Display_Shared_CoreCoolingFinC">
         <Transform>
           <Position X="0.854230" Y="-0.142700" Z="-0.106943" />
           <Rotation Y="0.52359878" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinL02_01" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinL02_01" Ref="PreGameComplex_Display_Shared_CoreCoolingFinC">
         <Transform>
           <Position X="0.898259" Y="-0.142700" Z="0.059318" />
           <Rotation Y="0.52359878" />
@@ -513,13 +540,13 @@
           <Rotation Y="0.52359878" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinL02_03" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinL02_03" Ref="PreGameComplex_Display_Shared_CoreCoolingFinD">
         <Transform>
           <Position X="0.924240" Y="-0.142700" Z="0.044318" />
           <Rotation Y="0.52359878" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinL02_04" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinL02_04" Ref="PreGameComplex_Display_Shared_CoreCoolingFinB">
         <Transform>
           <Position X="0.937230" Y="-0.142700" Z="0.036818" />
           <Rotation Y="0.52359878" />
@@ -531,31 +558,31 @@
           <Rotation Y="0.52359878" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinR01_02" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinR01_02" Ref="PreGameComplex_Display_Shared_CoreCoolingFinC">
         <Transform>
           <Position X="0.828249" Y="0.142700" Z="-0.091943" />
           <Rotation Y="0.52359878" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinR01_03" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinR01_03" Ref="PreGameComplex_Display_Shared_CoreCoolingFinD">
         <Transform>
           <Position X="0.841240" Y="0.142700" Z="-0.099443" />
           <Rotation Y="0.52359878" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinR01_04" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinR01_04" Ref="PreGameComplex_Display_Shared_CoreCoolingFinB">
         <Transform>
           <Position X="0.854230" Y="0.142700" Z="-0.106943" />
           <Rotation Y="0.52359878" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinR02_01" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinR02_01" Ref="PreGameComplex_Display_Shared_CoreCoolingFinD">
         <Transform>
           <Position X="0.898259" Y="0.142700" Z="0.059318" />
           <Rotation Y="0.52359878" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinR02_02" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinR02_02" Ref="PreGameComplex_Display_Shared_CoreCoolingFinB">
         <Transform>
           <Position X="0.911249" Y="0.142700" Z="0.051818" />
           <Rotation Y="0.52359878" />
@@ -567,7 +594,7 @@
           <Rotation Y="0.52359878" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinR02_04" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinR02_04" Ref="PreGameComplex_Display_Shared_CoreCoolingFinC">
         <Transform>
           <Position X="0.937230" Y="0.142700" Z="0.036818" />
           <Rotation Y="0.52359878" />
@@ -1062,37 +1089,37 @@
           <Rotation X="-0.17453293" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinL01_02" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinL01_02" Ref="PreGameComplex_Display_Shared_CoreCoolingFinC">
         <Transform>
           <Position X="0.650125" Y="-0.116671" Z="-0.101244" />
           <Rotation X="-0.17453293" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinL01_03" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinL01_03" Ref="PreGameComplex_Display_Shared_CoreCoolingFinB">
         <Transform>
           <Position X="0.665125" Y="-0.116671" Z="-0.101244" />
           <Rotation X="-0.17453293" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinL01_04" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinL01_04" Ref="PreGameComplex_Display_Shared_CoreCoolingFinD">
         <Transform>
           <Position X="0.680125" Y="-0.116671" Z="-0.101244" />
           <Rotation X="-0.17453293" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinR01_01" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinR01_01" Ref="PreGameComplex_Display_Shared_CoreCoolingFinD">
         <Transform>
           <Position X="0.635125" Y="0.016671" Z="-0.124756" />
           <Rotation X="-0.17453293" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinR01_02" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinR01_02" Ref="PreGameComplex_Display_Shared_CoreCoolingFinB">
         <Transform>
           <Position X="0.650125" Y="0.016671" Z="-0.124756" />
           <Rotation X="-0.17453293" />
         </Transform>
       </SubObject>
-      <SubObject Key="FinR01_03" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+      <SubObject Key="FinR01_03" Ref="PreGameComplex_Display_Shared_CoreCoolingFinC">
         <Transform>
           <Position X="0.665125" Y="0.016671" Z="-0.124756" />
           <Rotation X="-0.17453293" />
