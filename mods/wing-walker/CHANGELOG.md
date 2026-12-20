@@ -2,6 +2,14 @@
 
 Stable releases of `wing-walker`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.58.0 (2026-12-20)
+
+Changes since [`wing-walker-1.57.0`](https://github.com/meow-sci/many-mods/compare/wing-walker-1.57.0...wing-walker-1.58.0).
+
+### Breaking changes
+
+- **ooo-rovers-core,ooo-rovers,ooo-electrics,ooo-launch-complex:** introduce Out of Options branding and independent rover assets (1609765)
+
 ## 1.57.0 (2026-12-19)
 
 Changes since [`wing-walker-1.54.0`](https://github.com/meow-sci/many-mods/compare/wing-walker-1.54.0...wing-walker-1.57.0).
