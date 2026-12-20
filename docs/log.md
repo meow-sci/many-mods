@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-19
+* Preserved the four approved [One Way Works Spaceport logos](../branding/meowsci/one-way-works/README.md) as transparent and presentation artwork in the Meow Sci brand directory.
 * Added the [Out of Options brand convention](ooo-branding.md) and separated the rover core and official asset pack.
 
 ## 2026-12-18

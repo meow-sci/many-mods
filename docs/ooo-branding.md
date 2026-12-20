@@ -12,8 +12,8 @@ Out of Options (OoO) is the fictional parent company of the affiliated mod famil
 | `ooo-rovers-core` | Out of Options Rovers (Core) | Rover code, XML schema and services |
 | `ooo-rovers` | Out of Alignment Rovers | Official rover parts and ready-made vehicles |
 | `ooo-electrics` | Out of Power Systems (OOPS) | Native electric parts |
-| `ooo-launch-complex` | Pre Game (provisional) | Launch complex; final friendly name pending |
+| `ooo-launch-complex` | Pre Game (provisional) | One Way Works Spaceport launch complex |
 
 Use **Out of Alignment Rovers** for the in-game rover menu item, main console window and player-facing references. Use `OutOfOptions` as the public XML prefix and the parent namespace for new family code. Keep package IDs, folder names, manifest dependencies, release tag prefixes and documentation in alignment.
 
-Existing PSSPS facility signage, Simon's Shed, Jazzy Rover Proving Grounds, Catman manufacturer art and Daishi tribute artwork are part of the existing in-game canon. The [shared branding originals](../branding/README.md) are the reusable master artwork.
+The approved facility identity is **One Way Works**, abbreviated **OWW**, with **One Way Works Spaceport** used on full-form signage. The four approved full logo palettes are preserved in the [OWW brand originals](../branding/meowsci/one-way-works/README.md). Simon's Shed, Jazzy Rover Proving Grounds, Catman manufacturer art and Daishi tribute artwork are part of the in-game canon. The [shared branding originals](../branding/README.md) are the reusable master artwork.
