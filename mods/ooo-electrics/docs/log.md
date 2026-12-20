@@ -2,6 +2,8 @@
 
 ## 2026-12-20
 
+* Simplified the projector housing to two directly mating castings with one seam and matching 0.7 mm chamfers. The common bracket has a straight tapered side, one connected foot and ear, and the same chamfer. The optical module envelope, hinge, fasteners and lattice remain consistent. Live game checks await design approval.
+
 * Replaced the previous marker and white strip designs with one 250 mm five-die marker strip in amber, red, green, blue and warm white. Retained the Amber, Red and short white IDs, removed the 400 mm white strip ID, and updated the shared strip model, lens maps and native scenario definitions. Replaced socket fasteners with solid 304 stainless hex heads and revised the bracket finish. Live game checks await design approval.
 
 * Unified visible socket bolts across all relevant light fixtures as one scaled, linked prototype. Removed the prior decorative bracket-side detail and secondary sole plate, and authored asymmetric chipped rear fins. The single cast foot rests on the mounting plane. Simplified the lamp face by removing the corner bolts and protective bars, and finished the optic ring and pivot bushing in charcoal. Removed the connector spacer's raised face details and retained its plain joining body. Static and native checks cover the 80 remaining shared bolt placements.

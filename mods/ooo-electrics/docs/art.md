@@ -16,11 +16,11 @@ exported native XML, GLBs and encoded textures in `assets/`. Blender is needed f
 | Fixture | Construction | Placed render triangles | Texture atlas |
 | --- | --- | ---: | --- |
 | `LightAmber`, `LightRed`, `LightStripGreen`, `LightStripBlue`, `LightStripS` | Common 250 mm five-die diffuser, housing and two hex heads in five colors | 460 each | Lights, StripLens and color diffuse |
-| `LightPod` | One projector, one cooler and two ends, 125 mm overall | 2,136 | Lights |
-| `LightTwin` | Two projector assemblies and one spacer, 250 mm overall | 3,364 | Lights |
-| `LightFloodS` | Four projector assemblies and three spacers, 500 mm overall | 5,820 | Lights |
-| `LightFlood` | Six projector assemblies and five spacers, 750 mm overall | 8,276 | Lights |
-| `LightBar8` | Eight projector assemblies and seven spacers, 1,000 mm overall | 10,732 | Lights |
+| `LightPod` | One projector, one cooler and two ends, 125 mm overall | 2,272 | Lights |
+| `LightTwin` | Two projector assemblies and one spacer, 250 mm overall | 3,572 | Lights |
+| `LightFloodS` | Four projector assemblies and three spacers, 500 mm overall | 6,172 | Lights |
+| `LightFlood` | Six projector assemblies and five spacers, 750 mm overall | 8,772 | Lights |
+| `LightBar8` | Eight projector assemblies and seven spacers, 1,000 mm overall | 11,372 | Lights |
 | `LightButtonAmber`, `LightButtonRed`, `LightButtonGreen`, `LightButtonBlue`, `LightButtonWhite` | Shared 108 mm round gasket, lock ring and domed lens in five colors | 512 each | LightsMini, ButtonLens and color diffuse |
 
 The [measured blueprints](../art/blueprints/README.md) show the full modular family and the
@@ -35,16 +35,19 @@ contain a convex hull only. The helper meshes are hidden in the assembly preview
 enable their viewport visibility when editing them.
 
 The 90 × 97 × 84 mm modular head is built from two linked render and picking collections.
-`LightPod_Head` (640 render triangles) contains the front casting, optics and service plate.
+`LightPod_Head` (712 render triangles) contains one continuous octagonal casing mesh, the optics and service
+plate. Its front and rear castings meet at local Blender Y = 12 mm and share 0.7 mm single-segment chamfers.
+The single visible seam has no overlapping internal caps or intermediate slab.
 `LightPod_Cooler` (360 triangles) contains the rear cooling cassette with its fin wear and defects.
 `LightBar_Spacer` (44 triangles) connects successive heads along a 125 mm pitch. Its plain body is 34 × 32 × 28 mm (width, height, depth) and leaves a 28 mm gap between adjacent heads with a 3 mm overlap into each housing. Every variant
 uses these exact same prototypes at full scale. The four native projector wrappers share the same
 model key, material and mesh, with their own focused, left, parallel or right beam configuration.
 The cooling and spacer templates carry only their mesh and picking components.
 
-All five tilting lamps share `LightBracket` (80 triangles with a 24-triangle picking mesh) and
+All five tilting lamps share `LightBracket` (112 triangles with a 24-triangle picking mesh) and
 `LightPivot` (120 triangles). Each places two instances of both collections. The left-hand
-placements are rotated 180° about Blender +Z. The solid weathered 304 stainless bracket side has a smooth uninterrupted finish. Its single 8 mm thick main foot rests directly on the mounting plane. Both sides connect directly to the outer projector
+placements are rotated 180° about Blender +Z. The weathered 304 stainless bracket has a straight taper from the single integral foot to the bearing cap and a
+0.7 mm outer chamfer. Its one connected casting rests directly on the mounting plane, with an 8 mm thick foot. Both sides connect directly to the outer projector
 housing. The five fixed `Light*_Guard` collections each retain a single box hull scaled in the source
 mesh to the required assembly width. They have no visual or picking component.
 
@@ -115,11 +118,11 @@ Basis data and their TOML sidecars select the block format.
 
 | Measurement | Previous fourteen-fixture library | Current fifteen-fixture library |
 | --- | ---: | ---: |
-| Render triangles (placed) | 33,080 | 35,188 |
-| Unique render triangles | 3,200 | 2,124 |
+| Render triangles (placed) | 33,080 | 37,020 |
+| Unique render triangles | 3,200 | 2,228 |
 | Unique picking and collision triangles | 168 + 120 | 132 + 84 |
 | Mesh GLBs | 2 | 2 |
-| Mesh GLBs including picking and collision, bytes | 235,292 | 149,228 |
+| Mesh GLBs including picking and collision, bytes | 235,292 | 160,576 |
 | KTX2 files, bytes | 851,778 (16 files) | 869,427 (24 files) |
 | BC blocks including stored mips, bytes | 7,165,184 | 7,339,776 |
 
@@ -139,7 +142,7 @@ non-default installation.
 
 To check only the bracket geometry, run `blender -b --python-exit-code 1 --python ../tools/check-bracket-clearance.py`
 from the art directory with Blender on PATH. The five assemblies are read without editing them.
-All five clear their stationary bracket feet and mounting plane by at least 6.55 mm throughout the sweep.
+All five clear their stationary bracket feet and mounting plane by at least 5.18 mm throughout the sweep.
 Geometry, UV triangle area and vertex normal orientation are also checked directly from the shipping GLBs.
 
 For service-plate artwork, use `./catman/plate-art.ps1` after editing the graphic.

@@ -31,14 +31,15 @@ The strip family has one 250 mm length and 5 optical dies per lens. Each
 variant draws 1 W, mounts at Y = 0, and shares two end bolts with a 229 mm pitch.
 
 All five projector assemblies use a complete 97 × 90 × 84 mm optical module.
-Each uses the canonical front housing and rear seven-fin cassette. Modules are
+Each uses the canonical front housing and rear seven-fin cassette. The two housing
+castings meet directly at a single local Y = 12 mm seam and have matching 0.7 mm chamfers. Modules are
 placed at 125 mm pitch, yielding a 28 mm gap between housing faces. Each plain
 34 × 32 × 28 mm chamfered spacer inserts 3 mm at either end. Opposite brackets
 and pins are common, with one pair per assembly and a hinge height of 72 mm
 above the mounting plane.
 The longer bars preserve that kit of components and repeat the optical module
-and spacer. The weathered stainless steel 304 bracket has a solid side and one
-integral mounting foot, 35 × 8 × 50 mm, flush at the mount plane. The optical
+and spacer. The weathered stainless steel 304 bracket has a straight tapered side, a 0.7 mm outer
+chamfer and one integral mounting foot, 35 × 8 × 50 mm, flush at the mount plane. The optical
 ring and pivot bushing use charcoal metal. The asymmetric V-chip and bent
 cooling fin are also captured in the component views. Where useful, a drawing shows the mounting
 plane, hinge axis and fastener pitch.

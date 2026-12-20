@@ -147,6 +147,25 @@ def meshes(path):
                     signs = [a[1]*b[2]-a[2]*b[1] for a, b in zip(cap, cap[1:]+cap[:1])]
                     solid_bolt_face |= min(signs) >= -1e-10 or max(signs) <= 1e-10
         check(all(count == 2 for count in edges.values()), f"{name}: open or non-manifold shell")
+        if name in ("LightBracket", "LightPod_Head"):
+            # The bracket is a single connected casting. The projector has one
+            # continuous casing shell across its front/rear seam and six optical
+            # or service-plate shells, without an intermediate housing slab.
+            neighbors = {}
+            for a, b in edges:
+                neighbors.setdefault(a, set()).add(b)
+                neighbors.setdefault(b, set()).add(a)
+            unseen = set(neighbors)
+            shells = 0
+            while unseen:
+                shells += 1
+                stack = [unseen.pop()]
+                while stack:
+                    connected = neighbors[stack.pop()] & unseen
+                    unseen.difference_update(connected)
+                    stack.extend(connected)
+            check(shells == (1 if name == "LightBracket" else 7),
+                  f"{name}: unexpected connected shell count {shells}")
         if name == "LightBolt":
             check(solid_bolt_face, f"{name}: solid hex head must cover its axial center")
         found[name] = (xyz["min"], xyz["max"], count // 3)
@@ -521,7 +540,7 @@ def main():
           "All visible hex-head bolts must share exactly one PartModel wrapper")
     # Front and cooler together must be one exact canonical 97 x 90 x 84 mm head.
     head_meshes = [models[key] for key in ("LightPod_Head", "LightPod_Cooler")]
-    check(head_meshes[0][2] == 640, "Expected the clean projector face without the former protective bars")
+    check(head_meshes[0][2] == 712, "Expected the continuous chamfered projector casing")
     close([min(t[0][i] for t in head_meshes) for i in range(3)], [-x/2 for x in HEAD_SIZE], "Canonical head min")
     close([max(t[1][i] for t in head_meshes) for i in range(3)], [x/2 for x in HEAD_SIZE], "Canonical head max")
     low, high, triangles = models["LightBar_Spacer"]
@@ -540,8 +559,8 @@ def main():
         one(node, f"PartModel[@Key='{template}_Model']/Mesh[@Ref='{model}']")
         check(len(root.findall(f".//SubParts/SubPart[@Ref='{template}']")) == 10,
               f"{key}: expect two placements on each of five light assemblies")
-    check(models["LightBracket"][2] == 80 and models["LightPivot"][2] == 120,
-          "Expected the plain bracket with one sole and the separate pin/collar")
+    check(models["LightBracket"][2] == 112 and models["LightPivot"][2] == 120,
+          "Expected the unified chamfered bracket and separate pin/collar")
     # Lens geometry is reused across five colors; color variations have their own
     # material/template keys, with the same native mesh ID in each family.
     for family in ("Button", "Strip"):

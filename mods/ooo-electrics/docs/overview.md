@@ -44,11 +44,11 @@ The figures below count each shared resource once, including all mip levels.
 
 | Measurement | Original ten-part build | Current fifteen-part build |
 | --- | ---: | ---: |
-| Unique render / picking / collision triangles | 14,324 / 444 / 120 | 2,124 / 132 / 84 |
+| Unique render / picking / collision triangles | 14,324 / 444 / 120 | 2,228 / 132 / 84 |
 | KTX2 files on disk | 1,264,911 B | 869,427 B |
 | BC5/BC7 texture data | 11,184,768 B | 7,339,776 B |
-| Installed payload | 2,129,761 B | 1,117,007 B |
-| Release ZIP | 1,516,373 B | 924,558 B |
+| Installed payload | 2,129,761 B | 1,128,355 B |
+| Release ZIP | 1,516,373 B | 927,796 B |
 
 The two atlases keep 1024 px color and emission maps to preserve the LED dies and lens detail. The
 normal and material maps ship at 512 px after comparison against the 1024 px renders. The five color
