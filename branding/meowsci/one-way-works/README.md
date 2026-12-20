@@ -26,3 +26,16 @@ Use the transparent artwork for placement over an existing material or for a tex
 Use the presentation artwork for signage that needs the approved solid backing color. Preserve
 the geometry, relative spacing, transparent rocket porthole, proportional flame and monochrome
 parent emblem when integrating a mark into other artwork.
+
+## Official FAREWELL seal
+
+The approved circular spaceport seal is the refined R07 departure design. It uses the same navy
+(`#112E4B`) and porcelain (`#F8F0DA`) palette with brass (`#AC752B`) rings and navigation marks.
+The monochrome Out of Options emblem sits above the divider and FAREWELL below it, a nod to
+the spaceport's one-way-trip humor. The curved lettering is centered optically within the ring.
+
+![Official One Way Works FAREWELL seal](oww-farewell-seal-preview.png)
+
+- `oww-farewell-seal.svg` — outlined vector master with transparent corners.
+- `oww-farewell-seal.png` — 4096 × 4096 transparent raster master.
+- `oww-farewell-seal-preview.png` — 1600 × 1600 navy-backed review render.
