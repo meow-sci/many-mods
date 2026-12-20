@@ -195,9 +195,10 @@ calls.
 | --- | --- | --- |
 | `low` (default) | Routine work: does it load, does it draw, are the numbers right. | 960x540 window, anti-aliasing and the expensive effects off or low, HUD at half size and no crew portraits, 30 fps while working and 4 fps when idle, interface hidden at start. |
 | `high` | Validation pictures. | The game's default graphics at 1280x720, 60 fps while working, 4 fps when idle. |
+| `studio` | [Native asset previews](studio.md) in a dedicated instance. | 1280x720, no MSAA, cascaded shadows, paused simulation, interface and statistics hidden, 60 fps while working and 3 fps idle. Reserves 48 MiB in the shared mesh buffers. |
 | `high-rt` | A cabin seen from its seat (IVA) as the game ray traces it. | As `high`, with `graphics.IVARayTracing` on (the game's default is off); it takes effect where the device can ray trace (`Program.IsRaytracingActive`). |
 
-Every profile shows the game's own FPS display, top right (`interface.frameStatistics`), also with the interface hidden. It
+The low and high profiles show the game's own FPS display, top right (`interface.frameStatistics`), also with the interface hidden. It
 reads about 30 in `low` and 60 in `high` because of the bridge's caps, not because the game can do no more. Pictures of the
 scene leave it out; `ui` pictures and videos show it. A mod layer or local file can set the key to false.
 

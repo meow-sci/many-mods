@@ -83,6 +83,25 @@
   // its startup calls run after launch.startup. A key that some profile sets and the selected one does not
   // is removed from settings.toml, so the game uses its own default again.
   "profiles": {
+    "studio": {
+      "description": "Native part previews, two reusable upload banks, flight camera and cascaded shadows",
+      "settings": {
+        "display.width": 1280,
+        "display.height": 720,
+        "display.antialiasing": "Disabled",
+        "graphics.IVARayTracing": false,
+        "graphics.vesselCascadeShadows": true,
+        "graphics.shadowMapCascadeCount": 4,
+        "graphics.cascadedShadowMapSize": 2048,
+        "interface.frameStatistics": false,
+        "interface.crewPortraitCameras": false
+      },
+      "env": { "KSA_AGENT_STUDIO": "1", "KSA_AGENT_FPS": "60", "KSA_AGENT_IDLE_FPS": "3" },
+      "startup": [
+        { "call": "time.set", "params": { "speed": 0 } },
+        { "call": "ui.set", "params": { "visible": false } }
+      ]
+    },
     "low": {
       "description": "Routine work: small window, cheap graphics, capped frame rate",
       "settings": {

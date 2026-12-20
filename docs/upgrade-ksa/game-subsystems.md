@@ -19,6 +19,10 @@ When a mod starts touching a subsystem, add it to that row in the same commit (s
 
 # Renderer
 
+The development harness also has an opt-in [native asset renderer](mods/agent-bridge-studio.md).
+Check it on changes to GLB or XML import, shared device meshes, bindless textures, part instancing,
+camera and terrain updates, lighting uniforms, cascade shadows or renderer shutdown.
+
 The fastest-moving area of the game and the source of most silent breaks. Builds 5950-6056 replaced the forward
 mesh path with deferred shading; expect more of this.
 

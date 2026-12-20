@@ -301,6 +301,11 @@ internal sealed partial class Agent
             environment[name] = value;
         }
 
+        if (environment.GetValueOrDefault("KSA_AGENT_STUDIO") == "1")
+        {
+            environment["KSA_AGENT_STUDIO_ROOT"] = Config.ProjectRoot;
+        }
+
         var plan = new LaunchPlan(host.Executable, arguments, starMapDir, environment, host.Kind);
         return context.PlanOverride?.Invoke(plan) ?? plan;
     }
