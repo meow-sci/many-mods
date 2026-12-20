@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-from part_format import Glb, placement, relative_path, source_assets, validate_ids
+from part_format import Glb, placement, relative_path, source_assets, validate_ids, validate_output_paths
 
 
 class PartFormatTests(unittest.TestCase):
@@ -23,7 +23,18 @@ class PartFormatTests(unittest.TestCase):
             (directory / "legacy.xml").write_text('<Assets><Texture Id="Legacy" /></Assets>')
             main = directory / "parts.source.xml"
             main.write_text('<Assets><Include Path="legacy.xml" /><Part Id="New" /></Assets>')
-            self.assertEqual([node.get("Id") for node in source_assets(main)], ["Legacy", "New"])
+            root, source_paths = source_assets(main)
+            self.assertEqual([node.get("Id") for node in root], ["Legacy", "New"])
+            self.assertEqual(source_paths, {main.resolve(), (directory / "legacy.xml").resolve()})
+
+    def test_output_cannot_overwrite_sources(self):
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder).resolve()
+            paths = {directory / name for name in ("Parts.source.xml", "Library.blend", "Assembly.blend")}
+            validate_output_paths(directory, ["Parts.xml", "Meshes/Library.glb"], paths)
+            for source in paths:
+                with self.subTest(source=source), self.assertRaisesRegex(ValueError, "overwrite editable source"):
+                    validate_output_paths(directory, [source.name], paths)
 
     def test_reused_model_keys(self):
         root = ET.fromstring("""

@@ -136,8 +136,9 @@ If no hulls are authored, only the render atlas is generated. Keep exported reso
 textures, metadata and animations in the normal asset folder. Retire old generated resources explicitly
 when replacing a previous exporter.
 
-Re-run the command with `--check` to compare every generated file byte-for-byte without writing. Source
-files are never saved or rewritten by the exporter. It validates model and placement names, linked library
+Re-run the command with `--check` to compare every generated file byte-for-byte without writing. The
+exporter rejects generated paths that target the source XML, included fragments or any authored `.blend`
+file, or point outside the output directory. It validates model and placement names, linked library
 identity, references to local mesh and animation assets, positive scales, representable transforms,
 unique asset IDs and consistent reused PartModel keys before writing.
 

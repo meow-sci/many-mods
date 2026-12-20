@@ -200,6 +200,16 @@ class BlenderPartTests(unittest.TestCase):
                 run(source, output, "Parts.xml", True)
             self.assertEqual((output / "Parts.xml").read_text(), "stale")
 
+            # Even an output directory accidentally set to the art directory must
+            # leave both the authored XML fragments and any other outputs untouched.
+            fragment = directory / "Legacy.xml"
+            fragment_content = fragment.read_bytes()
+            with self.assertRaisesRegex(ValueError, "overwrite editable source"):
+                run(source, directory, fragment.name, False)
+            self.assertEqual(fragment.read_bytes(), fragment_content)
+            self.assertFalse((directory / "Meshes").exists())
+            self.assertFalse((directory / "Animations").exists())
+
             # A reused model key must describe identical geometry and render state.
             source.write_text(SOURCE.replace('<Material Ref="Steel"/></PartModel>\n      <Collider Key="Solid"/>\n      <Light',
                                              '<Material Ref="Other"/></PartModel>\n      <Collider Key="Solid"/>\n      <Light'))

@@ -30,13 +30,15 @@ def relative_path(value, label):
 
 def source_assets(path):
     """Expand optional explicit native XML fragments and keep the author's metadata."""
+    source_paths = {path.resolve()}
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
     root = ET.parse(path, parser=parser).getroot()
     require(root.tag == "Assets", f"{path}: expected <Assets>")
     for index, node in reversed(list(enumerate(root))):
         if node.tag != "Include":
             continue
-        fragment_path = path.parent / relative_path(node.get("Path"), "Include Path")
+        fragment_path = (path.parent / relative_path(node.get("Path"), "Include Path")).resolve()
+        source_paths.add(fragment_path)
         fragment = ET.parse(fragment_path).getroot()
         require(fragment.tag == "Assets" and not fragment.attrib and not fragment.findall("Include"),
                 f"{fragment_path}: expected native <Assets> fragment")
@@ -45,7 +47,19 @@ def source_assets(path):
         root.remove(node)
         for child in reversed(list(fragment)):
             root.insert(index, child)
-    return root
+    return root, source_paths
+
+
+def validate_output_paths(output, names, source_paths):
+    """Reject output aliases and protect every editable input before writing any asset."""
+    output = output.resolve()
+    targets = set()
+    for name in names:
+        target = (output / relative_path(name, "Generated asset")).resolve()
+        require(target.is_relative_to(output), f"Generated asset escapes output directory: {name}")
+        require(target not in source_paths, f"Generated asset would overwrite editable source: {target}")
+        require(target not in targets, f"Generated assets resolve to the same path: {target}")
+        targets.add(target)
 
 
 def numbers(values):

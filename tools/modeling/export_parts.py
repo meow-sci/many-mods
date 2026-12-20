@@ -16,7 +16,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from part_format import (Glb, identifier, mesh_names, placement, relative_path, require,
-                         source_assets, validate_ids)
+                         source_assets, validate_ids, validate_output_paths)
 
 
 # Blender +Z up, +X lateral, +Y forward become KSA +X, +Y, +Z.
@@ -381,11 +381,10 @@ def write_outputs(output, outputs, check):
 
 def run(source, output, xml_name, check):
     require(Path(xml_name).suffix.lower() == ".xml", "Generated XML must have an .xml extension")
-    require((output / xml_name).resolve() != source.resolve(),
-            "Generated XML path must differ from the editable source")
-    root = source_assets(source)
+    root, source_paths = source_assets(source)
     library_path = (source.parent / relative_path(root.attrib.pop("Library", "Library.blend"),
                                                  "Library")).resolve()
+    source_paths.add(library_path)
     atlas_prefix = identifier(root.attrib.pop("Atlas", "Library"), "Atlas")
     require(not root.attrib, "Unknown attributes on source Assets")
     outputs = {}
@@ -420,9 +419,11 @@ def run(source, output, xml_name, check):
         if "Assembly" not in part.attrib:
             continue
         assembly = relative_path(part.attrib.pop("Assembly"), "Part Assembly")
+        assembly_path = source.parent / assembly
+        source_paths.add(assembly_path.resolve())
         require(part.find("SubParts") is None, f"{part.get('Id')}: SubParts placements are generated")
         animation = animation_by_assembly.pop(assembly, None)
-        placements, clip = read_assembly(source.parent / assembly, library_path, templates, animation)
+        placements, clip = read_assembly(assembly_path, library_path, templates, animation)
         # SubParts preceding Connectors and Components follows the native template layout.
         part.insert(0, placements)
         if clip:
@@ -440,6 +441,7 @@ def run(source, output, xml_name, check):
     ET.indent(root, space="  ")
     require(xml_name not in outputs, f"Generated XML collides with asset path {xml_name}")
     outputs[xml_name] = ET.tostring(root, encoding="utf-8") + b"\n"
+    validate_output_paths(output, outputs, source_paths)
     write_outputs(output, outputs, check)
 
 
