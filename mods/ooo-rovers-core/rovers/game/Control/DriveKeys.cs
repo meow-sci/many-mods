@@ -88,8 +88,8 @@ internal sealed class DriveKeys
     public const float RideRate = 1f;
 
     private float _pause, _steer, _crab, _ride, _atZero;
-    private bool _pedal, _explicitTarget;
-    private DriveMode _mode;
+    private bool _pedal, _explicitTarget = true, _brakeHeld;
+    private DriveMode _mode = DriveMode.Car;
 
     public DriveMode Mode
     {
@@ -98,6 +98,7 @@ internal sealed class DriveKeys
         {
             if (_mode == value) return;
             _mode = value;
+            _brakeHeld = false;
             ClearSpeed();
         }
     }
@@ -140,7 +141,8 @@ internal sealed class DriveKeys
     /// <summary>Everything back to rest: set speed, steering, crab (keeps the ride height, which is a setting).</summary>
     public void Reset()
     {
-        ClearSpeed();
+        Zero();
+        _brakeHeld = false;
         _steer = _crab = 0;
     }
 
@@ -157,7 +159,8 @@ internal sealed class DriveKeys
     /// <summary>Settings from a save: set speed and ride height (integration.md, "Saving").</summary>
     public void Restore(float setSpeed, float rideHeight)
     {
-        ClearSpeed();
+        Zero();
+        _brakeHeld = false;
         if (Mode == DriveMode.Sticky && float.IsFinite(setSpeed)) SetSpeed = setSpeed;
         _ride = float.IsFinite(rideHeight) ? Math.Clamp(rideHeight, -1, 1) : 0;
     }
@@ -176,13 +179,15 @@ internal sealed class DriveKeys
     /// next physics steps. <paramref name="motorTop"/> is <see cref="SetSpeed.Top"/> of the rover's rig.
     /// </summary>
     public DriveCommand Command(DriveKey held, float dt, float motorTop, DriveAids aids = DriveAids.All,
-        float change = float.NaN, float forwardSpeed = 0)
+        float change = float.NaN, float forwardSpeed = 0, bool stationary = false)
     {
         float top = Top(motorTop);
         bool fast = (held & DriveKey.Fast) != 0;
         bool brake = (held & DriveKey.Brake) != 0;
         float spin = Way(held, DriveKey.SpinRight, DriveKey.SpinLeft);
         bool pedal = Mode == DriveMode.Car && (held & (DriveKey.Up | DriveKey.Down)) != 0;
+        if (Mode == DriveMode.Car && _brakeHeld && !brake && stationary && !pedal && spin == 0) Zero();
+        _brakeHeld = brake;
         if (brake || spin != 0) ClearSpeed();
         else if (Mode == DriveMode.Car && !pedal && !_explicitTarget)
         {

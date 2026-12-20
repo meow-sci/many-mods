@@ -16,7 +16,8 @@ internal static class ControlTests
         ("W and S use the faster motor defaults with the same reversal wait and player override", Keyboard_rates),
         ("W ramps the set speed at the default speed change (1 m/s2, no 4 s rule) and it stays when W is let go", Ramps_and_stays),
         ("Car: releasing W or S coasts and steering works, pressing again ramps from the measured speed", Car_coasting),
-        ("Car: brake, spin, speed bar, steps and stop still work, reset and load clear the temporary target", Car_commands),
+        ("Car: brake, spin, speed bar, steps and stop still work, reset and load hold at zero", Car_commands),
+        ("Car starts braked and stationary Space release holds the brake", Car_brake_latch),
         ("Through zero the set speed waits 500 ms both ways, then changes direction", Waits_at_zero_both_ways),
         ("Shift ramps three times as fast and gives full power", Shift_fast_and_full_power),
         ("X, Space, turning on the spot and Reset set the speed to zero", Zero_on_keys),
@@ -122,8 +123,8 @@ internal static class ControlTests
 
     private static void Ramps_and_stays()
     {
-        var keys = new DriveKeys();
-        Check.True(keys.Mode == DriveMode.Sticky, "Sticky is the default");
+        var keys = new DriveKeys { Mode = DriveMode.Sticky };
+        Check.True(keys.Mode == DriveMode.Sticky, "Sticky mode selected");
         Run(keys, DriveKey.Up, 2);
         Check.Near("set speed after 2 s of W", keys.SetSpeed, 2, 0.05);
         Run(keys, DriveKey.Up, 2.5f);
@@ -138,7 +139,7 @@ internal static class ControlTests
 
     private static void Car_coasting()
     {
-        var keys = new DriveKeys();
+        var keys = new DriveKeys { Mode = DriveMode.Sticky };
         Run(keys, DriveKey.Up, 1);
         keys.Mode = DriveMode.Car;
         DriveCommand c = keys.Command(DriveKey.None, Dt, Top);
@@ -178,9 +179,26 @@ internal static class ControlTests
         Check.True(Next(DriveKey.Up).TargetSpeed > 0 && Next().Coast, "W cancels the explicit stop");
         keys.Step(1, Top);
         keys.Reset();
-        Check.True(keys.Mode == DriveMode.Car && Next().Coast, "reset keeps Car and cancels the override");
+        Check.True(keys.Mode == DriveMode.Car && Next() is { Coast: false, TargetSpeed: 0 }, "reset keeps Car and holds at zero");
         keys.Restore(2, .4f);
-        Check.True(Next() is { Coast: true, RideHeight: .4f } && keys.SetSpeed == 0, "a load never simulates holding W");
+        Check.True(Next() is { Coast: false, TargetSpeed: 0, RideHeight: .4f } && keys.SetSpeed == 0, "a load never simulates holding W");
+    }
+
+    private static void Car_brake_latch()
+    {
+        var keys = new DriveKeys();
+        DriveCommand Next(DriveKey key = DriveKey.None, bool stationary = false) =>
+            keys.Command(key, Dt, Top, stationary: stationary);
+        Check.True(keys.Mode == DriveMode.Car && Next() is { Coast: false, TargetSpeed: 0 }, "new rover is braked in Car");
+        Check.True(Next(DriveKey.Up).TargetSpeed > 0 && Next().Coast, "pedal releases the brake and coasts on release");
+        Check.True(Next(DriveKey.Brake).Brake == 1 && Next().Coast, "releasing while moving coasts");
+        Check.True(Next(DriveKey.Brake).Brake == 1, "hold Space to brake");
+        var latched = Next(stationary: true);
+        keys.SetFromMouse(0, Top);
+        Check.True(latched == Next(), "stationary release is identical to clicking the HUD brake");
+        Check.True(Next(DriveKey.Down).TargetSpeed < 0 && Next().Coast, "reverse releases brake too");
+        Next(DriveKey.Brake);
+        Check.True(Next(DriveKey.Up, stationary: true).TargetSpeed > 0, "pedal takes priority over stationary release");
     }
 
     private static void Waits_at_zero_both_ways()
@@ -248,7 +266,7 @@ internal static class ControlTests
 
     private static void Key_table()
     {
-        var keys = new DriveKeys();
+        var keys = new DriveKeys { Mode = DriveMode.Sticky };
         Run(keys, DriveKey.Right, 0.1f);
         Check.Near("steering after 0.1 s of D", keys.Steer, 0.4, 0.02);
         Run(keys, DriveKey.Right, 0.2f);
@@ -265,7 +283,7 @@ internal static class ControlTests
 
     private static void Kept_without_keys()
     {
-        var keys = new DriveKeys();
+        var keys = new DriveKeys { Mode = DriveMode.Sticky };
         Run(keys, DriveKey.Down, 1);
         float before = keys.SetSpeed;
         for (int i = 0; i < 1000; i++) keys.Command(DriveKey.None, 0.25f, Top);

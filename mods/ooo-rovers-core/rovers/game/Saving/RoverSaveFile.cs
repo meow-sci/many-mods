@@ -10,7 +10,7 @@ namespace MeowSci.OutOfOptions.Rovers;
 /// solver's joint angles, then each wheel's steering) and <c>RideOffsets</c> (the current spring adjustments in radians)
 /// are optional. A missing field keeps its default.</remarks>
 internal sealed record RoverSaved(string Vehicle, bool Power, float Limit, float SetSpeed, float RideHeight, double Distance, bool? OnWheels = null,
-    int Steer = 0, int Aids = 7, float[]? Joints = null, DriveMode DriveMode = DriveMode.Sticky, float[]? RideOffsets = null)
+    int Steer = 0, int Aids = 7, float[]? Joints = null, DriveMode DriveMode = DriveMode.Car, float[]? RideOffsets = null)
 {
     /// <summary>Restore the saved pose and spring settings together, before the first physics step.</summary>
     public bool RestoreJoints(RoverSolver? solver)
@@ -88,8 +88,8 @@ internal static class RoverSaveFile
                     Math.Clamp(Num(n, "rideHeight"), -1, 1), n["distance"]?.GetValue<double>() ?? 0, n["onWheels"]?.GetValue<bool>(),
                     Math.Clamp(n["steer"]?.GetValue<int>() ?? 0, 0, 2), (n["aids"]?.GetValue<int>() ?? 7) & 7,
                     ReadAngles(n["joints"]),
-                    n["driveMode"] is JsonValue mode && mode.TryGetValue<string>(out var value) && value == nameof(DriveMode.Car)
-                        ? DriveMode.Car : DriveMode.Sticky, ReadAngles(n["rideOffsets"]));
+                    n["driveMode"] is JsonValue mode && mode.TryGetValue<string>(out var value) && value == nameof(DriveMode.Sticky)
+                        ? DriveMode.Sticky : DriveMode.Car, ReadAngles(n["rideOffsets"]));
             }
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException)

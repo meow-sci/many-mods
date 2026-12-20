@@ -156,6 +156,7 @@
   {
    "log": "W held 3 s: the set speed ramps, the rover drives, the clock is held at 10x"
   },
+  {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"KeyRover"}},
   {
    "call": "vehicle.input",
    "params": {

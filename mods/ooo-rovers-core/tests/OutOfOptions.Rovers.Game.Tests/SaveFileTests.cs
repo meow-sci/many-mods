@@ -91,7 +91,7 @@ internal static class SaveFileTests
     private static void Drive_modes()
     {
         RoverSaved car = new("Car", true, 0, 0, 0, 0, DriveMode: DriveMode.Car);
-        RoverSaved sticky = new("Sticky", true, 0, 1.2f, 0, 0);
+        RoverSaved sticky = new("Sticky", true, 0, 1.2f, 0, 0, DriveMode: DriveMode.Sticky);
         var read = RoverSaveFile.Read(RoverSaveFile.Write([car, sticky]), out _, out _);
         Check.True(read["Car"] == car && read["Sticky"] == sticky, "two different modes round trip");
         read = RoverSaveFile.Read("""
@@ -101,7 +101,7 @@ internal static class SaveFileTests
                 {"vehicle":"Invalid","driveMode":9}
             ]}}
             """, out _, out _);
-        Check.True(read.Count == 3 && read.Values.All(r => r.DriveMode == DriveMode.Sticky), "missing and unknown use Sticky");
+        Check.True(read.Count == 3 && read.Values.All(r => r.DriveMode == DriveMode.Car), "missing and unknown use Car");
         Check.True(read["Old"].SetSpeed == 1.2f, "old target is preserved");
     }
 

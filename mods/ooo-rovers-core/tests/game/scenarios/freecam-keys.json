@@ -138,6 +138,7 @@
         "frames": 10
       }
     },
+    {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"KeyRover"}},
     {
       "call": "rover.key",
       "params": {

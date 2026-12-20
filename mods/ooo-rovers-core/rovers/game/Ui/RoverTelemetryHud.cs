@@ -22,6 +22,9 @@ internal static partial class RoverTelemetryHud
     internal static float2[] MapCentres { get; private set; } = [];
     internal static float2[] TileCentres { get; private set; } = [];
     internal static float2[] SettingsCentres { get; private set; } = [];
+    internal static float[] TravelFractions { get; private set; } = [];
+    private static SuspensionTravel.Range[] _travel = [];
+    private static bool _travelHovered;
 
     private static RoverRig? _rig;
     private static int[] _order = [];
@@ -90,6 +93,7 @@ internal static partial class RoverTelemetryHud
     internal static void Draw(RoverInstance rover, RoverRig rig)
     {
         HoveredWheel = -1;
+        _travelHovered = false;
         if (!Visible) return;
         RoverSnapshot? snap = rover.Latest is { Solved: true } solved ? solved : null;
         var view = ImGui.GetMainViewport();
@@ -156,18 +160,18 @@ internal static partial class RoverTelemetryHud
             if (LimitsVisible)
             {
                 bool canEdit = rover.Vehicle.IsControllable;
-                if (!canEdit) Text(draw, at + new float2(9.5f, .16f) * em, .67f * em, Dim, "READ ONLY"u8);
+                if (!canEdit) Text(draw, at + new float2(10.7f, LimitsHeaderY + .2f) * em, .67f * em, Dim, "READ ONLY"u8);
                 ImGui.BeginDisabled(!canEdit);
                 try { DrawLimits(draw, at, em, expansion, view.Pos, rover, rig, snap); }
                 finally { ImGui.EndDisabled(); }
             }
             DrawPanel(draw, panelAt, rover, rig, snap, em, height);
-            if (HoveredWheel >= 0 && !ImGui.IsAnyItemHovered() && !ImGui.IsAnyItemActive())
+            if (HoveredWheel >= 0 && !_travelHovered && !ImGui.IsAnyItemHovered() && !ImGui.IsAnyItemActive())
                 ImGui.SetTooltip(WheelName(HoveredWheel));
             // Keep the legend's help outside the editable controls, including when the panel is read-only.
             if (LimitsVisible && expansion > 0)
             {
-                var lamp = at + new float2(17.2f, 0) * em;
+                var lamp = at + new float2(17.2f, LimitsHeaderY) * em;
                 var hit = new float2(5.5f, .95f) * em;
                 TorqueCapCentre = lamp + hit * .5f - view.Pos;
                 ReadoutHelp(lamp, hit,
@@ -241,7 +245,7 @@ internal static partial class RoverTelemetryHud
         {
             int i = _order[slot];
             var wheelAt = TileAt(at, slot, em);
-            DrawWheel(draw, wheelAt, em, i, rig.Wheels[i], rover.GetEffectiveMotor(i), snap);
+            DrawWheel(draw, wheelAt, em, i, rig, rover.GetEffectiveMotor(i), snap);
         }
         draw.AddLine(at + new float2(16.9f, 1.16f) * em, at + new float2(16.9f, footer - .15f) * em, Track);
         DrawForces(draw, at + new float2(17.2f, 1.24f) * em, em, 2.37f);
@@ -282,6 +286,9 @@ internal static partial class RoverTelemetryHud
     {
         _order = Enumerable.Range(0, rig.WheelCount).ToArray();
         _positions = InspectionView.WheelPositions(rig);
+        _travel = SuspensionTravel.Build(rig);
+        TravelFractions = new float[rig.WheelCount];
+        Array.Fill(TravelFractions, float.NaN);
         MapCentres = new float2[rig.WheelCount];
         TileCentres = new float2[rig.WheelCount];
         SettingsCentres = new float2[rig.WheelCount];
@@ -416,8 +423,9 @@ internal static partial class RoverTelemetryHud
         }
     }
 
-    private static void DrawWheel(ImDrawListPtr draw, float2 at, float em, int i, in WheelMount mount, MotorSpec? motor, RoverSnapshot? snap)
+    private static void DrawWheel(ImDrawListPtr draw, float2 at, float em, int i, RoverRig rig, MotorSpec? motor, RoverSnapshot? snap)
     {
+        ref readonly var mount = ref rig.Wheels[i];
         var size = new float2(5.98f, 2.58f) * em;
         draw.AddRectFilled(at, at + size, ButtonFill, .2f * em);
         if (HoveredWheel == i) draw.AddRect(at, at + size, Ink, .2f * em, ImDrawFlags.None, MathF.Max(1, .07f * em));
@@ -435,9 +443,49 @@ internal static partial class RoverTelemetryHud
         }
         else Text(draw, label + new float2(0, .57f * em), .95f * em, Dim, "—"u8);
 
+        DrawTravel(draw, at, em, i, rig, snap);
         if (snap == null) return;
         float tread = MathF.Abs(snap.SpinRate[i]) * mount.Wheel.Radius;
-        Text(draw, label + new float2(0, 1.55f * em), .59f * em, Muted, $"{tread:0.0} m/s   {wheel.Load:0} N");
+        ImString load = $"{tread:0.0} m/s  {wheel.Load:0} N";
+        float font = .59f * em;
+        float width = ImGui.GetFont().CalcTextSizeA(font, float.MaxValue, 0, load).X;
+        font *= MathF.Min(1, 4.1f * em / MathF.Max(width, 1));
+        Text(draw, label + new float2(0, 1.55f * em), font, Muted, load);
+    }
+
+    private static void DrawTravel(ImDrawListPtr draw, float2 at, float em, int i, RoverRig rig, RoverSnapshot? snap)
+    {
+        var range = _travel[i];
+        float fraction = snap == null || !range.Available ? float.NaN : range.Fraction(SuspensionTravel.Height(rig, i, snap.Q));
+        TravelFractions[i] = fraction;
+        var top = at + new float2(5.51f, .34f) * em;
+        float length = 1.90f * em;
+        var bottom = top + new float2(0, length);
+        float stroke = MathF.Max(1, .105f * em);
+        if (range.Available)
+        {
+            draw.AddLine(top, bottom, Track, stroke);
+            float y = top.Y + length * .5f;
+            draw.AddLine(new float2(top.X - .10f * em, y), new float2(top.X + .10f * em, y), Dim);
+            if (float.IsFinite(fraction))
+            {
+                y = bottom.Y - fraction * length;
+                var ink = fraction < .04f || fraction > .96f ? Lit : Forward;
+                draw.AddLine(new float2(top.X - .23f * em, y), new float2(top.X + .23f * em, y), ink, MathF.Max(1, .095f * em));
+            }
+        }
+        else
+        {
+            var mid = (top + bottom) * .5f;
+            draw.AddLine(mid - new float2(.18f * em, 0), mid + new float2(.18f * em, 0), Dim);
+        }
+        if (ReadoutHovered(top - new float2(.36f, .12f) * em, new float2(.72f, 2.14f) * em) && !ImGui.IsAnyItemActive())
+        {
+            _travelHovered = true;
+            if (!range.Available) ImGui.SetTooltip("Rigid wheel mount — no suspension travel."u8);
+            else if (!float.IsFinite(fraction)) ImGui.SetTooltip("Suspension travel — waiting for physics."u8);
+            else ImGui.SetTooltip($"Suspension travel: {fraction:P0} of {(range.Bump - range.Droop) * 100:0.#} cm\nTop: compressed • Bottom: extended");
+        }
     }
 
     private static readonly WheelReport _emptyWheel;

@@ -100,6 +100,7 @@
    },
    "timeoutMs": 60000
   },
+  {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"PullHauler"}},
   {
    "call": "vehicle.input",
    "params": {
@@ -645,6 +646,7 @@
    },
    "timeoutMs": 60000
   },
+  {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"PullSurveyor"}},
   {
    "call": "vehicle.input",
    "params": {
@@ -1190,6 +1192,7 @@
    },
    "timeoutMs": 60000
   },
+  {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"PullTank"}},
   {
    "call": "vehicle.input",
    "params": {

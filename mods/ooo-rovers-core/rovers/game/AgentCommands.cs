@@ -55,6 +55,8 @@ internal static partial class AgentCommands
                     ["tread"] = Round(MathF.Abs(snap.SpinRate[i]) * rig.Wheels[i].Wheel.Radius, 3),
                     ["load"] = Round(w.Load, 1), ["soil"] = w.TouchingSoil, ["rock"] = w.TouchingRock,
                     ["airborne"] = RoverTelemetryHud.IsAirborne(snap, i),
+                    ["suspensionTravel"] = RoverTelemetryHud.Visible && i < RoverTelemetryHud.TravelFractions.Length
+                        && float.IsFinite(RoverTelemetryHud.TravelFractions[i]) ? Round(RoverTelemetryHud.TravelFractions[i], 4) : null,
                     ["position"] = RoverTelemetryHud.Visible && i < RoverTelemetryHud.MapCentres.Length
                         ? RoverTelemetryHud.PositionName(i) : null,
                 });
@@ -83,6 +85,8 @@ internal static partial class AgentCommands
             ["resizeShrink"] = RoverTelemetryHud.Visible ? Point(RoverTelemetryHud.ResizeGrip - RoverTelemetryHud.Size * .4f) : null,
             ["limitsVisible"] = RoverTelemetryHud.Visible && RoverTelemetryHud.LimitsVisible,
             ["limits"] = RoverTelemetryHud.Visible ? Point(RoverTelemetryHud.LimitsCentre) : null,
+            ["torqueLinked"] = RoverTelemetryHud.TorqueLinked,
+            ["torqueLock"] = RoverTelemetryHud.Visible && RoverTelemetryHud.LimitsVisible ? Point(RoverTelemetryHud.TorqueLockCentre) : null,
             ["torqueCap"] = RoverTelemetryHud.Visible && RoverTelemetryHud.LimitsVisible ? Point(RoverTelemetryHud.TorqueCapCentre) : null,
             ["hoveredWheel"] = RoverTelemetryHud.HoveredWheel >= 0 ? RoverTelemetryHud.HoveredWheel : null,
             ["mapWheels"] = Points(RoverTelemetryHud.MapCentres),
@@ -209,11 +213,20 @@ internal static partial class AgentCommands
         }.ToJsonString();
     }
 
-    [AgentCommand("rover.throttleMode", Summary = "Inspect the rover's Sticky/Car setting and click targets in the driving HUD and Rover window.")]
-    internal static string ThrottleModeCommand()
+    [AgentCommand("rover.throttleMode", Summary = "Inspect or set the rover's Sticky/Car setting and read its HUD click targets.",
+        Params = ["mode:string - optional Car or Sticky for test setup", "id:string - optional rover id"])]
+    internal static string ThrottleModeCommand(string parameters)
     {
+        using var p = Parse(parameters);
         ConsoleTrace.Enabled = true;
         RoverInstance? rover = RoverControl.Showing?.Rover;
+        if (p.RootElement.TryGetProperty("mode", out var option))
+        {
+            if (!Enum.TryParse(option.GetString(), true, out DriveMode mode) || !Enum.IsDefined(mode))
+                throw new ArgumentException("mode must be Car or Sticky");
+            rover = RoverOf(FindVehicle(p));
+            rover.DriveMode = mode;
+        }
         return new JsonObject
         {
             ["mode"] = rover?.DriveMode.ToString(), ["coasting"] = rover?.Coasting,

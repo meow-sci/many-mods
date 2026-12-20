@@ -11,7 +11,9 @@ internal static partial class RoverTelemetryHud
 
     // Hit targets relative to the main viewport for pointer tests. Wheel indices match the rig, not display order.
     internal static float2 LimitsCentre;
-    internal static float2 TorqueCapCentre;
+    internal static float2 TorqueCapCentre, TorqueLockCentre;
+    internal static bool TorqueLinked { get; private set; } = true;
+    private const float LimitsHeaderY = -.25f;
     internal static float2[] ModeCentres { get; private set; } = [];
     internal static float2[] SteeringCentres { get; private set; } = [];
     internal static float2[] TorqueTops { get; private set; } = [];
@@ -45,7 +47,9 @@ internal static partial class RoverTelemetryHud
             TorqueBottoms = new float2[count];
         }
         Array.Fill(ModeChoices, new float2(float.NaN));
-        Text(draw, at + new float2(0, .16f * em), .67f * em, Muted, "MAX TORQUE  N·m"u8);
+        DrawTorqueLock(draw, at + new float2(0, LimitsHeaderY * em), em, viewport);
+        Text(draw, at + new float2(1.45f, LimitsHeaderY + .2f) * em, .67f * em, Muted, "MAX TORQUE  N·m"u8);
+        float? linkedPercent = null;
         bool limited = false;
         int rows = Math.Max(1, LimitsRows(count));
         int columns = (count + rows - 1) / rows;
@@ -70,7 +74,8 @@ internal static partial class RoverTelemetryHud
                 var wheelInk = IsAirborne(snap, i) ? Airborne : Muted;
                 if (motor != null)
                 {
-                    float percent = TorqueSlider(draw, pos, em, viewport, width, i, setting.TorquePercent);
+                    float percent = TorqueSlider(draw, pos, em, viewport, width, i, setting.TorquePercent, out bool adjusted);
+                    if (TorqueLinked && adjusted) linkedPercent = percent;
                     bool capped = percent < 100;
                     limited |= capped;
                     var label = pos + new float2(width * .67f, .17f * em);
@@ -78,7 +83,7 @@ internal static partial class RoverTelemetryHud
                     if (capped) draw.AddCircleFilled(label + new float2(-.82f, .34f) * em, .12f * em, Lit);
                     Center(draw, label + new float2(0, .78f * em), .89f * em, capped ? Lit : Ink, $"{percent:0}%");
                     Center(draw, label + new float2(0, 1.81f * em), .69f * em, Muted, $"{motor.StallTorque * percent / 100:0.#}");
-                    if (percent != setting.TorquePercent) setting = setting with { TorquePercent = percent };
+                    if (!TorqueLinked && percent != setting.TorquePercent) setting = setting with { TorquePercent = percent };
                 }
                 else
                 {
@@ -102,9 +107,41 @@ internal static partial class RoverTelemetryHud
             }
             finally { ImGui.PopID(); }
         }
-        Lamp(draw, at + new float2(17.2f, .16f) * em, em, limited, "TORQUE CAP"u8);
+        if (linkedPercent is { } cap && rover.Vehicle.IsControllable)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                if (rover.GetEffectiveMotor(i) == null) continue;
+                var setting = rover.GetWheelControl(i);
+                if (setting.TorquePercent != cap) rover.SetWheelControl(i, setting with { TorquePercent = cap });
+            }
+            limited = cap < 100;
+        }
+        Lamp(draw, at + new float2(17.2f, LimitsHeaderY + .2f) * em, em, limited, "TORQUE CAP"u8);
         var rule = at + new float2(0, expansion - .53f * em);
         draw.AddLine(rule, rule + new float2(22.9f * em, 0), Track);
+    }
+
+    private static void DrawTorqueLock(ImDrawListPtr draw, float2 at, float em, float2 viewport)
+    {
+        float side = 1.08f * em;
+        ImGui.SetCursorScreenPos(at);
+        if (ActionButton(draw, viewport, new float2(side), em, TorqueLinked, "##torque-link"u8, ""u8,
+                "Link all motor torque limits. Unlock to adjust each wheel separately."u8, out TorqueLockCentre))
+            TorqueLinked = !TorqueLinked;
+        var mid = TorqueLockCentre + viewport;
+        var ink = TorqueLinked ? Lit : Ink;
+        float stroke = MathF.Max(1, .07f * side);
+        var min = mid + new float2(-.25f, -.02f) * side;
+        var max = mid + new float2(.25f, .30f) * side;
+        draw.AddRect(min, max, ink, .045f * side, ImDrawFlags.None, stroke);
+        var left = mid + new float2(-.15f, -.02f) * side;
+        var right = mid + new float2(.15f, TorqueLinked ? -.02f : -.13f) * side;
+        draw.AddLine(left, left + new float2(0, -.18f * side), ink, stroke);
+        draw.AddLine(left + new float2(0, -.18f * side), mid + new float2(-.08f, -.29f) * side, ink, stroke);
+        draw.AddLine(mid + new float2(-.08f, -.29f) * side, mid + new float2(.08f, -.29f) * side, ink, stroke);
+        draw.AddLine(mid + new float2(.08f, -.29f) * side, mid + new float2(.15f, -.20f) * side, ink, stroke);
+        draw.AddLine(mid + new float2(.15f, -.20f) * side, right, ink, stroke);
     }
 
     private static bool SteeringButton(ImDrawListPtr draw, float2 viewport, float side, int i, bool steerable, bool steering,
@@ -127,7 +164,7 @@ internal static partial class RoverTelemetryHud
         return clicked;
     }
 
-    private static float TorqueSlider(ImDrawListPtr draw, float2 at, float em, float2 viewport, float width, int i, float percent)
+    private static float TorqueSlider(ImDrawListPtr draw, float2 at, float em, float2 viewport, float width, int i, float percent, out bool adjusted)
     {
         var size = new float2(1.35f, 2.91f) * em;
         // Leave room past both ends, and align the extreme positions to reachable pointer pixels.
@@ -140,10 +177,12 @@ internal static partial class RoverTelemetryHud
         ImGui.InvisibleButton("##torque"u8, size);
         bool hovered = ImGui.IsItemHovered(), active = ImGui.IsItemActive();
         var io = ImGui.GetIO();
+        adjusted = true;
         if (active && ImGui.IsMouseDown(ImGuiMouseButton.Left))
             percent = Math.Clamp(MathF.Round(100 * (bottom - io.MousePos.Y) / (bottom - top)), 0, 100);
         else if (hovered && ImGui.IsMouseClicked(ImGuiMouseButton.Right)) percent = 100;
         else if (hovered && io.MouseWheel != 0) percent = Math.Clamp(percent + MathF.Sign(io.MouseWheel), 0, 100);
+        else adjusted = false;
         if (hovered || active)
         {
             ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
