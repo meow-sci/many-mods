@@ -165,7 +165,8 @@ The exporter generates each atlas only if it contains geometry. Keep exported re
 textures, metadata and animations in the normal asset folder. Retire old generated resources explicitly
 when replacing a previous exporter.
 
-Re-run the command with `--check` to compare every generated file byte-for-byte without writing. The
+Re-run the command with `--check` to compare generated files without writing. Binary GLB files are compared
+byte-for-byte. XML also accepts the CRLF line endings produced by Git on Windows. The
 exporter rejects generated paths that target the source XML, included fragments or any authored `.blend`
 file, or point outside the output directory. It validates model and placement names, linked library
 identity, references to local mesh and animation assets, positive scales, representable transforms,

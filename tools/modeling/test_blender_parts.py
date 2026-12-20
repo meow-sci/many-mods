@@ -202,6 +202,12 @@ class BlenderPartTests(unittest.TestCase):
             sources = {path.name: path.read_bytes() for path in directory.glob("*.blend")}
             run(source, output, "Parts.xml", False)
             run(source, output, "Parts.xml", True)
+            xml_path = output / "Parts.xml"
+            windows_xml = xml_path.read_bytes().replace(b"\n", b"\r\n")
+            xml_path.write_bytes(windows_xml)
+            run(source, output, "Parts.xml", True)
+            run(source, output, "Parts.xml", False)
+            self.assertEqual(xml_path.read_bytes(), windows_xml)
             self.assertEqual(sources, {path.name: path.read_bytes() for path in directory.glob("*.blend")})
 
             root = ET.parse(output / "Parts.xml").getroot()

@@ -396,18 +396,28 @@ def validate_references(root, output, generated_paths, generated_meshes):
         require(ref.get("Ref") in animations, f"Unresolved KeyframeAnimation {ref.get('Ref')}")
 
 
+def matches_output(path, data):
+    if not path.is_file():
+        return False
+    existing = path.read_bytes()
+    if path.suffix.lower() == ".xml":
+        # Git may convert generated XML to CRLF on a Windows checkout.
+        existing = existing.replace(b"\r\n", b"\n")
+    return existing == data
+
+
 def write_outputs(output, outputs, check):
     # Complete validation before changing any generated output.
     if check:
         changed = [name for name, data in outputs.items()
-                   if not (output / name).is_file() or (output / name).read_bytes() != data]
+                   if not matches_output(output / name, data)]
         require(not changed, "Generated assets are stale: " + ", ".join(changed))
         print(f"Checked {len(outputs)} generated assets")
         return
     for name, data in outputs.items():
         path = output / name
         path.parent.mkdir(parents=True, exist_ok=True)
-        if not path.is_file() or path.read_bytes() != data:
+        if not matches_output(path, data):
             with tempfile.TemporaryDirectory(dir=path.parent, prefix=".ksapart-") as folder:
                 temporary = Path(folder) / path.name
                 temporary.write_bytes(data)
