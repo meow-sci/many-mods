@@ -71,6 +71,8 @@ checks their names plus the three cart designs.
 
 2026-12-19 package split validation: all 152 physics checks and 106 adapter checks passed. In KSA 2026.12.7.6067, core-only started with zero designs, the official asset pack offered seven native designs with no instance vehicle folder, and the independent fixture completed all 18 steps with four driven, grounded wheels. The standalone build workflow verified replacement confirmation and undo. The stock six-wheel build reached six contacts on Luna and the driving course completed with zero solver fallbacks when allowed sufficient wall-clock time; the game-time course limits and assertions stayed the same.
 
+The 2026-12-20 consolidated rover model revision was verified on KSA 2026.12.7.6067 with the official rover asset pack. The `parts` scenario passed 55/55 steps across seven assemblies. `standalone-catalogue` passed 53 required steps and `stock-moon-launch` passed 22 required steps, including driving and braking the updated Moon Buggy on Luna with all 18 parts intact. Each of the latter scenarios reported an optional `editor.exit` miss because the editor was already closed. The staged core meshes also passed eight upright native studio captures.
+
 The reset-range change was verified on KSA 2026.12.7.6067. All 152 physics and 107 adapter checks passed. The mouse-driven reset scenario passed 94/94 steps, including a 50 m lift and 50 m forward move (50.6 m radar altitude with all 18 parts intact), and the paused solver-off reset passed 33/33 steps.
 
 The [ooo-launch-complex guide](../../ooo-launch-complex/docs/game-tests.md) lists scenarios needing both mods (including the Jazzy proving grounds,
