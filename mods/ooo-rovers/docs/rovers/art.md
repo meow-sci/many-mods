@@ -405,6 +405,49 @@ Use a little roughness variation across each face and expose bare metal sparingl
 Uniform RGB and roughness made the first flat sample look plastic. Heavy normal noise and large color patches
 made the rough sample look like stone. Check broadside and grazing light before changing the whole atlas.
 
+### Comparing Blender and the isolated KSA studio
+
+Run the [core preview](../../art/core_preview.py) from `mods/ooo-rovers/art` with Blender 5.3. It snapshots
+the linked assemblies, copies their materials into temporary scenes and writes to the ignored `out/core-preview`
+folder. It never saves a Blender project, exports game assets or starts the game.
+
+```powershell
+$blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
+& $blender -b --factory-startup --python-exit-code 1 --python core_preview.py -- --parts CoreS --views front-quarter --width 640 --samples 4
+& $blender -b --factory-startup --python-exit-code 1 --python core_preview.py -- --profiles studio solar native --width 3840 --samples 20 --device OPTIX
+```
+
+The first command uses the CPU and renders one angle with both the standard showcase and the game approximation.
+The second covers both cores and eight angles on an NVIDIA OptiX device. Omit `--device OPTIX` for CPU rendering.
+The plain PNG is the comparison frame. The two directional profiles also save the linear EXR and a `-AgX.png`
+control produced from the same Cycles buffer.
+
+| Profile | What the frame tests |
+| --- | --- |
+| `studio` | Standard orthographic showcase, four large area lights, blue ambient world, six bounces and AgX Medium High Contrast. Useful for geometry inspection. |
+| `solar` | Direct Schlick-GGX response in a black world. This isolates the finish under one sun. |
+| `native` | Blender approximation of the isolated game studio. Adds short-range contact shading and highlight glow to the solar profile. |
+
+For a matched KSA capture use isolated mode, stars off, vertical FOV 32°, target `[0,0.040,0]` and distance
+0.505 m for CoreS, target `[0,0.035,0]` and distance 0.877 m for CoreM. Each entry in `VIEWS` gives camera
+azimuth and elevation followed by solar azimuth and elevation in degrees. Both solar profiles use the directional
+response of stock Sol at RGB 9/9/9, a power of 2.2 for color inputs and the default SDR Hable curve at exposure
+1.25 and gamma 2.2. The status light reads the red emissive channel as a scalar. Keep the ORM and normal images
+in Non-Color mode. AO affects indirect illumination, so the direct response leaves it out.
+
+The lighting setup accounted for most of the difference on the approved cores. With matched perspective and
+framing, the original showcase lighting produced a mean absolute RGB error of 87.7 levels out of 255 against
+KSA. One sun, black world, zero bounces and ordinary Cycles Principled with AgX reduced this to 16.5. The
+direct shader with Hable measured 5.6. Adding approximate contact and glow measured 6.2 and improved separation
+around the fins and status lights. These numbers cover only the front and rear quarters of the two cores.
+Each 4K pair was box-averaged to 960 × 540, keeping pixels whose brightest native channel exceeded 12 and
+whose solar projection was nonblack. Each view contributed equally.
+
+Recheck the game settings and `HableFilmicToneCurve`, `MeshIndirect.frag`, `Lighting.glsl` and
+`HableTonemapping.glsl` after KSA changes. Blender samples PNGs and full tangent normals. KSA samples
+compressed mipmaps and reconstructs normal Z. The preview omits the game's shadow cascades, specular filtering,
+planet lighting and reflections. Confirm the result in game before shipping.
+
 ### Legacy procedural surfaces
 
 `surfaces.for_game()` adjusts procedural bakes. The authored core maps above bypass these adjustments.

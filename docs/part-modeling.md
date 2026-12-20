@@ -218,3 +218,19 @@ the authored files intact. Run its Blender self-check from the repository root:
 blender --background --factory-startup --python-exit-code 1 \
   --python tools/modeling/test_showcase.py
 ```
+
+### Matching isolated KSA lighting
+
+Use [the solar shader](../tools/modeling/ksa_preview_lighting.py) and
+[the SDR display transform](../tools/modeling/ksa_preview_display.py) in disposable Blender scenes.
+The [rover core preview](../mods/ooo-rovers/art/core_preview.py) shows how to set the camera, choose the
+Cycles device and render an EXR. Each part family owns its camera distances, angles and framing.
+
+Call `preview_materials(meshes, contact=True)` on evaluated copies from `showcase.snapshot_part`. The
+material needs a Principled shader with linked Base Color, Metallic, Roughness and Normal inputs.
+Name color images with `_Diffuse.png` and `_Emissive.png` suffixes for the game's power-law decode.
+Set the three inputs of each returned direction node to the normalized world vector toward the sun.
+The preview emits the direct response and uses a black world. Leave indirect bounces off.
+Save the linear frame to `<stem>.exr` and call `render_hable(Path(stem), glow=True)` for a display PNG.
+Disable contact and glow to examine the direct lighting alone. The controls and limitations are in
+[the rover art guide](../mods/ooo-rovers/docs/rovers/art.md#comparing-blender-and-the-isolated-ksa-studio).
