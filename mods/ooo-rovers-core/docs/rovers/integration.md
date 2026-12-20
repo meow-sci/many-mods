@@ -399,6 +399,7 @@ The rover and site cameras share a window layout as well as the viewport pool. N
 inside the main viewport, avoiding open cameras and the HUDs where possible. **Arrange cameras** moves all open rover
 and site camera windows using their current sizes. **Reset layout** also restores normal opening sizes. The windows
 retain any manual changes between these actions, and cycling preserves the window and its camera slot.
+Rover inspection windows use the `OOO-OAR` signature, matching the main rover console.
 
 Drag a title bar to move a window, or its corner to resize it. A left drag on the image looks around from a fixed
 point on the chassis. The **×** and the gold toggle both close a view. Opening it again restores the default angle.

@@ -2668,16 +2668,16 @@
    ],
    "yaw": 0.0,
    "sphere": [
-    -441.9976,
+    -441.9992,
     -114.136,
     7.3938,
-    0.792
+    0.8256
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Props",
-   "triangles": 1672
+   "triangles": 1332
   },
   {
    "object": "PreGameComplex_Crew_KitchenUnits",

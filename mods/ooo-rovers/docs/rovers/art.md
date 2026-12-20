@@ -414,4 +414,4 @@ recognisable are there (listed in the research page); no flat untextured area la
 visible in a moving highlight; seams and joints credible through the whole travel (pose at both ends); nothing floats or
 passes through; icon readable; looks right beside a stock part.
 
-The reusable cart running gear and its atlas are authored with the Pre Game cart body in the [cart Blender pipeline](../../../ooo-launch-complex/art/complex/cart_parts.md); the separate OutOfOptions GLB, XML and atlas are exported into this mod.
+The reusable cart running gear and its atlas are authored with the Pre Game cart body in the [cart Blender pipeline](../../../ooo-launch-complex/art/complex/cart_parts.md); the separate OutOfOptions GLB, XML and atlas are exported into this mod. Its tire sidewall carries the OWW short mark and its hub uses the approved One Way Works FAREWELL seal. The [spaceport art guide](../../../ooo-launch-complex/docs/complex/art.md#materials) describes the shared brand masters and pending render approval. The running-gear geometry and part IDs remain unchanged.

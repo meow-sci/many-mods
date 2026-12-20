@@ -83,7 +83,7 @@ internal static class LaunchLocations
     // Native launch menus and saves use these exact landmark keys. Only translate them for our own UI.
     internal static string? DisplayName(string? key) => key switch
     {
-        LaunchComplexSystem.PadLandmark => "PSSPS LC-1",
+        LaunchComplexSystem.PadLandmark => "OWW LC-1",
         LaunchComplexSystem.VabLandmark => "Simon’s Shed",
         _ => key
     };

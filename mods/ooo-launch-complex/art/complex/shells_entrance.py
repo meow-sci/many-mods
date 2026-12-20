@@ -182,32 +182,152 @@ def canopy(M, name, posts, rp, zt):
 
 
 def lettering(M):
-    """Raised PSSPS capitals following the dome's curved shoulder, clear of the observation bay."""
+    """Raised OWW / SPACEPORT on the existing curved Admin shoulder."""
     import bmesh
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
+    from mathutils.geometry import tessellate_polygon
 
     B = lay.BUBBLES['admin']
-    height = 37.3                     # preserve the sign's midpoint on the dome
+    height = 37.3
     radius = B.r_at(height)
     width = 17.0
-    # Move the previous centre half the lettering width left along the spherical parallel.
     azimuth = math.atan2(-7.1, 46.5) - width / (2 * radius)
-    lift = domes.G['offset'] + .37     # glazing gap plus room for the rear rails
+    lift = domes.G['offset'] + .37
 
-    def frame(u):
-        az = azimuth + u / radius
-        c = B.point(az, height)
-        n = B.normal(c)
-        right = (-math.sin(az), math.cos(az), 0)
-        return c, n, right, cross(n, right)
+    # Both rows share an exact projected horizontal ink width, while every
+    # vertex stands at its specified normal depth on the spherical surface.
+    c = B.point(azimuth, height)
+    n = B.normal(c)
+    right = (-math.sin(azimuth), math.cos(azimuth), 0)
+    up = cross(n, right)
 
     def rail_point(u, h, depth):
-        c, _, _, up = frame(u)
-        p = domes.project(B, add(c, mul(up, h)))
+        centre = domes.project(B, add(c, mul(up, h)))
+        z = centre[2]
+        r = B.r_at(z)
+        outer_r = r * (1 + (lift + depth) / B.R)
+        az = azimuth + math.asin(u / outer_r)
+        p = B.point(az, z)
         return add(p, mul(B.normal(p), lift + depth))
 
-    # Search the actual underlying white ribs for the short steel stays at either end of the rail.
+    # The O and final W use the approved one-way-works master proportions.
+    # The first W is intentionally plain for this architectural lettering.
+    # The second W includes the union of its original stroke and arrow paths.
+    master_width = 373.2 + .9 * 235
+    scale = width / master_width
+    cap = 100 * scale
+    arrow = 25 * scale
+    subtitle_height = 1.60
+    row_gap = .45
+    title_base = (subtitle_height + row_gap - cap - arrow) / 2
+    subtitle_base = title_base - row_gap - subtitle_height
+
+    def title_point(x, y):
+        return (-width / 2 + scale * x, title_base + scale * (100 - y))
+
+    def ellipse(cx, cy, rx, ry, clockwise=False):
+        angles = [math.tau * i / 32 for i in range(32)]
+        if clockwise:
+            angles.reverse()
+        return [title_point(cx + rx * math.cos(a), cy + ry * math.sin(a)) for a in angles]
+
+    plain_w = [(0, 0), (22, 0), (54, 77), (104, 0), (124, 0), (174, 77),
+               (206, 0), (228, 0), (186, 100), (163, 100), (114, 23),
+               (65, 100), (42, 100)]
+    # The sloped stroke meets the arrow's left stem at this intersection;
+    # merging their outlines avoids an overlapping face at the lower join.
+    a, b = Vector((124, 0)), Vector((174, 77))
+    d, e = Vector((163, 100)), Vector((202, -2))
+    p, q = b - a, e - d
+    junction = tuple(a + p * ((d - a).cross(q) / p.cross(q)))
+    arrow_w = [(0, 0), (22, 0), (54, 77), (104, 0), (124, 0), junction,
+               (202, -2), (190, -7), (222, -25), (235, 14), (223, 10),
+               (184, 100), (163, 100), (114, 23), (65, 100), (42, 100)]
+    glyphs = [
+        [ellipse(54, 50, 54, 50), ellipse(54, 50, 35, 31, clockwise=True)],
+        [[title_point(138 + .9 * x, y) for x, y in plain_w]],
+        [[title_point(373.2 + .9 * x, y) for x, y in arrow_w]],
+    ]
+
+    def area(path):
+        return .5 * sum(x * v - y * u for (x, y), (u, v) in zip(path, path[1:] + path[:1]))
+
+    def oriented(paths):
+        # Outer contour CCW and counter CW, viewed from outside the dome.
+        return [path if (area(path) > 0) == (i == 0) else list(reversed(path))
+                for i, path in enumerate(paths)]
+
+    def inset(path, width):
+        points = [Vector(p) for p in path]
+        out = []
+        for i, p in enumerate(points):
+            a = (p - points[i-1]).normalized()
+            b = (points[(i+1) % len(points)] - p).normalized()
+            m = (a + b) * (width / (1 + a.dot(b)))
+            out.append(tuple(p + Vector((-m.y, m.x))))
+        return out
+
+    def cap_faces(s, paths, rows, reverse=False):
+        flat = [v for row in rows for v in row]
+        for indices in tessellate_polygon([[Vector(p) for p in path] for path in paths]):
+            verts = [flat[i] for i in indices]
+            if reverse:
+                verts.reverse()
+            s.face(verts)
+
+    def title_glyph(s, paths):
+        paths = oriented(paths)
+        inner = [inset(path, .075) for path in paths]
+        back, front = [], []
+        for path, inset_path in zip(paths, inner):
+            rows = [[s.vert(rail_point(u, h, depth)) for u, h in points]
+                    for points, depth in ((path, 0), (path, .20), (inset_path, .23))]
+            for j in range(len(path)):
+                k = (j + 1) % len(path)
+                s.face([rows[0][j], rows[0][k], rows[1][k], rows[1][j]])
+            with s.cell('LampGlow'):
+                for j in range(len(path)):
+                    k = (j + 1) % len(path)
+                    s.face([rows[1][j], rows[1][k], rows[2][k], rows[2][j]])
+            back.append(rows[0])
+            front.append(rows[2])
+        cap_faces(s, paths, back, reverse=True)
+        with s.cell('PaintedBlueMetal', mode='box'):
+            cap_faces(s, inner, front)
+
+    def subtitle(s):
+        # Stock raised sans-serif capitals, measured by their ink outlines
+        # and spaced across the same 17 m span as the top-row arrow tip.
+        # Their horizontal tracking grows, not their letter proportions.
+        records = []
+        for ch in 'SPACEPORT':
+            before = set(s.bm.faces)
+            old_verts = set(s.bm.verts)
+            # geo.Shape.text accepts part axes (up, east, north).
+            s.text(ch, (0, 0, 0), (0, 1, 0), (1, 0, 0), subtitle_height, .16)
+            s.bm.normal_update()
+            front = [f for f in s.bm.faces if f not in before and f.normal.y < -.999]
+            rim = bmesh.ops.inset_region(s.bm, faces=front, thickness=.037, depth=.025,
+                                         use_even_offset=True)
+            s.cell_faces(rim['faces'], 'LampGlow', axis=(0, -1, 0))
+            s.cell_faces(front, 'PaintedBlueMetal', mode='fit', axis=(0, -1, 0))
+            verts = set(s.bm.verts) - old_verts
+            lo = min(v.co.x for v in verts)
+            hi = max(v.co.x for v in verts)
+            records.append((verts, lo, hi))
+        low = min(v.co.z for verts, _, _ in records for v in verts)
+        high = max(v.co.z for verts, _, _ in records for v in verts)
+        scale = subtitle_height / (high - low)
+        tracking = (width - scale * sum(hi - lo for _, lo, hi in records)) / (len(records) - 1)
+        left = -width / 2
+        for verts, lo, hi in records:
+            for v in verts:
+                x, y, z = v.co
+                v.co = rail_point(left + (x - lo) * scale, subtitle_base + (z - low) * scale, -y)
+            left += (hi - lo) * scale + tracking
+        assert abs(left - tracking - width / 2) < 1e-6
+
     ribs = [BVHTree.FromBMesh(p['mesh'].bm) for name, p in M.pieces.items()
             if name.startswith('AdminFrameS')]
 
@@ -223,8 +343,9 @@ def lettering(M):
         return min(candidates, key=lambda item: item[0])
 
     with M.piece('AdminLettering', 'Props', zone='admin', cell='PaintedBlueMetal') as s:
-        # Continuous curved rails, close to the glazing rather than a bridge across the dome.
-        for h in (-2.22, 2.10):
+        # The original high and low rails remain on the glazing. A middle
+        # rail supports the foot of the wide OWW capitals above SPACEPORT.
+        for h in (-2.22, -.28, 2.10):
             with s.cell('BrushedSteel'):
                 s.rings([[rail_point(-8.25 + 16.5 * i / 12, h + dh, depth)
                           for dh, depth in ((-.08, -.18), (.08, -.18), (.08, .02), (-.08, .02))]
@@ -234,34 +355,20 @@ def lettering(M):
                 with s.cell('BrushedSteel'):
                     s.beam(anchor, p, .16, .16, up=(0, 0, 1))
                 print(f'DOME Admin lettering stay: {distance:.2f} m', flush=True)
-                n = B.normal(anchor)
-                right = norm(cross((0, 0, 1), n))
-                up = cross(n, right)
+                anchor_n = B.normal(anchor)
+                anchor_right = norm(cross((0, 0, 1), anchor_n))
+                anchor_up = cross(anchor_n, anchor_right)
                 with s.cell('Brass'):
-                    s.obox(add(anchor, mul(n, .04)), mul(n, .10), mul(right, .20), mul(up, .20))
+                    s.obox(add(anchor, mul(anchor_n, .04)), mul(anchor_n, .10),
+                           mul(anchor_right, .20), mul(anchor_up, .20))
 
-        for i, ch in enumerate('PSSPS'):
-            # Centre each glyph by its ink bounds and build its bevel in the local tangent plane.
-            c, n, right, up = frame((i - 2) * 3.5 - (.215 if ch == 'P' else .03))
-            origin = add(add(c, mul(n, lift)), mul(up, -2.5))
-            before = set(s.bm.faces)
-            verts_before = set(s.bm.verts)
-            # Shape.text takes (up, east, north); the site mesh receives (east, north, up).
-            def part(p):
-                return (p[2], p[0], p[1])
-            s.text(ch, part(origin), part(right), part(up), 5.0, .20)
-            s.bm.normal_update()
-            front = [f for f in s.bm.faces if f not in before and lay.dot(f.normal, n) > .999]
-            rim = bmesh.ops.inset_region(s.bm, faces=front, thickness=.08, depth=.03, use_even_offset=True)
-            s.cell_faces(rim['faces'], 'LampGlow', axis=n)
-            s.cell_faces(front, 'PaintedBlueMetal', mode='fit', axis=n)
-            # Project all stroke and bevel vertices to the sphere at their individual normal depths.
-            # A continuous raised face follows both dome curvatures without another material or tessellation.
-            for v in set(s.bm.verts) - verts_before:
-                p = tuple(v.co)
-                depth = dot(sub(p, c), n)
-                q = domes.project(B, sub(p, mul(n, depth)))
-                v.co = add(q, mul(B.normal(q), depth))
+        assert abs(max(u for paths in glyphs for path in paths for u, _ in path) - width / 2) < 1e-6
+        assert abs(min(u for paths in glyphs for path in paths for u, _ in path) + width / 2) < 1e-6
+        for paths in glyphs:
+            title_glyph(s, paths)
+        subtitle(s)
+        print(f'DOME Admin OWW / SPACEPORT width {width:.2f} m each, cap {cap:.2f} m, '
+              f'arrow {arrow:.2f} m, subtitle {subtitle_height:.2f} m', flush=True)
 
 
 def foot_of_plinth(M, name):

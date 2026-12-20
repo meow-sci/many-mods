@@ -1,7 +1,8 @@
 # Pre Game
 
-A space center on Earth to walk, drive and launch from, and the foundations for missions, goals and unlocks in
-Kitten Space Agency. Mod id `ooo-launch-complex`; releases are tagged `ooo-launch-complex-1.N.0`.
+Explore One Way Works Spaceport (OWW) on Earth, walk its grounds, drive its carts and launch craft. Pre Game also lays
+the foundations for missions, goals and unlocks in Kitten Space Agency. Mod id `ooo-launch-complex`; releases are tagged
+`ooo-launch-complex-1.N.0`.
 
 ## Install
 
@@ -11,12 +12,12 @@ and the launch complex. [Out of Power Systems](../ooo-electrics/README.md) is an
 
 ## Launch complex
 
-- The **Planetary Science & Space Propulsion Systems** (PSSPS) complex stands near Cape Canaveral.
+- **One Way Works Spaceport** stands near Cape Canaveral.
   It has Mission Control, Astronaut Hall, Science Center, a VAB, launch pad LC-1,
   a ground station, rover proving grounds and an engine test site. Kittens can walk the grounds and drive the three lifted golf carts
   parked at the plaza in Hunter, Polaris and Banjo liveries.
-- Build a craft floating inside the VAB, then launch it onto the crawler wherever it stands along the railway.
-  Roll the crawler to the pad at any time compression or lift off once clear of the VAB.
+- Build a craft floating inside Simon’s Shed (the VAB), then launch it onto the crawler wherever it stands along the railway.
+  Roll the crawler to OWW LC-1 at any time compression or lift off once clear of the VAB. The native launch menus retain the location names Meow Space Center VAB and Meow Space Center LC-1.
 - To launch a rover near the test track, choose **Jazzy Rover Proving Grounds** under Earth in the editor's launch panel.
 - The floating Launch Complex button is visible by default. Click its rocket to open the map, visit places, roll the platform or turn the dish. **Mods > Launch Complex** toggles the floating button.
 

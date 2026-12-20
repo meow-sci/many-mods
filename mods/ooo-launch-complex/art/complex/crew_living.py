@@ -275,7 +275,7 @@ def corps_wall(M):
             ls.box((.03, 3.4, UZ + 1.3), (.045, 5.3, UZ + 2.45))
     with M.piece('CorpsTitle', 'Props', interior=True, cell='Brass') as s:
         ls = LS(s, f)
-        ls.text('PSSPS  ASTRONAUT CORPS', (.031, 0, UZ + 2.35), (0, 1, 0), (0, 0, 1), .09, .01)
+        ls.text('OWW  ASTRONAUT CORPS', (.031, 0, UZ + 2.35), (0, 1, 0), (0, 0, 1), .09, .01)
     for i, b in enumerate((-4.0, 1.0, 4.0)):
         place(M, 'Plant', f, .5, b + 1.0, UZ, i * 70)
 

@@ -1,6 +1,6 @@
 {
   "name": "complex-memorial",
-  "description": "Matched day and night views of Simon’s Shed, the PSSPS dome lettering and Jazzy Proving Grounds, plus their wayfinding signs.",
+  "description": "Matched day and night views of Simon’s Shed, the OWW dome lettering and Jazzy Proving Grounds, plus their wayfinding signs.",
   "defaults": {"warmFrames": 60, "scale": 2},
   "shots": [
     {
@@ -31,11 +31,11 @@
       "calls": [{"call": "complex.camera", "params": {"pos": [-112, -44, 12], "at": [-335, -20, 47], "fov": 37}}]
     },
     {
-      "name": "pssps-dome-day",
+      "name": "oww-dome-day",
       "calls": [{"call": "complex.camera", "params": {"pos": [-237, -64, 1.5], "at": [-315, -88, 24], "fov": 43}}]
     },
     {
-      "name": "pssps-dome-detail-day",
+      "name": "oww-dome-detail-day",
       "calls": [{"call": "complex.camera", "params": {"pos": [-282.5, -120.5, 51], "at": [-315.6, -109.1, 37.5], "fov": 29}}]
     },
     {
@@ -72,11 +72,11 @@
       "calls": [{"call": "complex.camera", "params": {"pos": [-259, -63, 52], "at": [-307, -43, 66], "fov": 32}}]
     },
     {
-      "name": "pssps-dome-night",
+      "name": "oww-dome-night",
       "calls": [{"call": "complex.camera", "params": {"pos": [-237, -64, 1.5], "at": [-315, -88, 24], "fov": 43}}]
     },
     {
-      "name": "pssps-dome-detail-night",
+      "name": "oww-dome-detail-night",
       "calls": [{"call": "complex.camera", "params": {"pos": [-282.5, -120.5, 51], "at": [-315.6, -109.1, 37.5], "fov": 29}}]
     },
     {

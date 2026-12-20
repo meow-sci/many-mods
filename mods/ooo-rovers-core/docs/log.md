@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-20 - Aligned rover inspection camera signatures with the Out of Alignment Rovers console (`OOO-OAR`). The shared camera layout and viewport ownership are unchanged.
+
 * 2026-12-19 - Split the part-free core and official asset pack, adopted the Out of Options family names, and registered ready-made vehicles using KSA native content XML. See [contracts](contracts.md).
 
 * 2026-12-19 - Organized the standalone rover window into seven navigable sections, added scratch build guidance, design replacement confirmation and responsive editor/flight placement. See [integration](rovers/integration.md#window).

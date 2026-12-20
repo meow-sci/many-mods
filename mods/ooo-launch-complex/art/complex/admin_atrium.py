@@ -23,7 +23,7 @@ def monitor_screen(scr, pos, yaw_w, cell):
 
 
 def inlay(M):
-    """Brass rings, three crossing orbit lines and the PSSPS compass seal, flush in the terrazzo."""
+    """Brass rings, three crossing orbit lines and the OWW compass seal, flush in the terrazzo."""
     c = site(INLAY_U, 0.0)
     z0, z1 = F0, F0 + .006
     with M.piece('Inlay', 'Props', interior=True, cell='Brass') as s:
@@ -131,13 +131,10 @@ def emblem_wall(M):
                        for a in (math.tau * i / 96 for i in range(96))]
             s.prism_z(outline, F0 + .012, F0 + .016)
         ex, ey = axes(0)
-        c = site(u1 + .16, 0, F0 + 3.7)
-        with s.cell('Emblem', axis=ex):
-            s.cylinder(c, lay.add(c, lay.mul(ex, .08)), 1.25, 32)
         with s.cell('Wordmark', axis=ex):
-            s.obox(site(u1 + .12, 0, F0 + 1.85), lay.mul(ex, .03), lay.mul(ey, 2.2), (0, 0, .55))
+            s.obox(site(u1 + .12, 0, F0 + 3.7), lay.mul(ex, .03), lay.mul(ey, 2.2), (0, 0, .55))
         with s.cell('Reception', axis=ex):
-            s.obox(site(u1 + .1, -4.6, F0 + .95), lay.mul(ex, .02), lay.mul(ey, .8), (0, 0, .2))
+            s.obox(site(u1 + .1, 0, F0 + 2.65), lay.mul(ex, .02), lay.mul(ey, .8), (0, 0, .2))
     with M.piece('WallPatches', 'Props', interior=True, cell='Brass') as s, M.piece('WallPatchArt', 'AdminArt', interior=True) as art:
         ex, _ = axes(0)
         k = 0
@@ -367,9 +364,9 @@ def totems(M):
             ex, ey = axes(yaw)
             for side in (1, -1):
                 n = lay.mul(ex, side)
-                with sg.cell('Emblem', axis=n):
+                with sg.cell('OWWOnly', axis=n):
                     q = lay.add((c[0], c[1], F0 + 1.95), lay.mul(n, .085))
-                    sg.cylinder(q, lay.add(q, lay.mul(n, .01)), .2, 12)
+                    sg.obox(q, lay.mul(n, .006), lay.mul(ey, .30), (0, 0, .15))
                 for k, plate in enumerate(plates):
                     q = lay.add((c[0], c[1], F0 + 1.6 - k * .2), lay.mul(n, .085))
                     with sg.cell(plate, axis=n):

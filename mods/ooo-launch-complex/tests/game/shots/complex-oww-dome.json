@@ -1,6 +1,6 @@
 {
-  "name": "complex-pssps-dome",
-  "description": "The curved Mission Control PSSPS letters from the plaza, face-on and oblique, in daytime, sunset and night.",
+  "name": "complex-oww-dome",
+  "description": "The stacked OWW / SPACEPORT lettering on the curved Mission Control dome from the plaza, face-on and oblique, in daytime, sunset and night.",
   "defaults": {"warmFrames": 60, "scale": 1},
   "shots": [
     {

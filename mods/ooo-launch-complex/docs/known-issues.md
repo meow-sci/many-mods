@@ -18,7 +18,7 @@ Rover physics and its existing red checks are tracked by [OutOfOptions](../../oo
   Seen in test runs only; start the run again. See the [complex list](complex/known-issues.md).
 * KSA does not start with a system in which no body has an ocean, so the launch complex without Earth cannot be tested there.
 * In the final review, a four-part crewed Mk1 capsule, LF tank and LR91 rocket launched intact at full throttle on both
-  ordinary CCSFS LC-39A and PSSPS LC-1. After saving and reloading the parked rocket, full throttle broke it up in the first
+  ordinary CCSFS LC-39A and the complex’s LC-1 (native landmark key `Meow Space Center LC-1`). After saving and reloading the parked rocket, full throttle broke it up in the first
   physics frame on both pads, even without editing or moving the platform. A separate Core + test bridge instance with
   neither Pre Game nor OutOfOptions reproduced the same breakup on CCSFS LC-39A. The matched loaded stock rocket launched
   intact at 30% throttle. Changing the custom deck clearance and disabling the complex colliders did not resolve the

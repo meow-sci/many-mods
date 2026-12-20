@@ -15,10 +15,17 @@ ADMIN = L['domes']['admin']
 SCI = L['domes']['science']
 AX = math.radians(ADMIN['axis'])
 STEPS_OUT = L['steps']['count'] * L['steps']['tread']
+BAND_HALF = .225
+SEAL_RADIUS, SEAL_RING_RADIUS = 3.5, 4.1
+SEAL_CLEARANCE = .04                   # compensates for the chord at the skewed cut end
 
 
 def P(c, r, a):
     return (c[0] + r * math.cos(a), c[1] + r * math.sin(a))
+
+
+def seal_radius_from_admin():
+    return lay.BUBBLES['admin'].floor_r + STEPS_OUT + 17.5
 
 
 def inside(p, margin=0.0):
@@ -107,23 +114,44 @@ def rings(M):
 
 
 def band(s, c, r, angles):
-    # Keep the exact ends found by the half-degree clearance scan. Chords of the outer edge may
-    # fall at most 1 cm inside the circle, even on the longest bands under the camera.
     start, end = angles[0], angles[-1]
-    step = 2 * math.acos(1 - .01 / (r + .225))
-    n = math.ceil((end - start) / step)
-    profile = ((r - .225, TOP + .004), (r + .225, TOP + .004), (r + .225, TOP + .016), (r - .225, TOP + .016))
-    s.rings([[(*P(c, rr, start + (end - start) * i / n), z) for rr, z in profile] for i in range(n + 1)])
+    radii = (r - BAND_HALF, r + BAND_HALF)
+
+    def segment(starts, ends):
+        # Chords of the outer edge may fall at most 1 cm inside the circle.
+        step = 2 * math.acos(1 - .01 / radii[1])
+        n = max(1, math.ceil(max(b - a for a, b in zip(starts, ends)) / step))
+        profile = ((0, TOP + .004), (1, TOP + .004), (1, TOP + .016), (0, TOP + .016))
+        s.rings([[(*P(c, radii[k], starts[k] + (ends[k] - starts[k]) * i / n), z)
+                  for k, z in profile] for i in range(n + 1)])
+
+    # Terminate both edges of an intersecting band on the outside of the
+    # seal's dark stone ring. Their angles differ, so the end of the band
+    # follows the cutout instead of crossing the emblem or leaving square ends.
+    seal_r = seal_radius_from_admin()
+    clear = SEAL_RING_RADIUS + SEAL_CLEARANCE
+    if all(abs(rr - seal_r) < clear for rr in radii):
+        half_angles = [math.acos((rr * rr + seal_r * seal_r - clear * clear) / (2 * rr * seal_r))
+                       for rr in radii]
+        axis = AX % math.tau
+        left, right = axis - max(half_angles), axis + max(half_angles)
+        if start < right and end > left:
+            if start < left:
+                segment((start, start), tuple(axis - a for a in half_angles))
+            if end > right:
+                segment(tuple(axis + a for a in half_angles), (end, end))
+            return
+    segment((start, start), (end, end))
 
 
 def emblem(M):
-    """The emblem, 7 m across, inlaid 2 mm proud on the axis toward the pad, a brass ring round it."""
-    c = P(ADMIN['centre'], lay.BUBBLES['admin'].floor_r + STEPS_OUT + 17.5, AX)
+    """The 7 m emblem inlaid on the pad axis, just above its dark stone surround."""
+    c = P(ADMIN['centre'], seal_radius_from_admin(), AX)
     up = (math.cos(AX), math.sin(AX), 0)
     with M.piece('Emblem', 'Signs', interior=False, shadow=False) as s, s.cell('Emblem', axis=(0, 0, 1), up=up):
-        s.cylinder((c[0], c[1], TOP + .004), (c[0], c[1], TOP + .014), 3.5, 48)
+        s.cylinder((c[0], c[1], TOP + .004), (c[0], c[1], TOP + .018), SEAL_RADIUS, 48)
     with M.piece('PlazaRings', 'Asphalt', interior=False, shadow=False) as s:
-        s.ring(c, 3.5, 4.1, TOP + .004, TOP + .016, n=48)
+        s.ring(c, SEAL_RADIUS, SEAL_RING_RADIUS, TOP + .004, TOP + .016, n=48)
     return c
 
 
