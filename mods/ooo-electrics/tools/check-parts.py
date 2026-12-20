@@ -1,5 +1,7 @@
 """Check the shipped Out of Power Systems art and native part contracts without KSA or Blender."""
 import argparse
+from collections import Counter
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -9,8 +11,6 @@ import tomllib
 import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "art"))
-from light_aim import clip
 
 # W, kg. One switch powers the whole part, including both projectors on the twin.
 RATINGS = {
@@ -53,6 +53,16 @@ def meshes(path):
     check((magic, version, length, kind) == (b"glTF", 2, len(data), b"JSON"), f"Invalid GLB {path}")
     glb = json.loads(data[20:20+size])
     access = glb["accessors"]
+    payload = data[28+size:]
+
+    def values(index, width):
+        item = access[index]
+        view = glb["bufferViews"][item["bufferView"]]
+        offset = view.get("byteOffset", 0) + item.get("byteOffset", 0)
+        kind = {5126: "f", 5125: "I", 5123: "H", 5121: "B"}[item["componentType"]]
+        row = struct.Struct("<" + kind * width)
+        return list(row.iter_unpack(payload[offset:offset + item["count"] * row.size]))
+
     found = {}
     for mesh in glb["meshes"]:
         name = mesh["name"]
@@ -63,6 +73,19 @@ def meshes(path):
         xyz = access[attrs["POSITION"]]
         count = access[prim["indices"]]["count"]
         check(prim.get("mode", 4) == 4 and count and count % 3 == 0, f"{name} is not a triangle list")
+        positions = values(attrs["POSITION"], 3)
+        uvs = values(attrs["TEXCOORD_0"], 2)
+        check(all(math.isfinite(v) for p in positions for v in p), f"{name}: invalid vertex")
+        check(all(-1e-5 <= v <= 1.00001 for uv in uvs for v in uv), f"{name}: UV outside atlas")
+        indices = [value[0] for value in values(prim["indices"], 1)]
+        # GLB splits vertices at UV seams and sharp normal edges. Weld positions for the
+        # same closed-shell check used by the original art pipeline.
+        welded = [tuple(round(v / 1e-5) for v in p) for p in positions]
+        edges = Counter()
+        for i in range(0, len(indices), 3):
+            corners = [welded[index] for index in indices[i:i+3]]
+            edges.update(tuple(sorted((a, b))) for a, b in zip(corners, corners[1:] + corners[:1]) if a != b)
+        check(all(count == 2 for count in edges.values()), f"{name}: open or non-manifold shell")
         found[name] = (xyz["min"], xyz["max"], count // 3)
     return found
 
@@ -93,7 +116,7 @@ def check_beams(name, beams, lens):
         close(values, [reach, power, math.radians(inner), math.radians(outer)], f"{name} beam")
 
 
-def check_aim(path, pivot):
+def check_aim(path, pivot, children):
     data = path.read_bytes()
     size = struct.unpack_from("<I", data, 12)[0]
     doc = json.loads(data[20:20 + size])
@@ -102,7 +125,16 @@ def check_aim(path, pivot):
     channel, = animation["channels"]
     sampler = animation["samplers"][channel["sampler"]]
     check(channel["target"]["path"] == "rotation", f"{path}: hinge rotation channel")
-    close(doc["nodes"][channel["target"]["node"]]["translation"], pivot, f"{path}: hinge pivot")
+    hinge = doc["nodes"][channel["target"]["node"]]
+    check(hinge["name"] == "Hinge" and sampler["interpolation"] == "LINEAR", f"{path}: expected linear Hinge")
+    close(hinge["translation"], pivot, f"{path}: hinge pivot")
+    nodes = {doc["nodes"][index]["name"]: doc["nodes"][index] for index in hinge["children"]}
+    check(nodes.keys() == children.keys(), f"{path}: animation does not drive every head")
+    for key, child_pivot in children.items():
+        close(nodes[key].get("translation", [0, 0, 0]), [a-b for a, b in zip(child_pivot, pivot)],
+              f"{path}: {key} local pivot")
+        close(nodes[key].get("rotation", [0, 0, 0, 1]), [0, 0, 0, 1], f"{path}: {key} neutral rotation")
+        close(nodes[key].get("scale", [1, 1, 1]), [1, 1, 1], f"{path}: {key} unscaled")
 
     def values(index, width):
         accessor = doc["accessors"][index]
@@ -122,7 +154,7 @@ def check_aim(path, pivot):
           f"{path}: expected full continuous rotation, got {angles}")
 
 
-def check_part(folder, root, name, spec, files):
+def check_part(folder, root, name, spec, files, models, colliders, used_models, used_colliders):
     prefix = "RoverLights_" + name
     part = one(root, f"Part[@Id='{prefix}']")
     one(part, "EditorTags/EditorTag[@Ref='Lights']")
@@ -137,51 +169,66 @@ def check_part(folder, root, name, spec, files):
         close(vector(one(connector, "Transform/Position")), spec["connectors"]["Mount"]["at"], f"{name} anchor")
         close(vector(one(connector, "Transform/Rotation")), [0, 0, math.pi] if head else [0, math.pi/2, 0],
               f"{name} mount direction")
-    for suffix, atlas in (("", "_Atlas"), ("_Collision", "_CollisionAtlas")):
-        resource = one(root, f"MeshAtlas[@Id='{prefix}{atlas}']")
-        path = f"Meshes/{name}{suffix}.glb"
-        check(resource.get("Path") == path and resource.get("HostOnly", "false") == ("true" if suffix else "false"),
-              f"{name} atlas {atlas}")
-        files.add(path)
-    models = meshes(folder / f"Meshes/{name}.glb")
-    colliders = meshes(folder / f"Meshes/{name}_Collision.glb")
     hull, = spec["hulls"]
-    collision_name = f"_ColMesh_{name}_1"
-    low, high, count = colliders[collision_name]
-    check(len(colliders) == 1 and count == 12, f"{name} must use one box hull")
-    close(low, hull["box"]["min"], f"{name} hull min")
-    close(high, hull["box"]["max"], f"{name} hull max")
-
     total = 0
     bounds = []
-    check(len(part.findall("SubParts/SubPart")) == len(spec["subparts"]), f"{name} subpart count")
+    moving_bounds = []
+    beams = []
+    moving = {}
+    links = part.findall("SubParts/SubPart")
+    check([link.get("Key") for link in links] == [piece["name"] for piece in spec["subparts"]],
+          f"{name} subpart order")
+    check([connector.get("Key") for connector in part.findall("Connectors/Connector")] == ["Mount", "Node"],
+          f"{name} connector order")
     for piece in spec["subparts"]:
         key = piece["name"]
-        model = f"{name}_{key}"
-        ref = f"{prefix}_{key}"
+        model = piece.get("model", f"{name}_{key}")
+        ref = piece.get("template", f"{prefix}_{key}")
         link = one(part, f"SubParts/SubPart[@Key='{key}'][@Ref='{ref}']")
         close(vector(one(link, "Transform/Position")), piece["pivot"], f"{name} {key} pivot")
+        check(link.find("Transform/Scale") is None and link.find("Transform/Rotation") is None,
+              f"{name} {key}: expected an unscaled neutral placement")
         node = one(root, f"SubPart[@Id='{ref}']/Components")
         one(node, f"PartModel/Mesh[@Ref='{model}']")
         one(node, f"PartModel/Material[@Ref='RoverLights_{spec['set']}']")
-        one(node, f"MeshView/Mesh[@Ref='{model}_VM']")
-        low, high, count = models.pop(model)
+        low, high, count = models[model]
         total += count
-        models.pop(model + "_VM")
-        bounds.append([[v+p for v, p in zip(end, piece["pivot"])] for end in (low, high)])
-        if key == hull["on"]:
-            one(node, f"Collider/Colliders/ConvexHull/Mesh[@Ref='{collision_name}']")
+        used_models.add(model)
+        if piece.get("picking", True):
+            picking = model + "_VM"
+            one(node, f"MeshView/Mesh[@Ref='{picking}']")
+            check(models[picking][2] <= 400, f"{name} {key} picking budget")
+            used_models.add(picking)
         else:
-            check(node.find("Collider") is None, f"{name} moving collider")
+            check(node.find("MeshView") is None, f"{name} {key} duplicate picking mesh")
+        positioned = [[v+p for v, p in zip(end, piece["pivot"])] for end in (low, high)]
+        bounds.append(positioned)
+        if key == hull["on"]:
+            collision_name = model + "_Collision"
+            one(node, f"Collider/Colliders/ConvexHull/Mesh[@Ref='{collision_name}']")
+            hull_low, hull_high, hull_count = colliders[collision_name]
+            check(hull_count == 12, f"{name} must use one box hull")
+            close(hull_low, hull["box"]["min"], f"{name} hull min")
+            close(hull_high, hull["box"]["max"], f"{name} hull max")
+            used_colliders.add(collision_name)
+        else:
+            check(node.find("Collider") is None, f"{name} unexpected collider on {key}")
         if key == "Base":
             check(not node.findall("Light"), f"{name} fixed beam under moving head")
-        else:
-            check_beams(name, node.findall("Light"), head[2]/2 if head else spec["size"][2])
-        if key == "Head":
-            close(low, [-x/2 for x in head], f"{name} head min")
-            close(high, [x/2 for x in head], f"{name} head max")
-            check(math.hypot(head[0], head[2])/2 < piece["pivot"][0], f"{name} can foul its mount")
-    check(not models and 0 < total <= spec["budget"], f"{name} unexpected meshes or {total} triangles")
+        beams.extend(node.findall("Light"))
+        if piece.get("turns"):
+            moving[key] = piece["pivot"]
+            moving_bounds.append(positioned)
+            check(math.hypot(max(abs(low[0]), abs(high[0])), max(abs(low[2]), abs(high[2])))
+                  < piece["pivot"][0], f"{name} {key} can foul its mount")
+    check_beams(name, beams, head[2]/2 if head else spec["size"][2])
+    check(0 < total <= spec["budget"], f"{name} {total} triangles exceeds budget")
+    if head:
+        pivot = moving["Head"]
+        close([min(t[0][i] for t in moving_bounds) - pivot[i] for i in range(3)],
+              [-x/2 for x in head], f"{name} head min")
+        close([max(t[1][i] for t in moving_bounds) - pivot[i] for i in range(3)],
+              [x/2 for x in head], f"{name} head max")
     x, y, z = spec["size"]
     close([min(t[0][i] for t in bounds) for i in range(3)], [0, -y/2, -z/2] if head else [-x/2, -y/2, 0],
           f"{name} lower bounds")
@@ -194,16 +241,14 @@ def check_part(folder, root, name, spec, files):
         path = f"Animations/{name}.glb"
         files.add(path)
         one(root, f"KeyframeAnimation[@Id='{prefix}_Aim'][@Path='{path}']")
-        check_aim(folder / path, spec["subparts"][1]["pivot"])
-        check((folder / path).read_bytes() == clip(spec["subparts"][1]["pivot"]),
-              f"Stale {path}, rebuild with art/light_aim.py")
+        check_aim(folder / path, moving["Head"], moving)
     else:
         check(part.find("Components/KeyframeAnimationModule") is None, f"{name} unexpected tilt")
     print(f"{name:<18} {total:>4}/{spec['budget']:>4} visible triangles")
     return total
 
 
-def check_maps(folder, root, name, spec, files):
+def check_maps(folder, root, name, spec, files, encoded):
     material = one(root, f"PbrMaterial[@Id='RoverLights_{name}']")
     block_bytes = 0
     for channel in ("Diffuse", "Normal", "ORM", "Emissive"):
@@ -216,6 +261,13 @@ def check_maps(folder, root, name, spec, files):
         check(data.startswith(b"\xabKTX 20\xbb\r\n\x1a\n"), f"Invalid KTX2 {key}")
         width, height, depth, layers, faces, levels = struct.unpack_from("<6I", data, 20)
         side = spec.get("ship", {}).get(channel, spec["size"])
+        stem = Path(base).name
+        png = (ROOT / "art/textures" / f"{stem}.png").read_bytes()
+        check(png.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack_from(">II", png, 16) == (spec["size"], spec["size"]),
+              f"{key} invalid master dimensions")
+        fingerprint = encoded[stem]
+        check(fingerprint.startswith(hashlib.sha256(png).hexdigest()[:20] + " ")
+              and fingerprint.endswith(f" size-{side}"), f"{key} master or size changed; run art/make.ps1")
         check((width, height, depth, layers, faces) == (side, side, 0, 0, 1) and levels == side.bit_length() - 2
               and side >= 4 and side & (side - 1) == 0 and side <= 1024,
               f"{key} expected {side}px with mips through 4px, got {width}x{height}, {levels} levels")
@@ -242,8 +294,29 @@ def main():
     check({t.get("Ref") for t in root.findall(".//EditorTag")} == {"Lights"}, "Unexpected category dependency")
     check(set(dims["sets"]) == {"Lights", "LightsMini"}, "Unexpected atlases")
     files = {"RoverLights.xml"}
-    total = sum(check_part(folder, root, name, spec, files) for name, spec in dims["parts"].items())
-    block_bytes = sum(check_maps(folder, root, name, spec, files) for name, spec in dims["sets"].items())
+    for suffix, atlas in (("", "_Atlas"), ("_Collision", "_CollisionAtlas")):
+        resource = one(root, f"MeshAtlas[@Id='RoverLights_Shared{atlas}']")
+        path = f"Meshes/RoverLights_Shared{suffix}.glb"
+        check(resource.get("Path") == path and resource.get("HostOnly", "false") == ("true" if suffix else "false"),
+              f"Shared atlas {atlas}")
+        files.add(path)
+    models = meshes(folder / "Meshes/RoverLights_Shared.glb")
+    colliders = meshes(folder / "Meshes/RoverLights_Shared_Collision.glb")
+    used_models, used_colliders = set(), set()
+    total = sum(check_part(folder, root, name, spec, files, models, colliders, used_models, used_colliders)
+                for name, spec in dims["parts"].items())
+    check(used_models == models.keys() and used_colliders == colliders.keys(), "Unused meshes or collision hulls")
+    projector = one(root, "SubPart[@Id='RoverLights_Projector_Visual']/Components")
+    pod = one(root, "SubPart[@Id='RoverLights_LightPod_Head']/Components")
+    check(ET.tostring(one(projector, "PartModel")) == ET.tostring(one(pod, "PartModel")),
+          "Twin and pod must share the same projector key and model")
+    check(not projector.findall("Light"), "Twin projector visual must not create extra lights")
+    housing = one(root, "SubPart[@Id='RoverLights_LightButton_Housing']/Components")
+    check(not housing.findall("Light"), "Only the marker lenses own the colored lights")
+    unique_triangles = sum(mesh[2] for name, mesh in models.items() if not name.endswith("_VM"))
+    print(f"Shared assets: {unique_triangles:,} unique visible triangles, {total:,} placed across ten fixtures")
+    encoded = json.loads((ROOT / "art/textures/encoded.json").read_text(encoding="utf-8"))
+    block_bytes = sum(check_maps(folder, root, name, spec, files, encoded) for name, spec in dims["sets"].items())
     print(f"BC5/BC7 data including mipmaps: {block_bytes:,} bytes")
     check(block_bytes <= 7 * 1024**2, "Shared atlases exceed 7 MiB of texture blocks")
     if args.stage:

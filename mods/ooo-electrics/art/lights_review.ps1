@@ -18,13 +18,13 @@ function Draw-Label($text, $x, $y, $size, $color, $font='Bahnschrift', [switch]$
     $brush.Dispose()
 }
 $original=@(
-    @('Amber', 'Marker strips', '250 mm    /    1 W each', 'A / B'),
+    @('Amber', 'Marker strips', '500 mm    /    2 W each', 'A / B'),
     @('Flood', 'Flood bar', '450 mm    /    20 W', 'C'),
     @('Twin', 'Twin headlight bar', '360 mm    /    14 W', 'D'),
     @('Pod', 'Spotlight', '120 mm    /    7 W', 'E')
 )
 $compact=@(
-    @('ButtonAmber', 'Marker LEDs', '36 mm    /    0.2 W each', 'F / G'),
+    @('ButtonAmber', 'Marker LEDs', '108 mm    /    0.6 W each', 'F / G'),
     @('FloodS', 'Short flood bar', '250 mm    /    10 W', 'H'),
     @('StripS', 'Short LED strip', '120 mm    /    2 W', 'I'),
     @('StripL', 'Long LED strip', '400 mm    /    6 W', 'J')
@@ -53,7 +53,7 @@ foreach($sheet in $sheets) {
     $heading=@{day='Optics and finish';rear='Mounts and cooling';lit='Emissive masks'}[$mode]
     if ($mini) { $heading=@{day='Compact lights';rear='Profiles and mounting';lit='Compact lights'}[$mode] }
     if ($family) { $heading='Out of Power Systems' }
-    $overline=if($family){'TEN PARTS   /   0.2 TO 20 W'}else{"OUT OF POWER SYSTEMS   /   0$modeIndex"}
+    $overline=if($family){'TEN PARTS   /   0.6 TO 20 W'}else{"OUT OF POWER SYSTEMS   /   0$modeIndex"}
     Draw-Label $overline 47 32 24 $accent 'Consolas'
     Draw-Label $heading 43 65 56 $ink
     $study=@{day='Daylight   /   lamps off';rear='24° elevation   /   fixed markers';lit='Low light   /   simulated white emission'}[$mode]
@@ -111,8 +111,8 @@ function Draw-Span($centre, $y, $span) {
 }
 function Draw-Dimension($code,$width,$centre,$y,$span) {
     if ($code -eq 'F + G') {
-        Draw-Span 1695 $y $span
-        Draw-Span 1820 $y $span
+        Draw-Span 1649 $y $span
+        Draw-Span 1908 $y $span
     } else {
         Draw-Span $centre $y $span
     }
@@ -123,8 +123,8 @@ function Draw-Dimension($code,$width,$centre,$y,$span) {
     Draw-Label $label ($centre-$labelWidth/2) ($y+16) 28 $white
 }
 Draw-Dimension 'J' '400 mm' 606 411 880
-Draw-Dimension 'I' '120 mm' 1429 411 264
-Draw-Dimension 'F + G' 'Ø36 mm' 1758 411 79.2
+Draw-Dimension 'I' '120 mm' 1343 411 264
+Draw-Dimension 'F + G' 'Ø108 mm' 1779 475 237.6
 Draw-Dimension 'C' '450 mm' 606 563 990
 Draw-Dimension 'H' '250 mm' 1563 563 550
 Draw-Label 'BLENDER   /   ORTHOGRAPHIC VIEW' 50 1000 20 '#9FAFB9' 'Consolas'

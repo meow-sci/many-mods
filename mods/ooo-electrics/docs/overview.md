@@ -20,7 +20,7 @@ license and XML at the root of `ooo-electrics/`, alongside `Meshes/` (render and
 `Animations/` (aiming clips) and `Textures/` (KTX2 files with their TOML manifests). XML paths resolve
 from that installed folder. Keep file names and case in sync with the [art exports](art.md).
 
-The Release build uses the checked-in exports. It needs no Blender run, game plugin or sibling mod.
+The Release build uses the checked-in exports from the [Blender library and assemblies](art.md). It needs no Blender run, game plugin or sibling mod.
 The optional [integration test](game-tests.md) runs with OutOfOptions and ooo-launch-complex installed alongside Out of Power Systems.
 
 # Build and check
@@ -44,11 +44,11 @@ The figures below count each shared resource once, including all mip levels.
 
 | Measurement | Original ten-part build | Final build |
 | --- | ---: | ---: |
-| Render / picking / collision triangles | 14,324 / 444 / 120 | 13,764 / 444 / 120 |
+| Unique render / picking / collision triangles | 14,324 / 444 / 120 | 10,800 / 360 / 108 |
 | KTX2 files on disk | 1,264,911 B | 814,280 B |
 | BC5/BC7 texture data | 11,184,768 B | 6,990,464 B |
-| Installed payload | 2,129,761 B | 1,655,047 B |
-| Release ZIP | 1,516,373 B | 1,059,982 B |
+| Installed payload | 2,129,761 B | 1,567,943 B |
+| Release ZIP | 1,516,373 B | 1,029,459 B |
 
 The two atlases keep 1024 px color and emission maps to preserve the LED dies and lens detail. The
 normal and material maps ship at 512 px after comparison against the 1024 px renders. Both sizes use

@@ -10,6 +10,13 @@ status: stable
 
 # Standalone parts
 
+On 2026-12-20, the shared prototype export passed all 467 steps (198 expectations) in `stock-lights` and all
+16 steps in `marker-night` on KSA 2026.12.7.6067 with StarMap 0.5.4 and the `low` graphics profile.
+The isolated installation contained the stock game, harness bridge and Out of Power Systems. Both twin projector
+children retained their positions and full aiming travel. Screenshots showed the distinct amber and red marker
+glow switching correctly and the twin optics rotating together. The game log contained no warnings, errors or
+fatal messages, and the instance exited normally with code zero.
+
 The 2026-12-19 package-rename verification passed all 341 `stock-lights` steps, including every fixture, switching and full-circle actuation, and all 16 `marker-night` steps with only `ooo-electrics` installed beside the stock game and harness bridge. The `electrics-surface-attach` scenario also passed on the six rover part families both with and without the launch complex installed.
 
 The earlier 2026-12-19 `stock-lights` run passed all 317 steps. It verified the four rotating heads at their factory aim, each quarter turn, the full 360° endpoint and interpolated level aim, plus all ten fixtures’ power and light switches.
@@ -32,7 +39,7 @@ corresponding power consumer.
 * Each marker draws its rated power and its colored point light is active while all eight white beams stay off.
 * With every fixture on, each consumer draws the [listed wattage](../README.md#choose-a-light)
   and all eight beams and four colored marker lights are active. The enlarged markers remain within the original mesh and texture budgets. The twin bar and long white strip each have two beams.
-* All four pivoting heads travel a complete revolution from the 10° down factory angle, with each quadrant and level forward checked.
+* All four actuators travel a complete revolution from the 10° down factory angle. The twin bridge and both shared-model projector children are checked at each quadrant, both endpoints and level forward. Their 168 mm spacing and common pivot remain fixed.
 * Switching everything off returns each reading to zero and deactivates every beam.
 
 Inspect the screenshots for floating mounts, white or missing materials, or optics that glow with the
@@ -69,6 +76,15 @@ under **Lights**. Mount one of each type on a powered vehicle. Use **Light Switc
 on a tilting part, then save and reopen the craft to confirm the parts and controls still work.
 
 # Verification
+
+The 2026-12-20 shared model export passed the Blender 5.3.1 full regeneration and deterministic export check. The
+texture encoder reused all eight PNG fingerprints and existing KTX2 payloads. The native asset check verified
+all ten fixtures, closed meshes, UV bounds, 10,800 unique visible triangles and 13,764 placed triangles, and
+6,990,464 texture block bytes. The Release stage contained 25 files including the manifest and license.
+Archive validation and the standalone harness run both passed. An independent KSA run without StarMap enabled
+only Core and the Release ZIP in an isolated user profile. All eight KTX2 textures loaded in the expected
+BC5/BC7 formats, initialization completed, and the game exited with code zero. The known DNS error reaching
+the master server was logged after initialization. The run reported no content errors.
 
 On 2026-12-18, the revised Catman artwork was projected onto all five 50 × 18 mm plates in the existing
 diffuse atlases. The source PNG comparison confirmed that no texels outside the five original plate UV bounds

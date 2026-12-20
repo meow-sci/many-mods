@@ -1,103 +1,126 @@
 ---
 type: Guide
 title: Making and reviewing the lights
-description: The original LED models, shared atlases, emission masks, Blender project files and proof sheets.
+description: Editable Blender prototypes and assemblies, shared UV atlases, native asset export and proof sheets.
 ---
 
 # Making and reviewing the lights
 
-These are original designs. All geometry, refractors, screen printing and surface wear are generated locally, with no
-external photographs, models or textures. The ten `art/Light*.blend` files use relative paths to the PNG masters
-in `art/textures/`. The mod ships the meshes, animations and encoded textures in `assets/`. The Blender scripts use
-helpers from `mods/ooo-rovers/art` and the repository's texture encoder at `mods/ooo-launch-complex/art/complex/basis.py`
-at authoring time. The game loads the shipped assets directly.
+The original LED models, refractors, service plates and surface wear are local designs. The editable
+source is [Library.blend](../art/Library.blend), the ten individual `art/Light*.blend` assemblies,
+[Parts.source.xml](../art/Parts.source.xml) and the PNG masters in `art/textures/`. The game loads
+the exported native XML, GLBs and encoded textures in `assets/`. Blender is only needed for art work.
 
 ## Model catalogue
 
-| Mesh | Construction | Render triangles | Atlas |
+| Fixture | Construction | Placed render triangles | Texture atlas |
 | --- | --- | ---: | --- |
 | `LightAmber`, `LightRed` | Gasket, retaining lip and ten dies behind a 500 mm ribbed diffuser | 416 each | Lights |
 | `LightFlood` | Eight square spreaders on a 450 mm finned extrusion | 2,644 | Lights |
-| `LightTwin` | Two 7 W projector heads on a 360 mm bar | 3,876 | Lights |
-| `LightPod` | Single 7 W projector on a 120 mm bracket | 2,184 | Lights |
-| `LightButtonAmber`, `LightButtonRed` | A 108 mm round gasket, twelve-sided lock ring and domed lens | 604 each | LightsMini |
+| `LightTwin` | Two shared 7 W projector heads on a 360 mm bridge | 3,876 | Lights |
+| `LightPod` | One shared 7 W projector on a 120 mm bracket | 2,184 | Lights |
+| `LightButtonAmber`, `LightButtonRed` | Shared 108 mm round gasket and lock ring, amber or red domed lens | 604 each | LightsMini |
 | `LightStripS`, `LightStripL` | A 16 mm sealed channel, 120 or 400 mm long, with eight or thirty-two white dies | 456 each | LightsMini |
 | `LightFloodS` | Four square spreaders on a 250 mm tilting body | 2,108 | LightsMini |
 
-`dims.json` sets the sizes and pivots in metres. Game +X is up, +Y across and +Z forward. Blender keeps +Z up,
-+X across and +Y forward. `lights.py` builds closed shells in millimetres relative to each pivot and converts
-to metres before packing and export. Picking meshes have a `_VM` suffix and are hidden in the saved scenes.
-The mounting plane is the back of the pad on fixed lights and the underside of the feet on tilting lights.
-The four tilting heads rotate a full 360° between stationary bracket ears. `light_aim.py` writes the game animation for each one.
-The base bakes separately so the housing never carries an occlusion shadow from the bracket through its travel.
+## Editing reusable models
 
-Each atlas has four 1024 × 1024 PNG masters. The texture filenames retain the `PreGame_Rover_` prefix while XML
-content IDs start with `RoverLights_`. Each sub-part has one material. A 36° smoothing threshold keeps machined
-edges distinct. The bevels, scuffs, bare edges and dust use
-`surfaces_cores.py`. The local `surfaces_lights.py` projects the optical patterns and service plates in object
-space. `cores.pack` weights their UV islands by 2.25 and 3.5 respectively, with the long white strips at 1.25
-so they fit. KSA uses the red emission channel as a white mask. The markers keep the strongest emission on the dies
-so the lens tint remains visible in ambient light.
+Open `Library.blend` and select the named view layer for the prototype you want to edit.
+Each flat prototype collection contains its render mesh at the local origin and, where required,
+its `_VM` editor picking mesh and `_Collision` convex hull. The wire helper meshes are hidden
+in the assembly previews. In the library, enable their viewport visibility when editing them.
 
-The two tilting flood bars, both spotlights on the twin bar and the single spotlight carry the lowercase
-**catman** supplier wordmark and **all the W** slogan on the existing 50 × 18 mm service plates. The final
-rising stroke of the W is a yellow lightning bolt with a squared base and a height of 125% of the three silver
-strokes. The tongue-in-cheek print leaves the actual rated wattages in the part definitions and player guide.
-`art/catman/plate-all-the-w.png` is the approved artwork for all five housings. `catman_plates.py` projects it
-into the original UV islands after each atlas bake. The plate border, mounting screws and original normal,
-material and emission maps are retained. The print uses the current diffuse atlases and adds no meshes,
-materials or texture allocations.
+The single head collection `LightPod_Head` is linked into `LightPod.blend` once and
+`LightTwin.blend` twice at −84 and +84 mm across the bar. The twin has its original stationary
+base and rotating bridge, with the collars shifted 6 mm toward the projectors. This gives the twin
+the same projector dimensions as the pod and a level part envelope of 117 × 360 × 84 mm.
+The shared round marker housing `LightButton_Housing` contains the original picking mesh and
+collision hull. The two lens collections retain their different color UV islands and source XML
+light components. Editing the shared prototype propagates to every linked assembly.
 
-## Shipping sizes
+Open an individual `Light*.blend` to edit placement. The local collection-instance empties
+carry `ksa_key` and `ksa_template` strings that match the native subpart key and the template in
+`Parts.source.xml`. They link collections through the portable path `//Library.blend`.
+Use metres, with Blender +Z up, +X across and +Y forward. KSA uses +X up, +Y across and +Z forward.
+The mounting plane is the back of the pad on fixed lights and the underside of the feet on tilting
+lights. Keep the current connector and guard geometry for saved vehicles.
 
-The four colored marker meshes were uniformly enlarged (strips 2×, buttons 3×), retaining their original topology, normals and atlas UVs. The native short-range colored point lights make the lens color visible at night.
+The four tilting assemblies have a `Hinge` empty. Frame 0 is the level rest transform used for
+XML placements. At 24 fps, frames 1, 13, 25, 37 and 49 key X-axis quaternion rotations of −10°,
+80°, 170°, 260° and 350°. The bridge and both twin heads are direct children of that Hinge,
+so KSA applies the native animation to all three. The first frame is the factory aim and the
+remaining frames complete the two-second sweep. Edit the pivot or the animation in Blender and
+regenerate the clip through the [shared exporter](../../../docs/part-modeling.md).
 
-Each atlas has a `ship` block in `dims.json`. The encoder takes the top mip for each channel from these limits
-and records the chosen size with the master hash in `textures/encoded.json`. Both atlases ship 1024 × 1024
-diffuse and emissive maps in BC7, a 512 × 512 normal map in BC5 and a 512 × 512 occlusion, roughness and
-metallic map in BC7. The KTX2 files store Basis data. Their TOML sidecars request those block formats on load.
+The native meshes and pick/hull references are generated from the library and placements.
+The source XML carries materials, electrical loads, emitters, editor tags, mass and connectors.
+See [parts](parts.md) and [dimensions](../art/dims.json) for the checked shipping contract.
 
-The comparison used the transcoded maps on the ten models in Cycles under daylight and low light. At 512 pixels,
-the diffuse and emission maps visibly softened individual LED squares. At 256 pixels the surface maps softened
-scuffs and lens highlights. Keeping the two surface maps at 512 retained those details. Each dark hex socket
-also tapers to one hidden point inside the fastener after UV packing. This saves ten triangles on each of
-56 screws while keeping the socket faces, UV layout and closed shells.
+## Textures and service plates
 
-| All ten parts | Initial | Shipped |
+The two 1024 × 1024 atlases retain the original UV islands and four PNG masters each.
+Texture filenames start with `PreGame_Rover_`, while the XML IDs start with `RoverLights_`.
+The projector shares the pod UV islands, and both buttons use the original amber housing islands.
+The lens tint remains visible in ambient light because KSA uses the red emission channel as a
+white mask. All assemblies refer to the two materials by their original IDs.
+
+The two flood bars and three placements of the shared projector carry the lowercase **catman**
+supplier wordmark and the **all the W** slogan on their 50 × 18 mm service plates. The yellow lightning
+bolt on the final rising stroke is 125% of the three silver strokes. The approved artwork is
+`art/catman/plate-all-the-w.png`. For a freshly edited or baked diffuse atlas, `catman_plates.py`
+projects this print into the corresponding three prototype UV islands. The twin and pod use
+the single projector print. The border, screws, normal, material and emission masters are retained.
+
+Each atlas has a `ship` block in `dims.json`. The encoder takes the top mip limit for each channel and
+records the master hash and limit in `textures/encoded.json`. Both atlases ship 1024 × 1024 diffuse and
+emissive maps in BC7 and 512 × 512 normal (BC5) and occlusion/roughness/metallic (BC7) maps.
+The KTX2 files contain Basis data and their TOML sidecars select the block format.
+
+| All ten fixtures | Before prototype sharing | Shared assets |
 | --- | ---: | ---: |
-| Render triangles | 14,324 | 13,764 |
-| Picking and collision triangles | 444 + 120 | 444 + 120 |
-| Mesh GLBs including picking and collision, bytes | 832,484 | 807,620 |
-| Eight KTX2 files, bytes | 1,264,911 | 814,280 |
-| BC blocks including all stored mip levels, bytes | 11,184,768 | 6,990,464 |
-
-The last row counts the texture blocks once per shared atlas. Driver allocation overhead and render targets are excluded.
+| Render triangles (placed) | 13,764 | 13,764 |
+| Unique render triangles | 13,764 | 10,800 |
+| Unique picking and collision triangles | 444 + 120 | 360 + 108 |
+| Mesh GLBs | 20 | 2 |
+| Mesh GLBs including picking and collision, bytes | 807,548 | 719,096 |
+| Eight KTX2 files, bytes | 814,280 | 814,280 |
+| BC blocks including stored mips, bytes | 6,990,464 | 6,990,464 |
 
 ## Regeneration
 
-Run these commands from `mods/ooo-electrics/art` in PowerShell with Blender 5.3 installed. Set `BLENDER` to the
-executable path for a non-default installation. `make.ps1` sets `KSA_ROVER_ART_ROOT` for the shared scripts
-and restores the previous value on exit.
+Run from `mods/ooo-electrics/art` in PowerShell with Blender 5.3 installed. Set `BLENDER` for a
+non-default installation.
 
 ```powershell
-./catman/plate-art.ps1              # regenerate the shared print if its layout changes
-./make.ps1                         # both atlases and all ten parts
-./make.ps1 -Atlas LightsMini       # only the compact set, including the 400 mm white strip
-./make.ps1 -Stage encode           # regenerate KTX2 files after changing channel limits
-./make.ps1 -Stage check            # inspect all exported meshes, pivots, UVs and master sizes
-./lights_review.ps1               # regenerate studio proofs from the saved .blend files
+./make.ps1                         # export library and assemblies, encode masters, verify
+./make.ps1 -Stage export           # regenerate native XML, mesh atlases and animation clips
+./make.ps1 -Stage encode           # encode edited PNG masters using the existing size limits
+./make.ps1 -Stage check            # check deterministic generated assets and shipping contract
+./make.ps1 -Review                 # full asset build plus studio proofs
+./lights_review.ps1                # studio proofs only
 ```
 
-Rebuild the whole affected atlas after changing the layout, since repacking can move every member's UVs. A full
-run makes the authoring scenes under `out/`, bakes the textures at 32 samples, exports the GLBs, saves the
-textured scenes, encodes the changed masters with `mods/ooo-launch-complex/art/complex/basis.py`, checks the meshes and renders proofs.
-Use `-Stage model`, `bake`, `export`, `keep`, `encode`, `check` or `review` for a single step.
+For service-plate artwork, use `./catman/plate-art.ps1` after editing the graphic.
+With the desired diffuse master ready, run Blender in background with
+`--python catman_plates.py -- --atlas Lights` or `--atlas LightsMini` and then encode.
+Keep each edited mesh's UVs aligned with its PNG master. If UVs are deliberately repacked, update
+the affected atlas masters and every member of that atlas together.
 
-`lights_review.py` loads the saved models in Cycles. It renders the lamps off, a view showing the mounts with
-tilting heads at 24°, and a low-light study using the red channel for white emission. `lights_review.ps1` assembles
-the sheets under `out/review/`. The combined dark sheet is `ooo-electrics-family.png`. The original set uses
-`ooo-electrics-{day,rear,lit}.png` and the compact set uses `ooo-electrics-mini-{day,rear,lit}.png`. Each panel
-is framed individually. For comparison, `ooo-electrics-scale.png` places both white strips, both flood bars and both
-round markers together in one orthographic view at 2.2 pixels/mm horizontally. The 100 mm scale spans 220 pixels.
-Use `./lights_review.ps1 -ComparisonOnly` for just that sheet, or `-LayoutOnly` to relabel existing renders.
-These studio views use the PNG masters. Check the KTX2 versions, beam throw and actual exposure in the game.
+The original procedural recipes remain useful as starting geometry. The explicit
+`./make.ps1 -Stage legacy-model -Atlas LightsMini` command writes newly packed scratch scenes
+under `art/out/legacy/`. For the larger set use `-Atlas Lights`. Import any desired geometry into
+the authored library and adapt its UVs before exporting. These scratch models have their own layouts.
+
+`lights_review.py` previews the linked assembly geometry in Cycles with the master textures. It
+renders each fixture off, a view showing the mounts with the tilting assemblies at 24°, and a
+low-light study using the red emission channel. `lights_review.ps1` assembles the sheets
+under `out/review/`, including `ooo-electrics-family.png` and the individual
+`ooo-electrics-{day,rear,lit}.png` and `ooo-electrics-mini-{day,rear,lit}.png` sheets.
+The orthographic `ooo-electrics-scale.png` groups the two strips, two flood bars and two round
+markers at 2.2 pixels/mm. Use `-ComparisonOnly` to render only that sheet, or `-LayoutOnly`
+to relabel existing renders. Check the KTX2 versions, beam throw and actual exposure in the game.
+
+The [showcase manifest](../art/showcase.json) also supplies the ten assemblies, dimensions and ratings
+to the [shared studio renderer](../../../tools/modeling/showcase.md). From the art directory, run
+`./make.ps1 -Stage showcase` for studio, neutral and dark contact sheets at three angles.
+The renderer can also select specific parts, profiles and angles for quick checks.

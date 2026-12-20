@@ -1,0 +1,99 @@
+{
+  "title": "Out of Power Systems",
+  "size": [
+    960,
+    640
+  ],
+  "samples": 32,
+  "views": [
+    "three-quarter",
+    "front",
+    "rear"
+  ],
+  "profiles": [
+    "studio",
+    "neutral",
+    "dark"
+  ],
+  "rows_per_sheet": 5,
+  "parts": [
+    {
+      "id": "LightAmber",
+      "source": "LightAmber.blend",
+      "label": "Amber marker",
+      "detail": "68 × 500 × 40 mm / 2 W",
+      "frame": 0
+    },
+    {
+      "id": "LightRed",
+      "source": "LightRed.blend",
+      "label": "Red marker",
+      "detail": "68 × 500 × 40 mm / 2 W",
+      "frame": 0
+    },
+    {
+      "id": "LightFlood",
+      "source": "LightFlood.blend",
+      "label": "Flood bar",
+      "detail": "82 × 450 × 58 mm / 20 W",
+      "frame": 0
+    },
+    {
+      "id": "LightTwin",
+      "source": "LightTwin.blend",
+      "label": "Twin headlight bar",
+      "detail": "117 × 360 × 84 mm / 14 W",
+      "frame": 0
+    },
+    {
+      "id": "LightPod",
+      "source": "LightPod.blend",
+      "label": "Spotlight",
+      "detail": "120 × 120 × 84 mm / 7 W",
+      "frame": 0
+    },
+    {
+      "id": "LightButtonAmber",
+      "source": "LightButtonAmber.blend",
+      "label": "Amber round marker",
+      "detail": "108 × 108 × 54 mm / 0.6 W",
+      "frame": 0
+    },
+    {
+      "id": "LightButtonRed",
+      "source": "LightButtonRed.blend",
+      "label": "Red round marker",
+      "detail": "108 × 108 × 54 mm / 0.6 W",
+      "frame": 0
+    },
+    {
+      "id": "LightStripS",
+      "source": "LightStripS.blend",
+      "label": "LED strip, 120 mm",
+      "detail": "16 × 120 × 13 mm / 2 W",
+      "frame": 0
+    },
+    {
+      "id": "LightStripL",
+      "source": "LightStripL.blend",
+      "label": "LED strip, 400 mm",
+      "detail": "16 × 400 × 13 mm / 6 W",
+      "frame": 0
+    },
+    {
+      "id": "LightFloodS",
+      "source": "LightFloodS.blend",
+      "label": "Compact flood bar",
+      "detail": "82 × 250 × 58 mm / 10 W",
+      "frame": 0
+    }
+  ],
+  "profile_overrides": {
+    "studio": {
+      "emission_scale": 0
+    },
+    "neutral": {
+      "emission_scale": 0
+    }
+  }
+}

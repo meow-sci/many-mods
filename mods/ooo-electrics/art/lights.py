@@ -1,7 +1,7 @@
-"""Surface markers, work bar and tilting projector lamps. Local dimensions below are in mm, +X up, +Z forward.
-Each body/head is a single mesh and one draw. The shared atlas gives the pressed lenses the most pixels.
+"""Legacy procedural starter geometry. Local dimensions below are in mm, +X up, +Z forward.
+Writes new scratch models and UV layouts under out/legacy. Import selected geometry explicitly for authoring.
 
-    blender --background --factory-startup --python-exit-code 1 --python lights.py
+    blender --background --factory-startup --python-exit-code 1 --python lights.py -- --legacy-preview
 """
 import os
 import sys
@@ -63,7 +63,7 @@ class Shell(geo.Shape):
         for shape, suffix in ((self, ''), (self.vm, '_VM')):
             bmesh.ops.scale(shape.bm, vec=(.001,) * 3, verts=shape.bm.verts[:])
             bm = shape.finish(smooth_angle=36 if not suffix else None, uv='box' if suffix else None)
-            key = spec.mesh_name(name, sub['name']) + suffix
+            key = f"{name}_{sub['name']}" + suffix
             obj = geo.to_object(key, bm, pivot, geo.collection(name))
             if suffix:
                 obj.hide_render = True
@@ -317,7 +317,18 @@ def build(atlas, parts):
 
 
 if __name__ == '__main__':
+    if '--legacy-preview' not in sys.argv:
+        raise SystemExit('Use --legacy-preview to generate scratch geometry. The committed Library.blend is the source.')
+    spec.OUT = spec.OUT / 'legacy'
+    spec.OUT.mkdir(parents=True, exist_ok=True)
     parts = spec.load()['parts']
+    # The old recipes build whole housings. They are a starting point for new geometry,
+    # while the shared prototypes and assembled lights remain authored in Blender.
+    for name in ('LightButtonAmber', 'LightButtonRed'):
+        parts[name]['subparts'] = parts[name]['subparts'][:1]
+    twin = parts['LightTwin']
+    twin['subparts'] = twin['subparts'][:2]
+    twin['size'], twin['headSize'] = [.114, .36, .078], [.084, .328, .078]
     atlases = [parts[sys.argv[sys.argv.index('--part')+1]]['set']] if '--part' in sys.argv else OPTICS
     for atlas in atlases:
         build(atlas, parts)

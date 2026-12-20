@@ -25,7 +25,7 @@ The last column gives the configured distance cutoff and the inner / outer half 
 | LightStripL | Rover LED Strip (400 mm) | 16 × 400 × 13 | 105 | 6 | Two at 3 m, 35° / 65° |
 | LightFloodS | Rover LED Flood Bar (250 mm) | 82 × 250 × 58 | 400 | 10 | 7 m, 28° / 55° |
 | LightFlood | Rover LED Flood Bar | 82 × 450 × 58 | 680 | 20 | 10 m, 28° / 55° |
-| LightTwin | Rover LED Twin Headlight Bar | 114 × 360 × 78 | 850 | 14 | Two at 20 m, 8° / 18° |
+| LightTwin | Rover LED Twin Headlight Bar | 117 × 360 × 84 | 850 | 14 | Two at 20 m, 8° / 18° |
 | LightPod | Rover LED Spotlight | 120 × 120 × 84 | 320 | 7 | 25 m, 5° / 12° |
 
 # Mounting
@@ -36,8 +36,9 @@ The four tilting lights sit on feet with a −X mounting face. Use a clear, flat
 cube snaps at the surface of its collider, below the raised trim. That trim can cover an entire
 13 mm strip. The [stock test](game-tests.md) uses a square structural panel above the cube.
 
-The tilting fixtures each use a fixed `Base` guard hull and a separate `Head` with its own editor
-mesh. The guard protects the central housing while the optics rotate. Leave free space in front of
+The tilting fixtures each use a fixed `Base` guard hull and a moving `Head` with its own editor
+mesh. The twin's moving bridge and two linked projector placements have separate picking meshes. The round markers use
+a common Body picking mesh and hull. The guard protects the central housing while the optics rotate. Leave free space in front of
 the lens and above the swept head. The `Head` pivot is 55 mm above the deck on either flood,
 72 mm on the twin and 75 mm on the pod.
 
@@ -50,13 +51,14 @@ The virtual sources sit 4 mm in front of the lenses. Bright nearby floodlights c
 on terrain because KSA selects a limited number of lights for the terrain shader.
 
 The native **Actuate** slider drives a two-second `KeyframeAnimationModule`. It starts 10° down,
-sweeps 360° through upward, backward and downward aim, and ends at the original angle. Level forward is about 2.8% of travel. Each beam is on the same subpart as its optic.
-[light_aim.py](../art/light_aim.py) exports a rotating parent with a named `Head` child so KSA binds
-the subpart by key. The animation supplies both the rotation around +Y and the pivot translation.
+sweeps 360° through upward, backward and downward aim, and ends at the original angle. Level forward is about 2.8% of travel. The twin's two emitters are on the moving bridge,
+with the shared projector meshes at the same lateral offsets. The other rotating fixtures own their beam on Head.
+The [Blender assemblies](art.md#editing-reusable-models) define the Hinge and its named children
+so KSA binds each subpart by key. The animation supplies both the rotation around +Y and the pivot translation.
 
 # Checking changes
 
-Keep [the XML](../assets/RoverLights.xml), [dimensions](../art/dims.json) and
-[asset checks](../tools/check-parts.py) in sync. Run `python mods/ooo-electrics/art/light_aim.py`
-after moving a head pivot, then follow the [build checks](overview.md#build-and-check) and
-[game tests](game-tests.md).
+Keep [the native source XML](../art/Parts.source.xml), [dimensions](../art/dims.json) and
+[asset checks](../tools/check-parts.py) in sync. Run `./make.ps1` from the art directory after editing
+the prototypes, placements, animation or native metadata. Follow the [build checks](overview.md#build-and-check)
+and [game tests](game-tests.md).

@@ -1,5 +1,5 @@
 {
-  "about": "Dimensions in metres for the Out of Power Systems art and part XML.",
+  "about": "Shipping dimensions, mount and guard bounds, and mesh budgets checked against the authored light assemblies.",
   "axes": "Part space: +X up, +Y across, +Z forward. Meshes are relative to their sub-part pivot.",
   "hulls": "Each hull is given in the space of the sub-part named by 'on' (its pivot is the origin).",
   "sets": {
@@ -201,14 +201,14 @@
       "model": "lights",
       "budget": 4500,
       "size": [
-        0.114,
+        0.117,
         0.36,
-        0.078
+        0.084
       ],
       "headSize": [
-        0.084,
+        0.09,
         0.328,
-        0.078
+        0.084
       ],
       "subparts": [
         {
@@ -226,7 +226,30 @@
             0,
             0
           ],
-          "turns": "Y"
+          "turns": "Y",
+          "model": "LightTwin_Bridge"
+        },
+        {
+          "name": "HeadLeft",
+          "pivot": [
+            0.072,
+            -0.084,
+            0
+          ],
+          "turns": "Y",
+          "model": "LightPod_Head",
+          "template": "RoverLights_Projector_Visual"
+        },
+        {
+          "name": "HeadRight",
+          "pivot": [
+            0.072,
+            0.084,
+            0
+          ],
+          "turns": "Y",
+          "model": "LightPod_Head",
+          "template": "RoverLights_Projector_Visual"
         }
       ],
       "connectors": {
@@ -432,7 +455,19 @@
             0,
             0,
             0
-          ]
+          ],
+          "model": "LightButton_Housing",
+          "template": "RoverLights_LightButton_Housing"
+        },
+        {
+          "name": "Lens",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "picking": false,
+          "model": "LightButtonAmber_Lens"
         }
       ],
       "connectors": {
@@ -481,7 +516,19 @@
             0,
             0,
             0
-          ]
+          ],
+          "model": "LightButton_Housing",
+          "template": "RoverLights_LightButton_Housing"
+        },
+        {
+          "name": "Lens",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "picking": false,
+          "model": "LightButtonRed_Lens"
         }
       ],
       "connectors": {

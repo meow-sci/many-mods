@@ -31,19 +31,38 @@ def load_parts():
     for key in spec.load()['parts']:
         with bpy.data.libraries.load(str(spec.ART / f'{key}.blend'), link=False) as (_, into):
             into.collections = [key]
-        collection = into.collections[0]
-        bpy.context.scene.collection.children.link(collection)
-        groups[key] = [o for o in collection.objects if not o.name.endswith('_VM')]
-        # KSA takes the red channel as an emission mask. Each saved assembly uses one shared material.
-        tree = groups[key][0].active_material.node_tree
-        bsdf = principled(groups[key][0])
-        split = tree.nodes.new('ShaderNodeSeparateColor')
-        tree.links.new(bsdf.inputs['Emission Color'].links[0].from_socket, split.inputs[0])
-        tree.links.new(split.outputs[0], bsdf.inputs['Emission Color'])
-    groups['LightRed'][0].location.z = -.061
+        assembly = into.collections[0]
+        objects = []
+        material = None
+        for instance in assembly.objects:
+            if instance.instance_type != 'COLLECTION':
+                continue
+            prototype = instance.instance_collection
+            source = prototype.objects[prototype.name]
+            mesh = source.data.copy()
+            if material is None:
+                material = source.active_material.copy()
+                # KSA uses the red channel as a white emission mask.
+                tree = material.node_tree
+                bsdf = next(node for node in tree.nodes if node.type == 'BSDF_PRINCIPLED')
+                split = tree.nodes.new('ShaderNodeSeparateColor')
+                tree.links.new(bsdf.inputs['Emission Color'].links[0].from_socket, split.inputs[0])
+                tree.links.new(split.outputs[0], bsdf.inputs['Emission Color'])
+            mesh.materials.clear()
+            mesh.materials.append(material)
+            obj = bpy.data.objects.new(f"{key}_{instance['ksa_key']}", mesh)
+            bpy.context.scene.collection.objects.link(obj)
+            transform = instance.matrix_basis
+            if instance.parent:
+                transform = instance.parent.matrix_basis @ transform
+            obj.matrix_world = transform
+            objects.append(obj)
+        groups[key] = objects
+    for key, axis, offset in [('LightRed', 2, -.08), ('LightButtonRed', 0, -.065),
+                               ('LightButtonAmber', 0, .065)]:
+        for obj in groups[key]:
+            obj.location[axis] += offset
     groups['LightAmber'].extend(groups.pop('LightRed'))
-    groups['LightButtonRed'][0].location.x = -.023
-    groups['LightButtonAmber'][0].location.x = .023
     groups['LightButtonAmber'].extend(groups.pop('LightButtonRed'))
     return groups
 
@@ -100,7 +119,7 @@ def studio(scene):
 def comparison(scene, cam, bg, sources, plane, groups):
     """An orthographic front elevation. Horizontal scale is exactly 2.2 px/mm on all six parts."""
     parts = {'LightFlood': .190, 'LightFloodS': -.245, 'LightStripL': .190,
-             'LightStripS': -.184, 'LightButtonAmber': -.305, 'LightButtonRed': -.362}
+             'LightStripS': -.145, 'LightButtonAmber': -.284, 'LightButtonRed': -.402}
     for group in groups.values():
         for obj in group:
             key = obj.name.rsplit('_', 1)[0]
@@ -108,7 +127,7 @@ def comparison(scene, cam, bg, sources, plane, groups):
             if obj.hide_render:
                 continue
             obj.location.x = parts[key]
-            fixed = obj.name.endswith('_Body')
+            fixed = key.startswith(('LightButton', 'LightStrip'))
             if fixed:
                 obj.location.y, obj.location.z = -.0439, .239
             else:
@@ -158,7 +177,7 @@ def main():
             for group in groups.values():
                 for obj in group:
                     obj.hide_render = obj not in objects
-                    if obj.name.endswith('_Head'):
+                    if '_Head' in obj.name:
                         obj.rotation_euler[0] = math.radians(24 if rear else (6 if lit else 0))
                     bsdf = principled(obj)
                     bsdf.inputs['Emission Strength'].default_value = (3 if fixed else 6) if lit else 0.

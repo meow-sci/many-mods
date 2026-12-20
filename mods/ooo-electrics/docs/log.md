@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-20
+
+* Adopted the shared Blender library and native part exporter for all ten fixtures. The single and twin spotlights use one projector prototype, and the two round markers use one housing. The new `make.ps1` exports authored assembly placement and aim keys while preserving the UV masters. Expanded the stock-light sweep checks to every moving twin subpart.
+
 ## 2026-12-19
 
 * Adopted the Out of Power Systems (OOPS) brand and `ooo-electrics` package identity. Native part authoring, distribution and tests use the new package name.
