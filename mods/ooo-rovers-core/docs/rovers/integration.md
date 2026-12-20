@@ -348,8 +348,9 @@ keep their places when the numbers change.
   lost signal, no driver or powered core, power switched off (T), and wheels off the ground. Hover the red reason for a corrective hint, also shown on the Drive page. `rover.state` reports it as `blocked` and the last displayed value as `hudReason`.
 * **Reset**, in the fourth row of the right-hand column, opens a grid of square buttons styled like the HUD. Pick **Same** or an arrow relative to the rover's heading.
   The slider label identifies the upward arrow with the rover's nose, regardless of the camera or compass heading.
-  The horizontal slider above the grid sets the distance from 0 to 5 m, including along diagonals. The vertical slider on
-  the left sets the drop height from 0.1 to 10 m. They return to 1 m and 0.5 m respectively every time the popup opens. The selected button
+  The horizontal slider above the grid sets the distance from 0 to 50 m, including along diagonals. The vertical slider on
+  the left sets the drop height from 0.1 to 50 m. The first 70% of each slider covers values up to 5 m in 0.1 m increments,
+  with the remaining 30% covering 5–50 m. They return to 1 m and 0.5 m respectively every time the popup opens. The selected button
   rights the rover, rebuilds wheel and suspension state, and clears set speed and motion. The rover keeps its parts, crew and drive power selection.
   The button works near the ground while paused and after the mod's wheel solver has suspended itself. Resume time to let the rover settle.
 * **Spin arrows** (the first two square icons after BRAKE) hold the existing spin-left and spin-right drive keys, J and L by default. Releasing the icon ends only its own held input, so physical keys still work, including simultaneous inputs. Pausing, hiding the HUD or switching control clears the held shortcut.
@@ -681,6 +682,12 @@ the rig or changing the wheel and suspension state. `DriveControl`, the torque m
 power and telemetry use the effective specifications. A rebuilt rig reads the surviving motors by their part identities.
 The harness's `rover.motorSettings`, `rover.wheelEditor` and `rover.wheelControls` expose the settings and real UI controls.
 
+
+## Wheel dust
+
+The experimental Visual effects page offers native, optional slip-driven dust. Enable wheel dust to see displaced grains and fine wisps from loaded wheels on soil. Amount 0 has the same effect as disabling the feature. The controls independently tune amount, size, ejection speed, persistence and haze density; Fine dust removes the volumetric layer. Settings are global player preferences stored in `ooo-rovers-core/wheel-dust.json`. They are not vehicle or save data.
+
+`RoverInstance.SampleWheelDust` reads the same solved contact snapshot used by tire tracks after joined physics dispatch. It uses signed slip, tread speed, ground normal, wheel width and contact load; it skips air, rock and invalid or stale snapshots. Part definitions and driving mechanics remain independent of the effect. The sample points and the native particle origins use celestial-body-fixed coordinates, so particles stay behind on the soil when the rover moves. KSA simulates native gravity and atmospheric drag. Nearby wheels share a bounded pool of two emission layers, each with one active stream and at most one retiring stream; neither creates emitters per wheel. The active budgets are 192 grains and 208 fine particles, shared per viewed body, before the native graphics quality scaling. The sample buffer holds at most 64 wheel contacts. The disabled path does not sample contacts or submit dust geometry. Idle emitters finish their particles and are recycled. Universe replacement, disabling and early renderer disposal release their native handles.
 
 # Saving
 

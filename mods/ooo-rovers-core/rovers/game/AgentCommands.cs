@@ -679,7 +679,7 @@ internal static partial class AgentCommands
     [AgentCommand("rover.window",
         Summary = "The rover window: show or hide it, load a ready-made rover into the open editor, put motor settings on the editor's craft; "
             + "returns whether it is open, the ready-made rovers, the editor craft's setup lines, the boulder collision setting and the last message.",
-        Params = ["open:bool - show or hide", "page:string - Build, Drive, Motors, Status, World, Physics tuning or Misc", "load:string - a ready-made rover to load in the editor",
+        Params = ["open:bool - show or hide", "page:string - Build, Drive, Motors, Status, World, Physics tuning, Visual effects or Misc", "load:string - a ready-made rover to load in the editor",
             "undo:bool - undo the last native editor edit",
             "steer:string - flight: what A and D do for the controlled rover (Steer, Crab, Spin)", "aids:int - flight: driver aid flags (1 traction, 2 steering, 4 downhill)",
             "collisionsOn:bool - as the Boulders section's button: boulder collisions on and the game's settings saved", "maxSpeed:number - editor: on all motors, m/s",
@@ -1345,6 +1345,8 @@ internal static partial class AgentCommands
                 ["slider"] = new JsonArray(Round(RoverResetPopup.HeightSlider.X, 1), Round(RoverResetPopup.HeightSlider.Y, 1)),
                 ["distance"] = Round(RoverResetPopup.Distance, 2),
                 ["distanceSlider"] = new JsonArray(Round(RoverResetPopup.DistanceSlider.X, 1), Round(RoverResetPopup.DistanceSlider.Y, 1)),
+                ["heightMaximum"] = new JsonArray(Round(RoverResetPopup.HeightMaximum.X, 1), Round(RoverResetPopup.HeightMaximum.Y, 1)),
+                ["distanceMaximum"] = new JsonArray(Round(RoverResetPopup.DistanceMaximum.X, 1), Round(RoverResetPopup.DistanceMaximum.Y, 1)),
                 ["buttons"] = new JsonArray(RoverResetPopup.Buttons
                     .Select(p => (JsonNode)new JsonArray(Round(p.X, 1), Round(p.Y, 1))).ToArray()),
             } : null,

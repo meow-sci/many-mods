@@ -9,6 +9,7 @@ internal static class HudTests
 {
     public static readonly (string, Action)[] All =
     [
+        ("Reset slider concentrates travel below 5 m and reaches 50 m", Reset_slider_range),
         ("HUD columns hold every value from empty to extreme at three font sizes", Columns_hold_every_value),
         ("HUD readouts keep exact rounding, units and number formats", Readouts_keep_format),
         ("HUD aid buttons have exact glyph insets and current intervention state", Aid_buttons_and_states),
@@ -17,6 +18,32 @@ internal static class HudTests
         ("HUD says why the rover does not drive: the first of no power, no signal, no crew, switched off, wheels up", Reason_is_chosen_in_order),
         ("HUD place: dragged off screen it is clamped fully visible, saved and loaded, kept on screen at another resolution", Place_clamps_saves_and_loads),
     ];
+
+    private static void Reset_slider_range()
+    {
+        foreach (float minimum in new[] { 0f, .1f })
+        {
+            Check.Near("lower bound", ResetRange.MetresAt(0f, minimum), minimum, .0001);
+            Check.Near("70 percent is 5 m", ResetRange.MetresAt(.7f, minimum), 5f, .0001);
+            Check.Near("85 percent is 27.5 m", ResetRange.MetresAt(.85f, minimum), 27.5f, .0001);
+            Check.Near("upper bound", ResetRange.MetresAt(1f, minimum), 50f, .0001);
+            float previous = minimum;
+            for (int i = 0; i <= 1000; i++)
+            {
+                float metres = ResetRange.MetresAt(i / 1000f, minimum);
+                Check.True(metres >= previous && metres <= 50f, "slider is monotonic and bounded");
+                previous = metres;
+            }
+            for (int tenths = (int)(minimum * 10); tenths <= 500; tenths++)
+            {
+                float metres = tenths / 10f;
+                float position = ResetRange.PositionAt(metres, minimum);
+                Check.Near("every 0.1 m value round-trips", ResetRange.MetresAt(position, minimum), metres, .0001);
+            }
+        }
+        Check.Near("horizontal default", ResetRange.MetresAt(ResetRange.PositionAt(1f, 0f), 0f), 1f, .0001);
+        Check.Near("height default", ResetRange.MetresAt(ResetRange.PositionAt(.5f, .1f), .1f), .5f, .0001);
+    }
 
     private static void Columns_hold_every_value()
     {

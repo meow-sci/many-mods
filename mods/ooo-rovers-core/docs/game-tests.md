@@ -71,6 +71,8 @@ checks their names plus the three cart designs.
 
 2026-12-19 package split validation: all 152 physics checks and 106 adapter checks passed. In KSA 2026.12.7.6067, core-only started with zero designs, the official asset pack offered seven native designs with no instance vehicle folder, and the independent fixture completed all 18 steps with four driven, grounded wheels. The standalone build workflow verified replacement confirmation and undo. The stock six-wheel build reached six contacts on Luna and the driving course completed with zero solver fallbacks when allowed sufficient wall-clock time; the game-time course limits and assertions stayed the same.
 
+The reset-range change was verified on KSA 2026.12.7.6067. All 152 physics and 107 adapter checks passed. The mouse-driven reset scenario passed 94/94 steps, including a 50 m lift and 50 m forward move (50.6 m radar altitude with all 18 parts intact), and the paused solver-off reset passed 33/33 steps.
+
 The [ooo-launch-complex guide](../../ooo-launch-complex/docs/game-tests.md) lists scenarios needing both mods (including the Jazzy proving grounds,
 rover editor assembly and shared camera layout). Use `--mod ooo-rovers-core,ooo-launch-complex` for those.
 Out of Power Systems is an optional, independent asset package with [its own checks](../../ooo-electrics/docs/game-tests.md).
@@ -96,6 +98,10 @@ actual motor demand, zero-power and unused-cap behavior, coasting, rejected step
 label inset, the widened indicator column, matching dividers and fit. Run `rover-spin-shortcuts` for real J/L and mouse-button
 equivalence, opposing and overlapping input, release on pause, hiding the HUD or switching vehicles, and the fourth-row RESET.
 `drive`, `rover-hud-scale`, `rover-hotkeys`, `rover-telemetry`, `rover-crab-assist` and `rover-hud-vehicle-reset` cover the surrounding controls and geometry.
+
+## Wheel dust
+
+Run `wheel-dust` with the official rover asset pack and a fresh isolated high-profile game instance. Deploy the current Release build before launch, and verify the installed provider assembly matches the staged assembly. The scenario drives a Moon Buggy on Luna and Dune Runner on Earth, captures the soil effects from two camera angles, checks parked/airborne/zero-amount/disabled states and opens the Visual effects section. Compare the images for small grains and fine dust wakes and verify the report has no physics fallbacks. Run `wheel-dust-perf` in the 1920×1080 uncapped perf profile. It compares the same paused Earth camera with full dust, grit only and disabled, then measures repeated full-throttle active driving in off/on/on/off order. Local KSA 2026.12.7.6067, RTX 5090, 1920×1080, uncapped: paused medians were 3.201/3.211 ms with both layers, 2.893/2.877 ms with grit only, and 2.838/2.831 ms disabled. Active drive off/on/on/off medians were 3.016/3.620/3.612/3.039 ms. The active runs cover differing travel distances because frame samples are wall-clock based. Lifecycle checks confirmed zero new samples and emissions when disabled or the amount is zero, no airborne emission and complete parked retirement; solver fault/fallback counters remained zero.
 
 ## Tire tracks
 
@@ -436,7 +442,7 @@ Call `bridge.rescan` after launch to find commands from the rover assembly.
 | `warp` | Task 11: an orbiting craft at 100 000x with a parked rover on the Moon runs as fast as without it |
 | `parking` | The parking fix: a Hauler goes on rails within 1.5 s of standing still (`rover.trace` `standToRails`) on the Moon, Mars and Earth, flat and on a slope; parked on Earth it leaves 100 000x alone; a push from a second rover and W wake it |
 | `rover-hud-reset-solver-off` | Test build with RECOVERY_TEST. The HUD Reset remains usable after the wheel solver gives up, including while the game is paused. |
-| `rover-hud-vehicle-reset` | Adjust both HUD Reset sliders, confirm they return to their defaults when reopened, then move the Moon Buggy forward and drive it again. |
+| `rover-hud-vehicle-reset` | Check both slider midpoints and 50 m maximums, confirm they return to their defaults when reopened, then move the Moon Buggy forward and drive it again. Finally execute a maximum-range reset while paused and place the rover back on the surface. |
 | `rover-native-contact-impulse-guard` | Test build with RECOVERY_TEST. Substitute an invalid batch index for one live cached contact impulse read, then verify the physics group continues. |
 | `rover-native-handoff` | Test build with RECOVERY_TEST. Reject an injected invalid rover velocity before anything is committed to Bepu and keep driving. |
 | `rover-native-manifold-guard` | Test build with RECOVERY_TEST. Verify malformed point rejection and feature ID preservation, then watch real native contacts while driving past a falling rocket. |

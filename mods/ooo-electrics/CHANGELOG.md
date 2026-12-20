@@ -2,6 +2,17 @@
 
 Stable releases of `ooo-electrics`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.5.0 (2026-12-20)
+
+Changes since [`ooo-electrics-1.1.0`](https://github.com/meow-sci/many-mods/compare/ooo-electrics-1.1.0...ooo-electrics-1.5.0).
+
+### Features
+
+- unify marker strips and refine fastener materials (9307f6e)
+- assemble modular projector lights from shared parts (c73916b)
+- share lamp mounts and add round marker colors (5757483)
+- author light parts with shared Blender subparts (adf56df)
+
 ## 1.1.0 (2026-12-20)
 
 First release of this mod from the many-mods repository.
