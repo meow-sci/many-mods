@@ -10,27 +10,28 @@ internal static class RoverResetPopup
 
     internal const float DefaultHeight = 0.5f;
     internal const float MinHeight = 0.1f;
-    internal const float MaxHeight = 10f;
     private const float DefaultDistance = 1f;
-    private const float MaxDistance = 5f;
+    private const ImGuiSliderFlags RangeFlags = ImGuiSliderFlags.AlwaysClamp | ImGuiSliderFlags.NoInput | ImGuiSliderFlags.NoRoundToFormat;
 
     private static Vehicle? _vehicle;
-    private static float _height;
-    private static float _distance;
+    private static float _heightPosition;
+    private static float _distancePosition;
 
     internal static Request? Pending;
     internal static bool Visible;
     internal static readonly float2[] Buttons = new float2[9];
     internal static float2 HeightSlider;
     internal static float2 DistanceSlider;
-    internal static float Height => _height;
-    internal static float Distance => _distance;
+    internal static float2 HeightMaximum;
+    internal static float2 DistanceMaximum;
+    internal static float Height => ResetRange.MetresAt(_heightPosition, MinHeight);
+    internal static float Distance => ResetRange.MetresAt(_distancePosition, 0f);
 
     internal static void Open(Vehicle vehicle)
     {
         _vehicle = vehicle;
-        _height = DefaultHeight;
-        _distance = DefaultDistance;
+        _heightPosition = ResetRange.PositionAt(DefaultHeight, MinHeight);
+        _distancePosition = ResetRange.PositionAt(DefaultDistance, 0f);
         ImGui.OpenPopup("Reset rover"u8);
     }
 
@@ -81,18 +82,23 @@ internal static class RoverResetPopup
             Visible = true;
             ImGui.Text("Move distance · ↑ = nose"u8);
             ImGui.SetNextItemWidth(width);
-            ImGui.SliderFloat("##rover-reset-distance"u8, ref _distance, 0, MaxDistance, "%.1f m"u8, ImGuiSliderFlags.AlwaysClamp);
+            ImGui.SliderFloat("##rover-reset-distance"u8, ref _distancePosition, 0f, 1f, ""u8, RangeFlags);
             DistanceSlider = ItemCentre(viewport.Pos);
-            ImGui.SetItemTooltip("Horizontal move in the selected direction"u8);
+            DistanceMaximum = new float2(ImGui.GetItemRectMax().X - 1f - viewport.Pos.X, DistanceSlider.Y);
+            ImString distanceText = $"{Distance:F1} m";
+            ImGui.GetWindowDrawList().AddText(DistanceSlider + viewport.Pos - ImGui.CalcTextSize(distanceText) * .5f,
+                RoverHud.Ink, distanceText);
+            ImGui.SetItemTooltip("Horizontal move · fine control to 5 m, up to 50 m"u8);
 
             float2 gridTop = ImGui.GetCursorScreenPos();
             ImGui.BeginGroup();
             ImGui.Text("Height"u8);
             ImGui.VSliderFloat("##rover-reset-height"u8, new float2(left, grid - 2 * ImGui.GetTextLineHeightWithSpacing()),
-                ref _height, MinHeight, MaxHeight, ""u8, ImGuiSliderFlags.AlwaysClamp);
+                ref _heightPosition, 0f, 1f, ""u8, RangeFlags);
             HeightSlider = ItemCentre(viewport.Pos);
-            ImGui.SetItemTooltip("Drop height"u8);
-            ImGui.Text($"{_height:F1} m");
+            HeightMaximum = new float2(HeightSlider.X, ImGui.GetItemRectMin().Y + 1f - viewport.Pos.Y);
+            ImGui.SetItemTooltip("Drop height · fine control to 5 m, up to 50 m"u8);
+            ImGui.Text($"{Height:F1} m");
             ImGui.EndGroup();
 
             var draw = ImGui.GetWindowDrawList();
@@ -107,7 +113,7 @@ internal static class RoverResetPopup
                 Buttons[i] = centre;
                 if (i != 4) DrawArrow(draw, centre + viewport.Pos, new float2(right, -forward), em);
                 if (!clicked) continue;
-                Pending = new Request(rover.Vehicle, forward, right, _height, _distance);
+                Pending = new Request(rover.Vehicle, forward, right, Height, Distance);
                 ImGui.CloseCurrentPopup();
                 break;
             }
