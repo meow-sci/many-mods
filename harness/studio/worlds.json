@@ -1,0 +1,34 @@
+{
+  "name": "worlds",
+  "fps": 0,
+  "stopOnError": true,
+  "defaults": {
+    "settle": {
+      "call": "studio.state",
+      "until": [
+        {
+          "path": "frames",
+          "min": 25
+        }
+      ],
+      "holdFrames": 1,
+      "timeoutSeconds": 12
+    },
+    "record": {
+      "studio": {
+        "call": "studio.state"
+      }
+    }
+  },
+  "shots": [
+    { "name": "earth-surface", "calls": [ { "call": "studio.view", "params": { "preset": "earth-surface", "elevation": 6 } } ] },
+    { "name": "earth-orbit", "calls": [ { "call": "studio.view", "params": { "preset": "earth-orbit", "elevation": 35 } } ] },
+    { "name": "earth-shadow", "calls": [ { "call": "studio.view", "params": { "preset": "earth-shadow", "elevation": 35 } } ] },
+    { "name": "luna-surface", "calls": [ { "call": "studio.view", "params": { "preset": "luna-surface", "elevation": 6 } } ] },
+    { "name": "luna-orbit", "calls": [ { "call": "studio.view", "params": { "preset": "luna-orbit", "elevation": 35 } } ] },
+    { "name": "luna-shadow", "calls": [ { "call": "studio.view", "params": { "preset": "luna-shadow", "elevation": 35 } } ] },
+    { "name": "mars-surface", "calls": [ { "call": "studio.view", "params": { "preset": "mars-surface", "elevation": 6 } } ] },
+    { "name": "mars-orbit", "calls": [ { "call": "studio.view", "params": { "preset": "mars-orbit", "elevation": 35 } } ] },
+    { "name": "mars-shadow", "calls": [ { "call": "studio.view", "params": { "preset": "mars-shadow", "elevation": 35 } } ] }
+  ]
+}

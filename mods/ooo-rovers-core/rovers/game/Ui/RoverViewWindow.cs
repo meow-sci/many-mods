@@ -38,7 +38,7 @@ internal sealed partial class RoverView
         int direction = 0;
         const ImGuiWindowFlags flags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse
             | ImGuiWindowFlags.NoDocking | ImGuiWindowFlags.NoFocusOnAppearing;
-        if (ConsoleStyle.BeginWindow(_id, _title, "PSSPS", ref open, initial, flags,
+        if (ConsoleStyle.BeginWindow(_id, _title, "OOO-OAR", ref open, initial, flags,
                 resizeWindow ? ImGuiCond.Always : ImGuiCond.FirstUseEver))
         {
             try

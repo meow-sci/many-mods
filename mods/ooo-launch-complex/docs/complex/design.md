@@ -9,7 +9,7 @@ status: stable
 
 # Idea
 
-A space center a kitten can walk through, from the reception desk to the flame trench. Four glass bubbles in the manner of
+One Way Works Spaceport is a place a kitten can walk through, from the reception desk to the flame trench. Four glass bubbles in the manner of
 Seattle's Amazon Spheres overlap and join inside; the last is a 150 m egg, the assembly building (VAB), with an
 opening a rocket rolls out of upright. A railway after Cape Canaveral's Integrate-Transfer-Launch complex carries the
 rocket on its platform to the pad, and it launches from that platform. Alex's own layout is
@@ -108,8 +108,8 @@ Enter from the east over the wide curved steps.
 plaza, and the service side angles toward the entrance and carts. An overhead yellow and black marquee sits above the
 stainless counter. Two weathered arrow boards on a post read QUALITY and SARDINES.
 
-* **Atrium**: open to the crown. Terrazzo with an inlaid ring, a grand curved reception desk with the PSSPS compass seal
-  behind it, lounge groups, planter islands as in the Spheres, a probe model hanging from the steel, signs to each bubble.
+* **Atrium**: open to the crown. Terrazzo with an inlaid ring, a grand curved reception desk beneath the official rectangular One Way Works Spaceport
+  sign, an inlaid FAREWELL floor seal, lounge groups, planter islands as in the Spheres, a probe model hanging from the steel, signs to each bubble.
 * **Offices**: under the second floor at the back: a cube farm of about 36 cubicles in rows that follow the curve, two glass meeting rooms,
   coffee corner, copier, and the corridor through to the Astronaut Hall.
 * **Stair**: on the left from the entrance, 4 m wide, along the dome's curve, up 14 m, with one landing half way.
@@ -224,10 +224,21 @@ rovers. Up stays up, so a rover launches the right way round; parts made for rov
 
 # Facility signs
 
-The name **Planetary Science & Space Propulsion Systems** runs around the navy band of the compass seal
-and appears beside it on official signs. Five raised metal letters spelling **PSSPS** sit halfway up the Mission Control
-dome, following the spherical shoulder roughly 8.5 m farther left of the plaza opening. Console signatures, vehicle markings and equipment use the short name. In the
-atrium the seal faces the entrance and covers the middle of each brass orbit. All three arcs continue outside it.
+**One Way Works Spaceport** is the official facility name, abbreviated **OWW**. The approved full
+logo combines the rocket and flame in the first W, the ascending arrow in the final W and the
+monochrome Out of Options infinity emblem below the lettering. The official circular departure
+seal uses the approved navy, porcelain and brass FAREWELL design. The same identity appears on
+facility signs, reception, console signatures, wayfinding, vehicle markings and equipment. In the
+atrium the FAREWELL seal faces the entrance and covers the middle of each brass orbit. All three
+arcs continue behind the seal. Reception's high rectangular official sign has the centered RECEPTION plaque beneath it. The Admin wayfinding
+totems use the OWW wordmark above the direction plates, with centered text and arrows. Plaza paving bands stop at
+the circular seal's dark stone surround.
+
+The raised **OWW / SPACEPORT** sign on the curved left shoulder of the Mission Control dome has two
+17 m rows. The upper row preserves the final W's ascending arrow and uses a plain first W without
+the rocket motif. See the [approved logo and seal artwork](../../../../branding/meowsci/one-way-works/README.md)
+and the [brand convention](../../../../docs/ooo-branding.md). The owner approved the revised artwork after
+the native game appearance checks.
 
 **Simon’s Shed** is the unofficial name of the vehicle assembly building. Two rows of raised ivory letters on separate
 oversized navy steel letter outlines mark the façade to the left of the portal. Each assembly follows the curve of the egg,
@@ -247,8 +258,9 @@ ivory-on-charcoal service plates of the Rover Lights parts.
 
 # What the player does
 
-The game's launch menus show **Jazzy Rover Proving Grounds** for the rover site and the original Meow Space Center
-keys for the two platform stops. The rover launch coordinates and footprint remain the same.
+The game's native launch menus show **Jazzy Rover Proving Grounds** for the rover site and the original Meow Space Center
+keys for the two platform stops. The mod's launch-location labels are **Simon’s Shed** for the VAB and **OWW LC-1**
+for the pad. The rover launch coordinates and footprint remain the same.
 
 | Wish | How |
 |---|---|

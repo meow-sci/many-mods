@@ -22,7 +22,29 @@ dotnet run -c Release --no-build --project mods/ooo-launch-complex/tests/OutOfOp
 python mods/ooo-launch-complex/tools/check-stage.py artifacts/stage/ooo-launch-complex
 ```
 
+## Current art validation
+
+The 2026-12-20 OWW review built all three affected packages in Release with zero compiler warnings or errors.
+The rover core game and physics suites passed 106/106 and 152/152, and the launch complex architecture and
+core suites passed 8/8 and 55/55. All three stage inventory checks and the 27-part rover asset check passed.
+The harness validated all 66 launch-complex scenarios (8,120 steps) and 27 shot lists (443 pictures) using
+`--check` offline. After centering the reception plaque, the complex Release build and stage checker passed
+again. The final stage contains 391 files and 100,837,045 bytes. Its 64,496,069-byte ZIP contains matching
+file paths and bytes. The targeted Admin art checker passed with zero problems.
+
+The art checker compared the main baseline (`bc092d90`) and the branding worktree using the same six
+available collider cache files for Admin, crew, engines, grounds, pad and shells (5,565 colliders). Nine
+unchanged module caches were absent in the fresh worktree. All mesh budgets and available collider, pad-ramp,
+plaza-cart-bay and craft clearance checks passed. Both versions passed five walks and reported the same three
+walk failures, with identical coordinates and distances, on the VAB floor and gallery and Science Center
+approaches. This limited comparison found no branding-related walk regression. A full art walk check still
+needs all module collider caches.
+
 ## Run in KSA
+
+The owner approved the One Way Works Spaceport branding after 57 successful native 1920 × 1080 captures
+covering reception and plaza, the wayfinding totem, dome at different times of day, VAB, facilities, railway
+and all three cart liveries. The game exited normally.
 
 Follow the [harness guide](../../../harness/docs/HARNESS.md). Use a dedicated instance with the rover core, official part pack and launch complex. The harness layers supply test craft and complex fixtures. For a clean integration run with all four product packages, use `--config mods/ooo-launch-complex/ksa-agent.integration.json`; this excludes the intentionally broken complex test fixtures.
 
@@ -890,9 +912,9 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `complex` | The launch complex's fixed views, kept until the project ends: from the air (south-east, pad side), plaza toward Mission Control, the VAB door, reception, Mission Control toward the pad, the gallery over the platform, Science Center, Astronaut Hall, pad and trench, dish, at 12.5 h local solar time; the whole site at dusk (17.2 h) and night (21 h). Cameras by site coordinates or scene places (`complex.camera`), time by `complex.sun`, so they follow the layout. Look for glass that reads as glass, shadows under the frames, lit rooms at dusk |
 | `complex-night` | The site by night (integration.md, "Lights"): lights sent and frame time at noon outdoors and in reception with lights on and off, the plaza and the site at dusk (17 h), then at 21 h the plaza at outdoor gains 0.3 to 2.4 and the reception steps at indoor gains 0.3 and 1.2 (defaults 0.6), frame time on the plaza on and off, the road to the pad, the pad with a rocket, the VAB door, the reception steps, the site from 400 m and 1.5 km. Look for warm pools that just touch, no burnt-out spots, faces readable, dark fields |
 | `complex-art` | The art pass views (art.md, "Judging"): by day (12.5 h) the site from the air, plaza, carts in their bays, VAB floor, atrium, Mission Control, Science Center, Astronaut Hall, crew quarters, pad from above and on its deck, railway, engine site and asphalt up close; at dusk (17.6 h) plaza, atrium, VAB and site; at night (21 h) the VAB floor, crown and door, Mission Control's steps and back, atrium, control room, Astronaut Hall outside and in, Science Center, carts, the pad from across the field and the site from 400 m (36 shots, about 4 minutes). Look for surfaces that do not repeat or shimmer, light wear, lamps without white blobs, rooms readable at dusk |
-| `complex-branding` | Check the atrium from the entrance and close up. The seal reads upright and the brass passes behind it. Compare the reception sign, wayfinding, VAB lettering, LC-1, engine site and crew hall with the [facility signs](complex/design.md#facility-signs). `complex-visit` checks the PSSPS console signature. |
-| `complex-memorial` | Check the ivory Simon’s Shed lettering with its individual navy backings and night lighting from the front and an angle, the PSSPS letters on the dome's left shoulder in context and close up, and the Jazzy gateway's raised gold foil letters (including the wrinkle normals and ivory outline) in matched daylight and night views. Check the ROVER PROVING GROUNDS subtitle and ivory post accents from player height. Review the Shed road plate, Jazzy junction plate and course map. `complex-proving-launch` checks the renamed native launch site and its placement. |
-| `complex-pssps-dome` | Nine matched captures of the curved, relocated Mission Control sign, from the plaza, face-on and oblique, at 09:30, 17:12 and 22:00 local solar time. |
+| `complex-branding` | Check the atrium from the entrance and close up. The official navy/porcelain/brass FAREWELL seal reads upright and the three brass orbits pass behind it. Check the raised rectangular reception panel and centered plaque, wordmark totem header and simplified direction plaques, the unbroken plaza seal and its clear circular surround, VAB lettering, OWW LC-1, engine site and crew hall with the [facility signs](complex/design.md#facility-signs). `complex-visit` checks the OWW console signature. |
+| `complex-memorial` | Check the ivory Simon’s Shed lettering with its individual navy backings and night lighting from the front and an angle, the stacked OWW / SPACEPORT lettering on the dome's left shoulder in context and close up, and the Jazzy gateway's raised gold foil letters (including the wrinkle normals and ivory outline) in matched daylight and night views. Check the ROVER PROVING GROUNDS subtitle and ivory post accents from player height. Review the Shed road plate, Jazzy junction plate and course map. `complex-proving-launch` checks the renamed native launch site and its placement. |
+| `complex-oww-dome` | Nine matched captures of the curved Mission Control OWW / SPACEPORT sign, with matched row widths and the last W's ascending arrow, from the plaza, face-on and oblique, at 09:30, 17:12 and 22:00 local solar time. |
 | `complex-jazzy-lighting` | Matched views of the whole gateway and the foil letters at local solar times 07:42, 10:30, 14:00, 17:00 and 22:00. The native foil highlights change with sun direction and the letter outlines illuminate in darkness. |
 | `complex-catman` | Matched close and contextual views of the seven approved equipment locations, including the two crane hoists, crawler cabinet and locomotive, Science Center machinery, proving-ground clock and workshop, centrifuge and Mission Control equipment. The crawler is photographed at the VAB and LC-1, with the same plates following its pose. |
 | `complex-roverlab` | Thirteen Science Center views from the entrance, in front of the open stands and at both workbenches. List ooo-launch-complex before OutOfOptions and check for zero missing objects. Inspect the wheel tread and spokes, suspension links and spring, both core sizes and the sign in morning, afternoon and night lighting. All 13 native 1920 × 1080 views and three culling diagnostics passed with zero missing objects. The original OutOfOptions display models drew 58,156, 42,996 and zero triangles at approximately 6, 20 and 31 m, with zero shadow submissions. All eight walks and the craft clearance check passed with the original 7,498 colliders. |
@@ -905,7 +927,7 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `complex-hotspot-layers` | Five held midday views. Compare offscreen caster filtering, shadows, lights and the total site rendering contribution with bracketed full draws. |
 | `complex-shadow-cascades` | Compares site-wide and per-cascade shadow culling at eleven midday and late-afternoon views. Captures matched images, native GPU timing, frame timing and submitted caster counts in the `perf` profile. |
 | `complex-mcdeans` | Shows the McDEANS stand in the plaza, the six stock packages in the recessed well, and matched daytime and nighttime views of the marquee. |
-| `complex-cart-liveries` | The plaza row from the parking sign side, then the three carts posed in the plaza at 14.3 h. Check the bay order, names, race numbers, PSSPS sidewall and compass hub, tread, front springs, rear lamps and the seated kitten's helmet and feet. |
+| `complex-cart-liveries` | The plaza row from the parking sign side, then the three carts posed in the plaza at 14.3 h. Check the bay order, names, race numbers, OWW sidewall and FAREWELL seal hub, tread, front springs, rear lamps and the seated kitten's helmet and feet. |
 | `complex-uv` | Daylight views along the grand stair nosings, VAB grating and oak bench edges. |
 | `complex-vab-night` | The VAB and the domes by night (docs/complex/integration.md, "Lights"): at 21 h the VAB floor (frame time with lights on and off), the gallery, the crown from the floor, the VAB from inside Mission Control's glass, Mission Control's steps, the VAB door from outside, Astronaut Hall from outside, the pad from across the field, the site from 400 m and the VAB from 1 km. Look for the egg's white steel washed from its foot and fading toward the crown, no burnt-out lamps, the egg reading as a lantern from afar. |
 

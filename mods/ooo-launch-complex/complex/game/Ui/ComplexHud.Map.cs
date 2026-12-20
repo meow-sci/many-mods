@@ -156,7 +156,7 @@ internal static partial class ComplexHud
             }
             draw.AddLine(At(pad), Point(layout.Pad.TrenchEast, pad.Y), Road, stroke);
             Label(pad, 2.5f, 0, "pad", "LC-1"u8,
-                "PSSPS LC-1 Launch Pad\nRoll the platform here to launch, or spawn or teleport a kitten at the pad"u8);
+                "OWW LC-1 Launch Pad\nRoll the platform here to launch, or spawn or teleport a kitten at the pad"u8);
             Railway(system, h, origin, metre);
 
             var dish = layout.Dish;

@@ -15,6 +15,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE / 'surfaces'))
 import common as C  # noqa: E402
 import draw  # noqa: E402
+from branding import emblem  # noqa: E402
 from common import materials  # noqa: E402
 
 S = 2048
@@ -126,9 +127,7 @@ def suit_body(cv, cx, top, w, h, col, patch=True):
         cv.circle(cx + s * w * .38, top + h * .35, w * .045, '#9aa0a6')                                                  # hose ports
     cv.rect(cx - w * .26, top - h * .08, w * .52, h * .16, '#9aa0a6', r=h * .06)                                         # neck ring
     if patch:
-        cv.circle(cx - w * .22, top + h * .6, w * .1, NAVY)
-        cv.circle(cx - w * .22, top + h * .6, w * .1, GOLD, width=w * .02)
-        star(cv, cx - w * .22, top + h * .6, w * .05, CREAM)
+        emblem(cv, cx - w * .22, top + h * .6, w * .1)
         flag(cv, cx + w * .12, top + h * .48, w * .2)
 
 
@@ -148,11 +147,11 @@ def paw(cv, x, y, s, col):
 
 
 def flag(cv, x, y, w):
-    """The corps flag: navy, a gold paw, a white stripe."""
+    """The spaceport crew flag with the official seal on navy."""
     h = w * .62
-    cv.rect(x, y, w, h, NAVY)
+    cv.rect(x, y, w, h, '#112e4b')
     cv.rect(x, y + h * .72, w, h * .14, '#f4f4f4')
-    paw(cv, x + w * .5, y + h * .38, h * .45, GOLD)
+    emblem(cv, x + w * .5, y + h * .36, h * .32)
 
 
 def portrait(cv, k):
@@ -270,7 +269,7 @@ def poster(cv, k):
         capsule(cv, w / 2, 250, 70)
     cv.text(l1, w / 2, 410, 32, ink, font='bold', align='center', max_width=w - 40)
     cv.text(l2, w / 2, 452, 36, ink, font='bold', align='center', max_width=w - 40)
-    cv.text('PSSPS', w / 2, 486, 12, ink, align='center')
+    cv.text('OWW', w / 2, 486, 12, ink, align='center')
 
 
 STATIONS = ['CENTRIFUGE', 'POOL', 'SIMULATOR', 'GIMBAL', 'CLIMB', 'SUIT UP']
@@ -308,7 +307,7 @@ def mural(cv, k):
             x = w * .58 + j * 34
             cv.polygon([(x, h), (x + 18, h), (x + 18 + h * .6, 0), (x + h * .6, 0)], ORANGE if j % 2 == 0 else BLUE)
         cv.text('TRAINING', 30, h * .62, h * .48, '#f4f2ee', font='bold', max_width=w * .55)
-        cv.text('ASTRONAUT HALL   PSSPS', 34, h * .85, h * .085, GOLD, font='bold')
+        cv.text('ASTRONAUT HALL   OWW', 34, h * .85, h * .085, GOLD, font='bold')
         suit_body(cv, w * .9, h * .62, h * .5, h * .2, '#f0f0ec')
         kitten_head(cv, w * .9, h * .4, h * .13, FUR[3], seed=4, helmet=True)
     else:
@@ -322,7 +321,7 @@ def mural(cv, k):
             cv.circle(x, h * .45, h * .2, CREAM, width=4)
             kitten_head(cv, x, h * .47, h * .08, FUR[(j * 5) % 16], seed=j)
             cv.text(f'Y{j + 1}', x, h * .8, h * .09, NAVY, font='bold', align='center')
-        cv.text('THE ASTRONAUT CORPS', w / 2, h * .09, h * .07, CREAM, font='bold', align='center')
+        cv.text('OWW ASTRONAUT CORPS', w / 2, h * .09, h * .07, CREAM, font='bold', align='center')
 
 
 def clock(cv):

@@ -440,7 +440,7 @@
    "shadow": false,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 2980
+   "triangles": 2972
   },
   {
    "object": "PreGameComplex_Grounds_Emblem",
@@ -454,7 +454,7 @@
    "sphere": [
     -288.1744,
     -75.8797,
-    0.009,
+    0.011,
     3.51
    ],
    "distance": 20000,

@@ -1,7 +1,7 @@
 # Out of Power Systems (OOPS)
 
-Ten LED parts for Kitten Space Agency. Mark a rover's corners, light the ground beside a hatch or aim a
-pair of headlights down the trail. The parts work on any vehicle with a suitable mounting surface.
+Fifteen LED parts for Kitten Space Agency. Mark a rover's corners, light the ground beside a hatch or aim a
+modular headlight bar down the trail. The parts work on any vehicle with a suitable mounting surface.
 
 ## Install
 
@@ -17,21 +17,24 @@ mounts and the power draw per part when lit.
 
 | Part | Width | Power | Use |
 | --- | ---: | ---: | --- |
-| Button, amber (orange) or red | 108 mm | 0.6 W | A single round marker for a tight corner |
-| Marker, amber (orange) or red | 500 mm | 2 W | A thin strip to outline the sides or rear |
-| White strip | 120 mm | 2 W | A little light beside a step or hatch |
-| White strip | 400 mm | 6 W | A wider wash of light along a sill |
-| Short flood bar | 250 mm | 10 W | Four cells for a narrow mounting spot |
-| Flood bar | 450 mm | 20 W | Eight cells for a wide work area |
-| Twin headlight bar | 360 mm | 14 W | Two beams aimed slightly apart |
-| Spotlight | 120 mm | 7 W | One focused beam |
+| Button, amber (orange), red, green, blue or warm white | 108 mm | 0.6 W | A single round marker for a tight corner |
+| Marker strip, amber (orange), red, green, blue or warm white | 250 mm | 1 W | Five LED dies for marking sides, rear or access points |
+| Spotlight | 125 mm | 7 W | One focused beam |
+| Twin headlight bar | 250 mm | 14 W | Two beams aimed slightly apart |
+| Quad headlight bar | 500 mm | 28 W | Four beams for a wider trail |
+| Six-head headlight bar | 750 mm | 42 W | Six beams across a wide bumper |
+| Eight-head headlight bar | 1,000 mm | 56 W | Eight beams across a full metre |
 
-Mount buttons and strips by their flat backs. The flood bars, headlights and spotlight stand on bases.
-Give the vehicle a power supply and use **Light Switch** in the part controls. The amber and red markers
-glow with a short-range colored light around the lens.
+Mount buttons and strips by their flat backs. The five aimable lamps share the same projector, rear cooling cassette and 125 mm module pitch. They stand on a pair
+of independent bracket feet. Give the vehicle a power supply and use **Light Switch** in the part controls.
+The markers glow with a short-range colored light around the lens. All white projected beams use warm 2700 K light.
 
 On a lamp with a tilting head, use **Actuate** to aim the beam. With a level base, the low end points
 10° down, and the slider travels a full 360° around the hinge back to that starting angle.
+
+The former short and full flood bars now have four and six projector heads. Their part IDs remain valid in existing designs. Check mounting clearance after upgrading because their widths have increased.
+
+The amber and red strips now use the 250 mm housing. The old 120 mm white strip ID now selects the 250 mm warm-white marker strip. The former 400 mm white strip has been removed. Replace it in saved designs before updating.
 
 Before uninstalling, remove the lights from any designs you want to keep using. KSA needs the part
 definitions to load them.

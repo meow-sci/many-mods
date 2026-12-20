@@ -832,7 +832,7 @@ kit.lcollider(M, SG, (-6.0, -.6, T0), (6.0, .6, 2.4))
 with apiece('SiteSignLetters', 'SignBlue', distance=MID) as s:
     U.letters(s, 'ENGINE TEST SITE', SG.site(0, .1, 1.2), (-1, 0, 0), (0, 0, 1), .9, .12)
     with surf(s, 'SignWhite'):
-        U.letters(s, 'PSSPS', SG.site(0, .6, .35), (-1, 0, 0), (0, 0, 1), .36, .04)
+        U.letters(s, 'OWW', SG.site(0, .6, .35), (-1, 0, 0), (0, 0, 1), .36, .04)
     with surf(s, 'DarkSteel'):
         for sg in (-1, 1):
             s.box((35.0 + 4.5 * sg - .25, -307.6, T0), (35.0 + 4.5 * sg + .25, -307.1, .25))

@@ -15,6 +15,7 @@ ships about every two weeks; this corpus is kept current by every change to the 
 ## Touchpoint maps
 
 * [shared modules](mods/shared.md) - Game touchpoints of every source-shared module under shared/ and which mods consume each.
+* [AgentBridge native asset previews](mods/agent-bridge-studio.md) - Opt-in mesh upload, camera, lighting, shadow and render hooks in the test harness.
 * [blasto](mods/blasto.md) - Game touchpoints of Blasto (terrain blast marks and landing dust).
 * [floaty-mcfloatface](mods/floaty-mcfloatface.md) - Game touchpoints of Floaty McFloatface (custom capsule, cabin, colliders, pod swap).
 * [influenced](mods/influenced.md) - Game touchpoints of Influenced (branding decals in the vehicle editor and flight).

@@ -23,6 +23,7 @@
   <ItemGroup>
     <Compile Include="**/*.cs" Exclude="bin/**;obj/**" />
     <Compile Include="../Shared/**/*.cs" Link="Shared/%(RecursiveDir)%(Filename)%(Extension)" />
+    <HostAssembly Include="Brutal.Gltf;Brutal.Render.Mesh;Brutal.Texture;Brutal.Texture.Abstractions" />
     <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Collections;Brutal.Memory;Brutal.Strings;Brutal.Maths;Brutal.Logging;Brutal.ImGui;Brutal.ImGui.Abstractions;Brutal.Glfw;Brutal.Render.Common;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.Stb;Planet.Core;Planet.Render.Core;BepuUtilities" />
   </ItemGroup>
 </Project>
