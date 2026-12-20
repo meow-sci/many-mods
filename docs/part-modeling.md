@@ -184,6 +184,14 @@ shared models, custom split normals, UVs, a modifier and hidden picking/collisio
 the binary geometry attributes, native XML placements, clip samples, source immutability and repeatable output.
 It also checks material-only preview sharing, collider-only wrappers and rejection of invalid preview links.
 
+## Measured blueprints
+
+Use the shared [blueprint generator](../tools/modeling/blueprints.md) to produce orthographic SVG drawings
+with dimensions derived from the canonical Blender geometry. The manifest describes the assemblies,
+reusable components, dimension annotations and sheet organization. Keep approved design studies and
+as-built SVGs with the mod's source art so that their geometry, reuse decisions and dimensions remain
+available alongside the native assets.
+
 ## Showcase renders
 
 Use the shared [showcase tool](../tools/modeling/showcase.md) to render the canonical Blender assemblies
