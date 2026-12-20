@@ -15,12 +15,12 @@ exported native XML, GLBs and encoded textures in `assets/`. Blender is needed f
 
 | Fixture | Construction | Placed render triangles | Texture atlas |
 | --- | --- | ---: | --- |
-| `LightAmber`, `LightRed`, `LightStripGreen`, `LightStripBlue`, `LightStripS` | Common 250 mm five-die diffuser, housing and two hex heads in five colors | 296 each | Lights, StripLens and color diffuse |
-| `LightPod` | One projector, one cooler and two ends, 125 mm overall | 1,856 | Lights |
-| `LightTwin` | Two projector assemblies and one spacer, 250 mm overall | 3,100 | Lights |
-| `LightFloodS` | Four projector assemblies and three spacers, 500 mm overall | 5,588 | Lights |
-| `LightFlood` | Six projector assemblies and five spacers, 750 mm overall | 8,076 | Lights |
-| `LightBar8` | Eight projector assemblies and seven spacers, 1,000 mm overall | 10,564 | Lights |
+| `LightAmber`, `LightRed`, `LightStripGreen`, `LightStripBlue`, `LightStripS` | Common 250 mm five-die diffuser, housing and two hex heads in five colors | 296 each | LightsMini, StripLens and color diffuse |
+| `LightPod` | One projector, one cooler and two ends, 125 mm overall | 1,856 | Lights and LightsMini |
+| `LightTwin` | Two projector assemblies and one spacer, 250 mm overall | 3,100 | Lights and LightsMini |
+| `LightFloodS` | Four projector assemblies and three spacers, 500 mm overall | 5,588 | Lights and LightsMini |
+| `LightFlood` | Six projector assemblies and five spacers, 750 mm overall | 8,076 | Lights and LightsMini |
+| `LightBar8` | Eight projector assemblies and seven spacers, 1,000 mm overall | 10,564 | Lights and LightsMini |
 | `LightButtonAmber`, `LightButtonRed`, `LightButtonGreen`, `LightButtonBlue`, `LightButtonWhite` | Shared 108 mm round gasket, lock ring and domed lens in five colors | 512 each | LightsMini, ButtonLens and color diffuse |
 
 The [measured blueprints](../art/blueprints/README.md) show the full modular family and the
@@ -36,11 +36,8 @@ enable their viewport visibility when editing them.
 
 The 90 × 97 × 84 mm modular head is built from two linked render and picking collections.
 `LightPod_Head` (700 render triangles) contains one continuous octagonal casing mesh and the optics. Its front and rear castings meet at local Blender Y = 12 mm and share 0.7 mm single-segment chamfers.
-The continuous shell has a single visible seam. Its exclusive 144 × 144 px
-Lights atlas patch carries neutral metal grain, narrow directional scratches, localized handling abrasion, and subtle
-height-derived normal detail. Explicit UASTC encoding of the housing diffuse, normal and ORM channels eliminates
-colored block artifacts while retaining the existing GPU texture sizes. The front, rear and side casting UVs sample this same patch at varied orientations.
-`LightPod_Cooler` (360 triangles) contains the rear cooling cassette with its fin wear and defects.
+The continuous shell has a single visible seam. Five physically sized UV islands in free space in the original Lights atlas cover the front, rear, top, bottom and sides. The gray satin alloy uses near-full metallic reflectance, restrained colour variation, local handling scratches and dirt at the cooling-fin, placard and optic contact footprints. The 0.7 mm geometry chamfers provide the edge highlights. Explicit UASTC encoding of the housing diffuse, normal and ORM channels retains the fine surface detail at the existing GPU texture sizes.
+`LightPod_Cooler` (360 triangles) contains the seven rear cooling fins, including the asymmetric chip and bent fin. The red metal finish matches the rover core arrow and mounting plate, with individual fin-face and exposed-edge islands. Localised broken wear reveals the underlying alloy at the lips and tips. All five projectors reuse the same cassette and shared material.
 `LightBar_Spacer` (44 triangles) connects successive heads along a 125 mm pitch. Its plain body is 34 × 32 × 28 mm (width, height, depth) and leaves a 28 mm gap between adjacent heads with a 3 mm overlap into each housing. Every variant
 uses these exact same prototypes at full scale. The four native projector wrappers share the same
 model key, material and mesh, with their own focused, left, parallel or right beam configuration.
@@ -99,10 +96,10 @@ continuous revolution with a swept envelope calculation and measures pin engagem
 
 ## Textures and service plates
 
-The two 1024 × 1024 atlases contain the common casing, 304 stainless finish, mechanical details and button housing.
+The two 1024 × 1024 atlases contain the common casing, 304 stainless finish and mechanical details. The existing `LightsMini` atlas is shared by the red fin cassette, connector spacer, strip housing, round button housing, stainless mounting brackets and charcoal pivot collars. Each references the same three non-emissive finish maps with independent UV islands for gray alloy, red finished metal, gasket rubber, stainless mounting hardware and charcoal pivot metal. The atlas retains a black emissive channel for the existing material definition.
 Texture filenames start with `PreGame_Rover_`, while the XML IDs start with `RoverLights_`.
 The modular projector family uses one common set of front, cooler and spacer UVs. The five strip markers use dedicated 256 × 64 px lens maps with one diffuse master per color and shared `StripLens` normal, ORM and emissive masters. All five buttons
-use the original housing islands. The button lens uses a normalized 128 × 128 map with one diffuse
+reuse the same gray casting and lock ring islands. The button lens uses a normalized 128 × 128 map with one diffuse
 master for each color. Its `ButtonLens` normal, ORM and emissive masters are shared across the five
 variants. The lens tint remains visible in ambient light because KSA uses the red emission channel
 as a white mask. The native white projected beams and warm-white marker point glows all use 2700 K
@@ -111,7 +108,7 @@ RGB (1, 0.417266, 0.100008).
 Every projector carries the approved [OOPS R03.3 placard](../../../branding/meowsci/out-of-power-systems/README.md), a 50 × 18 × 1 mm shared square-edged plate with a dedicated 512 px diffuse map and 128 px normal and ORM maps. The twelve-triangle, square-edged placard on each of the twenty-one projector heads reads from its rear and rotates with it. Four scaled shared stainless bolts fasten each placard. Its painted texture has a diagonal gouge, partly rubbed lettering, and chipped caution stripes. Marker strips and buttons are too small for this plate. The earlier Catman artwork is preserved in the brand archive.
 
 Each atlas has a `ship` block in `dims.json`. The encoder takes the top mip limit for each channel
-and records the master hash and limit in `textures/encoded.json`. The Lights diffuse, normal and ORM maps force UASTC quality 15, with Zstandard compression; this avoids colored block dithering without changing the BC5/BC7 resident size. Both atlases ship 1024 × 1024 diffuse maps in BC7. The projector atlas has a 1024 px emissive map and the small housing atlas has a 512 px emissive map and 512 × 512 normal (BC5) and occlusion/roughness/metallic (BC7) maps.
+and records the master hash and limit in `textures/encoded.json`. The Lights and LightsMini diffuse, normal and ORM maps force UASTC quality 15, with Zstandard compression; this avoids colored block dithering without changing the BC5/BC7 resident size. Both atlases ship 1024 × 1024 diffuse maps in BC7. The projector atlas has a 1024 px emissive map and the shared fitting atlas has a black 512 px emissive map and 512 × 512 normal (BC5) and occlusion/roughness/metallic (BC7) maps.
 The eight dedicated button maps use the same BC5/BC7 formats at 128 × 128; the eight strip lens maps ship at 256 × 64. Mips extend down to a 4 px short edge. The KTX2 files contain
 Basis data and their TOML sidecars select the block format.
 
@@ -121,8 +118,8 @@ Basis data and their TOML sidecars select the block format.
 | Unique render triangles | 3,200 | 2,124 |
 | Unique picking and collision triangles | 168 + 120 | 132 + 84 |
 | Mesh GLBs | 2 | 2 |
-| Mesh GLBs including picking and collision, bytes | 235,292 | 158,860 |
-| KTX2 files, bytes | 851,778 (16 files) | 1,855,915 (30 files) |
+| Mesh GLBs including picking and collision, bytes | 235,292 | 156,396 |
+| KTX2 files, bytes | 851,778 (16 files) | 2,136,102 (30 files) |
 | BC blocks including stored mips, bytes | 7,165,184 | 6,749,920 |
 
 ## Regeneration

@@ -92,7 +92,7 @@
     <Components>
       <PartModel Key="RoverLights_LightStrip_Housing_Model">
         <Mesh Ref="LightStrip_Housing" />
-        <Material Ref="RoverLights_Lights" />
+        <Material Ref="RoverLights_LightsMini" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
       <MeshView>
@@ -515,7 +515,7 @@
     <Components>
       <PartModel Key="RoverLights_Bracket_Model">
         <Mesh Ref="LightBracket" />
-        <Material Ref="RoverLights_Lights" />
+        <Material Ref="RoverLights_LightsMini" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
       <MeshView>
@@ -527,7 +527,7 @@
     <Components>
       <PartModel Key="RoverLights_Pivot_Model">
         <Mesh Ref="LightPivot" />
-        <Material Ref="RoverLights_Lights" />
+        <Material Ref="RoverLights_LightsMini" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>
@@ -632,7 +632,7 @@
     <Components>
       <PartModel Key="RoverLights_LightPod_Cooler_Model">
         <Mesh Ref="LightPod_Cooler" />
-        <Material Ref="RoverLights_Lights" />
+        <Material Ref="RoverLights_LightsMini" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
       <MeshView>
@@ -644,7 +644,7 @@
     <Components>
       <PartModel Key="RoverLights_LightBar_Spacer_Model">
         <Mesh Ref="LightBar_Spacer" />
-        <Material Ref="RoverLights_Lights" />
+        <Material Ref="RoverLights_LightsMini" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
       <MeshView>

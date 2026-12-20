@@ -89,7 +89,7 @@
   <SubPart Id="RoverLights_LightStrip_Housing" Model="LightStrip_Housing">
     <Components>
       <PartModel Key="RoverLights_LightStrip_Housing_Model">
-        <Material Ref="RoverLights_Lights" />
+        <Material Ref="RoverLights_LightsMini" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
       <Collider Key="RoverLights_LightStrip_Housing_Collider" />
@@ -366,7 +366,7 @@
   <SubPart Id="RoverLights_Bracket" Model="LightBracket">
     <Components>
       <PartModel Key="RoverLights_Bracket_Model">
-        <Material Ref="RoverLights_Lights" />
+        <Material Ref="RoverLights_LightsMini" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>
@@ -374,7 +374,7 @@
   <SubPart Id="RoverLights_Pivot" Model="LightPivot">
     <Components>
       <PartModel Key="RoverLights_Pivot_Model">
-        <Material Ref="RoverLights_Lights" />
+        <Material Ref="RoverLights_LightsMini" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>
@@ -462,7 +462,7 @@
   <SubPart Id="RoverLights_Projector_Cooler" Model="LightPod_Cooler">
     <Components>
       <PartModel Key="RoverLights_LightPod_Cooler_Model">
-        <Material Ref="RoverLights_Lights" />
+        <Material Ref="RoverLights_LightsMini" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>
@@ -470,7 +470,7 @@
   <SubPart Id="RoverLights_Projector_Spacer" Model="LightBar_Spacer">
     <Components>
       <PartModel Key="RoverLights_LightBar_Spacer_Model">
-        <Material Ref="RoverLights_Lights" />
+        <Material Ref="RoverLights_LightsMini" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>

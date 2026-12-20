@@ -31,6 +31,11 @@
         "ORM": 512,
         "Emissive": 512
       },
+      "uastc": {
+        "Diffuse": 15,
+        "Normal": 15,
+        "ORM": 15
+      },
       "emissive": true,
       "flat": {
         "diffuse": "#34383c",
@@ -237,7 +242,8 @@
             0
           ],
           "model": "LightStrip_Housing",
-          "template": "RoverLights_LightStrip_Housing"
+          "template": "RoverLights_LightStrip_Housing",
+          "material": "LightsMini"
         },
         {
           "name": "BoltLeft",
@@ -343,7 +349,8 @@
             0
           ],
           "model": "LightStrip_Housing",
-          "template": "RoverLights_LightStrip_Housing"
+          "template": "RoverLights_LightStrip_Housing",
+          "material": "LightsMini"
         },
         {
           "name": "BoltLeft",
@@ -450,7 +457,8 @@
             0
           ],
           "model": "LightStrip_Housing",
-          "template": "RoverLights_LightStrip_Housing"
+          "template": "RoverLights_LightStrip_Housing",
+          "material": "LightsMini"
         },
         {
           "name": "BoltLeft",
@@ -557,7 +565,8 @@
             0
           ],
           "model": "LightStrip_Housing",
-          "template": "RoverLights_LightStrip_Housing"
+          "template": "RoverLights_LightStrip_Housing",
+          "material": "LightsMini"
         },
         {
           "name": "BoltLeft",
@@ -664,7 +673,8 @@
             0
           ],
           "model": "LightStrip_Housing",
-          "template": "RoverLights_LightStrip_Housing"
+          "template": "RoverLights_LightStrip_Housing",
+          "material": "LightsMini"
         },
         {
           "name": "BoltLeft",
@@ -1332,7 +1342,7 @@
           ],
           "model": "LightBracket",
           "template": "RoverLights_Bracket",
-          "set": "Lights",
+          "set": "LightsMini",
           "rotation": [
             3.141592653589793,
             0,
@@ -1348,7 +1358,7 @@
           ],
           "model": "LightBracket",
           "template": "RoverLights_Bracket",
-          "set": "Lights"
+          "set": "LightsMini"
         },
         {
           "name": "Cooler01",
@@ -1359,7 +1369,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler02",
@@ -1370,7 +1381,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler03",
@@ -1381,7 +1393,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler04",
@@ -1392,7 +1405,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler05",
@@ -1403,7 +1417,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler06",
@@ -1414,7 +1429,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Head01",
@@ -1491,7 +1507,7 @@
           ],
           "model": "LightPivot",
           "template": "RoverLights_Pivot",
-          "set": "Lights",
+          "set": "LightsMini",
           "rotation": [
             3.141592653589793,
             0,
@@ -1508,7 +1524,7 @@
           ],
           "model": "LightPivot",
           "template": "RoverLights_Pivot",
-          "set": "Lights",
+          "set": "LightsMini",
           "picking": false
         },
         {
@@ -1628,7 +1644,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         },
         {
           "name": "Spacer02",
@@ -1639,7 +1656,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         },
         {
           "name": "Spacer03",
@@ -1650,7 +1668,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         },
         {
           "name": "Spacer04",
@@ -1661,7 +1680,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         },
         {
           "name": "Spacer05",
@@ -1672,7 +1692,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         }
       ],
       "connectors": {
@@ -1995,7 +2016,7 @@
           ],
           "model": "LightBracket",
           "template": "RoverLights_Bracket",
-          "set": "Lights",
+          "set": "LightsMini",
           "rotation": [
             3.141592653589793,
             0,
@@ -2011,7 +2032,7 @@
           ],
           "model": "LightBracket",
           "template": "RoverLights_Bracket",
-          "set": "Lights"
+          "set": "LightsMini"
         },
         {
           "name": "Cooler01",
@@ -2022,7 +2043,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler02",
@@ -2033,7 +2055,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Head01",
@@ -2066,7 +2089,7 @@
           ],
           "model": "LightPivot",
           "template": "RoverLights_Pivot",
-          "set": "Lights",
+          "set": "LightsMini",
           "rotation": [
             3.141592653589793,
             0,
@@ -2083,7 +2106,7 @@
           ],
           "model": "LightPivot",
           "template": "RoverLights_Pivot",
-          "set": "Lights",
+          "set": "LightsMini",
           "picking": false
         },
         {
@@ -2131,7 +2154,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         }
       ],
       "connectors": {
@@ -2382,7 +2406,7 @@
           ],
           "model": "LightBracket",
           "template": "RoverLights_Bracket",
-          "set": "Lights",
+          "set": "LightsMini",
           "rotation": [
             3.141592653589793,
             0,
@@ -2398,7 +2422,7 @@
           ],
           "model": "LightBracket",
           "template": "RoverLights_Bracket",
-          "set": "Lights"
+          "set": "LightsMini"
         },
         {
           "name": "Cooler",
@@ -2409,7 +2433,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Head",
@@ -2431,7 +2456,7 @@
           ],
           "model": "LightPivot",
           "template": "RoverLights_Pivot",
-          "set": "Lights",
+          "set": "LightsMini",
           "rotation": [
             3.141592653589793,
             0,
@@ -2448,7 +2473,7 @@
           ],
           "model": "LightPivot",
           "template": "RoverLights_Pivot",
-          "set": "Lights",
+          "set": "LightsMini",
           "picking": false
         },
         {
@@ -3059,7 +3084,7 @@
           ],
           "model": "LightBracket",
           "template": "RoverLights_Bracket",
-          "set": "Lights",
+          "set": "LightsMini",
           "rotation": [
             3.141592653589793,
             0,
@@ -3075,7 +3100,7 @@
           ],
           "model": "LightBracket",
           "template": "RoverLights_Bracket",
-          "set": "Lights"
+          "set": "LightsMini"
         },
         {
           "name": "Cooler01",
@@ -3086,7 +3111,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler02",
@@ -3097,7 +3123,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler03",
@@ -3108,7 +3135,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler04",
@@ -3119,7 +3147,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Head01",
@@ -3174,7 +3203,7 @@
           ],
           "model": "LightPivot",
           "template": "RoverLights_Pivot",
-          "set": "Lights",
+          "set": "LightsMini",
           "rotation": [
             3.141592653589793,
             0,
@@ -3191,7 +3220,7 @@
           ],
           "model": "LightPivot",
           "template": "RoverLights_Pivot",
-          "set": "Lights",
+          "set": "LightsMini",
           "picking": false
         },
         {
@@ -3275,7 +3304,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         },
         {
           "name": "Spacer02",
@@ -3286,7 +3316,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         },
         {
           "name": "Spacer03",
@@ -3297,7 +3328,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         }
       ],
       "connectors": {
@@ -4241,7 +4273,7 @@
           ],
           "model": "LightBracket",
           "template": "RoverLights_Bracket",
-          "set": "Lights",
+          "set": "LightsMini",
           "rotation": [
             3.141592653589793,
             0,
@@ -4257,7 +4289,7 @@
           ],
           "model": "LightBracket",
           "template": "RoverLights_Bracket",
-          "set": "Lights"
+          "set": "LightsMini"
         },
         {
           "name": "Cooler01",
@@ -4268,7 +4300,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler02",
@@ -4279,7 +4312,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler03",
@@ -4290,7 +4324,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler04",
@@ -4301,7 +4336,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler05",
@@ -4312,7 +4348,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler06",
@@ -4323,7 +4360,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler07",
@@ -4334,7 +4372,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Cooler08",
@@ -4345,7 +4384,8 @@
           ],
           "turns": "Y",
           "model": "LightPod_Cooler",
-          "template": "RoverLights_Projector_Cooler"
+          "template": "RoverLights_Projector_Cooler",
+          "material": "LightsMini"
         },
         {
           "name": "Head01",
@@ -4444,7 +4484,7 @@
           ],
           "model": "LightPivot",
           "template": "RoverLights_Pivot",
-          "set": "Lights",
+          "set": "LightsMini",
           "rotation": [
             3.141592653589793,
             0,
@@ -4461,7 +4501,7 @@
           ],
           "model": "LightPivot",
           "template": "RoverLights_Pivot",
-          "set": "Lights",
+          "set": "LightsMini",
           "picking": false
         },
         {
@@ -4617,7 +4657,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         },
         {
           "name": "Spacer02",
@@ -4628,7 +4669,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         },
         {
           "name": "Spacer03",
@@ -4639,7 +4681,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         },
         {
           "name": "Spacer04",
@@ -4650,7 +4693,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         },
         {
           "name": "Spacer05",
@@ -4661,7 +4705,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         },
         {
           "name": "Spacer06",
@@ -4672,7 +4717,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         },
         {
           "name": "Spacer07",
@@ -4683,7 +4729,8 @@
           ],
           "turns": "Y",
           "model": "LightBar_Spacer",
-          "template": "RoverLights_Projector_Spacer"
+          "template": "RoverLights_Projector_Spacer",
+          "material": "LightsMini"
         }
       ],
       "connectors": {
