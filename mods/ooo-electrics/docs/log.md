@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-20 — Equipment placards
+
+* Replaced all projector housing Catman plates with the approved OOPS R03.3 shared placard. Reused the simplified stainless hex head across the entire catalogue and retained the small marker housings without branding. The square placard reads from the rear. Refined the gray cast housing with fine scuff marks and UASTC encoding, verified with the native studio across solar angles and three bodies.
+
 ## 2026-12-20 — Final acceptance
 
 * The fifteen-part design received visual approval and passed 9,199 native KSA scenario steps, including the standalone and four-package integration runs.

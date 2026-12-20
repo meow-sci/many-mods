@@ -358,7 +358,7 @@
   <SubPart Id="RoverLights_Bolt" Model="LightBolt">
     <Components>
       <PartModel Key="RoverLights_Bolt_Model">
-        <Material Ref="RoverLights_Lights" />
+        <Material Ref="RoverLights_Hardware" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>
@@ -975,4 +975,28 @@
       </PowerConsumer>
     </Components>
   </Part>
+  <Texture Id="RoverLights_OopsPlacard_Diffuse" Path="Textures/PreGame_Rover_OopsPlacard_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_OopsPlacard_Normal" Path="Textures/PreGame_Rover_OopsPlacard_Normal.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_OopsPlacard_ORM" Path="Textures/PreGame_Rover_OopsPlacard_ORM.ktx2" Category="Vessel" />
+  <PbrMaterial Id="RoverLights_OopsPlacard">
+    <Diffuse Ref="RoverLights_OopsPlacard_Diffuse" />
+    <Normal Ref="RoverLights_OopsPlacard_Normal" />
+    <AoRoughMetal Ref="RoverLights_OopsPlacard_ORM" />
+  </PbrMaterial>
+  <SubPart Id="RoverLights_OopsPlacardPart" Model="LightOopsPlacard">
+    <Components>
+      <PartModel Key="RoverLights_OopsPlacardPart_Model">
+        <Material Ref="RoverLights_OopsPlacard" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <Texture Id="RoverLights_Hardware_Diffuse" Path="Textures/PreGame_Rover_Hardware_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_Hardware_Normal" Path="Textures/PreGame_Rover_Hardware_Normal.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_Hardware_ORM" Path="Textures/PreGame_Rover_Hardware_ORM.ktx2" Category="Vessel" />
+  <PbrMaterial Id="RoverLights_Hardware">
+    <Diffuse Ref="RoverLights_Hardware_Diffuse" />
+    <Normal Ref="RoverLights_Hardware_Normal" />
+    <AoRoughMetal Ref="RoverLights_Hardware_ORM" />
+  </PbrMaterial>
 </Assets>

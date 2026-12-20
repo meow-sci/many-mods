@@ -147,11 +147,11 @@ def meshes(path):
                     signs = [a[1]*b[2]-a[2]*b[1] for a, b in zip(cap, cap[1:]+cap[:1])]
                     solid_bolt_face |= min(signs) >= -1e-10 or max(signs) <= 1e-10
         check(all(count == 2 for count in edges.values()), f"{name}: open or non-manifold shell")
-        expected_shells = {"LightBracket": 1, "LightStrip_Housing": 1, "LightPod_Head": 7}
+        expected_shells = {"LightBracket": 1, "LightStrip_Housing": 1, "LightPod_Head": 6, "LightOopsPlacard": 1}
         if name in expected_shells:
             # The bracket and strip housing are each a single casting. The
             # projector has one continuous casing shell across its front/rear
-            # seam and six optical or service-plate shells.
+            # seam and five optical shells. The plate is a separate reusable shell.
             neighbors = {}
             for a, b in edges:
                 neighbors.setdefault(a, set()).add(b)
@@ -238,7 +238,14 @@ def check_modular_layout(name, spec, part):
                   piece.get("turns") == "Y", f"{name} {key}: shared moving model")
             close(piece["pivot"], [HINGE_HEIGHT, offset, 0], f"{name} {key}: 125 mm pitch")
             close(piece.get("rotation", [0, 0, 0]), [0, 0, 0], f"{name} {key}: neutral rotation")
-        expected.update(f"BoltHead{i+1:02}Plate{j:02}" for j in (1, 2))
+        key = f"Plate{i+1:02}"
+        expected.add(key)
+        placard = pieces[key]
+        check(placard.get("model") == "LightOopsPlacard" and placard.get("template") == "RoverLights_OopsPlacardPart"
+              and placard.get("turns") == "Y" and not placard.get("picking", True), f"{name}: reusable placard")
+        close(placard["pivot"], [HINGE_HEIGHT + .03905, y, -.008], f"{name} {key}: service plate on housing")
+        close(placard.get("rotation", [0, 0, 0]), [-math.pi, 0, 0], f"{name} {key}: readable from rear")
+        expected.update(f"BoltHead{i+1:02}Plate{j:02}" for j in range(1, 5))
     check(pieces.keys() == expected, f"{name}: incorrect modular roster")
 
 
@@ -277,7 +284,7 @@ def check_bolt_layout(name, spec):
         check(not bolts, f"{name}: captive round marker has no visible bolts")
         return
     count = HEAD_COUNTS.get(name, 0)
-    check(len(bolts) == (6 + 2*count if count else 2), f"{name}: bolt count")
+    check(len(bolts) == (6 + 4*count if count else 2), f"{name}: bolt count")
     if not count:
         check({piece["name"] for piece in bolts} == {"BoltLeft", "BoltRight"}, f"{name}: fixed bolt placement keys")
     for piece in bolts:
@@ -464,6 +471,10 @@ def check_maps(folder, root, name, spec, sets, files, encoded):
     if "Diffuse" in channels:
         material = one(root, f"PbrMaterial[@Id='RoverLights_{name}']")
         for channel in ("Diffuse", "Normal", "ORM", "Emissive"):
+            if channel not in channels and "shared" not in spec:
+                check(material.find("AoRoughMetal" if channel == "ORM" else channel) is None,
+                      f"{name}: unexpected {channel} map")
+                continue
             owner = name if channel in channels else spec["shared"]
             check(channel in sets[owner].get("maps", ["Diffuse", "Normal", "ORM", "Emissive"]),
                   f"{name}: missing shared {channel} map")
@@ -486,6 +497,10 @@ def check_maps(folder, root, name, spec, sets, files, encoded):
         fingerprint = encoded[stem]
         check(fingerprint.startswith(hashlib.sha256(png).hexdigest()[:20] + " ")
               and fingerprint.endswith(f" size-{side}"), f"{key} master or size changed; run art/make.ps1")
+        quality = spec.get("uastc", {}).get(channel)
+        if quality is not None:
+            check(f" force-uastc-{quality} " in fingerprint and struct.unpack_from("<I", data, 44)[0] == 2,
+                  f"{key} must use the configured UASTC / Zstandard encoding")
         check((width, height, depth, layers, faces) == (ship_width, ship_height, 0, 0, 1) and
               levels == min(ship_width, ship_height).bit_length()-2 and min(ship_width, ship_height) >= 4 and
               side & (side-1) == 0 and side <= min(spec["size"], 1024),
@@ -536,18 +551,22 @@ def main():
     low, high, triangles = models["LightBolt"]
     close(low, [0, -.0070148, -.0081], "Canonical hex-head bolt min")
     close(high, [.00635, .0070148, .0081], "Canonical hex-head bolt max")
-    check(triangles == 92, "Canonical forged solid hex-head geometry")
+    check(triangles == 32, "Canonical chamfered solid hex-head geometry")
     check(len(root.findall("SubPart/Components/PartModel/Mesh[@Ref='LightBolt']")) == 1,
           "All visible hex-head bolts must share exactly one PartModel wrapper")
     # Front and cooler together must be one exact canonical 97 x 90 x 84 mm head.
     head_meshes = [models[key] for key in ("LightPod_Head", "LightPod_Cooler")]
-    check(head_meshes[0][2] == 712, "Expected the continuous chamfered projector casing")
+    check(head_meshes[0][2] == 700, "Expected the continuous chamfered projector casing")
     close([min(t[0][i] for t in head_meshes) for i in range(3)], [-x/2 for x in HEAD_SIZE], "Canonical head min")
     close([max(t[1][i] for t in head_meshes) for i in range(3)], [x/2 for x in HEAD_SIZE], "Canonical head max")
     low, high, triangles = models["LightBar_Spacer"]
     close(low, [-.016, -.017, -.014], "Canonical plain spacer min")
     close(high, [.016, .017, .014], "Canonical plain spacer max")
     check(triangles == 44, "Expected the plain spacer without raised face detail")
+    low, high, triangles = models["LightOopsPlacard"]
+    close(low, [0, -.025, -.009], "Square placard min")
+    close(high, [.001, .025, .009], "Square placard max")
+    check(triangles == 12, "Expected the square-edged 12-triangle service plate")
     low, high, triangles = models["LightStrip_Housing"]
     close(low, [-.017, -.125, 0], "Canonical strip housing min")
     close(high, [.017, .125, .0151], "Canonical strip housing max")

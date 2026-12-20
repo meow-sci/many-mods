@@ -194,6 +194,19 @@ reusable components, dimension annotations and sheet organization. Keep approved
 as-built SVGs with the mod's source art so that their geometry, reuse decisions and dimensions remain
 available alongside the native assets.
 
+## Reusable equipment branding and texture encoding
+
+The [OOPS placard artwork](../branding/meowsci/out-of-power-systems/README.md) and
+`tools/modeling/oops_placard.py` provide the common 50 × 18 × 1 mm sheet-metal
+plate, weathered PBR maps and bolt positions. Each asset pack may export the common
+geometry and texture recipe under its own IDs. Locate the placard in the assembly
+and orient it for readability without changing the shared artwork.
+
+Per-atlas `ship` settings in a mod's `art/dims.json` select the maximum texture
+dimensions. An optional `uastc` mapping sets an explicit compression quality per map
+channel when the automatic ETC1S encoding causes visible artifacts. The encoder
+records the override in its fingerprint alongside the master hash and ship size.
+
 ## Showcase renders
 
 Use the shared [showcase tool](../tools/modeling/showcase.md) to render the canonical Blender assemblies

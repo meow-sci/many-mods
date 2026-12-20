@@ -21,105 +21,112 @@
       "id": "LightAmber",
       "source": "LightAmber.blend",
       "label": "Amber marker strip",
-      "detail": "34 × 250 × 20 mm / 1 W",
+      "detail": "34 Ã— 250 Ã— 20 mm / 1 W",
       "frame": 0
     },
     {
       "id": "LightRed",
       "source": "LightRed.blend",
       "label": "Red marker strip",
-      "detail": "34 × 250 × 20 mm / 1 W",
+      "detail": "34 Ã— 250 Ã— 20 mm / 1 W",
       "frame": 0
     },
     {
       "id": "LightStripGreen",
       "source": "LightStripGreen.blend",
       "label": "Green marker strip",
-      "detail": "34 × 250 × 20 mm / 1 W",
+      "detail": "34 Ã— 250 Ã— 20 mm / 1 W",
       "frame": 0
     },
     {
       "id": "LightStripBlue",
       "source": "LightStripBlue.blend",
       "label": "Blue marker strip",
-      "detail": "34 × 250 × 20 mm / 1 W",
+      "detail": "34 Ã— 250 Ã— 20 mm / 1 W",
       "frame": 0
     },
     {
       "id": "LightStripS",
       "source": "LightStripS.blend",
       "label": "Warm White marker strip",
-      "detail": "34 × 250 × 20 mm / 1 W",
+      "detail": "34 Ã— 250 Ã— 20 mm / 1 W",
       "frame": 0
     },
     {
       "id": "LightPod",
       "source": "LightPod.blend",
       "label": "Spotlight",
-      "detail": "117 × 125 × 84 mm / 7 W",
+      "detail": "117 Ã— 125 Ã— 84 mm / 7 W",
       "frame": 0
     },
     {
       "id": "LightTwin",
       "source": "LightTwin.blend",
       "label": "Twin headlight bar",
-      "detail": "117 × 250 × 84 mm / 14 W",
+      "detail": "117 Ã— 250 Ã— 84 mm / 14 W",
       "frame": 0
     },
     {
       "id": "LightFloodS",
       "source": "LightFloodS.blend",
       "label": "Quad headlight bar",
-      "detail": "117 × 500 × 84 mm / 28 W",
+      "detail": "117 Ã— 500 Ã— 84 mm / 28 W",
       "frame": 0
     },
     {
       "id": "LightFlood",
       "source": "LightFlood.blend",
       "label": "Six-head headlight bar",
-      "detail": "117 × 750 × 84 mm / 42 W",
+      "detail": "117 Ã— 750 Ã— 84 mm / 42 W",
       "frame": 0
     },
     {
       "id": "LightBar8",
       "source": "LightBar8.blend",
       "label": "Eight-head headlight bar",
-      "detail": "117 × 1000 × 84 mm / 56 W",
+      "detail": "117 Ã— 1000 Ã— 84 mm / 56 W",
       "frame": 0
     },
     {
       "id": "LightButtonAmber",
       "source": "LightButtonAmber.blend",
       "label": "Amber round marker",
-      "detail": "108 × 108 × 54 mm / 0.6 W",
+      "detail": "108 Ã— 108 Ã— 54 mm / 0.6 W",
       "frame": 0
     },
     {
       "id": "LightButtonRed",
       "source": "LightButtonRed.blend",
       "label": "Red round marker",
-      "detail": "108 × 108 × 54 mm / 0.6 W",
+      "detail": "108 Ã— 108 Ã— 54 mm / 0.6 W",
       "frame": 0
     },
     {
       "id": "LightButtonGreen",
       "source": "LightButtonGreen.blend",
       "label": "Green round marker",
-      "detail": "108 × 108 × 54 mm / 0.6 W",
+      "detail": "108 Ã— 108 Ã— 54 mm / 0.6 W",
       "frame": 0
     },
     {
       "id": "LightButtonBlue",
       "source": "LightButtonBlue.blend",
       "label": "Blue round marker",
-      "detail": "108 × 108 × 54 mm / 0.6 W",
+      "detail": "108 Ã— 108 Ã— 54 mm / 0.6 W",
       "frame": 0
     },
     {
       "id": "LightButtonWhite",
       "source": "LightButtonWhite.blend",
       "label": "Warm White round marker",
-      "detail": "108 × 108 × 54 mm / 0.6 W",
+      "detail": "108 Ã— 108 Ã— 54 mm / 0.6 W",
+      "frame": 0
+    },
+    {
+      "id": "LightOopsPlacard",
+      "source": "Library.blend",
+      "collection": "LightOopsPlacard",
+      "label": "OOPS placard",
       "frame": 0
     }
   ],

@@ -246,13 +246,13 @@ def encode(png, out_dir, mode=None, quality=None, size=0, check=False, lib=None)
     return report
 
 
-def ship_sizes(texture_prefix=None):
-    """Read per-channel limits for standalone rover atlases. Other encodes keep their existing fingerprints."""
+def ship_settings(texture_prefix=None):
+    """Read per-channel size and optional UASTC quality for an asset atlas."""
     if not os.environ.get('KSA_ROVER_ART_ROOT'):
-        return {}
+        return {}, {}
     sys.path.insert(0, str(HERE.parents[2] / 'ooo-rovers' / 'art'))
     import spec
-    sizes = {}
+    sizes, qualities = {}, {}
     for atlas, params in spec.load()['sets'].items():
         roles = (*spec.MAPS, 'Emissive') if params.get('emissive') else spec.MAPS
         for role, size in params.get('ship', {}).items():
@@ -260,20 +260,26 @@ def ship_sizes(texture_prefix=None):
                 raise ValueError(f'Invalid ship limit for {atlas} {role}: {size}')
             name = f'{texture_prefix}{atlas}_{role}' if texture_prefix is not None else spec.texture_name(atlas, role)
             sizes[name] = size
-    return sizes
+        for role, quality in params.get('uastc', {}).items():
+            if role not in roles or type(quality) is not int or quality < 1:
+                raise ValueError(f'Invalid UASTC quality for {atlas} {role}: {quality}')
+            name = f'{texture_prefix}{atlas}_{role}' if texture_prefix is not None else spec.texture_name(atlas, role)
+            qualities[name] = quality
+    return sizes, qualities
 
 
-def key(png, size=0):
+def key(png, size=0, uastc=0):
     suffix = f' size-{size}' if size else ''
-    return hashlib.sha256(Path(png).read_bytes()).hexdigest()[:20] + ' ' + SETTINGS + suffix
+    override = f' force-uastc-{uastc}' if uastc else ''
+    return hashlib.sha256(Path(png).read_bytes()).hexdigest()[:20] + ' ' + SETTINGS + override + suffix
 
 
 def convert_all(jobs, texture_prefix=None):
     book = MASTERS / 'encoded.json'
     old = json.loads(book.read_text(encoding='utf-8')) if book.exists() else {}
     pngs = {p.stem: p for p in sorted(MASTERS.glob('*.png'))}
-    sizes = ship_sizes(texture_prefix)
-    new = {n: key(p, sizes.get(n, 0)) for n, p in pngs.items()}
+    sizes, qualities = ship_settings(texture_prefix)
+    new = {n: key(p, sizes.get(n, 0), qualities.get(n, 0)) for n, p in pngs.items()}
     todo = [pngs[n] for n in pngs if old.get(n) != new[n] or not (OUT / f'{n}.ktx2').exists()]
     for n in set(old) - set(new):
         for ext in ('.ktx2', '.toml'):
@@ -282,6 +288,8 @@ def convert_all(jobs, texture_prefix=None):
 
     def convert(p):
         args = [sys.executable, __file__, str(p), '--out', str(OUT), '--size', str(sizes.get(p.stem, 0))]
+        if p.stem in qualities:
+            args += ['--mode', 'uastc', '--quality', str(qualities[p.stem])]
         return subprocess.run(args, capture_output=True, text=True)
 
     with ThreadPoolExecutor(jobs) as pool:

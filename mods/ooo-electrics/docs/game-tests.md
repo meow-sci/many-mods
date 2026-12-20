@@ -66,10 +66,10 @@ harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --insta
 harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-pg launch --build --profile high
 harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-pg run ooo-electrics
 harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-pg stop
-harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-catman setup --profile high
-harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-catman launch --profile high
-harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-catman run catman-lights
-harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-catman stop
+harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-placards setup --profile high
+harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-placards launch --profile high
+harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-placards run oops-placards
+harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --instance rl-placards stop
 ```
 
 [ooo-electrics](../tests/game/scenarios/ooo-electrics.json) uses OutOfOptions' Dune Runner and ooo-launch-complex's proving grounds.
@@ -77,10 +77,9 @@ It mounts four 250 mm amber/red marker strips (1 W each), a six-head bar, a twin
 placement, switching, consumption and aiming under load. Compare the fixed-camera `beams-off`,
 `six-head`, `twin` and `spot` views for the direction of each isolated fixture.
 
-[catman-lights](../tests/game/scenarios/catman-lights.json) uses the same combined mod setup. It mounts all five
+[oops-placards](../tests/game/scenarios/oops-placards.json) uses the same combined mod setup. It mounts all five
 modular fixture sizes in separate rows on a powered stock panel, launches at Jazzy Rover Proving Grounds,
-and captures the shared housing service plate from each row in direct daylight. Inspect the lowercase catman
-wordmark, the **all the W** lettering and the yellow final stroke of the W.
+and captures each shared OOPS R03.3 housing placard in direct daylight. Inspect the weathered paint, chipping, lightning bolt and infinity mark.
 
 # Without a loader
 
@@ -210,3 +209,7 @@ The 341-step standalone fixture test also checked the larger colored markers, na
 The night comparison retained the softer point intensities (0.25 for buttons and 0.45 for strips).
 The consolidated `ooo-electrics` run passed 222/222 steps using the enlarged strips, the final softened glow and the
 full-travel animation on the Dune Runner.
+
+## Approved OOPS housing finish and placard (2026-12-20)
+
+The final standalone Release package passed on KSA 2026.12.7.6067 and StarMap 0.5.4 using the high profile. `modular-lights` passed 11,173 steps, including attachment, individual light controls and the full native sweep with the rear-facing placards and all 21 sets of shared fasteners. `stock-lights` passed 773 steps and `marker-night` passed 125 steps. The five round and five strip colors visibly emit their expected light in the nighttime images. The studio captured the approved housing finish under isolated direct sun, Earth low sun and orbital light, and Luna and Mars surface conditions. The full sweep geometry checker verified at least 5.18 mm clearance from the mounting plane and feet for every fixture. The approved SVG/PNG master regenerates all three placard texture maps byte-for-byte.

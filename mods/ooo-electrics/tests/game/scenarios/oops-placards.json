@@ -1,6 +1,6 @@
 {
-  "name": "catman-lights",
-  "description": "With OutOfOptions and ooo-launch-complex installed, mount all five modular bars on a stock panel and capture the common catman service-plate artwork in daylight.",
+  "name": "oops-placards",
+  "description": "With OutOfOptions and ooo-launch-complex installed, mount all five modular bars on a stock panel and capture the common OOPS R03.3 service-plate artwork in daylight.",
   "steps": [
     {"call":"bridge.rescan"},
     {"call":"time.set","params":{"speed":1}},
@@ -36,24 +36,24 @@
     {"call":"ui.set","params":{"visible":false}},
     {"call":"camera.orbit","params":{"frame":"Surface","azimuth":90,"elevation":-82,"distance":2.9,"fieldOfView":42}},
     {"call":"bridge.wait","params":{"frames":20}},
-    {"shot":"catman-overview"},
+    {"shot":"oops-overview"},
     {"call":"complex.camera","params":{"pos":[-258.05,-286.18,2.18],"at":[-258,-285.88,1.34],"fov":46}},
     {"call":"bridge.wait","params":{"frames":20}},
-    {"shot":"catman-housings"},
+    {"shot":"oops-housings"},
     {"call":"complex.camera","params":{"pos":[-258.05,-286.65,1.85],"at":[-258,-286.36,1.34],"fov":43}},
     {"call":"bridge.wait","params":{"frames":20}},
-    {"shot":"catman-spotlight"},
+    {"shot":"oops-spotlight"},
     {"call":"complex.camera","params":{"pos":[-258.05,-286.47,1.85],"at":[-258,-286.18,1.34],"fov":43}},
     {"call":"bridge.wait","params":{"frames":20}},
-    {"shot":"catman-twin"},
+    {"shot":"oops-twin"},
     {"call":"complex.camera","params":{"pos":[-258.05,-286.29,1.85],"at":[-258,-286,1.34],"fov":43}},
     {"call":"bridge.wait","params":{"frames":20}},
-    {"shot":"catman-quad"},
+    {"shot":"oops-quad"},
     {"call":"complex.camera","params":{"pos":[-258.05,-286.11,1.85],"at":[-258,-285.82,1.34],"fov":43}},
     {"call":"bridge.wait","params":{"frames":20}},
-    {"shot":"catman-six"},
+    {"shot":"oops-six"},
     {"call":"complex.camera","params":{"pos":[-258.05,-285.93,1.85],"at":[-258,-285.64,1.34],"fov":43}},
     {"call":"bridge.wait","params":{"frames":20}},
-    {"shot":"catman-eight"}
+    {"shot":"oops-eight"}
   ]
 }

@@ -11,6 +11,7 @@ geometry and the other existing light families.
 | --- | --- | --- |
 | [E-01 Projector family](projector-family.svg) | `LightPod`, `LightTwin`, `LightFloodS`, `LightFlood`, `LightBar8` | 125 / 250 / 500 / 750 / 1000 × 117 × 84 |
 | [E-02 Projector components](projector-components.svg) | `LightPod_Head` | 97 × 90 × 70 |
+| E-02 | `LightOopsPlacard` | 50 × 1 × 18 |
 | E-02 | `LightPod_Cooler` | 84.36 × 57.4 × 15 |
 | E-02 | `LightBar_Spacer` | 34 × 32 × 28 |
 | E-02 | `LightBracket` | 35 × 86 × 50 |
@@ -51,13 +52,13 @@ The `LightBolt` prototype has a solid 16.2 mm hexagonal head across corners,
 Every exposed bolt placement in the projector and strip marker families
 shares this geometry at an appropriate uniform scale. The round markers use
 their existing captive lens and lock-ring housing. The following corner spans
-and counts describe the 82 fastener placements shown in the drawing families.
+and counts describe the 124 fastener placements shown in the drawing families.
 
 | Placement | Head across corners (mm) | Thickness (mm) | Scale | Count |
 | --- | ---: | ---: | ---: | ---: |
 | Projector pivot | 16.2 | 6.35 | 1 | 2 per assembly |
 | Projector bracket foot | 9.4 | 3.68 | 0.58025 | 4 per assembly |
-| Projector service plate | 2.8 | 1.10 | 0.17284 | 2 per optical module |
+| Projector service plate | 2.8 | 1.10 | 0.17284 | 4 per optical module |
 | 250 mm strip marker | 9 | 3.53 | 0.55556 | 2 per assembly |
 
 The vector drawings keep orthographic elevations and dimensions legible when

@@ -59,7 +59,7 @@ class SceneTests(unittest.TestCase):
             head, = [m for m in lamps["models"] if m["key"] == mount["key"]]
             self.assertTrue(mount.items() <= head.items())
         for draw in lamps["models"]:
-            self.assertEqual(draw["key"].startswith(("Head", "BoltHead", "Cooler", "Spacer")), "animation" in draw)
+            self.assertEqual(draw["key"].startswith(("Head", "BoltHead", "Cooler", "Spacer", "Plate")), "animation" in draw)
 
     def test_explicit_rgb_and_pose(self):
         light = emitter(ET.fromstring('<Light><Type>Point</Type><Color R=".8" G=".4" B="0"/>'

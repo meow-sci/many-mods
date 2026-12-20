@@ -506,7 +506,7 @@
     <Components>
       <PartModel Key="RoverLights_Bolt_Model">
         <Mesh Ref="LightBolt" />
-        <Material Ref="RoverLights_Lights" />
+        <Material Ref="RoverLights_Hardware" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>
@@ -697,14 +697,26 @@
       </SubPart>
       <SubPart Key="BoltHead01Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.022" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.02265" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead01Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.022" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.02265" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.02265" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.02265" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltPivotLeft" Ref="RoverLights_Bolt">
@@ -751,6 +763,12 @@
       <SubPart Key="PivotRight" Ref="RoverLights_Pivot">
         <Transform>
           <Position X="0" Y="0.052499998" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate01" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="0" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
         </Transform>
       </SubPart>
     </SubParts>
@@ -836,26 +854,50 @@
       </SubPart>
       <SubPart Key="BoltHead01Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.0845" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.085150003" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead01Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.0405" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.085150003" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.03985" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.03985" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead02Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.0405" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.03985" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead02Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.0845" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.03985" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.085150003" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.085150003" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltPivotLeft" Ref="RoverLights_Bolt">
@@ -912,6 +954,18 @@
       <SubPart Key="PivotRight" Ref="RoverLights_Pivot">
         <Transform>
           <Position X="0" Y="0.115" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate01" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="-0.0625" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate02" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="0.0625" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
         </Transform>
       </SubPart>
       <SubPart Key="Spacer01" Ref="RoverLights_Projector_Spacer">
@@ -1002,50 +1056,98 @@
       </SubPart>
       <SubPart Key="BoltHead01Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.2095" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.21015" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead01Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.1655" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.21015" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.16485" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.16485" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead02Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.0845" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.085150003" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead02Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.0405" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.085150003" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.03985" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.03985" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead03Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.0405" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.03985" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead03Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.0845" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.03985" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead03Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.085150003" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead03Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.085150003" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead04Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.1655" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.16485" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead04Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.2095" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.16485" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead04Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.21015" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead04Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.21015" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltPivotLeft" Ref="RoverLights_Bolt">
@@ -1122,6 +1224,30 @@
       <SubPart Key="PivotRight" Ref="RoverLights_Pivot">
         <Transform>
           <Position X="0" Y="0.23999999" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate01" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="-0.1875" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate02" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="-0.0625" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate03" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="0.0625" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate04" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="0.1875" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
         </Transform>
       </SubPart>
       <SubPart Key="Spacer01" Ref="RoverLights_Projector_Spacer">
@@ -1222,74 +1348,146 @@
       </SubPart>
       <SubPart Key="BoltHead01Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.33450001" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.33515" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead01Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.29049999" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.33515" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.28985" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.28985" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead02Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.2095" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.21015" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead02Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.1655" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.21015" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.16485" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.16485" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead03Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.0845" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.085150003" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead03Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.0405" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.085150003" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead03Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.03985" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead03Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.03985" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead04Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.0405" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.03985" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead04Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.0845" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.03985" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead04Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.085150003" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead04Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.085150003" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead05Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.1655" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.16485" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead05Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.2095" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.16485" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead05Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.21015" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead05Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.21015" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead06Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.29049999" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.28985" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead06Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.33450001" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.28985" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead06Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.33515" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead06Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.33515" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltPivotLeft" Ref="RoverLights_Bolt">
@@ -1386,6 +1584,42 @@
       <SubPart Key="PivotRight" Ref="RoverLights_Pivot">
         <Transform>
           <Position X="0" Y="0.36500001" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate01" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="-0.3125" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate02" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="-0.1875" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate03" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="-0.0625" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate04" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="0.0625" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate05" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="0.1875" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate06" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="0.3125" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
         </Transform>
       </SubPart>
       <SubPart Key="Spacer01" Ref="RoverLights_Projector_Spacer">
@@ -1496,98 +1730,194 @@
       </SubPart>
       <SubPart Key="BoltHead01Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.45950001" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.46015" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead01Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.41549999" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.46015" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.41485" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.41485" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead02Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.33450001" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.33515" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead02Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.29049999" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.33515" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.28985" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.28985" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead03Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.2095" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.21015" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead03Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.1655" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.21015" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead03Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.16485" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead03Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.16485" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead04Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.0845" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.085150003" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead04Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="-0.0405" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="-0.085150003" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead04Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.03985" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead04Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="-0.03985" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead05Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.0405" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.03985" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead05Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.0845" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.03985" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead05Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.085150003" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead05Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.085150003" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead06Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.1655" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.16485" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead06Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.2095" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.16485" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead06Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.21015" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead06Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.21015" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead07Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.29049999" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.28985" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead07Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.33450001" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.28985" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead07Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.33515" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead07Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.33515" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead08Plate01" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.41549999" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.41485" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltHead08Plate02" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0.11163062" Y="0.45950001" Z="-0.0080000004" />
-          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+          <Position X="0.11205" Y="0.41485" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead08Plate03" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.46015" Z="-0.01465" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead08Plate04" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11205" Y="0.46015" Z="-0.0013500005" />
+          <Scale X="0.17283949" Y="0.17283949" Z="0.17283949" />
         </Transform>
       </SubPart>
       <SubPart Key="BoltPivotLeft" Ref="RoverLights_Bolt">
@@ -1704,6 +2034,54 @@
       <SubPart Key="PivotRight" Ref="RoverLights_Pivot">
         <Transform>
           <Position X="0" Y="0.49000001" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate01" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="-0.4375" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate02" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="-0.3125" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate03" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="-0.1875" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate04" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="-0.0625" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate05" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="0.0625" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate06" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="0.1875" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate07" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="0.3125" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Plate08" Ref="RoverLights_OopsPlacardPart">
+        <Transform>
+          <Position X="0.11104999" Y="0.4375" Z="-0.0080000004" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
         </Transform>
       </SubPart>
       <SubPart Key="Spacer01" Ref="RoverLights_Projector_Spacer">
@@ -2133,4 +2511,29 @@
       </PowerConsumer>
     </Components>
   </Part>
+  <Texture Id="RoverLights_OopsPlacard_Diffuse" Path="Textures/PreGame_Rover_OopsPlacard_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_OopsPlacard_Normal" Path="Textures/PreGame_Rover_OopsPlacard_Normal.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_OopsPlacard_ORM" Path="Textures/PreGame_Rover_OopsPlacard_ORM.ktx2" Category="Vessel" />
+  <PbrMaterial Id="RoverLights_OopsPlacard">
+    <Diffuse Ref="RoverLights_OopsPlacard_Diffuse" />
+    <Normal Ref="RoverLights_OopsPlacard_Normal" />
+    <AoRoughMetal Ref="RoverLights_OopsPlacard_ORM" />
+  </PbrMaterial>
+  <SubPart Id="RoverLights_OopsPlacardPart">
+    <Components>
+      <PartModel Key="RoverLights_OopsPlacardPart_Model">
+        <Mesh Ref="LightOopsPlacard" />
+        <Material Ref="RoverLights_OopsPlacard" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <Texture Id="RoverLights_Hardware_Diffuse" Path="Textures/PreGame_Rover_Hardware_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_Hardware_Normal" Path="Textures/PreGame_Rover_Hardware_Normal.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_Hardware_ORM" Path="Textures/PreGame_Rover_Hardware_ORM.ktx2" Category="Vessel" />
+  <PbrMaterial Id="RoverLights_Hardware">
+    <Diffuse Ref="RoverLights_Hardware_Diffuse" />
+    <Normal Ref="RoverLights_Hardware_Normal" />
+    <AoRoughMetal Ref="RoverLights_Hardware_ORM" />
+  </PbrMaterial>
 </Assets>

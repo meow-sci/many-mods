@@ -11,6 +11,11 @@
         "ORM": 512,
         "Emissive": 1024
       },
+      "uastc": {
+        "Diffuse": 15,
+        "Normal": 15,
+        "ORM": 15
+      },
       "emissive": true,
       "flat": {
         "diffuse": "#34383c",
@@ -24,7 +29,7 @@
         "Diffuse": 1024,
         "Normal": 512,
         "ORM": 512,
-        "Emissive": 1024
+        "Emissive": 512
       },
       "emissive": true,
       "flat": {
@@ -184,6 +189,32 @@
       "ship": {
         "Diffuse": 256
       }
+    },
+    "OopsPlacard": {
+      "size": 512,
+      "maps": [
+        "Diffuse",
+        "Normal",
+        "ORM"
+      ],
+      "ship": {
+        "Diffuse": 512,
+        "Normal": 128,
+        "ORM": 128
+      }
+    },
+    "Hardware": {
+      "size": 128,
+      "maps": [
+        "Diffuse",
+        "Normal",
+        "ORM"
+      ],
+      "ship": {
+        "Diffuse": 128,
+        "Normal": 128,
+        "ORM": 128
+      }
     }
   },
   "parts": {
@@ -217,7 +248,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5555555555555556,
@@ -239,7 +270,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5555555555555556,
@@ -323,7 +354,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5555555555555556,
@@ -345,7 +376,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5555555555555556,
@@ -430,7 +461,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5555555555555556,
@@ -452,7 +483,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5555555555555556,
@@ -537,7 +568,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5555555555555556,
@@ -559,7 +590,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5555555555555556,
@@ -644,7 +675,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5555555555555556,
@@ -666,7 +697,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5555555555555556,
@@ -757,7 +788,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -774,7 +805,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -791,7 +822,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -808,7 +839,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -819,13 +850,13 @@
         {
           "name": "BoltHead01Plate01",
           "pivot": [
-            0.1116306,
-            -0.3345,
-            -0.008
+            0.11205,
+            -0.33515,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -837,13 +868,49 @@
         {
           "name": "BoltHead01Plate02",
           "pivot": [
-            0.1116306,
-            -0.2905,
-            -0.008
+            0.11205,
+            -0.33515,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead01Plate03",
+          "pivot": [
+            0.11205,
+            -0.28985,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead01Plate04",
+          "pivot": [
+            0.11205,
+            -0.28985,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -855,13 +922,13 @@
         {
           "name": "BoltHead02Plate01",
           "pivot": [
-            0.1116306,
-            -0.2095,
-            -0.008
+            0.11205,
+            -0.21015,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -873,13 +940,49 @@
         {
           "name": "BoltHead02Plate02",
           "pivot": [
-            0.1116306,
-            -0.1655,
-            -0.008
+            0.11205,
+            -0.21015,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead02Plate03",
+          "pivot": [
+            0.11205,
+            -0.16485,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead02Plate04",
+          "pivot": [
+            0.11205,
+            -0.16485,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -891,13 +994,13 @@
         {
           "name": "BoltHead03Plate01",
           "pivot": [
-            0.1116306,
-            -0.0845,
-            -0.008
+            0.11205,
+            -0.08515,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -909,13 +1012,49 @@
         {
           "name": "BoltHead03Plate02",
           "pivot": [
-            0.1116306,
-            -0.0405,
-            -0.008
+            0.11205,
+            -0.08515,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead03Plate03",
+          "pivot": [
+            0.11205,
+            -0.03985,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead03Plate04",
+          "pivot": [
+            0.11205,
+            -0.03985,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -927,13 +1066,13 @@
         {
           "name": "BoltHead04Plate01",
           "pivot": [
-            0.1116306,
-            0.0405,
-            -0.008
+            0.11205,
+            0.03985,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -945,13 +1084,49 @@
         {
           "name": "BoltHead04Plate02",
           "pivot": [
-            0.1116306,
-            0.0845,
-            -0.008
+            0.11205,
+            0.03985,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead04Plate03",
+          "pivot": [
+            0.11205,
+            0.08515,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead04Plate04",
+          "pivot": [
+            0.11205,
+            0.08515,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -963,13 +1138,13 @@
         {
           "name": "BoltHead05Plate01",
           "pivot": [
-            0.1116306,
-            0.1655,
-            -0.008
+            0.11205,
+            0.16485,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -981,13 +1156,49 @@
         {
           "name": "BoltHead05Plate02",
           "pivot": [
-            0.1116306,
-            0.2095,
-            -0.008
+            0.11205,
+            0.16485,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead05Plate03",
+          "pivot": [
+            0.11205,
+            0.21015,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead05Plate04",
+          "pivot": [
+            0.11205,
+            0.21015,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -999,13 +1210,13 @@
         {
           "name": "BoltHead06Plate01",
           "pivot": [
-            0.1116306,
-            0.2905,
-            -0.008
+            0.11205,
+            0.28985,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -1017,13 +1228,49 @@
         {
           "name": "BoltHead06Plate02",
           "pivot": [
-            0.1116306,
-            0.3345,
-            -0.008
+            0.11205,
+            0.28985,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead06Plate03",
+          "pivot": [
+            0.11205,
+            0.33515,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead06Plate04",
+          "pivot": [
+            0.11205,
+            0.33515,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -1041,7 +1288,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             1.0000001,
@@ -1063,7 +1310,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             1.0000001,
@@ -1265,6 +1512,114 @@
           "picking": false
         },
         {
+          "name": "Plate01",
+          "pivot": [
+            0.11105,
+            -0.3125,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate02",
+          "pivot": [
+            0.11105,
+            -0.1875,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate03",
+          "pivot": [
+            0.11105,
+            -0.0625,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate04",
+          "pivot": [
+            0.11105,
+            0.0625,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate05",
+          "pivot": [
+            0.11105,
+            0.1875,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate06",
+          "pivot": [
+            0.11105,
+            0.3125,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
           "name": "Spacer01",
           "pivot": [
             0.072,
@@ -1384,7 +1739,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -1401,7 +1756,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -1418,7 +1773,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -1435,7 +1790,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -1446,13 +1801,13 @@
         {
           "name": "BoltHead01Plate01",
           "pivot": [
-            0.1116306,
-            -0.0845,
-            -0.008
+            0.11205,
+            -0.08515,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -1464,13 +1819,49 @@
         {
           "name": "BoltHead01Plate02",
           "pivot": [
-            0.1116306,
-            -0.0405,
-            -0.008
+            0.11205,
+            -0.08515,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead01Plate03",
+          "pivot": [
+            0.11205,
+            -0.03985,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead01Plate04",
+          "pivot": [
+            0.11205,
+            -0.03985,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -1482,13 +1873,13 @@
         {
           "name": "BoltHead02Plate01",
           "pivot": [
-            0.1116306,
-            0.0405,
-            -0.008
+            0.11205,
+            0.03985,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -1500,13 +1891,49 @@
         {
           "name": "BoltHead02Plate02",
           "pivot": [
-            0.1116306,
-            0.0845,
-            -0.008
+            0.11205,
+            0.03985,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead02Plate03",
+          "pivot": [
+            0.11205,
+            0.08515,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead02Plate04",
+          "pivot": [
+            0.11205,
+            0.08515,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -1524,7 +1951,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             1.0000001,
@@ -1546,7 +1973,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             1.0000001,
@@ -1660,6 +2087,42 @@
           "picking": false
         },
         {
+          "name": "Plate01",
+          "pivot": [
+            0.11105,
+            -0.0625,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate02",
+          "pivot": [
+            0.11105,
+            0.0625,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
           "name": "Spacer01",
           "pivot": [
             0.072,
@@ -1735,7 +2198,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -1752,7 +2215,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -1769,7 +2232,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -1786,7 +2249,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -1797,13 +2260,13 @@
         {
           "name": "BoltHead01Plate01",
           "pivot": [
-            0.1116306,
-            -0.022,
-            -0.008
+            0.11205,
+            -0.02265,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -1815,13 +2278,49 @@
         {
           "name": "BoltHead01Plate02",
           "pivot": [
-            0.1116306,
-            0.022,
-            -0.008
+            0.11205,
+            -0.02265,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead01Plate03",
+          "pivot": [
+            0.11205,
+            0.02265,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead01Plate04",
+          "pivot": [
+            0.11205,
+            0.02265,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -1839,7 +2338,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             1.0000001,
@@ -1861,7 +2360,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             1.0000001,
@@ -1951,6 +2450,24 @@
           "template": "RoverLights_Pivot",
           "set": "Lights",
           "picking": false
+        },
+        {
+          "name": "Plate01",
+          "pivot": [
+            0.11105,
+            0.0,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
         }
       ],
       "connectors": {
@@ -2142,7 +2659,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -2159,7 +2676,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -2176,7 +2693,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -2193,7 +2710,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -2204,13 +2721,13 @@
         {
           "name": "BoltHead01Plate01",
           "pivot": [
-            0.1116306,
-            -0.2095,
-            -0.008
+            0.11205,
+            -0.21015,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2222,13 +2739,49 @@
         {
           "name": "BoltHead01Plate02",
           "pivot": [
-            0.1116306,
-            -0.1655,
-            -0.008
+            0.11205,
+            -0.21015,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead01Plate03",
+          "pivot": [
+            0.11205,
+            -0.16485,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead01Plate04",
+          "pivot": [
+            0.11205,
+            -0.16485,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2240,13 +2793,13 @@
         {
           "name": "BoltHead02Plate01",
           "pivot": [
-            0.1116306,
-            -0.0845,
-            -0.008
+            0.11205,
+            -0.08515,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2258,13 +2811,49 @@
         {
           "name": "BoltHead02Plate02",
           "pivot": [
-            0.1116306,
-            -0.0405,
-            -0.008
+            0.11205,
+            -0.08515,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead02Plate03",
+          "pivot": [
+            0.11205,
+            -0.03985,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead02Plate04",
+          "pivot": [
+            0.11205,
+            -0.03985,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2276,13 +2865,13 @@
         {
           "name": "BoltHead03Plate01",
           "pivot": [
-            0.1116306,
-            0.0405,
-            -0.008
+            0.11205,
+            0.03985,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2294,13 +2883,49 @@
         {
           "name": "BoltHead03Plate02",
           "pivot": [
-            0.1116306,
-            0.0845,
-            -0.008
+            0.11205,
+            0.03985,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead03Plate03",
+          "pivot": [
+            0.11205,
+            0.08515,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead03Plate04",
+          "pivot": [
+            0.11205,
+            0.08515,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2312,13 +2937,13 @@
         {
           "name": "BoltHead04Plate01",
           "pivot": [
-            0.1116306,
-            0.1655,
-            -0.008
+            0.11205,
+            0.16485,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2330,13 +2955,49 @@
         {
           "name": "BoltHead04Plate02",
           "pivot": [
-            0.1116306,
-            0.2095,
-            -0.008
+            0.11205,
+            0.16485,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead04Plate03",
+          "pivot": [
+            0.11205,
+            0.21015,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead04Plate04",
+          "pivot": [
+            0.11205,
+            0.21015,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2354,7 +3015,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             1.0000001,
@@ -2376,7 +3037,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             1.0000001,
@@ -2532,6 +3193,78 @@
           "template": "RoverLights_Pivot",
           "set": "Lights",
           "picking": false
+        },
+        {
+          "name": "Plate01",
+          "pivot": [
+            0.11105,
+            -0.1875,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate02",
+          "pivot": [
+            0.11105,
+            -0.0625,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate03",
+          "pivot": [
+            0.11105,
+            0.0625,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate04",
+          "pivot": [
+            0.11105,
+            0.1875,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
         },
         {
           "name": "Spacer01",
@@ -2820,7 +3553,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -2837,7 +3570,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -2854,7 +3587,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -2871,7 +3604,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.5802469,
@@ -2882,13 +3615,13 @@
         {
           "name": "BoltHead01Plate01",
           "pivot": [
-            0.1116306,
-            -0.4595,
-            -0.008
+            0.11205,
+            -0.46015,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2900,13 +3633,49 @@
         {
           "name": "BoltHead01Plate02",
           "pivot": [
-            0.1116306,
-            -0.4155,
-            -0.008
+            0.11205,
+            -0.46015,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead01Plate03",
+          "pivot": [
+            0.11205,
+            -0.41485,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead01Plate04",
+          "pivot": [
+            0.11205,
+            -0.41485,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2918,13 +3687,13 @@
         {
           "name": "BoltHead02Plate01",
           "pivot": [
-            0.1116306,
-            -0.3345,
-            -0.008
+            0.11205,
+            -0.33515,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2936,13 +3705,49 @@
         {
           "name": "BoltHead02Plate02",
           "pivot": [
-            0.1116306,
-            -0.2905,
-            -0.008
+            0.11205,
+            -0.33515,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead02Plate03",
+          "pivot": [
+            0.11205,
+            -0.28985,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead02Plate04",
+          "pivot": [
+            0.11205,
+            -0.28985,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2954,13 +3759,13 @@
         {
           "name": "BoltHead03Plate01",
           "pivot": [
-            0.1116306,
-            -0.2095,
-            -0.008
+            0.11205,
+            -0.21015,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2972,13 +3777,49 @@
         {
           "name": "BoltHead03Plate02",
           "pivot": [
-            0.1116306,
-            -0.1655,
-            -0.008
+            0.11205,
+            -0.21015,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead03Plate03",
+          "pivot": [
+            0.11205,
+            -0.16485,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead03Plate04",
+          "pivot": [
+            0.11205,
+            -0.16485,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -2990,13 +3831,13 @@
         {
           "name": "BoltHead04Plate01",
           "pivot": [
-            0.1116306,
-            -0.0845,
-            -0.008
+            0.11205,
+            -0.08515,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -3008,13 +3849,49 @@
         {
           "name": "BoltHead04Plate02",
           "pivot": [
-            0.1116306,
-            -0.0405,
-            -0.008
+            0.11205,
+            -0.08515,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead04Plate03",
+          "pivot": [
+            0.11205,
+            -0.03985,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead04Plate04",
+          "pivot": [
+            0.11205,
+            -0.03985,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -3026,13 +3903,13 @@
         {
           "name": "BoltHead05Plate01",
           "pivot": [
-            0.1116306,
-            0.0405,
-            -0.008
+            0.11205,
+            0.03985,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -3044,13 +3921,49 @@
         {
           "name": "BoltHead05Plate02",
           "pivot": [
-            0.1116306,
-            0.0845,
-            -0.008
+            0.11205,
+            0.03985,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead05Plate03",
+          "pivot": [
+            0.11205,
+            0.08515,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead05Plate04",
+          "pivot": [
+            0.11205,
+            0.08515,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -3062,13 +3975,13 @@
         {
           "name": "BoltHead06Plate01",
           "pivot": [
-            0.1116306,
-            0.1655,
-            -0.008
+            0.11205,
+            0.16485,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -3080,13 +3993,49 @@
         {
           "name": "BoltHead06Plate02",
           "pivot": [
-            0.1116306,
-            0.2095,
-            -0.008
+            0.11205,
+            0.16485,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead06Plate03",
+          "pivot": [
+            0.11205,
+            0.21015,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead06Plate04",
+          "pivot": [
+            0.11205,
+            0.21015,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -3098,13 +4047,13 @@
         {
           "name": "BoltHead07Plate01",
           "pivot": [
-            0.1116306,
-            0.2905,
-            -0.008
+            0.11205,
+            0.28985,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -3116,13 +4065,49 @@
         {
           "name": "BoltHead07Plate02",
           "pivot": [
-            0.1116306,
-            0.3345,
-            -0.008
+            0.11205,
+            0.28985,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead07Plate03",
+          "pivot": [
+            0.11205,
+            0.33515,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead07Plate04",
+          "pivot": [
+            0.11205,
+            0.33515,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -3134,13 +4119,13 @@
         {
           "name": "BoltHead08Plate01",
           "pivot": [
-            0.1116306,
-            0.4155,
-            -0.008
+            0.11205,
+            0.41485,
+            -0.01465
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -3152,13 +4137,49 @@
         {
           "name": "BoltHead08Plate02",
           "pivot": [
-            0.1116306,
-            0.4595,
-            -0.008
+            0.11205,
+            0.41485,
+            -0.0013500000000000005
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead08Plate03",
+          "pivot": [
+            0.11205,
+            0.46015,
+            -0.01465
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
+          "picking": false,
+          "scale": [
+            0.1728395,
+            0.1728395,
+            0.1728395
+          ],
+          "turns": "Y"
+        },
+        {
+          "name": "BoltHead08Plate04",
+          "pivot": [
+            0.11205,
+            0.46015,
+            -0.0013500000000000005
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             0.1728395,
@@ -3176,7 +4197,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             1.0000001,
@@ -3198,7 +4219,7 @@
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
-          "set": "Lights",
+          "set": "Hardware",
           "picking": false,
           "scale": [
             1.0000001,
@@ -3442,6 +4463,150 @@
           "template": "RoverLights_Pivot",
           "set": "Lights",
           "picking": false
+        },
+        {
+          "name": "Plate01",
+          "pivot": [
+            0.11105,
+            -0.4375,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate02",
+          "pivot": [
+            0.11105,
+            -0.3125,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate03",
+          "pivot": [
+            0.11105,
+            -0.1875,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate04",
+          "pivot": [
+            0.11105,
+            -0.0625,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate05",
+          "pivot": [
+            0.11105,
+            0.0625,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate06",
+          "pivot": [
+            0.11105,
+            0.1875,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate07",
+          "pivot": [
+            0.11105,
+            0.3125,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Plate08",
+          "pivot": [
+            0.11105,
+            0.4375,
+            -0.008
+          ],
+          "model": "LightOopsPlacard",
+          "template": "RoverLights_OopsPlacardPart",
+          "set": "OopsPlacard",
+          "picking": false,
+          "turns": "Y",
+          "rotation": [
+            -3.141592653589793,
+            0,
+            0
+          ]
         },
         {
           "name": "Spacer01",
