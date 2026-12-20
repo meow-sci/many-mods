@@ -15,7 +15,7 @@ exported native XML, GLBs and encoded textures in `assets/`. Blender is needed f
 
 | Fixture | Construction | Placed render triangles | Texture atlas |
 | --- | --- | ---: | --- |
-| `LightAmber`, `LightRed`, `LightStripGreen`, `LightStripBlue`, `LightStripS` | Common 250 mm five-die diffuser, housing and two hex heads in five colors | 460 each | Lights, StripLens and color diffuse |
+| `LightAmber`, `LightRed`, `LightStripGreen`, `LightStripBlue`, `LightStripS` | Common 250 mm five-die diffuser, housing and two hex heads in five colors | 416 each | Lights, StripLens and color diffuse |
 | `LightPod` | One projector, one cooler and two ends, 125 mm overall | 2,272 | Lights |
 | `LightTwin` | Two projector assemblies and one spacer, 250 mm overall | 3,572 | Lights |
 | `LightFloodS` | Four projector assemblies and three spacers, 500 mm overall | 6,172 | Lights |
@@ -37,7 +37,9 @@ enable their viewport visibility when editing them.
 The 90 × 97 × 84 mm modular head is built from two linked render and picking collections.
 `LightPod_Head` (712 render triangles) contains one continuous octagonal casing mesh, the optics and service
 plate. Its front and rear castings meet at local Blender Y = 12 mm and share 0.7 mm single-segment chamfers.
-The single visible seam has no overlapping internal caps or intermediate slab.
+The continuous shell has a single visible seam. Its exclusive 144 × 144 px
+Lights atlas patch carries directional scratches, localized handling abrasion, irregular fine grain and subtle
+height-derived normal detail. The front, rear and side casting UVs sample this same patch at varied orientations.
 `LightPod_Cooler` (360 triangles) contains the rear cooling cassette with its fin wear and defects.
 `LightBar_Spacer` (44 triangles) connects successive heads along a 125 mm pitch. Its plain body is 34 × 32 × 28 mm (width, height, depth) and leaves a 28 mm gap between adjacent heads with a 3 mm overlap into each housing. Every variant
 uses these exact same prototypes at full scale. The four native projector wrappers share the same
@@ -60,9 +62,11 @@ fixture has two stationary pivot bolts and four stationary foot bolts. The pivot
 2.35 mm inward to preserve the exact nominal bar widths. Each of the five fixed marker strips has two
 fixed bolts. The five round marker housings use their captive retaining rings.
 
-The 250 × 34 × 20 mm (width, height, depth) strip family links one `LightStrip_Housing` collection (232 render triangles) and one `LightStrip_Lens`
-geometry (44 render triangles) with five color-material overrides. The housing carries the common editor picking mesh and
-collision hull. Each of the five color variants has its own lens PartModel key and one native point
+The 250 × 34 × 20 mm (width, height, depth) strip family links one `LightStrip_Housing` collection (188 render
+triangles) and one `LightStrip_Lens` geometry (44 render triangles) with five color-material overrides. The dark
+weathered housing is a single closed cast shape with 0.7 mm chamfers. Its integral raised lens seat reaches 15.1 mm
+from the rear mounting face and the end bolt seats sit at 11.82 mm. The housing carries the common editor picking
+mesh and collision hull. Each of the five color variants has its own lens PartModel key and one native point
 emitter. External bolts are the same `LightBolt` prototype along both ends of the strip.
 
 The shared round marker housing `LightButton_Housing` contains the picking mesh and collision hull.
@@ -118,12 +122,12 @@ Basis data and their TOML sidecars select the block format.
 
 | Measurement | Previous fourteen-fixture library | Current fifteen-fixture library |
 | --- | ---: | ---: |
-| Render triangles (placed) | 33,080 | 37,020 |
-| Unique render triangles | 3,200 | 2,228 |
+| Render triangles (placed) | 33,080 | 36,800 |
+| Unique render triangles | 3,200 | 2,184 |
 | Unique picking and collision triangles | 168 + 120 | 132 + 84 |
 | Mesh GLBs | 2 | 2 |
-| Mesh GLBs including picking and collision, bytes | 235,292 | 160,576 |
-| KTX2 files, bytes | 851,778 (16 files) | 869,427 (24 files) |
+| Mesh GLBs including picking and collision, bytes | 235,292 | 161,456 |
+| KTX2 files, bytes | 851,778 (16 files) | 870,736 (24 files) |
 | BC blocks including stored mips, bytes | 7,165,184 | 7,339,776 |
 
 ## Regeneration

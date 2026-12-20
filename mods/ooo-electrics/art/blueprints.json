@@ -93,7 +93,7 @@
       "max_drawing_height": 140,
       "view_scales": {"right": 2},
       "notes": [
-        "All five variants share one housing and one 5-die lens geometry. The color change is a material override.",
+        "All five variants share one chamfered housing casting and one 5-die lens geometry. The color change is a material override.",
         "The diffuser occupies 15–20 mm from the mount. Fastener centres are 229 mm apart, ±114.5 mm across the assembly centre.",
         "Both end fasteners use the shared hex-head geometry at Ø9 mm. See E-07 for the prototype."
       ],
@@ -114,12 +114,12 @@
       "max_drawing_height": 140,
       "view_scales": {"right": 2},
       "notes": [
-        "The 250 mm sealed housing provides a common mounting surface and lens seat for all five color variants.",
+        "The 250 mm housing is a single continuous casting with 0.7 mm chamfers, an integral lens seat and integral fastener seats.",
         "The W206 × H24 × D5 mm diffuser begins 15 mm from the mounting face and reaches 20 mm from the mounting face.",
-        "Both hex-head bolts are separate instances at the ends of the housing, spaced 229 mm across the centre. See E-07."
+        "Both hex-head bolts are separate instances on the housing's 11.82 mm deep fastener seats, spaced 229 mm across the centre. See E-07."
       ],
       "rows": [
-        {"id": "LightStrip_Housing", "label": "Strip housing", "source": "Library.blend", "collection": "LightStrip_Housing", "frame": 0, "mount_axis": "Y", "notes": ["Shared sealed housing", "Two separate bolt instances"]},
+        {"id": "LightStrip_Housing", "label": "Strip housing", "source": "Library.blend", "collection": "LightStrip_Housing", "frame": 0, "mount_axis": "Y", "notes": ["One continuous casting", "0.7 mm chamfers", "Integral lens and bolt seats", "Two separate bolt instances"]},
         {"id": "LightStrip_Lens", "label": "Strip diffuser", "source": "Library.blend", "collection": "LightStrip_Lens", "frame": 0, "notes": ["Shared mesh / five materials", "Seat 15 mm from mount", "5 optical dies"]}
       ]
     },

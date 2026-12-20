@@ -147,10 +147,11 @@ def meshes(path):
                     signs = [a[1]*b[2]-a[2]*b[1] for a, b in zip(cap, cap[1:]+cap[:1])]
                     solid_bolt_face |= min(signs) >= -1e-10 or max(signs) <= 1e-10
         check(all(count == 2 for count in edges.values()), f"{name}: open or non-manifold shell")
-        if name in ("LightBracket", "LightPod_Head"):
-            # The bracket is a single connected casting. The projector has one
-            # continuous casing shell across its front/rear seam and six optical
-            # or service-plate shells, without an intermediate housing slab.
+        expected_shells = {"LightBracket": 1, "LightStrip_Housing": 1, "LightPod_Head": 7}
+        if name in expected_shells:
+            # The bracket and strip housing are each a single casting. The
+            # projector has one continuous casing shell across its front/rear
+            # seam and six optical or service-plate shells.
             neighbors = {}
             for a, b in edges:
                 neighbors.setdefault(a, set()).add(b)
@@ -164,7 +165,7 @@ def meshes(path):
                     connected = neighbors[stack.pop()] & unseen
                     unseen.difference_update(connected)
                     stack.extend(connected)
-            check(shells == (1 if name == "LightBracket" else 7),
+            check(shells == expected_shells[name],
                   f"{name}: unexpected connected shell count {shells}")
         if name == "LightBolt":
             check(solid_bolt_face, f"{name}: solid hex head must cover its axial center")
@@ -547,6 +548,10 @@ def main():
     close(low, [-.016, -.017, -.014], "Canonical plain spacer min")
     close(high, [.016, .017, .014], "Canonical plain spacer max")
     check(triangles == 44, "Expected the plain spacer without raised face detail")
+    low, high, triangles = models["LightStrip_Housing"]
+    close(low, [-.017, -.125, 0], "Canonical strip housing min")
+    close(high, [.017, .125, .0151], "Canonical strip housing max")
+    check(triangles == 188, "Expected the continuous strip casting with integral fastener seats")
     check(not any("Flood" in key for key in models), "Obsolete flood render meshes")
     housing = one(root, "SubPart[@Id='RoverLights_LightButton_Housing']/Components")
     check(not housing.findall("Light"), "Only the marker lenses own the colored lights")

@@ -96,6 +96,11 @@ The current fifteen-part revision has pending live acceptance until design appro
 
 # Upgrade history
 
+* 2026.12.7.6067 (2026-12-20) — The common 250 mm strip uses one chamfered casting with integral lens and fastener
+  seats. Dedicated projector casing weathering uses a shared atlas patch. Deterministic export, all seven measured
+  blueprints, the full 5.18 mm aiming clearance check, Release stage/archive checks, and all seven offline
+  scenario schema checks passed. Live KSA acceptance awaits design approval.
+
 * 2026.12.7.6067 (2026-12-20) — Refined the common head and bracket to two directly mating chamfered housings and
   one straight-taper bracket casting. The verified assembly envelope and optical pitch are unchanged. Deterministic
   export and drawing regeneration, continuous 5.18 mm clearance, Release stage/archive and all seven offline

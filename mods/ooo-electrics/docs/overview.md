@@ -42,13 +42,22 @@ the models to check attachment, switching and beam direction.
 The first ten-part build used two 1024 × 1024 atlases. The fifteen-part library reuses the modular head, cooling cassette, spacers, hardware and marker geometry and includes small color-specific lens maps.
 The figures below count each shared resource once, including all mip levels.
 
-| Measurement | Original ten-part build | Current fifteen-part build |
-| --- | ---: | ---: |
-| Unique render / picking / collision triangles | 14,324 / 444 / 120 | 2,228 / 132 / 84 |
-| KTX2 files on disk | 1,264,911 B | 869,427 B |
-| BC5/BC7 texture data | 11,184,768 B | 7,339,776 B |
-| Installed payload | 2,129,761 B | 1,128,355 B |
-| Release ZIP | 1,516,373 B | 927,796 B |
+| Measurement | First ten-part build | Pre-modular ten-part build | Current fifteen-part build |
+| --- | ---: | ---: | ---: |
+| Unique render / picking / collision triangles | 14,324 / 444 / 120 | 13,764 / 444 / 120 | 2,184 / 132 / 84 |
+| Unique Blender model polygons | — | 6,274 | 1,015 |
+| Native render meshes | — | 14 | 10 |
+| Native render triangle placements (one of each fixture) | — | 13,764 | 36,800 |
+| Render mesh placements (one of each fixture) | — | 14 | 180 |
+| Mesh GLBs on disk | — | 807,548 B (20 files) | 161,456 B (2 files) |
+| KTX2 files on disk | 1,264,911 B | 814,280 B (8 files) | 870,736 B (24 files) |
+| BC5/BC7 texture data | 11,184,768 B | 6,990,464 B | 7,339,776 B |
+| Installed payload | 2,129,761 B | 1,655,047 B | 1,130,544 B |
+| Release ZIP | 1,516,373 B | 1,059,982 B | 928,690 B |
+
+The pre-modular ten-part baseline is the repository's catalogue at `bcf5ff25`. The larger placed count
+includes all repeated heads, coolers, spacers and fasteners in the expanded catalogue. The native unique mesh
+count measures the reusable geometries stored in the GLBs.
 
 The two atlases keep 1024 px color and emission maps to preserve the LED dies and lens detail. The
 normal and material maps ship at 512 px after comparison against the 1024 px renders. The five color

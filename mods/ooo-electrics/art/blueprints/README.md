@@ -19,7 +19,7 @@ geometry and the other existing light families.
 | [E-04 Round marker components](round-marker-components.svg) | `LightButton_Housing` | 108 × 108 × 34.8 |
 | E-04 | `LightButton_Lens` | 69 × 69 × 21 |
 | [E-05 Strip marker family](strip-markers.svg) | `LightAmber`, `LightRed`, `LightStripGreen`, `LightStripBlue`, `LightStripS` | 250 × 34 × 20 |
-| [E-06 Strip marker components](strip-marker-components.svg) | `LightStrip_Housing` | 250 × 34 × 15.2 |
+| [E-06 Strip marker components](strip-marker-components.svg) | `LightStrip_Housing` | 250 × 34 × 15.1 |
 | E-06 | `LightStrip_Lens` | 206 × 24 × 5 |
 | [E-07 Common fastener](common-fastener.svg) | `LightBolt` | 14.03 × 6.35 × 16.2 |
 
@@ -27,8 +27,10 @@ The 15 native part IDs have the `RoverLights_` prefix. Width, height and depth
 are Blender X, Z and Y respectively. Both the round and strip marker families
 use two shared prototypes each, a housing and a captive lens. Every color
 variant in each family uses its common geometry and a lens material override.
-The strip family has one 250 mm length and 5 optical dies per lens. Each
-variant draws 1 W, mounts at Y = 0, and shares two end bolts with a 229 mm pitch.
+The strip family has one 250 mm length and 5 optical dies per lens. The 15.1 mm
+deep housing is a continuous cast shape with 0.7 mm chamfers and integral raised
+lens and fastener seats. Each variant draws 1 W, mounts at Y = 0, and shares two
+end bolts with a 229 mm pitch.
 
 All five projector assemblies use a complete 97 × 90 × 84 mm optical module.
 Each uses the canonical front housing and rear seven-fin cassette. The two housing
