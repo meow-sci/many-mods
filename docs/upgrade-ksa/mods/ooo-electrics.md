@@ -12,7 +12,7 @@ status: stable
 
 # Summary
 
-Out of Power Systems ships thirteen physical parts as native XML and assets. Changes to the content schema can hide parts
+Out of Power Systems ships fourteen physical parts as native XML and assets. Changes to the content schema can hide parts
 or break placement. Changes to the switch, emissive mask or animation lookup can leave a glowing lens or
 a moving lamp whose beam points the wrong way.
 
@@ -26,11 +26,16 @@ for f in LightModule PowerConsumer KeyframeAnimationData KeyframeAnimationModule
   cmp -s "$P/decomp/KSA/$f.cs" "$N/decomp/KSA/$f.cs" || echo "changed $f"
 done
 diff "$P/Content/Core/CoreElectricalAGameData.xml" "$N/Content/Core/CoreElectricalAGameData.xml"
+harness/ksa-agent --mod ooo-electrics --instance rl-stock setup
 harness/ksa-agent --mod ooo-electrics --instance rl-stock launch --build
+harness/ksa-agent --mod ooo-electrics --instance rl-stock run modular-lights
 harness/ksa-agent --mod ooo-electrics --instance rl-stock run stock-lights
-harness/ksa-agent --mod ooo-electrics --instance rl-stock run marker-colors
 harness/ksa-agent --mod ooo-electrics --instance rl-stock run marker-night
 harness/ksa-agent --mod ooo-electrics --instance rl-stock stop
+harness/ksa-agent --mod ooo-electrics --instance rl-colors setup
+harness/ksa-agent --mod ooo-electrics --instance rl-colors launch
+harness/ksa-agent --mod ooo-electrics --instance rl-colors run marker-colors
+harness/ksa-agent --mod ooo-electrics --instance rl-colors stop
 ```
 
 Follow the [game tests](../../../mods/ooo-electrics/docs/game-tests.md) for the optional OutOfOptions and ooo-launch-complex run
@@ -45,12 +50,12 @@ and direct KSA launch.
 | `mod.toml` | `assets` lists `RoverLights.xml`, paths relative to the mod folder | lifecycle | `KSA/ContentLoader.cs:ReadAssetFiles`, `KSA/Mod.cs:GetPath`, `KSA/GameContentTags.cs` | silent-inert | medium |
 | `assets/RoverLights.xml` | `Part`, `SubPart`, `PartModel`, `MeshView`, `CustomMass` with `MassSpecificInertia` | xml-schema | `KSA/PartTemplate.cs`, `KSA/SubPartTemplate.cs`, `KSA/PartModelModule.cs`, `KSA/MeshViewModule.cs`, `KSA/CustomMassTemplate.cs` | validation-error | high |
 | `assets/Meshes/` | `MeshAtlas` registers GLB mesh names. `HostOnly` retains the shared prototype `*_Collision` meshes for `Collider` / `ConvexHull` | xml-schema | `KSA/MeshAtlasFileReference.cs:GetMeshId`, `KSA/ColliderModule.cs`, `KSA/ConvexHullColliderTemplate.cs` | validation-error | high |
-| `assets/RoverLights.xml` | Twin and pod share a `PartModel.Key`, with identical mesh/material definitions in separate native wrappers. All four aiming fixtures link the same bracket and pivot SubPart templates twice. Each stationary Base wrapper carries a Collider and no PartModel. The five round buttons share a housing, MeshView, guard and lens mesh, with separate material/PartModel keys for each tinted lens. | xml-schema | `KSA/PartModel.cs:Get`, `KSA/PartModelModule.cs:CreateComponents`, `KSA/MeshViewModule.cs`, `KSA/ColliderModule.cs` | wrong-draw | high |
+| `assets/RoverLights.xml` | The five aimable fixtures share one projector PartModel key and geometry, with separate native beam wrappers. They share rear cooling cassette and spacer templates and link the same bracket and pivot SubPart templates twice. One shared socket-bolt template and PartModel is placed at 80 uniform-scale transforms. Each stationary Base wrapper carries a Collider and no PartModel. The five round buttons share a housing, MeshView, guard and lens mesh, with separate material/PartModel keys for each tinted lens. | xml-schema | `KSA/PartModel.cs:Get`, `KSA/PartModelModule.cs:CreateComponents`, `KSA/MeshViewModule.cs`, `KSA/ColliderModule.cs` | wrong-draw | high |
 | `assets/RoverLights.xml` | `PowerConsumer.LightSwitch`, `Consumed W`, `Part.ResolveLightSwitch`, `Part.IsLightSwitchedOff` | xml-schema | `KSA/PowerConsumer.cs`, `KSA/Part.cs`, `Content/Core/CoreElectricalAGameData.xml` | silent-inert | high |
 | `assets/RoverLights.xml` | `Light` types `Spot` and `Point`, local +X rotated for spotlights in the owning subpart, range, intensity, colour and cone angles | xml-schema | `KSA/LightModule.cs:UpdateRenderData`, `Content/Core/CoreElectricalAGameData.xml` | wrong-draw | high |
-| `assets/Animations/` | `KeyframeAnimationModule`, animated Hinge with directly named child `Head` (also `HeadLeft` and `HeadRight` on twin), `PartLookup` by subpart key; five quarter-turn quaternion keys across two seconds prevent shortest-path endpoint collapse | xml-schema | `KSA/KeyframeAnimationData.cs:DoLoad`, `KSA/KeyframeAnimationModule.cs:ApplyAnimationTransforms` | silent-inert | high |
+| `assets/Animations/` | `KeyframeAnimationModule`, animated Hinge with directly named `Head`/`Cooler` children for the spot and numbered `HeadNN`, `CoolerNN` and `SpacerNN` children for bars, `BoltHeadNNPlateNN` for all moving socket bolts, `PartLookup` by subpart key; five quarter-turn quaternion keys across two seconds prevent shortest-path endpoint collapse | xml-schema | `KSA/KeyframeAnimationData.cs:DoLoad`, `KSA/KeyframeAnimationModule.cs:ApplyAnimationTransforms` | silent-inert | high |
 | `tests/game/scenarios/stock-lights.json` | `CoreStructuralA_Prefab_StrutCubeNode1W1WA` (`_connector157`, `_connector159`), `CoreElectricalA_Prefab_InlineBattery2WBankV1A` (`_connector15`) and `CoreStructuralA_Prefab_PanelFA` (`_connector71`) | content-id | `Content/Core/CoreStructuralAAssets.xml`, `Content/Core/CoreElectricalAAssets.xml` | validation-error in fixture | low |
-| `tests/game/scenarios/` | `ControlledVehicle.Parts.PowerConsumers._modules` / `_states`, `NumModules`, `SetLightIsActive`, `Consumed._value`, `Modules._typeListsByType`, `LightModule.IsActive`, `Template.ColorRgb.R/G/B`, `Parent.FullPart.Template.Id`, `KeyframeAnimationModule.TimeGoal`, `Parent._subParts[1..7].Template.Id`, `Parent._subParts[3..5].Asmb2ParentAsmb.Y/W`, `PositionParentAsmb.X/Y/Z` | reflection-string | `KSA/PartTree.cs`, `KSA/ModuleList.cs`, `KSA/ModuleStateful.cs`, `KSA/Part.cs`, `KSA/PowerConsumer.cs`, `KSA/LightModule.cs` | validation-error in scenario | low |
+| `tests/game/scenarios/` | `ControlledVehicle.Parts.PowerConsumers._modules` / `_states`, `NumModules`, `SetLightIsActive`, `Consumed._value`, `Modules._typeListsByType`, `LightModule.IsActive`, `Template.ColorRgb.R/G/B`, `Parent.FullPart.Template.Id`, `KeyframeAnimationModule.TimeGoal`, `Parent._subParts[index].Template.Id`, `Parent._subParts[index].Asmb2ParentAsmb.X/Y/Z/W`, `PositionParentAsmb.X/Y/Z`, `Scale.X/Y/Z`, `Template.Transform.RotationValue`, `Brutal.Numerics.doubleQuat.Multiply`, `Brutal.Numerics.double3.Transform` | reflection-string | `KSA/PartTree.cs`, `KSA/ModuleList.cs`, `KSA/ModuleStateful.cs`, `KSA/Part.cs`, `KSA/PowerConsumer.cs`, `KSA/LightModule.cs` | validation-error in scenario | low |
 
 ## Crew, IVA and editor
 
@@ -79,9 +84,8 @@ spotlights and subpart animation. Compare the stock lamps in `Content/Core/CoreE
 
 # In-game acceptance
 
-* `stock-lights` seats the original ten templates on one powered assembly. Check ten consumers, eight warm-white
-  beams, four actuators at each aim position, shared hardware template IDs, each twin projector's pose and zero
-  draw when off.
+* `stock-lights` seats all nine fixed marker and strip fixtures on one powered assembly. Check native consumer and emitter ownership, point and warm-white RGB, switch isolation and zero draw when off.
+* `modular-lights` seats all five modular variants on separate rows. Check five consumers and actuators, 21 native beams, one active assembly at a time, common templates, bolt scales and fixed/moving poses, continuous-sweep endpoint and quadrant poses and actual beam direction in part space when aimed.
 * `marker-colors` seats all five round variants together. Check five consumers, the matching colored emitters,
   independent switches and the lens colors in the daylight and night captures.
 * `ooo-electrics` with OutOfOptions and ooo-launch-complex checks a Dune Runner. Compare night screenshots for beam width, direction
@@ -89,6 +93,16 @@ spotlights and subpart animation. Compare the stock lamps in `Content/Core/CoreE
 * In a clean base game, confirm the editor category and stock controls without a loader.
 
 # Upgrade history
+
+* 2026.12.7.6067 (2026-12-20) — The clean-face modular family with 80 shared socket bolts and plain spacer passed
+  all 7,855 `modular-lights` live steps, deterministic export and archive checks. Continuous rotation cleared the
+  mounting plane and stationary bracket feet by at least 7.91 mm on every assembly. The previous 316-step `stock-lights`,
+  161-step `marker-colors` and 16-step `marker-night` scenarios cover the byte-identical fixed part definitions and mesh payloads.
+
+* 2026.12.7.6067 (2026-12-20) — The modular family with five sizes, common projectors/coolers/spacers and
+  164 linked socket bolts passed deterministic export, Release archive, 2.72 mm minimum continuous
+  sweep clearance and all 12,391 `modular-lights` live steps. The final sole-plate simplification preserves
+  the complete native XML and five animation GLBs byte for byte.
 
 * 2026.12.7.6067 (2026-12-20) — The thirteen-part revision with shared aiming brackets, pivots, guard-only collision
   wrappers, five round lens material variants and 2700 K white beams passed the Release and archive checks, full

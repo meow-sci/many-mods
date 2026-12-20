@@ -2,6 +2,10 @@
 
 ## 2026-12-20
 
+* Unified visible socket bolts across all relevant light fixtures as one scaled, linked prototype. Removed the prior decorative bracket-side detail and secondary sole plate, and authored asymmetric chipped rear fins. The single cast foot rests on the mounting plane. Simplified the lamp face by removing the corner bolts and protective bars, and finished the optic ring and pivot bushing in charcoal. Removed the connector spacer's raised face details and retained its plain joining body. Static and native checks cover the 80 remaining shared bolt placements.
+
+* Replaced the former flood bars with four- and six-head modular headlight bars under their existing IDs. The five aimable lamps use the same front housing, rear cooling cassette, spacer geometry and bracket/pin hardware, exactly 125 mm per head. Added the eight-head 1 m variant, production blueprints, native scene tests and a common studio showcase.
+
 * Expanded the round marker range to amber, red, green, blue and warm white. All five use one housing and one lens mesh with five diffuse maps and three shared material maps. White projected lights use 2700 K illumination.
 * Unified bracket and pivot geometry across the four aiming fixtures. The twin's shared projector housings join through a short central bar. Every fixture uses two separate bracket feet, direct pins and a stationary collision guard. The Blender clearance check verifies the continuous sweep.
 * Extended the standalone `stock-lights` scenario to 547 steps and added the 161-step `marker-colors` scenario for individual RGB, power and switch validation. Both passed alongside the existing `marker-night` scenario.

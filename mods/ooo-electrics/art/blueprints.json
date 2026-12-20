@@ -1,0 +1,142 @@
+{
+  "title": "Out of Power Systems",
+  "output": "blueprints",
+  "sheets": [
+    {
+      "id": "projector-family",
+      "number": "E-01",
+      "title": "Modular projector family",
+      "subtitle": "Five widths from a single optical module on a 125 mm lattice",
+      "pose_label": "Level rest pose, frame 0",
+      "width": 2350,
+      "max_drawing_height": 128,
+      "view_scales": {"right": 2},
+      "notes": [
+        "Native part IDs retain the RoverLights_ prefix. LightFloodS and LightFlood are the four- and six-projector assemblies.",
+        "Each complete optical module measures W97 × H90 × D84 mm. Centres repeat at 125 mm and the common hinge sits 72 mm above the mount.",
+        "The connectors attach at the underside of the feet. The lens, cooling cassette and inter-module spacers rotate together.",
+        "The shared socket-head bolt occurs six times on the fixed mount and twice per rotating optical module, on its service plate. See E-07."
+      ],
+      "rows": [
+        {"id": "LightPod", "label": "Single projector", "source": "LightPod.blend", "frame": 0, "hinge": "Hinge", "mount_axis": "Z", "notes": ["1 optical module", "2 end brackets + pins", "8 common bolt instances"]},
+        {"id": "LightTwin", "label": "Twin projector bar", "source": "LightTwin.blend", "frame": 0, "hinge": "Hinge", "mount_axis": "Z", "notes": ["2 optical modules", "1 inter-module spacer", "10 common bolt instances"], "feature_dimensions": [{"view": "front", "points": [[-62.5, 39, 72], [62.5, 39, 72]], "offset": 62, "prefix": "P "}]},
+        {"id": "LightFloodS", "label": "Four-projector bar", "source": "LightFloodS.blend", "frame": 0, "hinge": "Hinge", "mount_axis": "Z", "notes": ["4 optical modules", "3 inter-module spacers", "14 common bolt instances"]},
+        {"id": "LightFlood", "label": "Six-projector bar", "source": "LightFlood.blend", "frame": 0, "hinge": "Hinge", "mount_axis": "Z", "notes": ["6 optical modules", "5 inter-module spacers", "18 common bolt instances"]},
+        {"id": "LightBar8", "label": "Eight-projector bar", "source": "LightBar8.blend", "frame": 0, "hinge": "Hinge", "mount_axis": "Z", "notes": ["8 optical modules", "7 inter-module spacers", "22 common bolt instances"], "feature_dimensions": [{"view": "front", "points": [[-62.5, 39, 72], [62.5, 39, 72]], "offset": 62, "prefix": "P "}]}
+      ]
+    },
+    {
+      "id": "projector-components",
+      "number": "E-02",
+      "title": "Projector component library",
+      "subtitle": "Measured source prototypes for all five tilting assemblies",
+      "width": 1830,
+      "max_drawing_height": 180,
+      "notes": [
+        "Each housing and cassette is an instanced prototype. The 34 mm spacer crosses a 28 mm gap with 3 mm insertion at each end.",
+        "Brackets are placed 10 mm inboard of the assembly ends and mirrored by a half-turn. Each single-piece foot mounts flush at Z = 0.",
+        "The integral mounting foot is 8 mm high, with two bolts spaced 28 mm apart front-to-back.",
+        "The pivot pin locates at the common axis, 72 mm above the mounting plane. Dimensions are in the prototype's native orientation.",
+        "The common socket-head fastener is measured separately on E-07.",
+        "The asymmetric V-chip opens 10.8 mm at the rear edge, reaches 10.6 mm forward and has an apex 1.4 mm from the left edge of the opening."
+      ],
+      "rows": [
+        {"id": "LightPod_Head", "label": "Projector housing", "source": "Library.blend", "collection": "LightPod_Head", "frame": 0, "notes": ["Charcoal metal optical ring", "With cassette: 84 mm deep", "Two service plate bolts"]},
+        {"id": "LightPod_Cooler", "label": "Rear cooling cassette", "source": "Library.blend", "collection": "LightPod_Cooler", "frame": 0, "notes": ["Seven fins, outer pair tapered", "One chipped, one bent", "One per optical module"], "callouts": [{"view": "rear", "point": [-20.5, -29.4, 9], "offset": [-28, -51], "label": "Asymmetric V-chip"}, {"view": "rear", "point": [38.85, -38, -12.7], "offset": [29, 45], "label": "Bent fin"}]},
+        {"id": "LightBar_Spacer", "label": "Inter-module spacer", "source": "Library.blend", "collection": "LightBar_Spacer", "frame": 0, "notes": ["Plain chamfered connector", "28 mm exposed between heads", "3 mm insertion per end", "125 mm optical pitch"]},
+        {"id": "LightBracket", "label": "End bracket", "source": "Library.blend", "collection": "LightBracket", "frame": 0, "mount_axis": "Z", "notes": ["Foot W35 × H8 × D50 mm", "Ear thickness 6 mm", "Solid side and single foot", "Foot bolt pitch 28 mm"]},
+        {"id": "LightPivot", "label": "Pivot pin", "source": "Library.blend", "collection": "LightPivot", "frame": 0, "notes": ["Charcoal bushing Ø21.6 mm", "Shaft Ø15 mm", "Separate bolt head on axis"]}
+      ]
+    },
+    {
+      "id": "round-markers",
+      "number": "E-03",
+      "title": "Round marker family",
+      "subtitle": "One sealed housing and lens geometry, five optical colors",
+      "width": 1400,
+      "max_drawing_height": 132,
+      "notes": [
+        "All variants use the same housing and lens dimensions, mesh and UVs. The color change is a material override.",
+        "The back of the circular gasket is the mounting plane. See E-04 for the separately measured housing and lens."
+      ],
+      "rows": [
+        {"id": "LightButtonAmber", "label": "Amber round marker", "source": "LightButtonAmber.blend", "frame": 0, "mount_axis": "Y", "swatch": "#DA9735", "notes": ["Amber lens • 0.6 W"]},
+        {"id": "LightButtonRed", "label": "Red round marker", "source": "LightButtonRed.blend", "frame": 0, "mount_axis": "Y", "swatch": "#DB4649", "notes": ["Red lens • 0.6 W"]},
+        {"id": "LightButtonGreen", "label": "Green round marker", "source": "LightButtonGreen.blend", "frame": 0, "mount_axis": "Y", "swatch": "#43A865", "notes": ["Green lens • 0.6 W"]},
+        {"id": "LightButtonBlue", "label": "Blue round marker", "source": "LightButtonBlue.blend", "frame": 0, "mount_axis": "Y", "swatch": "#4483CB", "notes": ["Blue lens • 0.6 W"]},
+        {"id": "LightButtonWhite", "label": "White round marker", "source": "LightButtonWhite.blend", "frame": 0, "mount_axis": "Y", "swatch": "#F1EAD8", "notes": ["Warm white lens • 0.6 W"]}
+      ]
+    },
+    {
+      "id": "round-marker-components",
+      "number": "E-04",
+      "title": "Round marker components",
+      "subtitle": "Shared housing and captive lens prototypes",
+      "width": 1450,
+      "max_drawing_height": 230,
+      "notes": [
+        "Housing: circular Ø108 × 9.3 mm gasket, Ø102 mm lip and Ø90.6 mm lock ring.",
+        "The common Ø69 mm lens begins 33 mm from the mounting face and reaches 54 mm from the mounting face."
+      ],
+      "rows": [
+        {"id": "LightButton_Housing", "label": "Marker housing", "source": "Library.blend", "collection": "LightButton_Housing", "frame": 0, "mount_axis": "Y", "notes": ["Shared base and lock ring", "Gasket Ø108 × 9.3 mm"]},
+        {"id": "LightButton_Lens", "label": "Captive dome lens", "source": "Library.blend", "collection": "LightButton_Lens", "frame": 0, "notes": ["Shared mesh / five materials", "Seat 33 mm from mount"]}
+      ]
+    },
+    {
+      "id": "long-markers",
+      "number": "E-05",
+      "title": "Long marker family",
+      "subtitle": "500 mm ribbed diffusers with two fasteners",
+      "width": 1900,
+      "max_drawing_height": 140,
+      "view_scales": {"right": 2},
+      "notes": [
+        "Measured features include gasket W496 × H64 × D6 mm, retainer W420 × H56 × D4 mm, and diffuser W412 × H48 × D10 mm.",
+        "The diffuser occupies 30–40 mm from the mount. Fastener centres are 458 mm apart, ±229 mm across the assembly centre.",
+        "Both end fasteners use the shared socket-head geometry at Ø18 mm. See E-07 for the prototype."
+      ],
+      "rows": [
+        {"id": "LightAmber", "label": "Amber marker strip", "source": "LightAmber.blend", "frame": 0, "mount_axis": "Y", "swatch": "#DA9735", "notes": ["Amber diffuser • 2 W", "Fastener pitch 458 mm"], "feature_dimensions": [{"view": "front", "points": [[-229, 27, 0], [229, 27, 0]], "offset": 56, "prefix": "P "}]},
+        {"id": "LightRed", "label": "Red marker strip", "source": "LightRed.blend", "frame": 0, "mount_axis": "Y", "swatch": "#DB4649", "notes": ["Red diffuser • 2 W", "Fastener pitch 458 mm"], "feature_dimensions": [{"view": "front", "points": [[-229, 27, 0], [229, 27, 0]], "offset": 56, "prefix": "P "}]}
+      ]
+    },
+    {
+      "id": "white-strips",
+      "number": "E-06",
+      "title": "White LED strip sizes",
+      "subtitle": "Common sealed-channel section with two lengths",
+      "width": 1770,
+      "max_drawing_height": 115,
+      "view_scales": {"right": 5},
+      "notes": [
+        "Shared channel height and depth are 16 and 13 mm. Pads are 119 or 399 mm long, 15 mm high and 2.1 mm deep.",
+        "Diffusers are 94 or 374 mm long, with the same 9.8 × 2.3 mm section. End-fastener pitches are 106 and 386 mm.",
+        "Both lengths use the same Ø7 mm socket-head end fasteners. See E-07 for the prototype."
+      ],
+      "rows": [
+        {"id": "LightStripS", "label": "Short white strip", "source": "LightStripS.blend", "frame": 0, "mount_axis": "Y", "notes": ["120 mm • 2 W", "Fastener pitch 106 mm", "Diffuser length 94 mm"], "feature_dimensions": [{"view": "front", "points": [[-53, 11.5, 0], [53, 11.5, 0]], "offset": 36, "prefix": "P "}]},
+        {"id": "LightStripL", "label": "Long white strip", "source": "LightStripL.blend", "frame": 0, "mount_axis": "Y", "notes": ["400 mm • 6 W", "Fastener pitch 386 mm", "Diffuser length 374 mm"], "feature_dimensions": [{"view": "front", "points": [[-193, 11.5, 0], [193, 11.5, 0]], "offset": 36, "prefix": "P "}]}
+      ]
+    },
+    {
+      "id": "common-fastener",
+      "number": "E-07",
+      "title": "Common socket-head fastener",
+      "subtitle": "Reusable fastener prototype for the Out of Power Systems lights",
+      "width": 1400,
+      "max_drawing_height": 210,
+      "notes": [
+        "The hexagonal head measures 16.2 mm across corners, 14.03 mm across flats, and 4 mm thick. The placements below quote corner spans.",
+        "The socket mouth is 7.53 mm across flats, narrowing to 7.28 mm across flats. Recess depth is 1.4 mm.",
+        "Pivot: two Ø16.2 mm fasteners per tilting assembly. The four foot fasteners are Ø9.4 mm.",
+        "Each moving optical module has two Ø2.8 mm service-plate fasteners.",
+        "Long amber and red markers have two Ø18 mm fasteners each. Either white strip has two Ø7 mm fasteners.",
+        "The 80 placements across the full light catalogue all use the same geometry at the appropriate uniform scale and orientation."
+      ],
+      "rows": [
+        {"id": "LightBolt", "label": "Socket-head bolt", "source": "Library.blend", "collection": "LightBolt", "frame": 0, "notes": ["Socket mouth AF 7.53 mm", "Socket depth 1.4 mm", "Local +Z faces outward", "Uniformly scaled instances"], "feature_dimensions": [{"view": "top", "points": [[-3.767, 0, 4], [3.767, 0, 4]], "offset": 112, "prefix": "AF "}]}
+      ]
+    }
+  ]
+}

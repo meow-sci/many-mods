@@ -10,7 +10,7 @@ status: stable
 
 # How KSA loads the lights
 
-KSA reads the `assets` list in [mod.toml](../mod.toml) and registers the thirteen parts from
+KSA reads the `assets` list in [mod.toml](../mod.toml) and registers the fourteen parts from
 [RoverLights.xml](../assets/RoverLights.xml) under the stock `Lights` tag. They use KSA's own light
 switch, power consumption, spot beams and keyframe animation. The [parts guide](parts.md) describes
 the wiring and the [player guide](../README.md) lists the controls and power ratings.
@@ -39,17 +39,16 @@ the models to check attachment, switching and beam direction.
 
 # Asset budget
 
-The first ten-part build used two 1024 × 1024 atlases. The expanded thirteen-part library reuses
-hardware and marker geometry and adds small color-specific lens maps.
+The first ten-part build used two 1024 × 1024 atlases. The fourteen-part library reuses the modular head, cooling cassette, spacers, hardware and marker geometry and includes small color-specific lens maps.
 The figures below count each shared resource once, including all mip levels.
 
-| Measurement | Original ten-part build | Current thirteen-part build |
+| Measurement | Original ten-part build | Current fourteen-part build |
 | --- | ---: | ---: |
-| Unique render / picking / collision triangles | 14,324 / 444 / 120 | 7,096 / 180 / 108 |
+| Unique render / picking / collision triangles | 14,324 / 444 / 120 | 3,200 / 168 / 120 |
 | KTX2 files on disk | 1,264,911 B | 851,778 B |
 | BC5/BC7 texture data | 11,184,768 B | 7,165,184 B |
-| Installed payload | 2,129,761 B | 1,381,784 B |
-| Release ZIP | 1,516,373 B | 1,001,583 B |
+| Installed payload | 2,129,761 B | 1,180,977 B |
+| Release ZIP | 1,516,373 B | 924,923 B |
 
 The two atlases keep 1024 px color and emission maps to preserve the LED dies and lens detail. The
 normal and material maps ship at 512 px after comparison against the 1024 px renders. The five color

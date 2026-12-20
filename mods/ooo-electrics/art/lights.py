@@ -330,17 +330,26 @@ if __name__ == '__main__':
     spec.OUT = spec.OUT / 'legacy'
     spec.OUT.mkdir(parents=True, exist_ok=True)
     parts = spec.load()['parts']
-    atlases = [parts[sys.argv[sys.argv.index('--part')+1]]['set']] if '--part' in sys.argv else OPTICS
     # The old recipes build whole housings. They are a starting point for new geometry,
     # while the shared prototypes and assembled lights remain authored in Blender.
-    for name in ('LightButtonGreen', 'LightButtonBlue', 'LightButtonWhite'):
+    for name in ('LightButtonGreen', 'LightButtonBlue', 'LightButtonWhite', 'LightBar8'):
         parts.pop(name)
+    for part in parts.values():
+        part['subparts'] = [piece for piece in part['subparts'] if not piece['name'].startswith('Bolt')]
     for name in ('LightButtonAmber', 'LightButtonRed'):
         parts[name]['subparts'] = parts[name]['subparts'][:1]
+    # Restore the old atlas assignment for the archived compact flood recipe.
+    parts['LightFloodS']['set'] = 'LightsMini'
     for name, (size, head_size, pivot) in LEGACY_AIMED.items():
         parts[name].update(size=size, headSize=head_size, subparts=[
             {'name': 'Base', 'pivot': [0, 0, 0]},
             {'name': 'Head', 'pivot': [pivot, 0, 0]},
         ])
+    atlases = OPTICS
+    if '--part' in sys.argv:
+        requested = sys.argv[sys.argv.index('--part')+1]
+        if requested not in parts:
+            raise SystemExit(f'{requested} has no archived procedural recipe. Use the authored assembly instead.')
+        atlases = [parts[requested]['set']]
     for atlas in atlases:
         build(atlas, parts)

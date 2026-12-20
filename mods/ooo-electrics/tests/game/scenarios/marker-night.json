@@ -1,133 +1,22 @@
 {
   "name": "marker-night",
+  "description": "After stock-lights on the same fixture, view the amber and red marker variants in darkness with the white strips off.",
   "steps": [
-    {
-      "call": "time.advance",
-      "params": {
-        "seconds": 36000,
-        "speed": 60000
-      },
-      "timeoutMs": 60000
-    },
-    {
-      "call": "time.set",
-      "params": {
-        "speed": 1
-      }
-    },
-    {
-      "call": "ui.set",
-      "params": {
-        "visible": false
-      }
-    },
-    {
-      "call": "camera.orbit",
-      "params": {
-        "frame": "Surface",
-        "azimuth": 90,
-        "elevation": -82,
-        "distance": 2.73
-      }
-    },
-    {
-      "call": "bridge.wait",
-      "params": {
-        "frames": 30
-      }
-    },
-    {
-      "shot": "marker-night-off"
-    },
-    {
-      "call": "reflect.call",
-      "params": {
-        "path": "KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[0]",
-        "method": "SetLightIsActive",
-        "args": [
-          true
-        ]
-      }
-    },
-    {
-      "call": "reflect.call",
-      "params": {
-        "path": "KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[1]",
-        "method": "SetLightIsActive",
-        "args": [
-          true
-        ]
-      }
-    },
-    {
-      "call": "reflect.call",
-      "params": {
-        "path": "KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[7]",
-        "method": "SetLightIsActive",
-        "args": [
-          true
-        ]
-      }
-    },
-    {
-      "call": "reflect.call",
-      "params": {
-        "path": "KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[8]",
-        "method": "SetLightIsActive",
-        "args": [
-          true
-        ]
-      }
-    },
-    {
-      "call": "bridge.wait",
-      "params": {
-        "frames": 30
-      }
-    },
-    {
-      "shot": "marker-night-on"
-    },
-    {
-      "call": "reflect.call",
-      "params": {
-        "path": "KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[0]",
-        "method": "SetLightIsActive",
-        "args": [
-          false
-        ]
-      }
-    },
-    {
-      "call": "reflect.call",
-      "params": {
-        "path": "KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[1]",
-        "method": "SetLightIsActive",
-        "args": [
-          false
-        ]
-      }
-    },
-    {
-      "call": "reflect.call",
-      "params": {
-        "path": "KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[7]",
-        "method": "SetLightIsActive",
-        "args": [
-          false
-        ]
-      }
-    },
-    {
-      "call": "reflect.call",
-      "params": {
-        "path": "KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[8]",
-        "method": "SetLightIsActive",
-        "args": [
-          false
-        ]
-      }
-    }
-  ],
-  "description": "After stock-lights on the same fixture, view the enlarged colored markers in darkness with all white projectors off."
+    {"call":"time.advance","params":{"seconds":36000,"speed":60000},"timeoutMs":60000},
+    {"call":"time.set","params":{"speed":1}},
+    {"call":"ui.set","params":{"visible":false}},
+    {"call":"camera.orbit","params":{"frame":"Surface","azimuth":90,"elevation":-82,"distance":2.73}},
+    {"call":"bridge.wait","params":{"frames":30}},
+    {"shot":"marker-night-off"},
+    {"call":"reflect.call","params":{"path":"KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[0]","method":"SetLightIsActive","args":[true]}},
+    {"call":"reflect.call","params":{"path":"KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[1]","method":"SetLightIsActive","args":[true]}},
+    {"call":"reflect.call","params":{"path":"KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[4]","method":"SetLightIsActive","args":[true]}},
+    {"call":"reflect.call","params":{"path":"KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[5]","method":"SetLightIsActive","args":[true]}},
+    {"call":"bridge.wait","params":{"frames":30}},
+    {"shot":"marker-night-on"},
+    {"call":"reflect.call","params":{"path":"KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[0]","method":"SetLightIsActive","args":[false]}},
+    {"call":"reflect.call","params":{"path":"KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[1]","method":"SetLightIsActive","args":[false]}},
+    {"call":"reflect.call","params":{"path":"KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[4]","method":"SetLightIsActive","args":[false]}},
+    {"call":"reflect.call","params":{"path":"KSA.Program.ControlledVehicle.Parts.PowerConsumers._modules[5]","method":"SetLightIsActive","args":[false]}}
+  ]
 }

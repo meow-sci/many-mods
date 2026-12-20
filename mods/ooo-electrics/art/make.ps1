@@ -1,6 +1,6 @@
 # Export the authored Blender library and assemblies, encode the retained masters, and verify.
 param(
-    [ValidateSet('all','export','encode','check','review','showcase','legacy-model')] [string]$Stage = 'all',
+    [ValidateSet('all','export','encode','check','review','showcase','blueprints','legacy-model')] [string]$Stage = 'all',
     [ValidateSet('Lights','LightsMini')] [string[]]$Atlas = @('Lights','LightsMini'),
     [switch]$Review
 )
@@ -47,6 +47,10 @@ try {
     if ($Stage -eq 'showcase') {
         $showcase = (Resolve-Path (Join-Path $PSScriptRoot '../../../tools/modeling/showcase.py')).Path
         Invoke-LightBlender @('--python', $showcase, '--', 'showcase.json', '--output', 'out/showcase')
+    }
+    if ($Stage -eq 'blueprints') {
+        $blueprints = (Resolve-Path (Join-Path $PSScriptRoot '../../../tools/modeling/blueprints.py')).Path
+        Invoke-LightBlender @('--python', $blueprints, '--', 'blueprints.json')
     }
 }
 finally {

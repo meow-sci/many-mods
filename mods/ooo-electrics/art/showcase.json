@@ -32,24 +32,38 @@
       "frame": 0
     },
     {
-      "id": "LightFlood",
-      "source": "LightFlood.blend",
-      "label": "Flood bar",
-      "detail": "99 × 446 × 58 mm / 20 W",
+      "id": "LightPod",
+      "source": "LightPod.blend",
+      "label": "Spotlight",
+      "detail": "117 × 125 × 84 mm / 7 W",
       "frame": 0
     },
     {
       "id": "LightTwin",
       "source": "LightTwin.blend",
       "label": "Twin headlight bar",
-      "detail": "117 × 284 × 84 mm / 14 W",
+      "detail": "117 × 250 × 84 mm / 14 W",
       "frame": 0
     },
     {
-      "id": "LightPod",
-      "source": "LightPod.blend",
-      "label": "Spotlight",
-      "detail": "117 × 116 × 84 mm / 7 W",
+      "id": "LightFloodS",
+      "source": "LightFloodS.blend",
+      "label": "Quad headlight bar",
+      "detail": "117 × 500 × 84 mm / 28 W",
+      "frame": 0
+    },
+    {
+      "id": "LightFlood",
+      "source": "LightFlood.blend",
+      "label": "Six-head headlight bar",
+      "detail": "117 × 750 × 84 mm / 42 W",
+      "frame": 0
+    },
+    {
+      "id": "LightBar8",
+      "source": "LightBar8.blend",
+      "label": "Eight-head headlight bar",
+      "detail": "117 × 1000 × 84 mm / 56 W",
       "frame": 0
     },
     {
@@ -99,13 +113,6 @@
       "source": "LightStripL.blend",
       "label": "LED strip, 400 mm",
       "detail": "16 × 400 × 13 mm / 6 W",
-      "frame": 0
-    },
-    {
-      "id": "LightFloodS",
-      "source": "LightFloodS.blend",
-      "label": "Compact flood bar",
-      "detail": "99 × 246 × 58 mm / 10 W",
       "frame": 0
     }
   ],

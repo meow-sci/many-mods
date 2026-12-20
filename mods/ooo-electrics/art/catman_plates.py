@@ -13,8 +13,7 @@ sys.path.insert(0, str(ART.parents[1] / 'ooo-rovers' / 'art'))
 from textures import write_png
 
 PARTS = {
-    'Lights': ('LightFlood_Head', 'LightPod_Head'),
-    'LightsMini': ('LightFloodS_Head',),
+    'Lights': ('LightPod_Head',),
 }
 
 
