@@ -195,13 +195,13 @@
       "id": "ooo-electrics",
       "mod_id": "ooo-electrics",
       "name": "Out of Power Systems",
-      "abstract": "A set of ten LED lights for rovers and other vehicles",
+      "abstract": "A set of thirteen LED lights for rovers and other vehicles",
       "description": [
         "Find the parts under **Lights** in the vehicle editor and use the game's own light switches.",
         "",
-        "- Mark the sides and rear with orange or red LED strips and individual marker lights",
-        "- Fit a short or long white LED strip to a narrow panel or a wide bumper",
-        "- Aim a short or full-width flood bar, a twin headlight bar or a single spotlight",
+        "- Mark the sides and rear with amber or red LED strips, or round markers in amber, red, green, blue and warm white",
+        "- Fit a short or long warm-white LED strip to a narrow panel or a wide bumper",
+        "- Aim a short or full-width warm-white flood bar, a twin headlight bar or a single spotlight",
         "",
         "Out of Power Systems works with the base game alone. StarMap, Out of Options Rovers (Core), Out of Alignment Rovers and Pre Game are optional companions."
       ],

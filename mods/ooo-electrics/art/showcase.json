@@ -35,21 +35,21 @@
       "id": "LightFlood",
       "source": "LightFlood.blend",
       "label": "Flood bar",
-      "detail": "82 × 450 × 58 mm / 20 W",
+      "detail": "99 × 446 × 58 mm / 20 W",
       "frame": 0
     },
     {
       "id": "LightTwin",
       "source": "LightTwin.blend",
       "label": "Twin headlight bar",
-      "detail": "117 × 360 × 84 mm / 14 W",
+      "detail": "117 × 284 × 84 mm / 14 W",
       "frame": 0
     },
     {
       "id": "LightPod",
       "source": "LightPod.blend",
       "label": "Spotlight",
-      "detail": "120 × 120 × 84 mm / 7 W",
+      "detail": "117 × 116 × 84 mm / 7 W",
       "frame": 0
     },
     {
@@ -63,6 +63,27 @@
       "id": "LightButtonRed",
       "source": "LightButtonRed.blend",
       "label": "Red round marker",
+      "detail": "108 × 108 × 54 mm / 0.6 W",
+      "frame": 0
+    },
+    {
+      "id": "LightButtonGreen",
+      "source": "LightButtonGreen.blend",
+      "label": "Green round marker",
+      "detail": "108 × 108 × 54 mm / 0.6 W",
+      "frame": 0
+    },
+    {
+      "id": "LightButtonBlue",
+      "source": "LightButtonBlue.blend",
+      "label": "Blue round marker",
+      "detail": "108 × 108 × 54 mm / 0.6 W",
+      "frame": 0
+    },
+    {
+      "id": "LightButtonWhite",
+      "source": "LightButtonWhite.blend",
+      "label": "Warm White round marker",
       "detail": "108 × 108 × 54 mm / 0.6 W",
       "frame": 0
     },
@@ -84,7 +105,7 @@
       "id": "LightFloodS",
       "source": "LightFloodS.blend",
       "label": "Compact flood bar",
-      "detail": "82 × 250 × 58 mm / 10 W",
+      "detail": "99 × 246 × 58 mm / 10 W",
       "frame": 0
     }
   ],

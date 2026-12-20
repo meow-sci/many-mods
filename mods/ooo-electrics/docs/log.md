@@ -2,6 +2,10 @@
 
 ## 2026-12-20
 
+* Expanded the round marker range to amber, red, green, blue and warm white. All five use one housing and one lens mesh with five diffuse maps and three shared material maps. White projected lights use 2700 K illumination.
+* Unified bracket and pivot geometry across the four aiming fixtures. The twin's shared projector housings join through a short central bar. Every fixture uses two separate bracket feet, direct pins and a stationary collision guard. The Blender clearance check verifies the continuous sweep.
+* Extended the standalone `stock-lights` scenario to 547 steps and added the 161-step `marker-colors` scenario for individual RGB, power and switch validation. Both passed alongside the existing `marker-night` scenario.
+
 * Adopted the shared Blender library and native part exporter for all ten fixtures. The single and twin spotlights use one projector prototype, and the two round markers use one housing. The new `make.ps1` exports authored assembly placement and aim keys while preserving the UV masters. Expanded the stock-light sweep checks to every moving twin subpart.
 
 ## 2026-12-19

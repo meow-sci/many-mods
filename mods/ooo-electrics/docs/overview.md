@@ -10,7 +10,7 @@ status: stable
 
 # How KSA loads the lights
 
-KSA reads the `assets` list in [mod.toml](../mod.toml) and registers the ten parts from
+KSA reads the `assets` list in [mod.toml](../mod.toml) and registers the thirteen parts from
 [RoverLights.xml](../assets/RoverLights.xml) under the stock `Lights` tag. They use KSA's own light
 switch, power consumption, spot beams and keyframe animation. The [parts guide](parts.md) describes
 the wiring and the [player guide](../README.md) lists the controls and power ratings.
@@ -39,19 +39,21 @@ the models to check attachment, switching and beam direction.
 
 # Asset budget
 
-The first ten-part build used two 1024 × 1024 atlases. Textures accounted for 83.2% of the ZIP.
+The first ten-part build used two 1024 × 1024 atlases. The expanded thirteen-part library reuses
+hardware and marker geometry and adds small color-specific lens maps.
 The figures below count each shared resource once, including all mip levels.
 
-| Measurement | Original ten-part build | Final build |
+| Measurement | Original ten-part build | Current thirteen-part build |
 | --- | ---: | ---: |
-| Unique render / picking / collision triangles | 14,324 / 444 / 120 | 10,800 / 360 / 108 |
-| KTX2 files on disk | 1,264,911 B | 814,280 B |
-| BC5/BC7 texture data | 11,184,768 B | 6,990,464 B |
-| Installed payload | 2,129,761 B | 1,567,943 B |
-| Release ZIP | 1,516,373 B | 1,029,459 B |
+| Unique render / picking / collision triangles | 14,324 / 444 / 120 | 7,096 / 180 / 108 |
+| KTX2 files on disk | 1,264,911 B | 851,778 B |
+| BC5/BC7 texture data | 11,184,768 B | 7,165,184 B |
+| Installed payload | 2,129,761 B | 1,381,784 B |
+| Release ZIP | 1,516,373 B | 1,001,583 B |
 
 The two atlases keep 1024 px color and emission maps to preserve the LED dies and lens detail. The
-normal and material maps ship at 512 px after comparison against the 1024 px renders. Both sizes use
-a mip chain down to 4 px. KSA's `textures` command reports BC5 for the normal maps and BC7 for the
+normal and material maps ship at 512 px after comparison against the 1024 px renders. The five color
+variants of the round marker share 128 px normal, material and emissive maps, with one 128 px diffuse
+map per color. All sizes use a mip chain down to 4 px. KSA's `textures` command reports BC5 for the normal maps and BC7 for the
 others. Count 16 bytes per 4 × 4 block at each level, rounding up at the block boundary. This estimates
 the texture payload alone, excluding driver allocations, frame buffers and lighting work.

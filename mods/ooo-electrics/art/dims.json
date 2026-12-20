@@ -32,6 +32,70 @@
         "rough": 0.42,
         "metal": 0.6
       }
+    },
+    "ButtonLens": {
+      "size": 128,
+      "maps": [
+        "Normal",
+        "ORM",
+        "Emissive"
+      ],
+      "emissive": true,
+      "ship": {
+        "Normal": 128,
+        "ORM": 128,
+        "Emissive": 128
+      }
+    },
+    "ButtonAmber": {
+      "size": 128,
+      "maps": [
+        "Diffuse"
+      ],
+      "shared": "ButtonLens",
+      "ship": {
+        "Diffuse": 128
+      }
+    },
+    "ButtonRed": {
+      "size": 128,
+      "maps": [
+        "Diffuse"
+      ],
+      "shared": "ButtonLens",
+      "ship": {
+        "Diffuse": 128
+      }
+    },
+    "ButtonGreen": {
+      "size": 128,
+      "maps": [
+        "Diffuse"
+      ],
+      "shared": "ButtonLens",
+      "ship": {
+        "Diffuse": 128
+      }
+    },
+    "ButtonBlue": {
+      "size": 128,
+      "maps": [
+        "Diffuse"
+      ],
+      "shared": "ButtonLens",
+      "ship": {
+        "Diffuse": 128
+      }
+    },
+    "ButtonWhite": {
+      "size": 128,
+      "maps": [
+        "Diffuse"
+      ],
+      "shared": "ButtonLens",
+      "ship": {
+        "Diffuse": 128
+      }
     }
   },
   "parts": {
@@ -139,8 +203,8 @@
       "model": "lights",
       "budget": 4500,
       "size": [
-        0.082,
-        0.45,
+        0.099,
+        0.446,
         0.058
       ],
       "headSize": [
@@ -155,16 +219,75 @@
             0,
             0,
             0
+          ],
+          "model": "LightFlood_Guard",
+          "render": false,
+          "picking": false
+        },
+        {
+          "name": "BracketLeft",
+          "pivot": [
+            0,
+            -0.213,
+            0
+          ],
+          "model": "LightBracket",
+          "template": "RoverLights_Bracket",
+          "set": "Lights",
+          "rotation": [
+            3.141592653589793,
+            0,
+            0
           ]
+        },
+        {
+          "name": "BracketRight",
+          "pivot": [
+            0,
+            0.213,
+            0
+          ],
+          "model": "LightBracket",
+          "template": "RoverLights_Bracket",
+          "set": "Lights"
         },
         {
           "name": "Head",
           "pivot": [
-            0.055,
+            0.072,
             0,
             0
           ],
           "turns": "Y"
+        },
+        {
+          "name": "PivotLeft",
+          "pivot": [
+            0,
+            -0.213,
+            0
+          ],
+          "model": "LightPivot",
+          "template": "RoverLights_Pivot",
+          "set": "Lights",
+          "rotation": [
+            3.141592653589793,
+            0,
+            0
+          ],
+          "picking": false
+        },
+        {
+          "name": "PivotRight",
+          "pivot": [
+            0,
+            0.213,
+            0
+          ],
+          "model": "LightPivot",
+          "template": "RoverLights_Pivot",
+          "set": "Lights",
+          "picking": false
         }
       ],
       "connectors": {
@@ -182,12 +305,12 @@
           "on": "Base",
           "box": {
             "min": [
-              0.036,
+              0.053,
               -0.209,
               -0.019
             ],
             "max": [
-              0.074,
+              0.091,
               0.209,
               0.019
             ]
@@ -202,12 +325,12 @@
       "budget": 4500,
       "size": [
         0.117,
-        0.36,
+        0.284,
         0.084
       ],
       "headSize": [
         0.09,
-        0.328,
+        0.256,
         0.084
       ],
       "subparts": [
@@ -217,7 +340,37 @@
             0,
             0,
             0
+          ],
+          "model": "LightTwin_Guard",
+          "render": false,
+          "picking": false
+        },
+        {
+          "name": "BracketLeft",
+          "pivot": [
+            0,
+            -0.132,
+            0
+          ],
+          "model": "LightBracket",
+          "template": "RoverLights_Bracket",
+          "set": "Lights",
+          "rotation": [
+            3.141592653589793,
+            0,
+            0
           ]
+        },
+        {
+          "name": "BracketRight",
+          "pivot": [
+            0,
+            0.132,
+            0
+          ],
+          "model": "LightBracket",
+          "template": "RoverLights_Bracket",
+          "set": "Lights"
         },
         {
           "name": "Head",
@@ -250,6 +403,35 @@
           "turns": "Y",
           "model": "LightPod_Head",
           "template": "RoverLights_Projector_Visual"
+        },
+        {
+          "name": "PivotLeft",
+          "pivot": [
+            0,
+            -0.132,
+            0
+          ],
+          "model": "LightPivot",
+          "template": "RoverLights_Pivot",
+          "set": "Lights",
+          "rotation": [
+            3.141592653589793,
+            0,
+            0
+          ],
+          "picking": false
+        },
+        {
+          "name": "PivotRight",
+          "pivot": [
+            0,
+            0.132,
+            0
+          ],
+          "model": "LightPivot",
+          "template": "RoverLights_Pivot",
+          "set": "Lights",
+          "picking": false
         }
       ],
       "connectors": {
@@ -268,12 +450,12 @@
           "box": {
             "min": [
               0.044,
-              -0.164,
+              -0.128,
               -0.028
             ],
             "max": [
               0.1,
-              0.164,
+              0.128,
               0.028
             ]
           }
@@ -286,8 +468,8 @@
       "model": "lights",
       "budget": 3500,
       "size": [
-        0.12,
-        0.12,
+        0.117,
+        0.116,
         0.084
       ],
       "headSize": [
@@ -302,16 +484,75 @@
             0,
             0,
             0
+          ],
+          "model": "LightPod_Guard",
+          "render": false,
+          "picking": false
+        },
+        {
+          "name": "BracketLeft",
+          "pivot": [
+            0,
+            -0.048,
+            0
+          ],
+          "model": "LightBracket",
+          "template": "RoverLights_Bracket",
+          "set": "Lights",
+          "rotation": [
+            3.141592653589793,
+            0,
+            0
           ]
+        },
+        {
+          "name": "BracketRight",
+          "pivot": [
+            0,
+            0.048,
+            0
+          ],
+          "model": "LightBracket",
+          "template": "RoverLights_Bracket",
+          "set": "Lights"
         },
         {
           "name": "Head",
           "pivot": [
-            0.075,
+            0.072,
             0,
             0
           ],
           "turns": "Y"
+        },
+        {
+          "name": "PivotLeft",
+          "pivot": [
+            0,
+            -0.048,
+            0
+          ],
+          "model": "LightPivot",
+          "template": "RoverLights_Pivot",
+          "set": "Lights",
+          "rotation": [
+            3.141592653589793,
+            0,
+            0
+          ],
+          "picking": false
+        },
+        {
+          "name": "PivotRight",
+          "pivot": [
+            0,
+            0.048,
+            0
+          ],
+          "model": "LightPivot",
+          "template": "RoverLights_Pivot",
+          "set": "Lights",
+          "picking": false
         }
       ],
       "connectors": {
@@ -329,12 +570,12 @@
           "on": "Base",
           "box": {
             "min": [
-              0.045,
+              0.042,
               -0.044,
               -0.03
             ],
             "max": [
-              0.105,
+              0.102,
               0.044,
               0.03
             ]
@@ -467,7 +708,8 @@
             0
           ],
           "picking": false,
-          "model": "LightButtonAmber_Lens"
+          "model": "LightButton_Lens",
+          "material": "ButtonAmber"
         }
       ],
       "connectors": {
@@ -528,7 +770,9 @@
             0
           ],
           "picking": false,
-          "model": "LightButtonRed_Lens"
+          "model": "LightButton_Lens",
+          "material": "ButtonRed",
+          "preview": "LightButtonRed_Lens"
         }
       ],
       "connectors": {
@@ -566,8 +810,8 @@
       "model": "lights",
       "budget": 3000,
       "size": [
-        0.082,
-        0.25,
+        0.099,
+        0.246,
         0.058
       ],
       "headSize": [
@@ -582,16 +826,75 @@
             0,
             0,
             0
+          ],
+          "model": "LightFloodS_Guard",
+          "render": false,
+          "picking": false
+        },
+        {
+          "name": "BracketLeft",
+          "pivot": [
+            0,
+            -0.113,
+            0
+          ],
+          "model": "LightBracket",
+          "template": "RoverLights_Bracket",
+          "set": "Lights",
+          "rotation": [
+            3.141592653589793,
+            0,
+            0
           ]
+        },
+        {
+          "name": "BracketRight",
+          "pivot": [
+            0,
+            0.113,
+            0
+          ],
+          "model": "LightBracket",
+          "template": "RoverLights_Bracket",
+          "set": "Lights"
         },
         {
           "name": "Head",
           "pivot": [
-            0.055,
+            0.072,
             0,
             0
           ],
           "turns": "Y"
+        },
+        {
+          "name": "PivotLeft",
+          "pivot": [
+            0,
+            -0.113,
+            0
+          ],
+          "model": "LightPivot",
+          "template": "RoverLights_Pivot",
+          "set": "Lights",
+          "rotation": [
+            3.141592653589793,
+            0,
+            0
+          ],
+          "picking": false
+        },
+        {
+          "name": "PivotRight",
+          "pivot": [
+            0,
+            0.113,
+            0
+          ],
+          "model": "LightPivot",
+          "template": "RoverLights_Pivot",
+          "set": "Lights",
+          "picking": false
         }
       ],
       "connectors": {
@@ -609,18 +912,207 @@
           "on": "Base",
           "box": {
             "min": [
-              0.036,
+              0.053,
               -0.109,
               -0.019
             ],
             "max": [
-              0.074,
+              0.091,
               0.109,
               0.019
             ]
           }
         }
       ]
+    },
+    "LightButtonGreen": {
+      "family": "light",
+      "set": "LightsMini",
+      "model": "lights",
+      "budget": 900,
+      "size": [
+        0.108,
+        0.108,
+        0.054
+      ],
+      "subparts": [
+        {
+          "name": "Body",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "model": "LightButton_Housing",
+          "template": "RoverLights_LightButton_Housing"
+        },
+        {
+          "name": "Lens",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "picking": false,
+          "model": "LightButton_Lens",
+          "material": "ButtonGreen",
+          "preview": "LightButtonGreen_Lens"
+        }
+      ],
+      "connectors": {
+        "Mount": {
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "faces": "-Z"
+        }
+      },
+      "hulls": [
+        {
+          "on": "Body",
+          "box": {
+            "min": [
+              -0.054,
+              -0.054,
+              0
+            ],
+            "max": [
+              0.054,
+              0.054,
+              0.054
+            ]
+          }
+        }
+      ],
+      "modelScale": 3
+    },
+    "LightButtonBlue": {
+      "family": "light",
+      "set": "LightsMini",
+      "model": "lights",
+      "budget": 900,
+      "size": [
+        0.108,
+        0.108,
+        0.054
+      ],
+      "subparts": [
+        {
+          "name": "Body",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "model": "LightButton_Housing",
+          "template": "RoverLights_LightButton_Housing"
+        },
+        {
+          "name": "Lens",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "picking": false,
+          "model": "LightButton_Lens",
+          "material": "ButtonBlue",
+          "preview": "LightButtonBlue_Lens"
+        }
+      ],
+      "connectors": {
+        "Mount": {
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "faces": "-Z"
+        }
+      },
+      "hulls": [
+        {
+          "on": "Body",
+          "box": {
+            "min": [
+              -0.054,
+              -0.054,
+              0
+            ],
+            "max": [
+              0.054,
+              0.054,
+              0.054
+            ]
+          }
+        }
+      ],
+      "modelScale": 3
+    },
+    "LightButtonWhite": {
+      "family": "light",
+      "set": "LightsMini",
+      "model": "lights",
+      "budget": 900,
+      "size": [
+        0.108,
+        0.108,
+        0.054
+      ],
+      "subparts": [
+        {
+          "name": "Body",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "model": "LightButton_Housing",
+          "template": "RoverLights_LightButton_Housing"
+        },
+        {
+          "name": "Lens",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "picking": false,
+          "model": "LightButton_Lens",
+          "material": "ButtonWhite",
+          "preview": "LightButtonWhite_Lens"
+        }
+      ],
+      "connectors": {
+        "Mount": {
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "faces": "-Z"
+        }
+      },
+      "hulls": [
+        {
+          "on": "Body",
+          "box": {
+            "min": [
+              -0.054,
+              -0.054,
+              0
+            ],
+            "max": [
+              0.054,
+              0.054,
+              0.054
+            ]
+          }
+        }
+      ],
+      "modelScale": 3
     }
   }
 }

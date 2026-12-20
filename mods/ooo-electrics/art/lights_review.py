@@ -15,6 +15,10 @@ import geo
 import spec
 
 OUT = spec.OUT / 'review'
+PARTS = (
+    'LightAmber', 'LightRed', 'LightFlood', 'LightTwin', 'LightPod',
+    'LightStripS', 'LightStripL', 'LightButtonAmber', 'LightButtonRed', 'LightFloodS',
+)
 
 
 def principled(obj):
@@ -28,28 +32,28 @@ def aim(obj, target, position):
 
 def load_parts():
     groups = {}
-    for key in spec.load()['parts']:
+    for key in PARTS:
         with bpy.data.libraries.load(str(spec.ART / f'{key}.blend'), link=False) as (_, into):
             into.collections = [key]
         assembly = into.collections[0]
         objects = []
-        material = None
+        materials = {}
         for instance in assembly.objects:
             if instance.instance_type != 'COLLECTION':
                 continue
             prototype = instance.instance_collection
-            source = prototype.objects[prototype.name]
+            # The guard is a physical-only prototype. Preview variants can override
+            # the render object's material, while sharing the original mesh data.
+            sources = [obj for obj in prototype.objects if obj.type == 'MESH' and not obj.hide_render]
+            if not sources:
+                continue
+            source, = sources
             mesh = source.data.copy()
-            if material is None:
-                material = source.active_material.copy()
-                # KSA uses the red channel as a white emission mask.
-                tree = material.node_tree
-                bsdf = next(node for node in tree.nodes if node.type == 'BSDF_PRINCIPLED')
-                split = tree.nodes.new('ShaderNodeSeparateColor')
-                tree.links.new(bsdf.inputs['Emission Color'].links[0].from_socket, split.inputs[0])
-                tree.links.new(split.outputs[0], bsdf.inputs['Emission Color'])
+            material = source.active_material
+            if material not in materials:
+                materials[material] = material.copy()
             mesh.materials.clear()
-            mesh.materials.append(material)
+            mesh.materials.append(materials[material])
             obj = bpy.data.objects.new(f"{key}_{instance['ksa_key']}", mesh)
             bpy.context.scene.collection.objects.link(obj)
             transform = instance.matrix_basis
@@ -126,12 +130,14 @@ def comparison(scene, cam, bg, sources, plane, groups):
             obj.hide_render = key not in parts
             if obj.hide_render:
                 continue
-            obj.location.x = parts[key]
             fixed = key.startswith(('LightButton', 'LightStrip'))
             if fixed:
+                obj.location.x = parts[key]
                 obj.location.y, obj.location.z = -.0439, .239
             else:
-                obj.rotation_euler[0] = math.radians(6)
+                obj.location.x += parts[key]
+                if '_Head' in obj.name:
+                    obj.rotation_euler[0] = math.radians(6)
             principled(obj).inputs['Emission Strength'].default_value = 3 if fixed else 6
     scene.render.resolution_x, scene.render.resolution_y = 2048, 840
     cam.data.type = 'ORTHO'

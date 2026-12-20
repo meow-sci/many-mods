@@ -12,7 +12,7 @@ status: stable
 
 # Summary
 
-Out of Power Systems ships ten physical parts as native XML and assets. Changes to the content schema can hide parts
+Out of Power Systems ships thirteen physical parts as native XML and assets. Changes to the content schema can hide parts
 or break placement. Changes to the switch, emissive mask or animation lookup can leave a glowing lens or
 a moving lamp whose beam points the wrong way.
 
@@ -28,6 +28,8 @@ done
 diff "$P/Content/Core/CoreElectricalAGameData.xml" "$N/Content/Core/CoreElectricalAGameData.xml"
 harness/ksa-agent --mod ooo-electrics --instance rl-stock launch --build
 harness/ksa-agent --mod ooo-electrics --instance rl-stock run stock-lights
+harness/ksa-agent --mod ooo-electrics --instance rl-stock run marker-colors
+harness/ksa-agent --mod ooo-electrics --instance rl-stock run marker-night
 harness/ksa-agent --mod ooo-electrics --instance rl-stock stop
 ```
 
@@ -43,12 +45,12 @@ and direct KSA launch.
 | `mod.toml` | `assets` lists `RoverLights.xml`, paths relative to the mod folder | lifecycle | `KSA/ContentLoader.cs:ReadAssetFiles`, `KSA/Mod.cs:GetPath`, `KSA/GameContentTags.cs` | silent-inert | medium |
 | `assets/RoverLights.xml` | `Part`, `SubPart`, `PartModel`, `MeshView`, `CustomMass` with `MassSpecificInertia` | xml-schema | `KSA/PartTemplate.cs`, `KSA/SubPartTemplate.cs`, `KSA/PartModelModule.cs`, `KSA/MeshViewModule.cs`, `KSA/CustomMassTemplate.cs` | validation-error | high |
 | `assets/Meshes/` | `MeshAtlas` registers GLB mesh names. `HostOnly` retains the shared prototype `*_Collision` meshes for `Collider` / `ConvexHull` | xml-schema | `KSA/MeshAtlasFileReference.cs:GetMeshId`, `KSA/ColliderModule.cs`, `KSA/ConvexHullColliderTemplate.cs` | validation-error | high |
-| `assets/RoverLights.xml` | Twin and pod share a `PartModel.Key`, with identical mesh/material definitions in separate native wrappers. Both color buttons share a housing and its `MeshView` and guard. | xml-schema | `KSA/PartModel.cs:Get`, `KSA/PartModelModule.cs:CreateComponents`, `KSA/MeshViewModule.cs` | wrong-draw | high |
+| `assets/RoverLights.xml` | Twin and pod share a `PartModel.Key`, with identical mesh/material definitions in separate native wrappers. All four aiming fixtures link the same bracket and pivot SubPart templates twice. Each stationary Base wrapper carries a Collider and no PartModel. The five round buttons share a housing, MeshView, guard and lens mesh, with separate material/PartModel keys for each tinted lens. | xml-schema | `KSA/PartModel.cs:Get`, `KSA/PartModelModule.cs:CreateComponents`, `KSA/MeshViewModule.cs`, `KSA/ColliderModule.cs` | wrong-draw | high |
 | `assets/RoverLights.xml` | `PowerConsumer.LightSwitch`, `Consumed W`, `Part.ResolveLightSwitch`, `Part.IsLightSwitchedOff` | xml-schema | `KSA/PowerConsumer.cs`, `KSA/Part.cs`, `Content/Core/CoreElectricalAGameData.xml` | silent-inert | high |
 | `assets/RoverLights.xml` | `Light` types `Spot` and `Point`, local +X rotated for spotlights in the owning subpart, range, intensity, colour and cone angles | xml-schema | `KSA/LightModule.cs:UpdateRenderData`, `Content/Core/CoreElectricalAGameData.xml` | wrong-draw | high |
 | `assets/Animations/` | `KeyframeAnimationModule`, animated Hinge with directly named child `Head` (also `HeadLeft` and `HeadRight` on twin), `PartLookup` by subpart key; five quarter-turn quaternion keys across two seconds prevent shortest-path endpoint collapse | xml-schema | `KSA/KeyframeAnimationData.cs:DoLoad`, `KSA/KeyframeAnimationModule.cs:ApplyAnimationTransforms` | silent-inert | high |
 | `tests/game/scenarios/stock-lights.json` | `CoreStructuralA_Prefab_StrutCubeNode1W1WA` (`_connector157`, `_connector159`), `CoreElectricalA_Prefab_InlineBattery2WBankV1A` (`_connector15`) and `CoreStructuralA_Prefab_PanelFA` (`_connector71`) | content-id | `Content/Core/CoreStructuralAAssets.xml`, `Content/Core/CoreElectricalAAssets.xml` | validation-error in fixture | low |
-| `tests/game/scenarios/` | `ControlledVehicle.Parts.PowerConsumers._modules` / `_states`, `SetLightIsActive`, `Consumed._value`, `Modules._typeListsByType`, `LightModule.IsActive`, `KeyframeAnimationModule.TimeGoal`, `Parent._subParts[1..3].Asmb2ParentAsmb.Y/W`, `PositionParentAsmb.X/Y/Z` | reflection-string | `KSA/PartTree.cs`, `KSA/ModuleList.cs`, `KSA/ModuleStateful.cs`, `KSA/Part.cs`, `KSA/PowerConsumer.cs` | validation-error in scenario | low |
+| `tests/game/scenarios/` | `ControlledVehicle.Parts.PowerConsumers._modules` / `_states`, `NumModules`, `SetLightIsActive`, `Consumed._value`, `Modules._typeListsByType`, `LightModule.IsActive`, `Template.ColorRgb.R/G/B`, `Parent.FullPart.Template.Id`, `KeyframeAnimationModule.TimeGoal`, `Parent._subParts[1..7].Template.Id`, `Parent._subParts[3..5].Asmb2ParentAsmb.Y/W`, `PositionParentAsmb.X/Y/Z` | reflection-string | `KSA/PartTree.cs`, `KSA/ModuleList.cs`, `KSA/ModuleStateful.cs`, `KSA/Part.cs`, `KSA/PowerConsumer.cs`, `KSA/LightModule.cs` | validation-error in scenario | low |
 
 ## Crew, IVA and editor
 
@@ -61,7 +63,7 @@ and direct KSA launch.
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `assets/Textures/` | `PbrMaterial` channels `Diffuse`, `Normal`, `AoRoughMetal`, `Emissive`. KTX2 sidecars set `scblockformatfamily` | xml-schema | `KSA/PbrMaterialReference.cs`, `KSA/TextureReference.cs:ReadAsset`, `KSA/TextureManifest.cs` | wrong-draw | high |
+| `assets/Textures/` | `PbrMaterial` channels `Diffuse`, `Normal`, `AoRoughMetal`, `Emissive`. Five round marker materials reference distinct diffuse maps and the same three lens maps. KTX2 sidecars set `scblockformatfamily` | xml-schema | `KSA/PbrMaterialReference.cs`, `KSA/TextureReference.cs:ReadAsset`, `KSA/TextureManifest.cs` | wrong-draw | high |
 | `assets/Textures/*_Emissive.ktx2` | Red channel supplies the white emission mask. State bit 6 suppresses it when switched off | pipeline-format | `KSA/PartTreeRenderData.cs:ComputeOwnerDynamicState`, `Content/Core/Shaders/Mesh/MeshNormalIndirect.frag` | wrong-draw | high |
 
 ## UI, input and lifecycle
@@ -77,13 +79,23 @@ spotlights and subpart animation. Compare the stock lamps in `Content/Core/CoreE
 
 # In-game acceptance
 
-* `stock-lights` seats all ten fixtures on one powered assembly. Check ten consumers, eight beams, four
-  actuators at each aim position, each twin projector's pose and zero draw when off.
+* `stock-lights` seats the original ten templates on one powered assembly. Check ten consumers, eight warm-white
+  beams, four actuators at each aim position, shared hardware template IDs, each twin projector's pose and zero
+  draw when off.
+* `marker-colors` seats all five round variants together. Check five consumers, the matching colored emitters,
+  independent switches and the lens colors in the daylight and night captures.
 * `ooo-electrics` with OutOfOptions and ooo-launch-complex checks a Dune Runner. Compare night screenshots for beam width, direction
   and marker visibility.
 * In a clean base game, confirm the editor category and stock controls without a loader.
 
 # Upgrade history
+
+* 2026.12.7.6067 (2026-12-20) — The thirteen-part revision with shared aiming brackets, pivots, guard-only collision
+  wrappers, five round lens material variants and 2700 K white beams passed the Release and archive checks, full
+  Blender rotation clearance, the 547-step `stock-lights` scenario, the 161-step `marker-colors` scenario, and the
+  16-step `marker-night` scenario in an isolated game. A loader-free run of Core and Out of Power
+  Systems loaded all 16 BC5/BC7 KTX2 maps, completed initialization and exited with code zero. The
+  known master-server DNS failure was logged after initialization.
 
 * 2026.12.7.6067 (2026-12-20) — Shared native model atlas, common projector and button housing passed Release stage
   and archive checks. `stock-lights` passed all 467 steps, including the poses of both twin projector children at

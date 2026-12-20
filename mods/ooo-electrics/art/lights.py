@@ -24,6 +24,14 @@ OPTICS = {
     'Lights': ['Amber', 'Red', 'Flood', 'Pod', 'Twin', 'PlateFlood', 'PlatePod', 'PlateTwin'],
     'LightsMini': ['ButtonAmber', 'ButtonRed', 'StripS', 'StripL', 'FloodS', 'PlateFloodS'],
 }
+# Dimensions of the original procedural recipes. The current art assemblies
+# have separate bracket, pin and guard placements and are authored in Blender.
+LEGACY_AIMED = {
+    'LightFlood': ([.082, .45, .058], [.054, .418, .058], .055),
+    'LightTwin': ([.114, .36, .078], [.084, .328, .078], .072),
+    'LightPod': ([.12, .12, .084], [.09, .088, .084], .075),
+    'LightFloodS': ([.082, .25, .058], [.054, .218, .058], .055),
+}
 
 
 class Shell(geo.Shape):
@@ -322,13 +330,17 @@ if __name__ == '__main__':
     spec.OUT = spec.OUT / 'legacy'
     spec.OUT.mkdir(parents=True, exist_ok=True)
     parts = spec.load()['parts']
+    atlases = [parts[sys.argv[sys.argv.index('--part')+1]]['set']] if '--part' in sys.argv else OPTICS
     # The old recipes build whole housings. They are a starting point for new geometry,
     # while the shared prototypes and assembled lights remain authored in Blender.
+    for name in ('LightButtonGreen', 'LightButtonBlue', 'LightButtonWhite'):
+        parts.pop(name)
     for name in ('LightButtonAmber', 'LightButtonRed'):
         parts[name]['subparts'] = parts[name]['subparts'][:1]
-    twin = parts['LightTwin']
-    twin['subparts'] = twin['subparts'][:2]
-    twin['size'], twin['headSize'] = [.114, .36, .078], [.084, .328, .078]
-    atlases = [parts[sys.argv[sys.argv.index('--part')+1]]['set']] if '--part' in sys.argv else OPTICS
+    for name, (size, head_size, pivot) in LEGACY_AIMED.items():
+        parts[name].update(size=size, headSize=head_size, subparts=[
+            {'name': 'Base', 'pivot': [0, 0, 0]},
+            {'name': 'Head', 'pivot': [pivot, 0, 0]},
+        ])
     for atlas in atlases:
         build(atlas, parts)

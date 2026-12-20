@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 import hashlib
+from itertools import product
 import json
 import math
 from pathlib import Path
@@ -18,6 +19,12 @@ RATINGS = {
     "LightFlood": (20, .68), "LightTwin": (14, .85), "LightPod": (7, .32),
     "LightStripS": (2, .032), "LightStripL": (6, .105),
     "LightButtonAmber": (.6, .162), "LightButtonRed": (.6, .162), "LightFloodS": (10, .4),
+    "LightButtonGreen": (.6, .162), "LightButtonBlue": (.6, .162), "LightButtonWhite": (.6, .162),
+}
+WARM_WHITE = (1, .417266, .100008)
+MARKER_COLORS = {
+    "Amber": (1, .25, .015), "Red": (1, .018, .008), "Green": (.025, 1, .045),
+    "Blue": (.02, .19, 1), "White": WARM_WHITE,
 }
 # Lateral offsets, range, intensity per emitter, inner and outer half angles in degrees.
 BEAMS = {
@@ -45,6 +52,19 @@ def vector(element):
 def close(actual, expected, label):
     check(len(actual) == len(expected) and all(abs(a-b) < 1e-5 for a, b in zip(actual, expected)),
           f"{label} is {actual}, expected {expected}")
+
+
+def placed_bounds(low, high, position, rotation):
+    """KSA XYZ Euler rotation and translation of the local mesh AABB."""
+    sx, sy, sz = (math.sin(angle) for angle in rotation)
+    cx, cy, cz = (math.cos(angle) for angle in rotation)
+    points = []
+    for x, y, z in product(*zip(low, high)):
+        y, z = cx*y-sx*z, sx*y+cx*z
+        x, z = cy*x+sy*z, -sy*x+cy*z
+        x, y = cz*x-sz*y, sz*x+cz*y
+        points.append((x+position[0], y+position[1], z+position[2]))
+    return [[min(axis) for axis in zip(*points)], [max(axis) for axis in zip(*points)]]
 
 
 def meshes(path):
@@ -91,7 +111,8 @@ def meshes(path):
 
 
 def check_beams(name, beams, lens):
-    if name in ("LightAmber", "LightRed", "LightButtonAmber", "LightButtonRed"):
+    marker_color = name.removeprefix("Light").removeprefix("Button")
+    if marker_color in MARKER_COLORS:
         check(len(beams) == 1, f"{name}: one native marker glow")
         glow, = beams
         check(glow.findtext("Type") == "Point", f"{name}: marker glow type")
@@ -100,7 +121,7 @@ def check_beams(name, beams, lens):
         close([float(one(glow, k).get("Value")) for k in ("Range", "Intensity")],
               [.28, .25] if button else [.42, .45], f"{name}: low-range glow")
         color = one(glow, "Color")
-        close([float(color.get(k)) for k in "RGB"], [1, .25, .015] if "Amber" in name else [1, .018, .008], f"{name}: glow color")
+        close([float(color.get(k)) for k in "RGB"], MARKER_COLORS[marker_color], f"{name}: glow color")
         return
     offsets, reach, power, inner, outer = BEAMS.get(name, ([], 0, 0, 0, 0))
     check(len(beams) == len(offsets), f"{name} beam count")
@@ -114,6 +135,8 @@ def check_beams(name, beams, lens):
         close(vector(one(beam, "Transform/Rotation")), rotation, f"{name} rotation")
         values = [float(one(beam, k).get("Value")) for k in ("Range", "Intensity", "InnerAngle", "OuterAngle")]
         close(values, [reach, power, math.radians(inner), math.radians(outer)], f"{name} beam")
+        color = one(beam, "Color")
+        close([float(color.get(k)) for k in "RGB"], WARM_WHITE, f"{name}: 2700 K color")
 
 
 def check_aim(path, pivot, children):
@@ -186,23 +209,37 @@ def check_part(folder, root, name, spec, files, models, colliders, used_models, 
         ref = piece.get("template", f"{prefix}_{key}")
         link = one(part, f"SubParts/SubPart[@Key='{key}'][@Ref='{ref}']")
         close(vector(one(link, "Transform/Position")), piece["pivot"], f"{name} {key} pivot")
-        check(link.find("Transform/Scale") is None and link.find("Transform/Rotation") is None,
-              f"{name} {key}: expected an unscaled neutral placement")
+        check(link.find("Transform/Scale") is None, f"{name} {key}: shared prototype must be unscaled")
+        rotation = piece.get("rotation", [0, 0, 0])
+        transform_rotation = link.find("Transform/Rotation")
+        actual = vector(transform_rotation) if transform_rotation is not None else [0, 0, 0]
+        close([math.sin(a-b) for a, b in zip(actual, rotation)], [0]*3, f"{name} {key} rotation")
+        close([math.cos(a-b) for a, b in zip(actual, rotation)], [1]*3, f"{name} {key} rotation")
         node = one(root, f"SubPart[@Id='{ref}']/Components")
-        one(node, f"PartModel/Mesh[@Ref='{model}']")
-        one(node, f"PartModel/Material[@Ref='RoverLights_{spec['set']}']")
-        low, high, count = models[model]
-        total += count
-        used_models.add(model)
-        if piece.get("picking", True):
-            picking = model + "_VM"
-            one(node, f"MeshView/Mesh[@Ref='{picking}']")
-            check(models[picking][2] <= 400, f"{name} {key} picking budget")
-            used_models.add(picking)
+        if piece.get("render", True):
+            one(node, f"PartModel/Mesh[@Ref='{model}']")
+            material = piece.get("material", piece.get("set", spec["set"]))
+            one(node, f"PartModel/Material[@Ref='RoverLights_{material}']")
+            low, high, count = models[model]
+            total += count
+            used_models.add(model)
+            if piece.get("picking", True):
+                picking = model + "_VM"
+                one(node, f"MeshView/Mesh[@Ref='{picking}']")
+                check(models[picking][2] <= 400, f"{name} {key} picking budget")
+                used_models.add(picking)
+            else:
+                check(node.find("MeshView") is None, f"{name} {key} duplicate picking mesh")
+            positioned = placed_bounds(low, high, piece["pivot"], rotation)
+            bounds.append(positioned)
+            if piece.get("turns"):
+                moving[key] = piece["pivot"]
+                moving_bounds.append(positioned)
+                check(math.hypot(max(abs(low[0]), abs(high[0])), max(abs(low[2]), abs(high[2])))
+                      < piece["pivot"][0], f"{name} {key} can foul its mount")
         else:
-            check(node.find("MeshView") is None, f"{name} {key} duplicate picking mesh")
-        positioned = [[v+p for v, p in zip(end, piece["pivot"])] for end in (low, high)]
-        bounds.append(positioned)
+            check(node.find("PartModel") is None and node.find("MeshView") is None,
+                  f"{name} {key}: collision guard must not render")
         if key == hull["on"]:
             collision_name = model + "_Collision"
             one(node, f"Collider/Colliders/ConvexHull/Mesh[@Ref='{collision_name}']")
@@ -216,11 +253,6 @@ def check_part(folder, root, name, spec, files, models, colliders, used_models, 
         if key == "Base":
             check(not node.findall("Light"), f"{name} fixed beam under moving head")
         beams.extend(node.findall("Light"))
-        if piece.get("turns"):
-            moving[key] = piece["pivot"]
-            moving_bounds.append(positioned)
-            check(math.hypot(max(abs(low[0]), abs(high[0])), max(abs(low[2]), abs(high[2])))
-                  < piece["pivot"][0], f"{name} {key} can foul its mount")
     check_beams(name, beams, head[2]/2 if head else spec["size"][2])
     check(0 < total <= spec["budget"], f"{name} {total} triangles exceeds budget")
     if head:
@@ -248,12 +280,19 @@ def check_part(folder, root, name, spec, files, models, colliders, used_models, 
     return total
 
 
-def check_maps(folder, root, name, spec, files, encoded):
-    material = one(root, f"PbrMaterial[@Id='RoverLights_{name}']")
+def check_maps(folder, root, name, spec, sets, files, encoded):
+    channels = spec.get("maps", ["Diffuse", "Normal", "ORM", "Emissive"])
     block_bytes = 0
-    for channel in ("Diffuse", "Normal", "ORM", "Emissive"):
+    if "Diffuse" in channels:
+        material = one(root, f"PbrMaterial[@Id='RoverLights_{name}']")
+        for channel in ("Diffuse", "Normal", "ORM", "Emissive"):
+            owner = name if channel in channels else spec["shared"]
+            check(channel in sets[owner].get("maps", ["Diffuse", "Normal", "ORM", "Emissive"]),
+                  f"{name}: missing shared {channel} map")
+            key = f"RoverLights_{owner}_{channel}"
+            one(material, f"{'AoRoughMetal' if channel == 'ORM' else channel}[@Ref='{key}']")
+    for channel in channels:
         key = f"RoverLights_{name}_{channel}"
-        one(material, f"{'AoRoughMetal' if channel == 'ORM' else channel}[@Ref='{key}']")
         base = f"Textures/PreGame_Rover_{name}_{channel}"
         one(root, f"Texture[@Id='{key}'][@Path='{base}.ktx2'][@Category='Vessel']")
         files.update((base + ".ktx2", base + ".toml"))
@@ -292,7 +331,7 @@ def main():
     check(len(ids) == len(set(ids)) and all(i and i.startswith("RoverLights_") for i in ids), "Invalid asset IDs")
     check(dims["parts"].keys() == RATINGS.keys() and len(root.findall("Part")) == len(RATINGS), "Unexpected roster")
     check({t.get("Ref") for t in root.findall(".//EditorTag")} == {"Lights"}, "Unexpected category dependency")
-    check(set(dims["sets"]) == {"Lights", "LightsMini"}, "Unexpected atlases")
+    check({"Lights", "LightsMini", "ButtonLens"} <= dims["sets"].keys(), "Missing shared atlases")
     files = {"RoverLights.xml"}
     for suffix, atlas in (("", "_Atlas"), ("_Collision", "_CollisionAtlas")):
         resource = one(root, f"MeshAtlas[@Id='RoverLights_Shared{atlas}']")
@@ -313,10 +352,27 @@ def main():
     check(not projector.findall("Light"), "Twin projector visual must not create extra lights")
     housing = one(root, "SubPart[@Id='RoverLights_LightButton_Housing']/Components")
     check(not housing.findall("Light"), "Only the marker lenses own the colored lights")
+    # The same two exact render templates are reused on all four tilting fixtures.
+    for key, model in (("Bracket", "LightBracket"), ("Pivot", "LightPivot")):
+        template = f"RoverLights_{key}"
+        node = one(root, f"SubPart[@Id='{template}']/Components")
+        one(node, f"PartModel[@Key='{template}_Model']/Mesh[@Ref='{model}']")
+        check(len(root.findall(f".//SubParts/SubPart[@Ref='{template}']")) == 8,
+              f"{key}: expect two placements on each of four light assemblies")
+    # Lens geometry is reused across five colors; color variations have their own
+    # material/template keys, with the same native mesh ID in each family.
+    lens_models = [node for node in root.findall("SubPart/Components/PartModel")
+                   if node.find("Mesh[@Ref='LightButton_Lens']") is not None]
+    check(len(lens_models) == 5 and len({node.get("Key") for node in lens_models}) == 5,
+          "Button: five distinct color models sharing one geometry")
+    check({node.find("Material").get("Ref") for node in lens_models} ==
+          {f"RoverLights_Button{color}" for color in MARKER_COLORS},
+          "Button: wrong or duplicated color materials")
     unique_triangles = sum(mesh[2] for name, mesh in models.items() if not name.endswith("_VM"))
-    print(f"Shared assets: {unique_triangles:,} unique visible triangles, {total:,} placed across ten fixtures")
+    print(f"Shared assets: {unique_triangles:,} unique visible triangles, {total:,} placed across {len(RATINGS)} fixtures")
     encoded = json.loads((ROOT / "art/textures/encoded.json").read_text(encoding="utf-8"))
-    block_bytes = sum(check_maps(folder, root, name, spec, files, encoded) for name, spec in dims["sets"].items())
+    block_bytes = sum(check_maps(folder, root, name, spec, dims["sets"], files, encoded)
+                      for name, spec in dims["sets"].items())
     print(f"BC5/BC7 data including mipmaps: {block_bytes:,} bytes")
     check(block_bytes <= 7 * 1024**2, "Shared atlases exceed 7 MiB of texture blocks")
     if args.stage:

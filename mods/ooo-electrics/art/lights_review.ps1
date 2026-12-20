@@ -19,13 +19,13 @@ function Draw-Label($text, $x, $y, $size, $color, $font='Bahnschrift', [switch]$
 }
 $original=@(
     @('Amber', 'Marker strips', '500 mm    /    2 W each', 'A / B'),
-    @('Flood', 'Flood bar', '450 mm    /    20 W', 'C'),
-    @('Twin', 'Twin headlight bar', '360 mm    /    14 W', 'D'),
-    @('Pod', 'Spotlight', '120 mm    /    7 W', 'E')
+    @('Flood', 'Flood bar', '446 mm    /    20 W', 'C'),
+    @('Twin', 'Twin headlight bar', '284 mm    /    14 W', 'D'),
+    @('Pod', 'Spotlight', '116 mm    /    7 W', 'E')
 )
 $compact=@(
     @('ButtonAmber', 'Marker LEDs', '108 mm    /    0.6 W each', 'F / G'),
-    @('FloodS', 'Short flood bar', '250 mm    /    10 W', 'H'),
+    @('FloodS', 'Short flood bar', '246 mm    /    10 W', 'H'),
     @('StripS', 'Short LED strip', '120 mm    /    2 W', 'I'),
     @('StripL', 'Long LED strip', '400 mm    /    6 W', 'J')
 )
@@ -56,7 +56,7 @@ foreach($sheet in $sheets) {
     $overline=if($family){'TEN PARTS   /   0.6 TO 20 W'}else{"OUT OF POWER SYSTEMS   /   0$modeIndex"}
     Draw-Label $overline 47 32 24 $accent 'Consolas'
     Draw-Label $heading 43 65 56 $ink
-    $study=@{day='Daylight   /   lamps off';rear='24° elevation   /   fixed markers';lit='Low light   /   simulated white emission'}[$mode]
+    $study=@{day='Daylight   /   lamps off';rear='24° elevation   /   fixed markers';lit='Low light   /   emissive optics'}[$mode]
     Draw-Label $study 1998 88 27 $dimmer -Right
     for ($i=0; $i -lt $panels.Count; $i++) {
         $p=$panels[$i]
@@ -125,8 +125,8 @@ function Draw-Dimension($code,$width,$centre,$y,$span) {
 Draw-Dimension 'J' '400 mm' 606 411 880
 Draw-Dimension 'I' '120 mm' 1343 411 264
 Draw-Dimension 'F + G' 'Ø108 mm' 1779 475 237.6
-Draw-Dimension 'C' '450 mm' 606 563 990
-Draw-Dimension 'H' '250 mm' 1563 563 550
+Draw-Dimension 'C' '446 mm' 606 563 981.2
+Draw-Dimension 'H' '246 mm' 1563 563 541.2
 Draw-Label 'BLENDER   /   ORTHOGRAPHIC VIEW' 50 1000 20 '#9FAFB9' 'Consolas'
 Draw-Label 'All six parts at the same scale' 1990 998 22 '#9FAFB9' -Right
 $line.Dispose()

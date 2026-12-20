@@ -33,6 +33,7 @@ try {
     if ($Stage -in @('all','encode')) { Invoke-LightPython @($encoder, '--all', '--texture-prefix', 'PreGame_Rover_') }
     if ($Stage -in @('all','check')) {
         Invoke-LightBlender ($exportArgs + @('--check'))
+        Invoke-LightBlender @('--python', '../tools/check-bracket-clearance.py')
         Invoke-LightPython @('../tools/check-parts.py')
     }
     if ($Stage -eq 'legacy-model') {

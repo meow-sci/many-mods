@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Out of Power Systems
-description: Exercise all ten parts on a stock assembly and compare beams on a Dune Runner with OutOfOptions and ooo-launch-complex installed.
+description: Exercise the thirteen parts on stock assemblies and compare beams on a Dune Runner with OutOfOptions and ooo-launch-complex installed.
 tags: [ooo-electrics, harness, testing]
 resource: ../tests/game/scenarios/
 generated: { by: codex, at: 2026-12-17T18:21:00Z }
@@ -9,6 +9,11 @@ status: stable
 ---
 
 # Standalone parts
+
+The current thirteen-part revision passed all 547 steps (238 expectations) in `stock-lights`, all 161 steps
+(65 expectations) in `marker-colors` and all 16 steps in `marker-night` on KSA 2026.12.7.6067 in an
+isolated `low` graphics profile. The captures showed all five distinct round colors in daylight and at night,
+warm-white projected beams and clearance through the aiming travel.
 
 On 2026-12-20, the shared prototype export passed all 467 steps (198 expectations) in `stock-lights` and all
 16 steps in `marker-night` on KSA 2026.12.7.6067 with StarMap 0.5.4 and the `low` graphics profile.
@@ -29,21 +34,29 @@ The mod adds no bridge commands. On Windows use `harness\ksa-agent.cmd` in place
 harness/ksa-agent --mod ooo-electrics --instance rl-stock launch --build
 harness/ksa-agent --mod ooo-electrics --instance rl-stock run stock-lights
 harness/ksa-agent --mod ooo-electrics --instance rl-stock run marker-night
+harness/ksa-agent --mod ooo-electrics --instance rl-stock run marker-colors
 harness/ksa-agent --mod ooo-electrics --instance rl-stock stop
 ```
 
 [stock-lights](../tests/game/scenarios/stock-lights.json) mounts a battery beneath a stock strut cube,
-places all ten lights on a panel above it and launches the assembly. It checks each part ID before operating the
+places the original ten light templates on a panel above it and launches the assembly. It checks each part ID before operating the
 corresponding power consumer.
 
 * Each marker draws its rated power and its colored point light is active while all eight white beams stay off.
 * With every fixture on, each consumer draws the [listed wattage](../README.md#choose-a-light)
-  and all eight beams and four colored marker lights are active. The enlarged markers remain within the original mesh and texture budgets. The twin bar and long white strip each have two beams.
-* All four actuators travel a complete revolution from the 10° down factory angle. The twin bridge and both shared-model projector children are checked at each quadrant, both endpoints and level forward. Their 168 mm spacing and common pivot remain fixed.
+  and all eight beams and four colored marker lights are active. The twin bar and long white strip each have two beams.
+  All eight spot beams report the 2700 K RGB values.
+* All four actuators travel a complete revolution from the 10° down factory angle. The twin bridge and both
+  shared-model projector children are checked at each quadrant, both endpoints and level forward. Their 168 mm
+  spacing and common pivot remain fixed. Every actuator uses the same two bracket and pivot templates.
 * Switching everything off returns each reading to zero and deactivates every beam.
 
 Inspect the screenshots for floating mounts, white or missing materials, or optics that glow with the
 switch off. A module reporting active cannot tell you whether the projected light hits the right spot.
+
+The [marker-colors](../tests/game/scenarios/marker-colors.json) scenario mounts all five round markers on a stock
+panel. The 161 steps check each template ID, RGB value, individual 0.6 W consumer, switch isolation and active
+point light. It captures the amber, red, green, blue and warm-white lenses in daylight and at night.
 
 # With OutOfOptions and ooo-launch-complex
 
@@ -71,11 +84,23 @@ texture allocation budget.
 # Without a loader
 
 For a direct test, start KSA without StarMap in a clean test profile containing Core and the unpacked
-`ooo-electrics` folder. Enable the mod, check the log for content errors and confirm all ten parts appear
+`ooo-electrics` folder. Enable the mod, check the log for content errors and confirm all thirteen parts appear
 under **Lights**. Mount one of each type on a powered vehicle. Use **Light Switch** and **Actuate**
 on a tilting part, then save and reopen the craft to confirm the parts and controls still work.
 
 # Verification
+
+The current thirteen-part revision passed the deterministic Blender 5.3.1 export and asset checks for 39
+native files. The [bracket clearance check](../tools/check-bracket-clearance.py), also run by
+`art/make.ps1 -Stage check`, verified that each shared bracket and pin sits symmetrically on its partner,
+each pin engages the actual housing, and the continuous rotation clears the feet and mounting plane.
+The minimum confirmed margins are 2.61 mm for the projector fixtures and 27.08 mm for the flood bars.
+The shared meshes have 7,096 unique visible triangles and 14,720 placed triangles, with 7,165,184
+bytes of BC5/BC7 texture blocks across 16 KTX2 files. The Release stage and archive validation passed
+with 41 files and a ZIP size of 1,001,583 bytes.
+A separate loader-free launch enabled Core and Out of Power Systems only, loaded all 16 KTX2
+maps with their expected BC5/BC7 formats, completed initialization and exited with code zero. The
+only reported error was the known master-server DNS failure after initialization.
 
 The 2026-12-20 shared model export passed the Blender 5.3.1 full regeneration and deterministic export check. The
 texture encoder reused all eight PNG fingerprints and existing KTX2 payloads. The native asset check verified
