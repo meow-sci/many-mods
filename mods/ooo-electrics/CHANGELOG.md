@@ -2,6 +2,20 @@
 
 Stable releases of `ooo-electrics`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.9.0 (2026-12-20)
+
+Changes since [`ooo-electrics-1.5.0`](https://github.com/meow-sci/many-mods/compare/ooo-electrics-1.5.0...ooo-electrics-1.9.0).
+
+### Features
+
+- refine satin alloy housings and worn red heat sinks (a13314d)
+- **shared:** default fast Blender part reviews to KSA-style lighting (d853562)
+- refine projector metal and add OOPS placards (6ed9b7f)
+
+### Fixes
+
+- recess pivot shaft behind the hex head collar (302aff6)
+
 ## 1.5.0 (2026-12-20)
 
 Changes since [`ooo-electrics-1.1.0`](https://github.com/meow-sci/many-mods/compare/ooo-electrics-1.1.0...ooo-electrics-1.5.0).
