@@ -2,6 +2,12 @@
 
 Stable releases of `unscience`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.63.0 (2026-12-20)
+
+Changes since [`unscience-2.62.0`](https://github.com/meow-sci/many-mods/compare/unscience-2.62.0...unscience-2.63.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 2.62.0 (2026-12-19)
 
 Changes since [`unscience-2.59.0`](https://github.com/meow-sci/many-mods/compare/unscience-2.59.0...unscience-2.62.0).
