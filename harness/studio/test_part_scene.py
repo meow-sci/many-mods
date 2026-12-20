@@ -18,7 +18,10 @@ FACILITY = HERE.parents[1] / "mods/ooo-launch-complex/assets"
 class SceneTests(unittest.TestCase):
     def test_battery_matches_hand_written_scene(self):
         expected = json.loads((HERE / "battery.json").read_text())["models"][0]
-        actual, = scene(PACK, "OutOfOptions_Rover_BatteryS")["models"]
+        models = scene(PACK, "OutOfOptions_Rover_BatteryS")["models"]
+        actual, = [model for model in models if model["mesh"] == expected["mesh"]]
+        bolts = [model for model in models if model["mesh"] == "OutOfOptions_Rover_Visual_HexHead304"]
+        self.assertEqual(18, len(bolts))
         self.assertEqual(expected["mesh"], actual["mesh"])
         for path in ("glb", "diffuse", "normal", "orm"):
             self.assertEqual((HERE / expected[path]).resolve(), Path(actual[path]))
@@ -34,8 +37,10 @@ class SceneTests(unittest.TestCase):
         pose = transform(ET.fromstring('<SubPart><Transform><Rotation Z="1.5707963267948966"/>'
                                        '<Scale X="2" Y="2" Z="2"/></Transform></SubPart>'))
         self.assertEqual({"rotation": [0, 0, 90], "scale": 2}, pose)
+        stretched = transform(ET.fromstring('<SubPart><Transform><Scale X="2" Y="2" Z="3"/></Transform></SubPart>'))
+        self.assertEqual({"scale": [2, 2, 3]}, stretched)
         with self.assertRaises(ValueError):
-            transform(ET.fromstring('<SubPart><Transform><Scale X="2" Y="2" Z="3"/></Transform></SubPart>'))
+            transform(ET.fromstring('<SubPart><Transform><Scale X="2" Y="-2" Z="3"/></Transform></SubPart>'))
 
     def test_missing_part(self):
         with self.assertRaises(KeyError):
@@ -54,7 +59,7 @@ class SceneTests(unittest.TestCase):
             head, = [m for m in lamps["models"] if m["key"] == mount["key"]]
             self.assertTrue(mount.items() <= head.items())
         for draw in lamps["models"]:
-            self.assertEqual(draw["key"].startswith(("Head", "BoltHead", "Cooler", "Spacer")), "animation" in draw)
+            self.assertEqual(draw["key"].startswith(("Head", "BoltHead", "Cooler", "Spacer", "Plate")), "animation" in draw)
 
     def test_explicit_rgb_and_pose(self):
         light = emitter(ET.fromstring('<Light><Type>Point</Type><Color R=".8" G=".4" B="0"/>'

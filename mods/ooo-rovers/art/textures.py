@@ -72,7 +72,7 @@ def flat(data, size=1024):
     spec.TEXTURES.mkdir(parents=True, exist_ok=True)
     done = finished_sets(data)
     for name, s in data['sets'].items():
-        if name in done:
+        if name in done or s.get('shared'):
             continue
         f = s['flat']
         rgb = [int(f['diffuse'][i:i + 2], 16) / 255 for i in (1, 3, 5)]

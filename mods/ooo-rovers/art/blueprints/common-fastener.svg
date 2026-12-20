@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="590" viewBox="0 0 2000 590" role="img">
+<title>Out of Alignment Rovers / Common stainless fastener</title>
+<style>text{font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums} .dim{paint-order:stroke;stroke:#F8FAFB;stroke-width:6;stroke-linejoin:round;}</style>
+<rect x="0.00" y="0.00" width="2000.00" height="590.00" fill="#EEF1F3" stroke="none"/>
+<text x="52.00" y="42.00" font-size="19" fill="#AC752B" font-weight="700" text-anchor="start">OUT OF ALIGNMENT ROVERS</text>
+<text x="52.00" y="86.00" font-size="40" fill="#18364E" font-weight="700" text-anchor="start">Common stainless fastener</text>
+<text x="53.00" y="116.00" font-size="19" fill="#637788" font-weight="400" text-anchor="start">Solid head with small chamfer</text>
+<text x="1948.00" y="48.00" font-size="18" fill="#637788" font-weight="600" text-anchor="end">R-11</text>
+<text x="1948.00" y="75.00" font-size="18" fill="#18364E" font-weight="700" text-anchor="end">AS BUILT  /  MM</text>
+<text x="1948.00" y="104.00" font-size="14" fill="#637788" font-weight="500" text-anchor="end">ORTHOGRAPHIC  ·  COMMON SCALE</text>
+<path d="M52.00,137.00 L1948.00,137.00" fill="none" stroke="#C5D0D8" stroke-width="1.4"/>
+<text x="52.00" y="164.00" font-size="14" fill="#637788" font-weight="700" text-anchor="start">PART / MEASURED ENVELOPE</text>
+<text x="497.92" y="164.00" font-size="16" fill="#637788" font-weight="700" text-anchor="middle">FRONT</text>
+<text x="913.77" y="164.00" font-size="16" fill="#637788" font-weight="700" text-anchor="middle">REAR</text>
+<text x="1329.62" y="164.00" font-size="16" fill="#637788" font-weight="700" text-anchor="middle">TOP</text>
+<text x="1742.77" y="164.00" font-size="16" fill="#637788" font-weight="700" text-anchor="middle">RIGHT</text>
+<path d="M52.00,182.00 L1948.00,182.00" fill="none" stroke="#C5D0D8" stroke-width="1"/>
+<text x="52.00" y="211.00" font-size="20" fill="#18364E" font-weight="700" text-anchor="start">Stainless 304 hex-head bolt</text>
+<text x="52.00" y="234.00" font-size="14" fill="#637788" font-weight="500" text-anchor="start">HexHead304</text>
+<text x="52.00" y="265.00" font-size="17" fill="#18364E" font-weight="600" text-anchor="start">W 12   H 6.6</text>
+<text x="52.00" y="287.00" font-size="17" fill="#18364E" font-weight="600" text-anchor="start">D 10.39 mm</text>
+<rect x="291.00" y="184.00" width="413.85" height="286.00" fill="#F8FAFB" stroke="none"/>
+<path d="M443.08,391.33L443.08,287.12 M388.23,287.12L443.08,287.12 M552.77,391.33L552.77,287.12 M443.08,287.12L552.77,287.12 M552.77,287.12L607.62,287.12 M443.08,287.12L449.93,270.67 M552.77,287.12L545.92,270.67" stroke="#526D80" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M552.77,391.33L607.62,391.33 M443.08,391.33L552.77,391.33 M388.23,391.33L443.08,391.33 M388.23,391.33L388.23,287.12 M607.62,391.33L607.62,287.12 M401.94,270.67L449.93,270.67 M388.23,287.12L401.94,270.67 M449.93,270.67L545.92,270.67 M607.62,287.12L593.91,270.67 M545.92,270.67L593.91,270.67" stroke="#18364E" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M388.23,270.67 L388.23,246.67" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M607.62,270.67 L607.62,246.67" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M388.23,251.67 L607.62,251.67" fill="none" stroke="#AC752B" stroke-width="1.2"/>
+<path d="M384.73,255.17 L391.73,248.17" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<path d="M604.12,255.17 L611.12,248.17" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<text x="497.92" y="244.67" font-size="15" fill="#AC752B" font-weight="600" text-anchor="middle" class="dim">W 12</text>
+<path d="M607.62,270.67 L636.62,270.67" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M607.62,391.33 L636.62,391.33" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M631.62,270.67 L631.62,391.33" fill="none" stroke="#AC752B" stroke-width="1.2"/>
+<path d="M628.12,274.17 L635.12,267.17" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<path d="M628.12,394.83 L635.12,387.83" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<text x="642.62" y="331.00" font-size="15" fill="#AC752B" font-weight="600" text-anchor="middle" transform="rotate(-90 642.62 331.00)" class="dim">H 6.6</text>
+<rect x="706.85" y="184.00" width="413.85" height="286.00" fill="#F8FAFB" stroke="none"/>
+<path d="M858.92,391.33L858.92,287.12 M804.08,287.12L858.92,287.12 M968.62,391.33L968.62,287.12 M858.92,287.12L968.62,287.12 M1023.47,287.12L968.62,287.12 M858.92,287.12L865.78,270.67 M968.62,287.12L961.76,270.67" stroke="#526D80" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M858.92,391.33L968.62,391.33 M804.08,391.33L858.92,391.33 M1023.47,391.33L968.62,391.33 M1023.47,391.33L1023.47,287.12 M804.08,391.33L804.08,287.12 M1023.47,287.12L1009.76,270.67 M804.08,287.12L817.79,270.67 M817.79,270.67L865.78,270.67 M865.78,270.67L961.76,270.67 M1009.76,270.67L961.76,270.67" stroke="#18364E" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1122.70" y="184.00" width="413.85" height="286.00" fill="#F8FAFB" stroke="none"/>
+<path d="M1274.77,426.00L1281.63,414.13 M1233.64,331.00L1281.63,414.13 M1219.92,331.00L1233.64,331.00 M1384.47,426.00L1377.61,414.13 M1281.63,414.13L1377.61,414.13 M1439.32,331.00L1425.61,331.00 M1377.61,414.13L1425.61,331.00 M1384.47,236.00L1377.61,247.87 M1425.61,331.00L1377.61,247.87 M1274.77,236.00L1281.63,247.87 M1377.61,247.87L1281.63,247.87 M1233.64,331.00L1281.63,247.87" stroke="#526D80" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1219.92,331.00L1274.77,426.00 M1274.77,426.00L1384.47,426.00 M1384.47,426.00L1439.32,331.00 M1439.32,331.00L1384.47,236.00 M1384.47,236.00L1274.77,236.00 M1219.92,331.00L1274.77,236.00" stroke="#18364E" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1439.32,236.00 L1468.32,236.00" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M1439.32,426.00 L1468.32,426.00" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M1463.32,236.00 L1463.32,426.00" fill="none" stroke="#AC752B" stroke-width="1.2"/>
+<path d="M1459.82,239.50 L1466.82,232.50" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<path d="M1459.82,429.50 L1466.82,422.50" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<text x="1474.32" y="331.00" font-size="15" fill="#AC752B" font-weight="600" text-anchor="middle" transform="rotate(-90 1474.32 331.00)" class="dim">D 10.39</text>
+<rect x="1538.54" y="184.00" width="408.46" height="286.00" fill="#F8FAFB" stroke="none"/>
+<path d="M1742.77,391.33L1742.77,287.12 M1647.77,287.12L1742.77,287.12 M1742.77,287.12L1837.77,287.12 M1742.77,287.12L1742.77,270.67" stroke="#526D80" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1742.77,391.33L1837.77,391.33 M1647.77,391.33L1742.77,391.33 M1647.77,391.33L1647.77,287.12 M1837.77,391.33L1837.77,287.12 M1647.77,287.12L1659.65,270.67 M1659.65,270.67L1742.77,270.67 M1837.77,287.12L1825.90,270.67 M1742.77,270.67L1825.90,270.67" stroke="#18364E" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1647.77,270.67 L1647.77,246.67" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M1837.77,270.67 L1837.77,246.67" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M1647.77,251.67 L1837.77,251.67" fill="none" stroke="#AC752B" stroke-width="1.2"/>
+<path d="M1644.27,255.17 L1651.27,248.17" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<path d="M1834.27,255.17 L1841.27,248.17" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<text x="1742.77" y="244.67" font-size="15" fill="#AC752B" font-weight="600" text-anchor="middle" class="dim">D 10.39</text>
+<path d="M52.00,472.00 L1948.00,472.00" fill="none" stroke="#C5D0D8" stroke-width="1.4"/>
+<text x="52.00" y="500.00" font-size="16" fill="#637788" font-weight="400" text-anchor="start">Nominal 12 mm corner-to-corner head, 6.35 mm exposed height, one chamfer. Smaller fasteners use scaled instances. The base seats 0.25 mm into its mounting surface.</text>
+<path d="M1856.59,527.00 L1948.00,527.00" fill="none" stroke="#18364E" stroke-width="2"/>
+<path d="M1856.59,521.00 L1856.59,533.00" fill="none" stroke="#18364E" stroke-width="1.4"/>
+<path d="M1902.29,521.00 L1902.29,533.00" fill="none" stroke="#18364E" stroke-width="1.4"/>
+<path d="M1948.00,521.00 L1948.00,533.00" fill="none" stroke="#18364E" stroke-width="1.4"/>
+<text x="1856.59" y="551.00" font-size="12" fill="#637788" font-weight="500" text-anchor="middle">0</text>
+<text x="1948.00" y="551.00" font-size="12" fill="#637788" font-weight="500" text-anchor="end">5 mm</text>
+<text x="52.00" y="535.00" font-size="14" fill="#637788" font-weight="400" text-anchor="start">Evaluated render geometry · Authored pose · W = X, H = Z, D = Y</text>
+</svg>

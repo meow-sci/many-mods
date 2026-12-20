@@ -46,9 +46,9 @@ def transform(instance):
             raise ValueError(f"Unsupported transform {component.tag}")
         xyz = [float(component.get(axis, "0")) for axis in "XYZ"]
         if component.tag == "Scale":
-            if min(xyz) <= 0 or max(xyz) - min(xyz) > max(xyz) * 2e-5:
-                raise ValueError("Only positive uniform scale is supported")
-            result["scale"] = xyz[0]
+            if not all(math.isfinite(value) and value > 0 for value in xyz):
+                raise ValueError("Scale components must be finite and positive")
+            result["scale"] = xyz[0] if max(xyz) - min(xyz) <= max(xyz) * 2e-5 else xyz
         elif component.tag == "Rotation":
             result["rotation"] = [math.degrees(angle) for angle in xyz]
         else:

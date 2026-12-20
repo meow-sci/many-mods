@@ -11,7 +11,7 @@
 #>
 param(
   [string[]]$Part = @(),
-  [ValidateSet('all', 'model', 'bake', 'export', 'textures', 'check', 'preview', 'keep')][string]$Stage = 'all',
+  [ValidateSet('all', 'model', 'bake', 'export', 'textures', 'check', 'preview', 'keep', 'blueprints')][string]$Stage = 'all',
   [int]$Samples = 64,
   # Finished parts are judged in the game's own light ('game': black space, sun, the planet's light from below; see
   # docs/rovers/art.md, "Metal in the game's light"); 'daylight' is a bright sun and sky, 'studio' the older dim light.
@@ -33,12 +33,14 @@ function Invoke-Blender([string[]]$BlenderArgs) {
 $dims = Get-Content dims.json -Raw | ConvertFrom-Json
 $all = $dims.parts.PSObject.Properties.Name
 $parts = if ($Part.Count) { $Part } else { $all }
-$finished = @($parts | Where-Object { $dims.parts.$_.model })
+$modular = @($parts | Where-Object { $dims.parts.$_.modular })
+$finished = @($parts | Where-Object { $dims.parts.$_.model -and -not $dims.parts.$_.modular })
 $blocked = @($parts | Where-Object { -not $dims.parts.$_.model })
 $run = { param($s) $Stage -eq 'all' -or $Stage -eq $s }
 $t0 = Get-Date
 
 if (& $run 'model') {
+  if ($modular.Count) { Write-Host 'Modular assemblies use the editable Library.blend and linked assembly files.' }
   if ($blocked.Count) { Invoke-Blender @('--python', 'blockout.py', '--', '--parts', ($blocked -join ',')) }
   foreach ($p in $finished) { Invoke-Blender @('--python', "$($dims.parts.$p.model).py", '--', '--part', $p) }
 }
@@ -57,6 +59,7 @@ if (& $run 'bake') {
 if (& $run 'export') {
   if ($blocked.Count) { Invoke-Blender @('out/blockout.blend', '--python', 'export.py', '--', '--parts', ($blocked -join ',')) }
   foreach ($p in $finished) { Invoke-Blender @("out/$p.blend", '--python', 'export.py', '--', '--parts', $p) }
+  Invoke-Blender @('--python', '../../../tools/modeling/export_parts.py', '--', '--source', 'Parts.source.xml', '--output', '../assets', '--xml-name', 'OutOfOptionsRovers.xml')
 }
 if (& $run 'textures') {
   $previous = $env:KSA_ROVER_ART_ROOT
@@ -75,11 +78,18 @@ if (& $run 'keep') {
   foreach ($p in $finished) { Invoke-Blender @("out/$p.blend", '--python', 'keep.py') }
 }
 if (& $run 'check') {
+  Invoke-Blender @('--python', '../../../tools/modeling/export_parts.py', '--', '--source', 'Parts.source.xml', '--output', '../assets', '--xml-name', 'OutOfOptionsRovers.xml', '--check')
   & $PY check.py
   if ($LASTEXITCODE -ne 0) { throw 'check.py failed' }
 }
 if (& $run 'preview') {
   if ($blocked.Count) { Invoke-Blender @('out/blockout.blend', '--python', 'preview.py', '--', '--parts', ($blocked -join ','), '--res', '400', '--samples', '8', '--sheet', 'blockout') }
   foreach ($p in $finished) { Invoke-Blender @("$p.blend", '--python', 'preview.py', '--', '--parts', $p, '--views', 'quarter,side,inside,low,tread', '--sheet', $p, '--light', $Light, '--out', (Join-Path $PSScriptRoot 'out\previews')) }
+  if ($modular.Count) {
+    Invoke-Blender (@('--python', '../../../tools/modeling/showcase.py', '--', 'showcase.json', '--output', 'out/showcase', '--parts') + $modular + @('--profiles', 'studio', '--views', 'three-quarter', 'rear'))
+  }
+}
+if (& $run 'blueprints') {
+  Invoke-Blender @('--python', '../../../tools/modeling/blueprints.py', '--', 'blueprints.json')
 }
 Write-Host ("done in {0:n0} s" -f ((Get-Date) - $t0).TotalSeconds)

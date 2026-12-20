@@ -135,12 +135,25 @@ def check_rover_displays(frag):
         point = node.find('Transform/Position')
         return np.array([float(point.get(k)) for k in 'XYZ'])
 
+    def scale(node):
+        value = node.find('Transform/Scale')
+        return np.array([float(value.get(k, 1)) if value is not None else 1 for k in 'XYZ'])
+
+    def rotation(node):
+        value = node.find('Transform/Rotation')
+        x, y, z = [float(value.get(k, 0)) if value is not None else 0 for k in 'XYZ']
+        cx, cy, cz = np.cos((x, y, z))
+        sx, sy, sz = np.sin((x, y, z))
+        return (np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+                @ np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+                @ np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]]))
+
     if any(frag[k] for k in ('colliders', 'lights', 'interactables', 'places')):
         fail('roverlab: the exhibit must remain scenery')
     source = lay.MOD.parent / 'ooo-rovers/assets'
     parts = ET.parse(source / 'OutOfOptionsRovers.xml')
     doc = ET.parse(lay.ASSETS / 'PreGameComplex_RoverDisplays.xml')
-    allowed = {'Assets', 'StaticObject', 'SubObjects', 'SubObject', 'Transform', 'Position', 'Rotation',
+    allowed = {'Assets', 'StaticObject', 'SubObjects', 'SubObject', 'Transform', 'Position', 'Rotation', 'Scale',
                'StaticSubObject', 'PartModels', 'PartModel', 'Mesh', 'Material', 'ShadowCaster'}
     if any(el.tag not in allowed for el in doc.iter()):
         fail('roverlab: unexpected non-render data in display XML')
@@ -153,19 +166,22 @@ def check_rover_displays(frag):
         fail('roverlab: expected one scene placement for each of the five exhibits')
         return
     total = 0
+    modular_meshes = read_glb(source / 'Meshes/OutOfOptions_Rover_Modular.glb')
     for piece in stations:
         name = piece['object']
         part = name.removeprefix(prefix)
         limit = 18 if part in ('WheelScout', 'CoreS') else 24
         if piece['zone'] != 'science' or piece['distance'] > limit or piece['shadow'] or piece.get('moves'):
             fail(f'{name}: expected a stationary, short-range science display')
-        meshes = read_glb(source / f'Meshes/OutOfOptions_Rover_{part}.glb')
+        individual = source / f'Meshes/OutOfOptions_Rover_{part}.glb'
+        meshes = read_glb(individual) if individual.exists() else modular_meshes
         original = parts.findall(f'Part[@Id="OutOfOptions_Rover_{part}"]/SubParts/SubPart')
         refs = doc.findall(f'StaticObject[@Id="{name}"]/SubObjects/SubObject')
         if not original or [s.get('Key') for s in original] != [s.get('Key') for s in refs]:
             fail(f'{name}: OutOfOptions sub-part list changed')
             continue
         origin = None
+        station_turn = None
         for sub, ref in zip(original, refs):
             model = parts.find(f'SubPart[@Id="{sub.get("Ref")}"]/Components/PartModel')
             display = doc.find(f'StaticSubObject[@Id="{ref.get("Ref")}"]/PartModels/PartModel')
@@ -176,21 +192,17 @@ def check_rover_displays(frag):
                 fail(f'{name}: display must not submit shadow geometry')
             vertices, indices = meshes[display.find('Mesh').get('Ref')][0]
             total += len(indices)
-            turn = np.eye(3)
-            rotation = ref.find('Transform/Rotation')
-            if rotation is not None:
-                # Each display has at most one local rotation, plus the station yaw.
-                (axis, angle), = rotation.attrib.items()
-                i = ('XYZ'.index(axis) + 1) % 3
-                j = (i + 1) % 3
-                c, s = math.cos(float(angle)), math.sin(float(angle))
-                turn[np.ix_([i, j], [i, j])] = [[c, s], [-s, c]]
-            offset = pivot(ref) - pivot(sub) @ turn
+            turn = rotation(ref)
+            relative_turn = turn @ rotation(sub).T
+            offset = pivot(ref) - relative_turn @ pivot(sub)
             if origin is None:
                 origin = offset
-            elif np.linalg.norm(offset - origin) > 2e-6:
+                station_turn = relative_turn
+            elif np.linalg.norm(offset - origin) > 2e-6 or np.max(np.abs(relative_turn - station_turn)) > 2e-6:
                 fail(f'{name}: sub-part pivots differ from the OutOfOptions assembly at rest')
-            site = to_site(vertices @ turn + pivot(ref), piece['pos'], piece['yaw'])
+            if not np.allclose(scale(ref), scale(sub), atol=1e-7, rtol=1e-7):
+                fail(f'{name}: display scale differs from the OutOfOptions assembly')
+            site = to_site((vertices * scale(ref)) @ turn.T + pivot(ref), piece['pos'], piece['yaw'])
             if np.linalg.norm(site - piece['sphere'][:3], axis=1).max() > piece['sphere'][3]:
                 fail(f'{name}: original render mesh outside its culling sphere')
     print(f'  roverlab: {total} referenced triangles in {len(stations)} displays', flush=True)

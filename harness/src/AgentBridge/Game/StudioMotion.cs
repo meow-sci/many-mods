@@ -50,8 +50,15 @@ internal sealed class StudioMotion
     {
         var pos = ToDouble3(c.Vec3("position") ?? default);
         var rot = ToDouble3(c.Vec3("rotation") ?? default);
-        double scale = c.Num("scale", 1);
-        if (!(scale > 0 && scale <= 1000 && pos.Length() < 1e6 && rot.Length() < 1e6))
+        double3 scale;
+        if (c.Node("scale") is JsonArray)
+            scale = ToDouble3(c.Vec3("scale")!.Value);
+        else
+        {
+            double uniform = c.Num("scale", 1);
+            scale = new double3(uniform, uniform, uniform);
+        }
+        if (!(scale.X is > 0 and <= 1000 && scale.Y is > 0 and <= 1000 && scale.Z is > 0 and <= 1000 && pos.Length() < 1e6 && rot.Length() < 1e6))
             throw new InvalidDataException("Expected a finite transform with a positive scale up to 1000.");
         return double4x4.CreateScale(scale) * double4x4.CreateFromQuaternion(
             QuaternionEx.CreateFromXyzRadians(rot * (Math.PI / 180))) * double4x4.CreateTranslation(pos);

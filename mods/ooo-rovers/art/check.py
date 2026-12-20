@@ -7,6 +7,7 @@ Reads only assets/ and dims.json, so it runs in any Python with numpy (Blender's
 import json
 import struct
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
@@ -217,13 +218,53 @@ EXPECT = {'seat': expect_seat, 'wheel': expect_wheel, 'motor': expect_motor, 'ch
           'battery': expect_mounted, 'mast': expect_mast, 'corner': expect_corner, 'rocker': expect_rocker, 'light': expect_light}
 
 
+def transform_points(points, transform):
+    def values(tag, default):
+        element = transform.find(tag)
+        return np.array([float(element.get(k, default)) if element is not None else default for k in 'XYZ'])
+    x, y, z = values('Rotation', 0)
+    cx, cy, cz = np.cos((x, y, z))
+    sx, sy, sz = np.sin((x, y, z))
+    rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+    ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+    rz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+    scale = values('Scale', 1)
+    return (points * scale) @ (rz @ ry @ rx).T + values('Position', 0)
+
+
+def modular_details(name, meshes, body_box):
+    root = ET.parse(spec.ASSETS / 'OutOfOptionsRovers.xml').getroot()
+    prefix = 'OutOfOptions_Rover_'
+    part = root.find(f'Part[@Id="{prefix}{name}"]')
+    total = 0
+    for ref in part.findall('SubParts/SubPart'):
+        template = ref.get('Ref')
+        if not template.startswith(prefix + 'Visual_'):
+            continue
+        model = root.find(f'SubPart[@Id="{template}"]/Components/PartModel')
+        mesh_name = model.find('Mesh').get('Ref')
+        material = model.find('Material').get('Ref').removeprefix(prefix)
+        pos, tris, uv = meshes[mesh_name]['prims'][0]
+        if mesh_name not in CHECKED_DETAILS:
+            if open_edges(pos, tris) or inside_out(pos, tris):
+                fail(f'{mesh_name}: shared render geometry is not a closed outward shell')
+            if uv is not None and material != 'Hardware':
+                ATLAS.setdefault(material, []).append((mesh_name, uv, tris))
+            CHECKED_DETAILS.add(mesh_name)
+        total += len(tris)
+        points = transform_points(pos, ref.find('Transform'))
+        body_box = (np.minimum(body_box[0], points.min(0)), np.maximum(body_box[1], points.max(0)))
+    return total, body_box
+
+
 def check_part(name, p):
-    path = spec.MESHES / spec.mesh_file(name)
+    modular = p.get('modular', False)
+    path = spec.MESHES / spec.mesh_file('Modular' if modular else name)
     if not path.exists():
         return fail(f'{name}: no {path.name}')
     meshes = read_glb(path)
     want = [spec.mesh_name(name, s['name']) + x for s in p['subparts'] for x in ('', '_VM')]
-    if sorted(meshes) != sorted(want):
+    if (not modular and sorted(meshes) != sorted(want)) or (modular and not set(want) <= set(meshes)):
         fail(f'{name}: meshes {sorted(meshes)} want {sorted(want)}')
     box, total = {}, 0
     for s in p['subparts']:
@@ -257,18 +298,25 @@ def check_part(name, p):
                     off = [(world.min(0)[i] + world.max(0)[i]) / 2 - s['pivot'][i] for i in range(3) if i != k]
                     if max(abs(o) for o in off) > TOL:
                         fail(f'{mname}: not centred on its spin axis through the pivot (off by {np.round(off, 4)})')
+    if modular and 'Body' in box:
+        detail_total, box['Body'] = modular_details(name, meshes, box['Body'])
+        total += detail_total
     if total > p['budget']:
         fail(f"{name}: {total} triangles over the budget of {p['budget']}")
     if len(box) == len(p['subparts']):
         EXPECT[p['family']](p, box)
-    cpath = spec.MESHES / spec.mesh_file(name, collision=True)
+    cpath = spec.MESHES / spec.mesh_file('Modular' if modular else name, collision=True)
     if not cpath.exists():
         return fail(f'{name}: no {cpath.name}')
     hulls = read_glb(cpath)
-    want = [spec.hull_name(name, i) for i in range(len(p['hulls']))]
-    if sorted(hulls) != sorted(want):
+    want = ([f'{spec.mesh_name(name, "Body")}_Collision_{i+1:02}' for i in range(len(p['hulls']))]
+            if modular else [spec.hull_name(name, i) for i in range(len(p['hulls']))])
+    if (not modular and sorted(hulls) != sorted(want)) or (modular and not set(want) <= set(hulls)):
         fail(f'{name}: hulls {sorted(hulls)} want {want}')
-    for hname, m in hulls.items():
+    for hname in want:
+        if hname not in hulls:
+            continue
+        m = hulls[hname]
         pos, tris, _ = m['prims'][0]
         if open_edges(pos, tris) or not convex(pos, tris):
             fail(f'{hname}: not a closed convex hull')
@@ -277,6 +325,7 @@ def check_part(name, p):
 
 
 ATLAS = {}
+CHECKED_DETAILS = set()
 
 
 def uv_overlap(set_name, meshes, n=512):
@@ -306,7 +355,7 @@ def uv_overlap(set_name, meshes, n=512):
 
 def check_textures(data):
     for name, s in data['sets'].items():
-        for which in spec.MAPS + (('Emissive',) if s.get('emissive') else ()):
+        for which in s.get('maps', spec.MAPS + (('Emissive',) if s.get('emissive') else ())):
             path = spec.TEXTURES / f'{spec.texture_name(name, which)}.png'
             if not path.exists():
                 fail(f'no {path.name}')
@@ -327,9 +376,16 @@ def main():
     check_textures(data)
     done = textures.finished_sets(data)
     for set_name, meshes in ATLAS.items():
-        if set_name in done:
+        if data['sets'][set_name].get('shared'):
+            # Repeated faces deliberately sample the same painted tile, even on one physical body.
+            for name, uv, _ in meshes:
+                if not np.isfinite(uv).all() or uv.min() < -1e-5 or uv.max() > 1 + 1e-5:
+                    fail(f'{name}: UV outside the shared {set_name} atlas')
+        elif set_name in done:
             uv_overlap(set_name, meshes)
-    known = {spec.mesh_file(n, collision) for n in data['parts'] for collision in (False, True)}
+    known = {spec.mesh_file(n, collision) for n, part in data['parts'].items() if not part.get('modular')
+             for collision in (False, True)}
+    known.update(spec.mesh_file('Modular', collision) for collision in (False, True))
     gear = 'OutOfOptions_Rover_CartGear.glb'
     known.add(gear)
     gear_meshes = read_glb(spec.MESHES / gear)

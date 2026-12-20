@@ -4,16 +4,14 @@
     960,
     640
   ],
-  "samples": 32,
+  "samples": 12,
   "views": [
     "three-quarter",
     "front",
     "rear"
   ],
   "profiles": [
-    "studio",
-    "neutral",
-    "dark"
+    "ksa"
   ],
   "rows_per_sheet": 5,
   "parts": [
@@ -121,9 +119,19 @@
       "label": "Warm White round marker",
       "detail": "108 × 108 × 54 mm / 0.6 W",
       "frame": 0
+    },
+    {
+      "id": "LightOopsPlacard",
+      "source": "Library.blend",
+      "collection": "LightOopsPlacard",
+      "label": "OOPS placard",
+      "frame": 0
     }
   ],
   "profile_overrides": {
+    "ksa": {
+      "emission_scale": 0
+    },
     "studio": {
       "emission_scale": 0
     },

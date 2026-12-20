@@ -1,6 +1,6 @@
 # Part showcases
 
-`showcase.py` makes PNG studio renders and labeled contact sheets from editable
+`showcase.py` makes PNG part renders and labeled contact sheets from editable
 Blender assemblies or standalone models. It only needs Blender with Cycles
 (tested with Blender 5.3). Paths and commands work with Blender installed on
 Windows or Linux, including execution from a terminal without the game.
@@ -15,12 +15,14 @@ In PowerShell, use `& $env:BLENDER` in place of `blender` if the environment
 variable holds the full executable path. All arguments after `--` belong to
 the showcase script.
 
+The default `ksa` profile approximates KSA's isolated direct lighting and is the fast design-review mode.
 For a quicker proof of selected parts and views, add arguments such as:
 
 ```shell
---parts LightPod LightTwin --profiles studio dark --views three-quarter rear --size 768 512 --samples 16
+--parts LightPod LightTwin --views three-quarter rear --size 960 640 --samples 8 --device OPTIX
 ```
 
+Use `--device CPU` or omit it on a machine without a supported GPU. Request `--profiles studio` for traditional softbox renders if needed.
 An image is named `<part-id>--<profile>--<view>.png`. Each lighting profile
 also gets a `sheet-<profile>.png` (or numbered pages when the number of parts
 exceeds the page's row limit). Each sheet shows part names and optional
@@ -39,9 +41,9 @@ to its own directory. A single-part example:
 {
   "title": "Equipment review",
   "size": [960, 640],
-  "samples": 32,
+  "samples": 12,
   "views": ["three-quarter", "front", "rear"],
-  "profiles": ["studio", "neutral", "dark"],
+  "profiles": ["ksa"],
   "parts": [
     {
       "id": "Spotlight",
@@ -52,6 +54,7 @@ to its own directory. A single-part example:
     }
   ],
   "profile_overrides": {
+    "ksa": { "emission_scale": 0 },
     "studio": { "emission_scale": 0 },
     "neutral": { "emission_scale": 0 }
   }
@@ -71,8 +74,11 @@ across and +Y forward. `front`, `three-quarter`, `rear`, `side`, `top` and
 subject, such as `"rear": [0.8, -1, 0.2]`). A part can also override the
 direction for a selected view through its own `view_directions` map.
 
-The built-in lighting profiles have different ambient illumination,
-softbox colors and strengths, and solid-color backdrops:
+The built-in lighting profiles include the default native-style preview and optional studio lighting:
+
+- `ksa` uses a 32-degree perspective camera, a black world, direct solar Schlick-GGX lighting,
+  approximate contact shadows and bloom, and KSA's Hable display curve. Its solar angle follows each view.
+  It omits planetary sky, reflections, native shadow maps and texture compression.
 
 - `studio` uses a cool gray-blue backdrop and warm key, cool fill, rim and
   bounce lights.
@@ -93,15 +99,16 @@ You can set these optional keys inside `profile_overrides.<profile>`:
 | `exposure` | Blender AgX exposure adjustment, in stops (default 0) |
 | `transparent` | Boolean flag to produce RGBA renders for this profile |
 
+The `ksa` profile uses its own direct solar illumination and Hable response. Softbox parameters and AgX exposure apply to the other profiles. `emission_scale` enables or disables the native-style emissive contribution.
 `--transparent` enables RGBA for every standalone image. Transparent renders
 are composited over the profile backdrop on contact sheets. `margin` sets
-the orthographic framing multiplier (default 1.22). `rows_per_sheet` sets the
+the framing multiplier (default 1.22). `rows_per_sheet` sets the
 maximum parts per page (default 5). The CLI can override parts, profiles,
 views, resolution, samples and rows per sheet.
 
 The script evaluates geometry at the selected saved frame, positions each
 object and linked collection instance according to its evaluated world
-transform, and derives an orthographic camera fit and softbox scale from the
+transform, and derives the perspective or orthographic camera fit and optional softbox scale from the
 visible world-space bounds. It retains material slots, linked textures and
 evaluated mesh geometry in a disposable review scene. Use render-visible
 geometry in the saved source view layer. Objects hidden from render and

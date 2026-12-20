@@ -1,5 +1,7 @@
 """The rover cores: rugged avionics boxes that make any craft a rover and show which way is forward (+Z) and up (+X).
 
+Original procedural block-out retained as a reference. The editable Library.blend and linked core assemblies now own the released geometry.
+
 A player puts a core on anything, stock tanks and panels included, so the way it points must read at a glance from 5 m:
 a raised safety-orange arrow and "FWD" on the lid, a lit amber nose, an "UP" arrow on the back. The rest is what such
 a box has: hard-anodised housing with cooling fins along both sides, a lid held by a ring of cap screws, mounting feet

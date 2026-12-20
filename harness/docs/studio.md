@@ -42,7 +42,7 @@ harness/ksa-agent --instance studio call studio.load path=.harness/wheel.json
 harness/ksa-agent --instance studio shots harness/studio/angles.json --out .harness/out/wheel --sheet
 ```
 
-The converter reads exterior `PartModel`, `PartModelGlass` and `Light` components on the part and its direct `SubPart` instances, including position, XYZ rotation in XML radians, uniform scale and native `KeyframeAnimationModule` clips. It also reads a single `StaticObject` and its `PartModels`. Use `--materials` for a separate PBR and texture library beside the input XML. Other references must resolve locally. It skips host-only and inverted atlases, internal meshes, shadow proxies, collision and gameplay logic. For variants, nested assemblies, indexed colours or alternate materials, construct the explicit scene below.
+The converter reads exterior `PartModel`, `PartModelGlass` and `Light` components on the part and its direct `SubPart` instances, including position, XYZ rotation in XML radians, positive scale and native `KeyframeAnimationModule` clips. It also reads a single `StaticObject` and its `PartModels`. Use `--materials` for a separate PBR and texture library beside the input XML. Other references must resolve locally. It skips host-only and inverted atlases, internal meshes, shadow proxies, collision and gameplay logic. For variants, nested assemblies, indexed colours or alternate materials, construct the explicit scene below.
 
 # Scene format
 
@@ -67,9 +67,9 @@ Use [one battery](../studio/battery.json) or [two batteries](../studio/pair.json
 ```
 
 * Each entry selects one mesh by its exact GLB mesh name. Omit `mesh` only in a single-mesh GLB. `primitive` is zero-based. List each visible primitive explicitly. KSA mesh atlases use raw mesh coordinates. The preview ignores node hierarchy, skeletons, embedded glTF materials, colliders and editor-only meshes. A `coreMesh` ID can replace `glb` and `mesh` to borrow an already loaded KSA interleaved mesh.
-* Apply positive uniform `scale`, XYZ `rotation` in degrees, then `position` in metres. The frame is right-handed, +Y up and +Z toward the zero-azimuth viewer. Asset axes are preserved. To stand a +X-up part upright, use `rotation: [0,0,90]`.
+* Apply positive `scale` (a scalar or an XYZ vector), XYZ `rotation` in degrees, then `position` in metres. The frame is right-handed, +Y up and +Z toward the zero-azimuth viewer. Asset axes are preserved. To stand a +X-up part upright, use `rotation: [0,0,90]`.
 * Supply diffuse, normal and packed AO/roughness/metallic map paths. Optional `emissive` and `thinFilm` select those native map slots. KSA reads neighbouring texture TOML settings. Alternatively use `material` with an already loaded PbrMaterial ID such as Core's `DebrisMetal` (takes precedence over files). That material stays loaded with the game, so use file paths for maps being revised.
-* The scene shares repeated mesh/primitive selections and repeated map paths. The limits are 128 draws, 524,288 unique mesh vertices and 2,097,152 indices per scene. Use triangles, tightly packed float32 POSITION/NORMAL/TEXCOORD_0, and uint16 or uint32 indices. Sparse accessors, interleaved input accessors and vertex-only meshes are rejected. KSA's device layout is 32 bytes per vertex and four bytes per index.
+* The scene shares repeated mesh/primitive selections and repeated map paths. The limits are 256 draws, 524,288 unique mesh vertices and 2,097,152 indices per scene. Use triangles, tightly packed float32 POSITION/NORMAL/TEXCOORD_0, and uint16 or uint32 indices. Sparse accessors, interleaved input accessors and vertex-only meshes are rejected. KSA's device layout is 32 bytes per vertex and four bytes per index.
 * Set `focus:false` on walls or other receivers to omit them from auto-fit. Leave one or more meshes in focus. Bounds use the initial pose. Use explicit camera coordinates for moving subjects.
 
 # Lights and moving assemblies

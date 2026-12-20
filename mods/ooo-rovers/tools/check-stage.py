@@ -34,11 +34,21 @@ textures = assets / "Textures"
 ktx = {p.stem for p in textures.glob("*.ktx2")}
 sidecars = {p.stem for p in textures.glob("*.toml")}
 assert set(encoded) == set(pngs) == ktx == sidecars, "texture masters, fingerprints or sidecars differ"
+sets = json.loads((mod / "art/dims.json").read_text(encoding="utf-8"))["sets"]
 for name, png in pngs.items():
     assert name.startswith("OutOfOptions_Rover_"), f"unexpected atlas {name}"
     fingerprint = hashlib.sha256(png.read_bytes()).hexdigest()[:20]
     assert encoded[name].split(" ")[0] == fingerprint, f"{name} needs recompression"
     width, height = struct.unpack_from(">II", png.read_bytes(), 16)
+    atlas, role = name.removeprefix("OutOfOptions_Rover_").rsplit("_", 1)
+    quality = sets.get(atlas, {}).get("uastc", {}).get(role)
+    if quality is not None:
+        assert f"force-uastc-{quality}" in encoded[name].split(), f"{name} has stale UASTC settings"
+    limit = sets.get(atlas, {}).get("ship", {}).get(role)
+    if limit is not None:
+        assert encoded[name].endswith(f" size-{limit}"), f"{name} has stale ship limit"
+        scale = min(1.0, limit / max(width, height))
+        width, height = round(width * scale), round(height * scale)
     texture = stage / "Textures" / f"{name}.ktx2"
     with texture.open("rb") as f:
         shipped = struct.unpack_from("<II", f.read(28), 20)

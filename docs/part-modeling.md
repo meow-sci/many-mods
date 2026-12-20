@@ -170,7 +170,8 @@ byte-for-byte. XML also accepts the CRLF line endings produced by Git on Windows
 exporter rejects generated paths that target the source XML, included fragments or any authored `.blend`
 file, or point outside the output directory. It validates model and placement names, linked library
 identity, references to local mesh and animation assets, positive scales, representable transforms,
-unique asset IDs, shared preview mesh datablocks and transforms, and consistent reused PartModel keys before writing.
+unique IDs within each typed KSA asset category (a material, mesh and part may share a name), shared preview mesh
+datablocks and transforms, and consistent reused PartModel keys before writing.
 
 Run the shared tests from the repository root:
 
@@ -193,14 +194,46 @@ reusable components, dimension annotations and sheet organization. Keep approved
 as-built SVGs with the mod's source art so that their geometry, reuse decisions and dimensions remain
 available alongside the native assets.
 
+## Reusable equipment branding and texture encoding
+
+The [OOPS placard artwork](../branding/meowsci/out-of-power-systems/README.md) and
+`tools/modeling/oops_placard.py` provide the common 50 × 18 × 1 mm sheet-metal
+plate, weathered PBR maps and bolt positions. Each asset pack may export the common
+geometry and texture recipe under its own IDs. Locate the placard in the assembly
+and orient it for readability without changing the shared artwork.
+
+Per-atlas `ship` settings in a mod's `art/dims.json` select the maximum texture
+dimensions. An optional `uastc` mapping sets an explicit compression quality per map
+channel when the automatic ETC1S encoding causes visible artifacts. The encoder
+records the override in its fingerprint alongside the master hash and ship size.
+
 ## Showcase renders
 
-Use the shared [showcase tool](../tools/modeling/showcase.md) to render the canonical Blender assemblies
-with configurable studio lighting, camera views and contact sheets. Its JSON manifest identifies the
-assembly files and saved frames to render. The tool excludes picking and collision objects and leaves
-the authored files intact. Run its Blender self-check from the repository root:
+Use the shared [showcase tool](../tools/modeling/showcase.md) with its default `ksa` profile for fast
+visual design iterations before exporting the approved source art to KSA. It applies perspective framing,
+direct solar lighting, the KSA metallic shader approximation and the Hable display curve. Render only the
+changed parts and relevant angles at modest resolution with 8–12 samples. The JSON manifest identifies the
+assembly files and saved frames; the renderer excludes picking and collision objects and leaves the authored
+files intact. Native KSA lighting and exported assets are reviewed after the design is approved. Run the
+Blender self-check from the repository root:
 
 ```sh
 blender --background --factory-startup --python-exit-code 1 \
   --python tools/modeling/test_showcase.py
 ```
+
+### Matching isolated KSA lighting
+
+Use [the solar shader](../tools/modeling/ksa_preview_lighting.py) and
+[the SDR display transform](../tools/modeling/ksa_preview_display.py) in disposable Blender scenes.
+The [rover core preview](../mods/ooo-rovers/art/core_preview.py) shows how to set the camera, choose the
+Cycles device and render an EXR. Each part family owns its camera distances, angles and framing.
+
+The default showcase uses these functions automatically. For custom cameras, call `preview_materials(meshes, contact=True)` on evaluated copies from `showcase.snapshot_part`. The
+material needs a Principled shader. Linked Base Color, Metallic, Roughness and Normal inputs use the authored maps.
+Name color images with `_Diffuse.png` and `_Emissive.png` suffixes for the game's power-law decode.
+Set the three inputs of each returned direction node to the normalized world vector toward the sun.
+The preview emits the direct response and uses a black world. Leave indirect bounces off.
+Save the linear frame to `<stem>.exr` and call `render_hable(Path(stem), glow=True)` for a display PNG.
+Disable contact and glow to examine the direct lighting alone. The controls and limitations are in
+[the rover art guide](../mods/ooo-rovers/docs/rovers/art.md#comparing-blender-and-the-isolated-ksa-studio).

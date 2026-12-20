@@ -87,13 +87,18 @@ def structure(node):
 
 def validate_ids(root):
     ids = set()
+    typed_ids = set()
     models = {}
     for asset in root:
         if not isinstance(asset.tag, str):
             continue
         if asset.get("Id") is not None:
             name = identifier(asset.get("Id"), asset.tag)
-            require(name not in ids, f"Duplicate asset ID {name}")
+            # KSA resolves IDs through typed asset references. A Part and a
+            # PbrMaterial can legitimately have the same name.
+            typed = (asset.tag, name)
+            require(typed not in typed_ids, f"Duplicate {asset.tag} asset ID {name}")
+            typed_ids.add(typed)
             ids.add(name)
         for component in asset.findall("Components/PartModel"):
             name = identifier(component.get("Key"), "PartModel Key")

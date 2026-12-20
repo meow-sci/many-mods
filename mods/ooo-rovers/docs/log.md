@@ -4,6 +4,14 @@ description: Changes to the official rover asset knowledge bundle.
 ---
 # Log
 
+* 2026-12-20 - Finished the approved red cooling fins with four independent wear patterns in the existing core atlas. Regenerated models, ready-made vehicles, test craft and Science Center display references.
+
+* 2026-12-20 - Added repeatable Blender views for comparing the two probe cores under showcase lighting and an approximation of the isolated KSA studio.
+
+* 2026-12-20 - Rebuilt both probe cores at 100 mm height with satin steel panels, stainless handles, rough red bases and arrows, Daishi lids and OOPS placards. Aligned the medium picking mesh, hull, connectors and mass properties. Regenerated the vehicle saves, Science Center displays and blueprints.
+
+* 2026-12-20 - Reworked the nine static core, battery and chassis assets as reusable linked Blender assemblies. Added the measured SVG blueprint catalog, common stainless hardware, selective chassis simplification and native scene previews. The cores now use a centered narrower arrow, a 50 mm dimensional grid, and common guard and cooling-fin geometry. Their dimensions, matching editor collision hulls and native inertia are updated; other mechanical definitions are retained.
+
 * 2026-12-20 - Updated the shared cart tire/hub atlas to the One Way Works Spaceport identity, retaining running-gear assets and IDs. Design render approval and live acceptance remain pending.
 
 * 2026-12-19 - Established the asset-only pack, moved the part catalogue and Blender art guide here, and declared ready-made craft through the native content contract.

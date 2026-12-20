@@ -190,6 +190,8 @@ def moving_layout(name, count):
         variant = "Left" if i == 0 else "Right" if i == count-1 else "Center"
         pieces["Head"+suffix] = ("LightPod_Head" if count == 1 else "Projector_Bar"+variant, y)
         pieces["Cooler"+suffix] = ("Projector_Cooler", y)
+        key = f"Plate{i+1:02}"
+        pieces[key] = ("OopsPlacardPart", next(piece for piece in DIMS[name]["subparts"] if piece["name"] == key))
         if i < count-1:
             pieces["Spacer"+suffix] = ("Projector_Spacer", y+.0625)
     # The hex-head bolt positions and rotations are specified by the authored dimensions
@@ -198,7 +200,7 @@ def moving_layout(name, count):
     bolts = {piece["name"]: piece for piece in DIMS[name]["subparts"] if piece["name"].startswith("Bolt")}
     expected_bolts = {f"BoltPivot{side}" for side in ("Left", "Right")} | {
         f"BoltFoot{side}{i:02}" for side in ("Left", "Right") for i in (1, 2)} | {
-        f"BoltHead{i+1:02}Plate{j:02}" for i in range(count) for j in (1, 2)}
+        f"BoltHead{i+1:02}Plate{j:02}" for i in range(count) for j in range(1, 5)}
     assert bolts.keys() == expected_bolts, f"{name}: unexpected bolt layout"
     return sorted({**pieces, **{key: ("Bolt", piece) for key, piece in bolts.items()}}.items())
 
@@ -277,7 +279,7 @@ def modular_lights():
         radians = math.radians(angle)/2
         for path, y in moving:
             if isinstance(y, dict):
-                # A bolt is off-axis and rotates around the common hinge along with its
+                # A bolt or placard is off-axis and rotates around the common hinge along with its
                 # owning projector. Compare its transformed pivot and head-face normal.
                 pivot = y["pivot"]
                 hinge_rotation = (0, 2*radians, 0)

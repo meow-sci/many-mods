@@ -1,0 +1,271 @@
+{
+  "title": "Out of Alignment Rovers",
+  "size": [
+    900,
+    600
+  ],
+  "samples": 12,
+  "views": [
+    "three-quarter",
+    "front",
+    "rear"
+  ],
+  "profiles": [
+    "ksa"
+  ],
+  "rows_per_sheet": 5,
+  "parts": [
+    {
+      "id": "WheelScout",
+      "source": "WheelScout.blend",
+      "label": "Scout"
+    },
+    {
+      "id": "WheelChevron",
+      "source": "WheelChevron.blend",
+      "label": "Chevron"
+    },
+    {
+      "id": "WheelFineTread",
+      "source": "WheelFineTread.blend",
+      "label": "Fine tread"
+    },
+    {
+      "id": "WheelMesh",
+      "source": "WheelMesh.blend",
+      "label": "Wire mesh"
+    },
+    {
+      "id": "WheelSpring",
+      "source": "WheelSpring.blend",
+      "label": "Spring tire"
+    },
+    {
+      "id": "MotorS",
+      "source": "MotorS.blend",
+      "label": "Hub motor S"
+    },
+    {
+      "id": "MotorM",
+      "source": "MotorM.blend",
+      "label": "Hub motor M"
+    },
+    {
+      "id": "MotorL",
+      "source": "MotorL.blend",
+      "label": "Hub motor L"
+    },
+    {
+      "id": "MotorXL",
+      "source": "MotorXL.blend",
+      "label": "Hub motor XL"
+    },
+    {
+      "id": "CornerL",
+      "source": "CornerL.blend",
+      "label": "Corner L"
+    },
+    {
+      "id": "CornerXL",
+      "source": "CornerXL.blend",
+      "label": "Corner XL"
+    },
+    {
+      "id": "RockerBogieSLeft",
+      "source": "RockerBogieSLeft.blend",
+      "label": "Small left"
+    },
+    {
+      "id": "RockerBogieSRight",
+      "source": "RockerBogieSRight.blend",
+      "label": "Small right"
+    },
+    {
+      "id": "RockerBogieMLeft",
+      "source": "RockerBogieMLeft.blend",
+      "label": "Medium left"
+    },
+    {
+      "id": "RockerBogieMRight",
+      "source": "RockerBogieMRight.blend",
+      "label": "Medium right"
+    },
+    {
+      "id": "ChassisS",
+      "source": "ChassisS.blend",
+      "label": "Rover body S",
+      "detail": "Linked shared assembly"
+    },
+    {
+      "id": "ChassisM",
+      "source": "ChassisM.blend",
+      "label": "Rover body M",
+      "detail": "Linked shared assembly"
+    },
+    {
+      "id": "ChassisL",
+      "source": "ChassisL.blend",
+      "label": "Rover frame L",
+      "detail": "Linked shared assembly"
+    },
+    {
+      "id": "ChassisDune",
+      "source": "ChassisDune.blend",
+      "label": "Dune frame",
+      "detail": "Linked shared assembly"
+    },
+    {
+      "id": "CoreS",
+      "source": "CoreS.blend",
+      "label": "Rover core tiny",
+      "detail": "Linked shared assembly"
+    },
+    {
+      "id": "CoreM",
+      "source": "CoreM.blend",
+      "label": "Rover core medium",
+      "detail": "Linked shared assembly"
+    },
+    {
+      "id": "BatteryS",
+      "source": "BatteryS.blend",
+      "label": "Battery S",
+      "detail": "Linked shared assembly"
+    },
+    {
+      "id": "BatteryM",
+      "source": "BatteryM.blend",
+      "label": "Battery M",
+      "detail": "Linked shared assembly"
+    },
+    {
+      "id": "BatteryL",
+      "source": "BatteryL.blend",
+      "label": "Battery L",
+      "detail": "Linked shared assembly"
+    },
+    {
+      "id": "Mast",
+      "source": "Mast.blend",
+      "label": "Instrument mast"
+    },
+    {
+      "id": "Seat",
+      "source": "Seat.blend",
+      "label": "Open rover seat"
+    },
+    {
+      "id": "SeatBucket",
+      "source": "SeatBucket.blend",
+      "label": "Bucket seat"
+    },
+    {
+      "id": "HexHead304",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_HexHead304",
+      "label": "Stainless 304 hex-head bolt"
+    },
+    {
+      "id": "CoreCoolingFin",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreCoolingFin",
+      "label": "Cooling fin"
+    },
+    {
+      "id": "ChassisLFrame00",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_ChassisLFrame00",
+      "label": "Long frame chord"
+    },
+    {
+      "id": "ChassisLFrame01",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_ChassisLFrame01",
+      "label": "Vertical truss post"
+    },
+    {
+      "id": "ChassisLPlate05",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_ChassisLPlate05",
+      "label": "Suspension mounting plate"
+    },
+    {
+      "id": "ChassisLTube00",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_ChassisLTube00",
+      "label": "Battery bay cross tube"
+    },
+    {
+      "id": "ChassisLTube01",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_ChassisLTube01",
+      "label": "Footwell cross tube"
+    },
+    {
+      "id": "ChassisLTube02",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_ChassisLTube02",
+      "label": "Main cross tube"
+    },
+    {
+      "id": "ChassisDunePlate00",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_ChassisDunePlate00",
+      "label": "Dune mounting plate"
+    },
+    {
+      "id": "CoreFacePlate",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreFacePlate",
+      "label": "Stamped face plate"
+    },
+    {
+      "id": "CoreTerminalAssembly",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreTerminalAssembly",
+      "label": "Cable terminal"
+    },
+    {
+      "id": "CoreCableEntryPlate",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreCableEntryPlate",
+      "label": "Cable entry plate"
+    },
+    {
+      "id": "CoreCableStem",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreCableStem",
+      "label": "Cable stem"
+    },
+    {
+      "id": "CoreGuard",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreGuard",
+      "label": "Protective guard assembly"
+    },
+    {
+      "id": "CoreLid",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreLid",
+      "label": "Reusable lid panel"
+    },
+    {
+      "id": "CoreForwardArrow",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreForwardArrow",
+      "label": "Shallow forward arrow"
+    },
+    {
+      "id": "CoreStatusPanel",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreStatusPanel",
+      "label": "Five-light status assembly"
+    },
+    {
+      "id": "OopsPlacard",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_OopsPlacard",
+      "label": "OOPS equipment placard"
+    }
+  ]
+}

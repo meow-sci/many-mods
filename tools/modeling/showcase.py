@@ -10,6 +10,8 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 
 # Blender authoring convention: +Z up, +X across, +Y forward.
 VIEWS = {
@@ -35,6 +37,16 @@ PROFILE_FIELDS = (
     "emission_scale", "exposure", "transparent",
 )
 PROFILES = {
+    "ksa": {
+        "background": "#000000",
+        "ambient": 0,
+        "ambient_color": "#000000",
+        "light_scale": (0, 0, 0, 0),
+        "light_colors": ("#FFFFFF",) * 4,
+        "paper": "#141C27",
+        "ink": "#F0F4F8",
+        "secondary": "#9DADBE",
+    },
     "studio": {
         "background": "#A7B6C6",
         "ambient": 0.32,
@@ -244,6 +256,7 @@ def render_settings(scene, size, samples, transparent=False, exposure=0):
     scene.render.resolution_x, scene.render.resolution_y = size
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
+    scene.render.image_settings.color_depth = "8"
     scene.render.image_settings.color_mode = "RGBA" if transparent else "RGB"
     scene.render.film_transparent = transparent
     scene.view_settings.view_transform = "AgX"
@@ -268,6 +281,7 @@ def add_camera(scene):
 def frame_camera(camera, points, center, span, direction, size, margin):
     # The manifest's direction points outward from the part towards the camera.
     # A Blender camera looks down its local -Z axis, so local +Z points outward.
+    camera.data.type = "ORTHO"
     rotation = (-Vector(direction).normalized()).to_track_quat("-Z", "Y")
     projected = [rotation.inverted() @ (point - center) for point in points]
     bounds = [(min(axis), max(axis)) for axis in zip(*projected)]
@@ -284,6 +298,33 @@ def frame_camera(camera, points, center, span, direction, size, margin):
     camera.rotation_mode = "QUATERNION"
     camera.rotation_quaternion = rotation
     return rotation
+
+
+def frame_perspective(camera, points, center, span, direction, size, margin):
+    """Fit the part using KSA's isolated studio's 32-degree vertical field of view."""
+    rotation = frame_camera(camera, points, center, span, direction, size, margin)
+    target = camera.location - rotation @ Vector((0, 0, span * 3))
+    height_tangent = math.tan(math.radians(16))
+    width_tangent = height_tangent * size[0] / size[1]
+    projected = [rotation.inverted() @ (point - target) for point in points]
+    distance = max(point.z + margin * max(abs(point.x) / width_tangent, abs(point.y) / height_tangent)
+                   for point in projected)
+    camera.data.type = "PERSP"
+    camera.data.sensor_fit = "VERTICAL"
+    camera.data.sensor_height = 24
+    camera.data.lens = 12 / height_tangent
+    camera.location = target + rotation @ Vector((0, 0, distance))
+    return rotation
+
+
+def sun_direction(direction):
+    """Direct sunlight at a raking angle consistent with the viewed face."""
+    horizontal = Vector((direction[0], direction[1], 0))
+    if horizontal.length < 1e-6:
+        horizontal = Vector((0, 1, 0))
+    angle = math.atan2(horizontal.x, horizontal.y) + math.radians(15)
+    elevation = math.radians(-45 if direction[2] < -0.9 else 55)
+    return Vector((math.sin(angle)*math.cos(elevation), math.cos(angle)*math.cos(elevation), math.sin(elevation)))
 
 
 def studio(scene):
@@ -352,21 +393,66 @@ def profile_materials(meshes, scale, originals):
             mesh.materials[slot] = copies[material.name]
 
 
-def render_part(part, profile_names, profiles, views, size, samples, output, margin, transparent):
+def configure_device(scene, backend):
+    if backend == "CPU":
+        return
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    prefs.compute_device_type = backend
+    prefs.get_devices()
+    for device in prefs.devices:
+        device.use = device.type == backend
+    if not any(device.use for device in prefs.devices):
+        raise ValueError(f"No {backend} render device found. Use --device CPU.")
+    scene.cycles.device = "GPU"
+
+
+def render_part(part, profile_names, profiles, views, size, samples, output, margin, transparent, device="CPU"):
     scene, meshes, points, center, span = snapshot_part(part)
     camera = add_camera(scene)
-    studio_rig = studio(scene)
+    studio_rig = studio(scene) if any(name != "ksa" for name in profile_names) else None
+    studio_world = scene.world
     originals = {mesh.name: list(mesh.materials) for mesh in meshes}
     for name in profile_names:
         profile = profiles[name]
         render_settings(scene, size, samples, transparent or profile["transparent"], profile["exposure"])
-        profile_materials(meshes, profile["emission_scale"], originals)
+        configure_device(scene, device)
+        if name == "ksa":
+            from ksa_preview_lighting import preview_materials
+            from ksa_preview_display import render_hable
+            profile_materials(meshes, 1, originals)
+            scene.world = bpy.data.worlds.new("KSA isolated sky")
+            scene.world.use_nodes = True
+            scene.world.node_tree.nodes.get("Background").inputs["Color"].default_value = (0, 0, 0, 1)
+            scene.cycles.max_bounces = 0
+            scene.cycles.use_denoising = False
+            scene.render.use_persistent_data = True
+            scene.render.dither_intensity = 0
+            axes = preview_materials(meshes, contact=True, emission_scale=profile["emission_scale"],
+                                     contact_distance=min(0.018, span * 0.08))
+        else:
+            scene.world = studio_world
+            profile_materials(meshes, profile["emission_scale"], originals)
         for view in views:
-            rotation = frame_camera(camera, points, center, span, part["directions"][view], size, margin)
-            light_studio(studio_rig, profile, center, span, rotation)
-            scene.render.filepath = str(output / f"{part['id']}--{name}--{view}.png")
+            stem = output / f"{part['id']}--{name}--{view}"
+            direction = part["directions"][view]
+            if name == "ksa":
+                frame_perspective(camera, points, center, span, direction, size, margin)
+                for axis in axes:
+                    for index, value in enumerate(sun_direction(direction)):
+                        axis.inputs[index].default_value = value
+                scene.render.image_settings.file_format = "OPEN_EXR"
+                scene.render.image_settings.color_depth = "16"
+                scene.render.filepath = str(stem.with_suffix(".exr"))
+            else:
+                rotation = frame_camera(camera, points, center, span, direction, size, margin)
+                light_studio(studio_rig, profile, center, span, rotation)
+                scene.render.filepath = str(stem.with_suffix(".png"))
             bpy.context.view_layer.update()
             bpy.ops.render.render(write_still=True)
+            if name == "ksa":
+                alpha = transparent or profile["transparent"]
+                render_hable(stem, glow=not alpha, transparent=alpha)
+                stem.with_suffix(".exr").unlink()
 
 
 def emission_material(name, color=None, image=None, backdrop=None):
@@ -448,7 +534,8 @@ def render_sheet(output, title, profile_name, profile, views, parts, size, page,
     top = height - gutter
     label(scene, title, gutter, top - 8 * unit, 12 * unit, ink, width * 0.72)
     page_text = f" / {page} OF {page_count}" if page_count > 1 else ""
-    label(scene, profile_name.upper() + page_text, width - gutter, top - 7 * unit,
+    profile_label = "KSA-STYLE BLENDER" if profile_name == "ksa" else profile_name.upper()
+    label(scene, profile_label + page_text, width - gutter, top - 7 * unit,
           7 * unit, secondary, width * 0.25, "RIGHT")
     for column, view in enumerate(views):
         x = gutter + column * (tile_w + gutter)
@@ -483,6 +570,8 @@ def parse_args():
     parser.add_argument("--views", nargs="+", help="View names to render")
     parser.add_argument("--size", nargs=2, type=int, metavar=("WIDTH", "HEIGHT"), help="Individual render size in pixels")
     parser.add_argument("--samples", type=int, help="Cycles samples per render")
+    parser.add_argument("--device", choices=("CPU", "OPTIX", "CUDA", "HIP", "METAL", "ONEAPI"), default="CPU",
+                        help="Cycles render device for individual part images")
     parser.add_argument("--rows-per-sheet", type=int, help="Maximum parts on each contact sheet")
     parser.add_argument("--transparent", action="store_true", help="Transparent standalone renders")
     sheets = parser.add_mutually_exclusive_group()
@@ -511,7 +600,7 @@ def main():
     if unknown_profiles:
         raise ValueError(f"Unknown profile overrides: {', '.join(sorted(unknown_profiles))}")
     profiles = {name: config_profile(name, profile_overrides.get(name, {})) for name in PROFILES}
-    profile_names = select_names(args.profiles, manifest.get("profiles", ("studio", "neutral", "dark")), profiles, "profiles")
+    profile_names = select_names(args.profiles, manifest.get("profiles", ("ksa",)), profiles, "profiles")
     views = select_names(args.views, manifest.get("views", DEFAULT_VIEWS), common_directions, "views")
     catalogue = {}
     for record in manifest["parts"]:
@@ -531,7 +620,7 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     if not args.sheets_only:
         for part in parts:
-            render_part(part, profile_names, profiles, views, size, samples, output, margin, args.transparent)
+            render_part(part, profile_names, profiles, views, size, samples, output, margin, args.transparent, args.device)
     if not args.no_sheets:
         for name in profile_names:
             page_count = math.ceil(len(parts) / rows_per_sheet)

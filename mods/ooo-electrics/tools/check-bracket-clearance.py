@@ -122,6 +122,15 @@ def pin_engagement(bracket, pin, head, center, direction, label):
     check((housing_hit-pin_inner).dot(outward) > EPSILON and
           (pin_outer-ear_outer).dot(outward) > EPSILON,
           f"{label}: pin must pass through the bracket and enter the housing")
+    # The 15 mm shaft must end inside the 21.6 mm collar. A protruding
+    # shaft is wider than the hex head across flats and breaks its silhouette.
+    shaft = []
+    collar = []
+    for vertex in pin[0]:
+        radial_distance = math.hypot(vertex.y - center.y, vertex.z - center.z)
+        (shaft if radial_distance < .009 else collar).append(vertex.dot(outward))
+    check(shaft and collar and max(shaft) + EPSILON < max(collar),
+          f"{label}: shaft end must be recessed behind the collar face")
 
 
 def check_part(art, part, count):
@@ -156,9 +165,10 @@ def check_part(art, part, count):
         expected["Cooler"+suffix] = ("LightPod_Cooler", x)
         if i < count-1:
             expected["Spacer"+suffix] = ("LightBar_Spacer", x+PITCH/2)
-        for j in (1, 2):
+        expected[f"Plate{i+1:02}"] = ("LightOopsPlacard", None)
+        for j in range(1, 5):
             expected[f"BoltHead{i+1:02}Plate{j:02}"] = ("LightBolt", None)
-    check(moving.keys() == expected.keys(), f"{part}: every head, cooler and spacer must move with the hinge")
+    check(moving.keys() == expected.keys(), f"{part}: every head, cooler, spacer and placard must move with the hinge")
     for key, instance in moving.items():
         model, x = expected[key]
         collection = instance.instance_collection
