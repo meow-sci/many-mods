@@ -1,5 +1,5 @@
 """The VAB's face: the deep white portal round the 30 x 124 m opening (stepped, ribbed, on footings), the door leaves
-stacked in its head, amber warning lights up both jambs, the PSSPS emblem and Simon's Shed on the egg,
+stacked in its head, amber warning lights up both jambs, the OWW emblem and Simon's Shed on the egg,
 big enough to read from the pad."""
 import math
 

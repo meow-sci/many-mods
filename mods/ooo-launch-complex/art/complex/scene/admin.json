@@ -3807,21 +3807,21 @@
    "zone": "admin",
    "pos": [
     -337.34,
-    -90.28,
+    -88.73,
     0.61
    ],
    "yaw": 0.0,
    "sphere": [
     -337.3398,
-    -90.2762,
-    3.081,
-    14.3024
+    -88.7276,
+    2.731,
+    13.7687
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Signs",
-   "triangles": 464
+   "triangles": 404
   },
   {
    "object": "PreGameComplex_Admin_WallPatches",
@@ -4171,14 +4171,14 @@
    "sphere": [
     -360.4715,
     -91.8117,
-    2.1375,
-    0.6981
+    2.1125,
+    0.6759
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Signs",
-   "triangles": 152
+   "triangles": 120
   },
   {
    "object": "PreGameComplex_Admin_TotemSigns_2",
@@ -4192,14 +4192,14 @@
    "sphere": [
     -334.2454,
     -119.5486,
-    2.1375,
-    0.6981
+    2.1125,
+    0.6759
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Signs",
-   "triangles": 152
+   "triangles": 120
   },
   {
    "object": "PreGameComplex_Admin_TotemSigns_3",
@@ -4213,14 +4213,14 @@
    "sphere": [
     -320.7606,
     -90.2498,
-    2.0375,
-    0.7884
+    2.0125,
+    0.7656
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "Signs",
-   "triangles": 176
+   "triangles": 144
   },
   {
    "object": "PreGameComplex_Admin_Countdown",

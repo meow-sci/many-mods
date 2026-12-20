@@ -68,7 +68,7 @@ internal static partial class SiteViews
             bool open = true;
             const ImGuiWindowFlags flags = ImGuiWindowFlags.NoScrollbar | ImGuiWindowFlags.NoScrollWithMouse
                 | ImGuiWindowFlags.NoDocking | ImGuiWindowFlags.NoFocusOnAppearing;
-            if (ConsoleStyle.BeginWindow(_id, Shots[Index].Title, "PSSPS", ref open, initial, flags,
+            if (ConsoleStyle.BeginWindow(_id, Shots[Index].Title, "OWW", ref open, initial, flags,
                     resizeWindow ? ImGuiCond.Always : ImGuiCond.FirstUseEver))
             {
                 try

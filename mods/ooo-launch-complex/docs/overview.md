@@ -8,14 +8,14 @@ status: stable
 
 # What it is
 
-Pre Game supplies a launch complex on Earth, a foundation for future missions, goals and unlocks. The PSSPS site has a
+Pre Game supplies One Way Works Spaceport (OWW) on Earth, a foundation for future missions, goals and unlocks. The site has a
 VAB, pad, rollout platform, buildings, walkable routes, dish, Jazzy proving grounds, carts, map HUD and secondary cameras.
 It also provides [Quick Vessel Switch](quick-vessel-switch.md). The [native feature exit](systems/launch-complex.md) describes
 how to hand over when the game catches up.
 
-Its display name is **Pre Game** in the Borea listing, release title and `mod.toml`. The installed package id is
+Its provisional display name is **Pre Game** in the Borea listing, release title and `mod.toml`. The installed package id is
 `ooo-launch-complex`. KSA and StarMap use that folder/manifest id for loading, and KSA's native mod settings and confirmation popup
-also show the id. The Launch Complex and Quick Vessel Switch actions retain their familiar names.
+also show the id. The Launch Complex and Quick Vessel Switch actions retain their familiar names. The site UI uses OWW and displays the platform pad as OWW LC-1. The game’s native landmark keys remain unchanged. The [facility signs](complex/design.md#facility-signs) describe the approved spaceport artwork and the current render approval status.
 
 # Projects
 

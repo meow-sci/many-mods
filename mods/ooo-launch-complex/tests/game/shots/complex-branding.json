@@ -1,6 +1,6 @@
 {
   "name": "complex-branding",
-  "description": "The PSSPS compass seal from the entrance, official reception sign, wayfinding, Simon’s Shed lettering, hardware and crew wall by daylight.",
+  "description": "The OWW FAREWELL seal from the entrance, raised official reception sign, wayfinding and plaza seal clearance, Simon’s Shed lettering, hardware and crew wall by daylight.",
   "defaults": {"warmFrames": 60},
   "shots": [
     {
@@ -26,12 +26,16 @@
       "calls": [{"call": "complex.camera", "params": {"pos": [-319.3, -83.9, 1.25], "at": [-344, -91, 2.4], "fov": 65}}]
     },
     {
-      "name": "reception-wall-seal",
-      "calls": [{"call": "complex.camera", "params": {"pos": [-340, -91, 2.1], "at": [-349.63, -93.71, 3.1], "fov": 48}}]
+      "name": "reception-wall-wordmark",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-340, -91, 2.1], "at": [-350.018, -92.162, 4.3], "fov": 48}}]
     },
     {
       "name": "wayfinding-totem",
       "calls": [{"call": "complex.camera", "params": {"pos": [-317.3, -90.3, 1.5], "at": [-320.76, -90.25, 2.04], "fov": 42}}]
+    },
+    {
+      "name": "plaza-seal",
+      "calls": [{"call": "complex.camera", "params": {"pos": [-287.874426, -72.579739, 12], "at": [-288.174426, -75.879739, 0], "fov": 60}}]
     },
     {
       "name": "vab-facade-from-promenade",

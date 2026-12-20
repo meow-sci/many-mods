@@ -18,7 +18,7 @@ namespace MeowSci.OutOfOptions.LaunchComplex.Complex.Ui;
 /// </summary>
 internal static class ComplexWindow
 {
-    public const string Signature = "PSSPS";
+    public const string Signature = "OWW";
     private static readonly ConsoleWindowFit Fit = new() { MinHeightEm = 12f };
     private static readonly string[] VisitButton = ["Visit"];
     private static bool _open;

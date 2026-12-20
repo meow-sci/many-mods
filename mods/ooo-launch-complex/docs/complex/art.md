@@ -229,7 +229,7 @@ occupies one glass sector so an opaque edge seal cannot cross the launch view.
 **Shared atlases** with named cells (`materials.CELLS`, drawn by `surfaces/atlases.py` with the rasteriser in
 `surfaces/draw.py`, Blender's fonts for text): `Props` (2048, 8 x 8 cells of 256: woods, plastics, fabrics, paper and
 pictures, metals, safety colours, keyboards, panels, buttons, gauges, cables, suits, the emblem patch), `Screens` (2048,
-24 screens and 4 tickers, all glowing), `Signs` (2048: the PSSPS seal and official sign, 12 safety signs, 32 room
+24 screens and 4 tickers, all glowing), `Signs` (2048: the OWW FAREWELL seal and official sign, 12 safety signs, 32 room
 and direction plates), `Foliage` (2048, cut-outs with alpha, plus bark, palm trunk, moss and hedge). No texture of the site is larger than 2048
 (Props went from 4096 to 2048 in the art pass; its pictures still read at arm's length). A cell has `metres` (a material at its real density) or
 none (a picture that fills its cell). Pieces map faces onto a cell with `with mesh.cell('Name', mode='fit'|'box') as c:`
@@ -259,20 +259,38 @@ The Admin atrium, office strips and Mission Control galleries use broad, lower-p
 The Astronaut Hall upper level uses low-powered warm downlights and an overhead fill at 7–32 intensity to limit bloom near the crew’s eye height.
 The Admin kitchenette sink sits 15 mm proud of its counter and the astronaut corps walnut display projects clear of
 the partition trim. The plaza seal and its outer ring have a furniture clearance radius including prop bounds.
+The 3.5 m radius seal is 18 mm above the paving, 2 mm above the surrounding dark stone ring (outer radius 4.1 m).
+The two intersecting plaza bands use a 40 mm nominal radial allowance and skewed endpoints to follow that ring.
+The mesh audit measured the closest band edge 16.8 mm beyond the ring's outer radius.
 Honed terrazzo roughness spreads reflections from spill light. The wooden grand staircase landings meet the surrounding floor
 at a seam, and the sofa arms and bases have separate exposed surfaces. The Admin collision meshes are shared with the previous
 layout. `complex-admin-polish` captures the stairs, sofas, atrium, offices and gallery in the game's lighting.
 
-**PSSPS identity.** The approved P05 Navy Porcelain compass and lettering live in
-[`NavyPorcelain.svg`](../../art/complex/surfaces/branding/NavyPorcelain.svg). Its cropped 1536 px PNG next to it
-is the common source for `surfaces/branding.py`. The shared atlas generator and `railway_bake.py` sample that
-same disc with premultiplied alpha. The 1024 px Signs cell serves the atrium, plaza and VAB. It has no glow,
-so the flat enamel takes the room lighting. The official sign spells out Planetary Science & Space Propulsion
-Systems. Other text, including the small mark on direction plates, uses PSSPS. Retain safety pictograms and
-the individual cart liveries. The five 5 m letters in `shells_entrance.py` follow the Mission Control dome at
-37.3 m height, shifted left by 8.5 m along its spherical parallel. Each glyph and its pale glowing bevel follow
-the sphere's curvature in both axes. Two curved steel rails attach through four stays to the nearest actual white
-frame ribs. The navy faces, bevels and mounting steel share one 1,100-triangle `Props` mesh with the existing atlas.
+**One Way Works Spaceport identity.** The approved [brand masters](../../../../branding/meowsci/one-way-works/README.md)
+include the full OWW logo in four palettes and the [official FAREWELL seal](../../../../branding/meowsci/one-way-works/oww-farewell-seal.svg).
+Both include the approved [Out of Options infinity emblem](../../../../branding/meowsci/out-of-options/README.md).
+`surfaces/branding.py` imports the transparent raster masters and fits them at their exact proportions using premultiplied-alpha
+sampling. The existing 1024 px `Signs` Emblem cell serves the atrium, plaza and VAB. It uses the navy, porcelain and brass
+FAREWELL seal on a porcelain field with a matte, unlit finish so the enamel takes the room lighting. The Wordmark cell
+uses the seal alongside the full Porcelain/Navy ONE WAY WORKS SPACEPORT logo on its navy field. The reception wall uses
+this 4.4 × 1.1 m rectangular panel centered 3.7 m above the atrium floor, with the 1.6 × 0.4 m RECEPTION plaque centered
+0.3 m beneath its lower edge. Each face of the three Admin wayfinding
+totems has a 0.60 × 0.30 m `OWWOnly` header, with 0.125 m clearance above its first direction plate. Direction plates
+reserve clear margins around centered visible glyphs and arrows, with the OWW mark restricted to the separate header.
+The shared image source also feeds the small equipment patches, locomotive plates, crew images and cart hub details.
+Monitor displays, stencils and vehicle markings use the shorter OWW name. The safety pictograms, individual cart liveries and memorial names retain
+their existing artwork and layout.
+
+The raised OWW / SPACEPORT lettering in `shells_entrance.py` follows the Mission Control dome's curved shoulder left
+of the plaza opening. Each row spans 17 m, and the sign is centered at a height of 37.3 m. The OWW capital height is
+2.91 m and the final W's ascending arrow extends another 0.73 m. The first W is plain, with the rocket motif omitted.
+SPACEPORT has a 1.60 m capital height and a 0.45 m gap below OWW. The expanded letter tracking brings the subtitle
+to the same width without distorting glyph proportions. Three curved steel rails and six frame stays connect the
+sign to the dome ribs. The existing `AdminLettering` piece uses the shared Props materials for navy painted faces,
+night-lit returns, steel rails and brass anchors. Its 2,082 triangles and open O counter were checked in a model-only
+shell build, with zero nonmanifold edges and no vertices inside the observation bay. The rebrand is in render review
+pending owner approval. `complex-branding`, `complex-oww-dome` and `complex-memorial` provide the planned
+native appearance checks after approval.
 
 **Memorial signs.** `shed_sign.py` builds the two-line **SIMON’S SHED** façade mesh in `shells_vab.py`.
 Each letter has a raised ivory enameled face, a fine brass bevel, and a larger navy painted steel silhouette
@@ -325,7 +343,7 @@ Use `complex-roverlab` for the native materials and the actual display transform
 **Daishi locomotive tribute.** `railway_daishi.py` samples the approved V01 artwork from
 `mods/ooo-rovers/art/reference/daishi/D01-grease-pencil-variants.png` and keeps its original pencil strokes, in warm pale
 grease pencil on the navy hood. The 300 mm-wide mark tilts 7° upwards and is centred at locomotive-local (-3.07,
--0.995, 2.49) m on locomotive 02's Admin-facing service door below the PSSPS board and handrail. It clears the door
+-0.995, 2.49) m on locomotive 02's Admin-facing service door below the OWW board and handrail. It clears the door
 handle, number plate and catman badge. After shared-instance UV layout the model substitutes five coplanar quads for
 the single door face, using a 420 mm square paint island in an unused 168 × 168 px area of the Railway atlas. The
 original paint and tangent-space orientation are sampled from the corresponding unmarked door. Existing Diffuse and
@@ -343,7 +361,7 @@ on the desk side. The paths to the VAB and oak also stop outside the ring. Keep 
 the full width of each path. The exported meshes leave at least 27 cm between the paths and the brass.
 The brass rings rise 6 mm above the slab, the orbits 8 mm and their planets 10 mm. The 5.898 m seal occupies
 the former blue disc. Its flat face is 16 mm above the slab and its underside clears the brass at 12 mm.
-It shares the reception wall's `EmblemSigns` mesh. Its top points toward the desk along negative u so the lettering
+It shares the `EmblemSigns` mesh with the raised rectangular reception panel. Its top points toward the desk along negative u so the lettering
 reads upright from the entrance. The slab carries the original walk surface. Check the ring and all three orbits with
 `admin_preview.py -- --views floor-emblem,entrance`.
 

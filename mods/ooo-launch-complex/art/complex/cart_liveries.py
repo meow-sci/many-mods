@@ -117,7 +117,7 @@ def livery(name):
             c.circle(x, y, r * scale, colour)
         c.circle(x - 5, y - 5, 4, '#feffff')
     c.polygon([(816, 242), (966, 242), (951, 273), (831, 273)], '#111e2b')
-    c.text('PSSPS', 891, 265, 25, '#e7f1fa', 'bold', 'center', spacing=.08, max_width=117)
+    c.text('OWW', 891, 265, 25, '#e7f1fa', 'bold', 'center', spacing=.08, max_width=117)
     for x in (1654, 1948):
         c.rect(x - 49, 189, 98, 53, '#171e29', r=15)
         c.rect(x - 45, 192, 90, 44, '#ae1825', r=13)
@@ -125,7 +125,7 @@ def livery(name):
             c.rect(x - 37 + 26 * i, 196, 19, 34, '#ff3135', r=6)
             c.rect(x - 33 + 26 * i, 199, 11, 8, '#ffac86', r=3)
     c.rect(1721, 194, 160, 57, ink, r=7)
-    c.text('PSSPS / ' + number, 1801, 232, 28, '#fff9e9', 'bold', 'center', spacing=.01, max_width=146)
+    c.text('OWW / ' + number, 1801, 232, 28, '#fff9e9', 'bold', 'center', spacing=.01, max_width=146)
     return c.img[:, :, :3]
 
 def wheel_face(c, h, orm):
@@ -178,7 +178,7 @@ def wheel_face(c, h, orm):
     emblem(c, cx, cy, 24)
     for canvas, colour in ((c, '#51545a'), (h, (.68, 0, 0))):
         canvas.text_arc('TRAIL  A/T', cx, cy, 201, 90, 37, colour, spacing=.1)
-        canvas.text_arc('PSSPS  •  600 × 190', cx, cy, 228, 270, 28, colour, spacing=.09, inside=True)
+        canvas.text_arc('OWW  •  600 × 190', cx, cy, 228, 270, 28, colour, spacing=.09, inside=True)
     for a in (-15, 165):
         for i in range(3):
             c.arc(cx, cy, 207 + 9 * i, a, a + 30, '#33373c', width=4)
@@ -240,7 +240,7 @@ def cockpit(c, h, orm):
     orm.rect(1292, 1754, 128, 69, (1, .19, .18), r=12)
     for i in range(14):
         c.rect(1307 + i * 7, 1802, 5, 8, '#47eacc' if i < 11 else '#425768')
-    c.text('PSSPS', 1356, 1796, 28, '#d0f6ff', 'bold', 'center', max_width=110)
+    c.text('OWW', 1356, 1796, 28, '#d0f6ff', 'bold', 'center', max_width=110)
 
 
 def draw_atlas(output):

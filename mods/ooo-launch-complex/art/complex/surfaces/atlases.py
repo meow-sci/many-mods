@@ -25,7 +25,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import common as C  # noqa: E402
 import draw  # noqa: E402
-from branding import emblem  # noqa: E402
+from branding import emblem, wordmark  # noqa: E402
 from common import materials  # noqa: E402
 
 G = materials.GUTTER
@@ -287,7 +287,7 @@ def paper(c, colour='#e4e2da'):
 def printed(c):
     paper(c)
     m = c.S(.08)
-    c.col.text('PSSPS', c.X(.08), c.Y(.1), c.S(.05), '#1d3a66', font='bold')
+    c.col.text('OWW', c.X(.08), c.Y(.1), c.S(.05), '#1d3a66', font='bold')
     c.col.line([(c.X(.08), c.Y(.13)), (c.X(.92), c.Y(.13))], 2 * c.scale, '#1d3a66')
     c.col.text('Flight Readiness Review', c.X(.08), c.Y(.2), c.S(.055), '#222222', font='bold')
     p_text_lines(c, c.X(.08), c.Y(.26), c.cw * .84, 9, c.S(.03), '#55555a', 1, 2 * c.scale)
@@ -529,7 +529,7 @@ def suit_details(c):
     emblem(c.col, c.X(.25), c.Y(.25), c.S(.2))
     c.col.circle(c.X(.72), c.Y(.25), c.S(.2), '#2a4a7a')
     c.col.circle(c.X(.72), c.Y(.25), c.S(.2), '#d8b040', width=4 * c.scale)
-    c.col.text('PSSPS-1', c.X(.72), c.Y(.29), c.S(.09), '#f0f0f0', font='bold', align='center')
+    c.col.text('OWW-1', c.X(.72), c.Y(.29), c.S(.09), '#f0f0f0', font='bold', align='center')
     c.col.rect(c.X(.08), c.Y(.56), c.cw * .5, c.ch * .1, '#2a4a7a')
     c.col.text('WHISKERS', c.X(.33), c.Y(.64), c.ch * .07, '#f0f0f0', font='bold', align='center')
     c.col.rect(c.X(.75), c.Y(.5), c.cw * .04, c.ch * .48, '#8a8a8a')
@@ -620,7 +620,7 @@ def screen_base(c, title, colour=CYAN):
     c.col.gradient(c.x0, c.y0, c.cw, c.ch, '#0b1a2a', '#050b12')
     c.col.rect(c.x0, c.y0, c.cw, c.ch * .1, PANEL)
     c.col.text(title, c.X(.02), c.Y(.075), c.ch * .06, colour, font='bold')
-    c.col.text('PSSPS', c.X(.98), c.Y(.075), c.ch * .06, '#7f97ad', font='bold', align='right')
+    c.col.text('OWW', c.X(.98), c.Y(.075), c.ch * .06, '#7f97ad', font='bold', align='right')
     c.paint_map(c.glow, 1.0)
     c.paint_map(c.rough, .15)
 
@@ -747,7 +747,7 @@ def s_idle(c):
     c.col.fill('#0b1a30')
     c.col.gradient(c.x0, c.y0, c.cw, c.ch, '#13284a', '#060d18')
     emblem(c.col, c.X(.5), c.Y(.46), c.S(.36))
-    c.col.text('PSSPS', c.X(.5), c.Y(.95), c.ch * .065, '#c9d6e4', font='bold', align='center')
+    c.col.text('OWW', c.X(.5), c.Y(.95), c.ch * .065, '#c9d6e4', font='bold', align='center')
     c.paint_map(c.glow, 1.0)
 
 
@@ -831,7 +831,7 @@ def s_vab_camera(c):
     c.col.rect(c.X(.25), c.Y(.8), c.cw * .5, c.ch * .08, '#7a7e82')
     c.col.rect(c.X(.43), c.Y(.18), c.cw * .14, c.ch * .62, '#e0ded8')
     c.col.rect(c.X(.43), c.Y(.4), c.cw * .14, c.ch * .03, '#1a1a1a')
-    c.col.text('PSSPS', c.X(.5), c.Y(.33), c.ch * .05, '#1d3a66', font='bold', align='center')
+    c.col.text('OWW', c.X(.5), c.Y(.33), c.ch * .05, '#1d3a66', font='bold', align='center')
     c.col.text('CAM 02  VAB HIGH BAY', c.X(.03), c.Y(.07), c.ch * .05, '#ffffff', font='mono')
     c.paint_map(c.glow, 1.0)
 
@@ -871,8 +871,8 @@ def s_clocks(c):
 
 def s_manifest(c):
     screen_base(c, 'LAUNCH MANIFEST')
-    rows = [('PSSPS-1', 'ROVER PATHFINDER', 'LC-1', 'GO'), ('PSSPS-2', 'COMSAT KIT-1', 'LC-1', 'NET'), ('PSSPS-3', 'CREW TEST', 'VAB', 'TBD'),
-            ('PSSPS-4', 'DISH CALIBRATION', '-', 'DONE'), ('PSSPS-5', 'MOON PROBE', 'LC-1', 'TBD'), ('PSSPS-6', 'ORBITAL CATNIP', 'LC-1', 'TBD')]
+    rows = [('OWW-1', 'ROVER PATHFINDER', 'LC-1', 'GO'), ('OWW-2', 'COMSAT KIT-1', 'LC-1', 'NET'), ('OWW-3', 'CREW TEST', 'VAB', 'TBD'),
+            ('OWW-4', 'DISH CALIBRATION', '-', 'DONE'), ('OWW-5', 'MOON PROBE', 'LC-1', 'TBD'), ('OWW-6', 'ORBITAL CATNIP', 'LC-1', 'TBD')]
     for k, hdr in enumerate(('FLIGHT', 'PAYLOAD', 'PAD', 'STATUS')):
         c.col.text(hdr, c.X((.03, .24, .66, .8)[k]), c.Y(.2), c.ch * .05, '#7f97ad', font='bold')
     for i, r in enumerate(rows):
@@ -970,35 +970,59 @@ SCREENS = {'LaunchTelemetry': s_telemetry, 'OrbitMap': s_orbit, 'Countdown': s_c
            'GoNoGo': s_gonogo, 'VabCamera': s_vab_camera, 'CadRover': s_cad, 'Spectrum': s_spectrum, 'Clocks': s_clocks,
            'Manifest': s_manifest, 'PowerGrid': s_power, 'CrewFeed': s_crew_feed, 'Radar': s_radar, 'CodeEditor': s_code,
            'Checklist': s_checklist, 'ScreenDark': s_dark,
-           'TickerGo': ticker('PSSPS  -  ALL STATIONS GO  -  T-00:09:12'),
+           'TickerGo': ticker('OWW  -  ALL STATIONS GO  -  T-00:09:12'),
            'TickerWeather': ticker('WX GO  WIND 12 KT 090  WINDOW 14:40 - 15:10 UTC', GREEN),
            'TickerStatus': ticker('PLATFORM AT PAD  CLAMPS ON  LOX 82 %  RP-1 97 %', CYAN),
-           'TickerWelcome': ticker('WELCOME TO PSSPS  -  PLEASE KEEP PAWS INSIDE', WHITE)}
+           'TickerWelcome': ticker('WELCOME TO OWW  -  PLEASE KEEP PAWS INSIDE', WHITE)}
 
 
 # -- Signs -----------------------------------------------------------------------------------------------------------------------------
+def sign_text_fit(text, cap_height, max_width, spacing=0.):
+    """Measure visible font outlines, including the actual ascender and descender bounds."""
+    tris, _ = draw.glyph_tris(text, 'bold', spacing)
+    lo, hi = tris.min(axis=(0, 1)), tris.max(axis=(0, 1))
+    size = min(cap_height / (hi[1] - lo[1]), max_width / (hi[0] - lo[0]))
+    return lo, hi, size
+
+
+def centered_sign_text(cv, text, fit, x, y, color, spacing=0.):
+    lo, hi, size = fit
+    # Canvas.text is baseline-aligned and in screen space y grows downwards.
+    cv.text(text, x - (lo[0] + hi[0]) * size / 2, y + (lo[1] + hi[1]) * size / 2,
+            size, color, font='bold', spacing=spacing)
+
+
 def sign_plate(text, subtitle=None):
     left, right = text.startswith('< '), text.endswith(' >')
     body = text.strip('<> ')
 
     def f(c):
         c.col.fill('#1b3a5e')
-        c.col.rect(c.X(.01), c.Y(.06), c.cw * .98, c.ch * .88, '#1f4470', r=c.S(.08))
-        c.col.rect(c.X(.012), c.Y(.08), c.cw * .976, c.ch * .84, '#e9eef2', r=c.S(.08), width=2 * c.scale)
-        x0, x1 = c.X(.05), c.X(.95)
+        h = c.ch
+        border, stroke, padding = .08 * h, 2 * c.scale, .14 * h
+        c.col.rect(c.x0 + border/2, c.y0 + border/2, c.cw - border, h - border, '#1f4470', r=.08*h)
+        c.col.rect(c.x0 + border, c.y0 + border, c.cw - 2*border, h - 2*border,
+                   '#e9eef2', r=.08*h, width=stroke)
+        x0 = c.x0 + border + stroke/2 + padding
+        x1 = c.x0 + c.cw - border - stroke/2 - padding
+        arrow_size = .40*h / .9     # arrow() spans 0.9 × its size vertically
         if left:
-            arrow(c.col, c.X(.065), c.Y(.5), c.ch * .42, -1)
-            x0 = c.X(.13)
+            arrow(c.col, x0 + arrow_size/2, c.Y(.5), arrow_size, -1)
+            x0 += arrow_size + padding
         if right:
-            arrow(c.col, c.X(.935), c.Y(.5), c.ch * .42, 1)
-            x1 = c.X(.87)
-        # Short facility mark inset into the top rule, leaving the destination and arrows at full size.
-        c.col.rect(c.X(.403), c.Y(.02), c.cw * .194, c.ch * .205, '#1f4470', r=c.S(.04))
-        c.col.text('PSSPS', c.X(.5), c.Y(.19), c.ch * .145, '#f3cf83', font='bold', align='center', spacing=.12)
-        c.col.text(body, (x0 + x1) / 2, c.Y(.63 if subtitle else .71), c.ch * .49, '#f2f5f8',
-                   font='bold', align='center', max_width=x1 - x0)
+            arrow(c.col, x1 - arrow_size/2, c.Y(.5), arrow_size, 1)
+            x1 -= arrow_size + padding
+        xmid, ymid = (x0+x1)/2, c.Y(.5)
+        main = sign_text_fit(body, h*(.38 if subtitle else .46), x1-x0)
         if subtitle:
-            c.col.text(subtitle, c.X(.5), c.Y(.84), c.ch * .175, '#f3cf83', font='bold', align='center', spacing=.15)
+            lower = sign_text_fit(subtitle, .16*h, x1-x0, .15)
+            main_h = (main[1][1]-main[0][1])*main[2]
+            lower_h = (lower[1][1]-lower[0][1])*lower[2]
+            gap = .07*h
+            centered_sign_text(c.col, body, main, xmid, ymid-(lower_h+gap)/2, '#f2f5f8')
+            centered_sign_text(c.col, subtitle, lower, xmid, ymid+(main_h+gap)/2, '#f3cf83', .15)
+        else:
+            centered_sign_text(c.col, body, main, xmid, ymid, '#f2f5f8')
         c.paint_map(c.glow, .55)
         c.paint_map(c.rough, .35)
     return f
@@ -1101,12 +1125,6 @@ def sq_cryo(c):
     c.col.text('CRYOGENIC', c.X(.5), c.Y(.94), c.ch * .08, '#151515', font='bold', align='center')
 
 
-def sq_floor(c):
-    c.col.fill('#1f4470')
-    c.col.text('1', c.X(.5), c.Y(.8), c.ch * .7, '#f2f5f8', font='mono', align='center')
-    c.col.text('LEVEL', c.X(.5), c.Y(.2), c.ch * .1, '#f2c418', font='bold', align='center')
-
-
 def sq_blank(c):
     brushed(c, '#a9adb1', .35)
 
@@ -1127,16 +1145,21 @@ def g_emblem(c):
 
 def g_wordmark(c):
     c.col.fill('#112e4b')
-    emblem(c.col, c.X(.12), c.Y(.5), c.S(.41))
-    for y, line in ((.43, 'Planetary Science &'), (.74, 'Space Propulsion Systems')):
-        c.col.text(line, c.X(.60), c.Y(y), c.ch * .23, '#f8f0da', font='bold', align='center', max_width=c.cw * .74)
+    emblem(c.col, c.X(.24), c.Y(.5), c.S(.41))
+    wordmark(c.col, c.X(.62), c.Y(.5), c.cw * .56, c.ch * .82)
     c.paint_map(c.glow, .7)
 
 
-SIGNS = {'Emblem': g_emblem, 'Wordmark': g_wordmark, 'Exit': sq_exit, 'Danger': sq_danger, 'HighVoltage': sq_high_voltage,
+def g_oww_only(c):
+    c.col.fill('#112e4b')
+    wordmark(c.col, c.X(.5), c.Y(.5), c.cw * .90, c.ch * .88)
+    c.paint_map(c.glow, .7)
+
+
+SIGNS = {'Emblem': g_emblem, 'Wordmark': g_wordmark, 'OWWOnly': g_oww_only, 'Exit': sq_exit, 'Danger': sq_danger, 'HighVoltage': sq_high_voltage,
          'HardHat': round_sign('#1f4f9a', _hardhat, 'HARD HAT'), 'HearingProtection': round_sign('#1f4f9a', _ears, 'EAR DEFENDERS'),
          'FireExtinguisher': sq_extinguisher, 'FirstAid': sq_first_aid, 'Parking': sq_parking, 'NoStep': sq_no_step,
-         'Cryogenic': sq_cryo, 'FloorOne': sq_floor, 'BlankPlate': sq_blank}
+         'Cryogenic': sq_cryo, 'BlankPlate': sq_blank}
 
 
 def _sign_lookup(name):

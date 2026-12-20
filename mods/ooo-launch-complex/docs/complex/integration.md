@@ -32,7 +32,9 @@ The proving grounds key is `Jazzy Rover Proving Grounds` in `PreGameComplexSite.
 the editor selection and bridge payloads.
 All three keys are explicitly recognized by the complex for clutter and editor behaviour.
 `LaunchLocations.DisplayName` supplies the player-facing names for the mod's recovery question and editor result,
-including Simon’s Shed. The map, camera picker and kitten spawn picker use the facility nicknames.
+using **OWW LC-1** for the pad and **Simon’s Shed** for the VAB. These aliases are rendered by the mod’s own UI.
+The map, camera picker and kitten spawn picker use the facility nicknames. The `Meow Space Center LC-1` and
+`Meow Space Center VAB` keys used by native menus, saves and bridge selectors are preserved.
 
 `SiteFrame` gives site to Ccf, Cce, Ecl and Ego, and back. Place, height and slope are chosen with the `complex.survey` bridge
 command: flat within 2 m over 350 m before the decal, on grass, at least 3 km from a stock pad, over 3 m above the sea.
@@ -579,7 +581,7 @@ The native `KittenBoardData` event runs there. For exit, `EVADoor.PerformEvaForS
 `EvaSpawnData` request. The HUD applies that exact request immediately on the main camera, preserving any unrelated queued requests.
 The explicit names and identity checks prevent a pending click from boarding a replacement craft or ejecting a different occupant.
 
-The launch complex HUD settings button opens the `PSSPS` Site Controls console with Visit, Platform, Golf carts and Dish.
+The launch complex HUD settings button opens the `OWW` Site Controls console with Visit, Platform, Golf carts and Dish.
 The latest action result and error state remain in the footer, and the cart return result also remains in its section.
 The normally folded Advanced settings area holds the whole-site, solid-surface, kittens-on-craft and editor-room options.
 It explains the effects of disabling the site or collision and offers a Render Diagnostics shortcut and the Mods menu location
