@@ -285,7 +285,8 @@ another vehicle of its choosing; the reply says which, and `vehicle.control` pic
 
 ### Camera and pictures
 
-The [studio profile](studio.md) enables `studio.load`, `studio.view`, `studio.state` and `studio.clear`.
+The [studio profile](studio.md) enables `studio.load`, `studio.view`, `studio.state`, `studio.pose` and `studio.clear`.
+Use `studio.pose` to inspect animated model transforms and native light origins and directions in scene space.
 They use the normal shot queue and capture commands. The launcher passes the repository root through
 `KSA_AGENT_STUDIO_ROOT` so scene paths resolve independently of the game's working directory.
 

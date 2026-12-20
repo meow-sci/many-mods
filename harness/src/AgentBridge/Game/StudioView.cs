@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json.Nodes;
 using AgentBridge.Core;
 using Brutal.Numerics;
@@ -12,6 +13,12 @@ internal sealed class StudioView
     internal const double Au = 149597870700;
     internal readonly string Preset;
     internal readonly bool Stars, Shadows;
+    internal readonly bool LightsOn, Emission, LightShadows, Glass;
+    internal readonly float3 LightColor;
+    internal readonly float LightScale;
+    internal readonly double Phase, Playback;
+    private readonly long _start = Stopwatch.GetTimestamp();
+    internal double Elapsed => Playback == 0 ? 0 : Stopwatch.GetElapsedTime(_start).TotalSeconds * Playback;
     internal readonly double3 Target, Eye;
     internal readonly double Fov, DistanceAu, Irradiance, SunAzimuth, SunElevation;
     private readonly double3 _up;
@@ -31,6 +38,14 @@ internal sealed class StudioView
         Preset = c.Str("preset", "isolated")!.ToLowerInvariant();
         Stars = c.Flag("stars", Preset != "isolated");
         Shadows = c.Flag("shadows", true);
+        LightsOn = c.Flag("lightsOn", true);
+        Emission = c.Flag("emission", LightsOn);
+        LightShadows = c.Flag("lightShadows", true);
+        Glass = c.Flag("glass", true);
+        LightColor = StudioLight.Color(c, "lightColor");
+        LightScale = (float)Number("lightScale", 1, 0, 1000);
+        Phase = Number("actuation", 0, 0, 360) / 360;
+        Playback = Number("playback", 0, 0, 16);
         if (Preset is not ("isolated" or "transit"))
         {
             var parts = Preset.Split('-');

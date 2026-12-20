@@ -25,7 +25,13 @@ internal sealed class StudioAssets(int bank) : IDisposable
         AccessTools.Method(typeof(TextureReference), "ReadAsset").CreateDelegate<Action<TextureReference>>();
     private readonly Dictionary<string, TextureReference> _textures = new(StringComparer.Ordinal);
     private readonly Dictionary<(string, string?, int), MeshReference> _meshes = [];
-    internal readonly List<(PartModelModule.Template Template, double4x4 Transform)> Draws = [];
+    private readonly Dictionary<string, KeyframeAnimationData> _clips = new(StringComparer.Ordinal);
+    internal enum RenderKind { Part, Glass, Static }
+    internal sealed record Draw(PartModelModule.Template Template, RenderKind Kind, StudioMotion Motion);
+    internal readonly List<Draw> Draws = [];
+    internal readonly List<StudioLight> Lights = [];
+    internal Celestial? StaticFallback { get; private set; }
+    internal int ClipCount => _clips.Count;
     private double3 _min = new(double.MaxValue), _max = new(double.MinValue);
     internal double3 Center => (_max + _min) * 0.5;
     internal double Radius => (_max - _min).Length() * 0.5;
@@ -60,47 +66,70 @@ internal sealed class StudioAssets(int bank) : IDisposable
         foreach (var texture in _textures.Values) texture.Dispose(Program.GetRenderer().Device);
         _meshes.Clear();
         _textures.Clear();
+        _clips.Clear();
     }
 
-    internal void Load(string directory, JsonArray models)
+    internal void Load(string directory, JsonArray models, JsonArray? lights)
     {
         if (models.Count is < 1 or > 128)
             throw CommandContext.Invalid("models", "1 to 128 model instances");
         foreach (var entry in models)
         {
             var m = new CommandContext("studio.load", entry as JsonObject ?? throw CommandContext.Invalid("models", "an array of objects"));
-            string path = Path.GetFullPath(m.RequireStr("glb"), directory);
-            string? meshName = m.Str("mesh");
-            int primitive = m.Int("primitive", 0);
-            if (!_meshes.TryGetValue((path, meshName, primitive), out var mesh))
+            MeshReference mesh;
+            if (m.Str("coreMesh") is { } coreMesh)
             {
-                mesh = new MeshReference { Id = meshName ?? Path.GetFileNameWithoutExtension(path) };
-                _meshes.Add((path, meshName, primitive), mesh);
-                PrepareMesh(mesh, path, meshName, primitive);
+                mesh = ModLibrary.Get<MeshReference>(coreMesh);
+                if (mesh?.DeviceMeshesInterleaved is not { Length: > 0 } ||
+                    (ulong)mesh.DeviceMeshInterleaved.VertexStride != 32)
+                    throw new InvalidDataException($"Expected a loaded interleaved mesh for {coreMesh}.");
+            }
+            else
+            {
+                string path = Path.GetFullPath(m.RequireStr("glb"), directory);
+                string? meshName = m.Str("mesh");
+                int primitive = m.Int("primitive", 0);
+                if (!_meshes.TryGetValue((path, meshName, primitive), out var existing))
+                {
+                    existing = new MeshReference { Id = meshName ?? Path.GetFileNameWithoutExtension(path) };
+                    _meshes.Add((path, meshName, primitive), existing);
+                    PrepareMesh(existing, path, meshName, primitive);
+                }
+                mesh = existing;
             }
             var mat = Material(m, directory);
-            var pos = ToDouble3(m.Vec3("position") ?? default);
-            var rot = ToDouble3(m.Vec3("rotation") ?? default);
-            double scale = m.Num("scale", 1);
-            if (scale is <= 0 or > 1000 || !(pos.Length() < 1e6 && rot.Length() < 1e6))
-                throw new InvalidDataException("Expected a finite transform with a positive scale up to 1000.");
-            var transform = double4x4.CreateScale(scale) * double4x4.CreateRotationX(Radians(rot.X))
-                * double4x4.CreateRotationY(Radians(rot.Y)) * double4x4.CreateRotationZ(Radians(rot.Z))
-                * double4x4.CreateTranslation(pos);
-            foreach (var point in mesh.DeviceMeshInterleaved.HostMesh.GetVertexSpan<float3>(MeshAttribute.Position))
+            var kind = m.Str("renderer", mat.AlphaMap == null ? "part" : "static") switch
             {
-                var p = double3.Transform(double3.Unpack(point), transform);
-                _min = double3.Min(_min, p);
-                _max = double3.Max(_max, p);
+                "part" => RenderKind.Part,
+                "glass" => RenderKind.Glass,
+                "static" => RenderKind.Static,
+                _ => throw CommandContext.Invalid("renderer", "part, glass or static")
+            };
+            var motion = new StudioMotion(m, directory, _clips);
+            if (kind == RenderKind.Static)
+                StaticFallback ??= BodyFor(new CommandContext("studio.load", new JsonObject { ["body"] = "Luna" }), "body", null);
+            var transform = motion.Sample(0, 0);
+            if (m.Flag("focus", true))
+            {
+                foreach (var point in mesh.DeviceMeshInterleaved.HostMesh.GetVertexSpan<float3>(MeshAttribute.Position))
+                {
+                    var p = double3.Transform(double3.Unpack(point), transform);
+                    _min = double3.Min(_min, p);
+                    _max = double3.Max(_max, p);
+                }
             }
-            Draws.Add((new PartModelModule.Template
+            Draws.Add(new Draw(new PartModelModule.Template
             {
                 Key = $"AgentBridge.Studio.{Draws.Count}",
                 Mesh = new() { Value = mesh },
                 Material = new() { Value = mat },
                 ShadowCaster = m.Flag("shadowCaster", true)
-            }, transform));
+            }, kind, motion));
         }
+        if (lights is { Count: > 128 }) throw CommandContext.Invalid("lights", "at most 128 emitters");
+        if (lights != null)
+            foreach (var light in lights)
+                Lights.Add(new StudioLight(light?.AsObject() ?? throw CommandContext.Invalid("lights", "an array of objects"), directory, _clips));
         if (!(Radius > 0 && Radius < 1e6)) throw new InvalidDataException("Invalid or empty model bounds.");
         var renderer = Program.GetRenderer();
         // Bind only after checking every input. Both native paths submit and wait on staging-pool disposal.
@@ -126,7 +155,8 @@ internal sealed class StudioAssets(int bank) : IDisposable
         return new PbrMaterialReference
         {
             DiffuseReference = Map("diffuse", true), NormalReference = Map("normal", true),
-            PBRMap = Map("orm", true), EmissiveMap = Map("emissive", false), ThinFilmMap = Map("thinFilm", false)
+            PBRMap = Map("orm", true), EmissiveMap = Map("emissive", false), ThinFilmMap = Map("thinFilm", false),
+            AlphaMap = Map("alpha", false)
         };
 
         DataReference<TextureReference>? Map(string name, bool required)
