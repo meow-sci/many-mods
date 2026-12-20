@@ -1,0 +1,428 @@
+{
+  "name": "complex-cart-road-joints",
+  "description": "Drive the real uncrewed center golf cart across each facility road gate with destruction enabled and check transient airborne motion and part integrity.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "vehicle.protect",
+      "params": {
+        "enabled": false,
+        "clear": true
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "complex.carts",
+      "params": {
+        "do": "reset"
+      }
+    },
+    {
+      "call": "complex.visit",
+      "params": {
+        "place": "plaza"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 3
+      }
+    },
+    {
+      "call": "complex.carts",
+      "save": "carts"
+    },
+    {
+      "expect": {
+        "path": "carts.vehicles",
+        "equals": 3
+      }
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": true
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "Golf Cart admin-1"
+      }
+    },
+    {
+      "call": "complex.carts",
+      "params": {
+        "do": "move",
+        "cart": "admin-1",
+        "at": [
+          -130.841,
+          -189.036,
+          0
+        ],
+        "yaw": -18.746
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "Golf Cart admin-1",
+        "legs": [
+          {
+            "targetSpeed": 3,
+            "metres": 5.5
+          },
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ],
+        "sample": 0.04,
+        "maxSeconds": 15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "save": "Dish"
+    },
+    {
+      "expect": {
+        "path": "Dish.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "Dish.timedOut",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Dish.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Dish.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Dish.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Dish.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Dish.partsBefore",
+        "equals": 13
+      }
+    },
+    {
+      "expect": {
+        "path": "Dish.partsAfter",
+        "equals": 13
+      }
+    },
+    {
+      "expect": {
+        "path": "Dish.maxUp",
+        "max": 0.5
+      }
+    },
+    {
+      "expect": {
+        "path": "Dish.maxSpeed",
+        "max": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "Dish.longestAirSeconds",
+        "max": 0.3
+      }
+    },
+    {
+      "expect": {
+        "path": "Dish.maxTilt",
+        "max": 15
+      }
+    },
+    {
+      "call": "complex.carts",
+      "params": {
+        "do": "move",
+        "cart": "admin-1",
+        "at": [
+          -237.778,
+          -259.984,
+          0
+        ],
+        "yaw": -137.788
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "Golf Cart admin-1",
+        "legs": [
+          {
+            "targetSpeed": 3,
+            "metres": 5.5
+          },
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ],
+        "sample": 0.04,
+        "maxSeconds": 15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "save": "Proving"
+    },
+    {
+      "expect": {
+        "path": "Proving.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "Proving.timedOut",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Proving.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Proving.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Proving.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Proving.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Proving.partsBefore",
+        "equals": 13
+      }
+    },
+    {
+      "expect": {
+        "path": "Proving.partsAfter",
+        "equals": 13
+      }
+    },
+    {
+      "expect": {
+        "path": "Proving.maxUp",
+        "max": 0.5
+      }
+    },
+    {
+      "expect": {
+        "path": "Proving.maxSpeed",
+        "max": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "Proving.longestAirSeconds",
+        "max": 0.3
+      }
+    },
+    {
+      "expect": {
+        "path": "Proving.maxTilt",
+        "max": 15
+      }
+    },
+    {
+      "call": "complex.carts",
+      "params": {
+        "do": "move",
+        "cart": "admin-1",
+        "at": [
+          46.341,
+          -300.5,
+          0
+        ],
+        "yaw": -56.43
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 1
+      }
+    },
+    {
+      "call": "rover.course",
+      "params": {
+        "id": "Golf Cart admin-1",
+        "legs": [
+          {
+            "targetSpeed": 3,
+            "metres": 5.5
+          },
+          {
+            "brake": 1,
+            "seconds": 2
+          }
+        ],
+        "sample": 0.04,
+        "maxSeconds": 15
+      },
+      "timeoutMs": 45000
+    },
+    {
+      "call": "rover.trace",
+      "save": "Engine"
+    },
+    {
+      "expect": {
+        "path": "Engine.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "Engine.timedOut",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "Engine.fallbacks",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Engine.solverFailures",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Engine.solverThrows",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Engine.nativeRecoveries",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "Engine.partsBefore",
+        "equals": 13
+      }
+    },
+    {
+      "expect": {
+        "path": "Engine.partsAfter",
+        "equals": 13
+      }
+    },
+    {
+      "expect": {
+        "path": "Engine.maxUp",
+        "max": 0.5
+      }
+    },
+    {
+      "expect": {
+        "path": "Engine.maxSpeed",
+        "max": 5
+      }
+    },
+    {
+      "expect": {
+        "path": "Engine.longestAirSeconds",
+        "max": 0.3
+      }
+    },
+    {
+      "expect": {
+        "path": "Engine.maxTilt",
+        "max": 15
+      }
+    },
+    {
+      "call": "vehicle.unlockControls",
+      "params": {
+        "enabled": false
+      }
+    },
+    {
+      "call": "complex.carts",
+      "params": {
+        "do": "return"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "seconds": 2
+      }
+    }
+  ]
+}
