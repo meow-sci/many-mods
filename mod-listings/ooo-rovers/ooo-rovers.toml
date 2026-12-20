@@ -1,0 +1,26 @@
+spec_version = 1
+id = "ooo-rovers"
+type = "mod"
+name = "Out of Alignment Rovers"
+authors = ["Alex", "aka tomservo"]
+abstract = "A set of official rover parts and seven ready-made rovers"
+description = """
+Build rovers using wheels, hub motors, suspension, batteries, cores, chassis, open seats and reusable cart running gear.
+
+Seven ready-made rover designs are available from the rover console.
+
+Requires Out of Options Rovers (Core) for physics and driving."""
+license = "MIT"
+tags = ["parts", "rovers", "kittens"]
+
+[releases]
+github = "meow-sci/many-mods"
+tag_prefix = "ooo-rovers-"
+
+[links]
+homepage = "https://github.com/meow-sci/many-mods/tree/main/mods/ooo-rovers"
+repository = "https://github.com/meow-sci/many-mods/tree/main/mods/ooo-rovers"
+bugtracker = "https://github.com/meow-sci/many-mods/issues"
+
+[compatibility]
+game_min = "2026.12.7.6067"
