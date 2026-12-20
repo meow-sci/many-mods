@@ -74,6 +74,7 @@ internal static class RoverSaves
     private static void Loading(UncompressedSave __instance)
     {
         TireTracks.ClearWorld();
+        RoverDust.ClearWorld();
         _pending = new(StringComparer.Ordinal);
         string path = Path.Combine(__instance.Directory.FullName, RoverSaveFile.FileName);
         try

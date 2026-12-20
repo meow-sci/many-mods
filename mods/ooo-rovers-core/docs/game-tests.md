@@ -99,6 +99,10 @@ label inset, the widened indicator column, matching dividers and fit. Run `rover
 equivalence, opposing and overlapping input, release on pause, hiding the HUD or switching vehicles, and the fourth-row RESET.
 `drive`, `rover-hud-scale`, `rover-hotkeys`, `rover-telemetry`, `rover-crab-assist` and `rover-hud-vehicle-reset` cover the surrounding controls and geometry.
 
+## Wheel dust
+
+Run `wheel-dust` with the official rover asset pack and a fresh isolated high-profile game instance. Deploy the current Release build before launch, and verify the installed provider assembly matches the staged assembly. The scenario drives a Moon Buggy on Luna and Dune Runner on Earth, captures the soil effects from two camera angles, checks parked/airborne/zero-amount/disabled states and opens the Visual effects section. Compare the images for small grains and fine dust wakes and verify the report has no physics fallbacks. Run `wheel-dust-perf` in the 1920×1080 uncapped perf profile. It compares the same paused Earth camera with full dust, grit only and disabled, then measures repeated full-throttle active driving in off/on/on/off order. Local KSA 2026.12.7.6067, RTX 5090, 1920×1080, uncapped: paused medians were 3.201/3.211 ms with both layers, 2.893/2.877 ms with grit only, and 2.838/2.831 ms disabled. Active drive off/on/on/off medians were 3.016/3.620/3.612/3.039 ms. The active runs cover differing travel distances because frame samples are wall-clock based. Lifecycle checks confirmed zero new samples and emissions when disabled or the amount is zero, no airborne emission and complete parked retirement; solver fault/fallback counters remained zero.
+
 ## Tire tracks
 
 Run `tire-tracks-settings` in a fresh harness instance without `ooo-rovers-core/tire-tracks.json`. It checks the default

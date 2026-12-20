@@ -683,6 +683,12 @@ power and telemetry use the effective specifications. A rebuilt rig reads the su
 The harness's `rover.motorSettings`, `rover.wheelEditor` and `rover.wheelControls` expose the settings and real UI controls.
 
 
+## Wheel dust
+
+The experimental Visual effects page offers native, optional slip-driven dust. Enable wheel dust to see displaced grains and fine wisps from loaded wheels on soil. Amount 0 has the same effect as disabling the feature. The controls independently tune amount, size, ejection speed, persistence and haze density; Fine dust removes the volumetric layer. Settings are global player preferences stored in `ooo-rovers-core/wheel-dust.json`. They are not vehicle or save data.
+
+`RoverInstance.SampleWheelDust` reads the same solved contact snapshot used by tire tracks after joined physics dispatch. It uses signed slip, tread speed, ground normal, wheel width and contact load; it skips air, rock and invalid or stale snapshots. Part definitions and driving mechanics remain independent of the effect. The sample points and the native particle origins use celestial-body-fixed coordinates, so particles stay behind on the soil when the rover moves. KSA simulates native gravity and atmospheric drag. Nearby wheels share a bounded pool of two emission layers, each with one active stream and at most one retiring stream; neither creates emitters per wheel. The active budgets are 192 grains and 208 fine particles, shared per viewed body, before the native graphics quality scaling. The sample buffer holds at most 64 wheel contacts. The disabled path does not sample contacts or submit dust geometry. Idle emitters finish their particles and are recycled. Universe replacement, disabling and early renderer disposal release their native handles.
+
 # Saving
 
 `Saving/RoverSaves.cs` writes `ooo-rovers-core.json` beside a successful `UncompressedSave.Write` and reads it in a prefix on
