@@ -259,7 +259,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IOutOfOptio
         catch (Exception ex) { log("launch-complex: free-flight capture unavailable: " + ex.Message); }
     }
 
-    /// <summary>Shows or hides the floating launcher (Mods > Launch Complex).</summary>
+    /// <summary>Opens or closes the spaceport HUD (Mods > One Way Works Spaceport).</summary>
     public static void ToggleWindow()
     {
         if (Current is { State: SystemState.Running }) Ui.ComplexHud.Toggle();

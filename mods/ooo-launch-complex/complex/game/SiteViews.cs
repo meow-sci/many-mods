@@ -7,7 +7,7 @@ using MeowSci.OutOfOptions.Contracts;
 
 namespace MeowSci.OutOfOptions.LaunchComplex.Complex;
 
-/// <summary>Fixed cameras on Earth. A window owns a secondary viewport. Changing its shot keeps both.</summary>
+/// <summary>Site cameras on Earth with an adjustable look direction. Changing the shot keeps its window and viewport.</summary>
 internal static partial class SiteViews
 {
     // Site metres, east/north/up. Use the deck, plaza and dish sight lines from the complex shot lists.
@@ -161,6 +161,10 @@ internal static partial class SiteViews
         internal SiteLights? Lights { get; private set; }
         internal int Index { get; private set; }
         internal int Frames { get; private set; }
+        internal float Yaw { get; private set; }
+        internal float Pitch { get; private set; }
+        private double _heading, _elevation;
+        private const float MaxPitch = 85;
         private float _previousFov;
         private bool _orthographic;
         internal bool OwnsViewport => Viewport != null && ViewportRegistry.TryGetOwned(this, out var owned)
@@ -188,8 +192,12 @@ internal static partial class SiteViews
         {
             Index = index;
             Frames = 0;
+            Yaw = Pitch = 0;
             Lights?.Clear();
             var shot = Shots[index];
+            var forward = (shot.Target - shot.Eye).Normalized();
+            _heading = Math.Atan2(forward.Y, forward.X);
+            _elevation = Math.Asin(forward.Z);
             var viewport = Viewport!;
             viewport.SetName(shot.Title);
             viewport.BaseCamera.SetFieldOfView(shot.Fov);
@@ -211,7 +219,10 @@ internal static partial class SiteViews
         {
             var shot = Shots[Index];
             var rotation = site.Body.GetCcf2Cce();
-            var forward = site.DirectionToCcf((shot.Target - shot.Eye).Normalized()).Transform(rotation);
+            const double radians = Math.PI / 180;
+            var (sy, cy) = Math.SinCos(_heading - Yaw * radians);
+            var (sp, cp) = Math.SinCos(_elevation + Pitch * radians);
+            var forward = site.DirectionToCcf(new double3(cy * cp, sy * cp, sp)).Transform(rotation);
             camera.PositionCce = site.ToCce(shot.Eye);
             camera.WorldRotation = Camera.LookAtRotation(forward, site.UpCcf.Transform(rotation));
             camera.NearbyCelestial = site.Body;
@@ -223,6 +234,13 @@ internal static partial class SiteViews
             camera.NearbyCelestialTerrainHeight = site.Body.GetTerrainHeight(camera) * .001;
             camera.CurrentAltitudeKm = camera.DistanceToNearbyCelestialSurfaceMeanKm - camera.NearbyCelestialTerrainHeight;
             Frames++;
+        }
+
+        private void Turn(float2 delta)
+        {
+            Yaw = MathF.IEEERemainder(Yaw + delta.X, 360);
+            float basePitch = (float)(_elevation * (180 / Math.PI));
+            Pitch = Math.Clamp(basePitch + Pitch - delta.Y, -MaxPitch, MaxPitch) - basePitch;
         }
 
         internal void Close()

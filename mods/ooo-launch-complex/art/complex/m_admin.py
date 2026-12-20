@@ -4,7 +4,7 @@ Ground floor: the atrium (terrazzo with an inlaid emblem, the grand reception de
 probe in the crown, a capsule on a plinth, signs, the countdown board) and the offices at the back under the second
 floor (cube farm, glass meeting rooms, kitchenette, printers). On the left the sweeping stair. Up high the second
 floor, floating on white arched steel ribs: Mission Control's two curved tiers of consoles and the viewing tier, all
-facing the pad over the atrium, screen banks either side, and the gallery arm to the clear glass of the VAB.
+facing the pad over the atrium, and the gallery arm to the clear glass of the VAB.
 
 Files: admin_common (frame and helpers), admin_props (the office props of kit.PROPS), admin_structure (deck, ribs,
 balustrades, stair), admin_mc (the control room), admin_atrium, admin_offices; admin_preview.py and admin_rays.py judge.

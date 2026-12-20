@@ -427,6 +427,11 @@
     <AoRoughMetal Ref="PreGameComplex_VabDecals_ORM" />
     <Alpha Ref="PreGameComplex_VabDecals_Alpha" />
   </PbrMaterial>
+  <PbrMaterial Id="PreGameComplex_VabWalkway">
+    <Diffuse Ref="PreGameComplex_VabDecals_Diffuse" />
+    <Normal Ref="PreGameComplex_VabDecals_Normal" />
+    <AoRoughMetal Ref="PreGameComplex_VabDecals_ORM" />
+  </PbrMaterial>
   <Texture Id="PreGameComplex_CrewMachines_Diffuse" Path="Textures/Complex_CrewMachines_Diffuse.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_CrewMachines_Normal" Path="Textures/Complex_CrewMachines_Normal.ktx2" Category="Vessel" />
   <Texture Id="PreGameComplex_CrewMachines_ORM" Path="Textures/Complex_CrewMachines_ORM.ktx2" Category="Vessel" />

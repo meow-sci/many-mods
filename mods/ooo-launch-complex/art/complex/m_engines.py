@@ -30,6 +30,8 @@ import math
 
 import kit
 import engines_kit as EK
+import grounds_roads
+from pavement import Pavement, section
 import pad_util as U
 from kit import Module, layout as lay, L
 from pad_util import surf, decal_quad, scorch_fan, railing
@@ -78,27 +80,46 @@ def rect(x0, y0, x1, y1):
 # =====================================================================================================================
 # Roads (asphalt, 6 m, top at z 0) and the concrete aprons of the stands.
 RW = L['paths']['width']
+paved = Pavement()
+# The incoming road owns the half-plane on its side of the shared gate section.
+# At this angled corner a curved site's first strip can otherwise stray back over it.
+approach = next(p for p, closed in lay.paths() if not closed and p[-1] == (GX, GY))
+gate_tangent = grounds_roads.tangents(approach, False)[-1]
+back = lay.sub((GX, GY), lay.mul(gate_tangent, 12))
+paved.reserve(section((GX, GY), gate_tangent, -20, 20) + section(back, gate_tangent, -20, 20))
+APRON1 = (74.0, -410.0, 118.0, -381.0)               # stand 1
+APRON2 = (104.0, -381.0, 146.0, -354.0)               # stand 2
+APRON3 = (-40.0, -412.0, -14.0, -386.0)               # cell row
+for k, (x0, y0, x1, y1) in enumerate((APRON1, APRON2, APRON3)):
+    nx, ny = math.ceil((x1 - x0) / 30), math.ceil((y1 - y0) / 30)
+    for i in range(nx):
+        for j in range(ny):
+            lo = (x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny)
+            hi = (x0 + (x1 - x0) * (i + 1) / nx, y0 + (y1 - y0) * (j + 1) / ny)
+            with M.piece(f'Apron{k + 1}_{i * ny + j}', 'PadConcrete', interior=False) as s:
+                paved.slab(s, rect(*lo, *hi), -.3, Z0)
 ROADS = {
     'Main': [(GX, GY), (48.0, -318.0), (50.0, -334.0), (56.0, -350.0)],
     'East': [(56.0, -350.0), (68.0, -362.0), (82.0, -372.0), (88.0, -381.0)],
     'West': [(56.0, -350.0), (38.0, -364.0), (14.0, -378.0), (-2.0, -392.0), (-15.0, -400.0)],
 }
 road_lines = {}
+fork_sections = []
 for name, ctrl in ROADS.items():
     pts = lay.spline(ctrl, False, n=5)
     road_lines[name] = pts
+    tangents = grounds_roads.tangents(pts, False)
+    if name == 'Main':
+        # The grounds spur and the site road share the same gate cross-section.
+        # Otherwise the two different end angles leave a wedge and overlay asphalt.
+        tangents[0] = gate_tangent
+    fork = -1 if name == 'Main' else 0
+    fork_sections.extend(section(pts[fork], tangents[fork], -RW / 2, RW / 2))
     with M.piece(f'Road{name}', 'Asphalt') as s:
-        s.sweep([(x, y, Z0) for x, y in pts], [(-RW / 2, -.3), (RW / 2, -.3), (RW / 2, 0), (-RW / 2, 0)], (0, 0, 1), cap=True)
-    for a, b in zip(pts, pts[1:]):
-        d = lay.norm((b[0] - a[0], b[1] - a[1], 0))
-        sd = (-d[1] * RW / 2, d[0] * RW / 2)
-        M.collider_hull([(p[0] + sd[0] * g, p[1] + sd[1] * g, z) for p in (a, b) for g in (-1, 1) for z in (-.3, Z0)])
-
-APRON1 = (74.0, -410.0, 118.0, -381.0)               # stand 1
-APRON2 = (104.0, -381.0, 146.0, -354.0)               # stand 2 (meets apron 1 along y -381)
-APRON3 = (-40.0, -412.0, -14.0, -386.0)               # cell row
-for k, (x0, y0, x1, y1) in enumerate((APRON1, APRON2, APRON3)):
-    M.slab(f'Apron{k + 1}_', rect(x0, y0, x1, y1), Z0, .3, 'PadConcrete', tile=30, interior=False)
+        paved.strip(s, pts, tangents, -RW / 2, RW / 2, -.3, Z0)
+with M.piece('RoadJunction', 'Asphalt', interior=False) as s:
+    paved.slab(s, fork_sections, -.3, Z0)
+paved.colliders(M)
 
 # =====================================================================================================================
 # Stand 1, vertical (Stennis' A and B stands, Marshall's S-IC tower): two battered legs of board-marked concrete and a

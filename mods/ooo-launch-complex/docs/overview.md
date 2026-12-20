@@ -1,6 +1,6 @@
 ---
 type: Mod Overview
-title: Pre Game overview
+title: One Way Works Spaceport overview
 description: Launch complex projects, startup and dependency on OutOfOptions.
 tags: [overview, ooo-launch-complex]
 status: stable
@@ -8,14 +8,14 @@ status: stable
 
 # What it is
 
-Pre Game supplies One Way Works Spaceport (OWW) on Earth, a foundation for future missions, goals and unlocks. The site has a
+One Way Works Spaceport (OWW) provides a launch complex on Earth, a foundation for future missions, goals and unlocks. The site has a
 VAB, pad, rollout platform, buildings, walkable routes, dish, Jazzy proving grounds, carts, map HUD and secondary cameras.
 It also provides [Quick Vessel Switch](quick-vessel-switch.md). The [native feature exit](systems/launch-complex.md) describes
 how to hand over when the game catches up.
 
-Its provisional display name is **Pre Game** in the Borea listing, release title and `mod.toml`. The installed package id is
+Its official display name is **One Way Works Spaceport** in the Borea listing, release title and `mod.toml`. The installed package id is
 `ooo-launch-complex`. KSA and StarMap use that folder/manifest id for loading, and KSA's native mod settings and confirmation popup
-also show the id. The Launch Complex and Quick Vessel Switch actions retain their familiar names. The site UI uses OWW and displays the platform pad as OWW LC-1. The game’s native landmark keys remain unchanged. The [facility signs](complex/design.md#facility-signs) describe the approved spaceport artwork and the current render approval status.
+also show the id. The Mods menu contains the One Way Works Spaceport action, which opens or closes the HUD. Quick Vessel Switch is integrated into that HUD. The site UI uses OWW and displays the platform pad as OWW LC-1. The game’s native landmark keys remain unchanged. The [facility signs](complex/design.md#facility-signs) describe the approved spaceport artwork and the current render approval status.
 
 # Projects
 

@@ -2,69 +2,6 @@
  "module": "engines",
  "pieces": [
   {
-   "object": "PreGameComplex_Engines_RoadMain",
-   "zone": "engines",
-   "pos": [
-    51.82,
-    -327.04,
-    -0.3
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    51.8186,
-    -327.0387,
-    -0.15,
-    25.043
-   ],
-   "distance": 20000,
-   "shadow": true,
-   "interior": false,
-   "material": "Asphalt",
-   "triangles": 124
-  },
-  {
-   "object": "PreGameComplex_Engines_RoadEast",
-   "zone": "engines",
-   "pos": [
-    72.22,
-    -365.2,
-    -0.3
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    72.2222,
-    -365.2027,
-    -0.15,
-    23.3096
-   ],
-   "distance": 20000,
-   "shadow": true,
-   "interior": false,
-   "material": "Asphalt",
-   "triangles": 124
-  },
-  {
-   "object": "PreGameComplex_Engines_RoadWest",
-   "zone": "engines",
-   "pos": [
-    20.69,
-    -375.13,
-    -0.3
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    20.6944,
-    -375.1335,
-    -0.15,
-    43.87
-   ],
-   "distance": 20000,
-   "shadow": true,
-   "interior": false,
-   "material": "Asphalt",
-   "triangles": 164
-  },
-  {
    "object": "PreGameComplex_Engines_Apron1_0",
    "zone": "engines",
    "pos": [
@@ -149,7 +86,7 @@
    "triangles": 12
   },
   {
-   "object": "PreGameComplex_Engines_Apron3_",
+   "object": "PreGameComplex_Engines_Apron3_0",
    "zone": "engines",
    "pos": [
     -27.0,
@@ -168,6 +105,69 @@
    "interior": false,
    "material": "PadConcrete",
    "triangles": 12
+  },
+  {
+   "object": "PreGameComplex_Engines_RoadMain",
+   "zone": "engines",
+   "pos": [
+    51.82,
+    -326.23,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    51.8186,
+    -326.2329,
+    -0.15,
+    24.9416
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Asphalt",
+   "triangles": 132
+  },
+  {
+   "object": "PreGameComplex_Engines_RoadEast",
+   "zone": "engines",
+   "pos": [
+    72.22,
+    -364.67,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    72.2222,
+    -364.6691,
+    -0.15,
+    23.6411
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Asphalt",
+   "triangles": 152
+  },
+  {
+   "object": "PreGameComplex_Engines_RoadWest",
+   "zone": "engines",
+   "pos": [
+    21.0,
+    -375.83,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    21.0,
+    -375.8322,
+    -0.15,
+    43.6769
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Asphalt",
+   "triangles": 216
   },
   {
    "object": "PreGameComplex_Engines_Stand1Legs",
@@ -1565,16 +1565,16 @@
    "object": "PreGameComplex_Engines_Engines0_Colliders",
    "zone": "engines",
    "pos": [
-    -29.61,
+    -29.57,
     -408.4,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -29.6068,
+    -29.5729,
     -408.3994,
     2.525,
-    57.9093
+    57.8927
    ],
    "count": 53
   },
@@ -1617,17 +1617,17 @@
    "zone": "engines",
    "pos": [
     63.99,
-    -333.15,
+    -332.37,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
     63.9945,
-    -333.1534,
+    -332.3654,
     4.925,
-    66.4285
+    66.615
    ],
-   "count": 73
+   "count": 74
   },
   {
    "object": "PreGameComplex_Engines_Engines4_Colliders",

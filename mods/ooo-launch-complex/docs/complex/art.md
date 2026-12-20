@@ -35,6 +35,25 @@ Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|t
 
 `.blend` files with the built modules stay in `art/complex/`; `out/` is scratch.
 
+The entrance landings sit 25 mm below the interior floor. Their ramp and stair sections meet at the same height,
+and the metal nosing also stays below the floor so their overlapping footprint cannot produce z-fighting.
+Road junctions, parking aprons and facility entrances share a non-overlapping pavement partition. Road surfaces and convex collision cells use the same outlines, with the proving lane and its descending ramp united into a single hull.
+Dome arm shoes have horizontal seats on the ring beam and tapered upper joints that follow the arm.
+The engine area road shares the grounds spur's cross-section at the entrance, including its tangent and collision surface.
+Road crossings follow their branch curvature and clear the junction mouths, with markings 20 mm above the road surface.
+Vertical printed signs use viewer-oriented UVs on both faces so the rear face reads correctly.
+The suspended Mission Control screen banks, low bollards and artificial perimeter vegetation belt have been removed.
+The dome plinths are exposed and the uplights sit 5.5 m beyond the plinth allowance, at the adjacent surface height,
+with their lenses inclined 30° toward the building.
+VAB walkway panels have an inset at each bend, with their arrows and wear in the shared paint atlas. Their opaque material avoids blended-depth artifacts and reuses the existing texture maps.
+The proving-ground flood masts are now kept clear of the entry lane and its terrain ramp. The engine gate and flame-trench apron share exact boundaries. Mission Control's stair landings use the existing floor wherever it covers them, its raised tiers use disjoint radial collision cells, and the four dome plinths share a single footprint partition.
+
+Run `audit_colliders.py` with Blender's Python after exporting all modules. It tests convex hull and box intersections in site space, lists overlapping upward surfaces by projected area, and flags fully enclosed collision shapes in the same activation group. The exporter removes wholly contained boxes in that group. Curved shell wall panels deliberately meet with collision coverage at their seams. The audit includes these structural intersections for review.
+
+The workdeck fascias use a closed mitered profile; the telescoping access bridges and their colliders have been removed.
+Straight deck braces and ties meet the actual geodesic ribs at angular wall shoes. The lower braces seat into matching
+blocks beneath the inner fascia.
+
 For close inspection, open the affected module in the [Blender Lab MCP scratch loop](../../art/complex/cart_parts.md#fast-blender-reviews)
 and use the same camera and material settings for each revision. The site pass used Blender 5.3.1 to check mesh silhouettes,
 normals, linked textures and repeat placements. Check final glass, emission and shadows in KSA, particularly when EEVEE reports
@@ -242,10 +261,10 @@ lamps clamped to a frame start 1.5 m off it. The VAB's wall floods sit at the wa
 
 **Night lighting** (`grounds_lights.py`, the pad's own at the end of `m_pad.py`): props StreetLamp (6 m, arm, shielded head,
 160), PlazaLamp (5 m, two heads, 260), FloodPole (9 m, two floods, 200), Uplight (40), all on `Props` with `LampGlow` lenses;
-roads every 22 to 28 m on alternating sides 0.8 m off the kerb, always at junctions and spur ends; plaza edge, entrance
-bollards and canopy downlights every 5 m over the steps, uplights at the bubbles' rib feet (found from `domes.Frame` like `domes.feet`), VAB apron
-floods and lettering floods, rail lamps every 30 m outside the platform's clearance; pad: tower floods at three levels (5500), mast
-floods (22000, range 170, so the pad reads from across the field), trench rim, ramp, bank stairs, tank farm. Light pools: `LampPool` discs (glass, alpha 0, night-only emissive written
+roads every 22 to 28 m on alternating sides 0.8 m off the kerb, always at junctions and spur ends; plaza edge and canopy
+downlights every 5 m over the steps, uplights at the bubbles' rib feet (found from `domes.Frame` like `domes.feet`), VAB apron
+floods and lettering floods; pad: tower floods at three levels (5500), mast
+floods (22000, range 170, so the pad reads from across the field), trench rim, ramp, tank farm. Light pools: `LampPool` discs (glass, alpha 0, night-only emissive written
 by `grounds_lights.pool_textures`) under street and plaza lamps, a glow decal (integration.md "Glass and glow"). Colour 3000 K
 on paths, 3500 K on buildings; positions keep out of roads, the plaza, bays, the rail's and the craft's clearance and the line
 of sight from Mission Control to the pad. `preview.py --night` gives only lights of range 120 m and more a shadow (EEVEE's

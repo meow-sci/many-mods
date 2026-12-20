@@ -271,6 +271,7 @@ internal static partial class ComplexHud
         if (ImGui.InvisibleButton(id, size)) visible = !visible;
         bool hot = ImGui.IsItemHovered();
         Filters[id] = at + size / 2 - h.Viewport;
+        FilterCounts[id] = count;
         if (hot)
         {
             ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);

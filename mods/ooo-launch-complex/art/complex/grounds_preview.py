@@ -128,9 +128,8 @@ def lineup():
             key = '_' + ob.name.split('_')[-1]
             if key in fixed:
                 ob.location = (*fixed[key], R_WHEEL if key == '_CartWheel' else 0.0)
-            elif ob.name.endswith(('_Tree', '_TreePalm', '_TreeFar', '_TreePalmFar')):
-                ob.location = {'_Tree': (-9.0, 14.0), '_TreePalm': (9.0, 14.0), '_TreeFar': (-26.0, 34.0),
-                               '_TreePalmFar': (24.0, 34.0)}[key] + (0,)
+            elif ob.name.endswith(('_Tree', '_TreePalm')):
+                ob.location = {'_Tree': (-9.0, 14.0), '_TreePalm': (9.0, 14.0)}[key] + (0,)
             else:
                 w = max(ob.dimensions.x, ob.dimensions.y, .5)
                 ob.location = (x + w / 2, 0, 0)

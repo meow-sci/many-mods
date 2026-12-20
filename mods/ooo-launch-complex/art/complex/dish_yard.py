@@ -8,6 +8,8 @@ meets the grounds' path flush."""
 import math
 
 from kit import layout as lay, L
+from grounds_roads import terminal_section
+from pavement import Pavement
 
 D = L['dish']
 cx, cy = D['centre']
@@ -35,40 +37,29 @@ def build(M, kit):
 
 
 def ground(M):
+    paved = Pavement()
     with M.piece('Apron', 'CastConcrete', interior=False) as s:
-        s.ring((cx, cy), 0.0, APRON_R, TOP - .3, TOP, n=32)
-        # path from the spur's end to the apron, the cable trench covers from the apron to the hut
-    M.collider_cylinder((cx, cy, TOP - .3), (cx, cy, TOP), APRON_R)
-    x0 = SPUR_END[0] - 2.0
-    x1 = cx - APRON_R + .6
-    quad = [(x0, SPUR_END[1] - PATH_W / 2), (x1, cy - PATH_W / 2), (x1, cy + PATH_W / 2), (x0, SPUR_END[1] + PATH_W / 2)]
-    with M.piece('YardPath', 'Paver', interior=False) as s:
-        s.prism_z(quad, TOP - .3, TOP + .002)
-    M.collider_hull([(px, py, z) for px, py in quad for z in (TOP - .3, TOP + .002)])
+        paved.slab(s, [P(APRON_R, math.tau * i / 32)[:2] for i in range(32)], TOP - .3, TOP)
     # hut pad
     hx, hy = HUT
     w, d = HUT_SIZE[0] / 2 + 1.0, HUT_SIZE[1] / 2 + 1.0
     pad = [(hx - w, hy - d), (hx + w, hy - d), (hx + w, hy + d), (hx - w, hy + d)]
     with M.piece('Apron', 'CastConcrete', interior=False) as s:
-        s.prism_z(pad, TOP - .3, TOP)
-    M.collider_hull([(px, py, z) for px, py in pad for z in (TOP - .3, TOP)])
-    # cable trench: precast covers 1 m long with 1 cm joints, flush with the ground, from the apron to the hut pad
+        paved.slab(s, pad, TOP - .3, TOP)
+    # Taper from the full grounds road width to the yard's narrower path.
+    x1 = cx - APRON_R + .6
+    quad = terminal_section(SPUR_END, L['paths']['width']) + [(x1, cy - PATH_W / 2), (x1, cy + PATH_W / 2)]
+    with M.piece('YardPath', 'Paver', interior=False) as s:
+        paved.slab(s, quad, TOP - .3, TOP)
+    # Cable trench: a continuous cover from the apron to the hut pad, trimmed at both paved surfaces.
     a = (cx - APRON_R * .8, cy - APRON_R * .6)
     b = (hx + w - .4, hy + d - .4)
     ln = math.dist(a, b)
     ux, uy = (b[0] - a[0]) / ln, (b[1] - a[1]) / ln
+    n = (-uy * .35, ux * .35)
     with M.piece('Trench', 'Kerb', interior=False) as s:
-        k = 0
-        t = 0.0
-        while t < ln - .5:
-            t1 = min(ln, t + 1.0)
-            c0, c1 = (a[0] + ux * (t + .005), a[1] + uy * (t + .005)), (a[0] + ux * (t1 - .005), a[1] + uy * (t1 - .005))
-            n = (-uy * .35, ux * .35)
-            q = [(c0[0] - n[0], c0[1] - n[1]), (c1[0] - n[0], c1[1] - n[1]), (c1[0] + n[0], c1[1] + n[1]), (c0[0] + n[0], c0[1] + n[1])]
-            s.prism_z(q, TOP - .3, TOP + .01)
-            t, k = t1, k + 1
-    M.collider_hull([(a[0] - uy * .35 * sg, a[1] + ux * .35 * sg, z) for sg in (-1, 1) for z in (TOP - .3, TOP + .01)]
-                    + [(b[0] - uy * .35 * sg, b[1] + ux * .35 * sg, z) for sg in (-1, 1) for z in (TOP - .3, TOP + .01)])
+        paved.slab(s, [lay.sub(a, n), lay.sub(b, n), lay.add(b, n), lay.add(a, n)], TOP - .3, TOP)
+    paved.colliders(M)
 
 
 def fence(M):
@@ -174,10 +165,7 @@ def yard_things(M):
             s.obox((f[0], f[1], TOP + .45), (math.cos(a) * .005, math.sin(a) * .005, 0),
                    (-math.sin(a) * .45, math.cos(a) * .45, 0), (0, 0, .15))
     M.collider_box((c[0], c[1], TOP + .8), (.6, 1.2, 1.6), yaw=yaw)
-    # shrubs along the hut's north side and bollards at the gate
+    # shrubs along the hut's north side
     hx, hy = HUT
     for i, dx in enumerate((-1.6, -.2, 1.3)):
         M.place('Shrub', (hx + dx, hy + HUT_SIZE[1] / 2 + 1.6, TOP), 40 * i, .7 + .1 * (i % 2), collider=False)
-    for sg in (-1, 1):
-        p = P(FENCE_R + .8, GATE_AZ + sg * (math.asin(GATE_HALF / FENCE_R) + .02))
-        M.place('Bollard', (p[0], p[1], TOP), 0)

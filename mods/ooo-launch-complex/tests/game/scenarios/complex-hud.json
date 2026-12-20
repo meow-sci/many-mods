@@ -9,7 +9,7 @@
     {"call":"rover.debugViews","params":{"on":false}},
     {"call":"complex.hud","params":{"visible":false},"save":"hidden"},
     {"expect":{"path":"hidden.visible","equals":false}},
-    {"call":"complex.hud","params":{"toggle":true}},
+    {"call":"complex.hud","params":{"visible":true}},
     {"call":"bridge.wait","params":{"frames":8}},
     {"call":"complex.hud","save":"launcher"},
     {"expect":{"path":"launcher.visible","equals":true}},
@@ -373,6 +373,9 @@
     {"expect":{"path":"folded.expanded","equals":false}},
     {"expect":{"path":"folded.visible","equals":true}},
     {"call":"complex.hud","params":{"toggle":true},"save":"off"},
-    {"expect":{"path":"off.visible","equals":false}}
+    {"expect":{"path":"off.expanded","equals":true}},
+    {"expect":{"path":"off.visible","equals":true}},
+    {"call":"complex.hud","params":{"toggle":true},"save":"closedAgain"},
+    {"expect":{"path":"closedAgain.expanded","equals":false}}
   ]
 }

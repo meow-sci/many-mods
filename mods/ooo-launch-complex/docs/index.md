@@ -1,11 +1,11 @@
 ---
 okf_version: "0.2"
 type: Index
-title: Pre Game knowledge
+title: One Way Works Spaceport knowledge
 description: Launch complex, its contracts with OutOfOptions, player features and validation.
 ---
 
-# Pre Game
+# One Way Works Spaceport
 
 * [Overview](overview.md) - what the mod is for, its projects and how it starts with OutOfOptions.
 * [Known issues](known-issues.md) - open faults and limits of KSA.

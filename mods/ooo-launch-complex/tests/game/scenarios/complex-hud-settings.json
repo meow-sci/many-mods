@@ -1,0 +1,445 @@
+{
+  "name": "complex-hud-settings",
+  "description": "Verify the one menu action, floating button visibility, layout reset and permanent map debris exclusion. Run in a fresh official launch-complex instance.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "complex.camera",
+      "params": {
+        "release": true
+      }
+    },
+    {
+      "call": "rover.debugViews",
+      "params": {
+        "on": false
+      }
+    },
+    {
+      "call": "complex.visit",
+      "params": {
+        "place": "plaza"
+      }
+    },
+    {
+      "call": "complex.hud",
+      "params": {
+        "visible": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 20
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "default"
+    },
+    {
+      "expect": {
+        "path": "default.floatingButtonShown",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "default.expanded",
+        "equals": false
+      }
+    },
+    {"call":"complex.kittenHud","save":"kittenInitial"},
+    {"expect":{"path":"kittenInitial.visible","equals":true}},
+    {"expect":{"path":"kittenInitial.scale","equals":1}},
+    {"call":"ui.pointer","params":{"x":"${kittenInitial.drag.0}","y":"${kittenInitial.drag.1}"}},
+    {"call":"bridge.wait","params":{"frames":3}},
+    {"call":"ui.pointer","params":{"down":true}},
+    {"call":"bridge.wait","params":{"frames":3}},
+    {"call":"ui.pointer","params":{"x":"${kittenInitial.dragTarget.0}","y":"${kittenInitial.dragTarget.1}"}},
+    {"call":"bridge.wait","params":{"frames":5}},
+    {"call":"ui.pointer","params":{"down":false}},
+    {"call":"bridge.wait","params":{"frames":5}},
+    {"call":"complex.kittenHud","save":"kittenMoved"},
+    {"expect":{"path":"kittenMoved.placement.0","exists":true}},
+    {"call":"ui.pointer","params":{"x":"${kittenMoved.resize.0}","y":"${kittenMoved.resize.1}"}},
+    {"call":"bridge.wait","params":{"frames":3}},
+    {"call":"ui.pointer","params":{"down":true}},
+    {"call":"bridge.wait","params":{"frames":3}},
+    {"call":"ui.pointer","params":{"x":"${kittenMoved.resizeTarget.0}","y":"${kittenMoved.resizeTarget.1}"}},
+    {"call":"bridge.wait","params":{"frames":5}},
+    {"call":"ui.pointer","params":{"down":false}},
+    {"call":"bridge.wait","params":{"frames":5}},
+    {"call":"complex.kittenHud","save":"kittenResized"},
+    {"expect":{"path":"kittenResized.scale","min":1.1}},
+    {"expect":{"path":"kittenResized.size.0","min":"${kittenInitial.size.0}"}},
+    {"shot":"kitten-resized","ui":true},
+    {
+      "call": "complex.hud",
+      "params": {
+        "toggle": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 7
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "opened"
+    },
+    {
+      "expect": {
+        "path": "opened.expanded",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${opened.hudSettings.0}",
+        "y": "${opened.hudSettings.1}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 3
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 7
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "settings"
+    },
+    {
+      "expect": {
+        "path": "settings.resetHud",
+        "exists": true
+      }
+    },
+    {
+      "expect": {
+        "path": "settings.floatingButton",
+        "exists": true
+      }
+    },
+    {
+      "shot": "spaceport-settings",
+      "ui": true
+    },
+    {"call":"ui.pointer","params":{"x":"${settings.kittenHudToggle.0}","y":"${settings.kittenHudToggle.1}"}},
+    {"call":"bridge.wait","params":{"frames":3}},
+    {"call":"ui.pointer","params":{"click":true}},
+    {"call":"bridge.wait","params":{"frames":5}},
+    {"call":"complex.kittenHud","save":"kittenOff"},
+    {"expect":{"path":"kittenOff.visible","equals":false}},
+    {"call":"complex.hud","save":"kittenOffSettings"},
+    {"expect":{"path":"kittenOffSettings.kittenHudShown","equals":false}},
+    {"call":"ui.pointer","params":{"x":"${kittenOffSettings.kittenHudToggle.0}","y":"${kittenOffSettings.kittenHudToggle.1}"}},
+    {"call":"bridge.wait","params":{"frames":3}},
+    {"call":"ui.pointer","params":{"click":true}},
+    {"call":"bridge.wait","params":{"frames":5}},
+    {"call":"complex.kittenHud","save":"kittenOn"},
+    {"expect":{"path":"kittenOn.visible","equals":true}},
+    {"expect":{"path":"kittenOn.scale","equals":"${kittenResized.scale}"}},
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${settings.floatingButton.0}",
+        "y": "${settings.floatingButton.1}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 3
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 7
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "floatingOff"
+    },
+    {
+      "expect": {
+        "path": "floatingOff.floatingButtonShown",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "floatingOff.launcher",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "floatingOff.expanded",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${floatingOff.floatingButton.0}",
+        "y": "${floatingOff.floatingButton.1}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 3
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 7
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "floatingOn"
+    },
+    {
+      "expect": {
+        "path": "floatingOn.floatingButtonShown",
+        "equals": true
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "x": "${floatingOn.resetHud.0}",
+        "y": "${floatingOn.resetHud.1}"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 3
+      }
+    },
+    {
+      "call": "ui.pointer",
+      "params": {
+        "click": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 7
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "reset"
+    },
+    {
+      "expect": {
+        "path": "reset.placementScale",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "path": "reset.launcherPlacement",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "reset.panelPlacement",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "reset.launcher",
+        "equals": "${default.launcher}"
+      }
+    },
+    {"call":"complex.kittenHud","save":"kittenReset"},
+    {"expect":{"path":"kittenReset.placement","equals":null}},
+    {"expect":{"path":"kittenReset.scale","equals":1}},
+    {
+      "call": "complex.hud",
+      "params": {
+        "toggle": true
+      },
+      "save": "closed"
+    },
+    {
+      "expect": {
+        "path": "closed.expanded",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "path": "closed.floatingButtonShown",
+        "equals": true
+      }
+    },
+    {
+      "call": "complex.hud",
+      "params": {
+        "toggle": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 7
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "reopened"
+    },
+    {
+      "expect": {
+        "path": "reopened.expanded",
+        "equals": true
+      }
+    },
+    {
+      "call": "vehicle.spawn",
+      "params": {
+        "save": "Rocket",
+        "id": "HudDebrisTest",
+        "replace": true,
+        "clearSite": false,
+        "body": "Earth",
+        "latitude": 28.6762,
+        "longitude": -80.7210
+      }
+    },
+    {
+      "call": "vehicle.control",
+      "params": {
+        "id": "HudDebrisTest"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 10
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "craft"
+    },
+    {
+      "expect": {
+        "path": "craft.rocketMarkers.HudDebrisTest",
+        "exists": true
+      }
+    },
+    {
+      "expect": {
+        "path": "craft.filterCounts.rocket",
+        "min": 1
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.Program.ControlledVehicle.IsDebris",
+        "value": true
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 7
+      }
+    },
+    {
+      "call": "complex.hud",
+      "save": "debris"
+    },
+    {
+      "expect": {
+        "path": "debris.rocketMarkers.HudDebrisTest",
+        "exists": false
+      }
+    },
+    {
+      "expect": {
+        "path": "debris.filterCounts.rocket",
+        "equals": "${reopened.filterCounts.rocket}"
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.Program.ControlledVehicle.IsDebris",
+        "value": false
+      }
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "HudDebrisTest"
+      }
+    },
+    {
+      "call": "bridge.wait",
+      "params": {
+        "frames": 7
+      }
+    },
+    {
+      "shot": "spaceport-hud",
+      "ui": true
+    }
+  ]
+}

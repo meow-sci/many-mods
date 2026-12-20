@@ -116,10 +116,11 @@
     {"call":"complex.menu","params":{"trace":false},"save":"closed"},
     {"expect":{"path":"closed.open","equals":null}},
     {"call":"complex.hud","params":{"toggle":true},"save":"hidden"},
-    {"expect":{"path":"hidden.visible","equals":false}},
+    {"expect":{"path":"hidden.expanded","equals":false}},
+    {"expect":{"path":"hidden.floatingButtonShown","equals":true}},
     {"call":"complex.hud","params":{"toggle":true},"save":"visible"},
     {"expect":{"path":"visible.visible","equals":true}},
-    {"expect":{"path":"visible.expanded","equals":false}},
+    {"expect":{"path":"visible.expanded","equals":true}},
     {"call":"complex.camera","params":{"release":true}}
   ]
 }

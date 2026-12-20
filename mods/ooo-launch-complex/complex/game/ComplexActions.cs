@@ -56,7 +56,7 @@ internal static class ComplexActions
 
         void Add(Vehicle vessel, string name, string? aboard)
         {
-            if (!KittenVisits.AtSite(vessel, site, out var p)) return;
+            if (vessel.IsDebris || !KittenVisits.AtSite(vessel, site, out var p)) return;
             KittenMarkers.Add(new SiteKitten(name, aboard, new Vector3((float)p.X, (float)p.Y, (float)p.Z),
                 ReferenceEquals(Program.ControlledVehicle, vessel)));
         }
@@ -71,7 +71,7 @@ internal static class ComplexActions
         foreach (var item in world.All.AsSpan())
         {
             if (item is not Vehicle { IsDisposed: false, Parts.IsDisposed: false } craft || craft is KittenEva
-                || rovers.IsRover(craft.Id) || Carts.CartFleet.IsCart(craft, system)
+                || craft.IsDebris || rovers.IsRover(craft.Id) || Carts.CartFleet.IsCart(craft, system)
                 || !KittenVisits.AtSite(craft, site, out var p)
                 || !HudNavigation.SpacecraftAtComplex(layout, p.X, p.Y, p.Z)) continue;
             SpacecraftMarkers.Add(new SiteSpacecraft(craft.Id, new Vector3((float)p.X, (float)p.Y, (float)p.Z),
@@ -169,7 +169,7 @@ internal static class ComplexActions
         while ((count = rovers.CopyRoverIds(_roverIds)) > _roverIds.Length)
             _roverIds = new string?[Math.Max(count, Math.Max(16, _roverIds.Length * 2))];
         for (int i = 0; i < count; i++)
-            if (_roverIds[i] is { } id && VehicleAtSite(world, site, id, out var p) is { } rover)
+            if (_roverIds[i] is { } id && VehicleAtSite(world, site, id, out var p) is { IsDebris: false } rover)
             {
                 bool cart = Carts.CartFleet.IsCart(rover, system)
                     || rover.Parts.Root?.Template.Id is "PreGame_Cart_Body" or "PreGame_Cart_BodyBlue" or "PreGame_Cart_BodyPink";

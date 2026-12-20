@@ -84,7 +84,7 @@ internal static class LaunchLocations
     internal static string? DisplayName(string? key) => key switch
     {
         LaunchComplexSystem.PadLandmark => "OWW LC-1",
-        LaunchComplexSystem.VabLandmark => "Simon’s Shed",
+        LaunchComplexSystem.VabLandmark => "VAB (Simon’s Shed)",
         _ => key
     };
 

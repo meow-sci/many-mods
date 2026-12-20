@@ -8,7 +8,7 @@ status: maintained
 
 # Quick Vessel Switch
 
-Expand the **Launch Complex** HUD to find Quick Vessel Switch in the right-hand column. Click the side-panel icon in the HUD's top-right corner to hide or restore the column while retaining the map's position, space permitting, and the sizes of the map and its action buttons. The icon has a filled right panel when the list is shown. Its visibility is remembered across game restarts. **Mods > Quick Vessel Switch** also opens the same list in a separate window.
+Expand the **Launch Complex** HUD to find Quick Vessel Switch in the right-hand column. Click the side-panel icon beside the minimize control in the map header to hide or restore the column while retaining the map's position, space permitting, and the sizes of the map and its action buttons. The icon has a filled right panel when the list is shown. Its visibility is remembered across game restarts.
 Use **Add vessel…** and type part of a rocket, rover, cart or EVA kitten's name. Select a match to add it with its checkbox checked.
 Use **Add current** to include the controlled vessel, or right-click a marker on the complex map and choose **Add to Quick Switch**.
 A seated kitten's marker adds its live host vessel. A vessel already in the list keeps its place and checkbox state.

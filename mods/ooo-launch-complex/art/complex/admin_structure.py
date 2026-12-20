@@ -384,7 +384,21 @@ def stair(M):
                         top.append(lay.add(lay.add(p, inset), (0, 0, .93)))
                     top.append(lay.add(lay.add(q, inset), (0, 0, .93)))
                 hr.tube_path(top, .028, n=6)
+    from pavement import Pavement
+    deck_paving = Pavement()
+    for poly, _ in DECK:
+        for i, j, k in lay.triangulate(poly):
+            deck_paving.reserve([poly[i], poly[j], poly[k]])
     for a, b in zip(path, path[1:]):
+        if abs(a[2] - b[2]) < .01 and abs(a[2] - F0) < .01:
+            continue  # the atrium floor already supplies this landing's collision
+        if abs(a[2] - b[2]) < .01 and abs(a[2] - Z) < .01:
+            d = lay.norm(lay.sub(b[:2], a[:2]))
+            side = (-d[1] * SW / 2, d[0] * SW / 2)
+            outline = [lay.sub(a[:2], side), lay.add(a[:2], side), lay.add(b[:2], side), lay.sub(b[:2], side)]
+            for part in deck_paving.claim(outline, Z - .4, Z):
+                M.collider_hull([(x, y, z) for x, y in part for z in (Z - .4, Z)])
+            continue
         n = max(1, math.ceil(math.dist(a[:2], b[:2]) / 3.0))
         for i in range(n):
             M.ramp(lay.lerp(a, b, i / n), lay.lerp(a, b, (i + 1) / n), SW)

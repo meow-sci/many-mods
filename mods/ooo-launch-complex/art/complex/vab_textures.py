@@ -169,8 +169,13 @@ def build(rng):
     w, h, u, v = grid('Walkway')
     edge = (P.smooth(.04, .1, v) * P.smooth(.2, .14, v)) + (P.smooth(.8, .86, v) * P.smooth(.96, .9, v))
     body = P.smooth(.02, .05, v) * P.smooth(.98, .95, v)
-    col = np.where(edge[..., None] > .5, P.hexc(WHITE), P.hexc(GREEN)).astype(np.float32) * (.9 + .1 * P.fbm(h, w, 30, rng))[..., None]
-    a = body * wear(w, h, 16, .08, .35) * .9
+    c = Canvas(w, h)
+    c.polygon([(w * .39, h * .43), (w * .53, h * .43), (w * .53, h * .28), (w * .65, h * .5),
+               (w * .53, h * .72), (w * .53, h * .57), (w * .39, h * .57)], '#ffffff')
+    white = np.maximum(edge, c.img[..., 3])[..., None]
+    col = (P.hexc(GREEN) * (1 - white) + P.hexc(WHITE) * white) * (.94 + .06 * P.fbm(h, w, 30, rng))[..., None]
+    # Retain subtle surface wear without a second layer of translucent grime.
+    a = body * (.76 + .17 * wear(w, h, 16, .08, .35))
     put('Walkway', col, a, .55, a * .4)
     w, h, u, v = grid('Arrow')
     c = Canvas(w, h)
@@ -210,6 +215,9 @@ def main():
     rng = np.random.default_rng(1966)
     T = layout.TEXTURES
     D, N, ORM, A = build(rng)
+    # Match the shipped atlas resolutions for linear alpha and ORM data.
+    ORM = ORM.reshape(256, S // 256, 256, S // 256, 3).mean((1, 3))
+    A = A.reshape(1024, S // 1024, 1024, S // 1024, 3).mean((1, 3))
     P.write_png(T / 'Complex_VabDecals_Diffuse.png', D)
     P.write_png(T / 'Complex_VabDecals_Normal.png', N)
     P.write_png(T / 'Complex_VabDecals_ORM.png', ORM)

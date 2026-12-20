@@ -131,22 +131,22 @@
    "object": "PreGameComplex_Proving_Lane",
    "zone": "proving",
    "pos": [
-    -245.74,
-    -277.3,
-    -0.45
+    -246.43,
+    -278.03,
+    -0.3
    ],
    "yaw": 0.0,
    "sphere": [
-    -245.7367,
-    -277.2977,
-    -0.227,
-    19.5102
+    -246.4259,
+    -278.0301,
+    -0.15,
+    18.788
    ],
    "distance": 600,
    "shadow": true,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 24
+   "triangles": 16
   },
   {
    "object": "PreGameComplex_Proving_Floor",
@@ -167,7 +167,7 @@
    "shadow": true,
    "interior": false,
    "material": "CastConcrete",
-   "triangles": 12
+   "triangles": 16
   },
   {
    "object": "PreGameComplex_Proving_Tent",
@@ -5030,11 +5030,11 @@
    "prop": "FloodMast",
    "zone": "proving",
    "pos": [
-    -252.16052543408313,
-    -294.6698763011232,
-    -0.15
+    -263.1605254340831,
+    -313.7224351843809,
+    -0.035135690815267406
    ],
-   "yaw": -119.99999999999997,
+   "yaw": 60.00000000000005,
    "scale": 1.0
   },
   {
@@ -6748,18 +6748,18 @@
    "object": "PreGameComplex_Proving_Proving3_Colliders",
    "zone": "proving",
    "pos": [
-    -298.97,
+    -299.66,
     -306.13,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -298.9685,
+    -299.6578,
     -306.1313,
     4.0758,
-    77.6634
+    74.7037
    ],
-   "count": 346
+   "count": 345
   },
   {
    "object": "PreGameComplex_Proving_Proving4_Colliders",
@@ -6869,14 +6869,14 @@
   {
    "kind": "spot",
    "pos": [
-    -252.31052543408313,
-    -294.92968392225856,
-    8.25
+    -263.01052543408315,
+    -313.4626275632456,
+    8.364864309184734
    ],
    "dir": [
-    -0.39332339052491766,
-    -0.6812560961944142,
-    -0.6174033056794644
+    0.39127479393309994,
+    0.6777078228131699,
+    -0.6225882608357174
    ],
    "range": 34,
    "outer": 75,

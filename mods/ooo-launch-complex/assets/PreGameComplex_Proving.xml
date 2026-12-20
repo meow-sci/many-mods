@@ -2333,112 +2333,112 @@
             <Mesh Ref="_ColMesh_PreGameComplex_Proving_318" />
           </ConvexHull>
           <Box Key="B231">
-            <LocationAsmb X="2.7221" Y="24.6048" Z="-52.2498" />
+            <LocationAsmb X="2.7221" Y="25.2948" Z="-52.2498" />
             <Collider2Asmb X="1.35967" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.75" />
             <LengthY M="5.1347" />
             <LengthZ M="0.64" />
           </Box>
           <Box Key="B232">
-            <LocationAsmb X="2.5585" Y="26.106" Z="-48.3794" />
+            <LocationAsmb X="2.5585" Y="26.796" Z="-48.3794" />
             <Collider2Asmb X="1.01713" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.75" />
             <LengthY M="4.5307" />
             <LengthZ M="0.64" />
           </Box>
           <Box Key="B233">
-            <LocationAsmb X="2.4897" Y="27.7337" Z="-46.045" />
+            <LocationAsmb X="2.4897" Y="28.4237" Z="-46.045" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.8" />
             <LengthY M="0.64" />
             <LengthZ M="0.64" />
           </Box>
           <Box Key="B234">
-            <LocationAsmb X="0.6771" Y="35.4662" Z="-50.7391" />
+            <LocationAsmb X="0.6771" Y="36.1562" Z="-50.7391" />
             <Collider2Asmb X="0.54008" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.75" />
             <LengthY M="2.9503" />
             <LengthZ M="0.64" />
           </Box>
           <Box Key="B235">
-            <LocationAsmb X="0.5695" Y="37.7417" Z="-49.5438" />
+            <LocationAsmb X="0.5695" Y="38.4317" Z="-49.5438" />
             <Collider2Asmb X="0.43698" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.75" />
             <LengthY M="3.4373" />
             <LengthZ M="0.64" />
           </Box>
           <Box Key="B236">
-            <LocationAsmb X="0.4483" Y="40.3942" Z="-48.3829" />
+            <LocationAsmb X="0.4483" Y="41.0842" Z="-48.3829" />
             <Collider2Asmb X="0.38944" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.75" />
             <LengthY M="3.5952" />
             <LengthZ M="0.64" />
           </Box>
           <Box Key="B237">
-            <LocationAsmb X="0.319" Y="43.2291" Z="-47.2377" />
+            <LocationAsmb X="0.319" Y="43.9191" Z="-47.2377" />
             <Collider2Asmb X="0.37872" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.75" />
             <LengthY M="3.7597" />
             <LengthZ M="0.64" />
           </Box>
           <Box Key="B238">
-            <LocationAsmb X="0.7855" Y="33.7549" Z="-51.8887" />
+            <LocationAsmb X="0.7855" Y="34.4449" Z="-51.8887" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.8" />
             <LengthY M="0.64" />
             <LengthZ M="0.64" />
           </Box>
           <Box Key="B239">
-            <LocationAsmb X="0.3117" Y="45.5208" Z="-46.3167" />
+            <LocationAsmb X="0.3117" Y="46.2108" Z="-46.3167" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.8" />
             <LengthY M="0.64" />
             <LengthZ M="0.64" />
           </Box>
           <Box Key="B240">
-            <LocationAsmb X="1.0115" Y="35.8964" Z="-42.2353" />
+            <LocationAsmb X="1.0115" Y="36.5864" Z="-42.2353" />
             <Collider2Asmb X="0.40828" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.45" />
             <LengthY M="0.3" />
             <LengthZ M="0.3" />
           </Box>
           <Box Key="B241">
-            <LocationAsmb X="0.55" Y="43.6751" Z="7.3388" />
+            <LocationAsmb X="0.55" Y="44.3651" Z="7.3388" />
             <Collider2Asmb X="-0.76256" Y="-0.00000" Z="0.00000" />
             <LengthX M="1.5" />
             <LengthY M="0.12" />
             <LengthZ M="0.7" />
           </Box>
           <Box Key="B242">
-            <LocationAsmb X="0.4353" Y="-5.6535" Z="12.7589" />
+            <LocationAsmb X="0.4353" Y="-4.9635" Z="12.7589" />
             <Collider2Asmb X="-0.61424" Y="-0.00000" Z="0.00000" />
             <LengthX M="1.5" />
             <LengthY M="0.12" />
             <LengthZ M="0.7" />
           </Box>
           <Box Key="B243">
-            <LocationAsmb X="2.1305" Y="-58.8814" Z="12.4609" />
+            <LocationAsmb X="2.1305" Y="-58.1914" Z="12.4609" />
             <Collider2Asmb X="-0.58090" Y="-0.00000" Z="0.00000" />
             <LengthX M="1.5" />
             <LengthY M="0.12" />
             <LengthZ M="0.7" />
           </Box>
           <Box Key="B244">
-            <LocationAsmb X="2.802" Y="-40.8392" Z="-8.3782" />
+            <LocationAsmb X="2.802" Y="-40.1492" Z="-8.3782" />
             <Collider2Asmb X="1.83800" Y="-0.00000" Z="0.00000" />
             <LengthX M="1.5" />
             <LengthY M="0.12" />
             <LengthZ M="0.7" />
           </Box>
           <Box Key="B245">
-            <LocationAsmb X="0.6518" Y="45.595" Z="-43.1835" />
+            <LocationAsmb X="0.6518" Y="46.285" Z="-43.1835" />
             <Collider2Asmb X="0.11983" Y="-0.00000" Z="0.00000" />
             <LengthX M="1.5" />
             <LengthY M="0.12" />
             <LengthZ M="0.7" />
           </Box>
           <Box Key="B246">
-            <LocationAsmb X="0.6123" Y="-25.8764" Z="-53.0968" />
+            <LocationAsmb X="0.6123" Y="-25.1864" Z="-53.0968" />
             <Collider2Asmb X="-2.84246" Y="-0.00000" Z="0.00000" />
             <LengthX M="1.5" />
             <LengthY M="0.12" />
@@ -2449,298 +2449,298 @@
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Proving_319" />
           </ConvexHull>
-          <ConvexHull Key="C248">
-            <LocationAsmb X="0" Y="0" Z="0" />
-            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_320" />
-          </ConvexHull>
-          <ConvexHull Key="C249">
-            <LocationAsmb X="0" Y="0" Z="0" />
-            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_321" />
-          </ConvexHull>
-          <Box Key="B250">
-            <LocationAsmb X="0.235" Y="47.77" Z="31.13" />
+          <Box Key="B248">
+            <LocationAsmb X="0.235" Y="48.46" Z="31.13" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.47" />
             <LengthY M="1.2" />
             <LengthZ M="0.7" />
           </Box>
-          <Box Key="B251">
-            <LocationAsmb X="0.235" Y="47.77" Z="36.13" />
+          <Box Key="B249">
+            <LocationAsmb X="0.235" Y="48.46" Z="36.13" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.47" />
             <LengthY M="1.2" />
             <LengthZ M="0.7" />
           </Box>
+          <Cylinder Key="C250">
+            <LocationAsmb X="1.3" Y="45.06" Z="28.63" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="2.6" />
+            <Radius M="0.06" />
+          </Cylinder>
+          <Cylinder Key="C251">
+            <LocationAsmb X="1.3" Y="51.06" Z="28.63" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
+            <LengthY M="2.6" />
+            <Radius M="0.06" />
+          </Cylinder>
           <Cylinder Key="C252">
-            <LocationAsmb X="1.3" Y="44.37" Z="28.63" />
+            <LocationAsmb X="1.3" Y="45.06" Z="33.63" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
             <LengthY M="2.6" />
             <Radius M="0.06" />
           </Cylinder>
           <Cylinder Key="C253">
-            <LocationAsmb X="1.3" Y="50.37" Z="28.63" />
+            <LocationAsmb X="1.3" Y="51.06" Z="33.63" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
             <LengthY M="2.6" />
             <Radius M="0.06" />
           </Cylinder>
           <Cylinder Key="C254">
-            <LocationAsmb X="1.3" Y="44.37" Z="33.63" />
+            <LocationAsmb X="1.3" Y="45.06" Z="38.63" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
             <LengthY M="2.6" />
             <Radius M="0.06" />
           </Cylinder>
           <Cylinder Key="C255">
-            <LocationAsmb X="1.3" Y="50.37" Z="33.63" />
+            <LocationAsmb X="1.3" Y="51.06" Z="38.63" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
             <LengthY M="2.6" />
             <Radius M="0.06" />
           </Cylinder>
-          <Cylinder Key="C256">
-            <LocationAsmb X="1.3" Y="44.37" Z="38.63" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
-            <LengthY M="2.6" />
-            <Radius M="0.06" />
-          </Cylinder>
-          <Cylinder Key="C257">
-            <LocationAsmb X="1.3" Y="50.37" Z="38.63" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="-1.57080" />
-            <LengthY M="2.6" />
-            <Radius M="0.06" />
-          </Cylinder>
-          <Box Key="B258">
-            <LocationAsmb X="1.3" Y="44.32" Z="33.63" />
+          <Box Key="B256">
+            <LocationAsmb X="1.3" Y="45.01" Z="33.63" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
             <LengthX M="2.6" />
             <LengthY M="0.1" />
             <LengthZ M="10" />
           </Box>
+          <Box Key="B257">
+            <LocationAsmb X="1.3" Y="47.61" Z="28.58" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="2.6" />
+            <LengthY M="5.1" />
+            <LengthZ M="0.1" />
+          </Box>
+          <Box Key="B258">
+            <LocationAsmb X="1.3" Y="47.61" Z="38.68" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="2.6" />
+            <LengthY M="5.1" />
+            <LengthZ M="0.1" />
+          </Box>
           <Box Key="B259">
-            <LocationAsmb X="1.3" Y="46.92" Z="28.58" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
-            <LengthX M="2.6" />
-            <LengthY M="5.1" />
-            <LengthZ M="0.1" />
-          </Box>
-          <Box Key="B260">
-            <LocationAsmb X="1.3" Y="46.92" Z="38.68" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
-            <LengthX M="2.6" />
-            <LengthY M="5.1" />
-            <LengthZ M="0.1" />
-          </Box>
-          <Box Key="B261">
-            <LocationAsmb X="0.3" Y="44.92" Z="30.83" />
+            <LocationAsmb X="0.3" Y="45.61" Z="30.83" />
             <Collider2Asmb X="1.57080" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.6" />
             <LengthY M="2" />
             <LengthZ M="0.8" />
           </Box>
-          <Box Key="B262">
-            <LocationAsmb X="0.35" Y="44.87" Z="37.73" />
+          <Box Key="B260">
+            <LocationAsmb X="0.35" Y="45.56" Z="37.73" />
             <Collider2Asmb X="1.57080" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.7" />
             <LengthY M="0.6" />
             <LengthZ M="0.9" />
           </Box>
-          <Box Key="B263">
-            <LocationAsmb X="0.31" Y="45.77" Z="37.13" />
+          <Box Key="B261">
+            <LocationAsmb X="0.31" Y="46.46" Z="37.13" />
             <Collider2Asmb X="1.22173" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.62" />
             <LengthY M="0.5" />
             <LengthZ M="0.8" />
           </Box>
+          <Box Key="B262">
+            <LocationAsmb X="0.525" Y="45.31" Z="32.73" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.05" />
+            <LengthY M="0.3" />
+            <LengthZ M="0.36" />
+          </Box>
+          <Box Key="B263">
+            <LocationAsmb X="0.525" Y="45.31" Z="35.23" />
+            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
+            <LengthX M="1.05" />
+            <LengthY M="0.3" />
+            <LengthZ M="0.36" />
+          </Box>
           <Box Key="B264">
-            <LocationAsmb X="0.525" Y="44.62" Z="32.73" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
-            <LengthX M="1.05" />
-            <LengthY M="0.3" />
-            <LengthZ M="0.36" />
-          </Box>
-          <Box Key="B265">
-            <LocationAsmb X="0.525" Y="44.62" Z="35.23" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
-            <LengthX M="1.05" />
-            <LengthY M="0.3" />
-            <LengthZ M="0.36" />
-          </Box>
-          <Box Key="B266">
-            <LocationAsmb X="0.25" Y="45.07" Z="34.23" />
+            <LocationAsmb X="0.25" Y="45.76" Z="34.23" />
             <Collider2Asmb X="0.34907" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.5" />
             <LengthY M="0.5" />
             <LengthZ M="0.35" />
           </Box>
-          <Box Key="B267">
-            <LocationAsmb X="0.29" Y="44.82" Z="29.13" />
+          <Box Key="B265">
+            <LocationAsmb X="0.29" Y="45.51" Z="29.13" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.58" />
             <LengthY M="0.5" />
             <LengthZ M="0.5" />
           </Box>
+          <Cylinder Key="C266">
+            <LocationAsmb X="0.3" Y="48.26" Z="38.33" />
+            <Collider2Asmb X="1.57080" Y="-0.00000" Z="1.57080" />
+            <LengthY M="0.2" />
+            <Radius M="0.3" />
+          </Cylinder>
+          <Cylinder Key="C267">
+            <LocationAsmb X="0.3" Y="47.61" Z="38.33" />
+            <Collider2Asmb X="1.57080" Y="-0.00000" Z="1.57080" />
+            <LengthY M="0.2" />
+            <Radius M="0.3" />
+          </Cylinder>
           <Cylinder Key="C268">
-            <LocationAsmb X="0.3" Y="47.57" Z="38.33" />
+            <LocationAsmb X="0.3" Y="49.01" Z="38.31" />
             <Collider2Asmb X="1.57080" Y="-0.00000" Z="1.57080" />
             <LengthY M="0.2" />
             <Radius M="0.3" />
           </Cylinder>
           <Cylinder Key="C269">
-            <LocationAsmb X="0.3" Y="46.92" Z="38.33" />
+            <LocationAsmb X="0.3" Y="46.96" Z="28.93" />
             <Collider2Asmb X="1.57080" Y="-0.00000" Z="1.57080" />
             <LengthY M="0.2" />
             <Radius M="0.3" />
           </Cylinder>
-          <Cylinder Key="C270">
-            <LocationAsmb X="0.3" Y="48.32" Z="38.31" />
-            <Collider2Asmb X="1.57080" Y="-0.00000" Z="1.57080" />
-            <LengthY M="0.2" />
-            <Radius M="0.3" />
-          </Cylinder>
-          <Cylinder Key="C271">
-            <LocationAsmb X="0.3" Y="46.27" Z="28.93" />
-            <Collider2Asmb X="1.57080" Y="-0.00000" Z="1.57080" />
-            <LengthY M="0.2" />
-            <Radius M="0.3" />
-          </Cylinder>
-          <Box Key="B272">
-            <LocationAsmb X="2.15" Y="42.8208" Z="6.2933" />
+          <ConvexHull Key="C270">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_320" />
+          </ConvexHull>
+          <Box Key="B271">
+            <LocationAsmb X="2.15" Y="43.5108" Z="6.2933" />
             <Collider2Asmb X="2.73195" Y="-0.00000" Z="0.00000" />
             <LengthX M="4.9" />
             <LengthY M="0.45" />
             <LengthZ M="0.45" />
           </Box>
-          <Box Key="B273">
-            <LocationAsmb X="2.1207" Y="39.1566" Z="-2.1455" />
+          <Box Key="B272">
+            <LocationAsmb X="2.1207" Y="39.8466" Z="-2.1455" />
             <Collider2Asmb X="2.73195" Y="-0.00000" Z="0.00000" />
             <LengthX M="4.9585" />
             <LengthY M="0.45" />
             <LengthZ M="0.45" />
           </Box>
-          <Box Key="B274">
-            <LocationAsmb X="-0.025" Y="32.97" Z="16.38" />
+          <Box Key="B273">
+            <LocationAsmb X="-0.025" Y="33.66" Z="16.38" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.45" />
             <LengthY M="6" />
             <LengthZ M="0.75" />
           </Box>
-          <Box Key="B275">
-            <LocationAsmb X="0.15" Y="32.97" Z="17.13" />
+          <Box Key="B274">
+            <LocationAsmb X="0.15" Y="33.66" Z="17.13" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.8" />
             <LengthY M="6" />
             <LengthZ M="0.75" />
           </Box>
-          <Box Key="B276">
-            <LocationAsmb X="0.325" Y="32.97" Z="17.88" />
+          <Box Key="B275">
+            <LocationAsmb X="0.325" Y="33.66" Z="17.88" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
             <LengthX M="1.15" />
             <LengthY M="6" />
             <LengthZ M="0.75" />
           </Box>
-          <Box Key="B277">
-            <LocationAsmb X="1.25" Y="32.97" Z="18.225" />
+          <Box Key="B276">
+            <LocationAsmb X="1.25" Y="33.66" Z="18.225" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.7" />
             <LengthY M="6" />
             <LengthZ M="0.08" />
           </Box>
-          <ConvexHull Key="C278">
+          <ConvexHull Key="C277">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_322" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_321" />
           </ConvexHull>
-          <Box Key="B279">
-            <LocationAsmb X="0.85" Y="36.47" Z="17.13" />
+          <Box Key="B278">
+            <LocationAsmb X="0.85" Y="37.16" Z="17.13" />
             <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
             <LengthX M="0.1" />
             <LengthY M="1" />
             <LengthZ M="2.25" />
           </Box>
-          <Box Key="B280">
-            <LocationAsmb X="4.35" Y="46.8095" Z="11.4601" />
-            <Collider2Asmb X="-2.09440" Y="-0.00000" Z="0.00000" />
+          <Box Key="B279">
+            <LocationAsmb X="4.4649" Y="36.4995" Z="-7.5924" />
+            <Collider2Asmb X="1.04720" Y="-0.00000" Z="0.00000" />
             <LengthX M="9" />
             <LengthY M="0.4" />
             <LengthZ M="0.4" />
           </Box>
-          <Box Key="B281">
-            <LocationAsmb X="5.0174" Y="22.6345" Z="-41.5722" />
+          <Box Key="B280">
+            <LocationAsmb X="5.0174" Y="23.3245" Z="-41.5722" />
             <Collider2Asmb X="-0.78540" Y="-0.00000" Z="0.00000" />
             <LengthX M="9" />
             <LengthY M="0.4" />
             <LengthZ M="0.4" />
           </Box>
-          <Box Key="B282">
-            <LocationAsmb X="4.4943" Y="24.4815" Z="-16.9312" />
+          <Box Key="B281">
+            <LocationAsmb X="4.4943" Y="25.1715" Z="-16.9312" />
             <Collider2Asmb X="-1.57080" Y="-0.00000" Z="0.00000" />
             <LengthX M="9" />
             <LengthY M="0.4" />
             <LengthZ M="0.4" />
           </Box>
-          <Box Key="B283">
-            <LocationAsmb X="0.3497" Y="43.1207" Z="48.854" />
+          <Box Key="B282">
+            <LocationAsmb X="0.3497" Y="43.8107" Z="48.854" />
             <Collider2Asmb X="2.87903" Y="-0.00000" Z="0.00000" />
             <LengthX M="1" />
             <LengthY M="11.8401" />
             <LengthZ M="0.3" />
           </Box>
-          <Box Key="B284">
-            <LocationAsmb X="0.3418" Y="31.5934" Z="51.5106" />
+          <Box Key="B283">
+            <LocationAsmb X="0.3418" Y="32.2834" Z="51.5106" />
             <Collider2Asmb X="2.95117" Y="-0.00000" Z="0.00000" />
             <LengthX M="1" />
             <LengthY M="11.8342" />
             <LengthZ M="0.3" />
           </Box>
-          <Box Key="B285">
-            <LocationAsmb X="0.3375" Y="19.912" Z="53.3426" />
+          <Box Key="B284">
+            <LocationAsmb X="0.3375" Y="20.602" Z="53.3426" />
             <Collider2Asmb X="3.02090" Y="-0.00000" Z="0.00000" />
             <LengthX M="1" />
             <LengthY M="11.8284" />
             <LengthZ M="0.3" />
           </Box>
-          <Box Key="B286">
-            <LocationAsmb X="0.3409" Y="8.1377" Z="54.3646" />
+          <Box Key="B285">
+            <LocationAsmb X="0.3409" Y="8.8277" Z="54.3646" />
             <Collider2Asmb X="3.08913" Y="-0.00000" Z="0.00000" />
             <LengthX M="1" />
             <LengthY M="11.8225" />
             <LengthZ M="0.3" />
           </Box>
-          <Box Key="B287">
-            <LocationAsmb X="0.344" Y="-3.6731" Z="54.5854" />
+          <Box Key="B286">
+            <LocationAsmb X="0.344" Y="-2.9831" Z="54.5854" />
             <Collider2Asmb X="-3.12649" Y="-0.00000" Z="0.00000" />
             <LengthX M="1" />
             <LengthY M="11.8167" />
             <LengthZ M="0.3" />
           </Box>
-          <Box Key="B288">
-            <LocationAsmb X="0.3444" Y="-15.4659" Z="54.0077" />
+          <Box Key="B287">
+            <LocationAsmb X="0.3444" Y="-14.7759" Z="54.0077" />
             <Collider2Asmb X="-3.05878" Y="-0.00000" Z="0.00000" />
             <LengthX M="1" />
             <LengthY M="11.8108" />
             <LengthZ M="0.3" />
           </Box>
-          <Box Key="B289">
-            <LocationAsmb X="0.3483" Y="-27.1859" Z="52.6284" />
+          <Box Key="B288">
+            <LocationAsmb X="0.3483" Y="-26.4959" Z="52.6284" />
             <Collider2Asmb X="-2.99011" Y="-0.00000" Z="0.00000" />
             <LengthX M="1" />
             <LengthY M="11.8048" />
             <LengthZ M="0.3" />
           </Box>
-          <Box Key="B290">
-            <LocationAsmb X="0.3552" Y="-38.7753" Z="50.4389" />
+          <Box Key="B289">
+            <LocationAsmb X="0.3552" Y="-38.0853" Z="50.4389" />
             <Collider2Asmb X="-2.91961" Y="-0.00000" Z="0.00000" />
             <LengthX M="1" />
             <LengthY M="11.7987" />
             <LengthZ M="0.3" />
           </Box>
-          <Box Key="B291">
-            <LocationAsmb X="0.3532" Y="-50.171" Z="47.4246" />
+          <Box Key="B290">
+            <LocationAsmb X="0.3532" Y="-49.481" Z="47.4246" />
             <Collider2Asmb X="-2.84638" Y="-0.00000" Z="0.00000" />
             <LengthX M="1" />
             <LengthY M="11.7925" />
             <LengthZ M="0.3" />
           </Box>
+          <ConvexHull Key="C291">
+            <LocationAsmb X="0" Y="0" Z="0" />
+            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_322" />
+          </ConvexHull>
           <ConvexHull Key="C292">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
@@ -3011,11 +3011,6 @@
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
             <Mesh Ref="_ColMesh_PreGameComplex_Proving_376" />
           </ConvexHull>
-          <ConvexHull Key="C346">
-            <LocationAsmb X="0" Y="0" Z="0" />
-            <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_377" />
-          </ConvexHull>
         </Colliders>
       </Collider>
     </Colliders>
@@ -3083,52 +3078,52 @@
           <ConvexHull Key="C9">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_378" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_377" />
           </ConvexHull>
           <ConvexHull Key="C10">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_379" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_378" />
           </ConvexHull>
           <ConvexHull Key="C11">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_380" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_379" />
           </ConvexHull>
           <ConvexHull Key="C12">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_381" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_380" />
           </ConvexHull>
           <ConvexHull Key="C13">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_382" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_381" />
           </ConvexHull>
           <ConvexHull Key="C14">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_383" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_382" />
           </ConvexHull>
           <ConvexHull Key="C15">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_384" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_383" />
           </ConvexHull>
           <ConvexHull Key="C16">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_385" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_384" />
           </ConvexHull>
           <ConvexHull Key="C17">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_386" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_385" />
           </ConvexHull>
           <ConvexHull Key="C18">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_387" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_386" />
           </ConvexHull>
         </Colliders>
       </Collider>
@@ -3169,22 +3164,22 @@
           <ConvexHull Key="C5">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_388" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_387" />
           </ConvexHull>
           <ConvexHull Key="C6">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_389" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_388" />
           </ConvexHull>
           <ConvexHull Key="C7">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_390" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_389" />
           </ConvexHull>
           <ConvexHull Key="C8">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_391" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_390" />
           </ConvexHull>
           <Cylinder Key="C9">
             <LocationAsmb X="0.35" Y="4.4611" Z="-39.6273" />
@@ -3365,7 +3360,7 @@
           <ConvexHull Key="C35">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_392" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_391" />
           </ConvexHull>
           <Box Key="B36">
             <LocationAsmb X="-0.294" Y="35.67" Z="-46.93" />
@@ -3377,62 +3372,62 @@
           <ConvexHull Key="C37">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_393" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_392" />
           </ConvexHull>
           <ConvexHull Key="C38">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_394" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_393" />
           </ConvexHull>
           <ConvexHull Key="C39">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_395" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_394" />
           </ConvexHull>
           <ConvexHull Key="C40">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_396" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_395" />
           </ConvexHull>
           <ConvexHull Key="C41">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_397" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_396" />
           </ConvexHull>
           <ConvexHull Key="C42">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_398" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_397" />
           </ConvexHull>
           <ConvexHull Key="C43">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_399" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_398" />
           </ConvexHull>
           <ConvexHull Key="C44">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_400" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_399" />
           </ConvexHull>
           <ConvexHull Key="C45">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_401" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_400" />
           </ConvexHull>
           <ConvexHull Key="C46">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_402" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_401" />
           </ConvexHull>
           <ConvexHull Key="C47">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_403" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_402" />
           </ConvexHull>
           <ConvexHull Key="C48">
             <LocationAsmb X="0" Y="0" Z="0" />
             <Collider2Asmb X="0.00000" Y="0.00000" Z="0.00000" />
-            <Mesh Ref="_ColMesh_PreGameComplex_Proving_404" />
+            <Mesh Ref="_ColMesh_PreGameComplex_Proving_403" />
           </ConvexHull>
         </Colliders>
       </Collider>

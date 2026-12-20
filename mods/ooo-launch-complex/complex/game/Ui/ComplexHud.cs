@@ -24,7 +24,7 @@ internal static partial class ComplexHud
     private static float2? _launcher, _panel;
     private static float2 _pressAt, _originalSize;
     private const float QuickSwitchUnits = 15.5f, MapHeaderUnits = 2.65f, MaxActionScale = 1.2f;
-    private static readonly float2 PanelUnits = new(18, 26.15f + MapHeaderUnits), MapUnits = new(17.1f, 12.5f),
+    private static readonly float2 PanelUnits = new(18, 26.95f + MapHeaderUnits), MapUnits = new(17.1f, 12.5f),
         FullWindowUnits = new(PanelUnits.X + QuickSwitchUnits, PanelUnits.Y);
     private static bool _dragged, _resized;
     private static ImGuiID? _quickSwitchColumnId;
@@ -42,6 +42,7 @@ internal static partial class ComplexHud
     internal static float2 SpawnCentre, TeleportCentre, ViewsCentre, RoverCentre, RocketCentre, VabCentre, PadCentre, StopCentre, OccupantCentre;
     private static readonly Dictionary<string, float2> Markers = [], Rovers = [], Rockets = [], Places = [], Actors = [];
     private static readonly Dictionary<string, float2> Filters = [];
+    private static readonly Dictionary<string, int> FilterCounts = [];
     private static readonly Dictionary<int, float2> Cameras = [];
     internal static IReadOnlyDictionary<string, float2> MarkerCentres => Markers;
     internal static IReadOnlyDictionary<string, float2> RoverMarkerCentres => Rovers;
@@ -49,10 +50,11 @@ internal static partial class ComplexHud
     internal static IReadOnlyDictionary<string, float2> SpawnChoices => Places;
     internal static IReadOnlyDictionary<string, float2> SpawnActors => Actors;
     internal static IReadOnlyDictionary<string, float2> FilterCentres => Filters;
+    internal static IReadOnlyDictionary<string, int> MapFilterCounts => FilterCounts;
     internal static IReadOnlyDictionary<int, float2> ViewChoices => Cameras;
     internal static ImGuiWindowPtr CameraPicker { get; private set; }
 
-    internal static void Toggle() => Show(!Visible, false);
+    internal static void Toggle() => Show(true, !Expanded);
 
     internal static void Show(bool visible, bool expanded)
     {
@@ -79,6 +81,7 @@ internal static partial class ComplexHud
         Places.Clear();
         Actors.Clear();
         Filters.Clear();
+        FilterCounts.Clear();
         Cameras.Clear();
         _showKittens = _showRovers = _showCarts = _showRockets = true;
         ResetBuildUi();
@@ -133,6 +136,7 @@ internal static partial class ComplexHud
         Places.Clear();
         Actors.Clear();
         Filters.Clear();
+        FilterCounts.Clear();
         Cameras.Clear();
         QuickSwitchContextCentre = null;
         QuickSwitchContextTarget = null;
@@ -140,7 +144,7 @@ internal static partial class ComplexHud
         QuickSwitchWidth = 0;
         ClearBuildTrace();
         ClearMapHoverTrace();
-        InfoCentre = GuideCloseCentre = GuideResetCentre = null;
+        InfoCentre = GuideCloseCentre = GuideResetCentre = ResetHudCentre = FloatingButtonCentre = null;
         LauncherHovered = LauncherActive = false;
         // The native editor has its own vehicle catalogue and controls. Restore the flight HUD after leaving it.
         if (!Visible || Program.IsEditorOpen)
@@ -155,16 +159,17 @@ internal static partial class ComplexHud
         var area = viewport.WorkPos - viewport.Pos;
         float font = ImGui.GetFontSize();
         var placement = Placement;
+        if (placement.FloatingButtonShown || Expanded) Drawn++;
         LauncherSize = new float2(2.15f * font);
-        // Keep the launcher clear of the staging strip and the pitch and resources readouts above it.
-        float2 icon = Clamp(_launcher ?? StoredCorner(placement.Launcher, area + new float2(.07f * room.X, .22f * room.Y), LauncherSize, viewport), LauncherSize, viewport);
+        // First-use placement is viewport-relative, independent of HUD scale.
+        float2 icon = Clamp(_launcher ?? StoredCorner(placement.Launcher,
+            new float2(viewport.Size.X - LauncherSize.X - 10, 50), LauncherSize, viewport), LauncherSize, viewport);
         ImGuiWindowPtr launcherWindow = default;
-        if (Begin("##complex-launcher"u8, viewport, icon, LauncherSize, font))
+        if (placement.FloatingButtonShown && Begin("##complex-launcher"u8, viewport, icon, LauncherSize, font))
         {
             try
             {
                 launcherWindow = ImGui.Internal.GetCurrentWindow();
-                Drawn++;
                 var at = ImGui.GetWindowPos();
                 LauncherCentre = at + LauncherSize / 2 - viewport.Pos;
                 var drag = Drag("##site"u8, at, LauncherSize, icon, ref _launcher);
@@ -175,7 +180,7 @@ internal static partial class ComplexHud
                 var draw = ImGui.GetWindowDrawList();
                 draw.AddRectFilled(at, at + LauncherSize, drag.Hovered ? Track : Expanded ? Active : Idle, .35f * font);
                 Rocket(draw, at + LauncherSize / 2, 1.45f * font, Expanded ? Gold : Ink);
-                if (!drag.Active) ImGui.SetItemTooltip("Pre Game • Launch Complex\nClick to toggle, drag to move\nMods > Launch Complex shows or hides this launcher"u8);
+                if (!drag.Active) ImGui.SetItemTooltip("One Way Works Spaceport\nClick to toggle, drag to move"u8);
             }
             finally { ImGui.End(); }
         }
@@ -203,7 +208,7 @@ internal static partial class ComplexHud
         float x = icon.X + LauncherSize.X + gap;
         if (x + Size.X > area.X + room.X) x = icon.X - gap - Size.X;
         Corner = Clamp(_panel ?? StoredCorner(placement.Panel, new float2(x, icon.Y), Size, viewport), Size, viewport);
-        if (!_panel.HasValue) Corner = KeepLauncherClear(Corner, Size, icon, gap, viewport);
+        if (!_panel.HasValue && placement.FloatingButtonShown) Corner = KeepLauncherClear(Corner, Size, icon, gap, viewport);
         if (!Begin("##complex-hud"u8, viewport, Corner, Size, ActionEm)) return;
         try
         {
@@ -214,8 +219,7 @@ internal static partial class ComplexHud
             float leftWidth = Size.X - QuickSwitchWidth;
             string? problem = !system.TryGetSite(out _) ? system.SiteObstacle : system.SceneProblem;
             bool canAimDish = problem == null && !Program.IsEditorOpen && SiteMenus.Item(system, SiteMenus.DishId)?.Action == "dish";
-            Header(hud, viewport, canAimDish, leftWidth, quickSwitchShown);
-            bool toggleQuickSwitch = QuickSwitchToggle(hud, quickSwitchShown);
+            bool toggleQuickSwitch = Header(hud, viewport, canAimDish, leftWidth, quickSwitchShown);
             // Anchor the map below the title and keep the controls centred on the bottom edge.
             var map = hud with
             {
@@ -229,6 +233,7 @@ internal static partial class ComplexHud
             if (quickSwitchShown) QuickSwitchColumn(hud, leftWidth, drawQuickSwitch);
             Resize(hud, standard, maxScale, viewport, windowUnits);
             Pickers(system, viewport, ActionEm);
+            DrawHudSettings(viewport, ActionEm);
             DrawBuildPicker(system, viewport, ActionEm);
             if (toggleQuickSwitch)
             {
@@ -330,10 +335,10 @@ internal static partial class ComplexHud
         return (click && !_dragged, hovered, active, _dragged && ImGui.IsItemDeactivated());
     }
 
-    private static void Header(Canvas h, ImGuiViewportPtr viewport, bool canAimDish, float leftWidth, bool quickSwitchShown)
+    private static bool Header(Canvas h, ImGuiViewportPtr viewport, bool canAimDish, float leftWidth, bool quickSwitchShown)
     {
-        float headerWidth = leftWidth - (quickSwitchShown ? 0f : 1.75f * h.Em);
-        var titleSize = new float2(headerWidth - 8 * h.Em, 1.9f * h.Em);
+        float headerWidth = leftWidth;
+        var titleSize = new float2(headerWidth - 9.8f * h.Em, 1.9f * h.Em);
         DragCentre = Corner + titleSize / 2;
         if (Drag("##move"u8, h.At, titleSize, Corner, ref _panel).Completed) FinishPanelDrag(viewport);
         for (int i = 0; i < 6; i++)
@@ -343,7 +348,8 @@ internal static partial class ComplexHud
         h.Text(1.35f, .95f, titleScale, Ink, "LAUNCH COMPLEX"u8);
         h = h with { At = h.At + new float2(headerWidth - PanelUnits.X * h.Em, 0) };
         bool dishOpen = SiteMenus.OpenId == SiteMenus.DishId;
-        if (h.Button(10.2f, .24f, 2.55f, "##dish"u8, "DISH"u8, "Aim Parkes or switch its night lights"u8,
+        DrawGuideButton(h);
+        if (h.Button(9.78f, .24f, 2.55f, "##dish"u8, "DISH"u8, "Aim Parkes or switch its night lights"u8,
                 out DishCentre, dishOpen, canAimDish))
         {
             if (dishOpen) SiteMenus.Close();
@@ -357,24 +363,25 @@ internal static partial class ComplexHud
                 SiteMenus.Open(SiteMenus.DishId, viewport.Pos + Clamp(new float2(x, Corner.Y), menuSize, viewport));
             }
         }
-        DrawGuideButton(h);
-        if (h.Button(14.35f, .24f, 1.45f, "##settings"u8, ""u8, "Site controls, carts, dish and options"u8,
+        if (h.Button(12.58f, .24f, 1.45f, "##settings"u8, ""u8, "Site controls, carts, dish and options"u8,
                 out SettingsCentre, ComplexWindow.Open))
             ComplexWindow.Toggle();
         for (int i = 0; i < 3; i++)
         {
             float y = .68f + .29f * i;
-            h.Draw.AddLine(h.P(14.67f, y), h.P(15.48f, y), Muted, h.Stroke);
-            h.Draw.AddCircleFilled(h.P(i == 1 ? 15.26f : 14.9f, y), .1f * h.Em, Ink);
+            h.Draw.AddLine(h.P(12.9f, y), h.P(13.71f, y), Muted, h.Stroke);
+            h.Draw.AddCircleFilled(h.P(i == 1 ? 13.49f : 13.13f, y), .1f * h.Em, Ink);
         }
-        if (h.Button(16.1f, .24f, 1.45f, "##collapse"u8, ""u8, "Collapse to launcher"u8, out _))
+        bool toggleQuickSwitch = QuickSwitchToggle(h, quickSwitchShown);
+        if (h.Button(16.1f, .24f, 1.45f, "##collapse"u8, ""u8, "Close spaceport window"u8, out _))
             Expanded = false;
         h.Draw.AddLine(h.P(16.48f, 1), h.P(17.17f, 1), Muted, h.Stroke);
+        return toggleQuickSwitch;
     }
 
     private static bool QuickSwitchToggle(Canvas h, bool shown)
     {
-        float x = Size.X / h.Em - 1.9f;
+        const float x = 14.33f;
         var min = h.P(x, .24f);
         var side = new float2(1.45f * h.Em);
         var max = min + side;

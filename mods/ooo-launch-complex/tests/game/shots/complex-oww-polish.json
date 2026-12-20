@@ -1,0 +1,42 @@
+{
+  "name": "complex-oww-polish",
+  "description": "Inspect the spaceport refurbishment at the plaza, atrium and engine road junctions.",
+  "defaults": {"warmFrames": 25},
+  "shots": [
+    {"name": "day", "picture": false, "calls": [
+      {"call": "ui.set", "params": {"visible": false}},
+      {"call": "bridge.rescan"},
+      {"call": "rover.debugViews", "params": {"on": false}},
+      {"call": "complex.sun", "params": {"hours": 12.5}}
+    ], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}},
+    {"name": "coffee-front", "calls": [{"call": "complex.camera", "params": {"pos": [-359.853, -69.416, 2.2], "at": [-363.093, -70.269, 2.2], "fov": 50}}]},
+    {"name": "coffee-reverse", "calls": [{"call": "complex.camera", "params": {"pos": [-366.429, -71.148, 2.2], "at": [-363.093, -70.269, 2.2], "fov": 50}}]},
+    {"name": "atrium-basin", "calls": [{"call": "complex.camera", "params": {"pos": [-320.43, -89.542, 2], "at": [-314.55, -94.199, 0.8], "fov": 65}}]},
+    {"name": "atrium-columns", "calls": [{"call": "complex.camera", "params": {"pos": [-343.564, -82.19, 2], "at": [-361.784, -99.396, 2], "fov": 68}}]},
+    {"name": "threshold", "calls": [{"call": "complex.camera", "params": {"pos": [-308.482, -81.226, 1.7], "at": [-310.803, -81.837, 0.6], "fov": 68}}]},
+    {"name": "plaza-seal", "calls": [{"call": "complex.camera", "params": {"pos": [-273, -72, 12], "at": [-288.174, -75.88, 0], "fov": 55}}]},
+    {"name": "plaza-benches", "calls": [{"call": "complex.camera", "params": {"pos": [-294.497, -87.885, 5], "at": [-286.051, -64.98, 0.5], "fov": 70}}]},
+    {"name": "plaza-cart-access", "calls": [{"call": "complex.camera", "params": {"pos": [-259.15, -66, 3], "at": [-259.15, -55.6, 0.8], "fov": 65}}]},
+    {"name": "mission-control-sightline", "calls": [{"call": "complex.camera", "params": {"pos": [-361.835, -95.273, 16.1], "at": [-327.989, -86.362, 19.6], "fov": 70}}]},
+    {"name": "outer-site", "calls": [{"call": "complex.camera", "params": {"pos": [-150, -480, 300], "at": [-150, -190, 0], "fov": 75}}]},
+    {"name": "dome-foot", "calls": [{"call": "complex.camera", "params": {"pos": [-342, -134, 3], "at": [-346.4, -140.63, 2.3], "fov": 55}}]},
+    {"name": "engine-road-entry", "calls": [{"call": "complex.camera", "params": {"pos": [43, -299, 6], "at": [48, -303, 0], "fov": 65}}]},
+    {"name": "ring-road-junction", "calls": [{"call": "complex.camera", "params": {"pos": [29.542, -281.471, 6], "at": [15, -274, 0], "fov": 65}}]},
+    {"name": "proving-entrance", "calls": [{"call": "complex.camera", "params": {"pos": [-235, -258, 5], "at": [-240, -264, 0], "fov": 65}}]},
+    {"name": "proving-lane-ramp", "calls": [{"call": "complex.camera", "params": {"pos": [-248, -289, 4.5], "at": [-252.6, -295.5, 0], "fov": 55}}]},
+    {"name": "dish-road-entry", "calls": [{"call": "complex.camera", "params": {"pos": [-133, -187, 5], "at": [-127, -190, 0], "fov": 65}}]},
+    {"name": "engine-road-fork", "calls": [{"call": "complex.camera", "params": {"pos": [57, -337, 12], "at": [56, -350, 0], "fov": 58}}]},
+    {"name": "crew-road-apron", "calls": [{"call": "complex.camera", "params": {"pos": [-421, -165, 6], "at": [-423, -151, 0], "fov": 65}}]},
+    {"name": "launch-ramp-entry", "calls": [{"call": "complex.camera", "params": {"pos": [17, -120, 6], "at": [12, -111, 0.3], "fov": 65}}]},
+    {"name": "dome-exterior", "calls": [{"call": "complex.camera", "params": {"pos": [-414, -55, 5], "at": [-369, -94, 12], "fov": 65}}]},
+    {"name": "vab-walkway-grazing", "calls": [{"call": "complex.camera", "params": {"pos": [-347.03, -45.426, 2.5], "at": [-338.935, -49.135, 0.6], "fov": 64}}]},
+    {"name": "vab-walkway-overview", "calls": [{"call": "complex.camera", "params": {"pos": [-339.925, -49.274, 7], "at": [-338.935, -49.135, 0.6], "fov": 70}}]},
+    {"name": "vab-workdeck-corner", "calls": [{"call": "complex.camera", "params": {"pos": [-345.679, -29.887, 26], "at": [-347.954, -35.255, 24.2], "fov": 58}}]},
+    {"name": "vab-workdeck", "calls": [{"call": "complex.camera", "params": {"pos": [-339.026, -26.932, 29], "at": [-340.605, -37.252, 24], "fov": 70}}]},
+    {"name": "vab-workdeck-braces", "calls": [{"call": "complex.camera", "params": {"pos": [-343, -18, 18], "at": [-343, -39, 20.5], "fov": 64}}]},
+    {"name": "night", "picture": false, "calls": [{"call": "complex.sun", "params": {"hours": 21}}],
+      "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}},
+    {"name": "dome-uplights", "calls": [{"call": "complex.camera", "params": {"pos": [-414, -55, 5], "at": [-369, -94, 12], "fov": 65}}]},
+    {"name": "release", "picture": false, "calls": [{"call": "complex.camera", "params": {"release": true}}]}
+  ]
+}

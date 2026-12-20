@@ -10,6 +10,12 @@ internal static partial class ComplexHud
 {
     private static string? _destinationActor;
     private static bool _teleporting;
+    private static IReadOnlyList<ScenePlace>? _placeSource;
+    private static ScenePlace[] _sortedPlaces = [];
+    private static readonly int[] SortedCameras = Enumerable.Range(0, SiteViews.Count)
+        .OrderBy(SiteViews.Label, StringComparer.OrdinalIgnoreCase).ToArray();
+    internal static float2 HudSettingsCentre;
+    internal static float2? ResetHudCentre, FloatingButtonCentre, KittenHudToggleCentre;
     internal static string? DestinationActor => _destinationActor;
     internal static bool TeleportEnabled { get; private set; }
     internal static string? PlatformOccupantId { get; private set; }
@@ -33,32 +39,32 @@ internal static partial class ComplexHud
         var occupant = problem == null ? ComplexActions.DisplayPlatformOccupant(system) : null;
         PlatformOccupantId = occupant?.Id;
         PlatformShedAdvisory = occupant != null && ComplexActions.PlatformInShed(system);
-        var occupantLeft = h.P(.55f, 15.51f);
-        var occupantRight = h.P(12.2f, 16.83f);
+        var occupantLeft = h.P(.55f, 15.91f);
+        var occupantRight = h.P(12.2f, 17.23f);
         ImGui.PushClipRect(occupantLeft, occupantRight, true);
-        h.Text(.55f, 16.12f, .84f, occupant == null ? Muted : Ink, occupant?.Id ?? "Empty platform");
+        h.Text(.55f, 16.52f, .84f, occupant == null ? Muted : Ink, occupant?.Id ?? "Empty platform");
         ImGui.PopClipRect();
         if (occupant != null && ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(occupantLeft, occupantRight))
             ImGui.SetTooltip(occupant.Id);
-        if (h.Button(12.35f, 15.42f, 5.2f, "##occupant"u8, "CONTROL"u8, "Take control of the craft on the platform"u8,
+        if (h.Button(12.35f, 15.82f, 5.2f, "##occupant"u8, "CONTROL"u8, "Take control of the craft on the platform"u8,
                 out OccupantCentre, occupant != null && ReferenceEquals(Program.ControlledVehicle, occupant),
                 occupant != null && !Program.IsEditorOpen) && occupant != null) Request(Command.ControlPlatform, occupant.Id);
         // The two destinations are in map order. The pointer travels the same fraction as the deck on the map.
         float x = .55f + 16.9f * (float)(run.Distance / run.Length);
-        h.Draw.AddLine(h.P(.55f, 17.09f), h.P(17.45f, 17.09f), Track, h.Stroke);
-        h.Draw.AddLine(h.P(.55f, 17.09f), h.P(x, 17.09f), Mint, h.Stroke);
-        h.Draw.AddCircleFilled(h.P(x, 17.09f), .14f * h.Em, Gold);
+        h.Draw.AddLine(h.P(.55f, 17.49f), h.P(17.45f, 17.49f), Track, h.Stroke);
+        h.Draw.AddLine(h.P(.55f, 17.49f), h.P(x, 17.49f), Mint, h.Stroke);
+        h.Draw.AddCircleFilled(h.P(x, 17.49f), .14f * h.Em, Gold);
 
-        if (h.Button(.45f, 17.43f, 6.05f, "##vab"u8, "TO VAB"u8, "Return the platform to the vehicle assembly building"u8,
+        if (h.Button(.45f, 17.83f, 6.05f, "##vab"u8, "TO VAB"u8, "Return the platform to the vehicle assembly building"u8,
                 out VabCentre, toVab, canRoll && !toVab)) Request(Command.Vab);
-        if (h.Button(6.75f, 17.43f, 4.5f, "##stop"u8, "STOP"u8, "Brake the platform to a stop"u8,
+        if (h.Button(6.75f, 17.83f, 4.5f, "##stop"u8, "STOP"u8, "Brake the platform to a stop"u8,
                 out StopCentre, braking, canRoll && rolling)) Request(Command.Stop);
-        if (h.Button(11.5f, 17.43f, 6.05f, "##pad"u8, "TO LC-1 PAD"u8, "Roll the platform to the launch pad"u8,
+        if (h.Button(11.5f, 17.83f, 6.05f, "##pad"u8, "TO LC-1 PAD"u8, "Roll the platform to the launch pad"u8,
                 out PadCentre, toPad, canRoll && !toPad)) Request(Command.Pad);
 
-        h.Draw.AddLine(h.P(.45f, 19.22f), h.P(17.55f, 19.22f), Track);
+        h.Draw.AddLine(h.P(.45f, 19.62f), h.P(17.55f, 19.62f), Track);
         string? obstacle = ComplexActions.SpawnObstacle(system);
-        if (h.Button(.45f, 19.55f, 6.05f, "##spawn"u8, "SPAWN KITTEN"u8, obstacle ?? "Choose a free roster kitten and their destination",
+        if (h.Button(.45f, 19.95f, 6.05f, "##spawn"u8, "SPAWN KITTEN"u8, obstacle ?? "Choose a free roster kitten and their destination",
                 out SpawnCentre, ImGui.IsPopupOpen("##places"u8) && !_teleporting, obstacle == null))
         {
             _teleporting = false;
@@ -68,7 +74,7 @@ internal static partial class ComplexHud
         ActionButtonSize = ImGui.GetItemRectSize();
         string? teleportObstacle = ComplexActions.TeleportObstacle(system);
         TeleportEnabled = teleportObstacle == null;
-        if (h.Button(6.75f, 19.55f, 5.3f, "##teleport"u8, "TELEPORT"u8, teleportObstacle ?? "Move only the currently controlled EVA kitten",
+        if (h.Button(6.75f, 19.95f, 5.3f, "##teleport"u8, "TELEPORT"u8, teleportObstacle ?? "Move only the currently controlled EVA kitten",
                 out TeleportCentre, ImGui.IsPopupOpen("##places"u8) && _teleporting, TeleportEnabled))
         {
             _teleporting = true;
@@ -76,28 +82,32 @@ internal static partial class ComplexHud
             ImGui.OpenPopup("##places"u8);
         }
         bool viewing = ImGui.IsPopupOpen("##cameras"u8) || SiteViews.AnyOpen;
-        if (h.Button(12.3f, 19.55f, 5.25f, "##views"u8, "CAMERAS"u8, "Open or close views around the site"u8,
+        if (h.Button(12.3f, 19.95f, 5.25f, "##views"u8, "CAMERAS"u8, "Open or close views around the site"u8,
                 out ViewsCentre, viewing)) ImGui.OpenPopup("##cameras"u8);
 
+        h.Draw.AddLine(h.P(.45f, 21.74f), h.P(17.55f, 21.74f), Track);
         bool canBuild = problem == null && !Program.IsEditorOpen;
         bool building = ImGui.IsPopupOpen("##build-choice"u8);
-        if (h.Button(.45f, 21.3f, 8.4f, "##rover"u8, "BUILD ROVER"u8, "Choose a rover design and launch site"u8,
+        if (h.Button(.45f, 22.07f, 6.1f, "##rover"u8, "BUILD ROVER"u8, "Choose a rover design and launch site"u8,
                 out RoverCentre, building && _buildChoice.Rover, canBuild)) OpenBuildPicker(system, true);
-        if (h.Button(9.15f, 21.3f, 8.4f, "##rocket"u8, "BUILD ROCKET"u8, "Choose a rocket design and launch site"u8,
+        if (h.Button(6.8f, 22.07f, 6.1f, "##rocket"u8, "BUILD ROCKET"u8, "Choose a rocket design and launch site"u8,
                 out RocketCentre, building && !_buildChoice.Rover, canBuild)) OpenBuildPicker(system, false);
-        DrawLaunchHandoff(h);
+        if (h.Button(13.15f, 22.07f, 4.4f, "##hud-settings"u8, "SETTINGS"u8, "Spaceport HUD settings"u8,
+                out HudSettingsCentre, ImGui.IsPopupOpen("##hud-settings-popup"u8)))
+            ImGui.OpenPopup("##hud-settings-popup"u8);
+        DrawLaunchHandoff(h with { At = h.At + new float2(0, .8f * h.Em) });
 
         bool recent = Message != null && Environment.TickCount64 - _messageAt < 6500;
         string? note = problem ?? system.PlatformProblem ?? (recent ? Message : PlatformShedAdvisory
             ? "Roll clear of Simon’s Shed before ignition." : PlatformCarrier.FreshMessage(system));
-        if (note == null) h.Text(.55f, 25.12f, .76f, Muted, Markers.Count + Rovers.Count + Rockets.Count == 0
+        if (note == null) h.Text(.55f, 25.92f, .76f, Muted, Markers.Count + Rovers.Count + Rockets.Count == 0
             ? "Spawn a kitten to explore the site"u8 : "Select a marker to take control"u8);
         else
         {
-            var left = h.P(.5f, 24.54f);
-            var right = h.P(16.64f, 25.75f);
+            var left = h.P(.5f, 25.34f);
+            var right = h.P(16.64f, 26.55f);
             ImGui.PushClipRect(left, right, true);
-            h.Text(.55f, 25.12f, .76f, problem != null || system.PlatformProblem != null || recent && MessageIsError ? Bad : Mint, note);
+            h.Text(.55f, 25.92f, .76f, problem != null || system.PlatformProblem != null || recent && MessageIsError ? Bad : Mint, note);
             ImGui.PopClipRect();
             if (ImGui.IsWindowHovered() && ImGui.IsMouseHoveringRect(left, right)) ImGui.SetTooltip(note);
         }
@@ -108,14 +118,20 @@ internal static partial class ComplexHud
         bool cameras = ImGui.IsPopupOpen("##cameras"u8);
         if (!cameras && !ImGui.IsPopupOpen("##places"u8)) return;
         var places = system.Scene?.Places;
-        var eligible = !cameras && !_teleporting ? ComplexActions.EligibleKittens() : null;
+        if (!ReferenceEquals(_placeSource, places))
+        {
+            _placeSource = places;
+            _sortedPlaces = places?.OrderBy(place => place.Title, StringComparer.OrdinalIgnoreCase)
+                .ThenBy(place => place.Id, StringComparer.Ordinal).ToArray() ?? [];
+        }
         bool choosingActor = !cameras && !_teleporting && _destinationActor == null;
+        var eligible = choosingActor ? ComplexActions.EligibleKittens() : null;
         int count = cameras ? SiteViews.Count : choosingActor ? eligible!.Count : places?.Count ?? 0;
         var style = ImGui.GetStyle();
         float gap = .25f * em, pad = .45f * em;
         var room = viewport.WorkSize;
         float width = Math.Min(room.X, (cameras ? 16 : 18) * em);
-        float height = Math.Min(room.Y, (count * 1.45f + (cameras ? 9f : choosingActor ? 2.55f : 15.5f)) * em);
+        float height = Math.Min(room.Y, (count * 1.45f + (cameras ? 8.4f : 2.55f)) * em);
         float left = Corner.X + viewport.Pos.X - viewport.WorkPos.X;
         float x = room.X - left - Size.X >= left ? Corner.X + Size.X + gap : Corner.X - width - gap;
         var pos = Clamp(new float2(x, Corner.Y + (Size.Y - height) / 2), new float2(width, height), viewport);
@@ -135,7 +151,10 @@ internal static partial class ComplexHud
         {
             if (!open) return;
             if (cameras) CameraPicker = ImGui.Internal.GetCurrentWindow();
-            ImGui.TextColored(Mint.AsFloat4(), cameras ? "SITE CAMERAS"u8 : _teleporting ? "TELEPORT"u8 : "SPAWN KITTEN"u8);
+            if (cameras) ImGui.TextColored(Mint.AsFloat4(), "SITE CAMERAS"u8);
+            else if (_destinationActor is { } name)
+                ImGui.TextColored(Mint.AsFloat4(), _teleporting ? $"TELEPORT: {name}" : $"SPAWN KITTEN: {name}");
+            else ImGui.TextColored(Mint.AsFloat4(), "SPAWN KITTEN"u8);
             ImGui.Separator();
             if (!cameras)
             {
@@ -156,40 +175,20 @@ internal static partial class ComplexHud
                 }
                 else if (places != null && _destinationActor is { } actor)
                 {
-                    ImGui.TextColored(Gold.AsFloat4(), actor);
-                    if (!_teleporting)
+                    for (int i = 0; i < _sortedPlaces.Length; i++)
                     {
-                        ImGui.SameLine();
-                        if (ImGui.SmallButton("Change kitten"u8))
-                        {
-                            _destinationActor = null;
-                            ImGui.SetScrollY(0);
-                        }
-                    }
-                    foreach (var group in DestinationGroups)
-                    {
-                        bool header = false;
-                        for (int i = 0; i < places.Count; i++)
-                        {
-                            var place = places[i];
-                            if (HudNavigation.Group(place.Id) != group) continue;
-                            if (!header)
-                            {
-                                ImGui.SeparatorText(FacilityName(group));
-                                header = true;
-                            }
-                            ImGui.PushID(i);
-                            bool selected = ImGui.Selectable(place.Title, false, ImGuiSelectableFlags.None, new float2(0, 1.2f * em));
-                            ImGui.PopID();
-                            if (ImGui.IsItemVisible()) Places[place.Id] = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) / 2 - viewport.Pos;
-                            if (selected) Request(_teleporting ? Command.Teleport : Command.Spawn, place.Id, actor);
-                        }
+                        var place = _sortedPlaces[i];
+                        ImGui.PushID(i);
+                        bool selected = ImGui.Selectable(place.Title, false, ImGuiSelectableFlags.None, new float2(0, 1.2f * em));
+                        ImGui.PopID();
+                        if (ImGui.IsItemVisible()) Places[place.Id] = ItemCentre(viewport);
+                        if (selected) Request(_teleporting ? Command.Teleport : Command.Spawn, place.Id, actor);
                     }
                 }
                 return;
             }
             bool canOpen = cameras && SiteViews.CanOpen;
-            for (int i = 0; i < count; i++)
+            foreach (int i in SortedCameras)
             {
                 bool active = cameras && SiteViews.IsOpen(i);
                 string label = SiteViews.Label(i);
@@ -211,7 +210,7 @@ internal static partial class ComplexHud
                 SiteViews.Toggle(i);
                 canOpen = SiteViews.CanOpen;
             }
-            DrawCameraFooter(viewport);
+            DrawCameraFooter(viewport, em);
         }
         finally
         {
@@ -222,19 +221,68 @@ internal static partial class ComplexHud
         }
     }
 
-    private static readonly HudNavigation.Facility[] DestinationGroups = Enum.GetValues<HudNavigation.Facility>();
-
-    private static ReadOnlySpan<byte> FacilityName(HudNavigation.Facility group) => group switch
+    private static void DrawHudSettings(ImGuiViewportPtr viewport, float em)
     {
-        HudNavigation.Facility.Shed => "Simon’s Shed (VAB)"u8,
-        HudNavigation.Facility.Pad => "LC-1 Launch Pad"u8,
-        HudNavigation.Facility.Control => "Mission Control"u8,
-        HudNavigation.Facility.Science => "Science Center"u8,
-        HudNavigation.Facility.AstronautHall => "Astronaut Hall"u8,
-        HudNavigation.Facility.Grounds => "Plaza and Grounds"u8,
-        HudNavigation.Facility.Dish => "Parkes Ground Station"u8,
-        HudNavigation.Facility.Proving => "Jazzy Rover Proving Grounds"u8,
-        HudNavigation.Facility.Engines => "Engine Testing Site"u8,
-        _ => "Other locations"u8,
-    };
+        ResetHudCentre = FloatingButtonCentre = KittenHudToggleCentre = null;
+        if (!ImGui.IsPopupOpen("##hud-settings-popup"u8)) return;
+        float width = MathF.Min(14f * em, viewport.WorkSize.X);
+        ImGui.SetNextWindowSize(new float2(width, 0), ImGuiCond.Always);
+        var style = ImGui.GetStyle();
+        ImGui.PushFont(ImGui.GetFont(), .87f * em / (style.FontScaleMain * style.FontScaleDpi));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(.45f * em));
+        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new float2(.25f * em));
+        ImGui.PushStyleVar(ImGuiStyleVar.PopupRounding, .35f * em);
+        ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, .2f * em);
+        ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0);
+        PushHudControlPalette();
+        bool open = ImGui.BeginPopup("##hud-settings-popup"u8, ImGuiWindowFlags.AlwaysAutoResize);
+        try
+        {
+            if (!open) return;
+            if (PopupButton("Reset Complex HUD"u8, em))
+            {
+                ResetLayout();
+                ImGui.CloseCurrentPopup();
+            }
+            ResetHudCentre = ItemCentre(viewport);
+            ImGui.SetItemTooltip("Restore the floating button, map position and window size to their defaults."u8);
+            if (PopupButton("Floating Button"u8, em, Placement.FloatingButtonShown))
+            {
+                Placement.FloatingButtonShown = !Placement.FloatingButtonShown;
+                SavePlacement();
+            }
+            FloatingButtonCentre = ItemCentre(viewport);
+            ImGui.SetItemTooltip("Show or hide the floating launcher. The Mods menu can still open the window."u8);
+            if (PopupButton("KITTEN INFO HUD"u8, em, Placement.KittenHudShown))
+            {
+                Placement.KittenHudShown = !Placement.KittenHudShown;
+                SavePlacement();
+            }
+            KittenHudToggleCentre = ItemCentre(viewport);
+            ImGui.SetItemTooltip("Show the controlled kitten’s information and boarding controls at the spaceport."u8);
+        }
+        finally
+        {
+            if (open) ImGui.EndPopup();
+            PopHudControlPalette();
+            ImGui.PopStyleVar(5);
+            ImGui.PopFont();
+        }
+    }
+
+    private static bool PopupButton(ImString label, float em, bool active = false)
+    {
+        ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, .2f * em);
+        if (active)
+        {
+            ImGui.PushStyleColor(ImGuiCol.Button, Active);
+            ImGui.PushStyleColor(ImGuiCol.Text, Gold);
+        }
+        try { return ImGui.Button(label, new float2(ImGui.GetContentRegionAvail().X, 1.45f * em)); }
+        finally
+        {
+            if (active) ImGui.PopStyleColor(2);
+            ImGui.PopStyleVar();
+        }
+    }
 }
