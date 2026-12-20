@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-20 — Final acceptance
+
+* The fifteen-part design received visual approval and passed 9,199 native KSA scenario steps, including the standalone and four-package integration runs.
+
 ## 2026-12-20
 
 * Unified the 250 mm strip marker housing into one continuous chamfered dark metal casting with integral lens and fastener seats. Added dedicated weathering and abrasion to the projector casting surface. The shared strip lens, native placement and mounting envelope are retained. Live game checks await design approval.

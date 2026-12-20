@@ -6,7 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
-* 2026-12-20 — Adopted the approved One Way Works Spaceport identity across the facility artwork, signage, vehicle liveries, console signatures and mod UI launch-location label. The native landmark keys, memorials and provisional Pre Game mod name are preserved. The current branding work is in render review awaiting approval before live KSA checks. See [facility signs](complex/design.md#facility-signs), [art](complex/art.md#materials) and [game tests](game-tests.md).
+* 2026-12-20 — Adopted the approved One Way Works Spaceport identity across the facility artwork, signage, vehicle liveries, console signatures and mod UI launch-location label. The native landmark keys, memorials and provisional Pre Game mod name are preserved. The owner approved 57 native KSA captures of the rebrand. See [facility signs](complex/design.md#facility-signs), [art](complex/art.md#materials) and [game tests](game-tests.md).
 
 * 2026-12-19 - Adopted the `ooo-launch-complex` package identity and moved its cart design declarations to the native prebuilt asset contract. The official rover asset pack and part-free core are now required; added a clean four-package integration harness configuration.
 

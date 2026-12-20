@@ -84,7 +84,7 @@ spotlights and subpart animation. Compare the stock lamps in `Content/Core/CoreE
 
 # In-game acceptance
 
-The current fifteen-part revision has pending live acceptance until design approval.
+The owner approved the fifteen-part revision. The six native harness scenarios below and in the [test guide](../../../mods/ooo-electrics/docs/game-tests.md) passed on the consolidated branch.
 
 * `stock-lights` seats all ten fixed marker fixtures on one powered assembly. Check native consumer and point-light ownership, both shared lens families, RGB, range and intensity, 1 W strip and 0.6 W round ratings, independent strip switching and zero draw when off.
 * `modular-lights` seats all five modular variants on separate rows. Check five consumers and actuators, 21 native beams, one active assembly at a time, common templates, hex-head bolt scales and fixed/moving poses, continuous-sweep endpoint and quadrant poses and actual beam direction in part space when aimed.
@@ -99,7 +99,7 @@ The current fifteen-part revision has pending live acceptance until design appro
 * 2026.12.7.6067 (2026-12-20) — The common 250 mm strip uses one chamfered casting with integral lens and fastener
   seats. Dedicated projector casing weathering uses a shared atlas patch. Deterministic export, all seven measured
   blueprints, the full 5.18 mm aiming clearance check, Release stage/archive checks, and all seven offline
-  scenario schema checks passed. Live KSA acceptance awaits design approval.
+  scenario schema checks passed. Following approval, 9,199 live scenario steps passed with zero failures.
 
 * 2026.12.7.6067 (2026-12-20) — Refined the common head and bracket to two directly mating chamfered housings and
   one straight-taper bracket casting. The verified assembly envelope and optical pitch are unchanged. Deterministic

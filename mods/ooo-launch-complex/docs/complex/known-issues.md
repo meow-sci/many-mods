@@ -13,10 +13,6 @@ State of 2026-12-16. Take one, fix it, prove it, and delete its entry in the sam
 Pictures: `ksa-agent shots complex-art --sheet` (names in brackets below are its shots). Art sources are in `art/complex`,
 built by `make.ps1`; after a texture change run `make.ps1 -Stage textures`.
 
-**One Way Works branding approval**
-* The new official logo, FAREWELL seal, stacked OWW / SPACEPORT dome sign, equipment and facility marks are under render review.
-* The next step after owner approval is the `complex-branding`, `complex-oww-dome`, `complex-memorial`, `complex-cart-liveries` and `complex-visit` live game checks. Native landmark keys and the memorial names are preserved.
-
 **Intermittent cart launch at the LC-1 ramp crest**
 * See: a reported cart was thrown high into the air while driving across the flickering asphalt-to-concrete seam.
 * Known: overlapping deck, ramp and bank statics and coplanar tops were confirmed. The rebuilt geometry passes the targeted art check

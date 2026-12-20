@@ -10,7 +10,7 @@ status: stable
 
 # Standalone parts
 
-Run the [package checks](overview.md#build-and-check) first. The current design is undergoing art iteration. Run the live scenarios only after design approval. [ksa-agent.json](../ksa-agent.json)
+Run the [package checks](overview.md#build-and-check) first. [ksa-agent.json](../ksa-agent.json)
 deploys the Release stage. The [harness](../../../docs/test-harness.md) uses StarMap for its own bridge.
 The mod adds no bridge commands. On Windows use `harness\ksa-agent.cmd` in place of `harness/ksa-agent`.
 
@@ -104,9 +104,11 @@ XML, animation clips, picking and collision meshes and the other render mesh pay
 All seven updated scenario files passed the offline harness schema check. The `stock-lights`
 scenario now has 773 steps (346 expectations), `marker-night` 125 steps (41 expectations), and
 `modular-lights` 7,855 steps (5,721 expectations).
-Live KSA acceptance, including the full modular hinge sweep, stock fixture, nighttime marker views and
-optional integration scenarios, is deferred until design approval. The game has remained closed during
-this design iteration.
+After owner approval, the consolidated branch passed all 9,199 live scenario steps on KSA 2026.12.7.6067
+with StarMap 0.5.4 and the `high` graphics profile, including the full modular sweep (7,855), stock lights
+(773), marker night (125), marker colors (161), Dune Runner with the complex (232) and Catman artwork (53).
+Every run completed with zero failed or skipped steps. The combined instance exited normally. Direct
+loader-free game acceptance remains a separate check.
 
 ## Previous art iterations
 

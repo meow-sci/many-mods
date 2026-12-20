@@ -288,9 +288,9 @@ SPACEPORT has a 1.60 m capital height and a 0.45 m gap below OWW. The expanded l
 to the same width without distorting glyph proportions. Three curved steel rails and six frame stays connect the
 sign to the dome ribs. The existing `AdminLettering` piece uses the shared Props materials for navy painted faces,
 night-lit returns, steel rails and brass anchors. Its 2,082 triangles and open O counter were checked in a model-only
-shell build, with zero nonmanifold edges and no vertices inside the observation bay. The rebrand is in render review
-pending owner approval. `complex-branding`, `complex-oww-dome` and `complex-memorial` provide the planned
-native appearance checks after approval.
+shell build, with zero nonmanifold edges and no vertices inside the observation bay. The owner approved the rebrand
+after reviewing 57 native KSA captures, including reception, wayfinding, the plaza, day-to-night dome views,
+the VAB, rail and facility signs, and all three cart liveries.
 
 **Memorial signs.** `shed_sign.py` builds the two-line **SIMON’S SHED** façade mesh in `shells_vab.py`.
 Each letter has a raised ivory enameled face, a fine brass bevel, and a larger navy painted steel silhouette

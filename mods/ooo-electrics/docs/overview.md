@@ -34,7 +34,7 @@ python3 mods/ooo-electrics/tools/check-parts.py artifacts/stage/ooo-electrics
 python3 tools/release/check-release-archive.py artifacts/stage/ooo-electrics artifacts/dist/ooo-electrics-0.1.0.zip
 ```
 
-Follow with [game tests](game-tests.md) after the current design receives approval. The build can verify the package layout, but KSA must load
+Follow with [game tests](game-tests.md). The build can verify the package layout, but KSA must load
 the models to check attachment, switching and beam direction.
 
 # Asset budget

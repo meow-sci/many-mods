@@ -42,7 +42,9 @@ needs all module collider caches.
 
 ## Run in KSA
 
-The current One Way Works Spaceport branding revision is in render review. Defer these live KSA commands until the design receives visual approval.
+The owner approved the One Way Works Spaceport branding after 57 successful native 1920 × 1080 captures
+covering reception and plaza, the wayfinding totem, dome at different times of day, VAB, facilities, railway
+and all three cart liveries. The game exited normally.
 
 Follow the [harness guide](../../../harness/docs/HARNESS.md). Use a dedicated instance with the rover core, official part pack and launch complex. The harness layers supply test craft and complex fixtures. For a clean integration run with all four product packages, use `--config mods/ooo-launch-complex/ksa-agent.integration.json`; this excludes the intentionally broken complex test fixtures.
 

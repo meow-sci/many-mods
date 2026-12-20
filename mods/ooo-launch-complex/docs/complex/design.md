@@ -237,8 +237,8 @@ the circular seal's dark stone surround.
 The raised **OWW / SPACEPORT** sign on the curved left shoulder of the Mission Control dome has two
 17 m rows. The upper row preserves the final W's ascending arrow and uses a plain first W without
 the rocket motif. See the [approved logo and seal artwork](../../../../branding/meowsci/one-way-works/README.md)
-and the [brand convention](../../../../docs/ooo-branding.md). Render review awaits approval, followed
-by the live game appearance checks in the test guide.
+and the [brand convention](../../../../docs/ooo-branding.md). The owner approved the revised artwork after
+the native game appearance checks.
 
 **Simon’s Shed** is the unofficial name of the vehicle assembly building. Two rows of raised ivory letters on separate
 oversized navy steel letter outlines mark the façade to the left of the portal. Each assembly follows the curve of the egg,
