@@ -47,7 +47,8 @@ All five tilting lamps share `LightBracket` (112 triangles with a 24-triangle pi
 `LightPivot` (120 triangles). Each places two instances of both collections. The left-hand
 placements are rotated 180° about Blender +Z. The weathered 304 stainless bracket has a straight taper from the single integral foot to the bearing cap and a
 0.7 mm outer chamfer. Its one connected casting rests directly on the mounting plane, with an 8 mm thick foot. Both sides connect directly to the outer projector
-housing. The five fixed `Light*_Guard` collections each retain a single box hull scaled in the source
+housing. The pivot's 15 mm shaft ends 0.25 mm behind the outer face of the 21.6 mm charcoal collar,
+so it cannot protrude between the collar and the hex head. The five fixed `Light*_Guard` collections each retain a single box hull scaled in the source
 mesh to the required assembly width. They have no visual or picking component.
 
 All visible fasteners link the canonical `LightBolt` collection from the library. The solid 304
@@ -118,7 +119,7 @@ Basis data and their TOML sidecars select the block format.
 | Unique render triangles | 3,200 | 2,124 |
 | Unique picking and collision triangles | 168 + 120 | 132 + 84 |
 | Mesh GLBs | 2 | 2 |
-| Mesh GLBs including picking and collision, bytes | 235,292 | 156,396 |
+| Mesh GLBs including picking and collision, bytes | 235,292 | 156,392 |
 | KTX2 files, bytes | 851,778 (16 files) | 2,136,102 (30 files) |
 | BC blocks including stored mips, bytes | 7,165,184 | 6,749,920 |
 

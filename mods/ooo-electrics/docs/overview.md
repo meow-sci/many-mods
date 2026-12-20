@@ -49,11 +49,11 @@ The figures below count each shared resource once, including all mip levels.
 | Native render meshes | — | 14 | 11 |
 | Native render triangle placements (one of each fixture) | — | 13,764 | 33,224 |
 | Render mesh placements (one of each fixture) | — | 14 | 243 |
-| Mesh GLBs on disk | — | 807,548 B (20 files) | 156,396 B (2 files) |
+| Mesh GLBs on disk | — | 807,548 B (20 files) | 156,392 B (2 files) |
 | KTX2 files on disk | 1,264,911 B | 814,280 B (8 files) | 2,136,102 B (30 files) |
 | BC5/BC7 texture data | 11,184,768 B | 6,990,464 B | 6,749,920 B |
-| Installed payload | 2,129,761 B | 1,655,047 B | 2,420,057 B |
-| Release ZIP | 1,516,373 B | 1,059,982 B | 2,193,636 B |
+| Installed payload | 2,129,761 B | 1,655,047 B | 2,420,053 B |
+| Release ZIP | 1,516,373 B | 1,059,982 B | 2,193,638 B |
 
 The pre-modular ten-part baseline is the repository's catalogue at `bcf5ff25`. The larger placed count
 includes all repeated heads, coolers, spacers and fasteners in the expanded catalogue. The native unique mesh

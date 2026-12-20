@@ -122,6 +122,15 @@ def pin_engagement(bracket, pin, head, center, direction, label):
     check((housing_hit-pin_inner).dot(outward) > EPSILON and
           (pin_outer-ear_outer).dot(outward) > EPSILON,
           f"{label}: pin must pass through the bracket and enter the housing")
+    # The 15 mm shaft must end inside the 21.6 mm collar. A protruding
+    # shaft is wider than the hex head across flats and breaks its silhouette.
+    shaft = []
+    collar = []
+    for vertex in pin[0]:
+        radial_distance = math.hypot(vertex.y - center.y, vertex.z - center.z)
+        (shaft if radial_distance < .009 else collar).append(vertex.dot(outward))
+    check(shaft and collar and max(shaft) + EPSILON < max(collar),
+          f"{label}: shaft end must be recessed behind the collar face")
 
 
 def check_part(art, part, count):
