@@ -1,7 +1,7 @@
 ---
 type: Part Reference
 title: Out of Power Systems parts
-description: Dimensions, surface mounting, electrical loads and native beam control for the fourteen rover light templates.
+description: Dimensions, surface mounting, electrical loads and native beam control for the fifteen rover light templates.
 tags: [ooo-electrics, parts, power, lighting]
 resource: ../assets/RoverLights.xml
 generated: { by: codex, at: 2026-12-17T18:26:00Z }
@@ -22,10 +22,11 @@ The last column gives the configured distance cutoff and the inner / outer half 
 | LightButtonGreen | Rover LED Button (Green) | 108 × 108 × 54 | 162 | 0.6 | 0.28 m point glow |
 | LightButtonBlue | Rover LED Button (Blue) | 108 × 108 × 54 | 162 | 0.6 | 0.28 m point glow |
 | LightButtonWhite | Rover LED Button (Warm White) | 108 × 108 × 54 | 162 | 0.6 | 0.28 m point glow |
-| LightAmber | Rover LED Marker (Amber) | 68 × 500 × 40 | 320 | 2 | 0.42 m point glow |
-| LightRed | Rover LED Marker (Red) | 68 × 500 × 40 | 320 | 2 | 0.42 m point glow |
-| LightStripS | Rover LED Strip (120 mm) | 16 × 120 × 13 | 32 | 2 | 2.5 m, 35° / 65° |
-| LightStripL | Rover LED Strip (400 mm) | 16 × 400 × 13 | 105 | 6 | Two at 3 m, 35° / 65° |
+| LightAmber | Rover LED Marker Strip (Amber) | 34 × 250 × 20 | 40 | 1 | 0.35 m point glow |
+| LightRed | Rover LED Marker Strip (Red) | 34 × 250 × 20 | 40 | 1 | 0.35 m point glow |
+| LightStripGreen | Rover LED Marker Strip (Green) | 34 × 250 × 20 | 40 | 1 | 0.35 m point glow |
+| LightStripBlue | Rover LED Marker Strip (Blue) | 34 × 250 × 20 | 40 | 1 | 0.35 m point glow |
+| LightStripS | Rover LED Marker Strip (Warm White) | 34 × 250 × 20 | 40 | 1 | 0.35 m point glow |
 | LightPod | Rover LED Spotlight | 117 × 125 × 84 | 320 | 7 | 25 m, 5° / 12° |
 | LightTwin | Rover LED Twin Headlight Bar | 117 × 250 × 84 | 560 | 14 | Two at 20 m, 8° / 18° |
 | LightFloodS | Rover LED Quad Headlight Bar | 117 × 500 × 84 | 1,040 | 28 | Four at 20 m, 8° / 18° |
@@ -36,32 +37,34 @@ The legacy `LightFloodS` and `LightFlood` IDs keep saved vehicle references vali
 quad and six-head fixtures occupy more deck width and draw more power. Check clearance around
 existing placements and the available electrical supply when upgrading.
 
+The `LightAmber` and `LightRed` IDs retain their colors with a smaller 250 mm housing. `LightStripS`
+now identifies the 250 mm warm-white marker strip. It uses a point glow for marking. The former
+400 mm `RoverLights_LightStripL` has been removed. Replace it in saved designs before updating.
+
 # Mounting
 
 Part space uses +X up, +Y across and +Z forward. The surface connector `Mount` and stack connector
-`Node` share the origin. Markers, buttons and white strips mount flush on their −Z back face.
+`Node` share the origin. Marker strips and buttons mount flush on their −Z back face.
 The five tilting lights sit on feet with a −X mounting face. Use a clear, flat panel. A stock strut
-cube snaps at the surface of its collider, below the raised trim. That trim can cover an entire
-13 mm strip. The [stock test](game-tests.md) uses a square structural panel above the cube.
+cube snaps at the surface of its collider, below the raised trim. The [stock test](game-tests.md) uses
+a clear square structural panel above the cube.
 
 Each tilting fixture stands on two independent shared brackets and matching pins. It uses a fixed
-collision-only `Base` guard hull to protect the central housing while the optics rotate. Each bracket, front projector, cooler and spacer has its own editor picking mesh. The moving heads and rear cooling cassettes share one pair of models across the family. The spacers fill each gap between adjacent heads. All five round markers share a Body picking mesh and hull. Leave free
+collision-only `Base` guard hull to protect the central housing while the optics rotate. Each bracket, front projector, cooler and spacer has its own editor picking mesh. The moving heads and rear cooling cassettes share one pair of models across the family. The spacers fill each gap between adjacent heads. The five round markers share a Body picking mesh and hull. The five strip markers share a separate Body picking mesh and hull, two hex-head bolts, and a five-die lens geometry. Leave free
 space in front of the lens and above the swept head. The hinge on every tilting lamp sits 72 mm
 above the deck.
 
 # Switching and aiming
 
 Each part uses one native `PowerConsumer` with `LightSwitch` enabled. The table gives watts for the
-complete part when on. All fourteen together draw 162 W. Each modular part draws 7 W per head (mass = 120 g for the pair of ends + 200 g per head + 40 g per spacer). Each marker switches one short-range colored point light
-with its emissive mask. White strips project a fixed wash. The 400 mm strip places a light
-100 mm either side of centre. Every projector is 90 × 97 × 84 mm with centres 125 mm apart. Multi-head parts aim their two outermost beams 6° outward and all interior beams parallel to the head direction. The single head uses the narrower, stronger spot. Each bar emitter has intensity 360, compared to 800 for the single spot.
-The virtual sources sit 4 mm in front of the lenses. Bright nearby floodlights can suppress a beam
+complete part when on. All fifteen together draw 155 W. Each modular part draws 7 W per head (mass = 120 g for the pair of ends + 200 g per head + 40 g per spacer). Each round marker switches one 0.28 m point light with its emissive mask. Each five-die strip switches one 0.35 m point light with its emissive mask. The warm-white markers share the same color as the white projectors. Every projector is 90 × 97 × 84 mm with centres 125 mm apart. Multi-head parts aim their two outermost beams 6° outward and all interior beams parallel to the head direction. The single head uses the narrower, stronger spot. Each bar emitter has intensity 360, compared to 800 for the single spot.
+The projector virtual sources sit 4 mm in front of the lenses. Bright nearby floodlights can suppress a beam
 on terrain because KSA selects a limited number of lights for the terrain shader.
-All white spot beams, including both strips, and the warm-white round marker's point light
+All white spot beams and the warm-white strip and round marker point lights
 use the 2700 K RGB value (1, 0.417266, 0.100008) in native XML.
 
 The native **Actuate** slider drives a two-second `KeyframeAnimationModule`. It starts 10° down,
-sweeps 360° through upward, backward and downward aim, and ends at the original angle. Level forward is about 2.8% of travel. Every emitter is on its own moving projector wrapper. All front heads, rear cooling cassettes and intermediate spacers follow the one native hinge, with both service-plate socket bolts on each optical module. The brackets, pins, foot/pivot bolts and collision guard are stationary.
+sweeps 360° through upward, backward and downward aim, and ends at the original angle. Level forward is about 2.8% of travel. Every emitter is on its own moving projector wrapper. All front heads, rear cooling cassettes and intermediate spacers follow the one native hinge, with both service-plate hex-head bolts on each optical module. The brackets, pins, foot/pivot bolts and collision guard are stationary.
 The [Blender assemblies](art.md#editing-reusable-models) define the Hinge and its named children
 so KSA binds each subpart by key. The animation supplies both the rotation around +Y and the pivot translation.
 

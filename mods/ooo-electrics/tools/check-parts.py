@@ -21,21 +21,20 @@ HEAD_NAMES = {"LightPod": "Rover LED Spotlight", "LightTwin": "Rover LED Twin He
 PITCH = .125
 HINGE_HEIGHT = .072
 HEAD_SIZE = (.09, .097, .084)
-RATINGS = {
-    "LightAmber": (2, .32), "LightRed": (2, .32),
-    "LightStripS": (2, .032), "LightStripL": (6, .105),
-    "LightButtonAmber": (.6, .162), "LightButtonRed": (.6, .162),
-    "LightButtonGreen": (.6, .162), "LightButtonBlue": (.6, .162), "LightButtonWhite": (.6, .162),
-    **{name: (7*n, .12 + .20*n + .04*(n-1)) for name, n in HEAD_COUNTS.items()},
-}
+STRIP_SIZE = (.034, .250, .020)
 WARM_WHITE = (1, .417266, .100008)
 MARKER_COLORS = {
     "Amber": (1, .25, .015), "Red": (1, .018, .008), "Green": (.025, 1, .045),
     "Blue": (.02, .19, 1), "White": WARM_WHITE,
 }
-# Lateral offsets, range, intensity per emitter, inner and outer half angles in degrees.
-BEAMS = {
-    "LightStripS": ([0], 2.5, 5, 35, 65), "LightStripL": ([-.1, .1], 3, 7.5, 35, 65),
+STRIP_COLORS = {"LightAmber": "Amber", "LightRed": "Red", "LightStripGreen": "Green",
+                "LightStripBlue": "Blue", "LightStripS": "White"}
+BUTTON_COLORS = {f"LightButton{color}": color for color in MARKER_COLORS}
+FIXED_COLORS = {**STRIP_COLORS, **BUTTON_COLORS}
+RATINGS = {
+    **{name: (1, .04) for name in STRIP_COLORS},
+    **{name: (.6, .162) for name in BUTTON_COLORS},
+    **{name: (7*n, .12 + .20*n + .04*(n-1)) for name, n in HEAD_COUNTS.items()},
 }
 
 
@@ -121,6 +120,7 @@ def meshes(path):
             asymmetric_rear = [p for p in vertices if p[2] < -2500 and (p[0], -p[1], p[2]) not in vertices]
             check(len(asymmetric_rear) >= 8, f"{name}: missing asymmetric rear-fin geometry")
         edges = Counter()
+        solid_bolt_face = False
         for i in range(0, len(indices), 3):
             triangle = indices[i:i+3]
             corners = [welded[index] for index in triangle]
@@ -139,36 +139,30 @@ def meshes(path):
                 a, b, c = (uvs[index] for index in triangle)
                 area = (b[0]-a[0])*(c[1]-a[1]) - (b[1]-a[1])*(c[0]-a[0])
                 check(abs(area) > 1e-12, f"{name}: degenerate visible UV triangle")
+            if name == "LightBolt":
+                # The outward face is normal to native +X. A solid hex cap must cover
+                # its axis at the maximum height, whereas a recessed socket has a hole there.
+                cap = [positions[index] for index in triangle]
+                if all(abs(point[0]-xyz["max"][0]) < 1e-6 for point in cap):
+                    signs = [a[1]*b[2]-a[2]*b[1] for a, b in zip(cap, cap[1:]+cap[:1])]
+                    solid_bolt_face |= min(signs) >= -1e-10 or max(signs) <= 1e-10
         check(all(count == 2 for count in edges.values()), f"{name}: open or non-manifold shell")
+        if name == "LightBolt":
+            check(solid_bolt_face, f"{name}: solid hex head must cover its axial center")
         found[name] = (xyz["min"], xyz["max"], count // 3)
     return found
 
 
-def check_beams(name, beams, lens):
-    marker_color = name.removeprefix("Light").removeprefix("Button")
-    if marker_color in MARKER_COLORS:
-        check(len(beams) == 1, f"{name}: one native marker glow")
-        glow, = beams
-        check(glow.findtext("Type") == "Point", f"{name}: marker glow type")
-        button = "Button" in name
-        close(vector(one(glow, "Transform/Position")), [0, 0, .082 if button else .11], f"{name}: emitter position")
-        close([float(one(glow, k).get("Value")) for k in ("Range", "Intensity")],
-              [.28, .25] if button else [.42, .45], f"{name}: low-range glow")
-        color = one(glow, "Color")
-        close([float(color.get(k)) for k in "RGB"], MARKER_COLORS[marker_color], f"{name}: glow color")
-        return
-    offsets, reach, power, inner, outer = BEAMS.get(name, ([], 0, 0, 0, 0))
-    check(len(beams) == len(offsets), f"{name} beam count")
-    for beam, y in zip(beams, offsets):
-        check(beam.findtext("Type") == "Spot", f"{name} beam type")
-        close(vector(one(beam, "Transform/Position")), [0, y, lens + .004], f"{name} emitter")
-        # KSA starts beams along +X. The twin is splayed six degrees either side of +Z.
-        rotation = [0, -math.pi / 2, 0]
-        close(vector(one(beam, "Transform/Rotation")), rotation, f"{name} rotation")
-        values = [float(one(beam, k).get("Value")) for k in ("Range", "Intensity", "InnerAngle", "OuterAngle")]
-        close(values, [reach, power, math.radians(inner), math.radians(outer)], f"{name} beam")
-        color = one(beam, "Color")
-        close([float(color.get(k)) for k in "RGB"], WARM_WHITE, f"{name}: 2700 K color")
+def check_marker_glow(name, beams):
+    check(len(beams) == 1, f"{name}: one native marker glow")
+    glow, = beams
+    check(glow.findtext("Type") == "Point", f"{name}: marker glow type")
+    button = name in BUTTON_COLORS
+    close(vector(one(glow, "Transform/Position")), [0, 0, .082 if button else .055], f"{name}: emitter position")
+    close([float(one(glow, k).get("Value")) for k in ("Range", "Intensity")],
+          [.28, .25] if button else [.35, .35], f"{name}: low-range glow")
+    color = one(glow, "Color")
+    close([float(color.get(k)) for k in "RGB"], MARKER_COLORS[FIXED_COLORS[name]], f"{name}: glow color")
 
 
 def check_modular_beams(name, beams, index, count):
@@ -205,6 +199,9 @@ def check_modular_layout(name, spec, part):
             check(piece.get("template") == "RoverLights_" + key and piece.get("model") == "Light" + key and
                   not piece.get("turns"), f"{name}: stationary shared {key}")
             close(piece["pivot"], [0, sign*(width/2-.010), 0], f"{name} {key}{side}: mount position")
+    for side, sign in (("Left", -1), ("Right", 1)):
+        close(pieces["BoltPivot"+side]["pivot"], [HINGE_HEIGHT, sign*(width/2-.00635), 0],
+              f"{name}: {side} hex head retains nominal mount width")
     for i in range(count):
         suffix = "" if count == 1 else f"{i+1:02}"
         y = (i-(count-1)/2) * PITCH
@@ -225,6 +222,35 @@ def check_modular_layout(name, spec, part):
     check(pieces.keys() == expected, f"{name}: incorrect modular roster")
 
 
+def check_strip_layout(name, spec, part):
+    """Independent geometry and native connector contract for the five-color marker family."""
+    color = STRIP_COLORS[name]
+    label = "Warm White" if color == "White" else color
+    check(part.get("DisplayName") == f"Rover LED Marker Strip ({label})", f"{name}: editor name")
+    close(spec["size"], STRIP_SIZE, f"{name}: 250 mm marker strip")
+    pieces = {piece["name"]: piece for piece in spec["subparts"]}
+    check(pieces.keys() == {"Body", "Lens", "BoltLeft", "BoltRight"}, f"{name}: common strip assembly roster")
+    body, lens = pieces["Body"], pieces["Lens"]
+    check(body.get("model") == "LightStrip_Housing" and body.get("template") == "RoverLights_LightStrip_Housing",
+          f"{name}: one shared strip housing")
+    check(lens.get("model") == "LightStrip_Lens" and lens.get("template") == f"RoverLights_Strip{color}_Lens" and
+          lens.get("material") == f"Strip{color}", f"{name}: shared lens with correct color wrapper")
+    for piece in (body, lens):
+        close(piece["pivot"], [0, 0, 0], f"{name}: {piece['name']} centered placement")
+        close(piece.get("rotation", [0, 0, 0]), [0, 0, 0], f"{name}: {piece['name']} neutral rotation")
+    for side, sign in (("Left", -1), ("Right", 1)):
+        bolt = pieces["Bolt"+side]
+        close(bolt["pivot"], [0, sign*.1145, .01180555], f"{name}: {side} bolt placement")
+        close(bolt.get("rotation", [0, 0, 0]), [0, -math.pi/2, 0], f"{name}: {side} bolt orientation")
+    for connector in part.findall("Connectors/Connector"):
+        close(vector(one(connector, "Transform/Scale")), [.035]*3, f"{name}: connector scale")
+    mass = one(part, "InertMasses/CustomMass")
+    close(vector(one(mass, "LocationAsmb")), [0, 0, .010], f"{name}: center of mass")
+    inertia = one(mass, "MassSpecificInertia")
+    close([float(inertia.get(axis)) for axis in ("Ixx", "Iyy", "Izz")],
+          [.0052417, .0001297, .0053047], f"{name}: shared specific inertia")
+
+
 def check_bolt_layout(name, spec):
     bolts = [piece for piece in spec["subparts"] if piece["name"].startswith("Bolt")]
     if name.startswith("LightButton"):
@@ -237,9 +263,9 @@ def check_bolt_layout(name, spec):
     for piece in bolts:
         key = piece["name"]
         check(piece["model"] == "LightBolt" and piece["template"] == "RoverLights_Bolt" and
-              not piece.get("picking", True), f"{name} {key}: canonical shared socket bolt")
+              not piece.get("picking", True), f"{name} {key}: canonical shared hex-head bolt")
         radius = (1.4 if "Plate" in key else 4.7 if "Foot" in key
-                  else 8.1 if "Pivot" in key else 3.5 if name.startswith("LightStrip") else 9)
+                  else 8.1 if "Pivot" in key else 4.5)
         close(piece["scale"], [radius / 8.1]*3, f"{name} {key}: uniform scaled bolt radius")
         check(bool(piece.get("turns")) == key.startswith("BoltHead"), f"{name} {key}: bolt hinge membership")
 
@@ -295,6 +321,8 @@ def check_part(folder, root, name, spec, files, models, colliders, used_models, 
     head = spec.get("headSize")
     if name in HEAD_COUNTS:
         check_modular_layout(name, spec, part)
+    elif name in STRIP_COLORS:
+        check_strip_layout(name, spec, part)
     check_bolt_layout(name, spec)
     for key in ("Mount", "Node"):
         connector = one(part, f"Connectors/Connector[@Key='{key}']")
@@ -374,11 +402,13 @@ def check_part(folder, root, name, spec, files, models, colliders, used_models, 
                 check_modular_beams(f"{name} {key}", lights, index, count)
             else:
                 check(not lights, f"{name} {key}: only heads emit light")
+        elif key != "Lens":
+            check(not lights, f"{name} {key}: only marker lenses emit light")
         beams.extend(lights)
     if name in HEAD_COUNTS:
         check(len(beams) == HEAD_COUNTS[name], f"{name}: beam count")
     else:
-        check_beams(name, beams, spec["size"][2])
+        check_marker_glow(name, beams)
     check(0 < total <= spec["budget"], f"{name} {total} triangles exceeds budget")
     if head:
         pivot = [HINGE_HEIGHT, 0, 0]
@@ -407,6 +437,9 @@ def check_part(folder, root, name, spec, files, models, colliders, used_models, 
 
 def check_maps(folder, root, name, spec, sets, files, encoded):
     channels = spec.get("maps", ["Diffuse", "Normal", "ORM", "Emissive"])
+    master_size = spec.get("dimensions", [spec["size"]]*2)
+    check(len(master_size) == 2 and max(master_size) == spec["size"] and
+          all(side >= 4 and side & (side-1) == 0 for side in master_size), f"{name}: master map dimensions")
     block_bytes = 0
     if "Diffuse" in channels:
         material = one(root, f"PbrMaterial[@Id='RoverLights_{name}']")
@@ -425,21 +458,24 @@ def check_maps(folder, root, name, spec, sets, files, encoded):
         check(data.startswith(b"\xabKTX 20\xbb\r\n\x1a\n"), f"Invalid KTX2 {key}")
         width, height, depth, layers, faces, levels = struct.unpack_from("<6I", data, 20)
         side = spec.get("ship", {}).get(channel, spec["size"])
+        ship_width, ship_height = [dimension*side // spec["size"] for dimension in master_size]
         stem = Path(base).name
         png = (ROOT / "art/textures" / f"{stem}.png").read_bytes()
-        check(png.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack_from(">II", png, 16) == (spec["size"], spec["size"]),
+        check(png.startswith(b"\x89PNG\r\n\x1a\n") and struct.unpack_from(">II", png, 16) == tuple(master_size),
               f"{key} invalid master dimensions")
         fingerprint = encoded[stem]
         check(fingerprint.startswith(hashlib.sha256(png).hexdigest()[:20] + " ")
               and fingerprint.endswith(f" size-{side}"), f"{key} master or size changed; run art/make.ps1")
-        check((width, height, depth, layers, faces) == (side, side, 0, 0, 1) and levels == side.bit_length() - 2
-              and side >= 4 and side & (side - 1) == 0 and side <= 1024,
-              f"{key} expected {side}px with mips through 4px, got {width}x{height}, {levels} levels")
+        check((width, height, depth, layers, faces) == (ship_width, ship_height, 0, 0, 1) and
+              levels == min(ship_width, ship_height).bit_length()-2 and min(ship_width, ship_height) >= 4 and
+              side & (side-1) == 0 and side <= min(spec["size"], 1024),
+              f"{key} expected {ship_width}x{ship_height}px with mips through a 4px short edge, got {width}x{height}, {levels} levels")
         settings = tomllib.loads((folder / (base + ".toml")).read_text(encoding="utf-8-sig"))
         check(settings.get("scblockformatfamily") == (5 if channel == "Normal" else 6), f"{key} block format")
         # BC5 and BC7 store one 16-byte block per 4x4 texels, independently for each mip.
-        block_bytes += sum(16 * (((side >> level) + 3) // 4) ** 2 for level in range(levels))
-        print(f"{key:<36} {width:>4}px {levels} levels {len(data):>8,} bytes")
+        block_bytes += sum(16 * (((width >> level) + 3) // 4) * (((height >> level) + 3) // 4)
+                           for level in range(levels))
+        print(f"{key:<36} {width:>4}x{height:<4}px {levels} levels {len(data):>8,} bytes")
     return block_bytes
 
 
@@ -456,7 +492,7 @@ def main():
     check(len(ids) == len(set(ids)) and all(i and i.startswith("RoverLights_") for i in ids), "Invalid asset IDs")
     check(dims["parts"].keys() == RATINGS.keys() and len(root.findall("Part")) == len(RATINGS), "Unexpected roster")
     check({t.get("Ref") for t in root.findall(".//EditorTag")} == {"Lights"}, "Unexpected category dependency")
-    check({"Lights", "LightsMini", "ButtonLens"} <= dims["sets"].keys(), "Missing shared atlases")
+    check({"Lights", "LightsMini", "ButtonLens", "StripLens"} <= dims["sets"].keys(), "Missing shared atlases")
     files = {"RoverLights.xml"}
     for suffix, atlas in (("", "_Atlas"), ("_Collision", "_CollisionAtlas")):
         resource = one(root, f"MeshAtlas[@Id='RoverLights_Shared{atlas}']")
@@ -478,11 +514,11 @@ def main():
     bolt = one(root, "SubPart[@Id='RoverLights_Bolt']/Components/PartModel[@Key='RoverLights_Bolt_Model']")
     one(bolt, "Mesh[@Ref='LightBolt']")
     low, high, triangles = models["LightBolt"]
-    close(low, [0, -.0070148, -.0081], "Canonical socket bolt min")
-    close(high, [.004, .0070148, .0081], "Canonical socket bolt max")
-    check(triangles == 68, "Canonical socket bolt geometry")
+    close(low, [0, -.0070148, -.0081], "Canonical hex-head bolt min")
+    close(high, [.00635, .0070148, .0081], "Canonical hex-head bolt max")
+    check(triangles == 92, "Canonical forged solid hex-head geometry")
     check(len(root.findall("SubPart/Components/PartModel/Mesh[@Ref='LightBolt']")) == 1,
-          "All visible socket bolts must share exactly one PartModel wrapper")
+          "All visible hex-head bolts must share exactly one PartModel wrapper")
     # Front and cooler together must be one exact canonical 97 x 90 x 84 mm head.
     head_meshes = [models[key] for key in ("LightPod_Head", "LightPod_Cooler")]
     check(head_meshes[0][2] == 640, "Expected the clean projector face without the former protective bars")
@@ -495,6 +531,8 @@ def main():
     check(not any("Flood" in key for key in models), "Obsolete flood render meshes")
     housing = one(root, "SubPart[@Id='RoverLights_LightButton_Housing']/Components")
     check(not housing.findall("Light"), "Only the marker lenses own the colored lights")
+    strip_housing = one(root, "SubPart[@Id='RoverLights_LightStrip_Housing']/Components")
+    check(not strip_housing.findall("Light"), "Only the strip lens owns the colored light")
     # The same two exact render templates are reused on all five tilting fixtures.
     for key, model in (("Bracket", "LightBracket"), ("Pivot", "LightPivot")):
         template = f"RoverLights_{key}"
@@ -506,13 +544,14 @@ def main():
           "Expected the plain bracket with one sole and the separate pin/collar")
     # Lens geometry is reused across five colors; color variations have their own
     # material/template keys, with the same native mesh ID in each family.
-    lens_models = [node for node in root.findall("SubPart/Components/PartModel")
-                   if node.find("Mesh[@Ref='LightButton_Lens']") is not None]
-    check(len(lens_models) == 5 and len({node.get("Key") for node in lens_models}) == 5,
-          "Button: five distinct color models sharing one geometry")
-    check({node.find("Material").get("Ref") for node in lens_models} ==
-          {f"RoverLights_Button{color}" for color in MARKER_COLORS},
-          "Button: wrong or duplicated color materials")
+    for family in ("Button", "Strip"):
+        lens_models = [node for node in root.findall("SubPart/Components/PartModel")
+                       if node.find(f"Mesh[@Ref='Light{family}_Lens']") is not None]
+        check(len(lens_models) == 5 and len({node.get("Key") for node in lens_models}) == 5,
+              f"{family}: five distinct color models sharing one geometry")
+        check({node.find("Material").get("Ref") for node in lens_models} ==
+              {f"RoverLights_{family}{color}" for color in MARKER_COLORS},
+              f"{family}: wrong or duplicated color materials")
     unique_triangles = sum(mesh[2] for name, mesh in models.items() if not name.endswith("_VM"))
     print(f"Shared assets: {unique_triangles:,} unique visible triangles, {total:,} placed across {len(RATINGS)} fixtures")
     encoded = json.loads((ROOT / "art/textures/encoded.json").read_text(encoding="utf-8"))

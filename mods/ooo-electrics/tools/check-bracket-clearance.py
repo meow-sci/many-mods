@@ -172,12 +172,12 @@ def check_part(art, part, count):
     bolts = {obj["ksa_key"]: obj for obj in instances if obj.get("ksa_key", "").startswith("Bolt")}
     stationary_bolts = {key: obj for key, obj in bolts.items() if obj.parent is None}
     check(stationary_bolts.keys() == {f"BoltPivot{side}" for side in SIDES} |
-          {f"BoltFoot{side}{i:02}" for side in SIDES for i in (1, 2)}, f"{part}: stationary socket bolts")
+          {f"BoltFoot{side}{i:02}" for side in SIDES for i in (1, 2)}, f"{part}: stationary hex-head bolts")
     for key, obj in bolts.items():
         collection = obj.instance_collection
         check(collection.name == "LightBolt" and collection.library is not None and
               Path(bpy.path.abspath(collection.library.filepath)).resolve() == art / "Library.blend",
-              f"{part} {key}: canonical linked socket bolt")
+              f"{part} {key}: canonical linked hex-head bolt")
     # Foot bolts are stationary obstacles. Pivot bolts lie outside the hinge
     # bearing and share the pin's intentional engagement with the housing.
     obstacles = {**bracket_meshes, **{key: geometry(obj, graph) for key, obj in stationary_bolts.items()

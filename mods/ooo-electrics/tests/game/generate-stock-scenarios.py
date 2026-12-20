@@ -20,6 +20,9 @@ COLORS = {
     "Amber": (1, .25, .015), "Red": (1, .018, .008), "Green": (.025, 1, .045),
     "Blue": (.02, .19, 1), "White": WARM,
 }
+STRIPS = (("LightAmber", "Amber", -.30, -.30), ("LightRed", "Red", 0, -.30),
+          ("LightStripGreen", "Green", .30, -.30), ("LightStripBlue", "Blue", -.15, -.08),
+          ("LightStripS", "White", .15, -.08))
 
 
 class Scenario:
@@ -107,47 +110,71 @@ class Scenario:
 
 
 def fixed_lights():
-    test = Scenario("stock-lights", "Mount and power the nine fixed strip and marker variants on one stock panel.")
+    test = Scenario("stock-lights", "Mount and power the ten fixed marker variants (five strips and five round markers) on one stock panel.")
     test.stock_panel()
-    fixtures = [("LightAmber", -.26, -.315, 2, [COLORS["Amber"]]),
-                ("LightRed", .26, -.315, 2, [COLORS["Red"]]),
-                ("LightStripS", -.24, -.13, 2, [WARM]),
-                ("LightStripL", .125, -.13, 6, [WARM, WARM])]
-    fixtures.extend(("LightButton"+color, round(-.36+.18*i, 2), .17, .6, [rgb])
+    fixtures = [(name, y, z, 1, COLORS[color]) for name, color, y, z in STRIPS]
+    fixtures.extend(("LightButton"+color, round(-.36+.18*i, 2), .22, .6, rgb)
                     for i, (color, rgb) in enumerate(COLORS.items()))
     for name, y, z, _, _ in fixtures:
         test.place(name, y, z)
     test.launch(len(fixtures))
     test.get(CONSUMERS+".NumModules", len(fixtures))
-    test.get(LIGHTS+".NumModules", 10)
-    light_index = 0
-    for i, (name, _, _, _, colors) in enumerate(fixtures):
+    test.get(LIGHTS+".NumModules", len(fixtures))
+    for i, (name, _, _, _, rgb) in enumerate(fixtures):
         test.get(f"{CONSUMERS}._modules[{i}].Parent.Template.Id", "RoverLights_"+name)
         for j, piece in enumerate(DIMS[name]["subparts"]):
+            template = piece.get("template", f"RoverLights_{name}_{piece['name']}")
+            path = f"{CONSUMERS}._modules[{i}].Parent._subParts[{j}]"
+            test.get(path+".Template.Id", template)
             if piece["name"].startswith("Bolt"):
-                path = f"{CONSUMERS}._modules[{i}].Parent._subParts[{j}]"
-                test.get(path+".Template.Id", "RoverLights_Bolt")
                 test.vector(path+".Scale", dict(zip("XYZ", piece["scale"])), .0001)
-        for rgb in colors:
-            test.get(f"{LIGHTS}[{light_index}].Parent.FullPart.Template.Id", "RoverLights_"+name)
-            test.color(light_index, rgb)
-            light_index += 1
+        lens = next(piece for piece in DIMS[name]["subparts"] if piece["name"] == "Lens")
+        test.get(f"{LIGHTS}[{i}].Parent.FullPart.Template.Id", "RoverLights_"+name)
+        test.get(f"{LIGHTS}[{i}].Parent.Template.Id", lens.get("template", f"RoverLights_{name}_Lens"))
+        test.get(f"{LIGHTS}[{i}].Template.Type", "Point")
+        test.get(f"{LIGHTS}[{i}].Template.Range.Value", .35 if i < len(STRIPS) else .28, .00005)
+        test.get(f"{LIGHTS}[{i}].Template.Intensity.Value", .35 if i < len(STRIPS) else .25, .00005)
+        test.color(i, rgb)
     test.call("ui.set", visible=False)
     test.call("camera.orbit", frame="Surface", azimuth=90, elevation=-82, distance=2.73)
     test.wait()
     test.shot("off")
-    for state, shot in (("markers", "markers"), ("all", "all"), ("none", "off-again")):
-        active = [state == "all" or (state == "markers" and not name.startswith("LightStrip"))
-                  for name, *_ in fixtures]
-        for i, enabled in enumerate(active):
-            test.switch(i, enabled)
+    states = [(f"strip-{color.lower()}", {i}) for i, (_, color, _, _) in enumerate(STRIPS)]
+    states += [("strips", set(range(len(STRIPS)))), ("round-markers", set(range(len(STRIPS), len(fixtures)))),
+               ("all", set(range(len(fixtures)))), ("off-again", set())]
+    for shot, active in states:
+        for i in range(len(fixtures)):
+            test.switch(i, i in active)
         test.wait()
-        light_index = 0
-        for i, (_, _, _, power, colors) in enumerate(fixtures):
-            test.watts(i, power if active[i] else 0)
-            for _ in colors:
-                test.light(light_index, active[i])
-                light_index += 1
+        for i, (_, _, _, power, _) in enumerate(fixtures):
+            test.watts(i, power if i in active else 0)
+            test.light(i, i in active)
+        test.shot(shot)
+    test.call("ui.set", visible=True)
+    test.write()
+
+
+def marker_night():
+    test = Scenario("marker-night", "After stock-lights on the same fixture, compare all five strip colors and all five round marker colors in darkness.")
+    names = [name for name, *_ in STRIPS] + ["LightButton"+color for color in COLORS]
+    test.get(CONSUMERS+".NumModules", len(names))
+    for i, name in enumerate(names):
+        test.get(f"{CONSUMERS}._modules[{i}].Parent.Template.Id", "RoverLights_"+name)
+    test.call("time.advance", seconds=36000, speed=60000)
+    test.steps[-1]["timeoutMs"] = 60000
+    test.call("time.set", speed=1)
+    test.call("ui.set", visible=False)
+    test.call("camera.orbit", frame="Surface", azimuth=90, elevation=-82, distance=2.73)
+    test.wait(30)
+    test.shot("marker-night-off")
+    for shot, active in (("marker-night-strips", set(range(len(STRIPS)))),
+                         ("marker-night-round", set(range(len(STRIPS), len(names)))),
+                         ("marker-night-off-again", set())):
+        for i in range(len(names)):
+            test.switch(i, i in active)
+        test.wait(30)
+        for i in range(len(names)):
+            test.light(i, i in active)
         test.shot(shot)
     test.call("ui.set", visible=True)
     test.write()
@@ -165,7 +192,7 @@ def moving_layout(name, count):
         pieces["Cooler"+suffix] = ("Projector_Cooler", y)
         if i < count-1:
             pieces["Spacer"+suffix] = ("Projector_Spacer", y+.0625)
-    # The socket-bolt positions and rotations are specified by the authored dimensions
+    # The hex-head bolt positions and rotations are specified by the authored dimensions
     # and statically validated by check-parts.py. Keep explicit key and count expectations
     # here while using those documented offsets for the native pose checks.
     bolts = {piece["name"]: piece for piece in DIMS[name]["subparts"] if piece["name"].startswith("Bolt")}
@@ -251,7 +278,7 @@ def modular_lights():
         for path, y in moving:
             if isinstance(y, dict):
                 # A bolt is off-axis and rotates around the common hinge along with its
-                # owning projector. Compare its transformed pivot and socket-face normal.
+                # owning projector. Compare its transformed pivot and head-face normal.
                 pivot = y["pivot"]
                 hinge_rotation = (0, 2*radians, 0)
                 position = rotate_xyz((pivot[0]-.072, pivot[1], pivot[2]), hinge_rotation)
@@ -297,4 +324,5 @@ def modular_lights():
 
 if __name__ == "__main__":
     fixed_lights()
+    marker_night()
     modular_lights()

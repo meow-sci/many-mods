@@ -1,7 +1,6 @@
 # Export the authored Blender library and assemblies, encode the retained masters, and verify.
 param(
-    [ValidateSet('all','export','encode','check','review','showcase','blueprints','legacy-model')] [string]$Stage = 'all',
-    [ValidateSet('Lights','LightsMini')] [string[]]$Atlas = @('Lights','LightsMini'),
+    [ValidateSet('all','export','encode','check','review','showcase','blueprints')] [string]$Stage = 'all',
     [switch]$Review
 )
 $ErrorActionPreference = 'Stop'
@@ -35,13 +34,6 @@ try {
         Invoke-LightBlender ($exportArgs + @('--check'))
         Invoke-LightBlender @('--python', '../tools/check-bracket-clearance.py')
         Invoke-LightPython @('../tools/check-parts.py')
-    }
-    if ($Stage -eq 'legacy-model') {
-        $parts = (Get-Content dims.json -Raw | ConvertFrom-Json).parts
-        foreach ($set in $Atlas) {
-            $first = $parts.PSObject.Properties.Name | Where-Object { $parts.$_.set -eq $set } | Select-Object -First 1
-            Invoke-LightBlender @('--python', 'lights.py', '--', '--legacy-preview', '--part', $first)
-        }
     }
     if ($Stage -eq 'review' -or $Review) { & ./lights_review.ps1 }
     if ($Stage -eq 'showcase') {

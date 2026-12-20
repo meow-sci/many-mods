@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Out of Power Systems
-description: Exercise the fourteen parts on stock assemblies and compare beams on a Dune Runner with OutOfOptions and ooo-launch-complex installed.
+description: Exercise the fifteen parts on stock assemblies and compare beams on a Dune Runner with OutOfOptions and ooo-launch-complex installed.
 tags: [ooo-electrics, harness, testing]
 resource: ../tests/game/scenarios/
 generated: { by: codex, at: 2026-12-17T18:21:00Z }
@@ -10,7 +10,7 @@ status: stable
 
 # Standalone parts
 
-Run the [package checks](overview.md#build-and-check) first. [ksa-agent.json](../ksa-agent.json)
+Run the [package checks](overview.md#build-and-check) first. The current design is undergoing art iteration. Run the live scenarios only after design approval. [ksa-agent.json](../ksa-agent.json)
 deploys the Release stage. The [harness](../../../docs/test-harness.md) uses StarMap for its own bridge.
 The mod adds no bridge commands. On Windows use `harness\ksa-agent.cmd` in place of `harness/ksa-agent`.
 
@@ -27,11 +27,12 @@ harness/ksa-agent --mod ooo-electrics --instance rl-colors run marker-colors
 harness/ksa-agent --mod ooo-electrics --instance rl-colors stop
 ```
 
-[stock-lights](../tests/game/scenarios/stock-lights.json) places the two fixed strips, two marker
-strips and five colored round markers on a stock panel powered by a stock battery. It checks native
-part IDs, light ownership, color, marker isolation, consumption with every light on and zero draw
-when switched off, and all eight fixed socket bolts share the same native template at the specified scales. [marker-night](../tests/game/scenarios/marker-night.json) follows on the same fixture
-and captures the amber and red variants in darkness, with the white strips off.
+[stock-lights](../tests/game/scenarios/stock-lights.json) places all five 250 mm marker strip colors
+and all five round marker colors in separate rows on a powered stock panel. It checks native part
+and shared subpart IDs, the ten fixed hex-head bolt scales, point-light type, range, intensity, RGB
+and emitter ownership. Each strip switches independently, both marker families switch as a group,
+and every consumer returns to zero when off. [marker-night](../tests/game/scenarios/marker-night.json)
+follows on the same fixture and captures each five-color family in isolation in darkness.
 
 [modular-lights](../tests/game/scenarios/modular-lights.json) mounts the five aimable variants on
 separate rows of a powered stock panel and verifies every part's native FaceSnap attachment, one
@@ -39,13 +40,13 @@ connected tree, five consumers and actuators, the shared template identities of 
 cooling cassette, spacer, bracket, pin and all 72 bolts, and 21 native projectors. It checks every projector's 2700 K
 RGB value and owner. The switch of each complete assembly activates only its own beams and consumes
 7 W per head. Every moving subpart retains its expected position and rotates with the hinge at home,
-quarter, half, three-quarter, full travel and interpolated level. For all 42 moving socket bolts
-it evaluates the rotated pivot and socket-face normal throughout the sweep. The 30 stationary
+quarter, half, three-quarter, full travel and interpolated level. For all 42 moving hex-head bolts
+it evaluates the rotated pivot and head-face normal throughout the sweep. The 30 stationary
 foot and pivot bolts retain their fixed positions and directions. For every head and aim position,
 reflection evaluates the actual native light template and animated parent quaternions to verify the
 projected direction in part space, including the 6° outward splay of the outermost heads.
 
-Both stock scenarios are generated from the explicit expected fixture layouts and state assertions in
+The stock and marker-night scenarios are generated from the explicit expected fixture layouts and state assertions in
 [generate-stock-scenarios.py](../tests/game/generate-stock-scenarios.py). Run that script after editing
 the layouts or test coverage, then validate the generated JSON using `ksa-agent --mod ooo-electrics run <scenario> --check`.
 
@@ -72,7 +73,7 @@ harness/ksa-agent --mod ooo-rovers-core,ooo-launch-complex,ooo-electrics --insta
 ```
 
 [ooo-electrics](../tests/game/scenarios/ooo-electrics.json) uses OutOfOptions' Dune Runner and ooo-launch-complex's proving grounds.
-It mounts four amber/red marker strips, a six-head bar, a twin bar and two single spots. It checks
+It mounts four 250 mm amber/red marker strips (1 W each), a six-head bar, a twin bar and two single spots. It checks
 placement, switching, consumption and aiming under load. Compare the fixed-camera `beams-off`,
 `six-head`, `twin` and `spot` views for the direction of each isolated fixture.
 
@@ -84,11 +85,26 @@ wordmark, the **all the W** lettering and the yellow final stroke of the W.
 # Without a loader
 
 For a direct test, start KSA without StarMap in a clean test profile containing Core and the unpacked
-`ooo-electrics` folder. Enable the mod, check the log for content errors and confirm all fourteen parts appear
+`ooo-electrics` folder. Enable the mod, check the log for content errors and confirm all fifteen parts appear
 under **Lights**. Mount each type on a powered vehicle. Use **Light Switch** and **Actuate** on a tilting part,
 then save and reopen the craft to confirm the parts and controls still work.
 
 # Verification
+
+The current fifteen-part design adds five common 250 mm marker strip colors, a solid shared hex-head
+fastener, and revised textures. Blender 5.3.1 deterministic export, actual continuous hinge-clearance
+checks and the native asset/texture contracts passed. Every tilting fixture clears the mount and bracket
+feet by at least 6.55 mm. The 58-file Release stage and archive checks passed. It contains 2,124 unique
+render triangles, 35,188 placed render triangles, and 7,339,776 BC5/BC7 texture-block bytes.
+
+All seven updated scenario files passed the offline harness schema check. The `stock-lights`
+scenario now has 773 steps (346 expectations), `marker-night` 125 steps (41 expectations), and
+`modular-lights` 7,855 steps (5,721 expectations).
+Live KSA acceptance, including the full modular hinge sweep, stock fixture, nighttime marker views and
+optional integration scenarios, is deferred until design approval. The game has remained closed during
+this design iteration.
+
+## Previous art iterations
 
 The 2026-12-20 clean-face and plain-spacer revision passed all 7,855 steps (5,721 expectations)
 in `modular-lights` on KSA 2026.12.7.6067 with StarMap 0.5.4 and the `low` graphics profile.
@@ -98,7 +114,7 @@ switch and rated power passed. The isolated instance stopped normally with code 
 warnings or errors. Scenario waits require 90 game frames at each commanded angle so slow rendering
 cannot leave the animation partly retracted during a pose assertion.
 
-The current export's asset checks verified 14 fixtures, 3,200 unique render triangles, 33,080 placed render
+That export's asset checks verified 14 fixtures, 3,200 unique render triangles, 33,080 placed render
 triangles, 7,165,184 BC5/BC7 texture-block bytes and a 42-file Release stage with an exact archive
 checksum. All five assemblies clear the stationary bracket feet and mounting plane through the
 continuous revolution by at least 7.91 mm, including actual rear fin defects and moving plate bolts.
@@ -106,10 +122,9 @@ continuous revolution by at least 7.91 mm, including actual rear fin defects and
 The clean-face and plain-spacer revisions preserve all nine fixed-light native Part and SubPart
 definitions, their 17 referenced render/picking/collision mesh payloads and every encoded texture
 file byte for byte against the tested shared socket-bolt build. The native stock and marker test
-results therefore continue to cover those nine parts.
+results covered those nine parts at that revision. The five strip marker variants replace the earlier strip geometry and lighting configurations in the current design.
 
-The optional Dune Runner and Catman scenarios validate offline against their updated fixture definitions.
-Their current live runs and a direct loader-free launch of this export remain deferred while the art is being iterated.
+The optional Dune Runner and Catman scenario JSON validated offline during that iteration. Their live runs and direct loader-free launch were deferred for continued art iteration.
 
 On 2026-12-20 the shared socket-bolt revision passed all 12,391 steps (9,081 expectations) in
 `modular-lights`, all 316 steps (153 expectations) in `stock-lights` and all 16 steps in

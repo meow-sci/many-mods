@@ -96,6 +96,94 @@
       "ship": {
         "Diffuse": 128
       }
+    },
+    "StripLens": {
+      "size": 256,
+      "dimensions": [
+        256,
+        64
+      ],
+      "maps": [
+        "Normal",
+        "ORM",
+        "Emissive"
+      ],
+      "emissive": true,
+      "ship": {
+        "Normal": 256,
+        "ORM": 256,
+        "Emissive": 256
+      }
+    },
+    "StripAmber": {
+      "size": 256,
+      "dimensions": [
+        256,
+        64
+      ],
+      "maps": [
+        "Diffuse"
+      ],
+      "shared": "StripLens",
+      "ship": {
+        "Diffuse": 256
+      }
+    },
+    "StripRed": {
+      "size": 256,
+      "dimensions": [
+        256,
+        64
+      ],
+      "maps": [
+        "Diffuse"
+      ],
+      "shared": "StripLens",
+      "ship": {
+        "Diffuse": 256
+      }
+    },
+    "StripGreen": {
+      "size": 256,
+      "dimensions": [
+        256,
+        64
+      ],
+      "maps": [
+        "Diffuse"
+      ],
+      "shared": "StripLens",
+      "ship": {
+        "Diffuse": 256
+      }
+    },
+    "StripBlue": {
+      "size": 256,
+      "dimensions": [
+        256,
+        64
+      ],
+      "maps": [
+        "Diffuse"
+      ],
+      "shared": "StripLens",
+      "ship": {
+        "Diffuse": 256
+      }
+    },
+    "StripWhite": {
+      "size": 256,
+      "dimensions": [
+        256,
+        64
+      ],
+      "maps": [
+        "Diffuse"
+      ],
+      "shared": "StripLens",
+      "ship": {
+        "Diffuse": 256
+      }
     }
   },
   "parts": {
@@ -103,11 +191,11 @@
       "family": "light",
       "set": "Lights",
       "model": "lights",
-      "budget": 1200,
+      "budget": 900,
       "size": [
-        0.068,
-        0.5,
-        0.04
+        0.034,
+        0.25,
+        0.02
       ],
       "subparts": [
         {
@@ -116,51 +204,65 @@
             0,
             0,
             0
-          ]
+          ],
+          "model": "LightStrip_Housing",
+          "template": "RoverLights_LightStrip_Housing"
         },
         {
           "name": "BoltLeft",
           "pivot": [
-            0.0,
-            -0.229,
-            0.0236111
+            0,
+            -0.1145,
+            0.01180555
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
           "set": "Lights",
           "picking": false,
           "scale": [
-            1.1111112,
-            1.1111113,
-            1.1111113
+            0.5555555555555556,
+            0.5555555555555556,
+            0.5555555555555556
           ],
           "rotation": [
-            -0.0,
-            -1.570796,
-            0.0
+            0,
+            -1.5707963267948966,
+            0
           ]
         },
         {
           "name": "BoltRight",
           "pivot": [
-            0.0,
-            0.229,
-            0.0236111
+            0,
+            0.1145,
+            0.01180555
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
           "set": "Lights",
           "picking": false,
           "scale": [
-            1.1111112,
-            1.1111113,
-            1.1111113
+            0.5555555555555556,
+            0.5555555555555556,
+            0.5555555555555556
           ],
           "rotation": [
-            -0.0,
-            -1.570796,
-            0.0
+            0,
+            -1.5707963267948966,
+            0
           ]
+        },
+        {
+          "name": "Lens",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "model": "LightStrip_Lens",
+          "template": "RoverLights_StripAmber_Lens",
+          "material": "StripAmber",
+          "picking": false
         }
       ],
       "connectors": {
@@ -178,29 +280,28 @@
           "on": "Body",
           "box": {
             "min": [
-              -0.034,
-              -0.25,
+              -0.017,
+              -0.125,
               0
             ],
             "max": [
-              0.034,
-              0.25,
-              0.04
+              0.017,
+              0.125,
+              0.02
             ]
           }
         }
-      ],
-      "modelScale": 2
+      ]
     },
     "LightRed": {
       "family": "light",
       "set": "Lights",
       "model": "lights",
-      "budget": 1200,
+      "budget": 900,
       "size": [
-        0.068,
-        0.5,
-        0.04
+        0.034,
+        0.25,
+        0.02
       ],
       "subparts": [
         {
@@ -209,51 +310,66 @@
             0,
             0,
             0
-          ]
+          ],
+          "model": "LightStrip_Housing",
+          "template": "RoverLights_LightStrip_Housing"
         },
         {
           "name": "BoltLeft",
           "pivot": [
-            0.0,
-            -0.229,
-            0.0236111
+            0,
+            -0.1145,
+            0.01180555
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
           "set": "Lights",
           "picking": false,
           "scale": [
-            1.1111112,
-            1.1111113,
-            1.1111113
+            0.5555555555555556,
+            0.5555555555555556,
+            0.5555555555555556
           ],
           "rotation": [
-            -0.0,
-            -1.570796,
-            0.0
+            0,
+            -1.5707963267948966,
+            0
           ]
         },
         {
           "name": "BoltRight",
           "pivot": [
-            0.0,
-            0.229,
-            0.0236111
+            0,
+            0.1145,
+            0.01180555
           ],
           "model": "LightBolt",
           "template": "RoverLights_Bolt",
           "set": "Lights",
           "picking": false,
           "scale": [
-            1.1111112,
-            1.1111113,
-            1.1111113
+            0.5555555555555556,
+            0.5555555555555556,
+            0.5555555555555556
           ],
           "rotation": [
-            -0.0,
-            -1.570796,
-            0.0
+            0,
+            -1.5707963267948966,
+            0
           ]
+        },
+        {
+          "name": "Lens",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "model": "LightStrip_Lens",
+          "template": "RoverLights_StripRed_Lens",
+          "material": "StripRed",
+          "picking": false,
+          "preview": "LightStripRed_Lens"
         }
       ],
       "connectors": {
@@ -271,25 +387,345 @@
           "on": "Body",
           "box": {
             "min": [
-              -0.034,
-              -0.25,
+              -0.017,
+              -0.125,
               0
             ],
             "max": [
-              0.034,
-              0.25,
-              0.04
+              0.017,
+              0.125,
+              0.02
             ]
           }
         }
+      ]
+    },
+    "LightStripGreen": {
+      "family": "light",
+      "set": "Lights",
+      "model": "lights",
+      "budget": 900,
+      "size": [
+        0.034,
+        0.25,
+        0.02
       ],
-      "modelScale": 2
+      "subparts": [
+        {
+          "name": "Body",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "model": "LightStrip_Housing",
+          "template": "RoverLights_LightStrip_Housing"
+        },
+        {
+          "name": "BoltLeft",
+          "pivot": [
+            0,
+            -0.1145,
+            0.01180555
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Lights",
+          "picking": false,
+          "scale": [
+            0.5555555555555556,
+            0.5555555555555556,
+            0.5555555555555556
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "name": "BoltRight",
+          "pivot": [
+            0,
+            0.1145,
+            0.01180555
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Lights",
+          "picking": false,
+          "scale": [
+            0.5555555555555556,
+            0.5555555555555556,
+            0.5555555555555556
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "name": "Lens",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "model": "LightStrip_Lens",
+          "template": "RoverLights_StripGreen_Lens",
+          "material": "StripGreen",
+          "picking": false,
+          "preview": "LightStripGreen_Lens"
+        }
+      ],
+      "connectors": {
+        "Mount": {
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "faces": "-Z"
+        }
+      },
+      "hulls": [
+        {
+          "on": "Body",
+          "box": {
+            "min": [
+              -0.017,
+              -0.125,
+              0
+            ],
+            "max": [
+              0.017,
+              0.125,
+              0.02
+            ]
+          }
+        }
+      ]
+    },
+    "LightStripBlue": {
+      "family": "light",
+      "set": "Lights",
+      "model": "lights",
+      "budget": 900,
+      "size": [
+        0.034,
+        0.25,
+        0.02
+      ],
+      "subparts": [
+        {
+          "name": "Body",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "model": "LightStrip_Housing",
+          "template": "RoverLights_LightStrip_Housing"
+        },
+        {
+          "name": "BoltLeft",
+          "pivot": [
+            0,
+            -0.1145,
+            0.01180555
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Lights",
+          "picking": false,
+          "scale": [
+            0.5555555555555556,
+            0.5555555555555556,
+            0.5555555555555556
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "name": "BoltRight",
+          "pivot": [
+            0,
+            0.1145,
+            0.01180555
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Lights",
+          "picking": false,
+          "scale": [
+            0.5555555555555556,
+            0.5555555555555556,
+            0.5555555555555556
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "name": "Lens",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "model": "LightStrip_Lens",
+          "template": "RoverLights_StripBlue_Lens",
+          "material": "StripBlue",
+          "picking": false,
+          "preview": "LightStripBlue_Lens"
+        }
+      ],
+      "connectors": {
+        "Mount": {
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "faces": "-Z"
+        }
+      },
+      "hulls": [
+        {
+          "on": "Body",
+          "box": {
+            "min": [
+              -0.017,
+              -0.125,
+              0
+            ],
+            "max": [
+              0.017,
+              0.125,
+              0.02
+            ]
+          }
+        }
+      ]
+    },
+    "LightStripS": {
+      "family": "light",
+      "set": "Lights",
+      "model": "lights",
+      "budget": 900,
+      "size": [
+        0.034,
+        0.25,
+        0.02
+      ],
+      "subparts": [
+        {
+          "name": "Body",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "model": "LightStrip_Housing",
+          "template": "RoverLights_LightStrip_Housing"
+        },
+        {
+          "name": "BoltLeft",
+          "pivot": [
+            0,
+            -0.1145,
+            0.01180555
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Lights",
+          "picking": false,
+          "scale": [
+            0.5555555555555556,
+            0.5555555555555556,
+            0.5555555555555556
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "name": "BoltRight",
+          "pivot": [
+            0,
+            0.1145,
+            0.01180555
+          ],
+          "model": "LightBolt",
+          "template": "RoverLights_Bolt",
+          "set": "Lights",
+          "picking": false,
+          "scale": [
+            0.5555555555555556,
+            0.5555555555555556,
+            0.5555555555555556
+          ],
+          "rotation": [
+            0,
+            -1.5707963267948966,
+            0
+          ]
+        },
+        {
+          "name": "Lens",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "model": "LightStrip_Lens",
+          "template": "RoverLights_StripWhite_Lens",
+          "material": "StripWhite",
+          "picking": false,
+          "preview": "LightStripWhite_Lens"
+        }
+      ],
+      "connectors": {
+        "Mount": {
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "faces": "-Z"
+        }
+      },
+      "hulls": [
+        {
+          "on": "Body",
+          "box": {
+            "min": [
+              -0.017,
+              -0.125,
+              0
+            ],
+            "max": [
+              0.017,
+              0.125,
+              0.02
+            ]
+          }
+        }
+      ]
     },
     "LightFlood": {
       "family": "light",
       "set": "Lights",
       "model": "lights",
-      "budget": 8800,
+      "budget": 9100,
       "size": [
         0.117,
         0.75,
@@ -600,7 +1036,7 @@
           "name": "BoltPivotLeft",
           "pivot": [
             0.072,
-            -0.371,
+            -0.36865,
             0.0
           ],
           "model": "LightBolt",
@@ -622,7 +1058,7 @@
           "name": "BoltPivotRight",
           "pivot": [
             0.072,
-            0.371,
+            0.36865,
             0.0
           ],
           "model": "LightBolt",
@@ -916,7 +1352,7 @@
       "family": "light",
       "set": "Lights",
       "model": "lights",
-      "budget": 3600,
+      "budget": 3900,
       "size": [
         0.117,
         0.25,
@@ -1083,7 +1519,7 @@
           "name": "BoltPivotLeft",
           "pivot": [
             0.072,
-            -0.121,
+            -0.11864999999999999,
             0.0
           ],
           "model": "LightBolt",
@@ -1105,7 +1541,7 @@
           "name": "BoltPivotRight",
           "pivot": [
             0.072,
-            0.121,
+            0.11864999999999999,
             0.0
           ],
           "model": "LightBolt",
@@ -1267,7 +1703,7 @@
       "family": "light",
       "set": "Lights",
       "model": "lights",
-      "budget": 2300,
+      "budget": 2600,
       "size": [
         0.117,
         0.125,
@@ -1398,7 +1834,7 @@
           "name": "BoltPivotLeft",
           "pivot": [
             0.072,
-            -0.0585,
+            -0.056150000000000005,
             0.0
           ],
           "model": "LightBolt",
@@ -1420,7 +1856,7 @@
           "name": "BoltPivotRight",
           "pivot": [
             0.072,
-            0.0585,
+            0.056150000000000005,
             0.0
           ],
           "model": "LightBolt",
@@ -1540,190 +1976,6 @@
               0.102,
               0.0485,
               0.03
-            ]
-          }
-        }
-      ]
-    },
-    "LightStripS": {
-      "family": "light",
-      "set": "LightsMini",
-      "model": "lights",
-      "budget": 900,
-      "size": [
-        0.016,
-        0.12,
-        0.013
-      ],
-      "subparts": [
-        {
-          "name": "Body",
-          "pivot": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "name": "BoltLeft",
-          "pivot": [
-            0.0,
-            -0.053,
-            0.0106265
-          ],
-          "model": "LightBolt",
-          "template": "RoverLights_Bolt",
-          "set": "Lights",
-          "picking": false,
-          "scale": [
-            0.4320988,
-            0.4320988,
-            0.4320988
-          ],
-          "rotation": [
-            -0.0,
-            -1.570796,
-            0.0
-          ]
-        },
-        {
-          "name": "BoltRight",
-          "pivot": [
-            0.0,
-            0.053,
-            0.0106265
-          ],
-          "model": "LightBolt",
-          "template": "RoverLights_Bolt",
-          "set": "Lights",
-          "picking": false,
-          "scale": [
-            0.4320988,
-            0.4320988,
-            0.4320988
-          ],
-          "rotation": [
-            -0.0,
-            -1.570796,
-            0.0
-          ]
-        }
-      ],
-      "connectors": {
-        "Mount": {
-          "at": [
-            0,
-            0,
-            0
-          ],
-          "faces": "-Z"
-        }
-      },
-      "hulls": [
-        {
-          "on": "Body",
-          "box": {
-            "min": [
-              -0.008,
-              -0.06,
-              0
-            ],
-            "max": [
-              0.008,
-              0.06,
-              0.013
-            ]
-          }
-        }
-      ]
-    },
-    "LightStripL": {
-      "family": "light",
-      "set": "LightsMini",
-      "model": "lights",
-      "budget": 900,
-      "size": [
-        0.016,
-        0.4,
-        0.013
-      ],
-      "subparts": [
-        {
-          "name": "Body",
-          "pivot": [
-            0,
-            0,
-            0
-          ]
-        },
-        {
-          "name": "BoltLeft",
-          "pivot": [
-            0.0,
-            -0.193,
-            0.0106265
-          ],
-          "model": "LightBolt",
-          "template": "RoverLights_Bolt",
-          "set": "Lights",
-          "picking": false,
-          "scale": [
-            0.4320988,
-            0.4320988,
-            0.4320988
-          ],
-          "rotation": [
-            -0.0,
-            -1.570796,
-            0.0
-          ]
-        },
-        {
-          "name": "BoltRight",
-          "pivot": [
-            0.0,
-            0.193,
-            0.0106265
-          ],
-          "model": "LightBolt",
-          "template": "RoverLights_Bolt",
-          "set": "Lights",
-          "picking": false,
-          "scale": [
-            0.4320988,
-            0.4320988,
-            0.4320988
-          ],
-          "rotation": [
-            -0.0,
-            -1.570796,
-            0.0
-          ]
-        }
-      ],
-      "connectors": {
-        "Mount": {
-          "at": [
-            0,
-            0,
-            0
-          ],
-          "faces": "-Z"
-        }
-      },
-      "hulls": [
-        {
-          "on": "Body",
-          "box": {
-            "min": [
-              -0.008,
-              -0.2,
-              0
-            ],
-            "max": [
-              0.008,
-              0.2,
-              0.013
             ]
           }
         }
@@ -1858,7 +2110,7 @@
       "family": "light",
       "set": "Lights",
       "model": "lights",
-      "budget": 6200,
+      "budget": 6500,
       "size": [
         0.117,
         0.5,
@@ -2097,7 +2349,7 @@
           "name": "BoltPivotLeft",
           "pivot": [
             0.072,
-            -0.246,
+            -0.24365,
             0.0
           ],
           "model": "LightBolt",
@@ -2119,7 +2371,7 @@
           "name": "BoltPivotRight",
           "pivot": [
             0.072,
-            0.246,
+            0.24365,
             0.0
           ],
           "model": "LightBolt",
@@ -2536,7 +2788,7 @@
       "family": "light",
       "set": "Lights",
       "model": "lights",
-      "budget": 11400,
+      "budget": 11700,
       "size": [
         0.117,
         1.0,
@@ -2919,7 +3171,7 @@
           "name": "BoltPivotLeft",
           "pivot": [
             0.072,
-            -0.496,
+            -0.49365,
             0.0
           ],
           "model": "LightBolt",
@@ -2941,7 +3193,7 @@
           "name": "BoltPivotRight",
           "pivot": [
             0.072,
-            0.496,
+            0.49365,
             0.0
           ],
           "model": "LightBolt",

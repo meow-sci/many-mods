@@ -14,19 +14,21 @@ geometry and the other existing light families.
 | E-02 | `LightPod_Cooler` | 84.36 × 57.4 × 15 |
 | E-02 | `LightBar_Spacer` | 34 × 32 × 28 |
 | E-02 | `LightBracket` | 35 × 86 × 50 |
-| E-02 | `LightPivot` | 15.5 × 21.6 × 21.6 |
+| E-02 | `LightPivot` | 13.7 × 21.6 × 21.6 |
 | [E-03 Round marker family](round-markers.svg) | `LightButtonAmber`, `LightButtonRed`, `LightButtonGreen`, `LightButtonBlue`, `LightButtonWhite` | 108 × 108 × 54 |
 | [E-04 Round marker components](round-marker-components.svg) | `LightButton_Housing` | 108 × 108 × 34.8 |
 | E-04 | `LightButton_Lens` | 69 × 69 × 21 |
-| [E-05 Long markers](long-markers.svg) | `LightAmber`, `LightRed` | 500 × 68 × 40 |
-| [E-06 White strips](white-strips.svg) | `LightStripS`, `LightStripL` | 120 / 400 × 16 × 13 |
-| [E-07 Common fastener](common-fastener.svg) | `LightBolt` | 14.03 × 4 × 16.2 |
+| [E-05 Strip marker family](strip-markers.svg) | `LightAmber`, `LightRed`, `LightStripGreen`, `LightStripBlue`, `LightStripS` | 250 × 34 × 20 |
+| [E-06 Strip marker components](strip-marker-components.svg) | `LightStrip_Housing` | 250 × 34 × 15.2 |
+| E-06 | `LightStrip_Lens` | 206 × 24 × 5 |
+| [E-07 Common fastener](common-fastener.svg) | `LightBolt` | 14.03 × 6.35 × 16.2 |
 
-The 14 native part IDs have the `RoverLights_` prefix. Width, height and depth
-are Blender X, Z and Y respectively. The amber and red long markers use the
-same geometry. White strips use a common thin cross-section with different
-lengths. The round marker housing and captive lens form two shared prototypes,
-with the lens material providing each of the five colors.
+The 15 native part IDs have the `RoverLights_` prefix. Width, height and depth
+are Blender X, Z and Y respectively. Both the round and strip marker families
+use two shared prototypes each, a housing and a captive lens. Every color
+variant in each family uses its common geometry and a lens material override.
+The strip family has one 250 mm length and 5 optical dies per lens. Each
+variant draws 1 W, mounts at Y = 0, and shares two end bolts with a 229 mm pitch.
 
 All five projector assemblies use a complete 97 × 90 × 84 mm optical module.
 Each uses the canonical front housing and rear seven-fin cassette. Modules are
@@ -35,29 +37,28 @@ placed at 125 mm pitch, yielding a 28 mm gap between housing faces. Each plain
 and pins are common, with one pair per assembly and a hinge height of 72 mm
 above the mounting plane.
 The longer bars preserve that kit of components and repeat the optical module
-and spacer. The bracket has a solid side and one integral mounting foot,
-35 × 8 × 50 mm, flush at the mount plane. The optical ring and pivot bushing
-use charcoal metal. The asymmetric V-chip and bent cooling fin are also
-captured in the component views. Where useful, a drawing shows the mounting
+and spacer. The weathered stainless steel 304 bracket has a solid side and one
+integral mounting foot, 35 × 8 × 50 mm, flush at the mount plane. The optical
+ring and pivot bushing use charcoal metal. The asymmetric V-chip and bent
+cooling fin are also captured in the component views. Where useful, a drawing shows the mounting
 plane, hinge axis and fastener pitch.
 
-The `LightBolt` prototype has a 16.2 mm hexagonal head across corners,
-14.03 mm across flats, a thickness of 4 mm and a 1.4 mm deep hex socket.
-Every exposed bolt placement in the projector, long-marker and strip families
+The `LightBolt` prototype has a solid 16.2 mm hexagonal head across corners,
+14.03 mm across flats and a thickness of 6.35 mm, finished in stainless steel 304.
+Every exposed bolt placement in the projector and strip marker families
 shares this geometry at an appropriate uniform scale. The round markers use
 their existing captive lens and lock-ring housing. The following corner spans
-and counts describe the 80 fastener placements shown in the drawing families.
+and counts describe the 82 fastener placements shown in the drawing families.
 
-| Placement | Head across corners (mm) | Count |
-| --- | ---: | ---: |
-| Projector pivot | 16.2 | 2 per assembly |
-| Projector bracket foot | 9.4 | 4 per assembly |
-| Projector service plate | 2.8 | 2 per optical module |
-| Long amber or red marker | 18 | 2 per assembly |
-| White LED strip | 7 | 2 per assembly |
+| Placement | Head across corners (mm) | Thickness (mm) | Scale | Count |
+| --- | ---: | ---: | ---: | ---: |
+| Projector pivot | 16.2 | 6.35 | 1 | 2 per assembly |
+| Projector bracket foot | 9.4 | 3.68 | 0.58025 | 4 per assembly |
+| Projector service plate | 2.8 | 1.10 | 0.17284 | 2 per optical module |
+| 250 mm strip marker | 9 | 3.53 | 0.55556 | 2 per assembly |
 
 The vector drawings keep orthographic elevations and dimensions legible when
-zoomed. Each sheet shares scale across its rows. Columns marked `×2` or `×5`
+zoomed. Each sheet shares scale across its rows. Columns marked `×2`
 are enlarged profile views, and the scale bar belongs to the base views.
 Individual measurements are physical millimetres, independent of the drawing
 scale. The assembly views are at frame 0. They depict visible rendered parts,
