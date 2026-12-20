@@ -14,6 +14,7 @@ from mathutils import Quaternion
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from export_parts import run
+from showcase import snapshot_part
 
 
 SOURCE = """<Assets Library="Library.blend" Atlas="Fixture">
@@ -36,6 +37,21 @@ SOURCE = """<Assets Library="Library.blend" Atlas="Fixture">
   <Part Id="FixturePart" Assembly="Assembly.blend">
     <Components><KeyframeAnimationModule Key="Aim"><KeyframeAnimation Ref="Aim"/></KeyframeAnimationModule></Components>
   </Part>
+</Assets>"""
+
+VARIANT_SOURCE = """<Assets Library="Library.blend" Atlas="Fixture">
+  <PbrMaterial Id="Clear"/>
+  <PbrMaterial Id="Red"/>
+  <SubPart Id="ClearLens" Model="FixtureLens">
+    <Components><PartModel Key="ClearLensModel"><Material Ref="Clear"/></PartModel></Components>
+  </SubPart>
+  <SubPart Id="RedLens" Model="FixtureLens" Preview="FixtureRedLens">
+    <Components><PartModel Key="RedLensModel"><Material Ref="Red"/></PartModel></Components>
+  </SubPart>
+  <SubPart Id="Guard" Model="FixtureGuard">
+    <Components><Collider Key="FixtureGuardCollider"/></Components>
+  </SubPart>
+  <Part Id="FixturePart" Assembly="Assembly.blend"/>
 </Assets>"""
 
 
@@ -117,6 +133,45 @@ def create_fixture(directory):
     (directory / "Legacy.xml").write_text('<Assets><PbrMaterial Id="Steel"/></Assets>')
     source = directory / "Parts.source.xml"
     source.write_text(SOURCE)
+    return source
+
+
+def create_variant_fixture(directory):
+    scene = reset()
+    canonical = bpy.data.collections.new("FixtureLens")
+    preview = bpy.data.collections.new("FixtureRedLens")
+    guard = bpy.data.collections.new("FixtureGuard")
+    for collection in (canonical, preview, guard):
+        scene.collection.children.link(collection)
+    lens = tetrahedron(canonical.name, canonical, render=True)
+    lens.modifiers.clear()
+    lens.data.materials.append(bpy.data.materials.new("Clear"))
+    red = lens.copy()
+    red.name = preview.name
+    preview.objects.link(red)
+    red.material_slots[0].link = "OBJECT"
+    red.material_slots[0].material = bpy.data.materials.new("Red")
+    tetrahedron("FixtureGuard_Collision_A", guard)
+    tetrahedron("FixtureGuard_Collision_B", guard).location.z = 3
+    library = directory / "Library.blend"
+    bpy.ops.wm.save_as_mainfile(filepath=str(library))
+
+    scene = reset()
+    names = ["FixtureLens", "FixtureRedLens", "FixtureGuard"]
+    with bpy.data.libraries.load(str(library), link=True, relative=True) as (_, data):
+        data.collections = names
+    for collection, template in zip(data.collections, ("ClearLens", "RedLens", "Guard")):
+        obj = bpy.data.objects.new(template, None)
+        obj.instance_type = "COLLECTION"
+        obj.instance_collection = collection
+        collection.library.filepath = "//Library.blend"
+        obj["ksa_key"] = template
+        obj["ksa_template"] = template
+        scene.collection.objects.link(obj)
+    bpy.ops.wm.save_as_mainfile(filepath=str(directory / "Assembly.blend"), relative_remap=False)
+
+    source = directory / "Parts.source.xml"
+    source.write_text(VARIANT_SOURCE)
     return source
 
 
@@ -215,6 +270,78 @@ class BlenderPartTests(unittest.TestCase):
                                              '<Material Ref="Other"/></PartModel>\n      <Collider Key="Solid"/>\n      <Light'))
             with self.assertRaisesRegex(ValueError, "conflicting definitions"):
                 run(source, output, "Parts.xml", False)
+
+    def test_material_previews_and_collider_only_subpart(self):
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            source = create_variant_fixture(directory)
+            output = directory / "assets"
+            library = directory / "Library.blend"
+            authored = {path.name: path.read_bytes() for path in directory.glob("*.blend")}
+            run(source, output, "Parts.xml", False)
+            run(source, output, "Parts.xml", True)
+            self.assertEqual(authored, {path.name: path.read_bytes() for path in directory.glob("*.blend")})
+
+            root = ET.parse(output / "Parts.xml").getroot()
+            for name, material in (("ClearLens", "Clear"), ("RedLens", "Red")):
+                lens = root.find(f"SubPart[@Id='{name}']")
+                self.assertEqual(lens.attrib, {"Id": name})
+                model = lens.find("Components/PartModel")
+                self.assertEqual(model.get("Key"), name + "Model")
+                self.assertEqual(model.find("Mesh").get("Ref"), "FixtureLens")
+                self.assertEqual(model.find("Material").get("Ref"), material)
+            guard = root.find("SubPart[@Id='Guard']/Components")
+            self.assertEqual([node.tag for node in guard], ["Collider"])
+            hulls = ["FixtureGuard_Collision_A", "FixtureGuard_Collision_B"]
+            self.assertEqual([mesh.get("Ref") for mesh in guard.findall("Collider/Colliders/ConvexHull/Mesh")], hulls)
+            placements = root.find("Part/SubParts")
+            self.assertEqual({node.get("Ref") for node in placements}, {"ClearLens", "RedLens", "Guard"})
+            render, _ = read_glb(output / "Meshes/Fixture.glb")
+            self.assertEqual([mesh["name"] for mesh in render["meshes"]], ["FixtureLens"])
+            collision, _ = read_glb(output / "Meshes/Fixture_Collision.glb")
+            self.assertEqual([mesh["name"] for mesh in collision["meshes"]], hulls)
+            generated = {path: path.read_bytes() for path in output.rglob("*") if path.is_file()}
+
+            # The Blender showcase retains each object's preview material when copying shared meshes.
+            scene, _, _, _, _ = snapshot_part({"id": "FixturePart", "source": directory / "Assembly.blend"})
+            self.assertEqual({obj.data.materials[0].name for obj in scene.objects}, {"Clear", "Red"})
+            self.assertEqual(len(scene.objects), 2)
+
+            # The preview selection and collider-only wrapper are explicit source contracts.
+            for changed, message in (
+                    (VARIANT_SOURCE.replace(' Preview="FixtureRedLens"', ''), "link the collection FixtureLens"),
+                    (VARIANT_SOURCE.replace('Model="FixtureLens" Preview=', 'Preview='), "Preview requires Model"),
+                    (VARIANT_SOURCE.replace('<Collider Key="FixtureGuardCollider"/>', ''), "one Collider"),
+                    (VARIANT_SOURCE.replace('<Collider Key="FixtureGuardCollider"/>',
+                                            '<PartModel Key="GuardModel"><Material Ref="Clear"/></PartModel>'),
+                     "PartModel only if")):
+                with self.subTest(message=message):
+                    source.write_text(changed)
+                    with self.assertRaisesRegex(ValueError, message):
+                        run(source, output, "Parts.xml", False)
+            source.write_text(VARIANT_SOURCE)
+
+            def detach_mesh(obj):
+                obj.data = obj.data.copy()
+
+            def change_transform(obj):
+                obj.location.z += .1
+
+            def add_modifier(obj):
+                obj.modifiers.new("Extra geometry", "ARRAY")
+
+            for modify, message in ((detach_mesh, "share the Model mesh datablock"),
+                                    (change_transform, "transform must match"),
+                                    (add_modifier, "applied modifiers")):
+                with self.subTest(message=message):
+                    library.write_bytes(authored[library.name])
+                    bpy.ops.wm.open_mainfile(filepath=str(library))
+                    bpy.context.preferences.filepaths.save_version = 0
+                    modify(bpy.data.objects["FixtureRedLens"])
+                    bpy.ops.wm.save_as_mainfile(filepath=str(library))
+                    with self.assertRaisesRegex(ValueError, message):
+                        run(source, output, "Parts.xml", False)
+            self.assertEqual(generated, {path: path.read_bytes() for path in output.rglob("*") if path.is_file()})
 
 
 if __name__ == "__main__":

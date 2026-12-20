@@ -26,7 +26,7 @@ FROM_KSA = TO_KSA.transposed()
 
 @dataclass
 class Model:
-    render: str
+    render: str | None
     picking: str | None
     hulls: list[str]
 
@@ -119,7 +119,35 @@ def validate_hull(name, vertices):
             f"{name}: collider must have positive volume (noncoplanar points)")
 
 
-def read_library(path, names):
+def library_collection(collections, path, name):
+    require(name in collections, f"{path.name}: missing root collection {name}")
+    collection = collections[name]
+    require(collection.library is None and not collection.children and
+            collection.instance_offset.length <= 1e-7,
+            f"{name}: expected a local flat collection with zero instance offset")
+    return collection
+
+
+def validate_preview(path, collections, models, name, preview):
+    model = models[name]
+    require(model.render and not model.picking and not model.hulls,
+            f"{preview}: alternate Preview requires a render-only Model ({name})")
+    collection = library_collection(collections, path, preview)
+    obj = collection.objects.get(preview)
+    canonical = collections[name].objects[name]
+    require(len(collection.objects) == 1 and obj is not None and obj.library is None and obj.type == "MESH",
+            f"{preview}: expected one local render mesh named {preview}")
+    require(obj.data == canonical.data,
+            f"{preview}: render object must share the Model mesh datablock ({name})")
+    for item in (obj, canonical):
+        require(item.parent is None and not item.constraints and item.animation_data is None and not item.modifiers,
+                f"{item.name}: material-only previews require static unparented meshes with applied modifiers")
+        require(all(s > 0 for s in item.scale), f"{item.name}: scale must be positive")
+    require(matrix_close(obj.matrix_local, canonical.matrix_local),
+            f"{preview}: render object transform must match Model ({name})")
+
+
+def read_library(path, templates):
     open_blend(path)
     graph = enable_mesh_evaluation()
     scene = bpy.context.scene
@@ -128,12 +156,9 @@ def read_library(path, names):
     collision_atlas = Glb()
     models = {}
     all_names = set()
-    for name in sorted(names):
-        require(name in collections, f"{path.name}: missing root collection {name}")
-        collection = collections[name]
-        require(collection.library is None and not collection.children and
-                collection.instance_offset.length <= 1e-7,
-                f"{name}: expected a local flat collection with zero instance offset")
+    for name in sorted({name for name, _ in templates.values()}):
+        collection = library_collection(collections, path, name)
+        render = None
         picking = None
         hulls = []
         objects = sorted(collection.objects, key=lambda obj: obj.name)
@@ -143,6 +168,7 @@ def read_library(path, names):
                     f"{name}/{mesh_id}: expected one unique local mesh object")
             all_names.add(mesh_id)
             if mesh_id == name:
+                render = mesh_id
                 target = render_atlas
             elif mesh_id == name + "_VM":
                 picking = mesh_id
@@ -157,8 +183,12 @@ def read_library(path, names):
             if target is collision_atlas:
                 validate_hull(mesh_id, vertices)
             target.mesh(mesh_id, vertices, indices)
-        require(any(obj.name == name for obj in objects), f"{name}: missing render mesh")
-        models[name] = Model(name, picking, hulls)
+        require(render or (hulls and not picking),
+                f"{name}: expected a render mesh or collider hulls without a picking mesh")
+        models[name] = Model(render, picking, hulls)
+    for name, preview in sorted(set(templates.values())):
+        if preview != name:
+            validate_preview(path, collections, models, name, preview)
     return models, render_atlas, collision_atlas
 
 
@@ -168,21 +198,26 @@ def subpart(node, model):
     components = node.find("Components")
     require(components is not None, f"{asset_id}: missing Components")
     models = components.findall("PartModel")
-    require(len(models) == 1, f"{asset_id}: needs exactly one PartModel")
-    part_model = models[0]
-    identifier(part_model.get("Key"), f"{asset_id} PartModel Key")
-    material = part_model.findall("Material")
-    require(len(material) == 1 and material[0].get("Ref"),
-            f"{asset_id}: PartModel requires an explicit Material reference")
-    identifier(material[0].get("Ref"), f"{asset_id} Material Ref")
-    require(part_model.find("Mesh") is None and components.find("MeshView") is None,
-            f"{asset_id}: Mesh and MeshView are generated from the collection")
-    part_model.insert(0, ET.Element("Mesh", Ref=model.render))
-    insert_at = list(components).index(part_model) + 1
-    if model.picking:
-        picking = ET.Element("MeshView")
-        ET.SubElement(picking, "Mesh", Ref=model.picking)
-        components.insert(insert_at, picking)
+    require(len(models) == (1 if model.render else 0),
+            f"{asset_id}: provide one PartModel only if the model contains a render mesh")
+    require(components.find("MeshView") is None, f"{asset_id}: MeshView is generated from the collection")
+    if model.render:
+        part_model = models[0]
+        identifier(part_model.get("Key"), f"{asset_id} PartModel Key")
+        material = part_model.findall("Material")
+        require(len(material) == 1 and material[0].get("Ref"),
+                f"{asset_id}: PartModel requires an explicit Material reference")
+        identifier(material[0].get("Ref"), f"{asset_id} Material Ref")
+        require(part_model.find("Mesh") is None, f"{asset_id}: Mesh is generated from the collection")
+        part_model.insert(0, ET.Element("Mesh", Ref=model.render))
+        insert_at = list(components).index(part_model) + 1
+        if model.picking:
+            picking = ET.Element("MeshView")
+            ET.SubElement(picking, "Mesh", Ref=model.picking)
+            components.insert(insert_at, picking)
+    else:
+        require(all(child.tag == "Collider" or not isinstance(child.tag, str) for child in components),
+                f"{asset_id}: collider-only model requires only a Collider component")
     colliders = components.findall("Collider")
     require(len(colliders) == (1 if model.hulls else 0),
             f"{asset_id}: provide one Collider component only if the model contains hulls")
@@ -212,9 +247,10 @@ def assembly_instances(scene, library_path, templates):
         keys.add(key)
         require(template in templates, f"{name}: unknown SubPart template {template}")
         collection = obj.instance_collection
+        _, preview = templates[template]
         require(collection is not None and collection.library is not None and
-                collection.name == templates[template] and collection.instance_offset.length <= 1e-7,
-                f"{name}: link the collection {templates[template]} from the model library")
+                collection.name == preview and collection.instance_offset.length <= 1e-7,
+                f"{name}: link the collection {preview} from the model library")
         linked_path = collection.library.filepath
         require(linked_path.startswith("//") and Path(bpy.path.abspath(linked_path)).resolve() == library_path,
                 f"{name}: use a relative Blender library link to {library_path}")
@@ -392,11 +428,16 @@ def run(source, output, xml_name, check):
     templates = {}
     for node in root.findall("SubPart"):
         if "Model" in node.attrib:
-            templates[identifier(node.get("Id"), "SubPart Id")] = identifier(node.get("Model"), "Model")
+            model = identifier(node.get("Model"), "Model")
+            preview = identifier(node.get("Preview", model), "Preview")
+            templates[identifier(node.get("Id"), "SubPart Id")] = (model, preview)
+        else:
+            require("Preview" not in node.attrib, "SubPart Preview requires Model")
     require(templates, "No source SubPart wrappers with Model attributes")
-    models, render, collisions = read_library(library_path, set(templates.values()))
+    models, render, collisions = read_library(library_path, templates)
     for node in root.findall("SubPart"):
         if "Model" in node.attrib:
+            node.attrib.pop("Preview", None)
             subpart(node, models[node.attrib.pop("Model")])
     for atlas, suffix, id_suffix, host_only in (
             (render, "", "_Atlas", False), (collisions, "_Collision", "_CollisionAtlas", True)):

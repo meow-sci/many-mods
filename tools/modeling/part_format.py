@@ -42,7 +42,7 @@ def source_assets(path):
         fragment = ET.parse(fragment_path).getroot()
         require(fragment.tag == "Assets" and not fragment.attrib and not fragment.findall("Include"),
                 f"{fragment_path}: expected native <Assets> fragment")
-        require(all("Model" not in item.attrib and "Assembly" not in item.attrib for item in fragment),
+        require(all(not {"Model", "Preview", "Assembly"}.intersection(item.attrib) for item in fragment),
                 f"{fragment_path}: included fragments must use native KSA XML")
         root.remove(node)
         for child in reversed(list(fragment)):

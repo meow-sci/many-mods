@@ -26,6 +26,9 @@ class PartFormatTests(unittest.TestCase):
             root, source_paths = source_assets(main)
             self.assertEqual([node.get("Id") for node in root], ["Legacy", "New"])
             self.assertEqual(source_paths, {main.resolve(), (directory / "legacy.xml").resolve()})
+            (directory / "legacy.xml").write_text('<Assets><SubPart Id="Legacy" Preview="Alternate"/></Assets>')
+            with self.assertRaisesRegex(ValueError, "included fragments must use native KSA XML"):
+                source_assets(main)
 
     def test_output_cannot_overwrite_sources(self):
         with tempfile.TemporaryDirectory() as folder:
