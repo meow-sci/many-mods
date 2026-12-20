@@ -18,7 +18,10 @@ FACILITY = HERE.parents[1] / "mods/ooo-launch-complex/assets"
 class SceneTests(unittest.TestCase):
     def test_battery_matches_hand_written_scene(self):
         expected = json.loads((HERE / "battery.json").read_text())["models"][0]
-        actual, = scene(PACK, "OutOfOptions_Rover_BatteryS")["models"]
+        models = scene(PACK, "OutOfOptions_Rover_BatteryS")["models"]
+        actual, = [model for model in models if model["mesh"] == expected["mesh"]]
+        bolts = [model for model in models if model["mesh"] == "OutOfOptions_Rover_Visual_HexHead304"]
+        self.assertEqual(18, len(bolts))
         self.assertEqual(expected["mesh"], actual["mesh"])
         for path in ("glb", "diffuse", "normal", "orm"):
             self.assertEqual((HERE / expected[path]).resolve(), Path(actual[path]))
@@ -34,8 +37,10 @@ class SceneTests(unittest.TestCase):
         pose = transform(ET.fromstring('<SubPart><Transform><Rotation Z="1.5707963267948966"/>'
                                        '<Scale X="2" Y="2" Z="2"/></Transform></SubPart>'))
         self.assertEqual({"rotation": [0, 0, 90], "scale": 2}, pose)
+        stretched = transform(ET.fromstring('<SubPart><Transform><Scale X="2" Y="2" Z="3"/></Transform></SubPart>'))
+        self.assertEqual({"scale": [2, 2, 3]}, stretched)
         with self.assertRaises(ValueError):
-            transform(ET.fromstring('<SubPart><Transform><Scale X="2" Y="2" Z="3"/></Transform></SubPart>'))
+            transform(ET.fromstring('<SubPart><Transform><Scale X="2" Y="-2" Z="3"/></Transform></SubPart>'))
 
     def test_missing_part(self):
         with self.assertRaises(KeyError):

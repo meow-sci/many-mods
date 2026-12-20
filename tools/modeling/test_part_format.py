@@ -52,6 +52,13 @@ class PartFormatTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "conflicting definitions"):
             validate_ids(root)
 
+    def test_typed_native_ids(self):
+        root = ET.fromstring('<Assets><Part Id="Body"/><PbrMaterial Id="Body"/></Assets>')
+        self.assertEqual(validate_ids(root), {'Body'})
+        ET.SubElement(root, 'Part', Id='Body')
+        with self.assertRaisesRegex(ValueError, 'Duplicate Part asset ID'):
+            validate_ids(root)
+
     def test_xml_placement(self):
         node = placement("Body", "A", ((0, 1, 2), (0, 0, 0), (1, 2, 1)))
         self.assertEqual(node.attrib, {"Key": "Body", "Ref": "A"})

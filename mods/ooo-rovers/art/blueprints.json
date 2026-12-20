@@ -1,0 +1,529 @@
+{
+  "title": "Out of Alignment Rovers",
+  "output": "blueprints",
+  "sheets": [
+    {
+      "id": "wheel-family",
+      "number": "R-01",
+      "title": "Wheel family",
+      "subtitle": "Rolling envelopes and hub mounting geometry",
+      "width": 2200,
+      "views": [
+        "front",
+        "top",
+        "right"
+      ],
+      "max_drawing_height": 140,
+      "notes": [
+        "Nominal rolling diameters exclude projecting tread; measured outlines include tread. Hub pivots follow dims.json. Each wheel is authored as a bespoke assembly."
+      ],
+      "rows": [
+        {
+          "id": "WheelScout",
+          "source": "WheelScout.blend",
+          "label": "Scout",
+          "notes": [
+            "Nominal skin diameter 262 mm",
+            "Width 160 mm"
+          ]
+        },
+        {
+          "id": "WheelChevron",
+          "source": "WheelChevron.blend",
+          "label": "Chevron",
+          "notes": [
+            "Nominal skin diameter 500 mm",
+            "Width 400 mm"
+          ]
+        },
+        {
+          "id": "WheelFineTread",
+          "source": "WheelFineTread.blend",
+          "label": "Fine tread",
+          "notes": [
+            "Nominal skin diameter 526 mm",
+            "Width 336 mm"
+          ]
+        },
+        {
+          "id": "WheelMesh",
+          "source": "WheelMesh.blend",
+          "label": "Wire mesh",
+          "notes": [
+            "Nominal skin diameter 818 mm",
+            "Width 230 mm"
+          ]
+        },
+        {
+          "id": "WheelSpring",
+          "source": "WheelSpring.blend",
+          "label": "Spring tire",
+          "notes": [
+            "Nominal skin diameter 900 mm",
+            "Width 320 mm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hub-motors",
+      "number": "R-02",
+      "title": "Hub motors",
+      "subtitle": "Four motor sizes and mounting envelopes",
+      "width": 2200,
+      "views": [
+        "front",
+        "top",
+        "right"
+      ],
+      "max_drawing_height": 140,
+      "notes": [
+        "Each motor retains independent stator and rotor meshes and its original spin axis."
+      ],
+      "rows": [
+        {
+          "id": "MotorS",
+          "source": "MotorS.blend",
+          "label": "Hub motor S",
+          "notes": [
+            "Rated envelope 100 mm diameter",
+            "Axial length 120 mm"
+          ]
+        },
+        {
+          "id": "MotorM",
+          "source": "MotorM.blend",
+          "label": "Hub motor M",
+          "notes": [
+            "Rated envelope 190 mm diameter",
+            "Axial length 200 mm"
+          ]
+        },
+        {
+          "id": "MotorL",
+          "source": "MotorL.blend",
+          "label": "Hub motor L",
+          "notes": [
+            "Rated envelope 240 mm diameter",
+            "Axial length 160 mm"
+          ]
+        },
+        {
+          "id": "MotorXL",
+          "source": "MotorXL.blend",
+          "label": "Hub motor XL",
+          "notes": [
+            "Rated envelope 300 mm diameter",
+            "Axial length 220 mm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "double-wishbone",
+      "number": "R-03",
+      "title": "Independent suspension",
+      "subtitle": "Neutral suspension geometry and steering pivots",
+      "width": 2200,
+      "views": [
+        "front",
+        "rear",
+        "top",
+        "right"
+      ],
+      "max_drawing_height": 140,
+      "notes": [
+        "Bespoke movable subparts and original attachment pivots are maintained. Orthographic views show the authored neutral position."
+      ],
+      "rows": [
+        {
+          "id": "CornerL",
+          "source": "CornerL.blend",
+          "label": "Corner L",
+          "notes": []
+        },
+        {
+          "id": "CornerXL",
+          "source": "CornerXL.blend",
+          "label": "Corner XL",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "rocker-bogie-small",
+      "number": "R-04",
+      "title": "Small rocker-bogie",
+      "subtitle": "Handed assemblies and neutral wheel locations",
+      "width": 2200,
+      "views": [
+        "front",
+        "rear",
+        "top",
+        "right"
+      ],
+      "max_drawing_height": 140,
+      "notes": [
+        "The handed suspension assemblies retain their base, rocker, bogie and individual steering pivots."
+      ],
+      "rows": [
+        {
+          "id": "RockerBogieSLeft",
+          "source": "RockerBogieSLeft.blend",
+          "label": "Small left",
+          "notes": []
+        },
+        {
+          "id": "RockerBogieSRight",
+          "source": "RockerBogieSRight.blend",
+          "label": "Small right",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "rocker-bogie-medium",
+      "number": "R-05",
+      "title": "Medium rocker-bogie",
+      "subtitle": "Handed assemblies and neutral wheel locations",
+      "width": 2200,
+      "views": [
+        "front",
+        "rear",
+        "top",
+        "right"
+      ],
+      "max_drawing_height": 140,
+      "notes": [
+        "The handed suspension assemblies retain their base, rocker, bogie and individual steering pivots."
+      ],
+      "rows": [
+        {
+          "id": "RockerBogieMLeft",
+          "source": "RockerBogieMLeft.blend",
+          "label": "Medium left",
+          "notes": []
+        },
+        {
+          "id": "RockerBogieMRight",
+          "source": "RockerBogieMRight.blend",
+          "label": "Medium right",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "chassis-boxes",
+      "number": "R-06",
+      "title": "Rover box chassis",
+      "subtitle": "Structural envelopes and deck interfaces",
+      "width": 2200,
+      "views": [
+        "front",
+        "rear",
+        "top",
+        "right"
+      ],
+      "max_drawing_height": 140,
+      "notes": [
+        "Preserve native connector locations, neutral pivots and collision envelopes."
+      ],
+      "rows": [
+        {
+          "id": "ChassisS",
+          "source": "ChassisS.blend",
+          "label": "Rover body S",
+          "notes": [
+            "50 mm deck insert lattice"
+          ]
+        },
+        {
+          "id": "ChassisM",
+          "source": "ChassisM.blend",
+          "label": "Rover body M",
+          "notes": [
+            "100 mm deck insert lattice"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chassis-frames",
+      "number": "R-07",
+      "title": "Rover frames",
+      "subtitle": "Open frame and off-road cage",
+      "width": 2200,
+      "views": [
+        "front",
+        "rear",
+        "top",
+        "right"
+      ],
+      "max_drawing_height": 140,
+      "notes": [
+        "Open regions and loaded deck interfaces are retained. The measured height includes the Dune roll hoop."
+      ],
+      "rows": [
+        {
+          "id": "ChassisL",
+          "source": "ChassisL.blend",
+          "label": "Rover frame L",
+          "notes": [
+            "Battery bay and crew deck"
+          ]
+        },
+        {
+          "id": "ChassisDune",
+          "source": "ChassisDune.blend",
+          "label": "Dune frame",
+          "notes": [
+            "Chassis, cockpit and roll hoop"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "avionics",
+      "number": "R-08",
+      "title": "Rover avionics",
+      "subtitle": "Core mounting planes and orientation markings",
+      "width": 2200,
+      "views": [
+        "front",
+        "rear",
+        "top",
+        "right"
+      ],
+      "max_drawing_height": 140,
+      "notes": [
+        "Both cores have a flat mounting plane at Z = 0 in Blender author space.",
+        "50 mm dimensional grid. Mount plane, chassis interface and forward orientation remain consistent."
+      ],
+      "rows": [
+        {
+          "id": "CoreS",
+          "source": "CoreS.blend",
+          "label": "Rover core tiny",
+          "notes": [
+            "Nominal 150 mm wide × 200 mm deep × 100 mm high",
+            "One four-fin bank per side; one guard assembly"
+          ],
+          "mount_axis": "Z"
+        },
+        {
+          "id": "CoreM",
+          "source": "CoreM.blend",
+          "label": "Rover core medium",
+          "notes": [
+            "Nominal 300 mm wide × 400 mm deep × 150 mm high",
+            "Two four-fin banks per side; two guard assemblies"
+          ],
+          "mount_axis": "Z"
+        }
+      ]
+    },
+    {
+      "id": "battery-packs",
+      "number": "R-09",
+      "title": "Battery packs",
+      "subtitle": "Three capacity packages with common construction",
+      "width": 2200,
+      "views": [
+        "front",
+        "rear",
+        "top",
+        "right"
+      ],
+      "max_drawing_height": 140,
+      "notes": [
+        "All batteries share their mounting datum and electrical connector convention."
+      ],
+      "rows": [
+        {
+          "id": "BatteryS",
+          "source": "BatteryS.blend",
+          "label": "Battery S",
+          "notes": [
+            "Weathered thermal-painted aluminum"
+          ],
+          "mount_axis": "Z"
+        },
+        {
+          "id": "BatteryM",
+          "source": "BatteryM.blend",
+          "label": "Battery M",
+          "notes": [
+            "Weathered thermal-painted aluminum"
+          ],
+          "mount_axis": "Z"
+        },
+        {
+          "id": "BatteryL",
+          "source": "BatteryL.blend",
+          "label": "Battery L",
+          "notes": [
+            "Weathered thermal-painted aluminum"
+          ],
+          "mount_axis": "Z"
+        }
+      ]
+    },
+    {
+      "id": "mast-and-seats",
+      "number": "R-10",
+      "title": "Mast and seats",
+      "subtitle": "Instrument mount and crew seating",
+      "width": 2200,
+      "views": [
+        "front",
+        "rear",
+        "top",
+        "right"
+      ],
+      "max_drawing_height": 140,
+      "notes": [
+        "Seat mounting and crew placement remain defined by the native part XML. The mast retains its original pivot."
+      ],
+      "rows": [
+        {
+          "id": "Mast",
+          "source": "Mast.blend",
+          "label": "Instrument mast",
+          "notes": [
+            "Articulated head"
+          ],
+          "mount_axis": "Z"
+        },
+        {
+          "id": "Seat",
+          "source": "Seat.blend",
+          "label": "Open rover seat",
+          "notes": []
+        },
+        {
+          "id": "SeatBucket",
+          "source": "SeatBucket.blend",
+          "label": "Bucket seat",
+          "notes": []
+        }
+      ]
+    },
+    {
+      "id": "common-fastener",
+      "number": "R-11",
+      "title": "Common stainless fastener",
+      "subtitle": "Solid head with small chamfer",
+      "width": 2000,
+      "max_drawing_height": 190,
+      "views": [
+        "front",
+        "rear",
+        "top",
+        "right"
+      ],
+      "notes": [
+        "Nominal 12 mm corner-to-corner head, 6.35 mm exposed height, one chamfer. Smaller fasteners use scaled instances. The base seats 0.25 mm into its mounting surface."
+      ],
+      "rows": [
+        {
+          "id": "HexHead304",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_HexHead304",
+          "label": "Stainless 304 hex-head bolt"
+        }
+      ]
+    },
+    {
+      "id": "core-fin",
+      "number": "R-12",
+      "title": "Shared avionics hardware",
+      "subtitle": "Common cooling fin and protective guard geometry",
+      "width": 2000,
+      "max_drawing_height": 190,
+      "views": [
+        "front",
+        "rear",
+        "top",
+        "right"
+      ],
+      "notes": [
+        "Both cores use the same 145 mm cooling fin. Four fins form one bank per side on CoreS and two banks per side on CoreM. The medium core repeats the front guard with a height adjustment."
+      ],
+      "rows": [
+        {
+          "id": "CoreCoolingFin",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_CoreCoolingFin",
+          "label": "Cooling fin"
+        },
+        {
+          "id": "CoreGuard",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_CoreGuard",
+          "label": "Protective guard assembly"
+        }
+      ]
+    },
+    {
+      "id": "frame-components",
+      "number": "R-13",
+      "title": "Shared frame members",
+      "subtitle": "Repeated structural pieces and mounting plates",
+      "width": 2000,
+      "max_drawing_height": 190,
+      "views": [
+        "front",
+        "rear",
+        "top",
+        "right"
+      ],
+      "notes": [
+        "Common components keep their own material and reuse one mesh at every authored placement. The frame collision envelope belongs to the complete body."
+      ],
+      "rows": [
+        {
+          "id": "ChassisLFrame00",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_ChassisLFrame00",
+          "label": "Long frame chord"
+        },
+        {
+          "id": "ChassisLFrame01",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_ChassisLFrame01",
+          "label": "Vertical truss post"
+        },
+        {
+          "id": "ChassisLPlate05",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_ChassisLPlate05",
+          "label": "Suspension mounting plate"
+        },
+        {
+          "id": "ChassisLTube00",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_ChassisLTube00",
+          "label": "Battery bay cross tube"
+        },
+        {
+          "id": "ChassisLTube01",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_ChassisLTube01",
+          "label": "Footwell cross tube"
+        },
+        {
+          "id": "ChassisLTube02",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_ChassisLTube02",
+          "label": "Main cross tube"
+        },
+        {
+          "id": "ChassisDunePlate00",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_ChassisDunePlate00",
+          "label": "Dune mounting plate"
+        }
+      ]
+    }
+  ]
+}

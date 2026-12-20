@@ -14,7 +14,10 @@ author and licence each). Photographs guide the eye; none of their pixels go int
 
 # Pipeline
 
-Python scripts build everything, so any model can be rebuilt and tuned: `art/make.ps1 [-Part <Name>] [-Stage model|bake|export|preview]`.
+The bespoke wheels, motors, suspension, mast and seats retain their procedural Blender sources. The cores, batteries
+and four chassis are linked collection assemblies authored in `art/Library.blend` and their individual `.blend` files.
+The shared [part modeling tools](../../../../docs/part-modeling.md) export `art/Parts.source.xml` to the native asset
+catalogue. Use `art/make.ps1 [-Part <Name>] [-Stage model|bake|export|preview|blueprints]`.
 Blender 5.3 headless (`--background --factory-startup --python`), 5.1 if a feature fails; the Blender MCP for looking
 and trying things out. Each family has a module (`wheels.py`, `motors.py`, `corners.py`, `rockers.py`, `chassis.py`,
 `mast.py`) over shared helpers (`geo.py`: lathe, sweep tube, bolt, weld bead, bevel, coil; `surfaces.py`: procedural
@@ -27,10 +30,12 @@ What exists, in `art/` (`out/` is scratch and not in git):
 | File | Does |
 |---|---|
 | `dims.json` | parts.md's numbers plus the pivots and joint points the art chose; the only source of sizes for every script |
+| `Library.blend`, `Parts.source.xml` | authoritative reusable static geometry and native metadata, including the nine static assemblies and the existing bespoke part definitions |
+| `blueprints.json`, `blueprints/`, `showcase.json` | measured SVG design sheets and repeatable render configurations; see [blueprint index](../../art/blueprints/README.md) |
 | `spec.py` | reads `dims.json`, builds left-hand parts from their right-hand twins (`mirrorOf`), names meshes, hulls, textures |
 | `geo.py` | closed solids in part space (`Shape`: revolve, lathe, cylinder, tube, box, beam, sweep, coil, bolt ring) |
 | `blockout.py` | every part as simple shapes, `out/blockout.blend`; kept as `art/blockout.blend` |
-| `<family>.py` | a finished family; a part whose `dims.json` entry has `"model": "<family>"` is built there into `out/<Name>.blend` (so far `wheels.py`: `WheelChevron`) |
+| `<family>.py` | bespoke procedural modeling and the historical construction of the modular bodies; the latter's current source is the linked Blender library |
 | `surfaces.py` | the procedural surfaces a material slot `<Set>_<Surface>` names |
 | `surfaces_<family>.py` | a family's own surfaces, keyed `<Set>_<Surface>`, with their own node builder if they need one; they win over `surfaces.py` (`surfaces_wheels.py` paints every wheel) |
 | `bake.py` | Cycles bakes those surfaces into the set's atlas, straight to `art/textures/` |
@@ -40,8 +45,13 @@ What exists, in `art/` (`out/` is scratch and not in git):
 | `check.py` | the exported files against `dims.json` (below); plain Python with numpy |
 | `preview.py` | fixed views, a sheet of several, a photograph beside a render; `--light daylight` (what `make.ps1` uses for finished parts) is a high sun and a clear sky over pale ground, the light to judge metal in |
 
-`./make.ps1` runs everything (`-Part`, `-Stage model|bake|export|textures|keep|check|preview`, `-Samples`) in about 80 s with a
+`./make.ps1` runs the authoring pipeline (`-Part`, `-Stage model|bake|export|textures|keep|check|preview|blueprints`, `-Samples`) in about 80 s with a
 GPU: 15 s for the block-out, about a minute per finished wheel (most of it the first Cycles start).
+
+For a static assembly, edit the linked collection or adjust instance placement, then run `-Stage export`,
+`-Stage check`, `-Stage blueprints` and `-Stage preview`. The native source includes the beloved existing part
+IDs and physics declarations. Legacy model, bake and keep stages skip the modular assemblies. The shared
+export writes one render and one host-only collision atlas for these nine parts.
 
 The `textures` stage invokes the repository's `mods/ooo-launch-complex/art/complex/basis.py` encoder with
 `KSA_ROVER_ART_ROOT` set to OutOfOptions' art directory. This reads the local PNG masters and sizes, writes KTX2 files and
@@ -52,7 +62,8 @@ Conventions the scripts keep:
 * Blender holds a part upright: part (X, Y, Z) is Blender (Y, Z, X), so +Z is up and +X outboard in the viewport;
   `geo.TO_PART` turns it back at export, with glTF's own Y-up turn switched off. Objects are named `OutOfOptions_Rover_<Name>_<Sub>` with the
   origin at the pivot; their mesh data is relative to it. Each part is one collection.
-* Parts without a moving piece have one sub-part `Body` (chassis, cores, batteries); the mast is `Base` and `Head`.
+* The chassis, cores and batteries have their original physical `Body` subpart, plus render-only visual details.
+  These details carry no collision, picking geometry, mass or physics modules. The mast is `Base` and `Head`.
 * Hulls in `dims.json` are given in the space of the sub-part named by `on`. Wheels and motors have no fixed sub-part:
   their hull is a cylinder on the spin axis, the same in any turn.
 * A wheel's `diameter` is the skin (physics' `R`); grousers stand on it, so the mesh reaches `R + h`.
@@ -128,6 +139,38 @@ class in its own module, listed in `wheels.MODELS`, that inherits what it can an
 
 ## Cores, batteries and bodies
 
+### Shared physical design
+
+The revised static library uses a nominal 12 mm across-corners solid stainless 304 bolt head with a
+6.35 mm exposed height and a single chamfer. It has 32 render triangles and three 128 px material maps.
+The hex head is proportionally scaled on smaller fittings. Mounting washers remain on the existing base
+mesh. Precision connector screws and rivets retain the appropriate original design. The core cooling fin and protective guard,
+the lunar frame chords, uprights, mounting pads and cross tubes, and a Dune mounting plate have linked
+collections and native render-only `OutOfOptions_Rover_Visual_*` subparts. The cosmetic parts use positive
+instance scales and the existing material atlases for their respective families. The body continues to own
+all editor picking, collision and physical interfaces.
+
+The four chassis retain their individual material atlases and UVs. In the body meshes, 1,159 small rivets,
+button heads and threaded insert details were simplified after verifying their closed shells and small
+surface envelopes. The wheel, hub motor, suspension and other bespoke native meshes are retained.
+
+Measured against the integration starting point `8f82873d`:
+
+| Render geometry | Original | Revised |
+|---|---:|---:|
+| Nine static parts, unique triangles | 101,816 | 76,526 |
+| Nine static parts, placed triangles | 101,816 | 91,090 |
+| All 27 parts, unique triangles | 416,872 | 391,582 |
+| All 27 parts, placed triangles | 416,872 | 406,146 |
+| All 27 parts, native mesh storage | 18,067,292 B | 17,294,820 B |
+
+The nine static assemblies use 19 render geometries across 441 placements, including 362 hex heads, 24 core
+cooling fins, three protective guards, 24 lunar frame chords and uprights, six frame mounting plates, nine
+cross tubes and four Dune mounting plates. The seven unchanged picking meshes and 18 unchanged convex hulls retain
+their original vertex sets to 1 µm. The two core envelopes and hulls adopt nominal sizes on a 50 mm grid. The final five-rover Luna scenario produced 1.954 ms mean frame time versus 1.949 ms baseline over 600 uncapped frames, with p95 of 2.244 ms versus 2.311 ms. Neither run produced a rover solver fallback.
+The test includes a benign optional editor-close command when the editor is already closed. This is a single
+comparative run using the same local game profile and hardware.
+
 Boxy parts are built from `geo.Shape`'s hard-surface kit (`rbox` rounded boxes with 1 to 3 mm edges, `prism`, `hull`,
 `tube_path` cables, `bolt` heads, raised `text`) and painted by `surfaces_cores.hard()`, which every boxy set uses
 (`surfaces_<family>.py`, keys `<Set>_<Surface>`): a finish (paint, anodising, conversion coat, cast, brushed, foil,
@@ -135,15 +178,14 @@ plastic) with its micro surface in the normal map, edges and chips worn through,
 faces that look up and packed in corners. Parts that share a set (`Cores`, `Batteries`) are built together and packed
 into one atlas, then cut into one `out/<Name>.blend` each.
 
-* **Cores** (`cores.py`, 3 304 and 5 968 triangles): a rugged avionics box in dark grey hard anodising. Mounting feet in
-  bare gold conversion coat (a good ground), hex bolts with washers; cooling fins along both sides, running fore and aft;
-  a lid on a gasket band held by cap screws; a raised safety-orange arrow from the back of the lid to its front edge and
-  "FWD" behind it in white, reading from behind the rover; a smoked lamp window across the front with amber LEDs, the
-  only lit part (`Cores` is the one set with an `_Emissive` map, `"emissive": true` in `dims.json`); a guard bar on
-  posts; round bayonet connectors with knurled nuts and backshells at the back, amber-wrapped pigtails tied with white
+* **Cores** (3,092 and 5,804 placed triangles): a rugged avionics box in dark grey hard anodising. Mounting feet in
+  bare gold conversion coat (a good ground), hex bolts with washers; shared cooling fins along both sides, four per bank, one bank per side on CoreS and two per side on CoreM;
+  a lid on a gasket band held by cap screws; a centered safety-orange arrow with a narrowed shaft and head; a smoked lamp window across the front with amber LEDs, the
+  only lit part (`Cores` is the one set with an `_Emissive` map, `"emissive": true` in `dims.json`); a shared guard assembly on
+  posts (two on CoreM); round bayonet connectors with knurled nuts and backshells at the back, amber-wrapped pigtails tied with white
   ties that drop through grommets into the mounting face; an orange "UP" arrow between them. CoreM adds a name plate
   and a pressure vent. The arrow, its colour and the lamp still read at 5 m (about 70 pixels for CoreM).
-* **Batteries** (`batteries.py`, 4 808, 5 264 and 5 632 triangles): one build at three sizes, a sealed pack in a white
+* **Batteries** (4,688, 5,080 and 5,384 placed triangles): one build at three sizes, a sealed pack in a white
   thermal-painted aluminium case (white so the sun does not cook it, as on the rovers and the LRV), greying with dust
   thrown up from below. Bolted feet; vertical stiffening ribs on the sides and ends; a lid on a gasket band with cap
   screws, a yellow and black hazard band, a riveted name plate, a state-of-charge window and a vent; two terminal posts
@@ -155,20 +197,20 @@ into one atlas, then cut into one `out/<Name>.blend` each.
   and lettering make about a thousand islands per part; wider margins halve the density. Cores reach 7.7 px/cm.
 * **Bodies** (`chassis.py`, one texture set each, 2048 with a 1024 ORM): plain structure. The picking mesh is the
   collider boxes of dims.json, so a held part snaps where it will rest.
-* **ChassisS** (13 476 triangles): the Mars rovers' warm electronics box in small. The box wears a gold multi-layer
+* **ChassisS** (10,894 placed triangles): the Mars rovers' warm electronics box in small. The box wears a gold multi-layer
   blanket that bows and wrinkles (a subdivided box pushed out and creased, plus a deep crinkle in the normal map), taped
   at the seams and corners and held by white buttons; machined pads stand through it at Z 0.12 on both sides, flat at
   Y +-0.23, where the rocker-bogies go. A carbon composite deck with an aluminium closeout and a 9 by 13 grid of threaded
   inserts at 50 mm pitch floats on six titanium flexures; laced harnesses run under its edges in P-clamps; a white
   radiator patch on the back, a connector bulkhead on the front, a riveted belly plate. CoreS and BatteryS sit on the deck.
-* **ChassisM** (29 948 triangles): Curiosity's body as a white-painted aluminium box: corner angles, lower longerons,
+* **ChassisM** (23,856 placed triangles): Curiosity's body as a white-painted aluminium box: corner angles, lower longerons,
   splice straps and rows of rivets show its panels; machined pivot pads with a bearing ring and cap screws stand flat at
   Y +-0.55 around Z 0.27 for the rocker-bogies; lifting handles on both sides; louvred vents and a connector bulkhead on
   the front under the deck's overhang, gold harnesses from it round the corners and aft to the pads; a radiator with
   its serpentine coolant pipe on the back; a stiffened belly. The deck (insert grid at 100 mm) keeps everything below
   its top: harnesses run in troughs along both edges and the differential bar lies across a lowered shelf at the back,
   on a central pivot with rod ends. CoreM goes on the front of the deck, BatteryM behind it, the mast at Y 0.35, Z 0.75.
-* **ChassisL** (15 632 triangles): the Lunar Roving Vehicle's frame. Each side rail is a welded truss of two box chords,
+* **ChassisL** (15,680 placed triangles): the Lunar Roving Vehicle's frame. Each side rail is a welded truss of two box chords,
   posts and diagonals in grey-blue paint, with brushed plates bolted on where the corners mount (Z -1.1, 0 and 1.1,
   flat at Y +-0.50); round cross tubes with flat gussets, end beams, and hinge knuckles at Z +-0.6 where the real frame
   folded for the lander. Bare beaded aluminium floors cover the rear deck and the crew area; two seats stand on the
@@ -178,7 +220,7 @@ into one atlas, then cut into one `out/<Name>.blend` each.
   it along both rails to the rear deck in P-clamps. Its colliders leave the bay open (dims.json), so a battery snaps
   onto the tray. A seat is about 0.62 m wide with its armrests, so two side by side overhang the rails by a few
   centimetres each side, as on the real rover. CoreM goes on the rear deck.
-* **ChassisDune** (17 784 triangles): a desert racer's welded chromoly space frame in satin dark powder coat, worn to
+* **ChassisDune** (16,612 placed triangles): a desert racer's welded chromoly space frame in satin dark powder coat, worn to
   steel at the edges and dusty low down. Box-section lower rails flat at Y +-0.60, round upper rails that are also the
   cockpit's door bars, posts, diagonals in the side bays, floor and top cross tubes, bent bumpers front and back, weld
   beads where tubes meet, gussets at the hoops. Thick plates bolted to both rails at Z +-1.25 take the corners. A riveted
@@ -312,7 +354,7 @@ cloth; finer ones turned into blotches. The Rover Seat's frame and crossed webbi
 | `RockerBogieS`, `RockerBogieM` | left and right share |
 | `ChassisS`, `ChassisM`, `ChassisL`, `ChassisDune` | one each |
 | `Mast` | the mast |
-| `Cores` | both cores, with the arrow and "FWD" mark |
+| `Cores` | both cores, with the centered forward arrow |
 | `Batteries` | all three |
 | `Seats` | both seats |
 
@@ -393,7 +435,7 @@ roughness and metallic response. The marks retain the existing texture dimension
 | Part | Placement | Variant | Width |
 |---|---|---|---:|
 | Rover Core M | Rear-left corner of lid below the forward markings, rotated 30 degrees clockwise | V01 | 54 mm |
-| Rover Core Tiny | Lid just behind the FWD text | V02 | 50 mm |
+| Rover Core Tiny | Rear of the lid, behind the forward arrow | V02 | 50 mm |
 | Rover Battery M | Front-left lid area between nameplate and terminals, rotated 17 degrees clockwise | V01 | 80 mm |
 | Rover Battery L | Opposite lid corner between gauge and terminal, rotated 21 degrees counterclockwise | V02 | 115 mm |
 | Rover Body M | Left white panel near rear lifting handle | V01 | 105 mm |

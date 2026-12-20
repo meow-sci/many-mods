@@ -23,8 +23,8 @@
     "OutOfOptions_Rover_RockerBogieMRight": {"kind": "rockerBogie", "size": "M", "side": "right", "rockerLimit": 0.436332, "bogieLimit": 0.785398, "steerMax": 1.570796, "steerRate": 0.785398, "massRocker": 21, "massBogie": 13, "massBase": 6, "centreOfMassBehindPivot": 0.27, "wheelbase": 2.26, "pivot": [0, 0.1, 0], "pivotAxis": [0, 1, 0], "bogiePivot": [-0.24, 0.18, -0.754], "hubFront": [-0.642, 0.4, 0.88], "hubMiddle": [-0.642, 0.52, -0.304], "hubRear": [-0.642, 0.4, -1.38], "steerPivotFront": [-0.3, 0.56, 0.88], "steerPivotRear": [-0.3, 0.56, -1.38], "steerAxis": [1, 0, 0], "massCentreRocker": [-0.294, 0.18, 0.042], "massCentreBogie": [-0.508, 0.18, -0.812667]}
   },
   "cores": {
-    "OutOfOptions_Rover_CoreS": {"mass": 1.5, "battery": 100000, "draw": 4, "size": [0.07, 0.12, 0.16]},
-    "OutOfOptions_Rover_CoreM": {"mass": 9.0, "battery": 500000, "draw": 20, "size": [0.14, 0.28, 0.36]}
+    "OutOfOptions_Rover_CoreS": {"mass": 1.5, "battery": 100000, "draw": 4, "size": [0.1, 0.15, 0.2]},
+    "OutOfOptions_Rover_CoreM": {"mass": 9.0, "battery": 500000, "draw": 20, "size": [0.15, 0.3, 0.4]}
   },
   "batteries": {
     "OutOfOptions_Rover_BatteryS": {"mass": 3.0, "energy": 1600000, "size": [0.08, 0.14, 0.2]},

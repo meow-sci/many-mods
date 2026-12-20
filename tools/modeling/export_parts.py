@@ -357,7 +357,7 @@ def read_assembly(path, library_path, templates, animation):
 
 
 def validate_references(root, output, generated_paths, generated_meshes):
-    ids = validate_ids(root)
+    validate_ids(root)
     mesh_ids = set()
     for atlas in root.findall("MeshAtlas"):
         path = relative_path(atlas.get("Path"), "MeshAtlas Path").as_posix()
@@ -375,7 +375,7 @@ def validate_references(root, output, generated_paths, generated_meshes):
                 continue
             if atlas.get("Inverted") == "true":
                 name += "_Inverted"
-            require(name not in mesh_ids and name not in ids, f"Duplicate mesh ID {name}")
+            require(name not in mesh_ids, f"Duplicate mesh ID {name}")
             mesh_ids.add(name)
     for asset in root:
         if asset.get("Path"):

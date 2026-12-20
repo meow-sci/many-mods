@@ -170,7 +170,8 @@ byte-for-byte. XML also accepts the CRLF line endings produced by Git on Windows
 exporter rejects generated paths that target the source XML, included fragments or any authored `.blend`
 file, or point outside the output directory. It validates model and placement names, linked library
 identity, references to local mesh and animation assets, positive scales, representable transforms,
-unique asset IDs, shared preview mesh datablocks and transforms, and consistent reused PartModel keys before writing.
+unique IDs within each typed KSA asset category (a material, mesh and part may share a name), shared preview mesh
+datablocks and transforms, and consistent reused PartModel keys before writing.
 
 Run the shared tests from the repository root:
 

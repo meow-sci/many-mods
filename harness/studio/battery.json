@@ -1,7 +1,7 @@
 {
   "models": [
     {
-      "glb": "../../mods/ooo-rovers/assets/Meshes/OutOfOptions_Rover_BatteryS.glb",
+      "glb": "../../mods/ooo-rovers/assets/Meshes/OutOfOptions_Rover_Modular.glb",
       "mesh": "OutOfOptions_Rover_BatteryS_Body",
       "diffuse": "../../mods/ooo-rovers/assets/Textures/OutOfOptions_Rover_Batteries_Diffuse.ktx2",
       "normal": "../../mods/ooo-rovers/assets/Textures/OutOfOptions_Rover_Batteries_Normal.ktx2",

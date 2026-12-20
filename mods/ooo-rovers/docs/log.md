@@ -4,6 +4,8 @@ description: Changes to the official rover asset knowledge bundle.
 ---
 # Log
 
+* 2026-12-20 - Reworked the nine static core, battery and chassis assets as reusable linked Blender assemblies. Added the measured SVG blueprint catalog, common stainless hardware, selective chassis simplification and native scene previews. The cores now use a centered narrower arrow, a 50 mm dimensional grid, and common guard and cooling-fin geometry. Their dimensions, matching editor collision hulls and native inertia are updated; other mechanical definitions are retained.
+
 * 2026-12-20 - Updated the shared cart tire/hub atlas to the One Way Works Spaceport identity, retaining running-gear assets and IDs. Design render approval and live acceptance remain pending.
 
 * 2026-12-19 - Established the asset-only pack, moved the part catalogue and Blender art guide here, and declared ready-made craft through the native content contract.

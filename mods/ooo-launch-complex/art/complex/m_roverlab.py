@@ -5,7 +5,7 @@ import json
 import math
 import xml.etree.ElementTree as ET
 
-from mathutils import Matrix, Vector
+from mathutils import Euler, Matrix, Vector
 from interior_panels import panel
 from kit import Module, layout as lay
 from science_kit import at, local, S
@@ -31,20 +31,29 @@ def exhibit(name, xyz, axis='X', degrees=0):
         key = ref.get('Key')
         sub = source.find(f'SubPart[@Id="{ref.get("Ref")}"]')
         model = sub.find('Components/PartModel')
-        ident = PREFIX + name + '_' + key
-        template = ET.SubElement(models, 'StaticSubObject', Id=ident)
-        render = ET.SubElement(ET.SubElement(template, 'PartModels'), 'PartModel', Key=ident + '_Model')
-        ET.SubElement(render, 'Mesh', Ref=model.find('Mesh').get('Ref'))
-        ET.SubElement(render, 'Material', Ref=model.find('Material').get('Ref'))
-        ET.SubElement(render, 'ShadowCaster').text = 'false'
+        ident = (PREFIX + 'Shared_' + ref.get('Ref').removeprefix('OutOfOptions_Rover_Visual_')
+                 if ref.get('Ref').startswith('OutOfOptions_Rover_Visual_') else PREFIX + name + '_' + key)
+        if models.find(f'StaticSubObject[@Id="{ident}"]') is None:
+            template = ET.SubElement(models, 'StaticSubObject', Id=ident)
+            render = ET.SubElement(ET.SubElement(template, 'PartModels'), 'PartModel', Key=ident + '_Model')
+            ET.SubElement(render, 'Mesh', Ref=model.find('Mesh').get('Ref'))
+            ET.SubElement(render, 'Material', Ref=model.find('Material').get('Ref'))
+            ET.SubElement(render, 'ShadowCaster').text = 'false'
         placement = ET.SubElement(placements, 'SubObject', Key=key, Ref=ident)
         tr = ET.SubElement(placement, 'Transform')
         pivot = ref.find('Transform/Position')
-        assert ref.find('Transform/Rotation') is None and ref.find('Transform/Scale') is None
         pos = Vector((xyz[2], xyz[0], xyz[1])) + rot @ Vector([float(pivot.get(k)) for k in 'XYZ'])
         ET.SubElement(tr, 'Position', {k: f'{v:.6f}' for k, v in zip('XYZ', pos)})
-        if degrees:
+        local_rotation = ref.find('Transform/Rotation')
+        if local_rotation is not None:
+            local_matrix = Euler(tuple(float(local_rotation.get(k, 0)) for k in 'XYZ'), 'XYZ').to_matrix()
+            angles = (rot @ local_matrix).to_euler('XYZ')
+            ET.SubElement(tr, 'Rotation', {k: f'{v:.8f}' for k, v in zip('XYZ', angles)})
+        elif degrees:
             ET.SubElement(tr, 'Rotation', {axis: f'{angle:.8f}'})
+        local_scale = ref.find('Transform/Scale')
+        if local_scale is not None:
+            ET.SubElement(tr, 'Scale', dict(local_scale.attrib))
     models.append(assembly)
 
 

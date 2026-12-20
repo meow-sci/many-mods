@@ -21,7 +21,8 @@
     "Mast":           {"size": 1024, "flat": {"diffuse": "#c4c4c0", "rough": 0.50, "metal": 0.0}},
     "Seats":          {"size": 1024, "flat": {"diffuse": "#8f8a80", "rough": 0.60, "metal": 0.0}},
     "Cores":          {"size": 2048, "ormSize": 1024, "emissive": true, "flat": {"diffuse": "#2e3034", "rough": 0.42, "metal": 0.35}},
-    "Batteries":      {"size": 1024, "flat": {"diffuse": "#dad7cf", "rough": 0.62, "metal": 0.0}}
+    "Batteries":      {"size": 1024, "flat": {"diffuse": "#dad7cf", "rough": 0.62, "metal": 0.0}},
+    "Hardware":       {"size": 128, "shared": true}
   },
   "parts": {
     "WheelScout": {
@@ -180,6 +181,7 @@
     "RockerBogieMLeft": {"mirrorOf": "RockerBogieMRight", "model": "rockers"},
 
     "ChassisS": {
+      "modular": true,
       "family": "chassis", "model": "chassis", "set": "ChassisS", "budget": 30000, "size": [0.20, 0.46, 0.70],
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Top": {"at": [0.10, 0, 0], "faces": "+X"}, "Bottom": {"at": [-0.10, 0, 0], "faces": "-X"},
@@ -187,6 +189,7 @@
       "hulls": [{"on": "Body", "box": {"min": [-0.10, -0.23, -0.35], "max": [0.10, 0.23, 0.35]}}]
     },
     "ChassisM": {
+      "modular": true,
       "family": "chassis", "model": "chassis", "set": "ChassisM", "budget": 30000, "size": [0.42, 1.10, 1.80],
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Top": {"at": [0.21, 0, 0], "faces": "+X"}, "Bottom": {"at": [-0.21, 0, 0], "faces": "-X"},
@@ -194,6 +197,7 @@
       "hulls": [{"on": "Body", "box": {"min": [-0.21, -0.55, -0.90], "max": [0.21, 0.55, 0.90]}}]
     },
     "ChassisL": {
+      "modular": true,
       "family": "chassis", "model": "chassis", "set": "ChassisL", "budget": 30000, "size": [0.16, 1.00, 3.10],
       "note": "Hulls leave the battery bay open (Y -0.25..0.25, Z 0.84..1.50): a BatteryL snaps onto its floor at X -0.068.",
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
@@ -206,6 +210,7 @@
                 {"on": "Body", "box": {"min": [-0.08, -0.25, 0.84], "max": [-0.068, 0.25, 1.505]}}]
     },
     "ChassisDune": {
+      "modular": true,
       "family": "chassis", "model": "chassis", "set": "ChassisDune", "budget": 30000, "size": [0.35, 1.20, 3.40], "hoopTop": 1.175,
       "hoop": {"z": [-0.50, -0.40], "halfWidth": 0.55, "post": 0.05},
       "note": "hoopTop: the roll hoop reaches 1.35 m above the frame's underside (parts.md 'roll hoop to 1.35'). Hulls: a floor at X -0.10 across the cockpit and the rear tray, thin side walls (seats fit between them), the nose under the hood, the tail, the hoop and its lamp bar.",
@@ -223,30 +228,35 @@
     },
 
     "CoreS": {
-      "family": "core", "model": "cores", "set": "Cores", "budget": 6000, "size": [0.07, 0.12, 0.16], "arrow": true,
+      "modular": true,
+      "family": "core", "model": "cores", "set": "Cores", "budget": 6000, "size": [0.1, 0.15, 0.2], "arrow": true,
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
-      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.07, 0, 0], "faces": "+X"}},
-      "hulls": [{"on": "Body", "box": {"min": [0, -0.06, -0.08], "max": [0.07, 0.06, 0.08]}}]
+      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.1, 0, 0], "faces": "+X"}},
+      "hulls": [{"on": "Body", "box": {"min": [0, -0.075, -0.1], "max": [0.1, 0.075, 0.1]}}]
     },
     "CoreM": {
-      "family": "core", "model": "cores", "set": "Cores", "budget": 6000, "size": [0.14, 0.28, 0.36], "arrow": true,
+      "modular": true,
+      "family": "core", "model": "cores", "set": "Cores", "budget": 6000, "size": [0.15, 0.3, 0.4], "arrow": true,
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
-      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.14, 0, 0], "faces": "+X"}},
-      "hulls": [{"on": "Body", "box": {"min": [0, -0.14, -0.18], "max": [0.14, 0.14, 0.18]}}]
+      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.15, 0, 0], "faces": "+X"}},
+      "hulls": [{"on": "Body", "box": {"min": [0, -0.15, -0.2], "max": [0.15, 0.15, 0.2]}}]
     },
     "BatteryS": {
+      "modular": true,
       "family": "battery", "model": "batteries", "set": "Batteries", "budget": 6000, "size": [0.08, 0.14, 0.2],
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.08, 0, 0], "faces": "+X"}},
       "hulls": [{"on": "Body", "box": {"min": [0, -0.07, -0.1], "max": [0.08, 0.07, 0.1]}}]
     },
     "BatteryM": {
+      "modular": true,
       "family": "battery", "model": "batteries", "set": "Batteries", "budget": 6000, "size": [0.16, 0.3, 0.4],
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.16, 0, 0], "faces": "+X"}},
       "hulls": [{"on": "Body", "box": {"min": [0, -0.15, -0.2], "max": [0.16, 0.15, 0.2]}}]
     },
     "BatteryL": {
+      "modular": true,
       "family": "battery", "model": "batteries", "set": "Batteries", "budget": 6000, "size": [0.24, 0.45, 0.6],
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.24, 0, 0], "faces": "+X"}},

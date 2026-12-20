@@ -71,8 +71,8 @@ internal sealed class StudioAssets(int bank) : IDisposable
 
     internal void Load(string directory, JsonArray models, JsonArray? lights)
     {
-        if (models.Count is < 1 or > 128)
-            throw CommandContext.Invalid("models", "1 to 128 model instances");
+        if (models.Count is < 1 or > 256)
+            throw CommandContext.Invalid("models", "1 to 256 model instances");
         foreach (var entry in models)
         {
             var m = new CommandContext("studio.load", entry as JsonObject ?? throw CommandContext.Invalid("models", "an array of objects"));

@@ -81,6 +81,8 @@ def write(objects, path):
 
 
 def export_part(name, p, coll):
+    if p.get('modular'):
+        raise ValueError(f'{name} uses the shared collection exporter in make.ps1')
     objects = []
     for s in p['subparts']:
         for suffix in ('', '_VM'):

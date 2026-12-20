@@ -167,12 +167,387 @@
       </PartModel>
     </PartModels>
   </StaticSubObject>
+  <StaticSubObject Id="PreGameComplex_Display_Shared_CoreCoolingFin">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Display_Shared_CoreCoolingFin_Model">
+        <Mesh Ref="OutOfOptions_Rover_Visual_CoreCoolingFin" />
+        <Material Ref="OutOfOptions_Rover_Cores" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticSubObject>
+  <StaticSubObject Id="PreGameComplex_Display_Shared_CoreGuard">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Display_Shared_CoreGuard_Model">
+        <Mesh Ref="OutOfOptions_Rover_Visual_CoreGuard" />
+        <Material Ref="OutOfOptions_Rover_Cores" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticSubObject>
+  <StaticSubObject Id="PreGameComplex_Display_Shared_HexHead304">
+    <PartModels>
+      <PartModel Key="PreGameComplex_Display_Shared_HexHead304_Model">
+        <Mesh Ref="OutOfOptions_Rover_Visual_HexHead304" />
+        <Material Ref="OutOfOptions_Rover_Hardware" />
+        <ShadowCaster>false</ShadowCaster>
+      </PartModel>
+    </PartModels>
+  </StaticSubObject>
   <StaticObject Id="PreGameComplex_Display_CoreM">
     <SubObjects>
       <SubObject Key="Body" Ref="PreGameComplex_Display_CoreM_Body">
         <Transform>
           <Position X="0.835000" Y="0.000000" Z="0.000000" />
           <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin001" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.839118" Y="-0.126000" Z="-0.091867" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin002" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.852109" Y="-0.126000" Z="-0.099367" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin003" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.865099" Y="-0.126000" Z="-0.106867" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin004" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.878089" Y="-0.126000" Z="-0.114367" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin005" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.916618" Y="-0.126000" Z="0.042367" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin006" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.929609" Y="-0.126000" Z="0.034867" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin007" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.942599" Y="-0.126000" Z="0.027367" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin008" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.955589" Y="-0.126000" Z="0.019867" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin009" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.839118" Y="0.126000" Z="-0.091867" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin010" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.852109" Y="0.126000" Z="-0.099367" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin011" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.865099" Y="0.126000" Z="-0.106867" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin012" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.878089" Y="0.126000" Z="-0.114367" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin013" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.916618" Y="0.126000" Z="0.042367" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin014" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.929609" Y="0.126000" Z="0.034867" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin015" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.942599" Y="0.126000" Z="0.027367" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin016" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.955589" Y="0.126000" Z="0.019867" />
+          <Rotation Y="0.52359878" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreGuard001" Ref="PreGameComplex_Display_Shared_CoreGuard">
+        <Transform>
+          <Position X="0.985254" Y="-0.056569" Z="0.124497" />
+          <Rotation Y="0.52359878" />
+          <Scale X="1.483951" Y="1" Z="1.9217544" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreGuard002" Ref="PreGameComplex_Display_Shared_CoreGuard">
+        <Transform>
+          <Position X="0.985254" Y="0.056569" Z="0.124497" />
+          <Rotation Y="0.52359878" />
+          <Scale X="1.483951" Y="1" Z="1.9217544" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304001" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.766235" Y="-0.135000" Z="-0.133504" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.59500003" Y="0.59500003" Z="0.59500003" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304002" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.841235" Y="-0.135000" Z="-0.003600" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.59500003" Y="0.59500003" Z="0.59500003" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304003" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.916235" Y="-0.135000" Z="0.126304" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.59500003" Y="0.59500003" Z="0.59500003" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304004" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.766235" Y="0.135000" Z="-0.133504" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.59500003" Y="0.59500003" Z="0.59500003" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304005" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.841235" Y="0.135000" Z="-0.003600" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.59500003" Y="0.59500003" Z="0.59500003" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304006" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.916235" Y="0.135000" Z="0.126304" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.59500003" Y="0.59500003" Z="0.59500003" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304007" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.876695" Y="-0.107786" Z="-0.202282" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.56666666" Y="0.56666666" Z="0.56666666" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304008" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.915279" Y="-0.107786" Z="-0.135453" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.56666666" Y="0.56666666" Z="0.56666666" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304009" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.953862" Y="-0.107786" Z="-0.068625" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.56666666" Y="0.56666666" Z="0.56666666" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304010" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.992445" Y="-0.107786" Z="-0.001797" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.56666666" Y="0.56666666" Z="0.56666666" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304011" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="1.031029" Y="-0.107786" Z="0.065032" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.56666666" Y="0.56666666" Z="0.56666666" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304012" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.876695" Y="0.107786" Z="-0.202282" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.56666666" Y="0.56666666" Z="0.56666666" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304013" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.915279" Y="0.107786" Z="-0.135453" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.56666666" Y="0.56666666" Z="0.56666666" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304014" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.953862" Y="0.107786" Z="-0.068625" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.56666666" Y="0.56666666" Z="0.56666666" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304015" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.992445" Y="0.107786" Z="-0.001797" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.56666666" Y="0.56666666" Z="0.56666666" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304016" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="1.031029" Y="0.107786" Z="0.065032" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.56666666" Y="0.56666666" Z="0.56666666" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304017" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.876695" Y="0.000000" Z="-0.202282" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.56666666" Y="0.56666666" Z="0.56666666" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304018" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="1.031029" Y="0.000000" Z="0.065032" />
+          <Rotation Y="0.52359878" />
+          <Scale X="0.56666666" Y="0.56666666" Z="0.56666666" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304019" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="1.005226" Y="-0.088920" Z="0.106102" />
+          <Rotation X="0.00000000" Y="-1.04719734" Z="0.00000000" />
+          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304020" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.959337" Y="-0.088920" Z="0.132596" />
+          <Rotation X="0.00000000" Y="-1.04719734" Z="0.00000000" />
+          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304021" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="1.005226" Y="0.088920" Z="0.106102" />
+          <Rotation X="0.00000000" Y="-1.04719734" Z="0.00000000" />
+          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304022" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.959337" Y="0.088920" Z="0.132596" />
+          <Rotation X="0.00000000" Y="-1.04719734" Z="0.00000000" />
+          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304023" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.804845" Y="-0.087788" Z="-0.180044" />
+          <Rotation X="-0.00000000" Y="2.09439516" Z="-0.00000000" />
+          <Scale X="0.31733334" Y="0.31733334" Z="0.31733334" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304024" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.828033" Y="-0.087788" Z="-0.193432" />
+          <Rotation X="-0.00000000" Y="2.09439516" Z="-0.00000000" />
+          <Scale X="0.31733334" Y="0.31733334" Z="0.31733334" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304025" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.804845" Y="-0.061012" Z="-0.180044" />
+          <Rotation X="-0.00000000" Y="2.09439516" Z="-0.00000000" />
+          <Scale X="0.31733334" Y="0.31733334" Z="0.31733334" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304026" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.828033" Y="-0.061012" Z="-0.193432" />
+          <Rotation X="-0.00000000" Y="2.09439516" Z="-0.00000000" />
+          <Scale X="0.31733334" Y="0.31733334" Z="0.31733334" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304027" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.804845" Y="0.061012" Z="-0.180044" />
+          <Rotation X="-0.00000000" Y="2.09439516" Z="-0.00000000" />
+          <Scale X="0.31733334" Y="0.31733334" Z="0.31733334" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304028" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.828033" Y="0.061012" Z="-0.193432" />
+          <Rotation X="-0.00000000" Y="2.09439516" Z="-0.00000000" />
+          <Scale X="0.31733334" Y="0.31733334" Z="0.31733334" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304029" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.804845" Y="0.087788" Z="-0.180044" />
+          <Rotation X="-0.00000000" Y="2.09439516" Z="-0.00000000" />
+          <Scale X="0.31733334" Y="0.31733334" Z="0.31733334" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304030" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.828033" Y="0.087788" Z="-0.193432" />
+          <Rotation X="-0.00000000" Y="2.09439516" Z="-0.00000000" />
+          <Scale X="0.31733334" Y="0.31733334" Z="0.31733334" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304031" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.770453" Y="-0.010710" Z="-0.160188" />
+          <Rotation X="-0.00000000" Y="2.09439516" Z="-0.00000000" />
+          <Scale X="0.25386667" Y="0.25386667" Z="0.25386667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304032" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.789004" Y="-0.010710" Z="-0.170898" />
+          <Rotation X="-0.00000000" Y="2.09439516" Z="-0.00000000" />
+          <Scale X="0.25386667" Y="0.25386667" Z="0.25386667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304033" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.770453" Y="0.010710" Z="-0.160188" />
+          <Rotation X="-0.00000000" Y="2.09439516" Z="-0.00000000" />
+          <Scale X="0.25386667" Y="0.25386667" Z="0.25386667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304034" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.789004" Y="0.010710" Z="-0.170898" />
+          <Rotation X="-0.00000000" Y="2.09439516" Z="-0.00000000" />
+          <Scale X="0.25386667" Y="0.25386667" Z="0.25386667" />
         </Transform>
       </SubObject>
     </SubObjects>
@@ -211,6 +586,172 @@
         <Transform>
           <Position X="0.610000" Y="-0.050000" Z="-0.113000" />
           <Rotation X="-0.17453293" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin001" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.635500" Y="-0.114997" Z="-0.101539" />
+          <Rotation X="-0.17453293" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin002" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.650500" Y="-0.114997" Z="-0.101539" />
+          <Rotation X="-0.17453293" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin003" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.665500" Y="-0.114997" Z="-0.101539" />
+          <Rotation X="-0.17453293" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin004" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.680500" Y="-0.114997" Z="-0.101539" />
+          <Rotation X="-0.17453293" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin005" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.635500" Y="0.014997" Z="-0.124461" />
+          <Rotation X="-0.17453293" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin006" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.650500" Y="0.014997" Z="-0.124461" />
+          <Rotation X="-0.17453293" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin007" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.665500" Y="0.014997" Z="-0.124461" />
+          <Rotation X="-0.17453293" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreCoolingFin008" Ref="PreGameComplex_Display_Shared_CoreCoolingFin">
+        <Transform>
+          <Position X="0.680500" Y="0.014997" Z="-0.124461" />
+          <Rotation X="-0.17453293" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="CoreGuard001" Ref="PreGameComplex_Display_Shared_CoreGuard">
+        <Transform>
+          <Position X="0.655250" Y="-0.034176" Z="-0.023259" />
+          <Rotation X="-0.17453293" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304001" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.614800" Y="-0.129498" Z="-0.175139" />
+          <Rotation X="-0.17453293" />
+          <Scale X="0.38499999" Y="0.38499999" Z="0.38499999" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304002" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.614800" Y="-0.103451" Z="-0.027418" />
+          <Rotation X="-0.17453293" />
+          <Scale X="0.38499999" Y="0.38499999" Z="0.38499999" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304003" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.614800" Y="0.003451" Z="-0.198582" />
+          <Rotation X="-0.17453293" />
+          <Scale X="0.38499999" Y="0.38499999" Z="0.38499999" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304004" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.614800" Y="0.029498" Z="-0.050861" />
+          <Rotation X="-0.17453293" />
+          <Scale X="0.38499999" Y="0.38499999" Z="0.38499999" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304005" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.701500" Y="-0.114031" Z="-0.178120" />
+          <Rotation X="-0.17453293" />
+          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304006" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.701500" Y="-0.105319" Z="-0.128716" />
+          <Rotation X="-0.17453293" />
+          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304007" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.701500" Y="-0.096608" Z="-0.079311" />
+          <Rotation X="-0.17453293" />
+          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304008" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.701500" Y="-0.087897" Z="-0.029907" />
+          <Rotation X="-0.17453293" />
+          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304009" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.701500" Y="-0.012103" Z="-0.196093" />
+          <Rotation X="-0.17453293" />
+          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304010" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.701500" Y="-0.003392" Z="-0.146689" />
+          <Rotation X="-0.17453293" />
+          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304011" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.701500" Y="0.005319" Z="-0.097284" />
+          <Rotation X="-0.17453293" />
+          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304012" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.701500" Y="0.014031" Z="-0.047880" />
+          <Rotation X="-0.17453293" />
+          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304013" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.672913" Y="-0.078417" Z="-0.018124" />
+          <Rotation X="-1.57079589" Y="-1.39626348" Z="1.57079589" />
+          <Scale X="0.26666668" Y="0.26666668" Z="0.26666668" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304014" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.637587" Y="-0.078417" Z="-0.018124" />
+          <Rotation X="-1.57079589" Y="-1.39626348" Z="1.57079589" />
+          <Scale X="0.26666668" Y="0.26666668" Z="0.26666668" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304015" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.672913" Y="0.009152" Z="-0.033565" />
+          <Rotation X="-1.57079589" Y="-1.39626348" Z="1.57079589" />
+          <Scale X="0.26666668" Y="0.26666668" Z="0.26666668" />
+        </Transform>
+      </SubObject>
+      <SubObject Key="HexHead304016" Ref="PreGameComplex_Display_Shared_HexHead304">
+        <Transform>
+          <Position X="0.637587" Y="0.009152" Z="-0.033565" />
+          <Rotation X="-1.57079589" Y="-1.39626348" Z="1.57079589" />
+          <Scale X="0.26666668" Y="0.26666668" Z="0.26666668" />
         </Transform>
       </SubObject>
     </SubObjects>

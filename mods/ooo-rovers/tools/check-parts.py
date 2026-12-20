@@ -346,6 +346,7 @@ def check(root_dir, write=False):
     if normalised(written) != normalised(physics):
         c.fail("rover-parts.json", "differs from the OutOfOptions* elements of the XML: run check-parts.py --write-json")
     meshes_dir = root_dir / "assets/Meshes"
+    modular_meshes, modular_hulls = set(), set()
 
     # The same parts everywhere.
     want_ids = {PREFIX + n for n in page}
@@ -383,7 +384,10 @@ def check(root_dir, write=False):
 
         # Sub-parts: order and names on the page, in dims.json and in the XML; pivots.
         xs = part.find("SubParts")
-        xsub = [(s.get("Key"), s.get("Ref"), floats(s.find("Transform/Position"))) for s in xs] if xs is not None else []
+        visual = [s for s in xs if s.get("Ref", "").startswith(PREFIX + "Visual_")] if xs is not None else []
+        if visual and not d.get("modular"):
+            c.fail(pid, "cosmetic shared subparts are only supported by modular static assemblies")
+        xsub = [(s.get("Key"), s.get("Ref"), floats(s.find("Transform/Position"))) for s in xs if s not in visual] if xs is not None else []
         dsub = d["subparts"]
         if family == "seat":                  # the door has no model: only the place kittens leave and board
             dsub = dsub + [{"name": "Door", "pivot": d["door"]}]
@@ -424,14 +428,15 @@ def check(root_dir, write=False):
         c.same(pid, "mass in the XML", mass, page_mass)
 
         # Meshes, picking meshes, hulls, materials, textures.
-        atlas = atlases.get(f"{pid}_Atlas")
-        col_atlas = atlases.get(f"{pid}_CollisionAtlas")
-        glb, col_glb = meshes_dir / f"{pid}.glb", meshes_dir / f"{pid}_Collision.glb"
+        atlas_id = PREFIX + "Modular" if d.get("modular") else pid
+        atlas = atlases.get(f"{atlas_id}_Atlas")
+        col_atlas = atlases.get(f"{atlas_id}_CollisionAtlas")
+        glb, col_glb = meshes_dir / f"{atlas_id}.glb", meshes_dir / f"{atlas_id}_Collision.glb"
         if atlas is None or col_atlas is None:
             c.fail(pid, "MeshAtlas or CollisionAtlas missing")
         else:
-            c.same(pid, "mesh file", atlas.get("Path"), f"Meshes/{pid}.glb")
-            c.same(pid, "hull file", col_atlas.get("Path"), f"Meshes/{pid}_Collision.glb")
+            c.same(pid, "mesh file", atlas.get("Path"), f"Meshes/{atlas_id}.glb")
+            c.same(pid, "hull file", col_atlas.get("Path"), f"Meshes/{atlas_id}_Collision.glb")
         have_meshes = set(glb_meshes(glb)) if glb.exists() else None
         have_hulls = set(glb_meshes(col_glb)) if col_glb.exists() else None
         if have_meshes is None:
@@ -465,15 +470,34 @@ def check(root_dir, write=False):
             want_n = sum(1 for h in d.get("hulls", []) if h["on"] == key)
             c.same(pid, f"sub-part {key} hulls", len(hulls), want_n)
             named_hulls.update(hulls)
+        for ref in visual:
+            template = xsubs.get(ref.get("Ref"))
+            components = template.find("Components") if template is not None else None
+            if components is None or len(components) != 1 or components[0].tag != "PartModel":
+                c.fail(pid, f"{ref.get('Key')}: shared detail must be render-only")
+                continue
+            model = components[0]
+            mesh = model.find("Mesh").get("Ref")
+            material = model.find("Material").get("Ref")
+            c.same(pid, f"detail {ref.get('Key')} mesh", mesh, ref.get("Ref"))
+            if material not in materials:
+                c.fail(pid, f"detail {ref.get('Key')} material {material} missing")
+            scale = ref.find("Transform/Scale")
+            if scale is not None and not all(math.isfinite(v) and v > 0 for v in floats(scale)):
+                c.fail(pid, f"detail {ref.get('Key')} has invalid scale")
+            named_meshes.add(mesh)
+        if d.get("modular"):
+            modular_meshes.update(named_meshes)
+            modular_hulls.update(named_hulls)
         if have_meshes is not None:
             for m in sorted(named_meshes - have_meshes):
                 c.fail(pid, f"mesh {m} is not in {glb.name}")
-            for m in sorted(have_meshes - named_meshes):
+            for m in sorted(have_meshes - named_meshes) if not d.get("modular") else ():
                 c.fail(pid, f"{glb.name} holds {m}, which no sub-part uses")
         if have_hulls is not None:
             for m in sorted(named_hulls - have_hulls):
                 c.fail(pid, f"hull {m} is not in {col_glb.name}")
-            for m in sorted(have_hulls - named_hulls):
+            for m in sorted(have_hulls - named_hulls) if not d.get("modular") else ():
                 c.fail(pid, f"{col_glb.name} holds {m}, which no sub-part uses")
         if want_material not in materials:
             c.fail(pid, f"material {want_material} missing")
@@ -515,6 +539,11 @@ def check(root_dir, write=False):
                 c.fail(pid, f"cannot check its numbers: {type(e).__name__} {e}")
 
         print(("ok      " if len(c.problems) == before else "PROBLEM ") + pid)
+    if modular_meshes:
+        for suffix, references in (("", modular_meshes), ("_Collision", modular_hulls)):
+            path = meshes_dir / f"{PREFIX}Modular{suffix}.glb"
+            if path.exists():
+                c.same("modular atlas", path.name, sorted(glb_meshes(path)), sorted(references))
     return c
 
 

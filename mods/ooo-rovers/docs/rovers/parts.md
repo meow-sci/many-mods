@@ -56,7 +56,7 @@ status: stable
 
 1. Start with **Build New Vehicle**. Place a rover body or a stock root part that accepts surface mounts, such as a
    structural strut cube, panel or tank. Every supplied rover part also accepts stock surface-mounted accessories, using its existing picking geometry (or the chassis collision hull).
-2. Add a rover core with its **FWD** arrow pointing toward the intended nose, and fit a battery. Use **Mods > Out of Alignment Rovers**
+2. Add a rover core with its forward arrow pointing toward the intended nose, and fit a battery. Use **Mods > Out of Alignment Rovers**
    to check the core direction, number of driven wheels, and any setup warnings.
 3. Attach corner suspensions to the sides of the body. The mounting face points toward the body and each hub points
    outboard. Snap a hub motor's inner connector to the suspension hub and a wheel to the motor's outer connector.
@@ -111,15 +111,15 @@ sub-part. A core is not a craft's root: the game takes no part with a surface co
 craft starts from a chassis or any stock part and the core goes on it. Each holds `Control` (works without crew, like a probe core),
 `Avionics`, a small `Antenna` (`Link`: 1 000 km and 5 W relaying for the tiny one, 100 000 km and 10 W for the other; under the
 game's default comms rules an uncrewed craft with no link keeps only attitude control), a small battery to keep itself awake
-(`KeepAwake`), and a standing draw (`Housekeeping`, with a switch). An arrow in relief, a "FWD" mark and a lit nose show the way. The nose glows through the
+(`KeepAwake`), and a standing draw (`Housekeeping`, with a switch). A centered arrow in relief and a lit nose show the way. The nose glows through the
 material's `Emissive` map, but the game takes only that map's red channel as a mask and colours it itself as a status light, by the part's battery charge or its power state
 (`PartTreeRenderData.ComputeOwnerDynamicState`). In the game the lamp reads green (seen blue on one craft), not the amber
 of the renders.
 
 | Name | Shown as | Size X x Y x Z | Mass | Battery | Draw | For |
 |---|---|---|---|---|---|---|
-| `CoreS` | Rover Core Tiny | 0.07 x 0.12 x 0.16 | 1.5 | 0.1 MJ | 4 W | small robots |
-| `CoreM` | Rover Core | 0.14 x 0.28 x 0.36 | 9 | 0.5 MJ | 20 W | everything larger, crewed ones too |
+| `CoreS` | Rover Core Tiny | 0.10 x 0.15 x 0.20 | 1.5 | 0.1 MJ | 4 W | small robots |
+| `CoreM` | Rover Core | 0.15 x 0.30 x 0.40 | 9 | 0.5 MJ | 20 W | everything larger, crewed ones too |
 
 # Batteries
 
