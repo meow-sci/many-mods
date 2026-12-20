@@ -32,6 +32,18 @@ harness/ksa-agent --instance studio call studio.clear
 harness/ksa-agent --instance studio stop
 ```
 
+# Start from a KSA XML part
+
+The optional [Python 3 converter](../studio/part_scene.py) reads one self-contained `Assets` XML file and writes a local scene with absolute paths. It indexes the named meshes in the JSON headers of the GLB atlases without importing the geometry. Run it again after changing the XML or renaming a mesh. For geometry or texture edits at the same paths, just call `studio.load`.
+
+```sh
+python harness/studio/part_scene.py mods/ooo-rovers/assets/OutOfOptionsRovers.xml OutOfOptions_Rover_WheelChevron --out .harness/wheel.json
+harness/ksa-agent --instance studio call studio.load path=.harness/wheel.json
+harness/ksa-agent --instance studio shots harness/studio/angles.json --out .harness/out/wheel --sheet
+```
+
+This covers static exterior `PartModel` components of one part and its direct `SubPart` references, including position, XYZ rotation in XML radians, and uniform scale. Paths must resolve beside the XML. Keep the referenced `MeshAtlas`, `PbrMaterial` and `Texture` declarations in the same file. The converter skips host-only and inverted atlases, internal meshes, shadow proxies, collision, animation and gameplay modules. For variants, nested transforms, cross-file references, alternate materials or other assembly logic, construct the explicit scene below. Check unsupported renderers separately in game.
+
 # Scene format
 
 Use [one battery](../studio/battery.json) or [two batteries](../studio/pair.json) as a starting point. `path` is absolute or relative to the launching repository root. Relative asset paths in a file are relative to that file. Inline `studio.load` parameters with `models` and optional `view` resolve paths from the repository root. This makes it possible to point the running instance at assets in another worktree. Use trusted, fully written exports.
@@ -83,8 +95,11 @@ The [upgrade map](../../docs/upgrade-ksa/mods/agent-bridge-studio.md) lists the 
 
 # Repeat the verification
 
+All 27 parts from `OutOfOptionsRovers.xml` rendered from converted scenes on KSA 2026.12.7.6067. A separate test drew the same battery twice, once with its supplied maps and once with Core's `DebrisMetal` material. Those 28 PNGs took 5.16 s including per-part loading and six settle frames each.
+
 ```sh
 dotnet run --project harness/tests/Checks/KsaAgent.Checks.csproj -c Release
+python -m unittest discover -s harness/studio -v
 harness/ksa-agent --instance studio run harness/scenarios/studio.json --check
 harness/ksa-agent --instance studio shots harness/studio/angles.json --check
 harness/ksa-agent --instance studio shots harness/studio/worlds.json --check
@@ -92,4 +107,4 @@ harness/ksa-agent --instance studio shots harness/studio/worlds.json --check
 harness/ksa-agent --instance studio run harness/scenarios/studio.json --out .harness/out/reload
 ```
 
-On Windows with KSA 2026.12.7.6067, the 25-step scenario passed. Twenty additional two-model loads in one process measured 20.84–28.25 ms each (median 21.38 ms in `studio.state.loadMs`, excluding CLI startup). Two reusable slots and three extra texture handles stayed constant. Clearing returned all three handles. A changed GLB and then a changed KTX2 file at the same paths changed the pictures. An absent normal map failed and preserved the previous PNG pixel for pixel. The game recorded 1.11 s for nine inspection PNGs and 4.09 s for nine planetary PNGs at 1280×720, excluding contact sheet assembly and initial launch. Both dedicated sessions exited cleanly.
+On Windows with KSA 2026.12.7.6067, the 25-step scenario passed. Twenty additional two-model loads in one process measured 20.84–28.25 ms each (median 21.38 ms in `studio.state.loadMs`, excluding CLI startup). Two reusable slots and three extra texture handles stayed constant. Clearing returned all three handles. A changed GLB and then a changed KTX2 file at the same paths changed the pictures. An absent normal map failed and preserved the previous PNG pixel for pixel. The game recorded 1.11 s for nine inspection PNGs and 4.09 s for nine planetary PNGs at 1280×720, excluding contact sheet assembly and initial launch. All three dedicated sessions exited cleanly.

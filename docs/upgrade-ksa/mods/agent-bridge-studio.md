@@ -37,6 +37,7 @@ harness/ksa-agent --instance studio stop
 | `StudioAssets.cs:PrepareMesh` | `GltfLoader.GltfJson`, `GetBufferView`, `MeshReference.Load(createDeviceMesh:false)`, `HostMesh`, `GetVertexSpan`, indices widened to uint32 | typed-call | `Brutal.GltfApi/GltfLoader.cs`, `RenderCore.Gltf/GltfUtils.cs`, `KSA/MeshReference.cs` | validation-error | high |
 | `StudioAssets.cs:Material` | `TextureReference.ReadAsset` without startup binder, `OnDataLoad`, `Bind`, `Dispose`, `TextureCategory.Vessel`, `ModLibrary.TryGet<PbrMaterialReference>` | reflection-string | `KSA/TextureReference.cs`, `KSA/SerializedId.cs`, `KSA/PbrMaterialReference.cs`, `RenderCore.Systems/BindlessTextureLibrary.cs` | patch-install | high |
 | `StudioView.cs` | `Sol`, `Earth`, `Luna`, `Mars`, `Universe.WorldSun` | content-id | `Core/Astronomicals.xml`, `KSA/Universe.cs` | validation-error | medium |
+| `harness/studio/part_scene.py` | Flat `Part`, `SubPart`, `Components/PartModel`, `MeshAtlas`, `PbrMaterial`, `Texture` and XYZ rotation radians | xml-schema | `KSA/PartModelModule.cs`, `KSA/MeshAtlasFileReference.cs`, `KSA/TransformReference.cs`, `KSA/QuaternionEx.cs`, `KSA/PbrMaterialReference.cs` | wrong-draw | medium |
 
 ## Renderer and camera
 

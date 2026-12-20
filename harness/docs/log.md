@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-20
+* Added [static XML part conversion](studio.md#start-from-a-ksa-xml-part) for self-contained native asset packs.
 * Added the opt-in [native asset preview](studio.md), its profile, bridge commands, sample scenes and scripted captures.
 
 ## 2026-12-13
