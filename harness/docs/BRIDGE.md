@@ -285,6 +285,10 @@ another vehicle of its choosing; the reply says which, and `vehicle.control` pic
 
 ### Camera and pictures
 
+The [studio profile](studio.md) enables `studio.load`, `studio.view`, `studio.state` and `studio.clear`.
+They use the normal shot queue and capture commands. The launcher passes the repository root through
+`KSA_AGENT_STUDIO_ROOT` so scene paths resolve independently of the game's working directory.
+
 `camera.orbit` points the main camera at a vehicle or body: `frame` is one of the game's camera frames (`Chase`
 follows the velocity, `Surface` the local horizon, `Orbit`, `Parent`, `Stars`, ...), `azimuth` and `elevation` in
 degrees, and `distance` in metres or `distanceRadii` in multiples of the target's bounding radius. It never changes
@@ -480,6 +484,7 @@ missing target costs only the feature that needs it.
 
 | Name | Target | Purpose | Without it |
 | --- | --- | --- | --- |
+| `studio` | [Renderer hooks and private members](../../docs/upgrade-ksa/mods/agent-bridge-studio.md) | Opt-in asset rendering. Only installed for `KSA_AGENT_STUDIO=1`. | The regular harness remains available. Preview loads refuse. |
 | `simPoint` | `InputEvents.ApplyInputEvents` (postfix) | Runs commands at the simulation point. | Commands run after the frame; direct state changes refuse. |
 | `console` | `ConsoleWindow.AddPendingMessage`, both overloads (prefix) | Captures console text, including direct prints that never reach the log. | `console.run` cannot return output; capture errors are less specific. |
 | `protect` | `VehicleDestructionEvent.Apply`, `PartFailureEvent.Apply` (prefix) | `vehicle.protect`. | That command refuses. |

@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-20
+* Mapped the opt-in [AgentBridge native asset preview](mods/agent-bridge-studio.md) rendering hooks and resource layout.
+
 ## 2026-12-19
 * Adopted the Out of Options package identities, added native prebuilt XML registration to [the rover core](mods/ooo-rovers-core.md), and documented the [official asset pack](mods/ooo-rovers.md).
 

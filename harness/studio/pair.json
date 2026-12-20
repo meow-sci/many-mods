@@ -1,0 +1,22 @@
+{
+  "models": [
+    {
+      "glb": "../../mods/ooo-rovers/assets/Meshes/OutOfOptions_Rover_BatteryS.glb",
+      "mesh": "OutOfOptions_Rover_BatteryS_Body",
+      "position": [0, 0, 0.22],
+      "rotation": [0, -15, 0],
+      "diffuse": "../../mods/ooo-rovers/assets/Textures/OutOfOptions_Rover_Batteries_Diffuse.ktx2",
+      "normal": "../../mods/ooo-rovers/assets/Textures/OutOfOptions_Rover_Batteries_Normal.ktx2",
+      "orm": "../../mods/ooo-rovers/assets/Textures/OutOfOptions_Rover_Batteries_ORM.ktx2"
+    },
+    {
+      "glb": "../../mods/ooo-rovers/assets/Meshes/OutOfOptions_Rover_BatteryM.glb",
+      "mesh": "OutOfOptions_Rover_BatteryM_Body",
+      "position": [0, 0, -0.09],
+      "diffuse": "../../mods/ooo-rovers/assets/Textures/OutOfOptions_Rover_Batteries_Diffuse.ktx2",
+      "normal": "../../mods/ooo-rovers/assets/Textures/OutOfOptions_Rover_Batteries_Normal.ktx2",
+      "orm": "../../mods/ooo-rovers/assets/Textures/OutOfOptions_Rover_Batteries_ORM.ktx2"
+    }
+  ],
+  "view": { "azimuth": 72, "elevation": 14 }
+}

@@ -35,6 +35,10 @@ internal static class GameHooks
     internal static void Install()
     {
         _harmony = new Harmony(HarmonyId);
+        if (Environment.GetEnvironmentVariable("KSA_AGENT_STUDIO") == "1")
+        {
+            Try("studio", () => Studio.Install(_harmony));
+        }
 
         SimPoint = Try("simPoint", () => Patch(
             AccessTools.Method(typeof(InputEvents), nameof(InputEvents.ApplyInputEvents)),

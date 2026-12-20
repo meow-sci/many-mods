@@ -33,6 +33,9 @@ Details live with the code in the harness bundle, [harness/docs/index.md](../har
 
 It needs a local KSA installation to launch the game; building and its own checks do not.
 
+For asset iteration, the [studio profile](../harness/docs/studio.md) keeps one dedicated instance running.
+It renders local GLBs and KSA texture maps through the native part renderer and captures camera and lighting sweeps.
+
 # Scripted coverage
 
 Every mod keeps its in-game verification scripted, so a KSA upgrade or a change is checked by running scenarios

@@ -1,0 +1,31 @@
+{
+  "name": "studio",
+  "description": "Isolated native renderer. Load a GLB and three KTX2 maps, switch to a pair, reload in place, render an explicit pose and return control.",
+  "steps": [
+    { "call": "game.state", "save": "before" },
+    { "expect": { "path": "before.hooks.studio", "equals": "installed" } },
+    { "call": "studio.load", "params": { "path": "harness/studio/battery.json" }, "save": "one" },
+    { "expect": { "path": "one.models", "equals": 1 } },
+    { "expect": { "path": "one.triangles", "min": 100 } },
+    { "expect": { "path": "one.textures", "equals": 3 } },
+    { "call": "studio.load", "params": { "path": "harness/studio/pair.json" }, "save": "two" },
+    { "expect": { "path": "two.models", "equals": 2 } },
+    { "expect": { "path": "two.textures", "equals": 3 } },
+    { "expect": { "path": "two.triangles", "min": "${one.triangles}" } },
+    { "call": "studio.load", "save": "again" },
+    { "expect": { "path": "again.slots", "equals": "${two.slots}" } },
+    { "expect": { "path": "again.triangles", "equals": "${two.triangles}" } },
+    { "expect": { "path": "again.models", "equals": 2 } },
+    { "log": "Loaded a single model in ${one.loadMs} ms, a pair in ${two.loadMs} ms and reloaded both in ${again.loadMs} ms." },
+    { "call": "studio.view", "params": { "eye": [1,0.3,0.2], "target": [0.05,0,0], "roll": 5, "distanceAu": 2 }, "save": "view" },
+    { "expect": { "path": "view.irradiance", "equals": 0.25 } },
+    { "shot": "pair", "warmFrames": 5 },
+    { "call": "studio.state", "save": "draw" },
+    { "expect": { "path": "draw.frames", "min": 5 } },
+    { "expect": { "path": "draw.active", "equals": true } },
+    { "call": "studio.clear", "save": "clear" },
+    { "expect": { "path": "clear.active", "equals": false } },
+    { "call": "game.state", "save": "after" },
+    { "expect": { "path": "after.controlledVehicle", "equals": "${before.controlledVehicle}" } }
+  ]
+}
