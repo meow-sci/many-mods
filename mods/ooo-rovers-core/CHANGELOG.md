@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.8.0 (2026-12-20)
+
+Changes since [`ooo-rovers-core-1.5.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.5.0...ooo-rovers-core-1.8.0).
+
+### Features
+
+- extend precise rover reset travel to 50 metres (3fa51d8)
+
 ## 1.5.0 (2026-12-20)
 
 Changes since [`ooo-rovers-core-1.1.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.1.0...ooo-rovers-core-1.5.0).
