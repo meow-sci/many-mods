@@ -1,8 +1,45 @@
 <Assets>
-  <!-- Rover lights use KSA's Light Switch. Markers switch the texture only. The tilting lamps
-       use Actuate on Head, through a complete 360-degree revolution beginning 10 degrees down, with a fixed guard hull on Base.
-       The tilting beam transforms use Head space. +X is the stock beam axis, +Z the rover's forward.
-       The two driving cones diverge by 6 degrees each to light both sides of the track. -->
+  <MeshAtlas Id="RoverLights_Shared_CollisionAtlas" Path="Meshes/RoverLights_Shared_Collision.glb" HostOnly="true" />
+  <MeshAtlas Id="RoverLights_Shared_Atlas" Path="Meshes/RoverLights_Shared.glb" />
+  <!-- Native gameplay metadata. Mesh references, collision entries, placements and clips are generated from the authored Blender files. -->
+  <Texture Id="RoverLights_ButtonLens_Normal" Path="Textures/PreGame_Rover_ButtonLens_Normal.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_ButtonLens_ORM" Path="Textures/PreGame_Rover_ButtonLens_ORM.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_ButtonLens_Emissive" Path="Textures/PreGame_Rover_ButtonLens_Emissive.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_ButtonAmber_Diffuse" Path="Textures/PreGame_Rover_ButtonAmber_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_ButtonRed_Diffuse" Path="Textures/PreGame_Rover_ButtonRed_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_ButtonGreen_Diffuse" Path="Textures/PreGame_Rover_ButtonGreen_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_ButtonBlue_Diffuse" Path="Textures/PreGame_Rover_ButtonBlue_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_ButtonWhite_Diffuse" Path="Textures/PreGame_Rover_ButtonWhite_Diffuse.ktx2" Category="Vessel" />
+  <PbrMaterial Id="RoverLights_ButtonAmber">
+    <Diffuse Ref="RoverLights_ButtonAmber_Diffuse" />
+    <Normal Ref="RoverLights_ButtonLens_Normal" />
+    <AoRoughMetal Ref="RoverLights_ButtonLens_ORM" />
+    <Emissive Ref="RoverLights_ButtonLens_Emissive" />
+  </PbrMaterial>
+  <PbrMaterial Id="RoverLights_ButtonRed">
+    <Diffuse Ref="RoverLights_ButtonRed_Diffuse" />
+    <Normal Ref="RoverLights_ButtonLens_Normal" />
+    <AoRoughMetal Ref="RoverLights_ButtonLens_ORM" />
+    <Emissive Ref="RoverLights_ButtonLens_Emissive" />
+  </PbrMaterial>
+  <PbrMaterial Id="RoverLights_ButtonGreen">
+    <Diffuse Ref="RoverLights_ButtonGreen_Diffuse" />
+    <Normal Ref="RoverLights_ButtonLens_Normal" />
+    <AoRoughMetal Ref="RoverLights_ButtonLens_ORM" />
+    <Emissive Ref="RoverLights_ButtonLens_Emissive" />
+  </PbrMaterial>
+  <PbrMaterial Id="RoverLights_ButtonBlue">
+    <Diffuse Ref="RoverLights_ButtonBlue_Diffuse" />
+    <Normal Ref="RoverLights_ButtonLens_Normal" />
+    <AoRoughMetal Ref="RoverLights_ButtonLens_ORM" />
+    <Emissive Ref="RoverLights_ButtonLens_Emissive" />
+  </PbrMaterial>
+  <PbrMaterial Id="RoverLights_ButtonWhite">
+    <Diffuse Ref="RoverLights_ButtonWhite_Diffuse" />
+    <Normal Ref="RoverLights_ButtonLens_Normal" />
+    <AoRoughMetal Ref="RoverLights_ButtonLens_ORM" />
+    <Emissive Ref="RoverLights_ButtonLens_Emissive" />
+  </PbrMaterial>
   <Texture Id="RoverLights_Lights_Diffuse" Path="Textures/PreGame_Rover_Lights_Diffuse.ktx2" Category="Vessel" />
   <Texture Id="RoverLights_Lights_Normal" Path="Textures/PreGame_Rover_Lights_Normal.ktx2" Category="Vessel" />
   <Texture Id="RoverLights_Lights_ORM" Path="Textures/PreGame_Rover_Lights_ORM.ktx2" Category="Vessel" />
@@ -13,341 +50,486 @@
     <AoRoughMetal Ref="RoverLights_Lights_ORM" />
     <Emissive Ref="RoverLights_Lights_Emissive" />
   </PbrMaterial>
-
-  <MeshAtlas Id="RoverLights_LightAmber_Atlas" Path="Meshes/LightAmber.glb" />
-  <MeshAtlas Id="RoverLights_LightAmber_CollisionAtlas" Path="Meshes/LightAmber_Collision.glb" HostOnly="true" />
-  <SubPart Id="RoverLights_LightAmber_Body">
+  <Texture Id="RoverLights_StripLens_Normal" Path="Textures/PreGame_Rover_StripLens_Normal.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_StripLens_ORM" Path="Textures/PreGame_Rover_StripLens_ORM.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_StripLens_Emissive" Path="Textures/PreGame_Rover_StripLens_Emissive.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_StripAmber_Diffuse" Path="Textures/PreGame_Rover_StripAmber_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_StripRed_Diffuse" Path="Textures/PreGame_Rover_StripRed_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_StripGreen_Diffuse" Path="Textures/PreGame_Rover_StripGreen_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_StripBlue_Diffuse" Path="Textures/PreGame_Rover_StripBlue_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="RoverLights_StripWhite_Diffuse" Path="Textures/PreGame_Rover_StripWhite_Diffuse.ktx2" Category="Vessel" />
+  <PbrMaterial Id="RoverLights_StripAmber">
+    <Diffuse Ref="RoverLights_StripAmber_Diffuse" />
+    <Normal Ref="RoverLights_StripLens_Normal" />
+    <AoRoughMetal Ref="RoverLights_StripLens_ORM" />
+    <Emissive Ref="RoverLights_StripLens_Emissive" />
+  </PbrMaterial>
+  <PbrMaterial Id="RoverLights_StripRed">
+    <Diffuse Ref="RoverLights_StripRed_Diffuse" />
+    <Normal Ref="RoverLights_StripLens_Normal" />
+    <AoRoughMetal Ref="RoverLights_StripLens_ORM" />
+    <Emissive Ref="RoverLights_StripLens_Emissive" />
+  </PbrMaterial>
+  <PbrMaterial Id="RoverLights_StripGreen">
+    <Diffuse Ref="RoverLights_StripGreen_Diffuse" />
+    <Normal Ref="RoverLights_StripLens_Normal" />
+    <AoRoughMetal Ref="RoverLights_StripLens_ORM" />
+    <Emissive Ref="RoverLights_StripLens_Emissive" />
+  </PbrMaterial>
+  <PbrMaterial Id="RoverLights_StripBlue">
+    <Diffuse Ref="RoverLights_StripBlue_Diffuse" />
+    <Normal Ref="RoverLights_StripLens_Normal" />
+    <AoRoughMetal Ref="RoverLights_StripLens_ORM" />
+    <Emissive Ref="RoverLights_StripLens_Emissive" />
+  </PbrMaterial>
+  <PbrMaterial Id="RoverLights_StripWhite">
+    <Diffuse Ref="RoverLights_StripWhite_Diffuse" />
+    <Normal Ref="RoverLights_StripLens_Normal" />
+    <AoRoughMetal Ref="RoverLights_StripLens_ORM" />
+    <Emissive Ref="RoverLights_StripLens_Emissive" />
+  </PbrMaterial>
+  <SubPart Id="RoverLights_LightStrip_Housing">
     <Components>
-      <PartModel Key="RoverLights_LightAmber_Body_Model">
-        <Mesh Ref="LightAmber_Body" />
+      <PartModel Key="RoverLights_LightStrip_Housing_Model">
+        <Mesh Ref="LightStrip_Housing" />
         <Material Ref="RoverLights_Lights" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
       <MeshView>
-        <Mesh Ref="LightAmber_Body_VM" />
+        <Mesh Ref="LightStrip_Housing_VM" />
       </MeshView>
-      <Collider Key="RoverLights_LightAmber_Body_Collider">
+      <Collider Key="RoverLights_LightStrip_Housing_Collider">
         <Colliders>
-          <ConvexHull Key="Body_1"><Mesh Ref="_ColMesh_LightAmber_1" /></ConvexHull>
+          <ConvexHull Key="LightStrip_Housing_Collision">
+            <Mesh Ref="LightStrip_Housing_Collision" />
+          </ConvexHull>
         </Colliders>
       </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="RoverLights_StripAmber_Lens">
+    <Components>
+      <PartModel Key="RoverLights_StripAmber_Lens_Model">
+        <Mesh Ref="LightStrip_Lens" />
+        <Material Ref="RoverLights_StripAmber" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
       <Light Key="MarkerGlow1">
         <Type>Point</Type>
-        <Transform><Position X="0" Y="0" Z="0.11" /></Transform>
-        <Range Value="0.42" />
-        <Intensity Value="0.45" />
-        <Color R="1" G="0.25" B="0.015" />
+        <Transform>
+          <Position X="0" Y="0" Z="0.055" />
+        </Transform>
+        <Range Value="0.35" />
+        <Intensity Value="0.35" />
+        <Color R="1" G=".25" B=".015" />
       </Light>
     </Components>
   </SubPart>
-  <Part Id="RoverLights_LightAmber" DisplayName="Rover LED Marker (Amber)">
-    <EditorTags>
-      <EditorTag Ref="Lights" />
-    </EditorTags>
-    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
-    <SubParts>
-      <SubPart Key="Body" Ref="RoverLights_LightAmber_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-    </SubParts>
-    <Connectors>
-      <Connector Key="Mount">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="1.5708" Z="0" />
-          <Scale X="0.07" Y="0.07" Z="0.07" />
-        </Transform>
-        <Flags>ToSurface</Flags>
-      </Connector>
-      <Connector Key="Node">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="1.5708" Z="0" />
-          <Scale X="0.07" Y="0.07" Z="0.07" />
-        </Transform>
-      </Connector>
-    </Connectors>
-    <InertMasses>
-      <CustomMass>
-        <LocationAsmb X="0" Y="0" Z="0.02" />
-        <Mass Kg="0.32" />
-        <MassSpecificInertia Ixx="0.0209668" Iyy="0.0005188" Izz="0.0212188" />
-      </CustomMass>
-    </InertMasses>
+  <SubPart Id="RoverLights_StripRed_Lens">
     <Components>
-      <PowerConsumer Key="LED" LightSwitch="true">
-        <Consumed W="2" />
-      </PowerConsumer>
-    </Components>
-  </Part>
-
-  <MeshAtlas Id="RoverLights_LightRed_Atlas" Path="Meshes/LightRed.glb" />
-  <MeshAtlas Id="RoverLights_LightRed_CollisionAtlas" Path="Meshes/LightRed_Collision.glb" HostOnly="true" />
-  <SubPart Id="RoverLights_LightRed_Body">
-    <Components>
-      <PartModel Key="RoverLights_LightRed_Body_Model">
-        <Mesh Ref="LightRed_Body" />
-        <Material Ref="RoverLights_Lights" />
+      <PartModel Key="RoverLights_StripRed_Lens_Model">
+        <Mesh Ref="LightStrip_Lens" />
+        <Material Ref="RoverLights_StripRed" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
-      <MeshView>
-        <Mesh Ref="LightRed_Body_VM" />
-      </MeshView>
-      <Collider Key="RoverLights_LightRed_Body_Collider">
-        <Colliders>
-          <ConvexHull Key="Body_1"><Mesh Ref="_ColMesh_LightRed_1" /></ConvexHull>
-        </Colliders>
-      </Collider>
       <Light Key="MarkerGlow1">
         <Type>Point</Type>
-        <Transform><Position X="0" Y="0" Z="0.11" /></Transform>
-        <Range Value="0.42" />
-        <Intensity Value="0.45" />
-        <Color R="1" G="0.018" B="0.008" />
+        <Transform>
+          <Position X="0" Y="0" Z="0.055" />
+        </Transform>
+        <Range Value="0.35" />
+        <Intensity Value="0.35" />
+        <Color R="1" G=".018" B=".008" />
       </Light>
     </Components>
   </SubPart>
-  <Part Id="RoverLights_LightRed" DisplayName="Rover LED Marker (Red)">
-    <EditorTags>
-      <EditorTag Ref="Lights" />
-    </EditorTags>
-    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
-    <SubParts>
-      <SubPart Key="Body" Ref="RoverLights_LightRed_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-    </SubParts>
-    <Connectors>
-      <Connector Key="Mount">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="1.5708" Z="0" />
-          <Scale X="0.07" Y="0.07" Z="0.07" />
-        </Transform>
-        <Flags>ToSurface</Flags>
-      </Connector>
-      <Connector Key="Node">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="1.5708" Z="0" />
-          <Scale X="0.07" Y="0.07" Z="0.07" />
-        </Transform>
-      </Connector>
-    </Connectors>
-    <InertMasses>
-      <CustomMass>
-        <LocationAsmb X="0" Y="0" Z="0.02" />
-        <Mass Kg="0.32" />
-        <MassSpecificInertia Ixx="0.0209668" Iyy="0.0005188" Izz="0.0212188" />
-      </CustomMass>
-    </InertMasses>
+  <SubPart Id="RoverLights_StripGreen_Lens">
     <Components>
-      <PowerConsumer Key="LED" LightSwitch="true">
-        <Consumed W="2" />
-      </PowerConsumer>
-    </Components>
-  </Part>
-
-  <MeshAtlas Id="RoverLights_LightFlood_Atlas" Path="Meshes/LightFlood.glb" />
-  <MeshAtlas Id="RoverLights_LightFlood_CollisionAtlas" Path="Meshes/LightFlood_Collision.glb" HostOnly="true" />
-  <KeyframeAnimation Id="RoverLights_LightFlood_Aim" Path="Animations/LightFlood.glb" />
-  <SubPart Id="RoverLights_LightFlood_Base">
-    <Components>
-      <PartModel Key="RoverLights_LightFlood_Base_Model">
-        <Mesh Ref="LightFlood_Base" />
-        <Material Ref="RoverLights_Lights" />
+      <PartModel Key="RoverLights_StripGreen_Lens_Model">
+        <Mesh Ref="LightStrip_Lens" />
+        <Material Ref="RoverLights_StripGreen" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
-      <MeshView>
-        <Mesh Ref="LightFlood_Base_VM" />
-      </MeshView>
-      <Collider Key="RoverLights_LightFlood_Base_Collider">
-        <Colliders>
-          <ConvexHull Key="Base_1"><Mesh Ref="_ColMesh_LightFlood_1" /></ConvexHull>
-        </Colliders>
-      </Collider>
+      <Light Key="MarkerGlow1">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="0" Y="0" Z="0.055" />
+        </Transform>
+        <Range Value="0.35" />
+        <Intensity Value="0.35" />
+        <Color R=".025" G="1" B=".045" />
+      </Light>
     </Components>
   </SubPart>
-  <SubPart Id="RoverLights_LightFlood_Head">
+  <SubPart Id="RoverLights_StripBlue_Lens">
     <Components>
-      <PartModel Key="RoverLights_LightFlood_Head_Model">
-        <Mesh Ref="LightFlood_Head" />
-        <Material Ref="RoverLights_Lights" />
+      <PartModel Key="RoverLights_StripBlue_Lens_Model">
+        <Mesh Ref="LightStrip_Lens" />
+        <Material Ref="RoverLights_StripBlue" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
-      <MeshView>
-        <Mesh Ref="LightFlood_Head_VM" />
-      </MeshView>
-      <Light Key="Beam">
-        <Type>Spot</Type>
+      <Light Key="MarkerGlow1">
+        <Type>Point</Type>
         <Transform>
-          <Position X="0" Y="0" Z="0.033" />
+          <Position X="0" Y="0" Z="0.055" />
+        </Transform>
+        <Range Value="0.35" />
+        <Intensity Value="0.35" />
+        <Color R=".02" G=".19" B="1" />
+      </Light>
+    </Components>
+  </SubPart>
+  <SubPart Id="RoverLights_StripWhite_Lens">
+    <Components>
+      <PartModel Key="RoverLights_StripWhite_Lens_Model">
+        <Mesh Ref="LightStrip_Lens" />
+        <Material Ref="RoverLights_StripWhite" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Light Key="MarkerGlow1">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="0" Y="0" Z="0.055" />
+        </Transform>
+        <Range Value="0.35" />
+        <Intensity Value="0.35" />
+        <Color R="1" G="0.417266" B="0.100008" />
+      </Light>
+    </Components>
+  </SubPart>
+  <Part Id="RoverLights_LightAmber" DisplayName="Rover LED Marker Strip (Amber)">
+    <SubParts>
+      <SubPart Key="Body" Ref="RoverLights_LightStrip_Housing">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltLeft" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0" Y="-0.1145" Z="0.01180555" />
           <Rotation X="0" Y="-1.5707963" Z="0" />
+          <Scale X="0.55555558" Y="0.55555558" Z="0.55555558" />
         </Transform>
-        <Range Value="10" />
-        <Intensity Value="80" />
-        <Color R="0.87" G="0.94" B="1" />
-        <InnerAngle Value="0.4886922" />
-        <OuterAngle Value="0.9599311" />
-      </Light>
-    </Components>
-  </SubPart>
-  <Part Id="RoverLights_LightFlood" DisplayName="Rover LED Flood Bar">
+      </SubPart>
+      <SubPart Key="BoltRight" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0" Y="0.1145" Z="0.01180555" />
+          <Rotation X="0" Y="-1.5707963" Z="0" />
+          <Scale X="0.55555558" Y="0.55555558" Z="0.55555558" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Lens" Ref="RoverLights_StripAmber_Lens">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
     <EditorTags>
       <EditorTag Ref="Lights" />
     </EditorTags>
     <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
-    <SubParts>
-      <SubPart Key="Base" Ref="RoverLights_LightFlood_Base"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Head" Ref="RoverLights_LightFlood_Head"><Transform><Position X="0.055" Y="0" Z="0" /></Transform></SubPart>
-    </SubParts>
     <Connectors>
       <Connector Key="Mount">
         <Transform>
           <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="0" Z="3.1416" />
-          <Scale X="0.06" Y="0.06" Z="0.06" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.035" Y="0.035" Z="0.035" />
         </Transform>
         <Flags>ToSurface</Flags>
       </Connector>
       <Connector Key="Node">
         <Transform>
           <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="0" Z="3.1416" />
-          <Scale X="0.06" Y="0.06" Z="0.06" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.035" Y="0.035" Z="0.035" />
         </Transform>
       </Connector>
     </Connectors>
     <InertMasses>
       <CustomMass>
-        <LocationAsmb X="0.044" Y="0" Z="0" />
-        <Mass Kg="0.68" />
-        <MassSpecificInertia Ixx="0.0171553" Iyy="0.0008407" Izz="0.0174353" />
+        <LocationAsmb X="0" Y="0" Z="0.01" />
+        <Mass Kg="0.04" />
+        <MassSpecificInertia Ixx="0.0052417" Iyy="0.0001297" Izz="0.0053047" />
       </CustomMass>
     </InertMasses>
     <Components>
-      <KeyframeAnimationModule Key="Aim">
-        <KeyframeAnimation Ref="RoverLights_LightFlood_Aim" />
-      </KeyframeAnimationModule>
       <PowerConsumer Key="LED" LightSwitch="true">
-        <Consumed W="20" />
+        <Consumed W="1" />
       </PowerConsumer>
     </Components>
   </Part>
-
-  <MeshAtlas Id="RoverLights_LightTwin_Atlas" Path="Meshes/LightTwin.glb" />
-  <MeshAtlas Id="RoverLights_LightTwin_CollisionAtlas" Path="Meshes/LightTwin_Collision.glb" HostOnly="true" />
-  <KeyframeAnimation Id="RoverLights_LightTwin_Aim" Path="Animations/LightTwin.glb" />
-  <SubPart Id="RoverLights_LightTwin_Base">
-    <Components>
-      <PartModel Key="RoverLights_LightTwin_Base_Model">
-        <Mesh Ref="LightTwin_Base" />
-        <Material Ref="RoverLights_Lights" />
-        <RayTracing>Enabled</RayTracing>
-      </PartModel>
-      <MeshView>
-        <Mesh Ref="LightTwin_Base_VM" />
-      </MeshView>
-      <Collider Key="RoverLights_LightTwin_Base_Collider">
-        <Colliders>
-          <ConvexHull Key="Base_1"><Mesh Ref="_ColMesh_LightTwin_1" /></ConvexHull>
-        </Colliders>
-      </Collider>
-    </Components>
-  </SubPart>
-  <SubPart Id="RoverLights_LightTwin_Head">
-    <Components>
-      <PartModel Key="RoverLights_LightTwin_Head_Model">
-        <Mesh Ref="LightTwin_Head" />
-        <Material Ref="RoverLights_Lights" />
-        <RayTracing>Enabled</RayTracing>
-      </PartModel>
-      <MeshView>
-        <Mesh Ref="LightTwin_Head_VM" />
-      </MeshView>
-      <Light Key="Left">
-        <Type>Spot</Type>
+  <Part Id="RoverLights_LightRed" DisplayName="Rover LED Marker Strip (Red)">
+    <SubParts>
+      <SubPart Key="Body" Ref="RoverLights_LightStrip_Housing">
         <Transform>
-          <Position X="0" Y="-0.084" Z="0.043" />
-          <Rotation X="0" Y="-1.4660766" Z="-1.5707963" />
+          <Position X="0" Y="0" Z="0" />
         </Transform>
-        <Range Value="20" />
-        <Intensity Value="360" />
-        <Color R="0.87" G="0.94" B="1" />
-        <InnerAngle Value="0.1396263" />
-        <OuterAngle Value="0.3141593" />
-      </Light>
-      <Light Key="Right">
-        <Type>Spot</Type>
+      </SubPart>
+      <SubPart Key="BoltLeft" Ref="RoverLights_Bolt">
         <Transform>
-          <Position X="0" Y="0.084" Z="0.043" />
-          <Rotation X="0" Y="-1.4660766" Z="1.5707963" />
+          <Position X="0" Y="-0.1145" Z="0.01180555" />
+          <Rotation X="0" Y="-1.5707963" Z="0" />
+          <Scale X="0.55555558" Y="0.55555558" Z="0.55555558" />
         </Transform>
-        <Range Value="20" />
-        <Intensity Value="360" />
-        <Color R="0.87" G="0.94" B="1" />
-        <InnerAngle Value="0.1396263" />
-        <OuterAngle Value="0.3141593" />
-      </Light>
-    </Components>
-  </SubPart>
-  <Part Id="RoverLights_LightTwin" DisplayName="Rover LED Twin Headlight Bar">
+      </SubPart>
+      <SubPart Key="BoltRight" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0" Y="0.1145" Z="0.01180555" />
+          <Rotation X="0" Y="-1.5707963" Z="0" />
+          <Scale X="0.55555558" Y="0.55555558" Z="0.55555558" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Lens" Ref="RoverLights_StripRed_Lens">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
     <EditorTags>
       <EditorTag Ref="Lights" />
     </EditorTags>
     <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
-    <SubParts>
-      <SubPart Key="Base" Ref="RoverLights_LightTwin_Base"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Head" Ref="RoverLights_LightTwin_Head"><Transform><Position X="0.072" Y="0" Z="0" /></Transform></SubPart>
-    </SubParts>
     <Connectors>
       <Connector Key="Mount">
         <Transform>
           <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="0" Z="3.1416" />
-          <Scale X="0.06" Y="0.06" Z="0.06" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.035" Y="0.035" Z="0.035" />
         </Transform>
         <Flags>ToSurface</Flags>
       </Connector>
       <Connector Key="Node">
         <Transform>
           <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="0" Z="3.1416" />
-          <Scale X="0.06" Y="0.06" Z="0.06" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.035" Y="0.035" Z="0.035" />
         </Transform>
       </Connector>
     </Connectors>
     <InertMasses>
       <CustomMass>
-        <LocationAsmb X="0.0576" Y="0" Z="0" />
-        <Mass Kg="0.85" />
-        <MassSpecificInertia Ixx="0.0113070" Iyy="0.0015900" Izz="0.0118830" />
+        <LocationAsmb X="0" Y="0" Z="0.01" />
+        <Mass Kg="0.04" />
+        <MassSpecificInertia Ixx="0.0052417" Iyy="0.0001297" Izz="0.0053047" />
       </CustomMass>
     </InertMasses>
     <Components>
-      <KeyframeAnimationModule Key="Aim">
-        <KeyframeAnimation Ref="RoverLights_LightTwin_Aim" />
-      </KeyframeAnimationModule>
       <PowerConsumer Key="LED" LightSwitch="true">
-        <Consumed W="14" />
+        <Consumed W="1" />
       </PowerConsumer>
     </Components>
   </Part>
-
-  <MeshAtlas Id="RoverLights_LightPod_Atlas" Path="Meshes/LightPod.glb" />
-  <MeshAtlas Id="RoverLights_LightPod_CollisionAtlas" Path="Meshes/LightPod_Collision.glb" HostOnly="true" />
-  <KeyframeAnimation Id="RoverLights_LightPod_Aim" Path="Animations/LightPod.glb" />
-  <SubPart Id="RoverLights_LightPod_Base">
+  <Part Id="RoverLights_LightStripGreen" DisplayName="Rover LED Marker Strip (Green)">
+    <SubParts>
+      <SubPart Key="Body" Ref="RoverLights_LightStrip_Housing">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltLeft" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0" Y="-0.1145" Z="0.01180555" />
+          <Rotation X="0" Y="-1.5707963" Z="0" />
+          <Scale X="0.55555558" Y="0.55555558" Z="0.55555558" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltRight" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0" Y="0.1145" Z="0.01180555" />
+          <Rotation X="0" Y="-1.5707963" Z="0" />
+          <Scale X="0.55555558" Y="0.55555558" Z="0.55555558" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Lens" Ref="RoverLights_StripGreen_Lens">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Lights" />
+    </EditorTags>
+    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.035" Y="0.035" Z="0.035" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.035" Y="0.035" Z="0.035" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0.01" />
+        <Mass Kg="0.04" />
+        <MassSpecificInertia Ixx="0.0052417" Iyy="0.0001297" Izz="0.0053047" />
+      </CustomMass>
+    </InertMasses>
     <Components>
-      <PartModel Key="RoverLights_LightPod_Base_Model">
-        <Mesh Ref="LightPod_Base" />
+      <PowerConsumer Key="LED" LightSwitch="true">
+        <Consumed W="1" />
+      </PowerConsumer>
+    </Components>
+  </Part>
+  <Part Id="RoverLights_LightStripBlue" DisplayName="Rover LED Marker Strip (Blue)">
+    <SubParts>
+      <SubPart Key="Body" Ref="RoverLights_LightStrip_Housing">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltLeft" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0" Y="-0.1145" Z="0.01180555" />
+          <Rotation X="0" Y="-1.5707963" Z="0" />
+          <Scale X="0.55555558" Y="0.55555558" Z="0.55555558" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltRight" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0" Y="0.1145" Z="0.01180555" />
+          <Rotation X="0" Y="-1.5707963" Z="0" />
+          <Scale X="0.55555558" Y="0.55555558" Z="0.55555558" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Lens" Ref="RoverLights_StripBlue_Lens">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Lights" />
+    </EditorTags>
+    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.035" Y="0.035" Z="0.035" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.035" Y="0.035" Z="0.035" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0.01" />
+        <Mass Kg="0.04" />
+        <MassSpecificInertia Ixx="0.0052417" Iyy="0.0001297" Izz="0.0053047" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <PowerConsumer Key="LED" LightSwitch="true">
+        <Consumed W="1" />
+      </PowerConsumer>
+    </Components>
+  </Part>
+  <Part Id="RoverLights_LightStripS" DisplayName="Rover LED Marker Strip (Warm White)">
+    <SubParts>
+      <SubPart Key="Body" Ref="RoverLights_LightStrip_Housing">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltLeft" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0" Y="-0.1145" Z="0.01180555" />
+          <Rotation X="0" Y="-1.5707963" Z="0" />
+          <Scale X="0.55555558" Y="0.55555558" Z="0.55555558" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltRight" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0" Y="0.1145" Z="0.01180555" />
+          <Rotation X="0" Y="-1.5707963" Z="0" />
+          <Scale X="0.55555558" Y="0.55555558" Z="0.55555558" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Lens" Ref="RoverLights_StripWhite_Lens">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Lights" />
+    </EditorTags>
+    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.035" Y="0.035" Z="0.035" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.035" Y="0.035" Z="0.035" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0.01" />
+        <Mass Kg="0.04" />
+        <MassSpecificInertia Ixx="0.0052417" Iyy="0.0001297" Izz="0.0053047" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <PowerConsumer Key="LED" LightSwitch="true">
+        <Consumed W="1" />
+      </PowerConsumer>
+    </Components>
+  </Part>
+  <SubPart Id="RoverLights_Bolt">
+    <Components>
+      <PartModel Key="RoverLights_Bolt_Model">
+        <Mesh Ref="LightBolt" />
+        <Material Ref="RoverLights_Lights" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="RoverLights_Bracket">
+    <Components>
+      <PartModel Key="RoverLights_Bracket_Model">
+        <Mesh Ref="LightBracket" />
         <Material Ref="RoverLights_Lights" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
       <MeshView>
-        <Mesh Ref="LightPod_Base_VM" />
+        <Mesh Ref="LightBracket_VM" />
       </MeshView>
-      <Collider Key="RoverLights_LightPod_Base_Collider">
-        <Colliders>
-          <ConvexHull Key="Base_1"><Mesh Ref="_ColMesh_LightPod_1" /></ConvexHull>
-        </Colliders>
-      </Collider>
+    </Components>
+  </SubPart>
+  <SubPart Id="RoverLights_Pivot">
+    <Components>
+      <PartModel Key="RoverLights_Pivot_Model">
+        <Mesh Ref="LightPivot" />
+        <Material Ref="RoverLights_Lights" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
     </Components>
   </SubPart>
   <SubPart Id="RoverLights_LightPod_Head">
@@ -368,21 +550,214 @@
         </Transform>
         <Range Value="25" />
         <Intensity Value="800" />
-        <Color R="0.87" G="0.94" B="1" />
+        <Color R="1" G="0.417266" B="0.100008" />
         <InnerAngle Value="0.0872665" />
         <OuterAngle Value="0.2094395" />
       </Light>
     </Components>
   </SubPart>
+  <SubPart Id="RoverLights_Projector_BarLeft">
+    <Components>
+      <PartModel Key="RoverLights_LightPod_Head_Model">
+        <Mesh Ref="LightPod_Head" />
+        <Material Ref="RoverLights_Lights" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="LightPod_Head_VM" />
+      </MeshView>
+      <Light Key="Beam">
+        <Type>Spot</Type>
+        <Transform>
+          <Position X="0" Y="0" Z="0.046" />
+          <Rotation X="0" Y="-1.4660766" Z="-1.5707963" />
+        </Transform>
+        <Range Value="20" />
+        <Intensity Value="360" />
+        <Color R="1" G="0.417266" B="0.100008" />
+        <InnerAngle Value="0.1396263" />
+        <OuterAngle Value="0.3141593" />
+      </Light>
+    </Components>
+  </SubPart>
+  <SubPart Id="RoverLights_Projector_BarCenter">
+    <Components>
+      <PartModel Key="RoverLights_LightPod_Head_Model">
+        <Mesh Ref="LightPod_Head" />
+        <Material Ref="RoverLights_Lights" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="LightPod_Head_VM" />
+      </MeshView>
+      <Light Key="Beam">
+        <Type>Spot</Type>
+        <Transform>
+          <Position X="0" Y="0" Z="0.046" />
+          <Rotation X="0" Y="-1.5707963" Z="0" />
+        </Transform>
+        <Range Value="20" />
+        <Intensity Value="360" />
+        <Color R="1" G="0.417266" B="0.100008" />
+        <InnerAngle Value="0.1396263" />
+        <OuterAngle Value="0.3141593" />
+      </Light>
+    </Components>
+  </SubPart>
+  <SubPart Id="RoverLights_Projector_BarRight">
+    <Components>
+      <PartModel Key="RoverLights_LightPod_Head_Model">
+        <Mesh Ref="LightPod_Head" />
+        <Material Ref="RoverLights_Lights" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="LightPod_Head_VM" />
+      </MeshView>
+      <Light Key="Beam">
+        <Type>Spot</Type>
+        <Transform>
+          <Position X="0" Y="0" Z="0.046" />
+          <Rotation X="0" Y="-1.4660766" Z="1.5707963" />
+        </Transform>
+        <Range Value="20" />
+        <Intensity Value="360" />
+        <Color R="1" G="0.417266" B="0.100008" />
+        <InnerAngle Value="0.1396263" />
+        <OuterAngle Value="0.3141593" />
+      </Light>
+    </Components>
+  </SubPart>
+  <SubPart Id="RoverLights_Projector_Cooler">
+    <Components>
+      <PartModel Key="RoverLights_LightPod_Cooler_Model">
+        <Mesh Ref="LightPod_Cooler" />
+        <Material Ref="RoverLights_Lights" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="LightPod_Cooler_VM" />
+      </MeshView>
+    </Components>
+  </SubPart>
+  <SubPart Id="RoverLights_Projector_Spacer">
+    <Components>
+      <PartModel Key="RoverLights_LightBar_Spacer_Model">
+        <Mesh Ref="LightBar_Spacer" />
+        <Material Ref="RoverLights_Lights" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <MeshView>
+        <Mesh Ref="LightBar_Spacer_VM" />
+      </MeshView>
+    </Components>
+  </SubPart>
+  <KeyframeAnimation Id="RoverLights_LightPod_Aim" Path="Animations/LightPod.glb" />
+  <SubPart Id="RoverLights_LightPod_Base">
+    <Components>
+      <Collider Key="RoverLights_LightPod_Base_Collider">
+        <Colliders>
+          <ConvexHull Key="LightPod_Guard_Collision">
+            <Mesh Ref="LightPod_Guard_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
   <Part Id="RoverLights_LightPod" DisplayName="Rover LED Spotlight">
+    <SubParts>
+      <SubPart Key="Base" Ref="RoverLights_LightPod_Base">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootLeft01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="-0.032499999" Z="0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootLeft02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="-0.032499999" Z="-0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootRight01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="0.032499999" Z="-0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootRight02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="0.032499999" Z="0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.022" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.022" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltPivotLeft" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.071999997" Y="-0.056150001" Z="0" />
+          <Rotation X="3.1415927" Y="-8.7422784e-08" Z="-1.5707965" />
+          <Scale X="1.0000001" Y="1.0000001" Z="1.0000002" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltPivotRight" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.071999997" Y="0.056150001" Z="0" />
+          <Rotation X="0" Y="0" Z="1.5707965" />
+          <Scale X="1.0000001" Y="1.0000001" Z="1" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BracketLeft" Ref="RoverLights_Bracket">
+        <Transform>
+          <Position X="0" Y="-0.052499998" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BracketRight" Ref="RoverLights_Bracket">
+        <Transform>
+          <Position X="0" Y="0.052499998" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head" Ref="RoverLights_LightPod_Head">
+        <Transform>
+          <Position X="0.071999997" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="PivotLeft" Ref="RoverLights_Pivot">
+        <Transform>
+          <Position X="0" Y="-0.052499998" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="PivotRight" Ref="RoverLights_Pivot">
+        <Transform>
+          <Position X="0" Y="0.052499998" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
     <EditorTags>
       <EditorTag Ref="Lights" />
     </EditorTags>
     <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
-    <SubParts>
-      <SubPart Key="Base" Ref="RoverLights_LightPod_Base"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Head" Ref="RoverLights_LightPod_Head"><Transform><Position X="0.075" Y="0" Z="0" /></Transform></SubPart>
-    </SubParts>
     <Connectors>
       <Connector Key="Mount">
         <Transform>
@@ -402,9 +777,9 @@
     </Connectors>
     <InertMasses>
       <CustomMass>
-        <LocationAsmb X="0.06" Y="0" Z="0" />
+        <LocationAsmb X="0.0581250" Y="0" Z="0" />
         <Mass Kg="0.32" />
-        <MassSpecificInertia Ixx="0.0017880" Iyy="0.0017880" Izz="0.0024000" />
+        <MassSpecificInertia Ixx="0.0015900" Iyy="0.0014195" Izz="0.0021183" />
       </CustomMass>
     </InertMasses>
     <Components>
@@ -416,10 +791,994 @@
       </PowerConsumer>
     </Components>
   </Part>
-
-  <!-- Thin strips cast a shallow wash from fixed emitters. Buttons have no light modules.
-       The short flood shares the larger bar's pivot and cone, with reduced intensity and reach. -->
-
+  <KeyframeAnimation Id="RoverLights_LightTwin_Aim" Path="Animations/LightTwin.glb" />
+  <SubPart Id="RoverLights_LightTwin_Base">
+    <Components>
+      <Collider Key="RoverLights_LightTwin_Base_Collider">
+        <Colliders>
+          <ConvexHull Key="LightTwin_Guard_Collision">
+            <Mesh Ref="LightTwin_Guard_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="RoverLights_LightTwin" DisplayName="Rover LED Twin Headlight Bar">
+    <SubParts>
+      <SubPart Key="Base" Ref="RoverLights_LightTwin_Base">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootLeft01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="-0.094999999" Z="0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootLeft02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="-0.094999999" Z="-0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootRight01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="0.094999999" Z="-0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootRight02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="0.094999999" Z="0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.0845" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.0405" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.0405" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.0845" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltPivotLeft" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.071999997" Y="-0.11865" Z="0" />
+          <Rotation X="3.1415927" Y="-8.7422784e-08" Z="-1.5707965" />
+          <Scale X="1.0000001" Y="1.0000001" Z="1.0000002" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltPivotRight" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.071999997" Y="0.11865" Z="0" />
+          <Rotation X="0" Y="0" Z="1.5707965" />
+          <Scale X="1.0000001" Y="1.0000001" Z="1" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BracketLeft" Ref="RoverLights_Bracket">
+        <Transform>
+          <Position X="0" Y="-0.115" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BracketRight" Ref="RoverLights_Bracket">
+        <Transform>
+          <Position X="0" Y="0.115" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler01" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="-0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler02" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head01" Ref="RoverLights_Projector_BarLeft">
+        <Transform>
+          <Position X="0.071999997" Y="-0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head02" Ref="RoverLights_Projector_BarRight">
+        <Transform>
+          <Position X="0.071999997" Y="0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="PivotLeft" Ref="RoverLights_Pivot">
+        <Transform>
+          <Position X="0" Y="-0.115" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="PivotRight" Ref="RoverLights_Pivot">
+        <Transform>
+          <Position X="0" Y="0.115" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer01" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Lights" />
+    </EditorTags>
+    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.06" Y="0.06" Z="0.06" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.06" Y="0.06" Z="0.06" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0.0640714" Y="0" Z="0" />
+        <Mass Kg="0.56" />
+        <MassSpecificInertia Ixx="0.0061233" Iyy="0.0013212" Izz="0.0065037" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <KeyframeAnimationModule Key="Aim">
+        <KeyframeAnimation Ref="RoverLights_LightTwin_Aim" />
+      </KeyframeAnimationModule>
+      <PowerConsumer Key="LED" LightSwitch="true">
+        <Consumed W="14" />
+      </PowerConsumer>
+    </Components>
+  </Part>
+  <KeyframeAnimation Id="RoverLights_LightFloodS_Aim" Path="Animations/LightFloodS.glb" />
+  <SubPart Id="RoverLights_LightFloodS_Base">
+    <Components>
+      <Collider Key="RoverLights_LightFloodS_Base_Collider">
+        <Colliders>
+          <ConvexHull Key="LightFloodS_Guard_Collision">
+            <Mesh Ref="LightFloodS_Guard_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="RoverLights_LightFloodS" DisplayName="Rover LED Quad Headlight Bar">
+    <SubParts>
+      <SubPart Key="Base" Ref="RoverLights_LightFloodS_Base">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootLeft01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="-0.22" Z="0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootLeft02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="-0.22" Z="-0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootRight01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="0.22" Z="-0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootRight02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="0.22" Z="0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.2095" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.1655" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.0845" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.0405" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead03Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.0405" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead03Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.0845" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead04Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.1655" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead04Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.2095" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltPivotLeft" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.071999997" Y="-0.24365" Z="0" />
+          <Rotation X="3.1415927" Y="-8.7422784e-08" Z="-1.5707965" />
+          <Scale X="1.0000001" Y="1.0000001" Z="1.0000002" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltPivotRight" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.071999997" Y="0.24365" Z="0" />
+          <Rotation X="0" Y="0" Z="1.5707965" />
+          <Scale X="1.0000001" Y="1.0000001" Z="1" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BracketLeft" Ref="RoverLights_Bracket">
+        <Transform>
+          <Position X="0" Y="-0.23999999" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BracketRight" Ref="RoverLights_Bracket">
+        <Transform>
+          <Position X="0" Y="0.23999999" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler01" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="-0.1875" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler02" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="-0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler03" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler04" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="0.1875" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head01" Ref="RoverLights_Projector_BarLeft">
+        <Transform>
+          <Position X="0.071999997" Y="-0.1875" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head02" Ref="RoverLights_Projector_BarCenter">
+        <Transform>
+          <Position X="0.071999997" Y="-0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head03" Ref="RoverLights_Projector_BarCenter">
+        <Transform>
+          <Position X="0.071999997" Y="0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head04" Ref="RoverLights_Projector_BarRight">
+        <Transform>
+          <Position X="0.071999997" Y="0.1875" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="PivotLeft" Ref="RoverLights_Pivot">
+        <Transform>
+          <Position X="0" Y="-0.23999999" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="PivotRight" Ref="RoverLights_Pivot">
+        <Transform>
+          <Position X="0" Y="0.23999999" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer01" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="-0.125" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer02" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer03" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="0.125" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Lights" />
+    </EditorTags>
+    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.06" Y="0.06" Z="0.06" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.06" Y="0.06" Z="0.06" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0.0677308" Y="0" Z="0" />
+        <Mass Kg="1.04" />
+        <MassSpecificInertia Ixx="0.0233360" Iyy="0.0012255" Izz="0.0235904" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <KeyframeAnimationModule Key="Aim">
+        <KeyframeAnimation Ref="RoverLights_LightFloodS_Aim" />
+      </KeyframeAnimationModule>
+      <PowerConsumer Key="LED" LightSwitch="true">
+        <Consumed W="28" />
+      </PowerConsumer>
+    </Components>
+  </Part>
+  <KeyframeAnimation Id="RoverLights_LightFlood_Aim" Path="Animations/LightFlood.glb" />
+  <SubPart Id="RoverLights_LightFlood_Base">
+    <Components>
+      <Collider Key="RoverLights_LightFlood_Base_Collider">
+        <Colliders>
+          <ConvexHull Key="LightFlood_Guard_Collision">
+            <Mesh Ref="LightFlood_Guard_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="RoverLights_LightFlood" DisplayName="Rover LED Six-Head Headlight Bar">
+    <SubParts>
+      <SubPart Key="Base" Ref="RoverLights_LightFlood_Base">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootLeft01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="-0.345" Z="0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootLeft02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="-0.345" Z="-0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootRight01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="0.345" Z="-0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootRight02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="0.345" Z="0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.33450001" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.29049999" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.2095" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.1655" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead03Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.0845" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead03Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.0405" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead04Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.0405" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead04Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.0845" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead05Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.1655" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead05Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.2095" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead06Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.29049999" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead06Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.33450001" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltPivotLeft" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.071999997" Y="-0.36864999" Z="0" />
+          <Rotation X="3.1415927" Y="-8.7422784e-08" Z="-1.5707965" />
+          <Scale X="1.0000001" Y="1.0000001" Z="1.0000002" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltPivotRight" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.071999997" Y="0.36864999" Z="0" />
+          <Rotation X="0" Y="0" Z="1.5707965" />
+          <Scale X="1.0000001" Y="1.0000001" Z="1" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BracketLeft" Ref="RoverLights_Bracket">
+        <Transform>
+          <Position X="0" Y="-0.36500001" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BracketRight" Ref="RoverLights_Bracket">
+        <Transform>
+          <Position X="0" Y="0.36500001" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler01" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="-0.3125" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler02" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="-0.1875" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler03" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="-0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler04" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler05" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="0.1875" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler06" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="0.3125" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head01" Ref="RoverLights_Projector_BarLeft">
+        <Transform>
+          <Position X="0.071999997" Y="-0.3125" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head02" Ref="RoverLights_Projector_BarCenter">
+        <Transform>
+          <Position X="0.071999997" Y="-0.1875" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head03" Ref="RoverLights_Projector_BarCenter">
+        <Transform>
+          <Position X="0.071999997" Y="-0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head04" Ref="RoverLights_Projector_BarCenter">
+        <Transform>
+          <Position X="0.071999997" Y="0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head05" Ref="RoverLights_Projector_BarCenter">
+        <Transform>
+          <Position X="0.071999997" Y="0.1875" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head06" Ref="RoverLights_Projector_BarRight">
+        <Transform>
+          <Position X="0.071999997" Y="0.3125" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="PivotLeft" Ref="RoverLights_Pivot">
+        <Transform>
+          <Position X="0" Y="-0.36500001" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="PivotRight" Ref="RoverLights_Pivot">
+        <Transform>
+          <Position X="0" Y="0.36500001" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer01" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="-0.25" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer02" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="-0.125" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer03" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer04" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="0.125" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer05" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="0.25" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Lights" />
+    </EditorTags>
+    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.06" Y="0.06" Z="0.06" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.06" Y="0.06" Z="0.06" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0.0690789" Y="0" Z="0" />
+        <Mass Kg="1.52" />
+        <MassSpecificInertia Ixx="0.0510592" Iyy="0.0011835" Izz="0.0512603" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <KeyframeAnimationModule Key="Aim">
+        <KeyframeAnimation Ref="RoverLights_LightFlood_Aim" />
+      </KeyframeAnimationModule>
+      <PowerConsumer Key="LED" LightSwitch="true">
+        <Consumed W="42" />
+      </PowerConsumer>
+    </Components>
+  </Part>
+  <KeyframeAnimation Id="RoverLights_LightBar8_Aim" Path="Animations/LightBar8.glb" />
+  <SubPart Id="RoverLights_LightBar8_Base">
+    <Components>
+      <Collider Key="RoverLights_LightBar8_Base_Collider">
+        <Colliders>
+          <ConvexHull Key="LightBar8_Guard_Collision">
+            <Mesh Ref="LightBar8_Guard_Collision" />
+          </ConvexHull>
+        </Colliders>
+      </Collider>
+    </Components>
+  </SubPart>
+  <Part Id="RoverLights_LightBar8" DisplayName="Rover LED Eight-Head Headlight Bar">
+    <SubParts>
+      <SubPart Key="Base" Ref="RoverLights_LightBar8_Base">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootLeft01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="-0.47" Z="0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootLeft02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="-0.47" Z="-0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootRight01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="0.47" Z="-0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltFootRight02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.0065513579" Y="0.47" Z="0.014" />
+          <Scale X="0.58024693" Y="0.58024693" Z="0.58024693" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.45950001" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead01Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.41549999" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.33450001" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead02Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.29049999" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead03Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.2095" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead03Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.1655" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead04Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.0845" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead04Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="-0.0405" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead05Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.0405" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead05Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.0845" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead06Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.1655" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead06Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.2095" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead07Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.29049999" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead07Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.33450001" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead08Plate01" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.41549999" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltHead08Plate02" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.11163062" Y="0.45950001" Z="-0.0080000004" />
+          <Scale X="0.17283951" Y="0.17283951" Z="0.17283951" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltPivotLeft" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.071999997" Y="-0.49364999" Z="0" />
+          <Rotation X="3.1415927" Y="-8.7422784e-08" Z="-1.5707965" />
+          <Scale X="1.0000001" Y="1.0000001" Z="1.0000002" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BoltPivotRight" Ref="RoverLights_Bolt">
+        <Transform>
+          <Position X="0.071999997" Y="0.49364999" Z="0" />
+          <Rotation X="0" Y="0" Z="1.5707965" />
+          <Scale X="1.0000001" Y="1.0000001" Z="1" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BracketLeft" Ref="RoverLights_Bracket">
+        <Transform>
+          <Position X="0" Y="-0.49000001" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="BracketRight" Ref="RoverLights_Bracket">
+        <Transform>
+          <Position X="0" Y="0.49000001" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler01" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="-0.4375" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler02" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="-0.3125" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler03" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="-0.1875" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler04" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="-0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler05" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler06" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="0.1875" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler07" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="0.3125" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Cooler08" Ref="RoverLights_Projector_Cooler">
+        <Transform>
+          <Position X="0.071999997" Y="0.4375" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head01" Ref="RoverLights_Projector_BarLeft">
+        <Transform>
+          <Position X="0.071999997" Y="-0.4375" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head02" Ref="RoverLights_Projector_BarCenter">
+        <Transform>
+          <Position X="0.071999997" Y="-0.3125" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head03" Ref="RoverLights_Projector_BarCenter">
+        <Transform>
+          <Position X="0.071999997" Y="-0.1875" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head04" Ref="RoverLights_Projector_BarCenter">
+        <Transform>
+          <Position X="0.071999997" Y="-0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head05" Ref="RoverLights_Projector_BarCenter">
+        <Transform>
+          <Position X="0.071999997" Y="0.0625" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head06" Ref="RoverLights_Projector_BarCenter">
+        <Transform>
+          <Position X="0.071999997" Y="0.1875" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head07" Ref="RoverLights_Projector_BarCenter">
+        <Transform>
+          <Position X="0.071999997" Y="0.3125" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Head08" Ref="RoverLights_Projector_BarRight">
+        <Transform>
+          <Position X="0.071999997" Y="0.4375" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="PivotLeft" Ref="RoverLights_Pivot">
+        <Transform>
+          <Position X="0" Y="-0.49000001" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="PivotRight" Ref="RoverLights_Pivot">
+        <Transform>
+          <Position X="0" Y="0.49000001" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer01" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="-0.375" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer02" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="-0.25" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer03" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="-0.125" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer04" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer05" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="0.125" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer06" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="0.25" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Spacer07" Ref="RoverLights_Projector_Spacer">
+        <Transform>
+          <Position X="0.071999997" Y="0.375" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Lights" />
+    </EditorTags>
+    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.06" Y="0.06" Z="0.06" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.06" Y="0.06" Z="0.06" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0.0697800" Y="0" Z="0" />
+        <Mass Kg="2.00" />
+        <MassSpecificInertia Ixx="0.0892252" Iyy="0.0011602" Izz="0.0893972" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <KeyframeAnimationModule Key="Aim">
+        <KeyframeAnimation Ref="RoverLights_LightBar8_Aim" />
+      </KeyframeAnimationModule>
+      <PowerConsumer Key="LED" LightSwitch="true">
+        <Consumed W="56" />
+      </PowerConsumer>
+    </Components>
+  </Part>
   <Texture Id="RoverLights_LightsMini_Diffuse" Path="Textures/PreGame_Rover_LightsMini_Diffuse.ktx2" Category="Vessel" />
   <Texture Id="RoverLights_LightsMini_Normal" Path="Textures/PreGame_Rover_LightsMini_Normal.ktx2" Category="Vessel" />
   <Texture Id="RoverLights_LightsMini_ORM" Path="Textures/PreGame_Rover_LightsMini_ORM.ktx2" Category="Vessel" />
@@ -430,179 +1789,37 @@
     <AoRoughMetal Ref="RoverLights_LightsMini_ORM" />
     <Emissive Ref="RoverLights_LightsMini_Emissive" />
   </PbrMaterial>
-
-  <MeshAtlas Id="RoverLights_LightStripS_Atlas" Path="Meshes/LightStripS.glb" />
-  <MeshAtlas Id="RoverLights_LightStripS_CollisionAtlas" Path="Meshes/LightStripS_Collision.glb" HostOnly="true" />
-  <SubPart Id="RoverLights_LightStripS_Body">
+  <SubPart Id="RoverLights_LightButton_Housing">
     <Components>
-      <PartModel Key="RoverLights_LightStripS_Body_Model">
-        <Mesh Ref="LightStripS_Body" />
+      <PartModel Key="RoverLights_LightButton_Housing_Model">
+        <Mesh Ref="LightButton_Housing" />
         <Material Ref="RoverLights_LightsMini" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
       <MeshView>
-        <Mesh Ref="LightStripS_Body_VM" />
+        <Mesh Ref="LightButton_Housing_VM" />
       </MeshView>
-      <Collider Key="RoverLights_LightStripS_Body_Collider">
+      <Collider Key="RoverLights_LightButton_Housing_Collider">
         <Colliders>
-          <ConvexHull Key="Body_1"><Mesh Ref="_ColMesh_LightStripS_1" /></ConvexHull>
+          <ConvexHull Key="LightButton_Housing_Collision">
+            <Mesh Ref="LightButton_Housing_Collision" />
+          </ConvexHull>
         </Colliders>
       </Collider>
-      <Light Key="Beam">
-        <Type>Spot</Type>
-        <Transform>
-          <Position X="0" Y="0" Z="0.017" />
-          <Rotation X="0" Y="-1.5707963" Z="0" />
-        </Transform>
-        <Range Value="2.5" />
-        <Intensity Value="5" />
-        <Color R="0.87" G="0.94" B="1" />
-        <InnerAngle Value="0.6108652" />
-        <OuterAngle Value="1.134464" />
-      </Light>
     </Components>
   </SubPart>
-  <Part Id="RoverLights_LightStripS" DisplayName="Rover LED Strip (120 mm)">
-    <EditorTags>
-      <EditorTag Ref="Lights" />
-    </EditorTags>
-    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
-    <SubParts>
-      <SubPart Key="Body" Ref="RoverLights_LightStripS_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-    </SubParts>
-    <Connectors>
-      <Connector Key="Mount">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="1.5708" Z="0" />
-          <Scale X="0.018" Y="0.018" Z="0.018" />
-        </Transform>
-        <Flags>ToSurface</Flags>
-      </Connector>
-      <Connector Key="Node">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="1.5708" Z="0" />
-          <Scale X="0.018" Y="0.018" Z="0.018" />
-        </Transform>
-      </Connector>
-    </Connectors>
-    <InertMasses>
-      <CustomMass>
-        <LocationAsmb X="0" Y="0" Z="0.0065" />
-        <Mass Kg="0.032" />
-        <MassSpecificInertia Ixx="0.00121408" Iyy="0.00003542" Izz="0.00122133" />
-      </CustomMass>
-    </InertMasses>
+  <SubPart Id="RoverLights_LightButtonAmber_Lens">
     <Components>
-      <PowerConsumer Key="LED" LightSwitch="true">
-        <Consumed W="2" />
-      </PowerConsumer>
-    </Components>
-  </Part>
-
-  <MeshAtlas Id="RoverLights_LightStripL_Atlas" Path="Meshes/LightStripL.glb" />
-  <MeshAtlas Id="RoverLights_LightStripL_CollisionAtlas" Path="Meshes/LightStripL_Collision.glb" HostOnly="true" />
-  <SubPart Id="RoverLights_LightStripL_Body">
-    <Components>
-      <PartModel Key="RoverLights_LightStripL_Body_Model">
-        <Mesh Ref="LightStripL_Body" />
-        <Material Ref="RoverLights_LightsMini" />
+      <PartModel Key="RoverLights_LightButtonAmber_Lens_Model">
+        <Mesh Ref="LightButton_Lens" />
+        <Material Ref="RoverLights_ButtonAmber" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
-      <MeshView>
-        <Mesh Ref="LightStripL_Body_VM" />
-      </MeshView>
-      <Collider Key="RoverLights_LightStripL_Body_Collider">
-        <Colliders>
-          <ConvexHull Key="Body_1"><Mesh Ref="_ColMesh_LightStripL_1" /></ConvexHull>
-        </Colliders>
-      </Collider>
-      <Light Key="Left">
-        <Type>Spot</Type>
-        <Transform>
-          <Position X="0" Y="-0.1" Z="0.017" />
-          <Rotation X="0" Y="-1.5707963" Z="0" />
-        </Transform>
-        <Range Value="3" />
-        <Intensity Value="7.5" />
-        <Color R="0.87" G="0.94" B="1" />
-        <InnerAngle Value="0.6108652" />
-        <OuterAngle Value="1.134464" />
-      </Light>
-      <Light Key="Right">
-        <Type>Spot</Type>
-        <Transform>
-          <Position X="0" Y="0.1" Z="0.017" />
-          <Rotation X="0" Y="-1.5707963" Z="0" />
-        </Transform>
-        <Range Value="3" />
-        <Intensity Value="7.5" />
-        <Color R="0.87" G="0.94" B="1" />
-        <InnerAngle Value="0.6108652" />
-        <OuterAngle Value="1.134464" />
-      </Light>
-    </Components>
-  </SubPart>
-  <Part Id="RoverLights_LightStripL" DisplayName="Rover LED Strip (400 mm)">
-    <EditorTags>
-      <EditorTag Ref="Lights" />
-    </EditorTags>
-    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
-    <SubParts>
-      <SubPart Key="Body" Ref="RoverLights_LightStripL_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-    </SubParts>
-    <Connectors>
-      <Connector Key="Mount">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="1.5708" Z="0" />
-          <Scale X="0.018" Y="0.018" Z="0.018" />
-        </Transform>
-        <Flags>ToSurface</Flags>
-      </Connector>
-      <Connector Key="Node">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="1.5708" Z="0" />
-          <Scale X="0.018" Y="0.018" Z="0.018" />
-        </Transform>
-      </Connector>
-    </Connectors>
-    <InertMasses>
-      <CustomMass>
-        <LocationAsmb X="0" Y="0" Z="0.0065" />
-        <Mass Kg="0.105" />
-        <MassSpecificInertia Ixx="0.01334742" Iyy="0.00003542" Izz="0.01335467" />
-      </CustomMass>
-    </InertMasses>
-    <Components>
-      <PowerConsumer Key="LED" LightSwitch="true">
-        <Consumed W="6" />
-      </PowerConsumer>
-    </Components>
-  </Part>
-
-  <MeshAtlas Id="RoverLights_LightButtonAmber_Atlas" Path="Meshes/LightButtonAmber.glb" />
-  <MeshAtlas Id="RoverLights_LightButtonAmber_CollisionAtlas" Path="Meshes/LightButtonAmber_Collision.glb" HostOnly="true" />
-  <SubPart Id="RoverLights_LightButtonAmber_Body">
-    <Components>
-      <PartModel Key="RoverLights_LightButtonAmber_Body_Model">
-        <Mesh Ref="LightButtonAmber_Body" />
-        <Material Ref="RoverLights_LightsMini" />
-        <RayTracing>Enabled</RayTracing>
-      </PartModel>
-      <MeshView>
-        <Mesh Ref="LightButtonAmber_Body_VM" />
-      </MeshView>
-      <Collider Key="RoverLights_LightButtonAmber_Body_Collider">
-        <Colliders>
-          <ConvexHull Key="Body_1"><Mesh Ref="_ColMesh_LightButtonAmber_1" /></ConvexHull>
-        </Colliders>
-      </Collider>
       <Light Key="MarkerGlow1">
         <Type>Point</Type>
-        <Transform><Position X="0" Y="0" Z="0.082" /></Transform>
+        <Transform>
+          <Position X="0" Y="0" Z="0.082" />
+        </Transform>
         <Range Value="0.28" />
         <Intensity Value="0.25" />
         <Color R="1" G="0.25" B="0.015" />
@@ -610,13 +1827,22 @@
     </Components>
   </SubPart>
   <Part Id="RoverLights_LightButtonAmber" DisplayName="Rover LED Button (Amber)">
+    <SubParts>
+      <SubPart Key="Body" Ref="RoverLights_LightButton_Housing">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Lens" Ref="RoverLights_LightButtonAmber_Lens">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
     <EditorTags>
       <EditorTag Ref="Lights" />
     </EditorTags>
     <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
-    <SubParts>
-      <SubPart Key="Body" Ref="RoverLights_LightButtonAmber_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-    </SubParts>
     <Connectors>
       <Connector Key="Mount">
         <Transform>
@@ -647,27 +1873,213 @@
       </PowerConsumer>
     </Components>
   </Part>
-
-  <MeshAtlas Id="RoverLights_LightButtonRed_Atlas" Path="Meshes/LightButtonRed.glb" />
-  <MeshAtlas Id="RoverLights_LightButtonRed_CollisionAtlas" Path="Meshes/LightButtonRed_Collision.glb" HostOnly="true" />
-  <SubPart Id="RoverLights_LightButtonRed_Body">
+  <SubPart Id="RoverLights_LightButtonGreen_Lens">
     <Components>
-      <PartModel Key="RoverLights_LightButtonRed_Body_Model">
-        <Mesh Ref="LightButtonRed_Body" />
-        <Material Ref="RoverLights_LightsMini" />
+      <PartModel Key="RoverLights_LightButtonGreen_Lens_Model">
+        <Mesh Ref="LightButton_Lens" />
+        <Material Ref="RoverLights_ButtonGreen" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
-      <MeshView>
-        <Mesh Ref="LightButtonRed_Body_VM" />
-      </MeshView>
-      <Collider Key="RoverLights_LightButtonRed_Body_Collider">
-        <Colliders>
-          <ConvexHull Key="Body_1"><Mesh Ref="_ColMesh_LightButtonRed_1" /></ConvexHull>
-        </Colliders>
-      </Collider>
       <Light Key="MarkerGlow1">
         <Type>Point</Type>
-        <Transform><Position X="0" Y="0" Z="0.082" /></Transform>
+        <Transform>
+          <Position X="0" Y="0" Z="0.082" />
+        </Transform>
+        <Range Value="0.28" />
+        <Intensity Value="0.25" />
+        <Color R="0.025" G="1" B="0.045" />
+      </Light>
+    </Components>
+  </SubPart>
+  <Part Id="RoverLights_LightButtonGreen" DisplayName="Rover LED Button (Green)">
+    <SubParts>
+      <SubPart Key="Body" Ref="RoverLights_LightButton_Housing">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Lens" Ref="RoverLights_LightButtonGreen_Lens">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Lights" />
+    </EditorTags>
+    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.054" Y="0.054" Z="0.054" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.054" Y="0.054" Z="0.054" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0.027" />
+        <Mass Kg="0.162" />
+        <MassSpecificInertia Ixx="0.001215" Iyy="0.001215" Izz="0.001944" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <PowerConsumer Key="LED" LightSwitch="true">
+        <Consumed W="0.6" />
+      </PowerConsumer>
+    </Components>
+  </Part>
+  <SubPart Id="RoverLights_LightButtonBlue_Lens">
+    <Components>
+      <PartModel Key="RoverLights_LightButtonBlue_Lens_Model">
+        <Mesh Ref="LightButton_Lens" />
+        <Material Ref="RoverLights_ButtonBlue" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Light Key="MarkerGlow1">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="0" Y="0" Z="0.082" />
+        </Transform>
+        <Range Value="0.28" />
+        <Intensity Value="0.25" />
+        <Color R="0.02" G="0.19" B="1" />
+      </Light>
+    </Components>
+  </SubPart>
+  <Part Id="RoverLights_LightButtonBlue" DisplayName="Rover LED Button (Blue)">
+    <SubParts>
+      <SubPart Key="Body" Ref="RoverLights_LightButton_Housing">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Lens" Ref="RoverLights_LightButtonBlue_Lens">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Lights" />
+    </EditorTags>
+    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.054" Y="0.054" Z="0.054" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.054" Y="0.054" Z="0.054" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0.027" />
+        <Mass Kg="0.162" />
+        <MassSpecificInertia Ixx="0.001215" Iyy="0.001215" Izz="0.001944" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <PowerConsumer Key="LED" LightSwitch="true">
+        <Consumed W="0.6" />
+      </PowerConsumer>
+    </Components>
+  </Part>
+  <SubPart Id="RoverLights_LightButtonWhite_Lens">
+    <Components>
+      <PartModel Key="RoverLights_LightButtonWhite_Lens_Model">
+        <Mesh Ref="LightButton_Lens" />
+        <Material Ref="RoverLights_ButtonWhite" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Light Key="MarkerGlow1">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="0" Y="0" Z="0.082" />
+        </Transform>
+        <Range Value="0.28" />
+        <Intensity Value="0.25" />
+        <Color R="1" G="0.417266" B="0.100008" />
+      </Light>
+    </Components>
+  </SubPart>
+  <Part Id="RoverLights_LightButtonWhite" DisplayName="Rover LED Button (Warm White)">
+    <SubParts>
+      <SubPart Key="Body" Ref="RoverLights_LightButton_Housing">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Lens" Ref="RoverLights_LightButtonWhite_Lens">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
+    <EditorTags>
+      <EditorTag Ref="Lights" />
+    </EditorTags>
+    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
+    <Connectors>
+      <Connector Key="Mount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.054" Y="0.054" Z="0.054" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+      <Connector Key="Node">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.054" Y="0.054" Z="0.054" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0.027" />
+        <Mass Kg="0.162" />
+        <MassSpecificInertia Ixx="0.001215" Iyy="0.001215" Izz="0.001944" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <PowerConsumer Key="LED" LightSwitch="true">
+        <Consumed W="0.6" />
+      </PowerConsumer>
+    </Components>
+  </Part>
+  <SubPart Id="RoverLights_LightButtonRed_Lens">
+    <Components>
+      <PartModel Key="RoverLights_LightButtonRed_Lens_Model">
+        <Mesh Ref="LightButton_Lens" />
+        <Material Ref="RoverLights_ButtonRed" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+      <Light Key="MarkerGlow1">
+        <Type>Point</Type>
+        <Transform>
+          <Position X="0" Y="0" Z="0.082" />
+        </Transform>
         <Range Value="0.28" />
         <Intensity Value="0.25" />
         <Color R="1" G="0.018" B="0.008" />
@@ -675,13 +2087,22 @@
     </Components>
   </SubPart>
   <Part Id="RoverLights_LightButtonRed" DisplayName="Rover LED Button (Red)">
+    <SubParts>
+      <SubPart Key="Body" Ref="RoverLights_LightButton_Housing">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="Lens" Ref="RoverLights_LightButtonRed_Lens">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+        </Transform>
+      </SubPart>
+    </SubParts>
     <EditorTags>
       <EditorTag Ref="Lights" />
     </EditorTags>
     <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
-    <SubParts>
-      <SubPart Key="Body" Ref="RoverLights_LightButtonRed_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-    </SubParts>
     <Connectors>
       <Connector Key="Mount">
         <Transform>
@@ -709,93 +2130,6 @@
     <Components>
       <PowerConsumer Key="LED" LightSwitch="true">
         <Consumed W="0.6" />
-      </PowerConsumer>
-    </Components>
-  </Part>
-
-  <MeshAtlas Id="RoverLights_LightFloodS_Atlas" Path="Meshes/LightFloodS.glb" />
-  <MeshAtlas Id="RoverLights_LightFloodS_CollisionAtlas" Path="Meshes/LightFloodS_Collision.glb" HostOnly="true" />
-  <KeyframeAnimation Id="RoverLights_LightFloodS_Aim" Path="Animations/LightFloodS.glb" />
-  <SubPart Id="RoverLights_LightFloodS_Base">
-    <Components>
-      <PartModel Key="RoverLights_LightFloodS_Base_Model">
-        <Mesh Ref="LightFloodS_Base" />
-        <Material Ref="RoverLights_LightsMini" />
-        <RayTracing>Enabled</RayTracing>
-      </PartModel>
-      <MeshView>
-        <Mesh Ref="LightFloodS_Base_VM" />
-      </MeshView>
-      <Collider Key="RoverLights_LightFloodS_Base_Collider">
-        <Colliders>
-          <ConvexHull Key="Base_1"><Mesh Ref="_ColMesh_LightFloodS_1" /></ConvexHull>
-        </Colliders>
-      </Collider>
-    </Components>
-  </SubPart>
-  <SubPart Id="RoverLights_LightFloodS_Head">
-    <Components>
-      <PartModel Key="RoverLights_LightFloodS_Head_Model">
-        <Mesh Ref="LightFloodS_Head" />
-        <Material Ref="RoverLights_LightsMini" />
-        <RayTracing>Enabled</RayTracing>
-      </PartModel>
-      <MeshView>
-        <Mesh Ref="LightFloodS_Head_VM" />
-      </MeshView>
-      <Light Key="Beam">
-        <Type>Spot</Type>
-        <Transform>
-          <Position X="0" Y="0" Z="0.033" />
-          <Rotation X="0" Y="-1.5707963" Z="0" />
-        </Transform>
-        <Range Value="7" />
-        <Intensity Value="40" />
-        <Color R="0.87" G="0.94" B="1" />
-        <InnerAngle Value="0.4886922" />
-        <OuterAngle Value="0.9599311" />
-      </Light>
-    </Components>
-  </SubPart>
-  <Part Id="RoverLights_LightFloodS" DisplayName="Rover LED Flood Bar (250 mm)">
-    <EditorTags>
-      <EditorTag Ref="Lights" />
-    </EditorTags>
-    <ThumbnailRotation X="-1.2" Y="0" Z="0.32" />
-    <SubParts>
-      <SubPart Key="Base" Ref="RoverLights_LightFloodS_Base"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
-      <SubPart Key="Head" Ref="RoverLights_LightFloodS_Head"><Transform><Position X="0.055" Y="0" Z="0" /></Transform></SubPart>
-    </SubParts>
-    <Connectors>
-      <Connector Key="Mount">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="0" Z="3.1416" />
-          <Scale X="0.06" Y="0.06" Z="0.06" />
-        </Transform>
-        <Flags>ToSurface</Flags>
-      </Connector>
-      <Connector Key="Node">
-        <Transform>
-          <Position X="0" Y="0" Z="0" />
-          <Rotation X="0" Y="0" Z="3.1416" />
-          <Scale X="0.06" Y="0.06" Z="0.06" />
-        </Transform>
-      </Connector>
-    </Connectors>
-    <InertMasses>
-      <CustomMass>
-        <LocationAsmb X="0.044" Y="0" Z="0" />
-        <Mass Kg="0.4" />
-        <MassSpecificInertia Ixx="0.00548867" Iyy="0.00084067" Izz="0.00576867" />
-      </CustomMass>
-    </InertMasses>
-    <Components>
-      <KeyframeAnimationModule Key="Aim">
-        <KeyframeAnimation Ref="RoverLights_LightFloodS_Aim" />
-      </KeyframeAnimationModule>
-      <PowerConsumer Key="LED" LightSwitch="true">
-        <Consumed W="10" />
       </PowerConsumer>
     </Components>
   </Part>

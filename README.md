@@ -2,6 +2,8 @@
 
 Kitten Space Agency mods, each built and released on its own.
 
+Mod authors can find the shared Blender library and assembly workflow in the [part modeling guide](docs/part-modeling.md).
+
 | Mod | What it does |
 | --- | --- |
 | [Blasto](mods/blasto/README.md) | Persistent rocket-exhaust blast marks and dust on planetary surfaces. |

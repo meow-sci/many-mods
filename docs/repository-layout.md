@@ -20,6 +20,7 @@ NuGet.Config                  nuget.org only (machine-level sources are cleared)
 global.json                   .NET 10 SDK (10.0.400 or later 10.0)
 build/                        the shared MSBuild layer and the KSA build pin
 tools/release/                shared release scripts, changelog generator and their self-checks
+tools/modeling/               shared Blender part authoring, asset export, rendering and their checks
 shared/<Module>/              source-shared code compiled into each consumer
 branding/<brand>/             shared artwork originals for mod authors, including Catman electrical-part marks
 libs/<Library>/                standalone libraries (not tied to one mod or to KSA) that a mod ships as its own DLLs

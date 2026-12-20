@@ -246,7 +246,7 @@ def encode(png, out_dir, mode=None, quality=None, size=0, check=False, lib=None)
     return report
 
 
-def ship_sizes():
+def ship_sizes(texture_prefix=None):
     """Read per-channel limits for standalone rover atlases. Other encodes keep their existing fingerprints."""
     if not os.environ.get('KSA_ROVER_ART_ROOT'):
         return {}
@@ -258,7 +258,8 @@ def ship_sizes():
         for role, size in params.get('ship', {}).items():
             if role not in roles or type(size) is not int or not 4 <= size <= params['size'] or size & (size - 1):
                 raise ValueError(f'Invalid ship limit for {atlas} {role}: {size}')
-            sizes[spec.texture_name(atlas, role)] = size
+            name = f'{texture_prefix}{atlas}_{role}' if texture_prefix is not None else spec.texture_name(atlas, role)
+            sizes[name] = size
     return sizes
 
 
@@ -267,11 +268,11 @@ def key(png, size=0):
     return hashlib.sha256(Path(png).read_bytes()).hexdigest()[:20] + ' ' + SETTINGS + suffix
 
 
-def convert_all(jobs):
+def convert_all(jobs, texture_prefix=None):
     book = MASTERS / 'encoded.json'
     old = json.loads(book.read_text(encoding='utf-8')) if book.exists() else {}
     pngs = {p.stem: p for p in sorted(MASTERS.glob('*.png'))}
-    sizes = ship_sizes()
+    sizes = ship_sizes(texture_prefix)
     new = {n: key(p, sizes.get(n, 0)) for n, p in pngs.items()}
     todo = [pngs[n] for n in pngs if old.get(n) != new[n] or not (OUT / f'{n}.ktx2').exists()]
     for n in set(old) - set(new):
@@ -302,6 +303,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument('pngs', nargs='*')
     a.add_argument('--all', action='store_true')
+    a.add_argument('--texture-prefix', help='Use this master filename prefix with the per-atlas ship limits.')
     a.add_argument('--jobs', type=int, default=8)
     a.add_argument('--out', default=str(OUT))
     a.add_argument('--mode', default='auto')
@@ -310,7 +312,7 @@ def main():
     a.add_argument('--check', action='store_true')
     o = a.parse_args()
     if o.all:
-        return convert_all(o.jobs)
+        return convert_all(o.jobs, o.texture_prefix)
     lib = library()
     for png in o.pngs:
         rep = (encode_auto(png, o.out, o.quality, o.size, lib) if o.mode == 'auto' else
