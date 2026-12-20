@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.5.0 (2026-12-20)
+
+Changes since [`ooo-rovers-core-1.1.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.1.0...ooo-rovers-core-1.5.0).
+
+### Fixes
+
+- use rover branding in camera window (743de13)
+
 ## 1.1.0 (2026-12-20)
 
 First release of this mod from the many-mods repository.
