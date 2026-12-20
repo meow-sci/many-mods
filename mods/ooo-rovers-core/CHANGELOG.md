@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.11.0 (2026-12-20)
+
+Changes since [`ooo-rovers-core-1.8.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.8.0...ooo-rovers-core-1.11.0).
+
+### Features
+
+- add optional slip-driven wheel dust (4ca8091)
+
 ## 1.8.0 (2026-12-20)
 
 Changes since [`ooo-rovers-core-1.5.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.5.0...ooo-rovers-core-1.8.0).
