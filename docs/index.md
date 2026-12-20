@@ -19,6 +19,7 @@ internals. Start with the concept for the task at hand; each one links onward.
 
 * [Build system](build-system.md) - The root MSBuild layer: KSA reference resolution, host references, central package versions, solutions.
 * [Distribution contract](distribution-contract.md) - How a Release build alone produces each mod's installable folder and ZIP.
+* [Shared Blender part authoring](part-modeling.md) - Reusable model libraries, linked part assemblies, native XML, deterministic KSA asset export and showcase renders.
 * [Shared code](shared-code.md) - Source-shared modules under shared/ and why no common DLL is shipped; standalone libraries under libs/ (TerminalKit), shipped as DLLs by exactly one mod.
 
 ## Changing the repository

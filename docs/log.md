@@ -1,6 +1,7 @@
 # Update log
 
 ## 2026-12-19
+* Added [shared Blender part authoring](part-modeling.md), including reusable collection libraries, linked assemblies, native asset generation and validation.
 * Added the [Out of Options brand convention](ooo-branding.md) and separated the rover core and official asset pack.
 
 ## 2026-12-18
