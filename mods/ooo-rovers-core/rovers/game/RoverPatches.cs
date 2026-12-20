@@ -134,6 +134,17 @@ internal static class RoverPatches
         {
             _log?.Invoke("rovers: tire tracks unavailable: " + ex.Message);
         }
+        try
+        {
+            var dispose = AccessTools.DeclaredMethod(typeof(Program), nameof(Program.Dispose))
+                ?? throw new MissingMethodException(typeof(Program).FullName, nameof(Program.Dispose));
+            Patch(harmony, dispose, nameof(RoverDust.BeforeGameDispose), typeof(RoverDust), prefix: true);
+            RoverDust.Start(log);
+        }
+        catch (Exception ex)
+        {
+            _log?.Invoke("rovers: wheel dust unavailable: " + ex.Message);
+        }
     }
 
     /// <summary>Why the probe's markers cannot be drawn, or null. A test aid: its failure never stops the rovers.</summary>
@@ -198,6 +209,7 @@ internal static class RoverPatches
     public static void Remove(Harmony harmony)
     {
         TireTracks.Stop(harmony);
+        RoverDust.Stop();
         RoverViews.Clear();
         RoverViews.Available = false;
         AgentCommands.ReleaseCameraProbe();
@@ -241,6 +253,7 @@ internal static class RoverPatches
             if (_registry != null)
             {
                 if (TireTracks.Enabled) TireTracks.BeginFrame();
+                bool dust = RoverDust.Enabled && RoverDust.BeginFrame();
                 // The snapshots the main thread reads this frame, copied while the workers are idle (review 5).
                 foreach (RoverInstance rover in _registry.Rovers)
                 {
@@ -248,7 +261,9 @@ internal static class RoverPatches
                     rover.ShowLatest();
                     rover.Recovery.Capture(rover);
                     if (TireTracks.Enabled) TireTracks.Sample(rover);
+                    if (dust) RoverDust.SampleRover(rover);
                 }
+                if (dust) RoverDust.EndFrame();
                 // Rover poses are also collider transforms. PrepareImGui runs after the next worker dispatch.
                 Poser.Frame(_registry, _registry.Catalogue);
                 _control?.Frame(_registry);

@@ -7,6 +7,7 @@ description: Structural changes to this bundle, newest first.
 # Log
 
 * 2026-12-20 - Aligned rover inspection camera signatures with the Out of Alignment Rovers console (`OOO-OAR`). The shared camera layout and viewport ownership are unchanged.
+* 2026-12-20 - Added the experimental wheel-dust visual effect, global settings page and Earth/Luna scenario. See [integration](rovers/integration.md#wheel-dust).
 
 * 2026-12-19 - Split the part-free core and official asset pack, adopted the Out of Options family names, and registered ready-made vehicles using KSA native content XML. See [contracts](contracts.md).
 
