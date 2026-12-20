@@ -36,25 +36,36 @@ def scattered(rgb):
     return rgb + sum(layers)
 
 
-def render_hable(dest: Path, glow=False):
+def render_hable(dest: Path, glow=False, transparent=False):
     """Read the half-float EXR and write the final display PNG beside it."""
     source = oiio.ImageInput.open(str(dest.with_suffix('.exr')))
     if not source:
         raise RuntimeError(oiio.geterror())
     try:
-        buffer = source.read_image(format=oiio.FLOAT)[..., :3]
+        pixels = source.read_image(format=oiio.FLOAT)
+        buffer = pixels[..., :3]
     finally:
         source.close()
-    if glow:
+    if transparent:
+        if pixels.shape[2] < 4:
+            raise RuntimeError("Transparent KSA previews need an RGBA EXR")
+        alpha = np.clip(pixels[..., 3:4], 0, 1)
+        buffer = np.divide(buffer, alpha, out=np.zeros_like(buffer), where=alpha > 1e-6)
+    if glow and not transparent:
         buffer = scattered(buffer)
+    display = transfer(buffer)
+    if transparent:
+        display = np.concatenate((display, alpha), axis=2)
     png = str(dest.with_suffix('.png'))
     output = oiio.ImageOutput.create(png)
-    spec = oiio.ImageSpec(buffer.shape[1], buffer.shape[0], 3, oiio.UINT8)
+    spec = oiio.ImageSpec(display.shape[1], display.shape[0], display.shape[2], oiio.UINT8)
     spec.attribute('oiio:ColorSpace', 'sRGB')
+    if transparent:
+        spec.attribute('oiio:UnassociatedAlpha', 1)
     if not output.open(png, spec):
         raise RuntimeError(output.geterror())
     try:
-        if not output.write_image(np.rint(255 * transfer(buffer)).astype(np.uint8)):
+        if not output.write_image(np.rint(255 * display).astype(np.uint8)):
             raise RuntimeError(output.geterror())
     finally:
         output.close()

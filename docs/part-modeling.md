@@ -209,10 +209,13 @@ records the override in its fingerprint alongside the master hash and ship size.
 
 ## Showcase renders
 
-Use the shared [showcase tool](../tools/modeling/showcase.md) to render the canonical Blender assemblies
-with configurable studio lighting, camera views and contact sheets. Its JSON manifest identifies the
-assembly files and saved frames to render. The tool excludes picking and collision objects and leaves
-the authored files intact. Run its Blender self-check from the repository root:
+Use the shared [showcase tool](../tools/modeling/showcase.md) with its default `ksa` profile for fast
+visual design iterations before exporting the approved source art to KSA. It applies perspective framing,
+direct solar lighting, the KSA metallic shader approximation and the Hable display curve. Render only the
+changed parts and relevant angles at modest resolution with 8–12 samples. The JSON manifest identifies the
+assembly files and saved frames; the renderer excludes picking and collision objects and leaves the authored
+files intact. Native KSA lighting and exported assets are reviewed after the design is approved. Run the
+Blender self-check from the repository root:
 
 ```sh
 blender --background --factory-startup --python-exit-code 1 \
@@ -226,8 +229,8 @@ Use [the solar shader](../tools/modeling/ksa_preview_lighting.py) and
 The [rover core preview](../mods/ooo-rovers/art/core_preview.py) shows how to set the camera, choose the
 Cycles device and render an EXR. Each part family owns its camera distances, angles and framing.
 
-Call `preview_materials(meshes, contact=True)` on evaluated copies from `showcase.snapshot_part`. The
-material needs a Principled shader with linked Base Color, Metallic, Roughness and Normal inputs.
+The default showcase uses these functions automatically. For custom cameras, call `preview_materials(meshes, contact=True)` on evaluated copies from `showcase.snapshot_part`. The
+material needs a Principled shader. Linked Base Color, Metallic, Roughness and Normal inputs use the authored maps.
 Name color images with `_Diffuse.png` and `_Emissive.png` suffixes for the game's power-law decode.
 Set the three inputs of each returned direction node to the normalized world vector toward the sun.
 The preview emits the direct response and uses a black world. Leave indirect bounces off.

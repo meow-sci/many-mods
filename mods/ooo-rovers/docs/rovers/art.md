@@ -417,7 +417,7 @@ $blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
 & $blender -b --factory-startup --python-exit-code 1 --python core_preview.py -- --profiles studio solar native --width 3840 --samples 20 --device OPTIX
 ```
 
-The first command uses the CPU and renders one angle with both the standard showcase and the game approximation.
+The first command uses the CPU and renders one angle with the game approximation, the default for fast modeling iterations.
 The second covers both cores and eight angles on an NVIDIA OptiX device. Omit `--device OPTIX` for CPU rendering.
 The plain PNG is the comparison frame. The two directional profiles also save the linear EXR and a `-AgX.png`
 control produced from the same Cycles buffer.

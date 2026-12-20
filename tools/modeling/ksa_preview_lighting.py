@@ -25,8 +25,14 @@ def adapt_color(tree):
             tree.links.new(gamma.outputs[0], socket)
 
 
-def direct_sun(material, contact):
+def direct_sun(material, contact, emission_scale=1.0, contact_distance=0.018):
     """Build the preview shader and return a node for setting the light direction per view."""
+    if not material.use_nodes:
+        material.use_nodes = True
+        shader = next(node for node in material.node_tree.nodes if node.type == 'BSDF_PRINCIPLED')
+        shader.inputs['Base Color'].default_value = material.diffuse_color
+        shader.inputs['Metallic'].default_value = material.metallic
+        shader.inputs['Roughness'].default_value = material.roughness
     tree = material.node_tree
     adapt_color(tree)
 
@@ -79,15 +85,18 @@ def direct_sun(material, contact):
     output = next(node for node in tree.nodes if node.type == 'OUTPUT_MATERIAL')
 
     def source(key):
-        if not shader.inputs[key].is_linked:
-            raise ValueError(f'{material.name} needs a linked {key} input')
-        return shader.inputs[key].links[0].from_socket
+        socket = shader.inputs[key]
+        if socket.is_linked:
+            return socket.links[0].from_socket
+        value = socket.default_value
+        return tuple(value)[:3] if socket.type in ('RGBA', 'VECTOR') else value
 
     color = source('Base Color')
     metal = source('Metallic')
     rough = source('Roughness')
-    normal = source('Normal')
-    view = new('NewGeometry').outputs['Incoming']
+    geometry_node = new('NewGeometry')
+    normal = source('Normal') if shader.inputs['Normal'].is_linked else geometry_node.outputs['Normal']
+    view = geometry_node.outputs['Incoming']
     axis = new('CombineXYZ')
     light = axis.outputs[0]
     half = vector('NORMALIZE', vector('ADD', view, light))
@@ -112,13 +121,13 @@ def direct_sun(material, contact):
     if contact:
         ao = new('AmbientOcclusion')
         ao.samples = 6
-        ao.inputs['Distance'].default_value = 0.018
+        ao.inputs['Distance'].default_value = contact_distance
         result = scale(result, add(0.13, mul(0.87, power(ao.outputs['AO'], 2))))
-    if shader.inputs['Emission Color'].is_linked:
+    if emission_scale and shader.inputs['Emission Color'].is_linked:
         # The KSA status lamps use a scalar emission mask from the red channel.
         node = new('SeparateColor')
         feed(node.inputs[0], source('Emission Color'))
-        result = vector('ADD', result, scale((1,) * 3, mul(1.25**2.2, node.outputs[0])))
+        result = vector('ADD', result, scale((1,) * 3, mul(emission_scale * 1.25**2.2, node.outputs[0])))
 
     emitted = new('Emission')
     feed(emitted.inputs[0], result)
@@ -126,13 +135,15 @@ def direct_sun(material, contact):
     return axis
 
 
-def preview_materials(meshes, contact):
+def preview_materials(meshes, contact, emission_scale=1.0, contact_distance=0.018):
     """Share each temporary shader between the placements using that source material."""
     copies, axes = {}, []
     for mesh in meshes:
         for index, source in enumerate(mesh.materials):
+            if source is None:
+                continue
             if source not in copies:
                 copies[source] = source.copy()
-                axes.append(direct_sun(copies[source], contact))
+                axes.append(direct_sun(copies[source], contact, emission_scale, contact_distance))
             mesh.materials[index] = copies[source]
     return axes

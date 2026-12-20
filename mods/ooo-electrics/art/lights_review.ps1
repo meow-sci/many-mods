@@ -1,4 +1,4 @@
-# Studio proofs for all fourteen current light assemblies.
+# KSA-style Blender proofs for the current light assemblies.
 param([switch]$LayoutOnly)
 $ErrorActionPreference = 'Stop'
 $blender = if ($env:BLENDER) { $env:BLENDER } else { 'C:\Program Files\Blender Foundation\Blender 5.3\blender.exe' }

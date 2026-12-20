@@ -4,15 +4,14 @@
     900,
     600
   ],
-  "samples": 24,
+  "samples": 12,
   "views": [
     "three-quarter",
     "front",
     "rear"
   ],
   "profiles": [
-    "studio",
-    "dark"
+    "ksa"
   ],
   "rows_per_sheet": 5,
   "parts": [

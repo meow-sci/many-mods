@@ -61,6 +61,10 @@ repository-wide work, a mod's `mods/<id>/AGENTS.md` and `mods/<id>/docs/index.md
 
 The fictional affiliated mod family belongs to Out of Options (OoO). Follow the [brand convention](docs/ooo-branding.md) for package IDs, subsidiary names, UI labels and public XML prefixes.
 
+## Part art iteration
+
+Use the shared Blender showcase's default `ksa` profile for quick part design reviews. Iterate on the authored Blender library and texture masters first, with contact sheets for the user's approval. Export and use the native KSA render harness after the visual design has been approved. See [the modeling workflow](docs/part-modeling.md#showcase-renders) and [showcase options](tools/modeling/showcase.md).
+
 ## Quick reference
 
 ```sh

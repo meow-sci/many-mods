@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-20
+
+* Default visual part reviews to the approximate [KSA lighting profile in Blender](part-modeling.md#showcase-renders), including perspective framing, direct sunlight and the native Hable display response. Keep native asset export and game render validation after visual approval.
+
 ## 2026-12-19
 * Preserved the four approved [One Way Works Spaceport logos](../branding/meowsci/one-way-works/README.md) as transparent and presentation artwork in the Meow Sci brand directory.
 * Added [shared Blender part authoring](part-modeling.md), including reusable collection libraries, linked assemblies, native asset generation and validation.
