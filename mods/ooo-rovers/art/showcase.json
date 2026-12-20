@@ -215,10 +215,58 @@
       "label": "Dune mounting plate"
     },
     {
+      "id": "CoreFacePlate",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreFacePlate",
+      "label": "Stamped face plate"
+    },
+    {
+      "id": "CoreTerminalAssembly",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreTerminalAssembly",
+      "label": "Cable terminal"
+    },
+    {
+      "id": "CoreCableEntryPlate",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreCableEntryPlate",
+      "label": "Cable entry plate"
+    },
+    {
+      "id": "CoreCableStem",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreCableStem",
+      "label": "Cable stem"
+    },
+    {
       "id": "CoreGuard",
       "source": "Library.blend",
       "collection": "OutOfOptions_Rover_Visual_CoreGuard",
       "label": "Protective guard assembly"
+    },
+    {
+      "id": "CoreLid",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreLid",
+      "label": "Reusable lid panel"
+    },
+    {
+      "id": "CoreForwardArrow",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreForwardArrow",
+      "label": "Shallow forward arrow"
+    },
+    {
+      "id": "CoreStatusPanel",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_CoreStatusPanel",
+      "label": "Five-light status assembly"
+    },
+    {
+      "id": "OopsPlacard",
+      "source": "Library.blend",
+      "collection": "OutOfOptions_Rover_Visual_OopsPlacard",
+      "label": "OOPS equipment placard"
     }
   ]
 }

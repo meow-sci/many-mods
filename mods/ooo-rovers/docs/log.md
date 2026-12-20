@@ -4,6 +4,8 @@ description: Changes to the official rover asset knowledge bundle.
 ---
 # Log
 
+* 2026-12-20 - Rebuilt both probe cores at 100 mm height with satin steel panels, stainless handles, rough red bases and arrows, Daishi lids and OOPS placards. Aligned the medium picking mesh, hull, connectors and mass properties. Regenerated the vehicle saves, Science Center displays and blueprints.
+
 * 2026-12-20 - Reworked the nine static core, battery and chassis assets as reusable linked Blender assemblies. Added the measured SVG blueprint catalog, common stainless hardware, selective chassis simplification and native scene previews. The cores now use a centered narrower arrow, a 50 mm dimensional grid, and common guard and cooling-fin geometry. Their dimensions, matching editor collision hulls and native inertia are updated; other mechanical definitions are retained.
 
 * 2026-12-20 - Updated the shared cart tire/hub atlas to the One Way Works Spaceport identity, retaining running-gear assets and IDs. Design render approval and live acceptance remain pending.

@@ -297,7 +297,8 @@
       "max_drawing_height": 140,
       "notes": [
         "Both cores have a flat mounting plane at Z = 0 in Blender author space.",
-        "50 mm dimensional grid. Mount plane, chassis interface and forward orientation remain consistent."
+        "50 mm dimensional grid. Mount plane, chassis interface and forward orientation remain consistent.",
+        "One shared lid and one five-light status panel on CoreS; two lid panels separated by a 1.5 mm seam and two status panels centered under their individual grab bars on CoreM."
       ],
       "rows": [
         {
@@ -306,7 +307,9 @@
           "label": "Rover core tiny",
           "notes": [
             "Nominal 150 mm wide × 200 mm deep × 100 mm high",
-            "One four-fin bank per side; one guard assembly"
+            "One four-fin bank per side; one guard assembly",
+            "One modular lid and five-light panel",
+            "Raised arrow 4.25 mm"
           ],
           "mount_axis": "Z"
         },
@@ -315,8 +318,10 @@
           "source": "CoreM.blend",
           "label": "Rover core medium",
           "notes": [
-            "Nominal 300 mm wide × 400 mm deep × 150 mm high",
-            "Two four-fin banks per side; two guard assemblies"
+            "Nominal 300 mm wide × 400 mm deep × 100 mm high",
+            "Two four-fin banks per side; two guard assemblies",
+            "Two modular lids and five-light panels",
+            "Raised arrow 4.25 mm"
           ],
           "mount_axis": "Z"
         }
@@ -437,7 +442,7 @@
       "id": "core-fin",
       "number": "R-12",
       "title": "Shared avionics hardware",
-      "subtitle": "Common cooling fin and protective guard geometry",
+      "subtitle": "Shared panels, fins, handles, arrows, lights and cable hardware",
       "width": 2000,
       "max_drawing_height": 190,
       "views": [
@@ -447,7 +452,7 @@
         "right"
       ],
       "notes": [
-        "Both cores use the same 145 mm cooling fin. Four fins form one bank per side on CoreS and two banks per side on CoreM. The medium core repeats the front guard with a height adjustment."
+        "The shared 145 mm cooling fin is repeated four times per bank. The larger core uses twice as many banks and the same guard and five-light status assembly at each front station. Both use the same lid and low-profile forward arrow prototypes."
       ],
       "rows": [
         {
@@ -457,10 +462,58 @@
           "label": "Cooling fin"
         },
         {
+          "id": "CoreFacePlate",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_CoreFacePlate",
+          "label": "Stamped face plate"
+        },
+        {
+          "id": "CoreTerminalAssembly",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_CoreTerminalAssembly",
+          "label": "Cable terminal"
+        },
+        {
+          "id": "CoreCableEntryPlate",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_CoreCableEntryPlate",
+          "label": "Cable entry plate"
+        },
+        {
+          "id": "CoreCableStem",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_CoreCableStem",
+          "label": "Cable stem"
+        },
+        {
           "id": "CoreGuard",
           "source": "Library.blend",
           "collection": "OutOfOptions_Rover_Visual_CoreGuard",
           "label": "Protective guard assembly"
+        },
+        {
+          "id": "CoreLid",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_CoreLid",
+          "label": "Reusable lid panel"
+        },
+        {
+          "id": "CoreForwardArrow",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_CoreForwardArrow",
+          "label": "Shallow forward arrow"
+        },
+        {
+          "id": "CoreStatusPanel",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_CoreStatusPanel",
+          "label": "Five-light status assembly"
+        },
+        {
+          "id": "OopsPlacard",
+          "source": "Library.blend",
+          "collection": "OutOfOptions_Rover_Visual_OopsPlacard",
+          "label": "OOPS equipment placard"
         }
       ]
     },

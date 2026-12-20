@@ -20,9 +20,14 @@
     "ChassisDune":    {"size": 2048, "ormSize": 1024, "flat": {"diffuse": "#4c5158", "rough": 0.50, "metal": 0.4}},
     "Mast":           {"size": 1024, "flat": {"diffuse": "#c4c4c0", "rough": 0.50, "metal": 0.0}},
     "Seats":          {"size": 1024, "flat": {"diffuse": "#8f8a80", "rough": 0.60, "metal": 0.0}},
-    "Cores":          {"size": 2048, "ormSize": 1024, "emissive": true, "flat": {"diffuse": "#2e3034", "rough": 0.42, "metal": 0.35}},
+    "Cores":          {"size": 2048, "shared": true, "ormSize": 1024, "emissive": true, "flat": {"diffuse": "#2e3034", "rough": 0.42, "metal": 0.35}, "uastc": {"Diffuse": 15, "Normal": 15, "ORM": 15, "Emissive": 15}},
     "Batteries":      {"size": 1024, "flat": {"diffuse": "#dad7cf", "rough": 0.62, "metal": 0.0}},
-    "Hardware":       {"size": 128, "shared": true}
+    "Hardware":       {"size": 128, "shared": true, "uastc": {"Diffuse": 15, "Normal": 15, "ORM": 15}},
+    "CorePanelFinish": {"size": 1024, "shared": true, "uastc": {"Diffuse": 15, "Normal": 15, "ORM": 15}},
+    "CoreLid":        {"size": 512, "shared": true, "uastc": {"Diffuse": 15, "Normal": 15, "ORM": 15}},
+    "CoreLidTinyMarked": {"size": 512, "shared": true, "maps": ["Diffuse", "ORM"], "uastc": {"Diffuse": 15, "ORM": 15}},
+    "CoreLidMediumMarked": {"size": 512, "shared": true, "maps": ["Diffuse", "ORM"], "uastc": {"Diffuse": 15, "ORM": 15}},
+    "OopsPlacard":    {"size": 512, "shared": true, "uastc": {"Diffuse": 15, "Normal": 15, "ORM": 15}}
   },
   "parts": {
     "WheelScout": {
@@ -229,17 +234,17 @@
 
     "CoreS": {
       "modular": true,
-      "family": "core", "model": "cores", "set": "Cores", "budget": 6000, "size": [0.1, 0.15, 0.2], "arrow": true,
+      "family": "core", "model": "cores", "set": "CorePanelFinish", "budget": 6000, "size": [0.1, 0.15, 0.2], "arrow": true,
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
       "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.1, 0, 0], "faces": "+X"}},
       "hulls": [{"on": "Body", "box": {"min": [0, -0.075, -0.1], "max": [0.1, 0.075, 0.1]}}]
     },
     "CoreM": {
       "modular": true,
-      "family": "core", "model": "cores", "set": "Cores", "budget": 6000, "size": [0.15, 0.3, 0.4], "arrow": true,
+      "family": "core", "model": "cores", "set": "CorePanelFinish", "budget": 6000, "size": [0.1, 0.3, 0.4], "arrow": true,
       "subparts": [{"name": "Body", "pivot": [0, 0, 0]}],
-      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.15, 0, 0], "faces": "+X"}},
-      "hulls": [{"on": "Body", "box": {"min": [0, -0.15, -0.2], "max": [0.15, 0.15, 0.2]}}]
+      "connectors": {"Mount": {"at": [0, 0, 0], "faces": "-X"}, "Top": {"at": [0.1, 0, 0], "faces": "+X"}},
+      "hulls": [{"on": "Body", "box": {"min": [0, -0.15, -0.2], "max": [0.1, 0.15, 0.2]}}]
     },
     "BatteryS": {
       "modular": true,

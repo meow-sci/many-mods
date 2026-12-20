@@ -15,7 +15,7 @@ Regenerate the measured SVGs from the editable Blender files with `art/make.ps1 
 | [R-09](battery-packs.svg) | Rover batteries |
 | [R-10](mast-and-seats.svg) | Mast and seats |
 | [R-11](common-fastener.svg) | Common stainless hex-head bolt |
-| [R-12](core-fin.svg) | Reusable cooling fin and protective guard |
+| [R-12](core-fin.svg) | Core hardware, face plates, cable terminals, status lights, lid, arrow and OOPS plate |
 | [R-13](frame-components.svg) | Reusable frame members and mounting plates |
 
 The static assemblies reference the canonical collections in `Library.blend`. The 304 stainless fastener has a 6.35 mm exposed head height at nominal scale. Drawings of the legacy bespoke parts use their original authored Blender scenes. The neutral assembly views include the renderable hardware and exclude picking and collision geometry.

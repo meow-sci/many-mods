@@ -2005,7 +2005,7 @@
   <SubPart Id="OutOfOptions_Rover_CoreS_Body" Model="OutOfOptions_Rover_CoreS_Body">
     <Components>
       <PartModel Key="OutOfOptions_Rover_CoreS_Body_Model">
-        <Material Ref="OutOfOptions_Rover_Cores" />
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
       <Collider Key="OutOfOptions_Rover_CoreS_Body_Collider">
@@ -2072,7 +2072,7 @@
   <SubPart Id="OutOfOptions_Rover_CoreM_Body" Model="OutOfOptions_Rover_CoreM_Body">
     <Components>
       <PartModel Key="OutOfOptions_Rover_CoreM_Body_Model">
-        <Material Ref="OutOfOptions_Rover_Cores" />
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
       <Collider Key="OutOfOptions_Rover_CoreM_Body_Collider">
@@ -2095,7 +2095,7 @@
       </Connector>
       <Connector Key="Top">
         <Transform>
-          <Position X="0.15" Y="0" Z="0" />
+          <Position X="0.1" Y="0" Z="0" />
           <Scale X="0.3" Y="0.3" Z="0.3" />
         </Transform>
       </Connector>
@@ -2110,9 +2110,9 @@
     <InertMasses>
       <!-- a solid box -->
       <CustomMass>
-        <LocationAsmb X="0.075" Y="0" Z="0" />
+        <LocationAsmb X="0.05" Y="0" Z="0" />
         <Mass Kg="9" />
-        <MassSpecificInertia Ixx="0.02083" Iyy="0.01521" Izz="0.00937" />
+        <MassSpecificInertia Ixx="0.02083" Iyy="0.01417" Izz="0.00833" />
       </CustomMass>
     </InertMasses>
     <Components>
@@ -2132,7 +2132,7 @@
         <Consumed W="20" />
       </PowerConsumer>
       <OutOfOptionsCore Battery="500000" Draw="20">
-        <Size X="0.15" Y="0.3" Z="0.4" />
+        <Size X="0.1" Y="0.3" Z="0.4" />
       </OutOfOptionsCore>
     </Components>
   </Part>
@@ -2903,10 +2903,50 @@
       </PartModel>
     </Components>
   </SubPart>
+  <Texture Id="OutOfOptions_Rover_CorePanelFinish_Diffuse" Path="Textures/OutOfOptions_Rover_CorePanelFinish_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="OutOfOptions_Rover_CorePanelFinish_ORM" Path="Textures/OutOfOptions_Rover_CorePanelFinish_ORM.ktx2" Category="Vessel" />
+  <Texture Id="OutOfOptions_Rover_CorePanelFinish_Normal" Path="Textures/OutOfOptions_Rover_CorePanelFinish_Normal.ktx2" Category="Vessel" />
+  <PbrMaterial Id="OutOfOptions_Rover_CorePanelFinish">
+    <Diffuse Ref="OutOfOptions_Rover_CorePanelFinish_Diffuse" />
+    <Normal Ref="OutOfOptions_Rover_CorePanelFinish_Normal" />
+    <AoRoughMetal Ref="OutOfOptions_Rover_CorePanelFinish_ORM" />
+  </PbrMaterial>
+  <SubPart Id="OutOfOptions_Rover_Visual_CoreFacePlate" Model="OutOfOptions_Rover_Visual_CoreFacePlate">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_CoreFacePlate_Model">
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_CoreTerminalAssembly" Model="OutOfOptions_Rover_Visual_CoreTerminalAssembly">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_CoreTerminalAssembly_Model">
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_CoreCableEntryPlate" Model="OutOfOptions_Rover_Visual_CoreCableEntryPlate">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_CoreCableEntryPlate_Model">
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_CoreCableStem" Model="OutOfOptions_Rover_Visual_CoreCableStem">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_CoreCableStem_Model">
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
   <SubPart Id="OutOfOptions_Rover_Visual_CoreCoolingFin" Model="OutOfOptions_Rover_Visual_CoreCoolingFin">
     <Components>
       <PartModel Key="OutOfOptions_Rover_Visual_CoreCoolingFin_Model">
-        <Material Ref="OutOfOptions_Rover_Cores" />
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>
@@ -2914,7 +2954,7 @@
   <SubPart Id="OutOfOptions_Rover_Visual_CoreGuard" Model="OutOfOptions_Rover_Visual_CoreGuard">
     <Components>
       <PartModel Key="OutOfOptions_Rover_Visual_CoreGuard_Model">
-        <Material Ref="OutOfOptions_Rover_Cores" />
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>
@@ -2923,6 +2963,84 @@
     <Components>
       <PartModel Key="OutOfOptions_Rover_Visual_HexHead304_Model">
         <Material Ref="OutOfOptions_Rover_Hardware" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <Texture Id="OutOfOptions_Rover_CoreLid_Diffuse" Path="Textures/OutOfOptions_Rover_CoreLid_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="OutOfOptions_Rover_CoreLid_ORM" Path="Textures/OutOfOptions_Rover_CoreLid_ORM.ktx2" Category="Vessel" />
+  <Texture Id="OutOfOptions_Rover_CoreLid_Normal" Path="Textures/OutOfOptions_Rover_CoreLid_Normal.ktx2" Category="Vessel" />
+  <PbrMaterial Id="OutOfOptions_Rover_CoreLid">
+    <Diffuse Ref="OutOfOptions_Rover_CoreLid_Diffuse" />
+    <Normal Ref="OutOfOptions_Rover_CoreLid_Normal" />
+    <AoRoughMetal Ref="OutOfOptions_Rover_CoreLid_ORM" />
+  </PbrMaterial>
+  <Texture Id="OutOfOptions_Rover_CoreLidTinyMarked_Diffuse" Path="Textures/OutOfOptions_Rover_CoreLidTinyMarked_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="OutOfOptions_Rover_CoreLidTinyMarked_ORM" Path="Textures/OutOfOptions_Rover_CoreLidTinyMarked_ORM.ktx2" Category="Vessel" />
+  <PbrMaterial Id="OutOfOptions_Rover_CoreLidTinyMarked">
+    <Diffuse Ref="OutOfOptions_Rover_CoreLidTinyMarked_Diffuse" />
+    <Normal Ref="OutOfOptions_Rover_CoreLid_Normal" />
+    <AoRoughMetal Ref="OutOfOptions_Rover_CoreLidTinyMarked_ORM" />
+  </PbrMaterial>
+  <Texture Id="OutOfOptions_Rover_CoreLidMediumMarked_Diffuse" Path="Textures/OutOfOptions_Rover_CoreLidMediumMarked_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="OutOfOptions_Rover_CoreLidMediumMarked_ORM" Path="Textures/OutOfOptions_Rover_CoreLidMediumMarked_ORM.ktx2" Category="Vessel" />
+  <PbrMaterial Id="OutOfOptions_Rover_CoreLidMediumMarked">
+    <Diffuse Ref="OutOfOptions_Rover_CoreLidMediumMarked_Diffuse" />
+    <Normal Ref="OutOfOptions_Rover_CoreLid_Normal" />
+    <AoRoughMetal Ref="OutOfOptions_Rover_CoreLidMediumMarked_ORM" />
+  </PbrMaterial>
+  <SubPart Id="OutOfOptions_Rover_Visual_CoreLid" Model="OutOfOptions_Rover_Visual_CoreLid">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_CoreLid_Model">
+        <Material Ref="OutOfOptions_Rover_CoreLid" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_CoreLidTinyMarked" Model="OutOfOptions_Rover_Visual_CoreLid" Preview="OutOfOptions_Rover_Visual_CoreLidTinyMarked">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_CoreLidTinyMarked_Model">
+        <Material Ref="OutOfOptions_Rover_CoreLidTinyMarked" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_CoreLidMediumMarked" Model="OutOfOptions_Rover_Visual_CoreLid" Preview="OutOfOptions_Rover_Visual_CoreLidMediumMarked">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_CoreLidMediumMarked_Model">
+        <Material Ref="OutOfOptions_Rover_CoreLidMediumMarked" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_CoreForwardArrow" Model="OutOfOptions_Rover_Visual_CoreForwardArrow">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_CoreForwardArrow_Model">
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_CoreStatusPanel" Model="OutOfOptions_Rover_Visual_CoreStatusPanel">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_CoreStatusPanel_Model">
+        <Material Ref="OutOfOptions_Rover_Cores" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <Texture Id="OutOfOptions_Rover_OopsPlacard_Diffuse" Path="Textures/OutOfOptions_Rover_OopsPlacard_Diffuse.ktx2" Category="Vessel" />
+  <Texture Id="OutOfOptions_Rover_OopsPlacard_Normal" Path="Textures/OutOfOptions_Rover_OopsPlacard_Normal.ktx2" Category="Vessel" />
+  <Texture Id="OutOfOptions_Rover_OopsPlacard_ORM" Path="Textures/OutOfOptions_Rover_OopsPlacard_ORM.ktx2" Category="Vessel" />
+  <PbrMaterial Id="OutOfOptions_Rover_OopsPlacard">
+    <Diffuse Ref="OutOfOptions_Rover_OopsPlacard_Diffuse" />
+    <Normal Ref="OutOfOptions_Rover_OopsPlacard_Normal" />
+    <AoRoughMetal Ref="OutOfOptions_Rover_OopsPlacard_ORM" />
+  </PbrMaterial>
+  <SubPart Id="OutOfOptions_Rover_Visual_OopsPlacard" Model="OutOfOptions_Rover_Visual_OopsPlacard">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_OopsPlacard_Model">
+        <Material Ref="OutOfOptions_Rover_OopsPlacard" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>

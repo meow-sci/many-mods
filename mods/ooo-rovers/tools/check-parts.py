@@ -479,7 +479,14 @@ def check(root_dir, write=False):
             model = components[0]
             mesh = model.find("Mesh").get("Ref")
             material = model.find("Material").get("Ref")
-            c.same(pid, f"detail {ref.get('Key')} mesh", mesh, ref.get("Ref"))
+            expected = ref.get("Ref")
+            if expected in {PREFIX + "Visual_CoreLidTinyMarked", PREFIX + "Visual_CoreLidMediumMarked"}:
+                # Both etched variants use the unmarked lid's geometry and its tangent-space normal.
+                c.same(pid, f"detail {ref.get('Key')} finish", material, expected.replace("Visual_", ""))
+                c.same(pid, f"detail {ref.get('Key')} normal", materials.get(material, {}).get("Normal"),
+                       PREFIX + "CoreLid_Normal")
+                expected = PREFIX + "Visual_CoreLid"
+            c.same(pid, f"detail {ref.get('Key')} mesh", mesh, expected)
             if material not in materials:
                 c.fail(pid, f"detail {ref.get('Key')} material {material} missing")
             scale = ref.find("Transform/Scale")

@@ -168,7 +168,7 @@
     {"call":"editor.parts","save":"tree"},
     {"expect":{"path":"tree.trees.0.parts.0.template","equals":"OutOfOptions_Rover_CoreM"}},
     {"expect":{"path":"tree.trees.0.count","equals":1}},
-    {"call":"editor.place","params":{"template":"CoreElectricalA_Prefab_LightSmallA","parent":"${tree.trees.0.root}","face":"+x","x":0.15,"y":0.0,"z":0.0},"save":"attached"},
+    {"call":"editor.place","params":{"template":"CoreElectricalA_Prefab_LightSmallA","parent":"${tree.trees.0.root}","face":"+x","x":0.1,"y":0.0,"z":0.0},"save":"attached"},
     {"expect":{"path":"attached.kind","equals":"FaceSnap"}},
     {"call":"editor.parts","save":"after"},
     {"expect":{"path":"after.trees.1","exists":false}},

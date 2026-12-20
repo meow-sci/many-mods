@@ -355,7 +355,7 @@ def uv_overlap(set_name, meshes, n=512):
 
 def check_textures(data):
     for name, s in data['sets'].items():
-        for which in spec.MAPS + (('Emissive',) if s.get('emissive') else ()):
+        for which in s.get('maps', spec.MAPS + (('Emissive',) if s.get('emissive') else ())):
             path = spec.TEXTURES / f'{spec.texture_name(name, which)}.png'
             if not path.exists():
                 fail(f'no {path.name}')
@@ -376,7 +376,12 @@ def main():
     check_textures(data)
     done = textures.finished_sets(data)
     for set_name, meshes in ATLAS.items():
-        if set_name in done:
+        if data['sets'][set_name].get('shared'):
+            # Repeated faces deliberately sample the same painted tile, even on one physical body.
+            for name, uv, _ in meshes:
+                if not np.isfinite(uv).all() or uv.min() < -1e-5 or uv.max() > 1 + 1e-5:
+                    fail(f'{name}: UV outside the shared {set_name} atlas')
+        elif set_name in done:
             uv_overlap(set_name, meshes)
     known = {spec.mesh_file(n, collision) for n, part in data['parts'].items() if not part.get('modular')
              for collision in (False, True)}

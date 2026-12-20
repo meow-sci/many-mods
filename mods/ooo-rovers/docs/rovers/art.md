@@ -49,7 +49,7 @@ What exists, in `art/` (`out/` is scratch and not in git):
 GPU: 15 s for the block-out, about a minute per finished wheel (most of it the first Cycles start).
 
 For a static assembly, edit the linked collection or adjust instance placement, then run `-Stage export`,
-`-Stage check`, `-Stage blueprints` and `-Stage preview`. The native source includes the beloved existing part
+`-Stage check`, `-Stage blueprints` and `-Stage preview`. The native source includes the existing part
 IDs and physics declarations. Legacy model, bake and keep stages skip the modular assemblies. The shared
 export writes one render and one host-only collision atlas for these nine parts.
 
@@ -73,7 +73,7 @@ Conventions the scripts keep:
 an inside-out shell (after welding seams), a part over its triangle budget, a picking mesh of 400 triangles or more, a hull
 that is not closed and convex, a spinning sub-part not centred on its axis, sizes off by more than 2 mm (wheel, motor,
 chassis, core, battery, mast), a corner or rocker-bogie whose pieces do not reach their hub and joint points, a texture
-of the wrong size, and texels claimed twice in a finished set's atlas.
+of the wrong size, and overlapping UVs on uniquely baked atlases. Shared paint tiles allow UV reuse and require finite coordinates within the atlas.
 
 ## How the pilot wheel is made (copy this for the others)
 
@@ -158,33 +158,35 @@ Measured against the integration starting point `8f82873d`:
 
 | Render geometry | Original | Revised |
 |---|---:|---:|
-| Nine static parts, unique triangles | 101,816 | 76,526 |
-| Nine static parts, placed triangles | 101,816 | 91,090 |
-| All 27 parts, unique triangles | 416,872 | 391,582 |
-| All 27 parts, placed triangles | 416,872 | 406,146 |
-| All 27 parts, native mesh storage | 18,067,292 B | 17,294,820 B |
+| Nine static parts, unique triangles | 101,816 | 71,470 |
+| Nine static parts, placed triangles | 101,816 | 88,370 |
+| All 27 parts, unique triangles | 416,872 | 386,526 |
+| All 27 parts, placed triangles | 416,872 | 403,426 |
+| All 27 parts, native mesh storage | 18,067,292 B | 16,921,720 B |
 
-The nine static assemblies use 19 render geometries across 441 placements, including 362 hex heads, 24 core
-cooling fins, three protective guards, 24 lunar frame chords and uprights, six frame mounting plates, nine
-cross tubes and four Dune mounting plates. The seven unchanged picking meshes and 18 unchanged convex hulls retain
-their original vertex sets to 1 µm. The two core envelopes and hulls adopt nominal sizes on a 50 mm grid. The final five-rover Luna scenario produced 1.954 ms mean frame time versus 1.949 ms baseline over 600 uncapped frames, with p95 of 2.244 ms versus 2.311 ms. Neither run produced a rover solver fallback.
-The test includes a benign optional editor-close command when the editor is already closed. This is a single
-comparative run using the same local game profile and hardware.
+The nine static assemblies use 27 distinct render meshes across 507 placements. Those include 394 hex heads,
+24 cooling fins, 12 core face plates and five arrows. The seven non-core picking meshes and their 18 convex hulls
+retain the original vertex sets to 1 µm. The core envelopes, hulls, centers of mass and top connectors follow the
+100 mm case height. The mount plane stays at zero. The counts above exclude the separate cart pack.
 
-Boxy parts are built from `geo.Shape`'s hard-surface kit (`rbox` rounded boxes with 1 to 3 mm edges, `prism`, `hull`,
-`tube_path` cables, `bolt` heads, raised `text`) and painted by `surfaces_cores.hard()`, which every boxy set uses
-(`surfaces_<family>.py`, keys `<Set>_<Surface>`): a finish (paint, anodising, conversion coat, cast, brushed, foil,
-plastic) with its micro surface in the normal map, edges and chips worn through, grime streaks down side faces, dust on
-faces that look up and packed in corners. Parts that share a set (`Cores`, `Batteries`) are built together and packed
-into one atlas, then cut into one `out/<Name>.blend` each.
+### Rover cores
 
-* **Cores** (3,092 and 5,804 placed triangles): a rugged avionics box in dark grey hard anodising. Mounting feet in
-  bare gold conversion coat (a good ground), hex bolts with washers; shared cooling fins along both sides, four per bank, one bank per side on CoreS and two per side on CoreM;
-  a lid on a gasket band held by cap screws; a centered safety-orange arrow with a narrowed shaft and head; a smoked lamp window across the front with amber LEDs, the
-  only lit part (`Cores` is the one set with an `_Emissive` map, `"emissive": true` in `dims.json`); a shared guard assembly on
-  posts (two on CoreM); round bayonet connectors with knurled nuts and backshells at the back, amber-wrapped pigtails tied with white
-  ties that drop through grommets into the mounting face; an orange "UP" arrow between them. CoreM adds a name plate
-  and a pressure vent. The arrow, its colour and the lamp still read at 5 m (about 70 pixels for CoreM).
+CoreS measures 150 × 200 × 100 mm and uses 2,164 triangles across 52 placements. CoreM measures
+300 × 400 × 100 mm and uses 4,012 triangles across 93 placements. Both use a single physical body. The tiny
+core has one lid, one square stainless handle over one five-light panel, one rear cable terminal and one bank
+of four fins on either side. The medium core doubles these fittings and leaves a 1.5 mm seam between the lids.
+Both carry the 50 × 18 mm OOPS placard and reuse one arrow mesh for forward on the lid and up at the rear.
+The marked lid materials share the plain lid mesh and normal, with separate diffuse and ORM maps for the two
+Daishi engravings. Keep distinct PartModel keys for these material variants.
+
+The PNG masters in `art/textures` are the source for the current core finish. Repeated plates, fins and edges
+share painted regions in `CorePanelFinish`. When editing the linked mesh, keep the broad faces separate from the
+thin edge strips. Use the neighboring fasteners and overlapping plate boundaries to place occlusion and wear.
+The shared set flag protects these atlases from placeholder generation. The core textures use full-resolution
+UASTC with encoder quality argument 15. Run `./make.ps1 -Part CoreS,CoreM -Stage textures` after editing masters.
+
+### Batteries and chassis
+
 * **Batteries** (4,688, 5,080 and 5,384 placed triangles): one build at three sizes, a sealed pack in a white
   thermal-painted aluminium case (white so the sun does not cook it, as on the rovers and the LRV), greying with dust
   thrown up from below. Bolted feet; vertical stiffening ribs on the sides and ends; a lid on a gasket band with cap
@@ -192,9 +194,6 @@ into one atlas, then cut into one `out/<Name>.blend` each.
   under red and black boots with + and - beside them, each with an orange cable that bends over the front edge and
   drops through a gland into the mounting face; a small data connector; bar handles on both ends. The 1024 atlas holds
   all three at about 4.6 px/cm, not the 8 asked: their 3.8 m2 of surface cannot reach it below 2048.
-* **Atlas** (`cores.pack`): every face smart-projected at 66 degrees, islands buried inside another solid or lying on
-  the mounting face shrunk to an eighth, then packed with a 1-texel margin (bake.py grows the margin afterwards). Bolts
-  and lettering make about a thousand islands per part; wider margins halve the density. Cores reach 7.7 px/cm.
 * **Bodies** (`chassis.py`, one texture set each, 2048 with a 1024 ORM): plain structure. The picking mesh is the
   collider boxes of dims.json, so a held part snaps where it will rest.
 * **ChassisS** (10,894 placed triangles): the Mars rovers' warm electronics box in small. The box wears a gold multi-layer
@@ -326,25 +325,11 @@ cloth; finer ones turned into blotches. The Rover Seat's frame and crossed webbi
 * Bakes never carry occlusion across a moving joint.
 * Budgets (triangles): small wheel 12k, medium 25k, mesh wheel 60k, spring wheel 60k, motor 6k, corner 20k, rocker-bogie 25k,
   chassis 30k, mast 10k, cores, batteries and seats 6k. Picking meshes under 400.
-* Textures per set: diffuse (sRGB), normal, ORM (occlusion, roughness, metal). Diffuse and normal 2048 for wheels,
-  chassis, motors, `CornerXL`, `RockerBogieM` and cores, 1024 for the rest; ORM always 1024 (`ormSize` in a set of
-  `dims.json`: bake.py averages it down, so it carries no fine noise). Texel density at least 8 px/cm on parts a player
-  stands beside: at 2 m a 1080p view shows about 4.7 px/cm, so the sets that had 4 to 5 px/cm at 1024 looked soft there.
-* All the mod's textures together stay under 110 MB of PNG. `textures.write_png` picks the best PNG filter per row
-  (lossless, about a tenth smaller than one filter for all). `art/repack.py` then saves another 2 %, also without
-  changing a pixel: run it after the last bake. Rounding to 6 bits would halve the files, but bands the
-  normal maps and dark gradients, so it is not used. Cost per set after the second art round (all three maps, plus the
-  cores' glow mask), 89.2 MB in all; the wear pass of 2026-12-16 (`surfaces.weather`: grime, tarnish, hairline scratches) adds
-  about a fifth, not yet judged in the game:
-
-  | Set | MB | Set | MB | Set | MB |
-  |---|---|---|---|---|---|
-  | RockerBogieM | 7.2 | ChassisS | 6.3 | CornerL | 2.7 |
-  | CornerXL | 6.8 | Motors | 6.2 | Batteries | 2.6 |
-  | WheelSpring | 6.8 | WheelChevron | 6.1 | Mast | 2.5 |
-  | WheelMesh | 6.4 | WheelFineTread | 5.8 | RockerBogieS | 3.3 |
-  | ChassisDune | 5.6 | Cores | 5.4 | ChassisL | 4.9 |
-  | ChassisM | 5.3 | WheelScout | 5.3 | Seats | 2.6 |
+* Texture sets use sRGB diffuse and data maps for normal and ORM (occlusion, roughness, metal). See
+  `dims.json` for each atlas size, explicit map lists and encoding options. The core status panel also
+  carries a separate emissive mask. Aim for 8 px/cm or more on parts a player stands beside.
+* The PNG masters occupy 117.1 MB. The 74 installed KTX2 files occupy 31.0 MB on disk and transcode to
+  about 205 MiB of BC blocks with the full mip chain. Only the compressed assets ship.
 
 | Set | Parts |
 |---|---|
@@ -354,7 +339,10 @@ cloth; finer ones turned into blotches. The Rover Seat's frame and crossed webbi
 | `RockerBogieS`, `RockerBogieM` | left and right share |
 | `ChassisS`, `ChassisM`, `ChassisL`, `ChassisDune` | one each |
 | `Mast` | the mast |
-| `Cores` | both cores, with the centered forward arrow |
+| `CorePanelFinish` | core bodies, base plates, arrow, square handles, fins, face plates, terminals and cables |
+| `CoreLid`, `CoreLidTinyMarked`, `CoreLidMediumMarked` | plain lid and size-specific Daishi markings |
+| `Cores` | five-light status assembly and its emissive mask |
+| `Hardware`, `OopsPlacard` | stainless fasteners and equipment badge |
 | `Batteries` | all three |
 | `Seats` | both seats |
 
@@ -398,8 +386,28 @@ metal 1 for most bare metal, with diffuse 0.52 to 0.6 and roughness 0.45 to 0.65
 | aluminium for the game | 0.80 | 0.45 | 0.38 | 0.41 | 0.61 |
 | dark grey anodising for the game | 0.22 | 0.1 | 0.5 | 0.18 | 0.28 |
 
-The rule, applied to every surface by `surfaces.for_game()` after the recipe has painted it, so recipes name the real
-material (metal 1 for bare metal, colours picked against photographs):
+### Satin steel on the linked cores
+
+Use the stock battery housing and structural plate in a matching native studio view as controls. On a flat
+24 × 24 texel patch of the stock structural plate, median sRGB was 126/124/124, roughness 0.596 and metal 1.
+The diffuse standard deviation was about three 8-bit levels, roughness varied by 0.023 and the tangent normals
+were almost flat. The battery case also had concentrated wear along seams. The core maps use original artwork.
+
+| CorePanelFinish tile interior | Median sRGB (8-bit) | Roughness | Metal |
+| --- | --- | ---: | ---: |
+| Stamped plate | 128/130/131 | 0.576 | 1.00 |
+| Cooling fin | 133/134/136 | 0.584 | 0.98 |
+| Stainless grip | 183/179/173 | 0.427 | 0.96 |
+| Red arrow | 157/43/41 | 0.655 | 0.93 |
+
+Keep broad steel faces quiet. Put the strongest normal changes on rims, fastener seats and shallow scratches.
+Use a little roughness variation across each face and expose bare metal sparingly at corners on red finishes.
+Uniform RGB and roughness made the first flat sample look plastic. Heavy normal noise and large color patches
+made the rough sample look like stone. Check broadside and grazing light before changing the whole atlas.
+
+### Legacy procedural surfaces
+
+`surfaces.for_game()` adjusts procedural bakes. The authored core maps above bypass these adjustments.
 
 * **Metal × 0.45** (`GAME_METAL`): bare metal goes in at 0.45, so just over half its colour lights like paint and
   shows its form on the planet-lit side; worn edges and polished spots stay a little more metallic than their

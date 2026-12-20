@@ -24,7 +24,7 @@
   },
   "cores": {
     "OutOfOptions_Rover_CoreS": {"mass": 1.5, "battery": 100000, "draw": 4, "size": [0.1, 0.15, 0.2]},
-    "OutOfOptions_Rover_CoreM": {"mass": 9.0, "battery": 500000, "draw": 20, "size": [0.15, 0.3, 0.4]}
+    "OutOfOptions_Rover_CoreM": {"mass": 9.0, "battery": 500000, "draw": 20, "size": [0.1, 0.3, 0.4]}
   },
   "batteries": {
     "OutOfOptions_Rover_BatteryS": {"mass": 3.0, "energy": 1600000, "size": [0.08, 0.14, 0.2]},

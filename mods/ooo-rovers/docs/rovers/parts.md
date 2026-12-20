@@ -119,7 +119,7 @@ of the renders.
 | Name | Shown as | Size X x Y x Z | Mass | Battery | Draw | For |
 |---|---|---|---|---|---|---|
 | `CoreS` | Rover Core Tiny | 0.10 x 0.15 x 0.20 | 1.5 | 0.1 MJ | 4 W | small robots |
-| `CoreM` | Rover Core | 0.15 x 0.30 x 0.40 | 9 | 0.5 MJ | 20 W | everything larger, crewed ones too |
+| `CoreM` | Rover Core | 0.10 x 0.30 x 0.40 | 9 | 0.5 MJ | 20 W | everything larger, crewed ones too |
 
 # Batteries
 
