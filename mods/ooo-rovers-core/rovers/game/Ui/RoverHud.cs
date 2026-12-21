@@ -404,6 +404,11 @@ internal static class RoverHud
     internal static void ReadoutHelp(float2 at, float2 size, ImString help)
     {
         if (ImGui.IsAnyItemActive() || !ReadoutHovered(at, size)) return;
+        ShowReadoutHelp(help);
+    }
+
+    internal static void ShowReadoutHelp(ImString help)
+    {
         // Near a screen edge a floating tooltip can open outside the game's viewport.
         var view = ImGui.GetMainViewport();
         var tip = ImGui.CalcTextSize(help) + ImGui.GetStyle().WindowPadding * 2;
@@ -417,7 +422,11 @@ internal static class RoverHud
             ImGui.SetNextWindowViewport(view.ID);
             ImGui.SetNextWindowPos(new float2(MathF.Max(view.WorkPos.X, x), MathF.Max(view.WorkPos.Y, y)));
         }
-        ImGui.SetTooltip(help);
+        if (ImGui.BeginTooltip())
+        {
+            ImGui.Text(help);
+            ImGui.EndTooltip();
+        }
     }
 
     private static bool ActionButton(ImDrawListPtr draw, float2 viewportPos, HudText.Layout layout, float width, bool lit,

@@ -482,9 +482,9 @@ internal static partial class RoverTelemetryHud
         if (ReadoutHovered(top - new float2(.36f, .12f) * em, new float2(.72f, 2.14f) * em) && !ImGui.IsAnyItemActive())
         {
             _travelHovered = true;
-            if (!range.Available) ImGui.SetTooltip("Rigid wheel mount — no suspension travel."u8);
-            else if (!float.IsFinite(fraction)) ImGui.SetTooltip("Suspension travel — waiting for physics."u8);
-            else ImGui.SetTooltip($"Suspension travel: {fraction:P0} of {(range.Bump - range.Droop) * 100:0.#} cm\nTop: compressed • Bottom: extended");
+            if (!range.Available) ShowReadoutHelp("Rigid wheel mount — no suspension travel."u8);
+            else if (!float.IsFinite(fraction)) ShowReadoutHelp("Suspension travel — waiting for physics."u8);
+            else ShowReadoutHelp($"Suspension travel: {fraction * 100:0.#}% of {(range.Bump - range.Droop) * 100:0.#} cm\nTop: compressed • Bottom: extended");
         }
     }
 
