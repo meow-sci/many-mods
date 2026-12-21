@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-rovers`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.17.0 (2026-12-21)
+
+Changes since [`ooo-rovers-1.14.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-1.14.0...ooo-rovers-1.17.0).
+
+### Features
+
+- give probe cores tapered graphite cooling fins (e7e5763)
+
 ## 1.14.0 (2026-12-21)
 
 Changes since [`ooo-rovers-1.9.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-1.9.0...ooo-rovers-1.14.0).
