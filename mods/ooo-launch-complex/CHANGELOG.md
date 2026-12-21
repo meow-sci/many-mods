@@ -2,6 +2,12 @@
 
 Stable releases of `ooo-launch-complex`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.20.0 (2026-12-21)
+
+Changes since [`ooo-launch-complex-1.19.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.19.0...ooo-launch-complex-1.20.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.19.0 (2026-12-21)
 
 Changes since [`ooo-launch-complex-1.18.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.18.0...ooo-launch-complex-1.19.0).
