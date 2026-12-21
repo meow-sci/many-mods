@@ -6,8 +6,8 @@
       <Rotation X="0" Y="-1.5708" Z="0" />
       <Scale X="1" Y="1" Z="1" />
     </Transform>
-    <PartConnectorRef Index="0" ConnectedLocalInstanceId="123" />
-    <PartConnectorRef Index="1" ConnectedLocalInstanceId="136" />
+    <PartConnectorRef Index="0" ConnectedLocalInstanceId="146" />
+    <PartConnectorRef Index="1" ConnectedLocalInstanceId="159" />
     <SubPartRef InstanceOf="CoreFuelTankA_Subpart_Skin1W1HA" LocalInstanceId="2" Stage="0" />
     <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF1WA" LocalInstanceId="3" Stage="0" />
     <SubPartRef InstanceOf="CoreFuelTankA_Subpart_EndcapLF1WA" LocalInstanceId="4" Stage="0" />
@@ -120,217 +120,240 @@
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_BatteryM_Body" LocalInstanceId="100" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="101" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="102" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="103" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="104" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="105" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="106" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="107" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="108" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="109" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="110" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="111" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="112" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="113" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="114" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="115" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="116" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="117" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="118" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="119" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="120" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="121" Stage="0" />
-      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="122" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCableEntryPlate" LocalInstanceId="101" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCableStem" LocalInstanceId="102" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="103" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinC" LocalInstanceId="104" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinB" LocalInstanceId="105" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinD" LocalInstanceId="106" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="107" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinC" LocalInstanceId="108" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinC" LocalInstanceId="109" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinB" LocalInstanceId="110" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinD" LocalInstanceId="111" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="112" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinC" LocalInstanceId="113" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinB" LocalInstanceId="114" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinC" LocalInstanceId="115" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinB" LocalInstanceId="116" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinD" LocalInstanceId="117" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="118" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinC" LocalInstanceId="119" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinB" LocalInstanceId="120" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinB" LocalInstanceId="121" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinD" LocalInstanceId="122" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFin" LocalInstanceId="123" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinC" LocalInstanceId="124" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinB" LocalInstanceId="125" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreCoolingFinD" LocalInstanceId="126" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_BatteryGrabHandle" LocalInstanceId="127" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="128" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="129" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="130" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="131" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="132" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="133" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="134" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="135" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_BatteryMountSkirt" LocalInstanceId="136" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="137" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="138" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="139" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="140" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_OopsPlacard" LocalInstanceId="141" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_BatteryStatusPanel" LocalInstanceId="142" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_CoreTerminalAssembly" LocalInstanceId="143" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="144" Stage="0" />
+      <SubPartRef InstanceOf="OutOfOptions_Rover_Visual_HexHead304" LocalInstanceId="145" Stage="0" />
     </PartRef>
-    <PartRef InstanceOf="CoreStructuralA_Prefab_StrutCubeNode1W1WA" LocalInstanceId="123" Stage="0">
+    <PartRef InstanceOf="CoreStructuralA_Prefab_StrutCubeNode1W1WA" LocalInstanceId="146" Stage="0">
       <Transform>
         <Position X="0" Y="0" Z="1.0344" />
         <Rotation X="0" Y="-1.5708" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="124" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="125" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="126" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="127" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="128" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="129" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="130" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="131" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="132" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="133" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="134" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="135" Stage="0" />
-      <PartRef InstanceOf="OutOfOptions_Rover_CornerL" LocalInstanceId="149" Stage="0">
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="147" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="148" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="149" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="150" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="151" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="152" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="153" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="154" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="155" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="156" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="157" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="158" Stage="0" />
+      <PartRef InstanceOf="OutOfOptions_Rover_CornerL" LocalInstanceId="172" Stage="0">
         <Transform>
           <Position X="-0.25" Y="0.53" Z="1.0344" />
           <Rotation X="0" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
-        <PartConnectorRef Index="0" ConnectedLocalInstanceId="123" />
-        <PartConnectorRef Index="1" ConnectedLocalInstanceId="158" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Base" LocalInstanceId="150" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_UpperArm" LocalInstanceId="151" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_LowerArm" LocalInstanceId="152" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Upright" LocalInstanceId="153" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringUpper" LocalInstanceId="154" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringLower" LocalInstanceId="155" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Coil" LocalInstanceId="156" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_TieRod" LocalInstanceId="157" Stage="0" />
-        <PartRef InstanceOf="OutOfOptions_Rover_MotorL" LocalInstanceId="158" Stage="0">
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="146" />
+        <PartConnectorRef Index="1" ConnectedLocalInstanceId="181" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Base" LocalInstanceId="173" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_UpperArm" LocalInstanceId="174" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_LowerArm" LocalInstanceId="175" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Upright" LocalInstanceId="176" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringUpper" LocalInstanceId="177" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringLower" LocalInstanceId="178" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Coil" LocalInstanceId="179" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_TieRod" LocalInstanceId="180" Stage="0" />
+        <PartRef InstanceOf="OutOfOptions_Rover_MotorL" LocalInstanceId="181" Stage="0">
           <Transform>
             <Position X="-0.41" Y="0.95" Z="1.0344" />
             <Rotation X="0" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
-          <PartConnectorRef Index="0" ConnectedLocalInstanceId="149" />
-          <PartConnectorRef Index="1" ConnectedLocalInstanceId="161" />
-          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Stator" LocalInstanceId="159" Stage="0" />
-          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Rotor" LocalInstanceId="160" Stage="0" />
-          <PartRef InstanceOf="OutOfOptions_Rover_WheelMesh" LocalInstanceId="161" Stage="0">
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="172" />
+          <PartConnectorRef Index="1" ConnectedLocalInstanceId="184" />
+          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Stator" LocalInstanceId="182" Stage="0" />
+          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Rotor" LocalInstanceId="183" Stage="0" />
+          <PartRef InstanceOf="OutOfOptions_Rover_WheelMesh" LocalInstanceId="184" Stage="0">
             <Transform>
               <Position X="-0.41" Y="1.11" Z="1.0344" />
               <Rotation X="0" Y="0" Z="0" />
               <Scale X="1" Y="1" Z="1" />
             </Transform>
-            <PartConnectorRef Index="0" ConnectedLocalInstanceId="158" />
-            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Wheel" LocalInstanceId="162" Stage="0" />
-            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Inner" LocalInstanceId="163" Stage="0" />
+            <PartConnectorRef Index="0" ConnectedLocalInstanceId="181" />
+            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Wheel" LocalInstanceId="185" Stage="0" />
+            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Inner" LocalInstanceId="186" Stage="0" />
           </PartRef>
         </PartRef>
       </PartRef>
-      <PartRef InstanceOf="OutOfOptions_Rover_CornerL" LocalInstanceId="164" Stage="0">
+      <PartRef InstanceOf="OutOfOptions_Rover_CornerL" LocalInstanceId="187" Stage="0">
         <Transform>
           <Position X="-0.25" Y="-0.53" Z="1.0344" />
           <Rotation X="3.14159" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
-        <PartConnectorRef Index="0" ConnectedLocalInstanceId="123" />
-        <PartConnectorRef Index="1" ConnectedLocalInstanceId="173" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Base" LocalInstanceId="165" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_UpperArm" LocalInstanceId="166" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_LowerArm" LocalInstanceId="167" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Upright" LocalInstanceId="168" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringUpper" LocalInstanceId="169" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringLower" LocalInstanceId="170" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Coil" LocalInstanceId="171" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_TieRod" LocalInstanceId="172" Stage="0" />
-        <PartRef InstanceOf="OutOfOptions_Rover_MotorL" LocalInstanceId="173" Stage="0">
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="146" />
+        <PartConnectorRef Index="1" ConnectedLocalInstanceId="196" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Base" LocalInstanceId="188" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_UpperArm" LocalInstanceId="189" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_LowerArm" LocalInstanceId="190" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Upright" LocalInstanceId="191" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringUpper" LocalInstanceId="192" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringLower" LocalInstanceId="193" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Coil" LocalInstanceId="194" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_TieRod" LocalInstanceId="195" Stage="0" />
+        <PartRef InstanceOf="OutOfOptions_Rover_MotorL" LocalInstanceId="196" Stage="0">
           <Transform>
             <Position X="-0.41" Y="-0.95" Z="1.0344" />
             <Rotation X="3.14159" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
-          <PartConnectorRef Index="0" ConnectedLocalInstanceId="164" />
-          <PartConnectorRef Index="1" ConnectedLocalInstanceId="176" />
-          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Stator" LocalInstanceId="174" Stage="0" />
-          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Rotor" LocalInstanceId="175" Stage="0" />
-          <PartRef InstanceOf="OutOfOptions_Rover_WheelMesh" LocalInstanceId="176" Stage="0">
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="187" />
+          <PartConnectorRef Index="1" ConnectedLocalInstanceId="199" />
+          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Stator" LocalInstanceId="197" Stage="0" />
+          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Rotor" LocalInstanceId="198" Stage="0" />
+          <PartRef InstanceOf="OutOfOptions_Rover_WheelMesh" LocalInstanceId="199" Stage="0">
             <Transform>
               <Position X="-0.41" Y="-1.11" Z="1.0344" />
               <Rotation X="3.14159" Y="0" Z="0" />
               <Scale X="1" Y="1" Z="1" />
             </Transform>
-            <PartConnectorRef Index="0" ConnectedLocalInstanceId="173" />
-            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Wheel" LocalInstanceId="177" Stage="0" />
-            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Inner" LocalInstanceId="178" Stage="0" />
+            <PartConnectorRef Index="0" ConnectedLocalInstanceId="196" />
+            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Wheel" LocalInstanceId="200" Stage="0" />
+            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Inner" LocalInstanceId="201" Stage="0" />
           </PartRef>
         </PartRef>
       </PartRef>
     </PartRef>
-    <PartRef InstanceOf="CoreStructuralA_Prefab_StrutCubeNode1W1WA" LocalInstanceId="136" Stage="0">
+    <PartRef InstanceOf="CoreStructuralA_Prefab_StrutCubeNode1W1WA" LocalInstanceId="159" Stage="0">
       <Transform>
         <Position X="0" Y="0" Z="-1.0344" />
         <Rotation X="0" Y="-1.5708" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
       <PartConnectorRef Index="2" ConnectedLocalInstanceId="1" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="137" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="138" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="139" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="140" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="141" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="142" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="143" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="144" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="145" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="146" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="147" Stage="0" />
-      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="148" Stage="0" />
-      <PartRef InstanceOf="OutOfOptions_Rover_CornerL" LocalInstanceId="179" Stage="0">
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="160" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="161" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="162" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="163" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="164" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_TrussEndcapD" LocalInstanceId="165" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="166" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="167" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="168" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="169" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="170" Stage="0" />
+      <SubPartRef InstanceOf="CoreStructuralA_Subpart_PanelFA" LocalInstanceId="171" Stage="0" />
+      <PartRef InstanceOf="OutOfOptions_Rover_CornerL" LocalInstanceId="202" Stage="0">
         <Transform>
           <Position X="-0.25" Y="0.53" Z="-1.0344" />
           <Rotation X="0" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
-        <PartConnectorRef Index="0" ConnectedLocalInstanceId="136" />
-        <PartConnectorRef Index="1" ConnectedLocalInstanceId="188" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Base" LocalInstanceId="180" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_UpperArm" LocalInstanceId="181" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_LowerArm" LocalInstanceId="182" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Upright" LocalInstanceId="183" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringUpper" LocalInstanceId="184" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringLower" LocalInstanceId="185" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Coil" LocalInstanceId="186" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_TieRod" LocalInstanceId="187" Stage="0" />
-        <PartRef InstanceOf="OutOfOptions_Rover_MotorL" LocalInstanceId="188" Stage="0">
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="159" />
+        <PartConnectorRef Index="1" ConnectedLocalInstanceId="211" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Base" LocalInstanceId="203" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_UpperArm" LocalInstanceId="204" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_LowerArm" LocalInstanceId="205" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Upright" LocalInstanceId="206" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringUpper" LocalInstanceId="207" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringLower" LocalInstanceId="208" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Coil" LocalInstanceId="209" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_TieRod" LocalInstanceId="210" Stage="0" />
+        <PartRef InstanceOf="OutOfOptions_Rover_MotorL" LocalInstanceId="211" Stage="0">
           <Transform>
             <Position X="-0.41" Y="0.95" Z="-1.0344" />
             <Rotation X="0" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
-          <PartConnectorRef Index="0" ConnectedLocalInstanceId="179" />
-          <PartConnectorRef Index="1" ConnectedLocalInstanceId="191" />
-          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Stator" LocalInstanceId="189" Stage="0" />
-          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Rotor" LocalInstanceId="190" Stage="0" />
-          <PartRef InstanceOf="OutOfOptions_Rover_WheelMesh" LocalInstanceId="191" Stage="0">
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="202" />
+          <PartConnectorRef Index="1" ConnectedLocalInstanceId="214" />
+          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Stator" LocalInstanceId="212" Stage="0" />
+          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Rotor" LocalInstanceId="213" Stage="0" />
+          <PartRef InstanceOf="OutOfOptions_Rover_WheelMesh" LocalInstanceId="214" Stage="0">
             <Transform>
               <Position X="-0.41" Y="1.11" Z="-1.0344" />
               <Rotation X="0" Y="0" Z="0" />
               <Scale X="1" Y="1" Z="1" />
             </Transform>
-            <PartConnectorRef Index="0" ConnectedLocalInstanceId="188" />
-            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Wheel" LocalInstanceId="192" Stage="0" />
-            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Inner" LocalInstanceId="193" Stage="0" />
+            <PartConnectorRef Index="0" ConnectedLocalInstanceId="211" />
+            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Wheel" LocalInstanceId="215" Stage="0" />
+            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Inner" LocalInstanceId="216" Stage="0" />
           </PartRef>
         </PartRef>
       </PartRef>
-      <PartRef InstanceOf="OutOfOptions_Rover_CornerL" LocalInstanceId="194" Stage="0">
+      <PartRef InstanceOf="OutOfOptions_Rover_CornerL" LocalInstanceId="217" Stage="0">
         <Transform>
           <Position X="-0.25" Y="-0.53" Z="-1.0344" />
           <Rotation X="3.14159" Y="0" Z="0" />
           <Scale X="1" Y="1" Z="1" />
         </Transform>
-        <PartConnectorRef Index="0" ConnectedLocalInstanceId="136" />
-        <PartConnectorRef Index="1" ConnectedLocalInstanceId="203" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Base" LocalInstanceId="195" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_UpperArm" LocalInstanceId="196" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_LowerArm" LocalInstanceId="197" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Upright" LocalInstanceId="198" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringUpper" LocalInstanceId="199" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringLower" LocalInstanceId="200" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Coil" LocalInstanceId="201" Stage="0" />
-        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_TieRod" LocalInstanceId="202" Stage="0" />
-        <PartRef InstanceOf="OutOfOptions_Rover_MotorL" LocalInstanceId="203" Stage="0">
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="159" />
+        <PartConnectorRef Index="1" ConnectedLocalInstanceId="226" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Base" LocalInstanceId="218" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_UpperArm" LocalInstanceId="219" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_LowerArm" LocalInstanceId="220" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Upright" LocalInstanceId="221" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringUpper" LocalInstanceId="222" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_SpringLower" LocalInstanceId="223" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_Coil" LocalInstanceId="224" Stage="0" />
+        <SubPartRef InstanceOf="OutOfOptions_Rover_CornerL_TieRod" LocalInstanceId="225" Stage="0" />
+        <PartRef InstanceOf="OutOfOptions_Rover_MotorL" LocalInstanceId="226" Stage="0">
           <Transform>
             <Position X="-0.41" Y="-0.95" Z="-1.0344" />
             <Rotation X="3.14159" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
-          <PartConnectorRef Index="0" ConnectedLocalInstanceId="194" />
-          <PartConnectorRef Index="1" ConnectedLocalInstanceId="206" />
-          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Stator" LocalInstanceId="204" Stage="0" />
-          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Rotor" LocalInstanceId="205" Stage="0" />
-          <PartRef InstanceOf="OutOfOptions_Rover_WheelMesh" LocalInstanceId="206" Stage="0">
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="217" />
+          <PartConnectorRef Index="1" ConnectedLocalInstanceId="229" />
+          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Stator" LocalInstanceId="227" Stage="0" />
+          <SubPartRef InstanceOf="OutOfOptions_Rover_MotorL_Rotor" LocalInstanceId="228" Stage="0" />
+          <PartRef InstanceOf="OutOfOptions_Rover_WheelMesh" LocalInstanceId="229" Stage="0">
             <Transform>
               <Position X="-0.41" Y="-1.11" Z="-1.0344" />
               <Rotation X="3.14159" Y="0" Z="0" />
               <Scale X="1" Y="1" Z="1" />
             </Transform>
-            <PartConnectorRef Index="0" ConnectedLocalInstanceId="203" />
-            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Wheel" LocalInstanceId="207" Stage="0" />
-            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Inner" LocalInstanceId="208" Stage="0" />
+            <PartConnectorRef Index="0" ConnectedLocalInstanceId="226" />
+            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Wheel" LocalInstanceId="230" Stage="0" />
+            <SubPartRef InstanceOf="OutOfOptions_Rover_WheelMesh_Inner" LocalInstanceId="231" Stage="0" />
           </PartRef>
         </PartRef>
       </PartRef>

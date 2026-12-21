@@ -2983,6 +2983,22 @@
       </PartModel>
     </Components>
   </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_BatteryGrabHandle" Model="OutOfOptions_Rover_Visual_BatteryGrabHandle">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_BatteryGrabHandle_Model">
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_BatteryMountSkirt" Model="OutOfOptions_Rover_Visual_BatteryMountSkirt">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_BatteryMountSkirt_Model">
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
   <SubPart Id="OutOfOptions_Rover_Visual_HexHead304" Model="OutOfOptions_Rover_Visual_HexHead304">
     <Components>
       <PartModel Key="OutOfOptions_Rover_Visual_HexHead304_Model">
@@ -3049,6 +3065,14 @@
     <Components>
       <PartModel Key="OutOfOptions_Rover_Visual_CoreStatusPanel_Model">
         <Material Ref="OutOfOptions_Rover_Cores" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_BatteryStatusPanel" Model="OutOfOptions_Rover_Visual_BatteryStatusPanel">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_BatteryStatusPanel_Model">
+        <Material Ref="OutOfOptions_Rover_Batteries" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>

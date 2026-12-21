@@ -124,7 +124,8 @@ of the renders.
 # Batteries
 
 Origin at the mounting face, connectors `Mount` (facing -X, `ToSurface`), `Top` and `Node` (as `Mount`, for nodes; listed
-last). One sub-part `Body`; the energy is a
+last). Physical subpart `Body` followed by shared render-only hardware, fins, cable, grab handle, mounting skirt, status
+indicators and placard. The energy is a
 `Battery` named `Cells`. Stock batteries hold a few kJ, seconds of driving.
 
 | Name | Shown as | Size X x Y x Z | Mass | Energy |
