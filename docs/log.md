@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-21
+
+* Added the [mod documentation website](documentation-site.md), with part catalog pages generated from native definitions, KSA-style Blender previews, measured SVG drawings and Starlight guides.
+
 ## 2026-12-20
 
 * Default visual part reviews to the approximate [KSA lighting profile in Blender](part-modeling.md#showcase-renders), including perspective framing, direct sunlight and the native Hable display response. Keep native asset export and game render validation after visual approval.

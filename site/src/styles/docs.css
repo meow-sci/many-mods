@@ -1,0 +1,15 @@
+/* Shared brand colors, applied to the source-guide reader. */
+:root {
+  --sl-color-accent-low: #253d54;
+  --sl-color-accent: #86b5d8;
+  --sl-color-accent-high: #e1edf4;
+  --sl-font: system-ui, sans-serif;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #dce5eb;
+  --sl-color-accent: #194b73;
+  --sl-color-accent-high: #112e4b;
+  --sl-color-bg: #faf8f3;
+  --sl-color-bg-sidebar: #f3f0e7;
+  --sl-color-bg-nav: #fffdf8;
+}

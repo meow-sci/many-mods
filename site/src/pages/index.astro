@@ -1,0 +1,62 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { collections, collectionHref, partHref } from '../lib/catalog';
+const electrics = collections[0];
+const rovers = collections[1];
+const lamp = electrics.parts.find(part => part.id === electrics.hero)!;
+const core = rovers.parts.find(part => part.id === rovers.hero)!;
+const total = collections.reduce((number, collection) => number + collection.parts.length, 0);
+---
+<SiteLayout title="Parts for Kitten Space Agency">
+  <section class="hero">
+    <div class="shell hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">OUT OF OPTIONS · PARTS CATALOG</p>
+        <h1>Build your next<br />mission.</h1>
+        <p class="hero-intro">Explore our electric lighting and modular rover parts for Kitten Space Agency. Compare components, view their construction, and find the guides to put them to work.</p>
+        <div class="hero-actions"><a class="button primary" href="/electrics/">Explore electrics <span>→</span></a><a class="button ghost" href="/rovers/">Explore rover parts <span>→</span></a></div>
+        <div class="hero-stats"><span><strong>{total}</strong> parts</span><span><strong>{collections.length}</strong> collections</span><span><strong>{collections.reduce((n, col) => n + col.blueprints.length, 0)}</strong> drawings</span></div>
+      </div>
+      <div class="hero-visual">
+        <a class="hero-primary" href={partHref(core)}>
+          <img src={core.images[0].url} alt={core.name} width="840" height="560" fetchpriority="high" />
+          <span>{core.name} <b>↗</b></span>
+        </a>
+        <a class="hero-secondary" href={partHref(lamp)}>
+          <img src={lamp.images[0].url} alt={lamp.name} width="840" height="560" />
+          <span>{lamp.name} <b>↗</b></span>
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="shell section">
+    <div class="section-title"><div><p class="eyebrow">PART COLLECTIONS</p><h2>Designed to work together</h2></div><p>Explore the complete native asset packs.</p></div>
+    <div class="collection-grid">
+      {collections.map(collection => {
+        const featured = collection.parts.find(item => item.id === collection.feature)!;
+        return <article class="collection-card">
+          <a class="collection-image" href={collectionHref(collection)}><img src={featured.images[0].url} width="840" height="560" alt={featured.name} loading="lazy" /></a>
+          <div class="collection-content">
+            <p class="eyebrow">{collection.parts.length} PARTS · {collection.categories.length} CATEGORIES</p>
+            <h3><a href={collectionHref(collection)}>{collection.name}</a></h3>
+            <p>{collection.description}</p>
+            <ul class="category-tags">{collection.categories.map(category => <li>{category.name}</li>)}</ul>
+            <a class="text-link" href={collectionHref(collection)}>Browse {collection.shortName.toLowerCase()} <span>→</span></a>
+          </div>
+        </article>;
+      })}
+    </div>
+  </section>
+  <section class="reference-band">
+    <div class="shell section reference-grid">
+      <div>
+        <p class="eyebrow">ENGINEERING REFERENCE</p>
+        <h2>See how our parts are built.</h2>
+        <p>Measured SVG drawings preserve real dimensions, common hardware and model reuse across the product line. Use them alongside the part specifications and authoring guides.</p>
+        <a href="/blueprints/" class="button primary">Browse drawings <span>→</span></a>
+        <div class="guide-links"><a href={electrics.guide}>Electrics guide ↗</a><a href={rovers.guide}>Rover guide ↗</a></div>
+      </div>
+      <a class="drawing-feature" href="/blueprints/"><img src={rovers.blueprints[0].url} alt={rovers.blueprints[0].title} loading="lazy" /></a>
+    </div>
+  </section>
+</SiteLayout>

@@ -1,0 +1,27 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { collections, partHref } from '../../lib/catalog';
+---
+<SiteLayout title="Engineering drawings" active="blueprints">
+  <section class="simple-hero"><div class="shell">
+    <div class="breadcrumb"><a href="/">Documentation</a><span>/</span><span>Blueprints</span></div>
+    <p class="eyebrow">MEASURED DESIGN REFERENCE</p>
+    <h1>Engineering drawings</h1>
+    <p>Original vector plans from our Blender authoring libraries, including dimensions, component layouts and shared subparts.</p>
+    <div class="hero-actions">{collections.map(collection => <a class="button ghost" href={'#' + collection.id}>{collection.name} ↓</a>)}</div>
+  </div></section>
+  <div class="shell section">
+    {collections.map(collection => <section id={collection.id} class="drawing-section">
+      <div class="section-title"><div><p class="eyebrow">{collection.blueprints.length} DRAWINGS</p><h2>{collection.name}</h2></div><a class="text-link" href={'/docs/' + collection.id + '/art/'}>Design guide →</a></div>
+      <div class="drawing-grid">{collection.blueprints.map(sheet => <article class="drawing-card" id={collection.id + '-' + sheet.id}>
+        <a class="drawing-image" href={sheet.url}><img src={sheet.url} alt={sheet.title} loading="lazy" /></a>
+        <div class="drawing-details">
+          {sheet.number && <p class="eyebrow">{sheet.number}</p>}
+          <h3>{sheet.title}</h3>{sheet.subtitle && <p>{sheet.subtitle}</p>}
+          <div class="drawing-actions"><a class="text-link" href={sheet.url}>Open SVG ↗</a><a class="small-link" href={sheet.url} download>Download ↓</a></div>
+          {collection.parts.some(part => sheet.parts.includes(part.id)) && <ul class="drawing-parts">{collection.parts.filter(part => sheet.parts.includes(part.id)).map(part => <li><a href={partHref(part)}>{part.name}</a></li>)}</ul>}
+        </div>
+      </article>)}</div>
+    </section>)}
+  </div>
+</SiteLayout>

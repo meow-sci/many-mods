@@ -1,0 +1,49 @@
+---
+import { catalog } from '../lib/catalog';
+import '../styles/catalog.css';
+interface Props {
+  title: string;
+  description?: string;
+  active?: string;
+}
+const { title, description = 'Part catalogs, engineering drawings and guides for Meow Sci mods for Kitten Space Agency.', active } = Astro.props;
+const links = [
+  { id: 'electrics', name: 'Electrics', href: '/electrics/' },
+  { id: 'rovers', name: 'Rover parts', href: '/rovers/' },
+  { id: 'blueprints', name: 'Blueprints', href: '/blueprints/' },
+  { id: 'docs', name: 'Guides', href: '/docs/electrics/guide/' },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={catalog.brand.infinityDark} />
+    <title>{title} | Meow Sci</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="topbar">
+      <div class="shell nav">
+        <a class="brand" href="/" aria-label="Meow Sci home">
+          <img src={catalog.brand.infinity} alt="" width="51" height="25" />
+          <span>meow sci <small>MOD DOCUMENTATION</small></span>
+        </a>
+        <nav aria-label="Main navigation">
+          {links.map(link => <a href={link.href} aria-current={active === link.id ? 'page' : undefined}>{link.name}</a>)}
+        </nav>
+        <a class="repo-link" href="https://github.com/meow-sci/many-mods">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="footer">
+      <div class="shell footer-inner">
+        <a class="brand" href="/"><img src={catalog.brand.infinity} alt="" width="42" height="23" /><span>meow sci</span></a>
+        <p>Mod documentation for Kitten Space Agency</p>
+        <a href="https://github.com/meow-sci/many-mods">Source &amp; releases ↗</a>
+      </div>
+    </footer>
+  </body>
+</html>

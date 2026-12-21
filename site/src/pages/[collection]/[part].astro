@@ -1,0 +1,55 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import PartCard from '../../components/PartCard.astro';
+import { collections, collectionHref, blueprintHref, viewLabel, type Collection, type Part } from '../../lib/catalog';
+export function getStaticPaths() {
+  return collections.flatMap(collection => collection.parts.map(part => ({
+    params: { collection: collection.id, part: part.slug }, props: { collection, part },
+  })));
+}
+const { collection, part } = Astro.props as { collection: Collection; part: Part };
+const drawings = collection.blueprints.filter(sheet => part.blueprints.includes(sheet.id));
+const related = collection.parts.filter(item => item.category === part.category && item.id !== part.id).slice(0, 3);
+---
+<SiteLayout title={part.name} description={part.description} active={collection.id}>
+  <div class="shell part-page">
+    <div class="breadcrumb light"><a href="/">Documentation</a><span>/</span><a href={collectionHref(collection)}>{collection.shortName}</a><span>/</span><span>{part.name}</span></div>
+    <div class="detail-grid">
+      <section class="gallery" aria-label="Part renders">
+        {part.images[0] ? <>
+          <div class="gallery-main"><img id="main-render" src={part.images[0].url} alt={part.name + ' — ' + viewLabel[part.images[0].view]} width="840" height="560" /><span id="view-caption">{viewLabel[part.images[0].view]} view</span></div>
+          <div class="thumbnails">{part.images.map((item, index) => <button class="thumbnail" data-render={item.url} data-view={viewLabel[item.view]} aria-pressed={index === 0} aria-label={'Show ' + viewLabel[item.view] + ' view'}><img src={item.url} alt="" width="840" height="560" /><span>{viewLabel[item.view]}</span></button>)}</div>
+          <p class="image-note">Blender preview using KSA-style lighting.</p>
+        </> : <div class="gallery-main empty-image"><div>Integrated component<br /><small>This part has no visible mesh in its native definition.</small></div></div>}
+      </section>
+      <section class="part-info">
+        <p class="eyebrow">{collection.name} / {part.categoryName}</p><h1>{part.name}</h1>
+        <p>{part.description}</p>
+        <h2>Specifications</h2>
+        <dl class="specs">{part.metrics.map(metric => <div><dt>{metric.label}</dt><dd>{metric.value}</dd></div>)}</dl>
+        <h2>Assembly</h2>
+        <dl class="specs"><div><dt>Subpart placements</dt><dd>{part.subparts}</dd></div><div><dt>Unique render meshes</dt><dd>{part.uniqueMeshes}</dd></div><div><dt>Render mesh placements</dt><dd>{part.renderPlacements}</dd></div></dl>
+        <div class="native-id"><span>Native ID</span><code>{part.nativeId}</code></div>
+        <a class="text-link" href={part.source}>View native XML ↗</a>
+      </section>
+    </div>
+    {part.connectors.length > 0 && <section class="detail-section"><h2>Attachment points</h2><ul class="connector-list">{part.connectors.map(connector => <li><strong>{connector.key}</strong><span>{connector.kind}</span></li>)}</ul></section>}
+    {drawings.length > 0 && <section class="detail-section"><div class="section-title"><h2>Engineering drawings</h2><a href="/blueprints/" class="text-link">Drawing library →</a></div>
+      <div class="drawing-grid">{drawings.map(sheet => <article class="drawing-card"><a href={blueprintHref(collection, sheet)}><img src={sheet.url} alt={sheet.title} loading="lazy" /></a><div><h3>{sheet.title}</h3><a href={sheet.url} download class="small-link">Download SVG ↓</a></div></article>)}</div>
+    </section>}
+    {related.length > 0 && <section class="detail-section"><div class="section-title"><h2>Related parts</h2><a class="text-link" href={collectionHref(collection)}>All {collection.shortName.toLowerCase()} →</a></div><div class="parts-grid">{related.map(item => <PartCard part={item} />)}</div></section>}
+  </div>
+</SiteLayout>
+<script>
+  const main = document.querySelector<HTMLImageElement>('#main-render');
+  const caption = document.querySelector<HTMLElement>('#view-caption');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-render]');
+  const name = main?.alt.split(' — ')[0] || 'Part';
+  for (const button of buttons) button.addEventListener('click', () => {
+    if (!main || !caption) return;
+    main.src = button.dataset.render!;
+    main.alt = name + ' — ' + button.dataset.view;
+    caption.textContent = button.dataset.view + ' view';
+    for (const other of buttons) other.setAttribute('aria-pressed', String(other === button));
+  });
+</script>

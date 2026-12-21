@@ -1,0 +1,21 @@
+{
+  "name": "@meow-sci/mod-documentation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "dev": "pnpm prepare:catalog && astro dev",
+    "build": "pnpm prepare:catalog && astro build",
+    "preview": "astro preview",
+    "prepare:catalog": "python scripts/prepare_catalog.py",
+    "assets:render": "node scripts/render-assets.mjs",
+    "check": "node scripts/check-site.mjs"
+  },
+  "dependencies": {
+    "@astrojs/markdown-remark": "7.4.0",
+    "@astrojs/starlight": "0.43.4",
+    "astro": "7.5.2",
+    "sharp": "0.35.6"
+  }
+}

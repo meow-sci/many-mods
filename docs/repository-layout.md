@@ -28,6 +28,7 @@ natives/<library>/            native libraries built from upstream, published as
 harness/                      ksa-agent game test harness and the AgentBridge mod
 mods/<mod-id>/                one folder per top-level mod
 mod-listings/                 Borea listings, forum posts and PR links, generated from mods.json
+site/                         Astro mod documentation, generated part catalogs and reusable WebP previews
 docs/                         this bundle: maintaining the repository as a whole
 .github/workflows/            one workflow per mod, the reusable release workflow, repo-wide checks
 artifacts/                    build output (git-ignored): stage/<mod> and dist/<mod>-<version>.zip

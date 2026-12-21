@@ -1,0 +1,16 @@
+---
+import { partHref, type Part } from '../lib/catalog';
+const { part } = Astro.props as { part: Part };
+---
+<a class="part-card" href={partHref(part)} data-part data-search={[part.name, part.id, part.categoryName, part.label].join(' ').toLowerCase()}>
+  <div class="part-picture">
+    {part.images[0] ? <img src={part.images[0].url} alt={part.name} width="840" height="560" loading="lazy" /> : <div class="empty-image">Integrated component<br /><small>No visible mesh</small></div>}
+  </div>
+  <div class="card-details">
+    <h3>{part.name}</h3>
+    <dl class="mini-specs">
+      {part.metrics.slice(0, 2).map(item => <div><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+    </dl>
+    <span class="text-link">Part details <span aria-hidden="true">→</span></span>
+  </div>
+</a>
