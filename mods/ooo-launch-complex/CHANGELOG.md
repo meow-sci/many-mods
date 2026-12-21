@@ -2,6 +2,15 @@
 
 Stable releases of `ooo-launch-complex`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.12.0 (2026-12-21)
+
+Changes since [`ooo-launch-complex-1.9.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.9.0...ooo-launch-complex-1.12.0).
+
+### Fixes
+
+- clear dish pathway and open perimeter fence (3a05f55)
+- align road borders and soften asphalt wear (fcefc69)
+
 ## 1.9.0 (2026-12-20)
 
 Changes since [`ooo-launch-complex-1.5.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.5.0...ooo-launch-complex-1.9.0).
