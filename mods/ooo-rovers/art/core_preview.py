@@ -33,13 +33,14 @@ VIEWS = {
     'underside': (180, -75, 160, -45),
 }
 # Vertical target offset and camera distance, meters.
-CAMERAS = {'CoreS': (0.040, 0.505), 'CoreM': (0.035, 0.877)}
+CAMERAS = {'CoreS': (0.040, 0.505), 'CoreM': (0.060, 0.877),
+           'BatteryS': (0.040, 0.505), 'BatteryM': (0.060, 0.877)}
 
 
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--profiles', nargs='+', choices=['studio', 'solar', 'native'], default=['native'])
-    parser.add_argument('--parts', nargs='+', choices=list(CAMERAS), default=list(CAMERAS))
+    parser.add_argument('--parts', nargs='+', choices=list(CAMERAS), default=['CoreS', 'CoreM'])
     parser.add_argument('--views', nargs='+', choices=list(VIEWS), default=list(VIEWS))
     parser.add_argument('--width', type=int, default=1280, help='16:9 output, width in pixels')
     parser.add_argument('--samples', type=int, default=12)
@@ -48,6 +49,7 @@ def arguments():
     args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
     if args.width < 64 or args.width % 16 or args.samples < 1:
         parser.error('Width must be a multiple of 16 at least 64 pixels wide. Use at least one sample.')
+    args.output = args.output.resolve()
     return args
 
 
