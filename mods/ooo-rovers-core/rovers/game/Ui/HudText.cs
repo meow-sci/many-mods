@@ -132,6 +132,8 @@ internal readonly ref struct HudText(Span<byte> buffer)
         public float ModeTop => StatusTop - .10f * Em;
         public float PowerLeft => BodyWidth - PowerButtonSide;
         public float PowerTop => -.20f * Em;
+        public float InfoLeft => PowerLeft - ActionGap - PowerButtonSide;
+        public float ClutterLeft => InfoLeft - ActionGap - PowerButtonSide;
         public float Width => MathF.Ceiling(BarWidth + AidOffset + AidWidth + GripGutter + 3 * Gap);
         public float Height => MathF.Ceiling(BodyHeight + 2 * Gap);
     }
@@ -147,13 +149,13 @@ internal readonly ref struct HudText(Span<byte> buffer)
         float header = MathF.Max(W("COAST"u8), MathF.Max(W("CRAB"u8), W(SetLabel)));
         float column = MathF.Max(width("-888.88"u8, large), MathF.Max(W(SpeedLabel), W("SET m/s"u8) + em));
         column = MathF.Max(column, header + mode + .25f * em);
+        column = MathF.Max(column, header + 3 * (1.05f * em + .25f * em));
         column = MathF.Max(column, MathF.Max(W("-88888 rpm"u8), MathF.Max(W("R 888.8 m"u8), W("Straight"u8)) + 1.6f * em));
         foreach (var reason in AllBlocked) column = MathF.Max(column, W(Reason(reason)) / 2);
         column = MathF.Max(column, (lamps.Width + 1.05f * em + .35f * em) / 2);
         column = MathF.Ceiling(column);
 
-        // Keep the existing body width and both buttons' sizes. The status row now ends with the wider mode button,
-        // so fit the four lamp labels into its remaining width, allowing a fifth of an em between neighbours.
+        // Fit the four lamp labels beside the mode button, allowing a fifth of an em between neighbours.
         float statusFont = small;
         float lampRoom = 2 * column + .45f * em - mode - .8f * em;
         if (lamps.Width > lampRoom)

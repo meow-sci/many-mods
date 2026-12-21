@@ -100,6 +100,7 @@ actual motor demand, zero-power and unused-cap behavior, coasting, rejected step
 label inset, the widened indicator column, matching dividers and fit. Run `rover-spin-shortcuts` for real J/L and mouse-button
 equivalence, opposing and overlapping input, release on pause, hiding the HUD or switching vehicles, and the fourth-row RESET.
 `drive`, `rover-hud-scale`, `rover-hotkeys`, `rover-telemetry`, `rover-crab-assist` and `rover-hud-vehicle-reset` cover the surrounding controls and geometry.
+`rover-hotkeys` also checks that the cube, info and power icon centers align in the top row and that the cube toggles native ground-clutter collider drawing in both directions. The 61-step scenario passed with the new layout.
 
 ## Wheel dust
 

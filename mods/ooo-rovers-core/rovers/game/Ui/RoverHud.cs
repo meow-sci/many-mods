@@ -25,6 +25,7 @@ internal static class RoverHud
     public static float2 BrakeCentre;
     public static float2 ResetCentre;
     public static float2 TelemetryCentre;
+    public static float2 ClutterCentre;
     public static float2 InfoCentre;
     public static float2 DriveModeCentre;
     public static float2 PowerCentre;
@@ -168,6 +169,13 @@ internal static class RoverHud
                 rover.DriveMode = car ? DriveMode.Sticky : DriveMode.Car;
                 set = assist == 0 ? rover.Keys.SetSpeed : CrabAssist.Speed(rover);
             }
+            ClutterButton(draw, body + new float2(layout.ClutterLeft, layout.PowerTop), viewport.Pos, layout.PowerButtonSide);
+            ImGui.SetCursorScreenPos(body + new float2(layout.InfoLeft, layout.PowerTop));
+            if (ActionButton(draw, viewport.Pos, new float2(layout.PowerButtonSide), .7f * em, RoverHotkeys.Open,
+                    "##ooo-rovers-core_rover_hotkeys"u8, "i"u8, "Show rover controls and status guide"u8, out InfoCentre))
+                RoverHotkeys.Open = !RoverHotkeys.Open;
+            draw.AddCircle(InfoCentre + viewport.Pos, .36f * layout.PowerButtonSide, RoverHotkeys.Open ? Lit : Muted,
+                20, MathF.Max(1, .06f * em));
             PowerButton(draw, body + new float2(layout.PowerLeft, layout.PowerTop), viewport.Pos, layout.PowerButtonSide, rover);
             var accent = set < 0 ? Reverse : Forward;
             ImGui.SetCursorScreenPos(origin);
@@ -203,17 +211,10 @@ internal static class RoverHud
             DrawAidButtons(draw, viewport.Pos, body, layout, rover, why, snap, assist);
             DrawGrip(draw, body + new float2(layout.AidOffset + layout.AidWidth + layout.GripGutter - .12f * em, 0), em);
             var utilities = actions + new float2(layout.ForceOffset, 0);
-            float infoWidth = 1.3f * em, buttonGap = .2f * em;
-            float telemetryWidth = layout.ForceWidth - infoWidth - buttonGap;
             ImGui.SetCursorScreenPos(utilities);
-            if (ActionButton(draw, viewport.Pos, layout, telemetryWidth, RoverTelemetryHud.Visible, "##ooo-rovers-core_rover_telem"u8,
+            if (ActionButton(draw, viewport.Pos, layout, layout.ForceWidth, RoverTelemetryHud.Visible, "##ooo-rovers-core_rover_telem"u8,
                     "TELEM"u8, "Toggle the rover telemetry HUD"u8, out TelemetryCentre))
                 RoverTelemetryHud.Toggle();
-            ImGui.SetCursorScreenPos(utilities + new float2(telemetryWidth + buttonGap, 0));
-            if (ActionButton(draw, viewport.Pos, new float2(infoWidth, layout.ButtonHeight), .8f * em, RoverHotkeys.Open,
-                    "##ooo-rovers-core_rover_hotkeys"u8, "i"u8, "Show rover controls and status guide"u8, out InfoCentre))
-                RoverHotkeys.Open = !RoverHotkeys.Open;
-            draw.AddCircle(InfoCentre + viewport.Pos, .45f * em, RoverHotkeys.Open ? Lit : Muted, 20, MathF.Max(1, .06f * em));
             if (resize.Draw(draw, em, viewport.Pos))
             {
                 place.Scale = resize.Scale;
@@ -704,5 +705,30 @@ internal static class RoverHud
         draw.AddLine(P(-.09f, .35f), P(.25f, -.07f), ink, stroke);
         draw.AddLine(P(.25f, -.07f), P(.03f, -.07f), ink, stroke);
         draw.AddLine(P(.03f, -.07f), P(.05f, -.35f), ink, stroke);
+    }
+
+    private static void ClutterButton(ImDrawListPtr draw, float2 at, float2 viewportPos, float side)
+    {
+        // The native terrain-debug checkbox owns this flag, so either control can change it.
+        bool enabled = ClutterEcotypePhysicalData.DebugDrawColliders;
+        ImGui.SetCursorScreenPos(at);
+        if (ActionButton(draw, viewportPos, new float2(side), 0, enabled,
+                "##ooo-rovers-core_clutter_colliders"u8, ImString.Empty, "Toggle drawing clutter colliders"u8, out ClutterCentre))
+            ClutterEcotypePhysicalData.DebugDrawColliders = enabled = !enabled;
+
+        var middle = at + new float2(side * .5f);
+        var width = new float2(.42f, .12f) * side;
+        var depth = new float2(-.25f, .19f) * side;
+        var height = new float2(0, -.43f) * side;
+        float2 Vertex(float x, float y, float z) => middle + width * x + depth * y + height * z;
+        var color = enabled ? Lit : Muted;
+        float stroke = MathF.Max(1, .055f * side);
+        for (float a = -.5f; a <= .5f; a += 1)
+        for (float b = -.5f; b <= .5f; b += 1)
+        {
+            draw.AddLine(Vertex(-.5f, a, b), Vertex(.5f, a, b), color, stroke);
+            draw.AddLine(Vertex(a, -.5f, b), Vertex(a, .5f, b), color, stroke);
+            draw.AddLine(Vertex(a, b, -.5f), Vertex(a, b, .5f), color, stroke);
+        }
     }
 }

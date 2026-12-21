@@ -375,7 +375,8 @@ keep their places when the numbers change.
   around the window). Drag by the dots at the top right or anywhere outside the controls. The **Reset HUD Position** button on the Misc page restores its default placement.
 * **Size**: drag the lower-right grip to scale the whole HUD, including text and controls. Right-click the grip to return
   to 100%. The driving and telemetry HUDs each keep their own size in `ooo-rovers-core/settings.json`.
-* **(i)** opens the controls and status guide beside the driving HUD. The guide shows the bound movement keys, direct keys,
+* **Ground clutter** is the wireframe cube in the top button row. It toggles the native **View > Debug > Show Terrain Debug > Ground Clutter > Draw Colliders** flag, which starts disabled and is shown in gold when enabled. It only affects the collider visualization.
+* **(i)** is the square icon immediately to the left of the equally sized power toggle, above the set-speed readout. It opens the controls and status guide beside the driving HUD. The guide shows the bound movement keys, direct keys,
   throttle bar controls and meanings of the status readouts. Its A/D description follows the rover's steering mode.
   **Rover settings** opens the Drive page of the OutOfOptions window. The guide stays open while driving and closes
   with its **×** button or another click on **(i)**.
