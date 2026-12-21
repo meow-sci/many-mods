@@ -10,6 +10,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/OutOfOptions.LaunchComplex.Architecture.Tests/OutOfOptions.LaunchComplex.Architecture.Tests.csproj" />
     <Project Path="tests/OutOfOptions.LaunchComplex.Complex.Core.Tests/OutOfOptions.LaunchComplex.Complex.Core.Tests.csproj" />
+    <Project Path="tests/game/mods/complex-early-render-probe/ComplexEarlyRenderProbe.csproj" />
   </Folder>
   <Project Path="OutOfOptions.LaunchComplex.csproj" />
 </Solution>

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Numerics;
 using System.Runtime.CompilerServices;
@@ -10,9 +11,10 @@ using MeowSci.OutOfOptions.LaunchComplex.Complex.Core;
 namespace MeowSci.OutOfOptions.LaunchComplex.Complex.Drawing;
 
 /// <summary>
-/// Draws the site's pieces and props (docs/complex/integration.md, "Drawing"). A postfix on
-/// <c>Universe.UpdateRenderData(IViewport, int)</c>, which the game calls for every visible viewport in flight and in the
-/// editor, culls the scene for that viewport's camera (<see cref="ZoneCuller"/>: nothing beyond 60 km, pieces by sphere
+/// Draws the site's pieces and props (docs/complex/integration.md, "Drawing"). The per-viewport call to
+/// <c>Universe.UpdateRenderData(IViewport, int)</c> in <c>Program.UpdateRenderingResources</c> is wrapped so the site is
+/// submitted immediately after native universe geometry, before instance uploads, in flight and in the editor. It culls
+/// the scene for that viewport's camera (<see cref="ZoneCuller"/>: nothing beyond 60 km, pieces by sphere
 /// against the frustum and their draw distance, props by 12 m cells) and hands each kept instance to the game's own
 /// static object renderer with <c>StaticObject.UpdateRenderData(viewport, frameIndex, in matrixAsmb2Ego)</c>, the call the
 /// game makes for a launch pad. Matrices are built as the game builds a pad's: rows (up, east, north, position) in the
@@ -178,13 +180,38 @@ internal sealed class SiteRenderer
 
     internal static void Install(Harmony harmony)
     {
-        var target = AccessTools.Method(typeof(Universe), nameof(Universe.UpdateRenderData), [typeof(IViewport), typeof(int)])
-            ?? throw new MissingMethodException("Universe.UpdateRenderData(IViewport, int) is gone");
-        harmony.Patch(target, postfix: new HarmonyMethod(typeof(SiteRenderer), nameof(AfterUniverseRenderData)));
+        var target = AccessTools.DeclaredMethod(typeof(Program), nameof(Program.UpdateRenderingResources), [typeof(int)])
+            ?? throw new MissingMethodException("Program.UpdateRenderingResources(int) is gone");
+        harmony.Patch(target, transpiler: new HarmonyMethod(typeof(SiteRenderer), nameof(InsertSiteSubmission)));
     }
 
-    private static void AfterUniverseRenderData(IViewport viewport, int frameIndex)
+    private static IEnumerable<CodeInstruction> InsertSiteSubmission(IEnumerable<CodeInstruction> instructions)
     {
+        // Universe.UpdateRenderData is a tiny forwarding method. If another mod (such as purr2d2)
+        // patches the frame caller first, its compiled copy can inline that forwarder before our
+        // postfix is installed. Rewrite the call in the caller itself, independent of patch order.
+        var universe = AccessTools.DeclaredMethod(typeof(Universe), nameof(Universe.UpdateRenderData), [typeof(IViewport), typeof(int)])
+            ?? throw new MissingMethodException("Universe.UpdateRenderData(IViewport, int) is gone");
+        var upload = AccessTools.DeclaredMethod(typeof(StaticObjectRenderer), nameof(StaticObjectRenderer.UpdateRenderData), [typeof(IViewport), typeof(int)])
+            ?? throw new MissingMethodException("StaticObjectRenderer.UpdateRenderData(IViewport, int) is gone");
+        var wrapper = AccessTools.DeclaredMethod(typeof(SiteRenderer), nameof(UpdateUniverseAndSite))
+            ?? throw new MissingMethodException(nameof(UpdateUniverseAndSite));
+        var codes = new List<CodeInstruction>(instructions);
+        int call = codes.FindIndex(c => c.Calls(universe));
+        int write = codes.FindIndex(c => c.Calls(upload));
+        if (call < 0 || codes.FindLastIndex(c => c.Calls(universe)) != call
+            || write <= call || codes.FindLastIndex(c => c.Calls(upload)) != write)
+            throw new InvalidOperationException("The per-viewport universe submission before static-object upload has moved or is ambiguous.");
+
+        // The wrapper consumes the same arguments and returns void, preserving the native call,
+        // the surrounding branch labels and exception boundaries, and any other caller patches.
+        codes[call] = new CodeInstruction(codes[call]) { operand = wrapper };
+        return codes;
+    }
+
+    private static void UpdateUniverseAndSite(IViewport viewport, int frameIndex)
+    {
+        Universe.UpdateRenderData(viewport, frameIndex);
         StaticShader.ApplyPending();
         if (!ComplexOptions.Draw || Current is not { } renderer) return;
         renderer.Draw(viewport, frameIndex);

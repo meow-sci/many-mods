@@ -1,0 +1,11 @@
+{
+  "mods": [
+    { "id": "complex-early-render-probe", "solution": "tests/game/mods/complex-early-render-probe/ComplexEarlyRenderProbe.csproj" },
+    { "id": "ooo-rovers-core", "solution": "../ooo-rovers-core/OutOfOptions.slnx" },
+    { "id": "ooo-rovers", "solution": "../ooo-rovers/OutOfAlignmentRovers.slnx" },
+    { "id": "ooo-launch-complex", "solution": "OutOfOptions.LaunchComplex.slnx" }
+  ],
+  "vehicles": ["assets/Vehicles", "tests/game/vehicles"],
+  "settings": { "simulation.groundClutterCollisions": true, "interface.crewPortraitCameras": false },
+  "launch": { "startup": [{ "call": "bridge.rescan" }] }
+}

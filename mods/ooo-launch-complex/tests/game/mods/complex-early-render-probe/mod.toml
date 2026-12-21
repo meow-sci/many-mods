@@ -1,0 +1,7 @@
+name = "complex-early-render-probe"
+description = "Test-only prior Harmony patch of the game render caller."
+version = "0.1.0"
+author = "meow sci"
+
+[StarMap]
+EntryAssembly = "ComplexEarlyRenderProbe"

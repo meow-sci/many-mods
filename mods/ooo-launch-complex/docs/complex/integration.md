@@ -127,8 +127,12 @@ The exhibit adds no craft, colliders, lights, interactions or save data.
 
 The [Render Diagnostics guide](render-diagnostics.md) covers the in-game frame meter, static triangle counts, and held-view comparisons.
 
-One postfix on `Universe.UpdateRenderData(IViewport, int)`, and one in the editor's frame, hands instances to the game's own renderer with
-`StaticObject.UpdateRenderData(viewport, frameIndex, in matrix)`. The game has neither culling nor detail levels, so `SiteRenderer` has both:
+The `Program.UpdateRenderingResources(int)` transpiler wraps its single per-viewport call to
+`Universe.UpdateRenderData(IViewport, int)` in flight and in the editor. It preserves the native call, then hands site instances to the
+game's own renderer with `StaticObject.UpdateRenderData(viewport, frameIndex, in matrix)` before `StaticObjectRenderer.UpdateRenderData`
+uploads them. The small universe forwarding method can be inlined when another mod patches the caller first. In particular, purr2d2
+patches the same frame method for its saber lights. Wrapping the call in the caller allows Harmony to rebuild both mods' patches together
+regardless of initialization order. The game has neither culling nor detail levels, so `SiteRenderer` has both:
 
 * `complex/game/Content/scene.json` (written by the art export) lists **pieces** (a static object, its place, a bounding sphere, a zone, a
   draw distance) and **props** (a static object and many places in a compact array).
@@ -418,7 +422,7 @@ inlined; the call made for each vehicle on the main thread before its worker cop
   physical `craftOffset`. `PlatformCarrier.DrawnPose` reconstructs the deck pose from the exact viewport-visible
   craft centre (`Camera.GetPositionEgo(craft)` in the site frame) and heading from `Vehicle.Body2Cce`, with the captured
   deck-relative centre and heading. It keeps this held pose through the final prepared moving step.
-* The existing `Universe.UpdateRenderData` postfix applies the same per-viewport `PlatformPose` to the moving meshes,
+* The per-viewport universe render call wrapper applies the same `PlatformPose` to the moving meshes,
   light positions and culling bounds. Site menu picking uses the main viewport pose. The rail distance remains a diagnostic
   readout while the physics step and platform colliders continue to use the end-of-step pose. The game-free `MovingPose`
   transform handles both ordinary rail positions and the displayed rigid pose.

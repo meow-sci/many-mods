@@ -61,6 +61,7 @@
   <Folder Name="/ooo-launch-complex/tests/">
     <Project Path="mods/ooo-launch-complex/tests/OutOfOptions.LaunchComplex.Architecture.Tests/OutOfOptions.LaunchComplex.Architecture.Tests.csproj" />
     <Project Path="mods/ooo-launch-complex/tests/OutOfOptions.LaunchComplex.Complex.Core.Tests/OutOfOptions.LaunchComplex.Complex.Core.Tests.csproj" />
+    <Project Path="mods/ooo-launch-complex/tests/game/mods/complex-early-render-probe/ComplexEarlyRenderProbe.csproj" />
   </Folder>
   <Folder Name="/purr2d2/">
     <Project Path="mods/purr2d2/Purr2D2.csproj" />
