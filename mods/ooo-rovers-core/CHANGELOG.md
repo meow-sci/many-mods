@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.29.0 (2026-12-21)
+
+Changes since [`ooo-rovers-core-1.26.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.26.0...ooo-rovers-core-1.29.0).
+
+### Features
+
+- **ooo-rovers:** simplify battery models with shared core hardware (ecff68b)
+
 ## 1.26.0 (2026-12-21)
 
 Changes since [`ooo-rovers-core-1.23.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.23.0...ooo-rovers-core-1.26.0).
