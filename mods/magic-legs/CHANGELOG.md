@@ -2,6 +2,12 @@
 
 Stable releases of `magic-legs`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.14.0 (2026-12-21)
+
+Changes since [`magic-legs-1.13.0`](https://github.com/meow-sci/many-mods/compare/magic-legs-1.13.0...magic-legs-1.14.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.13.0 (2026-12-19)
 
 Changes since [`magic-legs-1.10.0`](https://github.com/meow-sci/many-mods/compare/magic-legs-1.10.0...magic-legs-1.13.0).
