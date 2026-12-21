@@ -1,0 +1,491 @@
+{
+  "name": "complex-road-joints",
+  "description": "Sprint across the ring-road junctions, facility gates in both directions, crew entrance, launch ramp, engine fork and aprons, dish apron and proving-ground lane ramp.",
+  "steps": [
+    {
+      "call": "bridge.rescan"
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "complex.visit",
+      "params": {
+        "at": [
+          -280,
+          -75,
+          0
+        ],
+        "yaw": 0
+      }
+    },
+    {
+      "sleep": 3
+    },
+    {
+      "call": "complex.walk.joints",
+      "params": {
+        "hops": [
+          [
+            [
+              -216.81632653061223,
+              -163.25655976676384,
+              0
+            ],
+            [
+              -208.20067478706952,
+              -166.78039286229455,
+              0
+            ]
+          ],
+          [
+            [
+              -130.83827857910177,
+              -189.0283615466193,
+              0
+            ],
+            [
+              -128,
+              -190,
+              0
+            ],
+            [
+              -124,
+              -190.25,
+              0
+            ]
+          ],
+          [
+            [
+              -124,
+              -190.25,
+              0
+            ],
+            [
+              -128,
+              -190,
+              0
+            ],
+            [
+              -130.83827857910177,
+              -189.0283615466193,
+              0
+            ]
+          ],
+          [
+            [
+              -200.0,
+              -232.0,
+              0
+            ],
+            [
+              -206.83822525559205,
+              -236.1517282908891,
+              0
+            ]
+          ],
+          [
+            [
+              -237.79800592192058,
+              -259.96266014347594,
+              0
+            ],
+            [
+              -240,
+              -262,
+              0
+            ],
+            [
+              -242,
+              -267,
+              0
+            ]
+          ],
+          [
+            [
+              -242,
+              -267,
+              0
+            ],
+            [
+              -240,
+              -262,
+              0
+            ],
+            [
+              -237.79800592192058,
+              -259.96266014347594,
+              0
+            ]
+          ],
+          [
+            [
+              15.0,
+              -274.0,
+              0
+            ],
+            [
+              22.139843175881307,
+              -277.6073186606237,
+              0
+            ]
+          ],
+          [
+            [
+              46.419782690728866,
+              -300.4506660676442,
+              0
+            ],
+            [
+              48,
+              -303,
+              0
+            ],
+            [
+              48,
+              -308,
+              0
+            ]
+          ],
+          [
+            [
+              48,
+              -308,
+              0
+            ],
+            [
+              48,
+              -303,
+              0
+            ],
+            [
+              46.419782690728866,
+              -300.4506660676442,
+              0
+            ]
+          ],
+          [
+            [
+              -214.0,
+              -185.0,
+              0
+            ],
+            [
+              -221.99959131855965,
+              -185.07945293262648,
+              0
+            ]
+          ],
+          [
+            [
+              -424,
+              -158,
+              0
+            ],
+            [
+              -423.8,
+              -153,
+              0
+            ]
+          ],
+          [
+            [
+              12,
+              -116,
+              0
+            ],
+            [
+              12,
+              -112,
+              0
+            ],
+            [
+              12,
+              -108,
+              0.49230769230769234
+            ]
+          ],
+          [
+            [
+              53.5,
+              -344,
+              0
+            ],
+            [
+              56,
+              -350,
+              0
+            ],
+            [
+              61,
+              -355,
+              0
+            ]
+          ],
+          [
+            [
+              53.5,
+              -344,
+              0
+            ],
+            [
+              56,
+              -350,
+              0
+            ],
+            [
+              50,
+              -355,
+              0
+            ]
+          ],
+          [
+            [
+              85,
+              -376,
+              0
+            ],
+            [
+              88,
+              -381,
+              0
+            ],
+            [
+              90,
+              -384,
+              0
+            ]
+          ],
+          [
+            [
+              -9,
+              -396,
+              0
+            ],
+            [
+              -15,
+              -400,
+              0
+            ],
+            [
+              -19,
+              -400,
+              0
+            ]
+          ],
+          [
+            [
+              -99,
+              -192,
+              0
+            ],
+            [
+              -94,
+              -192,
+              0
+            ]
+          ],
+          [
+            [
+              -250.8,
+              -291,
+              0
+            ],
+            [
+              -252,
+              -294,
+              0
+            ],
+            [
+              -252.7,
+              -296,
+              -0.15
+            ]
+          ]
+        ],
+        "sprint": true
+      }
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "sleep": 5
+    },
+    {
+      "call": "complex.walk.joints",
+      "save": "J"
+    },
+    {
+      "expect": {
+        "path": "J.done",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "J.hopsDone",
+        "equals": 18
+      }
+    },
+    {
+      "expect": {
+        "path": "J.failed",
+        "equals": 0
+      }
+    },
+    {
+      "expect": {
+        "path": "J.worstDip",
+        "min": -0.35
+      }
+    }
+  ]
+}

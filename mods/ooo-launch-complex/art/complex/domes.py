@@ -739,7 +739,7 @@ def inner_depth(name):
     return F['nodeDepth'] * F['arm'][name] / 2 / .5
 
 
-def plinth(M, name):
+def plinth(M, name, paved):
     """The concrete ring the frame stands on, cut at the doors and where a neighbour begins, with the white ring beam the
     frame and the glass land in, and a steel shoe under every arm that reaches it; hull colliders in 6 m runs."""
     B = lay.BUBBLES[name]
@@ -752,7 +752,15 @@ def plinth(M, name):
     for b0, b1 in runs(ok, a0, a0 + math.tau, math.radians(1.5)):
         n = max(8, int((b1 - b0) / math.tau * 96))
         with M.piece(f'{name.capitalize()}Plinth', 'CastConcrete', zone=name) as s:
-            s.ring(B.c, r - P['inside'], r + P['outside'], -.15, top, b0, b1, n=round(n * math.tau / (b1 - b0)))
+            # Clip the intersecting plinths together across all four domes, matching visible and physical paving.
+            k = max(1, int(math.ceil((b1 - b0) * r / 6)))
+            for i in range(k):
+                c0, c1 = b0 + (b1 - b0) * i / k, b0 + (b1 - b0) * (i + 1) / k
+                outline = [(B.c[0] + radius * math.cos(a), B.c[1] + radius * math.sin(a))
+                           for a in (c0, c1) for radius in (r - P['inside'], r + P['outside'])]
+                for part in paved.claim(outline, -.15, top):
+                    s.prism_z(part, -.15, top)
+                    M.collider_hull([(x, y, z) for x, y in part for z in (-.15, top)], building=name)
             # a chamfered drip edge on the outside
             s.ring(B.c, r + P['outside'], r + P['outside'] + .12, -.15, top - .35, b0, b1, n=round(n * math.tau / (b1 - b0)))
         with M.piece(f'{name.capitalize()}RingBeam', 'WhiteSteel', zone=name) as s:
@@ -764,12 +772,6 @@ def plinth(M, name):
                       (r - inner_depth(name) - ri + .1, top + rh), (r - inner_depth(name) - ri, top + rh * .7)]
                 loops.append([(B.c[0] + q * c, B.c[1] + q * sn, z) for q, z in rr])
             s.rings(loops)
-        k = max(1, int(math.ceil((b1 - b0) * r / 6)))
-        for i in range(k):
-            c0, c1 = b0 + (b1 - b0) * i / k, b0 + (b1 - b0) * (i + 1) / k
-            pts = [(B.c[0] + rr * math.cos(a), B.c[1] + rr * math.sin(a), z)
-                   for a in (c0, c1) for rr in (r - P['inside'], r + P['outside']) for z in (-.15, top)]
-            M.collider_hull(pts, building=name)
 
 
 def feet(M, fr):
@@ -777,7 +779,9 @@ def feet(M, fr):
     B, name = fr.B, fr.name
     w = F['arm'][name] / 2
     dep = inner_depth(name)
-    rh = F['ringBeam'][2]
+    ri, ro, rh = F['ringBeam']
+    beam_r = B.r_at(ZP)
+    beam_top = ZP + rh
     count = 0
     seen = set()
     for p in fr.pents:
@@ -787,12 +791,12 @@ def feet(M, fr):
                 continue
             seen.add((min(a, b), max(a, b)))
             pa, pb = fr.pos[a], fr.pos[b]
-            if (pa[2] - ZP) * (pb[2] - ZP) >= 0:
+            if (pa[2] - beam_top) * (pb[2] - beam_top) >= 0:
                 continue
             lo, hi = (0.0, 1.0) if pa[2] < pb[2] else (1.0, 0.0)
             for _ in range(30):
                 m = (lo + hi) / 2
-                if fr.curve(a, b, m)[2] < ZP + rh:
+                if fr.curve(a, b, m)[2] < beam_top:
                     lo = m
                 else:
                     hi = m
@@ -805,11 +809,20 @@ def feet(M, fr):
             side = norm(cross(n, t))
             base = add(q, mul(n, -dep / 2))
             topc = add(base, mul(t, 1.6))
-            pts = []
-            for c, sw, sd in ((base, w * 1.9, dep * .62), (topc, w * 1.05, dep * .5)):
-                for i in (-1, 1):
-                    for j in (-1, 1):
-                        pts.append(add(c, add(mul(side, i * sw), mul(n, j * sd))))
+            # Seat the shoes on the horizontal ring beam, even when the arm
+            # arrives at a steep angle. Only their upper joint follows the arm.
+            radial = norm((q[0] - B.c[0], q[1] - B.c[1], 0))
+            tangent = (-radial[1], radial[0], 0)
+            inside, outside = beam_r - dep - ri + .1, beam_r + ro - .12
+            half_depth = min(dep * .62, (outside - inside) / 2 - .04)
+            radius = dot(sub(base, (*B.c, 0)), radial)
+            radius = max(inside + half_depth, min(outside - half_depth, radius))
+            seat = add((*B.c, beam_top), mul(radial, radius))
+            pts = [add(seat, add(mul(tangent, i * w * 1.9), mul(radial, j * half_depth)))
+                   for i in (-1, 1) for j in (-1, 1)]
+            upper = [add(topc, add(mul(side, i * w * 1.05), mul(n, j * dep * .5)))
+                     for i in (-1, 1) for j in (-1, 1)]
+            pts += [(x, y, max(z, beam_top + .12)) for x, y, z in upper]
             with M.piece(f'{name.capitalize()}Feet', 'WhiteSteel', zone=name) as s:
                 s.hull(pts)
             count += 1

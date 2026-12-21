@@ -11,6 +11,8 @@ import proving_entrance
 import proving_terrain as PT
 from proving_stunt import AXIS, OPENING
 from kit import layout as lay, L
+from grounds_roads import KERB, terminal_section
+from pavement import Pavement, section
 from proving_track import gz, digits, text, START
 
 P = L['proving']
@@ -69,8 +71,10 @@ def build_props(M):
 
 
 def build(M, L_):
-    lane(M)
-    tent(M)
+    paved = Pavement()
+    lane(M, paved)
+    tent(M, paved)
+    paved.colliders(M)
     gantry(M, L_)
     stand(M)
     map_sign(M, L_)
@@ -80,29 +84,38 @@ def build(M, L_):
 
 
 # -- the lane -------------------------------------------------------------------------------------------------------------------
-def lane(M):
-    """5 m of asphalt from the gate down to the start area, a slab with its top at z = 0, and a short ramp at its end
-    onto the ground (0.15 m down over 1.5 m)."""
-    ax, ay = GX, GY
-    bx, by = LANE_END
-    ln = math.dist((ax, ay), (bx, by))
-    d = ((bx - ax) / ln, (by - ay) / ln)
-    n = (-d[1] * LANE_W / 2, d[0] * LANE_W / 2)
-    a0 = (ax - d[0] * 3.0, ay - d[1] * 3.0)                  # starts under the end of the grounds' path
-    quad = [(a0[0] + n[0], a0[1] + n[1]), (a0[0] - n[0], a0[1] - n[1]), (bx - n[0], by - n[1]), (bx + n[0], by + n[1])]
-    e = (bx + d[0] * 1.5, by + d[1] * 1.5)
-    LT = TOP - .004                                           # 4 mm under the grounds' path where they overlap
+def lane(M, paved):
+    """A continuous collision hull with matching asphalt and flush precast borders."""
+    gate_width = L['paths']['width']
+    direction = lay.norm(lay.sub(LANE_END, (GX, GY)))
+    e = lay.add(LANE_END, lay.mul(direction, 1.5))
+    # The 0.3 m side strips run from the exact incoming gate section to the terrain ramp.
+    def cross_sections(core_width, centre, tangent):
+        half = core_width / 2
+        return section(centre, tangent, -half - KERB, -half) + section(centre, tangent, half, half + KERB)
+
+    gate = terminal_section((GX, GY), gate_width + 2 * KERB)
+    inner = terminal_section((GX, GY), gate_width)
+    rows = [[gate[0], inner[0], inner[1], gate[1]],
+            cross_sections(LANE_W, LANE_END, direction), cross_sections(LANE_W, e, direction)]
+    heights = (TOP, TOP, T0 - .01)
+
+    def profile(points, z, lo, hi):
+        a, b = points[lo], points[hi]
+        return [(*a, TOP - .3), (*b, TOP - .3), (*b, z), (*a, z)]
+
     with M.piece('Lane', 'Asphalt', interior=False, distance=600) as s:
-        s.prism_z(quad, LT - .3, LT)
-        ramp = [(bx + n[0], by + n[1], LT), (bx - n[0], by - n[1], LT), (e[0] - n[0], e[1] - n[1], T0 - .01),
-                (e[0] + n[0], e[1] + n[1], T0 - .01)]
-        s.hull(ramp + [(p[0], p[1], T0 - .3) for p in ramp])
-    M.collider_hull([(x, y, z) for x, y in quad for z in (LT - .3, LT)], building='proving')
-    M.ramp((bx, by, LT), (e[0], e[1], T0 - .01), LANE_W, thickness=.3, building='proving')
+        s.rings([profile(row, z, 1, 2) for row, z in zip(rows, heights)])
+    with M.piece('LaneKerbs', 'Kerb', interior=False, distance=600) as s:
+        for lo, hi in ((0, 1), (2, 3)):
+            s.rings([profile(row, z, lo, hi) for row, z in zip(rows, heights)])
+    # The differently colored strips share this collider; no collision seam at their material boundaries or crest.
+    paved.reserve([row[i] for row in rows for i in (0, 3)])
+    M.collider_hull([p for row, z in zip(rows, heights) for p in profile(row, z, 0, 3)], building='proving')
 
 
 # -- workshop tent -----------------------------------------------------------------------------------------------------------
-def tent(M):
+def tent(M, paved):
     """A workshop tent of white PVC on galvanised poles, 10 x 6 m, two bays open to the lane (east), a valance with its
     name over the front; inside on a concrete floor: a rover jack in each bay, charging posts on the back wall, a work
     bench, a tool chest and trolley, spare wheels, a cable reel and a barrel; two lamps under the ridge."""
@@ -114,8 +127,7 @@ def tent(M):
     xe = GX + (-.351) * ((GY - cy) / .936) - LANE_W / 2 * .936 + .3
     floor = [(x0 - .3, y0 - .3), (xe, y0 - .3), (xe, y1 + .3), (x0 - .3, y1 + .3)]
     with M.piece('Floor', 'CastConcrete', interior=False, distance=500) as s:
-        s.prism_z(floor, TOP - .3, TOP)
-    M.collider_hull([(x, y, z) for x, y in floor for z in (TOP - .3, TOP)], building='proving')
+        paved.slab(s, floor, TOP - .3, TOP)
     ys = [y0, cy, y1]
     with M.piece('Tent', 'Proving', interior=False, distance=800) as s:
         with s.surface('Galvanised'):
@@ -397,6 +409,11 @@ def floods(M, L_):
     hairpin, the hill climb; each stands 10 to 16 m off the track, clear of every track and boulder line, and aims its two
     lamps at its place."""
     allq = [p for ln in L_.values() for p in ln.q[::4]]
+    lane_vector = lay.sub(LANE_END, (GX, GY))
+    lane_length = math.dist((GX, GY), LANE_END)
+    approach_end = lay.add(LANE_END, lay.mul(lane_vector, 1.5 / lane_length))
+    approach_vector = lay.sub(approach_end, (GX, GY))
+    approach_length_squared = lay.dot(approach_vector, approach_vector)
     for name, track, t in FLOOD_TARGETS:
         if track is None:
             tx, ty = (PT.LANE['start'][0] + PT.LANE['end'][0]) / 2, PT.LANE['start'][1]
@@ -408,6 +425,9 @@ def floods(M, L_):
                 a = math.tau * k / 24
                 x, y = tx + r * math.cos(a), ty + r * math.sin(a)
                 clear = min(math.hypot(x - p[0], y - p[1]) for p in allq)
+                along = max(0.0, min(1.0, lay.dot(lay.sub((x, y), (GX, GY)), approach_vector) / approach_length_squared))
+                if math.dist((x, y), lay.lerp((GX, GY), approach_end, along)) < 4.5:
+                    continue  # keep the entrance lane and terrain ramp clear of mast footings
                 if clear < PT.WR + 3.0 or PT.ellipse(x, y) > .93:
                     continue
                 g = float(PT.height(x, y))

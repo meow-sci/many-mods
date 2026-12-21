@@ -30,16 +30,22 @@ public sealed class ComplexHudPreferences
     public float Scale { get; set; } = 1;
     public bool GuideSeen { get; set; }
     public bool QuickSwitchShown { get; set; } = true;
+    public bool FloatingButtonShown { get; set; } = true;
+    public bool KittenHudShown { get; set; } = true;
+    public HudCorner? KittenPanel { get; set; }
+    public float KittenScale { get; set; } = 1;
     public bool CanSave { get; private set; } = true;
 
-    private sealed record Saved(int Schema, HudCorner? Launcher, HudCorner? Panel, float? Scale, bool GuideSeen, bool? QuickSwitchShown);
+    private sealed record Saved(int Schema, HudCorner? Launcher, HudCorner? Panel, float? Scale, bool GuideSeen,
+        bool? QuickSwitchShown, bool? FloatingButtonShown, bool? KittenHudShown, HudCorner? KittenPanel, float? KittenScale);
 
     public static float ClampScale(float scale) => float.IsFinite(scale) ? Math.Clamp(scale, .6f, 1.8f) : 1;
 
     public void ResetLayout()
     {
         Launcher = Panel = null;
-        Scale = 1;
+        KittenPanel = null;
+        Scale = KittenScale = 1;
         QuickSwitchShown = true;
     }
 
@@ -62,6 +68,10 @@ public sealed class ComplexHudPreferences
             result.Scale = ClampScale(saved.Scale ?? 1);
             result.GuideSeen = saved.GuideSeen;
             result.QuickSwitchShown = saved.QuickSwitchShown ?? true;
+            result.FloatingButtonShown = saved.FloatingButtonShown ?? true;
+            result.KittenHudShown = saved.KittenHudShown ?? true;
+            result.KittenPanel = HudCorner.Checked(saved.KittenPanel);
+            result.KittenScale = ClampScale(saved.KittenScale ?? 1);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException or InvalidOperationException)
         {
@@ -77,7 +87,8 @@ public sealed class ComplexHudPreferences
         if (!string.IsNullOrEmpty(folder)) Directory.CreateDirectory(folder);
         string next = path + ".new";
         File.WriteAllText(next, JsonSerializer.Serialize(new Saved(Schema, HudCorner.Checked(Launcher), HudCorner.Checked(Panel),
-            ClampScale(Scale), GuideSeen, QuickSwitchShown), JsonOptions));
+            ClampScale(Scale), GuideSeen, QuickSwitchShown, FloatingButtonShown, KittenHudShown,
+            HudCorner.Checked(KittenPanel), ClampScale(KittenScale)), JsonOptions));
         File.Move(next, path, overwrite: true);
     }
 }

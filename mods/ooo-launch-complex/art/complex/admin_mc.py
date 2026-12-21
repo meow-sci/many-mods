@@ -1,6 +1,6 @@
 """Module admin, Mission Control on the second floor: two curved tiers of consoles round a focus far out toward the pad
 (each seat with three screens, keyboard, headset, binder, mug), the flight director in the middle of the second row, the
-viewing tier behind with theatre seats and a rail, screen banks hanging high on both sides so the middle stays open to
+viewing tier behind with theatre seats and a rail, an open view of
 the pad, clocks, banners of invented missions, mission patches, warm pendants; the gallery arm to the VAB glass.
 
 All rows are arcs about the focus Fc (frame u = FOCUS, v = 0); a point at radius R and angle phi (degrees, + to the
@@ -10,8 +10,7 @@ import math
 import kit
 from kit import layout as lay
 import admin_props as P
-from admin_common import (A, Z, TR, GA, YAW, RNG, SCREEN_CELLS, site, polar, place, axes, ybox, local_pt, lit_panel,
-                          screen_box, ring_hull_colliders)
+from admin_common import (A, Z, TR, GA, YAW, RNG, SCREEN_CELLS, site, polar, place, axes, ybox, local_pt, lit_panel)
 
 from admin_atrium import PATCHES, monitor_screen  # noqa: E402
 
@@ -47,11 +46,17 @@ def sector(s, r0, r1, z0, z1, phi0=-PHI_T, phi1=PHI_T, n=None):
 def tiers(M):
     for name, p0, p1 in (('TiersR', -PHI_T, 0), ('TiersL', 0, PHI_T)):        # in halves: pieces stay under 40 m
         with M.piece(name, 'AdminCarpet', interior=True) as s:
-            sector(s, T1, TB, Z, Z + TR, p0, p1, 60)
-            sector(s, T2, TB, Z + TR, Z + 2 * TR, p0, p1, 60)
-            sector(s, T3, TB, Z + 2 * TR, Z + 2 * TR + SUB, p0, p1, 60)
-    for r0, z1 in ((T1, Z + TR), (T2, Z + 2 * TR), (T3, Z + 2 * TR + SUB)):
-        ring_hull_colliders(M, FC, r0, TB, sa(PHI_T), sa(-PHI_T), Z, z1)
+            sector(s, T1, T2, Z, Z + TR, p0, p1, 60)
+            sector(s, T2, T3, Z, Z + 2 * TR, p0, p1, 60)
+            sector(s, T3, TB, Z, Z + 2 * TR + SUB, p0, p1, 60)
+    # All three tiers share identical angular cross-sections and touch at the risers.
+    a0, a1 = sa(PHI_T), sa(-PHI_T)
+    count = max(1, math.ceil(abs(a1 - a0) / math.radians(3)))
+    for i in range(count):
+        b0, b1 = a0 + (a1 - a0) * i / count, a0 + (a1 - a0) * (i + 1) / count
+        for r0, r1, z1 in ((T1, T2, Z + TR), (T2, T3, Z + 2 * TR), (T3, TB, Z + 2 * TR + SUB)):
+            M.collider_hull([(FC[0] + r * math.cos(b), FC[1] + r * math.sin(b), z)
+                             for b in (b0, b1) for r in (r0, r1) for z in (Z, z1)])
     with M.piece('TierNosing', 'Props', interior=True, cell='DarkWood') as s:      # wood nosing, a light strip under it
         for r0, z in ((T1, Z + TR), (T2, Z + 2 * TR), (T3, Z + 2 * TR + SUB)):
             sector(s, r0 - .03, r0 + .06, z - .05, z + .005)
@@ -77,7 +82,8 @@ def tiers(M):
                     corners = [(c[0] + side[0] * ww, c[1] + side[1] * ww) for c, ww in ((c0, -w / 2), (c1, -w / 2), (c1, w / 2), (c0, w / 2))]
                     s.prism_z(corners, Z, z)
         for a, b in zip(pts, pts[1:]):
-            M.ramp(a, b, w)
+            if max(a[2], b[2]) > Z + .01:
+                M.ramp(a, b, w)  # the deck itself supplies the level aisle entrance
         with M.piece('AisleGlass', 'Glass', interior=True, smooth=None) as s:
             o = sg * (w / 2 + .05)
             for (Ra, za), (Rb, zb) in zip(prof[1:], prof[2:]):
@@ -189,65 +195,6 @@ def viewing(M):
                     break
                 M.place('TheatreSeat', at(R, phi, z), YAW - phi)
                 i += 1
-
-
-def banks(M):
-    """Screen banks high on both sides, hung from the dome steel by cables out over the atrium, ahead of the room's
-    ends: the middle stays open to the pad and the left half's view to the VAB passes behind the left bank (admin_rays).
-    Clocks of several places above, tickers below."""
-    with M.piece('BankScreens', 'Screens', interior=True) as scr, \
-            M.piece('BankFrames', 'Props', interior=True, cell='BlackPlastic') as fr:
-        for sg in (-1, 1):
-            cu, cv = 11.0, sg * 18.0
-            yaw = math.degrees(math.atan2(0 - cv, -14 - cu))
-            ex, ey = axes(yaw)
-            c0 = site(cu, cv)
-            cells = (['OrbitMap', 'Countdown', 'PadCamera', 'Trajectory', 'GoNoGo', 'Weather'] if sg > 0 else
-                     ['LaunchTelemetry', 'GroundTrack', 'VabCamera', 'Propellant', 'CommsLink', 'KittenMedical'])
-            W, H = 3.6, 2.25
-            for row, z in enumerate((18.5, 18.5 + H + .1)):
-                for j in (-.5, .5):
-                    c = lay.add((*c0, z + H / 2), lay.mul(ey, j * (W + .1)))
-                    screen_box(scr, cells[row * 3 + int(j + 1.5)], lay.add(c, lay.mul(ex, .03)), W, H, yaw, t=.02)
-            back = (*c0, 18.5 + H + .05)
-            fr.obox(lay.add(back, lay.mul(ex, -.04)), lay.mul(ex, .04), lay.mul(ey, W + .25), (0, 0, H + .2))     # bezel frame
-            with fr.cell('GreyPlastic'):                                                     # the housing behind, seen from the atrium
-                fr.obox(lay.add(back, lay.mul(ex, -.26)), lay.mul(ex, .18), lay.mul(ey, W + .1), (0, 0, H + .05))
-            with fr.cell('Vents', axis=lay.mul(ex, -1)):
-                for j in (-.5, .5):
-                    for zz in (-H / 2 - .05, H / 2 + .05):
-                        q = lay.add(lay.add(back, lay.mul(ey, j * (W + .1))), (0, 0, zz))
-                        fr.obox(lay.add(q, lay.mul(ex, -.45)), lay.mul(ex, .01), lay.mul(ey, W / 2 - .2), (0, 0, H / 2 - .25))
-            with fr.cell('PaintedGreyMetal'):                                                # frame: top beam, posts, struts
-                top = lay.add(back, (0, 0, H + .25))
-                fr.obox(lay.add(top, lay.mul(ex, -.25)), lay.mul(ex, .12), lay.mul(ey, W + .45), (0, 0, .08))
-                for j in (-1, 1):
-                    p0 = lay.add(lay.add(top, lay.mul(ey, j * (W + .35))), lay.mul(ex, -.25))
-                    fr.beam(p0, (p0[0], p0[1], p0[2] - 2 * H - .6), .1, .1)
-                    fr.beam(lay.add(p0, lay.mul(ex, -.05)), lay.add(lay.add(back, lay.mul(ey, j * (W * .3))), lay.mul(ex, -.46)), .06, .06)
-            with fr.cell('BlackPlastic'):                                                    # cable looms to the steel above
-                for j, dz in ((-.35, 0), (0, .2), (.35, .1)):
-                    q0 = lay.add(lay.add(back, lay.mul(ey, j * W)), lay.add(lay.mul(ex, -.46), (0, 0, H * .3)))
-                    q1 = lay.add(q0, lay.add(lay.mul(ex, -.55), (0, 0, -.6 - dz)))
-                    q2 = lay.add(q0, lay.add(lay.mul(ex, -.8), (0, 0, H + 1.2)))
-                    q3 = lay.add(q2, (0, 0, 2.5))
-                    fr.tube_path([q0, q1, lay.lerp(q1, q2, .5), q2, q3], .045, n=5)
-            # a row of clocks (several places) above, tickers below
-            for j in range(3):
-                c = lay.add((*c0, 18.5 + 2 * H + .55), lay.mul(ey, (j - 1) * 2.5))
-                screen_box(scr, 'Clocks' if sg < 0 or j != 1 else 'Countdown',
-                           lay.add(c, lay.mul(ex, .03)), 2.4, .62, yaw, t=.02, rect=(0, .25 * (j % 2), 1, .75 + .25 * (j % 2)))
-                fr.obox(lay.add(c, lay.mul(ex, -.06)), lay.mul(ex, .06), lay.mul(ey, 1.23), (0, 0, .36))
-                ct = lay.add((*c0, 18.2), lay.mul(ey, (j - 1) * 2.5))
-                screen_box(scr, ['TickerGo', 'TickerWeather', 'TickerStatus'][j] if sg > 0 else ['TickerStatus', 'TickerWelcome', 'TickerGo'][j],
-                           lay.add(ct, lay.mul(ex, .03)), 2.4, .55, yaw, t=.02)
-                fr.obox(lay.add(ct, lay.mul(ex, -.06)), lay.mul(ex, .06), lay.mul(ey, 1.23), (0, 0, .3))
-            with fr.cell('Chrome'):                                   # cables to the steel above
-                for j in (-1, 1):
-                    p = lay.add((*c0, 18.5 + 2 * H + .9), lay.mul(ey, j * 3.4))
-                    rr = math.dist(p[:2], A.o)
-                    zt = 14 + math.sqrt(max(0, 50 ** 2 - rr ** 2)) - 2.5
-                    fr.cylinder(p, (p[0], p[1], zt), .02, 4)
 
 
 BANNERS = [  # (u, v, stripe cells)
@@ -502,7 +449,6 @@ def build(M):
     tiers(M)
     rows(M)
     viewing(M)
-    banks(M)
     banners(M)
     patches(M)
     gallery(M)

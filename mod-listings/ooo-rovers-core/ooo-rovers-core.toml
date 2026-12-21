@@ -25,7 +25,7 @@ Build and drive rovers on stock worlds, with simulated wheels, soil, suspension 
 
 Boulders are only solid with the game's experimental Enable Collisions setting; the rover window can turn it on.
 
-Requires StarMap 0.5.4 or later. Install Out of Alignment Rovers for the official parts and seven designs, or any compatible third-party parts. Pre Game uses both official packages; Out of Power Systems adds optional native lights."""
+Requires StarMap 0.5.4 or later. Install Out of Alignment Rovers for the official parts and seven designs, or any compatible third-party parts. One Way Works Spaceport uses both official packages; Out of Power Systems adds optional native lights."""
 license = "MIT"
 tags = ["rovers", "gameplay", "kittens"]
 

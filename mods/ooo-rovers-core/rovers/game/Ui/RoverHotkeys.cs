@@ -94,7 +94,7 @@ internal static class RoverHotkeys
                 SteerKeys.Spin => "Pivot left / right (current steering mode)."u8,
                 _ => "Steer left / right."u8,
             });
-            DirectRow("Space"u8, InputAction.CameraUp, "Brake while held and clear the set speed."u8);
+            DirectRow("Space"u8, InputAction.CameraUp, "Brake while held. In Car mode, release when stopped to hold the brake."u8);
             DirectRow("X"u8, InputAction.MainEngineShutdown, "Set speed to zero and hold the stop."u8);
             Row($"{DirectKey("H"u8, InputAction.TranslateForward)} / {DirectKey("N"u8, InputAction.TranslateBackward)}",
                 "Raise / lower set speed by 0.5 m/s per press."u8);

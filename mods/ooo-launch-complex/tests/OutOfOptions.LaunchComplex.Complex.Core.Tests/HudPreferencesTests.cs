@@ -27,24 +27,32 @@ internal static class HudPreferencesTests
         {
             var defaults = ComplexHudPreferences.Load(path);
             Check.That(defaults.Launcher == null && defaults.Panel == null && defaults.Scale == 1 && !defaults.GuideSeen
-                && defaults.QuickSwitchShown, "fresh install shows Quick Vessel Switch");
+                && defaults.QuickSwitchShown && defaults.FloatingButtonShown && defaults.KittenHudShown
+                && defaults.KittenPanel == null && defaults.KittenScale == 1, "fresh install shows both HUDs");
             defaults.Launcher = new HudCorner(.25f, .4f);
             defaults.Panel = new HudCorner(.55f, .6f);
             defaults.Scale = 1.35f;
             defaults.GuideSeen = true;
             defaults.QuickSwitchShown = false;
+            defaults.FloatingButtonShown = false;
+            defaults.KittenHudShown = false;
+            defaults.KittenPanel = new HudCorner(.1f, .7f);
+            defaults.KittenScale = 1.5f;
             defaults.Save(path);
             var restored = ComplexHudPreferences.Load(path);
             Check.Equal(defaults.Launcher, restored.Launcher, "launcher");
             Check.Equal(defaults.Panel, restored.Panel, "panel");
             Check.Near(1.35, restored.Scale, 1e-6, "map scale");
             Check.That(restored.GuideSeen, "guide acknowledgment survives a restart");
-            Check.That(!restored.QuickSwitchShown, "hidden switch column survives a restart");
+            Check.That(!restored.FloatingButtonShown && !restored.QuickSwitchShown, "hidden switch column survives a restart");
+            Check.That(!restored.KittenHudShown && restored.KittenPanel == defaults.KittenPanel && restored.KittenScale == 1.5f,
+                "kitten visibility, position and scale persist");
             restored.ResetLayout();
             restored.Save(path);
             var reset = ComplexHudPreferences.Load(path);
             Check.That(reset.Launcher == null && reset.Panel == null && reset.Scale == 1 && reset.GuideSeen
-                && reset.QuickSwitchShown, "reset layout restores the switch column and preserves guide acknowledgment");
+                && reset.QuickSwitchShown && reset.KittenPanel == null && reset.KittenScale == 1 && !reset.KittenHudShown,
+                "reset layout restores both HUD placements and preserves visibility and guide preferences");
         }
         finally { File.Delete(path); }
     }
@@ -64,7 +72,8 @@ internal static class HudPreferencesTests
             File.WriteAllText(path, "{\"schema\":1,\"launcher\":{\"x\":-3,\"y\":8},\"scale\":99}");
             var clamped = ComplexHudPreferences.Load(path);
             Check.That(clamped.CanSave && clamped.Launcher is { X: 0, Y: 1 } && clamped.Scale == 1.8f
-                && clamped.QuickSwitchShown, "out-of-range fields clamped, and older files default to showing the switch column");
+                && clamped.QuickSwitchShown && clamped.FloatingButtonShown && clamped.KittenHudShown && clamped.KittenScale == 1,
+                "out-of-range fields clamped, and older files default to showing both HUDs");
             File.WriteAllText(path, "{ broken file");
             var repaired = ComplexHudPreferences.Load(path);
             Check.That(repaired.CanSave && repaired.Launcher == null && repaired.Panel == null && repaired.Scale == 1, "corrupt preferences reset to defaults");

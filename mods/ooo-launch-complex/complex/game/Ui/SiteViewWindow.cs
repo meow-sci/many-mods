@@ -21,7 +21,7 @@ internal static partial class SiteViews
 
     private static void UpdateHudObstacle()
     {
-        if (!ComplexHud.Visible || !Program.DrawUI)
+        if (!ComplexHud.Visible || !Program.DrawUI || (!ComplexHud.Expanded && !ComplexHud.Placement.FloatingButtonShown))
         {
             Layout.Avoid(CameraGroup.Site, null);
             return;
@@ -114,7 +114,13 @@ internal static partial class SiteViews
             viewport.SetPosition(min);
             viewport.ImGuiId = ImGui.GetWindowViewport().ID;
             ImGui.Image(viewport.ImGuiTexture, size, (float2?)null, (float2?)null);
+            ImGui.SetCursorScreenPos(min);
+            ImGui.InvisibleButton("##turn-camera"u8, size);
             Picture = min + size * .5f - origin;
+            bool active = ImGui.IsItemActive();
+            if (ImGui.IsItemHovered() || active) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeAll);
+            if (!active || ImGui.IsItemActivated()) return;
+            Turn(ImGui.GetIO().MouseDelta * (Shots[Index].Fov / size.Y));
         }
 
         private void DrawFooter(float2 origin)
@@ -124,15 +130,14 @@ internal static partial class SiteViews
             ImGui.SameLine(0, .16f * side);
             if (Chevron(1, side, origin, out Next)) Cycle(1);
 
-            Span<char> count = stackalloc char[24];
-            count.TryWrite($"CAM {Index + 1:00} / {Count:00}", out int written);
+            const string hint = "Drag to look around";
             ConsoleStyle.PushValueFont();
-            float width = ImGui.CalcTextSize(count[..written]).X;
+            float width = ImGui.CalcTextSize(hint).X;
             ConsoleStyle.PopFont();
             if (ImGui.GetContentRegionAvail().X > width + 2.6f * side)
             {
                 ConsoleStyle.FooterRightAlign(width);
-                ConsoleStyle.FooterStatus(count[..written], pending: false);
+                ConsoleStyle.FooterStatus(hint, pending: false);
             }
         }
 

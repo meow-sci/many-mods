@@ -48,6 +48,8 @@ internal static partial class SiteViews
                 ["title"] = view == null ? null : Point(view.Title), ["size"] = view == null ? null : Point(view.Size),
                 ["corner"] = view == null ? null : Point(view.Corner),
                 ["picture"] = view == null ? null : Point(view.Picture), ["close"] = view == null ? null : Point(view.CloseButton),
+                ["yaw"] = view?.Yaw, ["pitch"] = view?.Pitch,
+                ["pictureDrag"] = view == null ? null : Point(view.Picture + new float2(45, -25)),
                 ["previous"] = view == null ? null : Point(view.Previous), ["next"] = view == null ? null : Point(view.Next),
                 ["grip"] = view == null ? null : Point(view.Grip),
                 ["resized"] = view != null && view.Size != view.InitialSize,

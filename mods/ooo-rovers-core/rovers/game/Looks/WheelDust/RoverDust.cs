@@ -6,7 +6,7 @@ using KSA.Rendering.Particles;
 
 namespace MeowSci.OutOfOptions.Rovers;
 
-internal sealed record DustSettings(bool Enabled = false, float Amount = 1f, float Size = 1f, float Kick = 1f,
+internal sealed record DustSettings(bool Enabled = true, float Amount = 1f, float Size = 1f, float Kick = 1f,
     float Lifetime = 1f, float Opacity = 1f, bool Haze = true);
 
 /// <summary>Optional nearby wheel dust. One native continuous CCF emitter per visible layer, shared by all wheels.
@@ -43,6 +43,7 @@ internal static class RoverDust
         _log = log;
         _installed = true;
         _fault = null;
+        _settings = new();
         try
         {
             _settings = File.Exists(SettingsPath) ? Clamp(JsonSerializer.Deserialize<DustSettings>(File.ReadAllText(SettingsPath)) ?? new()) : new();

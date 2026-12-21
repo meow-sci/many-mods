@@ -217,7 +217,7 @@ with M.piece('Walls', 'CastConcrete', distance=MID) as s:
         s.hull(pts)
         M.collider_hull(pts)
     # wall coping where the trench walls meet the deck's edge
-APRON = [(TE - .2, -TW), (TE + 14, -TW - 6.6), (TE + 14, TW + 6.6), (TE - .2, TW)]
+APRON = [(TE, -TW), (TE + 14, -TW - 6.6), (TE + 14, TW + 6.6), (TE, TW)]
 with M.piece('Apron', 'CastConcrete', distance=MID) as s:
     s.prism_z(APRON, T0 - .3, 0.0)
 M.collider_hull([(x, y, z) for x, y in APRON for z in (T0 - .3, 0.0)])
@@ -1183,7 +1183,7 @@ M.visit('pad', 'Launch pad LC-1', (0.0, -32.0, TOP), 90)
 
 # =====================================================================================================================
 # Night lighting (props and helpers of grounds_lights.py): floods on the service tower's south face at three levels
-# aimed at the deck and the craft, floods on the trench rim, tall street lamps up the ramp, bollards at the bank stairs,
+# aimed at the deck and the craft, floods on the trench rim, tall street lamps up the ramp,
 # two flood poles in the tank farm. The mast floods above are the deck's main light; the red obstruction lights stay.
 import grounds_lights as GL  # noqa: E402
 
@@ -1214,13 +1214,6 @@ for sg in (-1, 1):
 rp = L['pad']['ramp']
 for y in (rp['from'] + 8.0, rp['from'] + 32.0):
     GL.street_lamp(M, (rp['x'] + rp['width'] / 2 + 1.6, y, T0), 180.0, scale=1.35)
-# bank stairs: a bollard either side at the foot, one at the top
-for bot, top in BANK_STAIRS:
-    d = lay.norm((top[0] - bot[0], top[1] - bot[1], 0))
-    side = (-d[1], d[0])
-    for sg in (-1, 1):
-        GL.bollard(M, (bot[0] - d[0] * .6 + side[0] * 1.9 * sg, bot[1] - d[1] * .6 + side[1] * 1.9 * sg, ground_z(bot[0], bot[1])))
-    GL.bollard(M, (top[0] + d[0] * .8 + side[0] * 1.9, top[1] + d[1] * .8 + side[1] * 1.9, TOP))
 # tank farm: a flood pole south of each group of tanks
 for pos, aims in (((-77.0, 94.0), [(-62.0, 118.0, 5.0), (-92.0, 112.0, 4.0)]), ((40.0, 106.0), [(40.0, 124.0, 6.0), (28.0, 118.0, 1.0)])):
     c = ((aims[0][0] + aims[1][0]) / 2, (aims[0][1] + aims[1][1]) / 2)

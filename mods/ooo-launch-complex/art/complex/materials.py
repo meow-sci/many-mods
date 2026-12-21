@@ -81,7 +81,7 @@ TABLE = {
     'PadConcrete':   ('tile', 2048, 8, '#8f8b84', .9, 0, ()),           # pad deck: slabs, scorch, rust bleed, stains
     'Firebrick':     ('tile', 1024, 2, '#9a6a4c', .9, 0, ()),           # trench lining, stretcher bond, soot
     'Paver':         ('tile', 2048, 3, '#b2aca2', .8, 0, ()),           # plaza: 0.6 x 0.3 m slabs, two tones
-    'Asphalt':       ('tile', 2048, 5, '#3c3d3f', .9, 0, ()),           # paths and roads: aggregate, patches, cracks
+    'Asphalt':       ('tile', 2048, 5, '#3c3d3f', .9, 0, ()),           # paths and roads: aggregate, faint hairline cracks
     'Kerb':          ('tile', 1024, 2, '#bdb9b1', .8, 0, ()),           # precast kerb units of 1 m
     'Terrazzo':      ('tile', 2048, 3, '#d8d2c6', .35, 0, ()),          # atrium: chips in white cement, brass strip each 1.5 m
     'CarpetTile':    ('tile', 1024, 2, '#4a5560', .95, 0, ()),          # offices: 0.5 m tiles laid quarter turned
@@ -131,6 +131,7 @@ TABLE = {
     'VabMachines':   ('atlas', 2048, None, '#c9a227', .5, .3, ('emissive',)),   # vab: shop floor machines, rocket hardware, station
     'VabCranes':     ('atlas', 2048, None, '#c9a227', .5, .3, ('emissive',)),   # vab: cranes, ring girder, hooks, door leaves, masts
     'VabDecals':     ('atlas', 2048, None, '#3a3632', .8, 0, ('alpha',)),       # vab: floor paint, numbers, tyre marks, drains (vab_textures.py)
+    'VabWalkway':    ('atlas', 2048, None, '#3f7a4a', .55, 0, ()),              # opaque paint; shares VabDecals maps
     'CrewMachines':  ('atlas', 2048, None, '#d8d8d2', .5, .3, ('emissive',)),   # crew: centrifuge, capsule simulator, gimbal trainer
     'AdminArt':      ('atlas', 2048, None, '#2c4a6a', .5, 0, ('emissive',)),     # admin: mission patches, exhibition panels (admin_art.py; cells below)
     'CrewArt':       ('atlas', 2048, None, '#d8d0c0', .55, 0, ('emissive',)),    # crew: portraits, crew pictures, posters, murals, station numbers (crew_art.py)
@@ -365,7 +366,8 @@ SIZE = {('Screens', 'Emissive'): 2048, ('Signs', 'Emissive'): 2048, ('AdminArt',
         # Low relief only. Keep the full colour density, every UV and the strong normals on edges and fittings.
         ('FloorConcrete', 'Normal'): 1024, ('EpoxyFloor', 'Normal'): 1024, ('Terrazzo', 'Normal'): 1024,
         ('CarpetTile', 'Normal'): 512, ('AdminCarpet', 'Normal'): 512, ('DishMachinery', 'Normal'): 512}
-SHARE = {('AdminCarpet', 'Normal'): 'CarpetTile', ('AdminCarpet', 'ORM'): 'CarpetTile'}   # recoloured copies (admin_art.carpet)
+SHARE = {('AdminCarpet', 'Normal'): 'CarpetTile', ('AdminCarpet', 'ORM'): 'CarpetTile',
+         **{('VabWalkway', which): 'VabDecals' for which in MAPS}}   # recoloured copies (admin_art.carpet)
 SHARED_JSON = Path(__file__).resolve().parent / 'surfaces' / 'shared.json'
 
 
@@ -389,7 +391,8 @@ def shared():
 def tex_file(name, which, table=None):
     """The file stem a material's map is read from: its own, or a shared one."""
     table = shared() if table is None else table
-    return table.get(f'{name}/{which}', tex_name(name, which))
+    source = SHARE.get((name, which), name)
+    return table.get(f'{name}/{which}', table.get(f'{source}/{which}', tex_name(source, which)))
 
 
 def tex_id(stem):
@@ -514,10 +517,17 @@ def map_faces(faces, name, mode=None, sub=None, rect=None, rot=0, up=None, axis=
         flat = [q for f in proj for q in f]
         a0, a1 = min(q[0] for q in flat), max(q[0] for q in flat)
         b0, b1 = min(q[1] for q in flat), max(q[1] for q in flat)
-        for f in proj:
+        axis_normal = layout.norm(axis)
+        for pts, f in zip(faces, proj):
+            # The reverse face of a printed sign reads from the other direction.
+            readable_back = (CELL_ATLAS[name] == 'Signs' and abs(axis_normal[2]) < .9
+                             and layout.dot(_normal(pts), axis_normal) < -.9)
             uvs = []
             for a, b in f:
-                s, t = _rot(((a - a0) / max(a1 - a0, 1e-9), (b - b0) / max(b1 - b0, 1e-9)), rot)
+                horizontal = (a - a0) / max(a1 - a0, 1e-9)
+                if readable_back:
+                    horizontal = 1 - horizontal
+                s, t = _rot((horizontal, (b - b0) / max(b1 - b0, 1e-9)), rot)
                 uvs.append((u0 + s * (u1 - u0), v0 + t * (v1 - v0)))
             out.append(uvs)
         return out
@@ -634,7 +644,7 @@ def textures(force=False):
     sh = shared()
     for name in TABLE:
         for which in maps(name):
-            if f'{name}/{which}' in sh:
+            if f'{name}/{which}' in sh or (name, which) in SHARE:
                 continue
             path = layout.TEXTURES / f'{tex_name(name, which)}.png'
             if force or not path.exists():

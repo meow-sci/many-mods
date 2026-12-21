@@ -6,6 +6,7 @@ racks by the doors, litter bins, lamps.
 
 Nothing tall stands on the line from Mission Control to the pad."""
 import math
+import shells_entrance
 
 from kit import layout as lay, L
 
@@ -62,35 +63,32 @@ def on_road(p, net, margin):
 
 
 def build(M, net):
-    aprons(M)
     rings(M)
     seal = emblem(M)
     flags(M)
     rocket(M)
     furniture(M, net, seal)
-    M.visit('plaza', 'Plaza', (-280.0, -75.0, TOP), 194)
+    # Behind the middle parked cart, five metres beyond the back of the bay.
+    carts = [bay for bay in lay.bays() if bay['row'] == 'admin' and bay['parked']]
+    middle = carts[len(carts) // 2]
+    heading = middle['heading']
+    setback = L['parking']['bay'][1] / 2 + 5
+    x, y = middle['centre']
+    M.visit('plaza', 'Plaza', (x - math.cos(heading) * setback, y - math.sin(heading) * setback, TOP + .01), math.degrees(heading) % 360)
     for p in ((-280, -75), (-245, -95), (-275, -130), (-235, -150)):
         M.light('point', (p[0], p[1], 5.0), range=18, intensity=500, when='night')
 
 
-def aprons(M):
-    """Paving from the foot of each dome's entrance (its steps and cart ramps) out to the plaza, 2 mm under the plaza's
-    top so the plaza wins where they overlap: no gap and no step between ramp, apron and plaza."""
-    ST = L['steps']
-    for name in ('admin', 'science'):
+def aprons(M, paved):
+    """Paving from the foot of each dome's entrance to the existing paved network."""
+    for name in ('admin', 'science', 'crew'):
         B = lay.BUBBLES[name]
-        a0, a1 = [math.radians(L['domes'][name]['axis'] + x) for x in L['domes'][name]['steps']]
-        r0 = B.floor_r + .6 + (ST['count'] - 1) * ST['tread'] - .1
-        r1 = r0 + 4.5
-        n = max(4, int((a1 - a0) * r1 / 2.0))
-        for i in range(n):
-            b0, b1 = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
-            quad = [P(B.c, r0, b0), P(B.c, r1, b0), P(B.c, r1, b1), P(B.c, r0, b1)]
-            if lay.poly_area(quad) < 0:
-                quad = quad[::-1]
-            with M.piece('Plaza', 'Paver', interior=False) as s:
-                s.prism_z(quad, -.3, TOP + .008)
-            M.collider_hull([(x, y, z) for x, y in quad for z in (-.3, TOP + .008)])
+        for _, r0, angles in shells_entrance.entrance_sections(name):
+            r1 = r0 + 4.5
+            for b0, b1 in zip(angles, angles[1:]):
+                quad = [P(B.c, r0, b0), P(B.c, r1, b0), P(B.c, r1, b1), P(B.c, r0, b1)]
+                with M.piece('Plaza', 'Paver', interior=False) as s:
+                    paved.slab(s, quad, -.3, TOP + .01)
 
 
 def rings(M):
@@ -147,7 +145,7 @@ def band(s, c, r, angles):
 def emblem(M):
     """The 7 m emblem inlaid on the pad axis, just above its dark stone surround."""
     c = P(ADMIN['centre'], seal_radius_from_admin(), AX)
-    up = (math.cos(AX), math.sin(AX), 0)
+    up = (-math.cos(AX), -math.sin(AX), 0)
     with M.piece('Emblem', 'Signs', interior=False, shadow=False) as s, s.cell('Emblem', axis=(0, 0, 1), up=up):
         s.cylinder((c[0], c[1], TOP + .004), (c[0], c[1], TOP + .018), SEAL_RADIUS, 48)
     with M.piece('PlazaRings', 'Asphalt', interior=False, shadow=False) as s:
@@ -241,7 +239,7 @@ def furniture(M, net, seal):
         if math.dist(p, (-233.0, -140.0)) < 5 or any(math.dist(p, q) < m for q in used):
             return False
         return True
-    # benches on the rings, facing the domes
+    # benches on the rings, turned left to face out toward the pad
     for k in (2, 4, 6, 8, 10):
         r = r0 + 7.0 * k + 1.4
         for j in range(18):
@@ -250,7 +248,7 @@ def furniture(M, net, seal):
             if ok(p, 8.0) and rng.random() < .55:
                 # Keep the seal and its surrounding ring clear; preserve the layout's spacing and random sequence.
                 if math.dist(p, seal) >= 4.1 + .82:
-                    M.place('ParkBench', (p[0], p[1], TOP), math.degrees(a) + 180 + 90)
+                    M.place('ParkBench', (p[0], p[1], TOP), math.degrees(a))
                 used.append(p)
     # square planters of kerb stone with a shrub, between the rings
     for k in (3, 7, 11):
@@ -266,7 +264,7 @@ def furniture(M, net, seal):
                 M.collider_box((p[0], p[1], TOP + .2), (1.8, 1.8, .5))
                 M.place('Shrub', (p[0], p[1], TOP + .45), rng.uniform(0, 360), .75, collider=False)
                 used.append(p)
-    # litter bins beside some benches, lamps on the outer rings
+    # litter bins beside some benches
     for p in list(used)[::3]:
         q = (p[0] + 1.6, p[1] + .4)
         if ok(q, 1.0):
@@ -274,14 +272,6 @@ def furniture(M, net, seal):
             if math.dist(q, seal) >= 4.1 + .63:
                 M.place('LitterBin', (q[0], q[1], TOP), yaw)
             used.append(q)
-    for k in (5, 9, 12):
-        r = r0 + 7.0 * k
-        for j in range(10):
-            a = AX + math.radians(-85 + j * 17)
-            p = P(c, r + .9, a)
-            if ok(p, 6.0):
-                M.place('PathLamp', (p[0], p[1], TOP), 0)
-                used.append(p)
     # bike racks by Mission Control's and the Science Center's steps
     for dome, offs in (('admin', (-28, -20, 30)), ('science', (-40, 38))):
         b = lay.BUBBLES[dome]

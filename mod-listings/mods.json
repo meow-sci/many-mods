@@ -111,7 +111,7 @@
     {
       "id": "ooo-launch-complex",
       "mod_id": "ooo-launch-complex",
-      "name": "Pre Game",
+      "name": "One Way Works Spaceport",
       "abstract": "A launch complex and the foundations for playing through Kitten Space Agency",
       "description": [
         "What Kitten Space Agency still lacks to be played through as a game, and until the game has them, the things those need.",
@@ -202,7 +202,7 @@
         "- Mark the sides, rear and access points with five-die 250 mm LED strips or round markers in amber, red, green, blue and warm white",
         "- Aim a focused warm-white spotlight or modular two-, four-, six- or eight-head bar in 125 mm increments up to one metre",
         "",
-        "Out of Power Systems works with the base game alone. StarMap, Out of Options Rovers (Core), Out of Alignment Rovers and Pre Game are optional companions."
+        "Out of Power Systems works with the base game alone. StarMap, Out of Options Rovers (Core), Out of Alignment Rovers and One Way Works Spaceport are optional companions."
       ],
       "tags": ["parts", "rovers", "lights"],
       "screenshot_count": 0,
@@ -386,7 +386,7 @@
         "",
         "Boulders are only solid with the game's experimental Enable Collisions setting; the rover window can turn it on.",
         "",
-        "Requires StarMap 0.5.4 or later. Install Out of Alignment Rovers for the official parts and seven designs, or any compatible third-party parts. Pre Game uses both official packages; Out of Power Systems adds optional native lights."
+        "Requires StarMap 0.5.4 or later. Install Out of Alignment Rovers for the official parts and seven designs, or any compatible third-party parts. One Way Works Spaceport uses both official packages; Out of Power Systems adds optional native lights."
       ],
       "tags": ["rovers", "gameplay", "kittens"],
       "screenshot_count": 0,

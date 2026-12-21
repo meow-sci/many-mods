@@ -86,6 +86,7 @@
 
     {"call":"camera.orbit","params":{"frame":"Surface","azimuth":55,"elevation":-40,"distance":6}},
     {"call":"rover.mark","params":{"name":"sixStart","footprint":true}},
+    {"call":"rover.throttleMode","params":{"mode":"Sticky"}},
     {"call":"rover.key","params":{"key":"W","down":true}},
     {"call":"bridge.wait","params":{"frames":7}},
     {"call":"rover.state","params":{"id":"${flight.controlled}"},"save":"accelerating"},

@@ -484,22 +484,22 @@ As built (Task 8, `Launch/LaunchLocations.cs`, `Launch/EditorVisit.cs`):
 # Player HUD and cameras
 
 `ComplexHud` draws the floating launcher and the scaled map during the same StarMap GUI hook as Site Controls.
-Map coordinates use `SiteLayout` and `RailPath`, and spawn choices come from the merged `SceneFile.Places`.
+Map coordinates use `SiteLayout` and `RailPath`, and spawn choices come from the merged `SceneFile.Places`, sorted by display title when the list changes. Site camera choices are alphabetized using their stable camera indices.
 `ComplexHudPreferences` stores a versioned local preference file at the game's Documents folder, `ooo-launch-complex/complex-hud.json`.
 The launcher and panel offsets are fractions of the available viewport work area around each window. Their temporary pixel
 positions remain during a drag or resize; on release the new fractions and map scale are written, so resizing a display or
 changing font scale still clamps them into the available area. A right click on the resize grip resets scale; Reset layout
-clears both positions, returns scale to one and restores the right-hand Quick Vessel Switch column. The launcher still starts visible and folded. Unsupported newer preference
+clears both positions, returns scale to one and restores the right-hand Quick Vessel Switch column. The launcher starts visible with the map folded, 10 pixels from the right edge and 50 pixels down. The Mods menu toggles the map itself. The bottom Settings popup resets positions and sizes or changes the separately persisted floating-button visibility. Unsupported newer preference
 files are left intact. The guide's first-use acknowledgment is saved in the same file, and the guide reads current game
 bindings for walking, sprinting, boarding and vessel switching.
 The map’s filter counts and controlled vehicle indicator have a separate header band above the geographic view.
 Controls and their text scale up to 120% of standard size, and filter buttons stop growing at standard size.
 Further resizing grows the map using the remaining work area, with Simon’s Shed labelled clear of the rail lines.
-The top-right side-panel button remembers the switch column's visibility in the same preference file (schema 1 files without this field default to shown). Its width is omitted when hidden. The map and controls use the same scale budget in either mode, and the resize grip follows the visible window dimensions. Toggling keeps the map's top-left position, clamps to the work area and keeps the launcher clear where there is room. The new normalized panel position is saved with visibility. Only the column's picker is closed when it disappears. The standalone Quick Vessel Switch window, map pins and shortcut state remain available.
+The side-panel button in the map header, beside minimize, remembers the switch column's visibility in the same preference file (schema 1 files without this field default to shown). Its width is omitted when hidden. The map and controls use the same scale budget in either mode, and the resize grip follows the visible window dimensions. Toggling keeps the map's top-left position, clamps to the work area and keeps the launcher clear where there is room. The new normalized panel position is saved with visibility. Only the column's picker is closed when it disappears. Map pins and shortcut state remain available even when the column is hidden.
 The panel looks up the current EVA vessels, occupied roster seats, live rover IDs and conventional craft each time it draws.
 It uses the site frame to locate them and resolves the vessel again when the player clicks a marker. Hull position
 represents a seated kitten. `IRoverService` identifies rovers across the system boundary, including carts. Conventional
-craft excludes EVA bodies, registered rovers and known scene carts. `HudNavigation` restricts the conventional craft
+craft excludes EVA bodies, registered rovers and known scene carts. Debris is excluded from every map marker and count. `HudNavigation` restricts the conventional craft
 to the site terrain decal's radius and a vertical band from −10 m to 250 m (or the Shed height plus 100 m if taller).
 Four marker filters toggle display only and preserve the underlying counts. Cart hover reads the live seat assignments,
 battery charge and closest marked bay; the cart's ground speed distinguishes parked and moving. An empty cart's tooltip
@@ -540,6 +540,8 @@ views keep their own light-selection histories and leave the main view and contr
 map leaves camera windows open. Entering the editor, hiding the game interface or changing the loaded site closes them.
 
 The site camera picker always reports free camera slots, with reserved space for its status text and layout actions.
+Drag inside an extra site camera image to change its yaw and pitch, independently of the main view and other cameras. Cycling the camera resets its vantage to the selected preset.
+
 Site and rover camera windows use OutOfOptions' shared `CameraLayout` coordinator to avoid overlapping one
 another on opening. It considers each camera's measured size and the viewport work area. **Arrange cameras** moves all
 open ooo-launch-complex camera windows using their current sizes where they fit, and **Reset camera layout** restores their
@@ -568,7 +570,10 @@ controls a free EVA kitten within the flattened complex's bounds, outside the ed
 It finds the nearest `scene.json` place in three dimensions, using the same site coordinates as the map. The (i) button folds the
 live input guide, which uses `Input.GetAssignmentString` and the kitten's current control mode. The transparent panel is anchored
 in the lower right of the viewport, clear of the centred native prompts, navball and rover controls.
-Folding the guide keeps its top-left corner in place. It moves clear of the expanded complex map when space permits.
+Folding the guide keeps its top-left corner in place. Its default anchor moves clear of the expanded complex map when space permits.
+Drag the kitten's name to position the HUD and use its lower-right grip to scale the panel, text and controls together.
+Placement and scale persist with the spaceport HUD preferences. SETTINGS includes KITTEN INFO HUD, which controls visibility
+independently of the map, and Reset Complex HUD restores both panels' default positions and scales.
 Its extra full boarding-target search is limited to once per 100 ms while the displayed door and seat remain eligible.
 Boarding remains one metre from the door, as determined by KSA's `FindBoardTarget`,
 `CheckBoarding` and `Vehicle.ControlsLockout`. The button names the exact reachable vessel and seat. The native world prompt and
@@ -596,6 +601,7 @@ zenith 0 to 60, eased speed. At rest it points at the zenith with the turret fac
 first tips north by the zenith angle (about east), then turns with the turret. Stepped with the simulation (from the platform's step), so
 a jump of time compression ends where the dish would be and it stays there. Stow points straight up. Track aims at the controlled
 vehicle from the bowl's pivot, clamping altitude to the dish's 30–90° travel. Colliders only for the tower.
+The static yard fence has separate collision boxes along each straight rail span. Its west opening is derived from the paver footprint and the other three openings are 5.2 m wide.
 The menu converts zenith to altitude above the horizon and reads the actual current angles, the named target and its true requested angles,
 and the feasible aim. A target below the horizon or below the lowest possible altitude is explicitly reported and cannot be acquired.
 A target on a different celestial body or an unavailable direction reports Waiting and leaves the last commanded aim in place.

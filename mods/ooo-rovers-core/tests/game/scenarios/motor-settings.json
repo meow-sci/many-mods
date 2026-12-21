@@ -122,6 +122,7 @@
     "max": 0.501
    }
   },
+  {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"MsHauler"}},
   {
    "call": "vehicle.input",
    "params": {

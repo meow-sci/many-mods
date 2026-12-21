@@ -3,20 +3,22 @@ carts and kittens cross them without a step), flared mouths where a spur or the 
 cart symbols with an arrow in each lane, zebra crossings across every spur mouth, gully grates along the edges, sign
 posts at the junctions.
 
-Levels: every road top is z = 0 (TOP), 0.3 m deep. A junction's flare lies 4 mm under the loop, so where the two overlap
-only the loop shows; the flare shows outside it. Paint stands 8 mm proud (a closed shell, never coplanar with the
+Levels: every road top is z = 0 (TOP), 0.3 m deep. Junction flares fill only the uncovered portions of the network.
+Paint stands 20 mm proud (a closed shell, never coplanar with the
 asphalt). Spurs end square and level at their last point (the gates of the proving grounds and the engine test site,
 the dish yard)."""
 import math
 
 from kit import layout as lay, L
+from pavement import offset_convex, planes as edge_planes, section
 
 W = L['paths']['width']
 KERB = .3
 TOP, BOT = 0.0, -.3
-PAINT = .008
+PAINT = .020
+ZEBRA_INSET = 9.0
+ZEBRA_LENGTH = 2.5
 FLARE = 3.0                       # m the mouth widens each side of a spur where it meets the loop
-SINK = .004
 
 
 # -- polyline helpers --------------------------------------------------------------------------------------------------------
@@ -116,105 +118,97 @@ def trimmed(b):
     return cut(pts, s0, s1)
 
 
-def build(M, kit):
+class RoadBorders:
+    """Build cores first, then the kerbs along the exposed perimeter of their union."""
+
+    def __init__(self, paved, top=TOP, bottom=BOT):
+        self.paved, self.top, self.bottom = paved, top, bottom
+        self.strips, self.junctions = [], []
+
+    def strip(self, shape, pts, tangents, width=W):
+        self.paved.strip(shape, pts, tangents, -width / 2, width / 2, self.bottom, self.top)
+        self.strips.append((pts, tangents, width / 2))
+
+    def junction(self, shape, outline, outer=None):
+        self.paved.slab(shape, outline, self.bottom, self.top)
+        self.junctions.append(offset_convex(outline, KERB) if outer is None else outer)
+
+    def finish(self, M, prefix='Kerb'):
+        for i, (pts, tans, half) in enumerate(self.strips):
+            with M.piece(f'{prefix}{i // 3}', 'Kerb', interior=False) as s:
+                for a, b in ((-half - KERB, -half), (half, half + KERB)):
+                    self.paved.strip(s, pts, tans, a, b, self.bottom, self.top)
+        if self.junctions:
+            with M.piece(f'{prefix}Junction', 'Kerb', interior=False) as s:
+                for outer in self.junctions:
+                    self.paved.slab(s, outer, self.bottom, self.top)
+
+
+def build(M, kit, paved):
     net = network()
     loop, ltan = net['loop'], net['ltan']
-    mouths = [(j['J'], j['side']) for b in net['branches'] for j in b['joins']]
-    k = 0
+    borders = RoadBorders(paved)
+    core_start = len(paved.cells)
 
-    def kerbs(pts, tans, closed, guard=None):
-        """Edge strips both sides, broken where a branch's mouth opens on that side (guard: [(point, side)])."""
-        nonlocal k
-        for side in (-1, 1):
-            runs, cur = [], []
-            for p, t in zip(pts, tans):
-                gap = guard and any(sd == side and math.dist(p, J) < W / 2 + KERB + FLARE + .6 for J, sd in guard)
-                if gap:
-                    if len(cur) > 1:
-                        runs.append(cur)
-                    cur = []
-                else:
-                    cur.append((p, t))
-            if len(cur) > 1:
-                runs.append(cur)
-            for run in runs:
-                for i in range(0, len(run) - 1, 30):
-                    part = run[i:i + 31]
-                    with M.piece(f'Kerb{k // 8}', 'Kerb', interior=False) as s:
-                        a, b = (W / 2, W / 2 + KERB) if side > 0 else (-W / 2 - KERB, -W / 2)
-                        ribbon(s, [p for p, _ in part], [t for _, t in part], a, b, BOT, TOP, closed=False)
-                    k += 1
-
-    # asphalt: the loop in runs of about 30 points; each run's ends use the loop's own tangents, so the joints are seamless
+    # Both loop ribbons share the same cross-sections at their joins.
     n = len(loop)
     for r, i in enumerate(range(0, n, 30)):
         idx = [j % n for j in range(i, min(i + 31, n + 1))]
         with M.piece(f'Road{r // 3}', 'Asphalt', interior=False) as s:
-            ribbon(s, [loop[j] for j in idx], [ltan[j] for j in idx], -W / 2, W / 2, BOT, TOP)
-    for a, b, ta, tb in zip(loop, loop[1:] + loop[:1], ltan, ltan[1:] + ltan[:1]):
-        hull(M, a, b, ta, tb, W / 2 + KERB, TOP)
-    kerbs(loop, ltan, True, guard=mouths)
+            borders.strip(s, [loop[j] for j in idx], [ltan[j] for j in idx])
 
     for bi, b in enumerate(net['branches']):
         pts = trimmed(b)
         tans = tangents(pts, False)
+        # A facility gate uses the original path's end tangent in both modules.
+        original = tangents(b['pts'], False)
+        for end in (0, -1):
+            if not any(j['end'] == end for j in b['joins']):
+                tans[end] = original[end]
         with M.piece(f'Spur{bi}', 'Asphalt', interior=False) as s:
-            ribbon(s, pts, tans, -W / 2, W / 2, BOT, TOP)
-        for p, q, tp, tq in zip(pts, pts[1:], tans, tans[1:]):
-            hull(M, p, q, tp, tq, W / 2 + KERB, TOP)
-        kerbs(pts, tans, False)
-        # flared mouths: a trapezoid from the trimmed end (road and kerbs) to the loop's centre line, a little lower
+            borders.strip(s, pts, tans)
         for j in b['joins']:
-            e = pts[0] if j['end'] == 0 else pts[-1]
-            t = ltan[j['i']]
-            d = lay.norm((e[0] - j['J'][0], e[1] - j['J'][1], 0))
-            r = (d[1], -d[0])
-            h = W / 2 + KERB
-            outline = [(j['J'][0] - t[0] * (h + FLARE), j['J'][1] - t[1] * (h + FLARE)),
-                       (j['J'][0] + t[0] * (h + FLARE), j['J'][1] + t[1] * (h + FLARE)),
-                       (e[0] + r[0] * h + d[0] * .05, e[1] + r[1] * h + d[1] * .05),
-                       (e[0] - r[0] * h + d[0] * .05, e[1] - r[1] * h + d[1] * .05)]
-            outline = convex(outline)
+            t, centre, end = ltan[j['i']], j['J'], j['end']
+            h = W / 2
+            outline = [lay.sub(centre, lay.mul(t, h + FLARE)), lay.add(centre, lay.mul(t, h + FLARE))]
+            outline += section(pts[end], tans[end], -h, h)
             with M.piece('Mouths', 'Asphalt', interior=False) as s:
-                s.prism_z(outline, BOT, TOP - SINK)
-            M.collider_hull([(x, y, z) for x, y in outline for z in (BOT, TOP - SINK)])
-    # the pad ramp's foot: road from the loop up to where the ramp starts, flush (the loop wins where they overlap)
-    (rx, ry0, rz0), _, rw = lay.pad_ramp()
+                borders.junction(s, outline)
+
+    # The pad approach ends at the ramp's road and side-wall cross-section.
+    (rx, ry0, _), _, rw = lay.pad_ramp()
     lo = min(range(len(loop)), key=lambda i: math.dist(loop[i], (rx, ry0)))
     y0 = loop[lo][1] - .5
-    outline = [(rx - rw / 2 - KERB, y0), (rx + rw / 2 + KERB, y0), (rx + rw / 2 + KERB, ry0 + .3), (rx - rw / 2 - KERB, ry0 + .3)]
+
+    def pad_outline(extra):
+        base, end = rw / 2 + KERB + extra, rw / 2 + extra
+        return [(rx - base, y0), (rx + base, y0), (rx + end, ry0), (rx - end, ry0)]
+
     with M.piece('Mouths', 'Asphalt', interior=False) as s:
-        s.prism_z(outline, BOT, TOP - SINK)
-    M.collider_hull([(x, y, z) for x, y in outline for z in (BOT, TOP - SINK)])
-    paint(M, net)
-    drains(M, net)
+        borders.junction(s, pad_outline(0), pad_outline(KERB))
+
+    # Everything that can connect to a road has claimed its footprint before kerbs.
+    # Markings only belong on the actual asphalt road, not the concrete aprons.
+    road_cells = paved.cells[core_start:]
+    borders.finish(M)
+
+    def on_asphalt(points):
+        return all(any(box[0] - 1e-7 <= p[0] <= box[2] + 1e-7
+                       and box[1] - 1e-7 <= p[1] <= box[3] + 1e-7
+                       and all(lay.dot(normal, p) <= d + 1e-6 for normal, d in edge_planes(poly))
+                       for poly, _, _, box in road_cells) for p in points)
+
+    paint(M, net, on_asphalt)
+    drains(M, net, on_asphalt)
     signposts(M, net)
     return net
 
 
-def hull(M, a, b, ta, tb, h, top):
-    ra, rb = (ta[1], -ta[0]), (tb[1], -tb[0])
-    ext_a, ext_b = (-ta[0] * .2, -ta[1] * .2), (tb[0] * .2, tb[1] * .2)
-    pts = [(a[0] + ext_a[0] + ra[0] * h * sg, a[1] + ext_a[1] + ra[1] * h * sg) for sg in (-1, 1)] + \
-          [(b[0] + ext_b[0] + rb[0] * h * sg, b[1] + ext_b[1] + rb[1] * h * sg) for sg in (-1, 1)]
-    M.collider_hull([(x, y, z) for x, y in pts for z in (BOT, top)])
-
-
-def convex(pts):
-    pts = sorted(set(pts))
-
-    def cross(o, a, b):
-        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-    lo, hi = [], []
-    for p in pts:
-        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
-            lo.pop()
-        lo.append(p)
-    for p in reversed(pts):
-        while len(hi) >= 2 and cross(hi[-2], hi[-1], p) <= 0:
-            hi.pop()
-        hi.append(p)
-    return lo[:-1] + hi[:-1]
+def terminal_section(point, width):
+    """Shared approach at a spur's end, in travel order."""
+    approach = next(pts for pts, closed in lay.paths() if not closed and pts[-1] == tuple(point))
+    tangent = tangents(approach, False)[-1]
+    return section(approach[-1], tangent, -width / 2, width / 2)
 
 
 # -- paint -------------------------------------------------------------------------------------------------------------------
@@ -222,18 +216,24 @@ def near_mouth(p, net, r):
     return any(math.dist(p, j['J']) < r for b in net['branches'] for j in b['joins'])
 
 
-def paint(M, net):
+def paint(M, net, on_asphalt):
     plaza = [tuple(p) for p in L['plaza']]
     with M.piece('RoadPaint', 'Grounds', interior=False, shadow=False) as s, s.surface('LinePaint'):
-        lines = [(net['loop'] + net['loop'][:1], True)] + [(trimmed(b), False) for b in net['branches']]
-        for li, (pts, is_loop) in enumerate(lines):
+        lines = [(net['loop'] + net['loop'][:1], None)] + [(trimmed(b), b) for b in net['branches']]
+        for pts, branch in lines:
+            is_loop = branch is None
             total = lengths(pts)[-1]
+            crossings = [] if is_loop else [ZEBRA_INSET if j['end'] == 0 else total - ZEBRA_INSET
+                                            for j in branch['joins']]
             a = 4.0
             while a + 3 < total - 3:
                 piece = cut(pts, a, a + 3.0)
                 mid = piece[len(piece) // 2]
-                if len(piece) > 1 and not near_mouth(mid, net, W / 2 + FLARE + 6) and not lay.inside_poly(mid, plaza):
-                    ribbon(s, piece, tangents(piece, False), -.06, .06, TOP, TOP + PAINT)
+                clear_crossing = all(a + 3 < c - ZEBRA_LENGTH / 2 or a > c + ZEBRA_LENGTH / 2 for c in crossings)
+                if len(piece) > 1 and clear_crossing and not near_mouth(mid, net, W / 2 + FLARE + 6):
+                    tans = tangents(piece, False)
+                    if on_asphalt([q for p, t in zip(piece, tans) for q in section(p, t, -.06, .06)]):
+                        ribbon(s, piece, tans, -.06, .06, TOP, TOP + PAINT)
                 a += 6.0
             # a cart symbol and arrow in each lane every 90 m (the loop) or once (branches longer than 40 m)
             marks = [total * f for f in ((.5,) if not is_loop else [i / max(1, int(total // 90)) for i in range(int(total // 90))])]
@@ -242,22 +242,25 @@ def paint(M, net):
             for sm in marks:
                 for lane in (1, -1):
                     p, t = at(pts, sm + (2.5 if lane > 0 else -2.5))
-                    if near_mouth(p, net, W / 2 + FLARE + 10) or lay.inside_poly(p, plaza):
+                    if (any(abs(sm + (2.5 if lane > 0 else -2.5) - c) < 5.5 for c in crossings)
+                            or near_mouth(p, net, W / 2 + FLARE + 10) or lay.inside_poly(p, plaza)):
                         continue
                     d = t if lane > 0 else (-t[0], -t[1])            # travel direction in this lane (keep right)
                     c = (p[0] + d[1] * 1.5, p[1] - d[0] * 1.5)
-                    cart_symbol(s, c, d)
-        # zebra crossings across each branch, 5 m in from its mouth
+                    if on_asphalt(quad(lay.add(c, lay.mul(d, 1.25)), d, 5.3, 1.5)):
+                        cart_symbol(s, c, d)
+        # Follow the road's bend and leave the entire crossing clear of the flared junction.
         for b in net['branches']:
             pts = trimmed(b)
             total = lengths(pts)[-1]
             for j in b['joins']:
-                sm = 5.0 if j['end'] == 0 else total - 5.0
-                p, t = at(pts, sm)
-                n = (t[1], -t[0])
+                sm = ZEBRA_INSET if j['end'] == 0 else total - ZEBRA_INSET
+                piece = cut(pts, sm - ZEBRA_LENGTH / 2, sm + ZEBRA_LENGTH / 2)
+                tans = tangents(piece, False)
                 for q in range(-5, 6, 2):
-                    c = (p[0] + n[0] * q * .5, p[1] + n[1] * q * .5)
-                    s.prism_z(quad(c, t, 2.5, .5), TOP, TOP + PAINT)
+                    left, right = q * .5 - .25, q * .5 + .25
+                    if on_asphalt([v for p, t in zip(piece, tans) for v in section(p, t, left, right)]):
+                        ribbon(s, piece, tans, left, right, TOP, TOP + PAINT)
         # parking bay lines
         bw, bl = L['parking']['bay']
         for row in L['parking']['rows']:
@@ -295,7 +298,7 @@ def cart_symbol(s, c, d):
 
 
 # -- drains and sign posts ---------------------------------------------------------------------------------------------------
-def drains(M, net):
+def drains(M, net, on_asphalt):
     with M.piece('Drains', 'Grounds', interior=False, shadow=False) as s, s.surface('Grille'):
         lines = [(net['loop'] + net['loop'][:1])] + [trimmed(b) for b in net['branches']]
         side = 1
@@ -307,7 +310,9 @@ def drains(M, net):
                 if not near_mouth(p, net, W / 2 + FLARE + 8):
                     r = (t[1] * side, -t[0] * side)
                     c = (p[0] + r[0] * (W / 2 - .3), p[1] + r[1] * (W / 2 - .3))
-                    s.prism_z(quad(c, t, .7, .4), TOP - .02, TOP + .004)
+                    outline = quad(c, t, .7, .4)
+                    if on_asphalt(outline):
+                        s.prism_z(outline, TOP - .02, TOP + .004)
                 a += 45.0
                 side = -side
 

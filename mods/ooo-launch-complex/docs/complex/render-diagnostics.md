@@ -8,7 +8,7 @@ status: maintained
 
 # Render Diagnostics
 
-Open **Mods > Render Diagnostics** while visiting the complex. **Show live HUD** opens a compact display that leaves walking and
+Open **Site Controls > Advanced settings > Render Diagnostics** while visiting the complex. **Show live HUD** opens a compact display that leaves walking and
 camera input available. Close the main window to walk with just the HUD. Reopen the menu item to change or hide it.
 
 | Reading | What it measures |

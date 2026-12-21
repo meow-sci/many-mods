@@ -33,6 +33,7 @@
     {"expect":{"path":"hidden.size.0","max":"${normal.size.0}"}},
     {"expect":{"path":"hidden.size.1","equals":"${normal.size.1}"}},
     {"expect":{"path":"hidden.corner","equals":"${normal.corner}"}},
+    {"expect":{"path":"hidden.quickSwitchToggle","equals":"${normal.quickSwitchToggle}"}},
     {"expect":{"path":"hidden.mapSize","equals":"${normal.mapSize}"}},
     {"expect":{"path":"hidden.actionButtonSize","equals":"${normal.actionButtonSize}"}},
     {"call":"ooo-launch-complex.quickSwitch","params":{"surface":"hud"},"save":"hiddenSwitch"},

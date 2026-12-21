@@ -1427,6 +1427,7 @@
    },
    "timeoutMs": 60000
   },
+  {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"M7_TankPull"}},
   {
    "call": "vehicle.input",
    "params": {

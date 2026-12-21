@@ -688,6 +688,7 @@
     "name": "free"
    }
   },
+  {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"${free.rovers.0.vehicle}"}},
   {
    "call": "vehicle.input",
    "params": {

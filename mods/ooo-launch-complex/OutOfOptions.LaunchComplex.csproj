@@ -4,7 +4,7 @@
     <AssemblyName>MeowSci.OutOfOptions.LaunchComplex</AssemblyName>
     <RootNamespace>MeowSci.OutOfOptions.LaunchComplex</RootNamespace>
     <Version>0.1.0</Version>
-    <Description>Pre Game: what KSA still lacks to be played through, including a launch complex.</Description>
+    <Description>One Way Works Spaceport: what KSA still lacks to be played through, including a launch complex.</Description>
     <!-- The mod root also holds the systems, contracts, tests and tools: compile only src/. -->
     <EnableDefaultItems>false</EnableDefaultItems>
     <GenerateDependencyFile>true</GenerateDependencyFile>
@@ -14,7 +14,7 @@
 
     <IsKsaMod>true</IsKsaMod>
     <ModId>ooo-launch-complex</ModId>
-    <ModDisplayName>Pre Game</ModDisplayName>
+    <ModDisplayName>One Way Works Spaceport</ModDisplayName>
     <UseStarMapApi>true</UseStarMapApi>
     <UseHarmony>true</UseHarmony>
   </PropertyGroup>

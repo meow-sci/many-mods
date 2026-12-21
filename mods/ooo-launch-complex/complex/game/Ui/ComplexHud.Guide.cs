@@ -13,7 +13,7 @@ internal static partial class ComplexHud
     private static void DrawGuideButton(Canvas h)
     {
         bool seen = Placement.GuideSeen;
-        if (h.Button(13f, .24f, 1.13f, "##guide"u8, "i"u8,
+        if (h.Button(8.45f, .24f, 1.13f, "##guide"u8, "i"u8,
                 seen ? "Launch Complex controls and guide"u8 : "New here? Open the Launch Complex guide."u8,
                 out float2 centre, _guideOpen || !seen))
         {
@@ -115,14 +115,14 @@ internal static partial class ComplexHud
             if (!table) return;
             ImGui.TableSetupColumn("##topic"u8, ImGuiTableColumnFlags.WidthFixed, 7.5f * em);
             ImGui.TableSetupColumn("##detail"u8, ImGuiTableColumnFlags.WidthStretch);
-            GuideRow("Arrive"u8, "Spawn Kitten chooses a free roster member. Teleport moves the EVA kitten you already control on this body. Choose a room or grounds destination from the grouped list."u8);
+            GuideRow("Arrive"u8, "Spawn Kitten chooses a free roster member. Teleport moves the EVA kitten you already control on this body. Choose a room or grounds destination from the alphabetical list."u8);
             GuideRow("Walk / board"u8, $"Walk with {Input.GetAssignmentString(InputAction.Forward)} / {Input.GetAssignmentString(InputAction.Backward)} and {Input.GetAssignmentString(InputAction.Left)} / {Input.GetAssignmentString(InputAction.Right)}. {Input.GetAssignmentString(InputAction.Sprint)} sprints. At a seat, use {Input.GetAssignmentString(InputAction.Board)} to board or leave. Press F near a site console or right-click it for actions.");
             GuideRow("Map"u8, "Click a kitten, rover, cart or spacecraft marker to control and follow it. Click a marker count to hide or restore that kind. Hover facility names and carts for details."u8);
-            GuideRow("Quick Switch"u8, $"Right-click a map marker to add its vessel. Check the vessels you want to cycle with {Input.GetAssignmentString(InputAction.VesselPrevious)} / {Input.GetAssignmentString(InputAction.VesselNext)}. The top-right side-panel button hides or shows the switch column.");
+            GuideRow("Quick Switch"u8, $"Right-click a map marker to add its vessel. Check the vessels you want to cycle with {Input.GetAssignmentString(InputAction.VesselPrevious)} / {Input.GetAssignmentString(InputAction.VesselNext)}. The side-panel button beside minimize hides or shows the switch column.");
             GuideRow("Build"u8, "Choose Build Rover or Build Rocket, a launch site and a blank, saved or ready-made design. Rovers start horizontally and rockets vertically. The rover setup option displays the forward arrow. Use Last Launched to control the craft after launch."u8);
             GuideRow("Platform"u8, "Control the current deck occupant or roll the platform to Simon’s Shed or LC-1. Roll a craft outside the Shed before ignition. Stop brakes the platform in place."u8);
             GuideRow("Cameras / Dish"u8, "Open Cameras for independent preset views and arrange or reset their windows. Open Dish to aim, stow, track or switch its lights."u8);
-            GuideRow("HUD layout"u8, "Drag the launcher or panel title to move them. Drag the lower corner to scale the map; right-click the grip to reset scale. Mods > Launch Complex shows or hides the launcher. Reset layout returns the launcher, map and scale to their defaults."u8);
+            GuideRow("HUD layout"u8, "Drag the launcher or panel title to move them. Drag the lower corner to scale the map; right-click the grip to reset scale. Mods > One Way Works Spaceport opens or closes the map. Settings controls the floating button and resets the layout."u8);
         }
         finally
         {

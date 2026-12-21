@@ -101,6 +101,42 @@ def remove_internal_caps(me):
     bm.free()
 
 
+def prune_contained_boxes(colliders):
+    """Omit boxes fully enclosed by another box in the same collision activation group."""
+    import numpy as np
+
+    groups = {}
+    for index, collider in enumerate(colliders):
+        if collider['type'] == 'box':
+            groups.setdefault((collider['building'], collider['moves']), []).append(index)
+    removed = set()
+    for indices in groups.values():
+        centres = np.array([colliders[i]['centre'] for i in indices])
+        axes = np.array([colliders[i]['axes'] for i in indices])
+        half = np.array([colliders[i]['size'] for i in indices]) / 2
+        extent = np.einsum('ijk,ij->ik', np.abs(axes), half)
+        lo, hi = centres - extent, centres + extent
+        # Keep larger boxes first. The earlier of equal-sized duplicates wins.
+        order = np.argsort(-np.prod(half, axis=1), kind='stable')
+        keep = np.zeros(len(indices), dtype=bool)
+        tolerance = 1e-7
+        for i in order:
+            candidates = np.flatnonzero(keep & np.all(lo <= lo[i] + tolerance, axis=1)
+                                        & np.all(hi >= hi[i] - tolerance, axis=1))
+            enclosed = False
+            for j in candidates:
+                local = axes[j] @ (centres[i] - centres[j])
+                support = np.abs(axes[j] @ axes[i].T) @ half[i]
+                if np.all(np.abs(local) + support <= half[j] + tolerance):
+                    enclosed = True
+                    break
+            if enclosed:
+                removed.add(indices[i])
+            else:
+                keep[i] = True
+    return [c for i, c in enumerate(colliders) if i not in removed]
+
+
 def export_module():
     import bmesh
     import bpy
@@ -188,6 +224,10 @@ def export_module():
         write(gear, layout.OOO_ROVERS / 'assets/Meshes/OutOfOptions_Rover_CartGear.glb')
 
     # Colliders: one static object per building (or moving thing), boxes and cylinders as shapes, hulls as meshes.
+    original_count = len(meta['colliders'])
+    meta['colliders'] = prune_contained_boxes(meta['colliders'])
+    if original_count != len(meta['colliders']):
+        print('COLLIDERS', original_count - len(meta['colliders']), 'contained boxes omitted', flush=True)
     groups = {}
     for c in meta['colliders']:
         key = c['moves'] or c['building']

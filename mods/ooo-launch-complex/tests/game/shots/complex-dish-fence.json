@@ -1,0 +1,15 @@
+{
+  "name": "complex-dish-fence",
+  "description": "Inspect the clear paved entry and three additional openings in the dish yard fence.",
+  "defaults": {"warmFrames": 25},
+  "shots": [
+    {"name": "day", "picture": false, "calls": [{"call": "ui.set", "params": {"visible": false}}, {"call": "bridge.rescan"}, {"call": "rover.debugViews", "params": {"on": false}}, {"call": "complex.sun", "params": {"hours": 12.5}}], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}},
+    {"name": "dish-road-entry", "calls": [{"call": "complex.camera", "params": {"pos": [-133, -187, 5], "at": [-127, -190, 0], "fov": 65}}]},
+    {"name": "dish-west-inside", "calls": [{"call": "complex.camera", "params": {"pos": [-110, -192, 4.5], "at": [-120, -190.4, 0], "fov": 63}}]},
+    {"name": "dish-north-opening", "calls": [{"call": "complex.camera", "params": {"pos": [-85, -149, 5], "at": [-85, -156.5, 0], "fov": 65}}]},
+    {"name": "dish-east-opening", "calls": [{"call": "complex.camera", "params": {"pos": [-42, -192, 5], "at": [-49.5, -192, 0], "fov": 65}}]},
+    {"name": "dish-south-opening", "calls": [{"call": "complex.camera", "params": {"pos": [-85, -235, 5], "at": [-85, -227.5, 0], "fov": 65}}]},
+    {"name": "dish-yard-overview", "calls": [{"call": "complex.camera", "params": {"pos": [-88, -137, 78], "at": [-85, -192, 0], "fov": 65}}]},
+    {"name": "release", "picture": false, "calls": [{"call": "complex.camera", "params": {"release": true}}]}
+  ]
+}

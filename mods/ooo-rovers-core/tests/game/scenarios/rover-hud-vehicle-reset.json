@@ -12,6 +12,7 @@
     {"call": "vehicle.control", "params": {"id": "HudResetBuggy"}},
     {"call": "rover.course", "params": {"id": "HudResetBuggy", "legs": [{"brake": 1, "seconds": 2}]}},
     {"call": "vehicle.protect", "params": {"enabled": false, "clear": true}},
+    {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"HudResetBuggy"}},
     {"call": "vehicle.input", "params": {"id": "HudResetBuggy", "action": "Forward", "state": "press", "frames": 4}},
     {"sleep": 0.7},
     {"call": "vehicle.input", "params": {"id": "HudResetBuggy", "action": "Forward", "state": "release", "frames": 4}},

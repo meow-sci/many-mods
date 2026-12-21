@@ -58,9 +58,10 @@
     {"call":"complex.hud","save":"closed"},
     {"expect":{"path":"closed.guideOpen","equals":false}},
     {"call":"complex.hud","params":{"toggle":true},"save":"hidden"},
-    {"expect":{"path":"hidden.visible","equals":false}},
+    {"expect":{"path":"hidden.expanded","equals":false}},
+    {"expect":{"path":"hidden.floatingButtonShown","equals":true}},
     {"call":"complex.hud","params":{"toggle":true},"save":"shown"},
     {"expect":{"path":"shown.visible","equals":true}},
-    {"expect":{"path":"shown.expanded","equals":false}}
+    {"expect":{"path":"shown.expanded","equals":true}}
   ]
 }

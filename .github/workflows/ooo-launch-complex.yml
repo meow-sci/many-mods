@@ -39,7 +39,7 @@ jobs:
       contents: write
     with:
       mod-id: ooo-launch-complex
-      title: Pre Game
+      title: One Way Works Spaceport
       solution: mods/ooo-launch-complex/OutOfOptions.LaunchComplex.slnx
       project: mods/ooo-launch-complex/OutOfOptions.LaunchComplex.csproj
       checks: |

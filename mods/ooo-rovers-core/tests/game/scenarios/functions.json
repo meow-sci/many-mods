@@ -812,6 +812,7 @@
   {
    "log": "wait at zero, forward to back and back to forward"
   },
+  {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"FnHauler"}},
   {
    "call": "vehicle.input",
    "params": {
