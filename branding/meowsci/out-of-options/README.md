@@ -52,4 +52,6 @@ All 48 refined [slogan wordmarks](wordmark-slogans/README.md), WS01–WS48, are 
 
 All 36 approved [industrial badge slogans](industrial-badges/README.md), IB01–IB36, are available in the three selected treatments. The H08D yellow-field design uses the centered D8 mark. The H03 light and dark designs use the approved Bahnschrift wordmark typography and centered mark header. All three retain their industrial hazard stripes and bold Impact slogan lettering.
 
-The parent brand's additional corporate lockups await separate design approval.
+## Official corporate lockups
+
+All 48 approved [corporate lockup taglines](corporate-lockups/README.md), CL01–CL48, are available in navy and porcelain light and dark colorways. The boxed identity combines an inverted monochrome D8 panel, the selected Bahnschrift name typography, a divider matched to the name's visible width and vertically centered, enlarged tagline lettering.
