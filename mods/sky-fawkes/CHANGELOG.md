@@ -2,6 +2,12 @@
 
 Stable releases of `sky-fawkes`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.70.0 (2026-12-21)
+
+Changes since [`sky-fawkes-2.69.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.69.0...sky-fawkes-2.70.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 2.69.0 (2026-12-19)
 
 Changes since [`sky-fawkes-2.66.0`](https://github.com/meow-sci/many-mods/compare/sky-fawkes-2.66.0...sky-fawkes-2.69.0).
