@@ -1,9 +1,101 @@
 # Out of Alignment Rovers
 
-The official asset pack for [Out of Options Rovers (Core)](../ooo-rovers-core/README.md). Enable `ooo-rovers` and `ooo-rovers-core` together. The core provides the physics, HUD, editor tools and ready-made picker. This package supplies wheels, motors, suspension, batteries, rover cores, structural bodies, open seats, camera mast, shared cart running gear and seven ready-made designs.
+Build and drive rovers in Kitten Space Agency on real wheels, motor-driven suspension and deformable soil. Choose one of
+seven ready-made rovers or build your own from independently resizable wheels, hub motors, suspensions, rover cores,
+batteries, chassis, open seats and a camera mast. Explore stock worlds from Earth to the Moon and Mars.
 
-Open **Mods > Out of Alignment Rovers > Build** to choose a ready-made rover or build from scratch in the stock editor. Parts are in the Rovers category. The [part maker's guide](../ooo-rovers-core/docs/rovers/making-parts.md) documents the XML contract used by this pack and any independent part provider.
+![Rover and its two kittens on the Moon at night](docs/media/screen1.webp)
 
-The seven rover designs are registered through KSA asset XML and remain in this mod's own Vehicles directory. They do not require manual installation in the game instance.
+## Build a rover
 
-[Documentation](docs/index.md) and [agent instructions](AGENTS.md).
+Open **Mods > Out of Alignment Rovers > Build** and click **Build Ready-made Rover** to choose from Scout, Surveyor,
+Hauler, Plank, Tank Crawler, Moon Buggy and Dune Runner. The latter two have open seats for two kittens. The picker
+opens the design directly in the stock vehicle editor and asks before replacing a populated assembly.
+
+Or choose **Build from scratch** to open an empty editor. Find the parts in the editor's **Rovers** category and build on
+one of our chassis, a fuel tank, a panel or a strut. Add a core pointing forward, a battery, optional suspension, hub motors
+and wheels. Resize wheels, motors and suspension independently. Their physical dimensions, masses, wheel inertia, spring
+and tread stiffness, and motor ratings follow the chosen scale.
+
+The Build page reports your assembly as you work, points out missing equipment and shows the rover's forward direction.
+Choose **Frame assembly** to fit it in the orbit view. Use the stock Launch panel to name the vehicle and select its launch
+body and site. Kittens in the open seats sit with their helmets on and add their weight to the rover.
+
+![Two-seat rover climbing a ramp at Jazzy Rover Proving Grounds](docs/media/screen2.webp)
+
+## Driving
+
+- **W / S** increase or decrease speed, with a half-second pause at zero before reversing. Release to coast in the default
+  Car mode, or hold the target speed in Sticky mode. **Shift** changes speed three times as fast and **X** brakes to zero.
+- **A / D** steer, **Q / E** crab, **J / L** turn on the spot, **I / K** lower or raise the ride height, **Space** brakes and
+  **T** toggles rover power. A rover carried by a rocket leaves the rocket its keys until it stands on its own wheels.
+- Click or drag the HUD's speed bar to set a target, toggle power and driving aids, or use the brake and spin controls
+  directly. Switch between Sticky and Car at the right end of the status-light row.
+- The HUD's **(i)** button opens the controls and status guide. **TELEM** reveals per-wheel torque, contact count and stall
+  warnings, with a **SETTINGS** panel for each wheel. Use the camera button beside **RESET** to watch individual wheels
+  and suspension in movable camera windows.
+- **RESET** clears stuck wheel and drive state, lifts the rover about half a metre and lets it settle onto its wheels.
+
+![Crew crossing rocky terrain](docs/media/screen3.webp)
+
+## Wheels, suspension and soil
+
+- Wheels sink and slip in soft soil, climb obstacles and keep the rover moving even if some wheels are lost. Moving wheels
+  leave tire tracks saved with the game, with an adjustable budget of up to 8,192 marks.
+- Enable experimental wheel dust in **Visual effects** to see slipping tires throw grit and fine dust. Adjust the amount or
+  turn off fine dust to reduce rendering cost.
+- Adjust each motor's top speed and acceleration in flight or the editor. Tune stall torque and no-load RPM up to 5× and 3×
+  their rated values, respectively. Wheel torque caps are independent of those settings.
+- Set each wheel to drive, freespin or locked and choose which wheels steer. Traction, steering and downhill hold aids have
+  illuminated HUD indicators when they intervene. The HUD also shows signed wheel push and gravity.
+- Rovers consume battery power. A rover rolls to a stop when it runs out and can drive again when recharged.
+- Boulders become solid when the game's experimental **Enable Collisions** setting is enabled. The rover console's **World**
+  page can turn it on and manage the tire-track budget.
+- Time compression always works at your chosen speed. Only while a rover really drives does the clock pace slow down, and
+  it speeds up again automatically when the rover stands. Parked and airborne rovers leave normal orbital time compression available.
+
+![Rover throwing dust as its suspension articulates over uneven ground](docs/media/screen4.webp)
+
+## Rover console
+
+The section list switches between Build, Drive, Motors, Status, World, Physics tuning and Misc. Hide the list using the
+title-strip icon and select sections from the dropdown to make the window narrower.
+
+- **Drive** shows the controlled rover, driving mode, steering and aids. **Motors** adjusts all motors in flight or the editor.
+- **Status** displays power, range, distance, tipping angles and wheel readings. Settings and power state are kept in
+  designs and saves as appropriate.
+- **Physics tuning** adjusts lateral terrain grip, grip response and steering at speed for the Earth, Moon or Mars profile.
+  Changes apply live for the session. **Misc** has **Stop All Rovers** and **Reset HUD Position**.
+
+## Media
+
+![Survey rover climbing a rock on Mars](docs/media/screen5.webp)
+
+![Open-seat rover on Mars with tire tracks visible behind it](docs/media/screen6.webp)
+
+![Rover driving across the lunar surface](docs/media/screen7.webp)
+
+![A close-up of the rover wheels and suspension on rocky terrain](docs/media/screen8.webp)
+
+## Install
+
+Install **Out of Alignment Rovers** in Borea. It requires [Out of Options Rovers (Core)](../ooo-rovers-core/README.md)
+for the simulation and StarMap 0.5.4 or later. Borea installs the required dependency automatically. For a manual install,
+enable both `ooo-rovers` and `ooo-rovers-core` in KSA with StarMap. The seven registered rover designs stay in the mod's
+own Vehicles directory and are available from the in-game picker.
+
+For a dedicated driving course, visit [One Way Works Spaceport](../ooo-launch-complex/README.md) and its Jazzy Rover
+Proving Grounds. [Out of Power Systems](../ooo-electrics/README.md) adds optional LED fixtures.
+
+## For developers
+
+Other mods can supply compatible rover parts and ready-made craft through ordinary KSA asset XML. See the
+[part maker's guide](../ooo-rovers-core/docs/rovers/making-parts.md),
+[prebuilt contract](../ooo-rovers-core/docs/contracts.md#asset-only-prebuilt-rovers),
+[documentation](docs/index.md), [agent instructions](AGENTS.md) and [known issues](../ooo-rovers-core/docs/known-issues.md).
+
+```sh
+dotnet build mods/ooo-rovers-core/OutOfOptions.slnx -c Release
+dotnet build mods/ooo-rovers/OutOfAlignmentRovers.slnx -c Release
+python3 mods/ooo-rovers/tools/check-parts.py
+```

@@ -18,11 +18,15 @@ export interface Mod {
   name: string;
   /** A phrase that starts with A, An or The; the forum post says "<name> is <abstract>". */
   abstract: string;
-  /** Lines of Markdown: plain paragraphs, "- " bullets and **bold** only, so that it also converts to BBCode. */
+  /** Lines of Markdown: headings, plain paragraphs, "- " bullets and **bold**, so that it also converts to BBCode. */
   description: string[];
   tags: string[];
   screenshot_count: number;
   forum_url: string | null;
+  /** The mod whose generated post is used when both listings share a forum thread. */
+  forum_post_id?: string;
+  /** Required Borea mod IDs, including dependencies of asset-only packages. */
+  required_dependencies?: string[];
   repository_url: string;
   issues_url: string;
   license: string;
@@ -127,6 +131,7 @@ export function renderToml(data: Data, mod: Mod, release: Release, icon: Image |
     ...(mod.loader_id && mod.loader_min
       ? [`[loader]\nid = ${tomlString(mod.loader_id)}\nmin = ${tomlString(mod.loader_min)}`]
       : []),
+    ...(mod.required_dependencies ?? []).map((id) => `[[dependencies]]\nid = ${tomlString(id)}\nkind = "required"`),
     ...(icon ? [imageTable("[images.icon]", icon, false)] : []),
     ...screenshots.map((image) => imageTable("[[images.description]]", image, true)),
   ];
@@ -141,7 +146,9 @@ export function toBbcode(lines: string[]): string {
     const bullet = line.startsWith("- ");
     if (bullet !== inList) out.push(bullet ? "[LIST]" : "[/LIST]");
     inList = bullet;
-    out.push((bullet ? `[*]${line.slice(2)}` : line).replace(/\*\*(.+?)\*\*/g, "[B]$1[/B]"));
+    const heading = /^(#{1,6}) (.+)$/.exec(line);
+    const content = heading ? `[HEADING=${heading[1].length}]${heading[2]}[/HEADING]` : bullet ? `[*]${line.slice(2)}` : line;
+    out.push(content.replace(/\*\*(.+?)\*\*/g, "[B]$1[/B]"));
   }
   if (inList) out.push("[/LIST]");
   return out.join("\n");
@@ -197,9 +204,18 @@ export function checkData(data: Data, root: string = ROOT): string[] {
     if (!KEBAB.test(mod.id)) fail("the id is not lowercase kebab-case");
     if (mod.release_tag_prefix !== `${mod.id}-`) fail(`release_tag_prefix must be "${mod.id}-"`);
     if (!/^(A|An|The) .*[^.]$/.test(mod.abstract)) fail('abstract must start with "A", "An" or "The" and have no final period');
-    if (/[`\[\]]|^#/m.test(mod.description.join("\n"))) fail("description may only use paragraphs, - bullets and **bold**");
+    if (/[`\[\]]/.test(mod.description.join("\n")) || mod.description.some((line) => line.startsWith("#") && !/^#{1,6} \S/.test(line))) fail("description may only use headings, paragraphs, - bullets and **bold**");
     if (!Number.isInteger(mod.screenshot_count) || mod.screenshot_count < 0) fail("screenshot_count must be 0 or more");
     if ((mod.loader_id === null) !== (mod.loader_min === null)) fail("set both loader_id and loader_min, or neither");
+    if (mod.forum_post_id) {
+      const post = data.mods.find(({ mod_id }) => mod_id === mod.forum_post_id);
+      if (!post || post === mod || post.forum_post_id || !mod.forum_url || post.forum_url !== mod.forum_url) fail("forum_post_id must name another mod with the same forum_url and its own post");
+    }
+    const dependencies = mod.required_dependencies ?? [];
+    if (new Set(dependencies).size !== dependencies.length) fail("required_dependencies contains duplicate IDs");
+    for (const id of dependencies) {
+      if (id === mod.mod_id || !data.mods.some(({ mod_id }) => mod_id === id)) fail(`required_dependencies names an unknown or self dependency: ${id}`);
+    }
     if (!folders.includes(mod.id)) {
       fail(`mods/${mod.id}/mod.toml does not exist`);
       continue;
@@ -350,7 +366,7 @@ export function renderLinks(data: Data, mod: Mod, release: Release, toml: string
       : `- **Borea:** [open the PR that lists ${mod.mod_id}](${empty}), then paste ${file}`);
   }
   lines.push(
-    `- **Forum:** ${mod.forum_url ? `[thread](${mod.forum_url})` : "no thread yet"}, post: [forum.bbcode](${mod.mod_id}/forum.bbcode)`,
+    `- **Forum:** ${mod.forum_url ? `[thread](${mod.forum_url})` : "no thread yet"}, ${mod.forum_post_id ? "shared post" : "post"}: [forum.bbcode](${mod.forum_post_id ?? mod.mod_id}/forum.bbcode)`,
     `- **Stable release:** [${release.tag}](${release.url})`,
   );
   if (needs.length > 0) lines.push("- **Still needed before the PR:**", ...needs.map((need) => `  - ${need}`));

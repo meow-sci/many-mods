@@ -58,8 +58,10 @@ players, from what the mod's README says it does.
 * **KSA version** (`game_min` and the forum post): the pin in `build/ksa-game-assemblies.env` at that release's tag.
 * **New listing or update**: whether the index's main branch has `listings/<mod_id>.toml`.
 * **Everything else**: `mods.json`. `abstract` starts with "A", "An" or "The", because the forum post says
-  "<name> is <abstract>". `description` is a list of lines and may use paragraphs, `- ` bullets and `**bold**`.
-  `loader_id` and `loader_min` are `null` for a mod without code.
+  "<name> is <abstract>". `description` is a list of lines and may use Markdown headings, paragraphs, `- ` bullets and `**bold**`.
+  `loader_id` and `loader_min` are `null` for a mod without code. `required_dependencies`, when present, names the Borea mod IDs
+  that must be installed with the mod. Set it for required asset dependencies that the index cannot derive from StarMap.
+  `forum_post_id` optionally names another mod's `mod_id` with the same `forum_url`, so `links.md` directs both listings to the shared post.
 
 Each mod has two ids in `mods.json`. `id` is the folder under `mods/`, the workflow and the tag prefix, always
 lowercase kebab-case. `mod_id` is the installed folder, project `ModId` and ZIP name, and therefore the Borea id and the

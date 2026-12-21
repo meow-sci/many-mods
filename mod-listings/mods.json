@@ -143,7 +143,8 @@
       "release_tag_prefix": "ooo-launch-complex-",
       "spacedock_url": null,
       "loader_id": "StarMap",
-      "loader_min": "0.5.4"
+      "loader_min": "0.5.4",
+      "required_dependencies": ["ooo-rovers-core", "ooo-rovers"]
     },
     {
       "id": "purr2d2",
@@ -364,33 +365,18 @@
       "id": "ooo-rovers-core",
       "mod_id": "ooo-rovers-core",
       "name": "Out of Options Rovers (Core)",
-      "abstract": "A part-independent rover physics and ground-vehicle control mod",
+      "abstract": "A required rover physics dependency for Out of Alignment Rovers",
       "description": [
-        "Build and drive rovers on stock worlds, with simulated wheels, soil, suspension and motors.",
+        "# DO NOT INSTALL DIRECTLY",
         "",
-        "- Resize wheels, motors and suspensions independently in the editor; their physics follows the chosen scale",
-        "- Drive with W and S (the rover keeps its speed), steer with A and D, and brake with X or the rover gauge",
-        "- Wheels sink and slip in soft soil and climb boulders; a rover that loses wheels drives on with the rest",
-        "- Moving wheels leave soil tire tracks saved with the game, with an adjustable global budget of 0-8,192 marks",
-        "- Enable experimental wheel dust in Visual effects to see slipping tires kick up grit and fine dust. Adjust the amount or turn off fine dust to reduce the rendering cost",
-        "- Set each motor's top speed and how fast it speeds up; settings are kept in designs and saves",
-        "- Tune each motor's stall torque and no-load RPM up to 5x and 3x its rated values, or reset to the rated defaults; wheel torque caps stay independent",
-        "- See signed wheel push and gravity on the driving gauge. TELEM adds per-wheel torque, contact count, stall warnings and a SETTINGS panel for each wheel",
-        "- Toggle rover power, traction, steering and downhill hold from the driving HUD. Illuminated indicators show when the aids intervene, and the spin arrows are direct J/L control shortcuts",
-        "- Open the rover controls and status guide from the driving gauge's (i) button, with a shortcut to Rover settings",
-        "- Use the camera button beside RESET to watch individual wheels and suspension in movable camera windows while driving",
-        "- Set each wheel to drive, freespin or locked, choose which wheels steer, and switch between sticky speed and car-style coasting",
-        "- The rover console (Mods > Out of Alignment Rovers) with a hideable section list for Build, Drive, Motors, Status, World, Physics tuning and Misc; pick from designs supplied by enabled asset packs or start a guided scratch build in the stock editor",
-        "- Other mods can add their own rover parts and ready-made craft through ordinary KSA asset XML, with no code needed",
-        "- Time compression always works at the speed you choose",
+        "**THIS IS NOT THE MOD YOU WANT!**",
         "",
-        "Boulders are only solid with the game's experimental Enable Collisions setting; the rover window can turn it on.",
-        "",
-        "Requires StarMap 0.5.4 or later. Install Out of Alignment Rovers for the official parts and seven designs, or any compatible third-party parts. One Way Works Spaceport uses both official packages; Out of Power Systems adds optional native lights."
+        "This mod provides rover physics and part templates only. Install **Out of Alignment Rovers** instead. Borea installs this core automatically as a dependency."
       ],
       "tags": ["rovers", "gameplay", "kittens"],
       "screenshot_count": 0,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/out-of-alignment-rovers.2368/",
+      "forum_post_id": "ooo-rovers",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/ooo-rovers-core",
       "issues_url": "https://github.com/meow-sci/many-mods/issues",
       "license": "MIT",
@@ -404,16 +390,14 @@
       "id": "ooo-rovers",
       "mod_id": "ooo-rovers",
       "name": "Out of Alignment Rovers",
-      "abstract": "A set of official rover parts and seven ready-made rovers",
+      "abstract": "A mod for building and driving rovers in Kitten Space Agency",
       "description": [
-        "Build rovers using wheels, hub motors, suspension, batteries, cores, chassis, open seats and reusable cart running gear.",
-        "",
-        "Seven ready-made rover designs are available from the rover console.",
-        "",
         "Build and drive rovers on stock worlds, with simulated wheels, soil, suspension and motors.",
         "",
-        "- Resize wheels, motors and suspensions independently in the editor; their physics follows the chosen scale",
-        "- Drive with W and S (the rover keeps its speed), steer with A and D, and brake with X or the rover gauge",
+        "Choose from seven ready-made rover designs or build your own using wheels, hub motors, suspension, batteries, cores, chassis, open seats, a camera mast and reusable cart running gear.",
+        "",
+        "- Resize wheels, motors and suspensions independently in the editor; their physical dimensions, mass and physics follow the chosen scale",
+        "- Drive with W and S, steer with A and D, crab with Q and E, turn in place with J and L, change ride height with I and K, and brake with X or the rover gauge",
         "- Wheels sink and slip in soft soil and climb boulders; a rover that loses wheels drives on with the rest",
         "- Moving wheels leave soil tire tracks saved with the game, with an adjustable global budget of 0-8,192 marks",
         "- Enable experimental wheel dust in Visual effects to see slipping tires kick up grit and fine dust. Adjust the amount or turn off fine dust to reduce the rendering cost",
@@ -424,15 +408,13 @@
         "- Open the rover controls and status guide from the driving gauge's (i) button, with a shortcut to Rover settings",
         "- Use the camera button beside RESET to watch individual wheels and suspension in movable camera windows while driving",
         "- Set each wheel to drive, freespin or locked, choose which wheels steer, and switch between sticky speed and car-style coasting",
-        "- The rover console (Mods > Out of Alignment Rovers) with a hideable section list for Build, Drive, Motors, Status, World, Physics tuning and Misc; pick from designs supplied by enabled asset packs or start a guided scratch build in the stock editor",
+        "- Open the rover console (Mods > Out of Alignment Rovers) with sections for Build, Drive, Motors, Status, World, Physics tuning and Misc. Pick a ready-made design or start a guided scratch build in the stock editor",
         "- Other mods can add their own rover parts and ready-made craft through ordinary KSA asset XML, with no code needed",
         "- Time compression always works at the speed you choose",
         "",
         "Boulders are only solid with the game's experimental Enable Collisions setting; the rover window can turn it on.",
         "",
-        "Requires StarMap 0.5.4 or later. Install Out of Alignment Rovers for the official parts and seven designs, or any compatible third-party parts. One Way Works Spaceport uses both official packages; Out of Power Systems adds optional native lights.",
-        "",
-        "Requires Out of Options Rovers (Core) for physics and driving."
+        "Requires Out of Options Rovers (Core) and StarMap 0.5.4 or later. Borea installs the required dependency automatically. Visit One Way Works Spaceport for its carts and Jazzy Rover Proving Grounds. Out of Power Systems adds optional native lights."
       ],
       "tags": ["parts", "rovers", "kittens"],
       "screenshot_count": 8,
@@ -444,7 +426,8 @@
       "release_tag_prefix": "ooo-rovers-",
       "spacedock_url": null,
       "loader_id": null,
-      "loader_min": null
+      "loader_min": null,
+      "required_dependencies": ["ooo-rovers-core"]
     }
   ]
 }

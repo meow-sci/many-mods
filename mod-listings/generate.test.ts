@@ -94,6 +94,26 @@ test("latestStable compares numbers and ignores betas, drafts and other mods", (
 test("toBbcode converts bullets and bold", () =>
   assert.equal(toBbcode(["a **b**", "", "- c", "- d"]), "a [B]b[/B]\n\n[LIST]\n[*]c\n[*]d\n[/LIST]"));
 
+test("the rover core lists its install warning and shares the rover forum post", () => {
+  const core = data.mods.find(({ id }) => id === "ooo-rovers-core")!;
+  const rovers = data.mods.find(({ id }) => id === "ooo-rovers")!;
+  assert.equal(core.forum_url, rovers.forum_url);
+  assert.match(renderToml(data, core, release, image, []), /^description = """\n# DO NOT INSTALL DIRECTLY$/m);
+  assert.equal(toBbcode(["# DO NOT INSTALL DIRECTLY", "", "**THIS IS NOT THE MOD YOU WANT!**"]),
+    "[HEADING=1]DO NOT INSTALL DIRECTLY[/HEADING]\n\n[B]THIS IS NOT THE MOD YOU WANT![/B]");
+  assert.match(renderLinks(data, core, release, "new", null, []), /shared post: \[forum\.bbcode\]\(ooo-rovers\/forum\.bbcode\)/);
+  assert.equal(core.screenshot_count, 0);
+});
+
+test("the rover and spaceport listings declare required runtime and asset dependencies", () => {
+  const rovers = data.mods.find(({ id }) => id === "ooo-rovers")!;
+  const spaceport = data.mods.find(({ id }) => id === "ooo-launch-complex")!;
+  assert.match(renderToml(data, rovers, release, null, []), /\[\[dependencies\]\]\nid = "ooo-rovers-core"\nkind = "required"/);
+  const spaceportToml = renderToml(data, spaceport, release, null, []);
+  assert.match(spaceportToml, /\[\[dependencies\]\]\nid = "ooo-rovers-core"\nkind = "required"/);
+  assert.match(spaceportToml, /\[\[dependencies\]\]\nid = "ooo-rovers"\nkind = "required"/);
+});
+
 test("the prefilled link carries the whole file and fits in a Markdown link", () => {
   const toml = renderToml(data, mod, release, image, [image]);
   const url = newListingUrl(data.index_repository, mod.id, toml);
