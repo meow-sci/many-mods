@@ -44,4 +44,8 @@ The approved R08.1 corporate seal reads **OUT OF OPTIONS** and **BECAUSE YOU HAD
 | R08.1L | [Navy / porcelain](seal/ooo-because-seal-navy-porcelain.svg) | [PNG](seal/ooo-because-seal-navy-porcelain.png) |
 | R08.1D | [Porcelain / navy](seal/ooo-because-seal-porcelain-navy.svg) | [PNG](seal/ooo-because-seal-porcelain-navy.png) |
 
-The parent brand's wordmark, typography and additional identity artwork await separate design approval.
+## Official slogan wordmarks
+
+All 48 refined [slogan wordmarks](wordmark-slogans/README.md), WS01–WS48, are approved in both light and dark colorways. The name, slogan typography and matched-width divider are consistent throughout. Their outlined SVG and high-resolution PNG masters are available with transparent or palette-backed fields.
+
+The parent brand's additional corporate lockups and industrial badge artwork await separate design approval.
