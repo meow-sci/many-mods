@@ -573,7 +573,7 @@ in the lower right of the viewport, clear of the centred native prompts, navball
 Folding the guide keeps its top-left corner in place. Its default anchor moves clear of the expanded complex map when space permits.
 Drag the kitten's name to position the HUD and use its lower-right grip to scale the panel, text and controls together.
 Placement and scale persist with the spaceport HUD preferences. SETTINGS includes KITTEN INFO HUD, which controls visibility
-independently of the map, and Reset Complex HUD restores both panels' default positions and scales.
+independently of the map, and RESET COMPLEX HUD restores both panels' default positions and scales.
 Its extra full boarding-target search is limited to once per 100 ms while the displayed door and seat remain eligible.
 Boarding remains one metre from the door, as determined by KSA's `FindBoardTarget`,
 `CheckBoarding` and `Vehicle.ControlsLockout`. The button names the exact reachable vessel and seat. The native world prompt and
@@ -617,7 +617,9 @@ battery state and control authority. The aviation beacon rotates with the bowl a
 Carts are **real landed vehicles from the start**. `PreGameCarts.xml` holds the ordinary parts with rover data
 ([parts](../../../ooo-rovers/docs/rovers/parts.md)). Each of the three bodies has one centered IVA seat accessible through an EVA door on either
 side, Habitat and Control so a kitten drives it, a 40 MJ battery and the rover core. The front corners steer, and both axles
-use the rover's spring and damper animation. Four 2.8 kW motors on 0.30 m tires give a commanded speed cap of 7.436 m/s.
+use the rover's spring and damper animation. The four 2.8 kW rated hub motors and 0.30 m tires in each cart template have per-motor no-load speed settings of 39.215686 rad/s, giving a commanded cruise limit of 10 m/s through the normal rover motor overdrive system.
+The three body liveries and their axle subparts have MeshViews that reuse the existing render meshes. The native editor can face-snap lights and other mountable parts directly onto their surfaces. The body collision boxes remain unchanged.
+Each body includes four chassis suspension sockets. The ready craft uses reciprocal stack connections to the `ChassisMount` plug on each corner. Either a steering front corner or a fixed rear corner can be connected to any socket, followed by the original hub motor and wheel. The legacy surface-mount and hub connector indices remain valid for existing saves.
 The three occupied plaza bays use the original paver slab for support, avoiding a second hidden asphalt slab 5 mm underneath it.
 An empty cart respects KSA's control lockout unless the game's own debug control override is enabled.
 The battery mass sits low under the footwell, and the increased suspension damping limits roll. `tools/make-cart-craft.py`

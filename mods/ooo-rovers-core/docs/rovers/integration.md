@@ -82,6 +82,8 @@ by the same limit (a floor, deck or bridge far above the terrain), and the rover
 own. Within 30 m more of the limit a rover coming down fills the ground it will land on, in the lookahead budget. A rover in orbit, in a hold or on a rocket is skipped entirely: no solver, no
 "constrained" flag, no pace. Its wheels keep their last pose.
 
+The contact-step request also checks the unexpanded swept wheel boxes against nearby solids if the local terrain is out of reach and the previous step was not near ground. This allows a rover released from rails over an elevated deck to sense and load its suspension before its chassis reaches the deck. The highest-terrain early-out still applies.
+
 1. Body pose and velocity from `Simulation.Bodies[handle]`; what the game will add from `VehicleUpdateState.Disturbances[0]`
    (`ForceBody`, `TorqueBody`, `AccelPhys`), as `PoseIntegratorCallbacks` applies it. Gravity direction from the bubble origin.
 2. Mass and inertia from the vehicle's properties when they changed.
@@ -373,7 +375,8 @@ keep their places when the numbers change.
   around the window). Drag by the dots at the top right or anywhere outside the controls. The **Reset HUD Position** button on the Misc page restores its default placement.
 * **Size**: drag the lower-right grip to scale the whole HUD, including text and controls. Right-click the grip to return
   to 100%. The driving and telemetry HUDs each keep their own size in `ooo-rovers-core/settings.json`.
-* **(i)** opens the controls and status guide beside the driving HUD. The guide shows the bound movement keys, direct keys,
+* **Ground clutter** is the wireframe cube in the top button row. It toggles the native **View > Debug > Show Terrain Debug > Ground Clutter > Draw Colliders** flag, which starts disabled and is shown in gold when enabled. It only affects the collider visualization.
+* **(i)** is the square icon immediately to the left of the equally sized power toggle, above the set-speed readout. It opens the controls and status guide beside the driving HUD. The guide shows the bound movement keys, direct keys,
   throttle bar controls and meanings of the status readouts. Its A/D description follows the rover's steering mode.
   **Rover settings** opens the Drive page of the OutOfOptions window. The guide stays open while driving and closes
   with its **×** button or another click on **(i)**.
@@ -482,7 +485,7 @@ wheels. This allows front, rear, all-wheel and mixed arrangements without swappi
 Settings are stored on each physical wheel in game saves and designs. Older wheels use their factory drive and
 steering capabilities at 100% torque. The remaining wheels keep their own settings when a rover loses parts.
 
-The TELEM wheel tiles include a slim suspension travel gauge. The moving marker shows the wheel hub's vertical position within its available joint travel relative to the chassis. The top represents full compression and the bottom full extension. Rocker-bogie wheels include the articulated chain, and a dash marks a rigid wheel. Hover over the gauge for the position and total travel in centimetres.
+The TELEM wheel tiles include a slim suspension travel gauge. The moving marker shows the wheel hub's vertical position within its available joint travel relative to the chassis. The top represents full compression and the bottom full extension. Rocker-bogie wheels include the articulated chain, and a dash marks a rigid wheel. Hover over the gauge for the percentage of travel and total travel in centimetres, displayed to at most one decimal place. The dynamic tooltip uses unformatted ImGui text so the percent sign is displayed literally.
 
 ## Sticky and Car
 

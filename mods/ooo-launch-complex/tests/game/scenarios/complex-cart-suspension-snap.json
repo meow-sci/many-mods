@@ -1,0 +1,252 @@
+{
+ "name": "complex-cart-suspension-snap",
+ "description": "Replace both rear suspension groups of Hunter using front steering corners and native stack snapping, then add the hub motors and widened wheels.",
+ "steps": [
+  {
+   "call": "editor.open"
+  },
+  {
+   "call": "editor.load",
+   "params": {
+    "name": "GolfCartBlue"
+   }
+  },
+  {
+   "call": "editor.parts",
+   "save": "stock"
+  },
+  {
+   "expect": {
+    "path": "stock.trees.0.count",
+    "equals": 13
+   }
+  },
+  {
+   "expect": {
+    "path": "stock.trees.0.parts.10.template",
+    "equals": "OutOfOptions_Rover_Cart_CornerRear"
+   }
+  },
+  {
+   "call": "editor.edit",
+   "params": {
+    "action": "delete",
+    "part": "${stock.trees.0.parts.10.id}"
+   }
+  },
+  {
+   "expect": {
+    "path": "stock.trees.0.parts.7.template",
+    "equals": "OutOfOptions_Rover_Cart_CornerRear"
+   }
+  },
+  {
+   "call": "editor.edit",
+   "params": {
+    "action": "delete",
+    "part": "${stock.trees.0.parts.7.id}"
+   }
+  },
+  {
+   "call": "editor.parts",
+   "save": "stripped"
+  },
+  {
+   "expect": {
+    "path": "stripped.trees.0.count",
+    "equals": 7
+   }
+  },
+  {
+   "call": "editor.place",
+   "params": {
+    "template": "OutOfOptions_Rover_Cart_CornerFront",
+    "parent": "${stock.trees.0.root}",
+    "connector": "SuspensionRearRight",
+    "mount": "ChassisMount",
+    "azimuthOffset": 20
+   },
+   "save": "rightCorner"
+  },
+  {
+   "expect": {
+    "path": "rightCorner.kind",
+    "equals": "Stack"
+   }
+  },
+  {
+   "expect": {
+    "path": "rightCorner.position.0",
+    "min": 0.179,
+    "max": 0.181
+   }
+  },
+  {
+   "expect": {
+    "path": "rightCorner.position.1",
+    "min": 0.359,
+    "max": 0.361
+   }
+  },
+  {
+   "expect": {
+    "path": "rightCorner.position.2",
+    "min": -0.581,
+    "max": -0.579
+   }
+  },
+  {
+   "expect": {
+    "path": "rightCorner.rotation.2",
+    "min": -0.005,
+    "max": 0.005
+   }
+  },
+  {
+   "call": "editor.place",
+   "params": {
+    "template": "OutOfOptions_Rover_Cart_Motor",
+    "parent": "${rightCorner.id}",
+    "connector": "Hub",
+    "mount": "Inner",
+    "azimuthOffset": 20
+   },
+   "save": "rightMotor"
+  },
+  {
+   "expect": {
+    "path": "rightMotor.kind",
+    "equals": "Stack"
+   }
+  },
+  {
+   "call": "editor.place",
+   "params": {
+    "template": "OutOfOptions_Rover_Cart_Wheel",
+    "parent": "${rightMotor.id}",
+    "connector": "Outer",
+    "mount": "Hub",
+    "azimuthOffset": 20
+   },
+   "save": "rightWheel"
+  },
+  {
+   "expect": {
+    "path": "rightWheel.kind",
+    "equals": "Stack"
+   }
+  },
+  {
+   "expect": {
+    "path": "rightWheel.position.1",
+    "min": 0.4798,
+    "max": 0.4818
+   }
+  },
+  {
+   "call": "editor.place",
+   "params": {
+    "template": "OutOfOptions_Rover_Cart_CornerFront",
+    "parent": "${stock.trees.0.root}",
+    "connector": "SuspensionRearLeft",
+    "mount": "ChassisMount",
+    "azimuthOffset": 20
+   },
+   "save": "leftCorner"
+  },
+  {
+   "expect": {
+    "path": "leftCorner.kind",
+    "equals": "Stack"
+   }
+  },
+  {
+   "expect": {
+    "path": "leftCorner.position.0",
+    "min": 0.179,
+    "max": 0.181
+   }
+  },
+  {
+   "expect": {
+    "path": "leftCorner.position.1",
+    "min": -0.361,
+    "max": -0.359
+   }
+  },
+  {
+   "expect": {
+    "path": "leftCorner.position.2",
+    "min": -0.581,
+    "max": -0.579
+   }
+  },
+  {
+   "expect": {
+    "path": "leftCorner.rotation.2",
+    "min": -0.005,
+    "max": 0.005
+   }
+  },
+  {
+   "call": "editor.place",
+   "params": {
+    "template": "OutOfOptions_Rover_Cart_Motor",
+    "parent": "${leftCorner.id}",
+    "connector": "Hub",
+    "mount": "Inner",
+    "azimuthOffset": 20
+   },
+   "save": "leftMotor"
+  },
+  {
+   "expect": {
+    "path": "leftMotor.kind",
+    "equals": "Stack"
+   }
+  },
+  {
+   "call": "editor.place",
+   "params": {
+    "template": "OutOfOptions_Rover_Cart_Wheel",
+    "parent": "${leftMotor.id}",
+    "connector": "Outer",
+    "mount": "Hub",
+    "azimuthOffset": 20
+   },
+   "save": "leftWheel"
+  },
+  {
+   "expect": {
+    "path": "leftWheel.kind",
+    "equals": "Stack"
+   }
+  },
+  {
+   "expect": {
+    "path": "leftWheel.position.1",
+    "min": -0.4818,
+    "max": -0.4798
+   }
+  },
+  {
+   "call": "editor.parts",
+   "save": "rebuilt"
+  },
+  {
+   "expect": {
+    "path": "rebuilt.trees.0.count",
+    "equals": 13
+   }
+  },
+  {
+   "expect": {
+    "path": "rebuilt.trees.0.parts.10.template",
+    "equals": "OutOfOptions_Rover_Cart_CornerFront"
+   }
+  },
+  {
+   "call": "editor.exit"
+  }
+ ]
+}

@@ -266,6 +266,8 @@ surface ([art.md](art.md)). Icon turn as Wing Walker's (-1.5708, -0.9599, 1.5708
 # Launch complex carts
 
 OutOfOptions owns the four reusable cart parts: `OutOfOptions_Rover_Cart_CornerFront`, `OutOfOptions_Rover_Cart_CornerRear`, `OutOfOptions_Rover_Cart_Motor` and `OutOfOptions_Rover_Cart_Wheel` in `assets/OutOfOptionsCartGear.xml`. Pre Game owns the three cart bodies and parked props. The shared atlas and six mechanical meshes are shipped only by OutOfOptions.
+Both suspension corners have a `ChassisMount` stack plug at the existing mounting origin, in addition to the legacy surface `Mount`. The launch-complex chassis sockets accept either corner. A front corner can replace a fixed rear corner to provide steering while using the original motor and wheel connections.
+The hub motor extends 70.8 mm from its inner connector to its outer connector, widening the cart's track by 50.8 mm per wheel relative to the earlier design.
 See [cart parts](../../../ooo-launch-complex/art/complex/cart_parts.md) for their models and joint pivots.
 
 # Ready-made rovers

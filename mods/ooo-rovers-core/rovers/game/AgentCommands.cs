@@ -1328,6 +1328,8 @@ internal static partial class AgentCommands
             ["hudRoverSettings"] = showHud && RoverHotkeys.Open && float.IsFinite(RoverHotkeys.SettingsCentre.X)
                 ? Point(RoverHotkeys.SettingsCentre) : null,
             ["hudPower"] = showHud ? Point(RoverHud.PowerCentre) : null,
+            ["hudClutter"] = showHud ? Point(RoverHud.ClutterCentre) : null,
+            ["clutterColliders"] = ClutterEcotypePhysicalData.DebugDrawColliders,
             ["hudBrake"] = RoverControl.Showing?.Rover == rover && RoverHud.Drawn > 0
                 ? new JsonArray(Round(RoverHud.BrakeCentre.X, 1), Round(RoverHud.BrakeCentre.Y, 1)) : null,
             ["hudSpin"] = showHud ? new JsonObject

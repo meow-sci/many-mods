@@ -298,7 +298,7 @@
       "notes": [
         "Both cores have a flat mounting plane at Z = 0 in Blender author space.",
         "50 mm dimensional grid. Mount plane, chassis interface and forward orientation remain consistent.",
-        "One shared lid and one five-light status panel on CoreS; two lid panels separated by a 1.5 mm seam and two status panels centered under their individual grab bars on CoreM."
+        "One shared lid and one five-light status panel on CoreS; two lid panels separated by a 1.5 mm seam and two status panels centered under their individual grab bars on CoreM. The medium core's outer side-panel edges align with its lid edges. Both carry a 75 × 27 mm OOPS placard aligned to the front lid bolt centres."
       ],
       "rows": [
         {
@@ -452,7 +452,7 @@
         "right"
       ],
       "notes": [
-        "Four red metal wear variants of the same 145 mm cooling fin geometry share one atlas. Each bank places all four in a different order. The larger core uses twice as many banks and the same guard and five-light status assembly at each front station. Both use the same lid and low-profile forward arrow prototypes."
+        "Four staggered yellow and charcoal warning patterns with distinct exposed-steel wear share the same 145 mm cooling fin geometry and atlas. Each bank places all four in a different order. The larger core uses twice as many banks and the same guard and five-light status assembly at each front station. Both use the same lid and low-profile forward arrow prototypes."
       ],
       "rows": [
         {

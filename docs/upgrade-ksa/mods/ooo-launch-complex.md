@@ -14,7 +14,7 @@ status: draft
 ooo-launch-complex supplies One Way Works Spaceport (OWW), buildings and terrain, the crawler platform and launch workflow, cart fleet, dish,
 static-object rendering and collision, and the player's site and vessel-switch interfaces. It uses the required
 [OutOfOptions](ooo-rovers-core.md) provider contract for rover content, ground-vehicle physics, the clock and shared camera placement.
-The site's three cart body designs are declared in `PreGamePrebuilts.xml` through the native prebuilt type. The official asset pack supplies cart running gear and rover exhibit meshes. The core's XML hooks interpret the carts' `OutOfOptions*` components.
+The site's three cart body designs are declared in `PreGamePrebuilts.xml` through the native prebuilt type. The official asset pack supplies cart running gear and rover exhibit meshes. The core's XML hooks interpret the carts' `OutOfOptions*` components. `PreGameCarts.xml` uses the rendered body and axle meshes as `MeshView` components for native face snap, and four ordinary chassis stack connectors for suspension. The saved cart designs use reciprocal `PartConnectorRef` records. Check `Part.RayCastEgoFaceSnapSurface`, `Part.Connector`, `VehicleEditor.ResolveStack` and `Part.RegenerateConnectionsFromPartInstance` when the editor or save format changes. The native surface-snap and suspension-snap scenarios verify those paths.
 
 # Fast path
 

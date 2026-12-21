@@ -116,7 +116,9 @@ internal static class HudTests
                 Check.True(Small(HudText.Reason(why)) <= layout.BodyWidth, $"reason {why} fits");
             Check.True(Small("TELEM"u8) + layout.Gap <= layout.ForceWidth, "telemetry button fits the force column");
             Check.True(Width("STICKY"u8, layout.ModeFont) + .5f * em <= layout.ModeWidth, "both drive-mode labels fit");
-            Check.True(Small("COAST"u8) + layout.PowerButtonSide + .25f * em <= layout.Column, "status header and square power button fit");
+            Check.True(Small("COAST"u8) + 3 * layout.PowerButtonSide + 3 * layout.ActionGap <= layout.Column, "status header and the three square buttons fit");
+            Check.Near("info button has the standard gap to the power button", layout.PowerLeft - layout.InfoLeft - layout.PowerButtonSide, layout.ActionGap, .001);
+            Check.Near("clutter button has the standard gap to the info button", layout.InfoLeft - layout.ClutterLeft - layout.PowerButtonSide, layout.ActionGap, .001);
             Check.True(layout.Width <= 26 * em && layout.Height <= 8 * em, "compact fixed overlay with forces");
             var again = HudText.Measure(Width, em);
             Check.True(again.Width == layout.Width && again.Height == layout.Height, "the layout depends on the font only");

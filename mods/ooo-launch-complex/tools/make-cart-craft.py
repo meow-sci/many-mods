@@ -8,6 +8,7 @@ a hidden hub motor on each and a cart wheel on each motor, the hubs where art/co
 Uses the craft writer in OutOfOptions (part axes +X up, +Y right, +Z forward)."""
 import importlib.util
 from pathlib import Path
+import xml.etree.ElementTree as ET
 
 MOD = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('vehicles', MOD.parent / 'ooo-rovers-core/tests/game/make-part-vehicles.py')
@@ -18,18 +19,38 @@ V.PARTS.update(V.our_parts(MOD.parent / 'ooo-rovers/assets/OutOfOptionsCartGear.
 
 C = 'PreGame_Cart_'
 GEAR = 'OutOfOptions_Rover_Cart_'
-HUB_X, HUB_Y, FRONT_Z, REAR_Z = 0.18, 0.43, 0.56, -0.58   # cart_parts.md: hubs 0.18 up, 0.43 out, 0.56 ahead, 0.58 behind
-CORNER_HUB, MOTOR = 0.05, 0.02                              # Hub and motor reach (OutOfOptionsCartGear.xml)
+CART_CRUISE_SPEED = 10.0
+CRUISE_FRACTION = .85                                       # MotorModel.NoLoadFall is .15
+gear = ET.parse(MOD.parent / 'ooo-rovers/assets/OutOfOptionsCartGear.xml')
+cart = ET.parse(MOD / 'assets/PreGameCarts.xml')
+wheel_radius = float(gear.find(f'Part[@Id="{GEAR}Wheel"]/Components/OutOfOptionsWheel').get('Radius'))
+CORNER_HUB = float(gear.find(f'Part[@Id="{GEAR}CornerFront"]/Connectors/Connector[@Key="Hub"]/Transform/Position').get('Y'))
+MOTOR = float(gear.find(f'Part[@Id="{GEAR}Motor"]/Connectors/Connector[@Key="Outer"]/Transform/Position').get('Y'))
+
+
+class CartCraft(V.Craft):
+    def xml(self):
+        # Each template carries its own motor overdrive; the shared motor
+        # asset retains its standard rating for vehicles built from scratch.
+        root = ET.fromstring(super().xml())
+        no_load_speed = CART_CRUISE_SPEED / (CRUISE_FRACTION * wheel_radius)
+        for motor in root.iter('PartRef'):
+            if motor.get('InstanceOf') == GEAR + 'Motor':
+                ET.SubElement(motor, 'OutOfOptionsMotorSettings', {
+                    'InstanceOf': 'OutOfOptionsMotorSettings', 'Schema': '2', 'NoLoadSpeed': f'{no_load_speed:.8f}',
+                })
+        ET.indent(root, space='  ')
+        return '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(root, encoding='unicode') + '\n'
 
 
 def build(name='GolfCart', body='Body'):
-    c = V.Craft(name, C + body)
-    for z, corner in ((FRONT_Z, 'CornerFront'), (REAR_Z, 'CornerRear')):
-        for right in (True, False):
-            turn = V.I if right else V.FLIP
-            s = 1 if right else -1
-            mount = [HUB_X, s * (HUB_Y - CORNER_HUB - MOTOR), z]
-            k = c.surface(c.root, GEAR + corner, 'Mount', mount, turn)
+    c = CartCraft(name, C + body)
+    for axle in ('Front', 'Rear'):
+        for side, turn in (('Right', V.I), ('Left', V.FLIP)):
+            socket = f'Suspension{axle}{side}'
+            position = cart.find(f'Part[@Id="{C + body}"]/Connectors/Connector[@Key="{socket}"]/Transform/Position')
+            mount = [float(position.get(axis)) for axis in 'XYZ']
+            k = c.stack(c.root, socket, GEAR + 'Corner' + axle, 'ChassisMount', mount, turn)
             hub = V.add(mount, V.apply(turn, [0, CORNER_HUB, 0]))
             m = c.stack(k, 'Hub', GEAR + 'Motor', 'Inner', hub, turn)
             c.stack(m, 'Outer', GEAR + 'Wheel', 'Hub', V.add(hub, V.apply(turn, [0, MOTOR, 0])), turn)

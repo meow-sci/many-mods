@@ -265,7 +265,7 @@ internal sealed partial class RoverInstance
     /// <summary>
     /// Whether the rover needs the game's contact step (the postfix on <c>UpdateIsAnyConstrained</c>): not on rails and
     /// near ground by the cheap tests of <see cref="SenseCore"/> (the highest terrain, then one sample), or near
-    /// something solid in the last step. <paramref name="dt"/> is the length of the step to come. Without it a rover whose wheels hold it off the ground has no Bepu contact,
+    /// a solid surface, including a raised floor that has not been sensed yet. <paramref name="dt"/> is the length of the step to come. Without it a rover whose wheels hold it off the ground has no Bepu contact,
     /// the game skips the contact step and the rover is never sensed. Never throws.
     /// </summary>
     public bool WantsContactStep(ConstraintSim sim, VehicleUpdateState state, float dt)
@@ -281,7 +281,15 @@ internal sealed partial class RoverInstance
             double distance = roverCcf.Length();
             float nearLimit = DriveRules.ContactReach(rover.Velocity.Linear.Length(), dt);   // dt: the step to come
             if (distance - body.MaxTerrainRadius - _reachOfBody > nearLimit + 1) return false;
-            return distance - new CelestialRadius(body).RadiusAt(roverCcf * (1 / distance)) - _reachOfBody <= nearLimit;
+            if (distance - new CelestialRadius(body).RadiusAt(roverCcf * (1 / distance)) - _reachOfBody <= nearLimit)
+                return true;
+
+            // A vehicle released from rails above terrain can already be within reach of a deck or bridge.
+            // Ask for contact before its chassis falls onto the deck while the wheel solver is idle.
+            Vector3 com = state.GetReadOnlyProps().CenterOfMassAsmb.ToBepu();
+            PlaceWheels(rover.Pose, rover.Velocity, com, Layout.Wheels, dt, 0);
+            Gather.Gather(sim, state, rover.Pose.Position, Obstacles, dt);
+            return Gather.Found > 0;
         }
         catch (Exception ex)
         {

@@ -239,14 +239,14 @@ internal static partial class ComplexHud
         try
         {
             if (!open) return;
-            if (PopupButton("Reset Complex HUD"u8, em))
+            if (PopupButton("RESET COMPLEX HUD"u8, em))
             {
                 ResetLayout();
                 ImGui.CloseCurrentPopup();
             }
             ResetHudCentre = ItemCentre(viewport);
             ImGui.SetItemTooltip("Restore the floating button, map position and window size to their defaults."u8);
-            if (PopupButton("Floating Button"u8, em, Placement.FloatingButtonShown))
+            if (PopupButton("FLOATING BUTTON"u8, em, Placement.FloatingButtonShown))
             {
                 Placement.FloatingButtonShown = !Placement.FloatingButtonShown;
                 SavePlacement();

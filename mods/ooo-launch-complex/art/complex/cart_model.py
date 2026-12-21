@@ -14,7 +14,8 @@ from cart_liveries import CHIPS, RING, ROW, SIZE, TREAD, TYRE_SCALE
 R_WHEEL, W_WHEEL = .30, .19
 HUB_Z = .18
 PARKED_LIFT = R_WHEEL - HUB_Z
-FRONT_X, REAR_X, TRACK = .56, -.58, .43
+FRONT_X, REAR_X, TRACK = .56, -.58, .4808
+MOUNT_HALF_TRACK = .36
 WHEELS = [(FRONT_X, TRACK), (FRONT_X, -TRACK), (REAR_X, TRACK), (REAR_X, -TRACK)]
 AXLE = (REAR_X, 0.0, HUB_Z)
 # Corner points are expressed in the right-hand art frame (outboard = -y).
@@ -423,7 +424,7 @@ def cart(s, livery):
         wheel(s, (x, y, HUB_Z))
         for kind in CORNER_PIVOTS:
             sign = -1 if y > 0 else 1
-            running_gear(s, kind, (x, y + sign * .07, HUB_Z), side=sign, parked=True)
+            running_gear(s, kind, (x, -sign * MOUNT_HALF_TRACK, HUB_Z), side=sign, parked=True)
 
 
 CORNER_PIVOTS = {'CartArm': ARM, 'CartUpright': UPRIGHT, 'CartSpringUpper': UPPER_EYE,

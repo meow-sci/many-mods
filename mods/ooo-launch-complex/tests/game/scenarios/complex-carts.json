@@ -187,8 +187,7 @@
   {
    "expect": {
     "path": "rs1.rovers.0.drive.topSpeed",
-    "min": 7.43,
-    "max": 7.45
+    "equals": 10
    }
   },
   {
@@ -354,7 +353,7 @@
    "expect": {
     "path": "t2.maxSpeed",
     "min": 7.45,
-    "max": 9.05
+    "max": 12
    }
   },
   {

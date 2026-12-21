@@ -1,0 +1,310 @@
+{
+ "name": "complex-cart-gallery",
+ "steps": [
+  {
+   "call": "bridge.rescan"
+  },
+  {
+   "call": "time.set",
+   "params": {
+    "speed": 1
+   }
+  },
+  {
+   "call": "ui.set",
+   "params": {
+    "visible": false
+   }
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "reset"
+   },
+   "save": "r0"
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   }
+  },
+  {
+   "log": "reset: ${r0.done}"
+  },
+  {
+   "log": "first visit: the carts are made in their bays"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "place": "plaza"
+   },
+   "save": "v"
+  },
+  {
+   "sleep": 2
+  },
+  {
+   "call": "complex.carts",
+   "save": "c0"
+  },
+  {
+   "log": "${c0.vehicles} cart vehicles, ${c0.placed} placed; admin-0 at ${c0.carts.0.pos}, tilt ${c0.carts.0.tiltDeg}, ${c0.carts.0.situation}; admin-2 at ${c0.carts.2.pos}"
+  },
+  {
+   "expect": {
+    "path": "c0.vehicles",
+    "equals": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.placed",
+    "equals": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.problem",
+    "equals": null
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.carts.0.offBay",
+    "max": 0.3
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.carts.0.tiltDeg",
+    "max": 3
+   }
+  },
+  {
+   "expect": {
+    "path": "c0.carts.2.tiltDeg",
+    "max": 3
+   }
+  },
+  {
+   "call": "rover.state",
+   "save": "rs0"
+  },
+  {
+   "call": "rover.state",
+   "params": { "id": "${c0.carts.0.vehicle}" },
+   "save": "cart0"
+  },
+  {
+   "expect": {
+    "path": "cart0.rovers.0.drive.topSpeed",
+    "equals": 10
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": { "id": "${c0.carts.1.vehicle}" },
+   "save": "cart1"
+  },
+  {
+   "expect": {
+    "path": "cart1.rovers.0.drive.topSpeed",
+    "equals": 10
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": { "id": "${c0.carts.2.vehicle}" },
+   "save": "cart2"
+  },
+  {
+   "expect": {
+    "path": "cart2.rovers.0.drive.topSpeed",
+    "equals": 10
+   }
+  },
+  {
+   "log": "at rest: ${rs0.count} rovers, hook ${rs0.hook.meanMicros} us mean per frame for all of them"
+  },
+  {
+   "log": "board with the game's own board key, standing at the driver's door"
+  },
+  {
+   "call": "complex.visit",
+   "params": {
+    "at": [
+     -262.0,
+     -55.8,
+     0
+    ],
+    "yaw": 90
+   }
+  },
+  {
+   "sleep": 1
+  },
+  {
+   "call": "vehicle.input",
+   "params": {
+    "id": "${v.visitor}",
+    "action": "Board",
+    "state": "press",
+    "frames": 3
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "complex.carts",
+   "save": "b"
+  },
+  {
+   "log": "controlled ${b.controlled}, seated ${b.carts.0.seated}, switched on ${b.switchedOn} times"
+  },
+  {
+   "expect": {
+    "path": "b.controlled",
+    "equals": "Golf Cart admin-0"
+   }
+  },
+  {
+   "expect": {
+    "path": "b.carts.0.seated",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "b.carts.0.seats",
+    "equals": 1
+   }
+  },
+  {
+   "expect": {
+    "path": "b.carts.0.seatOffsets.0.1",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "b.switchedOn",
+    "min": 1
+   }
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Golf Cart admin-0"
+   },
+   "save": "rs1"
+  },
+  {
+   "call": "complex.carts",
+   "params": {
+    "do": "move",
+    "cart": "admin-0",
+    "at": [
+     -338.4323928231157,
+     -60.84515173123371,
+     14.6
+    ],
+    "yaw": 150.75
+   }
+  },
+  {
+   "sleep": 1.5
+  },
+  {
+   "call": "rover.course",
+   "params": {
+    "id": "Golf Cart admin-0",
+    "legs": [
+     {
+      "throttle": 1,
+      "targetSpeed": 2.0,
+      "metres": 12
+     },
+     {
+      "brake": 1,
+      "seconds": 2
+     }
+    ],
+    "sample": 0.04,
+    "maxSeconds": 20
+   },
+   "timeoutMs": 60000
+  },
+  {
+   "call": "rover.trace",
+   "save": "galleryTrace"
+  },
+  {
+   "call": "complex.carts",
+   "save": "galleryCart"
+  },
+  {
+   "expect": {
+    "path": "galleryTrace.done",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "galleryTrace.solverFailures",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "galleryTrace.nativeRecoveries",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "galleryCart.carts.0.placed",
+    "equals": true
+   }
+  },
+  {
+   "expect": {
+    "path": "galleryCart.carts.0.tiltDeg",
+    "max": 10
+   }
+  },
+  {
+   "expect": {
+    "path": "galleryTrace.timedOut",
+    "equals": false
+   }
+  },
+  {
+   "expect": {
+    "path": "galleryTrace.distance",
+    "min": 12
+   }
+  },
+  {
+   "expect": {
+    "path": "galleryTrace.fallbacks",
+    "equals": 0
+   }
+  },
+  {
+   "expect": {
+    "path": "galleryTrace.partsBefore",
+    "equals": 13
+   }
+  },
+  {
+   "expect": {
+    "path": "galleryTrace.partsAfter",
+    "equals": 13
+   }
+  }
+ ],
+ "description": "Board a fleet cart, place it on the raised Mission Control gallery and drive across the support seams without chassis damage or rover recovery."
+}

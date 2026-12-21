@@ -6,6 +6,10 @@
       <Rotation X="0" Y="0" Z="0" />
       <Scale X="1" Y="1" Z="1" />
     </Transform>
+    <PartConnectorRef Index="1" ConnectedLocalInstanceId="7" />
+    <PartConnectorRef Index="2" ConnectedLocalInstanceId="16" />
+    <PartConnectorRef Index="3" ConnectedLocalInstanceId="25" />
+    <PartConnectorRef Index="4" ConnectedLocalInstanceId="34" />
     <SubPartRef InstanceOf="PreGame_Cart_Body_Frame" LocalInstanceId="2" Stage="0" />
     <SubPartRef InstanceOf="PreGame_Cart_Body_Axle" LocalInstanceId="3" Stage="0" />
     <SubPartRef InstanceOf="PreGame_Cart_Body_Screen" LocalInstanceId="4" Stage="0" />
@@ -17,8 +21,8 @@
         <Rotation X="0" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
-      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
       <PartConnectorRef Index="1" ConnectedLocalInstanceId="13" />
+      <PartConnectorRef Index="2" ConnectedLocalInstanceId="1" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_LowerArm" LocalInstanceId="8" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_Upright" LocalInstanceId="9" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_SpringUpper" LocalInstanceId="10" Stage="0" />
@@ -34,13 +38,14 @@
         <PartConnectorRef Index="1" ConnectedLocalInstanceId="14" />
         <PartRef InstanceOf="OutOfOptions_Rover_Cart_Wheel" LocalInstanceId="14" Stage="0">
           <Transform>
-            <Position X="0.18" Y="0.43" Z="0.56" />
+            <Position X="0.18" Y="0.4808" Z="0.56" />
             <Rotation X="0" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
           <PartConnectorRef Index="0" ConnectedLocalInstanceId="13" />
           <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_Wheel_Wheel" LocalInstanceId="15" Stage="0" />
         </PartRef>
+        <OutOfOptionsMotorSettings InstanceOf="OutOfOptionsMotorSettings" Schema="2" NoLoadSpeed="39.21568627" />
       </PartRef>
     </PartRef>
     <PartRef InstanceOf="OutOfOptions_Rover_Cart_CornerFront" LocalInstanceId="16" Stage="0">
@@ -49,8 +54,8 @@
         <Rotation X="3.14159" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
-      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
       <PartConnectorRef Index="1" ConnectedLocalInstanceId="22" />
+      <PartConnectorRef Index="2" ConnectedLocalInstanceId="1" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_LowerArm" LocalInstanceId="17" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_Upright" LocalInstanceId="18" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_SpringUpper" LocalInstanceId="19" Stage="0" />
@@ -66,13 +71,14 @@
         <PartConnectorRef Index="1" ConnectedLocalInstanceId="23" />
         <PartRef InstanceOf="OutOfOptions_Rover_Cart_Wheel" LocalInstanceId="23" Stage="0">
           <Transform>
-            <Position X="0.18" Y="-0.43" Z="0.56" />
+            <Position X="0.18" Y="-0.4808" Z="0.56" />
             <Rotation X="3.14159" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
           <PartConnectorRef Index="0" ConnectedLocalInstanceId="22" />
           <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_Wheel_Wheel" LocalInstanceId="24" Stage="0" />
         </PartRef>
+        <OutOfOptionsMotorSettings InstanceOf="OutOfOptionsMotorSettings" Schema="2" NoLoadSpeed="39.21568627" />
       </PartRef>
     </PartRef>
     <PartRef InstanceOf="OutOfOptions_Rover_Cart_CornerRear" LocalInstanceId="25" Stage="0">
@@ -81,8 +87,8 @@
         <Rotation X="0" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
-      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
       <PartConnectorRef Index="1" ConnectedLocalInstanceId="31" />
+      <PartConnectorRef Index="2" ConnectedLocalInstanceId="1" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_LowerArm" LocalInstanceId="26" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_Upright" LocalInstanceId="27" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_SpringUpper" LocalInstanceId="28" Stage="0" />
@@ -98,13 +104,14 @@
         <PartConnectorRef Index="1" ConnectedLocalInstanceId="32" />
         <PartRef InstanceOf="OutOfOptions_Rover_Cart_Wheel" LocalInstanceId="32" Stage="0">
           <Transform>
-            <Position X="0.18" Y="0.43" Z="-0.58" />
+            <Position X="0.18" Y="0.4808" Z="-0.58" />
             <Rotation X="0" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
           <PartConnectorRef Index="0" ConnectedLocalInstanceId="31" />
           <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_Wheel_Wheel" LocalInstanceId="33" Stage="0" />
         </PartRef>
+        <OutOfOptionsMotorSettings InstanceOf="OutOfOptionsMotorSettings" Schema="2" NoLoadSpeed="39.21568627" />
       </PartRef>
     </PartRef>
     <PartRef InstanceOf="OutOfOptions_Rover_Cart_CornerRear" LocalInstanceId="34" Stage="0">
@@ -113,8 +120,8 @@
         <Rotation X="3.14159" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
-      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
       <PartConnectorRef Index="1" ConnectedLocalInstanceId="40" />
+      <PartConnectorRef Index="2" ConnectedLocalInstanceId="1" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_LowerArm" LocalInstanceId="35" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_Upright" LocalInstanceId="36" Stage="0" />
       <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_SpringUpper" LocalInstanceId="37" Stage="0" />
@@ -130,13 +137,14 @@
         <PartConnectorRef Index="1" ConnectedLocalInstanceId="41" />
         <PartRef InstanceOf="OutOfOptions_Rover_Cart_Wheel" LocalInstanceId="41" Stage="0">
           <Transform>
-            <Position X="0.18" Y="-0.43" Z="-0.58" />
+            <Position X="0.18" Y="-0.4808" Z="-0.58" />
             <Rotation X="3.14159" Y="0" Z="0" />
             <Scale X="1" Y="1" Z="1" />
           </Transform>
           <PartConnectorRef Index="0" ConnectedLocalInstanceId="40" />
           <SubPartRef InstanceOf="OutOfOptions_Rover_Cart_Wheel_Wheel" LocalInstanceId="42" Stage="0" />
         </PartRef>
+        <OutOfOptionsMotorSettings InstanceOf="OutOfOptionsMotorSettings" Schema="2" NoLoadSpeed="39.21568627" />
       </PartRef>
     </PartRef>
   </RootPartRef>
