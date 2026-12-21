@@ -87,6 +87,9 @@ approach = next(p for p, closed in lay.paths() if not closed and p[-1] == (GX, G
 gate_tangent = grounds_roads.tangents(approach, False)[-1]
 back = lay.sub((GX, GY), lay.mul(gate_tangent, 12))
 paved.reserve(section((GX, GY), gate_tangent, -20, 20) + section(back, gate_tangent, -20, 20))
+# Grounds owns the parking slab inside this gate. Keep both the road and its
+# kerbs out of that footprint, allowing a flush connection to the parking bays.
+paved.reserve(lay.parking_outline(next(row for row in L['parking']['rows'] if row['id'] == 'engines')))
 APRON1 = (74.0, -410.0, 118.0, -381.0)               # stand 1
 APRON2 = (104.0, -381.0, 146.0, -354.0)               # stand 2
 APRON3 = (-40.0, -412.0, -14.0, -386.0)               # cell row
@@ -99,26 +102,39 @@ for k, (x0, y0, x1, y1) in enumerate((APRON1, APRON2, APRON3)):
             with M.piece(f'Apron{k + 1}_{i * ny + j}', 'PadConcrete', interior=False) as s:
                 paved.slab(s, rect(*lo, *hi), -.3, Z0)
 ROADS = {
-    'Main': [(GX, GY), (48.0, -318.0), (50.0, -334.0), (56.0, -350.0)],
+    # A cubic curve with the incoming spur's tangent at the gate. The control
+    # points guide the road gently south toward the fork without a kerb dogleg.
+    'Main': [(GX, GY), lay.add((GX, GY), lay.mul(gate_tangent, 15.0)), (54.0, -334.0), (56.0, -350.0)],
     'East': [(56.0, -350.0), (68.0, -362.0), (82.0, -372.0), (88.0, -381.0)],
     'West': [(56.0, -350.0), (38.0, -364.0), (14.0, -378.0), (-2.0, -392.0), (-15.0, -400.0)],
 }
 road_lines = {}
 fork_sections = []
+borders = grounds_roads.RoadBorders(paved, Z0, -.3)
 for name, ctrl in ROADS.items():
-    pts = lay.spline(ctrl, False, n=5)
-    road_lines[name] = pts
-    tangents = grounds_roads.tangents(pts, False)
     if name == 'Main':
-        # The grounds spur and the site road share the same gate cross-section.
-        # Otherwise the two different end angles leave a wedge and overlay asphalt.
+        a, b, c, d = ctrl
+        pts, tangents = [], []
+        for i in range(25):
+            t = i / 24
+            u = 1 - t
+            pts.append(tuple(u**3 * a[j] + 3 * u*u*t * b[j] + 3 * u*t*t * c[j] + t**3 * d[j] for j in (0, 1)))
+            tangents.append(lay.norm(tuple(u*u * (b[j] - a[j]) + 2*u*t * (c[j] - b[j])
+                                           + t*t * (d[j] - c[j]) for j in (0, 1))))
         tangents[0] = gate_tangent
+        main_edges = list(zip(*(section(p, tangent, -RW / 2 - grounds_roads.KERB, RW / 2 + grounds_roads.KERB)
+                                for p, tangent in zip(pts, tangents))))
+    else:
+        pts = lay.spline(ctrl, False, n=5)
+        tangents = grounds_roads.tangents(pts, False)
+    road_lines[name] = pts
     fork = -1 if name == 'Main' else 0
     fork_sections.extend(section(pts[fork], tangents[fork], -RW / 2, RW / 2))
     with M.piece(f'Road{name}', 'Asphalt') as s:
-        paved.strip(s, pts, tangents, -RW / 2, RW / 2, -.3, Z0)
+        borders.strip(s, pts, tangents, RW)
 with M.piece('RoadJunction', 'Asphalt', interior=False) as s:
-    paved.slab(s, fork_sections, -.3, Z0)
+    borders.junction(s, fork_sections)
+borders.finish(M, 'RoadKerb')
 paved.colliders(M)
 
 # =====================================================================================================================
@@ -789,7 +805,19 @@ with apiece('CableTrays', 'Galvanised', distance=MID) as s:
 # Fence round the site (posts every 5 m, rails and two strands), its gate with a raised boom, the site sign, the wind
 # sock, beacons, huts, cameras and safety signs.
 FENCE_Y = -318.0
-GATE = (43.5, 52.5)
+
+
+def crossing_x(edge, y):
+    for a, b in zip(edge, edge[1:]):
+        if a[1] >= y >= b[1]:
+            t = (y - a[1]) / (b[1] - a[1])
+            return a[0] + t * (b[0] - a[0])
+    raise ValueError('Engine road does not cross the fence')
+
+
+# Centre the fence opening on the completed road, leaving clearance beyond both kerbs.
+road_extent = sorted(crossing_x(edge, FENCE_Y) for edge in main_edges)
+GATE = (road_extent[0] - 1.2, road_extent[1] + 1.2)
 
 
 def fence_line():
@@ -994,7 +1022,7 @@ with M.piece('Decals', 'PadDecals', distance=MID) as s:
     decal_quad(s, 'YellowLine', (55.5, -369.0, Z0), (0, 1, 0), 8.0, .16, lift=.02)
 
 # =====================================================================================================================
-M.visit('engines', 'Engine testing site', (48.0, -326.0, Z0), -90)
+M.visit('engines', 'Engine testing site', (54.0, -326.0, Z0), -90)
 M.visit('engine-stand-1', 'Engine stand 1', (86.0, -396.0, DECK1), -20)
 M.visit('engine-stand-2', 'Engine stand 2', (124.0, -376.5, Z0), 80)
 M.visit('engine-stand-3', 'Engine stand 3', (-20.0, -404.0, Z0), 90)

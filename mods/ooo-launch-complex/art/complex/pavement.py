@@ -26,6 +26,24 @@ def convex(points):
     return chain(points)[:-1] + chain(reversed(points))[:-1]
 
 
+def offset_convex(points, distance):
+    """Offset a convex outline by a constant distance, with beveled acute corners."""
+    poly = convex(points)
+    if len(poly) < 3:
+        return []
+    normals = [lay.norm((b[1] - a[1], a[0] - b[0])) for a, b in zip(poly, poly[1:] + poly[:1])]
+    outer = []
+    for i, point in enumerate(poly):
+        a, b = normals[i - 1], normals[i]
+        outer.extend((lay.add(point, lay.mul(a, distance)), lay.add(point, lay.mul(b, distance))))
+        divisor = 1 + lay.dot(a, b)
+        if divisor > EPSILON:
+            miter = lay.mul(lay.add(a, b), distance / divisor)
+            if lay.dot(miter, miter) <= (3 * distance) ** 2:
+                outer.append(lay.add(point, miter))
+    return convex(outer)
+
+
 def bounds(poly):
     xs, ys = zip(*poly)
     return min(xs), min(ys), max(xs), max(ys)

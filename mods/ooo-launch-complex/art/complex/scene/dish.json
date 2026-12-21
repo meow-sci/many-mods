@@ -207,16 +207,16 @@
    "object": "PreGameComplex_Dish_YardPath",
    "zone": "dish",
    "pos": [
-    -112.41,
-    -190.33,
+    -112.45,
+    -190.19,
     -0.3
    ],
    "yaw": 0.0,
    "sphere": [
-    -112.4059,
-    -190.3251,
+    -112.4539,
+    -190.185,
     -0.15,
-    16.8634
+    16.9385
    ],
    "distance": 20000,
    "shadow": true,
@@ -392,16 +392,16 @@
    "object": "PreGameComplex_Dish_Dish_Colliders",
    "zone": "dish",
    "pos": [
-    -89.16,
+    -89.21,
     -192.0,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -89.1618,
+    -89.21,
     -192.0,
     5.05,
-    40.1791
+    40.2338
    ],
    "count": 75
   }

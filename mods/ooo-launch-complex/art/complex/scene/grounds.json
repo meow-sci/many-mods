@@ -20,7 +20,28 @@
    "shadow": true,
    "interior": false,
    "material": "Paver",
-   "triangles": 996
+   "triangles": 928
+  },
+  {
+   "object": "PreGameComplex_Grounds_Parking",
+   "zone": "grounds",
+   "pos": [
+    -173.15,
+    -208.4,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -173.15,
+    -208.4,
+    -0.15,
+    256.6956
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Asphalt",
+   "triangles": 68
   },
   {
    "object": "PreGameComplex_Grounds_Road0",
@@ -86,69 +107,6 @@
    "triangles": 220
   },
   {
-   "object": "PreGameComplex_Grounds_Kerb0",
-   "zone": "grounds",
-   "pos": [
-    -60.89,
-    -165.09,
-    -0.3
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -60.8869,
-    -165.0937,
-    -0.15,
-    202.5686
-   ],
-   "distance": 20000,
-   "shadow": true,
-   "interior": false,
-   "material": "Kerb",
-   "triangles": 1476
-  },
-  {
-   "object": "PreGameComplex_Grounds_Kerb1",
-   "zone": "grounds",
-   "pos": [
-    -60.7,
-    -165.09,
-    -0.3
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -60.7019,
-    -165.0938,
-    -0.15,
-    194.9092
-   ],
-   "distance": 20000,
-   "shadow": true,
-   "interior": false,
-   "material": "Kerb",
-   "triangles": 1504
-  },
-  {
-   "object": "PreGameComplex_Grounds_Kerb2",
-   "zone": "grounds",
-   "pos": [
-    -95.73,
-    -226.55,
-    -0.3
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -95.7338,
-    -226.5536,
-    -0.15,
-    164.4052
-   ],
-   "distance": 20000,
-   "shadow": true,
-   "interior": false,
-   "material": "Kerb",
-   "triangles": 1236
-  },
-  {
    "object": "PreGameComplex_Grounds_Spur0",
    "zone": "grounds",
    "pos": [
@@ -174,21 +132,21 @@
    "zone": "grounds",
    "pos": [
     -99.93,
-    -195.25,
+    -195.11,
     -0.3
    ],
    "yaw": 0.0,
    "sphere": [
     -99.9259,
-    -195.246,
+    -195.1117,
     -0.15,
-    143.1375
+    143.1685
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 144
+   "triangles": 132
   },
   {
    "object": "PreGameComplex_Grounds_Spur1",
@@ -233,67 +191,151 @@
    "triangles": 256
   },
   {
-   "object": "PreGameComplex_Grounds_Kerb3",
-   "zone": "grounds",
-   "pos": [
-    -190.46,
-    -229.42,
-    -0.3
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -190.4602,
-    -229.4229,
-    -0.15,
-    247.6749
-   ],
-   "distance": 20000,
-   "shadow": true,
-   "interior": false,
-   "material": "Kerb",
-   "triangles": 1100
-  },
-  {
    "object": "PreGameComplex_Grounds_Spur3",
    "zone": "grounds",
    "pos": [
-    -321.76,
-    -173.64,
+    -321.09,
+    -175.75,
     -0.3
    ],
    "yaw": 0.0,
    "sphere": [
-    -321.7614,
-    -173.6438,
+    -321.0923,
+    -175.7491,
     -0.15,
-    105.7612
+    105.1916
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "Asphalt",
-   "triangles": 484
+   "triangles": 516
+  },
+  {
+   "object": "PreGameComplex_Grounds_Kerb0",
+   "zone": "grounds",
+   "pos": [
+    -74.43,
+    -86.6,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -74.4277,
+    -86.604,
+    -0.15,
+    159.8678
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Kerb",
+   "triangles": 1396
+  },
+  {
+   "object": "PreGameComplex_Grounds_Kerb1",
+   "zone": "grounds",
+   "pos": [
+    -44.35,
+    -202.19,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -44.3511,
+    -202.1865,
+    -0.15,
+    158.0993
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Kerb",
+   "triangles": 1452
+  },
+  {
+   "object": "PreGameComplex_Grounds_Kerb2",
+   "zone": "grounds",
+   "pos": [
+    -173.83,
+    -196.04,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -173.8257,
+    -196.0411,
+    -0.15,
+    61.5229
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Kerb",
+   "triangles": 924
+  },
+  {
+   "object": "PreGameComplex_Grounds_Kerb3",
+   "zone": "grounds",
+   "pos": [
+    -187.26,
+    -231.52,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -187.2586,
+    -231.5175,
+    -0.15,
+    248.9525
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Kerb",
+   "triangles": 1692
+  },
+  {
+   "object": "PreGameComplex_Grounds_KerbJunction",
+   "zone": "grounds",
+   "pos": [
+    -100.39,
+    -195.25,
+    -0.3
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -100.3863,
+    -195.2492,
+    -0.15,
+    143.5248
+   ],
+   "distance": 20000,
+   "shadow": true,
+   "interior": false,
+   "material": "Kerb",
+   "triangles": 140
   },
   {
    "object": "PreGameComplex_Grounds_RoadPaint",
    "zone": "grounds",
    "pos": [
-    -157.99,
+    -156.22,
     -180.97,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -157.9889,
+    -156.2245,
     -180.97,
     0.0125,
-    264.5281
+    262.5273
    ],
    "distance": 20000,
    "shadow": false,
    "interior": false,
    "material": "Grounds",
-   "triangles": 6140
+   "triangles": 6092
   },
   {
    "object": "PreGameComplex_Grounds_Drains",
@@ -314,7 +356,7 @@
    "shadow": false,
    "interior": false,
    "material": "Grounds",
-   "triangles": 336
+   "triangles": 312
   },
   {
    "object": "PreGameComplex_Grounds_SignPosts",
@@ -399,27 +441,6 @@
    "interior": false,
    "material": "Props",
    "triangles": 600
-  },
-  {
-   "object": "PreGameComplex_Grounds_Parking",
-   "zone": "grounds",
-   "pos": [
-    -173.15,
-    -208.4,
-    -0.3
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -173.15,
-    -208.4,
-    -0.15,
-    256.6956
-   ],
-   "distance": 20000,
-   "shadow": true,
-   "interior": false,
-   "material": "Asphalt",
-   "triangles": 84
   },
   {
    "object": "PreGameComplex_Grounds_PlazaRings",
@@ -3566,7 +3587,7 @@
     6.56,
     83.9957
    ],
-   "count": 113
+   "count": 127
   },
   {
    "object": "PreGameComplex_Grounds_Grounds7_Colliders",
@@ -3651,7 +3672,7 @@
     2.775,
     55.6945
    ],
-   "count": 75
+   "count": 79
   },
   {
    "object": "PreGameComplex_Grounds_Grounds12_Colliders",
@@ -3685,7 +3706,7 @@
     2.775,
     57.2055
    ],
-   "count": 30
+   "count": 32
   }
  ],
  "lights": [

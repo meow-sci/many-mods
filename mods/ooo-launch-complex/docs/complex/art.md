@@ -37,10 +37,11 @@ Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|t
 
 The entrance landings sit 25 mm below the interior floor. Their ramp and stair sections meet at the same height,
 and the metal nosing also stays below the floor so their overlapping footprint cannot produce z-fighting.
-Road junctions, parking aprons and facility entrances share a non-overlapping pavement partition. Road surfaces and convex collision cells use the same outlines, with the proving lane and its descending ramp united into a single hull.
+Road junctions, parking aprons and facility entrances share a non-overlapping pavement partition. Facility pavers and parking claim their footprints first, then the complete asphalt network claims its cores. A second pass adds 0.30 m kerbs to the exposed road boundaries, clipping them at connected roads and aprons. Road surfaces and convex collision cells use the same outlines, with the proving lane, its kerbs and its descending ramp united into a single hull.
 Dome arm shoes have horizontal seats on the ring beam and tapered upper joints that follow the arm.
-The engine area road shares the grounds spur's cross-section at the entrance, including its tangent and collision surface.
+The engine area road shares the grounds spur's cross-section at the entrance, including its tangent and collision surface. Its main road follows a cubic curve from that tangent and reserves the grounds parking footprint to keep the connection flush.
 Road crossings follow their branch curvature and clear the junction mouths, with markings 20 mm above the road surface.
+The 5 m asphalt tile has subtly varied exposed aggregate, sparse low-contrast hairline cracking and shallow surface relief.
 Vertical printed signs use viewer-oriented UVs on both faces so the rear face reads correctly.
 The suspended Mission Control screen banks, low bollards and artificial perimeter vegetation belt have been removed.
 The dome plinths are exposed and the uplights sit 5.5 m beyond the plinth allowance, at the adjacent surface height,

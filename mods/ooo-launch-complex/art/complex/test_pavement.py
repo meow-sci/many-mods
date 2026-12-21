@@ -1,7 +1,10 @@
 """Run with Python from art/complex: python -m unittest test_pavement."""
 import unittest
+from contextlib import contextmanager
 
 import pavement as pav
+from grounds_roads import RoadBorders
+import layout as lay
 
 
 def rect(x, y, w, h):
@@ -16,7 +19,42 @@ class ColliderSink:
         self.hulls.append(points)
 
 
+class ShapeSink:
+    def prism_z(self, outline, bottom, top):
+        pass
+
+    def rings(self, rings):
+        pass
+
+    @contextmanager
+    def piece(self, *args, **kwargs):
+        yield self
+
+
 class PavementTests(unittest.TestCase):
+    def test_offset_is_constant_on_straight_edges(self):
+        outer = pav.offset_convex(rect(0, 0, 10, 6), .3)
+        self.assertEqual(len(outer), 4)
+        self.assertAlmostEqual(pav.area(outer), 10.6 * 6.6)
+        for actual, expected in zip(pav.bounds(outer), (-.3, -.3, 10.3, 6.3)):
+            self.assertAlmostEqual(actual, expected)
+
+    def test_borders_respect_intersecting_asphalt_and_priority_apron(self):
+        paving = pav.Pavement()
+        sink = ShapeSink()
+        # The concrete frontage owns the whole end of the spur.
+        paving.slab(sink, rect(2, 8, 6, 4), -.3, .01)
+        roads = RoadBorders(paving)
+        roads.strip(sink, [(0, 0), (10, 0)], [(1, 0), (1, 0)])
+        roads.strip(sink, [(5, 0), (5, 10)], [(0, 1), (0, 1)])
+        asphalt_count = len(paving.cells)
+        roads.finish(sink)
+        kerbs = [poly for poly, *_ in paving.cells[asphalt_count:]]
+        self.assertTrue(any(lay.inside_poly((9, 3.15), poly) for poly in kerbs))
+        self.assertTrue(any(lay.inside_poly((8.15, 6), poly) for poly in kerbs))
+        self.assertFalse(any(lay.inside_poly((5, 3.15), poly) for poly in kerbs))
+        self.assertFalse(any(lay.inside_poly((5, 9), poly) for poly in kerbs))
+        self.assertTrue(any(lay.inside_poly((5, 9), cell[0]) and cell[2] == .01 for cell in paving.cells))
     def test_crossing_claims_have_the_union_area_and_disjoint_interiors(self):
         paving = pav.Pavement()
         paving.claim(rect(0, 0, 10, 4), -.3, 0)

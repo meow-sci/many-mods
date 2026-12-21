@@ -81,7 +81,7 @@ TABLE = {
     'PadConcrete':   ('tile', 2048, 8, '#8f8b84', .9, 0, ()),           # pad deck: slabs, scorch, rust bleed, stains
     'Firebrick':     ('tile', 1024, 2, '#9a6a4c', .9, 0, ()),           # trench lining, stretcher bond, soot
     'Paver':         ('tile', 2048, 3, '#b2aca2', .8, 0, ()),           # plaza: 0.6 x 0.3 m slabs, two tones
-    'Asphalt':       ('tile', 2048, 5, '#3c3d3f', .9, 0, ()),           # paths and roads: aggregate, patches, cracks
+    'Asphalt':       ('tile', 2048, 5, '#3c3d3f', .9, 0, ()),           # paths and roads: aggregate, faint hairline cracks
     'Kerb':          ('tile', 1024, 2, '#bdb9b1', .8, 0, ()),           # precast kerb units of 1 m
     'Terrazzo':      ('tile', 2048, 3, '#d8d2c6', .35, 0, ()),          # atrium: chips in white cement, brass strip each 1.5 m
     'CarpetTile':    ('tile', 1024, 2, '#4a5560', .95, 0, ()),          # offices: 0.5 m tiles laid quarter turned

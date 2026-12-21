@@ -8,7 +8,7 @@ meets the grounds' path flush."""
 import math
 
 from kit import layout as lay, L
-from grounds_roads import terminal_section
+from grounds_roads import KERB, terminal_section
 from pavement import Pavement
 
 D = L['dish']
@@ -48,7 +48,7 @@ def ground(M):
         paved.slab(s, pad, TOP - .3, TOP)
     # Taper from the full grounds road width to the yard's narrower path.
     x1 = cx - APRON_R + .6
-    quad = terminal_section(SPUR_END, L['paths']['width']) + [(x1, cy - PATH_W / 2), (x1, cy + PATH_W / 2)]
+    quad = terminal_section(SPUR_END, L['paths']['width'] + 2 * KERB) + [(x1, cy - PATH_W / 2), (x1, cy + PATH_W / 2)]
     with M.piece('YardPath', 'Paver', interior=False) as s:
         paved.slab(s, quad, TOP - .3, TOP)
     # Cable trench: a continuous cover from the apron to the hut pad, trimmed at both paved surfaces.

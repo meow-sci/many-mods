@@ -19,6 +19,7 @@ TOP, BOT = 0.0, -.3
 
 # -- roads: asphalt, flush kerbs, mouths, paint, drains, sign posts (grounds_roads.py) -----------------------------------------
 import grounds_roads  # noqa: E402
+import grounds_plaza  # noqa: E402
 paved = Pavement()
 for dome in ('admin', 'science', 'crew'):
     for footprint in shells_entrance.entrance_footprint(dome):
@@ -32,22 +33,14 @@ with M.piece('Plaza', 'Paver', zone='grounds', interior=False) as s:
         tri = [plaza[i], plaza[j], plaza[l]]
         paved.slab(s, tri, BOT, TOP + .01)
 
-NET = grounds_roads.build(M, kit, paved)
-
-# -- night lighting: street and plaza lamps, entrance downlights, rib uplights, VAB floods (grounds_lights.py)
-import grounds_lights  # noqa: E402
-grounds_lights.build(M, NET, plaza)
+# Concrete takes precedence so the road terminates at the outer apron edge.
+grounds_plaza.aprons(M, paved)
 
 # -- parking: an asphalt pad under each row, white lines, the parked carts and their interactables --------------------------
 bw, bl = L['parking']['bay']
 with M.piece('Parking', 'Asphalt', zone='grounds', interior=False) as s:
     for row in L['parking']['rows']:
-        a, h = math.radians(row['along']), math.radians(row['heading'])
-        o = row['from']
-        ua, uh = (math.cos(a), math.sin(a)), (math.cos(h), math.sin(h))
-        n = row['bays']
-        quad = [(o[0], o[1]), (o[0] + ua[0] * bw * n, o[1] + ua[1] * bw * n),
-                (o[0] + ua[0] * bw * n + uh[0] * bl, o[1] + ua[1] * bw * n + uh[1] * bl), (o[0] + uh[0] * bl, o[1] + uh[1] * bl)]
+        quad = lay.parking_outline(row)
         if row['id'] == 'admin' and all(lay.inside_poly(p, plaza) for p in quad):
             # These bays already sit entirely on the paver slab. A buried asphalt slab
             # would create a second contact surface just 5 mm below the visible one.
@@ -55,6 +48,13 @@ with M.piece('Parking', 'Asphalt', zone='grounds', interior=False) as s:
         if lay.poly_area(quad) < 0:
             quad = quad[::-1]
         paved.slab(s, quad, BOT, TOP)
+
+NET = grounds_roads.build(M, kit, paved)
+
+# -- night lighting: street and plaza lamps, entrance downlights, rib uplights, VAB floods (grounds_lights.py)
+import grounds_lights  # noqa: E402
+grounds_lights.build(M, NET, plaza)
+
 cart_data = json.loads((lay.LAYOUT.parent / 'scene-actions.json').read_text(encoding='utf-8'))['carts']
 cart_props = {cart['bay']: cart['replaces'][0].removeprefix('PreGameComplex_Prop_') for cart in cart_data if 'bay' in cart}
 for b in lay.bays():
@@ -155,6 +155,5 @@ for pts, _ in lay.paths():
 import grounds_props  # noqa: E402
 grounds_props.build(M)
 
-import grounds_plaza  # noqa: E402
-grounds_plaza.build(M, NET, paved)
+grounds_plaza.build(M, NET)
 paved.colliders(M)

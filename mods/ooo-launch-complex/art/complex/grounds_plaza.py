@@ -62,8 +62,7 @@ def on_road(p, net, margin):
     return any(math.dist(p, q) < W / 2 + .3 + margin for q in pts)
 
 
-def build(M, net, paved):
-    aprons(M, paved)
+def build(M, net):
     rings(M)
     seal = emblem(M)
     flags(M)

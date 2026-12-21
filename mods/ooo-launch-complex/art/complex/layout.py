@@ -451,6 +451,16 @@ def bays():
     return out
 
 
+def parking_outline(row):
+    """The paved footprint of a row of cart bays, shared by its adjacent road modules."""
+    bw, bl = L['parking']['bay']
+    a, h = row['along'] * RAD, row['heading'] * RAD
+    origin = tuple(row['from'])
+    along = (math.cos(a) * bw * row['bays'], math.sin(a) * bw * row['bays'])
+    depth = (math.cos(h) * bl, math.sin(h) * bl)
+    return [origin, add(origin, along), add(add(origin, along), depth), add(origin, depth)]
+
+
 ADMIN = Frame(L['domes']['admin']['centre'], L['domes']['admin']['axis'])
 VAB = Frame(L['vab']['centre'], L['vab']['axis'])
 

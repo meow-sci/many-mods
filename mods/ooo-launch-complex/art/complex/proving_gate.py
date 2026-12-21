@@ -11,8 +11,8 @@ import proving_entrance
 import proving_terrain as PT
 from proving_stunt import AXIS, OPENING
 from kit import layout as lay, L
-from grounds_roads import terminal_section
-from pavement import Pavement
+from grounds_roads import KERB, terminal_section
+from pavement import Pavement, section
 from proving_track import gz, digits, text, START
 
 P = L['proving']
@@ -85,22 +85,33 @@ def build(M, L_):
 
 # -- the lane -------------------------------------------------------------------------------------------------------------------
 def lane(M, paved):
-    """The gate shares the approach's exact endpoint and tapers to the five-metre lane and its terrain ramp."""
-    ax, ay = GX, GY
-    bx, by = LANE_END
-    ln = math.dist((ax, ay), (bx, by))
-    d = ((bx - ax) / ln, (by - ay) / ln)
-    n = (-d[1] * LANE_W / 2, d[0] * LANE_W / 2)
-    gate = terminal_section((ax, ay), L['paths']['width'])
-    e = (bx + d[0] * 1.5, by + d[1] * 1.5)
-    # One convex lane and descending ramp, with no internal collision face at the crest.
-    top = [(*p, TOP) for p in gate] + [(bx - n[0], by - n[1], TOP), (bx + n[0], by + n[1], TOP),
-        (e[0] - n[0], e[1] - n[1], T0 - .01), (e[0] + n[0], e[1] + n[1], T0 - .01)]
-    solid = top + [(x, y, TOP - .3) for x, y, _ in top]
-    paved.reserve([(x, y) for x, y, _ in top])
+    """A continuous collision hull with matching asphalt and flush precast borders."""
+    gate_width = L['paths']['width']
+    direction = lay.norm(lay.sub(LANE_END, (GX, GY)))
+    e = lay.add(LANE_END, lay.mul(direction, 1.5))
+    # The 0.3 m side strips run from the exact incoming gate section to the terrain ramp.
+    def cross_sections(core_width, centre, tangent):
+        half = core_width / 2
+        return section(centre, tangent, -half - KERB, -half) + section(centre, tangent, half, half + KERB)
+
+    gate = terminal_section((GX, GY), gate_width + 2 * KERB)
+    inner = terminal_section((GX, GY), gate_width)
+    rows = [[gate[0], inner[0], inner[1], gate[1]],
+            cross_sections(LANE_W, LANE_END, direction), cross_sections(LANE_W, e, direction)]
+    heights = (TOP, TOP, T0 - .01)
+
+    def profile(points, z, lo, hi):
+        a, b = points[lo], points[hi]
+        return [(*a, TOP - .3), (*b, TOP - .3), (*b, z), (*a, z)]
+
     with M.piece('Lane', 'Asphalt', interior=False, distance=600) as s:
-        s.hull(solid)
-    M.collider_hull(solid, building='proving')
+        s.rings([profile(row, z, 1, 2) for row, z in zip(rows, heights)])
+    with M.piece('LaneKerbs', 'Kerb', interior=False, distance=600) as s:
+        for lo, hi in ((0, 1), (2, 3)):
+            s.rings([profile(row, z, lo, hi) for row, z in zip(rows, heights)])
+    # The differently colored strips share this collider; no collision seam at their material boundaries or crest.
+    paved.reserve([row[i] for row in rows for i in (0, 3)])
+    M.collider_hull([p for row, z in zip(rows, heights) for p in profile(row, z, 0, 3)], building='proving')
 
 
 # -- workshop tent -----------------------------------------------------------------------------------------------------------
