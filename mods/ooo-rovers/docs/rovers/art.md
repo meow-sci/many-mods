@@ -175,15 +175,13 @@ CoreS measures 150 × 200 × 100 mm and uses 2,164 triangles across 52 placement
 300 × 400 × 100 mm and uses 4,012 triangles across 93 placements. Both use a single physical body. The tiny
 core has one lid, one square stainless handle over one five-light panel, one rear cable terminal and one bank
 of four fins on either side. The medium core doubles these fittings and leaves a 1.5 mm seam between the lids.
-Both carry the 50 × 18 mm OOPS placard and reuse one arrow mesh for forward on the lid and up at the rear.
+Both carry a 75 × 27 mm OOPS placard with its front edge aligned to the front lid bolt centres and reuse one arrow mesh for forward on the lid and up at the rear. The medium core's face plates align with the outer lid edges and have the same 7.25 × 7.75 mm lid-bolt inset as the tiny core.
 The marked lid materials share the plain lid mesh and normal, with separate diffuse and ORM maps for the two
 Daishi engravings. Keep distinct PartModel keys for these material variants.
 
 The PNG masters in `art/textures` are the source for the current core finish. Repeated plates, fins and edges
-share painted regions in `CorePanelFinish`. The red cooling fins have four UV layouts of the same 44-triangle geometry,
-each reused six times across the two cores. Their independently chipped edges and scratches are packed into unused
-regions of the existing atlas and arranged in different orders on each cooling bank. When editing the linked mesh, keep the broad faces separate from the
-thin edge strips. Use the neighboring fasteners and overlapping plate boundaries to place occlusion and wear.
+share painted regions in `CorePanelFinish`. The cooling fins have four UV layouts of the same 44-triangle geometry,
+each reused six times across the two cores. The staggered 18.56 mm yellow and charcoal stripe cycles have different chips, gouges and exposed-steel scuffs and are arranged in different orders on each cooling bank. Their end caps use the corresponding end of the broad-face UV island to keep the pattern continuous. The skirt uses the same muted yellow metal. The top and side plates have a flat satin-steel finish, with the surface shading from the physical bolts and raised panel edges. Grime and weathering are sampled from the feature-free faces of the battery's baked paint atlas, with irregular deposits near the seams and corners, more dirt toward the bottom of vertical panels, and a corresponding increase in roughness and reduction in metalness. The original flat normal maps and grease-pencil artwork are preserved.
 The shared set flag protects these atlases from placeholder generation. The core textures use full-resolution
 UASTC with encoder quality argument 15. Run `./make.ps1 -Part CoreS,CoreM -Stage textures` after editing masters.
 
@@ -397,13 +395,14 @@ were almost flat. The battery case also had concentrated wear along seams. The c
 
 | CorePanelFinish tile interior | Median sRGB (8-bit) | Roughness | Metal |
 | --- | --- | ---: | ---: |
-| Stamped plate | 128/130/131 | 0.576 | 1.00 |
-| Red cooling fin | 156/42/40 | 0.667 | 0.929 |
+| Stamped plate | 190/190/187 | 0.588 | 0.494 |
+| Yellow cooling fin | 207/183/111 | 0.663 | 0.929 |
+| Charcoal cooling fin | 29/29/30 | 0.667 | 0.929 |
+| Exposed fin steel | 194/191/185 | 0.467 | 0.988 |
 | Stainless grip | 183/179/173 | 0.427 | 0.96 |
 | Red arrow | 157/43/41 | 0.655 | 0.93 |
 
-Keep broad steel faces quiet. Put the strongest normal changes on rims, fastener seats and shallow scratches.
-Use a little roughness variation across each face and expose bare metal sparingly at corners on red finishes.
+Keep broad steel faces quiet, with the strongest normal changes on the actual edges and shallow scratches. Use a little roughness variation across each face and keep the plate surfaces flat around the real fasteners. The cooling fins have distinct, relatively heavy exposed-steel wear to interrupt the regular stripe pattern.
 Uniform RGB and roughness made the first flat sample look plastic. Heavy normal noise and large color patches
 made the rough sample look like stone. Check broadside and grazing light before changing the whole atlas.
 
@@ -416,11 +415,13 @@ folder. It never saves a Blender project, exports game assets or starts the game
 ```powershell
 $blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
 & $blender -b --factory-startup --python-exit-code 1 --python core_preview.py -- --parts CoreS --views front-quarter --width 640 --samples 4
+& $blender -b --factory-startup --python-exit-code 1 --python core_preview.py -- --parts CoreS BatteryS CoreM BatteryM --views front-quarter rear-quarter top --width 960 --samples 8
 & $blender -b --factory-startup --python-exit-code 1 --python core_preview.py -- --profiles studio solar native --width 3840 --samples 20 --device OPTIX
 ```
 
 The first command uses the CPU and renders one angle with the game approximation, the default for fast modeling iterations.
-The second covers both cores and eight angles on an NVIDIA OptiX device. Omit `--device OPTIX` for CPU rendering.
+The second compares the cores and batteries at matched angles, lighting, camera targets and physical scales.
+The third covers both cores and eight angles on an NVIDIA OptiX device. Omit `--device OPTIX` for CPU rendering.
 The plain PNG is the comparison frame. The two directional profiles also save the linear EXR and a `-AgX.png`
 control produced from the same Cycles buffer.
 
@@ -431,7 +432,7 @@ control produced from the same Cycles buffer.
 | `native` | Blender approximation of the isolated game studio. Adds short-range contact shading and highlight glow to the solar profile. |
 
 For a matched KSA capture use isolated mode, stars off, vertical FOV 32°, target `[0,0.040,0]` and distance
-0.505 m for CoreS, target `[0,0.035,0]` and distance 0.877 m for CoreM. Each entry in `VIEWS` gives camera
+0.505 m for CoreS and BatteryS, target `[0,0.060,0]` and distance 0.877 m for CoreM and BatteryM. Each entry in `VIEWS` gives camera
 azimuth and elevation followed by solar azimuth and elevation in degrees. Both solar profiles use the directional
 response of stock Sol at RGB 9/9/9, a power of 2.2 for color inputs and the default SDR Hable curve at exposure
 1.25 and gamma 2.2. The status light reads the red emissive channel as a scalar. Keep the ORM and normal images
@@ -488,7 +489,7 @@ roughness and metallic response. The marks retain the existing texture dimension
 | Part | Placement | Variant | Width |
 |---|---|---|---:|
 | Rover Core M | Rear-left corner of lid below the forward markings, rotated 30 degrees clockwise | V01 | 54 mm |
-| Rover Core Tiny | Rear of the lid, behind the forward arrow | V02 | 50 mm |
+| Rover Core Tiny | Rear of the lid, beside the forward arrow shaft | V02 | 30.5 mm |
 | Rover Battery M | Front-left lid area between nameplate and terminals, rotated 17 degrees clockwise | V01 | 80 mm |
 | Rover Battery L | Opposite lid corner between gauge and terminal, rotated 21 degrees counterclockwise | V02 | 115 mm |
 | Rover Body M | Left white panel near rear lifting handle | V01 | 105 mm |
