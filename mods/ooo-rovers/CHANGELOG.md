@@ -2,6 +2,18 @@
 
 Stable releases of `ooo-rovers`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.14.0 (2026-12-21)
+
+Changes since [`ooo-rovers-1.9.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-1.9.0...ooo-rovers-1.14.0).
+
+### Features
+
+- refine probe core finishes and fittings (06adffc)
+
+### Fixes
+
+- **ooo-launch-complex,ooo-rovers:** refine facility access and make golf carts rebuildable (045b37d)
+
 ## 1.9.0 (2026-12-20)
 
 Changes since [`ooo-rovers-1.5.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-1.5.0...ooo-rovers-1.9.0).
