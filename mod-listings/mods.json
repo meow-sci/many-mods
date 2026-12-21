@@ -1,7 +1,10 @@
 {
   "repository": "meow-sci/many-mods",
   "index_repository": "KSAModding/content-index",
-  "authors": ["Alex", "aka tomservo"],
+  "authors": [
+    "Alex",
+    "aka tomservo"
+  ],
   "mods": [
     {
       "id": "blasto",
@@ -16,7 +19,12 @@
         "- Short dust bursts as you touch down",
         "- Size, darkness, streaks, buildup and dust can be tuned live from Mods > Blasto"
       ],
-      "tags": ["visual", "landing", "dust", "vfx"],
+      "tags": [
+        "visual",
+        "landing",
+        "dust",
+        "vfx"
+      ],
       "screenshot_count": 6,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/blasto-landing-blast-marks-vfx.2120/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/blasto",
@@ -45,7 +53,12 @@
         "- Watch from a cabin camera window",
         "- Swap the stock Mk1 pod on a craft in flight for a Floaty pod, and back"
       ],
-      "tags": ["parts", "visual", "zero-g", "cabin"],
+      "tags": [
+        "parts",
+        "visual",
+        "zero-g",
+        "cabin"
+      ],
       "screenshot_count": 6,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/floaty-mcfloatface.2121/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/floaty-mcfloatface",
@@ -70,7 +83,11 @@
         "- Bring your own PNG and GIF logos",
         "- Animated GIFs work too!"
       ],
-      "tags": ["visual", "decals", "logos"],
+      "tags": [
+        "visual",
+        "decals",
+        "logos"
+      ],
       "screenshot_count": 6,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/influenced-vehicle-decals-and-branding.2122/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/influenced",
@@ -96,7 +113,11 @@
         "",
         "Implemented as an asset-only mod using the built-in XML modification system so it adjusts the crash tolerance of the built-in landing legs."
       ],
-      "tags": ["gameplay", "landing", "landing-legs"],
+      "tags": [
+        "gameplay",
+        "landing",
+        "landing-legs"
+      ],
       "screenshot_count": 6,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/magic-legs-balsa-wood-landing-legs-instead-of-toothpicks.2123/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/magic-legs",
@@ -114,26 +135,34 @@
       "name": "One Way Works Spaceport",
       "abstract": "A launch complex and the foundations for playing through Kitten Space Agency",
       "description": [
-        "What Kitten Space Agency still lacks to be played through as a game, and until the game has them, the things those need.",
+        "A full launch complex for Kitten Space Agency.",
         "",
         "The **One Way Works Spaceport** at Cape Canaveral is a space center to walk, drive and launch from.",
         "",
+        "Because round trips are too expensive.",
+        "",
+        "Also, it's a bit much.  Out of Options Conglomorate may have funnelled all your space program budgets to build it.",
+        "",
         "- A VAB, a launch pad with its flame trench and service tower, a dish, offices, a crew building and proving grounds",
-        "- Build a floating craft inside the VAB and launch it onto the crawler at its current position, then roll to the pad or lift off once clear of the VAB",
+        "- Build a craft inside the VAB and launch it onto the crawler at its current position, then roll to the pad or lift off once clear of the VAB",
         "- Launch rovers from the vehicle editor directly to Jazzy Rover Proving Grounds",
-        "- Drive banked trials, ten hill and crater strips with 140 added rocks from buried roll-overs to tall obstacles, and two stunt ramps with 24 m fence openings and clear landing corridors at Jazzy Proving Grounds",
+        "- Drive banked features, hills and crater strips with 140 added rocks from buried roll-overs to tall obstacles, and two stunt ramps with 24m fence openings and clear landing corridors at Jazzy Proving Grounds",
         "- Kittens walk the site and drive the three plaza golf carts with off-road suspension in Hunter, Polaris and Banjo liveries",
         "- Lit at night, saved with the game, and other mods can add pieces of site with data alone",
         "- The floating Launch Complex button opens a resizable map with vehicle filters and switching, named kitten spawning, EVA teleport, platform controls and a help guide",
         "- Choose a blank, saved or ready-made rover design and a launch site, then take control of the launched vehicle from the map",
         "- Contextual kitten controls show nearby facilities, movement keys and exact-seat boarding and exit actions",
-        "- Aim Parkes, stow it, track the controlled vessel with live acquisition status or toggle its lights from the map's Dish button",
+        "- Aim the Parkes Observatory Radiotelescope, stow it, track the controlled vessel with live acquisition status or toggle its lights from the map's Dish button",
         "- Watch the pad, Mission Control or the dish in independent camera windows with a shared arrangement and reset control",
-        "- Quick Vessel Switch in the Launch Complex HUD and Mods menu lets the vessel switching keys cycle through the vessels you choose",
+        "- Quick Vessel Switch in the Launch Complex HUD and Mods menu lets the vessel switching keys cycle through the vessels you choose quickly.",
         "",
         "Requires Out of Options Rovers (Core), Out of Alignment Rovers and StarMap 0.5.4 or later. Out of Power Systems is an optional companion."
       ],
-      "tags": ["gameplay", "kittens", "launch-complex"],
+      "tags": [
+        "gameplay",
+        "kittens",
+        "launch-complex"
+      ],
       "screenshot_count": 10,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/one-way-works-spacecenter.2370/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/ooo-launch-complex",
@@ -144,7 +173,10 @@
       "spacedock_url": null,
       "loader_id": "StarMap",
       "loader_min": "0.5.4",
-      "required_dependencies": ["ooo-rovers-core", "ooo-rovers"]
+      "required_dependencies": [
+        "ooo-rovers-core",
+        "ooo-rovers"
+      ]
     },
     {
       "id": "purr2d2",
@@ -154,7 +186,10 @@
       "description": [
         "A Kitten Space Agency mod to add a certain space themed laser sword and telekenetic power to your kittens."
       ],
-      "tags": ["gameplay", "user-interface"],
+      "tags": [
+        "gameplay",
+        "user-interface"
+      ],
       "screenshot_count": 6,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/purr2d2n-release.1500/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/purr2d2",
@@ -180,7 +215,12 @@
         "",
         "- Toggle it with F12, or from Mods > purrTTY"
       ],
-      "tags": ["user-interface", "tools", "terminal", "shell"],
+      "tags": [
+        "user-interface",
+        "tools",
+        "terminal",
+        "shell"
+      ],
       "screenshot_count": 6,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/purrtty-an-in-game-terminal-emulator.2124/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/purrtty",
@@ -205,7 +245,11 @@
         "",
         "Out of Power Systems works with the base game alone. StarMap, Out of Options Rovers (Core), Out of Alignment Rovers and One Way Works Spaceport are optional companions."
       ],
-      "tags": ["parts", "rovers", "lights"],
+      "tags": [
+        "parts",
+        "rovers",
+        "lights"
+      ],
       "screenshot_count": 0,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/out-of-power-systems-lights-and-other-electric-parts.2369/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/ooo-electrics",
@@ -229,7 +273,14 @@
         "",
         "Mod name courtesy of community member NoMrBond."
       ],
-      "tags": ["visual", "reentry", "vfx", "fire", "flames", "plasma"],
+      "tags": [
+        "visual",
+        "reentry",
+        "vfx",
+        "fire",
+        "flames",
+        "plasma"
+      ],
       "screenshot_count": 7,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/sky-fawkes-release-reentry-vfx.1980/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/sky-fawkes",
@@ -254,7 +305,12 @@
         "- Back to EVA takes it all off again",
         "- Thug Life sunglasses support included"
       ],
-      "tags": ["gameplay", "parts", "eva", "kittens"],
+      "tags": [
+        "gameplay",
+        "parts",
+        "eva",
+        "kittens"
+      ],
       "screenshot_count": 6,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/spacecat-spiff-fly-around-like-iron-man.2125/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/spacecat-spiff",
@@ -283,7 +339,11 @@
         "- The tower of the big one is a fuel tank: put engines under it and it flies",
         "- A button to pre-load a (almost) usable rocket variant into the vehicle editor"
       ],
-      "tags": ["parts", "antenna", "telescope"],
+      "tags": [
+        "parts",
+        "antenna",
+        "telescope"
+      ],
       "screenshot_count": 7,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/the-dish-parkes-observatory-as-a-antenna-part.2126/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/the-dish",
@@ -305,7 +365,14 @@
         "",
         "It changes physics, replaces colors, moves parts, resizes things, changes effects and shaders, and makes noises. In general, it helps you break stuff for fun and no profit."
       ],
-      "tags": ["parts", "gameplay", "user-interface", "visual", "audio", "tools"],
+      "tags": [
+        "parts",
+        "gameplay",
+        "user-interface",
+        "visual",
+        "audio",
+        "tools"
+      ],
       "screenshot_count": 6,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/unscience-mod.1261/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/unscience",
@@ -329,7 +396,12 @@
         "- Standing Mount (leather straps over the boots)",
         "- Beverage Cooler for supplies, in red or stainless steel, foil lined for ice cold drinks."
       ],
-      "tags": ["parts", "eva", "kittens", "seats"],
+      "tags": [
+        "parts",
+        "eva",
+        "kittens",
+        "seats"
+      ],
       "screenshot_count": 5,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/wing-walker-front-row-iva-seats.2128/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/wing-walker",
@@ -349,7 +421,9 @@
       "description": [
         "wobbly wobble wobble"
       ],
-      "tags": ["user-interface"],
+      "tags": [
+        "user-interface"
+      ],
       "screenshot_count": 3,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/wobbly-windows.1566/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/wobbly-windows",
@@ -373,7 +447,11 @@
         "",
         "This mod provides rover physics and part templates only. Install **Out of Alignment Rovers** instead. Borea installs this core automatically as a dependency."
       ],
-      "tags": ["rovers", "gameplay", "kittens"],
+      "tags": [
+        "rovers",
+        "gameplay",
+        "kittens"
+      ],
       "screenshot_count": 0,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/out-of-alignment-rovers.2368/",
       "forum_post_id": "ooo-rovers",
@@ -416,7 +494,11 @@
         "",
         "Requires Out of Options Rovers (Core) and StarMap 0.5.4 or later. Borea installs the required dependency automatically. Visit One Way Works Spaceport for its carts and Jazzy Rover Proving Grounds. Out of Power Systems adds optional native lights."
       ],
-      "tags": ["parts", "rovers", "kittens"],
+      "tags": [
+        "parts",
+        "rovers",
+        "kittens"
+      ],
       "screenshot_count": 8,
       "forum_url": "https://forums.ahwoo.com/forums/kitten-space-agency/mod-releases/out-of-alignment-rovers.2368/",
       "repository_url": "https://github.com/meow-sci/many-mods/tree/main/mods/ooo-rovers",
@@ -427,7 +509,9 @@
       "spacedock_url": null,
       "loader_id": null,
       "loader_min": null,
-      "required_dependencies": ["ooo-rovers-core"]
+      "required_dependencies": [
+        "ooo-rovers-core"
+      ]
     }
   ]
 }
