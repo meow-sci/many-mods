@@ -2,6 +2,12 @@
 
 Stable releases of `purr2d2`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.51.0 (2026-12-21)
+
+Changes since [`purr2d2-2.50.0`](https://github.com/meow-sci/many-mods/compare/purr2d2-2.50.0...purr2d2-2.51.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 2.50.0 (2026-12-19)
 
 Changes since [`purr2d2-2.47.0`](https://github.com/meow-sci/many-mods/compare/purr2d2-2.47.0...purr2d2-2.50.0).
