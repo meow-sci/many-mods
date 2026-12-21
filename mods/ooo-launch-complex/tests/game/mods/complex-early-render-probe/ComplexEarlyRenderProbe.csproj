@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>ComplexEarlyRenderProbe</AssemblyName>
+    <Version>0.1.0</Version>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <IsKsaMod>true</IsKsaMod>
+    <ModId>complex-early-render-probe</ModId>
+    <CreateModZip>false</CreateModZip>
+    <UseStarMapApi>true</UseStarMapApi>
+    <UseHarmony>true</UseHarmony>
+  </PropertyGroup>
+  <ItemGroup>
+    <HostAssembly Include="KSA" />
+  </ItemGroup>
+</Project>

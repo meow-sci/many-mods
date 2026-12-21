@@ -76,6 +76,20 @@ and restart/persistence (60) scenarios passed on KSA 2026.12.7.6067.
 
 ## Verification history
 
+### Render hook compatibility
+
+On KSA 2026.12.7.6067 with StarMap 0.5.4, the Borea release 1.20.0 could show the three carts and kitten over bare grass when purr2d2 was enabled. The installed package contained the complete 1,434-piece scene. A controlled reproduction compiled `Program.UpdateRenderingResources(int)` with an earlier Harmony prefix, before the spaceport patched the tiny `Universe.UpdateRenderData` forwarder. The scene and carts loaded, but after 40 frames the site renderer had executed zero times. The top-down capture matched the reported failure. Purr2D2 2.51.0 patches the same frame caller for its saber lights. A normal combined launch can still work when the spaceport hook is installed before the caller's compilation.
+
+The fixed site submission wraps the native call in the caller's IL and retains the native call before the site's submission and subsequent static-object upload. The test-only `complex-early-render-probe` installs the earlier caller prefix at `StarMapBeforeMain` and is excluded from the published spaceport payload. Run the scenario with that layer to force the formerly broken ordering:
+
+```sh
+harness/ksa-agent --config mods/ooo-launch-complex/ksa-agent.render-compatibility.json --instance complex-render-compatibility launch --build
+harness/ksa-agent --config mods/ooo-launch-complex/ksa-agent.render-compatibility.json --instance complex-render-compatibility run complex-render-hook-order
+harness/ksa-agent --instance complex-render-compatibility stop
+```
+
+The 31-step flight/draw-toggle checks passed with the fixed spaceport and early probe alone, and again with the actual installed purr2d2 2.51.0 package enabled. The expanded 43-step scenario then passed with all three in the same game and the Borea graphics configuration at 1280 × 720. The overview submitted 1,205 visible pieces and 120 props, with zero missing objects, and the draw toggle stopped submissions until re-enabled. The VAB editor test submitted 141 pieces, 160 lights and six shadow cascades with no render problem. All games exited normally. The paired native images in `.harness/out/render-hook-order-broken.png` and `.harness/out/complex-render-hook-order-20261221-173645/18-plaza-top-down.png` show the missing and restored plaza respectively.
+
 ### Flame trench smoke
 
 Use a dedicated instance and the clean integration configuration. The test fixture is a stock large probe core,

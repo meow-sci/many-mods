@@ -6,6 +6,8 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-21 — Fixed a render-hook load-order incompatibility with purr2d2 and added the [early-render-patch regression](game-tests.md#render-hook-compatibility). The site now submits through the native frame caller before static instance upload.
+
 * 2026-12-21 — Selected a connected native plume trail with the firing motor's template and stock lifetime/expansion behavior after the [flame trench visual and performance trials](plans/flame-trench-smoke.md#connected-trail-validation).
 
 * 2026-12-20 — Documented the [flame trench smoke plan](plans/flame-trench-smoke.md), including the actual deflector geometry, KSA's native plume behavior and performance targets.
