@@ -2,6 +2,12 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.18.0 (2026-12-21)
+
+Changes since [`ooo-rovers-core-1.15.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.15.0...ooo-rovers-core-1.18.0).
+
+No user-facing changes; rebuilt from the current sources.
+
 ## 1.15.0 (2026-12-20)
 
 Changes since [`ooo-rovers-core-1.11.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.11.0...ooo-rovers-core-1.15.0).
