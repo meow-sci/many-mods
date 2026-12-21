@@ -6,6 +6,10 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-21 — Selected a connected native plume trail with the firing motor's template and stock lifetime/expansion behavior after the [flame trench visual and performance trials](plans/flame-trench-smoke.md#connected-trail-validation).
+
+* 2026-12-20 — Documented the [flame trench smoke plan](plans/flame-trench-smoke.md), including the actual deflector geometry, KSA's native plume behavior and performance targets.
+
 * 2026-12-20 — Set the default editor launch site to Jazzy Rover Proving Grounds for rovers and VAB (Simon’s Shed) for rockets. Added drag-to-look camera views and sorted the available camera and kitten destinations.
 
 * 2026-12-20 — Partitioned the complex's road network and collision surfaces, including the facility gates, ramp transition, aprons and parking. A subsequent full collider audit moved a flood mast off the proving-ground lane, clipped the end of the engine approach and pad apron, partitioned the dome plinths and Mission Control tiers, and removed fully contained same-group boxes at export. VAB route paint now uses an opaque material sharing the original atlas.

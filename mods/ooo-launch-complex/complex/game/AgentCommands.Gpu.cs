@@ -12,20 +12,27 @@ namespace MeowSci.OutOfOptions.LaunchComplex.Complex;
 internal static class GpuAgentCommands
 {
     [AgentCommand("complex.gpu",
-        Summary = "Reports recent GPU frame, static opaque color and cascaded shadow timings from the KSA profiler.",
-        Params = ["active:boolean - enable or disable Vulkan profiling", "frames:integer - recent frames to summarize (default 180)"])]
+        Summary = "Reports recent frame, static opaque, shadow and volumetric particle GPU timings, and main CPU timings from the KSA profiler.",
+        Params = ["active:boolean - enable or disable Vulkan profiling", "cpuActive:boolean - enable or disable main-thread profiling", "frames:integer - recent frames to summarize (default 180)"])]
     internal static string Read(string parameters)
     {
         using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
         var arguments = document.RootElement;
         var gpu = Profiler.Gpu;
+        var cpu = Profiler.MainThread;
         if (arguments.TryGetProperty("active", out var active)) gpu.IsActive = active.GetBoolean();
+        if (arguments.TryGetProperty("cpuActive", out var cpuActive)) cpu.IsActive = cpuActive.GetBoolean();
         int requested = arguments.TryGetProperty("frames", out var frames) ? frames.GetInt32() : 180;
         var history = gpu.Frames;
         int count = Math.Clamp(requested, 0, history.Length);
         var frameTimes = new List<double>(count);
         var staticTimes = new List<double>(count);
         var shadowTimes = new List<double>(count);
+        var particleTimes = new List<double>(count);
+        var updateParticleTimes = new List<double>(count);
+        var trailTimes = new List<double>(count);
+        var trailPreprocessTimes = new List<double>(count);
+        var trailRaymarchTimes = new List<double>(count);
         int last = gpu.LastCompleteFrameIndex;
         if (last >= 0)
         {
@@ -37,6 +44,29 @@ internal static class GpuAgentCommands
                 frameTimes.Add(Milliseconds(samples[0].Ticks));
                 AddTag(samples, Profiler.GpuTag.StaticObjects.Index, staticTimes);
                 AddTag(samples, Profiler.GpuTag.CascadedShadows.Index, shadowTimes);
+                AddTag(samples, Profiler.GpuTag.ScreenspaceParticles.Index, particleTimes);
+                AddTag(samples, Profiler.GpuTag.UpdateParticles.Index, updateParticleTimes);
+                AddTag(samples, Profiler.GpuTag.VolumetricTrails.Index, trailTimes);
+                AddTag(samples, Profiler.GpuTag.TrailPreProcessing.Index, trailPreprocessTimes);
+                AddTag(samples, Profiler.GpuTag.TrailRaymarching.Index, trailRaymarchTimes);
+            }
+        }
+        var cpuHistory = cpu.Frames;
+        int cpuCount = Math.Clamp(requested, 0, cpuHistory.Length);
+        var cpuTimes = new List<double>(cpuCount);
+        var spawnTimes = new List<double>(cpuCount);
+        var cpuTrailTimes = new List<double>(cpuCount);
+        int lastCpu = cpu.LastCompleteFrameIndex;
+        if (lastCpu >= 0)
+        {
+            for (int age = 0; age < cpuCount; age++)
+            {
+                var frame = cpuHistory[(lastCpu - age + cpuHistory.Length) % cpuHistory.Length];
+                if (!frame.IsValid || frame.SampleCount == 0) break;
+                var samples = frame.AsSpan();
+                cpuTimes.Add(Milliseconds(samples[0].Ticks));
+                AddTag(samples, Profiler.Tag.SpawnParticles.Index, spawnTimes);
+                AddTag(samples, Profiler.Tag.VolumetricTrails.Index, cpuTrailTimes);
             }
         }
         return new JsonObject
@@ -47,6 +77,15 @@ internal static class GpuAgentCommands
             ["frame"] = Summarize(frameTimes),
             ["staticOpaque"] = Summarize(staticTimes),
             ["cascadedShadows"] = Summarize(shadowTimes),
+            ["screenspaceParticles"] = Summarize(particleTimes),
+            ["updateParticles"] = Summarize(updateParticleTimes),
+            ["volumetricTrails"] = Summarize(trailTimes),
+            ["trailPreProcessing"] = Summarize(trailPreprocessTimes),
+            ["trailRaymarching"] = Summarize(trailRaymarchTimes),
+            ["cpuActive"] = cpu.IsActive,
+            ["cpuFrame"] = Summarize(cpuTimes),
+            ["cpuSpawnParticles"] = Summarize(spawnTimes),
+            ["cpuVolumetricTrails"] = Summarize(cpuTrailTimes),
             ["droppedZones"] = gpu.DroppedZones,
             ["droppedFrames"] = gpu.DroppedFrames,
         }.ToJsonString();

@@ -29,4 +29,5 @@ description: Launch complex, its contracts with OutOfOptions, player features an
 * [OutOfOptions](../../ooo-rovers-core/docs/index.md) - rover capability, physics, parts, provider contracts and standalone tests.
 * [Out of Power Systems](../../ooo-electrics/docs/index.md) - optional native lights.
 * [Launch complex implementation plan](plans/launch-complex.md) - original implementation plan.
+* [Flame trench exhaust and ground cloud](plans/flame-trench-smoke.md) - independent particle design and performance goals.
 * [Structure log](log.md) - structural changes, newest first.

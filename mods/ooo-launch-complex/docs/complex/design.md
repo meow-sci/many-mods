@@ -156,6 +156,8 @@ centre, and a cart ramp from the south. The **flame trench** runs east from the 
 a steel wedge deflector in the bay turns the flame into it. It lies at path level, so no hole in the terrain is needed. Service tower north of
 the bay with stairs and swing arms held clear of the craft; scorched concrete, rails, nozzles, boxes, cable trays, blast-proof cameras.
 
+Solid-motor exhaust entering the opening feeds one connected native plume trail down the deflector, east through the trench and into a horizontal loop beyond the outlet. Its native volumetric segments are anchored to the planet and use the firing motor's native trail template (normally 420 simulated seconds and a 400 m expansion radius), with the game's usual merging, wind and fade. The `FLAME TRENCH SMOKE` toggle in the spaceport Settings popup is enabled by default and remembers the player's choice. See the [effect design](../plans/flame-trench-smoke.md).
+
 The southern cart ramp and its level asphalt landing form one solid. The landing ends on a straight, flush join with the deck.
 The deck and grass banks have matching openings for the ramp so their surfaces and collision bodies do not overlap at the crest.
 

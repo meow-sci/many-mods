@@ -1,0 +1,97 @@
+<?xml version='1.0' encoding='utf-8'?>
+<VehicleSaveData Id="trench-srb" ActiveSequence="0">
+  <RootPartRef InstanceOf="CoreCommandC_Prefab_ProbeCoreLargeA" LocalInstanceId="1" Stage="0">
+    <Transform>
+      <Position X="0" Y="0" Z="0" />
+      <Rotation X="0" Y="0" Z="0" />
+      <Scale X="1" Y="1" Z="1" />
+    </Transform>
+    <PartConnectorRef Index="0" ConnectedLocalInstanceId="20" />
+    <PartRef InstanceOf="CorePropulsionC_Prefab_SRBESegmentLargeA" LocalInstanceId="20" Stage="0">
+      <Transform>
+        <Position X="-1.8620" Y="0" Z="0" />
+        <Rotation X="0" Y="0" Z="0" />
+        <Scale X="1" Y="1" Z="1" />
+      </Transform>
+      <PartConnectorRef Index="0" ConnectedLocalInstanceId="1" />
+      <PartConnectorRef Index="1" ConnectedLocalInstanceId="25" />
+      <PartRef InstanceOf="CorePropulsionC_Prefab_SRBESegmentLargeA" LocalInstanceId="25" Stage="0">
+        <Transform>
+          <Position X="-4.8612" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="1" />
+        </Transform>
+        <PartConnectorRef Index="0" ConnectedLocalInstanceId="20" />
+        <PartConnectorRef Index="1" ConnectedLocalInstanceId="30" />
+        <PartRef InstanceOf="CorePropulsionC_Prefab_SRBESegmentLargeA" LocalInstanceId="30" Stage="0">
+          <Transform>
+            <Position X="-7.8604" Y="0" Z="0" />
+            <Rotation X="0" Y="0" Z="0" />
+            <Scale X="1" Y="1" Z="1" />
+          </Transform>
+          <PartConnectorRef Index="0" ConnectedLocalInstanceId="25" />
+          <PartConnectorRef Index="1" ConnectedLocalInstanceId="8" />
+          <PartRef InstanceOf="CorePropulsionC_Prefab_SRBEThrustAssemblyA" LocalInstanceId="8" Stage="0">
+            <Transform>
+              <Position X="-10.8545" Y="0" Z="0" />
+              <Rotation X="0" Y="0" Z="0" />
+              <Scale X="1" Y="1" Z="1" />
+            </Transform>
+            <PartConnectorRef Index="0" ConnectedLocalInstanceId="30" />
+            <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeEThrustAssemblyA" LocalInstanceId="12" Stage="0" />
+            <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeESkirtAssemblyA" LocalInstanceId="13" Stage="0" />
+            <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeEEndcapA" LocalInstanceId="14" Stage="0" />
+            <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeEActuatorHousingA" LocalInstanceId="15" Stage="0" />
+            <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeEActuatorShaftA" LocalInstanceId="16" Stage="0" />
+            <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeEActuatorHousingA" LocalInstanceId="17" Stage="0" />
+            <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeEActuatorShaftA" LocalInstanceId="18" Stage="0" />
+            <SolidGrainSegmentData InstanceOf="Grain" LocalInstanceId="9">
+              <Mole SubstancePhaseId="APCP(s)">
+                <Mass Kg="36390.8672" />
+                <MassFraction Value="1" />
+              </Mole>
+            </SolidGrainSegmentData>
+            <SolidMotorData InstanceOf="MotorCore" LocalInstanceId="10" DefaultGrain="Neutral" />
+            <EngineController InstanceOf="SRBEMotor" LocalInstanceId="11" ActiveInStage="false" Sequence="1" />
+          </PartRef>
+          <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeESegmentSkinA" LocalInstanceId="31" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeEEndcapA" LocalInstanceId="32" Stage="0" />
+          <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeEEndcapA" LocalInstanceId="33" Stage="0" />
+          <SolidGrainSegmentData InstanceOf="Grain" LocalInstanceId="34">
+            <Mole SubstancePhaseId="APCP(s)">
+              <Mass Kg="54586.3008" />
+              <MassFraction Value="1" />
+            </Mole>
+          </SolidGrainSegmentData>
+        </PartRef>
+        <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeESegmentSkinA" LocalInstanceId="26" Stage="0" />
+        <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeEEndcapA" LocalInstanceId="27" Stage="0" />
+        <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeEEndcapA" LocalInstanceId="28" Stage="0" />
+        <SolidGrainSegmentData InstanceOf="Grain" LocalInstanceId="29">
+          <Mole SubstancePhaseId="APCP(s)">
+            <Mass Kg="54586.3008" />
+            <MassFraction Value="1" />
+          </Mole>
+        </SolidGrainSegmentData>
+      </PartRef>
+      <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeESegmentSkinA" LocalInstanceId="21" Stage="0" />
+      <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeEEndcapA" LocalInstanceId="22" Stage="0" />
+      <SubPartRef InstanceOf="CorePropulsionC_Subpart_SRBSizeEEndcapA" LocalInstanceId="23" Stage="0" />
+      <SolidGrainSegmentData InstanceOf="Grain" LocalInstanceId="24">
+        <Mole SubstancePhaseId="APCP(s)">
+          <Mass Kg="54586.3008" />
+          <MassFraction Value="1" />
+        </Mole>
+      </SolidGrainSegmentData>
+    </PartRef>
+    <SubPartRef InstanceOf="CoreSurfacesB_Subpart_TrussEFoilA" LocalInstanceId="5" Stage="0" />
+    <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryACaseA" LocalInstanceId="6" Stage="0" />
+    <SubPartRef InstanceOf="CoreElectricalA_Subpart_RadialBatteryACaseA" LocalInstanceId="7" Stage="0" />
+    <BatteryData InstanceOf="Battery" LocalInstanceId="2">
+      <Charge J="10000" />
+    </BatteryData>
+    <PowerConsumerData InstanceOf="AntennaRelay" LocalInstanceId="3" Active="false" />
+    <PowerConsumerData InstanceOf="PowerConsumer" LocalInstanceId="4" Active="true" />
+  </RootPartRef>
+  <LaunchGameTime />
+</VehicleSaveData>

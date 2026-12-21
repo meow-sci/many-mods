@@ -2,6 +2,7 @@ using Brutal.ImGuiApi;
 using Brutal.Numerics;
 using KSA;
 using MeowSci.OutOfOptions.LaunchComplex.Complex.Core;
+using MeowSci.OutOfOptions.LaunchComplex.Complex.Drawing;
 using MeowSci.OutOfOptions.LaunchComplex.Complex.Platform;
 
 namespace MeowSci.OutOfOptions.LaunchComplex.Complex.Ui;
@@ -15,7 +16,7 @@ internal static partial class ComplexHud
     private static readonly int[] SortedCameras = Enumerable.Range(0, SiteViews.Count)
         .OrderBy(SiteViews.Label, StringComparer.OrdinalIgnoreCase).ToArray();
     internal static float2 HudSettingsCentre;
-    internal static float2? ResetHudCentre, FloatingButtonCentre, KittenHudToggleCentre;
+    internal static float2? ResetHudCentre, FloatingButtonCentre, KittenHudToggleCentre, TrenchSmokeToggleCentre;
     internal static string? DestinationActor => _destinationActor;
     internal static bool TeleportEnabled { get; private set; }
     internal static string? PlatformOccupantId { get; private set; }
@@ -92,7 +93,7 @@ internal static partial class ComplexHud
                 out RoverCentre, building && _buildChoice.Rover, canBuild)) OpenBuildPicker(system, true);
         if (h.Button(6.8f, 22.07f, 6.1f, "##rocket"u8, "BUILD ROCKET"u8, "Choose a rocket design and launch site"u8,
                 out RocketCentre, building && !_buildChoice.Rover, canBuild)) OpenBuildPicker(system, false);
-        if (h.Button(13.15f, 22.07f, 4.4f, "##hud-settings"u8, "SETTINGS"u8, "Spaceport HUD settings"u8,
+        if (h.Button(13.15f, 22.07f, 4.4f, "##hud-settings"u8, "SETTINGS"u8, "Spaceport settings"u8,
                 out HudSettingsCentre, ImGui.IsPopupOpen("##hud-settings-popup"u8)))
             ImGui.OpenPopup("##hud-settings-popup"u8);
         DrawLaunchHandoff(h with { At = h.At + new float2(0, .8f * h.Em) });
@@ -223,19 +224,28 @@ internal static partial class ComplexHud
 
     private static void DrawHudSettings(ImGuiViewportPtr viewport, float em)
     {
-        ResetHudCentre = FloatingButtonCentre = KittenHudToggleCentre = null;
+        ResetHudCentre = FloatingButtonCentre = KittenHudToggleCentre = TrenchSmokeToggleCentre = null;
         if (!ImGui.IsPopupOpen("##hud-settings-popup"u8)) return;
-        float width = MathF.Min(14f * em, viewport.WorkSize.X);
-        ImGui.SetNextWindowSize(new float2(width, 0), ImGuiCond.Always);
+        // Anchor above the bottom-row button and reserve the height of all four actions. The popup
+        // remains reachable at small window resolutions and when the player enlarges the HUD.
+        const int actions = 4;
+        float gap = .25f * em, pad = .45f * em;
+        var size = new float2(MathF.Min(14f * em, viewport.WorkSize.X),
+            MathF.Min(actions * 1.45f * em + (actions - 1) * gap + 2 * pad + 2, viewport.WorkSize.Y));
+        var position = Clamp(new float2(HudSettingsCentre.X - size.X / 2,
+            HudSettingsCentre.Y - .725f * em - gap - size.Y), size, viewport);
+        ImGui.SetNextWindowViewport(viewport.ID);
+        ImGui.SetNextWindowPos(viewport.Pos + position, ImGuiCond.Always);
+        ImGui.SetNextWindowSize(size, ImGuiCond.Always);
         var style = ImGui.GetStyle();
         ImGui.PushFont(ImGui.GetFont(), .87f * em / (style.FontScaleMain * style.FontScaleDpi));
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(.45f * em));
-        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new float2(.25f * em));
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new float2(pad));
+        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, new float2(gap));
         ImGui.PushStyleVar(ImGuiStyleVar.PopupRounding, .35f * em);
         ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, .2f * em);
         ImGui.PushStyleVar(ImGuiStyleVar.PopupBorderSize, 0);
         PushHudControlPalette();
-        bool open = ImGui.BeginPopup("##hud-settings-popup"u8, ImGuiWindowFlags.AlwaysAutoResize);
+        bool open = ImGui.BeginPopup("##hud-settings-popup"u8);
         try
         {
             if (!open) return;
@@ -260,6 +270,10 @@ internal static partial class ComplexHud
             }
             KittenHudToggleCentre = ItemCentre(viewport);
             ImGui.SetItemTooltip("Show the controlled kitten’s information and boarding controls at the spaceport."u8);
+            if (PopupButton("FLAME TRENCH SMOKE"u8, em, ComplexOptions.TrenchSmoke))
+                ComplexOptions.TrenchSmoke = !ComplexOptions.TrenchSmoke;
+            TrenchSmokeToggleCentre = ItemCentre(viewport);
+            ImGui.SetItemTooltip("Route launch exhaust through the flame trench and show lingering smoke."u8);
         }
         finally
         {

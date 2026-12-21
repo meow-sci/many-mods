@@ -32,12 +32,14 @@ public sealed class ComplexHudPreferences
     public bool QuickSwitchShown { get; set; } = true;
     public bool FloatingButtonShown { get; set; } = true;
     public bool KittenHudShown { get; set; } = true;
+    public bool TrenchSmokeEnabled { get; set; } = true;
     public HudCorner? KittenPanel { get; set; }
     public float KittenScale { get; set; } = 1;
     public bool CanSave { get; private set; } = true;
 
     private sealed record Saved(int Schema, HudCorner? Launcher, HudCorner? Panel, float? Scale, bool GuideSeen,
-        bool? QuickSwitchShown, bool? FloatingButtonShown, bool? KittenHudShown, HudCorner? KittenPanel, float? KittenScale);
+        bool? QuickSwitchShown, bool? FloatingButtonShown, bool? KittenHudShown, HudCorner? KittenPanel, float? KittenScale,
+        bool? TrenchSmokeEnabled);
 
     public static float ClampScale(float scale) => float.IsFinite(scale) ? Math.Clamp(scale, .6f, 1.8f) : 1;
 
@@ -70,6 +72,7 @@ public sealed class ComplexHudPreferences
             result.QuickSwitchShown = saved.QuickSwitchShown ?? true;
             result.FloatingButtonShown = saved.FloatingButtonShown ?? true;
             result.KittenHudShown = saved.KittenHudShown ?? true;
+            result.TrenchSmokeEnabled = saved.TrenchSmokeEnabled ?? true;
             result.KittenPanel = HudCorner.Checked(saved.KittenPanel);
             result.KittenScale = ClampScale(saved.KittenScale ?? 1);
         }
@@ -88,7 +91,7 @@ public sealed class ComplexHudPreferences
         string next = path + ".new";
         File.WriteAllText(next, JsonSerializer.Serialize(new Saved(Schema, HudCorner.Checked(Launcher), HudCorner.Checked(Panel),
             ClampScale(Scale), GuideSeen, QuickSwitchShown, FloatingButtonShown, KittenHudShown,
-            HudCorner.Checked(KittenPanel), ClampScale(KittenScale)), JsonOptions));
+            HudCorner.Checked(KittenPanel), ClampScale(KittenScale), TrenchSmokeEnabled), JsonOptions));
         File.Move(next, path, overwrite: true);
     }
 }

@@ -148,6 +148,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IOutOfOptio
         Launch.LaunchLocations.Reset();
         SiteViews.Clear();
         Ui.RenderDiagnosticsWindow.Close();
+        TrenchSmoke.Stop();
         SiteRenderer.Current = null;
         SiteCamera.Release();
         SiteColliders.Withdraw();
@@ -251,6 +252,7 @@ public sealed class LaunchComplexSystem(IContractRegistry contracts, IOutOfOptio
             DrawingProblem = "drawing off: " + ex.Message;
             log("launch-complex: " + DrawingProblem);
         }
+        TrenchSmoke.Install(_harmony, log);
         try { RenderDiagnostics.Install(_harmony); }
         catch (Exception ex) { log("launch-complex: render diagnostic profiler hooks unavailable: " + ex.Message); }
         try { SiteViews.Install(_harmony); }

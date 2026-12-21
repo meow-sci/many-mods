@@ -1,0 +1,83 @@
+{
+  "name": "complex-trench-smoke-prepare",
+  "description": "Settle the daylight auto-warp completely before any vehicle spawn.",
+  "shots": [
+    {
+      "name": "prepare",
+      "picture": false,
+      "calls": [
+        {
+          "call": "bridge.rescan"
+        },
+        {
+          "call": "reflect.set",
+          "params": {
+            "path": "KSA.GameSettings.Current.Vsync",
+            "value": false
+          }
+        },
+        {
+          "call": "reflect.call",
+          "params": {
+            "path": "KSA.GameSettings.Current",
+            "method": "Apply"
+          }
+        },
+        {
+          "call": "bridge.pacing",
+          "params": {
+            "fps": 60,
+            "idleFps": 30
+          }
+        },
+        {
+          "call": "time.set",
+          "params": {
+            "speed": 1
+          }
+        },
+        {
+          "call": "complex.sun",
+          "params": {
+            "hours": 12.5
+          }
+        }
+      ],
+      "settle": {
+        "call": "complex.sun",
+        "until": [
+          {
+            "path": "running",
+            "equals": false
+          },
+          {
+            "path": "solarHours",
+            "min": 12.4,
+            "max": 12.6
+          }
+        ],
+        "timeoutSeconds": 120
+      },
+      "record": {
+        "sun": {
+          "call": "complex.sun"
+        },
+        "window": {
+          "call": "window.get"
+        },
+        "vsync": {
+          "call": "reflect.get",
+          "params": {
+            "path": "KSA.GameSettings.Current.Vsync"
+          }
+        },
+        "plumeTrails": {
+          "call": "reflect.get",
+          "params": {
+            "path": "KSA.GameSettings.Current.Graphics.PlumeTrails"
+          }
+        }
+      }
+    }
+  ]
+}
