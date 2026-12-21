@@ -48,4 +48,8 @@ The approved R08.1 corporate seal reads **OUT OF OPTIONS** and **BECAUSE YOU HAD
 
 All 48 refined [slogan wordmarks](wordmark-slogans/README.md), WS01–WS48, are approved in both light and dark colorways. The name, slogan typography and matched-width divider are consistent throughout. Their outlined SVG and high-resolution PNG masters are available with transparent or palette-backed fields.
 
-The parent brand's additional corporate lockups and industrial badge artwork await separate design approval.
+## Official industrial badges
+
+All 36 approved [industrial badge slogans](industrial-badges/README.md), IB01–IB36, are available in the three selected treatments. The H08D yellow-field design uses the centered D8 mark. The H03 light and dark designs use the approved Bahnschrift wordmark typography and centered mark header. All three retain their industrial hazard stripes and bold Impact slogan lettering.
+
+The parent brand's additional corporate lockups await separate design approval.
