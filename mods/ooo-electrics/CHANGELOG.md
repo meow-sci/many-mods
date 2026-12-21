@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-electrics`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.15.0 (2026-12-21)
+
+Changes since [`ooo-electrics-1.12.0`](https://github.com/meow-sci/many-mods/compare/ooo-electrics-1.12.0...ooo-electrics-1.15.0).
+
+### Features
+
+- redesign lamp cooling fins in graphite (2fe237f)
+
 ## 1.12.0 (2026-12-21)
 
 Changes since [`ooo-electrics-1.9.0`](https://github.com/meow-sci/many-mods/compare/ooo-electrics-1.9.0...ooo-electrics-1.12.0).
