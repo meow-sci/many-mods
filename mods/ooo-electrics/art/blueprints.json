@@ -163,7 +163,8 @@
           "collection": "LightPod_Cooler",
           "frame": 0,
           "notes": [
-            "Seven fins, outer pair tapered",
+            "Nine tapered APG-style graphite fins",
+            "6.9 mm pitch; root 1.8 mm, tip 0.12 mm",
             "One chipped, one bent",
             "One per optical module"
           ],
@@ -171,9 +172,9 @@
             {
               "view": "rear",
               "point": [
-                -20.5,
-                -29.4,
-                9
+                -14,
+                -37.6,
+                13.8
               ],
               "offset": [
                 -28,
@@ -184,9 +185,9 @@
             {
               "view": "rear",
               "point": [
-                38.85,
-                -38,
-                -12.7
+                36.65,
+                -37.5,
+                -19.95
               ],
               "offset": [
                 29,

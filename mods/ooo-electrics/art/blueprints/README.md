@@ -34,7 +34,7 @@ lens and fastener seats. Each variant draws 1 W, mounts at Y = 0, and shares two
 end bolts with a 229 mm pitch.
 
 All five projector assemblies use a complete 97 × 90 × 84 mm optical module.
-Each uses the canonical front housing and rear seven-fin cassette. The two housing
+Each uses the canonical front housing and rear nine-fin cassette. The two housing
 castings meet directly at a single local Y = 12 mm seam and have matching 0.7 mm chamfers. Modules are
 placed at 125 mm pitch, yielding a 28 mm gap between housing faces. Each plain
 34 × 32 × 28 mm chamfered spacer inserts 3 mm at either end. Opposite brackets
