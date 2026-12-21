@@ -93,20 +93,35 @@
    "save": "rs0"
   },
   {
+   "call": "rover.state",
+   "params": { "id": "${c0.carts.0.vehicle}" },
+   "save": "cart0"
+  },
+  {
    "expect": {
-    "path": "rs0.rovers.0.drive.topSpeed",
+    "path": "cart0.rovers.0.drive.topSpeed",
     "equals": 10
    }
   },
   {
+   "call": "rover.state",
+   "params": { "id": "${c0.carts.1.vehicle}" },
+   "save": "cart1"
+  },
+  {
    "expect": {
-    "path": "rs0.rovers.1.drive.topSpeed",
+    "path": "cart1.rovers.0.drive.topSpeed",
     "equals": 10
    }
   },
   {
+   "call": "rover.state",
+   "params": { "id": "${c0.carts.2.vehicle}" },
+   "save": "cart2"
+  },
+  {
    "expect": {
-    "path": "rs0.rovers.2.drive.topSpeed",
+    "path": "cart2.rovers.0.drive.topSpeed",
     "equals": 10
    }
   },
