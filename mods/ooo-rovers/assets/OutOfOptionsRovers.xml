@@ -2138,26 +2138,33 @@
       <SubPart Key="FinL01_01" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
           <Position X="0.025125001" Y="-0.067699999" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="0.94" />
         </Transform>
       </SubPart>
       <SubPart Key="FinL01_02" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
           <Position X="0.040125001" Y="-0.067699999" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
         </Transform>
       </SubPart>
       <SubPart Key="FinL01_03" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
           <Position X="0.055125002" Y="-0.067699999" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
         </Transform>
       </SubPart>
       <SubPart Key="FinL01_04" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
           <Position X="0.070124999" Y="-0.067699999" Z="0" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="0.94" />
         </Transform>
       </SubPart>
       <SubPart Key="FinR01_01" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
           <Position X="0.025125001" Y="0.067699999" Z="0" />
+          <Scale X="1" Y="1" Z="0.94" />
         </Transform>
       </SubPart>
       <SubPart Key="FinR01_02" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
@@ -2173,6 +2180,7 @@
       <SubPart Key="FinR01_04" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
           <Position X="0.070124999" Y="0.067699999" Z="0" />
+          <Scale X="1" Y="1" Z="0.94" />
         </Transform>
       </SubPart>
       <SubPart Key="ForwardArrow" Ref="OutOfOptions_Rover_Visual_CoreForwardArrow">
@@ -2617,46 +2625,59 @@
       <SubPart Key="FinL01_01" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
           <Position X="0.025125002" Y="-0.1427" Z="-0.091249995" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="0.94" />
         </Transform>
       </SubPart>
       <SubPart Key="FinL01_02" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
           <Position X="0.040124997" Y="-0.1427" Z="-0.091249995" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
         </Transform>
       </SubPart>
       <SubPart Key="FinL01_03" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
           <Position X="0.055124998" Y="-0.1427" Z="-0.091249995" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
         </Transform>
       </SubPart>
       <SubPart Key="FinL01_04" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
           <Position X="0.070124999" Y="-0.1427" Z="-0.091249995" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="0.94" />
         </Transform>
       </SubPart>
       <SubPart Key="FinL02_01" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
           <Position X="0.025125002" Y="-0.1427" Z="0.091249995" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="0.94" />
         </Transform>
       </SubPart>
       <SubPart Key="FinL02_02" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
           <Position X="0.040124997" Y="-0.1427" Z="0.091249995" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
         </Transform>
       </SubPart>
       <SubPart Key="FinL02_03" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
           <Position X="0.055124998" Y="-0.1427" Z="0.091249995" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
         </Transform>
       </SubPart>
       <SubPart Key="FinL02_04" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
           <Position X="0.070124999" Y="-0.1427" Z="0.091249995" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="1" Z="0.94" />
         </Transform>
       </SubPart>
       <SubPart Key="FinR01_01" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
           <Position X="0.025125002" Y="0.1427" Z="-0.091249995" />
+          <Scale X="1" Y="1" Z="0.94" />
         </Transform>
       </SubPart>
       <SubPart Key="FinR01_02" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
@@ -2672,11 +2693,13 @@
       <SubPart Key="FinR01_04" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
           <Position X="0.070124999" Y="0.1427" Z="-0.091249995" />
+          <Scale X="1" Y="1" Z="0.94" />
         </Transform>
       </SubPart>
       <SubPart Key="FinR02_01" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
           <Position X="0.025125002" Y="0.1427" Z="0.091249995" />
+          <Scale X="1" Y="1" Z="0.94" />
         </Transform>
       </SubPart>
       <SubPart Key="FinR02_02" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
@@ -2692,6 +2715,7 @@
       <SubPart Key="FinR02_04" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
           <Position X="0.070124999" Y="0.1427" Z="0.091249995" />
+          <Scale X="1" Y="1" Z="0.94" />
         </Transform>
       </SubPart>
       <SubPart Key="ForwardArrow" Ref="OutOfOptions_Rover_Visual_CoreForwardArrow">
