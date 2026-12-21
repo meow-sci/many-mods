@@ -1,0 +1,29 @@
+{
+  "name": "complex-road-edges",
+  "description": "Inspect road borders and paved approach connections across the whole complex.",
+  "defaults": {"warmFrames": 25},
+  "shots": [
+    {"name": "day", "picture": false, "calls": [{"call": "ui.set", "params": {"visible": false}}, {"call": "bridge.rescan"}, {"call": "rover.debugViews", "params": {"on": false}}, {"call": "complex.sun", "params": {"hours": 12.5}}], "settle": {"call": "complex.sun", "until": [{"path": "running", "equals": false}], "timeoutSeconds": 90}},
+    {"name": "outer-site", "calls": [{"call": "complex.camera", "params": {"pos": [-150, -480, 300], "at": [-150, -190, 0], "fov": 75}}]},
+    {"name": "engine-road-entry", "calls": [{"call": "complex.camera", "params": {"pos": [43, -299, 6], "at": [48, -303, 0], "fov": 65}}]},
+    {"name": "engine-fence-opening", "calls": [{"call": "complex.camera", "params": {"pos": [52, -308, 5.2], "at": [53.6, -320, 0.4], "fov": 65}}]},
+    {"name": "ring-road-junction", "calls": [{"call": "complex.camera", "params": {"pos": [29.542, -281.471, 6], "at": [15, -274, 0], "fov": 65}}]},
+    {"name": "proving-entrance", "calls": [{"call": "complex.camera", "params": {"pos": [-235, -258, 5], "at": [-240, -264, 0], "fov": 65}}]},
+    {"name": "proving-lane-ramp", "calls": [{"call": "complex.camera", "params": {"pos": [-248, -289, 4.5], "at": [-252.6, -295.5, 0], "fov": 55}}]},
+    {"name": "dish-road-entry", "calls": [{"call": "complex.camera", "params": {"pos": [-133, -187, 5], "at": [-127, -190, 0], "fov": 65}}]},
+    {"name": "engine-road-fork", "calls": [{"call": "complex.camera", "params": {"pos": [57, -337, 12], "at": [56, -350, 0], "fov": 58}}]},
+    {"name": "crew-road-apron", "calls": [{"call": "complex.camera", "params": {"pos": [-421, -165, 6], "at": [-423, -151, 0], "fov": 65}}]},
+    {"name": "launch-ramp-entry", "calls": [{"call": "complex.camera", "params": {"pos": [17, -120, 6], "at": [12, -111, 0.3], "fov": 65}}]},
+    {"name": "crew-apron-overview", "calls": [{"call": "complex.camera", "params": {"pos": [-420, -172, 19], "at": [-424, -155, 0], "fov": 64}}]},
+    {"name": "crew-ring-mouth", "calls": [{"call": "complex.camera", "params": {"pos": [-226, -198, 16], "at": [-214, -185, 0], "fov": 64}}]},
+    {"name": "proving-ring-mouth", "calls": [{"call": "complex.camera", "params": {"pos": [-203, -245, 17], "at": [-200, -232, 0], "fov": 64}}]},
+    {"name": "dish-ring-mouth", "calls": [{"call": "complex.camera", "params": {"pos": [-202, -155, 14], "at": [-216, -165, 0], "fov": 64}}]},
+    {"name": "plaza-north-edge", "calls": [{"call": "complex.camera", "params": {"pos": [-244, -49, 14], "at": [-236, -62, 0], "fov": 64}}]},
+    {"name": "plaza-east-edge", "calls": [{"call": "complex.camera", "params": {"pos": [-206, -117, 22], "at": [-220, -116, 0], "fov": 64}}]},
+    {"name": "stand-east-apron", "calls": [{"call": "complex.camera", "params": {"pos": [92, -349, 18], "at": [104, -365, 0], "fov": 64}}]},
+    {"name": "stand-south-apron", "calls": [{"call": "complex.camera", "params": {"pos": [85, -369, 20], "at": [95, -381, 0], "fov": 64}}]},
+    {"name": "stand-west-apron", "calls": [{"call": "complex.camera", "params": {"pos": [-9, -372, 15], "at": [-25, -386, 0], "fov": 64}}]},
+    {"name": "asphalt-detail", "calls": [{"call": "complex.camera", "params": {"pos": [17, -276, 1.4], "at": [14, -273, 0.0], "fov": 55}}]},
+    {"name": "release", "picture": false, "calls": [{"call": "complex.camera", "params": {"release": true}}]}
+  ]
+}

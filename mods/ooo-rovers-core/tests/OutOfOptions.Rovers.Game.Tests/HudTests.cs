@@ -9,6 +9,7 @@ internal static class HudTests
 {
     public static readonly (string, Action)[] All =
     [
+        ("Suspension travel maps corner bump and droop, articulates rocker-bogie wheels and omits rigid mounts", Suspension_travel),
         ("Reset slider concentrates travel below 5 m and reaches 50 m", Reset_slider_range),
         ("HUD columns hold every value from empty to extreme at three font sizes", Columns_hold_every_value),
         ("HUD readouts keep exact rounding, units and number formats", Readouts_keep_format),
@@ -18,6 +19,35 @@ internal static class HudTests
         ("HUD says why the rover does not drive: the first of no power, no signal, no crew, switched off, wheels up", Reason_is_chosen_in_order),
         ("HUD place: dragged off screen it is clamped fully visible, saved and loaded, kept on screen at another resolution", Place_clamps_saves_and_loads),
     ];
+
+    private static void Suspension_travel()
+    {
+        RoverRig buggy = Lab.ReadyMade.MoonBuggy().Build(9.81f, []);
+        var ranges = SuspensionTravel.Build(buggy);
+        var pose = new float[buggy.Coords.Length];
+        for (int i = 0; i < buggy.WheelCount; i++)
+        {
+            int c = buggy.Joints[buggy.Wheels[i].Joint].Coord;
+            Check.True(ranges[i].Available, "corner has travel");
+            pose[c] = buggy.Coords[c].Min;
+            Check.Near("full droop", ranges[i].Fraction(SuspensionTravel.Height(buggy, i, pose)), 0, .01);
+            pose[c] = buggy.Coords[c].Max;
+            Check.Near("full bump", ranges[i].Fraction(SuspensionTravel.Height(buggy, i, pose)), 1, .01);
+            pose[c] = 0;
+        }
+
+        RoverRig surveyor = Lab.ReadyMade.Surveyor().Build(1.62f, []);
+        ranges = SuspensionTravel.Build(surveyor);
+        pose = new float[surveyor.Coords.Length];
+        var before = Enumerable.Range(0, surveyor.WheelCount).Select(i => ranges[i].Fraction(SuspensionTravel.Height(surveyor, i, pose))).ToArray();
+        pose[0] = surveyor.Coords[0].Max;
+        var after = Enumerable.Range(0, surveyor.WheelCount).Select(i => ranges[i].Fraction(SuspensionTravel.Height(surveyor, i, pose))).ToArray();
+        Check.True(after.All(v => float.IsFinite(v) && v >= 0 && v <= 1), "rocker-bogie wheels have valid positions");
+        Check.True(after.Where((v, i) => v > before[i] + .05f).Any() && after.Where((v, i) => v < before[i] - .05f).Any(),
+            "articulation displays both compression and extension");
+        RoverRig plank = Lab.ReadyMade.Plank().Build(9.81f, []);
+        Check.True(SuspensionTravel.Build(plank).All(r => !r.Available && float.IsNaN(r.Fraction(0))), "rigid mounts have no travel");
+    }
 
     private static void Reset_slider_range()
     {

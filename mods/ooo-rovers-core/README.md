@@ -2,7 +2,7 @@
 
 Build and drive rovers in Kitten Space Agency on real wheels, motor-driven suspension and deformable soil. The core works on stock worlds with StarMap 0.5.4 or later. Its install folder and release tags use `ooo-rovers-core`.
 
-Install [Out of Alignment Rovers](../ooo-rovers/README.md) for the official parts and seven ready-made rovers, or use any compatible asset-only part pack. The core ships no vehicle parts. Install both official packages with [Pre Game](../ooo-launch-complex/README.md) to visit the launch complex, use its carts and drive on the Jazzy Rover Proving Grounds.
+Install [Out of Alignment Rovers](../ooo-rovers/README.md) for the official parts and seven ready-made rovers, or use any compatible asset-only part pack. The core ships no vehicle parts. Install both official packages with [One Way Works Spaceport](../ooo-launch-complex/README.md) to visit the launch complex, use its carts and drive on the Jazzy Rover Proving Grounds.
 [Out of Power Systems](../ooo-electrics/README.md) adds optional LED fixtures for any vehicle.
 
 The official rover parts are in the editor's Rovers category (wheels, hub motors, suspensions, rover cores, batteries, bodies and
@@ -27,7 +27,7 @@ list with the title-strip icon and use the Section dropdown if you'd like a narr
 
 ## Driving
 
-- **W / S** set the speed up and down with a half-second pause at zero before reversing. Let go and the rover keeps its set speed. **Shift** changes it three times as fast, **X** brakes
+- **W / S** set the speed up and down with a half-second pause at zero before reversing. Release to coast in the default Car mode, or hold the target in Sticky mode. **Shift** changes it three times as fast, **X** brakes
   to zero, **A / D** steer, **Q / E** crab, **J / L** turn on the spot, **I / K** ride lower or higher, **Space** brakes,
   **T** switches the rover on and off. On a rocket the rover leaves the rocket its keys until it stands on its own wheels.
 - The HUD beside the navball shows speed, set speed, turn and lamps for brake, slip, wheels in the air, power and the clock.

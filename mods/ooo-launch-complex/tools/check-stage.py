@@ -30,7 +30,7 @@ assets = Path(__file__).resolve().parent.parent / "assets"
 xml = sorted(p.name for p in assets.glob("PreGame*.xml"))
 manifest = tomllib.loads((stage / "mod.toml").read_text(encoding="utf-8"))
 assert stage.name == "ooo-launch-complex", "the installed mod id is ooo-launch-complex"
-assert manifest["name"] == "Pre Game", "the manifest display name is Pre Game"
+assert manifest["name"] == "One Way Works Spaceport", "the manifest display name is One Way Works Spaceport"
 assert manifest["StarMap"]["ModDependencies"] == [
     {"ModId": "ooo-rovers-core", "Optional": False, "ImportedAssemblies": ["MeowSci.OutOfOptions.Contracts"]}
 ], "ooo-launch-complex must consume the required, exported OutOfOptions contract"

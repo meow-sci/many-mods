@@ -172,14 +172,14 @@ internal static class PhysicsAgentCommands
             + "starts it inside the game: per hop the kitten is put at the first point, waits to stand, walks the rest by real input and "
             + "moves on when it arrives or after 2 s without headway. Without hops: running, done, hops done of all, seconds, worst dip, "
             + "and the failures with positions. stop true ends it.",
-        Params = ["hops:array", "stop:boolean"])]
+        Params = ["hops:array", "sprint:boolean", "stop:boolean"])]
     internal static string WalkJoints(string parameters)
     {
         var p = Parse(parameters);
         if (Flag(p, "stop") == true) JointWalk.Stop();
         if (p.TryGetProperty("hops", out var hops))
             JointWalk.Start(hops.EnumerateArray().Select(h => h.EnumerateArray().Select(w => (w[0].GetDouble(), w[1].GetDouble(), w[2].GetDouble())).ToArray()).ToArray(),
-                StandingHeight);
+                StandingHeight, Flag(p, "sprint") == true);
         var failures = new JsonArray();
         foreach (var f in JointWalk.Failures)
             failures.Add(new JsonArray(f.Hop, Math.Round(f.X, 2), Math.Round(f.Y, 2), Math.Round(f.Z, 2), f.What));

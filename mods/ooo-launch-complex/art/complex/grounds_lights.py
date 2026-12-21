@@ -4,11 +4,9 @@
   22 to 28 m, on the verge 0.8 m off the kerb; always one at a junction (on the far side from the branch), at the end
   of each spur (gates, the dish yard, the hall), and at the end of each parking row. Warm white (3000 K), shielded
   downward, pools that just touch.
-* Plaza: PlazaLamp posts (5 m, two heads) round its edge; PathLamps as bollards beside every dome's entrance steps and
-  ramps; downlights under every entrance canopy.
+* Plaza: PlazaLamp posts (5 m, two heads) round its edge and downlights under every entrance canopy.
 * Buildings: Uplights on the ground at the feet of the bubbles' white steel ribs, so the glass glows softly from below;
   FloodPoles either side of the VAB's apron (door and apron), two ground floods on the Simon’s Shed sign.
-* Railway: PathLamps along the slab every 30 m or so, outside the platform's clearance.
 * The pad's own (tower, masts, trench, ramp, stairs, tank farm) are in m_pad.py with these props.
 * Far fields stay dark.
 
@@ -37,6 +35,10 @@ PLAZA_HEADS = ((.9, 0.0, 4.68), (-.9, 0.0, 4.68))
 FLOOD_HEADS = ((.42, .45, 8.85), (.42, -.45, 8.85))
 POOL_ROAD, POOL_PLAZA = 10.0, 8.0               # pool radii (m)
 POOL_PEAK = .42                                 # emissive value (sRGB) at a pool's centre
+UPLIGHT_TILT = math.radians(30)
+UPLIGHT_NORMAL = (math.sin(UPLIGHT_TILT), 0.0, math.cos(UPLIGHT_TILT))
+UPLIGHT_CENTRE = .04 + .20 * math.sin(UPLIGHT_TILT) + .06 * math.cos(UPLIGHT_TILT)
+UPLIGHT_LENS = lay.add((0, 0, UPLIGHT_CENTRE), lay.mul(UPLIGHT_NORMAL, .075))
 
 
 # -- props ------------------------------------------------------------------------------------------------------------
@@ -73,9 +75,12 @@ def props(M):
                 s.obox((hx + fx[0] * .11, hy, hz + fx[1] * .11), (fx[0] * .015, 0, fx[1] * .015), (0, .23, 0), (fz[0] * .17, 0, fz[1] * .17))
     # Uplight: a low ground flood in a steel box, lens on top, tilted toward +x.
     with M.prop('Uplight', 'Props', cell='PaintedGreyMetal', distance=1200) as s:
-        s.box((-.22, -.17, 0), (.22, .17, .16))
+        s.box((-.22, -.17, 0), (.22, .17, .04))
+        forward = (math.cos(UPLIGHT_TILT), 0, -math.sin(UPLIGHT_TILT))
+        s.obox((0, 0, UPLIGHT_CENTRE), lay.mul(forward, .20), (0, .16, 0), lay.mul(UPLIGHT_NORMAL, .06))
         with s.cell('LampGlow'):
-            s.box((-.17, -.13, .16), (.17, .13, .18))
+            s.obox(lay.add((0, 0, UPLIGHT_CENTRE), lay.mul(UPLIGHT_NORMAL, .065)),
+                   lay.mul(forward, .17), (0, .13, 0), lay.mul(UPLIGHT_NORMAL, .01))
 
 
 def local(pos, yaw, p):
@@ -99,9 +104,6 @@ def flood_pole(M, pos, yaw, targets, intensity=15000, range_=90, outer=46):
         M.light('spot', h, dir=lay.sub(t, h), range=range_, outer=outer, inner=outer * .6, color=NEUTRAL, intensity=intensity, when='night')
 
 
-def bollard(M, pos, yaw=0.0):
-    M.place('PathLamp', pos, yaw)
-    M.light('point', (pos[0], pos[1], pos[2] + .86), range=6, intensity=45, color=WARM, when='night')
 
 
 # -- pool textures: black, see-through, a warm night-only glow falling off to the rim ------------------------------------
@@ -235,16 +237,9 @@ def build(M, NET, plaza):
             pool(M, q, POOL_PLAZA, .02)
     plaza_posts = len(posts) - roads
 
-    # dome entrances: bollards beside the ramps at both ends of the steps, downlights under the canopy's edge
-    nb = 0
+    # Dome entrances: downlights under the canopy edge.
     for name in ('admin', 'science', 'crew'):
         B, a0, a1, rf, rs, inset = shells_entrance.geometry(name)
-        for ang, sg in ((a0, -1), (a1, 1)):
-            for r in (rf + 2.6, rf + 6.6):
-                a = ang + sg * (shells_entrance.RAMP + .9) / r
-                p = (B.c[0] + r * math.cos(a), B.c[1] + r * math.sin(a))
-                bollard(M, (p[0], p[1], 0.0))
-                nb += 1
         r = rf + 4.7
         zc = lay.FLOOR + L['entrances']['height'] + 1.0 - .3
         n = max(3, int((a1 - a0) * r / 5))
@@ -255,7 +250,7 @@ def build(M, NET, plaza):
                 s.cylinder((p[0], p[1], zc - .06), (p[0], p[1], zc), .16, 8)
                 M.light('spot', (p[0], p[1], zc - .08), dir=(0, 0, -1), range=13, outer=140, inner=80, color=WARM, intensity=360, when='night')
 
-    # bubble ribs: an uplight on the ground outside the plinth at the foot of each rib, at least 10 m apart
+    # Ground-seated uplights stand back from the plinth and direct their light into the dome.
     ups = []
     rh = domes.F['ringBeam'][2]
     for name, B in lay.BUBBLES.items():
@@ -268,7 +263,7 @@ def build(M, NET, plaza):
                     continue
                 seen.add((min(ia, ib), max(ia, ib)))
                 pa, pb = fr.pos[ia], fr.pos[ib]
-                if (pa[2] - domes.ZP) * (pb[2] - domes.ZP) >= 0:
+                if (pa[2] - domes.ZP - rh) * (pb[2] - domes.ZP - rh) >= 0:
                     continue
                 lo, hi = (0.0, 1.0) if pa[2] < pb[2] else (1.0, 0.0)
                 for _ in range(24):
@@ -282,16 +277,20 @@ def build(M, NET, plaza):
                     continue
                 rq = math.dist(q[:2], B.c)
                 u = ((q[0] - B.c[0]) / rq, (q[1] - B.c[1]) / rq)
-                g = (q[0] + u[0] * (L['plinth']['outside'] + 2.2), q[1] + u[1] * (L['plinth']['outside'] + 2.2))
+                g = (q[0] + u[0] * (L['plinth']['outside'] + 5.5), q[1] + u[1] * (L['plinth']['outside'] + 5.5))
                 if any(math.dist(g, o.c) < o.r_at(lay.FLOOR) + 1 for nm, o in lay.BUBBLES.items() if nm != name):
                     continue
                 if any(math.dist(g, p) < W / 2 + .5 for p in path_pts) or any(math.dist(g, p) < 13 for p in rail_pts):
                     continue
                 if all(math.dist(g, p) > 10 for p in mine):
                     mine.append(g)
-                    top = (B.c[0] + u[0] * (rq - 4), B.c[1] + u[1] * (rq - 4), 14.0)
-                    M.place('Uplight', (g[0], g[1], 0.0), math.degrees(math.atan2(-u[1], -u[0])))
-                    M.light('spot', (g[0], g[1], .3), dir=lay.sub(top, (g[0], g[1], .3)), range=30, outer=44, inner=20,
+                    # The base sits on the paving or the flattened terrain, rather than floating 15 cm above it.
+                    pos = (*g, .01 if lay.inside_poly(g, plaza) else T0)
+                    yaw = math.degrees(math.atan2(-u[1], -u[0]))
+                    M.place('Uplight', pos, yaw)
+                    origin = local(pos, yaw, UPLIGHT_LENS)
+                    direction = (-u[0] * UPLIGHT_NORMAL[0], -u[1] * UPLIGHT_NORMAL[0], UPLIGHT_NORMAL[2])
+                    M.light('spot', origin, dir=direction, range=34, outer=44, inner=20,
                             color=NEUTRAL, intensity=600, when='night')
         ups += mine
 
@@ -307,22 +306,11 @@ def build(M, NET, plaza):
     for lamp, face in (((55.0, -32.0), (25.40, -31.86)), ((66.0, -21.0), (33.55, -23.11))):
         p = V.site(*lamp, T0)
         t = V.site(*face, 66.08)
-        M.place('Uplight', p, math.degrees(math.atan2(t[1] - p[1], t[0] - p[0])))
-        origin = (p[0], p[1], p[2] + .3)
+        yaw = math.degrees(math.atan2(t[1] - p[1], t[0] - p[0]))
+        M.place('Uplight', p, yaw)
+        origin = local(p, yaw, UPLIGHT_LENS)
         M.light('spot', origin, dir=lay.sub(t, origin), range=110, outer=22, inner=16, color=NEUTRAL,
                 intensity=36000, when='night')
 
-    # railway: low lamps beside the slab every 30 m, alternating, outside the platform's clearance
-    nr, side = 0, 1
-    for s in lay.RAIL.samples(30.0):
-        p0, p1 = lay.RAIL.at(s)[:2], lay.RAIL.at(s + 1.0)[:2]
-        d = lay.norm((p1[0] - p0[0], p1[1] - p0[1], 0))
-        q = (p0[0] - d[1] * 12.8 * side, p0[1] + d[0] * 12.8 * side)
-        side = -side
-        if (any(b.contains((q[0], q[1], 1.0), 6) for b in lay.BUBBLES.values()) or math.hypot(*q) < L['pad']['bermRadius'] + 3
-                or any(math.dist(q, p) < W / 2 + 2 for p in path_pts) or lay.inside_poly(q, plaza)):
-            continue
-        bollard(M, (q[0], q[1], T0))
-        nr += 1
-    print(f'LIGHTS grounds: {roads} street lamps, {plaza_posts} plaza lamps, {nb} entrance bollards, {len(ups)} uplights, '
-          f'{nr} rail lamps, {len(M.lights)} lights in the module')
+    print(f'LIGHTS grounds: {roads} street lamps, {plaza_posts} plaza lamps, {len(ups)} uplights, '
+          f'{len(M.lights)} lights in the module')

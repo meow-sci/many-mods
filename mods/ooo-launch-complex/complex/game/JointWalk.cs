@@ -20,6 +20,7 @@ internal static class JointWalk
     private static int _phase; // 0 place, 1 settle, 2 walk
     private static double _phaseStart;
     private static double _footOffset;
+    private static bool _sprint, _tumbled;
 
     public static bool Running { get; private set; }
     public static bool Done { get; private set; }
@@ -30,13 +31,14 @@ internal static class JointWalk
     public static List<Failure> Failures { get; } = new();
     private static double _started;
 
-    public static void Start((double X, double Y, double Z)[][] hops, double footOffset)
+    public static void Start((double X, double Y, double Z)[][] hops, double footOffset, bool sprint = false)
     {
         KittenWalker.Stop("joint walk");
         _hops = hops;
         _index = 0;
         _phase = 0;
         _footOffset = footOffset;
+        _sprint = sprint;
         Failures.Clear();
         WorstDip = 0;
         Done = false;
@@ -71,6 +73,7 @@ internal static class JointWalk
         {
             case 0:
             {
+                _tumbled = false;
                 var a = hop[0];
                 var b = hop[1];
                 float yaw = (float)Math.Atan2(b.Y - a.Y, b.X - a.X);
@@ -91,14 +94,19 @@ internal static class JointWalk
                     Next(new Failure(_index, p.X, p.Y, p.Z - _footOffset, $"did not stand ({kitten.LocomotionState.Mode})"));
                     break;
                 }
-                KittenWalker.Start(kitten, hop[1..], sprint: false, _footOffset, stuckSeconds: 2);
+                KittenWalker.Start(kitten, hop[1..], sprint: _sprint, _footOffset, stuckSeconds: 2);
                 _phase = 2;
                 break;
             }
             default:
+                if (_sprint && Program.ControlledVehicle is KittenEva actor
+                    && actor.LocomotionState.Mode is LocomotionMode.Tumbling or LocomotionMode.Rightening)
+                    _tumbled = true;
                 if (KittenWalker.Running) break;
                 WorstDip = Math.Min(WorstDip, KittenWalker.WorstDip);
-                if (KittenWalker.Outcome != "arrived")
+                if (_tumbled)
+                    Next(new Failure(_index, hop[0].X, hop[0].Y, hop[0].Z, "tumbled while sprinting"));
+                else if (KittenWalker.Outcome != "arrived")
                     Next(new Failure(_index, hop[0].X, hop[0].Y, hop[0].Z, KittenWalker.Outcome ?? "?"));
                 else if (KittenWalker.WorstDip < -0.35)
                     Next(new Failure(_index, KittenWalker.WorstDipAt.X, KittenWalker.WorstDipAt.Y, KittenWalker.WorstDipAt.Z,

@@ -6,6 +6,14 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-20 — Set the default editor launch site to Jazzy Rover Proving Grounds for rovers and VAB (Simon’s Shed) for rockets. Added drag-to-look camera views and sorted the available camera and kitten destinations.
+
+* 2026-12-20 — Partitioned the complex's road network and collision surfaces, including the facility gates, ramp transition, aprons and parking. A subsequent full collider audit moved a flood mast off the proving-ground lane, clipped the end of the engine approach and pad apron, partitioned the dome plinths and Mission Control tiers, and removed fully contained same-group boxes at export. VAB route paint now uses an opaque material sharing the original atlas.
+
+* 2026-12-20 — Made One Way Works Spaceport the official mod display name and consolidated the Mods menu into its map toggle. The map header, settings popup, and alphabetical spawn and camera choices now use the common HUD controls. Debris is excluded from map counts and markers.
+
+* 2026-12-20 — Made the kitten HUD draggable, scalable and independently toggleable. Corrected the reversed signs, dome footings, entrance landing and engine road surfaces, rotated plaza furnishings and seal, removed stray atrium rocks and column planters, bollards, the perimeter foliage belt, and the suspended Mission Control screen banks. Moved the Plaza visit point behind the parked carts.
+
 * 2026-12-20 — Adopted the approved One Way Works Spaceport identity across the facility artwork, signage, vehicle liveries, console signatures and mod UI launch-location label. The native landmark keys, memorials and provisional Pre Game mod name are preserved. The owner approved 57 native KSA captures of the rebrand. See [facility signs](complex/design.md#facility-signs), [art](complex/art.md#materials) and [game tests](game-tests.md).
 
 * 2026-12-19 - Adopted the `ooo-launch-complex` package identity and moved its cart design declarations to the native prebuilt asset contract. The official rover asset pack and part-free core are now required; added a clean four-package integration harness configuration.

@@ -22,6 +22,7 @@
     {"call":"bridge.wait","params":{"frames":180}},
     {"call":"ui.pointer","params":{"x":720,"y":310}},
     {"shot":"rover-hotkey-guide","ui":true},
+    {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"GuideBuggy"}},
     {"call":"rover.key","params":{"key":"W","down":true}},
     {"call":"bridge.wait","params":{"frames":24}},
     {"call":"rover.key","params":{"key":"W","down":false}},

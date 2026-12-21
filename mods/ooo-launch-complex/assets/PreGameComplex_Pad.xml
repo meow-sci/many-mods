@@ -1175,27 +1175,6 @@
             <Mesh Ref="_ColMesh_PreGameComplex_Pad_52" />
           </ConvexHull>
           <Box Key="B67">
-            <LocationAsmb X="0.45" Y="-20.3184" Z="-23.3998" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
-            <LengthX M="1.2" />
-            <LengthY M="0.32" />
-            <LengthZ M="0.32" />
-          </Box>
-          <Box Key="B68">
-            <LocationAsmb X="0.45" Y="-18.5344" Z="-20.0446" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
-            <LengthX M="1.2" />
-            <LengthY M="0.32" />
-            <LengthZ M="0.32" />
-          </Box>
-          <Box Key="B69">
-            <LocationAsmb X="8.6" Y="5.7466" Z="-32.955" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
-            <LengthX M="1.2" />
-            <LengthY M="0.32" />
-            <LengthZ M="0.32" />
-          </Box>
-          <Box Key="B70">
             <LocationAsmb X="4.35" Y="-31" Z="37.49" />
             <Collider2Asmb X="1.57080" Y="-0.00000" Z="0.00000" />
             <LengthX M="9" />
@@ -1747,27 +1726,6 @@
             <LengthX M="8.1" />
             <LengthY M="0.459" />
             <LengthZ M="0.459" />
-          </Box>
-          <Box Key="B97">
-            <LocationAsmb X="0.45" Y="21.1584" Z="25.4698" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
-            <LengthX M="1.2" />
-            <LengthY M="0.32" />
-            <LengthZ M="0.32" />
-          </Box>
-          <Box Key="B98">
-            <LocationAsmb X="0.45" Y="19.3744" Z="22.1146" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
-            <LengthX M="1.2" />
-            <LengthY M="0.32" />
-            <LengthZ M="0.32" />
-          </Box>
-          <Box Key="B99">
-            <LocationAsmb X="8.6" Y="-4.9066" Z="35.025" />
-            <Collider2Asmb X="0.00000" Y="-0.00000" Z="0.00000" />
-            <LengthX M="1.2" />
-            <LengthY M="0.32" />
-            <LengthZ M="0.32" />
           </Box>
         </Colliders>
       </Collider>

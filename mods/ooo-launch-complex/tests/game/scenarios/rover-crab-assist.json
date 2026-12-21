@@ -107,6 +107,7 @@
     {"call":"rover.state","params":{"id":"CrabAssistHauler"},"save":"haulerNoRestart"},
     {"expect":{"path":"haulerNoRestart.rovers.0.drive.hudCrab.direction","equals":0}},
     {"call":"ui.pointer","params":{"down":false}},
+    {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"CrabAssistHauler"}},
     {"call":"rover.key","params":{"key":"W","down":true}},
     {"call":"bridge.wait","params":{"frames":24}},
     {"call":"rover.key","params":{"key":"W","down":false}},

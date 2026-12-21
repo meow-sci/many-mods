@@ -482,18 +482,19 @@ wheels. This allows front, rear, all-wheel and mixed arrangements without swappi
 Settings are stored on each physical wheel in game saves and designs. Older wheels use their factory drive and
 steering capabilities at 100% torque. The remaining wheels keep their own settings when a rover loses parts.
 
+The TELEM wheel tiles include a slim suspension travel gauge. The moving marker shows the wheel hub's vertical position within its available joint travel relative to the chassis. The top represents full compression and the bottom full extension. Rocker-bogie wheels include the articulated chain, and a dash marks a rigid wheel. Hover over the gauge for the position and total travel in centimetres.
+
 ## Sticky and Car
 
 Click **STICKY** or **CAR** at the right end of the status row in the driving HUD to switch modes. The button remains visible
 when the target readout shows COAST or CRAB, and turns gold in Car mode. The same setting is also available under the
-driving controls in **Mods > Out of Alignment Rovers**. Sticky is the default
-and holds the set speed after W or S is released. Car starts from the rover's measured speed when W or S is
+driving controls in **Mods > Out of Alignment Rovers**. Car is the default and begins with the brake engaged. Sticky holds the set speed after W or S is released. Car starts from the rover's measured speed when W or S is
 pressed. W increases the target and S reduces it with motor torque, including the normal wait at zero.
 Releasing W/S coasts, and the driving HUD changes the speed target readout to **COAST**. The saved wheel modes
 stay in place, so a **Locked** wheel stays locked and a **Freespin** wheel remains unpowered the next time you
 press W or S.
 
-The steering actuators still respond while coasting. Space applies the rover's friction brakes while held.
+The steering actuators still respond while coasting. Space applies the rover's friction brakes while held. Releasing Space in Car mode while stationary engages the brake button until a drive command is made.
 Dedicated turn-on-the-spot keys still drive and a click on the speed gauge deliberately sets a held target.
 The selected throttle mode is kept in the game save.
 
@@ -685,7 +686,7 @@ The harness's `rover.motorSettings`, `rover.wheelEditor` and `rover.wheelControl
 
 ## Wheel dust
 
-The experimental Visual effects page offers native, optional slip-driven dust. Enable wheel dust to see displaced grains and fine wisps from loaded wheels on soil. Amount 0 has the same effect as disabling the feature. The controls independently tune amount, size, ejection speed, persistence and haze density; Fine dust removes the volumetric layer. Settings are global player preferences stored in `ooo-rovers-core/wheel-dust.json`. They are not vehicle or save data.
+The experimental Visual effects page offers native, optional slip-driven dust. Wheel dust is enabled by default to show displaced grains and fine wisps from loaded wheels on soil. Amount 0 has the same effect as disabling the feature. The controls independently tune amount, size, ejection speed, persistence and haze density; Fine dust removes the volumetric layer. Settings are global player preferences stored in `ooo-rovers-core/wheel-dust.json`. They are not vehicle or save data.
 
 `RoverInstance.SampleWheelDust` reads the same solved contact snapshot used by tire tracks after joined physics dispatch. It uses signed slip, tread speed, ground normal, wheel width and contact load; it skips air, rock and invalid or stale snapshots. Part definitions and driving mechanics remain independent of the effect. The sample points and the native particle origins use celestial-body-fixed coordinates, so particles stay behind on the soil when the rover moves. KSA simulates native gravity and atmospheric drag. Nearby wheels share a bounded pool of two emission layers, each with one active stream and at most one retiring stream; neither creates emitters per wheel. The active budgets are 192 grains and 208 fine particles, shared per viewed body, before the native graphics quality scaling. The sample buffer holds at most 64 wheel contacts. The disabled path does not sample contacts or submit dust geometry. Idle emitters finish their particles and are recycled. Universe replacement, disabling and early renderer disposal release their native handles.
 

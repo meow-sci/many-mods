@@ -120,14 +120,11 @@ def Paver(t):
 
 
 def Asphalt(t):
-    """Aged asphalt: a tight mosaic of 6 to 12 mm stones, the light ones worn bare on top, black binder between; across
-    the tile, darker patched rectangles of newer binder, wandering sealed cracks (tar snakes, glossy), fine map cracking
-    in patches, tyre polish along a band and small oil drips. Structured, so the 5 m repeat hides and nothing shimmers."""
-    m = t.metres
+    """Weathered asphalt with exposed aggregate and faint, narrow, irregular hairline cracks."""
     col = base(t, '#5a5b5d')                                   # weathered: the binder has greyed
     big = t.fbm(1.2, 4, 71)
-    col = C.tint(col, big, .07)
-    col = C.tint(col, t.fbm(.35, 3, 79), .04)
+    col = C.tint(col, big, .035)
+    col = C.tint(col, t.fbm(.35, 3, 79), .025)
     e, ident, f1 = t.stones(.009, 72, warp=.003)
     stone = C.smooth(.08, .25, e)
     tone = C.rand((ident * 1e6).astype(np.int64), seed=7)
@@ -137,27 +134,13 @@ def Asphalt(t):
     exposed = stone * (.35 + .4 * worn)
     col = C.lerp(col, stone_col, exposed)
     col = C.mix(col, '#363739', (1 - stone) * .22)
-    # patches: two or three rectangles of newer, darker binder per tile, edges sealed
-    pu, pv = np.floor(t.u * m / 1.25), np.floor(t.v * m / 1.0)
-    pid = C.rand(pu % int(round(m / 1.25)), pv % int(round(m / 1.0)), seed=80)
-    patch = (pid > .86).astype(np.float32)
-    patch = C.blur(patch, 1)
-    col = C.mix(col, '#3b3c3e', patch * .55)
-    # tar snakes: sealed cracks that wander across the tile, 1 to 2 cm wide, glossy black
-    su, sv = C.warp(t.u, t.v, 4, .06, 81)
-    sn = C.worley(su, sv, 3, 82)
-    snake = C.smooth(.025, .01, sn[1] - sn[0]) * C.smooth(.45, .6, t.fbm(.9, 3, 83))
-    col = C.mix(col, '#1f2022', snake * .8)
-    # map cracking: cell edges of 0.2 m blocks, in some areas only
-    cu, cv = C.warp(t.u, t.v, t.cells(.5), .01, 75)
-    ce = C.worley(cu, cv, t.cells(.18), 76)
-    crack = C.smooth(.03, .008, ce[1] - ce[0]) * C.smooth(.6, .72, t.fbm(.7, 4, 77)) * (1 - patch)
-    col = C.mix(col, '#232425', crack * .6)
-    oil = C.smooth(.12, .04, t.stones(.4, 78)[2]) * (t.stones(.4, 78)[1] > .82)
-    col = C.mix(col, '#2e2e2f', oil * .35)
-    tyre = C.smooth(.3, .7, np.sin(t.v * math.tau * 2 + (t.fbm(1.5, 2, 84) - .5) * 2) * .5 + .5) * .5
-    h = exposed * .0016 - crack * .0025 - (1 - stone) * .0006 + snake * .0008 - patch * .0003
-    rough = .9 - exposed * .07 - oil * .2 - snake * .35 - tyre * .06 + patch * .02
+    # Hairlines a few millimetres across, fading in and out through the fine aggregate.
+    cu, cv = C.warp(t.u, t.v, t.cells(.35), .012, 75)
+    ce = C.worley(cu, cv, t.cells(.65), 76)
+    crack = C.smooth(.014, .004, ce[1] - ce[0]) * C.smooth(.45, .75, t.fbm(.8, 4, 77))
+    col = C.mix(col, '#454547', crack * .25)
+    h = exposed * .0016 - crack * .00025 - (1 - stone) * .0006
+    rough = .9 - exposed * .07 + crack * .025
     return dict(col=col, h=h, rough=rough, metal=0)
 
 
@@ -708,7 +691,7 @@ def wear(t, r, name):
         col = C.mix(col, '#7a4a2e', runs * .22 * dose)
         rough = rough + runs * .1 * dose
         metal = metal - runs * .3 * dose
-    if name in FLOORS:                       # small oil drops and fine scuffs where feet and wheels go
+    if name in FLOORS and name != 'Asphalt':  # small oil drops and fine scuffs where feet and wheels go
         e, ident, f1 = t.stones(.25, 940)
         oil = C.smooth(.05, .02, f1 * .25) * (ident > .93)
         col = C.mix(col, '#2c2a28', oil * .3 * dose)

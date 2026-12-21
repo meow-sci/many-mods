@@ -1,6 +1,6 @@
 """Module admin, the garden of the atrium (as in the Spheres: a garden with rooms in it): planted islands edged by curved
-oak benches and stone kerbs, a live oak and tall cabbage palms rising past the deck's edge, a living wall, ivy climbing
-the ribs' feet from round planters and hanging from the stair, a shallow basin with stones by the entrance; the floor's
+oak benches and stone kerbs, a live oak and tall cabbage palms rising past the deck's edge, a living wall, ivy hanging
+from the stair, a shallow basin with stones by the entrance; the floor's
 second tone (polished concrete paths along the walking routes, winding round the islands) and the entrance mat.
 
 Every island keeps clear of the main axis and of check.py's walking routes (see ROUTES in the comments below)."""
@@ -183,7 +183,8 @@ def basin(M):
                 pts.append((p[0] + x * math.cos(a) - y * math.sin(a), p[1] + x * math.sin(a) + y * math.cos(a), F0 + z + max(zz, -sz * .3)))
             for x, y in ((sx, 0), (-sx, 0), (0, sy), (0, -sy)):                    # keep the outline full
                 pts.append((p[0] + x * math.cos(a) - y * math.sin(a), p[1] + x * math.sin(a) + y * math.cos(a), F0 + z + sz * .1))
-            s.hull(pts)
+            if rr < 1:
+                s.hull(pts)
     for t in (50, 250):
         p = ell(isl, t, .75)
         u, v = A.local(p)
@@ -230,32 +231,6 @@ def living_wall(M):
     for du in (-3, 3):
         M.light('spot', site((u0 + u1) / 2 + du, V - 2.5, F0 + H + .1), dir=lay.norm((nv[0] * -.4, nv[1] * -.4, -1)),
                 range=7, outer=108, inner=45, intensity=55, color=(1, .92, .8))
-
-
-def climbers(M):
-    """Ivy climbing the ribs' feet in the atrium (under the deck's front edge and along the gallery) from round planters."""
-    feet = [f for f in S.FEET if f[0] > -6.0]
-    with M.prop('AdminPlanter', 'CastConcrete', structure='interior') as s:
-        s.ring((0, 0), .62, .85, 0, .42, n=16)
-    with M.prop('AdminSoil', 'Props', structure='interior', cell='Soil') as s:
-        s.ring((0, 0), .5, .64, 0, .36, n=12)
-    for u, v in feet:
-        c = site(u, v, F0)
-        M.place('AdminPlanter', c)
-        M.place('AdminSoil', c)
-        M.collider_cylinder(c, (*c[:2], F0 + .45), .85)
-    with M.piece('FootIvy', 'Foliage', interior=True) as s:
-        for fi, (u, v) in enumerate(feet):
-            c = site(u, v)
-            for k in range(14):
-                a = k * 2.4 + fi
-                h = .5 + k * .2 + RNG.uniform(-.1, .1)
-                r = .55 - .015 * k
-                p = (c[0] + r * math.cos(a), c[1] + r * math.sin(a), F0 + h)
-                out = (math.cos(a), math.sin(a), 0)
-                along = (0, 0, -.32)
-                across = (-out[1] * .22, out[0] * .22, 0)
-                leaf_card(s, 'Ivy' if k % 3 else 'Fern', lay.add(p, lay.mul(out, .06)), along, across)
 
 
 def stair_green(M):
@@ -338,5 +313,4 @@ def build(M):
     islands(M)
     basin(M)
     living_wall(M)
-    climbers(M)
     stair_green(M)

@@ -171,6 +171,7 @@
     "name": "go"
    }
   },
+  {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"CrewBuggy"}},
   {
    "call": "vehicle.input",
    "params": {
@@ -614,6 +615,7 @@
     "name": "go"
    }
   },
+  {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"CrewDune"}},
   {
    "call": "vehicle.input",
    "params": {

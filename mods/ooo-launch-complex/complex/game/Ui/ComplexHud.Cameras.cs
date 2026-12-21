@@ -8,7 +8,7 @@ internal static partial class ComplexHud
 {
     internal static float2 CameraArrangeCentre, CameraResetLayoutCentre;
 
-    private static void DrawCameraFooter(ImGuiViewportPtr viewport)
+    private static void DrawCameraFooter(ImGuiViewportPtr viewport, float em)
     {
         ImGui.Separator();
         int free = ViewportRegistry.AvailableSecondaryCount;
@@ -23,10 +23,10 @@ internal static partial class ComplexHud
         ImGui.BeginDisabled(SiteViews.Layout.Count == 0);
         try
         {
-            if (ImGui.Button("Arrange cameras"u8, new float2(ImGui.GetContentRegionAvail().X, 0))) SiteViews.Arrange(false);
+            if (PopupButton("ARRANGE CAMERAS"u8, em)) SiteViews.Arrange(false);
             CameraArrangeCentre = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * .5f - viewport.Pos;
             ImGui.SetItemTooltip("Arrange all open site and rover cameras, keeping their sizes."u8);
-            if (ImGui.Button("Reset camera layout"u8, new float2(ImGui.GetContentRegionAvail().X, 0))) SiteViews.Arrange(true);
+            if (PopupButton("RESET CAMERA LAYOUT"u8, em)) SiteViews.Arrange(true);
             CameraResetLayoutCentre = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) * .5f - viewport.Pos;
             ImGui.SetItemTooltip("Restore the default sizes and positions of all open site and rover cameras."u8);
         }

@@ -1181,6 +1181,7 @@
     "equals": true
    }
   },
+  {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"Park_Keys"}},
   {
    "call": "vehicle.input",
    "params": {

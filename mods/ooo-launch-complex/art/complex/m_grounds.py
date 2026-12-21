@@ -1,6 +1,6 @@
 """Module grounds: the cart roads (grounds_roads.py: asphalt, flush kerbs, junction mouths, paint, drains, sign posts),
 the plaza (grounds_plaza.py), parking rows with their carts (props of `cart`), charging posts and signs, the site's night lighting (grounds_lights.py),
-tree groups and the forest edge, and the props of the grounds (grounds_props.py).
+tree groups, and the props of the grounds (grounds_props.py).
 
 Roads and plaza are 0.3 m slabs with their top at z = 0, 0.15 m over the terrain. Trees stay off the line of sight from
 Mission Control to the pad and out of the proving grounds and the engine test site."""
@@ -8,6 +8,8 @@ import json
 import math
 
 import kit
+import shells_entrance
+from pavement import Pavement
 from kit import Module, layout as lay, L
 
 M = Module('grounds', zone='grounds')
@@ -17,7 +19,11 @@ TOP, BOT = 0.0, -.3
 
 # -- roads: asphalt, flush kerbs, mouths, paint, drains, sign posts (grounds_roads.py) -----------------------------------------
 import grounds_roads  # noqa: E402
-NET = grounds_roads.build(M, kit)
+import grounds_plaza  # noqa: E402
+paved = Pavement()
+for dome in ('admin', 'science', 'crew'):
+    for footprint in shells_entrance.entrance_footprint(dome):
+        paved.reserve(footprint)
 # -- plaza: ear-clipped into triangles, one prism and hull collider each -----------------------------------------------------
 plaza = [tuple(p) for p in L['plaza']]
 if lay.poly_area(plaza) < 0:
@@ -25,31 +31,30 @@ if lay.poly_area(plaza) < 0:
 with M.piece('Plaza', 'Paver', zone='grounds', interior=False) as s:
     for i, j, l in lay.triangulate(plaza):
         tri = [plaza[i], plaza[j], plaza[l]]
-        s.prism_z(tri, BOT + .01, TOP + .01)
-        M.collider_hull([(x, y, z) for x, y in tri for z in (BOT, TOP + .01)])
+        paved.slab(s, tri, BOT, TOP + .01)
 
-# -- night lighting: street and plaza lamps, bollards, entrance downlights, rib uplights, VAB floods, rail lamps (grounds_lights.py)
-import grounds_lights  # noqa: E402
-grounds_lights.build(M, NET, plaza)
+# Concrete takes precedence so the road terminates at the outer apron edge.
+grounds_plaza.aprons(M, paved)
 
 # -- parking: an asphalt pad under each row, white lines, the parked carts and their interactables --------------------------
 bw, bl = L['parking']['bay']
 with M.piece('Parking', 'Asphalt', zone='grounds', interior=False) as s:
     for row in L['parking']['rows']:
-        a, h = math.radians(row['along']), math.radians(row['heading'])
-        o = row['from']
-        ua, uh = (math.cos(a), math.sin(a)), (math.cos(h), math.sin(h))
-        n = row['bays']
-        quad = [(o[0], o[1]), (o[0] + ua[0] * bw * n, o[1] + ua[1] * bw * n),
-                (o[0] + ua[0] * bw * n + uh[0] * bl, o[1] + ua[1] * bw * n + uh[1] * bl), (o[0] + uh[0] * bl, o[1] + uh[1] * bl)]
+        quad = lay.parking_outline(row)
         if row['id'] == 'admin' and all(lay.inside_poly(p, plaza) for p in quad):
             # These bays already sit entirely on the paver slab. A buried asphalt slab
             # would create a second contact surface just 5 mm below the visible one.
             continue
         if lay.poly_area(quad) < 0:
             quad = quad[::-1]
-        s.prism_z(quad, BOT, TOP + .005)
-        M.collider_hull([(x, y, z) for x, y in quad for z in (BOT, TOP + .005)])
+        paved.slab(s, quad, BOT, TOP)
+
+NET = grounds_roads.build(M, kit, paved)
+
+# -- night lighting: street and plaza lamps, entrance downlights, rib uplights, VAB floods (grounds_lights.py)
+import grounds_lights  # noqa: E402
+grounds_lights.build(M, NET, plaza)
+
 cart_data = json.loads((lay.LAYOUT.parent / 'scene-actions.json').read_text(encoding='utf-8'))['carts']
 cart_props = {cart['bay']: cart['replaces'][0].removeprefix('PreGameComplex_Prop_') for cart in cart_data if 'bay' in cart}
 for b in lay.bays():
@@ -75,7 +80,7 @@ for row in L['parking']['rows']:          # a P sign at the start of every row
             s.obox((q[0], q[1], 2.1), (f[0] * .01, f[1] * .01, 0), (-f[1] * .25, f[0] * .25, 0), (0, 0, .25))
 
 
-# -- lamps, trees, shrubs, bollards on the lawn, kept off paths, buildings, pad, rail and dish ------------------------------
+# -- lamps, trees and shrubs on the lawn, kept off paths, buildings, pad, rail and dish ------------------------------
 path_pts = [p for pts, _ in lay.paths() for p in pts]
 rail_pts = [lay.RAIL.at(s)[:2] for s in lay.RAIL.samples(5.0)]
 
@@ -147,26 +152,8 @@ for pts, _ in lay.paths():
             p = (c[0] + rng.uniform(-11, 11), c[1] + rng.uniform(-11, 11))
             if lawn(p, 2, tall=False) and all(math.dist(p, q) > 3.5 for q in trees):
                 plant(p, 'Shrub', rng.uniform(.8, 1.3))
-# the forest edge: where the cleared ground meets the pines, a loose belt of oaks, palms and scrub
-R = FL['clearRadius']
-n = int(math.tau * R / 9)
-for i in range(n):
-    a = math.tau * (i + rng.uniform(-.3, .3)) / n
-    for depth, kind in ((rng.uniform(4, 12), 'TreeFar' if rng.random() < .65 else 'TreePalmFar'), (rng.uniform(13, 24), 'Shrub')):
-        p = (FL['centre'][0] + math.cos(a) * (R - depth), FL['centre'][1] + math.sin(a) * (R - depth))
-        if kind == 'Shrub' and rng.random() < .4:
-            continue
-        if free(p, 3) and not in_ellipse(p, 10) and sight(p) > 35 and all(math.dist(p, q) > 5 for q in trees):
-            plant(p, kind, rng.uniform(.9, 1.35) if kind != 'Shrub' else rng.uniform(1.0, 1.6))
-
-# bollards across the plaza's edge where the paths meet it (a row along the plaza's south-east side)
-for t in range(1, 6):
-    a, b = plaza[4], plaza[5]
-    p = lay.lerp((*a, 0), (*b, 0), t / 6)
-    M.place('Bollard', (p[0], p[1], TOP), 0)
-
 import grounds_props  # noqa: E402
 grounds_props.build(M)
 
-import grounds_plaza  # noqa: E402
 grounds_plaza.build(M, NET)
+paved.colliders(M)

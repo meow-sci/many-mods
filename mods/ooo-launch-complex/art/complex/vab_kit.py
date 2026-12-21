@@ -37,7 +37,7 @@ DECALS = {
     'Deck44':     (512, 1152, 512, 128),
     'Deck64':     (0, 1280, 512, 128),
     'Deck84':     (512, 1280, 512, 128),
-    'Walkway':    (0, 1408, 1024, 128),     # green walkway band with white edges
+    'Walkway':    (0, 1408, 1024, 128),     # green walkway band with white edges and integrated arrow
     'Mat':        (1024, 1536, 512, 512),   # dark rubber mat with a ribbed face
     'Crack':      (0, 1536, 1024, 128),     # a filled crack, dark sealant wandering along u
     'Walkwear':   (0, 1664, 1024, 256),     # worn, polished walking line: lighter, smoother band

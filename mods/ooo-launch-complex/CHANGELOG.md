@@ -2,6 +2,26 @@
 
 Stable releases of `ooo-launch-complex`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.12.0 (2026-12-21)
+
+Changes since [`ooo-launch-complex-1.9.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.9.0...ooo-launch-complex-1.12.0).
+
+### Fixes
+
+- clear dish pathway and open perimeter fence (3a05f55)
+- align road borders and soften asphalt wear (fcefc69)
+
+## 1.9.0 (2026-12-20)
+
+Changes since [`ooo-launch-complex-1.5.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.5.0...ooo-launch-complex-1.9.0).
+
+### Features
+
+- **ooo-rovers,ooo-rovers-core,ooo-launch-complex:** vary red core fin wear across shared blade variants (4701829)
+- **ooo-rovers,ooo-rovers-core,ooo-launch-complex:** give both rover cores satin steel panels and a lower shared profile (bebd2f8)
+- **ooo-electrics:** refine projector metal and add OOPS placards (6ed9b7f)
+- **ooo-rovers,ooo-launch-complex:** refine rover bodies and share model hardware (2d9a439)
+
 ## 1.5.0 (2026-12-20)
 
 Changes since [`ooo-launch-complex-1.1.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.1.0...ooo-launch-complex-1.5.0).

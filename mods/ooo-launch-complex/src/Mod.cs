@@ -17,12 +17,11 @@ public sealed class Mod
 {
     private const string HarmonyId = "MeowSci.OutOfOptions.LaunchComplex";
 
-    private const string MenuLabel = "Launch Complex";
+    private const string MenuLabel = "One Way Works Spaceport";
 
     private readonly IModMenuService? _menu;
     private Harmony? _harmony;
-    private IDisposable? _menuItem, _quickSwitchItem, _renderDiagnosticsItem;
-    private IDisposable? _complexLayoutItem;
+    private IDisposable? _menuItem;
     private readonly IModServiceRegistry _services;
     private IOutOfOptionsService? _roverService;
 
@@ -70,14 +69,9 @@ public sealed class Mod
             Host.StartAll();
             try { _menuItem = _menu?.AddModMenuItem(MenuLabel, LaunchComplexSystem.ToggleWindow); }
             catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
-            try { _complexLayoutItem = _menu?.AddModMenuItem("Launch Complex: reset HUD layout", LaunchComplexSystem.ResetHudLayout); }
-            catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
-            try { _renderDiagnosticsItem = _menu?.AddModMenuItem("Render Diagnostics", LaunchComplexSystem.ToggleRenderDiagnostics); }
-            catch (Exception ex) { Log($"Mods menu: {ex.Message}"); }
             try
             {
                 QuickVesselSwitch.Apply(_harmony);
-                _quickSwitchItem = _menu?.AddModMenuItem(QuickVesselSwitch.Title, QuickVesselSwitch.ToggleWindow);
             }
             catch (Exception ex) { Log($"Quick Vessel Switch: {ex.Message}"); }
         }
@@ -110,12 +104,9 @@ public sealed class Mod
     [StarMapUnload]
     public void Unload()
     {
-        try { _menuItem?.Dispose(); _quickSwitchItem?.Dispose(); _renderDiagnosticsItem?.Dispose(); }
+        try { _menuItem?.Dispose(); }
         catch (Exception ex) { Log($"Mods menu cleanup: {ex.Message}"); }
-        _menuItem = _quickSwitchItem = _renderDiagnosticsItem = null;
-        try { _complexLayoutItem?.Dispose(); }
-        catch (Exception ex) { Log($"Mods menu cleanup: {ex.Message}"); }
-        _complexLayoutItem = null;
+        _menuItem = null;
         try { Host?.StopAll(); }
         catch (Exception ex) { Log($"stop: {ex}"); }
         if (_harmony != null)

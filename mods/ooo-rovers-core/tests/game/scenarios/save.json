@@ -109,6 +109,7 @@
     "id": "SaveHauler"
    }
   },
+  {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"SaveHauler"}},
   {
    "call": "vehicle.input",
    "params": {

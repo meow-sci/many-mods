@@ -39,7 +39,7 @@
     {"call":"bridge.wait","params":{"frames":10}},
     {"call":"complex.hud","save":"roverPicker"},
     {"expect":{"path":"roverPicker.buildSource","equals":"Blank"}},
-    {"expect":{"path":"roverPicker.buildSite","equals":"Shed"}},
+    {"expect":{"path":"roverPicker.buildSite","equals":"ProvingGrounds"}},
     {"call":"ui.pointer","params":{"x":"${roverPicker.buildChoices.proving.0}","y":"${roverPicker.buildChoices.proving.1}"}},
     {"call":"bridge.wait","params":{"frames":5}},
     {"call":"ui.pointer","params":{"click":true}},

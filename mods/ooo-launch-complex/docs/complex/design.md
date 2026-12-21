@@ -41,7 +41,7 @@ Markers in a busy parking bay spread out with short leaders to their actual posi
 **Spawn Kitten** lets you choose a named free kitten from the roster and then a destination grouped by facility.
 The kittens already there stay available on the map. **Teleport** moves the currently controlled EVA kitten on the complex's celestial body
 to those same destinations and is disabled while controlling a vehicle. **Build Rover** and **Build Rocket** open a compact
-chooser for a blank craft, a native saved design or a ready-made rover. Simon’s Shed is the default launch site and targets the actual platform, wherever it stands. LC-1
+chooser for a blank craft, a native saved design or a ready-made rover. Rovers default to Jazzy Rover Proving Grounds and rockets default to VAB (Simon’s Shed), which targets the actual platform wherever it stands. LC-1
 is available for both choices and Jazzy Rover Proving Grounds is available for rovers. Other game locations can be selected
 inside the native editor. The editor opens horizontally for rovers and vertically for rockets; the rover setup window
 can be opened with its forward direction arrow. After a launch, **Last Launched** offers direct control of that craft
@@ -115,8 +115,7 @@ stainless counter. Two weathered arrow boards on a post read QUALITY and SARDINE
 * **Stair**: on the left from the entrance, 4 m wide, along the dome's curve, up 14 m, with one landing half way.
 * **Second floor**: a kidney-shaped deck that touches the dome nowhere, floating on seven arched box-section steel ribs springing
   from the ground floor; glass balustrades. Three tiers: two curved rows of computer consoles with chairs, then the
-  viewing tier with a rail and theatre seats. All face the pad over the atrium. Two slim banks of wall screens left and right, the
-  middle open to the view.
+  viewing tier with a rail and theatre seats. All face the pad over the atrium with an unobstructed view.
 * **Observation bay** above the entrance, facing LC-1. Three cells join into a single seven-sided opening in the white
   steel. A narrow border of framed triangles surrounds glass panels that meet edge to edge across the launch view.
   From the upper deck the pad, rocket and service tower are in view between the forks. The reception light sits on two
@@ -166,13 +165,14 @@ Right-click the full-size 64 m Parkes dish for Altitude, Azimuth, Stow, Track, a
 local horizon and the dish moves between 30° and 90°. Azimuth increases clockwise from north. The Lights switch controls
 the observatory's night fixtures.
 The observatory lights use the complex's independent night-light system. The red aviation beacon follows the telescope as it aims.
+The ground station's perimeter fence has four open access points. The west entrance clears the entire paved approach, and the north, east and south openings lead directly to the surrounding terrain.
 
 # Carts and paths
 
-Asphalt paths 6 m wide after the mockup, kerbs level with the lawn where carts cross, 6 m street lamps on alternating sides with warm pools that just touch, bollards at steps and ramps, the bubbles uplit from their rib feet, the far fields dark. Twenty-six marked parking bays with charging posts at the plaza, the Science
+Asphalt paths 6 m wide after the mockup, kerbs level with the lawn where carts cross, 6 m street lamps on alternating sides with warm pools that just touch, the bubbles uplit from their rib feet, the far fields dark. Twenty-six marked parking bays with charging posts at the plaza, the Science
 Center, the pad, the dish, the Astronaut Hall, the proving grounds and the engine test site. Three carts start at the plaza,
 from left to right Hunter (Gulf-inspired blue and orange), Polaris (Martini-inspired stripes) and Banjo (Pink Pig-inspired pink
-with dark dashed markings). Each cart has one centered seat on a
+with dark dashed markings). The Plaza visit point is five metres behind the middle bay, facing the carts. Each cart has one centered seat on a
 bench, an open front under the roof, lifted suspension, and round off-road tires. The kittenaut's name is on the left side.
 
 # Rover proving grounds

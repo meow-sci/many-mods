@@ -6,8 +6,8 @@
   columns, rails with gates toward the platform, hose reels and an energy chain, two stairs with a landing, fire hose
   cabinets on the columns; the design station beside the south stair (desk, three screens and a big one, drawing table,
   rocket model) where a kitten opens the vehicle editor.
-* Work decks in pairs on the side walls at 24, 44, 64 and 84 m: arched steel brackets from the frame, the inner edge
-  drawn back round the craft, telescoping access bridges, rails, lamps, tool cabinets, level plates readable from
+* Work decks in pairs on the side walls at 24, 44, 64 and 84 m: straight steel braces from the frame, the inner edge
+  drawn back round the craft, rails, lamps, tool cabinets, level plates readable from
   below. A mast on each side with a lift and a stair tower joins them to the floor, tied back to the frame.
 * Under the crown a ring girder that follows the egg carries two bridge cranes (girders, end trucks, trolley, hoist,
   cab); one hook block with its lifting beam hangs low (`moves='crane-hook'`, pivot at the ropes' top: the game sways
@@ -23,6 +23,7 @@ integration/, itl-railway/, arched-steel-mezzanine/."""
 import math
 
 import kit
+import domes
 import vab_kit as K
 from kit import Module, layout as lay, L
 from vab_kit import local, piece, decal, railing
@@ -336,7 +337,7 @@ with piece(M, 'RocketModel', 'VabMachines', default='WhitePaint', interior=True)
 
 # =====================================================================================================================
 # Work decks: pairs on the side walls, inner edge an arc round the craft (R_IN), outer edge 2.6 m inside the shell
-# (and Mission Control's), carried on arched brackets that spring from the frame below.
+# (and Mission Control's), carried on straight braces joined to the actual dome frame below.
 V_EAST = CRAFT_R + .6                                # east of the axis the craft rolls out: decks keep behind this
 
 
@@ -365,6 +366,60 @@ def deck_outline(z, sg):
     return pts, inner, outer
 
 
+def deck_perimeter(t, outline, z):
+    """One closed fascia with mitered corners. Its top meets the grating without overlapping beam ends."""
+    loops = []
+    for i, p in enumerate(outline):
+        incoming = lay.norm(lay.sub(p, outline[i - 1]))
+        outgoing = lay.norm(lay.sub(outline[(i + 1) % len(outline)], p))
+        n0 = (-incoming[1], incoming[0])
+        n1 = (-outgoing[1], outgoing[0])
+        miter = lay.norm(lay.add(n0, n1))
+        offset = lay.mul(miter, .07 / lay.dot(miter, n1))
+        inside = lay.add(p, offset)
+        outside = lay.sub(p, offset)
+        loops.append([(*outside, z - .85), (*inside, z - .85), (*inside, z - .06), (*outside, z - .06)])
+    t.rings(loops, close_u=True, cap0=False, cap1=False, close_v=True)
+
+
+VAB_FRAME = domes.Frame('vab')
+FRAME_EDGES = sorted({domes.ekey(p[k], p[(k + 1) % len(p)]) for p in VAB_FRAME.pents for k in range(len(p))})
+
+
+def brace_anchors(z, sg):
+    """Locate real geodesic arms where they meet the given horizontal section."""
+    anchors = []
+    for a, b in FRAME_EDGES:
+        pa, pb = VAB_FRAME.pos[a], VAB_FRAME.pos[b]
+        if (pa[2] - z) * (pb[2] - z) >= 0:
+            continue
+        lo, hi = (0.0, 1.0) if pa[2] < pb[2] else (1.0, 0.0)
+        for _ in range(24):
+            mid = (lo + hi) / 2
+            if VAB_FRAME.curve(a, b, mid)[2] < z:
+                lo = mid
+            else:
+                hi = mid
+        q = VAB_FRAME.curve(a, b, (lo + hi) / 2)
+        if V.local(q)[1] * sg > 0 and lay.keep('vab', q) > 1.0:
+            anchors.append(q)
+    return anchors
+
+
+def brace_wall_block(t, anchors, target):
+    """Choose an actual rib and build a steel shoe seated into its structural depth."""
+    q = min(anchors, key=lambda p: math.dist(p, site(*target)))
+    anchors.remove(q)
+    n = domes.snormal(B, q)
+    normal = (n[0] * V.c + n[1] * V.s, -n[0] * V.s + n[1] * V.c, n[2])
+    tangent = lay.norm(lay.cross((0, 0, 1), normal))
+    up = lay.norm(lay.cross(normal, tangent))
+    depth = domes.F['depth'] * domes.F['arm']['vab']
+    centre = lay.sub((*V.local(q), q[2]), lay.mul(normal, depth * .8))
+    t.obox(centre, lay.mul(normal, .45), lay.mul(tangent, .62), lay.mul(up, .55))
+    return centre
+
+
 DECK_INFO = {}
 for z in DECKS:
     for sg in (-1, 1):
@@ -373,51 +428,27 @@ for z in DECKS:
         with piece(M, f'WorkDeck{int(z)}{"N" if sg > 0 else "S"}', 'Grating', interior=True) as t:
             t.prism_z(pts, z - .06, z)
         with piece(M, f'DeckFrame{int(z)}{"N" if sg > 0 else "S"}', 'GreySteel', interior=True) as t:
-            # fascia round the inner arc and the ends, edge beam on the outer edge, joists radially
-            for a, b in zip(inner, inner[1:]):
-                t.beam((a[0], a[1], z - .45), (b[0], b[1], z - .45), .14, .8)
-            for a, b in zip(outer, outer[1:]):
-                t.beam((a[0], a[1], z - .4), (b[0], b[1], z - .4), .14, .7)
-            for k in (0, -1):
-                t.beam((inner[k][0], inner[k][1], z - .45), (outer[k][0], outer[k][1], z - .45), .14, .8)
+            deck_perimeter(t, pts, z)
+            # Joists run radially between the fascia's two edges.
             for k in range(2, 16, 2):
                 t.beam((inner[k][0], inner[k][1], z - .35), (outer[k][0], outer[k][1], z - .35), .1, .5)
-            # arched brackets: from the frame 9 m below up and in, under the inner edge
+            # Straight braces end in angular shoes on the geodesic frame and on
+            # the deck's underside. The upper tie seats into the outer fascia.
+            lower_anchors = brace_anchors(z - 9.0, sg)
+            upper_anchors = brace_anchors(z - .45, sg)
             for k in (1, 8, 15):
                 ui, vi = inner[k]
                 uo, vo = outer[k]
-                ro = math.hypot(uo, vo)
-                zb = z - 9.0
-                rw = B.r_at(zb) - 1.25                                 # the structure's inner face there
-                ang = math.atan2(vi, ui)
-                rin = math.hypot(ui, vi) + .5
-                path = []
-                for i in range(13):
-                    f = i / 12
-                    th = f * math.pi / 2
-                    r_ = rw - (rw - rin) * math.sin(th)
-                    zz = zb + (z - .8 - zb) * (1 - math.cos(th)) ** .85
-                    path.append((r_ * math.cos(ang), r_ * math.sin(ang), zz))
-                prof = [(-.18, -.35), (.18, -.35), (.18, .35), (-.18, .35)]
-                t.sweep(path, prof, [(0, 0, 1)] * 13)
-                # tie from the deck's outer edge back to the frame, and the shoe on the frame
-                rt = B.r_at(z - .4) - 1.2
-                t.beam((ro * math.cos(ang), ro * math.sin(ang), z - .4), (rt * math.cos(ang), rt * math.sin(ang), z - .4), .3, .5)
-                t.box((rw * math.cos(ang) - .4, rw * math.sin(ang) - .4, zb - .5), (rw * math.cos(ang) + .4, rw * math.sin(ang) + .4, zb + .5))
-            # a ledger along the frame joins the brackets' shoes: the decks read as hung from the egg's structure
-            zb = z - 9.0
-            rw = B.r_at(zb) - 1.25
-            a0 = math.atan2(inner[1][1], inner[1][0])
-            a1 = math.atan2(inner[15][1], inner[15][0])
-            n = max(2, int(abs(a1 - a0) * rw / 4.0))
-            pts_ = [(rw * math.cos(a0 + (a1 - a0) * i / n), rw * math.sin(a0 + (a1 - a0) * i / n)) for i in range(n + 1)]
-            for (xa, ya), (xb, yb) in zip(pts_, pts_[1:]):
-                t.beam((xa, ya, zb), (xb, yb, zb), .3, .6)
+                lower = brace_wall_block(t, lower_anchors, (uo, vo, z - 9.0))
+                upper = brace_wall_block(t, upper_anchors, (uo, vo, z - .45))
+                shoe = (ui, vi + sg * .30, z - .90)
+                t.obox(shoe, (.40, 0, 0), (0, .42, 0), (0, 0, .35))
+                t.beam(lower, shoe, .42, .70, up=(0, 0, 1))
+                t.beam(upper, (uo, vo, z - .45), .30, .50, up=(0, 0, 1))
         with piece(M, f'DeckRails{int(z)}{"N" if sg > 0 else "S"}', 'VabMachines', default='YellowPaint', interior=True) as t:
-            railing(t, [(u, v, z) for u, v in inner], post=1.8)
-            railing(t, [(inner[0][0] - .02, inner[0][1], z), (outer[0][0] - .02, outer[0][1], z)])
-            # the east end opens to the mast's landing
-            railing(t, [(inner[-1][0] + .02, inner[-1][1], z), (inner[-1][0] + .02, sg * (MAST_V - 3.0), z)])
+            # Continue the rail around both corners with one post at each junction.
+            edge = [outer[0], *inner, (inner[-1][0], sg * (MAST_V - 3.0))]
+            railing(t, [(u, v, z) for u, v in edge], post=1.8)
         # colliders: the deck in convex slices, its rails
         for k in range(0, 16, 2):
             poly = [inner[k], inner[k + 2], outer[k + 2], outer[k]]
@@ -428,26 +459,6 @@ for z in DECKS:
             M.collider_box(c, (math.dist(a, b), .15, 1.0), yaw=YAW + ang)
         lo, hi = sorted((inner[0][1], outer[0][1]))
         lcol((inner[0][0] - .15, lo, z), (inner[0][0], hi, z + 1.0))
-
-# Telescoping access bridges: from the middle of each deck's inner edge toward the craft, in two nested boxes, held
-# 0.6 m outside the craft's room.
-with piece(M, 'DeckBridges', 'VabMachines', default='GreyPaint', interior=True) as t:
-    for z in DECKS:
-        for sg in (-1, 1):
-            r1 = CRAFT_R + .6
-            mid = (R_IN + r1) / 2 + .6
-            lo, hi = sorted((sg * mid, sg * (R_IN + .3)))
-            t.box((-.9, lo, z - .5), (.9, hi, z))                              # outer sleeve, under the deck's edge
-            lo, hi = sorted((sg * r1, sg * (mid + .4)))
-            with t.surface('TreadPlate'):
-                t.box((-.75, lo, z - .35), (.75, hi, z - .03))                 # inner sleeve, run out
-            tip = sg * r1
-            with t.surface('HazardPaint'):
-                t.box((-.76, min(tip, tip + sg * .15), z - .36), (.76, max(tip, tip + sg * .15), z - .02))
-            for w in (-1, 1):
-                railing(t, [(w * .8, sg * (r1 + .1), z - .03), (w * .8, sg * (R_IN + .3), z)], toe=False, post=1.4)
-            lo, hi = sorted((sg * r1, sg * R_IN))
-            lcol((-.75, lo, z - .4), (.75, hi, z - .03))
 
 # Deck lamps and tool cabinets (Props atlas), level plates on the fascias (decals below).
 with piece(M, 'DeckKit', 'Props', interior=True, cell='PaintedGreyMetal') as t:
@@ -1420,6 +1431,23 @@ for p in ((du + .4, dv - 1.6, F0), (OF[0] + .3, OF[2] + .3, F0), (-6.0, 16.6, D)
 # Floor paint and traces of use (VabDecals, blended): hazard lines along the platform's path, chevrons and words
 # between the rails, the walkway from Mission Control, parking boxes, keep-out under the hook, bay numbers, joints,
 # tyre tracks, stains, drains, cable pits; level plates on the decks' fascias.
+# Opaque route paint uses the existing decal atlas without its blended alpha shader.
+with piece(M, 'WalkwayPaint', 'VabWalkway', uv=True, interior=True, shadow=False) as t:
+    # walkway from Mission Control's door to the station and the south stair, arrows on it
+    walk = [(-9.4, -25.0), (-5.2, -27.3), (-.4, -31.0), (2.3, -31.5)]
+    walk_width = 1.6
+    headings = [lay.norm(lay.sub(b, a)) for a, b in zip(walk, walk[1:])]
+    # Miter clearances plus a small painted break prevent adjacent rectangles
+    # from intersecting at bends. The arrow is part of the same atlas cell.
+    breaks = [.04] + [walk_width / 2 * math.tan(math.acos(max(-1.0, min(1.0, lay.dot(a, b)))) / 2) + .06
+                      for a, b in zip(headings, headings[1:])] + [.04]
+    for i, (a, b) in enumerate(zip(walk, walk[1:])):
+        direction = headings[i]
+        start = lay.add(a, lay.mul(direction, breaks[i]))
+        end = lay.sub(b, lay.mul(direction, breaks[i + 1]))
+        c = lay.lerp(start, end, .5)
+        decal(t, 'Walkway', (*c, F0), (*direction, 0), math.dist(start, end), walk_width, lift=.025)
+
 with piece(M, 'Decals', 'VabDecals', uv=True, interior=True, shadow=False) as t:
     Z = F0
     for sg in (-1, 1):
@@ -1429,12 +1457,6 @@ with piece(M, 'Decals', 'VabDecals', uv=True, interior=True, shadow=False) as t:
     decal(t, 'Chevrons', (21.0, 0, Z), (1, 0, 0), 12.0, 3.0)
     decal(t, 'KeepClear', (29.0, 0, Z), (0, 1, 0), 9.0, 1.6, lift=.014)
     decal(t, 'HighBay', (32.4, 0, Z), (0, 1, 0), 8.0, 1.5, lift=.014)
-    # walkway from Mission Control's door to the station and the south stair, arrows on it
-    walk = [(-9.4, -25.0), (-5.2, -27.3), (-.4, -31.0), (2.3, -31.5)]
-    for a, b in zip(walk, walk[1:]):
-        c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Z)
-        decal(t, 'Walkway', c, (b[0] - a[0], b[1] - a[1], 0), math.dist(a, b) + .8, 1.6, lift=.01)
-        decal(t, 'Arrow', (c[0], c[1], Z), (b[0] - a[0], b[1] - a[1], 0), 1.0, 1.0, lift=.016)
     # parking boxes of the forklift and the tug
     for (cu, cv, lu, lv) in ((30.05, -14.1, 4.4, 1.9), (-27.6, 11.6, 3.9, 2.1)):
         for sv in (-1, 1):
@@ -1478,9 +1500,6 @@ with piece(M, 'Decals', 'VabDecals', uv=True, interior=True, shadow=False) as t:
         ang = RNG.uniform(0, math.pi)
         decal(t, 'Crack', (u, v, Z), (math.cos(ang), math.sin(ang), 0), RNG.uniform(3.0, 8.0), RNG.uniform(.25, .4), lift=.005)
         k += 1
-    for a, b in zip(walk, walk[1:]):
-        decal(t, 'Walkwear', ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Z), (b[0] - a[0], b[1] - a[1], 0), math.dist(a, b) + .6, 1.1,
-              lift=.018)
     for a, b in (((5.6, 31.0), (12.6, 25.6)), ((5.6, -31.0), (12.6, -25.6)), ((-9.0, -24.6), (-14.0, -20.0))):
         decal(t, 'Walkwear', ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Z), (b[0] - a[0], b[1] - a[1], 0), math.dist(a, b), 1.2,
               lift=.011)
@@ -1488,7 +1507,6 @@ with piece(M, 'Decals', 'VabDecals', uv=True, interior=True, shadow=False) as t:
         ang = RNG.uniform(0, math.pi)
         size = RNG.uniform(1.1, 1.7)
         decal(t, 'ColumnGrime', (u, v, Z), (math.cos(ang), math.sin(ang), 0), size, size * RNG.uniform(.8, 1.0), lift=.0065)
-    decal(t, 'Scuffs', (-9.9, -25.2, Z), (1, .4, 0), 2.6, 2.0, lift=.0125)
     for u, v in ((30.0, 13.9), (30.0, -13.9), (-20.0, 10.4), (-20.0, -10.4), (-2.0, -24.5), (2.0, 25.0)):
         decal(t, 'Drain', (u, v, Z), (1, 0, 0), .7, .7, lift=.009)
     for u, v in ((8.2, -25.7), (13.0, -19.6), (13.0, 19.6), (-9.5, 18.3), (-9.5, -18.3), (-29.9, -10.0), (-14.5, 13.0)):
@@ -1497,12 +1515,14 @@ with piece(M, 'Decals', 'VabDecals', uv=True, interior=True, shadow=False) as t:
     # level plates on the decks' inner fascias, readable from the floor and the gallery
     for z in DECKS:
         for sg in (-1, 1):
+            inner, _ = DECK_INFO[(z, sg)]
             for u in (-5.0, 5.0):
-                vv = sg * inner_v(u)
-                d = (u / math.hypot(u, vv), vv / math.hypot(u, vv))
-                rr = math.hypot(u, vv) - .07 - .02
-                decal(t, f'Deck{int(z)}', (d[0] * rr, d[1] * rr, z - .45), (d[1], -d[0], 0), 2.8, .7, normal=(-d[0], -d[1], 0),
-                      lift=0.0)
+                a, b = min(zip(inner, inner[1:]), key=lambda pair: abs((pair[0][0] + pair[1][0]) / 2 - u))
+                d = lay.norm(lay.sub(b, a))
+                normal = (sg * d[1], -sg * d[0])
+                c = lay.add(lay.lerp(a, b, .5), lay.mul(normal, .07))
+                decal(t, f'Deck{int(z)}', (*c, z - .45), (sg * d[0], sg * d[1], 0), math.dist(a, b) - .1, .7,
+                      normal=(*normal, 0), lift=.015)
 
 # =====================================================================================================================
 # Fire water and air: a red riser up the mast on each side, a header under each deck's outer edge with hose valves, a

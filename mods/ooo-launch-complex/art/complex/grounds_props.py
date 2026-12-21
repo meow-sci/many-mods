@@ -1,5 +1,4 @@
-"""Props of module grounds: planting (Tree, TreePalm, Shrub, Plant, PlantPalm, PlantFern) and street furniture (Bollard,
-PathLamp, ParkBench, BikeRack, ChargePost, LitterBin, FlagPole). Every room of the complex places them.
+"""Props of module grounds: planting (Tree, TreePalm, Shrub, Plant, PlantPalm, PlantFern) and street furniture (ParkBench, BikeRack, ChargePost, LitterBin, FlagPole). Every room of the complex places them.
 
 Local frame of every prop: origin on the ground (or the soil of a bed), front facing +x, metres.
 
@@ -9,7 +8,7 @@ slightly twisted surface. A card is two faces back to back on the same points, c
 chosen in float64 about the card's own centre, so it shows from both sides even with back-face culling on. Crowns are
 loose: many small twig cards round the ends of the limbs, gaps where the sky shows through, a small dark core only
 where a crown would otherwise look hollow. Normals are bent away from the crown's middle (kit `s.bent`), so a crown
-shades as one round mass. Trees have a cheap variant for the distance (TreeFar, TreePalmFar: the forest edge).
+shades as one round mass.
 
 Sizes: trees and the palm are real size (structures and nature keep real size); benches, bins, racks and posts are kitten
 size (0.65 of human)."""
@@ -193,7 +192,7 @@ def oak_skeleton(s, rng, limbs=5, n=6, twigs=True):
 def live_oak(M, rng):
     """Southern live oak, the tree of the Florida coast: short thick trunk, a few long limbs reaching out and up, a broad
     low crown wider than tall (11 m high, 17 m across) built of loose twig sprays, Spanish moss in strands from the limbs.
-    TreeFar: the same tree for the forest edge, a quarter of the triangles."""
+    Low-poly foliage is shared across the landscaped areas."""
     top = (0, 0, 6.8)
     with M.prop('Tree', 'Foliage', distance=2500) as s:
         ends, tips = oak_skeleton(s, rng)
@@ -219,16 +218,6 @@ def live_oak(M, rng):
                 L = rng.uniform(1.2, 2.4)
                 card(s, 'SpanishMoss', rect_grid((.15, .05, .85, .98), flip=True),
                      leaf_place(q, (0, 0, -1), _norm(sd), L, rng.uniform(.35, .6)))
-    with M.prop('TreeFar', 'Foliage', distance=4000) as s:
-        ends, _ = oak_skeleton(s, rng, limbs=4, n=4, twigs=False)
-        with s.bent(top, .85):
-            for az, reach, p in ends:
-                clump(s, (p[0] * .95, p[1] * .95, p[2] + .9), (3.2, 3.2, 2.0), rng, n=14, keep=9)
-                for i in range(5):
-                    a = az + rng.uniform(-1.0, 1.0)
-                    o = (p[0] + math.cos(a) * 2.2, p[1] + math.sin(a) * 2.2, p[2] + rng.uniform(0, 2.0))
-                    spray(s, rng, o, _norm((math.cos(a), math.sin(a), rng.uniform(-.1, .6))), 2.4, 2.4, draw=i % 2 == 0)
-            clump(s, (0, 0, 8.2), (3.4, 3.4, 2.0), rng, n=14, cell='Boxwood', keep=9)
 
 
 def palm_trunk(s, n=6, boots=True):
@@ -263,15 +252,6 @@ def cabbage_palm(M, rng):
                 stalk = 1.0 + .6 * (k / n)
                 o = (o[0] + d[0] * stalk * .5, o[1] + d[1] * stalk * .5, o[2] + d[2] * stalk * .5)
                 card(s, 'PalmFrond', fan, leaf_place(o, d, side_of(d), 3.0, 2.8, droop=.9 + .5 * (k / n), fold=.5, curl=.35))
-    with M.prop('TreePalmFar', 'Foliage', distance=4000) as s:
-        head = palm_trunk(s, n=4, boots=False)
-        with s.bent(head, .55):
-            for k in range(9):
-                az = k * 2.39996
-                el = .9 - 1.2 * k / 8
-                d = direction(az, el)
-                o = (head[0] + d[0] * .5, head[1] + d[1] * .5, head[2])
-                card(s, 'PalmFrond', PALM_FAN[1::2], leaf_place(o, d, side_of(d), 3.2, 2.8, droop=1.0, fold=.4))
 
 
 def shrub(M, rng):
@@ -333,16 +313,6 @@ def furniture(M):
         with s.cell(cell, **kw):
             fn()
 
-    # Bollard: kitten-high steel bollard with a light band that glows after dusk.
-    with M.prop('Bollard', 'Props', cell='PaintedGreyMetal') as s:
-        ring(s, [(0, .11), (.56, .11)], 8)
-        mapped(s, 'LampGlow', lambda: ring(s, [(.56, .1), (.66, .1)], 8))
-        mapped(s, 'PaintedGreyMetal', lambda: ring(s, [(.66, .115), (.74, .115), (.78, .07)], 8))
-    # PathLamp: 1 m post with a glowing diffuser under a flat cap (light points down onto the path).
-    with M.prop('PathLamp', 'Props', cell='PaintedGreyMetal', distance=200) as s:
-        ring(s, [(0, .1), (.06, .07), (.78, .055)], 8)
-        mapped(s, 'LampGlow', lambda: ring(s, [(.78, .09), (.94, .09)], 8))
-        mapped(s, 'PaintedGreyMetal', lambda: ring(s, [(.94, .15), (.99, .15), (1.02, .05)], 8))
     # ParkBench: oak slats on two cast frames, seat 0.3 m, back 0.55 m, 1.2 m long, facing +x.
     with M.prop('ParkBench', 'Props', cell='PaintedGreyMetal') as s:
         for y in (-.5, .5):

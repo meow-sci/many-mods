@@ -18,7 +18,7 @@ internal static class Program
         (nameof(HudNavigationTests.Local_spacecraft_excludes_high_and_distant_traffic), HudNavigationTests.Local_spacecraft_excludes_high_and_distant_traffic),
         (nameof(HudNavigationTests.Shed_clearance_depends_on_where_the_platform_stands), HudNavigationTests.Shed_clearance_depends_on_where_the_platform_stands),
         (nameof(HudNavigationTests.Destination_groups_include_existing_and_extension_places), HudNavigationTests.Destination_groups_include_existing_and_extension_places),
-        (nameof(BuildChoiceTests.Default_build_choices_open_blank_in_the_shed), BuildChoiceTests.Default_build_choices_open_blank_in_the_shed),
+        (nameof(BuildChoiceTests.Default_build_choices_open_blank_at_type_specific_sites), BuildChoiceTests.Default_build_choices_open_blank_at_type_specific_sites),
         (nameof(BuildChoiceTests.Rover_design_and_proving_grounds_are_rover_choices), BuildChoiceTests.Rover_design_and_proving_grounds_are_rover_choices),
         (nameof(HudPreferencesTests.Hud_corners_follow_free_work_area_and_clamp), HudPreferencesTests.Hud_corners_follow_free_work_area_and_clamp),
         (nameof(HudPreferencesTests.Hud_preferences_round_trip_and_reset_layout), HudPreferencesTests.Hud_preferences_round_trip_and_reset_layout),

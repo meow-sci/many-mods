@@ -380,6 +380,7 @@
     {"call":"bridge.wait","params":{"frames":25}},
     {"shot":"catalogue-launch","ui":false},
     {"call":"rover.mark","params":{"id":"${flight.controlled}","name":"forwardStart","footprint":true}},
+    {"call":"rover.throttleMode","params":{"mode":"Sticky"}},
     {"call":"rover.key","params":{"key":"W","down":true}},
     {"sleep":2},
     {"call":"rover.key","params":{"key":"W","down":false}},

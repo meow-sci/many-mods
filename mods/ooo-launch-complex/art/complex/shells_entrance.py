@@ -1,6 +1,6 @@
 """A dome's entrance and its foot: wide shallow curved steps with metal nosings and a cart ramp at each end, stainless
 hand rails, the white lintel and round posts of the low opening with glass doors standing open in every bay, a glass
-canopy on branching white columns; round the rest of the plinth, planting beds (shrubs of `grounds`) and oak benches."""
+canopy on branching white columns."""
 import math
 
 import layout as lay
@@ -24,23 +24,45 @@ def geometry(name):
     return B, a0, a1, rf, rs, inset
 
 
+def entrance_sections(name):
+    """Exact outer edges of both ramps and the last tread, shared with the paving module."""
+    from kit import sides
+    B, a0, a1, rf, rs, inset = geometry(name)
+    s0, s1 = a0 + inset + RAMP / rf, a1 - inset - RAMP / rf
+    for b0, b1, ramp in ((a0, s0, True), (s0, s1, False), (s1, a1, True)):
+        n = max(2, int((b1 - b0) * rf / 1.2)) if ramp else max(2, math.ceil((b1 - b0) / (math.tau / sides(240, rs[-1]))))
+        yield ramp, rs[-1] + (.4 if ramp else 0), [b0 + (b1 - b0) * i / n for i in range(n + 1)]
+
+
+def entrance_footprint(name):
+    B, _, _, rf, _, _ = geometry(name)
+    for _, outer, angles in entrance_sections(name):
+        for a, b in zip(angles, angles[1:]):
+            yield [polar(B, r, t, 0)[:2] for r, t in ((rf - .3, a), (outer, a), (outer, b), (rf - .3, b))]
+
+
 def steps(M, name):
     B, a0, a1, rf, rs, inset = geometry(name)
     Name = name.capitalize()
     ra = RAMP / rf
     s0, s1 = a0 + inset + ra, a1 - inset - ra                  # the steps between the ramps
+    # The interior slab reaches into the landing. Keep the overlapping concrete
+    # and the metal nosing below the floor so neither surface fights the terrazzo.
+    landing = lay.FLOOR - .025
     with M.piece(f'{Name}Steps', 'CastConcrete', zone=name) as s:
-        s.ring(B.c, rf - .3, rs[0], -.15, lay.FLOOR, a0, a1, n=240)
+        s.ring(B.c, rf - .3, rs[0], -.15, landing, s0, s1, n=240)
         for k in range(1, ST['count']):
             s.ring(B.c, rf - .3, rs[k], -.15, lay.FLOOR - k * ST['rise'], s0, s1, n=240)
-        for b0, b1 in ((a0, s0), (s1, a1)):                     # ramps, 1 in 7
-            n = max(2, int((b1 - b0) * rf / 1.2))
+        for ramp, outer, angles in entrance_sections(name):
+            if not ramp:
+                continue
             loops = []
-            for i in range(n + 1):
-                a = b0 + (b1 - b0) * i / n
-                loops.append([polar(B, r, a, z) for r, z in ((rf - .3, -.15), (rs[-1] + .4, -.15), (rs[-1] + .4, 0.0),
-                                                              (rs[0], lay.FLOOR), (rf - .3, lay.FLOOR))])
+            for a in angles:
+                loops.append([polar(B, r, a, z) for r, z in ((rf - .3, -.15), (outer, -.15), (outer, 0.0),
+                                                              (rs[0], landing), (rf - .3, landing))])
             s.rings(loops)
+            for a, b in zip(loops, loops[1:]):
+                M.collider_hull(a + b, building=name)
         # low cheek walls where the ramps end
         for a, sg in ((a0, 1), (a1, -1)):
             b = a - sg * .35 / rf
@@ -50,7 +72,7 @@ def steps(M, name):
             M.collider_hull([q for l in loops for q in l], building=name)
     with M.piece(f'{Name}StepNosings', 'GreySteel', zone=name) as s:
         for k in range(ST['count']):
-            z = lay.FLOOR - k * ST['rise']
+            z = landing if k == 0 else lay.FLOOR - k * ST['rise']
             s.ring(B.c, rs[k] - .08, rs[k] + .006, z - .03, z + .006, s0, s1, n=240)
     # hand rails: along each ramp's edge and every ~12 m across the steps
     width = (s1 - s0) * rf
@@ -68,14 +90,17 @@ def steps(M, name):
                 path = [(x, y, z + height) for x, y, z in (pts[0], pts[1], pts[-2], pts[-1])]
                 for p, q in zip(path, path[1:]):
                     s.beam(p, q, w, 1.6 * w, up=(0, 0, 1))
-    n = max(2, int(math.ceil((a1 - a0) * rf / 5)))
-    for i in range(n):
-        c0, c1 = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
-        pts = []
-        for a in (c0, c1):
-            for rr, z in ((rf - .3, lay.FLOOR), (rs[0], lay.FLOOR), (rs[-1], lay.FLOOR - ST['count'] * ST['rise'])):
-                pts += [polar(B, rr, a, z), polar(B, rr, a, -.45)]
-        M.collider_hull(pts, building=name)
+    # The stairs keep their walkable collision slope. Its outermost edge now
+    # shares the visible tread's sampled boundary with the adjoining paving.
+    for ramp, _, angles in entrance_sections(name):
+        if ramp:
+            continue
+        for c0, c1 in zip(angles, angles[1:]):
+            pts = []
+            for a in (c0, c1):
+                for rr, z in ((rf - .3, landing), (rs[0], landing), (rs[-1], lay.FLOOR - ST['count'] * ST['rise'])):
+                    pts += [polar(B, rr, a, z), polar(B, rr, a, -.45)]
+            M.collider_hull(pts, building=name)
 
 
 def post_angles(name):
@@ -371,87 +396,9 @@ def lettering(M):
               f'arrow {arrow:.2f} m, subtitle {subtitle_height:.2f} m', flush=True)
 
 
-def foot_of_plinth(M, name):
-    """Round the plinth, where nothing else stands: planting beds of shrubs behind a low kerb, and oak benches on
-    concrete blocks against the plinth."""
-    B, a0, a1, rf, rs, inset = geometry(name) if name != 'vab' else (lay.BUBBLES['vab'], None, None, None, None, None)
-    P = lay.L['plinth']
-    r = B.r_at(domes.ZP)
-    r0, r1 = r + P['outside'] + .12, r + P['outside'] + 2.1
-    Name = name.capitalize()
-    paths = [p for pts, _ in lay.paths() for p in pts]
-    pw = lay.L['paths']['width'] / 2 + 1.0
-
-    def free(a):
-        p = polar(B, (r0 + r1) / 2, a, 0)
-        if lay.keep(name, B.point(a, domes.ZP + .5), z_cut=-1e9) < 3.0:
-            return False
-        if name != 'vab':
-            if lay.wrap(a - a0) > -10 * lay.RAD and lay.wrap(a - a1) < 10 * lay.RAD:
-                return False
-        else:
-            u, v = B.frame.local(p)
-            if u > 0 and abs(v) < lay.VAB_DOOR['width'] / 2 + 8:
-                return False
-            if abs(v) < 16 and u > 0:
-                return False
-        if lay.inside_poly(p, lay.L['plaza']):
-            return False
-        for q in paths:
-            if math.dist(p[:2], q) < pw:
-                return False
-        for pr in lay.BUBBLES.values():
-            if pr.name != name and pr.contains((p[0], p[1], 1.0), -2.5):
-                return False
-        return True
-
-    start = B.frame.a + math.pi
-    rng = M.rng
-    beds = benches = 0
-    for b0, b1 in domes.runs(free, start, start + math.tau, math.radians(1.0)):
-        a = b0 + 1.5 / r1
-        while a < b1 - 4 / r1:
-            length = min(rng.uniform(10, 16), (b1 - a) * r1 - 1)
-            e = a + length / r1
-            if beds % 3 == 2 and length > 7:                     # a bench every third run
-                bl = min(7.0, length)
-                bb0, bb1 = a + (length - bl) / 2 / r1, a + (length + bl) / 2 / r1
-                with M.piece(f'{Name}Benches', 'OakSlats', zone=name) as s:
-                    s.ring(B.c, r0 - .02, r0 + .5, .26, .32, bb0, bb1, n=360)
-                with M.piece(f'{Name}BenchBlocks', 'CastConcrete', zone=name) as s:
-                    for t in (.08, .5, .92):
-                        aa = bb0 + (bb1 - bb0) * t
-                        s.ring(B.c, r0, r0 + .45, -.15, .26, aa - .2 / r0, aa + .2 / r0, n=360)
-                mc = polar(B, r0 + .25, (bb0 + bb1) / 2, .16)
-                M.collider_box(mc, (.55, bl, .32), yaw=math.degrees((bb0 + bb1) / 2), building=name)
-                benches += 1
-            else:
-                with M.piece(f'{Name}Beds', 'Kerb', zone=name) as s:
-                    s.ring(B.c, r1 - .18, r1, -.15, .34, a, e, n=360)
-                    for x in (a, e):
-                        s.ring(B.c, r0 - .12, r1, -.15, .34, x - .09 / r1, x + .09 / r1, n=720)
-                with M.piece(f'{Name}BedSoil', 'Lawn', zone=name) as s:
-                    s.ring(B.c, r0 - .12, r1 - .18, -.15, .24, a, e, n=360)
-                k = max(1, int(length / 2.6))
-                for i in range(k):
-                    aa = a + (e - a) * (i + .5) / k + rng.uniform(-.4, .4) / r1
-                    rr = (r0 + r1) / 2 + rng.uniform(-.25, .25)
-                    M.place('Shrub', polar(B, rr, aa, .24), yaw=rng.uniform(0, 360), scale=rng.uniform(.65, .95),
-                            collider=False, zone=name)
-                n = max(1, int(math.ceil(length / 6)))
-                for i in range(n):
-                    c0, c1 = a + (e - a) * i / n, a + (e - a) * (i + 1) / n
-                    M.collider_hull([polar(B, rr, x, z) for x in (c0, c1) for rr in (r0 - .12, r1) for z in (-.15, .34)],
-                                    building=name)
-            beds += 1
-            a = e + rng.uniform(1.5, 3.0) / r1
-    return beds, benches
-
-
 def build(M, name):
     if name != 'vab':
         steps(M, name)
         opening(M, name)
     if name == 'admin':
         lettering(M)
-    return foot_of_plinth(M, name)

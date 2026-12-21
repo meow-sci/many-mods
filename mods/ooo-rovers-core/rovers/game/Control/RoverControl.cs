@@ -221,8 +221,11 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             {
                 // Only the controlled rover takes keys. Sticky keeps its target when switching vessels, Car coasts.
                 DriveKey mine2 = DriveKeys.MapSteer(held, rover.SteerKeys);
+                bool stationary = keysHere && inputAllowed && !inAir && (onRails ||
+                    (snap is { } sample && sample.Velocity.LengthSquared() < Parking.StillSpeed * Parking.StillSpeed
+                        && sample.AngularSpeed < Parking.StillTurn));
                 DriveCommand command = crab ?? (drives
-                    ? rover.Keys.Command(mine2, dt, rover.TopSpeed, rover.Aids, rover.SpeedChange, snap?.ForwardSpeed ?? 0)
+                    ? rover.Keys.Command(mine2, dt, rover.TopSpeed, rover.Aids, rover.SpeedChange, snap?.ForwardSpeed ?? 0, stationary)
                     : RoverInstance.Parked);
                 rover.Submit(command, scripted: false);
                 cruising = command.HasTargetSpeed && command.TargetSpeed != 0;

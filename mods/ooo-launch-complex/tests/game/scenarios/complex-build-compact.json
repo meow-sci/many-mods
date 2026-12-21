@@ -80,7 +80,7 @@
     {"call":"bridge.wait","params":{"frames":45}},
     {"call":"complex.editor","save":"editor720"},
     {"expect":{"path":"editor720.open","equals":true}},
-    {"expect":{"path":"editor720.location","equals":"Meow Space Center VAB"}},
+    {"expect":{"path":"editor720.location","equals":"Jazzy Rover Proving Grounds"}},
     {"call":"complex.vab","save":"orientation720"},
     {"expect":{"path":"orientation720.horizontal","equals":true}},
     {"call":"editor.exit"},

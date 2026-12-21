@@ -4,13 +4,13 @@ namespace MeowSci.OutOfOptions.LaunchComplex.Complex.Core.Tests;
 
 internal static class BuildChoiceTests
 {
-    public static void Default_build_choices_open_blank_in_the_shed()
+    public static void Default_build_choices_open_blank_at_type_specific_sites()
     {
         var rover = BuildChoice.Default(true);
         var rocket = BuildChoice.Default(false);
         Check.That(rover.Valid && rocket.Valid, "both defaults are usable");
         Check.That(rover.Rover && !rocket.Rover, "orientation follows the chosen type");
-        Check.That(rover.Site == BuildSite.Shed && rocket.Site == BuildSite.Shed, "default Shed location");
+        Check.That(rover.Site == BuildSite.ProvingGrounds && rocket.Site == BuildSite.Shed, "rover defaults to Jazzy and rocket to the VAB");
         Check.That(rover.Source == BuildSource.Blank && rocket.Source == BuildSource.Blank, "default blank craft");
     }
 

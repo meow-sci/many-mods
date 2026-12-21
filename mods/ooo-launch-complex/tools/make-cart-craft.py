@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the ready golf cart crafts from the Pre Game bodies and shared OutOfOptions running gear
+"""Writes the ready golf cart crafts from the One Way Works Spaceport bodies and shared OutOfOptions running gear
 (docs/complex/integration.md, "Carts"): the body as the root, and on each side two hidden corners (the front pair steers),
 a hidden hub motor on each and a cart wheel on each motor, the hubs where art/complex/cart_parts.md puts them.
 

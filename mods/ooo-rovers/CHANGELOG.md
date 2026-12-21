@@ -2,6 +2,18 @@
 
 Stable releases of `ooo-rovers`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.9.0 (2026-12-20)
+
+Changes since [`ooo-rovers-1.5.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-1.5.0...ooo-rovers-1.9.0).
+
+### Features
+
+- **ooo-rovers,ooo-rovers-core,ooo-launch-complex:** vary red core fin wear across shared blade variants (4701829)
+- **shared:** default fast Blender part reviews to KSA-style lighting (d853562)
+- **shared,ooo-rovers:** preview probe cores in Blender under game-style sunlight (07a002c)
+- **ooo-rovers,ooo-rovers-core,ooo-launch-complex:** give both rover cores satin steel panels and a lower shared profile (bebd2f8)
+- **ooo-rovers,ooo-launch-complex:** refine rover bodies and share model hardware (2d9a439)
+
 ## 1.5.0 (2026-12-20)
 
 Changes since [`ooo-rovers-1.1.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-1.1.0...ooo-rovers-1.5.0).

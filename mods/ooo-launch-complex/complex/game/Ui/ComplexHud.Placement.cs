@@ -28,6 +28,7 @@ internal static partial class ComplexHud
         Placement.ResetLayout();
         _launcher = _panel = null;
         Scale = 1;
+        KittenHud.ResetPlacement();
         SavePlacement();
     }
 
@@ -57,7 +58,8 @@ internal static partial class ComplexHud
 
     private static void FinishPanelDrag(ImGuiViewportPtr viewport)
     {
-        var corner = KeepLauncherClear(Corner, Size, LauncherCentre - LauncherSize / 2, .35f * ImGui.GetFontSize(), viewport);
+        var corner = Placement.FloatingButtonShown
+            ? KeepLauncherClear(Corner, Size, LauncherCentre - LauncherSize / 2, .35f * ImGui.GetFontSize(), viewport) : Corner;
         Placement.Panel = CaptureCorner(corner, Size, viewport, Placement.Panel);
         _panel = null;
         Placement.Scale = Scale;
@@ -70,7 +72,7 @@ internal static partial class ComplexHud
         // Capture the new normalized corner so its placement remains correct on a different work area or after restart.
         var size = MapSize + ((shown ? PanelUnits : FullWindowUnits) - MapUnits) * ActionEm;
         var corner = Clamp(Corner, size, viewport);
-        corner = KeepLauncherClear(corner, size, icon, gap, viewport);
+        if (Placement.FloatingButtonShown) corner = KeepLauncherClear(corner, size, icon, gap, viewport);
         Placement.Panel = CaptureCorner(corner, size, viewport, Placement.Panel);
         Placement.QuickSwitchShown = !shown;
         SavePlacement();
@@ -104,7 +106,7 @@ internal static partial class ComplexHud
         return best;
     }
 
-    private static void SavePlacement()
+    internal static void SavePlacement()
     {
         try { Placement.Save(PlacementSettingsPath); }
         catch (Exception ex) { Console.WriteLine("ooo-launch-complex: launch-complex: could not save HUD placement: " + ex.Message); }

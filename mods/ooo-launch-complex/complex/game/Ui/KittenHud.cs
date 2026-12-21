@@ -21,7 +21,12 @@ internal static partial class KittenHud
     private static string? _message;
     private static long _messageAt;
     private const float DefaultHeightEm = 10f;
+    private const float WidthEm = 19.5f;
     private static float _reservedHeightEm = DefaultHeightEm;
+    private static float2? _movingCorner;
+    private static float2 _pressAt, _pressCorner, _pressSize;
+    private static float _pressScale;
+    private static bool _placementChanged;
 
     // The agent bridge reads the same state and actual button rectangle the player saw.
     internal static bool Visible { get; private set; }
@@ -36,6 +41,10 @@ internal static partial class KittenHud
     internal static float2? ExitCentre { get; private set; }
     internal static float2? InfoCentre { get; private set; }
     internal static float2? Corner { get; private set; }
+    internal static float2? Size { get; private set; }
+    internal static float2? DragCentre { get; private set; }
+    internal static float2? ResizeCentre { get; private set; }
+    internal static float DisplayScale { get; private set; }
     internal static bool GuideOpen => _guide;
     internal static string? LastResult { get; private set; }
 
@@ -49,7 +58,14 @@ internal static partial class KittenHud
         ClearBoardCache();
         _message = LastResult = null;
         _reservedHeightEm = DefaultHeightEm;
+        ResetPlacement();
         ClearFrame();
+    }
+
+    internal static void ResetPlacement()
+    {
+        _movingCorner = null;
+        _placementChanged = false;
     }
 
     private static void ClearFrame()
@@ -59,7 +75,7 @@ internal static partial class KittenHud
         Place = null;
         Seat = null;
         SeatPart = null;
-        BoardCentre = ExitCentre = InfoCentre = Corner = null;
+        BoardCentre = ExitCentre = InfoCentre = Corner = Size = DragCentre = ResizeCentre = null;
     }
 
     private static void ObserveWorld()
@@ -107,9 +123,10 @@ internal static partial class KittenHud
     {
         ObserveWorld();
         ClearFrame();
-        if (!Context(system, out Vehicle vessel, out double3 position))
+        if (!ComplexHud.Placement.KittenHudShown || !Context(system, out Vehicle vessel, out double3 position))
         {
             ClearBoardCache();
+            ResetPlacement();
             return;
         }
 
@@ -143,15 +160,24 @@ internal static partial class KittenHud
 
         Place = NearestPlace(system.Scene!, position);
         var viewport = ImGui.GetMainViewport();
-        float em = ImGui.GetFontSize();
-        float width = MathF.Min(19.5f * em, viewport.WorkSize.X / 2 - 8 * em);
-        if (width < 5 * em || viewport.WorkSize.Y < 8 * em) return;
+        float standard = ImGui.GetFontSize();
+        float fit = MathF.Min(1.8f, MathF.Min(viewport.WorkSize.X / (WidthEm * standard),
+            viewport.WorkSize.Y / (_reservedHeightEm * standard)));
+        if (fit < .6f) return;
+        var preferences = ComplexHud.Placement;
+        DisplayScale = MathF.Min(preferences.KittenScale, fit);
+        float em = standard * DisplayScale;
+        float width = WidthEm * em;
         // Reserve space for the expanded guide so folding it keeps its header and controls in place.
         float height = MathF.Min(_reservedHeightEm * em, viewport.WorkSize.Y - em);
-        float2 anchor = Anchor(viewport, width, height, em);
+        var reservedSize = new float2(width, height);
+        float2 anchor = _movingCorner ?? StoredAnchor(viewport, reservedSize, em);
+        anchor = Clamp(anchor, reservedSize, viewport);
         ImGui.SetNextWindowViewport(viewport.ID);
         ImGui.SetNextWindowPos(anchor, ImGuiCond.Always);
         ImGui.SetNextWindowSize(new float2(width, 0), ImGuiCond.Always);
+        var style = ImGui.GetStyle();
+        ImGui.PushFont(ImGui.GetFont(), em / (style.FontScaleMain * style.FontScaleDpi));
         ImGui.PushStyleColor(ImGuiCol.WindowBg, Glass);
         ImGui.PushStyleColor(ImGuiCol.Text, Ink);
         ImGui.PushStyleColor(ImGuiCol.Button, Active);
@@ -161,6 +187,8 @@ internal static partial class KittenHud
         ImGui.PushStyleVar(ImGuiStyleVar.WindowBorderSize, 0);
         ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, .35f * em);
         ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, .2f * em);
+        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, style.FramePadding * DisplayScale);
+        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, style.ItemSpacing * DisplayScale);
         bool open = ImGui.Begin("##ooo-launch-complex-kitten-hud"u8, ImGuiWindowFlags.NoDecoration | ImGuiWindowFlags.AlwaysAutoResize
             | ImGuiWindowFlags.NoSavedSettings | ImGuiWindowFlags.NoDocking | ImGuiWindowFlags.NoFocusOnAppearing | ImGuiWindowFlags.NoMove);
         try
@@ -168,8 +196,8 @@ internal static partial class KittenHud
             if (!open) return;
             Visible = true;
             Corner = ImGui.GetWindowPos() - viewport.Pos;
-            _reservedHeightEm = MathF.Max(_reservedHeightEm, ImGui.GetWindowSize().Y / em);
-            ImGui.TextColored(Gold.AsFloat4(), Name);
+            Size = ImGui.GetWindowSize();
+            DrawTitle(viewport, reservedSize, em, vessel is KittenEva);
             if (vessel is KittenEva)
             {
                 float side = ImGui.GetFrameHeight();
@@ -192,12 +220,106 @@ internal static partial class KittenHud
                 ImGui.TextWrapped(_message);
                 ImGui.PopStyleColor();
             }
+            DrawResizeGrip(viewport, reservedSize, em, fit);
+            _reservedHeightEm = MathF.Max(_reservedHeightEm,
+                (ImGui.GetCursorScreenPos().Y - ImGui.GetWindowPos().Y + ImGui.GetStyle().WindowPadding.Y) / em);
         }
         finally
         {
             ImGui.End();
-            ImGui.PopStyleVar(4);
+            ImGui.PopStyleVar(6);
             ImGui.PopStyleColor(5);
+            ImGui.PopFont();
+        }
+    }
+
+    private static float2 StoredAnchor(ImGuiViewportPtr viewport, float2 size, float em)
+    {
+        if (ComplexHud.Placement.KittenPanel is not { } corner) return Anchor(viewport, size.X, size.Y, em);
+        var (x, y) = corner.Place(viewport.WorkPos.X, viewport.WorkPos.Y, viewport.WorkSize.X, viewport.WorkSize.Y, size.X, size.Y);
+        return new float2(MathF.Round(x), MathF.Round(y));
+    }
+
+    private static float2 Clamp(float2 at, float2 size, ImGuiViewportPtr viewport)
+    {
+        var min = viewport.WorkPos;
+        var max = min + viewport.WorkSize - size;
+        return new float2(Math.Clamp(at.X, min.X, MathF.Max(min.X, max.X)), Math.Clamp(at.Y, min.Y, MathF.Max(min.Y, max.Y)));
+    }
+
+    private static void StartPlacement()
+    {
+        _pressAt = ImGui.GetMousePos();
+        _pressCorner = ImGui.GetWindowPos();
+        _pressSize = ImGui.GetWindowSize();
+        _pressScale = DisplayScale;
+        _placementChanged = false;
+    }
+
+    private static void FinishPlacement(ImGuiViewportPtr viewport, float2 reservedSize)
+    {
+        if (_placementChanged)
+        {
+            var at = Clamp(_movingCorner ?? ImGui.GetWindowPos(), reservedSize, viewport);
+            ComplexHud.Placement.KittenPanel = HudCorner.From(at.X, at.Y, viewport.WorkPos.X, viewport.WorkPos.Y,
+                viewport.WorkSize.X, viewport.WorkSize.Y, reservedSize.X, reservedSize.Y, ComplexHud.Placement.KittenPanel);
+            ComplexHud.SavePlacement();
+        }
+        ResetPlacement();
+    }
+
+    private static void DrawTitle(ImGuiViewportPtr viewport, float2 reservedSize, float em, bool hasGuide)
+    {
+        var at = ImGui.GetCursorScreenPos();
+        float height = ImGui.GetFrameHeight();
+        float width = MathF.Max(em, ImGui.GetContentRegionAvail().X - (hasGuide ? height + ImGui.GetStyle().ItemSpacing.X : 0));
+        ImGui.InvisibleButton("##kitten-move"u8, new float2(width, height));
+        DragCentre = Centre(viewport.Pos);
+        if (ImGui.IsItemActivated()) StartPlacement();
+        if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
+        {
+            _movingCorner = _pressCorner + ImGui.GetMousePos() - _pressAt;
+            _placementChanged = true;
+        }
+        if (ImGui.IsItemDeactivated()) FinishPlacement(viewport, reservedSize);
+        bool hot = ImGui.IsItemActive() || ImGui.IsItemHovered();
+        if (hot) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeAll);
+        ImGui.SetItemTooltip("Drag to move the kitten information HUD"u8);
+        var draw = ImGui.GetWindowDrawList();
+        for (int i = 0; i < 6; i++)
+            draw.AddCircleFilled(at + new float2(.09f + (i % 2) * .22f, .4f + (i / 2) * .22f) * em, .055f * em, Muted);
+        draw.PushClipRect(at, at + new float2(width, height), true);
+        draw.AddText(ImGui.GetFont(), em, at + new float2(.7f * em, (height - em) / 2), Gold, Name!);
+        draw.PopClipRect();
+    }
+
+    private static void DrawResizeGrip(ImGuiViewportPtr viewport, float2 reservedSize, float em, float fit)
+    {
+        float side = .85f * em;
+        ImGui.SetCursorPosX(ImGui.GetWindowWidth() - ImGui.GetStyle().WindowPadding.X - side);
+        var at = ImGui.GetCursorScreenPos();
+        ImGui.InvisibleButton("##kitten-resize"u8, new float2(side));
+        ResizeCentre = Centre(viewport.Pos);
+        if (ImGui.IsItemActivated()) StartPlacement();
+        if (ImGui.IsItemActive() && ImGui.IsMouseDragging(ImGuiMouseButton.Left))
+        {
+            var delta = ImGui.GetMousePos() - _pressAt;
+            float fraction = (delta.X * _pressSize.X + delta.Y * _pressSize.Y) /
+                (_pressSize.X * _pressSize.X + _pressSize.Y * _pressSize.Y);
+            ComplexHud.Placement.KittenScale = Math.Clamp(_pressScale * (1 + fraction), .6f, fit);
+            _movingCorner = _pressCorner;
+            _placementChanged = true;
+        }
+        if (ImGui.IsItemDeactivated()) FinishPlacement(viewport, reservedSize);
+        bool hot = ImGui.IsItemActive() || ImGui.IsItemHovered();
+        if (hot) ImGui.SetMouseCursor(ImGuiMouseCursor.ResizeNWSE);
+        ImGui.SetItemTooltip("Drag to resize the kitten information HUD"u8);
+        var edge = at + new float2(side);
+        var draw = ImGui.GetWindowDrawList();
+        for (int i = 0; i < 3; i++)
+        {
+            float arm = (.25f + .17f * i) * em;
+            draw.AddLine(edge - new float2(0, arm), edge - new float2(arm, 0), hot ? Ink : Muted, MathF.Max(1, .06f * em));
         }
     }
 

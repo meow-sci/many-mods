@@ -401,6 +401,7 @@
         "equals": 3702828712
       }
     },
+    {"call":"rover.throttleMode","params":{"mode":"Sticky","id":"AidOne"}},
     {
       "call": "rover.key",
       "params": {

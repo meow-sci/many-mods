@@ -866,16 +866,16 @@
    "object": "PreGameComplex_Vab_DeckFrame24S",
    "zone": "vab",
    "pos": [
-    -354.53,
-    -53.72,
-    14.5
+    -358.49,
+    -42.89,
+    23.02
    ],
    "yaw": 0.0,
    "sphere": [
-    -354.5268,
-    -53.7207,
-    15.0,
-    2.5768
+    -358.4872,
+    -42.8862,
+    23.6044,
+    13.0015
    ],
    "distance": 900,
    "shadow": true,
@@ -887,16 +887,16 @@
    "object": "PreGameComplex_Vab_DeckFrame24S_2",
    "zone": "vab",
    "pos": [
-    -353.75,
-    -47.74,
-    23.45
+    -335.25,
+    -43.91,
+    14.74
    ],
    "yaw": 0.0,
    "sphere": [
-    -353.7505,
-    -47.7383,
-    23.6,
-    6.7564
+    -335.2494,
+    -43.9144,
+    19.0867,
+    15.6736
    ],
    "distance": 900,
    "shadow": true,
@@ -908,121 +908,58 @@
    "object": "PreGameComplex_Vab_DeckFrame24S_3",
    "zone": "vab",
    "pos": [
-    -341.78,
-    -55.73,
-    14.5
+    -336.75,
+    -42.65,
+    22.75
    ],
    "yaw": 0.0,
    "sphere": [
-    -341.7815,
-    -55.7278,
-    15.0,
-    10.7197
+    -336.7474,
+    -42.6477,
+    23.345,
+    15.7664
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 72
+   "triangles": 368
   },
   {
    "object": "PreGameComplex_Vab_DeckFrame24S_4",
    "zone": "vab",
    "pos": [
-    -336.78,
-    -50.46,
-    23.45
+    -318.29,
+    -49.7,
+    14.48
    ],
    "yaw": 0.0,
    "sphere": [
-    -336.7807,
-    -50.4633,
-    23.6,
-    10.0897
+    -318.2941,
+    -49.7025,
+    15.0734,
+    7.3941
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 144
+   "triangles": 36
   },
   {
    "object": "PreGameComplex_Vab_DeckFrame24S_5",
    "zone": "vab",
    "pos": [
-    -345.61,
-    -45.21,
-    14.65
+    -323.57,
+    -48.57,
+    23.02
    ],
    "yaw": 0.0,
    "sphere": [
-    -345.605,
-    -45.2137,
-    18.9585,
-    16.2083
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 200
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame24S_6",
-   "zone": "vab",
-   "pos": [
-    -339.04,
-    -40.77,
-    23.15
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -339.0416,
-    -40.7668,
-    23.55,
-    12.888
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 288
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame24S_7",
-   "zone": "vab",
-   "pos": [
-    -323.39,
-    -51.71,
-    14.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -323.3864,
-    -51.7113,
-    15.0,
-    8.8813
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 60
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame24S_8",
-   "zone": "vab",
-   "pos": [
-    -322.41,
-    -49.81,
-    23.45
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -322.4136,
-    -49.8143,
-    23.6,
-    7.365
+    -323.5724,
+    -48.5732,
+    23.6044,
+    13.1003
    ],
    "distance": 900,
    "shadow": true,
@@ -1031,46 +968,46 @@
    "triangles": 48
   },
   {
-   "object": "PreGameComplex_Vab_DeckFrame24S_9",
+   "object": "PreGameComplex_Vab_DeckFrame24S_6",
    "zone": "vab",
    "pos": [
-    -322.65,
-    -40.13,
-    14.65
+    -325.36,
+    -41.04,
+    14.74
    ],
    "yaw": 0.0,
    "sphere": [
-    -322.6534,
-    -40.1271,
-    18.9575,
-    11.088
+    -325.3633,
+    -41.0378,
+    19.0867,
+    14.1961
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 100
+   "triangles": 24
   },
   {
-   "object": "PreGameComplex_Vab_DeckFrame24S_10",
+   "object": "PreGameComplex_Vab_DeckFrame24S_7",
    "zone": "vab",
    "pos": [
-    -327.89,
-    -42.6,
-    23.15
+    -329.36,
+    -41.63,
+    22.75
    ],
    "yaw": 0.0,
    "sphere": [
-    -327.8875,
-    -42.6042,
-    23.55,
-    10.9284
+    -329.3638,
+    -41.6336,
+    23.225,
+    9.6396
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 36
+   "triangles": 24
   },
   {
    "object": "PreGameComplex_Vab_DeckRails24S",
@@ -1085,13 +1022,13 @@
     -337.7146,
     -37.6894,
     24.5112,
-    11.5574
+    11.5404
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 1008
+   "triangles": 972
   },
   {
    "object": "PreGameComplex_Vab_WorkDeck24N",
@@ -1118,169 +1055,22 @@
    "object": "PreGameComplex_Vab_DeckFrame24N",
    "zone": "vab",
    "pos": [
-    -357.68,
-    -0.62,
-    14.65
+    -344.14,
+    4.47,
+    14.48
    ],
    "yaw": 0.0,
    "sphere": [
-    -357.6796,
-    -0.6171,
-    18.9585,
-    11.3992
+    -344.1423,
+    4.4694,
+    19.3331,
+    17.6839
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 100
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame24N_2",
-   "zone": "vab",
-   "pos": [
-    -359.52,
-    10.53,
-    14.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -359.5196,
-    10.5316,
-    15.0,
-    6.8091
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 48
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame24N_3",
-   "zone": "vab",
-   "pos": [
-    -358.37,
-    2.36,
-    23.45
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -358.3726,
-    2.3583,
-    23.6,
-    13.9857
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 48
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame24N_4",
-   "zone": "vab",
-   "pos": [
-    -341.91,
-    -7.02,
-    23.15
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -341.9077,
-    -7.0249,
-    23.55,
-    10.2138
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 192
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame24N_5",
-   "zone": "vab",
-   "pos": [
-    -341.27,
-    6.27,
-    14.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -341.2725,
-    6.2745,
-    18.8833,
-    16.1262
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 184
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame24N_6",
-   "zone": "vab",
-   "pos": [
-    -342.1,
-    4.86,
-    23.45
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -342.1045,
-    4.8608,
-    23.6,
-    14.5719
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 276
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame24N_7",
-   "zone": "vab",
-   "pos": [
-    -328.73,
-    5.01,
-    14.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -328.733,
-    5.008,
-    18.8822,
-    11.9047
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 124
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame24N_8",
-   "zone": "vab",
-   "pos": [
-    -324.51,
-    13.59,
-    23.45
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -324.5095,
-    13.5915,
-    23.6,
-    0.7761
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 12
+   "triangles": 536
   },
   {
    "object": "PreGameComplex_Vab_DeckRails24N",
@@ -1293,15 +1083,15 @@
    "yaw": 0.0,
    "sphere": [
     -343.3734,
-    1.7382,
+    1.741,
     24.5112,
-    16.1775
+    16.1635
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 1104
+   "triangles": 1056
   },
   {
    "object": "PreGameComplex_Vab_WorkDeck44S",
@@ -1328,16 +1118,37 @@
    "object": "PreGameComplex_Vab_DeckFrame44S",
    "zone": "vab",
    "pos": [
-    -355.34,
-    -52.95,
-    34.5
+    -335.84,
+    -44.52,
+    34.69
    ],
    "yaw": 0.0,
    "sphere": [
-    -355.344,
-    -52.9516,
-    39.125,
-    5.7691
+    -335.8385,
+    -44.5191,
+    39.3157,
+    17.6366
+   ],
+   "distance": 900,
+   "shadow": true,
+   "interior": true,
+   "material": "GreySteel",
+   "triangles": 356
+  },
+  {
+   "object": "PreGameComplex_Vab_DeckFrame44S_2",
+   "zone": "vab",
+   "pos": [
+    -342.32,
+    -43.54,
+    42.75
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -342.3218,
+    -43.5417,
+    43.225,
+    10.9375
    ],
    "distance": 900,
    "shadow": true,
@@ -1346,88 +1157,46 @@
    "triangles": 36
   },
   {
-   "object": "PreGameComplex_Vab_DeckFrame44S_2",
-   "zone": "vab",
-   "pos": [
-    -341.26,
-    -46.24,
-    34.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -341.2564,
-    -46.2368,
-    39.125,
-    16.8716
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 400
-  },
-  {
    "object": "PreGameComplex_Vab_DeckFrame44S_3",
    "zone": "vab",
    "pos": [
-    -343.33,
-    -43.29,
-    34.65
+    -324.66,
+    -46.27,
+    34.46
    ],
    "yaw": 0.0,
    "sphere": [
-    -343.3279,
-    -43.2934,
-    39.3002,
-    18.3853
+    -324.6573,
+    -46.269,
+    39.2908,
+    17.383
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 304
+   "triangles": 108
   },
   {
    "object": "PreGameComplex_Vab_DeckFrame44S_4",
    "zone": "vab",
    "pos": [
-    -322.24,
-    -52.62,
-    34.5
+    -321.38,
+    -43.64,
+    34.7
    ],
    "yaw": 0.0,
    "sphere": [
-    -322.2402,
-    -52.6221,
-    39.125,
-    9.7975
+    -321.3843,
+    -43.6407,
+    39.2003,
+    15.3841
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 120
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame44S_5",
-   "zone": "vab",
-   "pos": [
-    -322.86,
-    -43.61,
-    34.65
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -322.8559,
-    -43.6063,
-    39.3002,
-    14.4594
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 136
+   "triangles": 36
   },
   {
    "object": "PreGameComplex_Vab_DeckRails44S",
@@ -1442,13 +1211,13 @@
     -337.7146,
     -42.2948,
     44.5112,
-    14.0385
+    14.0254
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 1080
+   "triangles": 1032
   },
   {
    "object": "PreGameComplex_Vab_WorkDeck44N",
@@ -1475,106 +1244,22 @@
    "object": "PreGameComplex_Vab_DeckFrame44N",
    "zone": "vab",
    "pos": [
-    -358.22,
-    -0.02,
-    34.65
+    -344.55,
+    4.81,
+    34.46
    ],
    "yaw": 0.0,
    "sphere": [
-    -358.2197,
-    -0.0249,
-    38.9609,
-    12.1473
+    -344.5525,
+    4.8092,
+    39.2908,
+    19.2155
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 100
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame44N_2",
-   "zone": "vab",
-   "pos": [
-    -358.74,
-    3.54,
-    34.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -358.7415,
-    3.5436,
-    39.125,
-    15.8449
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 108
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame44N_3",
-   "zone": "vab",
-   "pos": [
-    -341.91,
-    -7.02,
-    43.15
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -341.9077,
-    -7.0249,
-    43.55,
-    10.2138
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 192
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame44N_4",
-   "zone": "vab",
-   "pos": [
-    -342.18,
-    5.53,
-    34.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -342.1791,
-    5.5256,
-    39.125,
-    16.7478
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 448
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame44N_5",
-   "zone": "vab",
-   "pos": [
-    -328.4,
-    6.26,
-    34.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -328.3971,
-    6.2609,
-    39.125,
-    13.0355
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 148
+   "triangles": 536
   },
   {
    "object": "PreGameComplex_Vab_DeckRails44N",
@@ -1587,15 +1272,15 @@
    "yaw": 0.0,
    "sphere": [
     -343.4492,
-    2.2781,
+    2.2809,
     44.5112,
-    16.616
+    16.6022
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 1116
+   "triangles": 1056
   },
   {
    "object": "PreGameComplex_Vab_WorkDeck64S",
@@ -1622,106 +1307,22 @@
    "object": "PreGameComplex_Vab_DeckFrame64S",
    "zone": "vab",
    "pos": [
-    -355.46,
-    -54.81,
-    54.5
+    -336.7,
+    -45.77,
+    54.43
    ],
    "yaw": 0.0,
    "sphere": [
-    -355.4633,
-    -54.8122,
-    59.125,
-    5.1441
+    -336.7027,
+    -45.775,
+    59.2584,
+    17.9239
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 36
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame64S_2",
-   "zone": "vab",
-   "pos": [
-    -341.27,
-    -46.02,
-    54.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -341.2662,
-    -46.0204,
-    59.125,
-    17.2701
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 424
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame64S_3",
-   "zone": "vab",
-   "pos": [
-    -343.39,
-    -43.43,
-    54.65
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -343.3949,
-    -43.4285,
-    59.3002,
-    18.5178
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 280
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame64S_4",
-   "zone": "vab",
-   "pos": [
-    -322.16,
-    -52.64,
-    54.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -322.1648,
-    -52.6435,
-    59.125,
-    9.811
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 120
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame64S_5",
-   "zone": "vab",
-   "pos": [
-    -322.76,
-    -43.44,
-    54.65
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -322.7575,
-    -43.4415,
-    59.3002,
-    14.3883
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 136
+   "triangles": 536
   },
   {
    "object": "PreGameComplex_Vab_DeckRails64S",
@@ -1736,13 +1337,13 @@
     -337.7146,
     -44.3751,
     64.5112,
-    15.6116
+    15.5972
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 1116
+   "triangles": 1056
   },
   {
    "object": "PreGameComplex_Vab_WorkDeck64N",
@@ -1769,106 +1370,22 @@
    "object": "PreGameComplex_Vab_DeckFrame64N",
    "zone": "vab",
    "pos": [
-    -358.32,
-    0.09,
-    54.65
+    -343.42,
+    4.88,
+    54.43
    ],
    "yaw": 0.0,
    "sphere": [
-    -358.3214,
-    0.0866,
-    58.9614,
-    12.2889
+    -343.4246,
+    4.882,
+    59.2584,
+    17.7956
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 100
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame64N_2",
-   "zone": "vab",
-   "pos": [
-    -358.84,
-    3.69,
-    54.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -358.8432,
-    3.6872,
-    59.125,
-    16.013
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 108
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame64N_3",
-   "zone": "vab",
-   "pos": [
-    -341.91,
-    -7.02,
-    63.15
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -341.9077,
-    -7.0249,
-    63.55,
-    10.2138
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 192
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame64N_4",
-   "zone": "vab",
-   "pos": [
-    -342.13,
-    5.68,
-    54.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -342.129,
-    5.6765,
-    59.125,
-    16.863
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 448
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame64N_5",
-   "zone": "vab",
-   "pos": [
-    -328.33,
-    6.41,
-    54.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -328.3338,
-    6.4083,
-    59.125,
-    13.1877
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 148
+   "triangles": 536
   },
   {
    "object": "PreGameComplex_Vab_DeckRails64N",
@@ -1881,15 +1398,15 @@
    "yaw": 0.0,
    "sphere": [
     -343.4257,
-    2.1105,
+    2.1133,
     64.5112,
-    16.4792
+    16.4654
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 1116
+   "triangles": 1056
   },
   {
    "object": "PreGameComplex_Vab_WorkDeck84S",
@@ -1916,106 +1433,22 @@
    "object": "PreGameComplex_Vab_DeckFrame84S",
    "zone": "vab",
    "pos": [
-    -354.79,
-    -53.42,
-    74.5
+    -335.16,
+    -45.21,
+    74.34
    ],
    "yaw": 0.0,
    "sphere": [
-    -354.7941,
-    -53.4173,
-    79.125,
-    5.2255
+    -335.1646,
+    -45.2078,
+    79.2037,
+    18.5952
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 36
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame84S_2",
-   "zone": "vab",
-   "pos": [
-    -341.41,
-    -46.11,
-    74.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -341.4125,
-    -46.1099,
-    79.125,
-    15.4907
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 288
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame84S_3",
-   "zone": "vab",
-   "pos": [
-    -343.12,
-    -44.62,
-    74.65
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -343.1242,
-    -44.6232,
-    79.3002,
-    19.0721
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 404
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame84S_4",
-   "zone": "vab",
-   "pos": [
-    -323.08,
-    -51.51,
-    74.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -323.0805,
-    -51.5148,
-    79.125,
-    10.3068
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 120
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame84S_5",
-   "zone": "vab",
-   "pos": [
-    -323.16,
-    -42.43,
-    74.65
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -323.1554,
-    -42.4346,
-    79.3002,
-    13.3998
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 136
+   "triangles": 536
   },
   {
    "object": "PreGameComplex_Vab_DeckRails84S",
@@ -2030,13 +1463,13 @@
     -337.7146,
     -43.3499,
     84.5112,
-    14.8149
+    14.8
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 1104
+   "triangles": 1044
   },
   {
    "object": "PreGameComplex_Vab_WorkDeck84N",
@@ -2063,106 +1496,64 @@
    "object": "PreGameComplex_Vab_DeckFrame84N",
    "zone": "vab",
    "pos": [
-    -357.91,
-    -0.36,
-    74.65
+    -354.62,
+    2.88,
+    74.34
    ],
    "yaw": 0.0,
    "sphere": [
-    -357.9104,
-    -0.3641,
-    78.9595,
-    11.718
+    -354.6201,
+    2.8819,
+    79.2037,
+    12.7191
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 100
+   "triangles": 48
   },
   {
    "object": "PreGameComplex_Vab_DeckFrame84N_2",
    "zone": "vab",
    "pos": [
-    -357.82,
-    3.34,
-    74.5
+    -341.88,
+    -6.3,
+    82.75
    ],
    "yaw": 0.0,
    "sphere": [
-    -357.8201,
-    3.3387,
-    79.125,
-    15.7587
+    -341.8784,
+    -6.3025,
+    83.1,
+    9.2846
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 108
+   "triangles": 36
   },
   {
    "object": "PreGameComplex_Vab_DeckFrame84N_3",
    "zone": "vab",
    "pos": [
-    -341.91,
-    -7.02,
-    83.15
+    -343.28,
+    4.35,
+    74.34
    ],
    "yaw": 0.0,
    "sphere": [
-    -341.9077,
-    -7.0249,
-    83.55,
-    10.2138
+    -343.2804,
+    4.3485,
+    79.2037,
+    17.5963
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 192
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame84N_4",
-   "zone": "vab",
-   "pos": [
-    -340.37,
-    5.05,
-    74.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -340.3748,
-    5.0544,
-    79.125,
-    16.8008
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 448
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckFrame84N_5",
-   "zone": "vab",
-   "pos": [
-    -328.59,
-    5.33,
-    74.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -328.5895,
-    5.3339,
-    79.125,
-    12.1545
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "GreySteel",
-   "triangles": 136
+   "triangles": 452
   },
   {
    "object": "PreGameComplex_Vab_DeckRails84N",
@@ -2175,141 +1566,15 @@
    "yaw": 0.0,
    "sphere": [
     -343.2816,
-    1.0853,
+    1.0881,
     84.5112,
-    15.6564
+    15.642
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "VabMachines",
-   "triangles": 1104
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckBridges",
-   "zone": "vab",
-   "pos": [
-    -337.91,
-    -34.57,
-    23.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -337.9104,
-    -34.5724,
-    33.75,
-    10.3595
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "VabMachines",
-   "triangles": 192
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckBridges_2",
-   "zone": "vab",
-   "pos": [
-    -337.91,
-    -34.57,
-    43.97
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -337.9104,
-    -34.5724,
-    54.4963,
-    10.6265
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "VabMachines",
-   "triangles": 276
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckBridges_3",
-   "zone": "vab",
-   "pos": [
-    -337.91,
-    -34.57,
-    83.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -337.9104,
-    -34.5724,
-    84.2612,
-    1.6313
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "VabMachines",
-   "triangles": 156
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckBridges_4",
-   "zone": "vab",
-   "pos": [
-    -342.09,
-    -5.43,
-    23.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -342.0896,
-    -5.4276,
-    33.75,
-    10.3595
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "VabMachines",
-   "triangles": 192
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckBridges_5",
-   "zone": "vab",
-   "pos": [
-    -342.09,
-    -5.43,
-    43.97
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -342.0896,
-    -5.4276,
-    54.4963,
-    10.6265
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "VabMachines",
-   "triangles": 276
-  },
-  {
-   "object": "PreGameComplex_Vab_DeckBridges_6",
-   "zone": "vab",
-   "pos": [
-    -342.09,
-    -5.43,
-    83.5
-   ],
-   "yaw": 0.0,
-   "sphere": [
-    -342.0896,
-    -5.4276,
-    84.2612,
-    1.6313
-   ],
-   "distance": 900,
-   "shadow": true,
-   "interior": true,
-   "material": "VabMachines",
-   "triangles": 156
+   "triangles": 1044
   },
   {
    "object": "PreGameComplex_Vab_DeckKit",
@@ -2630,22 +1895,22 @@
    "object": "PreGameComplex_Vab_Masts_4",
    "zone": "vab",
    "pos": [
-    -318.35,
-    -45.8,
+    -318.67,
+    -44.15,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -318.3479,
-    -45.7991,
-    11.4125,
-    11.4982
+    -318.669,
+    -44.1509,
+    11.295,
+    10.7767
    ],
    "distance": 900,
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 108
+   "triangles": 96
   },
   {
    "object": "PreGameComplex_Vab_Masts_5",
@@ -2666,7 +1931,7 @@
    "shadow": true,
    "interior": true,
    "material": "GreySteel",
-   "triangles": 60
+   "triangles": 72
   },
   {
    "object": "PreGameComplex_Vab_Masts_6",
@@ -4738,6 +4003,27 @@
    "triangles": 72
   },
   {
+   "object": "PreGameComplex_Vab_WalkwayPaint",
+   "zone": "vab",
+   "pos": [
+    -339.71,
+    -48.5,
+    0.62
+   ],
+   "yaw": 0.0,
+   "sphere": [
+    -339.7091,
+    -48.5008,
+    0.623,
+    7.059
+   ],
+   "distance": 900,
+   "shadow": false,
+   "interior": true,
+   "material": "VabWalkway",
+   "triangles": 36
+  },
+  {
    "object": "PreGameComplex_Vab_Decals",
    "zone": "vab",
    "pos": [
@@ -4804,22 +4090,22 @@
    "object": "PreGameComplex_Vab_Decals_4",
    "zone": "vab",
    "pos": [
-    -342.21,
-    -47.73,
+    -344.85,
+    -44.83,
     0.6
    ],
    "yaw": 0.0,
    "sphere": [
-    -342.2114,
-    -47.7287,
-    0.6095,
-    10.0613
+    -344.8471,
+    -44.828,
+    0.605,
+    6.7558
    ],
    "distance": 900,
    "shadow": false,
    "interior": true,
    "material": "VabDecals",
-   "triangles": 156
+   "triangles": 36
   },
   {
    "object": "PreGameComplex_Vab_Decals_5",
@@ -4846,16 +4132,16 @@
    "object": "PreGameComplex_Vab_Decals_6",
    "zone": "vab",
    "pos": [
-    -338.03,
-    -34.26,
+    -338.62,
+    -34.46,
     23.2
    ],
    "yaw": 0.0,
    "sphere": [
-    -338.0323,
-    -34.2618,
+    -338.6168,
+    -34.4551,
     33.55,
-    12.147
+    11.7646
    ],
    "distance": 900,
    "shadow": false,
@@ -4867,16 +4153,16 @@
    "object": "PreGameComplex_Vab_Decals_7",
    "zone": "vab",
    "pos": [
-    -338.03,
-    -34.26,
+    -338.62,
+    -34.46,
     63.2
    ],
    "yaw": 0.0,
    "sphere": [
-    -338.0323,
-    -34.2618,
+    -338.6168,
+    -34.4551,
     63.55,
-    6.3587
+    5.5931
    ],
    "distance": 900,
    "shadow": false,
@@ -4888,16 +4174,16 @@
    "object": "PreGameComplex_Vab_Decals_8",
    "zone": "vab",
    "pos": [
-    -338.03,
-    -34.26,
+    -338.62,
+    -34.46,
     83.2
    ],
    "yaw": 0.0,
    "sphere": [
-    -338.0323,
-    -34.2618,
+    -338.6168,
+    -34.4551,
     83.55,
-    6.3587
+    5.5931
    ],
    "distance": 900,
    "shadow": false,
@@ -4930,16 +4216,16 @@
    "object": "PreGameComplex_Vab_Decals_10",
    "zone": "vab",
    "pos": [
-    -341.97,
-    -5.74,
+    -342.62,
+    -5.77,
     23.2
    ],
    "yaw": 0.0,
    "sphere": [
-    -341.9677,
-    -5.7382,
+    -342.6159,
+    -5.7729,
     33.55,
-    12.147
+    11.7651
    ],
    "distance": 900,
    "shadow": false,
@@ -4951,16 +4237,16 @@
    "object": "PreGameComplex_Vab_Decals_11",
    "zone": "vab",
    "pos": [
-    -341.97,
-    -5.74,
+    -342.62,
+    -5.77,
     63.2
    ],
    "yaw": 0.0,
    "sphere": [
-    -341.9677,
-    -5.7382,
+    -342.6159,
+    -5.7729,
     63.55,
-    6.3587
+    5.5941
    ],
    "distance": 900,
    "shadow": false,
@@ -4972,16 +4258,16 @@
    "object": "PreGameComplex_Vab_Decals_12",
    "zone": "vab",
    "pos": [
-    -341.97,
-    -5.74,
+    -342.62,
+    -5.77,
     83.2
    ],
    "yaw": 0.0,
    "sphere": [
-    -341.9677,
-    -5.7382,
+    -342.6159,
+    -5.7729,
     83.55,
-    6.3587
+    5.5941
    ],
    "distance": 900,
    "shadow": false,
@@ -7353,7 +6639,7 @@
     43.925,
     57.0169
    ],
-   "count": 484
+   "count": 475
   }
  ],
  "lights": [

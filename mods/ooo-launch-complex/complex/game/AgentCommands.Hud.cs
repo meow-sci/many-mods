@@ -72,6 +72,8 @@ internal static class ComplexHudAgentCommands
         }
         var filters = new JsonObject();
         foreach (var (kind, centre) in ComplexHud.FilterCentres) filters[kind] = Point(centre);
+        var filterCounts = new JsonObject();
+        foreach (var (kind, count) in ComplexHud.MapFilterCounts) filterCounts[kind] = count;
         var facilities = new JsonObject();
         foreach (var (kind, centre) in ComplexHud.FacilityCentres) facilities[kind] = Point(centre);
         var buildChoices = new JsonObject();
@@ -88,7 +90,13 @@ internal static class ComplexHudAgentCommands
             ["expanded"] = ComplexHud.Expanded,
             ["drawn"] = ComplexHud.Drawn,
             ["scale"] = Round(ComplexHud.Scale),
-            ["launcher"] = ComplexHud.Visible ? Point(launcher) : null,
+            ["launcher"] = ComplexHud.Visible && placement.FloatingButtonShown ? Point(launcher) : null,
+            ["floatingButtonShown"] = placement.FloatingButtonShown,
+            ["kittenHudShown"] = placement.KittenHudShown,
+            ["kittenHudToggle"] = ComplexHud.KittenHudToggleCentre is { } kittenToggle ? Point(kittenToggle) : null,
+            ["hudSettings"] = ComplexHud.Expanded ? Point(ComplexHud.HudSettingsCentre) : null,
+            ["resetHud"] = ComplexHud.ResetHudCentre is { } reset ? Point(reset) : null,
+            ["floatingButton"] = ComplexHud.FloatingButtonCentre is { } floating ? Point(floating) : null,
             ["launcherHovered"] = ComplexHud.LauncherHovered,
             ["launcherActive"] = ComplexHud.LauncherActive,
             ["launcherDrag"] = Point(launcher + new float2(launcher.X > 240 ? -95 : 95, 0)),
@@ -128,6 +136,7 @@ internal static class ComplexHudAgentCommands
             ["rocketMarkers"] = rocketMarkers,
             ["rocketMarkerCount"] = rocketMarkers.Count,
             ["filters"] = filters,
+            ["filterCounts"] = filterCounts,
             ["facilities"] = facilities,
             ["hoveredFacility"] = ComplexHud.HoveredFacility,
             ["hoveredCart"] = ComplexHud.HoveredCart,
