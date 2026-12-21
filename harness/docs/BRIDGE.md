@@ -239,7 +239,7 @@ For later parts supply `parent` (the editor id returned as `id`) and choose how 
 * For a surface, give `face` (`+x`, `-x`, `+y`, `-y`, `+z` or `-z`, the side to view from) and a point
   on the surface, `x`, `y`, `z` in assembly metres. Coordinates default to zero. KSA raycasts the surface.
 * For a stack, give `connector` (the free key on the parent) and `mount` (the free key on the new part).
-  The command turns the held part around if the two connectors point the same way.
+  The command turns the held part almost half a revolution if the two connectors point the same way, so the game's native stack snap can seat it without an ambiguous half-turn twist.
 * If a part is already in hand, omit `template`. To test a catalogue button itself, use `ui.pointer`
   to pick the part and check the returned `template` after placing it.
 

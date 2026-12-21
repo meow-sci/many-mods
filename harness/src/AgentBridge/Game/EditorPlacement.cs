@@ -89,7 +89,10 @@ internal static partial class EditorCommands
             var facing = double3.UnitX.Transform(plug.Asmb2ParentAsmb).Transform(held.GrabbedUserRotation * held.Asmb2ParentAsmbSafe);
             if (double3.Dot(axis, facing) > 0.9)
             {
-                var flip = doubleQuat.CreateFromAxisAngle(Math.Abs(axis.X) > 0.9 ? double3.UnitY : double3.UnitX, Math.PI);
+                // At an exact half-turn the game's swing/twist extraction is singular when the
+                // turn is perpendicular to the plug. Present the connector just short of 180°;
+                // the native snap then seats it at the socket's exact orientation.
+                var flip = doubleQuat.CreateFromAxisAngle(Math.Abs(axis.X) > 0.9 ? double3.UnitY : double3.UnitX, Math.PI - 0.001);
                 held.GrabbedUserRotation = flip * held.GrabbedUserRotation;
             }
 
