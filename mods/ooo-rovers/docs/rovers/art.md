@@ -188,13 +188,33 @@ The APG-inspired fin revision passed the deterministic shared exporter check, al
 
 ### Batteries and chassis
 
-* **Batteries** (4,688, 5,080 and 5,384 placed triangles): one build at three sizes, a sealed pack in a white
-  thermal-painted aluminium case (white so the sun does not cook it, as on the rovers and the LRV), greying with dust
-  thrown up from below. Bolted feet; vertical stiffening ribs on the sides and ends; a lid on a gasket band with cap
-  screws, a yellow and black hazard band, a riveted name plate, a state-of-charge window and a vent; two terminal posts
-  under red and black boots with + and - beside them, each with an orange cable that bends over the front edge and
-  drops through a gland into the mounting face; a small data connector; bar handles on both ends. The 1024 atlas holds
-  all three at about 4.6 px/cm, not the 8 asked: their 3.8 m2 of surface cannot reach it below 2048.
+* **Batteries** are sealed packs in white thermal-painted aluminium cases, with retained weathering, vertical side ribs,
+  hazard bands and Daishi artwork. A single-chamfer case and lid, shared yellow core skirt, four lid and four mounting
+  bolts, two banks of APG-inspired cooling fins on each side, one squared U handle, one compact red/black Y cable and
+  five green square status indicators replace the former layered feet, top crossbars, wrapping wires and duplicate
+  handles. The lid bolt insets are 7.25 × 7.75 mm, mounting bolt insets are 6 mm, and the centred OOPS placard's outer
+  edge aligns to the cable-end lid bolt centres. The normal map and the existing 1024 battery atlas are retained.
+  Only obsolete baked shadows on the exposed casing and lid were retouched in the diffuse and ORM masters (6.72% and
+  6.92% of their pixels respectively). The yellow skirt samples the clean underside tile of `CorePanelFinish` on its
+  upper face, preserving the core's worn yellow finish without carrying scaled bolt marks into the new layout.
+
+  | Part | Nominal W × D × H (mm) | Original placed tris | Revised placed tris | Revised body tris | Placements |
+  | --- | ---: | ---: | ---: | ---: | ---: |
+  | BatteryS | 140 × 200 × 80 | 4,688 | 1,780 | 468 | 38 |
+  | BatteryM | 300 × 400 × 160 | 5,080 | 2,052 | 644 | 46 |
+  | BatteryL | 450 × 600 × 240 | 5,384 | 2,324 | 820 | 54 |
+
+  The family uses 6,156 placed triangles (59.4% fewer) and 2,684 unique referenced triangles (79.5% fewer than 13,072).
+  Its 15 distinct collection meshes include the three physical bodies, exact linked hex heads, four core fin UV variants,
+  the core terminal assembly, cable entry plate, stem and OOPS placard. The battery-specific handle, skirt and green status
+  panel are shared by all three and derived from the corresponding core geometry. See the measured [R-09 battery drawing](../../art/blueprints/battery-packs.svg).
+  Physical part templates, first `Body` subpart, picking meshes, hulls, attachment points, masses and energy capacities
+  are retained. In the pinned KSA loader, `Part` creates the current template subparts and `PartTree.Deserialize` reapplies
+  saved module state in overlapping subpart slots. Since the altered later slots are stateless visual meshes, existing saved
+  batteries should acquire the new visuals while retaining their state. The seven prebuilt craft and battery-containing test
+  craft with full subpart lists are regenerated; the legacy Body-only sample fixture remains valid by the same loader rule.
+  The deterministic exporter, all 27 part mesh and atlas checks, and the Release stage validation passed. The approved model
+  views use the KSA-like Blender profile. Live native rendering and old-save loading were not part of this iteration.
 * **Bodies** (`chassis.py`, one texture set each, 2048 with a 1024 ORM): plain structure. The picking mesh is the
   collider boxes of dims.json, so a held part snaps where it will rest.
 * **ChassisS** (10,894 placed triangles): the Mars rovers' warm electronics box in small. The box wears a gold multi-layer

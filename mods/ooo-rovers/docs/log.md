@@ -4,6 +4,8 @@ description: Changes to the official rover asset knowledge bundle.
 ---
 # Log
 
+* 2026-12-21 - Approved and simplified the three battery assemblies with reusable core-style hardware, APG fins, compact side terminals, yellow skirts and square indicators. Preserved the weathered paint and physical contracts, regenerated native assets, the measured battery blueprint, ready-made rovers and battery-bearing test craft.
+
 * 2026-12-20 - Finished the approved red cooling fins with four independent wear patterns in the existing core atlas. Regenerated models, ready-made vehicles, test craft and Science Center display references.
 
 * 2026-12-20 - Added repeatable Blender views for comparing the two probe cores under showcase lighting and an approximation of the isolated KSA studio.

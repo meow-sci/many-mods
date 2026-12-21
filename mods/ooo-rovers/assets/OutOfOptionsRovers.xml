@@ -3105,116 +3105,237 @@
           <Position X="0" Y="0" Z="0" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304001" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="CableEntry" Ref="OutOfOptions_Rover_Visual_CoreCableEntryPlate">
         <Transform>
-          <Position X="0.0031999999" Y="-0.064400002" Z="-0.068800002" />
-          <Scale X="0.38499999" Y="0.38499999" Z="0.38499999" />
+          <Position X="0.0040000002" Y="0" Z="0.090999998" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304002" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="CableStem" Ref="OutOfOptions_Rover_Visual_CoreCableStem">
         <Transform>
-          <Position X="0.0031999999" Y="-0.064400002" Z="0" />
-          <Scale X="0.38499999" Y="0.38499999" Z="0.38499999" />
+          <Position X="0.0080000004" Y="0" Z="0.090999998" />
+          <Scale X="0.43125001" Y="1" Z="1" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304003" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_0" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
-          <Position X="0.0031999999" Y="-0.064400002" Z="0.068800002" />
-          <Scale X="0.38499999" Y="0.38499999" Z="0.38499999" />
+          <Position X="0.0136" Y="-0.0625" Z="-0.049306668" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304004" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_1" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
-          <Position X="0.0031999999" Y="0.064400002" Z="-0.068800002" />
-          <Scale X="0.38499999" Y="0.38499999" Z="0.38499999" />
+          <Position X="0.032266665" Y="-0.0625" Z="-0.049306668" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304005" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_2" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
-          <Position X="0.0031999999" Y="0.064400002" Z="0" />
-          <Scale X="0.38499999" Y="0.38499999" Z="0.38499999" />
+          <Position X="0.050933335" Y="-0.0625" Z="-0.049306668" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304006" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_3" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
-          <Position X="0.0031999999" Y="0.064400002" Z="0.068800002" />
-          <Scale X="0.38499999" Y="0.38499999" Z="0.38499999" />
+          <Position X="0.069600001" Y="-0.0625" Z="-0.049306668" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304007" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_1_0" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
-          <Position X="0.071999997" Y="-0.052299999" Z="-0.079499997" />
-          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+          <Position X="0.0136" Y="-0.0625" Z="0.049306668" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304008" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_1_1" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
-          <Position X="0.071999997" Y="0.052299999" Z="-0.079499997" />
-          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+          <Position X="0.032266665" Y="-0.0625" Z="0.049306668" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304009" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_1_2" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
-          <Position X="0.071999997" Y="-0.052299999" Z="-0.0265" />
-          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+          <Position X="0.050933335" Y="-0.0625" Z="0.049306668" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304010" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_1_3" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
-          <Position X="0.071999997" Y="0.052299999" Z="-0.0265" />
-          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+          <Position X="0.069600001" Y="-0.0625" Z="0.049306668" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304011" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinP1_0_0" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
-          <Position X="0.071999997" Y="-0.052299999" Z="0.0265" />
-          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+          <Position X="0.0136" Y="0.0625" Z="-0.049306668" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304012" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinP1_0_1" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
-          <Position X="0.071999997" Y="0.052299999" Z="0.0265" />
-          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+          <Position X="0.032266665" Y="0.0625" Z="-0.049306668" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304013" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinP1_0_2" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
-          <Position X="0.071999997" Y="-0.052299999" Z="0.079499997" />
-          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+          <Position X="0.050933335" Y="0.0625" Z="-0.049306668" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304014" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinP1_0_3" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
-          <Position X="0.071999997" Y="0.052299999" Z="0.079499997" />
-          <Scale X="0.36666667" Y="0.36666667" Z="0.36666667" />
+          <Position X="0.069600001" Y="0.0625" Z="-0.049306668" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304015" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinP1_1_0" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
-          <Position X="0.046767998" Y="-0.032340001" Z="-0.096500002" />
+          <Position X="0.0136" Y="0.0625" Z="0.049306668" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_1" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
+        <Transform>
+          <Position X="0.032266665" Y="0.0625" Z="0.049306668" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_2" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
+        <Transform>
+          <Position X="0.050933335" Y="0.0625" Z="0.049306668" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_3" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
+        <Transform>
+          <Position X="0.069600001" Y="0.0625" Z="0.049306668" />
+          <Scale X="1" Y="0.59999985" Z="0.29866669" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="GrabHandle" Ref="OutOfOptions_Rover_Visual_BatteryGrabHandle">
+        <Transform>
+          <Position X="0.044" Y="0" Z="-0.086000003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1" Y="0.69999999" Z="1.25" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="LidBoltLAft" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.077587008" Y="-0.050949998" Z="-0.077650003" />
+          <Scale X="0.38" Y="0.38" Z="0.38" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="LidBoltLFwd" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.077587008" Y="-0.050949998" Z="0.077650003" />
+          <Scale X="0.38" Y="0.38" Z="0.38" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="LidBoltRAft" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.077587008" Y="0.050949998" Z="-0.077650003" />
+          <Scale X="0.38" Y="0.38" Z="0.38" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="LidBoltRFwd" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.077587008" Y="0.050949998" Z="0.077650003" />
+          <Scale X="0.38" Y="0.38" Z="0.38" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="MountBoltLAft" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.0040000002" Y="-0.064000003" Z="-0.093999997" />
+          <Scale X="0.44999999" Y="0.44999999" Z="0.44999999" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="MountBoltLFwd" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.0040000002" Y="-0.064000003" Z="0.093999997" />
+          <Scale X="0.44999999" Y="0.44999999" Z="0.44999999" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="MountBoltRAft" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.0040000002" Y="0.064000003" Z="-0.093999997" />
+          <Scale X="0.44999999" Y="0.44999999" Z="0.44999999" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="MountBoltRFwd" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.0040000002" Y="0.064000003" Z="0.093999997" />
+          <Scale X="0.44999999" Y="0.44999999" Z="0.44999999" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="MountSkirt" Ref="OutOfOptions_Rover_Visual_BatteryMountSkirt">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Scale X="0.99999994" Y="0.93333328" Z="1" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="OopsBoltN1_N1" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.078587011" Y="-0.020838" Z="0.063252002" />
+          <Scale X="0.1472" Y="0.1472" Z="0.1472" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="OopsBoltN1_P1" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.078587011" Y="-0.020838" Z="0.075488001" />
+          <Scale X="0.1472" Y="0.1472" Z="0.1472" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="OopsBoltP1_N1" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.078587011" Y="0.020838" Z="0.063252002" />
+          <Scale X="0.1472" Y="0.1472" Z="0.1472" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="OopsBoltP1_P1" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.078587011" Y="0.020838" Z="0.075488001" />
+          <Scale X="0.1472" Y="0.1472" Z="0.1472" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="OopsPlacard" Ref="OutOfOptions_Rover_Visual_OopsPlacard">
+        <Transform>
+          <Position X="0.077587008" Y="0" Z="0.069370002" />
+          <Scale X="1" Y="0.92000002" Z="0.92000002" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="StatusPanel" Ref="OutOfOptions_Rover_Visual_BatteryStatusPanel">
+        <Transform>
+          <Position X="0.077587001" Y="0" Z="-0.035259999" />
           <Rotation X="0" Y="1.5707963" Z="0" />
-          <Scale X="0.40833333" Y="0.40833333" Z="0.40833333" />
+          <Scale X="0.52999997" Y="0.52999997" Z="1" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304016" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="TerminalAssembly" Ref="OutOfOptions_Rover_Visual_CoreTerminalAssembly">
         <Transform>
-          <Position X="0.046767998" Y="0.032340001" Z="-0.096500002" />
-          <Rotation X="0" Y="1.5707963" Z="0" />
-          <Scale X="0.40833333" Y="0.40833333" Z="0.40833333" />
+          <Position X="0.047625002" Y="-0.028000001" Z="0.086000003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304017" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="TerminalNut0" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.046767998" Y="-0.032340001" Z="0.096500002" />
+          <Position X="0.051624998" Y="-0.0099999998" Z="0.090099998" />
           <Rotation X="0" Y="-1.5707963" Z="0" />
-          <Scale X="0.40833333" Y="0.40833333" Z="0.40833333" />
+          <Scale X="0.49000001" Y="0.49000001" Z="0.49000001" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304018" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="TerminalNut1" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.046767998" Y="0.032340001" Z="0.096500002" />
+          <Position X="0.051624998" Y="0.0099999998" Z="0.090099998" />
           <Rotation X="0" Y="-1.5707963" Z="0" />
-          <Scale X="0.40833333" Y="0.40833333" Z="0.40833333" />
+          <Scale X="0.49000001" Y="0.49000001" Z="0.49000001" />
         </Transform>
       </SubPart>
     </SubParts>
@@ -3288,140 +3409,291 @@
           <Position X="0" Y="0" Z="0" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304001" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="CableEntry" Ref="OutOfOptions_Rover_Visual_CoreCableEntryPlate">
         <Transform>
-          <Position X="0.0063999998" Y="-0.138" Z="-0.1376" />
-          <Scale X="0.52499998" Y="0.52499998" Z="0.52499998" />
+          <Position X="0.0080000004" Y="0" Z="0.17975" />
+          <Scale X="1.55" Y="1.55" Z="1.55" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304002" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="CableStem" Ref="OutOfOptions_Rover_Visual_CoreCableStem">
         <Transform>
-          <Position X="0.0063999998" Y="-0.138" Z="0" />
-          <Scale X="0.52499998" Y="0.52499998" Z="0.52499998" />
+          <Position X="0.0142" Y="0" Z="0.17975" />
+          <Scale X="0.66843748" Y="1.55" Z="1.55" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304003" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_0" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
-          <Position X="0.0063999998" Y="-0.138" Z="0.1376" />
-          <Scale X="0.52499998" Y="0.52499998" Z="0.52499998" />
+          <Position X="0.0272" Y="-0.1345" Z="-0.059168003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304004" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_1" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
-          <Position X="0.0063999998" Y="0.138" Z="-0.1376" />
-          <Scale X="0.52499998" Y="0.52499998" Z="0.52499998" />
+          <Position X="0.049600001" Y="-0.1345" Z="-0.059168003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304005" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_2" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
-          <Position X="0.0063999998" Y="0.138" Z="0" />
-          <Scale X="0.52499998" Y="0.52499998" Z="0.52499998" />
+          <Position X="0.071999997" Y="-0.1345" Z="-0.059168003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304006" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_3" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
-          <Position X="0.0063999998" Y="0.138" Z="0.1376" />
-          <Scale X="0.52499998" Y="0.52499998" Z="0.52499998" />
+          <Position X="0.094400004" Y="-0.1345" Z="-0.059168003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304007" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_4" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
-          <Position X="0.14399999" Y="-0.1155" Z="-0.16150001" />
+          <Position X="0.1168" Y="-0.1345" Z="-0.059168003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinN1_0_5" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
+        <Transform>
+          <Position X="0.1392" Y="-0.1345" Z="-0.059168003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinN1_1_0" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
+        <Transform>
+          <Position X="0.0272" Y="-0.1345" Z="0.059168003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinN1_1_1" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
+        <Transform>
+          <Position X="0.049600001" Y="-0.1345" Z="0.059168003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinN1_1_2" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
+        <Transform>
+          <Position X="0.071999997" Y="-0.1345" Z="0.059168003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinN1_1_3" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
+        <Transform>
+          <Position X="0.094400004" Y="-0.1345" Z="0.059168003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinN1_1_4" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
+        <Transform>
+          <Position X="0.1168" Y="-0.1345" Z="0.059168003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinN1_1_5" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
+        <Transform>
+          <Position X="0.1392" Y="-0.1345" Z="0.059168003" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_0_0" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
+        <Transform>
+          <Position X="0.0272" Y="0.1345" Z="-0.059168003" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_0_1" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
+        <Transform>
+          <Position X="0.049600001" Y="0.1345" Z="-0.059168003" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_0_2" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
+        <Transform>
+          <Position X="0.071999997" Y="0.1345" Z="-0.059168003" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_0_3" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
+        <Transform>
+          <Position X="0.094400004" Y="0.1345" Z="-0.059168003" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_0_4" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
+        <Transform>
+          <Position X="0.1168" Y="0.1345" Z="-0.059168003" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_0_5" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
+        <Transform>
+          <Position X="0.1392" Y="0.1345" Z="-0.059168003" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_0" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
+        <Transform>
+          <Position X="0.0272" Y="0.1345" Z="0.059168003" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_1" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
+        <Transform>
+          <Position X="0.049600001" Y="0.1345" Z="0.059168003" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_2" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
+        <Transform>
+          <Position X="0.071999997" Y="0.1345" Z="0.059168003" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_3" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
+        <Transform>
+          <Position X="0.094400004" Y="0.1345" Z="0.059168003" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_4" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
+        <Transform>
+          <Position X="0.1168" Y="0.1345" Z="0.059168003" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_5" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
+        <Transform>
+          <Position X="0.1392" Y="0.1345" Z="0.059168003" />
+          <Scale X="1.25" Y="1.2857138" Z="0.35702068" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="GrabHandle" Ref="OutOfOptions_Rover_Visual_BatteryGrabHandle">
+        <Transform>
+          <Position X="0.088" Y="0" Z="-0.17200001" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.25" Y="1.4" Z="1.7" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="LidBoltLAft" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.15682501" Y="-0.11815" Z="-0.16365001" />
           <Scale X="0.5" Y="0.5" Z="0.5" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304008" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="LidBoltLFwd" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.14399999" Y="0.1155" Z="-0.16150001" />
+          <Position X="0.15682501" Y="-0.11815" Z="0.16365001" />
           <Scale X="0.5" Y="0.5" Z="0.5" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304009" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="LidBoltRAft" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.14399999" Y="-0.1155" Z="-0.080750003" />
+          <Position X="0.15682501" Y="0.11815" Z="-0.16365001" />
           <Scale X="0.5" Y="0.5" Z="0.5" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304010" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="LidBoltRFwd" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.14399999" Y="0.1155" Z="-0.080750003" />
+          <Position X="0.15682501" Y="0.11815" Z="0.16365001" />
           <Scale X="0.5" Y="0.5" Z="0.5" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304011" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="MountBoltLAft" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.14399999" Y="-0.1155" Z="0" />
-          <Scale X="0.5" Y="0.5" Z="0.5" />
+          <Position X="0.0080000004" Y="-0.14399999" Z="-0.19400001" />
+          <Scale X="0.44999999" Y="0.44999999" Z="0.44999999" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304012" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="MountBoltLFwd" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.14399999" Y="0.1155" Z="0" />
-          <Scale X="0.5" Y="0.5" Z="0.5" />
+          <Position X="0.0080000004" Y="-0.14399999" Z="0.19400001" />
+          <Scale X="0.44999999" Y="0.44999999" Z="0.44999999" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304013" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="MountBoltRAft" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.14399999" Y="-0.1155" Z="0.080750003" />
-          <Scale X="0.5" Y="0.5" Z="0.5" />
+          <Position X="0.0080000004" Y="0.14399999" Z="-0.19400001" />
+          <Scale X="0.44999999" Y="0.44999999" Z="0.44999999" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304014" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="MountBoltRFwd" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.14399999" Y="0.1155" Z="0.080750003" />
-          <Scale X="0.5" Y="0.5" Z="0.5" />
+          <Position X="0.0080000004" Y="0.14399999" Z="0.19400001" />
+          <Scale X="0.44999999" Y="0.44999999" Z="0.44999999" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304015" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="MountSkirt" Ref="OutOfOptions_Rover_Visual_BatteryMountSkirt">
         <Transform>
-          <Position X="0.14399999" Y="-0.1155" Z="0.16150001" />
-          <Scale X="0.5" Y="0.5" Z="0.5" />
+          <Position X="0" Y="0" Z="0" />
+          <Scale X="1.9999999" Y="1.9999999" Z="2" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304016" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="OopsBoltN1_N1" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.14399999" Y="0.1155" Z="0.16150001" />
-          <Scale X="0.5" Y="0.5" Z="0.5" />
+          <Position X="0.15782499" Y="-0.033974998" Z="0.140175" />
+          <Scale X="0.23999999" Y="0.23999999" Z="0.23999999" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304017" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="OopsBoltN1_P1" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.14399999" Y="0" Z="-0.16150001" />
-          <Scale X="0.5" Y="0.5" Z="0.5" />
+          <Position X="0.15782499" Y="-0.033974998" Z="0.160125" />
+          <Scale X="0.23999999" Y="0.23999999" Z="0.23999999" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304018" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="OopsBoltP1_N1" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.14399999" Y="0" Z="0.16150001" />
-          <Scale X="0.5" Y="0.5" Z="0.5" />
+          <Position X="0.15782499" Y="0.033975001" Z="0.140175" />
+          <Scale X="0.23999999" Y="0.23999999" Z="0.23999999" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304019" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="OopsBoltP1_P1" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.093535997" Y="-0.069300003" Z="-0.1846" />
+          <Position X="0.15782499" Y="0.033975001" Z="0.160125" />
+          <Scale X="0.23999999" Y="0.23999999" Z="0.23999999" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="OopsPlacard" Ref="OutOfOptions_Rover_Visual_OopsPlacard">
+        <Transform>
+          <Position X="0.15682501" Y="0" Z="0.15015" />
+          <Scale X="1" Y="1.5" Z="1.5" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="StatusPanel" Ref="OutOfOptions_Rover_Visual_BatteryStatusPanel">
+        <Transform>
+          <Position X="0.15682501" Y="0" Z="-0.070519999" />
           <Rotation X="0" Y="1.5707963" Z="0" />
-          <Scale X="0.49000001" Y="0.49000001" Z="0.49000001" />
+          <Scale X="0.75" Y="0.75" Z="1" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304020" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="TerminalAssembly" Ref="OutOfOptions_Rover_Visual_CoreTerminalAssembly">
         <Transform>
-          <Position X="0.093535997" Y="0.069300003" Z="-0.1846" />
-          <Rotation X="0" Y="1.5707963" Z="0" />
-          <Scale X="0.49000001" Y="0.49000001" Z="0.49000001" />
+          <Position X="0.075618751" Y="-0.043400001" Z="0.17200001" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.55" Y="1.55" Z="1.55" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304021" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="TerminalNut0" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.093535997" Y="-0.069300003" Z="0.1846" />
+          <Position X="0.081818752" Y="-0.0155" Z="0.17835499" />
           <Rotation X="0" Y="-1.5707963" Z="0" />
-          <Scale X="0.49000001" Y="0.49000001" Z="0.49000001" />
+          <Scale X="0.75950003" Y="0.75950003" Z="0.75950003" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304022" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="TerminalNut1" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.093535997" Y="0.069300003" Z="0.1846" />
+          <Position X="0.081818752" Y="0.0155" Z="0.17835499" />
           <Rotation X="0" Y="-1.5707963" Z="0" />
-          <Scale X="0.49000001" Y="0.49000001" Z="0.49000001" />
+          <Scale X="0.75950003" Y="0.75950003" Z="0.75950003" />
         </Transform>
       </SubPart>
     </SubParts>
@@ -3495,164 +3767,342 @@
           <Position X="0" Y="0" Z="0" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304001" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="CableEntry" Ref="OutOfOptions_Rover_Visual_CoreCableEntryPlate">
         <Transform>
-          <Position X="0.0096000005" Y="-0.207" Z="-0.20640001" />
-          <Scale X="0.66500002" Y="0.66500002" Z="0.66500002" />
+          <Position X="0.012" Y="0" Z="0.26800001" />
+          <Scale X="2" Y="2" Z="2" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304002" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="CableStem" Ref="OutOfOptions_Rover_Visual_CoreCableStem">
         <Transform>
-          <Position X="0.0096000005" Y="-0.207" Z="0" />
-          <Scale X="0.66500002" Y="0.66500002" Z="0.66500002" />
+          <Position X="0.02" Y="0" Z="0.26800001" />
+          <Scale X="0.86250001" Y="2" Z="2" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304003" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_0" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
-          <Position X="0.0096000005" Y="-0.207" Z="0.20640001" />
-          <Scale X="0.66500002" Y="0.66500002" Z="0.66500002" />
+          <Position X="0.040800001" Y="-0.20200001" Z="-0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304004" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_1" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
-          <Position X="0.0096000005" Y="0.207" Z="-0.20640001" />
-          <Scale X="0.66500002" Y="0.66500002" Z="0.66500002" />
+          <Position X="0.064800002" Y="-0.20200001" Z="-0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304005" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_2" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
-          <Position X="0.0096000005" Y="0.207" Z="0" />
-          <Scale X="0.66500002" Y="0.66500002" Z="0.66500002" />
+          <Position X="0.088799998" Y="-0.20200001" Z="-0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304006" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_3" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
-          <Position X="0.0096000005" Y="0.207" Z="0.20640001" />
-          <Scale X="0.66500002" Y="0.66500002" Z="0.66500002" />
+          <Position X="0.1128" Y="-0.20200001" Z="-0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304007" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_4" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
-          <Position X="0.21600001" Y="-0.17475" Z="-0.24375001" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.13680001" Y="-0.20200001" Z="-0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304008" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_5" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
-          <Position X="0.21600001" Y="0.17475" Z="-0.24375001" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.1608" Y="-0.20200001" Z="-0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304009" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_6" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
-          <Position X="0.21600001" Y="-0.17475" Z="-0.14624999" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.1848" Y="-0.20200001" Z="-0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304010" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_0_7" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
-          <Position X="0.21600001" Y="0.17475" Z="-0.14624999" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.2088" Y="-0.20200001" Z="-0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304011" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_1_0" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
-          <Position X="0.21600001" Y="-0.17475" Z="-0.048749998" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.040800001" Y="-0.20200001" Z="0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304012" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_1_1" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
-          <Position X="0.21600001" Y="0.17475" Z="-0.048749998" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.064800002" Y="-0.20200001" Z="0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304013" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_1_2" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
-          <Position X="0.21600001" Y="-0.17475" Z="0.048749998" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.088799998" Y="-0.20200001" Z="0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304014" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_1_3" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
-          <Position X="0.21600001" Y="0.17475" Z="0.048749998" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.1128" Y="-0.20200001" Z="0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304015" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_1_4" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
-          <Position X="0.21600001" Y="-0.17475" Z="0.14624999" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.13680001" Y="-0.20200001" Z="0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304016" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_1_5" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
-          <Position X="0.21600001" Y="0.17475" Z="0.14624999" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.1608" Y="-0.20200001" Z="0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304017" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_1_6" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
-          <Position X="0.21600001" Y="-0.17475" Z="0.24375001" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.1848" Y="-0.20200001" Z="0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304018" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinN1_1_7" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
-          <Position X="0.21600001" Y="0.17475" Z="0.24375001" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.2088" Y="-0.20200001" Z="0.12678857" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304019" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinP1_0_0" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
-          <Position X="0.21600001" Y="-0.058249999" Z="-0.24375001" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.040800001" Y="0.20200001" Z="-0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304020" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinP1_0_1" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
         <Transform>
-          <Position X="0.21600001" Y="-0.058249999" Z="0.24375001" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.064800002" Y="0.20200001" Z="-0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304021" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinP1_0_2" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
         <Transform>
-          <Position X="0.21600001" Y="0.058249999" Z="-0.24375001" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.088799998" Y="0.20200001" Z="-0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304022" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinP1_0_3" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
         <Transform>
-          <Position X="0.21600001" Y="0.058249999" Z="0.24375001" />
-          <Scale X="0.63333333" Y="0.63333333" Z="0.63333333" />
+          <Position X="0.1128" Y="0.20200001" Z="-0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304023" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="FinP1_0_4" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
         <Transform>
-          <Position X="0.140304" Y="-0.10395" Z="-0.27689999" />
+          <Position X="0.13680001" Y="0.20200001" Z="-0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_0_5" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
+        <Transform>
+          <Position X="0.1608" Y="0.20200001" Z="-0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_0_6" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
+        <Transform>
+          <Position X="0.1848" Y="0.20200001" Z="-0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_0_7" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
+        <Transform>
+          <Position X="0.2088" Y="0.20200001" Z="-0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_0" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
+        <Transform>
+          <Position X="0.040800001" Y="0.20200001" Z="0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_1" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
+        <Transform>
+          <Position X="0.064800002" Y="0.20200001" Z="0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_2" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
+        <Transform>
+          <Position X="0.088799998" Y="0.20200001" Z="0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_3" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
+        <Transform>
+          <Position X="0.1128" Y="0.20200001" Z="0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_4" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinB">
+        <Transform>
+          <Position X="0.13680001" Y="0.20200001" Z="0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_5" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinD">
+        <Transform>
+          <Position X="0.1608" Y="0.20200001" Z="0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_6" Ref="OutOfOptions_Rover_Visual_CoreCoolingFin">
+        <Transform>
+          <Position X="0.1848" Y="0.20200001" Z="0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="FinP1_1_7" Ref="OutOfOptions_Rover_Visual_CoreCoolingFinC">
+        <Transform>
+          <Position X="0.2088" Y="0.20200001" Z="0.12678857" />
+          <Scale X="1.5" Y="1.9285718" Z="0.37099507" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="GrabHandle" Ref="OutOfOptions_Rover_Visual_BatteryGrabHandle">
+        <Transform>
+          <Position X="0.132" Y="0" Z="-0.25799999" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="1.5" Y="2.0999999" Z="2.25" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="LidBoltLAft" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.23593602" Y="-0.18115" Z="-0.24965" />
+          <Scale X="0.63999999" Y="0.63999999" Z="0.63999999" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="LidBoltLFwd" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.23593602" Y="-0.18115" Z="0.24965" />
+          <Scale X="0.63999999" Y="0.63999999" Z="0.63999999" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="LidBoltRAft" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.23593602" Y="0.18115" Z="-0.24965" />
+          <Scale X="0.63999999" Y="0.63999999" Z="0.63999999" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="LidBoltRFwd" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.23593602" Y="0.18115" Z="0.24965" />
+          <Scale X="0.63999999" Y="0.63999999" Z="0.63999999" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="MountBoltLAft" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.012" Y="-0.219" Z="-0.294" />
+          <Scale X="0.44999999" Y="0.44999999" Z="0.44999999" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="MountBoltLFwd" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.012" Y="-0.219" Z="0.294" />
+          <Scale X="0.44999999" Y="0.44999999" Z="0.44999999" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="MountBoltRAft" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.012" Y="0.219" Z="-0.294" />
+          <Scale X="0.44999999" Y="0.44999999" Z="0.44999999" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="MountBoltRFwd" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.012" Y="0.219" Z="0.294" />
+          <Scale X="0.44999999" Y="0.44999999" Z="0.44999999" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="MountSkirt" Ref="OutOfOptions_Rover_Visual_BatteryMountSkirt">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Scale X="2.9999998" Y="3" Z="3" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="OopsBoltN1_N1" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.23693602" Y="-0.048697501" Z="0.21600249" />
+          <Scale X="0.34399998" Y="0.34399998" Z="0.34399998" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="OopsBoltN1_P1" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.23693602" Y="-0.048697501" Z="0.24459749" />
+          <Scale X="0.34399998" Y="0.34399998" Z="0.34399998" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="OopsBoltP1_N1" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.23693602" Y="0.048697498" Z="0.21600249" />
+          <Scale X="0.34399998" Y="0.34399998" Z="0.34399998" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="OopsBoltP1_P1" Ref="OutOfOptions_Rover_Visual_HexHead304">
+        <Transform>
+          <Position X="0.23693602" Y="0.048697498" Z="0.24459749" />
+          <Scale X="0.34399998" Y="0.34399998" Z="0.34399998" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="OopsPlacard" Ref="OutOfOptions_Rover_Visual_OopsPlacard">
+        <Transform>
+          <Position X="0.23593602" Y="0" Z="0.23029999" />
+          <Scale X="1" Y="2.1500001" Z="2.1500001" />
+        </Transform>
+      </SubPart>
+      <SubPart Key="StatusPanel" Ref="OutOfOptions_Rover_Visual_BatteryStatusPanel">
+        <Transform>
+          <Position X="0.235936" Y="0" Z="-0.10578" />
           <Rotation X="0" Y="1.5707963" Z="0" />
-          <Scale X="0.73500001" Y="0.73500001" Z="0.73500001" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304024" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="TerminalAssembly" Ref="OutOfOptions_Rover_Visual_CoreTerminalAssembly">
         <Transform>
-          <Position X="0.140304" Y="0.10395" Z="-0.27689999" />
-          <Rotation X="0" Y="1.5707963" Z="0" />
-          <Scale X="0.73500001" Y="0.73500001" Z="0.73500001" />
+          <Position X="0.099250004" Y="-0.056000002" Z="0.25799999" />
+          <Rotation X="-3.1415925" Y="0" Z="0" />
+          <Scale X="2" Y="2" Z="2" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304025" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="TerminalNut0" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.140304" Y="-0.10395" Z="0.27689999" />
+          <Position X="0.10725" Y="-0.02" Z="0.26620001" />
           <Rotation X="0" Y="-1.5707963" Z="0" />
-          <Scale X="0.73500001" Y="0.73500001" Z="0.73500001" />
+          <Scale X="0.98000002" Y="0.98000002" Z="0.98000002" />
         </Transform>
       </SubPart>
-      <SubPart Key="HexHead304026" Ref="OutOfOptions_Rover_Visual_HexHead304">
+      <SubPart Key="TerminalNut1" Ref="OutOfOptions_Rover_Visual_HexHead304">
         <Transform>
-          <Position X="0.140304" Y="0.10395" Z="0.27689999" />
+          <Position X="0.10725" Y="0.02" Z="0.26620001" />
           <Rotation X="0" Y="-1.5707963" Z="0" />
-          <Scale X="0.73500001" Y="0.73500001" Z="0.73500001" />
+          <Scale X="0.98000002" Y="0.98000002" Z="0.98000002" />
         </Transform>
       </SubPart>
     </SubParts>
@@ -6400,6 +6850,24 @@
       </PartModel>
     </Components>
   </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_BatteryGrabHandle">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_BatteryGrabHandle_Model">
+        <Mesh Ref="OutOfOptions_Rover_Visual_BatteryGrabHandle" />
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_BatteryMountSkirt">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_BatteryMountSkirt_Model">
+        <Mesh Ref="OutOfOptions_Rover_Visual_BatteryMountSkirt" />
+        <Material Ref="OutOfOptions_Rover_CorePanelFinish" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
   <SubPart Id="OutOfOptions_Rover_Visual_HexHead304">
     <Components>
       <PartModel Key="OutOfOptions_Rover_Visual_HexHead304_Model">
@@ -6472,6 +6940,15 @@
       <PartModel Key="OutOfOptions_Rover_Visual_CoreStatusPanel_Model">
         <Mesh Ref="OutOfOptions_Rover_Visual_CoreStatusPanel" />
         <Material Ref="OutOfOptions_Rover_Cores" />
+        <RayTracing>Enabled</RayTracing>
+      </PartModel>
+    </Components>
+  </SubPart>
+  <SubPart Id="OutOfOptions_Rover_Visual_BatteryStatusPanel">
+    <Components>
+      <PartModel Key="OutOfOptions_Rover_Visual_BatteryStatusPanel_Model">
+        <Mesh Ref="OutOfOptions_Rover_Visual_BatteryStatusPanel" />
+        <Material Ref="OutOfOptions_Rover_Batteries" />
         <RayTracing>Enabled</RayTracing>
       </PartModel>
     </Components>

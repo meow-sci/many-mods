@@ -341,7 +341,8 @@
       ],
       "max_drawing_height": 140,
       "notes": [
-        "All batteries share their mounting datum and electrical connector convention."
+        "All batteries share their mounting datum and electrical connector convention.",
+        "Shared APG-inspired fins, core-style Y terminals, four-corner stainless hardware, yellow skirt and OOPS placard."
       ],
       "rows": [
         {
@@ -349,7 +350,7 @@
           "source": "BatteryS.blend",
           "label": "Battery S",
           "notes": [
-            "Weathered thermal-painted aluminum"
+            "Weathered thermal-painted aluminum, 1,780 placed triangles"
           ],
           "mount_axis": "Z"
         },
@@ -358,7 +359,7 @@
           "source": "BatteryM.blend",
           "label": "Battery M",
           "notes": [
-            "Weathered thermal-painted aluminum"
+            "Weathered thermal-painted aluminum, 2,052 placed triangles"
           ],
           "mount_axis": "Z"
         },
@@ -367,7 +368,7 @@
           "source": "BatteryL.blend",
           "label": "Battery L",
           "notes": [
-            "Weathered thermal-painted aluminum"
+            "Weathered thermal-painted aluminum, 2,324 placed triangles"
           ],
           "mount_axis": "Z"
         }
