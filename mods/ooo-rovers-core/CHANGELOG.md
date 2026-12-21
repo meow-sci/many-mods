@@ -2,6 +2,18 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.23.0 (2026-12-21)
+
+Changes since [`ooo-rovers-core-1.18.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.18.0...ooo-rovers-core-1.23.0).
+
+### Features
+
+- add aligned HUD info and clutter visualization buttons (4d8b7d4)
+
+### Fixes
+
+- sense raised decks and format suspension travel safely (1d74e97)
+
 ## 1.18.0 (2026-12-21)
 
 Changes since [`ooo-rovers-core-1.15.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.15.0...ooo-rovers-core-1.18.0).
