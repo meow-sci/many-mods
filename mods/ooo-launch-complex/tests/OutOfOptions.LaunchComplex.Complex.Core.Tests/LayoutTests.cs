@@ -32,7 +32,9 @@ internal static class LayoutTests
         Check.Equal(7, layout.Parking.Rows.Count, "parking.rows");
         Check.Equal("pad", layout.Parking.Rows[2].Id, "parking.rows[2].id");
         Check.Equal(17, layout.Paths.Loop.Count, "paths.loop");
-        Check.Equal(10, layout.Plaza.Count, "plaza");
+        Check.Equal(13, layout.Plaza.Count, "plaza");
+        Check.Equal(new SitePoint(-319, -50), layout.Plaza[0], "plaza north apron join");
+        Check.Equal(new SitePoint(-255, -130), layout.Plaza[7], "plaza science apron join");
         Check.Equal(new SitePoint(-300, -345), layout.Proving!.Area.Centre, "proving.centre");
         Check.Equal(new SitePoint(130, 95), layout.Proving.Area.Semi, "proving.semi");
         Check.Equal(25, layout.Proving.Main.Count, "proving.main");

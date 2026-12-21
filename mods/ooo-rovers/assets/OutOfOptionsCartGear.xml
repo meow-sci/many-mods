@@ -84,6 +84,13 @@
           <Scale X="0.12" Y="0.12" Z="0.12" />
         </Transform>
       </Connector>
+      <Connector Key="ChassisMount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="-1.57079632679" />
+          <Scale X="0.12" Y="0.12" Z="0.12" />
+        </Transform>
+      </Connector>
     </Connectors>
     <InertMasses>
       <CustomMass>
@@ -129,6 +136,13 @@
           <Scale X="0.12" Y="0.12" Z="0.12" />
         </Transform>
       </Connector>
+      <Connector Key="ChassisMount">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="-1.57079632679" />
+          <Scale X="0.12" Y="0.12" Z="0.12" />
+        </Transform>
+      </Connector>
     </Connectors>
     <InertMasses>
       <CustomMass>
@@ -163,7 +177,7 @@
       </Connector>
       <Connector Key="Outer">
         <Transform>
-          <Position X="0" Y="0.02" Z="0" />
+          <Position X="0" Y="0.0708" Z="0" />
           <Rotation X="0" Y="0" Z="1.5708" />
           <Scale X="0.12" Y="0.12" Z="0.12" />
         </Transform>
@@ -179,7 +193,7 @@
     </Connectors>
     <InertMasses>
       <CustomMass>
-        <LocationAsmb X="0" Y="0.01" Z="0" />
+        <LocationAsmb X="0" Y="0.0354" Z="0" />
         <Mass Kg="8" />
         <MassSpecificInertia Ixx="0.005" Iyy="0.007" Izz="0.005" />
       </CustomMass>
@@ -188,7 +202,7 @@
       <PowerConsumer Key="Drive">
         <Consumed W="2800" />
       </PowerConsumer>
-      <OutOfOptionsMotor StallTorque="215" PeakPower="2800" NoLoadSpeed="29.16" Efficiency="0.85" BrakeTorque="210" CopperLoss="0.01" Diameter="0.16" Length="0.02" SpeedChange="6" />
+      <OutOfOptionsMotor StallTorque="215" PeakPower="2800" NoLoadSpeed="29.16" Efficiency="0.85" BrakeTorque="210" CopperLoss="0.01" Diameter="0.16" Length="0.0708" SpeedChange="6" />
     </Components>
   </Part>
 

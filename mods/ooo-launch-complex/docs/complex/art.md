@@ -37,7 +37,10 @@ Blender 5.3 headless, `make.ps1 [-Module <name>] [-Stage model|surfaces|export|t
 
 The entrance landings sit 25 mm below the interior floor. Their ramp and stair sections meet at the same height,
 and the metal nosing also stays below the floor so their overlapping footprint cannot produce z-fighting.
+The admin entrance uses the exposed concrete floor and lighter walking path. The old entrance mat was removed.
 Road junctions, parking aprons and facility entrances share a non-overlapping pavement partition. Facility pavers and parking claim their footprints first, then the complete asphalt network claims its cores. A second pass adds 0.30 m kerbs to the exposed road boundaries, clipping them at connected roads and aprons. Road surfaces and convex collision cells use the same outlines, with the proving lane, its kerbs and its descending ramp united into a single hull.
+The Astronaut Hall parking apron follows the adjacent road tangent. Its road-facing edge is separated from the outer kerb by approximately 0.30–0.43 m of grass, and the charging posts sit at terrain height behind the bays.
+The plaza's west outline meets the curved Mission Control and Science Center aprons, covering the triangular gaps with the shared paver material. The pavement partition clips the shared boundaries before generating geometry and collision cells.
 Dome arm shoes have horizontal seats on the ring beam and tapered upper joints that follow the arm.
 The engine area road shares the grounds spur's cross-section at the entrance, including its tangent and collision surface. Its main road follows a cubic curve from that tangent and reserves the grounds parking footprint to keep the connection flush.
 The ground station fence opening follows the tapered paver footprint with 0.6 m of clearance along the fence circle on either side. Three additional openings of 5.2 m give access from the north, east and south, and the fence colliders coincide with the straight rail spans between openings.
@@ -49,8 +52,10 @@ The dome plinths are exposed and the uplights sit 5.5 m beyond the plinth allowa
 with their lenses inclined 30° toward the building.
 VAB walkway panels have an inset at each bend, with their arrows and wear in the shared paint atlas. Their opaque material avoids blended-depth artifacts and reuses the existing texture maps.
 The proving-ground flood masts are now kept clear of the entry lane and its terrain ramp. The engine gate and flame-trench apron share exact boundaries. Mission Control's stair landings use the existing floor wherever it covers them, its raised tiers use disjoint radial collision cells, and the four dome plinths share a single footprint partition.
+Mission Control's raised deck and VAB-side gallery use the same pavement partition for the visible slab and its convex support hulls. The 9 support hulls follow the 38 visible cells, including the gallery's straight inner chords. The perimeter is extracted from the union of those cells, and the fascia, glass and rails meet on a shared miter at each corner. Interior cell edges produce no railing branches. The stair notch meets the straight overlook edge, eliminating a disconnected triangular floor sliver and its overlapping glass panes.
 
 Run `audit_colliders.py` with Blender's Python after exporting all modules. It tests convex hull and box intersections in site space, lists overlapping upward surfaces by projected area, and flags fully enclosed collision shapes in the same activation group. The exporter removes wholly contained boxes in that group. Curved shell wall panels deliberately meet with collision coverage at their seams. The audit includes these structural intersections for review.
+The entrance and gallery pass audited 6,875 colliders. There were no upward surface overlaps in Grounds or wholly contained pairs in the same activation group. The remaining upward intersections include dome-shell joints, engine-yard barrier joins, and Mission Control tier and office wall joins. The gallery driving regression exercises the actual raised wheel-support surfaces.
 
 The workdeck fascias use a closed mitered profile; the telescoping access bridges and their colliders have been removed.
 Straight deck braces and ties meet the actual geodesic ribs at angular wall shoes. The lower braces seat into matching

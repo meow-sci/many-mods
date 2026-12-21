@@ -13,6 +13,7 @@
 from pathlib import Path
 import hashlib
 import json
+import math
 import struct
 import sys
 import tomllib
@@ -71,15 +72,47 @@ for name in materials.TABLE:
             "Run art/complex/surfaces/compact.py in Blender, then make.ps1 -Stage textures."
         )
 content = [f"Content/{p.name}" for p in (assets.parent / "complex/game/Content").glob("*.json")]
-# Ready-made carts: every file of assets/Vehicles ships under Vehicles/. Physics numbers live in the part XML.
+# Ready-made carts: every file of assets/Vehicles ships under Vehicles/. The templates tune each cart motor to 10 m/s.
 assert {p.name for p in (assets / "Vehicles").iterdir()} == {"GolfCart", "GolfCartBlue", "GolfCartPink"}
 cart = ET.parse(assets / "PreGameCarts.xml").getroot()
 provider = ET.parse(assets.parent.parent / "ooo-rovers/assets/OutOfOptionsCartGear.xml").getroot()
+for subpart in cart.findall("SubPart"):
+    visible = subpart.find("Components/PartModel/Mesh")
+    if visible is not None:
+        view = subpart.find("Components/MeshView/Mesh")
+        assert view is not None and view.get("Ref") == visible.get("Ref"), f"{subpart.get('Id')}: missing editor surface mesh"
+socket_keys = [f"Suspension{axle}{side}" for axle in ("Front", "Rear") for side in ("Right", "Left")]
+for body in cart.findall("Part"):
+    assert body.get("FaceSnapMode", "Mesh") == "Mesh", f"{body.get('Id')}: surface snapping must use the body mesh"
+    assert [c.get("Key") for c in body.findall("Connectors/Connector")] == ["Node", *socket_keys], f"{body.get('Id')}: missing cart suspension sockets"
+for axle in ("Front", "Rear"):
+    plugs = provider.findall(f'Part[@Id="OutOfOptions_Rover_Cart_Corner{axle}"]/Connectors/Connector')
+    assert [c.get("Key") for c in plugs] == ["Mount", "Hub", "ChassisMount"] and plugs[2].find("Flags") is None, f"{axle}: missing chassis stack connector or legacy mount"
 known = {e.get("Id") for root in (cart, provider) for e in root if e.tag in ("Part", "SubPart")}
 for design in (assets / "Vehicles").glob("*/vehicle.xml"):
-    missing = {e.get("InstanceOf") for e in ET.parse(design).iter()
+    craft = ET.parse(design)
+    missing = {e.get("InstanceOf") for e in craft.iter()
                if e.tag in ("PartRef", "RootPartRef", "SubPartRef")} - known
     assert not missing, f"{design}: unknown cart references {missing}"
+    root = craft.find("RootPartRef")
+    body = cart.find(f'Part[@Id="{root.get("InstanceOf")}"]')
+    sockets = body.findall("Connectors/Connector")[1:]
+    joints = {int(ref.get("Index")): ref.get("ConnectedLocalInstanceId") for ref in root.findall("PartConnectorRef")}
+    assert set(joints) == {1, 2, 3, 4}, f"{design}: incomplete chassis stack connections"
+    for index, socket in enumerate(sockets, 1):
+        corner = root.find(f'PartRef[@LocalInstanceId="{joints[index]}"]')
+        assert corner is not None and corner.get("InstanceOf").startswith("OutOfOptions_Rover_Cart_Corner"), f"{design}: invalid suspension child"
+        assert corner.find(f'PartConnectorRef[@Index="2"][@ConnectedLocalInstanceId="{root.get("LocalInstanceId")}"]') is not None, f"{design}: missing reciprocal chassis connection"
+        assert corner.find("Transform/Position").attrib == socket.find("Transform/Position").attrib, f"{design}: suspension displaced from its chassis socket"
+    radius = float(provider.find('Part[@Id="OutOfOptions_Rover_Cart_Wheel"]/Components/OutOfOptionsWheel').get("Radius"))
+    motors = craft.findall('.//PartRef[@InstanceOf="OutOfOptions_Rover_Cart_Motor"]')
+    assert len(motors) == 4, f"{design}: expected four cart hub motors"
+    for motor in motors:
+        settings = motor.find("OutOfOptionsMotorSettings")
+        assert settings is not None and settings.get("Schema") == "2", f"{design}: missing motor overdrive"
+        assert math.isclose(float(settings.get("NoLoadSpeed")) * .85 * radius, 10.0, abs_tol=1e-5), f"{design}: motor cruise speed differs from 10 m/s"
+        wheel = motor.find('PartRef[@InstanceOf="OutOfOptions_Rover_Cart_Wheel"]')
+        assert wheel is not None and math.isclose(abs(float(wheel.find("Transform/Position").get("Y"))), .4808, abs_tol=1e-5), f"{design}: cart wheel centre must be 480.8 mm off the centreline"
 vehicles = [f"Vehicles/{p.relative_to(assets / 'Vehicles').as_posix()}" for p in (assets / "Vehicles").rglob("*") if p.is_file()]
 files = {"mod.toml", "LICENSE", "MeowSci.OutOfOptions.LaunchComplex.deps.json", *xml, *ASSEMBLIES, *art, *content, *vehicles}
 actual = {p.relative_to(stage).as_posix() for p in stage.rglob("*") if p.is_file()}

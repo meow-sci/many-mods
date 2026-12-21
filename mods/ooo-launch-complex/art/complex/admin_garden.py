@@ -1,7 +1,7 @@
 """Module admin, the garden of the atrium (as in the Spheres: a garden with rooms in it): planted islands edged by curved
 oak benches and stone kerbs, a live oak and tall cabbage palms rising past the deck's edge, a living wall, ivy hanging
 from the stair, a shallow basin with stones by the entrance; the floor's
-second tone (polished concrete paths along the walking routes, winding round the islands) and the entrance mat.
+second tone (polished concrete paths along the walking routes, winding round the islands).
 
 Every island keeps clear of the main axis and of check.py's walking routes (see ROUTES in the comments below)."""
 import math
@@ -269,8 +269,7 @@ def stair_green(M):
 
 
 def floor(M):
-    """The floor's second tone: polished concrete paths along the walking routes, winding round the islands; the
-    entrance mat."""
+    """The floor's second tone: polished concrete paths along the walking routes, winding round the islands."""
     def smooth(pts, n=6):
         out = []
         for i in range(len(pts) - 1):
@@ -304,8 +303,6 @@ def floor(M):
             s.sweep([(x, y, F0) for x, y in line], profile, (0, 0, 1))
             if k == 0:  # Resume the entrance path on the desk side of the emblem.
                 s.sweep([A.site(*approach(180), F0), A.site(21.5, 0, F0)], profile, (0, 0, 1))
-    with M.piece('EntranceMat', 'Props', interior=True, cell='CarpetEdge') as s:
-        ybox(s, site(44.0, 3.5, F0 + .006), (4.2, 8.0, .012), 4.5)
 
 
 def build(M):

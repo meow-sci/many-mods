@@ -66,7 +66,10 @@ for b in lay.bays():
 for b in lay.bays():                      # a charging post at the head of every bay
     c, h = b['centre'], b['heading']
     p = (c[0] + math.cos(h) * (bl / 2 + .35), c[1] + math.sin(h) * (bl / 2 + .35))
-    M.place('ChargePost', (p[0], p[1], TOP), math.degrees(h) + 180)
+    # The hall's row is detached from the road, with the posts on the grass
+    # behind the bays. Seat their feet on that terrain.
+    z = T0 if b['row'] == 'crew' else TOP
+    M.place('ChargePost', (p[0], p[1], z), math.degrees(h) + 180)
 for row in L['parking']['rows']:          # a P sign at the start of every row
     a, h = math.radians(row['along']), math.radians(row['heading'])
     o = row['from']

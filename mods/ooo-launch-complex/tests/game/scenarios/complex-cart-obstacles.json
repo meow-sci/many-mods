@@ -195,8 +195,7 @@
   {
    "expect": {
     "path": "hunterRig.rovers.0.drive.topSpeed",
-    "min": 7.43,
-    "max": 7.45
+    "equals": 10
    }
   },
   {
@@ -344,8 +343,7 @@
   {
    "expect": {
     "path": "polarisRig.rovers.0.drive.topSpeed",
-    "min": 7.43,
-    "max": 7.45
+    "equals": 10
    }
   },
   {
@@ -494,8 +492,7 @@
   {
    "expect": {
     "path": "banjoRig.rovers.0.drive.topSpeed",
-    "min": 7.43,
-    "max": 7.45
+    "equals": 10
    }
   },
   {

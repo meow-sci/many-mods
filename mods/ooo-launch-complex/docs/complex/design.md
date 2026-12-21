@@ -170,7 +170,7 @@ The ground station's perimeter fence has four open access points. The west entra
 # Carts and paths
 
 Asphalt paths 6 m wide after the mockup, kerbs level with the lawn where carts cross, 6 m street lamps on alternating sides with warm pools that just touch, the bubbles uplit from their rib feet, the far fields dark. Twenty-six marked parking bays with charging posts at the plaza, the Science
-Center, the pad, the dish, the Astronaut Hall, the proving grounds and the engine test site. Three carts start at the plaza,
+Center, the pad, the dish, the Astronaut Hall, the proving grounds and the engine test site. The three Astronaut Hall bays open toward the path, with chargers behind the bays on the grass and a roughly 0.30 m grass strip separating the parking apron from the road kerb. The plaza pavers continue out to the Mission Control and Science entrance aprons without the previous triangular grass cutouts. Three carts start at the plaza,
 from left to right Hunter (Gulf-inspired blue and orange), Polaris (Martini-inspired stripes) and Banjo (Pink Pig-inspired pink
 with dark dashed markings). The Plaza visit point is five metres behind the middle bay, facing the carts. Each cart has one centered seat on a
 bench, an open front under the roof, lifted suspension, and round off-road tires. The kittenaut's name is on the left side.

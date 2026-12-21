@@ -21,7 +21,7 @@ The XML turns the part meshes 90 degrees about +X, giving **+X up, +Y right, +Z 
 | `CartAxle` | Rear transaxle centre. The housing stays fixed to the body. |
 | `CartArm`, `CartUpright`, `CartSpringUpper`, `CartSpringLower`, `CartCoil` | Each mesh is local to its own pivot, with the right-hand corner as the master. The rover pose system moves the upright, lower arm and coilover endpoints from travel and steering. The left-side corners are turned 180 degrees about the part's up axis. |
 
-The front hubs are at (0.56, ±0.43, 0.18) and the rear hubs at (-0.58, ±0.43, 0.18) in the authored body frame. The axle
+The front wheel centres are at (0.56, ±0.4808, 0.18) and the rear centres at (-0.58, ±0.4808, 0.18) in the authored body frame, giving a 961.6 mm track. The hub motor's 70.8 mm axial reach puts each wheel 50.8 mm further out while the knuckle and chassis mount remain in place. The parked props use the same centre positions. The axle
 centre is at (-0.58, 0, 0.18). The 0.30 m tyre radius raises the original assembly frame by about 0.12 m above the contact
 surface at rest. The parked props carry that lift in their mesh. Rover suspension allows 0.12 m bump and 0.13 m droop.
 The driver's seat reference is at (-0.42, 0, 1.08), 0.523 m above the recessed bench cushion. The centre of the pan
@@ -35,7 +35,7 @@ The native seated kitten rests its boots on the cushion and holds its paws at it
 | `SpringUpper`, `Coil` | (0, 0.125, 0.38) |
 | `SpringLower` | (0, -0.01, -0.05) |
 
-The deployed mounts, connector order and legacy body and door ids stay the same. The old `Screen` subpart slot has no
+Each cart body has four stack sockets at (0.18, ±0.36, 0.56) and (0.18, ±0.36, −0.58) in assembly coordinates. The front and rear suspension corners have identical `ChassisMount` plugs and can be swapped independently. Both sockets and plugs follow the right- and left-side mount orientations already used by the templates. The legacy surface `Mount` and `Hub` keep their original indices so previous saved carts load. The old `Screen` subpart slot has no
 render component, which preserves the door indices in existing designs and saves. The receiver keeps the driver's
 existing seat key. On loading an old world, a former passenger takes the centre seat if it is free. If a driver already
 has it, the game returns the passenger to the available roster through its normal crew removal method.
@@ -94,4 +94,4 @@ fleet preview. Move them along X to 2.41, 0 and -2.41 m. Check a side view from 
 through `bpy.context.view_layer.objects.active`. Stop the scratch instance after review. Verify the fitted seat
 and compressed textures in the game's `complex-cart-liveries` shot list.
 
-The six running gear meshes also serve as MeshViews for editor picking and surface attachment. The cart body uses its existing hull boxes as native surface targets, including the roof. The internal hub motor has no visible mesh.
+The six running gear meshes, the body frame and the axle also serve as MeshViews for editor picking and surface attachment. KSA uses those rendered surfaces for face snapping, including the roof and bonnet, and retains the simplified hull boxes for physical collisions. The internal hub motor has no visible mesh.

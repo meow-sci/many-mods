@@ -8,11 +8,16 @@ import math
 import kit
 from kit import layout as lay
 from admin_common import A, F0, MZ, GA, Z, SR, SW, SA0, SA1, polar
+from pavement import Pavement
 
 DECK = []          # (site polygon, 'deck' | 'gallery')
 FEET = []          # (u, v) of rib feet
 UNDER = Z - .5     # underside of the deck slab
 BEAM = 1.1         # tie beams: from UNDER - BEAM + ... (bottom at Z - BEAM)
+# Carry the stair notch to the straight overlook edge. Ending it just before that
+# intersection leaves a disconnected triangular deck sliver with overlapping rail panes.
+STAIR_NOTCH_END = max(360 + math.degrees(SA0) - 11.0,
+                      360 - math.degrees(math.acos(MZ['frontU'] / MZ['outer'])))
 
 WO, WAL, WN = lay.wall_frame(lay.BUBBLES['vab'], lay.BUBBLES['admin'])          # WN points from the VAB into admin
 WALL_N, WALL_D = (-WN[0], -WN[1]), -(WO[0] * WN[0] + WO[1] * WN[1] + .6)        # keep n.p <= d: 0.6 m short of the glass
@@ -24,7 +29,7 @@ def to_admin_side(site):
 
 def deck_r(az):
     a = math.degrees(az) % 360
-    if 360 + math.degrees(SA1) - .01 <= a <= 360 + math.degrees(SA0) - 11.0:
+    if 360 + math.degrees(SA1) - .01 <= a <= STAIR_NOTCH_END:
         return SR - SW / 2 - .3
     if 90 <= a <= GA['azimuth'][1]:
         return GA['outer']
@@ -43,8 +48,17 @@ def wedge(a0, a1, rfun, clips):
 
 
 def floors(M):
-    """The deck in wedges (inner and outer halves), and the gallery arm: carpet on the deck, terrazzo on the gallery."""
-    breaks = sorted(set([90 + 10 * i for i in range(19)] + [GA['azimuth'][1], 360 + math.degrees(SA1), 360 + math.degrees(SA0) - 11.0]))
+    """Partition the deck and gallery into matching, non-overlapping rendered and collision slabs."""
+    DECK.clear()
+    paving = Pavement()
+
+    def slab(name, material, outline, kind):
+        start = len(paving.cells)
+        with M.piece(name, material, interior=True) as s:
+            paving.slab(s, outline, UNDER, Z)
+        DECK.extend((poly, kind) for poly, *_ in paving.cells[start:])
+
+    breaks = sorted(set([90 + 10 * i for i in range(19)] + [GA['azimuth'][1], 360 + math.degrees(SA1), STAIR_NOTCH_END]))
     clips = [((1, 0), MZ['frontU']), ((-1, 0), -MZ['backU'])]
     for a0, a1 in zip(breaks, breaks[1:]):
         poly = wedge(math.radians(a0), math.radians(a1), deck_r, clips)
@@ -62,15 +76,14 @@ def floors(M):
             site = to_admin_side(site)
             if len(site) < 3 or abs(lay.poly_area(site)) < .05:
                 continue
-            with M.piece(f'Deck{part}{int(a0) // 20}', 'AdminCarpet', interior=True) as s:
-                s.prism_z(site, UNDER, Z)
-            M.collider_hull([(x, y, z) for x, y in site for z in (UNDER, Z)])
-            DECK.append((site, 'deck'))
+            slab(f'Deck{part}{int(a0) // 20}', 'AdminCarpet', site, 'deck')
     a0, a1 = GA['azimuth']
-    for k in range(int(a0), int(a1), 8):
-        b0, b1 = math.radians(k), math.radians(min(k + 8, a1))
-        n = 4
-        poly = [(GA['inner'] * math.cos(b0 + (b1 - b0) * i / n), GA['inner'] * math.sin(b0 + (b1 - b0) * i / n)) for i in range(n + 1)]
+    for k in range(int(a0), int(a1), 16):
+        b0, b1 = math.radians(k), math.radians(min(k + 16, a1))
+        n = max(1, math.ceil(math.degrees(b1 - b0) / 2))
+        # The straight inside chord makes each larger gallery sector convex.
+        # Its visible floor and supporting hull now have the same footprint.
+        poly = [(GA['inner'] * math.cos(b), GA['inner'] * math.sin(b)) for b in (b0, b1)]
         poly += [(GA['outer'] * math.cos(b1 - (b1 - b0) * i / n), GA['outer'] * math.sin(b1 - (b1 - b0) * i / n)) for i in range(n + 1)]
         poly = lay.clip_halfplane(poly[::-1] if lay.poly_area(poly) < 0 else poly, (-1, 0), -MZ['frontU'])
         if len(poly) < 3:
@@ -78,10 +91,8 @@ def floors(M):
         site = to_admin_side([A.site(u, v) for u, v in poly])
         if len(site) < 3:
             continue
-        with M.piece('Gallery', 'Terrazzo', interior=True) as s:
-            s.prism_z(site, UNDER, Z)
-        M.collider_hull([(x, y, z) for x, y in site for z in (UNDER, Z)])
-        DECK.append((site, 'gallery'))
+        slab('Gallery', 'Terrazzo', site, 'gallery')
+    paving.colliders(M)
 
 
 def inside_deck(p, margin=0.0):
@@ -110,31 +121,67 @@ def stair_arrival(p):
     return 35.4 < r < 40.6 and math.degrees(SA1) - 2.5 < az < math.degrees(SA1) + 1.5
 
 
-def exterior_edges():
-    """Edges of the floors at Z with nothing beside them (outward), as (a, b, outward normal) in site metres."""
-    out = []
-    for poly, _ in DECK:
-        for a, b in zip(poly, poly[1:] + poly[:1]):
-            L_ = math.dist(a, b)
-            if L_ < .05:
+def cross2(a, b):
+    return a[0] * b[1] - a[1] * b[0]
+
+
+def deck_boundary(polygons):
+    """Get the actual union perimeter. Split at intersections and shared edge endpoints before testing exposure."""
+    eps = 1e-6
+    segments = []
+    for poly in polygons:
+        if lay.poly_area(poly) < 0:
+            poly = poly[::-1]
+        segments.extend((a, b) for a, b in zip(poly, poly[1:] + poly[:1]) if math.dist(a, b) > eps)
+    result = {}
+    for a, b in segments:
+        ab = lay.sub(b, a)
+        length = lay.length(ab)
+        n = (ab[1] / length, -ab[0] / length)
+        cuts = {0., 1.}
+        for c, d in segments:
+            cd, ac = lay.sub(d, c), lay.sub(c, a)
+            det = cross2(ab, cd)
+            if abs(det) > eps:
+                t, u = cross2(ac, cd) / det, cross2(ac, ab) / det
+                if -eps <= u <= 1 + eps and eps < t < 1 - eps:
+                    cuts.add(t)
+            elif abs(cross2(ac, ab)) < eps:
+                for p in (c, d):
+                    t = lay.dot(lay.sub(p, a), ab) / (length * length)
+                    if eps < t < 1 - eps:
+                        cuts.add(t)
+        cuts = sorted(cuts)
+        for t0, t1 in zip(cuts, cuts[1:]):
+            p, q = lay.lerp(a, b, t0), lay.lerp(a, b, t1)
+            if math.dist(p, q) < eps:
                 continue
-            d = ((b[0] - a[0]) / L_, (b[1] - a[1]) / L_)
-            n = (d[1], -d[0])                                    # polygons are counter-clockwise: outward on the right
-            k = max(1, math.ceil(L_ / .5))                       # tested in short bits: a long edge may half border another floor
-            run = None
-            for i in range(k):
-                p0 = (a[0] + (b[0] - a[0]) * i / k, a[1] + (b[1] - a[1]) * i / k)
-                p1 = (a[0] + (b[0] - a[0]) * (i + 1) / k, a[1] + (b[1] - a[1]) * (i + 1) / k)
-                m = ((p0[0] + p1[0]) / 2 + n[0] * .2, (p0[1] + p1[1]) / 2 + n[1] * .2)
-                if inside_deck(m) or stair_arrival(m):
-                    if run:
-                        out.append((run, p0, n))
-                    run = None
-                elif run is None:
-                    run = p0
-            if run:
-                out.append((run, b, n))
-    return [(a, b, n) for a, b, n in out if math.dist(a, b) > .05]
+            outside = lay.add(lay.lerp(p, q, .5), lay.mul(n, .0002))
+            if any(lay.inside_poly(outside, poly) for poly in polygons):
+                continue
+            key = tuple(round(x, 5) for x in (*p, *q))
+            result.setdefault(key, (p, q, n))
+    return list(result.values())
+
+
+def exterior_edges():
+    """Trim the outer deck boundary at the stair arrival, leaving the landing open."""
+    out = []
+    for a, b, n in deck_boundary([poly for poly, _ in DECK]):
+        k = max(1, math.ceil(math.dist(a, b) / .5))
+        run = None
+        for i in range(k):
+            p0, p1 = lay.lerp(a, b, i / k), lay.lerp(a, b, (i + 1) / k)
+            m = lay.add(lay.lerp(p0, p1, .5), lay.mul(n, .2))
+            if stair_arrival(m):
+                if run is not None:
+                    out.append((run, p0, n))
+                run = None
+            elif run is None:
+                run = p0
+        if run is not None:
+            out.append((run, b, n))
+    return out
 
 
 def trim_runs(edges):
@@ -152,24 +199,45 @@ def trim_runs(edges):
                             if math.dist(end, q if reverse else p) < 1e-5 and lay.dot(n, m) > .998), None)
                 if nxt is None:
                     break
-                length += math.dist(*pending[nxt][:2])
-                if length > 14:
+                extra = math.dist(*pending[nxt][:2])
+                if length + extra > 14:
                     break
+                length += extra
                 run.insert(0 if reverse else len(run), pending.pop(nxt))
         yield run
 
 
-def trim(s, run, section, overlap):
-    """Sweep once with a mitre at each bend and end caps only at the two ends."""
+def mitre(n, m):
+    dot = lay.dot(n, m)
+    return lay.mul(lay.add(n, m), 1 / (1 + dot)) if dot > -.95 else n
+
+
+def joint_normals(edges):
+    """Cross-sections shared by adjacent rails, including separate culling runs."""
+    def key(p): return tuple(round(x, 5) for x in p)
+    starts = {key(a): n for a, _, n in edges}
+    ends = {key(b): n for _, b, n in edges}
+    return {p: mitre(n, ends[p]) if p in ends else n for p, n in starts.items()} | {
+        p: n for p, n in ends.items() if p not in starts}
+
+
+def trim_rings(run, joints):
+    """Cross-section frames along one run, with straight internal joins removed."""
     a, _, n = run[0]
-    rings = [(lay.add(a, lay.mul((n[1], -n[0]), overlap)), n)]
+    rings = [(a, joints[tuple(round(x, 5) for x in a)])]
     for p, _, m in run[1:]:
         dot = lay.dot(n, m)
         if dot < 1 - 1e-9:                        # a straight joint needs no extra loop
-            rings.append((p, lay.mul(lay.add(n, m), 1 / (1 + dot))))
+            rings.append((p, mitre(n, m)))
         n = m
     _, b, n = run[-1]
-    rings.append((lay.add(b, lay.mul((-n[1], n[0]), overlap)), n))
+    rings.append((b, joints[tuple(round(x, 5) for x in b)]))
+    return rings
+
+
+def trim(s, run, section, joints):
+    """Sweep to the same mitre planes at both ends of every run, without overlapping caps."""
+    rings = trim_rings(run, joints)
     s.rings([[(*lay.add(p, lay.mul(out, w)), z) for w, z in section] for p, out in rings])
 
 
@@ -177,18 +245,22 @@ def edges(M):
     """Fascia (white steel band round the deck's edge), balustrade glass with a base shoe and steel cap."""
     G_TOP = Z + .86
     perimeter = exterior_edges()
+    joints = joint_normals(perimeter)
     with M.piece('Balustrade', 'Glass', interior=True, smooth=None) as s:
-        for a, b, n in perimeter:
-            p = (a[0] - n[0] * .06, a[1] - n[1] * .06)
-            q = (b[0] - n[0] * .06, b[1] - n[1] * .06)
-            kit.glass_wall(M, s, p, q, Z + .06, G_TOP, t=.02)
+        for run in trim_runs(perimeter):
+            trim(s, run, [(-.07, Z + .06), (-.05, Z + .06), (-.05, G_TOP), (-.07, G_TOP)], joints)
+            rings = trim_rings(run, joints)
+            for a, b in zip(rings, rings[1:]):
+                # Collision panes meet on the same mitre planes as the glass.
+                M.collider_hull([(*lay.add(p, lay.mul(n, w)), z)
+                                 for p, n in (a, b) for w in (-.16, .04) for z in (Z + .06, G_TOP)])
     with M.piece('Fascia', 'WhiteSteel', interior=True) as fascia, \
             M.piece('Handrails', 'Props', interior=True, cell='BrushedSteel') as rails:
         for run in trim_runs(perimeter):
-            trim(fascia, run, [(0, Z + .03), (.1, Z + .03), (.1, UNDER - .05), (0, UNDER - .12)], .05)
+            trim(fascia, run, [(0, Z + .03), (.1, Z + .03), (.1, UNDER - .05), (0, UNDER - .12)], joints)
             for z0, z1, w in ((Z, Z + .08, .07), (G_TOP - .01, G_TOP + .03, .06)):
                 lo, hi = -.06 - w / 2, -.06 + w / 2
-                trim(rails, run, [(lo, z0), (hi, z0), (hi, z1), (lo, z1)], .02)
+                trim(rails, run, [(lo, z0), (hi, z0), (hi, z1), (lo, z1)], joints)
 
 
 def underside(M):

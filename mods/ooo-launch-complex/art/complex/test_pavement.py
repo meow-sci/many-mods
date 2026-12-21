@@ -4,8 +4,9 @@ from contextlib import contextmanager
 import math
 
 import dish_yard
+import admin_structure as admin
 import pavement as pav
-from grounds_roads import RoadBorders
+from grounds_roads import KERB, W, RoadBorders, tangents
 import layout as lay
 
 
@@ -34,6 +35,72 @@ class ShapeSink:
 
 
 class PavementTests(unittest.TestCase):
+    def test_admin_deck_and_gallery_use_disjoint_convex_supports(self):
+        class DeckSink(ColliderSink, ShapeSink):
+            pass
+
+        sink = DeckSink()
+        admin.floors(sink)
+        floors = [poly for poly, _ in admin.DECK]
+        supports = [pav.convex([p[:2] for p in hull]) for hull in sink.hulls]
+        self.assertLess(len(supports), len(floors))
+        self.assertAlmostEqual(sum(map(pav.area, floors)), sum(map(pav.area, supports)), places=5)
+        for i, support in enumerate(supports):
+            for other in supports[:i]:
+                self.assertAlmostEqual(sum(pav.area(piece) for piece in pav.subtract(support, other)), pav.area(support), places=5)
+        for poly, kind in admin.DECK:
+            if kind == 'gallery':
+                self.assertAlmostEqual(pav.area(pav.convex(poly)), pav.area(poly), places=6)
+
+        # The stair notch formerly ended just before the straight overlook, leaving
+        # an isolated triangular sliver with three intersecting glass panes.
+        sliver = admin.A.site(-4.15, -41.6)
+        self.assertFalse(any(lay.inside_poly(sliver, poly) for poly in floors))
+
+        # The main overlook is straight. Internal radial floor joins must not
+        # emit a short perpendicular rail or additional glass collider there.
+        front = admin.MZ['frontU']
+        for a, b, _ in admin.exterior_edges():
+            ua, va = admin.A.local(a)
+            ub, vb = admin.A.local(b)
+            if abs(ua - front) < 1e-5 and abs(va) < 33:
+                self.assertAlmostEqual(ub, front, places=5)
+            if abs(ub - front) < 1e-5 and abs(vb) < 33:
+                self.assertAlmostEqual(ua, front, places=5)
+
+    def test_hall_parking_open_edge_clears_road_kerb(self):
+        row = next(row for row in lay.L['parking']['rows'] if row['id'] == 'crew')
+        outline = lay.parking_outline(row)
+        road = lay.paths()[-1][0]
+        tans = tangents(road, False)
+        edge = [pav.section(p, t, -W / 2 - KERB, -W / 2)[0] for p, t in zip(road, tans)]
+
+        def distance_to_kerb(point):
+            distances = []
+            for a, b in zip(edge, edge[1:]):
+                ab = lay.sub(b, a)
+                fraction = max(0, min(1, lay.dot(lay.sub(point, a), ab) / lay.dot(ab, ab)))
+                distances.append(math.dist(point, lay.lerp(a, b, fraction)))
+            return min(distances)
+
+        # The open edge is the depth end of the row; the chargers sit
+        # behind the opposite edge. The grass strip follows the curved kerb.
+        gaps = [distance_to_kerb(lay.lerp(outline[2], outline[3], i / 20)) for i in range(21)]
+        self.assertGreaterEqual(min(gaps), .29)
+        self.assertLessEqual(max(gaps), .45)
+        self.assertGreater(min(distance_to_kerb(p) for p in outline[:2]), 3.0)
+        padded = pav.offset_convex(outline, .28)
+        for cell in pav.strip_cells(road, tans, -W / 2 - KERB, W / 2 + KERB):
+            outside = sum(pav.area(piece) for piece in pav.subtract(padded, pav.convex(cell)))
+            self.assertAlmostEqual(outside, pav.area(padded), places=6)
+
+    def test_plaza_connects_to_dome_aprons(self):
+        plaza = lay.L['plaza']
+        # Old gaps near the north end of the admin apron and the science
+        # apron midway and just below the inter-dome entrance.
+        for point in ((-312, -54), (-310, -60), (-251, -130), (-251, -132), (-263, -106), (-272, -108)):
+            self.assertTrue(lay.inside_poly(point, plaza), point)
+
     def test_dish_fence_clears_paving_and_has_four_openings(self):
         radius = dish_yard.FENCE_R
         gates = dish_yard.fence_openings()

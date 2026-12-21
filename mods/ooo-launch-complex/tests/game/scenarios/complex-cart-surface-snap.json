@@ -1,0 +1,153 @@
+{
+ "name": "complex-cart-surface-snap",
+ "description": "Use the native editor to mount real electrics parts on the cart body, bonnet and roof. Requires the launch complex integration config.",
+ "steps": [
+  {
+   "call": "editor.open"
+  },
+  {
+   "call": "editor.place",
+   "params": {
+    "template": "PreGame_Cart_BodyBlue"
+   },
+   "save": "body"
+  },
+  {
+   "call": "editor.place",
+   "params": {
+    "template": "RoverLights_LightButtonWhite",
+    "parent": "${body.id}",
+    "face": "+y",
+    "x": 0.65,
+    "y": 0.51,
+    "z": 0.55
+   },
+   "save": "side"
+  },
+  {
+   "expect": {
+    "path": "side.kind",
+    "equals": "FaceSnap"
+   }
+  },
+  {
+   "expect": {
+    "path": "side.parent",
+    "equals": "${body.id}"
+   }
+  },
+  {
+   "expect": {
+    "path": "side.position.1",
+    "min": 0.47,
+    "max": 0.55
+   }
+  },
+  {
+   "call": "editor.place",
+   "params": {
+    "template": "RoverLights_LightButtonAmber",
+    "parent": "${body.id}",
+    "face": "+z",
+    "x": 0.6,
+    "y": 0.25,
+    "z": 0.895
+   },
+   "save": "nose"
+  },
+  {
+   "expect": {
+    "path": "nose.kind",
+    "equals": "FaceSnap"
+   }
+  },
+  {
+   "expect": {
+    "path": "nose.parent",
+    "equals": "${body.id}"
+   }
+  },
+  {
+   "expect": {
+    "path": "nose.position.2",
+    "min": 0.88,
+    "max": 0.91
+   }
+  },
+  {
+   "call": "editor.place",
+   "params": {
+    "template": "RoverLights_LightPod",
+    "parent": "${body.id}",
+    "face": "+x",
+    "x": 0.8,
+    "y": 0,
+    "z": 0.68
+   },
+   "save": "bonnet"
+  },
+  {
+   "expect": {
+    "path": "bonnet.kind",
+    "equals": "FaceSnap"
+   }
+  },
+  {
+   "expect": {
+    "path": "bonnet.parent",
+    "equals": "${body.id}"
+   }
+  },
+  {
+   "expect": {
+    "path": "bonnet.position.0",
+    "min": 0.77,
+    "max": 0.81
+   }
+  },
+  {
+   "call": "editor.place",
+   "params": {
+    "template": "RoverLights_LightPod",
+    "parent": "${body.id}",
+    "face": "+x",
+    "x": 1.7,
+    "y": 0,
+    "z": -0.2
+   },
+   "save": "roof"
+  },
+  {
+   "expect": {
+    "path": "roof.kind",
+    "equals": "FaceSnap"
+   }
+  },
+  {
+   "expect": {
+    "path": "roof.parent",
+    "equals": "${body.id}"
+   }
+  },
+  {
+   "expect": {
+    "path": "roof.position.0",
+    "min": 1.68,
+    "max": 1.7
+   }
+  },
+  {
+   "call": "editor.parts",
+   "save": "parts"
+  },
+  {
+   "expect": {
+    "path": "parts.trees.0.count",
+    "equals": 5
+   }
+  },
+  {
+   "call": "editor.exit"
+  }
+ ]
+}
