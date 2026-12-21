@@ -27,4 +27,21 @@ All original files are preserved at their original dimensions and colors in `inf
 
 Keep the crossing gap, proportions, circular cancellation sign and tangent lobe geometry intact in subsequent artwork. The approved mark can be used in monochrome for subsidiary palettes and material-specific treatments.
 
-The parent brand's seal, wordmark, typography and other identity artwork await separate design approval.
+## Official BECAUSE seal
+
+The approved R08.1 corporate seal reads **OUT OF OPTIONS** and **BECAUSE YOU HAD NO CHOICE**. It combines the original monochrome D8 mark with an institutional ring, the brass or gold divider, and the two approved navy and porcelain colorways.
+
+| Treatment | Lettering and rings | Field | Accent |
+| --- | --- | --- | --- |
+| R08.1L | Navy `#112E4B` | Porcelain `#F8F0DA` | Brass `#AC752B` |
+| R08.1D | Porcelain `#F8F0DA` | Navy `#112E4B` | Gold `#DBA34C` |
+
+![Light BECAUSE seal](seal/ooo-because-seal-navy-porcelain-preview.png)
+![Dark BECAUSE seal](seal/ooo-because-seal-porcelain-navy-preview.png)
+
+| Treatment | Transparent outlined SVG | Transparent 4096 × 4096 PNG |
+| --- | --- | --- |
+| R08.1L | [Navy / porcelain](seal/ooo-because-seal-navy-porcelain.svg) | [PNG](seal/ooo-because-seal-navy-porcelain.png) |
+| R08.1D | [Porcelain / navy](seal/ooo-because-seal-porcelain-navy.svg) | [PNG](seal/ooo-because-seal-porcelain-navy.png) |
+
+The parent brand's wordmark, typography and additional identity artwork await separate design approval.
