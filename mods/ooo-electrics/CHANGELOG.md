@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-electrics`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.12.0 (2026-12-21)
+
+Changes since [`ooo-electrics-1.9.0`](https://github.com/meow-sci/many-mods/compare/ooo-electrics-1.9.0...ooo-electrics-1.12.0).
+
+### Features
+
+- weather warning-striped lamp cooling fins and housings (aaf4d43)
+
 ## 1.9.0 (2026-12-20)
 
 Changes since [`ooo-electrics-1.5.0`](https://github.com/meow-sci/many-mods/compare/ooo-electrics-1.5.0...ooo-electrics-1.9.0).
