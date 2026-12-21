@@ -25,6 +25,19 @@ internal static class ComplexOptions
     /// <summary>The site's lamps and room lights.</summary>
     public static bool Lights = true;
 
+    /// <summary>Local preference for the launch pad's transient flame-trench plume and smoke.</summary>
+    public static bool TrenchSmoke
+    {
+        get => Ui.ComplexHud.Placement.TrenchSmokeEnabled;
+        set
+        {
+            if (Ui.ComplexHud.Placement.TrenchSmokeEnabled == value) return;
+            Ui.ComplexHud.Placement.TrenchSmokeEnabled = value;
+            if (!value) Drawing.TrenchSmoke.Reset();
+            Ui.ComplexHud.SavePlacement();
+        }
+    }
+
     /// <summary>Overall gain of the outdoor lamps and floods (night and always lights), live.</summary>
     public static float OutdoorGain = 0.6f;
 

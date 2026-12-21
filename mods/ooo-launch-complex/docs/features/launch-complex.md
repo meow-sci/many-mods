@@ -64,7 +64,7 @@ Scenarios are in [game tests](../game-tests.md), models in [art](../complex/art.
 | L1 | Railway after Cape Canaveral's ITL, from inside the VAB to the pad | asked | built | design "Railway and platform" |
 | L2 | A platform on rails carries the rocket upright from the VAB to the pad and stays under it at launch | asked | works | `complex-rollout`, `complex-launch` |
 | L3 | Platform deck level with the pad's concrete top | asked | built | design "Levels" |
-| L4 | Pad with flame trench (no engine smoke in it yet, accepted) | asked | built | design "Pad" |
+| L4 | Pad with flame trench and a default-enabled SRB exhaust continuation following the deflector into an expanding, lingering cloud at the east outlet. Player can disable it in the Settings popup | asked | verified in KSA: 248 scenario steps, 88 assertions, including actual settings clicks, offsite rejection, decay and matched GPU profile | design "Pad", [effect plan](../plans/flame-trench-smoke.md), `complex-trench-smoke` |
 | L5 | "Launch from VAB": the craft is put on the actual platform, wherever it stands on the railway. A rolling platform stops in place | asked | verified in KSA | `complex-launch`, `complex-launch-on-away-platform` |
 | L6 | Roll out, stop and roll back by right click on the platform, at the console in Mission Control, or in the window from anywhere; about three minutes, faster under time compression | ours, explained to the owner 2026-12-16 | works | `complex-rollout` |
 | L7 | The platform refuses or brakes for an obstruction on the rail, and says why | ours | works (ignition releases the craft while the crawler continues) | `complex-rollout` |

@@ -27,7 +27,7 @@ internal static class HudPreferencesTests
         {
             var defaults = ComplexHudPreferences.Load(path);
             Check.That(defaults.Launcher == null && defaults.Panel == null && defaults.Scale == 1 && !defaults.GuideSeen
-                && defaults.QuickSwitchShown && defaults.FloatingButtonShown && defaults.KittenHudShown
+                && defaults.QuickSwitchShown && defaults.FloatingButtonShown && defaults.KittenHudShown && defaults.TrenchSmokeEnabled
                 && defaults.KittenPanel == null && defaults.KittenScale == 1, "fresh install shows both HUDs");
             defaults.Launcher = new HudCorner(.25f, .4f);
             defaults.Panel = new HudCorner(.55f, .6f);
@@ -36,6 +36,7 @@ internal static class HudPreferencesTests
             defaults.QuickSwitchShown = false;
             defaults.FloatingButtonShown = false;
             defaults.KittenHudShown = false;
+            defaults.TrenchSmokeEnabled = false;
             defaults.KittenPanel = new HudCorner(.1f, .7f);
             defaults.KittenScale = 1.5f;
             defaults.Save(path);
@@ -47,11 +48,13 @@ internal static class HudPreferencesTests
             Check.That(!restored.FloatingButtonShown && !restored.QuickSwitchShown, "hidden switch column survives a restart");
             Check.That(!restored.KittenHudShown && restored.KittenPanel == defaults.KittenPanel && restored.KittenScale == 1.5f,
                 "kitten visibility, position and scale persist");
+            Check.That(!restored.TrenchSmokeEnabled, "disabled flame trench smoke persists across restarts");
             restored.ResetLayout();
             restored.Save(path);
             var reset = ComplexHudPreferences.Load(path);
             Check.That(reset.Launcher == null && reset.Panel == null && reset.Scale == 1 && reset.GuideSeen
-                && reset.QuickSwitchShown && reset.KittenPanel == null && reset.KittenScale == 1 && !reset.KittenHudShown,
+                && reset.QuickSwitchShown && reset.KittenPanel == null && reset.KittenScale == 1 && !reset.KittenHudShown
+                && !reset.TrenchSmokeEnabled,
                 "reset layout restores both HUD placements and preserves visibility and guide preferences");
         }
         finally { File.Delete(path); }
@@ -72,7 +75,8 @@ internal static class HudPreferencesTests
             File.WriteAllText(path, "{\"schema\":1,\"launcher\":{\"x\":-3,\"y\":8},\"scale\":99}");
             var clamped = ComplexHudPreferences.Load(path);
             Check.That(clamped.CanSave && clamped.Launcher is { X: 0, Y: 1 } && clamped.Scale == 1.8f
-                && clamped.QuickSwitchShown && clamped.FloatingButtonShown && clamped.KittenHudShown && clamped.KittenScale == 1,
+                && clamped.QuickSwitchShown && clamped.FloatingButtonShown && clamped.KittenHudShown && clamped.KittenScale == 1
+                && clamped.TrenchSmokeEnabled,
                 "out-of-range fields clamped, and older files default to showing both HUDs");
             File.WriteAllText(path, "{ broken file");
             var repaired = ComplexHudPreferences.Load(path);

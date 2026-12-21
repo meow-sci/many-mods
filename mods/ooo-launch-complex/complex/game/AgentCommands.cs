@@ -355,15 +355,16 @@ internal static class AgentCommands
         ["shader"] = ComplexOptions.Shader,
         ["shadows"] = ComplexOptions.Shadows,
         ["lights"] = ComplexOptions.Lights,
+        ["trenchSmoke"] = ComplexOptions.TrenchSmoke,
         ["outdoorGain"] = ComplexOptions.OutdoorGain,
         ["indoorGain"] = ComplexOptions.IndoorGain,
     };
 
     [AgentCommand("complex.options",
         Summary = "The launch complex's drawing switches, each alone, so pictures with and without can be compared: site (the whole complex), draw (pieces and props), "
-            + "shader (glow and glass), shadows, lights; outdoorGain and indoorGain scale the outdoor lamps and the room lights live. Sets those given, returns all. resetCounters true starts the drawing's time and "
+            + "shader (glow and glass), shadows, lights, trenchSmoke; outdoorGain and indoorGain scale the outdoor lamps and the room lights live. Sets those given, returns all. resetCounters true starts the drawing's time and "
             + "allocation counters (complex.state drawing) afresh. With cascadeCulling on, rayCulling also tests offscreen pieces before submission.",
-        Params = ["site:boolean", "draw:boolean", "shader:boolean", "shadows:boolean", "lights:boolean", "outdoorGain:number", "indoorGain:number", "resetCounters:boolean", "cascadeCulling:boolean", "rayCulling:boolean"])]
+        Params = ["site:boolean", "draw:boolean", "shader:boolean", "shadows:boolean", "lights:boolean", "trenchSmoke:boolean", "outdoorGain:number", "indoorGain:number", "resetCounters:boolean", "cascadeCulling:boolean", "rayCulling:boolean"])]
     internal static string SetOptions(string parameters)
     {
         using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(parameters) ? "{}" : parameters);
@@ -382,6 +383,7 @@ internal static class AgentCommands
             ComplexOptions.Shadows = shadows;
         }
         if (Flag(p, "lights") is { } lights) ComplexOptions.Lights = lights;
+        if (Flag(p, "trenchSmoke") is { } smoke) ComplexOptions.TrenchSmoke = smoke;
         if (Flag(p, "cascadeCulling") is { } culling) SiteShadows.CullPerCascade = culling;
         if (Flag(p, "rayCulling") is { } rays) SiteShadows.CullOffscreenRays = rays;
         if (p.TryGetProperty("outdoorGain", out var og)) ComplexOptions.OutdoorGain = (float)Math.Clamp(og.GetDouble(), 0, 100);

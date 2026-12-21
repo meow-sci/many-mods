@@ -94,6 +94,8 @@ internal static class ComplexHudAgentCommands
             ["floatingButtonShown"] = placement.FloatingButtonShown,
             ["kittenHudShown"] = placement.KittenHudShown,
             ["kittenHudToggle"] = ComplexHud.KittenHudToggleCentre is { } kittenToggle ? Point(kittenToggle) : null,
+            ["trenchSmokeEnabled"] = placement.TrenchSmokeEnabled,
+            ["trenchSmokeToggle"] = ComplexHud.TrenchSmokeToggleCentre is { } trenchSmokeToggle ? Point(trenchSmokeToggle) : null,
             ["hudSettings"] = ComplexHud.Expanded ? Point(ComplexHud.HudSettingsCentre) : null,
             ["resetHud"] = ComplexHud.ResetHudCentre is { } reset ? Point(reset) : null,
             ["floatingButton"] = ComplexHud.FloatingButtonCentre is { } floating ? Point(floating) : null,

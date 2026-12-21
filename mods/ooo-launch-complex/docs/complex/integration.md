@@ -492,6 +492,7 @@ changing font scale still clamps them into the available area. A right click on 
 clears both positions, returns scale to one and restores the right-hand Quick Vessel Switch column. The launcher starts visible with the map folded, 10 pixels from the right edge and 50 pixels down. The Mods menu toggles the map itself. The bottom Settings popup resets positions and sizes or changes the separately persisted floating-button visibility. Unsupported newer preference
 files are left intact. The guide's first-use acknowledgment is saved in the same file, and the guide reads current game
 bindings for walking, sprinting, boarding and vessel switching.
+The `FLAME TRENCH SMOKE` button controls the default-enabled, local `trenchSmokeEnabled` preference. Existing files without the field use the enabled default. Switching it off clears the spaceport's transient plume-trail segments immediately; HUD layout resets preserve the preference. The harness can toggle the same setting through `complex.options` or query its state using `complex.trenchSmoke`.
 The map’s filter counts and controlled vehicle indicator have a separate header band above the geographic view.
 Controls and their text scale up to 120% of standard size, and filter buttons stop growing at standard size.
 Further resizing grows the map using the remaining work area, with Simon’s Shed labelled clear of the rail lines.

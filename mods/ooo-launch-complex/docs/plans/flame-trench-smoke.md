@@ -1,0 +1,67 @@
+---
+type: Plan
+title: Flame trench exhaust and ground cloud
+description: Site geometry, independent native particle design, lifetime and performance validation for solid motor launches at LC-1.
+---
+
+# Flame trench exhaust and ground cloud
+
+## Research and design
+
+The spaceport has one east-facing, firebrick-lined trench. NASA's descriptions of [the sloping flame deflector](https://www.nasa.gov/humans-in-space/launch-pad-39b-flame-trench-nears-completion/) and [the deluge system](https://www.nasa.gov/centers-and-facilities/kennedy/pad-39b-water-flow-test-comes-through-loud-and-clear/) describe exhaust being directed through the trench and water being delivered to the deflector and launch deck. [Ground-cloud observations](https://ntrs.nasa.gov/api/citations/19850002149/downloads/19850002149.pdf#page=192) inform the expanding, turbulent cloud and its gradual rise and drift. The shorter lifetime in this plan is a game-design choice.
+
+The public [MLM overview](https://github.com/LPATAN1/MLM) was consulted for the general concept of matching pad water and launch timing and the cost of successive launch effects. All implementation and artwork for OWW are independent and based on the pinned KSA interfaces, existing OWW scene and this repository's particle ownership patterns.
+
+KSA's `RocketNozzle.TryResolvePlume` selects the exhaust representation from its reaction. Some APCP solid motors use only the stock volumetric trail; DoubleBase motors can use only the volumetric exhaust. Existing raymarchers clip view rays against opaque scene depth. Stock trail physics has no site-collision or deflection API. The design preserves the game's actual engine exhaust and creates a visually continuous, Earth-fixed flow from the impact point through OWW's deflector and trench. It does not rewrite native trail geometry or shared nozzle assets.
+
+## Coordinate and emission model
+
+Use `SiteFrame` metres east, north and up. `Content/layout.json` and `art/complex/m_pad.py` own the physical dimensions. In the current layout:
+
+| Location | Corresponding geometry |
+| --- | --- |
+| Platform opening | 10 × 10 m, deck at 8 m |
+| Deflector crest | X −5.5 m, Z 5.5 m |
+| Arc tangent | X 6 m, Z 0.78 m |
+| Bay end | X 12.3 m |
+| Trench clear half-width | 4.98 m |
+| Trench mouth | X 78 m |
+
+Sample live solid-motor nozzle thrust, exhaust origin and direction at the safe main-thread vehicle join. Project expanding nozzle rays through the opening into the curved deflector, rejecting misses, inactive motors, offsite vehicles and firing far above the pad. Aggregate captured thrust and the impact location, with attenuation as the rising craft leaves the opening. Establish the flow only at the pad rather than along arbitrary runway or platform positions. Use site-fixed positions and local offsets in the celestial body-fixed frame, with state cleared on world replacement.
+
+The effect has three spatial and temporal stages. These initial targets will be adjusted based on the native renderer and profiling.
+
+| Stage | Visual and motion | Starting emission budget |
+| --- | --- | --- |
+| Deflector | Small warm lobes following the slope and turning east, overlapping the incident exhaust | 24–36 births/s, 0.12–0.22 s life |
+| Trench | Fast pale-gray and white flow confined to the channel, with a delayed leading front and trailing cutoff | 34–46 births/s, 0.55–0.75 s life |
+| Outlet | Cool, irregular lobes moving away from the mouth, broadening, lifting and dispersing | 2–4 births/s, 14–22 s life |
+
+Use a few native volumetric emitter handles per pad, sharing the activity of all nozzles. Scope updates and particle ownership to the current Earth site. Use deterministic time-based emission, varied size and lifetime, localized emission and gentle simulated drift; allow the game's native light scattering and occlusion to shade the cloud. Restrict the near detail and overlap, then use distance-based emission reductions. Prefer concise frame work and bounded particle slots over per-engine emitters or custom passes.
+
+KSA 2026.12.7.6067 has a shared emitter pool and per-emitter particle counts reduced by the game's particle quality. Retain per-layer budget and lifespan limits and check availability before allocation. With graphics particles disabled, the local preference disabled, or the site invalid, stop and release only this feature's owned emitters. Under pause, emit no new particles; large time steps must not create accumulated catch-up bursts. Clear the owned handles before game disposal.
+
+Before selecting the outlet implementation, compare the native volumetric particle prototype with a synthetic, site-fixed plume-trail experiment. The trail renderer already manages segmentation and merging, so test whether several independently curved or circular paths can produce a coherent expanding cloud within the native segment budget. Check both visual continuity and cost. Select the approach with the best measured appearance, performance and safe lifetime ownership for the production feature.
+
+The trail experiment can use the public `PlumeTrailEmitterState`, `PlumeSegmentStore`, `PlumeSegmentMaintenance` and `PlumeTrailUploadBuilder` interfaces. Keep the synthetic paths in a private store, close each irregular loop, let native ages, wind drift, merging and level-of-detail selection operate, and append the native packed segments to available space in the existing trail renderer's upload. The private store allows a toggle to clear the OWW cloud immediately. Native merging operates on connected trail junctions; overlapping independent paths still combine in the volumetric density field. Validate native segment and upload limits, and include the trail preprocessing/raymarching GPU passes in the profile.
+
+The native trail trial produced an expanding, coherent outlet cloud, and the individual volumetric particle prototype formed small separated puffs. Linked native trail paths were then used through the channel as well. The final candidate uses native trails for both stages:
+
+- An 85 m/s delayed source front advances down the 78 m trench. Paths may begin immediately at ignition and are generated at up to five per second while the source is active. The initial tube grows from about 1.9 m at the crest to 3.4 m at the tangent and 5.2 m in the open channel. The channel's expansion limit is about 6.4 m, release speed is 34–46 m/s, and nominal lifetime is under one second.
+- Outlet loops have different irregular ellipses and orientations, initial tube radii 5–7.8 m, expansion limits 28–42 m, release speeds 45–64 m/s and 10–19 m/s initial lift. Their nominal lifetimes are 16–22 seconds. The native renderer blends overlaps; the packed heat of the outlet remains zero.
+- The shared private store is capped at 160 segments, with space reserved for the channel. Native maintenance runs at a bounded 20 Hz simulation cadence. The private uploader appends only its selected segments after stock trails, leaving room for explosion volumes. The stock particle and trail systems remain in place, and the prototype particle renderer is retired.
+
+## Settings and verification
+
+`SETTINGS > FLAME TRENCH SMOKE` is enabled by default and saved as a local preference. Existing settings files without the field use the enabled default. Turning it off stops and clears the effect. Resetting the HUD layout preserves the preference.
+
+- Geometry and lifetime checks cover firing rays through the opening, edge cases, weak and distant feed, eastward arrival, shutdown and bounded state.
+- Use a reproducible native SRB launch at LC-1 and test ignition, plume progression, mouth emergence, ascent, decay, disable during launch and decay, and no smoke away from the site. Capture views from the side of the trench, the outlet and above the pad.
+- Use identical scenes, weather, camera, graphics and uncapped measurement windows for enabled and disabled measurements. Collect median and P95 whole-frame CPU and GPU durations, the native particle compute and screenspace GPU passes, and direct feature update/spawn timing and allocation counters. Include a close view and a representative distant view; report measurement noise and dropped samples.
+- Target zero steady-state managed allocation, at most 0.05 ms median and 0.15 ms P95 feature CPU work, and at most 0.5 ms median and 1 ms P95 additional GPU time at 1920 × 1080 in representative views. Treat those as targets to tune against rather than evidence until the actual profile has run.
+
+## Final validation
+
+The native-only, larger-channel candidate passed the 248-step `complex-trench-smoke` scenario on KSA 2026.12.7.6067, including real ignition of the stock five-part Size E APCP craft, delayed channel flow and outlet cloud, camera and auxiliary-view changes, natural expiry, the actual Settings toggle at 960 × 540, and an intact SRB launch away from LC-1. The active scene had 36 private segments (13 channel, 23 outlet), the tail had 49 with 78 native merges recorded, and 37 remained at ten seconds. All had expired at approximately 35 seconds. The test confirmed the disabled effect stopped work and did not alter the stock plume.
+
+The desktop permitted a 960 × 540 steady framebuffer for the matched profile. Warmed, scaled 1920 × 1080 captures provide higher-resolution visual evidence. In the same paused firing scene, two 200-frame uncapped windows gave whole GPU medians of 3.632–3.642 ms enabled and 3.527–3.531 ms disabled (approximately +0.11 ms); P95 increased by 0.06–0.11 ms. Direct steady native-trail processing measured 0.0072 ms median and 0.0298 ms P95 while active, and 0.0092/0.0446 ms in the lingering tail. These results meet the representative time targets at the tested resolution. Native segment creation/maintenance allocate during the first emission and advancing simulation (1.71 MB cumulative over two launches); the paired paused samples showed no growth in native allocations, and disabled source/native counters and allocations remained fixed. First-emission CPU samples were higher than the steady values. See the [test guide](../game-tests.md#flame-trench-smoke) for reproduction and comparator results.

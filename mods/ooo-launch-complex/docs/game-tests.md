@@ -76,6 +76,75 @@ and restart/persistence (60) scenarios passed on KSA 2026.12.7.6067.
 
 ## Verification history
 
+### Flame trench smoke
+
+Use a dedicated instance and the clean integration configuration. The test fixture is a stock large probe core,
+three Size E solid segments, and a native Size E SRB thrust assembly. It has five parts and 183,679 kg of APCP
+propellant. Settle the site's solar clock before spawning the rocket. Spawning while solar warp is still running
+can damage the craft and invalidate the launch. The scenario verifies both the intact craft and propellant consumption.
+
+```sh
+harness/ksa-agent --config mods/ooo-launch-complex/ksa-agent.integration.json --instance trench-smoke setup
+harness/ksa-agent --config mods/ooo-launch-complex/ksa-agent.integration.json --instance trench-smoke launch --build --profile low
+harness/ksa-agent --instance trench-smoke shots mods/ooo-launch-complex/tests/game/shots/complex-trench-smoke-prepare.json
+harness/ksa-agent --mod ooo-launch-complex --instance trench-smoke run complex-trench-smoke
+harness/ksa-agent --instance trench-smoke stop
+```
+
+The preparation shot list sets the local solar hour to 12.5, waits for the warp to finish and records the framebuffer,
+VSync and native plume-trail setting. The scenario uses a fixed site camera, two 200-frame uncapped windows with 170-frame
+GPU and main-thread profiler samples, and 1920 × 1080 native captures from a 960 × 540 framebuffer using `scale: 2`
+and 25 warm frames. The warmup lets the game's shadows settle after the enlarged render targets are created.
+The exact same paused scene is measured with the smoke setting both on and off. `complex.gpu` also reports the native
+volumetric trail, trail pre-processing, trail raymarching, screenspace particle and particle-update passes.
+
+In the exploratory comparison on the pinned game build, the particle outlet cloud used nine live exit puffs at five seconds.
+It cost approximately 0.18 ms on the GPU (median) and 0.21 ms at P95 at 960 × 540. The native merged trail alternative
+made a continuous cloud using 49 live segments, with 22 merges and 38 segments selected for the view. Its paired tail
+GPU frames were 3.554 and 3.557 ms median on, 3.155 and 3.162 ms off. P95 was 3.974–3.985 ms on and 3.581–3.598 ms off.
+The pictures show a substantial continuous cloud spreading from the trench mouth. The native stock rocket plume remains
+visible. The valid baseline and both matched comparator launches kept all five parts intact. The two comparator runs
+each passed 80 steps.
+
+The larger native-only channel and outlet implementation passed all 248 steps (88 assertions) in 75.75 s in the isolated
+instance. At local solar hour 12.495, the five-part SRB consumed 3,104 kg of APCP and climbed to 31.1 m radar altitude
+at the active observation. The early observation had two channel segments, no outlet segments and a 23.4 m front.
+The active observation had 13 channel and 23 outlet segments, with 28 selected and appended to the native renderer.
+After the source cut off, 49 outlet segments remained, 39 were appended and the native maintenance recorded 78 merges.
+The cloud was still present with 37 outlet segments around ten seconds after ignition. The natural expiry check observed
+zero segments around 35 seconds. The tail retained all 49 segments while opening an auxiliary LC-1 viewport and temporarily
+moving the primary camera away. This checks retention across camera changes. The auxiliary screenshot does not establish
+that the outlet cloud was visible in that small viewport.
+
+The settings popup placed its gold enabled button at (567.4, 422.2) in the 960 × 540 window. Actual pointer clicks disabled
+the effect during a second burn and enabled it again. The private segment and appended counts both went to zero immediately.
+During another second of simulation with the setting off, the second rocket remained intact and its propellant fell to
+179,357 kg, with no new private paths or loops, CPU samples, allocations or maintenance work. A real firing at stock
+CCSFS LC-39A had five intact parts and 180,182 kg of propellant remaining, with zero source strength or segments at LC-1.
+
+In the exact same paused second-launch scene at 960 × 540, the following were the two uncapped sampling windows:
+
+| Time (ms) | Smoke on median / P95 | Smoke off median / P95 |
+|---|---|---|
+| Whole GPU A | 3.632 / 4.072 | 3.527 / 3.971 |
+| Whole GPU B | 3.642 / 4.034 | 3.531 / 3.962 |
+| Main CPU A | 3.651 / 4.111 | 3.541 / 4.071 |
+| Main CPU B | 3.666 / 4.105 | 3.559 / 3.929 |
+
+The synthetic smoke added about 0.11 ms to the median GPU frame in this held view. The stock rocket's native trail
+remained enabled throughout. The separate source sampler's steady active CPU median/P95 was 0.0005/0.0071 ms, and the
+private native trail work measured 0.0072/0.0298 ms active and 0.0092/0.0446 ms for the tail. The early cold-start trail
+sample reached 1.8616 ms P95 and the first active sample was 0.1951 ms P95. Dynamic native segment creation and maintenance
+allocated 1.71 MB cumulatively over both pad launches and 366 maintenance calls. Paused active, tail and toggle samples
+added zero private trail allocation across 820, 818 and 818 calls. The first paused source sample gained 6,416 bytes and
+the later paused source windows gained zero. Both source and trail allocation counters were stable while disabled.
+These frame timings are for the actual 960 × 540 framebuffer, since the Windows desktop clamped larger windows.
+The 1920 × 1080 pictures use the native scaled capture path and represent visual validation at that size.
+
+The ignored run artifacts are under `.harness/out/complex-trench-smoke-20261221-051834/`, including `report.json` and
+`76-active-east.png`, `78-active-wide.png`, `99-tail-wide.png`, `124-ten-second-cloud-wide.png`, `170-setting-on.png` and
+`177-setting-off.png`. The game quit normally with exit code zero. No second game instance was run concurrently.
+
 The original Parkes courtyard view submitted two of its three night fixtures. The corrected `complex-dish-night` scenario
 passed 68/68 steps with the controlled cart's charge confirmed at zero. It checks all three in the main camera and independent Parkes and Mission Control viewports, including an additional viewport
 leased to another owner. Each main and site view submitted zero with the manual switch off and three when enabled at night.
@@ -861,6 +930,7 @@ These scenarios use the combined harness layer. Standalone cases are [listed by 
 | `complex-launch-outside-vab` | Roll the stock Rocket clear of the VAB and ignite before LC-1. Verify flight above 150 m from the rolling and stationary crawler, continued platform travel on ignition while rolling, and an empty deck after both launches. |
 | `complex-launch-on-away-platform` | Launch a saved Rocket from the editor and native launch menu onto the actual deck on the curve. Cancel recovery, change occupancy while a confirmation is open, and verify clearance and heading in both directions of travel and at the pad. Check oversize refusal, save/reload and ignition from the deck between the stops. Start in a fresh instance. |
 | `complex-launch-menu-live` | Keep simulation time running while the native menu queues and creates a Rocket on the stopped crawler on the curve. Check the elapsed queue time, exact creation epoch, deck position, heading, bottom clearance and unchanged rail distance. |
+| `complex-trench-smoke` | Run `complex-trench-smoke-prepare` first. Launch a real five-part Size E SRB at LC-1. Check channel and outlet smoke, native segment limits, continuing clouds, natural expiry, an off-mid-burn setting click, disabled profiler counters and a real solid launch at the stock site. Record matched native profiling and pictures. |
 | `complex-launch` | The kitten opens the editor at the VAB, launches the Rocket onto the platform and gets control back; a second launch asks (platform occupied) and recovers the first; leaving without a launch returns control; LC-1 launches with the platform in the VAB and while rolling put it at the pad first; a rolled-out rocket flies off it to 1 km. About 5 minutes |
 | `complex-carts` | From no carts: a kitten at the plaza makes exactly three carts in their plaza bays. The board key at admin-0's door boards the cart and powers it on. Drive backwards out of the bay and up the pad ramp, run a full-lock turn at full speed, and exit standing. Save and load keep three carts, then exercise 1000x, Return and charging. |
 | `complex-cart-ramp` | An occupied cart crosses the LC-1 ramp crest and landing on the centreline, near both edges and at crawling speed, then reverses down the ramp. Check peak altitude, tilt, airborne duration, final surface height, intact parts and absence of physics recoveries. Capture the crest and deck join. |

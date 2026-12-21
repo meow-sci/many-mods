@@ -16,8 +16,8 @@
     { "id": "complex-testmod-broken", "stage": "tests/game/mods/complex-testmod-broken",
       "build": ["python", "-c", "pass"] }
   ],
-  // The ready-made carts and OutOfOptions designs, plus the rover test craft.
-  "vehicles": ["assets/Vehicles", "../ooo-rovers-core/tests/game/vehicles", "../ooo-rovers/assets/Vehicles"],
+  // The ready-made carts and OutOfOptions designs, plus the SRB and rover test craft.
+  "vehicles": ["assets/Vehicles", "tests/game/vehicles", "../ooo-rovers-core/tests/game/vehicles", "../ooo-rovers/assets/Vehicles"],
   // Boulders are solid (and so obstacles for rover wheels, the probe scenario) only with the game's ground clutter
   // collisions, which are off by default.
   "settings": {

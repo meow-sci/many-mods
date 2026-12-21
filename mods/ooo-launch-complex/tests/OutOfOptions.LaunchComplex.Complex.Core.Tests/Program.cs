@@ -14,6 +14,9 @@ internal static class Program
     private static readonly (string Name, Action Run)[] Checks =
     [
         (nameof(LayoutTests.Layout_loads_the_numbers_of_the_file), LayoutTests.Layout_loads_the_numbers_of_the_file),
+        (nameof(FlameTrenchTests.Trench_intercepts_only_rays_entering_the_pad_opening), FlameTrenchTests.Trench_intercepts_only_rays_entering_the_pad_opening),
+        (nameof(FlameTrenchTests.Trench_floor_follows_the_actual_deflector_and_east_mouth), FlameTrenchTests.Trench_floor_follows_the_actual_deflector_and_east_mouth),
+        (nameof(FlameTrenchTests.Trench_flow_starts_locally_reaches_the_mouth_and_drains_after_shutdown), FlameTrenchTests.Trench_flow_starts_locally_reaches_the_mouth_and_drains_after_shutdown),
         (nameof(LayoutTests.Every_bad_value_names_its_path), LayoutTests.Every_bad_value_names_its_path),
         (nameof(HudNavigationTests.Local_spacecraft_excludes_high_and_distant_traffic), HudNavigationTests.Local_spacecraft_excludes_high_and_distant_traffic),
         (nameof(HudNavigationTests.Shed_clearance_depends_on_where_the_platform_stands), HudNavigationTests.Shed_clearance_depends_on_where_the_platform_stands),
