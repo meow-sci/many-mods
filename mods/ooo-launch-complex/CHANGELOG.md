@@ -2,6 +2,18 @@
 
 Stable releases of `ooo-launch-complex`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.15.0 (2026-12-21)
+
+Changes since [`ooo-launch-complex-1.12.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.12.0...ooo-launch-complex-1.15.0).
+
+### Features
+
+- **ooo-rovers-core:** add aligned HUD info and clutter visualization buttons (4d8b7d4)
+
+### Fixes
+
+- **ooo-launch-complex,ooo-rovers:** refine facility access and make golf carts rebuildable (045b37d)
+
 ## 1.12.0 (2026-12-21)
 
 Changes since [`ooo-launch-complex-1.9.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.9.0...ooo-launch-complex-1.12.0).
