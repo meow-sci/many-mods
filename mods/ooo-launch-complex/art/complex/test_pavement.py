@@ -1,7 +1,9 @@
 """Run with Python from art/complex: python -m unittest test_pavement."""
 import unittest
 from contextlib import contextmanager
+import math
 
+import dish_yard
 import pavement as pav
 from grounds_roads import RoadBorders
 import layout as lay
@@ -32,6 +34,23 @@ class ShapeSink:
 
 
 class PavementTests(unittest.TestCase):
+    def test_dish_fence_clears_paving_and_has_four_openings(self):
+        radius = dish_yard.FENCE_R
+        gates = dish_yard.fence_openings()
+        arcs = list(dish_yard.fence_arcs())
+        self.assertEqual(len(gates), 4)
+        self.assertEqual(len(arcs), 4)
+        for start, end in gates:
+            self.assertGreaterEqual(2 * radius * math.sin((end - start) / 2), 5.2 - 1e-6)
+        outline = dish_yard.path_outline()
+        for arc in arcs:
+            for a, b in zip(arc, arc[1:]):
+                q0, q1 = dish_yard.P(radius, a)[:2], dish_yard.P(radius, b)[:2]
+                tangent = lay.norm(lay.sub(q1, q0))
+                collider = pav.convex(pav.section(q0, tangent, -.1, .1) + pav.section(q1, tangent, -.1, .1))
+                outside = sum(pav.area(piece) for piece in pav.subtract(collider, outline))
+                self.assertAlmostEqual(outside, pav.area(collider), places=6)
+
     def test_offset_is_constant_on_straight_edges(self):
         outer = pav.offset_convex(rect(0, 0, 10, 6), .3)
         self.assertEqual(len(outer), 4)

@@ -41,7 +41,7 @@
    "shadow": true,
    "interior": false,
    "material": "DishMachinery",
-   "triangles": 2865,
+   "triangles": 2862,
    "moves": "dish-turret",
    "pivot": [
     -85.0,
@@ -249,35 +249,35 @@
    "object": "PreGameComplex_Dish_Fence",
    "zone": "dish",
    "pos": [
-    -85.6,
+    -85.65,
     -192.0,
     -0.35
    ],
    "yaw": 0.0,
    "sphere": [
-    -85.5966,
+    -85.6481,
     -192.0,
     0.55,
-    36.4779
+    36.4248
    ],
    "distance": 20000,
    "shadow": true,
    "interior": false,
    "material": "Dish",
-   "triangles": 2460
+   "triangles": 2196
   },
   {
    "object": "PreGameComplex_Dish_GateSign",
    "zone": "dish",
    "pos": [
-    -121.78,
-    -195.81,
+    -121.79,
+    -195.73,
     0.85
    ],
    "yaw": 0.0,
    "sphere": [
-    -121.7783,
-    -195.8052,
+    -121.7859,
+    -195.7312,
     1.125,
     1.1441
    ],
@@ -392,18 +392,18 @@
    "object": "PreGameComplex_Dish_Dish_Colliders",
    "zone": "dish",
    "pos": [
-    -89.21,
+    -89.28,
     -192.0,
     0.0
    ],
    "yaw": 0.0,
    "sphere": [
-    -89.21,
+    -89.2783,
     -192.0,
     5.05,
-    40.2338
+    40.2353
    ],
-   "count": 75
+   "count": 70
   }
  ],
  "lights": [

@@ -8,7 +8,7 @@ from, in three moving groups:
 At rest the dish points at the zenith and the turret faces north (azimuth 0), so the elevation axis runs east-west;
 a positive turn about +x tips the dish toward the south. Sizes and pivots: mods/the-dish/art/dims.json.
 
-Around it: a concrete apron, a post-and-rail fence with an open gate toward the path, a covered cable trench to a small
+Around it: a concrete apron, a post-and-rail fence with access openings at the path and on the other three sides, a covered cable trench to a small
 control hut with a lit window, an equipment cabinet, a lamp post, and the parking bay (grounds draws bays and carts)."""
 import math
 

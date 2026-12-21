@@ -1,5 +1,5 @@
 """The ground station's yard around the telescope (module dish): concrete apron round the tower, a path from the end of
-the grounds' spur through an open gate, a post-and-rail fence just inside the cleared circle, a covered cable trench to a
+the grounds' spur through an open gate, a post-and-rail fence with four openings, a covered cable trench to a
 small control hut (door, a window lit at night, air conditioner, cable entry), an equipment cabinet on the apron, a lamp
 post by the hut door, the GROUND STATION sign at the gate, and a few shrubs against the hut.
 
@@ -9,7 +9,7 @@ import math
 
 from kit import layout as lay, L
 from grounds_roads import KERB, terminal_section
-from pavement import Pavement
+from pavement import Pavement, convex
 
 D = L['dish']
 cx, cy = D['centre']
@@ -17,8 +17,8 @@ T0 = lay.TERRAIN
 TOP = 0.0
 APRON_R = 11.0
 FENCE_R = D['clearRadius'] - 1.5
-GATE_AZ = math.pi                         # the gate faces west, toward the end of the path
-GATE_HALF = 2.6                           # m either side of the path's centre line
+GATE_HALF = 2.6                           # half width of the three secondary openings
+GATE_CLEARANCE = .6                       # clearance beyond each edge of the paved entry
 HUT = (cx - 22.0, cy - 15.0)              # centre of the control hut, inside the fence, south-west of the tower
 HUT_SIZE = (4.6, 3.4, 2.9)                # along x, along y, height to the roof slab's top
 PATH_W = 3.0
@@ -27,6 +27,49 @@ SPUR_END = L['paths']['spurs'][0][-1]     # (-128, -190): the grounds' path ends
 
 def P(r, a, z=TOP):
     return (cx + r * math.cos(a), cy + r * math.sin(a), z)
+
+
+def path_outline():
+    """The same tapered approach polygon for paving and fence clearance."""
+    x1 = cx - APRON_R + .6
+    return convex(terminal_section(SPUR_END, L['paths']['width'] + 2 * KERB)
+                  + [(x1, cy - PATH_W / 2), (x1, cy + PATH_W / 2)])
+
+
+def west_opening():
+    """Intersect the actual path boundary with the fence circle, then leave clearance."""
+    outline = path_outline()
+    angles = []
+    for a, b in zip(outline, outline[1:] + outline[:1]):
+        u, d = lay.sub(a, (cx, cy)), lay.sub(b, a)
+        aa, bb = lay.dot(d, d), 2 * lay.dot(u, d)
+        cc = lay.dot(u, u) - FENCE_R ** 2
+        discriminant = bb ** 2 - 4 * aa * cc
+        if discriminant < 0:
+            continue
+        for t in ((-bb - math.sqrt(discriminant)) / (2 * aa), (-bb + math.sqrt(discriminant)) / (2 * aa)):
+            if 0 <= t <= 1:
+                x, y = lay.add(u, lay.mul(d, t))
+                angles.append(math.atan2(y, x) % math.tau)
+    if len(angles) != 2:
+        raise ValueError('Dish path must cross the fence in two places')
+    clearance = GATE_CLEARANCE / FENCE_R
+    return min(angles) - clearance, max(angles) + clearance
+
+
+def fence_openings():
+    half_angle = math.asin(GATE_HALF / FENCE_R)
+    north, south, east = ((a - half_angle, a + half_angle) for a in (math.pi / 2, 3 * math.pi / 2, math.tau))
+    return [north, west_opening(), south, east]
+
+
+def fence_arcs():
+    """Closed stretches between the four openings, subdivided into rail spans."""
+    gates = fence_openings()
+    next_gates = gates[1:] + [tuple(a + math.tau for a in gates[0])]
+    for (_, start), (end, _) in zip(gates, next_gates):
+        count = math.ceil((end - start) * FENCE_R / 3.5)
+        yield [start + (end - start) * i / count for i in range(count + 1)]
 
 
 def build(M, kit):
@@ -47,10 +90,8 @@ def ground(M):
     with M.piece('Apron', 'CastConcrete', interior=False) as s:
         paved.slab(s, pad, TOP - .3, TOP)
     # Taper from the full grounds road width to the yard's narrower path.
-    x1 = cx - APRON_R + .6
-    quad = terminal_section(SPUR_END, L['paths']['width'] + 2 * KERB) + [(x1, cy - PATH_W / 2), (x1, cy + PATH_W / 2)]
     with M.piece('YardPath', 'Paver', interior=False) as s:
-        paved.slab(s, quad, TOP - .3, TOP)
+        paved.slab(s, path_outline(), TOP - .3, TOP)
     # Cable trench: a continuous cover from the apron to the hut pad, trimmed at both paved surfaces.
     a = (cx - APRON_R * .8, cy - APRON_R * .6)
     b = (hx + w - .4, hy + d - .4)
@@ -63,32 +104,22 @@ def ground(M):
 
 
 def fence(M):
-    """Galvanised post-and-rail fence 1.2 m high, posts every 3.5 m, an open gate of two swung-back leaves on the path."""
-    n = int(round(math.tau * FENCE_R / 3.5))
-    gate = math.asin(GATE_HALF / FENCE_R)
-    azs = [GATE_AZ + gate + (math.tau - 2 * gate) * i / n for i in range(n + 1)]
+    """Galvanised post-and-rail fence with unobstructed access on all four sides."""
     with M.piece('Fence', 'Dish', interior=False) as s:
         with s.surface('Galvanised'):
-            for i, a in enumerate(azs):
-                p = P(FENCE_R, a, T0 - .2)
-                s.box((p[0] - .05, p[1] - .05, p[2]), (p[0] + .05, p[1] + .05, T0 + 1.25))
-                if i:
-                    q0, q1 = P(FENCE_R, azs[i - 1]), P(FENCE_R, a)
+            for azs in fence_arcs():
+                for a in azs:
+                    p = P(FENCE_R, a, T0 - .2)
+                    s.box((p[0] - .05, p[1] - .05, p[2]), (p[0] + .05, p[1] + .05, T0 + 1.25))
+                for a, b in zip(azs, azs[1:]):
+                    q0, q1 = P(FENCE_R, a), P(FENCE_R, b)
                     for z in (.5, 1.1):
                         s.beam((q0[0], q0[1], T0 + z), (q1[0], q1[1], T0 + z), .05, .07, up=(0, 0, 1))
-                    m = P(FENCE_R, (azs[i - 1] + a) / 2)
-                    M.collider_box((m[0], m[1], T0 + .65), (math.dist(q0[:2], q1[:2]), .2, 1.6),
-                                   yaw=math.degrees((azs[i - 1] + a) / 2) + 90)
-            # the gate leaves, swung open against the fence inside
-            for sg in (-1, 1):
-                hinge = P(FENCE_R, GATE_AZ - sg * gate)
-                tip = (hinge[0] + 2.4, hinge[1] + sg * .3, 0)
-                for z in (.3, .7, 1.1):
-                    s.beam((hinge[0], hinge[1], T0 + z), (tip[0], tip[1], T0 + z), .04, .05, up=(0, 0, 1))
-                s.beam((tip[0], tip[1], T0 + .25), (tip[0], tip[1], T0 + 1.15), .05, .05)
-                s.beam((hinge[0], hinge[1], T0 + .3), (tip[0], tip[1], T0 + 1.1), .03, .04, up=(0, 0, 1))
+                    m = ((q0[0] + q1[0]) / 2, (q0[1] + q1[1]) / 2)
+                    M.collider_box((*m, T0 + .65), (math.dist(q0[:2], q1[:2]), .2, 1.6),
+                                   yaw=math.degrees(math.atan2(q1[1] - q0[1], q1[0] - q0[0])))
     # the sign at the gate, on two posts, facing the path
-    g = P(FENCE_R + 1.4, GATE_AZ + gate + .03)
+    g = P(FENCE_R + 1.4, west_opening()[1] + .05)
     with M.piece('Fence', 'Dish', interior=False) as s, s.surface('Galvanised'):
         for dy in (-.9, .9):
             s.box((g[0] - .04, g[1] + dy - .04, T0 - .2), (g[0] + .04, g[1] + dy + .04, T0 + 1.6))

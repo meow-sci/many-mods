@@ -1,0 +1,31 @@
+{
+  "name": "complex-dish-fence",
+  "description": "Sprint a kitten across the dish-yard entrance and all three additional openings.",
+  "steps": [
+    {"call": "bridge.rescan"},
+    {"call": "time.set", "params": {"speed": 1}},
+    {"call": "complex.visit", "params": {"place": "dish"}},
+    {"sleep": 3},
+    {"call": "complex.walk.joints", "params": {"hops": [[[-123, -190.4, 0], [-117.5, -190.4, 0]], [[-85, -154.5, -0.15], [-85, -160, -0.15]], [[-47.5, -192, -0.15], [-53, -192, -0.15]], [[-85, -229.5, -0.15], [-85, -224, -0.15]]], "sprint": true}},
+    {"sleep": 4},
+    {"call": "complex.walk.joints", "save": "J"},
+    {"sleep": 4},
+    {"call": "complex.walk.joints", "save": "J"},
+    {"sleep": 4},
+    {"call": "complex.walk.joints", "save": "J"},
+    {"sleep": 4},
+    {"call": "complex.walk.joints", "save": "J"},
+    {"sleep": 4},
+    {"call": "complex.walk.joints", "save": "J"},
+    {"sleep": 4},
+    {"call": "complex.walk.joints", "save": "J"},
+    {"sleep": 4},
+    {"call": "complex.walk.joints", "save": "J"},
+    {"sleep": 4},
+    {"call": "complex.walk.joints", "save": "J"},
+    {"expect": {"path": "J.done", "equals": true}},
+    {"expect": {"path": "J.hopsDone", "equals": 4}},
+    {"expect": {"path": "J.failed", "equals": 0}},
+    {"expect": {"path": "J.worstDip", "min": -0.35}}
+  ]
+}

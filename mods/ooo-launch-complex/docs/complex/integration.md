@@ -601,6 +601,7 @@ zenith 0 to 60, eased speed. At rest it points at the zenith with the turret fac
 first tips north by the zenith angle (about east), then turns with the turret. Stepped with the simulation (from the platform's step), so
 a jump of time compression ends where the dish would be and it stays there. Stow points straight up. Track aims at the controlled
 vehicle from the bowl's pivot, clamping altitude to the dish's 30–90° travel. Colliders only for the tower.
+The static yard fence has separate collision boxes along each straight rail span. Its west opening is derived from the paver footprint and the other three openings are 5.2 m wide.
 The menu converts zenith to altitude above the horizon and reads the actual current angles, the named target and its true requested angles,
 and the feasible aim. A target below the horizon or below the lowest possible altitude is explicitly reported and cannot be acquired.
 A target on a different celestial body or an unavailable direction reports Waiting and leaves the last commanded aim in place.

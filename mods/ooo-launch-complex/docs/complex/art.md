@@ -40,6 +40,7 @@ and the metal nosing also stays below the floor so their overlapping footprint c
 Road junctions, parking aprons and facility entrances share a non-overlapping pavement partition. Facility pavers and parking claim their footprints first, then the complete asphalt network claims its cores. A second pass adds 0.30 m kerbs to the exposed road boundaries, clipping them at connected roads and aprons. Road surfaces and convex collision cells use the same outlines, with the proving lane, its kerbs and its descending ramp united into a single hull.
 Dome arm shoes have horizontal seats on the ring beam and tapered upper joints that follow the arm.
 The engine area road shares the grounds spur's cross-section at the entrance, including its tangent and collision surface. Its main road follows a cubic curve from that tangent and reserves the grounds parking footprint to keep the connection flush.
+The ground station fence opening follows the tapered paver footprint with 0.6 m of clearance along the fence circle on either side. Three additional openings of 5.2 m give access from the north, east and south, and the fence colliders coincide with the straight rail spans between openings.
 Road crossings follow their branch curvature and clear the junction mouths, with markings 20 mm above the road surface.
 The 5 m asphalt tile has subtly varied exposed aggregate, sparse low-contrast hairline cracking and shallow surface relief.
 Vertical printed signs use viewer-oriented UVs on both faces so the rear face reads correctly.

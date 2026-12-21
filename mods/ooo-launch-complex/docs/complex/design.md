@@ -165,6 +165,7 @@ Right-click the full-size 64 m Parkes dish for Altitude, Azimuth, Stow, Track, a
 local horizon and the dish moves between 30° and 90°. Azimuth increases clockwise from north. The Lights switch controls
 the observatory's night fixtures.
 The observatory lights use the complex's independent night-light system. The red aviation beacon follows the telescope as it aims.
+The ground station's perimeter fence has four open access points. The west entrance clears the entire paved approach, and the north, east and south openings lead directly to the surrounding terrain.
 
 # Carts and paths
 
