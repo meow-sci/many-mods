@@ -16,11 +16,14 @@ Every top-level mod releases independently from this one repository.
 
 | Push to | Release | Tag |
 |---|---|---|
-| `main` | stable | `<mod-id>-MAJOR.RUN.0` |
-| any other branch | prerelease (beta) | `<mod-id>-MAJOR.RUN.0-beta` |
+| `main` | stable | `<release-tag-prefix>MAJOR.RUN.0` |
+| any other branch | prerelease (beta) | `<release-tag-prefix>MAJOR.RUN.0-beta` |
 | pull request, tag ref | none (build and validate only) | |
 
-Borea registers each mod against its `<mod-id>-` tag prefix. `MAJOR` is
+Borea registers each mod against its tag prefix, which defaults to `<mod-id>-`. A mod workflow can set
+`release-tag-prefix` including the trailing dash, with the same `release_tag_prefix` in `mod-listings/mods.json`.
+Prefixes must not overlap because Borea discovers releases by prefix. The package folder, ZIP name and workflow ID stay tied to the mod ID.
+`MAJOR` is
 `mods/<mod-id>/release-major.txt`, edited by hand. `RUN` is the run number of the mod's own workflow,
 `.github/workflows/<mod-id>.yml`, so each mod counts its builds separately and gaps are normal. Keep each
 workflow's file name: renaming it restarts its counter. Mods that had releases in their own repository
@@ -31,8 +34,8 @@ and each mod's CHANGELOG.md come from Conventional Commits; see [Commits and cha
 
 After publishing, cleanup keeps the newest 10 stable and 5 beta releases of that mod (all its beta
 branches share one pool) and deletes older ones with their tags. Only published, non-draft tags of the
-exact `<mod-id>-MAJOR.RUN.0[-beta]` form are ever touched; other mods' releases and hand-named releases
-are left alone.
+exact `<release-tag-prefix>MAJOR.RUN.0[-beta]` form are ever touched; a mod with a custom prefix also counts
+releases under its original `<mod-id>-` prefix in the same pool. Other mods' releases and hand-named releases are left alone.
 
 Native build inputs are released here too, under their own tags: `libghostty-vt-<version>` (a zip of the
 libghostty-vt libraries for every platform, built by `.github/workflows/libghostty-vt.yml`, see

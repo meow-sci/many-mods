@@ -3,11 +3,11 @@ name: mod release (reusable)
 # Called by each mod's own workflow (.github/workflows/<mod-id>.yml). That caller owns the trigger
 # paths and, because github.run_number belongs to the caller, the mod's private build counter:
 #
-#   push to main           -> release    "<mod-id>-MAJOR.RUN.0"       (keep newest 10 of that mod)
-#   push to another branch -> prerelease "<mod-id>-MAJOR.RUN.0-beta"  (keep newest 5 of that mod)
+#   push to main           -> release    "<tag-prefix>MAJOR.RUN.0"       (keep newest 10 of that mod)
+#   push to another branch -> prerelease "<tag-prefix>MAJOR.RUN.0-beta"  (keep newest 5 of that mod)
 #   pull request / tag     -> build and validate only
 #
-# Borea registers each mod against its "<mod-id>-" tag prefix. MAJOR lives in
+# Borea registers each mod against its tag prefix (default "<mod-id>-"). MAJOR lives in
 # mods/<mod-id>/release-major.txt. The KSA build compiled against is pinned once for every mod in
 # build/ksa-game-assemblies.env. Builds are always Release.
 
@@ -15,9 +15,14 @@ on:
   workflow_call:
     inputs:
       mod-id:
-        description: Mod source folder and release tag prefix
+        description: Mod source folder
         required: true
         type: string
+      release-tag-prefix:
+        description: Release tag prefix including trailing dash; defaults to mod-id followed by a dash
+        required: false
+        type: string
+        default: ''
       title:
         description: Human-readable release title prefix
         required: true
@@ -66,6 +71,7 @@ jobs:
     env:
       KSA_DLL_DIR: ${{ github.workspace }}/.tmp/ksa-game-assemblies/current/dll
       MOD_ID: ${{ inputs.mod-id }}
+      RELEASE_TAG_PREFIX: ${{ inputs.release-tag-prefix || format('{0}-', inputs.mod-id) }}
       MOD_NAME: ${{ inputs.mod-name || inputs.mod-id }}
       MOD_DIR: mods/${{ inputs.mod-id }}
       STAGE: artifacts/stage/${{ inputs.mod-name || inputs.mod-id }}
@@ -99,7 +105,7 @@ jobs:
         run: python3 tools/release/test_release_tools.py
       - name: Compute release metadata
         id: meta
-        run: bash tools/release/release-metadata.sh "$MOD_ID" "${{ inputs.title }}" "$MOD_DIR/release-major.txt"
+        run: bash tools/release/release-metadata.sh "$MOD_ID" "${{ inputs.title }}" "$MOD_DIR/release-major.txt" "$RELEASE_TAG_PREFIX"
       - name: Stamp project and manifest versions
         if: steps.meta.outputs.publish == 'true'
         env:
@@ -122,7 +128,7 @@ jobs:
         env:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
-          python3 tools/release/changelog.py notes --mod-id "$MOD_ID" --version "$VERSION" \
+          python3 tools/release/changelog.py notes --mod-id "$MOD_ID" --tag-prefix "$RELEASE_TAG_PREFIX" --version "$VERSION" \
             --to "$GITHUB_SHA" --date "$(date -u +%F)" > "artifacts/dist/$MOD_NAME-$VERSION.zip.notes.md"
           cat "artifacts/dist/$MOD_NAME-$VERSION.zip.notes.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Upload validated release assets
@@ -188,6 +194,7 @@ jobs:
       - name: Update CHANGELOG.md
         env:
           MOD_ID: ${{ inputs.mod-id }}
+          RELEASE_TAG_PREFIX: ${{ inputs.release-tag-prefix || format('{0}-', inputs.mod-id) }}
           VERSION: ${{ needs.build.outputs.version }}
           TAG: ${{ needs.build.outputs.tag }}
         run: |
@@ -196,7 +203,7 @@ jobs:
           for attempt in 1 2 3 4 5 6 7 8 9 10; do
             git fetch --tags --force origin main
             git reset --hard origin/main
-            result=$(python3 tools/release/changelog.py update --mod-id "$MOD_ID" --version "$VERSION" \
+            result=$(python3 tools/release/changelog.py update --mod-id "$MOD_ID" --tag-prefix "$RELEASE_TAG_PREFIX" --version "$VERSION" \
               --to "$GITHUB_SHA" --date "$(date -u +%F)")
             if [[ "$result" == unchanged ]]; then echo "Changelog already has $VERSION"; exit 0; fi
             git add "mods/$MOD_ID/CHANGELOG.md"
@@ -226,6 +233,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           MOD_ID: ${{ inputs.mod-id }}
+          RELEASE_TAG_PREFIX: ${{ inputs.release-tag-prefix || format('{0}-', inputs.mod-id) }}
           CHANNEL: ${{ needs.build.outputs.channel }}
         run: |
           case "$CHANNEL" in
@@ -234,7 +242,7 @@ jobs:
             *) echo "Unknown release channel: $CHANNEL" >&2; exit 1 ;;
           esac
           gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" \
-            | python3 tools/release/release-retention.py --mod-id "$MOD_ID" --channel "$CHANNEL" --keep "$KEEP" \
+            | python3 tools/release/release-retention.py --mod-id "$MOD_ID" --tag-prefix "$RELEASE_TAG_PREFIX" --channel "$CHANNEL" --keep "$KEEP" \
             > "$RUNNER_TEMP/stale-releases.txt"
           while IFS= read -r tag; do
             gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag

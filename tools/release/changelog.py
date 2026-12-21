@@ -6,10 +6,10 @@ a file under mods/<mod-id>/ outside docs/ and CHANGELOG.md. Only user-facing typ
 feat, fix, perf, revert, and anything marked breaking (`feat!:` or a `BREAKING CHANGE:` footer).
 Everything else (docs, chore, ci, build, refactor, test, style) is left out unless breaking.
 
-    changelog.py notes  --mod-id ID --version V [--to REF] [--channel main|beta] [--date YYYY-MM-DD]
+    changelog.py notes  --mod-id ID --version V [--tag-prefix PREFIX] [--to REF] [--channel main|beta] [--date YYYY-MM-DD]
         Markdown for one release: commits since the mod's previous release tag (for a stable release,
         the previous stable tag, so betas roll up into it). Printed to stdout.
-    changelog.py update --mod-id ID --version V [--to REF] [--date YYYY-MM-DD]
+    changelog.py update --mod-id ID --version V [--tag-prefix PREFIX] [--to REF] [--date YYYY-MM-DD]
         Prepend that section to mods/<id>/CHANGELOG.md (stable releases only).
     changelog.py check  <rev-range>
         Fail if any commit subject in the range is not a Conventional Commit.
@@ -43,17 +43,19 @@ def parse(subject):
     return match
 
 
-def previous_tag(mod_id, channel, before):
+def previous_tag(mod_id, channel, before, tag_prefix=None):
     """The mod's release tag nearest to `before` in its history (excluding a tag on `before` itself).
 
     Stable notes look only at stable tags, so every beta since the previous stable rolls up into them;
     beta notes look at both. Beta tags on other branches are not ancestors and are never used.
+    A custom prefix also recognizes the original mod-id prefix to preserve changelog history.
     """
     suffix = '' if channel == 'main' else '(-beta)?'
-    pattern = re.compile(re.escape(mod_id) + r'-[1-9][0-9]*\.[1-9][0-9]*\.0' + suffix)
+    prefixes = {f'{mod_id}-', tag_prefix or f'{mod_id}-'}
+    pattern = re.compile(r'(?:' + '|'.join(re.escape(prefix) for prefix in prefixes) + r')[1-9][0-9]*\.[1-9][0-9]*\.0' + suffix)
     head = git('rev-parse', f'{before}^{{commit}}').strip()
     best = None
-    for tag in git('tag', '--merged', before, '--list', f'{mod_id}-*').split():
+    for tag in git('tag', '--merged', before, '--list', *(f'{prefix}*' for prefix in prefixes)).split():
         if not pattern.fullmatch(tag) or git('rev-parse', f'{tag}^{{commit}}').strip() == head:
             continue
         distance = int(git('rev-list', '--count', f'{tag}..{before}').strip())
@@ -96,13 +98,14 @@ def compare_base():
     return f'{server}/{repo}' if server and repo else None
 
 
-def section(mod_id, version, since, to, date):
+def section(mod_id, version, since, to, date, tag_prefix=None):
     entries = commits(mod_id, since, to)
     lines = [f'## {version} ({date})', '']
     if since:
         base = compare_base()
         if base:
-            lines += [f'Changes since [`{since}`]({base}/compare/{since}...{mod_id}-{version}).', '']
+            tag = (tag_prefix or f'{mod_id}-') + version
+            lines += [f'Changes since [`{since}`]({base}/compare/{since}...{tag}).', '']
         else:
             lines += [f'Changes since `{since}`.', '']
     else:
@@ -116,14 +119,14 @@ def section(mod_id, version, since, to, date):
     return '\n'.join(lines).rstrip() + '\n'
 
 
-def update(mod_id, version, since, to, date):
+def update(mod_id, version, since, to, date, tag_prefix=None):
     path = ROOT / 'mods' / mod_id / 'CHANGELOG.md'
     header = f'# Changelog\n\nStable releases of `{mod_id}`, generated from Conventional Commits (see AGENTS.md).\n'
     existing = path.read_text() if path.exists() else header
     if f'\n## {version} (' in existing:
         return False
     body = (existing[len(header):] if existing.startswith(header) else existing).strip('\n')
-    text = header + '\n' + section(mod_id, version, since, to, date)
+    text = header + '\n' + section(mod_id, version, since, to, date, tag_prefix)
     if body:
         text += '\n' + body + '\n'
     path.write_text(text)
@@ -151,6 +154,7 @@ def main():
     for name in ('notes', 'update'):
         command = sub.add_parser(name)
         command.add_argument('--mod-id', required=True)
+        command.add_argument('--tag-prefix', help='Release tag prefix including trailing dash (defaults to mod-id followed by a dash)')
         command.add_argument('--version', required=True)
         command.add_argument('--to', default='HEAD')
         command.add_argument('--channel', choices=['main', 'beta'],
@@ -161,11 +165,11 @@ def main():
     if args.command == 'check':
         return check(args.range)
     channel = args.channel or ('beta' if args.version.endswith('-beta') else 'main')
-    since = previous_tag(args.mod_id, channel, args.to)
+    since = previous_tag(args.mod_id, channel, args.to, args.tag_prefix)
     if args.command == 'notes':
-        sys.stdout.write(section(args.mod_id, args.version, since, args.to, args.date))
+        sys.stdout.write(section(args.mod_id, args.version, since, args.to, args.date, args.tag_prefix))
     else:
-        print('updated' if update(args.mod_id, args.version, since, args.to, args.date) else 'unchanged')
+        print('updated' if update(args.mod_id, args.version, since, args.to, args.date, args.tag_prefix) else 'unchanged')
     return 0
 
 

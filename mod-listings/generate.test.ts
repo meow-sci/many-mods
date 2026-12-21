@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { checkData, ICON_LIMITS, latestStable, newListingUrl, outsideLimits, renderLinks, renderToml, renderUnreleased, SCREENSHOT_LIMITS, toBbcode, webpSize, type Data, type Release } from "./generate.ts";
+import { checkData, ICON_LIMITS, latestStable, listingRelease, newListingUrl, outsideLimits, renderLinks, renderToml, renderUnreleased, SCREENSHOT_LIMITS, toBbcode, webpSize, type Data, type Release } from "./generate.ts";
 
 const data: Data = JSON.parse(readFileSync(join(import.meta.dirname, "mods.json"), "utf8"));
 const mod = data.mods.find(({ id }) => id === "influenced")!;
@@ -14,7 +14,7 @@ const image = { id: "screen1", url: "https://example.invalid/screen1.webp", sha2
 test("mods.json matches the repository", () => assert.deepEqual(checkData(data), []));
 
 test("checkData names each broken convention", () => {
-  const broken = { ...mod, id: "purrTTY", mod_id: "purrTTY", name: "x" };
+  const broken = { ...mod, id: "purrTTY", mod_id: "purrTTY", name: "x", release_tag_prefix: "invalid prefix" };
   const errors = checkData({ ...data, mods: [...data.mods.filter(({ id }) => id !== "influenced"), broken] }).join("\n");
   assert.match(errors, /mods\/influenced is not in mods.json/);
   assert.match(errors, /purrTTY: the id is not lowercase kebab-case/);
@@ -89,6 +89,27 @@ test("latestStable compares numbers and ignores betas, drafts and other mods", (
   ];
   assert.equal(latestStable(releases, "the-dish-")?.tag_name, "the-dish-1.14.0");
   assert.equal(latestStable(releases, "influenced-"), null);
+});
+
+test("the rover pack has a disjoint release prefix and previews the listing until its first new release", () => {
+  const rovers = data.mods.find(({ id }) => id === "ooo-rovers")!;
+  const core = data.mods.find(({ id }) => id === "ooo-rovers-core")!;
+  assert.equal(rovers.release_tag_prefix, "ooo-rovers-ooa-");
+  assert.equal(core.release_tag_prefix, "ooo-rovers-core-");
+  assert.match(renderToml(data, rovers, release, null, []), /^tag_prefix = "ooo-rovers-ooa-"$/m);
+  const overlapping = { ...data, mods: data.mods.map((each) => each === rovers ? { ...each, release_tag_prefix: "ooo-rovers-" } : each) };
+  assert.match(checkData(overlapping).join("\n"), /release_tag_prefix overlaps ooo-rovers-core/);
+  assert.match(checkData(overlapping).join("\n"), /release_tag_prefix must match the workflow: "ooo-rovers-ooa-"/);
+
+  const make = (tag_name: string, prerelease = false) => ({ tag_name, draft: false, prerelease, published_at: "", html_url: "", assets: [] });
+  const legacy = make("ooo-rovers-1.20.0");
+  const coreRelease = make("ooo-rovers-core-1.29.0");
+  const beta = make("ooo-rovers-ooa-1.21.0-beta", true);
+  const current = make("ooo-rovers-ooa-1.22.0");
+  assert.deepEqual(listingRelease([legacy, coreRelease, beta], rovers), { found: legacy, prefix: "ooo-rovers-" });
+  assert.deepEqual(listingRelease([legacy, coreRelease, beta, current], rovers), { found: current, prefix: "ooo-rovers-ooa-" });
+  assert.deepEqual(listingRelease([legacy, coreRelease, current], core), { found: coreRelease, prefix: "ooo-rovers-core-" });
+  assert.equal(listingRelease([coreRelease, beta], rovers), null);
 });
 
 test("toBbcode converts bullets and bold", () =>

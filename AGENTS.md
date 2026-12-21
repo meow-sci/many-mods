@@ -1,7 +1,7 @@
 # many-mods: agent constitution
 
 This repository holds every meow sci mod for Kitten Space Agency (KSA). Each top-level mod in `mods/<mod-id>/`
-builds, releases (tags `<mod-id>-MAJOR.RUN.0`, listed in the Borea mod manager by prefix) and documents itself
+builds, releases (tags `<release-tag-prefix>MAJOR.RUN.0`, listed in the Borea mod manager by prefix) and documents itself
 independently, on one shared build layer. The game changes often, so the repository is organised to make
 a KSA upgrade one pin and one build, and to let any agent pick up work from the repository alone.
 

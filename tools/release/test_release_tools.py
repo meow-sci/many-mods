@@ -38,7 +38,7 @@ def release(number, tag, prerelease=False, draft=False, published='2026-12-01T00
 
 
 class Metadata(unittest.TestCase):
-    def run_meta(self, ref, event='push', run='42', major='2'):
+    def run_meta(self, ref, event='push', run='42', major='2', mod_id='sky-fawkes', tag_prefix=None):
         with tempfile.TemporaryDirectory() as tmp:
             major_file = Path(tmp, 'release-major.txt')
             major_file.write_text(major + '\n')
@@ -46,8 +46,10 @@ class Metadata(unittest.TestCase):
             output.write_text('')
             env = dict(os.environ, GITHUB_EVENT_NAME=event, GITHUB_REF=ref, GITHUB_RUN_NUMBER=run,
                        GITHUB_OUTPUT=str(output))
-            result = subprocess.run(['bash', str(HERE / 'release-metadata.sh'), 'sky-fawkes', 'Sky Fawkes',
-                                     str(major_file)], env=env, capture_output=True, text=True)
+            command = ['bash', str(HERE / 'release-metadata.sh'), mod_id, 'Sky Fawkes', str(major_file)]
+            if tag_prefix is not None:
+                command.append(tag_prefix)
+            result = subprocess.run(command, env=env, capture_output=True, text=True)
             values = dict(line.split('=', 1) for line in output.read_text().splitlines() if '=' in line)
             return result.returncode, values
 
@@ -63,6 +65,14 @@ class Metadata(unittest.TestCase):
     def test_branch_is_beta(self):
         code, values = self.run_meta('refs/heads/feature/x')
         self.assertEqual((code, values['tag'], values['channel']), (0, 'sky-fawkes-2.42.0-beta', 'beta'))
+
+    def test_custom_tag_prefix_changes_only_the_tag(self):
+        for ref, suffix in [('refs/heads/main', ''), ('refs/heads/feature/x', '-beta')]:
+            code, values = self.run_meta(ref, mod_id='ooo-rovers', tag_prefix='ooo-rovers-ooa-')
+            self.assertEqual(code, 0)
+            self.assertEqual(values['version'], '2.42.0' + suffix)
+            self.assertEqual(values['tag'], 'ooo-rovers-ooa-2.42.0' + suffix)
+        self.assertNotEqual(self.run_meta('refs/heads/main', tag_prefix='ooo-rovers-ooa')[0], 0)
 
     def test_pull_requests_and_tags_do_not_publish(self):
         self.assertEqual(self.run_meta('refs/pull/1/merge', event='pull_request')[1], {'publish': 'false'})
@@ -87,6 +97,18 @@ class Retention(unittest.TestCase):
                   release(2, 'wing-walker-1.2.0-beta', prerelease=True),
                   release(3, 'wing-walker-1.3.0-beta', prerelease=True)]]
         self.assertEqual(retention.stale_tags(pages, 'wing-walker', 'beta', 1), ['wing-walker-1.2.0-beta'])
+
+    def test_renamed_prefix_retains_both_generations_and_ignores_core(self):
+        pages = [[release(1, 'ooo-rovers-1.20.0'), release(2, 'ooo-rovers-ooa-1.21.0'),
+                  release(3, 'ooo-rovers-core-1.20.0'), release(4, 'ooo-rovers-core-1.21.0'),
+                  release(5, 'ooo-rovers-1.19.0-beta', prerelease=True),
+                  release(6, 'ooo-rovers-ooa-1.22.0-beta', prerelease=True)]]
+        self.assertEqual(retention.stale_tags(pages, 'ooo-rovers', 'main', 1, 'ooo-rovers-ooa-'),
+                         ['ooo-rovers-1.20.0'])
+        self.assertEqual(retention.stale_tags(pages, 'ooo-rovers', 'beta', 1, 'ooo-rovers-ooa-'),
+                         ['ooo-rovers-1.19.0-beta'])
+        self.assertEqual(retention.stale_tags(pages, 'ooo-rovers-core', 'main', 1),
+                         ['ooo-rovers-core-1.20.0'])
 
     def test_rejects_bad_arguments(self):
         with self.assertRaises(ValueError):
@@ -304,6 +326,21 @@ class ChangelogHistory(unittest.TestCase):
         with mock.patch.dict(os.environ, {'GITHUB_SERVER_URL': 'https://github.com', 'GITHUB_REPOSITORY': 'o/r'}):
             _, linked = self.notes('2.3.0', 'main')
         self.assertIn('Changes since [`alpha-2.1.0`](https://github.com/o/r/compare/alpha-2.1.0...alpha-2.3.0).', linked)
+
+    def test_prefix_change_keeps_changelog_history_and_compare_links(self):
+        changelog.ROOT = self.repo
+        self.commit('mods/alpha/a.cs', 'feat(alpha): new feature')
+        self.git('tag', 'alpha-core-2.2.0')
+        self.commit('mods/alpha/a.cs', 'fix(alpha): newer fix')
+        previous = changelog.previous_tag('alpha', 'main', 'HEAD', 'alpha-custom-')
+        self.assertEqual(previous, 'alpha-2.1.0')
+        with mock.patch.dict(os.environ, {'GITHUB_SERVER_URL': 'https://github.com', 'GITHUB_REPOSITORY': 'o/r'}):
+            notes = changelog.section('alpha', '2.3.0', previous, 'HEAD', '2026-12-06', 'alpha-custom-')
+        self.assertIn('https://github.com/o/r/compare/alpha-2.1.0...alpha-custom-2.3.0', notes)
+        self.assertIn('new feature', notes)
+        self.git('tag', 'alpha-custom-2.3.0')
+        self.commit('mods/alpha/a.cs', 'fix(alpha): next fix')
+        self.assertEqual(changelog.previous_tag('alpha', 'main', 'HEAD', 'alpha-custom-'), 'alpha-custom-2.3.0')
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Publish one mod's validated ZIP as a GitHub release. Reruns keep an existing release untouched.
-# env: MOD_ID (tag prefix) MOD_NAME (installed folder; default MOD_ID) DIST_DIR VERSION TAG TITLE PRERELEASE GITHUB_REPOSITORY GITHUB_SHA GH_TOKEN
+# env: MOD_ID (source folder) MOD_NAME (installed folder; default MOD_ID) DIST_DIR VERSION TAG TITLE PRERELEASE GITHUB_REPOSITORY GITHUB_SHA GH_TOKEN
 #      NOTES_FILE (optional: hand-written markdown placed first) RUNNER_TEMP
 set -euo pipefail
 

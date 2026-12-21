@@ -9,7 +9,8 @@ status: stable
 
 # Checklist
 
-1. Pick the mod id: lower-case kebab-case; it is the folder name, release tag prefix, installed folder and `ModId`.
+1. Pick the mod id: lower-case kebab-case; it is the folder name, installed folder and `ModId`. The release tag prefix
+   defaults to `<id>-`. If that overlaps another listing prefix, select a unique `release-tag-prefix` in the workflow.
    Changing it later breaks Borea's registration and existing installs. `mod.toml` uses this as its default name;
    see the [distribution contract](distribution-contract.md) for an explicit friendly name.
 2. Create `mods/<id>/` with the files in [Repository layout](repository-layout.md): `<Name>.slnx`, entry

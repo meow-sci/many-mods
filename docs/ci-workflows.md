@@ -64,6 +64,7 @@ jobs:
       solution: mods/sky-fawkes/SkyFawkes.slnx
       project: mods/sky-fawkes/SkyFawkes.csproj
       # mod-name: purrTTY            # only when the installed folder differs from mod-id
+      # release-tag-prefix: custom-  # only when the tag prefix differs from <mod-id>-
       checks: |
         dotnet run -c Release --no-build --project mods/sky-fawkes/tests/core/SkyFawkes.CoreChecks.csproj
     secrets:

@@ -55,7 +55,9 @@ triggering builds but are not listed.
   `tools/release/changelog.py notes` from the mod's commits since its previous release tag (the nearest one
   in the branch's history). For a stable release the range starts at the previous *stable* tag, so every
   beta in between rolls up into it (stable notes ignore beta tags, even ones merged into main). In CI the
-  "Changes since" line links to the GitHub compare view between the two tags. The notes are
+  "Changes since" line links to the GitHub compare view between the two tags. If a mod sets a custom
+  release tag prefix, pass `--tag-prefix` when previewing or updating notes locally. The previous tag search
+  includes releases under the original `<mod-id>-` prefix, preserving history across the change. The notes are
   shown in the workflow summary and become the GitHub release body, after an optional hand-written
   `mods/<id>/release-notes.md` (delete it after the release it was written for).
 * **CHANGELOG.md.** After a stable release is published, CI prepends the same section to

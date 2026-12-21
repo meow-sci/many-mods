@@ -11,7 +11,7 @@ import { existsSync, readdirSync, readFileSync, mkdirSync, writeFileSync } from 
 import { join } from "node:path";
 
 export interface Mod {
-  /** The folder under mods/, the workflow and the release tag prefix: lowercase kebab-case. */
+  /** The folder under mods/ and the workflow: lowercase kebab-case. */
   id: string;
   /** The id the game, Borea and every generated file use: the installed folder and ZIP name. Only purrTTY's differs from `id`. */
   mod_id: string;
@@ -31,6 +31,7 @@ export interface Mod {
   issues_url: string;
   license: string;
   license_url: string;
+  /** GitHub release tag prefix, including its trailing dash. */
   release_tag_prefix: string;
   spacedock_url: string | null;
   loader_id: string | null;
@@ -202,7 +203,10 @@ export function checkData(data: Data, root: string = ROOT): string[] {
   for (const mod of data.mods) {
     const fail = (message: string) => errors.push(`${mod.mod_id}: ${message}`);
     if (!KEBAB.test(mod.id)) fail("the id is not lowercase kebab-case");
-    if (mod.release_tag_prefix !== `${mod.id}-`) fail(`release_tag_prefix must be "${mod.id}-"`);
+    if (!mod.release_tag_prefix.endsWith("-") || !KEBAB.test(mod.release_tag_prefix.slice(0, -1))) fail("release_tag_prefix must be lowercase kebab-case followed by a dash");
+    for (const other of data.mods) {
+      if (other !== mod && other.release_tag_prefix.startsWith(mod.release_tag_prefix)) fail(`release_tag_prefix overlaps ${other.mod_id}'s prefix`);
+    }
     if (!/^(A|An|The) .*[^.]$/.test(mod.abstract)) fail('abstract must start with "A", "An" or "The" and have no final period');
     if (/[`\[\]]/.test(mod.description.join("\n")) || mod.description.some((line) => line.startsWith("#") && !/^#{1,6} \S/.test(line))) fail("description may only use headings, paragraphs, - bullets and **bold**");
     if (!Number.isInteger(mod.screenshot_count) || mod.screenshot_count < 0) fail("screenshot_count must be 0 or more");
@@ -224,6 +228,8 @@ export function checkData(data: Data, root: string = ROOT): string[] {
     if (/^\[StarMap\]/m.test(manifest) !== (mod.loader_id === "StarMap")) fail("loader_id does not match mod.toml's [StarMap] table");
     const workflow = readFileSync(join(root, ".github/workflows", `${mod.id}.yml`), "utf8");
     if (/^\s+mod-id:\s*(\S+)/m.exec(workflow)?.[1] !== mod.id) fail("the workflow's mod-id is not the id");
+    const workflowPrefix = /^\s+release-tag-prefix:\s*(\S+)/m.exec(workflow)?.[1] ?? `${mod.id}-`;
+    if (mod.release_tag_prefix !== workflowPrefix) fail(`release_tag_prefix must match the workflow: "${workflowPrefix}"`);
     if ((/^\s+mod-name:\s*(\S+)/m.exec(workflow)?.[1] ?? mod.id) !== mod.mod_id) fail("the workflow's mod-name, or its mod-id when it sets none, is not mod_id");
     if (/^\s+title:\s*(.+?)\s*$/m.exec(workflow)?.[1] !== mod.name) fail("name differs from the workflow's release title");
     const project = /^\s+project:\s*(\S+)/m.exec(workflow)?.[1];
@@ -260,6 +266,16 @@ export function latestStable(releases: GitHubRelease[], prefix: string): GitHubR
     return b[0] - a[0] || b[1] - a[1] || b[2] - a[2];
   });
   return stable[0] ?? null;
+}
+
+/** Use the previous prefix temporarily to render a preview while a renamed release is pending. */
+export function listingRelease(releases: GitHubRelease[], mod: Mod): { found: GitHubRelease; prefix: string } | null {
+  const current = latestStable(releases, mod.release_tag_prefix);
+  if (current) return { found: current, prefix: mod.release_tag_prefix };
+  const legacyPrefix = `${mod.id}-`;
+  if (legacyPrefix === mod.release_tag_prefix) return null;
+  const previous = latestStable(releases, legacyPrefix);
+  return previous ? { found: previous, prefix: legacyPrefix } : null;
 }
 
 async function get(url: string): Promise<Response> {
@@ -367,7 +383,7 @@ export function renderLinks(data: Data, mod: Mod, release: Release, toml: string
   }
   lines.push(
     `- **Forum:** ${mod.forum_url ? `[thread](${mod.forum_url})` : "no thread yet"}, ${mod.forum_post_id ? "shared post" : "post"}: [forum.bbcode](${mod.forum_post_id ?? mod.mod_id}/forum.bbcode)`,
-    `- **Stable release:** [${release.tag}](${release.url})`,
+    `- **${release.tag.startsWith(mod.release_tag_prefix) ? "Stable release" : "Previous stable release"}:** [${release.tag}](${release.url})`,
   );
   if (needs.length > 0) lines.push("- **Still needed before the PR:**", ...needs.map((need) => `  - ${need}`));
   return lines.join("\n");
@@ -388,15 +404,16 @@ async function main(): Promise<void> {
   const sections: string[] = [];
 
   for (const mod of data.mods) {
-    const found = latestStable(releases, mod.release_tag_prefix);
-    if (!found) {
+    const selected = listingRelease(releases, mod);
+    if (!selected) {
       sections.push(renderUnreleased(mod));
       console.log(`${mod.mod_id} has no stable release yet, skipped`);
       continue;
     }
+    const { found, prefix } = selected;
     const release: Release = {
       tag: found.tag_name,
-      version: found.tag_name.slice(mod.release_tag_prefix.length),
+      version: found.tag_name.slice(prefix.length),
       date: found.published_at.slice(0, 10),
       url: found.html_url,
       assets: found.assets.map(({ name }) => name),
@@ -404,6 +421,7 @@ async function main(): Promise<void> {
     };
 
     const needs: string[] = [];
+    if (prefix !== mod.release_tag_prefix) needs.push(`a first stable release with the new prefix, \`${mod.release_tag_prefix}X.Y.Z\`; rerun the generator after publishing it`);
     if (!mod.forum_url) needs.push("a forum thread: post `forum.bbcode`, then set `forum_url` in `mods.json`");
     if (!release.assets.includes(`${mod.mod_id}-${release.version}.zip`)) needs.push(`a stable release with \`${mod.mod_id}-X.Y.Z.zip\`: ${release.tag} has ${release.assets.filter((name) => name.endsWith(".zip")).join(", ")}`);
     const media = `mods/${mod.id}/docs/media`;

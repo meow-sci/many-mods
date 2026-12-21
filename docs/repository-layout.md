@@ -52,9 +52,10 @@ Every `mods/<mod-id>/` holds:
 | `docs/` | The mod's OKF bundle (`docs/index.md` declares `okf_version`) |
 | `tests/`, `tools/` | Mod-specific checks and tooling |
 
-The folder name is the mod id, lower-case kebab-case, and the same id is the release tag prefix, `ModId`,
-ZIP name and installed folder name. purrTTY is the one exception: its folder, workflow and tag prefix
-are `purrtty`, but `ModId`, `mod.toml` name, ZIP and installed folder are `purrTTY`, because existing installs and the
+The folder name is the mod id, lower-case kebab-case. By default, it also supplies the release tag prefix
+(`<id>-`), `ModId`, ZIP name and installed folder name. A workflow can set `release-tag-prefix` when its release tags
+need a distinct prefix for Borea. purrTTY has a separate installed ID: its folder and workflow are `purrtty` and tag prefix
+is `purrtty-`, but `ModId`, `mod.toml` name, ZIP and installed folder are `purrTTY`, because existing installs and the
 mods that import its contract use that id. Its workflow passes `mod-name: purrTTY`, and `mod_id` in
 `mod-listings/mods.json` records it. A display name (Blasto, Sky Fawkes) is the workflow's release `title` and `name`
 in `mods.json`. A project can also opt into a friendly `mod.toml` name with an explicit `ModDisplayName`.

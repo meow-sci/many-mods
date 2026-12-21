@@ -46,6 +46,7 @@ Never edit a generated file: change `mods.json` or the media and run the generat
 | A KSA upgrade | After the upgraded mods' stable releases, run the generator: `game_min` rises, and each listing needs an update PR, because the index stamps later releases with the listing's `game_min`[^index-contributing] |
 | Any other stable release | Nothing for Borea. Run the generator when the forum post should show the new version |
 | A new forum thread | Set `forum_url`, run the generator |
+| A release tag prefix changes | Set `release-tag-prefix` in the mod workflow and `release_tag_prefix` in `mods.json`. Run the generator again after the first stable release under the new prefix, before submitting the listing PR |
 | The index changes its format or limits | Change `generate.ts` and its test, then this page |
 
 An agent edits `mods.json`, runs the generator and its test, commits, and tells Alex what `links.md` now asks for.
@@ -55,6 +56,8 @@ players, from what the mod's README says it does.
 # Where the values come from
 
 * **Version, release link and date**: the newest stable GitHub release tagged `<release_tag_prefix>X.Y.Z`.
+  During a prefix change, the generator can preview the listing from the last stable release under the original prefix,
+  while `links.md` records the new stable release still needed before the PR.
 * **KSA version** (`game_min` and the forum post): the pin in `build/ksa-game-assemblies.env` at that release's tag.
 * **New listing or update**: whether the index's main branch has `listings/<mod_id>.toml`.
 * **Everything else**: `mods.json`. `abstract` starts with "A", "An" or "The", because the forum post says
@@ -63,12 +66,14 @@ players, from what the mod's README says it does.
   that must be installed with the mod. Set it for required asset dependencies that the index cannot derive from StarMap.
   `forum_post_id` optionally names another mod's `mod_id` with the same `forum_url`, so `links.md` directs both listings to the shared post.
 
-Each mod has two ids in `mods.json`. `id` is the folder under `mods/`, the workflow and the tag prefix, always
+Each mod has two ids in `mods.json`. `id` is the folder under `mods/` and the workflow, always
 lowercase kebab-case. `mod_id` is the installed folder, project `ModId` and ZIP name, and therefore the Borea id and the
 name of everything the generator writes. They are the same for every mod but purrTTY (`purrtty` and `purrTTY`); a new mod gets no such exception.
 
-The generator stops when `mods.json` misses a mod, when `id` does not match the folder, workflow and tag prefix, or
+The generator stops when `mods.json` misses a mod, when `id` does not match the folder and workflow, or
 when `mod_id` does not match the workflow's `mod-name` (its `mod-id` when it sets none) and the entry project's `ModId`.
+`release_tag_prefix` must match the workflow's `release-tag-prefix` (default `<id>-`), and no mod's prefix may start
+with another mod's prefix.
 The manifest `name` must also equal `mod_id` by default. An entry project with an explicit literal `ModDisplayName`
 uses that exact value for its manifest, Borea `name` and release title.
 
