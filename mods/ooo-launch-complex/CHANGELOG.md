@@ -2,6 +2,15 @@
 
 Stable releases of `ooo-launch-complex`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.18.0 (2026-12-21)
+
+Changes since [`ooo-launch-complex-1.15.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.15.0...ooo-launch-complex-1.18.0).
+
+### Features
+
+- use stock plume lifetime for connected trench trails (0a7461d)
+- route solid motor exhaust through the flame trench (2b7dc23)
+
 ## 1.15.0 (2026-12-21)
 
 Changes since [`ooo-launch-complex-1.12.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.12.0...ooo-launch-complex-1.15.0).
