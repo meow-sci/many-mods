@@ -154,7 +154,7 @@ The four chassis retain their individual material atlases and UVs. In the body m
 button heads and threaded insert details were simplified after verifying their closed shells and small
 surface envelopes. The wheel, hub motor, suspension and other bespoke native meshes are retained.
 
-Measured against the integration starting point `8f82873d`:
+The initial mesh-reuse pass measured against the integration starting point `8f82873d`:
 
 | Render geometry | Original | Revised |
 |---|---:|---:|
@@ -171,8 +171,8 @@ retain the original vertex sets to 1 µm. The core envelopes, hulls, centers of 
 
 ### Rover cores
 
-CoreS measures 150 × 200 × 100 mm and uses 2,164 triangles across 52 placements. CoreM measures
-300 × 400 × 100 mm and uses 4,012 triangles across 93 placements. Both use a single physical body. The tiny
+CoreS measures 150 × 200 × 100 mm and uses 1,908 triangles across 52 placements. CoreM measures
+300 × 400 × 100 mm and uses 3,500 triangles across 93 placements. Both use a single physical body. The tiny
 core has one lid, one square stainless handle over one five-light panel, one rear cable terminal and one bank
 of four fins on either side. The medium core doubles these fittings and leaves a 1.5 mm seam between the lids.
 Both carry a 75 × 27 mm OOPS placard with its front edge aligned to the front lid bolt centres and reuse one arrow mesh for forward on the lid and up at the rear. The medium core's face plates align with the outer lid edges and have the same 7.25 × 7.75 mm lid-bolt inset as the tiny core.
@@ -180,10 +180,11 @@ The marked lid materials share the plain lid mesh and normal, with separate diff
 Daishi engravings. Keep distinct PartModel keys for these material variants.
 
 The PNG masters in `art/textures` are the source for the current core finish. Repeated plates, fins and edges
-share painted regions in `CorePanelFinish`. The cooling fins have four UV layouts of the same 44-triangle geometry,
-each reused six times across the two cores. The staggered 18.56 mm yellow and charcoal stripe cycles have different chips, gouges and exposed-steel scuffs and are arranged in different orders on each cooling bank. Their end caps use the corresponding end of the broad-face UV island to keep the pattern continuous. The skirt uses the same muted yellow metal. The top and side plates have a flat satin-steel finish, with the surface shading from the physical bolts and raised panel edges. Grime and weathering are sampled from the feature-free faces of the battery's baked paint atlas, with irregular deposits near the seams and corners, more dirt toward the bottom of vertical panels, and a corresponding increase in roughness and reduction in metalness. The original flat normal maps and grease-pencil artwork are preserved.
+share regions in `CorePanelFinish`. The cooling fins have four UV layouts of the same 12-triangle geometry, each reused six times across the two cores. The APG-inspired, unbeveled 145 × 14 mm profile tapers from a 1.5 mm root to a 0.12 mm tip. The outer rows of each bank are 136.3 mm long. Each broad face has fine scratches, local smudges and rub wear in a satin graphite-gray finish. The skirt uses the established muted yellow metal. The top and side plates have a flat satin-steel finish, with the surface shading from the physical bolts and raised panel edges. Grime and weathering are sampled from the feature-free faces of the battery's baked paint atlas, with irregular deposits near the seams and corners, more dirt toward the bottom of vertical panels, and a corresponding increase in roughness and reduction in metalness. The plate normal maps and grease-pencil artwork are preserved.
 The shared set flag protects these atlases from placeholder generation. The core textures use full-resolution
 UASTC with encoder quality argument 15. Run `./make.ps1 -Part CoreS,CoreM -Stage textures` after editing masters.
+
+The APG-inspired fin revision passed the deterministic shared exporter check, all rover mesh and atlas checks, the Release build and stage validation. Native KSA 2026.12.7.6067 studio captured both cores from the exported XML, GLB and KTX2 maps, including the outer-row scales and left-bank rotations. The approved yellow skirt is preserved.
 
 ### Batteries and chassis
 
@@ -396,13 +397,10 @@ were almost flat. The battery case also had concentrated wear along seams. The c
 | CorePanelFinish tile interior | Median sRGB (8-bit) | Roughness | Metal |
 | --- | --- | ---: | ---: |
 | Stamped plate | 190/190/187 | 0.588 | 0.494 |
-| Yellow cooling fin | 207/183/111 | 0.663 | 0.929 |
-| Charcoal cooling fin | 29/29/30 | 0.667 | 0.929 |
-| Exposed fin steel | 194/191/185 | 0.467 | 0.988 |
 | Stainless grip | 183/179/173 | 0.427 | 0.96 |
 | Red arrow | 157/43/41 | 0.655 | 0.93 |
 
-Keep broad steel faces quiet, with the strongest normal changes on the actual edges and shallow scratches. Use a little roughness variation across each face and keep the plate surfaces flat around the real fasteners. The cooling fins have distinct, relatively heavy exposed-steel wear to interrupt the regular stripe pattern.
+Keep broad steel faces quiet, with the strongest normal changes on the actual edges and shallow scratches. Use a little roughness variation across each face and keep the plate surfaces flat around the real fasteners. The graphite-gray cooling fins use a satin finish with local rubs and hairline scratches, shared with the lamp design philosophy.
 Uniform RGB and roughness made the first flat sample look plastic. Heavy normal noise and large color patches
 made the rough sample look like stone. Check broadside and grazing light before changing the whole atlas.
 

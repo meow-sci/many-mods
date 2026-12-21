@@ -17,29 +17,29 @@
 <path d="M52.00,182.00 L1948.00,182.00" fill="none" stroke="#C5D0D8" stroke-width="1"/>
 <text x="52.00" y="211.00" font-size="20" fill="#18364E" font-weight="700" text-anchor="start">Cooling fin</text>
 <text x="52.00" y="234.00" font-size="14" fill="#637788" font-weight="500" text-anchor="start">CoreCoolingFin</text>
-<text x="52.00" y="265.00" font-size="17" fill="#18364E" font-weight="600" text-anchor="start">W 14   H 2.8</text>
+<text x="52.00" y="265.00" font-size="17" fill="#18364E" font-weight="600" text-anchor="start">W 14   H 1.5</text>
 <text x="52.00" y="287.00" font-size="17" fill="#18364E" font-weight="600" text-anchor="start">D 145 mm</text>
 <rect x="291.00" y="184.00" width="392.50" height="286.00" fill="#F8FAFB" stroke="none"/>
-<path d="M495.59,330.83L494.15,330.83 M494.15,331.17L494.15,330.83 M495.59,331.17L494.15,331.17 M494.15,332.67L494.15,331.17 M494.15,329.33L494.15,330.83 M480.35,332.67L480.35,331.17 M494.15,331.17L480.35,331.17 M480.35,329.33L480.35,330.83 M494.15,330.83L480.35,330.83 M478.91,330.83L480.35,330.83 M478.91,331.17L480.35,331.17 M480.35,331.17L480.35,330.83" stroke="#526D80" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M494.15,329.33L495.59,330.83 M480.35,332.67L478.91,331.17 M494.15,332.67L495.59,331.17 M495.59,331.17L495.59,330.83 M494.15,332.67L480.35,332.67 M494.15,329.33L480.35,329.33 M480.35,329.33L478.91,330.83 M478.91,331.17L478.91,330.83" stroke="#18364E" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M478.91,329.33 L478.91,305.33" fill="none" stroke="#AC752B" stroke-width="0.8"/>
-<path d="M495.59,329.33 L495.59,305.33" fill="none" stroke="#AC752B" stroke-width="0.8"/>
-<path d="M478.91,310.33 L495.59,310.33" fill="none" stroke="#AC752B" stroke-width="1.2"/>
-<path d="M475.41,313.83 L482.41,306.83" fill="none" stroke="#AC752B" stroke-width="1.5"/>
-<path d="M492.09,313.83 L499.09,306.83" fill="none" stroke="#AC752B" stroke-width="1.5"/>
-<text x="487.25" y="303.33" font-size="15" fill="#AC752B" font-weight="600" text-anchor="middle" class="dim">W 14</text>
-<path d="M495.59,329.33 L524.59,329.33" fill="none" stroke="#AC752B" stroke-width="0.8"/>
-<path d="M495.59,332.67 L524.59,332.67" fill="none" stroke="#AC752B" stroke-width="0.8"/>
-<path d="M519.59,329.33 L519.59,332.67" fill="none" stroke="#AC752B" stroke-width="1.2"/>
-<path d="M516.09,332.83 L523.09,325.83" fill="none" stroke="#AC752B" stroke-width="1.5"/>
-<path d="M516.09,336.17 L523.09,329.17" fill="none" stroke="#AC752B" stroke-width="1.5"/>
-<text x="530.59" y="331.00" font-size="15" fill="#AC752B" font-weight="600" text-anchor="middle" transform="rotate(-90 530.59 331.00)" class="dim">H 2.8</text>
+<path d="" stroke="#526D80" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M495.59,330.11L478.91,330.93 M495.59,331.89L478.91,331.07 M495.59,331.89L495.59,330.11" stroke="#18364E" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M478.91,330.11 L478.91,306.11" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M495.59,330.11 L495.59,306.11" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M478.91,311.11 L495.59,311.11" fill="none" stroke="#AC752B" stroke-width="1.2"/>
+<path d="M475.41,314.61 L482.41,307.61" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<path d="M492.09,314.61 L499.09,307.61" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<text x="487.25" y="304.11" font-size="15" fill="#AC752B" font-weight="600" text-anchor="middle" class="dim">W 14</text>
+<path d="M495.59,330.11 L524.59,330.11" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M495.59,331.89 L524.59,331.89" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M519.59,330.11 L519.59,331.89" fill="none" stroke="#AC752B" stroke-width="1.2"/>
+<path d="M516.09,333.61 L523.09,326.61" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<path d="M516.09,335.39 L523.09,328.39" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<text x="530.59" y="331.00" font-size="15" fill="#AC752B" font-weight="600" text-anchor="middle" transform="rotate(-90 530.59 331.00)" class="dim">H 1.5</text>
 <rect x="685.50" y="184.00" width="392.50" height="286.00" fill="#F8FAFB" stroke="none"/>
-<path d="M874.85,332.67L874.85,331.17 M873.42,331.17L874.85,331.17 M874.85,331.17L874.85,330.83 M873.42,330.83L874.85,330.83 M874.85,329.33L874.85,330.83 M888.66,332.67L888.66,331.17 M874.85,331.17L888.66,331.17 M888.66,329.33L888.66,330.83 M874.85,330.83L888.66,330.83 M888.66,331.17L888.66,330.83 M890.09,331.17L888.66,331.17 M890.09,330.83L888.66,330.83" stroke="#526D80" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M874.85,329.33L873.42,330.83 M888.66,332.67L890.09,331.17 M874.85,332.67L873.42,331.17 M873.42,331.17L873.42,330.83 M874.85,332.67L888.66,332.67 M874.85,329.33L888.66,329.33 M888.66,329.33L890.09,330.83 M890.09,331.17L890.09,330.83" stroke="#18364E" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="" stroke="#526D80" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M873.42,330.11L890.09,330.93 M873.42,331.89L890.09,331.07 M873.42,331.89L873.42,330.11" stroke="#18364E" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="1080.01" y="184.00" width="392.50" height="286.00" fill="#F8FAFB" stroke="none"/>
-<path d="M1283.16,246.06L1284.60,246.06 M1283.16,246.06L1283.16,415.94 M1283.16,415.94L1284.60,415.94 M1283.16,246.06L1283.16,244.64 M1269.35,246.06L1269.35,244.64 M1283.16,246.06L1269.35,246.06 M1283.16,415.94L1283.16,417.36 M1269.35,246.06L1269.35,415.94 M1283.16,415.94L1269.35,415.94 M1269.35,246.06L1267.92,246.06 M1269.35,415.94L1267.92,415.94 M1269.35,415.94L1269.35,417.36" stroke="#526D80" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1284.60,246.06L1284.60,415.94 M1284.60,246.06L1283.16,244.64 M1284.60,415.94L1283.16,417.36 M1283.16,244.64L1269.35,244.64 M1267.92,246.06L1267.92,415.94 M1267.92,246.06L1269.35,244.64 M1283.16,417.36L1269.35,417.36 M1267.92,415.94L1269.35,417.36" stroke="#18364E" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="" stroke="#526D80" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1284.60,244.64L1267.92,246.18 M1267.92,246.18L1267.92,415.82 M1284.60,417.36L1267.92,415.82 M1284.60,244.64L1284.60,417.36" stroke="#18364E" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M1284.60,244.64 L1313.60,244.64" fill="none" stroke="#AC752B" stroke-width="0.8"/>
 <path d="M1284.60,417.36 L1313.60,417.36" fill="none" stroke="#AC752B" stroke-width="0.8"/>
 <path d="M1308.60,244.64 L1308.60,417.36" fill="none" stroke="#AC752B" stroke-width="1.2"/>
@@ -47,14 +47,14 @@
 <path d="M1305.10,420.86 L1312.10,413.86" fill="none" stroke="#AC752B" stroke-width="1.5"/>
 <text x="1319.60" y="331.00" font-size="15" fill="#AC752B" font-weight="600" text-anchor="middle" transform="rotate(-90 1319.60 331.00)" class="dim">D 145</text>
 <rect x="1474.51" y="184.00" width="472.49" height="286.00" fill="#F8FAFB" stroke="none"/>
-<path d="M1795.70,330.83L1625.81,330.83 M1795.70,329.33L1795.70,330.83 M1625.81,329.33L1625.81,330.83 M1795.70,331.17L1797.12,331.17 M1795.70,332.67L1795.70,331.17 M1795.70,330.83L1797.12,330.83 M1795.70,331.17L1795.70,330.83 M1795.70,331.17L1625.81,331.17 M1625.81,332.67L1625.81,331.17 M1625.81,330.83L1624.39,330.83 M1625.81,331.17L1624.39,331.17 M1625.81,331.17L1625.81,330.83" stroke="#526D80" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1795.70,329.33L1625.81,329.33 M1795.70,332.67L1797.12,331.17 M1797.12,331.17L1797.12,330.83 M1795.70,329.33L1797.12,330.83 M1795.70,332.67L1625.81,332.67 M1624.39,331.17L1624.39,330.83 M1625.81,332.67L1624.39,331.17 M1625.81,329.33L1624.39,330.83" stroke="#18364E" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M1624.39,329.33 L1624.39,305.33" fill="none" stroke="#AC752B" stroke-width="0.8"/>
-<path d="M1797.12,329.33 L1797.12,305.33" fill="none" stroke="#AC752B" stroke-width="0.8"/>
-<path d="M1624.39,310.33 L1797.12,310.33" fill="none" stroke="#AC752B" stroke-width="1.2"/>
-<path d="M1620.89,313.83 L1627.89,306.83" fill="none" stroke="#AC752B" stroke-width="1.5"/>
-<path d="M1793.62,313.83 L1800.62,306.83" fill="none" stroke="#AC752B" stroke-width="1.5"/>
-<text x="1710.75" y="303.33" font-size="15" fill="#AC752B" font-weight="600" text-anchor="middle" class="dim">D 145</text>
+<path d="" stroke="#526D80" stroke-width="1.05" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1797.12,330.11L1624.39,330.11 M1797.12,331.89L1624.39,331.89 M1797.12,331.89L1797.12,330.11 M1624.39,331.89L1624.39,330.11" stroke="#18364E" stroke-width="1.45" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M1624.39,330.11 L1624.39,306.11" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M1797.12,330.11 L1797.12,306.11" fill="none" stroke="#AC752B" stroke-width="0.8"/>
+<path d="M1624.39,311.11 L1797.12,311.11" fill="none" stroke="#AC752B" stroke-width="1.2"/>
+<path d="M1620.89,314.61 L1627.89,307.61" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<path d="M1793.62,314.61 L1800.62,307.61" fill="none" stroke="#AC752B" stroke-width="1.5"/>
+<text x="1710.75" y="304.11" font-size="15" fill="#AC752B" font-weight="600" text-anchor="middle" class="dim">D 145</text>
 <path d="M52.00,472.00 L1948.00,472.00" fill="none" stroke="#C5D0D8" stroke-width="1"/>
 <text x="52.00" y="501.00" font-size="20" fill="#18364E" font-weight="700" text-anchor="start">Stamped face plate</text>
 <text x="52.00" y="524.00" font-size="14" fill="#637788" font-weight="500" text-anchor="start">CoreFacePlate</text>
@@ -425,7 +425,7 @@
 <path d="M1717.98,2924.90 L1724.98,2917.90" fill="none" stroke="#AC752B" stroke-width="1.5"/>
 <text x="1710.75" y="2914.40" font-size="15" fill="#AC752B" font-weight="600" text-anchor="middle" class="dim">D 18</text>
 <path d="M52.00,3082.00 L1948.00,3082.00" fill="none" stroke="#C5D0D8" stroke-width="1.4"/>
-<text x="52.00" y="3110.00" font-size="16" fill="#637788" font-weight="400" text-anchor="start">Four staggered yellow and charcoal warning patterns with distinct exposed-steel wear share the same 145 mm cooling fin geometry and atlas. Each bank places all four in a different order. The larger core uses twice as many banks and the same guard and five-light status assembly at each front station. Both use the same lid and low-profile forward arrow prototypes.</text>
+<text x="52.00" y="3110.00" font-size="16" fill="#637788" font-weight="400" text-anchor="start">Four graphite-gray wear variants share one 145 × 14 mm cooling fin profile tapering from a 1.5 mm root to a 0.12 mm tip. Each bank uses all four UV layouts in a different order and narrows its outer rows to 136.3 mm. The larger core uses twice as many banks and the same guard and five-light status assembly at each front station. Both use the same lid and low-profile forward arrow prototypes.</text>
 <path d="M1828.88,3137.00 L1948.00,3137.00" fill="none" stroke="#18364E" stroke-width="2"/>
 <path d="M1828.88,3131.00 L1828.88,3143.00" fill="none" stroke="#18364E" stroke-width="1.4"/>
 <path d="M1888.44,3131.00 L1888.44,3143.00" fill="none" stroke="#18364E" stroke-width="1.4"/>
