@@ -29,9 +29,10 @@ internal static class TrenchSmoke
     private static double _now, _lastTime = double.NaN, _nextScan, _flowUntil;
     private static double _cpuMs, _cpuMsTotal;
     private static long _cpuSamples, _allocatedBytes, _frames;
-    private static float _dt, _lod, _frontDistance, _lastRateChannel, _lastRateExit;
+    private static float _dt, _lod, _frontDistance;
     private static int _hitEngines;
     private static TrenchFlowSample _latest, _exitSample;
+    private static TrenchPlumeProfile _sourceProfile;
 
     internal static void Install(Harmony harmony, Action<string> log)
     {
@@ -73,17 +74,24 @@ internal static class TrenchSmoke
 
     internal static void Reset()
     {
-        if (TrenchTrails.HasState) TrenchTrails.Clear();
+        TrenchTrails.Clear();
+        ClearSource();
+        _dt = _lod = 0;
+        _lastTime = double.NaN;
+        _geometry = null;
+        _site = null;
+    }
+
+    private static void ClearSource()
+    {
         Flow.Clear();
         Array.Clear(StageSamples);
         _latest = _exitSample = default;
-        _frontDistance = _lastRateChannel = _lastRateExit = _dt = _lod = 0;
+        _sourceProfile = default;
+        _frontDistance = 0;
         _hitEngines = 0;
-        _lastTime = double.NaN;
         _nextScan = _flowUntil = double.NegativeInfinity;
         _hasFlow = false;
-        _geometry = null;
-        _site = null;
     }
 
     private static void AfterSolvers()
@@ -110,10 +118,24 @@ internal static class TrenchSmoke
     private static void Step()
     {
         var system = LaunchComplexSystem.Current;
-        if (system?.Layout is not { } layout || Program.EditorFlag || !GameSettings.Current.Graphics.Particles || !GameSettings.ShowPlumeTrails()
-            || Universe.GetSimulationSpeed() > 16 || system.Scene == null || !system.TryGetSite(out var site) || site.Body.GetAtmosphereReference() == null)
+        if (system?.Layout is not { } layout || !GameSettings.ShowPlumeTrails()
+            || system.Scene == null || !system.TryGetSite(out var site) || site.Body.GetAtmosphereReference() == null)
         {
             if (_site != null) Reset();
+            return;
+        }
+        _now = Universe.GetElapsedTime().Seconds();
+        if (Program.EditorFlag)
+        {
+            // The native plume store survives opening the editor in the same world. Suspend
+            // site emission and let the existing trail continue its usual native ageing.
+            if (_site == null) return;
+            if (!ReferenceEquals(site, _site) || _now < _lastTime) { Reset(); return; }
+            _dt = double.IsNaN(_lastTime) ? 0 : (float)(_now - _lastTime);
+            _lastTime = _now;
+            _lod = 0;
+            if (_hasFlow || _latest.Strength > .01f) ClearSource();
+            if (TrenchTrails.HasState) TrenchTrails.Suspend(_now);
             return;
         }
         var camera = Program.MainViewport.GetCamera();
@@ -122,12 +144,11 @@ internal static class TrenchSmoke
         bool viewNear = distance <= ViewLimit;
         // Already-born, body-fixed smoke ages when the primary view temporarily leaves the pad.
         // Distant views generate no new smoke. Return quickly once the last packet has gone.
-        if (!viewNear && (!ReferenceEquals(site, _site) || !_hasFlow && TrenchTrails.Segments == 0))
+        if (!viewNear && (!ReferenceEquals(site, _site) || !_hasFlow && !TrenchTrails.HasState))
         {
             if (_site != null) Reset();
             return;
         }
-        _now = Universe.GetElapsedTime().Seconds();
         if (!ReferenceEquals(site, _site) || _now < _lastTime)
         {
             Reset();
@@ -137,18 +158,16 @@ internal static class TrenchSmoke
         float delta = double.IsNaN(_lastTime) ? 0 : (float)(_now - _lastTime);
         _lastTime = _now;
         _dt = delta;
-        if (delta > .5f)
+        if (delta > .5f || Universe.GetSimulationSpeed() > 16)
         {
-            Reset();
+            // Don't interpolate new synthetic geometry across a large simulation step. Existing
+            // native segments retain their normal age/expiry, including when the player warps.
+            ClearSource();
+            if (TrenchTrails.HasState) TrenchTrails.Suspend(_now);
             return;
         }
-        float quality = GameSettings.Current.Graphics.ParticleQuality switch
-        {
-            GameSettings.ParticleQuality.Low => .45f,
-            GameSettings.ParticleQuality.Medium => .7f,
-            _ => 1f
-        };
-        _lod = viewNear ? Math.Clamp((float)((ViewLimit - distance) / (ViewLimit - 500)), .2f, 1f) * quality : 0;
+        // The native plume renderer handles its own LOD; camera distance controls only new emission.
+        _lod = viewNear ? 1f : 0f;
         _frames++;
         if (delta <= 0) return;  // Native ageing, motion and shading retain the same simulation time when paused.
 
@@ -195,28 +214,23 @@ internal static class TrenchSmoke
             _frontDistance = 0;
             _exitSample = default;
         }
-        if (!_hasFlow && TrenchTrails.Segments == 0)
-        {
-            if (TrenchTrails.HasState) TrenchTrails.Clear();
-            _lastRateChannel = _lastRateExit = 0;
-            return;
-        }
-        var rates = TrenchTrails.Step(site, geometry, StageSamples, _exitSample, _lod, delta, _now);
-        _lastRateChannel = rates.Channel;
-        _lastRateExit = rates.Outlet;
+        if (!_hasFlow && !TrenchTrails.HasState) return;
+        if (viewNear) TrenchTrails.Step(site, geometry, StageSamples, _exitSample, _sourceProfile, _frontDistance, delta, _now);
+        else TrenchTrails.Suspend(_now);
     }
 
     private static TrenchFlowSample ReadNozzles(SiteFrame site)
     {
         _hitEngines = 0;
-        float mass = 0, x = 0, y = 0;
+        float mass = 0, x = 0, y = 0, jetArea = 0, strongest = 0, exhaustSpeed = 0;
+        RocketNozzle? dominant = null;
         doubleQuat cce2Ccf = site.Body.GetCce2Ccf();
         foreach (var item in Universe.CurrentSystem!.All.AsSpan())
         {
             if (item is not Vehicle { IsDisposed: false } vehicle || vehicle is KittenEva || !ReferenceEquals(vehicle.Parent, site.Body)) continue;
             double3 position = vehicle.GetPositionCce().Transform(cce2Ccf);
             double3 center = site.FromCcf(position);
-            double reach = vehicle.BoundingSphereRadiusBody + 65;
+            double reach = vehicle.BoundingSphereRadiusBody + FlameTrench.CaptureReach + 12;
             if (center.LengthSquared() > reach * reach) continue;
             doubleQuat body2Ccf = vehicle.Body2Cce.Concatenate(cce2Ccf);
             foreach (var n in vehicle.Parts.RocketNozzles.ModulesAndStates)
@@ -232,9 +246,18 @@ internal static class TrenchSmoke
                 mass += flow;
                 x += hit.X * flow;
                 y += hit.Y * flow;
+                jetArea += n.Module.FxExitRadius * n.Module.FxExitRadius * hit.Weight;
+                if (flow > strongest)
+                {
+                    strongest = flow;
+                    dominant = n.Module;
+                    exhaustSpeed = n.State.ExhaustVelocity;
+                }
                 _hitEngines++;
             }
         }
+        if (dominant != null)
+            _sourceProfile = TrenchPlumeProfile.Read(dominant, MathF.Max(.05f, MathF.Sqrt(jetArea)), exhaustSpeed);
         return mass > 0 ? new TrenchFlowSample(Math.Clamp(MathF.Sqrt(mass / 450_000), 0, 1.75f), x / mass, y / mass) : default;
     }
 
@@ -250,7 +273,8 @@ internal static class TrenchSmoke
 
     internal static JsonObject State()
     {
-        var counts = TrenchTrails.Counts();
+        var segments = TrenchTrails.Inspect();
+        var profile = TrenchTrails.Profile;
         var timings = Timings.Read();
         var nativeTimings = TrenchTrails.TimingSummary;
         return new JsonObject
@@ -259,13 +283,18 @@ internal static class TrenchSmoke
             ["fault"] = _fault ?? TrenchTrails.Fault, ["body"] = _site?.Body.Id,
             ["hitEngines"] = _hitEngines, ["solidEngines"] = _hitEngines,
             ["source"] = _latest.Strength, ["frontDistance"] = _frontDistance, ["exitSource"] = _exitSample.Strength,
-            ["rateChannel"] = _lastRateChannel, ["rateExit"] = _lastRateExit,
-            ["channelSegments"] = counts.Channel, ["exitSegments"] = counts.Outlet,
+            ["channelSegments"] = segments.Channel, ["exitSegments"] = segments.Outlet,
             ["tail"] = _latest.Strength <= .01f && (TrenchTrails.Segments > 0 || _hasFlow),
             ["simSeconds"] = _now, ["simDelta"] = _dt, ["sampledFrames"] = _frames, ["cpuMs"] = _cpuMs,
             ["cpuMsTotal"] = _cpuMsTotal, ["cpuSamples"] = _cpuSamples, ["allocatedBytes"] = _allocatedBytes,
             ["cpuMedianMs"] = timings.Median, ["cpuP95Ms"] = timings.P95, ["cpuFrameSamples"] = timings.Frames,
             ["backend"] = "trail", ["trailPaths"] = TrenchTrails.Paths, ["trailLoops"] = TrenchTrails.Loops,
+            ["outletExtent"] = TrenchTrails.OutletExtent, ["outletPathDistance"] = TrenchTrails.OutletPathDistance,
+            ["sourceTemplate"] = profile.Template, ["nominalLifetime"] = profile.Lifetime,
+            ["nominalExpandedRadius"] = profile.ExpandedRadius, ["nominalDensity"] = profile.Density,
+            ["stockInitialRadius"] = profile.StockInitialRadius, ["sourceJetRadius"] = profile.JetRadius,
+            ["sourceExhaustSpeed"] = profile.ExhaustSpeed,
+            ["nativeLifetime"] = segments.Lifetime, ["nativeExpandedRadius"] = segments.ExpandedRadius, ["nativeDensity"] = segments.Density,
             ["trailSegments"] = TrenchTrails.Segments, ["segmentLimit"] = TrenchTrails.SegmentLimit,
             ["trailMerged"] = TrenchTrails.Merged, ["trailSelected"] = TrenchTrails.Selected, ["trailAppended"] = TrenchTrails.Appended,
             ["trailCpuMsTotal"] = TrenchTrails.CpuMsTotal, ["trailCpuSamples"] = TrenchTrails.CpuSamples,

@@ -19,9 +19,14 @@ internal static class FlameTrenchTests
         Check.That(trench.Intercept(new Vector3(-1, 0, 9), Vector3.Normalize(new Vector3(.5f, 0, -1)), .8f, out _), "an angled jet striking the slope is accepted");
         Check.That(!trench.Intercept(new Vector3(float.NaN, 0, 9), -Vector3.UnitZ, .8f, out _), "invalid nozzle positions are refused");
         Check.That(!trench.Intercept(new Vector3(0, 0, 9), -Vector3.UnitZ, float.NaN, out _), "invalid nozzle radii are refused");
-        Check.That(!trench.Intercept(new Vector3(0, 0, 70), -Vector3.UnitZ, .8f, out _), "exhaust at altitude no longer feeds the pad");
-        Check.That(trench.Intercept(new Vector3(0, 0, 34), -Vector3.UnitZ, .8f, out var distant), "low departing jet still feeds the pad");
-        Check.That(distant.Weight < centre.Weight * .4f, "coverage falls with altitude");
+        Check.That(!trench.Intercept(new Vector3(0, 0, 9), -Vector3.UnitZ, -.8f, out _), "negative nozzle radius is refused");
+        Check.That(trench.Intercept(new Vector3(0, 0, 108), -Vector3.UnitZ, .8f, out var distant), "departing jet still feeds the pad at 100 m above deck");
+        Check.That(distant.Weight > .35f && distant.Weight < centre.Weight * .7f, "coverage falls gradually with altitude");
+        Check.That(trench.Intercept(new Vector3(0, 0, 158), -Vector3.UnitZ, .8f, out var high), "the widened jet still partly feeds at 150 m above deck");
+        Check.That(high.Weight > 0 && high.Weight < distant.Weight * .25f, "high exhaust contributes only a small fraction");
+        Check.That(!trench.Intercept(new Vector3(0, 0, 179), -Vector3.UnitZ, .8f, out _), "exhaust beyond reach no longer feeds the pad");
+        Check.That(!trench.Intercept(new Vector3(25, 0, 108), -Vector3.UnitZ, .8f, out _), "a high offsite jet still misses the pad");
+        Check.That(!trench.Intercept(new Vector3(0, 0, 108), Vector3.Normalize(new Vector3(.3f, 0, -1)), .8f, out _), "a tilted jet whose cone misses the opening is rejected");
     }
 
     public static void Trench_floor_follows_the_actual_deflector_and_east_mouth()

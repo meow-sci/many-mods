@@ -11,7 +11,8 @@ public sealed class FlameTrench(SiteLayout layout)
     private readonly float _halfOpening = (float)layout.Platform.FlameHole / 2;
     private readonly float _slab = (float)layout.Rail.TopZ - .17f;
     private readonly float _crestZ = (float)layout.Platform.UndersideZ - .3f;
-    private const float CrestX = -5.5f, TangentX = 6f, Reach = 55f;
+    public const float CaptureReach = 170f;
+    private const float CrestX = -5.5f, TangentX = 6f, NearField = 25f;
 
     public float HalfWidth { get; } = (float)layout.Pad.TrenchWidth / 2 - .22f;
     public float Mouth { get; } = (float)layout.Pad.TrenchEast;
@@ -37,11 +38,13 @@ public sealed class FlameTrench(SiteLayout layout)
     {
         impact = default;
         if (!float.IsFinite(nozzle.X + nozzle.Y + nozzle.Z + unitDirection.X + unitDirection.Y + unitDirection.Z + exitRadius)
-            || unitDirection.Z >= -.35f || nozzle.Z < _deck - .25f) return false;
+            || unitDirection.Z >= -.35f || nozzle.Z < _deck - .25f || exitRadius < 0) return false;
         float distance = Math.Max(0, (_deck - nozzle.Z) / unitDirection.Z);
-        if (distance >= Reach) return false;
+        if (distance >= CaptureReach) return false;
         Vector3 entry = nozzle + unitDirection * distance;
-        float radius = Math.Clamp(exitRadius + .035f * distance, .1f, 2.5f);
+        // Near the deck, the jet fits through the opening. As the rocket climbs, the expanding
+        // cone intercepts progressively less of the opening and loses the remaining momentum.
+        float radius = Math.Clamp(exitRadius + .04f * distance, .1f, 7.5f);
         float coverage = Overlap(entry.X, radius) * Overlap(entry.Y, radius);
         if (coverage <= 0) return false;
 
@@ -59,11 +62,12 @@ public sealed class FlameTrench(SiteLayout layout)
         }
         Vector3 hit = entry + unitDirection * hi;
         if (hit.X < CrestX - radius || hit.X > BayEast + radius || Math.Abs(hit.Y) > HalfWidth + radius) return false;
-        float range = Math.Clamp(1 - distance / Reach, 0, 1);
+        float range = Math.Clamp((CaptureReach - distance) / (CaptureReach - NearField), 0, 1);
         impact = new Impact(Math.Clamp(hit.X, CrestX, BayEast), Math.Clamp(hit.Y, -HalfWidth, HalfWidth),
-            coverage * range * range * -unitDirection.Z);
+            coverage * range * -unitDirection.Z);
         return true;
     }
 
-    private float Overlap(float coordinate, float radius) => Math.Clamp((_halfOpening + radius - Math.Abs(coordinate)) / (2 * radius), 0, 1);
+    private float Overlap(float coordinate, float radius) => Math.Max(0,
+        Math.Min(_halfOpening, coordinate + radius) - Math.Max(-_halfOpening, coordinate - radius)) / (2 * radius);
 }
