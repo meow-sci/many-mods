@@ -242,6 +242,8 @@ For later parts supply `parent` (the editor id returned as `id`) and choose how 
   An edge joint (panels) works the same way, but the game only offers a held part's outermost edges, first the ones
   as long as the target edge: a 2 x 0.5 m panel joins by a 2 m side or a 0.5 m end, never by a stretch of its side.
   A miss names the pair it saw.
+  In a windowed game the editor looks for edges off by the window's position on the desktop (`VehicleEditor.ResolveEdge` adds
+  `IViewport.Position` to the edge, not to the cursor), so the command aims that much further for an edge. Players in a window meet the same offset.
   The command turns the held part almost half a revolution if the two connectors point the same way, so the game's native stack snap can seat it without an ambiguous half-turn twist.
 * If a part is already in hand, omit `template`. To test a catalogue button itself, use `ui.pointer`
   to pick the part and check the returned `template` after placing it.

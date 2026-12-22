@@ -124,6 +124,14 @@ internal static partial class EditorCommands
         // radius too. Never manufacture a preview or attach to a different connector.
         var camera = viewport.GetCamera();
         var screen = camera.EgoToScreenDouble(pointer.Transform(editor.EditingSpace.GetMatrixAsmb2Ego(camera)));
+        if (socket != null && (socket.Flags & Part.Connector.Flag.Edge) != 0)
+        {
+            // VehicleEditor.ResolveEdge measures from edges in desktop coordinates to a cursor in window
+            // coordinates, so in a windowed game an edge is hit this far from where it is drawn.
+            var offset = viewport.Position;
+            screen += new double2(offset.X, offset.Y);
+        }
+
         string observed = "outside viewport";
         for (int attempt = 0; attempt < (socket == null ? 1 : 9); attempt++)
         {
