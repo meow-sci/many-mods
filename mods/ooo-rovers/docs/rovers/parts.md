@@ -84,6 +84,8 @@ second one `Inner` turns with it where listed. The diameter is the skin's; grous
 | `WheelFineTread` | Fine-Tread Wheel (0.53 m) | Perseverance: narrower, thicker skin, 48 gently curved grousers, 6 wider titanium spokes | 0.526 | 0.336 | -0.04 | 7 | 180 000 | 48 x 0.010 | 0.75 | `Inner` |
 | `WheelMesh` | Mesh Wheel (0.82 m) | Lunar Roving Vehicle: woven zinc-coated wire, titanium chevron straps over half of it, spun aluminium hub, titanium inner stop | 0.818 | 0.23 | -0.02 | 5.4 | 6 800 (then 106 500 past 0.083 m, the inner stop) | 64 x 0.002 | 0.60 | `Inner` (hub and stop) |
 | `WheelSpring` | Spring Wheel (0.9 m) | superelastic nickel-titanium spring tyre | 0.90 | 0.32 | -0.03 | 15 | 45 000 (then 250 000 past 0.11 m) | 72 x 0.003 | 0.80 | `Inner` (rim) |
+| `WheelEarthBaja` | Earth Baja Wheel (1.24 m) | airless off-road wheel: rubber tread band on polyurethane spokes over a cast rim ([baja-trucks.md](baja-trucks.md)) | 1.24 | 0.50 | 0.04 | 55 | 60 000 (then 850 000 past 0.16 m) | 80 x 0.022 | 1.10 | `Inner` (rim, hub and brake disc) |
+| `WheelMarsBaja` | Mars Baja Wheel (1.4 m) | spring wheel of superelastic nickel-titanium with shallow bars | 1.40 | 0.70 | 0.04 | 32 | 10 000 (then 250 000 past 0.20 m) | 60 x 0.035 | 1.30 | `Inner` (rim and hub) |
 
 Derived numbers, in the XML beside the ones above:
 
@@ -102,6 +104,8 @@ Derived numbers, in the XML beside the ones above:
 | `WheelFineTread` | 0.3389 | 0.004 | 0.01 |
 | `WheelMesh` | 0.6323 | 0.010 | 0.02 |
 | `WheelSpring` | 2.1263 | 0.015 | 0.02 |
+| `WheelEarthBaja` | 14.7994 | 0.015 | 0.025 |
+| `WheelMarsBaja` | 10.976 | 0.015 | 0.018 |
 
 # Cores
 
@@ -147,6 +151,8 @@ and it is drawn only while the rover asks for power (`docs/rovers/integration.md
 | `MotorM` | Hub Motor M | 0.19 | 0.20 | 7 | 250 | 400 | 8 | 0.75 | 500 | 0.004 |
 | `MotorL` | Hub Motor L | 0.24 | 0.16 | 9 | 160 | 3 000 | 45 | 0.80 | 400 | 0.012 |
 | `MotorXL` | Hub Motor XL | 0.30 | 0.22 | 24 | 900 | 22 000 | 90 | 0.88 | 1 800 | 0.002 |
+| `MotorEarthBaja` | Hub Motor Earth Baja | 0.46 | 0.25 | 55 | 2 500 | 75 000 | 65 | 0.91 | 4 500 | 0.00055 |
+| `MotorMarsBaja` | Hub Motor Mars Baja | 0.36 | 0.20 | 32 | 1 200 | 40 000 | 44 | 0.90 | 2 200 | 0.002 |
 
 A wheel without a motor rolls freely and has no brake.
 
@@ -174,6 +180,8 @@ Sub-parts in order: `Base` (bracket, fixed), `UpperArm`, `LowerArm` (hinged on t
 |---|---|---|---|---|---|---|---|---|---|
 | `CornerL` | Wishbone Corner L | LRV: upper and lower arms, torsion bars, one damper | -0.16, 0.42 | 0.00, -0.25 | 0.13 / 0.15 | 2 000 to 16 000 | 0.30 / 0.50 | 11 | 32 degrees, 60 degrees/s |
 | `CornerXL` | Long-Travel Corner XL | desert race truck and HERC rovers: long arms, coil-over with reservoir | -0.28, 0.62 | -0.1233, 0.0928 | 0.28 / 0.28 | 4 000 to 60 000 | 0.35 / 0.60 | 34 | 30 degrees, 90 degrees/s |
+| `CornerEarthBaja` | Baja Corner Earth | trophy truck front corner: box-section arms, coil-over beside a bypass damper | -0.33, 1.01 | -0.14, 0.13 | 0.40 / 0.34 | 12 000 to 100 000 | 0.55 / 0.68 | 110 | 35 degrees, 100 degrees/s |
+| `CornerMarsBaja` | Baja Corner Mars | the same layout in titanium and aluminium, white fender on the upright | -0.30, 1.06 | -0.065, 0.10 | 0.36 / 0.32 | 2 500 to 35 000 | 0.50 / 0.65 | 50 | 35 degrees, 100 degrees/s |
 
 Each corner carries two masses, in this order in the XML: the fixed pieces and what moves with the wheel (`massMoving`,
 `massCentreMoving`). The arms count half each way (one end on the bracket, one on the upright); the upright and the lower
@@ -204,6 +212,8 @@ worst is under 3 cm (PoseTests), and every lab course of the Dune Runner passes 
 |---|---|---|---|---|---|---|---|---|---|
 | `CornerL` | 2.6 | 1.4 | 2.0 | 3.4 | 0.6 | 0.4 | 0.4 | 0.2 | 5.5 |
 | `CornerXL` | 7.0 | 4.0 | 6.0 | 12.0 | 1.5 | 2.0 | 1.0 | 0.5 | 19 |
+| `CornerEarthBaja` | 24 | 9 | 20 | 22 | 12 | 6 | 14 | 3 | 42.5 |
+| `CornerMarsBaja` | 8 | 4.5 | 7.5 | 14 | 5 | 3 | 6 | 2 | 23 |
 
 The spring is set to the load: rate and preload such that at the craft's weight where it stands the arm rests at the drawn
 position, within the range. Ride height moves it by up to a third of the travel.
@@ -240,6 +250,51 @@ Optional bodies: structure only, no battery, no control. Origin at the middle of
 | `ChassisM` | Rover Body M | 0.42 x 1.10 x 1.80 | 165 | white-painted electronics box, deck with harnesses, handles, vents; differential bar on the deck |
 | `ChassisL` | Rover Frame L | 0.16 x 1.00 x 3.10 | 76 | aluminium tube frame, beaded floor panels, open bay for batteries in front, foot rests |
 | `ChassisDune` | Dune Frame | 0.35 x 1.20 x 3.40, roll hoop to 1.35 | 135 | welded tube space frame, floor for two seats, skid plate, roll hoop, lamp bar |
+
+# Truck frames
+
+The frames of the two Baja trucks ([baja-trucks.md](baja-trucks.md)): a welded tube cage for two kittens, open decks and
+nothing else. No battery, control or drive of their own, so a craft can start from one. Origin in the middle of the frame at the
+height of the suspension pads. One sub-part `Body`. Surface targets like the chassis: stock and mod parts sit on any floor, deck,
+plate or cage tube, which are its collision hulls. Every part of the ready-made truck sits on a named node, so one that was taken
+off snaps back where it was:
+
+* `Bottom` under the belly plate, facing down.
+* Equipment nodes on top of the decks, facing up, for anything with a stack connector (tanks, science, struts, a stock panel's
+  middle). `BodyEarthBaja`: `TrayFront`, `TrayRear`, `FloorLeft`, `FloorMiddle`, `FloorRight` (ahead of the seats), `DeckLeft`, `DeckRight`
+  (behind them). `BodyMarsBaja`: `Tray1`, `Tray2`, `Tray3` between the front hood tubes and `Deck1`, `Deck2`, `Deck3` on the rear deck, both counted
+  from the cab outwards.
+* `Core`, and for the batteries `BatteryFront`, `BatteryRear` (Earth, in line behind the core, turned a quarter) or `BatteryLeft`,
+  `BatteryRight` (Mars, either side of it).
+* `SeatLeft`, `SeatRight` for two `SeatBucket`s 0.92 m apart, which clears two helmets.
+* `CornerFrontLeft`, `CornerFrontRight`, `CornerRearLeft`, `CornerRearRight`: the suspension pads, facing outboard, for the `Node` of a corner.
+* `Lamp1` to `Lamp6`: lamp tabs. Earth: `Lamp1`, `Lamp2`, `Lamp3`, `Lamp4` on the roof bar, `Lamp5`, `Lamp6` in the nose. Mars: `Lamp1`, `Lamp2` in the nose,
+  `Lamp3`, `Lamp4`, `Lamp5`, `Lamp6` on the roof bar.
+* A steel lip at each end takes the game's structural panels by their edges, as panels take each other: `FrontEdge` and `RearEdge` are
+  1 m long, `FrontEdgeLeft`, `FrontEdgeRight`, `RearEdgeLeft` and `RearEdgeRight` are its two halves. The game joins only edges of equal length (`Flags`
+  `Edge`, the connector's scale is the length) and offers only a held panel's outermost edges, so the 1 m edge takes a 1 x 1 m panel and
+  the halves the 0.5 m ends of two 2 x 0.5 m panels side by side.
+
+| Name | Shown as | Size X x Y x Z | Mass | Lip | Notes |
+|---|---|---|---|---|---|
+| `BodyEarthBaja` | Baja Frame Earth | 1.5354 x 2.09 x 5.6 | 800 | 1.0 | steel tube cage, folded aluminium trays front and rear, belly plate |
+| `BodyMarsBaja` | Baja Frame Mars | 1.7032 x 2.1144 x 5.4 | 620 | 1.0 | titanium cage on aluminium longerons, long flat rear deck |
+
+The masses are the frames' own: mesh area times the wall (steel 2.4 mm, titanium and aluminium 11 kg/m²), and the brackets, wiring
+and welds the models leave out. The centre lies 0.15 m (Earth) and 0.17 m (Mars) below the pads.
+
+# Lamps
+
+Single rally driving lamps for any rover, alone, in pairs as headlights or in a row as a bar. Origin under the foot, connectors `Mount`
+(facing -X, `ToSurface`) and `Node` (the same, for a frame's lamp tab), beam along +Z. Sub-parts `Bracket` and `Head`. **Light Switch** turns the
+beam, the glow (`Emissive` map) and the power draw on together; **Actuate** tilts the head: level at 0, down to the lowest angle in
+the first part of the slider, then up to the highest (`Animations/OutOfOptions_Rover_RallyLamp*.glb`, written by `art/export.py` from
+`tiltDeg` in `art/dims.json`). Also listed in the editor's stock Lights category.
+
+| Name | Shown as | Diameter | Mass | Power (W) | Beam (half angles, range) | Tilt |
+|---|---|---|---|---|---|---|
+| `RallyLampL` | Rally Lamp L | 0.246 | 2.7 | 60 | 4 / 10 degrees, 120 m: long and narrow | -16 to 40 degrees |
+| `RallyLampS` | Rally Lamp S | 0.196 | 1.6 | 40 | 10 / 22 degrees, 60 m: the near ground and the sides | -9 to 28 degrees |
 
 # Extras
 
@@ -284,6 +339,8 @@ taken apart and changed like any craft.
 | `MoonBuggy` (large, two kittens) | `ChassisL`, `CoreM`, `BatteryL`, a stock 2 x 0.5 m plate, 2 `Seat`s on it, 4 `CornerL`, 4 `MotorL`, 4 `WheelMesh` | 250 kg and crew |
 | `DuneRunner` (large, fast, two kittens) | `ChassisDune`, `CoreM`, 2 `BatteryL`, a stock 2 x 0.5 m plate across the upper side rails, 2 `SeatBucket`s on it, 4 `CornerXL`, 4 `MotorXL`, 4 `WheelSpring` | 570 kg and crew |
 | `TankCrawler` (custom body) | a stock 1 m fuel tank lying down, a stock 1 m strut node cube stacked on each end, `CoreM`, `BatteryM`, 4 `CornerL` low on the cubes' sides, 4 `MotorL`, 4 `WheelMesh`; nothing else of ours (stock panels attach by their edges only, so none) | as built |
+| `EarthBaja` (fast, two kittens) | `BodyEarthBaja`, `CoreM`, 2 `BatteryL`, 2 `SeatBucket`s, 4 `CornerEarthBaja`, 4 `MotorEarthBaja`, 4 `WheelEarthBaja`, 4 `RallyLampL` on the roof, 2 `RallyLampS` in the nose | 1 850 kg and crew |
+| `MarsBaja` (fast, two kittens) | `BodyMarsBaja`, `CoreM`, 2 `BatteryL`, 2 `SeatBucket`s, 4 `CornerMarsBaja`, 4 `MotorMarsBaja`, 4 `WheelMarsBaja`, 2 `RallyLampL` in the nose, 4 `RallyLampS` on the roof | 1 240 kg and crew |
 | `Plank` (custom body) | one stock panel, `CoreS`, `BatteryS`, 4 `MotorS` and 4 `WheelScout` straight on the panel | as built |
 
 The crewed ones carry our own seats and need no other mod.

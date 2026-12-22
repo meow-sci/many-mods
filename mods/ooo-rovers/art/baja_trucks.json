@@ -1,0 +1,31 @@
+{
+  "note": "Stage 1 layout of the Earth and Mars Baja trucks (docs/rovers/baja-trucks.md), Blender prototypes. Heights h are metres above the ground at ride height; a part's own X is h minus padHeight. Points are [h, y, z] in the corner's frame: y outboard from the pad face, z forward from the axle.",
+  "trucks": {
+    "EarthBajaTruck": {
+      "wheel": "WheelEarthBaja", "wheelbase": 3.80, "track": 3.20, "padY": 0.30, "padHeight": 0.95, "belly": 0.60,
+      "travel": [0.40, 0.34], "steerDeg": 35,
+      "motor": {"diameter": 0.46, "length": 0.25, "flange": 0.15, "face": 0.125, "pilot": 0.027, "rimClear": 0.321},
+      "corner": {
+        "hub": [0.62, 1.01, 0], "arm": [-0.19, 0.88],
+        "lowerHinge": [0.62, 0.08, 0], "upperHinge": [1.04, 0.08, 0], "tieInner": [0.86, 0.08, 0.30], "tieOuter": [0.72, 0.93, 0.23],
+        "springTop": [1.50, 0.22, 0], "springOnArm": [0.63, 0.09],
+        "shock": {"compressed": 0.758, "extended": 1.216, "source": "Fox Factory Race 4.4 x 18 external bypass, 29.84 and 47.87 in"},
+        "coil": {"wire": 0.022, "mean": 0.128, "turns": 17, "split": 0.36, "active": 13.9, "note": "chrome silicon steel, 79 kN/m, 29 kN at full bump, 1.12 GPa with the Wahl factor"}
+      },
+      "seats": {"h": 1.02, "y": 0.33, "z": -0.10}, "core": [0.987, 0, -0.71]
+    },
+    "MarsBajaTruck": {
+      "wheel": "WheelMarsBaja", "wheelbase": 4.00, "track": 3.32, "padY": 0.36, "padHeight": 1.00, "belly": 0.65,
+      "travel": [0.36, 0.32], "steerDeg": 35,
+      "motor": {"diameter": 0.36, "length": 0.20, "flange": 0.12, "face": 0.150, "pilot": 0.032, "rimClear": 0.405},
+      "corner": {
+        "hub": [0.70, 1.06, 0], "arm": [-0.235, 0.96],
+        "lowerHinge": [0.67, 0.10, 0], "upperHinge": [1.19, 0.10, 0], "tieInner": [0.94, 0.10, 0.28], "tieOuter": [0.71, 1.00, 0.21],
+        "springTop": [1.37, 0.28, 0], "springOnArm": [0.72, 0.09],
+        "shock": {"compressed": 0.70, "extended": 1.13, "source": "own unit, 0.42 m stroke"},
+        "coil": {"wire": 0.020, "mean": 0.160, "turns": 8.5, "active": 6.8, "note": "chrome silicon steel, 57 kN/m, 15 kN at full bump, 0.9 GPa with the Wahl factor"}
+      },
+      "seats": {"h": 1.024, "y": 0.35, "z": -0.20}, "core": [1.16, 0, -1.35]
+    }
+  }
+}

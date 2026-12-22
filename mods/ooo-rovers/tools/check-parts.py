@@ -39,6 +39,8 @@ FAMILY_SECTION = {
     "corner": "Corner suspensions (springs and dampers, steerable)",
     "rocker": "Rocker-bogies (no springs; a left and a right one on the same craft share a differential)",
     "chassis": "Chassis",
+    "body": "Truck frames",
+    "lamp": "Lamps",
     "mast": "Extras",
     "seat": "Seats",
 }
@@ -47,15 +49,16 @@ FAMILY_SECTION = {
 # named connector, so that the part can go both on nodes and on surfaces.
 EXTRA_CONNECTORS = {"wheel": ("Surface", "Hub"), "motor": ("Surface", "Inner"), "corner": ("Node", "Mount"),
                     "rocker": ("Node", "Mount"), "core": ("Node", "Mount"), "battery": ("Node", "Mount"),
-                    "mast": ("Node", "Bottom"), "seat": ("Node", "Mount")}
+                    "lamp": ("Node", "Mount"), "mast": ("Node", "Bottom"), "seat": ("Node", "Mount")}
 
 # Connectors that sit on surfaces (Flags ToSurface); every other connector joins nodes.
 SURFACE_CONNECTORS = {"wheel": {"Surface"}, "motor": {"Surface"}, "corner": {"Mount"}, "rocker": {"Mount"},
-                      "core": {"Mount"}, "battery": {"Mount"}, "chassis": set(), "mast": {"Bottom"},
+                      "core": {"Mount"}, "battery": {"Mount"}, "chassis": set(), "body": set(),
+                      "lamp": {"Mount"}, "mast": {"Bottom"},
                       "seat": {"Mount"}}
 
 JSON_SECTION = {"wheel": "wheels", "motor": "motors", "core": "cores", "battery": "batteries", "chassis": "chassis",
-                "corner": "suspensions", "rocker": "suspensions"}
+                "body": "chassis", "corner": "suspensions", "rocker": "suspensions"}
 
 # Every field of rover-parts.json, per kind: a missing or an unknown one is a problem.
 JSON_FIELDS = {
@@ -65,6 +68,7 @@ JSON_FIELDS = {
     "core": "mass battery draw size",
     "battery": "mass energy size",
     "chassis": "mass size",
+    "body": "mass size",
     "corner": "kind mass hub pivot pivotAxis travelUp travelDown wheelRateMin wheelRateMax dampingBump dampingRebound "
               "steerMax steerRate hubConnector steerPivot steerAxis massMoving massCentreMoving tieOuter",
     "rocker": "kind size side pivot pivotAxis bogiePivot hubFront hubMiddle hubRear steerPivotFront steerPivotRear "
@@ -419,6 +423,11 @@ def check(root_dir, write=False):
             surface = key in SURFACE_CONNECTORS[family]
             if surface != ("ToSurface" in flags):
                 c.fail(pid, f"connector {key} flags {flags}, want {'ToSurface' if surface else 'none'}")
+            spec = d["connectors"].get(key, {})
+            if ("Edge" in flags) != (spec.get("flags") == "Edge"):
+                c.fail(pid, f"connector {key} flags {flags}, dims.json says {spec.get('flags', 'none')}")
+            if "scale" in spec:            # an edge's scale is its length: only edges of the same length join
+                c.same(pid, f"connector {key} scale", floats(t.find("Scale")), [spec["scale"]] * 3)
             if f"`{key}`" not in prose + row.get("Notes", ""):
                 c.fail(pid, f"connector {key} is not named on parts.md")
 
@@ -637,6 +646,30 @@ def check_family(c, pid, family, row, d, j, part, mirrored, page_text):
             c.fail(pid, f"FaceSnapMode {part.get('FaceSnapMode')!r}, want PhysicsCollider")
         if "FaceSnapTarget" not in [t.get("Ref") for t in part.iter("EditorTag")]:
             c.fail(pid, "not a FaceSnapTarget")
+    elif family == "body":
+        size = nums(row["Size X x Y x Z"])[:3]
+        c.same(pid, "dims size", d["size"], size)
+        c.same(pid, "json size", j["size"], size)
+        c.same(pid, "json mass", j["mass"], num(row["Mass"]))
+        c.same(pid, "Bottom connector faces", d["connectors"]["Bottom"]["faces"], "-X")
+        if part.get("FaceSnapMode") != "PhysicsCollider":
+            c.fail(pid, f"FaceSnapMode {part.get('FaceSnapMode')!r}, want PhysicsCollider")
+        if "FaceSnapTarget" not in [t.get("Ref") for t in part.iter("EditorTag")]:
+            c.fail(pid, "not a FaceSnapTarget")
+        for end, sign in (("Front", 1), ("Rear", -1)):
+            whole = d["connectors"][f"{end}Edge"]
+            c.same(pid, f"{end}Edge length", whole["scale"], num(row["Lip"]))
+            for side, y in (("Left", -0.25), ("Right", 0.25)):
+                half = d["connectors"][f"{end}Edge{side}"]
+                c.same(pid, f"{end}Edge{side}", half["at"] + [half["scale"]], [whole["at"][0], y, whole["at"][2], 0.5])
+            c.same(pid, f"{end}Edge at the frame's end", whole["at"][2], sign * size[2] / 2)
+    elif family == "lamp":
+        draw = component(part, "PowerConsumer", "LED")
+        c.same(pid, "LED Consumed W", float(draw.find("Consumed").get("W")) if draw is not None else None, num(row["Power (W)"]))
+        if draw is None or draw.get("LightSwitch") != "true":
+            c.fail(pid, "its power must follow the light switch")
+        if component(part, "KeyframeAnimationModule", "Aim") is None:
+            c.fail(pid, "no Aim")
     elif family == "seat":
         comps = part.find("Components")
         tags = [el.tag for el in comps] if comps is not None else []

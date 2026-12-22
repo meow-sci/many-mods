@@ -1,0 +1,37 @@
+{
+  "note": "Body of the Earth Baja truck as modelled. Same schema as dims.json for sets and parts; baja_body_earth.py overlays it. Heights h are metres over the ground at ride height; the part's own X is h minus origin. Points are [h, y, z] in the truck's frame. decks: free level areas, size [y, z] round at, clear = height free over all of it; sheet = the whole pan, whose edges lie under frame tubes. core and batteries are separate parts, turned about X by turnDeg.",
+  "sets": {"BodyEarthBaja": {"size": 4096, "ormSize": 2048, "flat": {"diffuse": "#5b6066", "rough": 0.5, "metal": 0.0}}},
+  "parts": {
+    "BodyEarthBaja": {
+      "family": "chassis", "set": "BodyEarthBaja", "budget": 16000, "model": "baja_body_earth", "origin": 0.95,
+      "subparts": [{"name": "Body", "pivot": [0, 0, 0]}]
+    }
+  },
+  "pads": {"h": 0.95, "y": 0.30, "z": [1.90, -1.90], "faces": "+-Y"},
+  "seats": {"h": 0.86, "y": 0.46, "z": -0.04, "note": "the kitten seat's mount point; SeatBucket's origin is 0.142 higher"},
+  "core": {"part": "CoreM", "at": [0.66, 0, -0.05], "turnDeg": 0},
+  "batteries": [
+    {"part": "BatteryL", "at": [0.66, 0, -0.60], "turnDeg": 90},
+    {"part": "BatteryL", "at": [0.66, 0, -1.06], "turnDeg": 90}
+  ],
+  "decks": [
+    {"name": "Front tray", "at": [0.80, 0, 2.08], "size": [0.42, 0.80], "clear": 0.64, "sheet": [0.49, 0.98]},
+    {"name": "Rear tray", "at": [0.80, 0, -2.08], "size": [0.42, 0.80], "clear": 0.64, "sheet": [0.49, 0.98]},
+    {"name": "Front floor", "at": [0.66, 0, 0.75], "size": [1.70, 0.46], "clear": 0.31},
+    {"name": "Rear deck, whole", "at": [0.66, 0, -0.67], "size": [1.70, 0.62], "clear": 0.58, "note": "without the batteries"},
+    {"name": "Rear deck, left", "at": [0.66, -0.59, -0.67], "size": [0.54, 0.62], "clear": 0.58},
+    {"name": "Rear deck, right", "at": [0.66, 0.59, -0.67], "size": [0.54, 0.62], "clear": 0.58}
+  ],
+  "panelEdge": [
+    {"name": "Front", "at": [0.775, 0, 2.80], "faces": "+Z", "length": 1.0, "thickness": 0.05, "chamfer": 0.007},
+    {"name": "Rear", "at": [0.775, 0, -2.80], "faces": "-Z", "length": 1.0, "thickness": 0.05, "chamfer": 0.007}
+  ],
+  "lamps": [
+    {"size": "large", "at": [2.094, -0.435, 0.450], "tiltDeg": 0},
+    {"size": "large", "at": [2.094, -0.145, 0.450], "tiltDeg": 0},
+    {"size": "large", "at": [2.094, 0.145, 0.450], "tiltDeg": 0},
+    {"size": "large", "at": [2.094, 0.435, 0.450], "tiltDeg": 0},
+    {"size": "small", "at": [0.985, -0.135, 2.625], "tiltDeg": 0},
+    {"size": "small", "at": [0.985, 0.135, 2.625], "tiltDeg": 0}
+  ]
+}

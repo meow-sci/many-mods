@@ -1,15 +1,16 @@
 # Out of Alignment Rovers
 
 Build and drive rovers in Kitten Space Agency on real wheels, motor-driven suspension and deformable soil. Choose one of
-seven ready-made rovers or build your own from independently resizable wheels, hub motors, suspensions, rover cores,
-batteries, chassis, open seats and a camera mast. Explore stock worlds from Earth to the Moon and Mars.
+nine ready-made rovers or build your own from independently resizable wheels, hub motors, suspensions, rover cores,
+batteries, chassis, truck frames, open seats, rally lamps and a camera mast. Explore stock worlds from Earth to the Moon and Mars.
 
 ![Rover and its two kittens on the Moon at night](docs/media/screen1.webp)
 
 ## Build a rover
 
 Open **Mods > Out of Alignment Rovers > Build** and click **Build Ready-made Rover** to choose from Scout, Surveyor,
-Hauler, Plank, Tank Crawler, Moon Buggy and Dune Runner. The latter two have open seats for two kittens. The picker
+Hauler, Plank, Tank Crawler, Moon Buggy, Dune Runner, Earth Baja and Mars Baja. The last four have open seats for two
+kittens. The picker
 opens the design directly in the stock vehicle editor and asks before replacing a populated assembly.
 
 Or choose **Build from scratch** to open an empty editor. Find the parts in the editor's **Rovers** category and build on
@@ -20,6 +21,11 @@ and tread stiffness, and motor ratings follow the chosen scale.
 The Build page reports your assembly as you work, points out missing equipment and shows the rover's forward direction.
 Choose **Frame assembly** to fit it in the orbit view. Use the stock Launch panel to name the vehicle and select its launch
 body and site. Kittens in the open seats sit with their helmets on and add their weight to the rover.
+
+The Earth and Mars Baja are fast long-travel trucks with room for your mission. Attach equipment to the nodes and surfaces of
+their trays and decks, and extend them with the game's structural panels: a 1 x 1 m panel or the ends of two 2 x 0.5 m panels snap
+to the lip at the front and at the rear. Their **Rally Lamps** are separate parts that fit any rover, alone or in a row. Switch them on
+with Light Switch and aim them with Actuate.
 
 ![Two-seat rover climbing a ramp at Jazzy Rover Proving Grounds](docs/media/screen2.webp)
 
@@ -82,7 +88,7 @@ title-strip icon and select sections from the dropdown to make the window narrow
 
 Install **Out of Alignment Rovers** in Borea. It requires [Out of Options Rovers (Core)](../ooo-rovers-core/README.md)
 for the simulation and StarMap 0.5.4 or later. Borea installs the required dependency automatically. For a manual install,
-enable both `ooo-rovers` and `ooo-rovers-core` in KSA with StarMap. The seven registered rover designs stay in the mod's
+enable both `ooo-rovers` and `ooo-rovers-core` in KSA with StarMap. The nine registered rover designs stay in the mod's
 own Vehicles directory and are available from the in-game picker.
 
 For a dedicated driving course, visit [One Way Works Spaceport](../ooo-launch-complex/README.md) and its Jazzy Rover

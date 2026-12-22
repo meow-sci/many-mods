@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the seven ready-made rovers of docs/rovers/parts.md, "Ready-made rovers", into assets/Vehicles/ (shipped with
+"""Writes the nine ready-made rovers of docs/rovers/parts.md, "Ready-made rovers", into assets/Vehicles/ (shipped with
 the mod, offered by the rover window in the editor, and the test vehicles of the scenarios).
 
     python3 mods/ooo-rovers/tools/make-ready-made.py
@@ -7,8 +7,11 @@ the mod, offered by the rover window in the editor, and the test vehicles of the
 Built with the craft writer of tests/game/make-part-vehicles.py (part axes +X up, +Y outboard, +Z forward). Every wheel
 has a motor. Stock parts top the robots up to the table's mass: small solar panels and radial batteries, which also
 add charge. The Moon Buggy carries two Rover Seats, the Dune Runner two Rover Bucket Seats (our own: no other mod needed).
+The Baja trucks hang everything on the nodes of their frames, whose places come from art/dims.json: a part taken off in
+the editor snaps back where it was.
 """
 import importlib.util
+import json
 import math
 from pathlib import Path
 
@@ -114,8 +117,32 @@ def plank():
     return c
 
 
+def baja(name, frame, planet, batteries, turned, large, small):
+    """A Baja truck: corners, motors, wheels, core, batteries, two bucket seats and lamps on its frame's nodes."""
+    dims = json.loads((MOD / 'art/dims.json').read_text(encoding='utf-8'))['parts']
+    node = {k: v['at'] for k, v in dims[frame]['connectors'].items()}
+    c = pv.Craft(name, R + frame)
+    c.stack(c.root, 'Core', R + 'CoreM', 'Node', node['Core'])
+    for key in batteries:
+        c.stack(c.root, key, R + 'BatteryL', 'Node', node[key], pv.rx(math.pi / 2) if turned else I)
+    for key in ('SeatRight', 'SeatLeft'):
+        c.stack(c.root, key, pv.BUCKET, 'Node', pv.add(node[key], [0.1421768, 0, 0]), LYING)
+    for end in ('Front', 'Rear'):
+        for side, turn in (('Right', I), ('Left', FLIP)):
+            at = node[f'Corner{end}{side}']
+            arm = c.stack(c.root, f'Corner{end}{side}', f'{R}Corner{planet}Baja', 'Node', at, turn)
+            hub = pv.add(at, pv.apply(turn, dims[f'Corner{planet}Baja']['hub']))
+            pv.wheel_on(c, arm, 'Hub', hub, f'Motor{planet}Baja', f'Wheel{planet}Baja', turn)
+    for size, numbers in (('L', large), ('S', small)):
+        for i in numbers:
+            c.stack(c.root, f'Lamp{i}', f'{R}RallyLamp{size}', 'Node', node[f'Lamp{i}'])
+    return c
+
+
 def build():
-    return [scout(), surveyor(), frame_l('Hauler', (1.2, 0, -1.2), False), frame_l('MoonBuggy', (1.15, -1.15), True),
+    return [baja('EarthBaja', 'BodyEarthBaja', 'Earth', ('BatteryFront', 'BatteryRear'), True, (1, 2, 3, 4), (5, 6)),
+            baja('MarsBaja', 'BodyMarsBaja', 'Mars', ('BatteryLeft', 'BatteryRight'), False, (1, 2), (3, 4, 5, 6)),
+            scout(), surveyor(), frame_l('Hauler', (1.2, 0, -1.2), False), frame_l('MoonBuggy', (1.15, -1.15), True),
             dune_runner(), tank_crawler(), plank()]
 
 

@@ -1,0 +1,19 @@
+{
+  "title": "Rally driving lamps / Out of Alignment Rovers",
+  "size": [1400, 1050],
+  "samples": 24,
+  "margin": 1.06,
+  "rows_per_sheet": 2,
+  "views": ["three-quarter", "front", "side", "rear"],
+  "view_directions": {
+    "three-quarter": [-0.62, 1.0, 0.34],
+    "front": [0.0, 1.0, 0.0],
+    "side": [-1.0, 0.0, 0.0],
+    "rear": [0.75, -1.0, 0.38]
+  },
+  "parts": [
+    {"id": "RallyLampL", "source": "RallyLampL.blend", "label": "Large rally lamp", "detail": "246 mm bezel, 60 W"},
+    {"id": "RallyLampS", "source": "RallyLampS.blend", "label": "Small rally lamp", "detail": "196 mm bezel, 40 W"}
+  ],
+  "profile_overrides": {"ksa": {"emission_scale": 0}}
+}

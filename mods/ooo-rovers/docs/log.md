@@ -4,6 +4,8 @@ description: Changes to the official rover asset knowledge bundle.
 ---
 # Log
 
+* 2026-12-22 - Added the Earth and Mars Baja trucks: frames with equipment nodes and panel lips, wheels, hub motors, long-travel corners, and two rally lamps with a light switch and tilt for any rover. New concept [Baja trucks](rovers/baja-trucks.md); new part families in [parts](rovers/parts.md).
+
 * 2026-12-21 - Approved and simplified the three battery assemblies with reusable core-style hardware, APG fins, compact side terminals, yellow skirts and square indicators. Preserved the weathered paint and physical contracts, regenerated native assets, the measured battery blueprint, ready-made rovers and battery-bearing test craft.
 
 * 2026-12-20 - Finished the approved red cooling fins with four independent wear patterns in the existing core atlas. Regenerated models, ready-made vehicles, test craft and Science Center display references.

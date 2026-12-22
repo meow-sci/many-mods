@@ -1,0 +1,174 @@
+{
+ "note": "The two rally driving lamps as modelled. Part axes: X up out of the mount, Y side, Z forward (beam); metres, radians, watts. Same schema as dims.json; rally_lamps.py overlays it. Move the entries to dims.json and the PNG masters to art/textures when the lamps are exported to the game.",
+ "sets": {
+  "RallyLamps": {
+   "size": 2048,
+   "ormSize": 1024,
+   "emissive": true,
+   "flat": {
+    "diffuse": "#242528",
+    "rough": 0.45,
+    "metal": 0.2
+   }
+  }
+ },
+ "parts": {
+  "RallyLampL": {
+   "family": "lamp",
+   "set": "RallyLamps",
+   "budget": 1700,
+   "model": "rally_lamps",
+   "envelope": [
+    0.27,
+    0.25,
+    0.17
+   ],
+   "light": {
+    "type": "Spot",
+    "onSubPart": "Head",
+    "key": "Beam",
+    "positionHead": [
+     0.1195,
+     0,
+     0.082
+    ],
+    "rotationHead": [
+     0,
+     -1.5707963,
+     0
+    ],
+    "direction": "+Z",
+    "range": 120,
+    "intensity": 5000,
+    "innerAngle": 0.0698132,
+    "outerAngle": 0.1745329,
+    "color": [
+     1,
+     0.871,
+     0.804
+    ],
+    "powerDrawW": 60,
+    "positionPart": [
+     0.1465,
+     0,
+     0.0645
+    ],
+    "why": "60 W and 4/10 degree half angles for a long, narrow driving beam. The mod's 7 W spotlight has intensity 800 at 5/12 degrees; the same light per watt and cone would give about 9,900. Half of that, because lamps stand in rows of four and the game's exposure is fixed: one lamp then matches sunlight at 24 m, four at 47 m."
+   },
+   "diameter": 0.246,
+   "opening": 0.22,
+   "tris": 1626,
+   "size": {
+    "X": [
+     0,
+     0.2695
+    ],
+    "Y": [
+     -0.123,
+     0.123
+    ],
+    "Z": [
+     -0.08,
+     0.0635
+    ]
+   },
+   "beamAxisX": 0.1465,
+   "tiltDegrees": [
+    -16,
+    40
+   ],
+   "massKg": 2.7
+  },
+  "RallyLampS": {
+   "family": "lamp",
+   "set": "RallyLamps",
+   "budget": 1400,
+   "model": "rally_lamps",
+   "envelope": [
+    0.215,
+    0.2,
+    0.14
+   ],
+   "light": {
+    "type": "Spot",
+    "onSubPart": "Head",
+    "key": "Beam",
+    "positionHead": [
+     0.0895,
+     0,
+     0.0745
+    ],
+    "rotationHead": [
+     0,
+     -1.5707963,
+     0
+    ],
+    "direction": "+Z",
+    "range": 60,
+    "intensity": 1200,
+    "innerAngle": 0.1745329,
+    "outerAngle": 0.3839724,
+    "color": [
+     1,
+     0.871,
+     0.804
+    ],
+    "powerDrawW": 40,
+    "positionPart": [
+     0.1165,
+     0,
+     0.057
+    ],
+    "why": "40 W spread over 10/22 degrees for the near ground and the sides. From the 7 W bar heads (360 at 8/18 degrees) the same light per watt and cone would give about 1,380; 1,200 keeps the ground 4 to 6 m ahead from burning out. Matches sunlight at 12 m."
+   },
+   "diameter": 0.196,
+   "opening": 0.171,
+   "tris": 1344,
+   "size": {
+    "X": [
+     0,
+     0.2145
+    ],
+    "Y": [
+     -0.098,
+     0.098
+    ],
+    "Z": [
+     -0.0655,
+     0.056
+    ]
+   },
+   "beamAxisX": 0.1165,
+   "tiltDegrees": [
+    -9,
+    28
+   ],
+   "massKg": 1.6
+  }
+ },
+ "shared": {
+  "foot": {
+   "size": [
+    0.06,
+    0.06
+   ],
+   "thickness": 0.008,
+   "faces": "-X",
+   "origin": "centre of the foot's underside"
+  },
+  "tiltAxis": {
+   "at": [
+    0.027,
+    0,
+    -0.0175
+   ],
+   "axis": "Y",
+   "note": "the Head's origin; a positive turn in the ranges below lifts the beam"
+  },
+  "bracket": "the same mesh and texels on both lamps, so the game needs one mesh and one sub-part for it",
+  "opticSource": "six LED strips on a post at the mirror's focus, behind the hub of a bridge across the mirror",
+  "lightUnits": "game light: irradiance = intensity / d^2 x (1 - (d/range)^4) x cone^2, where the sun is 9 (LightPrePass.comp); angles are half angles in radians; rotation turns the light's +X onto +Z",
+  "emissive": "white mask in the red channel, switched by the part's light switch",
+  "relief": "the bezel's rounds, the housing's ribs, the hub's dish and the mirror's facets are in the normal map; the mesh holds the outlines"
+ }
+}
