@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-22
+* **Update**: Blasto builds its terrain shaders on another mod's version when there is one (EarthStream lost its ground imagery and city lights). INTEGRATION.md, game-tests.md (recipe with EarthStream, live run), README.md and the root touchpoint map follow.
+
 ## 2026-12-13
 * **Update**: The mod id is `blasto` everywhere: installed folder, `ModId`, `mod.toml` name and ZIP were `Blasto`. Blasto stays the display and assembly name. overview.md, VALIDATION.md and game-tests.md follow.
 

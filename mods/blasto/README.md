@@ -13,7 +13,7 @@ The implementation targets **KSA 2026.12.7.6067** (the build pinned in `build/ks
 - Short outward dust bursts use KSA's native volumetric particle renderer. Dust requires the game's particle setting; ground marks do not.
 - **Mods → Blasto** (StarMap's Mods menu) opens and closes the Blasto window, drawn in the game's own console style. **EFFECTS** has the two switches, the saved-site count and clearing the scene (with confirmation); **TUNING** has surface appearance, exposure buildup and dust; **DIAGNOSTICS** offers a test mark beneath the controlled vehicle and a copyable report.
 
-The visual model is artistic rather than a fluid or erosion simulation. It does not excavate terrain, remove clutter, shelter streaks behind individual rocks, weather old marks or emit water spray. Other mods that replace the same terrain shaders or pipeline may need a compatibility patch.
+The visual model is artistic rather than a fluid or erosion simulation. It does not excavate terrain, remove clutter, shelter streaks behind individual rocks, weather old marks or emit water spray. When another mod replaces a terrain shader (EarthStream does), Blasto adds its marks to that mod's version. If that fails, the marks stay off and the other mod's terrain stays as it is.
 
 ## Tuning and liftoff
 

@@ -231,6 +231,8 @@ public sealed partial class Mod
             ["ready"] = r.Status.StartsWith("Terrain material renderer ready", StringComparison.Ordinal),
             ["enabled"] = r.Enabled,
             ["highlight"] = r.DiagnosticHighlight,
+            // Terrain shaders another mod had replaced; Blasto's marks are added to that mod's version.
+            ["shadersFromOtherMods"] = new JsonArray(r.ShadersFromOtherMods.Select(id => (JsonNode)id).ToArray()),
             ["pipelines"] = r.ActivePipelineCount,
             ["builds"] = r.BuildAttempts,
             ["failures"] = r.BuildFailures,

@@ -16,6 +16,7 @@
     <Compile Include="../src/Core/**/*.cs" Link="Core/%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Include="../src/Persistence/BlastSave*.cs" Link="Persistence/%(Filename)%(Extension)" />
     <Compile Include="../src/Rendering/TerrainShaderSource.cs" Link="Rendering/TerrainShaderSource.cs" />
+    <Compile Include="../src/Rendering/TerrainShaderSources.cs" Link="Rendering/TerrainShaderSources.cs" />
     <Compile Include="../src/Rendering/TerrainGpuCapabilities.cs" Link="Rendering/TerrainGpuCapabilities.cs" />
     <Compile Include="../src/Rendering/BlastVisualMath.cs" Link="Rendering/BlastVisualMath.cs" />
   </ItemGroup>
