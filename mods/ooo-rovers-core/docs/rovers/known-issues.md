@@ -221,8 +221,7 @@ itself are in the [overview](../known-issues.md).
   coils made of several sub-parts.
 
 * **Rover sounds** ([sounds](sounds.md)) were checked by measurement and by their running channels, not yet liked or tuned by ear.
-  Listen to `tools/make-sounds.py --demo`, then drive; loudness and thresholds are the constants of `SoundMix`. The frame-time half of
-  `rover-sounds-perf` still needs a run at a normal frame rate. A hit that breaks off a rover's last wheel is not heard.
+  Listen to `tools/make-sounds.py --demo`, then drive; loudness and thresholds are the constants of `SoundMix`. A hit that breaks off a rover's last wheel is not heard.
 
 # Looks like a fault, is none
 

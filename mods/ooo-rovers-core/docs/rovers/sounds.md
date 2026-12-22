@@ -114,8 +114,8 @@ running motors on both sides (eight channels).
 | Row in the game's profiler | Main thread, ms a frame | Managed bytes a frame |
 |---|---|---|
 | `OutOfOptions.SoundSamples` (copying the taps) | 0.001 to 0.003 | 0 |
-| `OutOfOptions.Sound` (choosing, placing and tuning the channels) | 0.014 to 0.027 | 0 |
+| `OutOfOptions.Sound` (choosing, placing and tuning the channels) | 0.010 to 0.027 | 0 |
 
-Two runs; together at most 0.03 ms, under 0.2 % of a 60 fps frame. The worker part is a few additions a wheel; the headless check runs 2000 steps of six wheels in
-about 1 ms and proves it allocates nothing. The frame-time half of the scenario (on, off, off, on) showed no difference, but proves little: the
-game ran at 4 frames a second that night, with or without rovers, held up outside the mod. Repeat it on a free display.
+Three runs; together at most 0.03 ms, under 0.2 % of a 60 fps frame. The worker part is a few additions a wheel; the headless check runs 2000 steps of six wheels in
+about 1 ms and proves it allocates nothing. The frame-time half of the scenario (on, off, off, on) held 60 frames a second each time, mean 16.66 to 16.68 ms and
+95th percentile 17.9 to 18.1 ms, with sounds on or off. The display paced those frames, so the rows above are the finer measure.
