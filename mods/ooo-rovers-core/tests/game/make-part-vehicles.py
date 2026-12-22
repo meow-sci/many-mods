@@ -175,7 +175,7 @@ def add(a, b):
 
 
 R = 'OutOfOptions_Rover_'
-MOTOR_LENGTH = {'MotorS': 0.12, 'MotorM': 0.20, 'MotorL': 0.16, 'MotorXL': 0.22}
+MOTOR_LENGTH = {'MotorS': 0.12, 'MotorM': 0.20, 'MotorL': 0.16, 'MotorXL': 0.22, 'MotorEarthBaja': 0.25, 'MotorMarsBaja': 0.20}
 
 
 def wheel_on(craft, holder, hub_key, hub_at, motor, wheel, turn):

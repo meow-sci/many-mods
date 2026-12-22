@@ -15,7 +15,7 @@
     {"expect":{"path":"window.page","equals":"Build"}},
     {"expect":{"path":"window.railVisible","equals":true}},
     {"expect":{"path":"window.sections.Build.1","max":"${window.sections.Drive.1}"}},
-    {"expect":{"path":"window.readyMade","equals":["DuneRunner","Hauler","MoonBuggy","Plank","Scout","Surveyor","TankCrawler"]}},
+    {"expect":{"path":"window.readyMade","equals":["DuneRunner","EarthBaja","Hauler","MarsBaja","MoonBuggy","Plank","Scout","Surveyor","TankCrawler"]}},
     {"expect":{"path":"window.notOffered","equals":{}}},
     {"expect":{"path":"window.buildButton","exists":true}},
     {"expect":{"path":"window.stopAllButton","equals":null}},

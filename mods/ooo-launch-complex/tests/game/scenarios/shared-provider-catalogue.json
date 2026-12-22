@@ -1,6 +1,6 @@
 {
   "name": "shared-provider-catalogue",
-  "description": "With the core, official parts and launch complex loaded, resolve the imported rover contract, discover the two native XML design owners exactly once, offer all ten bundled designs, and load a cart and rover through the shared catalogue in the stock editor.",
+  "description": "With the core, official parts and launch complex loaded, resolve the imported rover contract, discover the two native XML design owners exactly once, offer all twelve bundled designs, and load a cart and rover through the shared catalogue in the stock editor.",
   "steps": [
     {"call":"bridge.rescan"},
     {"call":"editor.exit","optional":true},
@@ -27,7 +27,7 @@
     {"call":"rover.debugViews","params":{"on":false}},
     {"call":"editor.open","params":{"location":"CCSFS LC-39A"}},
     {"call":"rover.window","params":{"open":true},"save":"catalogue"},
-    {"expect":{"path":"catalogue.readyMade","equals":["DuneRunner","GolfCart","GolfCartBlue","GolfCartPink","Hauler","MoonBuggy","Plank","Scout","Surveyor","TankCrawler"]}},
+    {"expect":{"path":"catalogue.readyMade","equals":["DuneRunner","EarthBaja","GolfCart","GolfCartBlue","GolfCartPink","Hauler","MarsBaja","MoonBuggy","Plank","Scout","Surveyor","TankCrawler"]}},
     {"expect":{"path":"catalogue.notOffered","equals":{}}},
     {"call":"rover.window","params":{"load":"GolfCartPink"},"save":"cart"},
     {"expect":{"path":"cart.message","equals":"Loaded GolfCartPink."}},

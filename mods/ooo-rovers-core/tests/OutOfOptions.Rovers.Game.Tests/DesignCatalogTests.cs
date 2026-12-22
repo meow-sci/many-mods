@@ -28,7 +28,7 @@ internal static class DesignCatalogTests
         string mods = ModsRoot();
         var catalog = new DesignCatalog();
         using var own = catalog.Register(Path.Combine(mods, "ooo-rovers", "assets", "Vehicles"));
-        Check.Equal(7, catalog.Names.Count, "standalone designs");
+        Check.Equal(9, catalog.Names.Count, "standalone designs");
         string temporary = Path.Combine(Path.GetTempPath(), "ooo-rovers-core-tests-" + Guid.NewGuid());
         Directory.CreateDirectory(temporary);
         try
@@ -41,13 +41,13 @@ internal static class DesignCatalogTests
             }
             int version = catalog.Version;
             using var contributed = catalog.Register(temporary);
-            Check.Equal(10, catalog.Names.Count, "combined designs");
+            Check.Equal(12, catalog.Names.Count, "combined designs");
             Check.True(catalog.Version > version, "registration invalidates missing-part cache");
             Check.True(catalog.Names.SequenceEqual(catalog.Names.Order(StringComparer.Ordinal)), "designs sorted");
             Check.Equal(Path.Combine(temporary, "ContributorOne"), catalog.Find("ContributorOne"), "design resolves to contributor");
             version = catalog.Version;
             contributed.Dispose();
-            Check.Equal(7, catalog.Names.Count, "remove contribution");
+            Check.Equal(9, catalog.Names.Count, "remove contribution");
             Check.True(catalog.Find("ContributorOne") == null && catalog.Version > version, "removed name and cache invalidation");
         }
         finally { Directory.Delete(temporary, true); }
@@ -73,7 +73,7 @@ internal static class DesignCatalogTests
             catch (InvalidOperationException) { rejected = true; }
             Check.True(rejected, "duplicate design name must be rejected");
             Check.Equal(version, catalog.Version, "failed registration does not alter version");
-            Check.Equal(7, catalog.Names.Count, "failed registration does not add unrelated designs");
+            Check.Equal(9, catalog.Names.Count, "failed registration does not add unrelated designs");
         }
         finally { Directory.Delete(temporary, true); }
     }
