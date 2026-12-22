@@ -220,6 +220,10 @@ itself are in the [overview](../known-issues.md).
 * **Coil springs and tie rods** are aimed but do not stretch (D6): a part's matrix cannot stretch along a tilted axis. It would need
   coils made of several sub-parts.
 
+* **Rover sounds** ([sounds](sounds.md)) were checked by measurement and by their running channels, not yet liked or tuned by ear.
+  Listen to `tools/make-sounds.py --demo`, then drive; loudness and thresholds are the constants of `SoundMix`. The frame-time half of
+  `rover-sounds-perf` still needs a run at a normal frame rate. A hit that breaks off a rover's last wheel is not heard.
+
 # Looks like a fault, is none
 
 * A Surveyor climbing a rock taller than itself rolls over at 58 to 60 degrees, its own tipping angle. Judged right physics; why and

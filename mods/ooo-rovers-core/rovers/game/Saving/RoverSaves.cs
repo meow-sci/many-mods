@@ -75,6 +75,7 @@ internal static class RoverSaves
     {
         TireTracks.ClearWorld();
         RoverDust.ClearWorld();
+        RoverSound.ClearWorld();
         _pending = new(StringComparer.Ordinal);
         string path = Path.Combine(__instance.Directory.FullName, RoverSaveFile.FileName);
         try

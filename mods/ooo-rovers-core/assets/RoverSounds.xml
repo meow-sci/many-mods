@@ -1,0 +1,96 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Assets>
+  <!-- Original procedural synthesis: tools/make-sounds.py writes every Ogg below and checks this file (its "check" option).
+       The loops carry 2048 samples of wrapped audio on both sides of the loop body, so the codec has no edge at the
+       seam. Loop End is an inclusive PCM index. The motor loops are tuned: 120 Hz and 480 Hz at pitch 1. -->
+  <SpatialSoundData Id="OutOfOptionsRoverMotorSpatial">
+    <VolumeRange Min="3" Max="90" />
+  </SpatialSoundData>
+  <SpatialSoundData Id="OutOfOptionsRoverImpactSpatial">
+    <VolumeRange Min="5" Max="160" />
+  </SpatialSoundData>
+
+  <SoundFile Path="Audio/motor-low.ogg" Id="OutOfOptionsRoverMotorLow_File">
+    <Loop RandomStartTime="true">
+      <Start Value="2048" Unit="Pcm" />
+      <End Value="90247" Unit="Pcm" />
+    </Loop>
+  </SoundFile>
+  <Sound Id="OutOfOptionsRoverMotorLow" SimSpeed="Ignore" Priority="140">
+    <SpatialSoundData Ref="OutOfOptionsRoverMotorSpatial" />
+    <Channel Ref="SfxChannel" />
+    <SoundFiles>
+      <SoundFile Ref="OutOfOptionsRoverMotorLow_File" />
+    </SoundFiles>
+  </Sound>
+
+  <SoundFile Path="Audio/motor-high.ogg" Id="OutOfOptionsRoverMotorHigh_File">
+    <Loop RandomStartTime="true">
+      <Start Value="2048" Unit="Pcm" />
+      <End Value="90247" Unit="Pcm" />
+    </Loop>
+  </SoundFile>
+  <Sound Id="OutOfOptionsRoverMotorHigh" SimSpeed="Ignore" Priority="140">
+    <SpatialSoundData Ref="OutOfOptionsRoverMotorSpatial" />
+    <Channel Ref="SfxChannel" />
+    <SoundFiles>
+      <SoundFile Ref="OutOfOptionsRoverMotorHigh_File" />
+    </SoundFiles>
+  </Sound>
+
+  <SoundFile Path="Audio/scrape.ogg" Id="OutOfOptionsRoverScrape_File">
+    <Loop RandomStartTime="true">
+      <Start Value="2048" Unit="Pcm" />
+      <End Value="112297" Unit="Pcm" />
+    </Loop>
+  </SoundFile>
+  <Sound Id="OutOfOptionsRoverScrape" SimSpeed="Ignore" Priority="140">
+    <SpatialSoundData Ref="OutOfOptionsRoverImpactSpatial" />
+    <Channel Ref="SfxChannel" />
+    <SoundFiles>
+      <SoundFile Ref="OutOfOptionsRoverScrape_File" />
+    </SoundFiles>
+  </Sound>
+
+  <SoundFile Path="Audio/thud-1.ogg" Id="OutOfOptionsRoverThud1_File" />
+  <SoundFile Path="Audio/thud-2.ogg" Id="OutOfOptionsRoverThud2_File" />
+  <SoundFile Path="Audio/thud-3.ogg" Id="OutOfOptionsRoverThud3_File" />
+  <Sound Id="OutOfOptionsRoverThud" SimSpeed="Ignore" SelectionRule="Shuffle" Priority="125">
+    <SpatialSoundData Ref="OutOfOptionsRoverImpactSpatial" />
+    <Channel Ref="SfxChannel" />
+    <Pitch Min="0.93" Max="1.07" />
+    <SoundFiles>
+      <SoundFile Ref="OutOfOptionsRoverThud1_File" />
+      <SoundFile Ref="OutOfOptionsRoverThud2_File" />
+      <SoundFile Ref="OutOfOptionsRoverThud3_File" />
+    </SoundFiles>
+  </Sound>
+
+  <SoundFile Path="Audio/crunch-light-1.ogg" Id="OutOfOptionsRoverCrunchLight1_File" />
+  <SoundFile Path="Audio/crunch-light-2.ogg" Id="OutOfOptionsRoverCrunchLight2_File" />
+  <SoundFile Path="Audio/crunch-light-3.ogg" Id="OutOfOptionsRoverCrunchLight3_File" />
+  <Sound Id="OutOfOptionsRoverCrunchLight" SimSpeed="Ignore" SelectionRule="Shuffle" Priority="125">
+    <SpatialSoundData Ref="OutOfOptionsRoverImpactSpatial" />
+    <Channel Ref="SfxChannel" />
+    <Pitch Min="0.93" Max="1.07" />
+    <SoundFiles>
+      <SoundFile Ref="OutOfOptionsRoverCrunchLight1_File" />
+      <SoundFile Ref="OutOfOptionsRoverCrunchLight2_File" />
+      <SoundFile Ref="OutOfOptionsRoverCrunchLight3_File" />
+    </SoundFiles>
+  </Sound>
+
+  <SoundFile Path="Audio/crunch-heavy-1.ogg" Id="OutOfOptionsRoverCrunchHeavy1_File" />
+  <SoundFile Path="Audio/crunch-heavy-2.ogg" Id="OutOfOptionsRoverCrunchHeavy2_File" />
+  <SoundFile Path="Audio/crunch-heavy-3.ogg" Id="OutOfOptionsRoverCrunchHeavy3_File" />
+  <Sound Id="OutOfOptionsRoverCrunchHeavy" SimSpeed="Ignore" SelectionRule="Shuffle" Priority="125">
+    <SpatialSoundData Ref="OutOfOptionsRoverImpactSpatial" />
+    <Channel Ref="SfxChannel" />
+    <Pitch Min="0.93" Max="1.07" />
+    <SoundFiles>
+      <SoundFile Ref="OutOfOptionsRoverCrunchHeavy1_File" />
+      <SoundFile Ref="OutOfOptionsRoverCrunchHeavy2_File" />
+      <SoundFile Ref="OutOfOptionsRoverCrunchHeavy3_File" />
+    </SoundFiles>
+  </Sound>
+</Assets>

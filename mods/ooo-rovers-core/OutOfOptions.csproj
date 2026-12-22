@@ -31,6 +31,9 @@
   <ItemGroup>
     <!-- The editor category is shared by all rover part packs, even when none is installed. -->
     <ModContent Include="assets/OutOfOptionsEditor.xml" />
+    <!-- Rover sounds belong to every rover, whichever pack its parts come from (docs/rovers/sounds.md). -->
+    <ModContent Include="assets/RoverSounds.xml" />
+    <ModContent Include="assets/Audio/*.ogg" ModPath="Audio/%(Filename)%(Extension)" />
   </ItemGroup>
   <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />
 </Project>

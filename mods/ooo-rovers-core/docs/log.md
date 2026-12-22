@@ -6,6 +6,7 @@ description: Structural changes to this bundle, newest first.
 
 # Log
 
+* 2026-12-22 - Added rover sounds and their concept, [sounds](rovers/sounds.md), with a Sound page in the rover window and two scenarios.
 * 2026-12-20 - Aligned rover inspection camera signatures with the Out of Alignment Rovers console (`OOO-OAR`). The shared camera layout and viewport ownership are unchanged.
 * 2026-12-20 - Added the experimental wheel-dust visual effect, global settings page and Earth/Luna scenario. See [integration](rovers/integration.md#wheel-dust).
 
