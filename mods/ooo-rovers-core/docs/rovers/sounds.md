@@ -16,7 +16,7 @@ status: stable
 | Scrape | speed along the ground while the chassis presses on it | the same estimate, smoothed |
 
 Everything comes from the solved physics step, so any motor or wheel part of any pack has a voice from its own data. There is
-no part id and no new part XML. Hits between crafts and with buildings count too: they all pass through the game's contact step.
+no part id in the code. A part may name its own sounds ([below](#a-parts-own-sounds)). Hits between crafts and with buildings count too: they all pass through the game's contact step.
 
 # The motor's voice
 
@@ -51,6 +51,18 @@ The game drives a low-pass filter with the air pressure at the listener: 160 Hz 
 Moon. Rovers give the filter their own value: thin air muffles less than it does by default, and without any air an *airless*
 share (setting, default 0.25, about 1.2 kHz) stands for what comes through the frame and the suit. At 0 the Moon sounds as the
 game would have it.
+
+# A part's own sounds
+
+`OutOfOptionsMotor`, `OutOfOptionsWheel` and `OutOfOptionsChassis` take optional sound elements ([making parts](making-parts.md#sounds)). They are the
+game's own `DataReference<SoundReference>`, so the game resolves them after every mod is read, in any load order, and reports a
+wrong name itself. `PartSounds` reads them once, when the mixer is first ready: one entry for each part template that names a sound,
+with the defaults filled in. The worker notes the part id of the hardest hit wheel; motors carry theirs in `MotorSpec`. After
+that a sound is one dictionary look-up. The number of channels does not depend on how many sounds the parts bring.
+
+* `HitGate` keeps the wheel's part with the peak, as the sound comes up to three frames after the blow.
+* A running channel plays one sound only. When a voice goes to a rover with other sounds, its loops are closed and opened again.
+* The limits of pitch are on the note heard, not on the shift, so a loop recorded at another note covers the same range.
 
 # From the step to the mixer
 

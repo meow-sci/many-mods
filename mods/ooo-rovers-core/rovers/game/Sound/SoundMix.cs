@@ -40,8 +40,14 @@ internal static class SoundMix
         return (MathF.Cos(t), MathF.Sin(t));
     }
 
-    public static float LowPitch(float hz) => Math.Clamp(hz / LowLoopHz, 0.3f, 3.4f);
-    public static float HighPitch(float hz) => Math.Clamp(hz / HighLoopHz, 0.35f, 2.4f);
+    /// <summary>Pitch that brings a loop recorded at <paramref name="note"/> to a note. The limits are on the note heard, so they
+    /// are the same for every loop.</summary>
+    public static float LowPitch(float hz, float note = LowLoopHz) => Math.Clamp(hz / LowLoopHz, 0.3f, 3.4f) * LowLoopHz / note;
+    public static float HighPitch(float hz, float note = HighLoopHz) => Math.Clamp(hz / HighLoopHz, 0.35f, 2.4f) * HighLoopHz / note;
+
+    /// <summary>Whether the numbers a part gives its sound (making-parts.md, "Sounds") can be played; not a number: not given.</summary>
+    public static bool PartVolume(float volume) => volume is >= 0 and <= 2;
+    public static bool PartNote(float hz) => float.IsNaN(hz) || hz is >= 20 and <= 5000;
 
     /// <summary>A wheel's hit as a level 0 to 1. Rovers are sprung for their world, so light worlds have gentler hits: the
     /// scale follows gravity part of the way. Measured on the Moon Buggy: full at a 1.5 m drop on Earth.</summary>

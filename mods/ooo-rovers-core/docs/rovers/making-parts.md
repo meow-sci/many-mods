@@ -54,6 +54,7 @@ Author the dimensions and ratings at scale 1. The game and OutOfOptions handle i
 | `RockGrip` | - | 0 to 2 | 0.7 | friction on rock and hard ground |
 | `RollingResistance` | - | 0 to 0.5 | 0.01 | drag per unit load on hard ground |
 | `CentreY` | m | -2 to 2 | 0 | where along the axle the wheel's middle is, from the part origin |
+| `HitSound` (child) | | [a sound](#sounds) | wheel thud | what is heard when the wheel hits the ground hard |
 
 Mass from the part (0.05 to 5000 kg).
 
@@ -69,6 +70,7 @@ Mass from the part (0.05 to 5000 kg).
 | `CopperLoss` | W/(N m)² | 0 to 100 | 0 | heat at high torque, from the battery |
 | `Diameter`, `Length` | m | length 0 to 5 | 0 | size of the motor body (length places the hub) |
 | `SpeedChange` | m/s per s | 0.05 to 20 | 1 | How fast W and S change the set speed before a player override. Hub motors S, M, L and XL use 1, 2, 4 and 6 respectively. The golf cart uses 6. |
+| `LowSound`, `HighSound` (children) | | [loops](#sounds) | hub motor | the motor's running sound at low and at high notes |
 
 Mass from the part (0.01 to 5000 kg). Power draw shows on the part's own `PowerConsumer`.
 
@@ -105,7 +107,8 @@ The part's mass should be the three masses together; the simulation uses those t
 Nothing is required. A craft with a `OutOfOptionsCore` part and wheels on motors is a rover you can drive. `Size` (child, m, up to 50
 a side) is the outer box for the build checks; `OutOfOptionsCore` `Battery` (J) and `Draw` (W) and `OutOfOptionsBattery` `Energy` (J) say
 what the part is for the catalogue, while the energy itself is the part's own game `Battery` module. Mass from the part
-(0.01 to 1e5 kg).
+(0.01 to 1e5 kg). `OutOfOptionsChassis` also takes `LightCrunchSound`, `HeavyCrunchSound` and `ScrapeSound` (children, [sounds](#sounds)):
+what is heard when the craft hits something with anything but its wheels, gently or in a crash, and while it drags along the ground.
 
 ### OutOfOptionsSeat (a crew seat open to space)
 
@@ -116,6 +119,60 @@ lets its kitten go, so no kitten sits in two places. Nothing else changes: the s
 `EVADoor` and colliders are the game's own XML. Wing Walker's External Seat is the model: `IVASeat Key="CrewSeat"`, +X
 forward, -Z up. The key may repeat another component's (the game refuses only two components of one type with one key). It is
 not a rover part: the catalogue and the rover checks never see it.
+
+## Sounds
+
+Every rover has sounds without a word in its parts. A wheel, motor or chassis can name its own instead, each in an optional child element:
+
+```xml
+<OutOfOptionsMotor StallTorque="215" PeakPower="2800" NoLoadSpeed="29.16">
+  <LowSound Ref="MyMotorHum" Hz="100" />
+  <HighSound Ref="OutOfOptionsRoverMotorHigh" Volume="0.6" />
+</OutOfOptionsMotor>
+```
+
+| Attribute | Range | Default | What it does |
+|---|---|---|---|
+| `Ref` | | required | the `Id` of any `<Sound>` in any loaded mod: yours, the game's or one of the defaults below |
+| `Volume` | 0 to 2 | 1 | loudness against the default; 0 is silent. The player's own volumes apply on top |
+| `Hz` (motor sounds only) | 20 to 5000 | the default loop's note | the note your loop was recorded at. The mod shifts its pitch from there to the motor's note |
+
+The defaults come with `ooo-rovers-core` (`assets/RoverSounds.xml`). Their ids are public, and so are those of their files
+(`<id>_File`, or `<id>1_File` to `<id>3_File` for the hits) and of the two distance settings, `OutOfOptionsRoverMotorSpatial` and
+`OutOfOptionsRoverImpactSpatial`, which your own `<Sound>` can use:
+
+| Element | Default `Ref` | Kind |
+|---|---|---|
+| `LowSound` | `OutOfOptionsRoverMotorLow` | loop at 120 Hz, heard alone below 200 Hz |
+| `HighSound` | `OutOfOptionsRoverMotorHigh` | loop at 480 Hz, heard alone above 400 Hz; in between both are heard |
+| `HitSound` | `OutOfOptionsRoverThud` | one of three thuds |
+| `LightCrunchSound` | `OutOfOptionsRoverCrunchLight` | one of three crunches |
+| `HeavyCrunchSound` | `OutOfOptionsRoverCrunchHeavy` | one of three crunches |
+| `ScrapeSound` | `OutOfOptionsRoverScrape` | loop |
+
+A sound of your own is ordinary game XML in one of your asset documents. Mono files are placed in 3D:
+
+```xml
+<SoundFile Path="Audio/hum.ogg" Id="MyMotorHum_File">
+  <Loop RandomStartTime="true"><Start Value="2205" Unit="Pcm" /><End Value="24254" Unit="Pcm" /></Loop>
+</SoundFile>
+<Sound Id="MyMotorHum" SimSpeed="Ignore" Priority="140">
+  <SpatialSoundData Ref="OutOfOptionsRoverMotorSpatial" />
+  <Channel Ref="SfxChannel" />
+  <SoundFiles><SoundFile Ref="MyMotorHum_File" /></SoundFiles>
+</Sound>
+```
+
+* What you leave out stays the default, sound by sound.
+* `Ref` takes a plain `<Sound>`, not a `<MultiSound>` or another compound.
+* Motor and scrape sounds need a `Loop`. Without one they stop and start again. Hits need sounds that end; a loop is cut after 8 s.
+* For a motor with a single loop, name it in both `LowSound` and `HighSound` with the same `Hz`. A higher `Hz` makes a motor sound lower.
+* The motors on one side of a rover are heard as one. If they differ, the strongest one's sounds are used (the first of equals).
+* A rover's chassis sounds come from its first chassis part, in the order the craft was built, that names any. Wheels are heard one by one.
+* A `Ref` nobody has makes the game refuse the whole part, as with its own parts: the log names mod, file, part and element, and the
+  part is hidden from the editor. A `Volume` or `Hz` out of range only brings the default sound back, with one log line.
+
+The sample mod's `SampleSounds.xml` has a motor, a wheel and a chassis with sounds of their own.
 
 ## Without OutOfOptions
 

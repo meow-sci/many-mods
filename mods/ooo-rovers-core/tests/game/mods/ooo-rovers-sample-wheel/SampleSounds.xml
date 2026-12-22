@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rover parts with sounds of their own in an asset-only mod (making-parts.md, "Sounds"), for the sample-sounds scenario: a
+     motor with its own recorded loop beside the default one, a wheel that borrows another default sound, and a chassis that
+     builds a sound from the core's files and drags silently. Looks and colliders are borrowed from ooo-rovers. -->
+<Assets>
+  <!-- An ordinary game sound from this mod's own file: a loop at 100 Hz. -->
+  <SoundFile Path="Audio/hum.ogg" Id="SampleHum_File">
+    <Loop RandomStartTime="true">
+      <Start Value="2205" Unit="Pcm" />
+      <End Value="24254" Unit="Pcm" />
+    </Loop>
+  </SoundFile>
+  <Sound Id="SampleHum" SimSpeed="Ignore" Priority="140">
+    <SpatialSoundData Ref="OutOfOptionsRoverMotorSpatial" />
+    <Channel Ref="SfxChannel" />
+    <SoundFiles>
+      <SoundFile Ref="SampleHum_File" />
+    </SoundFiles>
+  </Sound>
+  <!-- A sound of our own made of the core's file, deeper. -->
+  <Sound Id="SampleDrum" SimSpeed="Ignore" Priority="125">
+    <SpatialSoundData Ref="OutOfOptionsRoverImpactSpatial" />
+    <Channel Ref="SfxChannel" />
+    <Pitch Min="0.6" Max="0.7" />
+    <SoundFiles>
+      <SoundFile Ref="OutOfOptionsRoverThud2_File" />
+    </SoundFiles>
+  </Sound>
+
+  <Part Id="Sample_HumMotor" DisplayName="Sample Humming Motor">
+    <EditorTags>
+      <EditorTag Ref="Rovers" />
+    </EditorTags>
+    <ThumbnailRotation X="-0.61" Y="0" Z="0" />
+    <SubParts>
+      <SubPart Key="Stator" Ref="OutOfOptions_Rover_MotorS_Stator"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+      <SubPart Key="Rotor" Ref="OutOfOptions_Rover_MotorS_Rotor"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Inner">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="-1.5708" />
+          <Scale X="0.1" Y="0.1" Z="0.1" />
+        </Transform>
+      </Connector>
+      <Connector Key="Outer">
+        <Transform>
+          <Position X="0" Y="0.12" Z="0" />
+          <Rotation X="0" Y="0" Z="1.5708" />
+          <Scale X="0.1" Y="0.1" Z="0.1" />
+        </Transform>
+      </Connector>
+      <Connector Key="Surface">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="-1.5708" />
+          <Scale X="0.1" Y="0.1" Z="0.1" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0.06" Z="0" />
+        <Mass Kg="1.2" />
+        <MassSpecificInertia Ixx="0.00183" Iyy="0.00125" Izz="0.00183" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <PowerConsumer Key="Drive">
+        <Consumed W="40" />
+      </PowerConsumer>
+      <!-- Low notes from our loop, high notes from the default one: HighSound is left out. -->
+      <OutOfOptionsMotor StallTorque="10" PeakPower="40" NoLoadSpeed="12" Efficiency="0.7" CopperLoss="0.35" Diameter="0.1" Length="0.12">
+        <LowSound Ref="SampleHum" Hz="100" Volume="0.8" />
+      </OutOfOptionsMotor>
+    </Components>
+  </Part>
+
+  <Part Id="Sample_ClankWheel" DisplayName="Sample Clanking Wheel (0.26 m)">
+    <EditorTags>
+      <EditorTag Ref="Rovers" />
+    </EditorTags>
+    <ThumbnailRotation X="-0.61" Y="0" Z="0" />
+    <SubParts>
+      <SubPart Key="Wheel" Ref="OutOfOptions_Rover_WheelScout_Wheel"><Transform><Position X="0" Y="-0.02" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Hub">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="-1.5708" />
+          <Scale X="0.18" Y="0.18" Z="0.18" />
+        </Transform>
+      </Connector>
+      <Connector Key="Surface">
+        <Transform>
+          <Position X="0" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="-1.5708" />
+          <Scale X="0.18" Y="0.18" Z="0.18" />
+        </Transform>
+        <Flags>ToSurface</Flags>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="-0.02" Z="0" />
+        <Mass Kg="1.2" />
+        <MassSpecificInertia Ixx="0.0081" Iyy="0.012" Izz="0.0081" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <!-- A default sound of the core, made for something else. -->
+      <OutOfOptionsWheel Radius="0.131" Width="0.16" RadialStiffness="50000" CentreY="-0.02">
+        <HitSound Ref="OutOfOptionsRoverCrunchLight" Volume="0.7" />
+      </OutOfOptionsWheel>
+    </Components>
+  </Part>
+
+  <Part Id="Sample_DrumChassis" DisplayName="Sample Drumming Rover Body">
+    <EditorTags>
+      <EditorTag Ref="Rovers" />
+    </EditorTags>
+    <ThumbnailRotation X="-0.87" Y="0" Z="0.52" />
+    <SubParts>
+      <SubPart Key="Body" Ref="OutOfOptions_Rover_ChassisS_Body"><Transform><Position X="0" Y="0" Z="0" /></Transform></SubPart>
+    </SubParts>
+    <Connectors>
+      <Connector Key="Top">
+        <Transform>
+          <Position X="0.1" Y="0" Z="0" />
+          <Scale X="0.23" Y="0.23" Z="0.23" />
+        </Transform>
+      </Connector>
+      <Connector Key="Bottom">
+        <Transform>
+          <Position X="-0.1" Y="0" Z="0" />
+          <Rotation X="0" Y="0" Z="3.1416" />
+          <Scale X="0.23" Y="0.23" Z="0.23" />
+        </Transform>
+      </Connector>
+      <Connector Key="Front">
+        <Transform>
+          <Position X="0" Y="0" Z="0.35" />
+          <Rotation X="0" Y="-1.5708" Z="0" />
+          <Scale X="0.23" Y="0.23" Z="0.23" />
+        </Transform>
+      </Connector>
+      <Connector Key="Rear">
+        <Transform>
+          <Position X="0" Y="0" Z="-0.35" />
+          <Rotation X="0" Y="1.5708" Z="0" />
+          <Scale X="0.23" Y="0.23" Z="0.23" />
+        </Transform>
+      </Connector>
+    </Connectors>
+    <InertMasses>
+      <CustomMass>
+        <LocationAsmb X="0" Y="0" Z="0" />
+        <Mass Kg="18" />
+        <MassSpecificInertia Ixx="0.05847" Iyy="0.04417" Izz="0.02097" />
+      </CustomMass>
+    </InertMasses>
+    <Components>
+      <OutOfOptionsChassis>
+        <Size X="0.2" Y="0.46" Z="0.7" />
+        <LightCrunchSound Ref="SampleDrum" />
+        <HeavyCrunchSound Ref="SampleDrum" Volume="1.5" />
+        <!-- Volume 0: silent. -->
+        <ScrapeSound Ref="OutOfOptionsRoverScrape" Volume="0" />
+      </OutOfOptionsChassis>
+    </Components>
+  </Part>
+</Assets>

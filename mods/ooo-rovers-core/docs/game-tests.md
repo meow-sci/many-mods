@@ -63,6 +63,7 @@ The asset-only wheel and open-seat fixtures use a separate instance and [fixture
 harness/ksa-agent --config mods/ooo-rovers-core/ksa-agent.fixture.json --instance ooo-rovers-core-fixture launch --build
 harness/ksa-agent --config mods/ooo-rovers-core/ksa-agent.fixture.json --instance ooo-rovers-core-fixture run sample-wheel
 harness/ksa-agent --config mods/ooo-rovers-core/ksa-agent.fixture.json --instance ooo-rovers-core-fixture run open-seats
+harness/ksa-agent --config mods/ooo-rovers-core/ksa-agent.fixture.json --instance ooo-rovers-core-fixture run sample-sounds
 harness/ksa-agent --config mods/ooo-rovers-core/ksa-agent.fixture.json --instance ooo-rovers-core-fixture stop
 ```
 
@@ -123,7 +124,10 @@ in the uncapped perf profile for the cost with five rovers in earshot. `peakWhee
 `rover.sound` are the raw values behind the thresholds in `SoundMix`. How the sounds are liked needs ears: `tools/make-sounds.py --demo`
 mixes a drive, and a normal game does the rest.
 
-Verified 2026-12-22 on KSA 2026.12.7.6067: `rover-sounds` and `rover-sounds-perf` pass. `consolidated-rover-window` passes with the added
+`sample-sounds` covers parts that name their own sounds. It needs the [fixture config](../ksa-agent.fixture.json), which deploys the sample mod.
+
+Verified 2026-12-22 on KSA 2026.12.7.6067: `rover-sounds` and `rover-sounds-perf` pass. `sample-sounds` passes too. A part with an unknown
+`Ref` was refused at load, and one with `Volume="7"` kept the default sound with one log line (tried by hand, not in the sample mod). `consolidated-rover-window` passes with the added
 section except its `hidden.pageWidth` check, in a 964 x 660 game window where the rover window opened narrower than its page's
 least width. Run it at 1920 x 1080 to judge that check.
 
@@ -448,6 +452,7 @@ Call `bridge.rescan` after launch to find commands from the rover assembly.
 | `stock-moon-launch` | Launch the ready-made Moon Buggy on stock lunar terrain with native bounds and vehicle damage enabled. Let its wheels settle, then drive and brake. |
 | `terrain-bodies.py` | Inventory stock Sol and run native launches of a crewed Moon Buggy on eligible solid bodies, with damage enabled, gravity-scaled motion and braking checks. The generated scenarios and complete matrix are described in [stock terrain-body tests](rovers/terrain-bodies.md). |
 | `sample-wheel` | The part data line: `tests/game/mods/ooo-rovers-sample-wheel`, an asset-only mod made from rovers/making-parts.md alone (deployed with the explicit fixture config), gives `Sample_KnobblyWheel` with four attributes; the editor loads `pg-sample-wheel` (the Scout craft on those wheels), and on the Moon it is a 6-wheel rover that W drives faster than 0.3 m/s with no fallbacks; picture of it driving |
+| `sample-sounds` | Parts of the sample mod with sounds of their own (`pg-sample-sounds`, the Scout rover with `Sample_HumMotor`, `Sample_ClankWheel` and `Sample_DrumChassis`): the motor's low loop from the mod's own file beside the default high loop, the wheel's borrowed hit, the chassis' own crunch and silent scrape, then a Moon Buggy with the defaults; every filter given back |
 | `open-seats` | Feature D15: the sample mod's `Sample_OpenSeat` (with `OutOfOptionsSeat`) is open and `Sample_ClosedSeat` (the same seat without it) is not; in the editor (`pg-open-seat`) the open seat is drawn with its kitten in a helmet (`editorSeatSubmits`, `appearances`); in flight a kitten in an open seat of a craft not controlled is drawn by OutOfOptions (`flightSeatSubmits`) and both seated kittens take the helmet; two pictures. Without Wing Walker. On 2026-12-16 (KSA 6067, before the split): every required step passed (56), alone and with Wing Walker; Wing Walker's `riders` and `editor` passed in the same game |
 | `motor-settings` | Feature D11: a Hauler stand-in's maximum 2 m/s and change 0.5 m/s2: W ramps at the change to the maximum, a maximum lowered to 1 brings the set speed down at the change, and 1.5 m/s and 0.7 survive a game save and load (`pg-motor-settings`) and a design saved in the editor and spawned again |
 | `rover-steering-rate` | Feature D19: both TELEM limit sliders, linked and independent editing, 50% and zero steering rates with STEER off, and native save/load |
@@ -513,6 +518,7 @@ flies with no wheel load from the first step.
 and sub-part order) and the stock parts' XML beside the repository. Run it again after changing a part's connectors or
 sub-parts. `ksa-agent.json` names the folder, so `deploy` installs them.
 `pg-open-seat` is written by hand, not by the script: the sample mod's `Sample_OpenSeat` alone as the root (the `open-seats` scenario).
+`pg-sample-sounds` is `pg-sample-wheel` with the motors, wheels and chassis swapped for those of `SampleSounds.xml` (the `sample-sounds` scenario).
 
 | Craft | Parts | Mass (kg) |
 |---|---|---|

@@ -139,7 +139,9 @@ textures. Once a system's code is installed, new parts for it load the same way 
 The rover system has met it since 2026-12-16 (Task 9b of [the rover plan](plans/rovers.md)): the guide is
 [rovers/making-parts.md](rovers/making-parts.md), the sample `tests/game/mods/ooo-rovers-sample-wheel/` and its scenario `sample-wheel`,
 the architecture test in `tests/OutOfOptions.Rovers.Game.Tests/ArchitectureTests.cs`. Open seats (`OutOfOptionsSeat`, 2026-12-16) follow
-the same line: the sample mod's `Sample_OpenSeat` and `Sample_ClosedSeat` and the `open-seats` scenario. `ooo-rovers/assets/Content/rover-parts.json` is
+the same line: the sample mod's `Sample_OpenSeat` and `Sample_ClosedSeat` and the `open-seats` scenario. So do the parts' own sounds
+(2026-12-22, [making parts](rovers/making-parts.md#sounds)): `SampleSounds.xml` and the `sample-sounds` scenario. The ids in `assets/RoverSounds.xml`
+are public under rule 5, because other mods' parts refer to them. `ooo-rovers/assets/Content/rover-parts.json` is
 written from the XML (`mods/ooo-rovers/tools/check-parts.py --write-json`) for the lab and the physics tests, which read no XML yet; the game
 never reads it at runtime; the Release package ships it in `Content` as diagnostic metadata.
 

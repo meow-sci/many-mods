@@ -16,15 +16,17 @@ internal struct SoundTap
     /// <summary>Chassis dragging: speed over the ground, m/s, weighed by how hard it presses (0 to 1).</summary>
     public float Scrape;
     public Vector3 WheelAt, ChassisAt, ScrapeAt;
+    /// <summary>Part id of the wheel hit hardest: its part says what it sounds like.</summary>
+    public string? WheelPart;
     /// <summary>The craft and world the steps ran with, kept with them: a hit can break the craft before it is heard.
     /// No mass: no step was heard.</summary>
     public float Mass, Gravity;
 
     public void Craft(float mass, float gravity) => (Mass, Gravity) = (mass, gravity);
 
-    public void Wheel(float hit, Vector3 at)
+    public void Wheel(float hit, Vector3 at, string part)
     {
-        if (hit > WheelHit) (WheelHit, WheelAt) = (hit, at);
+        if (hit > WheelHit) (WheelHit, WheelAt, WheelPart) = (hit, at, part);
     }
 
     public void Chassis(float hit, Vector3 at)
@@ -42,6 +44,34 @@ internal struct SoundTap
         SoundTap taken = this;
         this = default;
         return taken;
+    }
+}
+
+/// <summary>The motors on one side of a rover, as one sound source. Motors of different kinds share the sound of the strongest.</summary>
+internal struct MotorSide
+{
+    public float Hz, Load;
+    public Vector3 At;
+    public int Motors;
+    /// <summary>Part id of the strongest motor, the first of equals.</summary>
+    public string? Part;
+    private float _torque;
+
+    public void Add(float hz, float load, Vector3 at, string part, float torque)
+    {
+        Hz += hz;
+        Load += load;
+        At += at;
+        Motors++;
+        if (torque > _torque) (_torque, Part) = (torque, part);
+    }
+
+    public void Close()
+    {
+        if (Motors < 2) return;
+        Hz /= Motors;
+        Load /= Motors;
+        At /= Motors;
     }
 }
 
@@ -127,13 +157,16 @@ internal struct HitGate
     private Vector3 _at;
     private int _frames;
 
-    public bool Next(float level, Vector3 at, float dt, out float hit, out Vector3 place)
+    /// <summary>The part of the last peak. It is kept, as the sound comes up to three frames after the blow.</summary>
+    public string? Part { get; private set; }
+
+    public bool Next(float level, Vector3 at, float dt, out float hit, out Vector3 place, string? part = null)
     {
         hit = 0;
         place = default;
         _heard *= MathF.Exp(-MathF.Max(dt, 0) / Fade);
         bool grows = level > _pending;
-        if (grows) (_pending, _at) = (level, at);
+        if (grows) (_pending, _at, Part) = (level, at, part);
         if (_pending <= 0) return false;
         if (grows && ++_frames < MostFrames) return false;
         bool sounds = _pending > 1.3f * _heard + 0.02f;

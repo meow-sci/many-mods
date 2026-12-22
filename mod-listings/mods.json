@@ -488,7 +488,7 @@
         "- Use the camera button beside RESET to watch individual wheels and suspension in movable camera windows while driving",
         "- Set each wheel to drive, freespin or locked, choose which wheels steer, and switch between sticky speed and car-style coasting",
         "- Open the rover console (Mods > Out of Alignment Rovers) with sections for Build, Drive, Motors, Status, World, Physics tuning, Visual effects, Sound and Misc. Pick a ready-made design or start a guided scratch build in the stock editor",
-        "- Other mods can add their own rover parts and ready-made craft through ordinary KSA asset XML, with no code needed",
+        "- Other mods can add their own rover parts, with their own motor and impact sounds, and ready-made craft through ordinary KSA asset XML, with no code needed",
         "- Time compression always works at the speed you choose",
         "",
         "Boulders are only solid with the game's experimental Enable Collisions setting; the rover window can turn it on.",

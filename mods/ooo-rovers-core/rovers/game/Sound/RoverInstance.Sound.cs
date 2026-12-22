@@ -31,7 +31,8 @@ internal sealed partial class RoverInstance
         }
         listener.WheelsDone();
         if (at >= 0 && hardest > _tap.WheelHit)
-            _tap.Wheel(hardest, Vector3.Transform(wheels[at].ContactPoint, Quaternion.Conjugate(_pose.Orientation)));
+            _tap.Wheel(hardest, Vector3.Transform(wheels[at].ContactPoint, Quaternion.Conjugate(_pose.Orientation)),
+                rigged.Rig.Wheels[at].Wheel.Id);
     }
 
     // Worker thread, after the game's own contact step: what its velocity differs by came from the chassis touching something.
@@ -85,34 +86,10 @@ internal sealed partial class RoverInstance
             float load = MathF.Abs(wheel.MotorTorque) / motor.StallTorque;
             float hz = SoundMix.Hz(motor, shown.SpinRate[i]);
             if (!float.IsFinite(load + hz)) continue;
-            (mount.Hub.Y >= 0 ? ref voice.Left : ref voice.Right).Add(hz, load, Vector3.Transform(wheel.Hub, toBody));
+            (mount.Hub.Y >= 0 ? ref voice.Left : ref voice.Right).Add(hz, load, Vector3.Transform(wheel.Hub, toBody), motor.Id, motor.StallTorque);
         }
         voice.Left.Close();
         voice.Right.Close();
-    }
-}
-
-/// <summary>The motors on one side of a rover, as one sound source.</summary>
-internal struct MotorSide
-{
-    public float Hz, Load;
-    public Vector3 At;
-    public int Motors;
-
-    public void Add(float hz, float load, Vector3 at)
-    {
-        Hz += hz;
-        Load += load;
-        At += at;
-        Motors++;
-    }
-
-    public void Close()
-    {
-        if (Motors < 2) return;
-        Hz /= Motors;
-        Load /= Motors;
-        At /= Motors;
     }
 }
 
@@ -128,6 +105,8 @@ internal sealed class RoverVoiceInput
     public MotorSide Left, Right;
     public SoundTap Tap;
     public HitGate WheelGate, ChassisGate;
+    /// <summary>What the chassis sounds like; null: to be looked up, the parts have changed.</summary>
+    public PartSounds? Chassis;
     /// <summary>Dragging, smoothed over the bursts it comes in, and where.</summary>
     public float Drag;
     public Vector3 DragAt;

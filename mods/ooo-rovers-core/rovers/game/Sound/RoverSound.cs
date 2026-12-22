@@ -23,6 +23,7 @@ internal static class RoverSound
     private const float MotorGain = .5f, ScrapeLoudness = .8f, HitLoudness = .95f;
     // A rover keeps its voice through gaps this short, real seconds.
     private const float HoldSeconds = .3f;
+    private const float MostShotSeconds = 8;
     private const double PascalToAtmosphere = 9.869232667160129E-06;
 
     internal const string LowId = "OutOfOptionsRoverMotorLow", HighId = "OutOfOptionsRoverMotorHigh", ScrapeId = "OutOfOptionsRoverScrape",
@@ -42,12 +43,12 @@ internal static class RoverSound
     private static string? _fault;
     // _deaf: what the rovers gathered while the sounds were off is still to be dropped.
     private static bool _installed, _resolved, _busy, _deaf;
-    private static SoundBehavior? _low, _high, _scrape, _thud, _light, _heavy;
     private static double _air;
     // Counters for the harness.
     private static long _frames, _loopStarts, _thuds, _lights, _heavies, _dropped, _released, _notReleased;
     private static float _peakWheel, _peakChassis, _peakScrape;
     private static int _peakChannels;
+    private static string? _lastThud, _lastCrunch;
 
     internal static SoundSettings Settings => _settings;
     internal static string? FaultText => _fault;
@@ -189,7 +190,7 @@ internal static class RoverSound
 
         int channels = 0;
         foreach (RoverVoice voice in Running) channels += voice.Frame(camera, dt);
-        for (int i = 0; i < Playing.Length; i++) if (Playing[i].Frame(camera, running)) channels++;
+        for (int i = 0; i < Playing.Length; i++) if (Playing[i].Frame(camera, running, dt)) channels++;
         _peakChannels = Math.Max(_peakChannels, channels);
         _busy = channels > 0;
     }
@@ -201,23 +202,29 @@ internal static class RoverSound
         ref SoundTap tap = ref input.Tap;
         if (rover.Vehicle.IsDisposed) return;
         input.Listen(dt);
+        PartSounds chassis = input.Chassis ??= PartSounds.ForChassis(rover.Layout);
         double squared = camera.GetPositionEgo(rover.Vehicle).LengthSquared();
         if (!(squared < SoundMix.HitRange * SoundMix.HitRange)) return;
 
         _peakWheel = MathF.Max(_peakWheel, tap.WheelHit);
         _peakChassis = MathF.Max(_peakChassis, tap.ChassisHit);
         _peakScrape = MathF.Max(_peakScrape, tap.Scrape);
-        if (input.WheelGate.Next(SoundMix.WheelLevel(tap.WheelHit, input.Gravity), tap.WheelAt, dt, out float hit, out Vector3 place))
+        if (input.WheelGate.Next(SoundMix.WheelLevel(tap.WheelHit, input.Gravity), tap.WheelAt, dt, out float hit, out Vector3 place,
+            tap.WheelPart))
         {
             _thuds++;
-            Strike(_thud, rover, place, SoundMix.HitGain(hit) * .85f, camera);
+            PartSound thud = PartSounds.For(input.WheelGate.Part).Hit;
+            _lastThud = thud.Sound?.Id;
+            Strike(thud, rover, place, SoundMix.HitGain(hit) * .85f, camera);
         }
         if (input.ChassisGate.Next(SoundMix.ChassisLevel(tap.ChassisHit), tap.ChassisAt, dt, out hit, out place))
         {
             bool heavy = hit >= SoundMix.HeavyLevel;
             if (heavy) _heavies++;
             else _lights++;
-            Strike(heavy ? _heavy : _light, rover, place, SoundMix.HitGain(hit), camera);
+            PartSound crunch = heavy ? chassis.Heavy : chassis.Light;
+            _lastCrunch = crunch.Sound?.Id;
+            Strike(crunch, rover, place, SoundMix.HitGain(hit), camera);
         }
 
         if (!(squared < SoundMix.MotorRange * SoundMix.MotorRange)) return;
@@ -232,10 +239,10 @@ internal static class RoverSound
         }
     }
 
-    private static void Strike(SoundBehavior? sound, RoverInstance rover, Vector3 place, float gain, Camera camera)
+    private static void Strike(PartSound part, RoverInstance rover, Vector3 place, float gain, Camera camera)
     {
-        gain *= HitLoudness * _settings.Impacts * SoundMix.WeightGain(rover.Voice.Mass);
-        if (sound == null) return;
+        gain *= HitLoudness * part.Volume * _settings.Impacts * SoundMix.WeightGain(rover.Voice.Mass);
+        if (part.Sound is not { } sound) return;
         SpatialAudio at = Place(rover, place, camera);
         gain *= SoundMix.Distance(at.Distance(), SoundMix.HitRange);
         if (!(gain > .005f)) return;
@@ -254,12 +261,10 @@ internal static class RoverSound
     {
         if (_resolved) return true;
         if (GameAudio.System.IsNull()) return false;
-        _low = ModLibrary.Get<SoundBehavior>(LowId);
-        _high = ModLibrary.Get<SoundBehavior>(HighId);
-        _scrape = ModLibrary.Get<SoundBehavior>(ScrapeId);
-        _thud = ModLibrary.Get<SoundBehavior>(ThudId);
-        _light = ModLibrary.Get<SoundBehavior>(LightId);
-        _heavy = ModLibrary.Get<SoundBehavior>(HeavyId);
+        PartSounds.Load(new(
+            Low: new(ModLibrary.Get<SoundBehavior>(LowId), Note: SoundMix.LowLoopHz), High: new(ModLibrary.Get<SoundBehavior>(HighId), Note: SoundMix.HighLoopHz),
+            Hit: new(ModLibrary.Get<SoundBehavior>(ThudId)), Light: new(ModLibrary.Get<SoundBehavior>(LightId)),
+            Heavy: new(ModLibrary.Get<SoundBehavior>(HeavyId)), Scrape: new(ModLibrary.Get<SoundBehavior>(ScrapeId))), _log);
         return _resolved = true;
     }
 
@@ -313,6 +318,7 @@ internal static class RoverSound
     {
         private const float Quiet = .003f, IdleSeconds = 2f, RetrySeconds = 1f;
         private IChannel? _channel;
+        private SoundBehavior? _sound;
         private float _gain, _pitch, _idle, _retry;
         private bool _paused;
 
@@ -320,17 +326,26 @@ internal static class RoverSound
         public readonly float Pitch => _pitch;
         public readonly bool Open => _channel != null;
         public readonly bool Sounding => _channel != null && !_paused;
+        public readonly string? SoundId => _channel == null ? null : _sound?.Id;
 
+        /// <param name="sound">Null while nothing is wanted: what runs fades out.</param>
         public void Frame(SoundBehavior? sound, SpatialAudio? at, float gain, float pitch, float dt)
         {
             bool wanted = gain > Quiet && at != null;
             _retry -= dt;
+            // The voice serves another rover now, or the rover another motor: a channel plays one sound only.
+            if (wanted && _channel != null && sound != _sound)
+            {
+                Close(ref _channel);
+                _retry = 0;
+            }
             if (_channel == null)
             {
                 if (!wanted || _retry > 0) return;
                 _channel = RoverSound.Open(sound, at!.Value, 0);
                 _retry = RetrySeconds;
                 if (_channel == null) return;
+                _sound = sound;
                 _loopStarts++;
                 (_gain, _pitch, _idle, _paused) = (0, pitch, 0, true);
             }
@@ -376,8 +391,9 @@ internal static class RoverSound
                 if (gain > 0 || _scrape.Open)
                 {
                     SpatialAudio at = Place(rover, input.DragAt, camera);
-                    gain *= ScrapeLoudness * _settings.Impacts * SoundMix.WeightGain(input.Mass) * SoundMix.Distance(at.Distance(), SoundMix.HitRange);
-                    _scrape.Frame(RoverSound._scrape, at, gain, SoundMix.ScrapePitch(input.Drag) * SoundMix.WeightPitch(input.Mass), dt);
+                    PartSound scrape = (input.Chassis ?? PartSounds.Standard).Scrape;
+                    gain *= ScrapeLoudness * scrape.Volume * _settings.Impacts * SoundMix.WeightGain(input.Mass) * SoundMix.Distance(at.Distance(), SoundMix.HitRange);
+                    _scrape.Frame(scrape.Sound, at, gain, SoundMix.ScrapePitch(input.Drag) * SoundMix.WeightPitch(input.Mass), dt);
                 }
             }
             else
@@ -398,8 +414,9 @@ internal static class RoverSound
             SpatialAudio at = Place(rover, side.At, camera);
             gain *= SoundMix.Distance(at.Distance(), SoundMix.MotorRange);
             var (lowShare, highShare) = SoundMix.Blend(side.Hz);
-            low.Frame(_low, at, gain * lowShare, SoundMix.LowPitch(side.Hz), dt);
-            high.Frame(_high, at, gain * highShare, SoundMix.HighPitch(side.Hz), dt);
+            PartSounds motor = PartSounds.For(side.Part);
+            low.Frame(motor.Low.Sound, at, gain * lowShare * motor.Low.Volume, SoundMix.LowPitch(side.Hz, motor.Low.Note), dt);
+            high.Frame(motor.High.Sound, at, gain * highShare * motor.High.Volume, SoundMix.HighPitch(side.Hz, motor.High.Note), dt);
         }
 
         public void Cut()
@@ -417,7 +434,8 @@ internal static class RoverSound
             ["rover"] = Owner?.Vehicle.Id, ["leftHz"] = Owner?.Voice.Left.Hz ?? 0, ["rightHz"] = Owner?.Voice.Right.Hz ?? 0,
             ["load"] = Owner is { } o ? (o.Voice.Left.Load + o.Voice.Right.Load) / 2 : 0, ["sounding"] = Sounding,
             ["motorGain"] = _leftLow.Gain + _leftHigh.Gain + _rightLow.Gain + _rightHigh.Gain,
-            ["lowPitch"] = _leftLow.Pitch, ["highPitch"] = _leftHigh.Pitch, ["scrapeGain"] = _scrape.Sounding ? _scrape.Gain : 0
+            ["lowPitch"] = _leftLow.Pitch, ["highPitch"] = _leftHigh.Pitch, ["lowSound"] = _leftLow.SoundId,
+            ["highSound"] = _leftHigh.SoundId, ["scrapeSound"] = _scrape.SoundId, ["scrapeGain"] = _scrape.Sounding ? _scrape.Gain : 0
         };
     }
 
@@ -427,6 +445,7 @@ internal static class RoverSound
         private IChannel? _channel;
         private RoverInstance? _rover;
         private Vector3 _place;
+        private float _age;
         public float Gain;
         public readonly bool Active => _channel != null;
 
@@ -434,16 +453,18 @@ internal static class RoverSound
         {
             _channel = Open(sound, at, gain);
             if (_channel == null) return;
-            (_rover, _place, Gain) = (rover, place, gain);
+            (_rover, _place, _age, Gain) = (rover, place, 0, gain);
             _channel.PitchMultiplier = pitch;
             _channel.UpdatePitch();
             _channel.SetPaused(false);
         }
 
-        public bool Frame(Camera camera, bool running)
+        public bool Frame(Camera camera, bool running, float dt)
         {
             if (_channel == null) return false;
-            if (!Alive(_channel)) { Cut(); return false; }
+            if (running) _age += dt;
+            // A part may name a loop for a hit: it must not ring for good.
+            if (_age > MostShotSeconds || !Alive(_channel)) { Cut(); return false; }
             _channel.SetPaused(!running);
             if (running && _rover is { Vehicle.IsDisposed: false } rover) _channel.SetSpatialAudio(RoverSound.Place(rover, _place, camera));
             return true;
@@ -462,6 +483,7 @@ internal static class RoverSound
         _frames = _loopStarts = _thuds = _lights = _heavies = _dropped = _released = _notReleased = 0;
         _peakWheel = _peakChassis = _peakScrape = 0;
         _peakChannels = 0;
+        _lastThud = _lastCrunch = null;
     }
 
     internal static JsonObject State()
@@ -478,6 +500,7 @@ internal static class RoverSound
             ["peakChannels"] = _peakChannels, ["loopStarts"] = _loopStarts, ["thuds"] = _thuds, ["lightCrunches"] = _lights,
             ["heavyCrunches"] = _heavies, ["dropped"] = _dropped, ["peakWheelHit"] = _peakWheel, ["peakChassisHit"] = _peakChassis,
             ["peakScrape"] = _peakScrape, ["filtersReleased"] = _released, ["filtersKept"] = _notReleased,
+            ["lastThud"] = _lastThud, ["lastCrunch"] = _lastCrunch, ["partSounds"] = PartSounds.State(),
             ["gameChannels"] = GameAudio.ActiveChannels.Count, ["profiler"] = Profile.Report(ProfileCpu, ProfileGpu)
         };
     }

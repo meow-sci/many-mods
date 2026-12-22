@@ -19,6 +19,8 @@ internal static class SoundTests
         ("Sound: a push from the turn it gives lands on the right corner", Place_of_push),
         ("Sound: thin air muffles, distance ends every sound", Air_and_distance),
         ("Sound: listening to a step allocates nothing", No_allocation),
+        ("Sound: a part's own loop plays the same note, its numbers are checked", Part_sounds),
+        ("Sound: the strongest motor of a side and the hardest hit wheel name the sound", Part_names),
         ("Sound: code, XML and files name the same sounds", Assets_match),
     ];
 
@@ -177,7 +179,7 @@ internal static class SoundTests
             for (int s = 0; s < 1000; s++)
             {
                 tap.Craft(100, 1.62f);
-                for (int i = 0; i < 6; i++) tap.Wheel(listener.Wheel(i, 100 + s % 7 * 50, 100, Dt), Vector3.One);
+                for (int i = 0; i < 6; i++) tap.Wheel(listener.Wheel(i, 100 + s % 7 * 50, 100, Dt), Vector3.One, "wheel");
                 listener.WheelsDone();
                 tap.Chassis(listener.Chassis(Vector3.One * (s % 5), 1.62f, Dt), ContactListener.PlaceOf(Vector3.One, Vector3.UnitX, 2));
                 SoundTap taken = tap.Take();
@@ -188,6 +190,41 @@ internal static class SoundTests
         long before = GC.GetAllocatedBytesForCurrentThread();
         Run();
         Check.InRange("bytes in 1000 steps", GC.GetAllocatedBytesForCurrentThread() - before, 0, 0);
+    }
+
+    private static void Part_sounds()
+    {
+        for (float hz = 40; hz <= 900; hz += 20)
+        {
+            Check.Near("low loop recorded at 90 Hz", SoundMix.LowPitch(hz, 90) * 90, SoundMix.LowPitch(hz) * SoundMix.LowLoopHz, .01);
+            Check.Near("high loop recorded at 700 Hz", SoundMix.HighPitch(hz, 700) * 700, SoundMix.HighPitch(hz) * SoundMix.HighLoopHz, .01);
+        }
+        Check.True(SoundMix.PartVolume(0) && SoundMix.PartVolume(2), "volumes in range");
+        Check.True(!SoundMix.PartVolume(-1) && !SoundMix.PartVolume(3) && !SoundMix.PartVolume(float.NaN), "volumes out of range");
+        Check.True(SoundMix.PartNote(float.NaN) && SoundMix.PartNote(20), "note not given or in range");
+        Check.True(!SoundMix.PartNote(0) && !SoundMix.PartNote(float.PositiveInfinity), "notes out of range");
+    }
+
+    private static void Part_names()
+    {
+        var side = new MotorSide();
+        side.Add(100, .5f, Vector3.Zero, "small", 10);
+        side.Add(200, .5f, Vector3.Zero, "big", 40);
+        side.Add(300, .5f, Vector3.Zero, "other", 40);
+        side.Close();
+        Check.Equal("big", side.Part, "strongest motor, the first of equals");
+        Check.Near("note of the side", side.Hz, 200, 1e-3);
+        var tap = new SoundTap();
+        tap.Wheel(3, default, "a");
+        tap.Wheel(9, default, "b");
+        tap.Wheel(5, default, "c");
+        Check.Equal("b", tap.Take().WheelPart, "hardest hit wheel");
+        Check.Equal(null, tap.WheelPart, "taken");
+        // One frame's blow is heard a frame later, when nothing touches any more: still that wheel's sound.
+        var gate = new HitGate();
+        Check.True(!gate.Next(.8f, default, Dt, out _, out _, "b"), "waits for the peak");
+        Check.True(gate.Next(0, default, Dt, out _, out _), "heard after it");
+        Check.Equal("b", gate.Part, "the wheel of the blow");
     }
 
     private static void Assets_match()
