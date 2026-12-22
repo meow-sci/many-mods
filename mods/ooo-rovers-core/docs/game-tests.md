@@ -91,6 +91,14 @@ Run `rover-torque-help` with TELEM closed on a fresh launch. It sets a 50% cap o
 opens SETTINGS and hovers over **TORQUE CAP**. Check the `torque-cap-help` screenshot for the gold lamp
 and a tooltip explaining how to restore full torque with a right-click.
 
+Run `rover-steering-rate` on a fresh instance with the official rover asset pack. It operates the real TRQ and STR
+sliders, verifies the shared lock, scroll and right-click reset, disables STEER and sends the A/D movement keys,
+then saves and reloads independent rates of 50%, 100%, 0% and 0%. The six-wheel Surveyor checks linked rates across
+both rows and the fixed middle wheels. The physics suite checks rate scaling, both steering directions, recentering,
+zero-rate hold, unchanged target angles and steering a wheel without a motor.
+On 2026-12-21 (local time), KSA 2026.12.7.6067 and StarMap 0.5.4 passed all 139 scenario steps,
+all 153 physics checks and all 109 adapter checks. The live A/D test recorded zero solver fallbacks and exceptions.
+
 ## Driver-aid HUD
 
 Run `rover-aids-hud` to operate the three actual HUD buttons and Rover window checkboxes, observe the traction,
@@ -384,7 +392,7 @@ results are in [rover physics](rovers/physics.md#contact-verification).
 | `rover.hudReset` | Puts the driving and telemetry HUDs back in their default places, as the OutOfOptions window's Misc page does |
 | `rover.cameras` | Reads the HUD camera button, picker, toggles, window positions, chevrons, slot counts, camera mounts and angles. `toggle` takes a zero-based view index. `reassign` simulates KSA giving a rover's camera to another owner. `release: true` returns the test owner's slot. |
 | `rover.physicsTuning` | Reports the selected terrain profile, current tuning values and click targets for the Physics tuning page. `toggle` runs the menu action. `rover.state` reports what each solver received. |
-| `rover.wheelControls` | Reads or changes one wheel's drive mode, cap and steering setting. Reports resolved settings, actual motor torque, tread speed and steering angle across the rover. `partMenu` opens the stock wheel or motor popup. `inspectPart` reports its control positions. |
+| `rover.wheelControls` | Reads or changes one wheel's drive mode, torque and steering-rate limits and steering setting. Reports resolved settings, actual motor torque, tread speed and steering angle across the rover. `partMenu` opens the stock wheel or motor popup. `inspectPart` reports its control positions. |
 | `rover.throttleMode` | Reports the selected Sticky/Car mode, whether the rover is coasting, the HUD button centre and the selector positions in the Rover window. |
 | `rover.stopAll` | Every rover's set speed to zero, as "Stop All Rovers" in the OutOfOptions window |
 | `rover.clear` | Removes every rover but those in `keep` (no explosion); rover scenarios start and end with it, so no rover from an earlier run stands in the way |
@@ -426,6 +434,7 @@ Call `bridge.rescan` after launch to find commands from the rover assembly.
 | `sample-wheel` | The part data line: `tests/game/mods/ooo-rovers-sample-wheel`, an asset-only mod made from rovers/making-parts.md alone (deployed with the explicit fixture config), gives `Sample_KnobblyWheel` with four attributes; the editor loads `pg-sample-wheel` (the Scout craft on those wheels), and on the Moon it is a 6-wheel rover that W drives faster than 0.3 m/s with no fallbacks; picture of it driving |
 | `open-seats` | Feature D15: the sample mod's `Sample_OpenSeat` (with `OutOfOptionsSeat`) is open and `Sample_ClosedSeat` (the same seat without it) is not; in the editor (`pg-open-seat`) the open seat is drawn with its kitten in a helmet (`editorSeatSubmits`, `appearances`); in flight a kitten in an open seat of a craft not controlled is drawn by OutOfOptions (`flightSeatSubmits`) and both seated kittens take the helmet; two pictures. Without Wing Walker. On 2026-12-16 (KSA 6067, before the split): every required step passed (56), alone and with Wing Walker; Wing Walker's `riders` and `editor` passed in the same game |
 | `motor-settings` | Feature D11: a Hauler stand-in's maximum 2 m/s and change 0.5 m/s2: W ramps at the change to the maximum, a maximum lowered to 1 brings the set speed down at the change, and 1.5 m/s and 0.7 survive a game save and load (`pg-motor-settings`) and a design saved in the editor and spawned again |
+| `rover-steering-rate` | Feature D19: both TELEM limit sliders, linked and independent editing, 50% and zero steering rates with STEER off, and native save/load |
 | `damaged` | Feature P8: a Hauler stand-in driving on the Moon has a wheel deleted in the editor (in flight); back in flight it has one wheel less, the rig was handed over (`handOvers`), and it drives on more than 1 m in 5 s with no fallbacks |
 | `window` | Task 10: every ready-made rover loads from the window into the editor with at least four driven wheels; a Scout without its right rocker-bogie is named as lone; motor settings put on all motors in the editor travel with the saved design; picture of the window in flight |
 | `save` | Task 10: a Hauler stand-in driving on the Moon is saved and loaded: the set speed comes back from ooo-rovers-core.json and it does not jump in the first second (speed under 5 m/s); position before and after logged, not checked to 5 cm |

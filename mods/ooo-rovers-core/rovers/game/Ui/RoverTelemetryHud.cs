@@ -261,7 +261,7 @@ internal static partial class RoverTelemetryHud
             "The rover is trying to climb, but wheel push is barely matching or below gravity.\nCheck wheel contact, Drive mode and torque caps. Try a gentler route uphill."u8);
         ImGui.SetCursorScreenPos(at + new float2(16.25f, footer + .15f) * em);
         if (ActionButton(draw, ImGui.GetMainViewport().Pos, new float2(5.7f, 1.25f) * em, .8f * em, LimitsVisible,
-                "##limits"u8, "SETTINGS"u8, "Show or hide wheel mode, steering and torque settings"u8, out LimitsCentre))
+                "##limits"u8, "SETTINGS"u8, "Show or hide wheel mode, steering, torque and steering-rate settings"u8, out LimitsCentre))
             LimitsVisible = !LimitsVisible;
     }
 
@@ -344,8 +344,8 @@ internal static partial class RoverTelemetryHud
             if (LimitsVisible)
             {
                 var settings = SettingsAt(at, slot, _order.Length, em);
-                var size = new float2(SettingsWidth(em), 4.26f * em);
-                SettingsCentres[i] = settings + new float2(size.X * .67f, .5f * em) - viewport;
+                var size = new float2(SettingsWidth(em), SettingsTileHeight * em);
+                SettingsCentres[i] = settings + new float2(size.X * .5f, .4f * em) - viewport;
                 if (ReadoutHovered(settings, size)) HoveredWheel = i;
             }
         }

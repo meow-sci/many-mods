@@ -101,7 +101,7 @@ public sealed class DriveControl
 
     /// <summary>
     /// Copies the controls between steps. Missing entries take the part's defaults. A disabled actuator returns
-    /// to centre at its own rate. Wheel settings remain in force across resets and rejected steps.
+    /// to centre at its limited rate. Wheel settings remain in force across resets and rejected steps.
     /// </summary>
     public void SetWheelControls(ReadOnlySpan<WheelControl> controls)
     {
@@ -272,14 +272,14 @@ public sealed class DriveControl
         for (int i = 0; i < n; i++)
         {
             var w = wheels[i];
+            var control = _wheelControls[i];
             if (Steering.Steers(w))
             {
-                float step = w.SteerRate * dt;
+                float step = w.SteerRate * dt * (control.SteeringRatePercent / 100);
                 steer[i] = Math.Clamp(steer[i] + Math.Clamp(_targets[i] - steer[i], -step, step), -w.SteerLimit, w.SteerLimit);
             }
             else steer[i] = 0;
 
-            var control = _wheelControls[i];
             var motor = _motors[i];
             Brake[i] = motor is null || control.Mode == WheelMode.Locked ? 0 : brake;
             if (hold && Brake[i] > 0 && motor!.BrakeTorque > 0) ActiveAids |= DriveAids.DownhillHold;

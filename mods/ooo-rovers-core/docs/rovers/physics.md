@@ -539,7 +539,8 @@ so overdrive cannot evade the traction aid on a small moon. The friction brake s
 As built (`Drive/`): `DriveControl` plans each step before the substeps: steering targets from `Steering` (the turning
 centre lies across the rover through the mean place of the wheels that do not steer, or the middle of the steered ones'
 wheelbase when all steer; the tightest turn is where the first inner wheel reaches its limit, at most 60 degrees), angles
-moved toward them at each wheel's rate, and per wheel a throttle in its own spin sense and a brake share. Turn on the spot
+moved toward them at each wheel's rated angular speed multiplied by its steering-rate percentage (independent of driver
+aids), and per wheel a throttle in its own spin sense and a brake share. Turn on the spot
 aims every steered wheel through the middle of the wheels and drives each along the circle; a rig where nothing steers
 drives left against right. Crab turns every steered wheel by the same angle (the smallest limit). The HUD crab assist
 uses the velocity projected along this common wheel direction in its speed feedback. The motor's torque and
