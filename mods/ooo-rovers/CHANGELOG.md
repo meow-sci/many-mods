@@ -2,6 +2,15 @@
 
 Stable releases of `ooo-rovers`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.30.0 (2026-12-22)
+
+Changes since [`ooo-rovers-ooa-1.25.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-ooa-1.25.0...ooo-rovers-ooa-1.30.0).
+
+### Features
+
+- give the Baja trucks straight sides that take the game's panels (9bbf3bb)
+- add the Earth Baja and Mars Baja trucks and switchable Rally Lamps (b3e475e)
+
 ## 1.25.0 (2026-12-22)
 
 Changes since [`ooo-rovers-ooa-1.22.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-ooa-1.22.0...ooo-rovers-ooa-1.25.0).
