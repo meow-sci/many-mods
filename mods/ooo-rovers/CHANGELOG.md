@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-rovers`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.25.0 (2026-12-22)
+
+Changes since [`ooo-rovers-ooa-1.22.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-ooa-1.22.0...ooo-rovers-ooa-1.25.0).
+
+### Features
+
+- **ooo-rovers-core:** add per-wheel steering rate limits (42cc154)
+
 ## 1.22.0 (2026-12-21)
 
 Changes since [`ooo-rovers-1.21.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-1.21.0...ooo-rovers-ooa-1.22.0).
