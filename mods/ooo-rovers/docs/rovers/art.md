@@ -40,6 +40,8 @@ What exists, in `art/` (`out/` is scratch and not in git):
 | `surfaces_<family>.py` | a family's own surfaces, keyed `<Set>_<Surface>`, with their own node builder if they need one; they win over `surfaces.py` (`surfaces_wheels.py` paints every wheel) |
 | `bake.py` | Cycles bakes those surfaces into the set's atlas, straight to `art/textures/` |
 | `keep.py` | `art/<Name>.blend`: the finished part wearing its installed textures (relative paths, nothing packed) |
+| `baja_*.py`, `wheel_*baja.py`, `rally_lamps.py` | the Baja trucks and the rally lamps: light meshes with maps baked from detailed ones, kept in `art/<Name>.blend` and exported from there ([baja-trucks.md](baja-trucks.md#models)) |
+| `ship_masters.py` | brings masters baked larger than they ship down to that size |
 | `textures.py` | flat 1024 maps for every set that has no finished part yet; PNG writer |
 | `export.py` | `assets/Meshes/OutOfOptions_Rover_<Name>.glb` (render and `_VM` meshes) and `OutOfOptions_Rover_<Name>_Collision.glb` (hulls from `dims.json`) |
 | `check.py` | the exported files against `dims.json` (below); plain Python with numpy |

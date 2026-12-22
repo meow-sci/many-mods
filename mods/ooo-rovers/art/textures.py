@@ -61,10 +61,10 @@ def read_png_size(path):
 
 
 def finished_sets(data):
-    """Sets whose parts all have a finished model (dims.json 'model'): their textures come from bake.py."""
+    """Sets whose parts all have a finished model (dims.json 'model' or 'kept'): their textures come from a bake."""
     by_set = {}
     for p in data['parts'].values():
-        by_set.setdefault(p['set'], []).append('model' in p)
+        by_set.setdefault(p['set'], []).append('model' in p or p.get('kept', False))
     return {s for s, done in by_set.items() if all(done)}
 
 

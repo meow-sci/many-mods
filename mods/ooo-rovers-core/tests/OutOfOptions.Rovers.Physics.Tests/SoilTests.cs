@@ -40,9 +40,11 @@ internal static class SoilTests
                 float z = table.SoilShare(d);
                 double dense = (z - soil.DenseDepth) / (0.5 * soil.DenseDepth);
                 double soilPressure = soilModulus * Math.Pow(z, soil.N) * (z > soil.DenseDepth ? Math.Exp(dense * dense) : 1);
+                // The inner stop is a kink the table rounds over a node or two (see Pressure_slope_is_the_derivative).
+                bool nearStop = wheel.StopTravel > 0 && MathF.Abs(d - z - wheel.StopTravel) < 0.1f * wheel.StopTravel;
                 double treadPressure = WheelGive.Force(wheel, d - z, out _) / (wheel.Width * 0.5 * wheel.Radius);
                 string at = $"{wheel.Id} on {soil.Id} at {d * 1000:F2} mm";
-                Check.Near($"{at}: soil pressure / table", soilPressure / p, 1, 0.01);
+                Check.Near($"{at}: soil pressure / table", soilPressure / p, 1, nearStop ? 0.02 : 0.01);
                 if (wheel.StopTravel <= 0 || d - z < wheel.StopTravel)
                     Check.Near($"{at}: tread pressure / table", treadPressure / p, 1, 0.01);
             }

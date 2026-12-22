@@ -1,0 +1,43 @@
+{
+  "note": "The two Baja wheels as modelled. Same schema as dims.json; baja_wheels.py overlays it. Move the entries to dims.json and the PNG masters to art/textures when the wheels are exported to the game.",
+  "sets": {
+    "WheelEarthBaja": {"size": 4096, "ormSize": 2048, "flat": {"diffuse": "#262628", "rough": 0.7, "metal": 0.0}},
+    "WheelMarsBaja":  {"size": 4096, "ormSize": 2048, "flat": {"diffuse": "#6f6f72", "rough": 0.45, "metal": 1.0}}
+  },
+  "parts": {
+    "WheelEarthBaja": {
+      "family": "wheel", "set": "WheelEarthBaja", "budget": 28000, "model": "baja_wheels",
+      "diameter": 1.24, "width": 0.50, "centreY": 0.04, "grousers": [80, 0.022], "travel": 0.160,
+      "envelope": {
+        "note": "Frozen interface for the motors, metres, part space (Y 0 = hub face, inboard is negative). Measured from the mesh.",
+        "hubFace": {"y": 0.0, "innerRadius": 0.050, "outerRadius": 0.1135, "flat": true},
+        "pilotBore": {"radius": 0.048, "from": 0.0, "to": 0.029},
+        "bolts": {"count": 10, "circleRadius": 0.087, "firstAt": "+X", "headCornerRadius": 0.0142},
+        "clearRadius": [[-0.21, -0.15, 0.321], [-0.15, 0.0, 0.328]],
+        "inboardEdgeY": -0.209,
+        "clearRadiusNote": "[from Y, to Y, radius]: nothing of the wheel lies inside this radius inboard of the hub face"
+      },
+      "subparts": [{"name": "Wheel", "pivot": [0, 0.04, 0], "spins": "Y"},
+                   {"name": "Inner", "pivot": [0, 0.04, 0], "spins": "Y"}],
+      "connectors": {"Hub": {"at": [0, 0, 0], "faces": "-Y"}},
+      "hulls": [{"on": "Wheel", "cylinder": {"axis": "Y", "radius": 0.217, "from": -0.25, "to": 0.25}}]
+    },
+    "WheelMarsBaja": {
+      "family": "wheel", "set": "WheelMarsBaja", "budget": 28000, "model": "baja_wheels",
+      "diameter": 1.40, "width": 0.70, "centreY": 0.04, "grousers": [60, 0.035], "travel": 0.200,
+      "envelope": {
+        "note": "Frozen interface for the motors, metres, part space (Y 0 = hub face, inboard is negative). Measured from the mesh.",
+        "hubFace": {"y": 0.0, "innerRadius": 0.050, "outerRadius": 0.144, "flat": true},
+        "pilotBore": {"radius": 0.048, "from": 0.0, "to": 0.034},
+        "bolts": {"count": 12, "circleRadius": 0.093, "firstAt": "+X", "headCornerRadius": 0.0142},
+        "clearRadius": [[-0.27, -0.24, 0.405], [-0.24, 0.0, 0.413]],
+        "inboardEdgeY": -0.307,
+        "clearRadiusNote": "[from Y, to Y, radius]: nothing of the wheel lies inside this radius inboard of the hub face; between Y -0.307 and -0.270 there is only the belt (radius 0.65)"
+      },
+      "subparts": [{"name": "Wheel", "pivot": [0, 0.04, 0], "spins": "Y"},
+                   {"name": "Inner", "pivot": [0, 0.04, 0], "spins": "Y"}],
+      "connectors": {"Hub": {"at": [0, 0, 0], "faces": "-Y"}},
+      "hulls": [{"on": "Wheel", "cylinder": {"axis": "Y", "radius": 0.245, "from": -0.35, "to": 0.35}}]
+    }
+  }
+}

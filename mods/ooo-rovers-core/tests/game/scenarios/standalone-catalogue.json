@@ -1,6 +1,6 @@
 {
   "name": "standalone-catalogue",
-  "description": "In a fresh core and official asset pack instance, the provider owns the rover and clock hooks, the bundled catalogue contains exactly seven designs, and the stock editor can load and launch a rover without the launch complex.",
+  "description": "In a fresh core and official asset pack instance, the provider owns the rover and clock hooks, the bundled catalogue contains exactly nine designs, and the stock editor can load and launch a rover without the launch complex.",
   "steps": [
     {"call":"bridge.rescan"},
     {"call":"editor.exit","optional":true},
@@ -33,7 +33,7 @@
     {"expect":{"path":"stock.wheels","equals":0}},
     {"expect":{"path":"stock.clearanceIncrease","equals":0}},
     {"call":"rover.window","params":{"open":true},"save":"catalogue"},
-    {"expect":{"path":"catalogue.readyMade","equals":["DuneRunner","Hauler","MoonBuggy","Plank","Scout","Surveyor","TankCrawler"]}},
+    {"expect":{"path":"catalogue.readyMade","equals":["DuneRunner","EarthBaja","Hauler","MarsBaja","MoonBuggy","Plank","Scout","Surveyor","TankCrawler"]}},
     {"expect":{"path":"catalogue.notOffered","equals":{}}},
     {"call":"rover.window","params":{"load":"DuneRunner"},"save":"design"},
     {"expect":{"path":"design.message","equals":"Loaded DuneRunner."}},

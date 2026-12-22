@@ -191,7 +191,7 @@ root part, connector, editor category, thumbnail, part XML. Files: `Universe.cs`
 * `smoke`: rover system `Running`; the chosen 100x runs at about 100x with no hold, about 5x with a 5x hold while the
   chosen speed stays 100x, and back at about 100x after letting go.
 * `parts`: each of the seven test craft keeps all its parts and weighs what parts.md says (55 steps).
-* `standalone-catalogue`, `stock-rover-build`: exactly seven rover designs, stock editor and one provider hook owner,
+* `standalone-catalogue`, `stock-rover-build`: exactly nine rover designs, stock editor and one provider hook owner,
   six-wheel rover assembly, launch, steering and braking without ooo-launch-complex.
 * `rover-soil-turns` checks full steering and recovery on three bodies. Inspect measured travel, speed and angular
   speed together after a change to terrain, gravity, rover velocity or fixed-step timing.

@@ -3,7 +3,9 @@
   Builds the rover models from the scripts in art/: model, bake, export, textures, check, preview.
 .DESCRIPTION
   Parts with a "model" entry in dims.json are built by that family module (wheels.py, ...) into out/<Name>.blend and
-  baked; every other part comes from the block-out (out/blockout.blend) with flat textures. -Part limits the run to
+  baked; a part marked "kept" is exported from its own art/<Name>.blend, which its own script builds and bakes (the Baja
+  trucks and rally lamps: docs/rovers/baja-trucks.md); every other part comes from the block-out (out/blockout.blend) with
+  flat textures. -Part limits the run to
   some parts, -Stage to one stage. BLENDER names the executable (default 5.3).
 .EXAMPLE
   ./make.ps1                                  # everything
@@ -35,7 +37,8 @@ $all = $dims.parts.PSObject.Properties.Name
 $parts = if ($Part.Count) { $Part } else { $all }
 $modular = @($parts | Where-Object { $dims.parts.$_.modular })
 $finished = @($parts | Where-Object { $dims.parts.$_.model -and -not $dims.parts.$_.modular })
-$blocked = @($parts | Where-Object { -not $dims.parts.$_.model })
+$kept = @($parts | Where-Object { $dims.parts.$_.kept })
+$blocked = @($parts | Where-Object { -not $dims.parts.$_.model -and -not $dims.parts.$_.kept })
 $run = { param($s) $Stage -eq 'all' -or $Stage -eq $s }
 $t0 = Get-Date
 
@@ -59,6 +62,7 @@ if (& $run 'bake') {
 if (& $run 'export') {
   if ($blocked.Count) { Invoke-Blender @('out/blockout.blend', '--python', 'export.py', '--', '--parts', ($blocked -join ',')) }
   foreach ($p in $finished) { Invoke-Blender @("out/$p.blend", '--python', 'export.py', '--', '--parts', $p) }
+  foreach ($p in $kept) { Invoke-Blender @("$p.blend", '--python', 'export.py', '--', '--parts', $p) }
   Invoke-Blender @('--python', '../../../tools/modeling/export_parts.py', '--', '--source', 'Parts.source.xml', '--output', '../assets', '--xml-name', 'OutOfOptionsRovers.xml')
 }
 if (& $run 'textures') {
@@ -84,7 +88,7 @@ if (& $run 'check') {
 }
 if (& $run 'preview') {
   if ($blocked.Count) { Invoke-Blender @('out/blockout.blend', '--python', 'preview.py', '--', '--parts', ($blocked -join ','), '--res', '400', '--samples', '8', '--sheet', 'blockout') }
-  foreach ($p in $finished) { Invoke-Blender @("$p.blend", '--python', 'preview.py', '--', '--parts', $p, '--views', 'quarter,side,inside,low,tread', '--sheet', $p, '--light', $Light, '--out', (Join-Path $PSScriptRoot 'out\previews')) }
+  foreach ($p in $finished + $kept) { Invoke-Blender @("$p.blend", '--python', 'preview.py', '--', '--parts', $p, '--views', 'quarter,side,inside,low,tread', '--sheet', $p, '--light', $Light, '--out', (Join-Path $PSScriptRoot 'out\previews')) }
   if ($modular.Count) {
     Invoke-Blender (@('--python', '../../../tools/modeling/showcase.py', '--', 'showcase.json', '--output', 'out/showcase', '--parts') + $modular + @('--profiles', 'studio', '--views', 'three-quarter', 'rear'))
   }

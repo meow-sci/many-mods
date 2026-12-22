@@ -1,0 +1,28 @@
+{
+  "title": "Baja wheels / Out of Alignment Rovers",
+  "size": [1400, 1050],
+  "samples": 24,
+  "margin": 1.04,
+  "rows_per_sheet": 1,
+  "views": ["three-quarter", "front", "side", "rear"],
+  "view_directions": {
+    "three-quarter": [1.0, 0.78, 0.42],
+    "front": [0.12, 1.0, 0.16],
+    "side": [1.0, 0.0, 0.0],
+    "rear": [-1.0, 0.62, 0.34]
+  },
+  "parts": [
+    {
+      "id": "WheelEarthBaja",
+      "source": "WheelEarthBaja.blend",
+      "label": "Earth Baja wheel",
+      "detail": "1.24 m skin x 0.50 m, airless, polyurethane spokes"
+    },
+    {
+      "id": "WheelMarsBaja",
+      "source": "WheelMarsBaja.blend",
+      "label": "Mars Baja wheel",
+      "detail": "1.40 m skin x 0.70 m, all metal, nickel-titanium springs"
+    }
+  ]
+}

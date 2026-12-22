@@ -13,6 +13,7 @@
   <ItemGroup>
     <ModContent Include="assets/OutOfOptionsRovers.xml;assets/OutOfOptionsCartGear.xml;assets/OutOfOptionsPrebuilts.xml" />
     <ModContent Include="assets/Meshes/*.glb" ModPath="Meshes/%(Filename)%(Extension)" />
+    <ModContent Include="assets/Animations/*.glb" ModPath="Animations/%(Filename)%(Extension)" />
     <ModContent Include="assets/Textures/*.ktx2;assets/Textures/*.png;assets/Textures/*.toml" ModPath="Textures/%(Filename)%(Extension)" />
     <ModContent Include="assets/Content/rover-parts.json" ModPath="Content/rover-parts.json" />
     <ModContent Include="assets/Vehicles/**/*" ModPath="Vehicles/%(RecursiveDir)%(Filename)%(Extension)" />

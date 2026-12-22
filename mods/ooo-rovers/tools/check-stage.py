@@ -54,7 +54,7 @@ for name, png in pngs.items():
         shipped = struct.unpack_from("<II", f.read(28), 20)
     assert shipped == (width, height), f"{name} is {shipped}, expected {width}x{height}"
 
-designs = {"DuneRunner", "Hauler", "MoonBuggy", "Plank", "Scout", "Surveyor", "TankCrawler"}
+designs = {"DuneRunner", "EarthBaja", "Hauler", "MarsBaja", "MoonBuggy", "Plank", "Scout", "Surveyor", "TankCrawler"}
 assert {p.name for p in (assets / "Vehicles").iterdir()} == designs
 assert {row.get("Id") for row in ET.parse(assets / "OutOfOptionsPrebuilts.xml").getroot()} == designs
 assert not (assets / "Meshes/Complex").exists(), "complex meshes belong to ooo-launch-complex"

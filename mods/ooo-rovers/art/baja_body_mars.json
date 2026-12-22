@@ -1,0 +1,289 @@
+{
+ "note": "Mars Baja truck body (baja_body_mars.py). Points are [h, y, z]: h metres above the ground at ride height, y outboard, z forward from the middle of the wheelbase; the part's own X is h minus padHeight.",
+ "padHeight": 1.0,
+ "panelEdge": [
+  {
+   "name": "Front",
+   "centre": [
+    0.697,
+    0,
+    2.7
+   ],
+   "faces": [
+    0,
+    0,
+    1
+   ],
+   "length": 1.0,
+   "thickness": 0.05,
+   "chamfer": 0.007
+  },
+  {
+   "name": "Rear",
+   "centre": [
+    0.697,
+    0,
+    -2.7
+   ],
+   "faces": [
+    0,
+    0,
+    -1
+   ],
+   "length": 1.0,
+   "thickness": 0.05,
+   "chamfer": 0.007
+  },
+  {
+   "name": "Left",
+   "centre": [
+    0.88,
+    -1.0,
+    0
+   ],
+   "faces": [
+    0,
+    -1,
+    0
+   ],
+   "length": 2.0,
+   "thickness": 0.05,
+   "chamfer": 0.007
+  },
+  {
+   "name": "Right",
+   "centre": [
+    0.88,
+    1.0,
+    0
+   ],
+   "faces": [
+    0,
+    1,
+    0
+   ],
+   "length": 2.0,
+   "thickness": 0.05,
+   "chamfer": 0.007
+  }
+ ],
+ "lamps": [
+  {
+   "size": "Large",
+   "position": [
+    0.937,
+    -0.172,
+    2.558
+   ],
+   "normal": [
+    1,
+    0,
+    0
+   ],
+   "beam": [
+    0,
+    0,
+    1
+   ],
+   "tiltDeg": 0
+  },
+  {
+   "size": "Large",
+   "position": [
+    0.937,
+    0.172,
+    2.558
+   ],
+   "normal": [
+    1,
+    0,
+    0
+   ],
+   "beam": [
+    0,
+    0,
+    1
+   ],
+   "tiltDeg": 0
+  },
+  {
+   "size": "Small",
+   "position": [
+    2.0046,
+    -0.59,
+    0.5176
+   ],
+   "normal": [
+    1,
+    0,
+    0
+   ],
+   "beam": [
+    0,
+    0,
+    1
+   ],
+   "tiltDeg": -6
+  },
+  {
+   "size": "Small",
+   "position": [
+    2.0046,
+    -0.215,
+    0.5176
+   ],
+   "normal": [
+    1,
+    0,
+    0
+   ],
+   "beam": [
+    0,
+    0,
+    1
+   ],
+   "tiltDeg": -6
+  },
+  {
+   "size": "Small",
+   "position": [
+    2.0046,
+    0.215,
+    0.5176
+   ],
+   "normal": [
+    1,
+    0,
+    0
+   ],
+   "beam": [
+    0,
+    0,
+    1
+   ],
+   "tiltDeg": -6
+  },
+  {
+   "size": "Small",
+   "position": [
+    2.0046,
+    0.59,
+    0.5176
+   ],
+   "normal": [
+    1,
+    0,
+    0
+   ],
+   "beam": [
+    0,
+    0,
+    1
+   ],
+   "tiltDeg": -6
+  }
+ ],
+ "seats": {
+  "h": 0.905,
+  "y": 0.46,
+  "z": -0.1
+ },
+ "core": [
+  0.905,
+  0,
+  -0.74
+ ],
+ "batteries": [
+  [
+   0.905,
+   0.4,
+   -0.74
+  ],
+  [
+   0.905,
+   -0.4,
+   -0.74
+  ]
+ ],
+ "decks": [
+  {
+   "name": "RearDeck",
+   "h": 0.905,
+   "outline": [
+    [
+     0.645,
+     -1.05
+    ],
+    [
+     0.289,
+     -1.475
+    ],
+    [
+     0.289,
+     -2.42
+    ],
+    [
+     -0.289,
+     -2.42
+    ],
+    [
+     -0.289,
+     -1.475
+    ],
+    [
+     -0.645,
+     -1.05
+    ]
+   ],
+   "rectangle": {
+    "width": 0.578,
+    "length": 1.37,
+    "z": [
+     -1.05,
+     -2.42
+    ]
+   },
+   "clearAbove": "open to the sky"
+  },
+  {
+   "name": "FrontTray",
+   "h": 0.765,
+   "outline": [
+    [
+     0.74,
+     0.82
+    ],
+    [
+     0.289,
+     1.475
+    ],
+    [
+     0.289,
+     2.42
+    ],
+    [
+     -0.289,
+     2.42
+    ],
+    [
+     -0.289,
+     1.475
+    ],
+    [
+     -0.74,
+     0.82
+    ]
+   ],
+   "rectangle": {
+    "width": 0.578,
+    "length": 1.54,
+    "z": [
+     0.88,
+     2.42
+    ]
+   },
+   "clearAbove": "open to the sky; 0.63 m below the tops of the hood tubes"
+  }
+ ],
+ "triangles": 12732
+}

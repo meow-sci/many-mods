@@ -27,7 +27,7 @@ ImportedAssemblies = ["MeowSci.OutOfOptions.Contracts"]
 
 The contract assembly ships once, in OutOfOptions' payload. The consumer uses a compile-only project reference.
 The service aggregate owns the provider's clock and camera layout and supports disposable registration of a consumer's absolute
-Vehicles directory. Choose unique design names across registrations. The native XML catalogue discovers the seven official designs from `ooo-rovers` and, when enabled, three cart designs from `ooo-launch-complex`. The core itself supplies none.
+Vehicles directory. Choose unique design names across registrations. The native XML catalogue discovers the nine official designs from `ooo-rovers` and, when enabled, three cart designs from `ooo-launch-complex`. The core itself supplies none.
 
 ```csharp
 namespace MeowSci.OutOfOptions.Contracts;

@@ -10,6 +10,7 @@ DEFAULT_ART = Path(__file__).resolve().parent
 ART = Path(os.environ.get('KSA_ROVER_ART_ROOT', DEFAULT_ART)).resolve()
 ASSETS = ART.parent / 'assets'
 MESHES = ASSETS / 'Meshes'
+ANIMATIONS = ASSETS / 'Animations'
 TEXTURES = ART / 'textures'          # the PNG masters; ooo-launch-complex/art/complex/basis.py --all writes assets/Textures/*.ktx2 from them
 OUT = ART / 'out'
 MAPS = ('Diffuse', 'Normal', 'ORM')
@@ -34,6 +35,8 @@ def _mirror(part):
         if 'cylinder' in h and h['cylinder']['axis'] == 'Y':
             cy = h['cylinder']
             cy['from'], cy['to'] = -cy['to'], -cy['from']
+        if 'points' in h or 'beam' in h:
+            raise ValueError(f"{part['name']}: mirrored parts take box and cylinder hulls only")
         if 'box' in h:
             lo, hi = h['box']['min'], h['box']['max']
             lo[1], hi[1] = -hi[1], -lo[1]

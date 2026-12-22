@@ -239,11 +239,17 @@ For later parts supply `parent` (the editor id returned as `id`) and choose how 
 * For a surface, give `face` (`+x`, `-x`, `+y`, `-y`, `+z` or `-z`, the side to view from) and a point
   on the surface, `x`, `y`, `z` in assembly metres. Coordinates default to zero. KSA raycasts the surface.
 * For a stack, give `connector` (the free key on the parent) and `mount` (the free key on the new part).
+  An edge joint (panels) works the same way, but the game only offers a held part's outermost edges, first the ones
+  as long as the target edge: a 2 x 0.5 m panel joins by a 2 m side or a 0.5 m end, never by a stretch of its side.
+  A miss names the pair it saw.
+  In a windowed game the editor looks for edges off by the window's position on the desktop (`VehicleEditor.ResolveEdge` adds
+  `IViewport.Position` to the edge, not to the cursor), so the command aims that much further for an edge. Players in a window meet the same offset.
   The command turns the held part almost half a revolution if the two connectors point the same way, so the game's native stack snap can seat it without an ambiguous half-turn twist.
 * If a part is already in hand, omit `template`. To test a catalogue button itself, use `ui.pointer`
   to pick the part and check the returned `template` after placing it.
 
-Placement uses the editor's orthographic orbit view at 5 m and leaves it there. An optional
+Placement uses the editor's orthographic orbit view at 5 m and leaves it there. The target has to be on screen:
+give a larger `distance` for the ends of a craft more than about 4 m long. An optional
 `azimuthOffset` in degrees separates overlapping connectors in the side view. Give all three target
 coordinates for an oblique view. The command moves the editor cursor, waits for the game's snap preview
 and calls `DropGrabbedPart` only when the parent and requested snap match. A miss fails with the part
@@ -436,7 +442,10 @@ the same 8.34 ms; there, GPU power is the only measure of a small cost. On Windo
 the frame rate (an RTX 5090 at 1920x1080 in the `low` profile's graphics: 400 to 630 frames a second with the caps
 off), and with vsync on, which every profile sets, the game stays at the display's rate with `uncapped` too: the
 card is then a tenth busy, its clocks hunt, and a GPU zone of the game's profiler reads anything from a fifth to
-twice its time. For GPU timings launch with a profile that sets `display.vsync` to false. Linux has not been tried.
+twice its time. For GPU timings launch with a profile that sets `display.vsync` to false.
+With the monitor asleep, vsync holds the game at about 4 frames a second with an idle card (seen on Windows, 2026-12-22): scenarios
+then take ten times as long and long `rover.course` calls time out. Put `"display.vsync": false` for the profile in the git-ignored
+`harness/ksa-agent.local.json` before long unattended runs; it brought the same scenes to 300 to 400 frames a second. Linux has not been tried.
 
 ## Commands from other mods
 
