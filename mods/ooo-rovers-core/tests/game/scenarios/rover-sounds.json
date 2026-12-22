@@ -12,7 +12,7 @@
     {"call": "rover.sound", "params": {"enabled": true, "motors": 1, "impacts": 1, "airless": 0.25, "reset": true}},
     {"call": "vehicle.spawn", "params": {"save": "MoonBuggy", "id": "SoundBuggy", "body": "Earth", "latitude": 23, "longitude": 13, "replace": true, "clearSite": true}},
     {"call": "camera.orbit", "params": {"target": "SoundBuggy", "frame": "Surface", "azimuth": 145, "elevation": -17, "distance": 6, "fieldOfView": 55}},
-    {"call": "bridge.wait", "params": {"seconds": 9}},
+    {"call": "bridge.wait", "params": {"seconds": 14}},
     {"call": "rover.sound", "params": {"reset": true}},
     {"call": "bridge.wait", "params": {"seconds": 2}},
     {"call": "rover.sound", "save": "parked"},
