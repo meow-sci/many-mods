@@ -85,7 +85,7 @@ internal static partial class AgentCommands
             ["resizeShrink"] = RoverTelemetryHud.Visible ? Point(RoverTelemetryHud.ResizeGrip - RoverTelemetryHud.Size * .4f) : null,
             ["limitsVisible"] = RoverTelemetryHud.Visible && RoverTelemetryHud.LimitsVisible,
             ["limits"] = RoverTelemetryHud.Visible ? Point(RoverTelemetryHud.LimitsCentre) : null,
-            ["torqueLinked"] = RoverTelemetryHud.TorqueLinked,
+            ["torqueLinked"] = RoverTelemetryHud.LimitsLinked,
             ["torqueLock"] = RoverTelemetryHud.Visible && RoverTelemetryHud.LimitsVisible ? Point(RoverTelemetryHud.TorqueLockCentre) : null,
             ["torqueCap"] = RoverTelemetryHud.Visible && RoverTelemetryHud.LimitsVisible ? Point(RoverTelemetryHud.TorqueCapCentre) : null,
             ["hoveredWheel"] = RoverTelemetryHud.HoveredWheel >= 0 ? RoverTelemetryHud.HoveredWheel : null,
@@ -96,6 +96,10 @@ internal static partial class AgentCommands
             ["steeringButtons"] = Points(RoverTelemetryHud.SteeringCentres),
             ["torqueTops"] = Points(RoverTelemetryHud.TorqueTops),
             ["torqueBottoms"] = Points(RoverTelemetryHud.TorqueBottoms),
+            ["steeringRateTops"] = Points(RoverTelemetryHud.SteeringRateTops),
+            ["steeringRateBottoms"] = Points(RoverTelemetryHud.SteeringRateBottoms),
+            ["steeringRateMids"] = Points(RoverTelemetryHud.SteeringRateTops
+                .Zip(RoverTelemetryHud.SteeringRateBottoms, (top, bottom) => (top + bottom) * .5f).ToArray()),
             ["modeChoices"] = Points(RoverTelemetryHud.ModeChoices),
             ["wheels"] = wheels,
         }.ToJsonString();
@@ -110,6 +114,7 @@ internal static partial class AgentCommands
         Summary = "Inspect per-wheel settings and actual wheel responses, change one wheel, or open its stock part popup.",
         Params = ["id:string - rover id", "wheel:int - zero-based rig wheel index", "mode:string - Drive, Freespin or Locked",
             "torquePercent:number - 0 to 100", "steering:bool - enable the steering actuator",
+            "steeringRatePercent:number - 0 to 100 percent of the steering actuator speed",
             "partMenu:string - open the wheel or motor popup", "inspectPart:string - read controls from the wheel or motor popup"])]
     internal static string WheelControlsCommand(string parameters)
     {
@@ -129,6 +134,8 @@ internal static partial class AgentCommands
         }
         if (options.TryGetProperty("torquePercent", out JsonElement torque))
             setting = setting with { TorquePercent = Math.Clamp(torque.GetSingle(), 0, 100) };
+        if (options.TryGetProperty("steeringRatePercent", out JsonElement rate))
+            setting = setting with { SteeringRatePercent = Math.Clamp(rate.GetSingle(), 0, 100) };
         if (options.TryGetProperty("steering", out JsonElement steering))
             setting = setting with { Steering = steering.GetBoolean() };
         if (setting != rover.GetWheelControl(selected)) rover.SetWheelControl(selected, setting);
@@ -164,6 +171,7 @@ internal static partial class AgentCommands
                 ["torquePercent"] = Round(current.TorquePercent, 2),
                 ["maxTorque"] = Round((motor?.StallTorque ?? 0) * current.TorquePercent / 100, 2),
                 ["steering"] = current.Steering,
+                ["steeringRatePercent"] = Round(current.SteeringRatePercent, 2),
                 ["steerable"] = mount.SteerLimit > 0 && mount.SteerRate > 0,
                 ["x"] = Round(mount.Hub.Y, 3), ["forward"] = Round(mount.Hub.Z, 3),
                 ["powered"] = mount.Motor is not null,

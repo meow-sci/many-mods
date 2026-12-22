@@ -9,6 +9,7 @@ internal static class WheelControlTests
     [
         ("Wheel_controls_default_to_the_parts", Defaults),
         ("Wheel_controls_select_steering_axles", SteeringAxles),
+        ("Wheel_controls_limit_steering_rate_without_assist", SteeringRateLimits),
         ("Wheel_controls_crab_assist_measures_speed_along_the_treads", CrabPathSpeed),
         ("Wheel_controls_limit_each_motor_in_both_directions", TorqueCaps),
         ("Wheel_controls_overdrive_keeps_each_cap_and_internal_energy", Overdrive),
@@ -30,10 +31,14 @@ internal static class WheelControlTests
     private static void Defaults()
     {
         Check.True(default(WheelControl) == new WheelControl(WheelMode.Drive, 100, true), "zero-filled controls keep stock settings");
-        Check.True(default(WheelControl) is { Mode: WheelMode.Drive, TorquePercent: 100, Steering: true }, "full capability by default");
+        Check.True(default(WheelControl) is { Mode: WheelMode.Drive, TorquePercent: 100, Steering: true, SteeringRatePercent: 100 },
+            "full capability by default");
         Check.Near("minimum", new WheelControl(TorquePercent: -1).TorquePercent, 0, 0);
         Check.Near("maximum", new WheelControl(TorquePercent: 250).TorquePercent, 100, 0);
         Check.Near("invalid input", new WheelControl(TorquePercent: float.NaN).TorquePercent, 100, 0);
+        Check.Near("minimum steering rate", new WheelControl(SteeringRatePercent: -1).SteeringRatePercent, 0, 0);
+        Check.Near("maximum steering rate", new WheelControl(SteeringRatePercent: 250).SteeringRatePercent, 100, 0);
+        Check.Near("invalid steering rate", new WheelControl(SteeringRatePercent: float.NaN).SteeringRatePercent, 100, 0);
         var fixedWheel = ReadyMade.Plank().Build(MoonG, []).Wheels[0] with { Motor = null };
         Check.True(default(WheelControl).ForMount(fixedWheel) is { Mode: WheelMode.Freespin, Steering: false }, "no motor or actuator");
         Check.True(new WheelControl(WheelMode.Locked).ForMount(fixedWheel).Mode == WheelMode.Locked, "a passive wheel can lock");
@@ -118,6 +123,43 @@ internal static class WheelControlTests
             }
         }
         Check.True(host.Failures == 0, "mixed motors solved");
+    }
+
+    private static void SteeringRateLimits()
+    {
+        var rig = ReadyMade.MoonBuggy().Build(MoonG, []);
+        var wheels = rig.Wheels.ToArray();
+        wheels[1] = wheels[1] with { Motor = null, MotorMass = 0 };
+        var drive = new DriveControl(WithWheels(rig, wheels));
+        float[] rates = [100, 50, 25, 0];
+        drive.SetWheelControls(rates.Select(rate => new WheelControl(SteeringRatePercent: rate)).ToArray());
+        var angles = new float[wheels.Length];
+        var command = Full with { Steer = 1 };
+        const float dt = .01f;
+
+        drive.Plan(command, default, MoonG, dt, angles);
+        var first = angles.ToArray();
+        for (int i = 0; i < wheels.Length; i++)
+            Check.Near("per-wheel rate from centre", MathF.Abs(first[i]), wheels[i].SteerRate * dt * rates[i] / 100, 1e-6);
+        Check.True(drive.ActiveAids == DriveAids.None, "rate cap does not activate an assist");
+
+        drive.Plan(command with { Steer = 0 }, default, MoonG, dt * .5f, angles);
+        for (int i = 0; i < wheels.Length; i++)
+            Check.Near("release recentres at the same rate", angles[i], first[i] * .5f, 1e-6);
+        drive.Plan(command with { Steer = -1 }, default, MoonG, dt, angles);
+        for (int i = 0; i < wheels.Length; i++)
+            Check.Near("steering reversal uses the same rate", angles[i], -first[i] * .5f, 1e-6);
+
+        var unrestricted = new float[wheels.Length];
+        new DriveControl(WithWheels(rig, wheels)).Plan(command, default, MoonG, 30, unrestricted);
+        drive.Plan(command, default, MoonG, 30, angles);
+        for (int i = 0; i < wheels.Length - 1; i++)
+            Check.Near("limited wheels still reach the same angle", angles[i], unrestricted[i], 1e-6);
+
+        drive.SetWheelControls(wheels.Select(_ => new WheelControl(SteeringRatePercent: 0)).ToArray());
+        var held = angles.ToArray();
+        drive.Plan(command with { Steer = -1 }, default, MoonG, 30, angles);
+        Check.True(angles.SequenceEqual(held), "zero rate holds the existing steering angles");
     }
 
     private static void Overdrive()

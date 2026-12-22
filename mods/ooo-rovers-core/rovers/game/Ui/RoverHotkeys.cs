@@ -114,7 +114,7 @@ internal static class RoverHotkeys
             Row("Lightning bolt"u8, "Click to switch rover power on or off, as T does. Gold is on; red is off."u8);
             Row("Camera"u8, "Inspect the wheels or suspension in a separate view."u8);
             Row("HUD layout"u8, "Drag the background to move. Drag the corner grip to resize."u8);
-            Row("TELEM"u8, "Open wheel and force readings. Hover a wheel to find its position and matching controls. SETTINGS expands its wheel modes, steering and torque caps."u8);
+            Row("TELEM"u8, "Open wheel and force readings. Hover a wheel to find its position and matching controls. SETTINGS expands its wheel modes, steering, torque and steering-rate limits."u8);
             Row("RESET"u8, "Drop the rover upright. Arrows move relative to its nose (up is forward)."u8);
         }
         finally

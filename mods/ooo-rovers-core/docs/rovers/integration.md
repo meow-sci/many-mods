@@ -459,13 +459,20 @@ takes precedence over the grade warning. Hover the lamps for advice. Check wheel
 try a gentler route for a grade limit. Back away or use Reset if the chassis is stuck.
 
 Click **SETTINGS** at the lower right to expand the window upwards. The settings rows use the same wheel numbers as the
-diagram. Each wheel's mode button opens a choice of **Drive**, **Freespin**, and **Locked**. On a powered wheel, drag
-the vertical torque slider from 0% to 100%. The gold **TORQUE CAP** lamp indicates at least one motor has a cap below 100%.
-Hover the lamp for help restoring full torque. A gold dot identifies each capped wheel and the readout gives the cap in N·m.
+diagram. Each wheel's mode button opens a choice of **Drive**, **Freespin**, and **Locked**. Each vertical slider
+has a range of 0% to 100%. **TRQ** limits motor torque on powered wheels and **STR** limits steering rate on
+steerable wheels. Each percentage turns gold below 100%. The torque readout gives the cap in N·m.
+The gold **TORQUE CAP** lamp indicates at least one motor has a cap below 100%. Hover the lamp for help restoring full torque.
+The lock links each slider to all wheels capable of that function. Unlock to adjust wheels independently.
 The square steering-wheel toggle before the mode button edits the same steering switch as the part menu. Gold means
 steering is enabled. Fixed wheels show a dim, disabled icon. The controls wrap after at most four wheels.
 The bottom-right grip scales the expanded controls along with the rest of the HUD.
-Scroll the torque slider to adjust the cap by one point. Right-click the slider to restore 100%.
+Scroll either slider to adjust its limit by one point. Right-click either slider to restore 100%.
+
+**STR** scales the wheel's actuator speed independently of the STEER driving aid. At 50%, the wheel can move
+at half its rated angular speed and takes twice as long to swing through the same angle. At 0%, it holds its
+current steering angle. This also limits the return to centre when the driver releases A/D, as well as steering
+for crab and spin. The full actuator rate is the default.
 
 ## Per-wheel controls
 
@@ -479,11 +486,11 @@ and the steering setting for an adjustable wheel. Changing a setting here update
 
 The torque slider is a percentage of the fitted motor's nameplate stall torque. A cap of 35% on a 160 N·m motor
 gives a 56 N·m maximum. Actual torque can be lower while driving. Steering can be disabled independently of the
-drive mode. The wheel centers at its actuator rate and the rover recalculates the turning center around the enabled
+drive mode. The wheel centers at its configured actuator rate and the rover recalculates the turning center around the enabled
 wheels. This allows front, rear, all-wheel and mixed arrangements without swapping parts.
 
 Settings are stored on each physical wheel in game saves and designs. Older wheels use their factory drive and
-steering capabilities at 100% torque. The remaining wheels keep their own settings when a rover loses parts.
+steering capabilities at 100% torque and steering rate. The remaining wheels keep their own settings when a rover loses parts.
 
 The TELEM wheel tiles include a slim suspension travel gauge. The moving marker shows the wheel hub's vertical position within its available joint travel relative to the chassis. The top represents full compression and the bottom full extension. Rocker-bogie wheels include the articulated chain, and a dash marks a rigid wheel. Hover over the gauge for the percentage of travel and total travel in centimetres, displayed to at most one decimal place. The dynamic tooltip uses unformatted ImGui text so the percent sign is displayed literally.
 
@@ -661,7 +668,7 @@ Each part carrying `OutOfOptionsMotor` has its own settings, using the ratings d
 Open the actual motor's part details in the editor or right-click it in flight. The panel shows its rated torque and RPM
 alongside the settings, with **Reset motor to default** restoring all four settings. The paired wheel's part details
 also show the motor controls and work on that same motor. An unpaired motor can be tuned before a wheel is attached.
-The wheel still owns its independent 0–100% torque cap, drive mode and steering setting. Resetting a motor leaves
+The wheel still owns its independent 0–100% torque and steering-rate limits, drive mode and steering setting. Resetting a motor leaves
 those wheel settings in force. The Rover window offers relative stall torque and RPM boosts for every motor, including
 mixed motor sizes, and shows their actual current range. Reset there restores all installed motors to their own defaults.
 

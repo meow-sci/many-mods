@@ -11,7 +11,7 @@ namespace MeowSci.OutOfOptions.Rovers;
 /// </summary>
 public static class WheelSettings
 {
-    public const int SchemaNow = 1;
+    public const int SchemaNow = 2;
     internal const string Element = "OutOfOptionsWheelSettings";
 
     [XmlType(Element)]
@@ -21,6 +21,7 @@ public static class WheelSettings
         [XmlAttribute] public string Mode = nameof(WheelMode.Drive);
         [XmlAttribute] public float TorquePercent = 100;
         [XmlAttribute] public bool Steering = true;
+        [XmlAttribute] public float SteeringRatePercent = 100;
 
         // Preserve additions from a newer schema when passing its component back to the game.
         [XmlAnyAttribute] public System.Xml.XmlAttribute[]? ExtraAttributes;
@@ -56,6 +57,7 @@ public static class WheelSettings
         else Table.AddOrUpdate(part, new Entry(control, new SaveData
         {
             InstanceOf = Element, Mode = control.Mode.ToString(), TorquePercent = control.TorquePercent, Steering = control.Steering,
+            SteeringRatePercent = control.SteeringRatePercent,
         }));
         Interlocked.Increment(ref _version);
     }
@@ -79,7 +81,7 @@ public static class WheelSettings
             nameof(WheelMode.Locked) => WheelMode.Locked,
             _ => WheelMode.Drive,
         };
-        Set(part, new WheelControl(mode, saved.TorquePercent, saved.Steering));
+        Set(part, new WheelControl(mode, saved.TorquePercent, saved.Steering, saved.SteeringRatePercent));
     }
 
     internal static void Copy(Part source, Part clone)

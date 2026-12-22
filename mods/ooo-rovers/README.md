@@ -32,7 +32,8 @@ body and site. Kittens in the open seats sit with their helmets on and add their
 - Click or drag the HUD's speed bar to set a target, toggle power and driving aids, or use the brake and spin controls
   directly. Switch between Sticky and Car at the right end of the status-light row.
 - The HUD's **(i)** button opens the controls and status guide. **TELEM** reveals per-wheel torque, contact count and stall
-  warnings, with a **SETTINGS** panel for each wheel. Use the camera button beside **RESET** to watch individual wheels
+  warnings, with a **SETTINGS** panel for each wheel. Its **TRQ** and **STR** sliders limit torque and steering rate,
+  with one lock to link the wheels. Use the camera button beside **RESET** to watch individual wheels
   and suspension in movable camera windows.
 - **RESET** clears stuck wheel and drive state, lifts the rover about half a metre and lets it settle onto its wheels.
 
