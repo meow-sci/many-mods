@@ -24,7 +24,7 @@ body and site. Kittens in the open seats sit with their helmets on and add their
 
 The Earth and Mars Baja are fast long-travel trucks with room for your mission. Attach equipment to the nodes and surfaces of
 their trays and decks, and extend them with the game's structural panels: a 1 x 1 m panel or the ends of two 2 x 0.5 m panels snap
-to the lip at the front and at the rear. Their **Rally Lamps** are separate parts that fit any rover, alone or in a row. Switch them on
+to the lips at the front and at the rear, and the straight 2 m sides take panels up to 2 m long. Their **Rally Lamps** are separate parts that fit any rover, alone or in a row. Switch them on
 with Light Switch and aim them with Actuate.
 
 ![Two-seat rover climbing a ramp at Jazzy Rover Proving Grounds](docs/media/screen2.webp)

@@ -431,7 +431,7 @@ Call `bridge.rescan` after launch to find commands from the rover assembly.
 | `earth-baja-handling`, `mars-baja-handling` | Load the truck from the rover window with a kitten and set it on its planet by day. Check mass, wheel radius and four driven wheels, take a picture, then accelerate, turn and brake: every part stays, no fallbacks or faults, tilt stays low. |
 | `earth-baja-ridge`, `mars-baja-ridge` | Find natural ground that rises and falls away, drive over it at speed and come down on the wheels with every part. |
 | `mars-baja-rock` | Drive the Mars Baja onto a real Mars rock: wheels touch it, the truck climbs or passes it with every part. |
-| `baja-mounts` | In the stock editor, on both trucks: snap `PanelFA` across the front lip and two `PanelCA` side by side on the rear lip, stand parts on every equipment node, on a panel and on the bare deck; check positions, connections and clearances. |
+| `baja-mounts` | In the stock editor, on both trucks: snap `PanelFA` across the front lip and two `PanelCA` side by side on the rear lip, one `PanelCA` along the whole right side and two `PanelFA` in a row on the left side, stand parts on every equipment node, on a panel and on the bare deck; check positions, connections and clearances. |
 | `baja-lamps` | All six rally lamps of each truck: off and dark at first, Light Switch turns on beam, glow and power draw, Actuate moves the head to level, lowest and highest. |
 | `stock-rover-build` | Assemble a 17-part six-wheel rover on a stock strut cube in the normal editor. Save, launch on the Moon, accelerate, steer and brake. |
 | `stock-moon-launch` | Launch the ready-made Moon Buggy on stock lunar terrain with native bounds and vehicle damage enabled. Let its wheels settle, then drive and brake. |

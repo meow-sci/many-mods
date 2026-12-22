@@ -41,7 +41,7 @@ SURF = {'Ti': ('Titanium', 1.), 'Alu': ('Aluminium', 1.), 'Gold': ('GoldAnodise'
         'Kapton': ('Foil', .35), 'Black': ('Black', 1.), 'Bolt': ('Bolt', 1.),
         'Rubber': ('Rubber', .8), 'Visor': ('Display', 1.), 'Skid': ('Belly', .45), 'TiWeld': ('Weld', 1.)}
 R, DECK, SILL, LIP = .0254, .905, .885, .697
-LIP_Z, TRAY = 2.70, .765
+LIP_Z, SIDE, TRAY = 2.70, 1.00, .765
 SEAT = (DECK, .46, -.10)
 CORE, BATTERIES = (DECK, 0, -.74), ((DECK, .40, -.74), (DECK, -.40, -.74))      # separate parts, in one row behind the seats
 OUTRIGGERS = (-.70, -.22, .26, .74)
@@ -402,7 +402,7 @@ def longerons(s):
 
 
 def cabin(s):
-    """Sill, outriggers, main hoop, posts, roof rails and the struts back to towers and longerons."""
+    """Outriggers, main hoop, posts, roof rails and the struts back to towers and longerons."""
     hoop = [P(SILL, .955, -.72), P(1.52, .972, -.745), P(2.140, .800, -.72)]
     s.pipe(rounded(hoop[:3] + [flip(hoop[2])] + [flip(q) for q in hoop[1::-1]], .16, 5), R, 14, hot=True)
     cowl, top = (1.285, .968, .800), (2.130, .750, .360)
@@ -412,12 +412,10 @@ def cabin(s):
     def side(g, m):
         s.pipe(rounded([m(SILL, .955, .800), m(*cowl), m(*top)], .12, 4), R, 14, hot=True)
         s.pipe([m(*top), m(2.140, .796, -.72)], R, 14, hot=True)
-        with paint(s, 'Ti'):                                   # sill beam
-            bar(s, (m(SILL - .005, .955, -.755), Y * .022, X * .032), (m(SILL - .005, .955, .835), Y * .022, X * .032), edge=.005)
         node(s, m(2.130, .752, .358), Y, .035, .036)
         node(s, m(2.143, .798, -.722), Y, .036, .036)
-        node(s, m(SILL, .955, .800), Y, .040, .036)
-        node(s, m(SILL, .955, -.720), Y, .040, .036)
+        node(s, m(SILL, .955, .800), Y, .040, .036, cap=False)      # no bolt: the lip's face stays flat
+        node(s, m(SILL, .955, -.720), Y, .040, .036, cap=False)
         node(s, m(*cowl), Y, .037, .040)
         node(s, m(1.500, .972, -.744), Y, .037, .040)
         # Fastback braces: hoop top to rear towers.
@@ -502,18 +500,27 @@ def lamp_bar(s, lamps):
         s.pipe([P(hb - .010, 0, zb + .085), P(2.130, g * .12, .360)], .0095, 6)
 
 
-def step(s):
-    """Folding step under the way in, and gold grab handles on both sides of the opening."""
+def side_lip(s):
+    """The sill of each side: a box beam 2.00 long, level with the deck, whose outer edge copies the edge of the game's flat
+    panels. Its ends run on past the cabin's posts, held by a short brace each."""
+    H, t, c = DECK - .025, .025, .007
+    prof = [(SIDE - .0645, -t), (SIDE - c, -t), (SIDE, -t + c), (SIDE, t - c), (SIDE - c, t), (SIDE - .0645, t)]
+
     def side(g, m):
-        for z in (.335, .655):
-            with paint(s, 'Alu'):
-                bar(s, (m(.880, .925, z), Y * .019, Z * .005), (m(.800, .966, z), Y * .020, Z * .005), (m(.474, 1.000, z), Y * .024, Z * .005))
-            node(s, m(.862, .925, z), Z, .018, .022, 8, cap=False)
-        for h, y in ((.500, 1.000), (.690, .980)):
-            with paint(s, 'Alu'):
-                bar(s, (m(h, y, .322), Y * .030, X * .010), (m(h, y, .668), Y * .030, X * .010), edge=.004)
-            with paint(s, 'Rubber'):
-                s.box(P(h + .0095, min(g * (y - .024), g * (y + .024)), .345), P(h + .0135, max(g * (y - .024), g * (y + .024)), .645))
+        loops = [[m(H + max(-t + k, min(t - k, h)), y - (k if y > SIDE - .01 else 0.), z) for y, h in prof]
+                 for z, k in ((-1., c), (-1. + c, 0.), (1. - c, 0.), (1., c))]
+        with paint(s, 'Alu'):
+            s.rings(loops if g > 0 else loops[::-1])
+        for z in (-.60, -.20, .20, .60):                       # clamp bolts for a panel's bracket
+            s.bolt(m(DECK, .966, z), X, .0085)
+        s.pipe([m(H, .950, -.965), m(.820, .728, -.985)], .0125, 8)
+        s.pipe([m(H, .950, .965), m(.834, .778, .980)], .0125, 8)
+    both(side)
+
+
+def handles(s):
+    """Gold grab handles on both sides of the way in."""
+    def side(g, m):
         handle(s, [m(1.255, .996, .785), m(1.255, 1.045, .755), m(.985, 1.045, .755), m(.985, .985, .785)])
         handle(s, [m(1.085, .990, -.730), m(1.085, 1.040, -.705), m(1.420, 1.045, -.715), m(1.420, 1.000, -.740)])
         handle(s, [m(1.500, .945, .650), m(1.490, .965, .590), m(1.760, .895, .445), m(1.770, .870, .505)])
@@ -563,7 +570,7 @@ def build(truck):
     ax = truck['wheelbase'] / 2
     lamps = []
     steps = [(longerons, ())] + [(axle_bay, (e, ax)) for e in (1, -1)]
-    steps += [(cabin, ()), (decks, ()), (hood, (lamps,)), (lamp_bar, (lamps,)), (step, ()), (cockpit, ())]
+    steps += [(cabin, ()), (decks, ()), (hood, (lamps,)), (lamp_bar, (lamps,)), (side_lip, ()), (handles, ()), (cockpit, ())]
     n, spent = 0, []
     for f, q in steps:
         f(s, *q)
@@ -576,7 +583,9 @@ def build(truck):
                 'from the middle of the wheelbase; the part\'s own X is h minus padHeight.',
         'padHeight': truck['padHeight'],
         'panelEdge': [{'name': n, 'centre': [LIP, 0, e * LIP_Z], 'faces': [0, 0, e], 'length': 1.0, 'thickness': .050, 'chamfer': .007}
-                      for n, e in (('Front', 1), ('Rear', -1))],
+                      for n, e in (('Front', 1), ('Rear', -1))]
+        + [{'name': n, 'centre': [DECK - .025, g * SIDE, 0], 'faces': [0, g, 0], 'length': 2.0, 'thickness': .050, 'chamfer': .007}
+           for n, g in (('Left', -1), ('Right', 1))],
         'lamps': [{'size': q['size'], 'position': [round(float(v), 4) for v in q['at']], 'normal': [1, 0, 0], 'beam': [0, 0, 1], 'tiltDeg': q['tiltDeg']} for q in sorted(lamps, key=lambda q: tuple(q['at'][:2]))],
         'seats': {'h': SEAT[0], 'y': SEAT[1], 'z': SEAT[2]}, 'core': list(CORE), 'batteries': [list(b) for b in BATTERIES], 'decks': DECKS,
     }
@@ -803,7 +812,7 @@ def check(a):
     lo = body.box[0]
     print(f'CHECK body h {lo[0]:.3f}..{body.box[1][0]:.3f}, width {body.box[1][1] - lo[1]:.3f}, length {body.box[1][2] - lo[2]:.3f}; lowest above ground at full bump {lo[0] - up:.3f}')
     frame = world_piece([tr.body], .03, keep=lambda c: np.abs(c[:, 1]) < .93)
-    print(f'CHECK frame without the steps: lowest {frame.box[0][0]:.3f}, at full bump {frame.box[0][0] - up:.3f}')
+    print(f'CHECK frame inside the side lips: lowest {frame.box[0][0]:.3f}, at full bump {frame.box[0][0] - up:.3f}')
     for g, n in ((1, 'right'), (-1, 'left')):
         hel = [o for o in tr.kittens if o.name.startswith('KittenR' if g > 0 else 'KittenL') and 'elmet' in o.name]
         rest = [o for o in tr.kittens if o.name.startswith('KittenR' if g > 0 else 'KittenL') and o not in hel]
@@ -911,7 +920,7 @@ VIEWS = {'three-quarter': ((.85, 1.25, .48), None, 0, 'body'), 'rear': ((.85, -1
          'corner-mount': ((1., .62, .42), (.33, 2.0, 1.03), 2.1, 'body'), 'lip': ((.75, 1., .50), (0, 2.55, .86), 2.5, 'lip'),
          'stowage': ((.55, -1., .55), (0, -1.45, 1.25), 3.3, 'crew'), 'truck': ((.85, 1.25, .48), None, 0, 'truck'), 'truck-rear': ((.85, -1.25, .55), None, 0, 'truck'),
          'truck-side': ((1, 0, .04), None, 0, 'truck'), 'console': ((-.25, -.9, .8), (0, .25, 1.15), 1.6, 'body'), 
-         'joint': ((.75, -.62, .50), (.42, 1.86, 1.12), 2.4, 'truck'), 'nose': ((.55, 1., .35), (0, 2.35, .98), 1.9, 'lamps'), 'sill': ((1., .35, -.05), (.7, .25, .78), 2.0, 'body'), 'truck-front': ((0, 1, .06), None, 0, 'truck')}
+         'joint': ((.75, -.62, .50), (.42, 1.86, 1.12), 2.4, 'truck'), 'nose': ((.55, 1., .35), (0, 2.35, .98), 1.9, 'lamps'), 'sill': ((1., .35, .55), (.8, .0, .88), 2.6, 'body'), 'truck-front': ((0, 1, .06), None, 0, 'truck')}
 
 
 def rally_lamps(coll, tilt=None):

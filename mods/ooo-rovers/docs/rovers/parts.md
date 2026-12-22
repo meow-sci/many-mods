@@ -274,11 +274,16 @@ off snaps back where it was:
   1 m long, `FrontEdgeLeft`, `FrontEdgeRight`, `RearEdgeLeft` and `RearEdgeRight` are its two halves. The game joins only edges of equal length (`Flags`
   `Edge`, the connector's scale is the length) and offers only a held panel's outermost edges, so the 1 m edge takes a 1 x 1 m panel and
   the halves the 0.5 m ends of two 2 x 0.5 m panels side by side.
+* Each side is one straight lip of 2 m, level with the deck: `LeftEdge` and `RightEdge` are the whole 2 m, `LeftEdgeFront`, `LeftEdgeRear`,
+  `RightEdgeFront` and `RightEdgeRear` its 1 m halves, `LeftEdge1`, `LeftEdge2`, `LeftEdge3`, `LeftEdge4` and `RightEdge1`, `RightEdge2`,
+  `RightEdge3`, `RightEdge4` its 0.5 m quarters, counted from the front. So a side takes a 2 x 2, 2 x 1 or 2 x 0.5 m panel along its whole length, or shorter ones in a row.
+* An edge runs along its connector's Y, so Y has to lie along the lip: a side edge also turns 90 degrees about X (`Rotation` X 1.5708). Without that
+  turn the edges stand upright, overlap wrongly, and the editor offers a panel's short end instead of its long side. `check-parts.py` checks it.
 
-| Name | Shown as | Size X x Y x Z | Mass | Lip | Notes |
-|---|---|---|---|---|---|
-| `BodyEarthBaja` | Baja Frame Earth | 1.5354 x 2.09 x 5.6 | 800 | 1.0 | steel tube cage, folded aluminium trays front and rear, belly plate |
-| `BodyMarsBaja` | Baja Frame Mars | 1.7032 x 2.1144 x 5.4 | 620 | 1.0 | titanium cage on aluminium longerons, long flat rear deck |
+| Name | Shown as | Size X x Y x Z | Mass | Lip | Side lip | Notes |
+|---|---|---|---|---|---|---|
+| `BodyEarthBaja` | Baja Frame Earth | 1.5354 x 2.0342 x 5.6 | 800 | 1.0 | 2.0 | steel tube cage, folded aluminium trays front and rear, belly plate |
+| `BodyMarsBaja` | Baja Frame Mars | 1.5455 x 2.1144 x 5.4 | 620 | 1.0 | 2.0 | titanium cage on aluminium longerons, long flat rear deck |
 
 The masses are the frames' own: mesh area times the wall (steel 2.4 mm, titanium and aluminium 11 kg/m²), and the brackets, wiring
 and welds the models leave out. The centre lies 0.15 m (Earth) and 0.17 m (Mars) below the pads.

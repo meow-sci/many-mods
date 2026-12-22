@@ -532,7 +532,7 @@ FLOOR, TRAY = .660, .800                                        # the deck on th
 class Body(Rig):
     def build(self):
         self.count = {}
-        for f in (self.space_frame, self.corner_mounts, self.bumpers, self.lips, self.lamp_tabs, self.gussets, self.floor, self.trays, self.steps,
+        for f in (self.space_frame, self.corner_mounts, self.bumpers, self.lips, self.side_lips, self.lamp_tabs, self.gussets, self.floor, self.trays,
                   self.skids, self.seat_mounts, self.controls):
             n = self.drawn()
             f()
@@ -643,6 +643,16 @@ class Body(Rig):
                 for y in (.06, .28, .46):                                        # clamp bolts for a panel's bracket, back from the edge
                     self.hex(P(hc + half, g * y, e * 2.665), X, .0105)
 
+    def side_lips(self):
+        """The same box beam along each sill, 2.00 long and level with the deck, so that panels carry the deck on at the sides."""
+        hc, yo, L, c, half = FLOOR - .025, 1.00, 1.00, .007, .025
+        for g in (-1, 1):
+            pr = [(hc - half, SILL - .010), (hc - half, yo - c), (hc - half + c, yo), (hc + half - c, yo), (hc + half, yo - c), (hc + half, SILL - .010)]
+            ends = ((-L, .004), (-L + .004, 0.), (L - .004, 0.), (L, .004))
+            self.skin([[P(h + (d if h < hc else -d), g * (y - d), z) for h, y in pr] for z, d in ends], 'Frame', caps=(True, True), smooth=False)
+            for z in (-.75, -.25, .25, .75):                                     # clamp bolts for a panel's bracket, back from the edge
+                self.hex(P(hc + half, g * .962, z), X, .0105)
+
     def lamp_tabs(self):
         """A flat tab for each lamp's foot; the lamps are parts of their own."""
         for q in CONF['lamps']:
@@ -707,13 +717,6 @@ class Body(Rig):
             for y in (-.215, .215):
                 for z in (AX - .25, AX + .25, 2.597):
                     self.hex(P(TRAY, y, e * z), X, .0075)
-
-    def steps(self):
-        for g in (-1, 1):
-            self.stack(soft([(-.165, -.0575), (.165, -.0575), (.135, .0575), (-.135, .0575)], .014, 2), P(.655, g * .9875, .12), Z * -g, Y * g,
-                       FOLD + [(0, -.026), (-.003, -.026), (-.0045, -.005)], split=5, slot='Panel', density=1.7, back_density=.4, kind=21.)
-            for z in (.24, .0):
-                self.tube(P(.640, g * 1.02, z), P(LOW + .004, g * SILL, z), r=SMALL, ends=(None, 't'))
 
     def skids(self):
         s = self
@@ -1054,7 +1057,7 @@ VIEWS = {
     'truck': ((.85, 1.25, .48), 'body seats kittens core batteries lamps corners'), 'truck-side': ((1, 0, .04), 'body seats kittens core batteries lamps corners'),
     'truck-rear': ((.85, -1.25, .55), 'body seats kittens core batteries lamps corners'),
     'truck-above': ((.42, -.30, 1), 'body seats kittens core batteries lamps corners'), 'body-above': ((.42, -.30, 1), 'body seats core batteries lamps'),
-    'tray-close': ((.75, .55, .9), 'body', (.05, 1.95, .80), .95), 'step-close': ((1, .5, .8), 'body', (.95, .10, .66), .8),
+    'tray-close': ((.75, .55, .9), 'body', (.05, 1.95, .80), .95), 'side-lip': ((1, .45, .55), 'body', (.95, .35, .66), 2.2),
     'front-tray': ((.50, 1.0, .85), 'body lamps', (0, 2.05, 1.10), 2.2),
     'hood': ((0, .75, 1), 'body', (0, 1.85, 1.40), 1.9), 'gland': ((.65, -1, .30), 'body corners', (.32, 1.55, 1.0), .75), 'tail': ((.35, -1, .55), 'body', (0, -2.35, 1.2), 1.0), 'weld': ((.8, .3, .45), 'body', (.80, -.62, 2.05), .8), 'weld-low': ((1, .8, .5), 'body', (.95, .92, 1.22), .8),
     'under': ((.30, .12, -1), 'body'), 'door': ((1.0, .35, .25), 'body', (.95, .15, .95), 2.0), 'nose': ((.35, 1, .25), 'body', (0, 2.6, .95), 1.9),

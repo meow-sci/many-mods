@@ -12,14 +12,17 @@ game uses; this page has the reasons. Axes are the parts' own: X up, Y outboard,
 
 A drive base, not a finished vehicle. Wheels, motors, brakes and suspension are self contained, a core and two batteries run
 them, and everything else is room for the player's equipment: open trays and decks with nodes on top, bare deck and tube
-surfaces that take surface parts, and a lip at each end that takes the game's own structural panels. No doors, roof, hood, bottles
-or numbers (the owner's choice, 2026-12-22). Lamps are separate parts and fit any rover.
+surfaces that take surface parts, and a lip at each end and along each side that takes the game's own structural panels. No doors, roof,
+hood, bottles, numbers, side steps or ladders (the owner's choice, 2026-12-22). Lamps are separate parts and fit any rover.
 
 # Extending them in the editor
 
 * **Lips.** Hold a panel near the lip and it snaps by its edge. The game offers only a held panel's outermost edges and joins only equal
   lengths: `PanelFA` (1 x 1 m) seats across the whole 1 m lip, `PanelCA` (2 x 0.5 m) seats by its 0.5 m end, two of them side by side, and
-  the next panel continues from there. A panel's 2 m side does not fit a 1 m lip. The panel lies level; the editor's roll keys
+  the next panel continues from there. A panel's 2 m side does not fit a 1 m lip, but the lip along each side is 2 m long, level with the
+  deck and in one straight line at Y 1.00: it takes a 2 m side whole, or 1 m and 0.5 m edges in a row. The side
+  lips have no collision box of their own: contact pressure is force over the touched box's area, and thin strips there seemed to
+  make the frame fail more often in the Mars ridge landing (4 of 15 against 1 of 17), which is at the limit of what the truck survives. The panel lies level; the editor's roll keys
   fold it about the edge. With two panels close together, zoom in: the game holds on to the edge it took last until the
   cursor is clearly nearer another one.
 * **Nodes.** Seven on the Earth frame, six on the Mars frame, facing up, for anything with a stack connector.

@@ -24,7 +24,9 @@
   ],
   "panelEdge": [
     {"name": "Front", "at": [0.775, 0, 2.80], "faces": "+Z", "length": 1.0, "thickness": 0.05, "chamfer": 0.007},
-    {"name": "Rear", "at": [0.775, 0, -2.80], "faces": "-Z", "length": 1.0, "thickness": 0.05, "chamfer": 0.007}
+    {"name": "Rear", "at": [0.775, 0, -2.80], "faces": "-Z", "length": 1.0, "thickness": 0.05, "chamfer": 0.007},
+    {"name": "Left", "at": [0.635, -1.0, 0], "faces": "-Y", "length": 2.0, "thickness": 0.05, "chamfer": 0.007},
+    {"name": "Right", "at": [0.635, 1.0, 0], "faces": "+Y", "length": 2.0, "thickness": 0.05, "chamfer": 0.007}
   ],
   "lamps": [
     {"size": "large", "at": [2.094, -0.435, 0.450], "tiltDeg": 0},

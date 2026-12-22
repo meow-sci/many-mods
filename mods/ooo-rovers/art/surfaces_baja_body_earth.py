@@ -1,5 +1,5 @@
-"""Surfaces of the Earth Baja truck's body (picked up by surfaces.py): worn powder coat on the frame, tan paint on trays and
-steps, bare aluminium decks and skid plates, one small display.
+"""Surfaces of the Earth Baja truck's body (picked up by surfaces.py): worn powder coat on the frame, tan paint on the
+trays, bare aluminium decks and skid plates, one small display.
 
 They stand on surfaces_baja's painters and read the same two attributes: 'loc', metres inside the piece ((a, b) in the plane
 of a sheet, along and round a tube), and 'meta' = (random number per piece, kind of face, free). Kinds: 1 the back of a
@@ -113,11 +113,11 @@ def coat(mat, p):
 
 def panel(mat, p):
     """Painted sheet aluminium: an even coat, pressed beads and punched holes, bare metal on folds, hole rims and round bolts,
-    a few fine scratches. Kinds 20 and 22 are the front and rear tray, 21 a step."""
+    a few fine scratches. Kinds 20 and 22 are the front and rear tray."""
     k = Truck(mat, p)
     n = k.n
     front = n.math('SUBTRACT', 1., k.is_kind(1))
-    tray, step = n.add(k.is_kind(20), k.is_kind(22)), k.is_kind(21)
+    tray = n.add(k.is_kind(20), k.is_kind(22))
     tone = n.add(n.mul(n.noise(k.obj, 1.6, 2.), .7), n.mul(n.noise(k.obj, 60., 3.), .3))
     col = n.mix(n.ramp(tone, .30, .70), linear(p['base']), linear(p['alt']))
     rough = n.add(p['rough'], n.mul(n.math('SUBTRACT', tone, .5), .10))
@@ -130,13 +130,11 @@ def panel(mat, p):
     for b0 in (-.2375, .2375):
         groove = n.add(groove, minus(k.box(0., b0, .1855, .220, .045, .0035), k.box(0., b0, .1705, .205, .030, .0035)))
     groove = n.mul(groove, tray, clamp=True)
-    # mounting holes: 9 mm every 100 mm in four rows on a tray, 14 mm every 40 x 30 mm on a step
+    # mounting holes: 9 mm every 100 mm in four rows on a tray
     d_tray = dist(cell(k.u, .10, .05), cell(k.v, .10, .05))
     in_tray = n.mul(tray, n.mul(n.math('LESS_THAN', n.math('ABSOLUTE', k.v), .40), n.math('LESS_THAN', n.math('ABSOLUTE', k.u), .20)))
-    d_step = dist(cell(k.u, .04, .02), cell(k.v, .030, .0))
-    in_step = n.mul(step, n.mul(n.math('LESS_THAN', n.math('ABSOLUTE', k.u), .13), n.math('LESS_THAN', n.math('ABSOLUTE', k.v), .042)))
-    hole = n.add(n.mul(in_tray, minus(1., n.ramp(d_tray, .0040, .0050))), n.mul(in_step, minus(1., n.ramp(d_step, .0066, .0076))), clamp=True)
-    rim = n.add(n.mul(in_tray, minus(1., n.ramp(d_tray, .0056, .0078))), n.mul(in_step, minus(1., n.ramp(d_step, .0082, .0104))), clamp=True)
+    hole = n.mul(in_tray, minus(1., n.ramp(d_tray, .0040, .0050)))
+    rim = n.mul(in_tray, minus(1., n.ramp(d_tray, .0056, .0078)))
     height = n.add(height, n.mul(groove, -.0030), n.mul(rim, -.0006), n.mul(hole, -.0030))
     # bare metal: folds, rims, a ring round each bolt where its head has turned
     broken = n.ramp(n.noise(k.obj, 42., 5., .68), .42, .56)
