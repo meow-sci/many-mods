@@ -38,7 +38,7 @@ there; only the `CreateRenderPipelines` signature change made it loud.
 ```sh
 # from the repository root (Windows: python, not python3)
 dotnet build mods/blasto/Blasto.slnx -c Release
-dotnet run -c Release --no-build --project mods/blasto/tests/Blasto.Tests.csproj          # 33 game-free checks
+dotnet run -c Release --no-build --project mods/blasto/tests/Blasto.Tests.csproj          # 34 game-free checks
 dotnet run --file mods/blasto/tools/inspect_host.cs -- ../ksa-game-assemblies/current/dll/KSA.dll artifacts/stage/blasto/Blasto.dll
 bash mods/blasto/tools/validate-shaders.sh        # needs glslc + spirv-val (glslangValidator optional for linking)
 python tools/release/validate-stage.py artifacts/stage/blasto --mod-id blasto --project mods/blasto/Blasto.csproj
@@ -156,6 +156,7 @@ stock file's folder.
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Rendering/TerrainBlastShaders.cs:Compile` | `ModLibrary.Get<ShaderReference>("PlanetVert" / "PlanetFrag" / "PlanetTessEvaluation")`, `.ModPath`, `.Stage`; `ShaderCompilerResolve.GetCompileOptionsWithIncludeCallback`, `ShaderModuleUtils.FromString` | content-id | `Content/Core/DefaultAssets.xml` (`<Shader Id=...>`), `RenderCore/ShaderModuleUtils.cs`, `RenderCore.Shaders/ShaderCompilerResolve.cs`, `KSA/ShaderReference.cs` | silent-inert | medium |
+| `src/Rendering/TerrainBlastRenderer.cs:AfterCompileFromText`, `TerrainShaderSources.cs` | `ShaderModuleUtils.FromString(Device, ReadOnlySpan<byte> shaderCode, VkShaderStageFlags, CompileOptions?, ReadOnlySpan<byte> debugName)` postfix, arguments by position (`__1` source, `__4` name); remembers modules mods compile from text so the private stages build on another mod's terrain shader. Silent if reordered or bypassed: that mod's terrain work vanishes while Blasto draws | harmony-postfix | `RenderCore/ShaderModuleUtils.cs` | wrong-draw | medium |
 | `src/Rendering/TerrainShaderSource.cs` (`PlanetFrag`) | `Planet.frag` anchors `void main()`, `    // Lighting calculations`, `    outColor = finalColor;`; injected `BlastoMaterial(blendedDiffuse, roughness, worldNormal)` needs those locals to mean albedo / final roughness / final normal **before** lighting, and lighting to follow the anchor; `outColor` location 0 forward output | shader-anchor | `Content/Core/Shaders/Planet/Planet.frag` | wrong-draw | high |
 | `src/Rendering/TerrainShaderSource.cs` (`PlanetVert`) | `Planet.vert` anchors `void main()`, `    outWorldPosition = worldPos;` | shader-anchor | `Content/Core/Shaders/Planet/Planet.vert` | wrong-draw | high |
 | `src/Rendering/TerrainShaderSource.cs` (`PlanetTessEvaluation`) | `PlanetTessEvaluation.tese` anchors `void main(void)`, 8-space `\n        outWorldPosition = vec4(worldPos.xyz, 1.0f);`, 4-space `\n    outWorldPosition = vec4(worldPos.xyz, 1.0f);`; local `displacedPosition` = displaced surface point | shader-anchor | `Content/Core/Shaders/Planet/PlanetTessEvaluation.tese` | wrong-draw | high |

@@ -44,6 +44,7 @@ internal static class Program
         ("sidecar rejects duplicate properties, duplicate marks, and invalid marks", SaveRejectsMalformedDocuments),
         ("sidecar requires schema fields", SaveRequiresSchemaFields),
         ("shader transform refuses missing or duplicated integration anchors", TransformRejectsAnchorDrift),
+        ("terrain shaders build on another mod's version", BuildsOnAnotherModsShader),
     ];
 
     private static int Main(string[] args)
@@ -776,6 +777,30 @@ internal static class Program
             throw new InvalidOperationException("test fixture did not contain the expected pattern field");
         Throws<JsonException>(() => BlastSaveCodec.Decode(Encoding.UTF8.GetBytes(missingRequiredField)),
             "missing required pattern version");
+    }
+
+    // Another mod can swap a terrain shader module for its own compile (EarthStream splices Planet.frag). Blasto must
+    // build on the module the game will draw with, not on the file on disk, or that mod's work disappears.
+    private static void BuildsOnAnotherModsShader()
+    {
+        const string stock = "void main()\n{\n    vec3 surfaceColor = blendedDiffuse.xyz;\n    // Lighting calculations\n    outColor = finalColor;\n}";
+        string spliced = stock.Replace("void main()", "vec3 OtherModImagery() { return vec3(1.0); }\nvoid main()", StringComparison.Ordinal)
+            .Replace("    outColor = finalColor;", "    finalColor.rgb += OtherModImagery();\n    outColor = finalColor;", StringComparison.Ordinal);
+        var sources = new TerrainShaderSources();
+        const nint nativeModule = 11, otherModule = 22;
+        sources.Remember(otherModule, Encoding.UTF8.GetBytes(spliced), Encoding.UTF8.GetBytes("C:/Other/Planet.frag\0"));
+
+        True(!sources.TryGet(nativeModule, out _), "a module compiled from its file has no remembered source");
+        True(sources.TryGet(otherModule, out var other), "a module another mod compiled is remembered");
+        True(other.Name == "C:/Other/Planet.frag", "the compile name is kept without its terminator, so relative includes resolve");
+        string transformed = TerrainShaderSource.Transform(other.Source, "PlanetFrag");
+        True(transformed.Contains("finalColor.rgb += OtherModImagery();", StringComparison.Ordinal), "the other mod's splice survives");
+        True(transformed.Contains("BlastoMaterial(blendedDiffuse, roughness, worldNormal);", StringComparison.Ordinal), "Blasto's marks are added to it");
+
+        sources.Remember(otherModule, Encoding.UTF8.GetBytes(stock), Encoding.UTF8.GetBytes("again"));
+        True(sources.TryGet(otherModule, out other) && other.Source == stock && other.Name == "again", "a reused handle takes the newest source");
+        sources.Clear();
+        True(!sources.TryGet(otherModule, out _), "clearing forgets every module");
     }
 
     private static void TransformRejectsAnchorDrift()

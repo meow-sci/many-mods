@@ -10,6 +10,7 @@ using Brutal.VulkanApi;
 using Brutal.VulkanApi.Abstractions;
 using HarmonyLib;
 using KSA;
+using RenderCore;
 
 namespace Blasto.Rendering;
 
@@ -21,6 +22,7 @@ public sealed class TerrainBlastRenderer : IDisposable
     private readonly List<MethodBase> _patched = new();
     // One per native viewport shader slot (KSA 6016+: 14, including six vessel reflection-probe faces).
     private readonly TerrainViewDiagnostics[] _views = Enumerable.Range(0, ViewportRegistry.MAX_VIEWPORTS).Select(slot => new TerrainViewDiagnostics(slot)).ToArray();
+    private readonly TerrainShaderSources _shaderSources = new();
     private Harmony? _harmony;
     private bool _disposed;
     private static TerrainBlastRenderer? _current;
@@ -52,6 +54,8 @@ public sealed class TerrainBlastRenderer : IDisposable
     /// <summary>Renders that ran with Blasto's pipelines and set; each must reach the one patched bind (diagnostics, test harness).</summary>
     public long SwappedRenders { get; private set; }
     public string Status { get; private set; } = "Waiting for terrain renderer";
+    /// <summary>Terrain shaders of the last build that another mod had replaced; Blasto's marks were added to that mod's version.</summary>
+    public IReadOnlyList<string> ShadersFromOtherMods { get; private set; } = [];
     public string GpuCapabilitiesSummary { get; private set; } = "Waiting for terrain device limits";
 
     public TerrainBlastRenderer(Func<IReadOnlyList<BlastMark>> marks) => _marks = marks ?? throw new ArgumentNullException(nameof(marks));
@@ -68,6 +72,8 @@ public sealed class TerrainBlastRenderer : IDisposable
             BlastGpuMark.AssertLayout();
             // No game-version gate: the patch targets, private fields, transpiler shape, descriptor schema
             // and shader anchors are each checked below or at pipeline build, and fail open to stock terrain.
+            // Before any terrain shader is compiled, so that a module another mod puts in its place is known by then.
+            Patch(AccessTools.DeclaredMethod(typeof(ShaderModuleUtils), nameof(ShaderModuleUtils.FromString)), postfix: nameof(AfterCompileFromText));
             Patch(TerrainAccess.Build, postfix: nameof(AfterBuild));
             Patch(AccessTools.DeclaredMethod(typeof(PlanetRenderer), nameof(PlanetRenderer.Render)),
                 prefix: nameof(BeforeRender), transpiler: nameof(ReplaceForwardBinding), finalizer: nameof(AfterRender));
@@ -89,6 +95,13 @@ public sealed class TerrainBlastRenderer : IDisposable
         HarmonyMethod? Hook(string? name) => name == null ? null : new HarmonyMethod(typeof(TerrainBlastRenderer), name);
         _harmony!.Patch(method, Hook(prefix), Hook(postfix), Hook(transpiler), Hook(finalizer));
         _patched.Add(method);
+    }
+
+    // __1: the GLSL text, __4: the compile name (the path relative includes are resolved from).
+    private static void AfterCompileFromText(ReadOnlySpan<byte> __1, ReadOnlySpan<byte> __4, VkShaderModule __result)
+    {
+        if (_current is { _disposed: false } owner && !TerrainBlastShaders.Compiling && !__result.IsNull())
+            owner._shaderSources.Remember(__result.VkHandle, __1, __4);
     }
 
     private static void AfterBuild(PlanetRenderer __instance)
@@ -122,10 +135,14 @@ public sealed class TerrainBlastRenderer : IDisposable
             if (stages.Count != 2) throw new InvalidOperationException("Terrain stage count changed.");
             if (tessellation != null && tessellation.Count != 4) throw new InvalidOperationException("Terrain tessellation stage count changed.");
             resources = new BlastRenderResources(planet, summary => GpuCapabilitiesSummary = summary);
-            var modules = new Dictionary<VkShaderStageFlags, VkShaderModule> {
-                [VkShaderStageFlags.VertexBit] = resources.Compile("PlanetVert"),
-                [VkShaderStageFlags.FragmentBit] = resources.Compile("PlanetFrag") };
-            if (buildTessellation) modules[VkShaderStageFlags.TessellationEvaluationBit] = resources.Compile("PlanetTessEvaluation");
+            // Each private stage is built on the module the game draws that stage with, which can be another mod's.
+            var fromOtherMods = new List<string>();
+            var modules = new Dictionary<VkShaderStageFlags, VkShaderModule>();
+            void Compile(string id, VkShaderStageFlags stage, VkPipelineShaderStageCreateInfo[] native) =>
+                modules[stage] = resources.Compile(id, native.Single(s => s.Stage == stage).Module, _shaderSources, fromOtherMods);
+            Compile("PlanetVert", VkShaderStageFlags.VertexBit, originals);
+            Compile("PlanetFrag", VkShaderStageFlags.FragmentBit, originals);
+            if (buildTessellation) Compile("PlanetTessEvaluation", VkShaderStageFlags.TessellationEvaluationBit, tessellationOriginals!);
             if (Substitute(stages, modules) != 2)
                 throw new InvalidOperationException("Terrain vertex/fragment stages changed.");
             if (buildTessellation && Substitute(tessellation!, modules) != 3)
@@ -148,7 +165,9 @@ public sealed class TerrainBlastRenderer : IDisposable
                 (buildTessellation && (built.SolidTess.IsNull() || built.WireTess.IsNull() || built.SolidTessEqual.IsNull())))
                 throw new InvalidOperationException("Private terrain pipeline creation returned an empty handle.");
             _resources.Add(planet, resources);
-            Status = $"Terrain material renderer ready (64 marks per view; {(buildTessellation ? "tessellated and " : "")}untessellated pipelines)";
+            Status = $"Terrain material renderer ready (64 marks per view; {(buildTessellation ? "tessellated and " : "")}untessellated pipelines)" +
+                (fromOtherMods.Count == 0 ? "" : $"; marks added to another mod's {string.Join(", ", fromOtherMods)}");
+            ShadersFromOtherMods = fromOtherMods;
             Console.WriteLine("[Blasto] " + Status + "; independent frame/view SSBO slots; displaced tessellation lookup.");
             resources = null;
         }
@@ -289,6 +308,7 @@ public sealed class TerrainBlastRenderer : IDisposable
         Enabled = false;
         foreach (var resource in _resources.Values) resource.Dispose();
         _resources.Clear();
+        _shaderSources.Clear();
         if (_harmony != null)
             foreach (var method in _patched) _harmony.Unpatch(method, HarmonyPatchType.All, _harmony.Id);
         _patched.Clear(); _harmony = null;

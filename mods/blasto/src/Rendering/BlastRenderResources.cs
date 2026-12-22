@@ -86,9 +86,10 @@ internal sealed unsafe class BlastRenderResources : IDisposable
             if (!built[i].IsNull() && !built[i].Equals(native[i])) Pipelines[i] = built[i];
     }
 
-    public VkShaderModule Compile(string id)
+    public VkShaderModule Compile(string id, VkShaderModule native, TerrainShaderSources sources, List<string> builtOnOtherMods)
     {
-        VkShaderModule module = TerrainBlastShaders.Compile(_owner.Device, id);
+        VkShaderModule module = TerrainBlastShaders.Compile(_owner.Device, id, native, sources, out bool fromAnotherMod);
+        if (fromAnotherMod) builtOnOtherMods.Add(id);
         _modules.Add(module);
         return module;
     }

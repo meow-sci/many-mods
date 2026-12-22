@@ -123,8 +123,21 @@ All are in `tests/game/scenarios/`. Times are from the run of 2026-12-11 (Window
 - **Frame-time cost at 1, 16 and 64 sites.** `bridge.frameTimes` could measure it, but there is no command that
   places many marks. A `count` on `blasto.testMark` would be the next addition.
 
+# With EarthStream
+
+EarthStream is a third-party mod, so this is a recipe and not a scenario. Add its unpacked release folder to `mods` in
+the git-ignored `harness/ksa-agent.local.json` (`"id": "EarthStream"`, `"build": ["cmd", "/c", "exit", "0"]`,
+`"stage": "<folder>"`; that list replaces the layer's, so name blasto too) and give it a private `cacheRoot` in its
+`mod.local.toml`. After launch, `blasto.state` must show `renderer.shadersFromOtherMods` = `["PlanetFrag"]` and no
+failures. Hold a vehicle over Los Angeles by day and London by night and take each picture with `blasto.settings`
+`enabled` true and false: they must look the same. A test mark on open ground must show on the imagery.
+
 # History
 
+- 2026-12-22, marks added to other mods' terrain shaders (KSA 2026.12.7.6067, Windows). With EarthStream 0.1.2: imagery
+  and city lights stay with Blasto on (they vanished before), a test mark draws on the imagery, rebuild 86/86. Alone:
+  smoke 27/27, test-mark 74/74, exhaust 58/58, rebuild 86/86, tuning 70 checks (plus the refused call), saves 65/65,
+  window 115/115, reflections 51/51.
 - 2026-12-11, console-style window (KSA 2026.12.7.6067, Windows, 1920x1080, `low`): window 115/115 (two new
   tab pictures), tuning 70 checks plus the refused call. The footer messages were shortened to fit it
   (`Test mark placed, highlight on.`, `Tuning rejected: <reason>`), and the scenarios expect the new texts.
