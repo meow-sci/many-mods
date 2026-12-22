@@ -440,7 +440,10 @@ the same 8.34 ms; there, GPU power is the only measure of a small cost. On Windo
 the frame rate (an RTX 5090 at 1920x1080 in the `low` profile's graphics: 400 to 630 frames a second with the caps
 off), and with vsync on, which every profile sets, the game stays at the display's rate with `uncapped` too: the
 card is then a tenth busy, its clocks hunt, and a GPU zone of the game's profiler reads anything from a fifth to
-twice its time. For GPU timings launch with a profile that sets `display.vsync` to false. Linux has not been tried.
+twice its time. For GPU timings launch with a profile that sets `display.vsync` to false.
+With the monitor asleep, vsync holds the game at about 4 frames a second with an idle card (seen on Windows, 2026-12-22): scenarios
+then take ten times as long and long `rover.course` calls time out. Put `"display.vsync": false` for the profile in the git-ignored
+`harness/ksa-agent.local.json` before long unattended runs; it brought the same scenes to 300 to 400 frames a second. Linux has not been tried.
 
 ## Commands from other mods
 

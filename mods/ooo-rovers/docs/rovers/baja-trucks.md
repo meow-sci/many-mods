@@ -27,6 +27,13 @@ or numbers (the owner's choice, 2026-12-22). Lamps are separate parts and fit an
 
 The `baja-mounts` scenario of the core does all of this through the stock editor.
 
+# Verified
+
+KSA 2026.12.7.6067, 2026-12-22, Windows, `high` profile. The scenarios `earth-baja-handling`, `mars-baja-handling`, both ridges, `mars-baja-rock`,
+`baja-mounts`, `baja-lamps` and `standalone-catalogue` of the core pass with the final models. Earth: 30.2 m/s, tilt 6.4 degrees in the turn,
+0.96 s in the air over a natural ridge. Mars: 22.3 m/s, 5.3 degrees, 6.0 s in the air, and over a 0.8 m rock. All 24 parts stay on,
+no solver fallbacks. Frame rate on Mars, RTX 5090, vsync off, no crew: Earth Baja 357 a second, Dune Runner 348.
+
 # Wheels
 
 Both are airless: a truck that lands on rocks at speed should not depend on air pressure, and on Mars rubber turns to glass at
