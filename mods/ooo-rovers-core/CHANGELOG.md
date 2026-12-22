@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.48.0 (2026-12-22)
+
+Changes since [`ooo-rovers-core-1.45.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.45.0...ooo-rovers-core-1.48.0).
+
+### Features
+
+- **ooo-rovers:** give the Baja trucks straight sides that take the game's panels (9bbf3bb)
+
 ## 1.45.0 (2026-12-22)
 
 Changes since [`ooo-rovers-core-1.34.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.34.0...ooo-rovers-core-1.45.0).
