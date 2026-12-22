@@ -20,6 +20,7 @@ internal static partial class EditorCommands
             "y:number - surface target in craft coordinates, metres (default 0)",
             "z:number - surface target in craft coordinates, metres (default 0)",
             "azimuthOffset:number - turn the view by this many degrees to distinguish overlapping connectors (default 0)",
+            "distance:number - how far out the orthographic view stands, metres (default 5); more brings the ends of a long craft on screen",
             "connector:string - instead of face, aim at this connector key on the parent",
             "mount:string - connector key on the held part for a stack snap",
         ])]
@@ -58,7 +59,7 @@ internal static partial class EditorCommands
                 throw InvalidPlacement("Use either face or connector and mount.");
             }
 
-            AimView(editor, face, socket);
+            AimView(editor, face, socket, context.Num("distance", 5));
             editor.EditingSpace.OrbitView.Azimuth += context.Num("azimuthOffset", 0) * Math.PI / 180;
         }
 
@@ -96,7 +97,11 @@ internal static partial class EditorCommands
                 held.GrabbedUserRotation = flip * held.GrabbedUserRotation;
             }
 
-            pointer -= plug.PositionParentAsmb.Transform(held.GrabbedUserRotation * held.Asmb2ParentAsmbSafe);
+            // The editor finds an edge by the cursor's distance to the edge line; a node by where the held one is.
+            if ((socket.Flags & plug.Flags & Part.Connector.Flag.Edge) == 0)
+            {
+                pointer -= plug.PositionParentAsmb.Transform(held.GrabbedUserRotation * held.Asmb2ParentAsmbSafe);
+            }
         }
 
         // Wait for the orbit camera's spring to settle. Orthographic view turns the projected point
@@ -197,15 +202,22 @@ internal static partial class EditorCommands
             return kind is "ToSurface" or "FaceSnap" ? kind : null;
         }
 
-        return kind == "Stack" && parent.Connectors[(int)Read("ParentConnectorIndex")!] == socket &&
-               held.Connectors[(int)Read("GrabbedConnectorIndex")!].Id == mount ? kind : null;
+        if (kind != "Stack")
+        {
+            return null;
+        }
+
+        var at = parent.Connectors[(int)Read("ParentConnectorIndex")!];
+        var by = held.Connectors[(int)Read("GrabbedConnectorIndex")!];
+        observed += $" ({at.Id} by {by.Id})";
+        return at == socket && by.Id == mount ? kind : null;
     }
 
     private static Part.Connector Connector(Part part, string key)
         => part.Connectors.FirstOrDefault(c => c.Id == key && c.Connection == null)
            ?? throw InvalidPlacement($"No free connector '{key}' on {part.Template.Id}.");
 
-    private static void AimView(VehicleEditor editor, string? face, Part.Connector? socket)
+    private static void AimView(VehicleEditor editor, string? face, Part.Connector? socket, double distance)
     {
         // Match the editor's six camera gizmo views. Look across a stack joint to separate its nodes.
         face ??= Math.Abs(double3.UnitX.Transform(socket!.Asmb2VehicleAsmb).X) > 0.8 ? "+y" : "+x";
@@ -220,7 +232,7 @@ internal static partial class EditorCommands
             "-z" => (Math.PI, 0d),
             _ => throw InvalidPlacement("face must be +x, -x, +y, -y, +z or -z."),
         };
-        view.DistancePower = 5;
+        view.DistancePower = distance;
         editor.OrthographicCamera = true;
     }
 
