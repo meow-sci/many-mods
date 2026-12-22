@@ -1,5 +1,5 @@
 name = "ooo-rovers-sample-wheel"
-description = "A rover wheel and two seats made from docs/rovers/making-parts.md alone: XML, no code (a test of OutOfOptions, never shipped)"
+description = "A rover wheel, two seats and three parts with their own sounds made from docs/rovers/making-parts.md alone: XML, no code (a test of OutOfOptions, never shipped)"
 version = "0.1.0"
 author = "meow sci"
-assets = [ "SampleWheel.xml", "SampleSeat.xml" ]
+assets = [ "SampleWheel.xml", "SampleSeat.xml", "SampleSounds.xml" ]

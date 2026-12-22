@@ -11,12 +11,12 @@ internal static partial class RoverWindow
     internal const string StopId = "ooo-rovers-core-stop-all", ResetHudId = "ooo-rovers-core-reset-hud", NavId = "ooo-rovers-core-list";
     internal const string PickerId = "ooo-rovers-core-section", TuningId = "ooo-rovers-core-nav-5", RoversId = "ooo-rovers-core-nav-1";
 
-    internal enum Page { Build, Drive, Motors, Status, World, Physics, VisualEffects, Misc }
+    internal enum Page { Build, Drive, Motors, Status, World, Physics, VisualEffects, Sound, Misc }
 
-    private static readonly string[] PageNames = ["Build", "Drive", "Motors", "Status", "World", "Physics tuning", "Visual effects", "Misc"];
-    private static readonly string[] RailLabels = ["BUILD", "DRIVE", "MOTORS", "STATUS", "WORLD", "PHYSICS TUNING", "VISUAL EFFECTS", "MISC"];
-    private static readonly string[] BodyIds = ["ooo-rovers-core-build", "ooo-rovers-core-drive", "ooo-rovers-core-motors", "ooo-rovers-core-status", "ooo-rovers-core-world", "ooo-rovers-core-physics", "ooo-rovers-core-effects", "ooo-rovers-core-misc"];
-    private static readonly string[] RailIds = [RoversId, "ooo-rovers-core-nav-0", "ooo-rovers-core-nav-2", "ooo-rovers-core-nav-3", "ooo-rovers-core-nav-4", TuningId, "ooo-rovers-core-nav-7", "ooo-rovers-core-nav-6"];
+    private static readonly string[] PageNames = ["Build", "Drive", "Motors", "Status", "World", "Physics tuning", "Visual effects", "Sound", "Misc"];
+    private static readonly string[] RailLabels = ["BUILD", "DRIVE", "MOTORS", "STATUS", "WORLD", "PHYSICS TUNING", "VISUAL EFFECTS", "SOUND", "MISC"];
+    private static readonly string[] BodyIds = ["ooo-rovers-core-build", "ooo-rovers-core-drive", "ooo-rovers-core-motors", "ooo-rovers-core-status", "ooo-rovers-core-world", "ooo-rovers-core-physics", "ooo-rovers-core-effects", "ooo-rovers-core-sound", "ooo-rovers-core-misc"];
+    private static readonly string[] RailIds = [RoversId, "ooo-rovers-core-nav-0", "ooo-rovers-core-nav-2", "ooo-rovers-core-nav-3", "ooo-rovers-core-nav-4", TuningId, "ooo-rovers-core-nav-7", "ooo-rovers-core-nav-8", "ooo-rovers-core-nav-6"];
     private static Page _page = Page.Build;
     private static bool _visible, _focusWindow, _wasEditor, _drawn, _showRail = true, _toggleRail, _awaitDrive;
     private static float2 _size, _position;
@@ -263,6 +263,7 @@ internal static partial class RoverWindow
             case Page.World: DrawWorld(); break;
             case Page.Physics: RoverTuningWindow.DrawBody(); break;
             case Page.VisualEffects: DrawVisualEffects(); break;
+            case Page.Sound: DrawSound(); break;
             case Page.Misc: DrawMisc(); break;
         }
         ConsoleUi.Gap();

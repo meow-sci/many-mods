@@ -63,6 +63,7 @@ The asset-only wheel and open-seat fixtures use a separate instance and [fixture
 harness/ksa-agent --config mods/ooo-rovers-core/ksa-agent.fixture.json --instance ooo-rovers-core-fixture launch --build
 harness/ksa-agent --config mods/ooo-rovers-core/ksa-agent.fixture.json --instance ooo-rovers-core-fixture run sample-wheel
 harness/ksa-agent --config mods/ooo-rovers-core/ksa-agent.fixture.json --instance ooo-rovers-core-fixture run open-seats
+harness/ksa-agent --config mods/ooo-rovers-core/ksa-agent.fixture.json --instance ooo-rovers-core-fixture run sample-sounds
 harness/ksa-agent --config mods/ooo-rovers-core/ksa-agent.fixture.json --instance ooo-rovers-core-fixture stop
 ```
 
@@ -113,6 +114,22 @@ equivalence, opposing and overlapping input, release on pause, hiding the HUD or
 ## Wheel dust
 
 Run `wheel-dust` with the official rover asset pack and a fresh isolated high-profile game instance. Deploy the current Release build before launch, and verify the installed provider assembly matches the staged assembly. The scenario drives a Moon Buggy on Luna and Dune Runner on Earth, captures the soil effects from two camera angles, checks parked/airborne/zero-amount/disabled states and opens the Visual effects section. Compare the images for small grains and fine dust wakes and verify the report has no physics fallbacks. Run `wheel-dust-perf` in the 1920×1080 uncapped perf profile. It compares the same paused Earth camera with full dust, grit only and disabled, then measures repeated full-throttle active driving in off/on/on/off order. Local KSA 2026.12.7.6067, RTX 5090, 1920×1080, uncapped: paused medians were 3.201/3.211 ms with both layers, 2.893/2.877 ms with grit only, and 2.838/2.831 ms disabled. Active drive off/on/on/off medians were 3.016/3.620/3.612/3.039 ms. The active runs cover differing travel distances because frame samples are wall-clock based. Lifecycle checks confirmed zero new samples and emissions when disabled or the amount is zero, no airborne emission and complete parked retirement; solver fault/fallback counters remained zero.
+
+## Rover sounds
+
+Run `rover-sounds` with the official rover asset pack. It reads the running channels, not the speakers, so it works with the volume at 0:
+silence at rest, a note and loudness that rise with speed on Earth, channels that end on stop, pause and removal, wheel hits from a
+drop, crunches and scraping from a crash at 25 m/s, and the same on Luna through the airless filter. Run `rover-sounds-perf`
+in the uncapped perf profile for the cost with five rovers in earshot. `peakWheelHit`, `peakChassisHit` and `peakScrape` of
+`rover.sound` are the raw values behind the thresholds in `SoundMix`. How the sounds are liked needs ears: `tools/make-sounds.py --demo`
+mixes a drive, and a normal game does the rest.
+
+`sample-sounds` covers parts that name their own sounds. It needs the [fixture config](../ksa-agent.fixture.json), which deploys the sample mod.
+
+Verified 2026-12-22 on KSA 2026.12.7.6067: `rover-sounds` and `rover-sounds-perf` pass. `sample-sounds` passes too. A part with an unknown
+`Ref` was refused at load, and one with `Volume="7"` kept the default sound with one log line (tried by hand, not in the sample mod). `consolidated-rover-window` passes with the added
+section except its `hidden.pageWidth` check, in a 964 x 660 game window where the rover window opened narrower than its page's
+least width. Run it at 1920 x 1080 to judge that check.
 
 ## Tire tracks
 
@@ -399,7 +416,8 @@ results are in [rover physics](rovers/physics.md#contact-verification).
 | `rover.pieces` | The rovers whose id starts with `prefix` (a broken craft's pieces are named after it): parts, wheels, core; `withCore` is the piece with a core and the most parts |
 | `rover.key` | Sends a press or release through `Program.OnKey` (`key` W, A, S, D or LeftShift, `down` true or false, optional `shift` modifier). Returns `captured`, `typing` and `held`. Pair each press with a release. Use `vehicle.input` for direct game actions. |
 | `rover.motorSettings` | The player's motor settings of a rover: `maxSpeed` (m/s) and `speedChange` (m/s per second) on all its driven motors, `reset` back to the parts' own; returns top speed, speed change and set speed |
-| `rover.window` | The OutOfOptions window: `open`, `page` (Drive, Build, Motors, Status, World, Physics tuning or Misc), `load` a ready-made rover into the open editor, `undo` native editor edit, `maxSpeed`/`speedChange` on all motors of the editor's craft; returns page, rail state, geometry, picker/section/action click targets, ready-made designs, setup counts and warnings, collision setting, last message and last save outcome |
+| `rover.window` | The OutOfOptions window: `open`, `page` (Drive, Build, Motors, Status, World, Physics tuning, Visual effects, Sound or Misc), `load` a ready-made rover into the open editor, `undo` native editor edit, `maxSpeed`/`speedChange` on all motors of the editor's craft; returns page, rail state, geometry, picker/section/action click targets, ready-made designs, setup counts and warnings, collision setting, last message and last save outcome |
+| `rover.sound` | Reads or changes the rover sounds: `enabled`, `motors`, `impacts`, `airless`, `persist`, `reset` (the counters). Returns the voices (note, load, gain, pitch), hits by kind, raw peaks, channels, filters given back and the profiler rows |
 | `rover.debugViews` | Collision debug views for wheel tests, on (default) or off: the game's physics terrain mesh (`Program.ShowPhysicsDebug`, `Vehicle._showTerrain`, `BubbleTerrainBlocks.DebugDraw`; only in the controlled vehicle's bubble, and with the interface shown it opens the craft's Physics window), boulder colliders (`ClutterEcotypePhysicalData.DebugDrawColliders`), and our layer over the controlled rover: the height grid its wheels use (cyan), contact points (red, magenta on rock) and normals (yellow). Every OutOfOptions launch turns it on (`ksa-agent.json` `launch.startup`); scenarios that time steps or judge looks turn it off and say so |
 | `rover.findRidge` | A ridge crest near a point on a body (terrain function only): rising `minRise` m over the 20 m before it and falling `minDrop` m after; returns a run-up start, heading, rise and drop for a jump test. `rover.trace` gives `takeOffSpeed` and `longestAirSeconds` |
 | `rover.mark` | Remembers a rover's centre of mass (`name`) or returns its distance from a mark (`compare`). Set `footprint: true` on both calls for full 3D movement and ground drift of the fixed assembly origin and posed wheel hubs. |
@@ -424,6 +442,8 @@ Call `bridge.rescan` after launch to find commands from the rover assembly.
 | `collide` | A Surveyor stand-in set down rolling at 25 m/s hits the side of a parked one, protection off: the game's own collision and breakage between the bodies, our wheels. The rammer must break into pieces; no fallbacks; then a piece with the core and wheels drives away (optional: the game decides what breaks). Seen 2026-12-16: at 7.6 to 20 m/s the rammer's wheels climb the other rover and nothing breaks, at 25 m/s parts break, at 30 m/s both shatter. Three pictures just after the hit |
 | `pullaway` | Hauler, Surveyor and Tank Crawler stand-ins each hold W for 8 s from rest on the Moon, state read every 0.25 s: speed, set speed and the largest wheel slip over time (feature D10); measured from the report, not checked |
 | `rover-shift-pullaway` | Two fresh Moon Buggies start on the same lunar ground using W and Shift+W through KSA's `Program.OnKey`. Check target speed, traction intervention and bypass, wheelspin, power draw, braking and restored traction control. After about one second in the live run, W set 4.24 m/s with 38% peak slip and 205 W. Shift+W set 12.72 m/s with 95% peak slip and 4,666 W. |
+| `rover-sounds` | Rover sounds on Earth and Luna: silence at rest, rising motor note, hits, channels given back, the Sound page |
+| `rover-sounds-perf` | Frame time with rover sounds on, off, off, on and five rovers driving, then the profiler rows |
 | `consolidated-rover-window` | Verify Build is first in the rail and compact dropdown, hide and restore the rail, switch sections, adjust and reset Physics tuning, load and launch a ready-made rover, use HUD power and the Misc page actions, then select the same design with its first suggested name in use. |
 | `standalone-build-workflow` | Click Build from scratch, place a stock strut, rover battery and core, inspect partial setup, resize 1080p to 720p and back, verify the 1080p ready-made popup fits without scrolling, cancel then confirm a replacement, and undo both native history steps. |
 | `surface-attach` | Mount a stock light on the real picking or collider geometry of each supplied rover part using native snap previews. |
@@ -437,6 +457,7 @@ Call `bridge.rescan` after launch to find commands from the rover assembly.
 | `stock-moon-launch` | Launch the ready-made Moon Buggy on stock lunar terrain with native bounds and vehicle damage enabled. Let its wheels settle, then drive and brake. |
 | `terrain-bodies.py` | Inventory stock Sol and run native launches of a crewed Moon Buggy on eligible solid bodies, with damage enabled, gravity-scaled motion and braking checks. The generated scenarios and complete matrix are described in [stock terrain-body tests](rovers/terrain-bodies.md). |
 | `sample-wheel` | The part data line: `tests/game/mods/ooo-rovers-sample-wheel`, an asset-only mod made from rovers/making-parts.md alone (deployed with the explicit fixture config), gives `Sample_KnobblyWheel` with four attributes; the editor loads `pg-sample-wheel` (the Scout craft on those wheels), and on the Moon it is a 6-wheel rover that W drives faster than 0.3 m/s with no fallbacks; picture of it driving |
+| `sample-sounds` | Parts of the sample mod with sounds of their own (`pg-sample-sounds`, the Scout rover with `Sample_HumMotor`, `Sample_ClankWheel` and `Sample_DrumChassis`): the motor's low loop from the mod's own file beside the default high loop, the wheel's borrowed hit, the chassis' own crunch and silent scrape, then a Moon Buggy with the defaults; every filter given back |
 | `open-seats` | Feature D15: the sample mod's `Sample_OpenSeat` (with `OutOfOptionsSeat`) is open and `Sample_ClosedSeat` (the same seat without it) is not; in the editor (`pg-open-seat`) the open seat is drawn with its kitten in a helmet (`editorSeatSubmits`, `appearances`); in flight a kitten in an open seat of a craft not controlled is drawn by OutOfOptions (`flightSeatSubmits`) and both seated kittens take the helmet; two pictures. Without Wing Walker. On 2026-12-16 (KSA 6067, before the split): every required step passed (56), alone and with Wing Walker; Wing Walker's `riders` and `editor` passed in the same game |
 | `motor-settings` | Feature D11: a Hauler stand-in's maximum 2 m/s and change 0.5 m/s2: W ramps at the change to the maximum, a maximum lowered to 1 brings the set speed down at the change, and 1.5 m/s and 0.7 survive a game save and load (`pg-motor-settings`) and a design saved in the editor and spawned again |
 | `rover-steering-rate` | Feature D19: both TELEM limit sliders, linked and independent editing, 50% and zero steering rates with STEER off, and native save/load |
@@ -502,6 +523,7 @@ flies with no wheel load from the first step.
 and sub-part order) and the stock parts' XML beside the repository. Run it again after changing a part's connectors or
 sub-parts. `ksa-agent.json` names the folder, so `deploy` installs them.
 `pg-open-seat` is written by hand, not by the script: the sample mod's `Sample_OpenSeat` alone as the root (the `open-seats` scenario).
+`pg-sample-sounds` is `pg-sample-wheel` with the motors, wheels and chassis swapped for those of `SampleSounds.xml` (the `sample-sounds` scenario).
 
 | Craft | Parts | Mass (kg) |
 |---|---|---|

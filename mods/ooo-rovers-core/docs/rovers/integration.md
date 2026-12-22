@@ -700,6 +700,10 @@ The experimental Visual effects page offers native, optional slip-driven dust. W
 
 `RoverInstance.SampleWheelDust` reads the same solved contact snapshot used by tire tracks after joined physics dispatch. It uses signed slip, tread speed, ground normal, wheel width and contact load; it skips air, rock and invalid or stale snapshots. Part definitions and driving mechanics remain independent of the effect. The sample points and the native particle origins use celestial-body-fixed coordinates, so particles stay behind on the soil when the rover moves. KSA simulates native gravity and atmospheric drag. Nearby wheels share a bounded pool of two emission layers, each with one active stream and at most one retiring stream; neither creates emitters per wheel. The active budgets are 192 grains and 208 fine particles, shared per viewed body, before the native graphics quality scaling. The sample buffer holds at most 64 wheel contacts. The disabled path does not sample contacts or submit dust geometry. Idle emitters finish their particles and are recycled. Universe replacement, disabling and early renderer disposal release their native handles.
 
+## Sounds
+
+Motor, impact and scrape sounds read the same solved steps. `RoverInstance.HearWheels` and `HearChassis` tap them in the worker, `RoverSound.Collect` copies the taps in the `ApplyVehicleSolvers` postfix, and an optional prefix on `GameAudio.UpdateAudio` places the channels once the camera has settled. `Program.Dispose` and a world load end them. If the audio hooks do not install, rovers drive on silently. See [sounds](sounds.md).
+
 # Saving
 
 `Saving/RoverSaves.cs` writes `ooo-rovers-core.json` beside a successful `UncompressedSave.Write` and reads it in a prefix on

@@ -93,6 +93,7 @@ internal sealed partial class RoverInstance
     {
         Layout = layout;
         Signature = signature;
+        Voice.Chassis = null;
         _travelMargin = TravelMargin * layout.TravelScale;
         int wheels = Math.Min(layout.Wheels.Length, ObstacleGather.MaxWheels);
         _hubPhys = new Vector3[wheels];

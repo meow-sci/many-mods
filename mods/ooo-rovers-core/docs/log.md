@@ -8,6 +8,8 @@ description: Structural changes to this bundle, newest first.
 
 * 2026-12-22 - Added driving, mount and lamp scenarios for the Earth and Mars Baja and raised the official catalogue to nine designs. See [game tests](game-tests.md) and the asset pack's [Baja trucks](../../ooo-rovers/docs/rovers/baja-trucks.md).
 
+* 2026-12-22 - Rover parts can name their own [sounds](rovers/making-parts.md#sounds) in XML; the default sound ids are public. See [contracts](contracts.md#the-part-data-line).
+* 2026-12-22 - Added rover sounds and their concept, [sounds](rovers/sounds.md), with a Sound page in the rover window and two scenarios.
 * 2026-12-20 - Aligned rover inspection camera signatures with the Out of Alignment Rovers console (`OOO-OAR`). The shared camera layout and viewport ownership are unchanged.
 * 2026-12-20 - Added the experimental wheel-dust visual effect, global settings page and Earth/Luna scenario. See [integration](rovers/integration.md#wheel-dust).
 
