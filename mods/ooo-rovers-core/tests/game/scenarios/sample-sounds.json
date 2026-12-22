@@ -27,7 +27,7 @@
     {"expect": {"path": "slow.fault", "equals": null}},
     {"expect": {"path": "slow.voices.0.rover", "equals": "SampleSounder"}},
     {"expect": {"path": "slow.voices.0.lowSound", "equals": "SampleHum"}},
-    {"expect": {"path": "slow.voices.0.motorGain", "min": 0.02}},
+    {"expect": {"path": "slow.voices.0.motorGain", "min": 0.02, "max": 0.3}},
     {"call": "rover.drive", "params": {"id": "SampleSounder", "throttle": 1, "seconds": 8}},
     {"call": "time.advance", "params": {"seconds": 4, "speed": 1}, "timeoutMs": 90000},
     {"call": "rover.sound", "params": {}, "save": "fast"},

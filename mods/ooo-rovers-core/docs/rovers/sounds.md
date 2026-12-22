@@ -97,6 +97,9 @@ mod fades motors out at 100 m and hits at 160 m.
 The Sound page of the rover window: on or off, motor volume, impact volume, airless share. They are the player's, kept in
 `ooo-rovers-core/sound.json` in the game's documents folder. The game's own effects volume applies on top.
 
+What 100 % means is set by the three loudness constants at the top of `RoverSound`. They were lowered on 2026-12-22, after driving with the
+sounds, to 30 % (motors) and 20 % (hits and scrapes) of the first levels.
+
 # Files
 
 `tools/make-sounds.py` synthesizes every file from nothing (numpy, ffmpeg); there are no recordings and no third-party rights.

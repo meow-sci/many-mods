@@ -20,7 +20,8 @@ internal sealed record SoundSettings(bool Enabled = true, float Motors = 1f, flo
 internal static class RoverSound
 {
     private const int Voices = 4, Shots = 8;
-    private const float MotorGain = .5f, ScrapeLoudness = .8f, HitLoudness = .95f;
+    // What 100 % on the Sound page is, set by ear in the game (2026-12-22): a background to the drive, not its lead.
+    private const float MotorGain = .15f, ScrapeLoudness = .16f, HitLoudness = .19f;
     // A rover keeps its voice through gaps this short, real seconds.
     private const float HoldSeconds = .3f;
     private const float MostShotSeconds = 8;
@@ -245,7 +246,7 @@ internal static class RoverSound
         if (part.Sound is not { } sound) return;
         SpatialAudio at = Place(rover, place, camera);
         gain *= SoundMix.Distance(at.Distance(), SoundMix.HitRange);
-        if (!(gain > .005f)) return;
+        if (!(gain > .001f)) return;
         int slot = 0;
         for (int i = 0; i < Playing.Length; i++)
         {
@@ -316,7 +317,7 @@ internal static class RoverSound
     /// <summary>A running sound that starts when it is wanted, glides to its gain and pitch and ends after a quiet while.</summary>
     private struct Loop
     {
-        private const float Quiet = .003f, IdleSeconds = 2f, RetrySeconds = 1f;
+        private const float Quiet = .0006f, IdleSeconds = 2f, RetrySeconds = 1f;
         private IChannel? _channel;
         private SoundBehavior? _sound;
         private float _gain, _pitch, _idle, _retry;
