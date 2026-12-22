@@ -2,6 +2,19 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.45.0 (2026-12-22)
+
+Changes since [`ooo-rovers-core-1.34.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.34.0...ooo-rovers-core-1.45.0).
+
+### Features
+
+- let rover parts name their own sounds in XML (6951068)
+- hear rovers in 3D, with electric motors, ground hits, crunches and scrapes (a83172b)
+
+### Fixes
+
+- make rover sounds quieter by default (5c85691)
+
 ## 1.34.0 (2026-12-22)
 
 Changes since [`ooo-rovers-core-1.31.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.31.0...ooo-rovers-core-1.34.0).
