@@ -101,16 +101,17 @@ internal static class ArchitectureTests
         {
             int start = c.Index, end = code.IndexOf("\npublic ", start + 1, StringComparison.Ordinal);
             string body = code[start..(end < 0 ? code.Length : end)];
-            var set = new HashSet<string>(Regex.Matches(body, @"public (?:float|int|string\??|OutOfOptionsVector\?) (\w+)").Select(m => m.Groups[1].Value));
+            var set = new HashSet<string>(Regex.Matches(body, @"public (?:float|int|string\??|OutOfOptions(?:Vector|Sound|MotorSound)\?) (\w+)").Select(m => m.Groups[1].Value));
             if (c.Groups[2].Value == "OutOfOptionsBody") set.UnionWith(["Size"]);
             // Every element is a game TemplateDataBase and so also takes the game's Key attribute (OutOfOptionsSeat Key="OpenSeat").
             set.Add("Key");
             fields[c.Groups[1].Value] = set;
         }
-        Check.True(fields.Count == 10, $"element types found ({fields.Count})");
+        Check.True(fields.Count == 12, $"element types found ({fields.Count})");
         int seen = 0;
         var unknown = new List<string>();
-        foreach (string xml in Directory.EnumerateFiles(Path.Combine(mod.Parent!.FullName, "ooo-rovers", "assets"), "*.xml"))
+        foreach (string xml in Directory.EnumerateFiles(Path.Combine(mod.Parent!.FullName, "ooo-rovers", "assets"), "*.xml")
+            .Concat(Directory.EnumerateFiles(Path.Combine(mod.FullName, "tests/game/mods"), "*.xml", SearchOption.AllDirectories)))
             foreach (XElement el in XDocument.Load(xml).Descendants("Components").Elements().Where(e => e.Name.LocalName.StartsWith("OutOfOptions", StringComparison.Ordinal)))
             {
                 seen++;

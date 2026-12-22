@@ -22,7 +22,7 @@
     <Compile Include="$(RepoRoot)shared/ProjectedDecals/DecalPassHook.cs" Link="Shared/ProjectedDecals/DecalPassHook.cs" />
     <ProjectReference Include="../../contracts/OutOfOptions.Contracts.csproj" />
     <ProjectReference Include="../physics/OutOfOptions.Rovers.Physics.csproj" />
-    <HostAssembly Include="KSA;BepuPhysics;BepuUtilities;Brutal.Core;Brutal.Numerics;Brutal.Glfw;Brutal.ImGui;Brutal.ImGui.Abstractions;Planet.Render.Core;Brutal.Strings;Brutal.Memory;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ShaderC;Brutal.Texture;Brutal.Texture.Abstractions;Planet.Core" />
+    <HostAssembly Include="KSA;BepuPhysics;BepuUtilities;Brutal.Core;Brutal.Fmod;Brutal.Numerics;Brutal.Glfw;Brutal.ImGui;Brutal.ImGui.Abstractions;Planet.Render.Core;Brutal.Strings;Brutal.Memory;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ShaderC;Brutal.Texture;Brutal.Texture.Abstractions;Planet.Core" />
   </ItemGroup>
   <Import Project="$(RepoRoot)shared/GameProfiler/GameProfiler.props" />
 </Project>

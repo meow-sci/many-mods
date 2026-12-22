@@ -67,6 +67,16 @@ public static class RoverPartXml
         lock (Gate) Parts[__instance.Id] = (mod?.Id ?? "?", found, (float)mass);
     }
 
+    /// <summary>The sounds of every loaded part that names one of its own, by part id.</summary>
+    internal static Dictionary<string, PartSounds> OwnSounds(Action<string>? log)
+    {
+        var found = new Dictionary<string, PartSounds>(StringComparer.Ordinal);
+        lock (Gate)
+            foreach (var (id, part) in Parts)
+                if (PartSounds.Of(part.Element, why => log?.Invoke($"rovers: {part.Mod}: part {id}: {why}")) is { } sounds) found[id] = sounds;
+        return found;
+    }
+
     /// <summary>How many loaded parts carry one of our elements.</summary>
     internal static int Count { get { lock (Gate) return Parts.Count; } }
 
@@ -144,6 +154,23 @@ public sealed class OutOfOptionsSeat : ModuleBase.TemplateDataBase
 {
 }
 
+/// <summary>
+/// A sound a part brings (making-parts.md, "Sounds"): <c>Ref</c> names any <c>&lt;Sound&gt;</c> of any mod. The game's own reference
+/// type, so the game finds it after all mods are read and reports a name nobody has.
+/// </summary>
+public class OutOfOptionsSound : DataReference<SoundReference>
+{
+    /// <summary>Loudness against the default, 0 (silent) to 2.</summary>
+    [XmlAttribute] public float Volume = 1;
+}
+
+/// <summary>A motor's running loop.</summary>
+public sealed class OutOfOptionsMotorSound : OutOfOptionsSound
+{
+    /// <summary>The note the loop was recorded at, Hz; not given: the note of the default loop.</summary>
+    [XmlAttribute] public float Hz = float.NaN;
+}
+
 /// <summary>What all rover part elements share: data only, no module.</summary>
 public abstract class OutOfOptionsPartElement : ModuleBase.TemplateDataBase
 {
@@ -181,6 +208,7 @@ public sealed class OutOfOptionsWheel : OutOfOptionsPartElement
     [XmlAttribute] public float RockGrip = 0.7f;
     [XmlAttribute] public float RollingResistance = 0.01f;
     [XmlAttribute] public float CentreY;
+    [XmlElement] public OutOfOptionsSound? HitSound;
 
     internal override string Section => "wheels";
 
@@ -209,6 +237,8 @@ public sealed class OutOfOptionsMotor : OutOfOptionsPartElement
     [XmlAttribute] public float Diameter;
     [XmlAttribute] public float Length;
     [XmlAttribute] public float SpeedChange = float.NaN;
+    [XmlElement] public OutOfOptionsMotorSound? LowSound;
+    [XmlElement] public OutOfOptionsMotorSound? HighSound;
 
     /// <summary>Default of the player's speed change, m/s per second at the tread, when the part gives none.</summary>
     public const float DefaultSpeedChange = 1;
@@ -360,5 +390,9 @@ public sealed class OutOfOptionsBattery : OutOfOptionsBody
 /// <summary>A chassis.</summary>
 public sealed class OutOfOptionsChassis : OutOfOptionsBody
 {
+    [XmlElement] public OutOfOptionsSound? LightCrunchSound;
+    [XmlElement] public OutOfOptionsSound? HeavyCrunchSound;
+    [XmlElement] public OutOfOptionsSound? ScrapeSound;
+
     internal override string Section => "chassis";
 }

@@ -29,6 +29,8 @@
     <Compile Include="../../rovers/game/Looks/InspectionView.cs" Link="Adapter/InspectionView.cs" />
     <Compile Include="../../rovers/game/Looks/TireTracks/TrackStrip.cs" Link="Adapter/TrackStrip.cs" />
     <Compile Include="../../rovers/game/Looks/TireTracks/TrackSaveCodec.cs" Link="Adapter/TrackSaveCodec.cs" />
+    <Compile Include="../../rovers/game/Sound/SoundTap.cs" Link="Adapter/SoundTap.cs" />
+    <Compile Include="../../rovers/game/Sound/SoundMix.cs" Link="Adapter/SoundMix.cs" />
     <Compile Include="../../rovers/game/Saving/RoverSaveFile.cs" Link="Adapter/RoverSaveFile.cs" />
     <Compile Include="../../rovers/game/Control/DriveRules.cs" Link="Adapter/DriveRules.cs" />
     <Compile Include="../../rovers/game/Build/PartJson.cs" Link="Adapter/PartJson.cs" />

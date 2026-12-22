@@ -28,7 +28,7 @@ The wheel, soil and drive simulation, driving controls, HUD, parking and time co
 The OutOfOptions StarMap entry registers `IOutOfOptionsService` before dependent mods initialize. Its public contract provides
 rover state, native design catalogue, optional programmatic design registration, clock pace and the shared camera layout. `RoverSystem` implements the service and owns
 the wheel simulation hooks, driving, setup, content catalogue and saves. The entry installs one clock pacer after the
-worker join. Its single Mods menu entry, **Out of Alignment Rovers**, opens a seven-section console with driving controls, build guidance and design picker, motor settings, rover status, world settings, physics tuning and miscellaneous global actions. The section rail can be hidden, and the window defaults to Build or Drive for the current context.
+worker join. Its single Mods menu entry, **Out of Alignment Rovers**, opens a nine-section console with driving controls, build guidance and design picker, motor settings, rover status, world settings, physics tuning, visual effects, sound and miscellaneous global actions. The section rail can be hidden, and the window defaults to Build or Drive for the current context.
 
 The [feature set](features/rovers.md), [system exit](systems/rovers.md), [contracts](contracts.md) and
 [known issues](known-issues.md) describe what remains open. `ooo-rovers-core.state` exposes readiness and clock state in the harness.

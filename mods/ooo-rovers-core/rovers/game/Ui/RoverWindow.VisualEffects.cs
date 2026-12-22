@@ -18,11 +18,11 @@ internal static partial class RoverWindow
         ImGui.BeginDisabled(!enabled);
         if (ImGui.Checkbox("Fine dust"u8, ref haze)) { changed = save = true; }
         ImGui.SetItemTooltip("Airless grains follow ballistic paths. Fine dust hangs briefly in an atmosphere."u8);
-        changed |= DustSlider("Amount"u8, "##wheel-dust-amount"u8, ref amount, 0f, 2f, ref save);
-        changed |= DustSlider("Grain / wisp size"u8, "##wheel-dust-size"u8, ref size, .5f, 1.75f, ref save);
-        changed |= DustSlider("Ejection speed"u8, "##wheel-dust-speed"u8, ref kick, .5f, 2f, ref save);
-        changed |= DustSlider("Persistence"u8, "##wheel-dust-life"u8, ref lifetime, .5f, 1.5f, ref save);
-        changed |= DustSlider("Haze density"u8, "##wheel-dust-opacity"u8, ref opacity, .2f, 2f, ref save);
+        changed |= EffectSlider("Amount"u8, "##wheel-dust-amount"u8, ref amount, 0f, 2f, ref save);
+        changed |= EffectSlider("Grain / wisp size"u8, "##wheel-dust-size"u8, ref size, .5f, 1.75f, ref save);
+        changed |= EffectSlider("Ejection speed"u8, "##wheel-dust-speed"u8, ref kick, .5f, 2f, ref save);
+        changed |= EffectSlider("Persistence"u8, "##wheel-dust-life"u8, ref lifetime, .5f, 1.5f, ref save);
+        changed |= EffectSlider("Haze density"u8, "##wheel-dust-opacity"u8, ref opacity, .2f, 2f, ref save);
         ImGui.EndDisabled();
         ConsoleUi.Gap();
         if (ConsoleUi.Button("Reset visual settings", ConsoleUi.FullWidth, id: "ooo-rovers-core-reset-dust"))
@@ -30,7 +30,7 @@ internal static partial class RoverWindow
         if (changed || save) RoverDust.Set(new DustSettings(enabled, amount, size, kick, lifetime, opacity, haze), save);
     }
 
-    private static bool DustSlider(global::System.ReadOnlySpan<byte> label, global::System.ReadOnlySpan<byte> id,
+    private static bool EffectSlider(global::System.ReadOnlySpan<byte> label, global::System.ReadOnlySpan<byte> id,
         ref float value, float min, float max, ref bool save)
     {
         float width = ConsoleUi.FullWidth;

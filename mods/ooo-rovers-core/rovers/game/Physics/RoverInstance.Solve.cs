@@ -28,6 +28,7 @@ internal sealed partial class RoverInstance
         /// <summary>The main thread's copy of the latest step, taken while the workers are idle.</summary>
         public readonly RoverSnapshot Shown = new(rig.WheelCount, rig.CoordCount);
         public readonly RigPose Pose = new(rig);
+        public readonly ContactListener Listener = new(rig.WheelCount);
         public PosePlan? Looks;
         public int WheelVersion = -1;
         public int MotorVersion = -1;
@@ -239,6 +240,7 @@ internal sealed partial class RoverInstance
         _speed = _angularSpeed = 0;
         _touching = _hitCount = 0;
         _touchingThisStep = _solvedThisStep = ChassisTouchedLastStep = false;
+        _tap = default;
         LastFallback = StepFallback.None;
         LastSolverException = null;
         LastFault = null;
@@ -657,6 +659,7 @@ internal sealed partial class RoverInstance
         _solvedThisStep = true;
         _touchingThisStep = report.WheelsTouching > 0;
         Pushes += pushCount;
+        HearWheels(rigged, report, input.Gravity, dt, new BodyVelocity(linear, angular));
     }
 
     // Verify every new velocity before changing any native body. The solver groups compound children by body and
@@ -761,6 +764,7 @@ internal sealed partial class RoverInstance
             ParkedSteps++;
         }
         bool chassis = sim.BodyHasFreshTerrainContact.Contains(handle.Value);
+        if (rigged != null) HearChassis(rigged, motion, chassis);
         if (Volatile.Read(ref _latest) is { } latest)
         {
             latest.Park = Parking.State;
