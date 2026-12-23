@@ -197,6 +197,15 @@ itself are in the [overview](../known-issues.md).
   is solved, so the last speed near the ground is added for as long as the flight lasts, also in orbit.
 * **Next:** add distance only for steps that are new and have a touching wheel, then compare a jump with `rover.mark`.
 
+## R23. The clock check in flight of `carried` passes or fails by chance
+
+* **See it:** run `carried` a few times. `fClock.clock.measuredPace` must be 60 or more with 100x chosen and nothing holding the clock.
+* **Known:** 2026-12-23, six measurements each with and without the change that keeps the HUD on in flight: 38 to 98x and 27 to 91x. No hold
+  was active in all but one of them. On the ground and in orbit the same check reads 97x or more.
+* **Likely, not proven:** the rocket starts 8 km up and 2 s at 100x is a 200 s fall, enough to reach the ground, so the game steps
+  a crash during the measurement.
+* **Next:** start it higher (40 km) and measure six times. Keep the limit of 60.
+
 # Not proven yet
 
 | No. | What | Next |
