@@ -190,6 +190,13 @@ itself are in the [overview](../known-issues.md).
   geometry. Preserve user-dragged positions and the current HUD layout.
 * **Files:** `rovers/game/Ui/RoverTelemetryHud.cs` and KSA's ImGui window placement persistence.
 
+## R22. The distance driven keeps growing in flight
+
+* **See it:** drive off a tall crest on Luna and watch `distance` in the saves or the rover service while the rover is more than 5 m up.
+* **Known (read from the code, not measured):** `RoverControl.Frame` adds `Latest.ForwardSpeed` times the game time every frame. Above about 5 m no step
+  is solved, so the last speed near the ground is added for as long as the flight lasts, also in orbit.
+* **Next:** add distance only for steps that are new and have a touching wheel, then compare a jump with `rover.mark`.
+
 # Not proven yet
 
 | No. | What | Next |

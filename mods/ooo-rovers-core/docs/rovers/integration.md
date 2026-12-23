@@ -330,7 +330,15 @@ upload, per-mark draw or physics-thread code. The main-thread and GPU work appea
 `OutOfOptions.TrackSamples`, `OutOfOptions.TrackPass` and `OutOfOptions Tire Tracks`. The harness's `rover.tireTracks` returns
 counts and timings. Dust puffs remain postponed ([known issues](known-issues.md)).
 
-# HUD (while a rover is controlled on or near the ground)
+# HUD (while a rover is controlled, on the ground and in flight)
+
+The HUD stays on however long and high a rover flies (`DriveRules.ShowsHud`). A craft counts as a rover when only rover parts
+(cores and open seats) can control it, or once it has stood on its own wheels, whatever its body is made of. A craft with
+its own command pod or probe core that carries a rover shows the HUD near the ground only. The HUD does not follow the
+rule for the keys: after 5 s without a touching wheel the keys go back to the craft and the set speed ends
+(`DriveRules.OnWheels`), and the HUD says "WHEELS OFF THE GROUND". More than about 5 m up no wheel step is solved, so the speed shown is the
+game's own velocity along the rover's nose (`RoverInstance.ShownSpeed`). The motor pointer keeps its last solved value. Reset needs
+ground nearby and is hidden in flight.
 
 The HUD is a translucent black overlay beside the navball, away from the rover in a centred view. It moves above the navball
 if space runs short and hides with the game's interface. Its size follows the interface font. Speed, status lights and buttons

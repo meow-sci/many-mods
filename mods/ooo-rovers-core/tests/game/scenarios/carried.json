@@ -1,6 +1,6 @@
 {
  "name": "carried",
- "description": "Review findings 1 and 2 (features T1, P3, B8, L1): a small rocket carrying a complete Scout keeps its own keys (W sets no rover speed, the throttle key works, the rover takes no keys) standing on the ground, in flight and in orbit, and leaves 100x time compression alone; set free on the ground the Scout drives; a rover that jumps keeps its set speed. Debug views off.",
+ "description": "Review findings 1 and 2 (features T1, P3, B8, L1): a small rocket carrying a complete Scout keeps its own keys (W sets no rover speed, the throttle key works, the rover takes no keys) standing on the ground, in flight and in orbit, leaves 100x time compression alone and, as only the rover core controls it, shows the driving HUD; set free on the ground the Scout drives; a rover that jumps keeps its set speed. Debug views off.",
  "steps": [
   {
    "call": "editor.exit",
@@ -265,6 +265,38 @@
    "save": "fR"
   },
   {
+   "call": "ui.set",
+   "params": {
+    "visible": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Carried"
+   },
+   "save": "fH"
+  },
+  {
+   "call": "ui.set",
+   "params": {
+    "visible": false
+   }
+  },
+  {
+   "expect": {
+    "path": "fH.rovers.0.drive.hudShown",
+    "equals": true
+   }
+  },
+  {
    "call": "vehicle.input",
    "params": {
     "id": "Carried",
@@ -419,6 +451,38 @@
     "id": "Carried"
    },
    "save": "oR"
+  },
+  {
+   "call": "ui.set",
+   "params": {
+    "visible": true
+   }
+  },
+  {
+   "call": "bridge.wait",
+   "params": {
+    "frames": 5
+   },
+   "timeoutMs": 90000
+  },
+  {
+   "call": "rover.state",
+   "params": {
+    "id": "Carried"
+   },
+   "save": "oH"
+  },
+  {
+   "call": "ui.set",
+   "params": {
+    "visible": false
+   }
+  },
+  {
+   "expect": {
+    "path": "oH.rovers.0.drive.hudShown",
+    "equals": true
+   }
   },
   {
    "call": "vehicle.input",
