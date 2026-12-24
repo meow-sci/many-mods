@@ -9,16 +9,27 @@ releases are tagged `home2-1.N.0`. Requires StarMap 0.5 or later.
 1. Open **Mods > HOME2** in flight and press **Launch a drum**. It appears in orbit, already turning, and you have control
    of it. The **Drum** tab has the choices: which body, how high, how fast.
 2. On the **Inside** tab pick **What** and **Where** and press **Spawn**, or **Spawn and control** to be the kitten or craft you
-   just made. There are places on the floor, halfway up, on the axis, by the spokes and in and outside the open end.
+   just made. There are places on the floor, halfway up, in an elevator and on the outside of the docking end.
 3. Walk. The camera's up is the drum's up when you stand on the floor, and it stays on
    the inside of the floor as it stays above the ground on a planet.
 
-One end is open, so ships can fly in and out. The other end has six spokes and a hub with a docking port on
-both faces, outside and inside.
+A spine runs along the axis from end to end, held by four square spokes at each end. Between the spokes the ends are open, so ships can fly in and out. One
+end has a fixed docking port on its outside. The other is the docking end.
 
-**Counterweights** keep the drum turning about its own axis when something heavy is attached to one side. Ten steel weights slide on
-rods inside the drum: two rods cross at the hub end, four stand at the open end, and four run along the floor in low tubes that you can
-walk and drive over. Windows and a row of lights show where each weight is. They need time: half a metre a second. The
+**The docking end** has a sled with a docking port in the middle of its hub. Dock to it, then open the **Docks** tab, click the sled and
+then a place on one of the spokes: the turntable turns, the sled takes your ship there, and the hub is free for the next one. An empty sled is sent to the
+hub the same way. Sleds that are in the way make room by themselves.
+
+**Elevators** run along both sides of each spoke between the floor and the hub. Walk a kitten in and send the cabin up in the **Docks** tab: it takes hold
+of a ladder on the wall and rides along, three to a cabin. Outside, magnetic boots hold kittens to the hub and the spokes.
+
+**The light bar** on the spine gives the drum its own day and night, 20 minutes long, whatever the sun outside does. The **Lights** tab sets how long a day is and
+can make it dawn, noon, dusk or midnight where you are. It also has the **searchlights** on the spine: tick a kitten or a craft and the nearest free one
+follows it. Lights in the roads go on when something moves by.
+
+**Counterweights** keep the drum turning about its own axis when something heavy is attached to one side. Twelve steel weights slide inside
+the drum: eight on cables beside the spokes, and four along the floor in low tubes that you can
+walk and drive over. The five lamps on a tube that glow red show where its weight is. They need time: half a metre a second. The
 **Balance** tab shows what they do, and has a load to try them with. They count what is docked, not what lies on the floor.
 
 **Set of balls beside the kitten** puts down eight balls from foam to tungsten, and **Pop up** throws things off the floor to
@@ -36,12 +47,14 @@ The **Warp** tab shows the time warp asked for, the warp reached, and what holds
 - What lies still on the floor for a second is *parked*: it rides with the drum and costs next to nothing, at any time
   warp. It wakes when you use it, or when something moves towards it.
 - Loose things inside are followed step by step while they are close to a wall, and that does limit time warp.
-- The drum weighs 1.5 million tonnes. Its counterweights, 7,000 tonnes in all, can balance about 1,700 tonnes on the floor at
-  mid length, and 850 near an end. With more than that on one side the drum turns a little beside its axis, and the Balance tab says so.
+- The drum weighs 1.5 million tonnes. Its counterweights, 9,000 tonnes in all, can balance about 1,700 tonnes on the floor at
+  mid length, and 900 near an end. With more than that on one side the drum turns a little beside its axis, and the Balance tab says so.
 - Docking is the game's own: no help from the mod. The ports are on the axis, and the drum turns.
 - A docked ship that holds its attitude fires against the turning drum the whole time, and the drum cannot warp meanwhile. Switch
   the hold off.
-- Games saved with the 280 m drum of the first versions load with this one in its place.
+- The spin goes up to 7.5 rpm, 14 g at the floor. A red text in the window says when it is more than recommended: kittens fall over above 5 rpm, and in a
+  low orbit what comes off the drum can be lost.
+- Games saved with an earlier drum are not supported.
 - 24 things in one drum is the most the window will make.
 - There is no air inside. Kittens keep their helmets on, and their supplies run out like anywhere else.
 - The Scout, Surveyor and Moon Buggy in the list need the mod Out of Alignment Rovers and an up-to-date Out of Options rover core

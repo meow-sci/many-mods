@@ -12,7 +12,8 @@ status: stable
 One part, a drum with a floor radius of 224 m, that turns at 2 rpm in orbit. The XML alone gives a drum that spins and carries
 what touches it, in the game's own physics. The code adds what the game lacks for it: things at rest in the drum stay
 at rest under time warp ([physics](physics.md)), counterweights keep it balanced, kittens can walk on its floor, a window puts the drum into orbit and things into
-the drum ([window](window.md)), balls and a pop-up show the physics, and [searchlights](searchlights.md) light what is picked in the drum. Player documentation: [../README.md](../README.md).
+the drum ([window](window.md)), balls and a pop-up show the physics, [sleds and elevators](docking-end.md) serve the docking end, a light bar gives the drum [a day of its own](lights.md), and
+[searchlights](searchlights.md) light what is picked. Player documentation: [../README.md](../README.md).
 
 # Source map
 
@@ -33,7 +34,9 @@ the drum ([window](window.md)), balls and a pop-up show the physics, and [search
 | `src/Game/SimPoint.cs` | The queue for everything that creates or changes a vehicle |
 | `src/Game/DrumSpawner.cs`, `InsideSpawner.cs`, `Designs.cs` | The drum into orbit without the editor; kittens and craft into the drum |
 | `src/Game/BalanceControl.cs` | Slides the [counterweights](physics.md#counterweights) and writes the drum's mass |
-| `src/Game/SpinControl.cs`, `Docking.cs` | Changing the spin; what happens at the hub's ports |
+| `src/Game/SpinControl.cs`, `Docking.cs` | Changing the spin; what happens at the ports |
+| `src/Game/SledControl.cs`, `ElevatorControl.cs` | The [docking end](docking-end.md): sleds and turntable, cabins and their riders |
+| `src/Game/Daylight.cs`, `Fittings.cs` | The [light bar's light](lights.md), and everything on the drum that is moved for the eye: turntable, cabins, lamp heads, road lights, red lamps |
 | `src/Game/PopUps.cs`, `PathLines.cs`, `BallRolling.cs`, `BallStrength.cs` | Throwing things off the floor, their drawn paths, and what makes the balls roll out and survive |
 | `src/Game/Spotlights.cs`, `SpotlightBeams.cs` | The [searchlights](searchlights.md): their light, and the beam drawn in the dust |
 | `src/Game/Readout.cs`, `WarpMeter.cs`, `Hits.cs` | Measuring: a body in the drum's frame, the time warp reached, how often each patch ran |

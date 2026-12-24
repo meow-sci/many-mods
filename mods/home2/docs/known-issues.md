@@ -90,8 +90,25 @@ than 1.48.0; with an older one they lie on their bodies and do not drive.
   bytes, so that takes a buffer.
 * **Glass and translucent things are drawn before the beams**, which add their light over them. Not looked at from a cockpit.
 * **By day a beam is faint**: with all the drum's lamps on it shows against the sky and dark floor, hardly against the lit fields (`by-day-across`).
-* **No lamp to see**: the light comes from a bare point on the axis, and there are no controls in the window. What is lit is forgotten in a save.
+* What is lit is forgotten in a save.
 * Not tested: multisampling and other quality settings than the harness's `low` profile, and two drums with lit heads.
+
+# The spin is held to 7.5 rpm
+
+* **See it**: set `maxRpm` in `assets/home2-dims.json` to 12 and put a ball on the floor. It sinks some 30 cm a second.
+* **Why**: the game's contacts push two bodies apart by 1.5 m/s at most ([changing the spin](physics.md#changing-the-spin)).
+* **Tried**: moving what touches the floor back by what the contacts miss, before every step. It held up to 10 rpm; at 12 rpm things jittered and did not park. Taken out: 7.5 rpm is enough.
+
+# Kittens fall over in a fast drum
+
+* **See it**: walk at 6 rpm or more. At 6 rpm a kitten gets up again, at 7 it stays down.
+* **Why**: not looked into further. The legs push as hard as the game lets them, against 9 g at 6 rpm. The window recommends 5 rpm.
+
+# Docking end
+
+* **Boots on a sled were not tried in the game.** A kitten should stand on a sled's top like on the deck; the code gives it 35 cm more reach there.
+* **A cabin has no colliders**: a kitten that lets go on the way falls through its floor. Its guard rails are for the eye.
+* **Elevators and the day are not saved**: after loading the cabins are down, and after a restart of the game a day lasts 20 minutes again.
 
 # Two drums close to each other
 

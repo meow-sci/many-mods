@@ -7,8 +7,8 @@ generated: { by: claude-code/opus-5.6, at: 2026-12-24T19:40:00Z }
 status: stable
 ---
 
-Searchlights stand every 50 m along the drum's axis and follow what is asked for: vehicles, kittens, balls. So far only the command
-`home2.spotlight` asks; there is no model of the lamps and nothing in [the window](window.md). What is lit is not saved.
+Searchlights stand every 50 m along the drum's axis and follow what is asked for: vehicles, kittens, balls. The Lights
+tab of [the window](window.md) picks what is lit, and the head on the spine that follows it turns to it. What is lit is not saved.
 
 # Which head lights what
 

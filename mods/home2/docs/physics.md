@@ -163,14 +163,15 @@ The rovers of Out of Alignment Rovers are solved by ooo-rovers-core, which needs
 
 # Saves
 
-Nothing extra is saved: a parked body is an ordinary vehicle that moves with the wall, and parks again after loading. The game rounds turning
+Nothing extra is saved. The elevators are down after loading, the turntable lies as the sled on it does, and a sled saved on its way goes on to the
+nearest place (`sled-save`). A parked body is an ordinary vehicle that moves with the wall, and parks again after loading. The game rounds turning
 rates in a save to 0.0001 rad/s; the mod puts a drum's rate back to the whole hundredth of an rpm it was
 (`SpinControl.RestoreSaved`).
 
 # Flying in
 
-A ship that enters the open end along the axis at 5 m/s reaches the middle and touches nothing, with a probe parked on the floor. Asked
-for 10x it got 9.98x with one physics step a frame, and it flew on at 100x (`fly-in`). This is what the true wall distance is for: by the
+Both ends have four spokes with open space between them. A ship that enters 110 m beside the axis, between two spokes, at 10 m/s reaches the middle and touches nothing, with a
+probe parked on the floor. Asked for 10x it got 9.98x, and it flew on at 100x (`fly-in`). This is what the true wall distance is for: by the
 game's own test it touches the drum all the way.
 
 # Docking
@@ -179,7 +180,8 @@ game's own test it touches the drum all the way.
 enough, within 0.5 m and 10 degrees of straight (`ConstraintSim.DetectDockingEvent`, `DockingPort.Within...`); it does not look at how fast
 either craft turns, so a ship can dock without turning with the drum. `home2.approach` puts a ship in front of a port for the tests, not turning.
 
-The hub's two ports sit on the axis, so a ship of 9.4 t adds no wobble that matters to 1.5 million t (`dock-outside`, `dock-inside`):
+Both ports, on the sled in the hub of one end and fixed at the other end, sit on the axis, so a ship of 9.4 t adds no wobble that matters to 1.5 million t
+(`dock-outside`, `dock-far`):
 
 | | A ship that does not turn |
 |---|---|
@@ -225,15 +227,14 @@ a float.
 
 # Counterweights
 
-What is attached beside the axis moves the drum's centre of mass off the axis and tilts the axis it turns about. Ten weights on rods move
+What is attached beside the axis moves the drum's centre of mass off the axis and tilts the axis it turns about. Twelve weights on rods move
 against that. `assets/home2-dims.json` has the rods (`counterweights`): where each runs, how far, where it rests and what its weight is. More, fewer or longer rods
 are a change there, in the model and in the colliders; the code takes any list.
 
 | Rods | Where | Weights | For |
 |---|---|---|---|
-| 2 that cross, 9 m apart along the drum | behind the inner docking port | 1,000 t each, 215 m either way | Centre of mass and tilt, hub end |
-| 4 from the wall to 50 m from the axis | the open end, which stays open in the middle | 1,000 t each | Centre of mass and tilt, open end |
-| 4 along the drum, in the wall | between the ends | 250 t each, 305 m either way | Centre of mass along the axis, and what tilt is left |
+| `a-1` to `a-4`, `b-1` to `b-4` | cables beside the four spokes of each end, 35 to 215 m from the axis | 1,000 t each | Centre of mass and tilt |
+| `trim-1` to `trim-4`, along the drum | in the tubes on the floor, between the ends | 250 t each, 305 m either way | Centre of mass along the axis, and what tilt is left |
 
 * **Where they go** (`Balance.Solve`): the least sum of three squares, the centre's distance from the axis, the tilt (how far off the axis the drum
   would like to turn, measured at its ends) and the distance from mid length, with every weight between its limits and as near its rest as that leaves free.
@@ -241,9 +242,9 @@ are a change there, in the model and in the colliders; the code takes any list.
 * **What is counted**: every part of the vehicle but the drum, with its propellant. Loose and parked things are vehicles of their own that the floor pushes; they
   are not counted.
 * **How fast**: 0.5 m a second, of simulated time. New targets only come when they are 5 cm from the old, so burning fuel does not keep them running.
-* **What can be balanced**, by calculation, to within 1 cm for centre and tilt: 1,740 t to 2,440 t on the floor at mid length, 850 t to 1,100 t at 300 m
-  towards the open end, 1,040 t to 1,440 t towards the hub. The least is for a load right at a rod. Past that a weight stays at its end and
-  some is left: 4,000 t at mid length move the centre 0.58 m with the weights at rest, 0.32 m with them at their ends.
+* **What can be balanced**, by calculation, to within 1 cm for centre and tilt: 1,680 t to 2,340 t on the floor at mid length, 930 t to 1,220 t at 300 m
+  towards either end. The least is for a load right at a spoke. Past that a weight stays at its end and
+  some is left: 4,000 t at mid length, 45 degrees from the spokes, move the centre 0.57 m with the weights at rest, 0.25 m with them at their ends.
 * **What a slide does to the drum**: nothing outside pushes, so its angular momentum and the course of its centre of mass stay. The hull moves the other way by
   itself, because a vehicle's position in the game *is* its centre of mass. The spin follows the changed inertia: `Balance.Keep`, on the solver's
   thread. Things parked on the floor stay parked; their places are shifted with the centre.

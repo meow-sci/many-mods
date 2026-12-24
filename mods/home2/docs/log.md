@@ -1,6 +1,8 @@
 # Update log
 
 ## 2026-12-24
+* **Update**: The drum turns up to 7.5 rpm and the window warns in red over the recommended spin: what the contacts can hold, how fast kittens can walk, and what happens to things that come off, in [physics](physics.md#changing-the-spin); two [known issues](known-issues.md#the-spin-is-held-to-75-rpm).
+* **Create**: [The docking end](docking-end.md) and [the lights](lights.md); [counterweights](physics.md#counterweights) on cables with new figures, the Docks and Lights tabs in [the window](window.md), new game tests `docks`, `elevator`, `deck`, `lights`, `window-docks`, and `dock-inside` is now `dock-far`.
 * **Update**: [Art](art.md): the new shape (two like ends with square spokes and hubs, the spine, cables), the table of pieces the code places with their axes, the aprons at the floor's ends, larger tube lamps.
 * **Update**: [Sleds](physics.md#sleds) in physics and game tests: how a sled joins the drum and leaves it, first measurements.
 * **Update**: [Physics](physics.md#the-camera-and-the-floor) has how the camera is held on the floor by the game's own terrain rule; new game test `camera-floor`, shot list `camera`, command `home2.camera` and [known issue](known-issues.md#the-camera-on-the-floor).

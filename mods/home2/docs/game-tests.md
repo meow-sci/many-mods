@@ -36,7 +36,8 @@ running KSA: that takes time from the solver, and `balls` then reached only 0.75
 | `home2.park`, `home2.unpark` | Switches and thresholds of parking; letting go |
 | `home2.balls`, `home2.popUp`, `home2.flights`, `home2.rolling` | The balls, throwing things up, flown against predicted, rolling resistance |
 | `home2.spotlight` | Puts [searchlights](searchlights.md) on things, or takes them off; returns which head lights what |
-| `home2.lamps` | Dims the drums' own lamps, for pictures by night; not saved |
+| `home2.elevators` | Where the cabins are and who rides; sends one |
+| `home2.day` | The hour, length and brightness of the light bar's day |
 | `home2.beamCost` | GPU time of the frame and of the searchlights' beams |
 | `home2.window` | Opens the window, sets its pickers, returns where its controls are ([the window](window.md#in-a-test)) |
 
@@ -60,7 +61,12 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 | `window` | The window's main buttons, pressed with a pointer, and pictures of the red text over the recommended spin | 60 s |
 | `spin-change` | [Changing the spin](physics.md#changing-the-spin): alone, with things parked, with things awake, and held to the maximum | 70 s |
 | `spin-fast` | The fastest spin, 7.5 rpm: launched high enough, held to the maximum, steady at 1,000x; nothing sinks into the floor, not even balls thrown with the spin | 45 s |
-| `dock-outside`, `dock-inside` | [Docking](physics.md#docking) at each port by the game's own rules, the ship not turning; undocking; 1,000x while docked | 45 s each |
+| `dock-outside`, `dock-far` | [Docking](physics.md#docking) at a sled in the hub and at the fixed port of the other end by the game's own rules, the ship not turning; undocking; 1,000x while docked | 45 s each |
+| `docks` | [The turntable and the sleds](docking-end.md#sleds-and-turntable): another sled ordered to the hub, the one there makes room | 130 s |
+| `elevator` | [A rider](docking-end.md#elevators) up to the hub and down again on a ladder | 180 s |
+| `deck` | [Boots](docking-end.md#on-the-outside) hold a kitten to the hub's and a spoke's outside; it walks, stops, parks, jumps and leaves by jetpack | 60 s |
+| `lights` | [Road lights](lights.md#road-lights) go on and off with movement, the day follows its own clock | 30 s |
+| `window-docks` | The Docks and Lights tabs pressed with a pointer | 80 s |
 | `sled` | A ship docks to a [sled](physics.md#sleds), rides out along a spoke and back and leaves; the empty sled goes to the far place; nothing parked wakes | 270 s |
 | `sled-save` | A sled with a ship saved and loaded, joined and on its way | 200 s |
 | `docked-thrusters` | A docked ship pushing the drum and holding attitude | 55 s |
@@ -68,7 +74,7 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 | `balance` | [Counterweights](physics.md#counterweights): a load balanced with things parked and loose, too much load, weights at rest | 155 s |
 | `balance-dock` | The weights take in a ship that docks and leaves. In a fresh game, so that the drum does not wobble | 25 s |
 | `dock-pictures` | Pictures only | 25 s |
-| `fly-in` | [Flying in](physics.md#flying-in) along the axis at 10x and 100x | 20 s |
+| `fly-in` | [Flying in](physics.md#flying-in) between the spokes, 110 m beside the axis, at 10x and 100x | 25 s |
 | `camera-floor` | [The camera](physics.md#the-camera-and-the-floor) low and far behind a kitten stays on the floor in every frame and comes back; it rises over the lip, and beyond the end nothing holds it; the drum as focus and Earth's terrain as before | 30 s |
 | `kitten-moves` | Running, jumping, jumping while running, and the jetpack at 0.1 rpm. Leave the game in front: held keys are dropped without focus | 65 s |
 | `balls` | [Balls](physics.md#balls): masses, coming to rest, 1,000x, one knocking another away | 35 s |

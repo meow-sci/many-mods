@@ -35,7 +35,7 @@ P=../ksa-game-assemblies_prev/current/decomp/KSA; N=../ksa-game-assemblies/curre
 for f in PhysicsBubble ConstraintSim LadderPark CollisionAvoidancePair PairFreeFlight PhysicsStates VehicleUpdateState \
          KinematicStates KittenLocomotion KittenServoPrecomp LocomotionFacts PoseIntegratorCallbacks VehiclePropertiesEx \
          InputEvents OrbitController Camera KittenEva EVADoor DockingPort VehicleStructuralLimits OrbitLinePass Vehicle LightModule \
-         SuperMeshRenderSystem GpuProfiler; do
+         SuperMeshRenderSystem GpuProfiler NarrowPhaseCallbacks GrabRail; do
   cmp -s $P/$f.cs $N/$f.cs || echo "changed $f"; done
 rg -n 'UpdateLadderParkStates|UpdateOriginFrame|ComputeBubbleUnconstrainedTime' $N/PhysicsBubble.cs   # order in the sub-step
 rg -n 'ApplyLadderParkedMotion|PopulateAnalyticStatesFromKinematicStates' $N/PhysicsBubble.cs         # what AnalyticWrite copies
@@ -75,6 +75,7 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 | `src/Game/DrumSpawner.cs`, `InsideSpawner.cs`, `Designs.cs` | `Vehicle.CreateVehicle`, `AddToBubble`, `UpdateFromAnalytic`, `SetFlightPlan`, `Orbit.Create`, `OrbitData` (its third number is a radius), `VehicleSaves.VehicleSerializer`, `PartTree.Deserialize`, `ApplyTankAssignments`, `DefaultVehicleSaves.FindSave` | typed-call | `decomp/KSA/Vehicle.cs`, `OrbitData.cs`, `UncompressedVehicleSave.cs` | compile; body in the wrong place | medium |
 | `src/Game/SledControl.cs:Lock`, `Release` | `Vehicle.MergeFrom(Part.Connector, Vehicle, Part.Connector, out PoseChange)`, which averages both speeds by mass, and `Vehicle.Split(Part.Connector, double, out PoseChange, string?)`; `Part.GetConnectorInstance`, `Connector.Connection`; how `Part.Connector.ConnectAndMerge` turns the joined craft (`Snap` copies it) | typed-call | `decomp/KSA/Vehicle.cs`, `Part.cs` | compile; silent: sled jumps when it joins (`lockErrorM` in `home2.state`), spin changes | high |
 | `src/Game/SledControl.cs:RememberRoot` | `DockingPort.PreDock` (`PreDockRecord`), which `Vehicle.Split` reads to give an undocked craft its old root | typed | `decomp/KSA/DockingPort.cs`, `Vehicle.cs` (`Split`) | compile; silent: a ship leaves with its docking port as root | medium |
+| `src/Math/DrumDims.cs:MaxRpm` (`maxRpm` in `assets/home2-dims.json`) | `NarrowPhaseCallbacks.ConfigureContactManifold`: `MaximumRecoveryVelocity` 1.5 m/s and `SpringSettings(30, 1)` at 1/60 s steps decide how fast the drum may turn before things sink into its floor | constant | `decomp/KSA/NarrowPhaseCallbacks.cs` | silent: things sink (`spin-fast`), or more spin would do | medium |
 | `src/Game/SpinControl.cs` | `Vehicle.Teleport(orbit, body2Cce, bodyRates)`, `KinematicStates.AngularVelocityPhys`; restores rates that `KinematicStateData` rounds to 0.0001 rad/s | typed-call | `decomp/KSA/Vehicle.cs`, `KinematicStateData.cs` | compile; spin a little off after loading | medium |
 | `src/Ui/Status.cs`, `src/Game/WarpMeter.cs` | `PhysicsBubble.FrameStepDetail` (`PhysicsBubbleStepDetail`, `PhysicsStepLimit`), `Universe.GetSimulationSpeed` / `GetElapsedSeconds`; the second it waits after a change is how long the game takes to raise its pace (`GetJobSimStep`, `_achievedSpeedFraction`) | typed-call | `decomp/KSA/PhysicsBubbleStepDetail.cs`, `Universe.cs` | compile; wrong "Held back by" | low |
 | `src/Ui/WindowActions.cs:Remove` | `InputEvents.VehicleDestroyBuffer`, `VehicleDestroyData` | typed-call | `decomp/KSA/InputEvents.cs` | compile | low |
@@ -86,6 +87,9 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 | `src/Game/KittenPatches.cs:AfterFacts` | `PhysicsBubble.BuildKittenLocomotionFacts(VehicleUpdateState vehicleState, ConstraintSim? constraintSim, ...)`: `TerrainContact`, `UpDirPhys`, `GroundNormalPhys`, speeds, alignments, gravity of `LocomotionFacts` | harmony-postfix | `decomp/KSA/PhysicsBubble.cs`, `KittenLocomotion.cs` | patch-install; silent: kittens tumble or do not walk | high |
 | `src/Game/KittenPatches.cs:BeforeAdvance`, `AfterAdvance` | `PhysicsBubble.AdvanceKittenLocomotion(..., double deltaTime)`; `LocomotionState.UprightDirPhys` / `FacingDirPhys`, `KittenServoImpulseBudget` | harmony-prefix, harmony-postfix | `decomp/KSA/PhysicsBubble.cs` | patch-install; silent: weak legs | high |
 | `src/Game/KittenPatches.cs:BeforeSimulate` | Fields of `KittenServoPrecomp`, limits from `KittenLocomotionTuning` (`TractionFrictionCoeff`, `AngularImpulseBudget`) | typed-call | `decomp/KSA/KittenServoPrecomp.cs`, `PoseIntegratorCallbacks.cs`, `KittenLocomotionTuning.cs` | compile; walks slowly or leans | medium |
+| `src/Game/KittenPatches.cs:TrySee` (boots) | The same facts and servo for a kitten on the outside of the drum's ends, with a pull of its own on `Simulation.Bodies[..].Velocity`; `LocomotionMode.Mmu` lets go | typed-call | `decomp/KSA/KittenLocomotion.cs`, `LocomotionMode.cs` | compile; silent: kittens float off the deck (`deck`) | medium |
+| `src/Game/ElevatorControl.cs:Send`; `Ladder` in `assets/Home2.xml` | `KittenEva.RequestLadderAttach(hostVehicleId, partInstanceId, railT)`, `KittenEva.LadderHostPart`; a sub-part with `Grabs` is a `GrabRail` whose rungs the game looks up anew every frame | typed-call, xml-schema | `decomp/KSA/KittenEva.cs`, `GrabRail.cs` | compile; silent: riders stay behind (`elevator`) | medium |
+| `src/Game/ElevatorControl.cs:Carry` | `LocomotionState.LadderParked`, `LadderHostPartInstanceId`, `VehicleUpdateState.LadderParkOffsetHostBody`: where a kitten at rest on a ladder is frozen to its host | typed-call | `decomp/KSA/PhysicsBubble.cs` (`UpdateLadderParkStates`), `LadderPark.cs` | compile; silent: riders hang still while the cabin leaves | high |
 | `src/Game/InsideSpawner.cs:CreateKitten` | A copy of `EVADoor.CreateKittenEva`: part `KittenBackPackPart`, private `PartTree.RecreateResourceManagers`, `Universe.KittenRoster`, `KittenRosterEntryData.StartMission` | reflection-string, content-id | `decomp/KSA/EVADoor.cs`, `PartTree.cs`, `KittenRoster.cs` | error in the window; a kitten with no air | medium |
 
 ## Cameras
@@ -114,7 +118,8 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 | `src/Game/Spotlights.cs:Apply` | `Program.UpdateRenderingResources(int)`: a prefix, where vehicles hand in their own lights for the frame. Lights handed in elsewhere are dropped | harmony-prefix | `decomp/KSA/Program.cs` | patch-install; silent: no light when the light lists are cleared after it | medium |
 | `src/Game/Spotlights.cs:Submit` | `Program.LightSystem.CreateLightInstance(Light, IViewport)`, `Light.CreateSpotLight` (half angles in radians, place relative to the camera), `ELightFlags` | typed-call | `decomp/KSA/LightModule.cs`, `decomp/KSA.Rendering.Lighting/ClusteredLightSystem.cs` | compile; silent: wrong cone or place | medium |
 | `src/Game/Spotlights.cs:Submit` | The intensity undoes the game's fall-off: `intensity / d^2 * (1 - (d / range)^4)` | shader-math | `Content/Core/Shaders/Lighting/LightPrePass.comp` | silent: targets too bright or dark, or not alike | low |
-| `src/AgentCommands.Spotlight.cs:Lamps` | `PartTree.Modules.Get<LightModule>()`, `LightModule.Template.Intensity` | typed-call | `decomp/KSA/LightModule.cs` | compile; test command only | low |
+| `src/Game/Daylight.cs:Submit`, `Fittings.cs:Submit` | The same `Program.LightSystem.CreateLightInstance`, with `Light.CreateSpotLight` and `Light.CreatePointLight`: ten lights for the day, one for each lit road light and red lamp | typed-call | `decomp/KSA/LightModule.cs`, `decomp/KSA.Rendering.Lighting/ClusteredLightSystem.cs` | compile; silent: a dark drum when the game takes fewer lights | medium |
+| `src/Game/Fittings.cs:Frame` | Setters of `Part.PositionParentAsmb` and `Asmb2ParentAsmb` on sub-parts move what is drawn at once; colliders stay | typed-call | `decomp/KSA/Part.cs` | compile; silent: turntable, cabins, lamps stand still | medium |
 
 ## Rendering and shaders
 
@@ -154,7 +159,7 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
   from beside, along and inside.
 * `spin-on-rails`, `corotate-g`, `many-parked`, `unpark-no-kick`, `threat-unpark`, `unpark-triggers`, `walk`, `save-load`, `spawn-places`, `window` pass,
   `warp-matrix` on a fresh launch, and `home2.state` shows every patch counter above 0.
-* So do `spin-change`, `dock-outside`, `dock-inside`, `docked-thrusters`, `fly-in`, `kitten-moves`, `balls`, `pop-up`, `pop-up-limits` and, with Out of
+* So do `spin-change`, `dock-outside`, `dock-far`, `docks`, `sled`, `sled-save`, `elevator`, `deck`, `lights`, `window-docks`, `spin-fast`, `docked-thrusters`, `fly-in`, `kitten-moves`, `balls`, `pop-up`, `pop-up-limits` and, with Out of
   Alignment Rovers, the `rover-*` ones: `python mods/home2/tests/game/run-all.py` runs [all of them](../../../mods/home2/docs/game-tests.md).
 
 # Upgrade history
