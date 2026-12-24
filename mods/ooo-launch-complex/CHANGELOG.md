@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-launch-complex`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.33.0 (2026-12-24)
+
+Changes since [`ooo-launch-complex-1.30.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.30.0...ooo-launch-complex-1.33.0).
+
+### Fixes
+
+- support KSA 2026.12.16.6121 (b58d98b)
+
 ## 1.30.0 (2026-12-24)
 
 Changes since [`ooo-launch-complex-1.27.0`](https://github.com/meow-sci/many-mods/compare/ooo-launch-complex-1.27.0...ooo-launch-complex-1.30.0).
