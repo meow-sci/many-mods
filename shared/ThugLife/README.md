@@ -11,7 +11,7 @@ types in the `MeowSci.ThugLife` namespace.
 | `ThugLifeTextureFactory.cs` | The R8G8B8A8UNorm `SimpleVkTexture` built from the pattern and a nearest-neighbour sampler. |
 | `ThugLifeQuadRenderer.cs` | Pipeline (stock `UnlitMeshVert`/`UnlitMeshFrag`, `Program.OffscreenTarget.SetupGraphicsPipeline`, reverse-Z depth test and write, no culling), descriptor set, one small quad per opaque texel; `RecordDraw` with `Program.GetRenderCamera()`, skipping the wearer's own reflection probe and stopping (logged once) if the pass's sample count or depth format no longer matches the pipeline. `TryComputePartEgo` / `ComposeModel`: the part-frame quad matrix. Static `Draws` / `ProbeSkips` / `TargetMismatches` counters. |
 | `ThugLifeRenderManager.cs` | The entry list and the GPU resources, built lazily on the first `Add` (never at mod load: `Program.OffscreenTarget` does not exist yet). `Update(dt)` advances slides and removes entries whose slide away has landed. Static `Instance` / `Active` for the postfix. |
-| `ThugLifeRenderPatches.cs` | `Apply(harmony)` / `Remove(harmony)`: a postfix on `SuperMeshRenderSystem.RenderMainPass` (runs once per rendered viewport) that calls this copy's manager. A second `Apply` is a no-op. |
+| `ThugLifeRenderPatches.cs` | `Apply(harmony)` / `Remove(harmony)`: a postfix on `SuperMeshRenderSystem.RenderMainPass` (runs once per rendered viewport) that calls this copy's manager, and a prefix on `Program.Dispose` that frees this copy's GPU objects while the game still has its Vulkan device. A second `Apply` is a no-op. |
 | `ThugLifeEntry.cs` | One pair: vehicle, part, position / rotation (degrees) in the part's frame, width / height in metres, visibility, optional slide. |
 | `ThugLifeSlide.cs` | One-shot position animation, ease-out `1 - (1 - t)^2`; `RemovesEntry` for a slide away. |
 | `KittenGlassesPreset.cs` | The kitten pose: rest `0.251, 0, -0.761`, unscience's start `0.251, 0, -2`, rotation `-90, 0, 90`, `0.975` x `0.2` m, 1.2 s slide; `Anchor(kitten)` (the root part, the MMU backpack), `CreateEntry`, `OffscreenPoint` (the first point along the slide axis, past unscience's start, where the whole quad is outside a camera's view). |
@@ -33,7 +33,8 @@ needs `UseHarmony`.
 3. Every frame, on the game thread with real (UI) time: `manager.Update(dt)`.
 4. Add pairs: `manager.Add(entry)` (false with `LastError` when the renderer cannot come up), or for a kitten a
    `KittenGlassesToggle(manager)`.
-5. Unload: `ThugLifeRenderPatches.Remove(harmony)`, then `manager.Dispose()`.
+5. Unload: `ThugLifeRenderPatches.Remove(harmony)`, then `manager.Dispose()`. When the game quits, StarMap unloads
+   mods after the device is gone; the prefix has disposed the manager by then, and this step does nothing.
 
 | Consumer | What it adds |
 | --- | --- |
@@ -58,7 +59,7 @@ only this copy's postfix. If one copy's renderer faults it disables only itself.
   rides along with the kitten while the slide plays.
 * Entries on a disposed vehicle are skipped when drawing (`KittenGlassesToggle` also drops them).
 
-Game seams: `SuperMeshRenderSystem.RenderMainPass`, `Program.OffscreenTarget` (`SetupGraphicsPipeline`, `Samples`,
+Game seams: `SuperMeshRenderSystem.RenderMainPass`, `Program.Dispose`, `Program.OffscreenTarget` (`SetupGraphicsPipeline`, `Samples`,
 `DepthFormat`), `Program.RenderedViewport` (`ViewportType.ReflectionProbe`, `OffscreenTarget`),
 `Program.GetRenderCamera()` / `GetMainCamera()`, `Camera.MVP.viewProjection`, `Camera.EgoToClip`, `Camera.Following`,
 `Vehicle.GetMatrixAsmb2Ego`, `Part.PositionEgo`, `Part.Asmb2Ego`, `RenderingPresets.ReverseZDepthStencil`,

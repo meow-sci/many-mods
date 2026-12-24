@@ -77,3 +77,5 @@ was opened with `ui.pointer`. The harness cannot take a picture while the vehicl
   different UI scales.
 * Moving or swapping the parts with the mouse in the editor (the harness cannot drag parts).
 * Collisions and landing impacts at speed; G-load failure.
+* Quitting after Thug Life was used: run `thug-life`, `ksa-agent stop`, then look in
+  `.harness/runs/<instance>.stdout.log`: `0xC0000005` must not be in it.
