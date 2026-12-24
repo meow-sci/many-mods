@@ -2,6 +2,19 @@
 
 Stable releases of `home2`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.6.0 (2026-12-24)
+
+Changes since [`home2-1.3.0`](https://github.com/meow-sci/many-mods/compare/home2-1.3.0...home2-1.6.0).
+
+### Features
+
+- the drum is 700 m long, and sliding counterweights keep it balanced (b373ef9)
+
+### Fixes
+
+- the window warns that a landing can kill a kitten from 10 m up (56dfbd3)
+- thrusters turn the drum by its true inertia, and nothing matches a ship's spin for docking (858a876)
+
 ## 1.3.0 (2026-12-24)
 
 First release of this mod from the many-mods repository.
