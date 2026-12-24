@@ -356,7 +356,8 @@ The HUD stays on however long and high a rover flies (`DriveRules.ShowsHud`). A 
 its own command pod or probe core that carries a rover shows the HUD near the ground only. The HUD does not follow the
 rule for the keys: after 5 s without a touching wheel the keys go back to the craft and the set speed ends
 (`DriveRules.OnWheels`), and the HUD says "WHEELS OFF THE GROUND". More than about 5 m up no wheel step is solved, so the speed shown is the
-game's own velocity along the rover's nose (`RoverInstance.ShownSpeed`). The motor pointer keeps its last solved value. Reset needs
+game's own velocity along the rover's nose (`RoverInstance.ShownSpeed`). A rover thrown off a floor in orbit keeps showing its last
+speed against that floor: its speed over the planet there would be orbital speed. The motor pointer keeps its last solved value. Reset needs
 ground nearby and is hidden in flight.
 
 The HUD is a translucent black overlay beside the navball, away from the rover in a centred view. It moves above the navball

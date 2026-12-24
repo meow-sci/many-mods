@@ -184,7 +184,8 @@ itself are in the [overview](../known-issues.md).
 [Floors in orbit](integration.md#floors-in-orbit) work for the Scout, Surveyor and Moon Buggy inside HOME2. Known gaps:
 
 * **See it**: throw a rover more than about 5 m off the floor. It is left to the game until it is back within reach, and its HUD then
-  has no floor to measure speed against.
+  has no floor to measure speed against: it keeps the last speed on the floor (`rover-hud` in HOME2), also if the rover leaves the drum for good,
+  until it is near ground or a floor again.
 * A rover on top of another craft that is itself over 100 times its mass and rides on the drum takes that craft as its floor. Not tested.
 * At the hub, or with the drum turning so slowly that the floor pulls less than 0.05 m/s2, the rover lies on its body box with its wheels
   through the floor, as every rover did in orbit before.

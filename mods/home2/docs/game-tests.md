@@ -69,6 +69,7 @@ By hand, launch the game afresh for `warp-matrix` and `spin-on-rails`: they leav
 | `rover-park-warp` | An hour at 1,000x parked, waking on a drive command without a kick | 35 s |
 | `rover-keys` | W wakes a parked Moon Buggy with a driver | 25 s |
 | `rover-pop` | Landing on the wheels from 1 m (Scout) and 3 m | 20 s |
+| `rover-hud` | The driving HUD's speed parked, driving and thrown 12 m up, with a second rover driving: never orbital speed | 25 s |
 
 The `rover-*` scenarios and the shot list `rovers` (each rover close up on its wheels, one driving) need `--mod home2,ooo-rovers`. Kittens lost
 with a removed rover do not come back: after about ten runs with a crew, launch the game afresh ("no free kitten on the roster").
