@@ -1,7 +1,7 @@
 # Update log
 
 ## 2026-12-24
-* **Create**: [Known issues](known-issues.md): the fatal error after quitting once logos were drawn.
+* **Update**: [Testing Influenced in the game](game-tests.md): quitting after logos were drawn no longer ends in a fatal error (`ShutdownHook` frees the logo renderer before the game disposes its own), and how to check it.
 * **Update**: [Testing Influenced in the game](game-tests.md) and [Branding in the vehicle editor](vehicle-editor.md) cover KSA 2026.12.16.6121 (screen space shadows on logos); from this build on the review is the entry in the touchpoint map's upgrade history.
 
 ## 2026-12-11

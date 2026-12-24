@@ -35,7 +35,7 @@ public sealed class Mod
             Runtime = new InfluencedRuntime(InfluencedRuntime.DefaultDataDirectory(),
                 InfluencedRuntime.ShippedBrandsDirectory());
             InfluencedProfiler.Rows.Register();
-            Patcher.Patch(Runtime);
+            Patcher.Patch(Runtime, Unload);
         }
         catch (Exception ex)
         {
@@ -58,6 +58,8 @@ public sealed class Mod
         catch (Exception ex) { Console.WriteLine($"influenced: UI: {ex}"); }
     }
 
+    /// <summary>Runs twice when the game quits: from <see cref="ShutdownHook"/> while the renderer is still there, then
+    /// from StarMap, when nothing is left to do.</summary>
     [StarMapUnload]
     public void Unload()
     {

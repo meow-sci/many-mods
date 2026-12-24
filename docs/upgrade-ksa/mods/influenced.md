@@ -93,6 +93,7 @@ loads no KSA type, so it proves nothing about patches, rendering or saves.
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Game/FrameHook.cs` | `Program.OnFrameViewports(double dtPlayer)` (private, by string) postfix: per-frame work, runs while the interface is hidden | reflection-string | `KSA/Program.cs` (`OnFrame`) | patch-install | high |
+| `src/Game/ShutdownHook.cs` | `Program.Dispose()` (declared override) prefix, `Priority.First`: `JobSystems.WaitAll()`, `Program.GetRenderer().Device.WaitIdle()`, then the whole mod unload, while the renderer still exists (`[StarMapUnload]` comes after it is gone) | harmony-prefix | `KSA/Program.cs` (`Dispose`) | patch-install / crash on exit | medium |
 | `src/Mod.cs` | `[StarMapMod]`, `[StarMapAllModsLoaded]` (patch), `[StarMapAfterGui]` (window), `[StarMapUnload]` | lifecycle | `repos/starmap` `StarMap.API` | silent-inert | low |
 | `src/Game/AgentCommands.cs` | `[AgentCommand]` from `harness/sdk/AgentHooks.props` (compiled in, nothing shipped) | lifecycle | `harness/docs/BRIDGE.md` | compile | low |
 
@@ -143,8 +144,9 @@ Open this map when the changelog or diff shows any of:
   stock cascade dither ([shared map](shared.md)). Verified on Windows: Release build, `Influenced.Tests`, stage
   validation. In game: smoke and all 14 scenarios passed on `low`; `lighting`, `branding`, `backlit`, `scaled-parts` and
   `editor` also on `high` (MSAA x2, SSAO, screen space shadows Medium). Pictures looked at: the logos darken with
-  the hull, no speckle or stripes. Open since before this build: a fatal error after quitting once logos were drawn
-  ([known issues](../../../mods/influenced/docs/known-issues.md)).
+  the hull, no speckle or stripes. Fixed with it, older than this build (5949 has it): quitting after logos
+  were drawn ended in an access violation, because StarMap unloads mods after the game has disposed its Vulkan device;
+  `ShutdownHook` now tears the mod down first.
 * **2026.12.7.6067** (from 2026.11.25.5949, [build record](../builds/2026.12.7.6067.md)): the build failed in
   `shared/ProjectedDecals/DecalRenderer.cs` (`OpaquePrePassData.Target` removed by the pre-pass/g-buffer
   refactor); fixed in shared (normals from `OpaquePrePassData.NormalTextureForSampling`, D32S8 depth layout).

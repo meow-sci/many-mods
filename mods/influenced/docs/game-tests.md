@@ -219,3 +219,8 @@ harness's `gamePid` (`ksa-agent status`): Alex may have his own game open, and i
 `influenced.json` with none (`lastSaveEvent`); Tacky branding then a second save writes every logo; loading the
 first save leaves 0 logos, loading the second brings every one back live on vessel `T`, and loading the first again
 clears them. Saves are named `influenced-test-bare` and `influenced-test-branded` in the instance's `saves/`.
+
+# Quitting
+
+No scenario can see the game's exit. After a run that drew logos (`lighting`), `ksa-agent stop`, then look in
+`.harness/runs/<instance>.stdout.log`: `0xC0000005` must not be in it.
