@@ -36,4 +36,5 @@ ships about every two weeks; this corpus is kept current by every change to the 
 
 ## Build records
 
+* [KSA 2026.12.16.6121](builds/2026.12.16.6121.md) - Upgrade from 2026.12.7.6067: the new no-signal rule, screen space shadows, reworked sun shadows, clutter impostors, a padded aero grid; what broke per mod and how it was verified.
 * [KSA 2026.12.7.6067](builds/2026.12.7.6067.md) - Upgrade from 2026.11.25.5949: deferred shading, g-buffer, D32S8 depth, celestial terrain/atmosphere moves, sparse clutter; what broke per mod and how it was verified.

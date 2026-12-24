@@ -24,7 +24,7 @@ title: <mod-id> game touchpoints
 description: <one sentence: what the mod couples to and its riskiest surface>
 tags: [ksa, upgrade, <mod-id>, ...subsystem tags from game-subsystems.md]
 resource: ../../../mods/<mod-id>/
-verified_build: 2026.12.7.6067        # last KSA build this map was checked against
+verified_build: 2026.12.16.6121       # last KSA build this map was checked against
 verified_how: [compile, host-checks, in-game]   # which of these actually ran for verified_build
 generated: { by: <agent/model>, at: <ISO-8601> }
 status: stable
