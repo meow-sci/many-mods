@@ -150,6 +150,7 @@ internal static class Spotlights
                 if (!view.Visible || view.LightMode == ViewportLightMode.None) continue;
                 Camera camera = view.GetCamera();
                 Daylight.Submit(view, camera);
+                Fittings.Submit(view, camera);
                 foreach (LitHead lit in Heads)
                     if (AimIn(camera, in lit, out double4x4 drum2Ego) is { } aim) Submit(view, in aim, in drum2Ego);
             }

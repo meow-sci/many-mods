@@ -27,6 +27,8 @@ internal sealed record RoadLightRows
 /// <summary>The lamps along each tube of the wall.</summary>
 internal sealed record TubeLightRow
 {
+    /// <summary>From the edge of the roof down the ramp to a lamp's middle.</summary>
+    public required double InsetM { get; init; }
     public required double FirstM { get; init; }
     public required double LastM { get; init; }
     public required double SpacingM { get; init; }

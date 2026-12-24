@@ -1,0 +1,395 @@
+{
+  "name": "lights",
+  "description": "Road lights go on for a kitten that moves and off ten seconds after it stands still; day, dusk and night from the light bar; the red lights at a counterweight. Under a minute of simulated time.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 60,
+        "idleFps": 0
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbePowerLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbeControlLost",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation",
+        "value": false
+      }
+    },
+    {
+      "call": "home2.launch",
+      "params": {},
+      "save": "launch"
+    },
+    {
+      "call": "home2.park",
+      "params": {
+        "enabled": true,
+        "freeFlight": true,
+        "walking": true
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.day",
+      "params": {
+        "periodS": 1000000,
+        "noonDeg": 0
+      }
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "kitten",
+        "where": "floor-mid",
+        "angleDeg": 1.25,
+        "control": true
+      },
+      "save": "k"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "a"
+    },
+    {
+      "log": "just spawned: noon ${a.drums[0].noonDeg} road lights ${a.drums[0].roadLights} faults ${a.faults} ${a.lastFault}"
+    },
+    {
+      "expect": {
+        "path": "a.drums[0].roadLights",
+        "min": 1
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -20,
+        "distance": 6
+      }
+    },
+    {
+      "shot": "road-on",
+      "warmFrames": 10
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 13
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "b"
+    },
+    {
+      "log": "13 s still: noon ${b.drums[0].noonDeg} road lights ${b.drums[0].roadLights} faults ${b.faults} ${b.lastFault}"
+    },
+    {
+      "expect": {
+        "path": "b.drums[0].roadLights",
+        "equals": 0
+      }
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "press"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 4
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.state",
+      "save": "c"
+    },
+    {
+      "log": "walking: noon ${c.drums[0].noonDeg} road lights ${c.drums[0].roadLights} faults ${c.faults} ${c.lastFault}"
+    },
+    {
+      "expect": {
+        "path": "c.drums[0].roadLights",
+        "min": 1
+      }
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -20,
+        "distance": 8
+      }
+    },
+    {
+      "shot": "road-walk",
+      "warmFrames": 10
+    },
+    {
+      "call": "vehicle.input",
+      "params": {
+        "id": "${k.id}",
+        "action": "TranslateForward",
+        "state": "release"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.day",
+      "params": {
+        "noonDeg": 0
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 8
+      }
+    },
+    {
+      "shot": "noon-near",
+      "warmFrames": 10
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 90,
+        "elevation": -25,
+        "distance": 120
+      }
+    },
+    {
+      "shot": "noon-wide",
+      "warmFrames": 10
+    },
+    {
+      "call": "home2.day",
+      "params": {
+        "noonDeg": 90
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 8
+      }
+    },
+    {
+      "shot": "dusk-near",
+      "warmFrames": 10
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 90,
+        "elevation": -25,
+        "distance": 120
+      }
+    },
+    {
+      "shot": "dusk-wide",
+      "warmFrames": 10
+    },
+    {
+      "call": "home2.day",
+      "params": {
+        "noonDeg": 180
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 0.5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 60,
+        "elevation": -15,
+        "distance": 8
+      }
+    },
+    {
+      "shot": "night-near",
+      "warmFrames": 10
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${k.id}",
+        "frame": "Surface",
+        "azimuth": 90,
+        "elevation": -25,
+        "distance": 120
+      }
+    },
+    {
+      "shot": "night-wide",
+      "warmFrames": 10
+    },
+    {
+      "call": "home2.day",
+      "params": {
+        "noonDeg": 180
+      }
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "kitten",
+        "where": "floor-mid",
+        "angleDeg": 14,
+        "control": true
+      },
+      "save": "t"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${t.id}",
+        "frame": "Surface",
+        "azimuth": 30,
+        "elevation": -20,
+        "distance": 12
+      }
+    },
+    {
+      "shot": "tube",
+      "warmFrames": 10
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${t.id}",
+        "frame": "Surface",
+        "azimuth": 10,
+        "elevation": -20,
+        "distance": 40
+      }
+    },
+    {
+      "shot": "tube-far",
+      "warmFrames": 10
+    },
+    {
+      "call": "home2.state",
+      "save": "z"
+    },
+    {
+      "log": "end: noon ${z.drums[0].noonDeg} road lights ${z.drums[0].roadLights} faults ${z.faults} ${z.lastFault}"
+    },
+    {
+      "expect": {
+        "path": "z.faults",
+        "equals": 0
+      }
+    }
+  ]
+}

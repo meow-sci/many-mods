@@ -24,7 +24,7 @@ internal static class Daylight
     private const int Lamps = 10;
 
     /// <summary>What they add up to on the floor at noon, in the game's units: light intensity over squared distance.</summary>
-    private const double NoonLight = 4.0;
+    private const double NoonLight = 6.0;
 
     /// <summary>Full light to this angle and none beyond the other: seen from behind the bar, dusk is at 66 degrees.</summary>
     private const double EvenDeg = 48.0, EdgeDeg = 76.0;

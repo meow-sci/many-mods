@@ -1,6 +1,6 @@
 {
   "name": "deck",
-  "description": "Kittens on the outside of the docking end: they stand up on their boots, walk, jump and come back, on the hub and on a spoke. Under a minute of simulated time.",
+  "description": "Kittens on the outside of the docking end: they stand up on their boots, walk, and leave on a jump, on the hub and on a spoke. Under a minute of simulated time.",
   "steps": [
     {
       "call": "time.set",
@@ -356,7 +356,7 @@
       "save": "hl"
     },
     {
-      "log": "landed: x ${hl.x} r ${hl.radius} angle ${hl.angleDeg} phase ${hl.phase} ${hl.reason} slip ${hl.slip} mode ${hl.mode} energy ${hl.energy}"
+      "log": "away: x ${hl.x} r ${hl.radius} angle ${hl.angleDeg} phase ${hl.phase} ${hl.reason} slip ${hl.slip} mode ${hl.mode} energy ${hl.energy}"
     },
     {
       "call": "camera.orbit",
@@ -652,7 +652,7 @@
       "save": "sl"
     },
     {
-      "log": "landed: x ${sl.x} r ${sl.radius} angle ${sl.angleDeg} phase ${sl.phase} ${sl.reason} slip ${sl.slip} mode ${sl.mode} energy ${sl.energy}"
+      "log": "away: x ${sl.x} r ${sl.radius} angle ${sl.angleDeg} phase ${sl.phase} ${sl.reason} slip ${sl.slip} mode ${sl.mode} energy ${sl.energy}"
     },
     {
       "call": "camera.orbit",

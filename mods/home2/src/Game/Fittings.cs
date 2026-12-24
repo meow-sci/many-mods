@@ -4,6 +4,7 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using Brutal.Numerics;
 using KSA;
+using KSA.Rendering.Lighting;
 using MeowSci.Home2.Core;
 
 namespace MeowSci.Home2.Game;
@@ -20,6 +21,11 @@ internal static class Fittings
     /// <summary>From one searchlight station to the middles of the two pieces of the light bar after it, m.</summary>
     private const double FirstPieceM = 13.0, SecondPieceM = 37.0;
 
+    /// <summary>From a lamp to the light over it, m.</summary>
+    private const double OverRoadM = 0.6, OverTubeM = 0.8;
+
+    private static readonly float3 RoadColour = new(1.0f, 0.93f, 0.80f), RedColour = new(1.0f, 0.03f, 0.02f);
+
     private sealed class Piece(Part? part)
     {
         private double3 _at = new(double.NaN);
@@ -35,11 +41,18 @@ internal static class Fittings
         public void Hide() => Put(Hidden, doubleQuat.Identity);
     }
 
+    /// <param name="At">A little over the lamp.</param>
+    private readonly record struct Glow(double3 At);
+
     private sealed class State
     {
         public required Piece Table;
         public required Piece[] Cabins, Ladders, Heads, Strips, RoadLights, TubeLights;
         public required MotionLights Motion;
+
+        /// <summary>What shines on what is round it, in the drum's frame.</summary>
+        public readonly List<Glow> Glows = [];
+        public readonly List<Glow> Reds = [];
 
         /// <summary>Where each body was when it moved last.</summary>
         public readonly Dictionary<Vehicle, Vec3> Marks = [];
@@ -69,6 +82,30 @@ internal static class Fittings
             ShowStrips(state, dims, now);
             ShowRoadLights(state, drum, dims, now);
             ShowTubeLights(state, drum, dims);
+        }
+    }
+
+    /// <summary>
+    /// While the game collects the lights of a frame: a small light over each lit lamp. The game's own glow is white and lights nothing,
+    /// so the red of the lamps on the tubes is all from here.
+    /// </summary>
+    public static void Submit(IViewport view, Camera camera)
+    {
+        foreach (Vehicle drum in DrumIndex.Vehicles)
+        {
+            if (drum.IsDisposed || !DrumIndex.TryGet(drum, out DrumInfo info) || !States.TryGetValue(info.Part, out State? state)) continue;
+            double4x4 drum2Ego = info.ToEgo(drum, camera);
+            Shine(state.Glows, RoadColour, 1.6f, 7f, 150.0);
+            Shine(state.Reds, RedColour, 5f, 9f, 700.0);
+
+            void Shine(List<Glow> glows, float3 colour, float intensity, float range, double seenM)
+            {
+                foreach (Glow glow in glows)
+                {
+                    double3 at = glow.At.Transform(drum2Ego);
+                    if (at.Length() < seenM) Program.LightSystem.CreateLightInstance(Light.CreatePointLight(at, range, colour, intensity), view);
+                }
+            }
         }
     }
 
@@ -156,11 +193,17 @@ internal static class Fittings
         }
         foreach (Vehicle gone in state.Marks.Keys.Where(v => v.IsDisposed).ToArray()) state.Marks.Remove(gone);
         if (!state.Motion.Update(now, Near)) return;
+        state.Glows.Clear();
         for (int i = 0; i < state.RoadLights.Length; i++)
         {
             int light = i < state.Motion.Slots.Length ? state.Motion.Slots[i] : -1;
             if (light < 0) state.RoadLights[i].Hide();
-            else state.RoadLights[i].Put(_roads.Lights[light].Place.ToDouble3(), About(_roads.Lights[light].Angle * 180.0 / Math.PI));
+            else
+            {
+                (Vec3 place, double angle) = (_roads.Lights[light].Place, _roads.Lights[light].Angle);
+                state.RoadLights[i].Put(place.ToDouble3(), About(angle * 180.0 / Math.PI));
+                state.Glows.Add(new Glow((place - OverRoadM * new Vec3(0, Math.Cos(angle), Math.Sin(angle))).ToDouble3()));
+            }
         }
     }
 
@@ -168,12 +211,19 @@ internal static class Fittings
     {
         if (BalanceControl.View(drum) is not { } view) return;
         int next = 0;
+        state.Reds.Clear();
         for (int i = 0; i < view.Rods.Count; i++)
         {
             WeightRod rod = view.Rods[i];
             if (!rod.IsAlongAxis) continue;
+            double aside = dims.Counterweights.Cover.RoofHalfWidthM + dims.TubeLights.InsetM;
             foreach (double x in dims.TubeLights.Nearest(view.Places[i]))
-                if (next < state.TubeLights.Length) state.TubeLights[next++].Put(rod.At(x).ToDouble3(), About(rod.AngleDeg));
+            {
+                if (next >= state.TubeLights.Length) return;
+                state.TubeLights[next++].Put(rod.At(x).ToDouble3(), About(rod.AngleDeg));
+                double a = rod.AngleDeg * Math.PI / 180.0, r = dims.FloorRadiusM - dims.Counterweights.Cover.RoofHeightM - OverTubeM;
+                state.Reds.Add(new Glow(new double3(x, r * Math.Cos(a) - aside * Math.Sin(a), r * Math.Sin(a) + aside * Math.Cos(a))));
+            }
         }
     }
 }

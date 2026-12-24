@@ -76,7 +76,7 @@ internal static class FloorLightChecks
 
     private static void Tubes()
     {
-        var row = new TubeLightRow { FirstM = -320, LastM = 320, SpacingM = 5 };
+        var row = new TubeLightRow { InsetM = 0.25, FirstM = -320, LastM = 320, SpacingM = 5 };
         True(row.Nearest(1).SequenceEqual([-10.0, -5, 0, 5, 10]));
         True(row.Nearest(3).SequenceEqual([-5.0, 0, 5, 10, 15]));
         True(row.Nearest(-319).SequenceEqual([-320.0, -315, -310, -305, -300]));

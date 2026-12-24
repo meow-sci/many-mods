@@ -387,9 +387,11 @@ internal static class Program
         True(list.Anchor("halfway").Corotate && !list.Anchor("axis-centre").Corotate);
         Equal(list.Item("kitten").Up, new Vec3(0, 0, -1));
         Equal(list.Item("probe").Up, new Vec3(1, 0, 0));
-        // Every place is clear of the walls for something of 3 m.
+        // Every place is clear of the walls for something of 3 m, or on the deck.
         foreach (SpawnAnchor a in list.Anchors)
             if (a.AheadOfKitten != null) continue;
+            else if (a.Id.StartsWith("deck-"))
+                True(FloorStand.IsOverDeck(Dims, DrumFrame.FromCylindrical(new Cylindrical(a.X, a.Radius!.Value, a.AngleDeg * Deg)), out double over) && over is > 0.5 and < 1.5);
             else if (a.Radius is { } radius)
                 True(WallDistance.FromSphere(Dims, DrumFrame.FromCylindrical(new Cylindrical(a.X, radius, a.AngleDeg * Deg)), 3) > 2);
             else True(FloorStand.IsAtFloor(Dims, new Vec3(a.X, 223.5, 0), 0.7));
