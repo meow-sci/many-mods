@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Wobbly Windows in the game
-description: The wobble.* bridge commands, what the smoke, settings-window, drag, controls, identity, menu, themed-windows, collapse and typing scenarios check (all nine passing in game on KSA 2026.12.7.6067 with the console-style settings window), and what a screenshot cannot show.
+description: The wobble.* bridge commands, what the smoke, settings-window, drag, controls, identity, menu, themed-windows, collapse and typing scenarios check (all nine passing in game on KSA 2026.12.16.6121 with the console-style settings window), and what a screenshot cannot show.
 tags: [testing, harness, scenarios, ksa-agent, validation]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T15:00:00Z }
@@ -58,7 +58,7 @@ method=Toggle`) when that assertion fails.
 
 | Scenario | Takes | Proves |
 | --- | --- | --- |
-| `smoke` | ~2 s | The shared smoke steps, plus: the mod attached, each of the four Harmony patches installed (asked of Harmony), no fault, `referenceGameBuild` 2026.12.7.6067, frames processed, the Mods menu drawn in the menu bar. |
+| `smoke` | ~2 s | The shared smoke steps, plus: the mod attached, each of the four Harmony patches installed (asked of Harmony), no fault, `referenceGameBuild` 2026.12.16.6121, frames processed, the Mods menu drawn in the menu bar. |
 | `settings-window` | ~8 s | The console-style settings window: opened by `wobble.settings` and placed at (200, 30), it draws (`settingsUi.frames` at least 5), opens on WOBBLE showing PLAYFUL (the defaults), is eligible and not blocked. Then, clicking at the centres in `settingsUi.items`: SUBTLE sets 0.55 / 0.7 and the strip shows SUBTLE; the Wobble toggle turns the effect off (mode `disabled`) and on; WINDOWS opens with at least one eligible window; DIAGNOSTICS opens and its Identity Output toggle turns the check on and off; Reset Preferences on WOBBLE restores 1.5 (PLAYFUL); the title strip's X closes the window. Pictures `console-wobble-tab`, `console-wobble-off`, `console-windows-tab`, `console-diagnostics-tab`. |
 | `drag` | ~16 s | Opens the settings window at (240, 40) and drags its title bar in four steps with the button held. Mid-drag: `dragging`, `peak` over 2 px, mode `wobbling`, lists substituted, `published` and `coverageMask.builtFromPublished`; picture `mid-drag`. After release and 3 s: not active, offset under 0.1 px, moved over 20 px, mode `idle`, nothing published, no fallback. Then Subtle (0.55, 4 Hz, 0.7) and Classic (1, 3.2 Hz, 0.48) drags; the defaults are Playful's (1.5, 2.7 Hz, 0.36). |
 | `controls` | ~13 s | Effect disabled: a drag moves the window but nothing is published and the peak stays 0. Excluded window: not eligible, no wobble, then included again. Screen edge (x = 0): not eligible. Paused (`time.set 0`): a drag still wobbles (UI clock). |
@@ -69,6 +69,10 @@ method=Toggle`) when that assertion fails.
 | `typing` | ~4 s | The text-input guard: with no text field active it runs and passes keys on. With the console open and typing (`wantTextInput`) it passes them on, so the console path is kept. With the Destinations registry's Filter box clicked into (an ordinary ImGui text field) it consumes them, and typed text reaches the field. The click is at a fixed point, which assumes the default interface scale. |
 
 # Last live run
+
+2026-12-24, Windows 11, KSA 2026.12.16.6121, profile `low`, fresh launch: all nine scenarios passed with the same step
+counts as below. The mid-drag pictures of the Mission Planner, Destinations and vehicle windows show the whole window
+skewing and no holes behind it.
 
 2026-12-11 (console style), Windows 11, KSA 2026.12.7.6067, profile `low` at 1920x1080, fresh launch: all nine
 scenarios passed with the console-style settings window: `smoke` 35/35, `settings-window` 102/102, `controls`

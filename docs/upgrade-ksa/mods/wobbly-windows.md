@@ -4,7 +4,7 @@ title: wobbly-windows game touchpoints
 description: Wobbly Windows rewrites the main ImGui context's final draw data every frame through native context hooks and four Harmony patches; its riskiest seams are borrowed native draw-data lifetime and parity between the visible UI renderer and the UI coverage mask.
 tags: [ksa, upgrade, wobbly-windows, ui, imgui, input, renderer, lifecycle]
 resource: ../../../mods/wobbly-windows/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T13:30:00Z }
 status: stable
@@ -208,6 +208,15 @@ Every item names the scenario in `mods/wobbly-windows/tests/game/scenarios/` tha
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 2026.12.7.6067, [build record](../builds/2026.12.16.6121.md)): no break, no code fix; only
+  `ReferenceGameBuild` and `smoke` moved. `Brutal.ImGui*` byte-identical; `ImGuiBackend*`, `ImGuiHelper`, `ImGuiWindow`,
+  `UiCoverageMaskSystem`, `PrePassRenderer` and `IGameViewportLifecycle` unchanged; `PrepareImGui`,
+  `DrawProgramMenusHook`, `OnKeyAll` and the draw-data consumers unchanged. `GaugeCanvas` only changed how it matches
+  contexts (6073), the Mission Planner gained a Comms line and the vehicle window rows inside its closed Comms node.
+  Verified on Windows: Release build, the game-free checks, stage validation, and all nine scenarios at the `low`
+  profile (smoke 35, settings-window 102, drag 134, controls 138, identity 44, menu 98, themed-windows 153, collapse
+  150, typing 56 steps). Identity on against off differs less (0.37% of pixels) than two pictures with it off (0.62%:
+  the HUD and the Earth move). Log clean: host Dear ImGui 1.92.2, attached, no error or exception lines.
 * **2026.12.7.6067** (from 2026.11.25.5949, [build record](../builds/2026.12.7.6067.md)): no break, no code
   fix. `Brutal.ImGui*`, `ImGuiBackend*`, `ImGuiHelper` byte-identical or unchanged; `PrepareImGui`,
   `DrawProgramMenusHook`, `OnKeyAll` bodies unchanged; draw-data consumer set unchanged. Semantic changes

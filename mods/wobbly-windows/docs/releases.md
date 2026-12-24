@@ -15,14 +15,13 @@ branches publish `wobbly-windows-MAJOR.RUN.0-beta`, using `release-major.txt` (n
 of `.github/workflows/wobbly-windows.yml`. The KSA build is pinned for every mod in
 `build/ksa-game-assemblies.env`; move it only with a compatibility review.
 
-Current compatibility target: KSA 2026.12.7.6067 (assemblies
-`c3f09274b83a03083d9faa7f4354efc13794267b`), reviewed on December 11, 2026 against the previous target
-KSA 2026.11.25.5949 (`618c2a1370df423099e297b20382aa419a4b04d3`). No mod code changes were required;
-only `Compatibility.ReferenceGameBuild` moved. The Release build, all 13 game-free check groups and the
-stage and archive validation passed on Windows x64; in-game acceptance remains pending on all supported
-platforms. See [the compatibility review](ksa-6067-compatibility.md) for the source audit and validation
-limits, and [the touchpoint map](../../../docs/upgrade-ksa/mods/wobbly-windows.md) for the next upgrade. The
-pin records the reviewed snapshot, not in-game certification.
+Current compatibility target: KSA 2026.12.16.6121 (assemblies
+`3d0403f50d1e740acc6a64361d2aecf3bf9cdbea`), reviewed on December 24, 2026 against the previous target
+KSA 2026.12.7.6067 (`c3f09274b83a03083d9faa7f4354efc13794267b`, [its review](ksa-6067-compatibility.md)). No mod code
+changes were required; only `Compatibility.ReferenceGameBuild` moved. The Release build, the game-free checks, the
+stage validation and all nine in-game scenarios passed on Windows x64; other platforms were not run. The upgrade
+history in [the touchpoint map](../../../docs/upgrade-ksa/mods/wobbly-windows.md) holds the review and serves the next
+upgrade.
 
 The shared Release build owns staging, ZIP creation and hashing. CI validates the staged folder
 (identity, versions, no host assemblies), runs the game-free checks, then compares the release ZIP

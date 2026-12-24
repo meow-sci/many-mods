@@ -8,7 +8,7 @@ internal static class Compatibility
 {
     // The last KSA build whose source contracts were audited (docs/upgrade-ksa/mods/wobbly-windows.md).
     // Diagnostic only, shown in Settings > Diagnostics; it is not a runtime version gate.
-    public const string ReferenceGameBuild = "2026.12.7.6067";
+    public const string ReferenceGameBuild = "2026.12.16.6121";
 
     public static void Validate()
     {
