@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-24
+* **Update**: Blasto targets KSA 2026.12.16.6121, which needed no code fix. INTEGRATION.md, VALIDATION.md, game-tests.md, overview.md, README.md and AGENTS.md follow; from this build on the review is the entry in the root touchpoint map's upgrade history.
+
 ## 2026-12-22
 * **Update**: Blasto builds its terrain shaders on another mod's version when there is one (EarthStream lost its ground imagery and city lights). INTEGRATION.md, game-tests.md (recipe with EarthStream, live run), README.md and the root touchpoint map follow.
 

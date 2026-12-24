@@ -134,6 +134,7 @@ failures. Hold a vehicle over Los Angeles by day and London by night and take ea
 
 # History
 
+- 2026-12-24, KSA 2026.12.16.6121, Windows: every scenario on Windows, 8 of 8: on `low` smoke 27 steps, test-mark 74, exhaust 58, rebuild 86, tuning 70, saves 65, window 115; on `blasto-reflections` smoke 27 and reflections 51. The log has no shader, hook or renderer error, and the pictures of marks, exhaust, rebuild and reflections were looked at. By hand, marks on Luna under a low sun (4 and 12 degrees) darken with the ground and leave no holes.
 - 2026-12-22, marks added to other mods' terrain shaders (KSA 2026.12.7.6067, Windows). With EarthStream 0.1.2: imagery
   and city lights stay with Blasto on (they vanished before), a test mark draws on the imagery, rebuild 86/86. Alone:
   smoke 27/27, test-mark 74/74, exhaust 58/58, rebuild 86/86, tuning 70 checks (plus the refused call), saves 65/65,

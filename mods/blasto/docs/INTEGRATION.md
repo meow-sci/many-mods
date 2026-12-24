@@ -8,7 +8,7 @@ status: stable
 
 # Native integration contract
 
-Pinned to KSA `2026.12.7.6067` (see [ksa-6067-compatibility.md](ksa-6067-compatibility.md); previously `2026.11.25.5949`, `2026.10.10.5554`). `tools/inspect_host.cs` checks every row below against a KSA.dll; the per-touchpoint upgrade catalog is [docs/upgrade-ksa/mods/blasto.md](../../../docs/upgrade-ksa/mods/blasto.md). Core accumulation, geometry, persistence encoding and shader transformation remain independently testable without loading native game libraries.
+Pinned to KSA `2026.12.16.6121` (reviewed in the upgrade catalog's history; previously `2026.12.7.6067`, see [ksa-6067-compatibility.md](ksa-6067-compatibility.md), `2026.11.25.5949`, `2026.10.10.5554`). `tools/inspect_host.cs` checks every row below against a KSA.dll; the per-touchpoint upgrade catalog is [docs/upgrade-ksa/mods/blasto.md](../../../docs/upgrade-ksa/mods/blasto.md). Core accumulation, geometry, persistence encoding and shader transformation remain independently testable without loading native game libraries.
 
 | Boundary | Implementation | Contract |
 | --- | --- | --- |

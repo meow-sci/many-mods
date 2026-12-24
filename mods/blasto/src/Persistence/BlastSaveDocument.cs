@@ -39,7 +39,7 @@ public sealed record BlastSaveDocument
 {
     [JsonRequired] public int SchemaVersion { get; init; } = 1;
     [JsonRequired] public int PatternVersion { get; init; } = 1;
-    public string GameBuild { get; init; } = "2026.12.7.6067";
+    public string GameBuild { get; init; } = "2026.12.16.6121";
     [JsonRequired] public string UniverseSha256 { get; init; } = "";
     [JsonRequired] public BlastSettings Settings { get; init; } = new();
     [JsonRequired] public BlastMark[] Marks { get; init; } = [];
