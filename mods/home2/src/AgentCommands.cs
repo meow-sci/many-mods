@@ -86,7 +86,6 @@ internal static partial class AgentCommands
             ["altitudeKm"] = launched.AltitudeM / 1000.0,
             ["safeAltitudeKm"] = launched.SafeAltitudeM / 1000.0,
             ["clamped"] = launched.Clamped,
-            ["rpm"] = launched.Rpm,
         }.ToJsonString();
     }
 
@@ -146,12 +145,13 @@ internal static partial class AgentCommands
         using var p = Parse(parameters);
         Vehicle drum = FindDrum(Text(p.RootElement, "drum"));
         SpinChange change = SpinControl.SetNow(drum, Number(p.RootElement, "rpm") ?? throw new ArgumentException("rpm is required"), Number(p.RootElement, "ramp") ?? 0.0);
-        return new JsonObject { ["drum"] = drum.Id, ["fromRpm"] = change.FromRpm, ["rpm"] = change.Rpm, ["maxRpm"] = change.MaxRpm, ["clamped"] = change.Clamped }.ToJsonString();
+        return new JsonObject { ["drum"] = drum.Id, ["fromRpm"] = change.FromRpm, ["rpm"] = change.Rpm, ["safeRpm"] = change.SafeRpm, ["clamped"] = change.Clamped }.ToJsonString();
     }
 
     [AgentCommand("home2.approach", Summary = "Puts a ship on the drum's axis with its free docking port facing a sled's or the drum's fixed one, closing in on it and not turning. For tests; docking is the game's own.",
         Params = ["id:string - vehicle id of a ship that is at the drum", "design:string - or make one from this saved or shipped design",
             "sled:string - to the port of the sled with this id; default the drum's fixed port", "distance:number - between the ports, m, default 30", "speed:number - m/s, default 0.5",
+            "aside:number - off the axis, m, default 0: to fly in beside the spine", "asideDeg:number - towards this angle of the drum, default 0; the spokes are at 15 and every 90 from there",
             "control:bool - take control of the ship", "drum:string - default the first drum"])]
     internal static string Approach(string parameters)
     {
@@ -163,7 +163,8 @@ internal static partial class AgentCommands
         Vehicle ship = Text(e, "id") is { } id ? FindVehicle(id)
             : InsideSpawner.Spawn(drum, new SpawnItem("ship", "Ship", SpawnKind.Design, Text(e, "design") ?? throw new ArgumentException("id or design is required"), new Vec3(1, 0, 0)),
                 new SpawnAnchor("approach", "Approach", outside, 0, 0, Corotate: false), keepClear: false);
-        Docking.Approach(sled?.Tree?.OwningVehicle ?? drum, ship, sled != null ? Docking.PortOf(sled) : Docking.PortOf(drum), Number(e, "distance") ?? 30.0, Number(e, "speed") ?? 0.5);
+        Docking.Approach(sled?.Tree?.OwningVehicle ?? drum, ship, sled != null ? Docking.PortOf(sled) : Docking.PortOf(drum), Number(e, "distance") ?? 30.0, Number(e, "speed") ?? 0.5,
+            Number(e, "aside") ?? 0.0, Number(e, "asideDeg") ?? 0.0);
         if (Flag(e, "control") == true)
         {
             Program.ControlledVehicle = ship;

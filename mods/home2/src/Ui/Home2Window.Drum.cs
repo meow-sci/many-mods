@@ -29,19 +29,18 @@ internal sealed partial class Home2Window
         if (_bodyPicker.Row("Around", status.OrbitBodies, b => b.Id, around, out int picked)) Around = status.OrbitBodies[picked].Id;
         ConsoleUi.DragRow("Altitude", "h2Altitude", ref AltitudeKm, 100f, 1_000_000f, 5f, 0, " km", "Drag, or double-click to type.");
         ConsoleUi.DragRow("Spin", "h2LaunchRpm", ref LaunchRpm, 0f, (float)Mod.Dims!.MaxRpm, 0.01f, 2, " rpm");
-        Breaks(LaunchRpm);
-        double omega = DrumDims.RpmToOmega(LaunchRpm), rim = omega * Mod.Dims.FloorRadiusM;
-        ConsoleUi.Readout("Floor gravity", ConsoleUi.Number(omega * rim / 9.80665, 2, " g"));
+        double omega = DrumDims.RpmToOmega(LaunchRpm), rim = omega * Mod.Dims.FloorRadiusM, safe = 0.0;
         if (around < status.OrbitBodies.Count)
         {
             OrbitBody body = status.OrbitBodies[around];
-            double safe = Inertia.MinSafeAltitude(body.Mu, body.MeanRadius, body.AirHeight, rim) / 1000.0;
             double most = SpinControl.Hundredths(DrumDims.OmegaToRpm(Inertia.FastestSafeRim(body.Mu, body.MeanRadius, body.AirHeight) / Mod.Dims.FloorRadiusM));
-            _notice = AltitudeKm < safe;
-            if (LaunchRpm > most + 0.005) ConsoleUi.Warning($"Around {body.Id} it turns at {most:0.00} rpm at most: faster, no orbit is safe for what lies on its floor.");
-            if (_notice)
-                ConsoleUi.Warning($"Too low for this spin: it goes to {Math.Ceiling(safe):0} km, where nothing on the turning floor dips into the air.");
+            TooFast(LaunchRpm, most, body.AirHeight > 0.0, $"around {body.Id}, at any height");
+            if (LaunchRpm <= most + 0.005) safe = Inertia.MinSafeAltitude(body.Mu, body.MeanRadius, body.AirHeight, rim) / 1000.0;
         }
+        ConsoleUi.Readout("Floor gravity", ConsoleUi.Number(omega * rim / 9.80665, 2, " g"));
+        _notice = AltitudeKm < safe;
+        if (_notice)
+            ConsoleUi.Warning($"Too low for this spin: it goes to {Math.Ceiling(safe):0} km, where nothing on the turning floor dips into the air.");
         ConsoleUi.Gap();
         if (ConsoleUi.Button("Launch to orbit", ConsoleUi.FullWidth, ConsoleButton.Primary, "h2Launch"))
             WindowActions.Launch(Around, AltitudeKm, LaunchRpm);
@@ -73,9 +72,7 @@ internal sealed partial class Home2Window
 
         ConsoleUi.Section("Change the spin");
         ConsoleUi.DragRow("New spin", "h2Rpm", ref TargetRpm, -(float)Mod.Dims.MaxRpm, (float)Mod.Dims.MaxRpm, 0.01f, 2, " rpm", "Below 0 turns the other way.");
-        if (Math.Abs(TargetRpm) > drum.MaxRpm + 0.005)
-            ConsoleUi.Warning($"At this height the drum stops at {drum.MaxRpm:0.0} rpm: faster, what lies on the floor would count as falling into the air. Launch one higher.");
-        else Breaks(TargetRpm);
+        TooFast(Math.Abs(TargetRpm), drum.SafeRpm, drum.HasAir, "at this height");
         ConsoleUi.DragRow("Over", "h2Ramp", ref RampSeconds, 0f, 600f, 0.5f, 0, " s", "Simulated time. 0: at once.");
         ConsoleUi.Hint("Parked things go along. Loose ones feel the floor change speed under them.");
         ConsoleUi.Gap();
@@ -83,10 +80,17 @@ internal sealed partial class Home2Window
         Failure("spin");
     }
 
-    private static void Breaks(double rpm)
+    /// <summary>Red text for a spin over the recommended one: why, and what can happen. It stops nobody.</summary>
+    private static void TooFast(double rpm, double orbitRpm, bool hasAir, string where)
     {
-        if (Math.Abs(rpm) > Mod.Dims!.BreakingRpm)
-            ConsoleUi.Warning($"Above {Mod.Dims.BreakingRpm:0} rpm, 50 g at the floor, small craft standing on it start to break.");
+        bool falls = rpm > orbitRpm + 0.005, tumbles = rpm > DrumDims.WalkingRpm + 0.005;
+        if (!falls && !tumbles) return;
+        string text = FormattableString.Invariant($"Faster than the recommended {Math.Min(orbitRpm, DrumDims.WalkingRpm):0.00} rpm {where}.");
+        if (falls)
+            text += " The rim is so fast that what comes off the drum, such as a kitten falling from the outside deck, can be thrown out of orbit and "
+                + (hasAir ? "fall into the atmosphere." : "crash into the ground.");
+        if (tumbles) text += FormattableString.Invariant($" Above {DrumDims.WalkingRpm:0} rpm, 6 g at the floor, kittens fall over when they walk.");
+        ConsoleUi.Error(text);
     }
 
     // ---- warp ---------------------------------------------------------------------------------------

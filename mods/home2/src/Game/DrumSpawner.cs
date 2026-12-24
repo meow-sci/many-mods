@@ -13,7 +13,7 @@ internal static class DrumSpawner
 
     public const double DefaultAltitudeKm = 800.0;
 
-    internal sealed record Launched(Vehicle Drum, double AltitudeM, double SafeAltitudeM, bool Clamped, double Rpm);
+    internal sealed record Launched(Vehicle Drum, double AltitudeM, double SafeAltitudeM, bool Clamped);
 
     public static Launched Launch(string? bodyId, double altitudeKm, double rpm)
     {
@@ -26,9 +26,11 @@ internal static class DrumSpawner
 
         if (!double.IsFinite(rpm)) throw new ArgumentException("the spin must be a number");
         double air = Math.Max((double)body.GetAtmosphereRadius() - body.MeanRadius, 0.0);
-        double most = Math.Min(dims.MaxRpm, SpinControl.Hundredths(DrumDims.OmegaToRpm(Inertia.FastestSafeRim(body.Mu, body.MeanRadius, air) / dims.FloorRadiusM)));
-        double turns = Math.Clamp(rpm, -most, most), omega = DrumDims.RpmToOmega(turns);
-        double safe = Inertia.MinSafeAltitude(body.Mu, body.MeanRadius, air, Math.Abs(omega) * dims.FloorRadiusM);
+        double omega = DrumDims.RpmToOmega(Math.Clamp(rpm, -dims.MaxRpm, dims.MaxRpm)), rim = Math.Abs(omega) * dims.FloorRadiusM;
+        double safe = rim <= Inertia.FastestSafeRim(body.Mu, body.MeanRadius, air)
+            ? Inertia.MinSafeAltitude(body.Mu, body.MeanRadius, air, rim)
+            // Too fast for this body at any height: the window has said so, and going up does not help.
+            : Inertia.MinSafeAltitude(body.Mu, body.MeanRadius, air, 0.0);
         double altitude = Math.Max(altitudeKm * 1000.0, safe);
 
         PartTree tree = Designs.LoadTree(Path.Combine(Mod.Folder, DesignFile));
@@ -49,7 +51,7 @@ internal static class DrumSpawner
         Program.MainViewport.MapCamera.SetFollow(drum, tidalLocking: false, changeControl: true, alert: false);
         Program.MainViewport.BaseCamera.SetFollow(drum, tidalLocking: false, changeControl: true, alert: false);
         DrumIndex.Refresh();
-        return new Launched(drum, altitude, safe, altitude > altitudeKm * 1000.0, turns);
+        return new Launched(drum, altitude, safe, altitude > altitudeKm * 1000.0);
     }
 
     public static string UniqueId(CelestialSystem system, string stem)

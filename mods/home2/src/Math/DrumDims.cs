@@ -54,7 +54,13 @@ internal sealed record DrumDims
     /// <summary>Of the one fixed port, at end B.</summary>
     public required double PortMountX { get; init; }
     public required double NominalRpm { get; init; }
-    /// <summary>The fastest that can be asked for, either way round.</summary>
+    /// <summary>The fastest kittens still walk and run at without falling over, 6 g at the floor (docs/physics.md).</summary>
+    public const double WalkingRpm = 5.0;
+
+    /// <summary>
+    /// The fastest that can be asked for, either way round. Over some 8 rpm things sink through the floor: the game's contacts push
+    /// two bodies apart by 1.5 m/s at most.
+    /// </summary>
     public required double MaxRpm { get; init; }
     public required double MassKg { get; init; }
     /// <summary>Of the drum without its counterweights: beside the middle, so that with them at rest and both ports on all is centred.</summary>
@@ -74,12 +80,6 @@ internal sealed record DrumDims
 
     /// <summary>How many lights in the roads can be lit at a time.</summary>
     public required int LitRoadLights { get; init; }
-
-    /// <summary>What the floor pushes with above which small craft standing on it start to break, m/s^2.</summary>
-    public const double BreakingG = 50.0 * 9.80665;
-
-    /// <summary>The spin at which the floor reaches it.</summary>
-    public double BreakingRpm => OmegaToRpm(Math.Sqrt(BreakingG / FloorRadiusM));
 
     private ProfileRect[]? _profile;
 

@@ -209,7 +209,7 @@
       "call": "home2.sled",
       "params": {
         "id": "${b.drums[0].sleds[0].id}",
-        "to": "a-near"
+        "to": "1-near"
       }
     },
     {
@@ -242,13 +242,19 @@
     {
       "call": "time.advance",
       "params": {
-        "seconds": 80
+        "seconds": 10
       },
       "timeoutMs": 240000
     },
     {
       "call": "home2.state",
       "save": "d"
+    },
+    {
+      "expect": {
+        "path": "d.drums[0].sleds[0].locked",
+        "equals": false
+      }
     },
     {
       "log": "on its way: ${d.drums[0].sleds}; bubble ${d.drums[0].bubbleVehicles}, mass ${d.drums[0].mass}, rpm ${d.drums[0].rpm}, nutation ${d.drums[0].nutationDeg}, faults ${d.faults} ${d.lastFault}"
@@ -299,8 +305,18 @@
         "equals": true
       }
     },
-    {"expect": {"path": "e.drums[0].sleds[0].locked", "equals": true}},
-    {"expect": {"path": "e.drums[0].sleds[0].target", "equals": "hub"}},
+    {
+      "expect": {
+        "path": "e.drums[0].sleds[0].locked",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "path": "e.drums[0].sleds[0].target",
+        "equals": "1-near"
+      }
+    },
     {
       "call": "home2.undock",
       "params": {

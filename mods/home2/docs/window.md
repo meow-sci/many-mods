@@ -25,7 +25,8 @@ somewhere: what, where, **Spawn**.
 | | In and around the drum | Everything in the drum's bubble with its state, the g it feels and its speed against the drum. Look at, Control, Delete, Unpark all |
 | Drum | New drum | Body, altitude, spin. Says so when the height is too low for the spin and what it will use instead |
 | | This drum | Spin, floor gravity and speed, wobble. Look at, Control, Delete (press twice) |
-| | Change the spin | At once or over some simulated seconds, up to 20 rpm. Warns above what the height allows and above what small craft stand |
+| | Change the spin | At once or over some simulated seconds, up to 7.5 rpm |
+| | Both spins | In red over the recommended spin: why, and [what can happen](physics.md#changing-the-spin). It stops nobody |
 | Balance | Counterweights | **Balance the drum** on or off, what is attached, how far the centre of mass and the drum's own axis are off. Warns when weights are at the ends of their rods |
 | | Where they are | Each weight on its rod as a bar; its tooltip has the limits and where it is going |
 | | Try a load | A mass on the floor that is only a number, to see the weights at work |

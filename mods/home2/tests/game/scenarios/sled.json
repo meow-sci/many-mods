@@ -171,7 +171,7 @@
       "call": "home2.sled",
       "params": {
         "id": "${s.id}",
-        "to": "a-near"
+        "to": "1-near"
       },
       "save": "m"
     },
@@ -221,7 +221,7 @@
       "save": "e"
     },
     {
-      "log": "at a-near: sled ${e.drums[0].sleds}; bubble ${e.drums[0].bubbleVehicles}, mass ${e.drums[0].mass}, rpm change ${e.drums[0].rpmChange}, nutation ${e.drums[0].nutationDeg}, axis ${e.drums[0].axisMovedDeg}, com ${e.drums[0].centreOfMass}, ${e.drums[0].situation}, faults ${e.faults} ${e.lastFault}"
+      "log": "at 1-near: sled ${e.drums[0].sleds}; bubble ${e.drums[0].bubbleVehicles}, mass ${e.drums[0].mass}, rpm change ${e.drums[0].rpmChange}, nutation ${e.drums[0].nutationDeg}, axis ${e.drums[0].axisMovedDeg}, com ${e.drums[0].centreOfMass}, ${e.drums[0].situation}, faults ${e.faults} ${e.lastFault}"
     },
     {
       "expect": {
@@ -373,7 +373,7 @@
       "call": "home2.sled",
       "params": {
         "id": "${s.id}",
-        "to": "a-far"
+        "to": "1-far"
       }
     },
     {
@@ -389,7 +389,7 @@
       "save": "h"
     },
     {
-      "log": "empty at a-far: sled ${h.drums[0].sleds}; bubble ${h.drums[0].bubbleVehicles}, mass ${h.drums[0].mass}, rpm change ${h.drums[0].rpmChange}, nutation ${h.drums[0].nutationDeg}, axis ${h.drums[0].axisMovedDeg}, com ${h.drums[0].centreOfMass}, ${h.drums[0].situation}, faults ${h.faults} ${h.lastFault}"
+      "log": "empty at 1-far: sled ${h.drums[0].sleds}; bubble ${h.drums[0].bubbleVehicles}, mass ${h.drums[0].mass}, rpm change ${h.drums[0].rpmChange}, nutation ${h.drums[0].nutationDeg}, axis ${h.drums[0].axisMovedDeg}, com ${h.drums[0].centreOfMass}, ${h.drums[0].situation}, faults ${h.faults} ${h.lastFault}"
     },
     {
       "expect": {

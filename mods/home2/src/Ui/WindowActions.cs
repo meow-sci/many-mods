@@ -45,7 +45,7 @@ internal static class WindowActions
         SledControl.Equip(launched.Drum);
         _launchedAt = now;
         StatusFeed.WantedDrum = launched.Drum.Id;
-        return Text($"{launched.Drum.Id} is in orbit at {launched.AltitudeM / 1000.0:0} km{(launched.Rpm < rpm - 0.005 ? FormattableString.Invariant($", at {launched.Rpm:0.00} rpm: the most that is safe there") : "")}");
+        return Text($"{launched.Drum.Id} is in orbit at {launched.AltitudeM / 1000.0:0} km");
     });
 
     /// <param name="rampSeconds">Simulated.</param>
@@ -53,7 +53,7 @@ internal static class WindowActions
     {
         SpinChange change = SpinControl.SetNow(FindDrum(drum), rpm, rampSeconds);
         return Text($"{drum} goes from {change.FromRpm:0.00} to {change.Rpm:0.00} rpm")
-               + (change.Clamped && change.Rpm != rpm ? (Math.Abs(change.Rpm) >= Mod.Dims!.MaxRpm ? ", the most it can turn" : ", the most that is safe at this height") : "");
+               + (change.Clamped ? ", the most it can turn" : "");
     });
 
     public static void Balance(bool on) => Run("balance", () =>

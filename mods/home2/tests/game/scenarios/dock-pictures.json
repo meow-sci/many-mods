@@ -1,41 +1,247 @@
 {
   "name": "dock-pictures",
-  "description": "Pictures of a ship docked at the hub's outer and inner port. The camera follows a kitten floating by, because it cannot come near enough to the hub while it follows the drum. About 30 seconds.",
+  "description": "Pictures of a ship docked to the sled at the hub and of one at the fixed port of the far end, with a kitten beside each.",
   "steps": [
-    {"call": "time.set", "params": {"speed": 1}},
-    {"call": "ui.set", "params": {"visible": false}},
-    {"call": "bridge.pacing", "params": {"fps": 60, "idleFps": 0}},
-    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopProbePowerLow", "value": false}},
-    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopProbeControlLost", "value": false}},
-    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow", "value": false}},
-    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition", "value": false}},
-    {"call": "reflect.set", "params": {"path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation", "value": false}},
-    {"call": "home2.launch", "save": "launch"},
-    {"call": "home2.sled", "params": {"to": "hub"}, "save": "sled"},
-    {"call": "home2.park", "params": {"enabled": true, "freeFlight": true, "walking": true}},
-    {"call": "time.advance", "params": {"seconds": 2}, "timeoutMs": 120000},
-    {"call": "home2.approach", "params": {"design": "home2-visitor", "sled": "${sled.id}", "distance": 30, "speed": 0.5}},
-    {"call": "time.advance", "params": {"seconds": 75, "speed": 10}, "timeoutMs": 120000},
-    {"call": "home2.state", "save": "s"},
-    {"expect": {"path": "s.drums[0].docked", "equals": 1}},
-    {"call": "home2.spawn", "params": {"what": "kitten", "where": "axis-centre", "x": -360, "radius": 11, "angleDeg": 0, "motion": "corotate", "exact": true}, "save": "kitten"},
-    {"call": "camera.orbit", "params": {"target": "${kitten.id}", "frame": "Chase", "azimuth": -50, "elevation": 30, "distance": 12, "fieldOfView": 65}},
-    {"shot": "docked-outside", "warmFrames": 4},
-    {"call": "vehicle.destroy", "params": {"id": "${kitten.id}"}},
-    {"call": "home2.undock", "params": {"sled": "${sled.id}"}},
-    {"call": "time.advance", "params": {"seconds": 3}, "timeoutMs": 120000},
-    {"call": "home2.approach", "params": {"design": "home2-visitor", "port": "inner", "distance": 30, "speed": 0.5}},
-    {"call": "time.advance", "params": {"seconds": 75, "speed": 10}, "timeoutMs": 120000},
-    {"call": "home2.state", "save": "s"},
-    {"expect": {"path": "s.drums[0].docked", "equals": 1}},
-    {"call": "home2.spawn", "params": {"what": "kitten", "where": "axis-centre", "x": -310.5, "radius": 11, "angleDeg": 0, "motion": "corotate", "exact": true}, "save": "kitten"},
-    {"call": "camera.orbit", "params": {"target": "${kitten.id}", "frame": "Chase", "azimuth": 105, "elevation": 40, "distance": 12, "fieldOfView": 65}},
-    {"shot": "docked-inside", "warmFrames": 4},
-    {"call": "vehicle.destroy", "params": {"id": "${kitten.id}"}},
-    {"call": "home2.undock", "params": {"port": "inner"}},
-    {"call": "time.advance", "params": {"seconds": 3}, "timeoutMs": 120000},
-    {"call": "home2.state", "save": "end"},
-    {"expect": {"path": "end.startupError", "equals": null}},
-    {"expect": {"path": "end.faults", "equals": 0}}
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 60,
+        "idleFps": 0
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbePowerLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbeControlLost",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation",
+        "value": false
+      }
+    },
+    {
+      "call": "home2.launch",
+      "save": "launch"
+    },
+    {
+      "call": "home2.sled",
+      "params": {
+        "to": "hub"
+      },
+      "save": "sled"
+    },
+    {
+      "call": "home2.park",
+      "params": {
+        "enabled": true,
+        "freeFlight": true,
+        "walking": true
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "call": "home2.approach",
+      "params": {
+        "design": "home2-visitor",
+        "sled": "${sled.id}",
+        "distance": 30,
+        "speed": 0.5
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 75,
+        "speed": 10
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "call": "home2.state",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.drums[0].docked",
+        "equals": 1
+      }
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "kitten",
+        "where": "axis-centre",
+        "x": -360,
+        "radius": 11,
+        "angleDeg": 0,
+        "motion": "corotate",
+        "exact": true
+      },
+      "save": "kitten"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${kitten.id}",
+        "frame": "Chase",
+        "azimuth": -50,
+        "elevation": 30,
+        "distance": 12,
+        "fieldOfView": 65
+      }
+    },
+    {
+      "shot": "docked-outside",
+      "warmFrames": 4
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "${kitten.id}"
+      }
+    },
+    {
+      "call": "home2.undock",
+      "params": {
+        "sled": "${sled.id}"
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "call": "home2.approach",
+      "params": {
+        "design": "home2-visitor",
+        "distance": 30,
+        "speed": 0.5
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 75,
+        "speed": 10
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "call": "home2.state",
+      "save": "s"
+    },
+    {
+      "expect": {
+        "path": "s.drums[0].docked",
+        "equals": 1
+      }
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "kitten",
+        "where": "axis-centre",
+        "x": 360,
+        "radius": 11,
+        "angleDeg": 0,
+        "motion": "corotate",
+        "exact": true
+      },
+      "save": "kitten"
+    },
+    {
+      "call": "camera.orbit",
+      "params": {
+        "target": "${kitten.id}",
+        "frame": "Chase",
+        "azimuth": 105,
+        "elevation": 40,
+        "distance": 12,
+        "fieldOfView": 65
+      }
+    },
+    {
+      "shot": "docked-far",
+      "warmFrames": 4
+    },
+    {
+      "call": "vehicle.destroy",
+      "params": {
+        "id": "${kitten.id}"
+      }
+    },
+    {
+      "call": "home2.undock",
+      "params": {}
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 3
+      },
+      "timeoutMs": 120000
+    },
+    {
+      "call": "home2.state",
+      "save": "end"
+    },
+    {
+      "expect": {
+        "path": "end.startupError",
+        "equals": null
+      }
+    },
+    {
+      "expect": {
+        "path": "end.faults",
+        "equals": 0
+      }
+    }
   ]
 }

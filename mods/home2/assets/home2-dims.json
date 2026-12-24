@@ -25,7 +25,7 @@
   "portMountOffsetM": 0.3014,
   "portFaceOffsetM": 0.131,
   "nominalRpm": 2.0,
-  "maxRpm": 20.0,
+  "maxRpm": 7.5,
   "massKg": 1546949000.0,
   "massCentreX": -5.8326e-05,
   "ixxPerKg": 48695.7,

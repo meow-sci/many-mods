@@ -1,6 +1,6 @@
 {
  "name": "spotlight",
- "description": "The searchlights by night, with the drum's own lamps out: a kitten in the air and a capsule on the floor lit, seen across and along the drum, from beside and inside the beam and from the floor; then by day, and off. Needs a fresh launch of the game: the drum and the capsule are the first of their names. About 25 seconds.",
+ "description": "The searchlights by night, with the light bar out: a kitten in the air and a capsule on the floor lit, seen across and along the drum, from beside and inside the beam and from the floor; then by day, and off. Needs a fresh launch of the game: the drum and the capsule are the first of their names. About 25 seconds.",
  "defaults": {
   "warmFrames": 12
  },
@@ -32,9 +32,9 @@
      }
     },
     {
-     "call": "home2.lamps",
+     "call": "home2.day",
      "params": {
-      "share": 0
+      "brightness": 0
      }
     },
     {
@@ -259,9 +259,9 @@
    "name": "by-day",
    "calls": [
     {
-     "call": "home2.lamps",
+     "call": "home2.day",
      "params": {
-      "share": 1
+      "brightness": 1
      }
     }
    ]
@@ -286,9 +286,9 @@
    "name": "off",
    "calls": [
     {
-     "call": "home2.lamps",
+     "call": "home2.day",
      "params": {
-      "share": 0
+      "brightness": 0
      }
     },
     {
@@ -314,9 +314,9 @@
    "name": "lamps-back",
    "calls": [
     {
-     "call": "home2.lamps",
+     "call": "home2.day",
      "params": {
-      "share": 1
+      "brightness": 1
      }
     }
    ],

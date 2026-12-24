@@ -106,9 +106,21 @@ Three things that are easy to get wrong:
 
 # Orbit height
 
-A body on the floor moves up to 47 m/s faster or slower than the drum. The orbit the game computes for it therefore dips on
-the far side by up to `4 a (omega r) / v`. If that dipped into air the game would leave rails for it. So a drum is never launched lower than the
-atmosphere plus that dip plus 50 km, and its spin is limited by its height (`Inertia.MinSafeAltitude`, `MaxRimSpeed`).
+A body on the floor moves up to 47 m/s faster or slower than the drum at 2 rpm. An orbit from there dips on the far side by up to
+`4 a (omega r) / v`. What lies on the floor does not follow that orbit, but what comes off the drum does, such as a kitten that falls from the outside deck.
+From a drum at 390 km around Earth probes let go at the outside, every 45 degrees round it, had these lowest points:
+
+| Spin | Lowest points |
+|---|---|
+| 2 rpm | 208 to 390 km |
+| 7.5 rpm | 210 km *under the ground* to 389 km |
+
+So a drum is launched no lower than the air plus that dip plus 50 km (`Inertia.MinSafeAltitude`), and a height has a spin up to which nothing that comes off
+is lost (`SpinControl.SafeRpm`): 6.39 rpm at 800 km around Earth, 4.38 around Luna, 2.01 at 390 km around Earth. That is advice. The window says it in red and
+sets the faster spin all the same.
+
+On the floor going over it did no harm. At 390 km around Earth and 296 km around Luna, at 7.5 rpm, a probe and a ball lay where they were after some 80,000 s at
+10,000x, as they did at 2 rpm. With parking off, 10x, 100x and 1,000x reached 1.00, 0.86 and 0.14 of what was asked for (1.00, 1.00 and 0.18 at 2 rpm).
 
 # Walking
 
@@ -255,9 +267,15 @@ reason why O'Neill coupled two of them.
 * Parked things go along: from 2 to 1 rpm at once they moved by 0.004 mm, over 10 s by 0.002 mm.
 * Loose things feel the floor pull: awake through 20 s from 1 to 2 rpm a probe moved 3.5 mm and a kitten 4.1 mm, upright.
 * The probe felt 0.248 g at 1 rpm (0.250 by the formula) and 1.003 g at 2 rpm (1.000).
-* The most is what the [orbit's height](#orbit-height) allows: 50 rpm asked for at 800 km gave 6.39.
-* It never goes over 20 rpm (`maxRpm`), 100 g at the floor; a drum launched at that goes high enough by itself (`spin-fast`). Over 14 rpm, 50 g, small
-  craft standing on the floor break, and the window says so.
+* The most is 7.5 rpm (`maxRpm`), 14 g at the floor, at any height: 50 rpm asked for gave 7.5. A drum launched at that goes high enough by itself (`spin-fast`).
+
+**Why no more than 7.5.** Two bodies that press into each other are pushed apart by 1.5 m/s at most (`NarrowPhaseCallbacks`, `MaximumRecoveryVelocity`). The floor
+turns away from a body's straight line by `a dt^2 / 2` in a step of 1/60 s, and above some 8 rpm that is more than the push makes good: at 9 rpm things
+lay 11 cm deep when they parked, at 12 rpm they went on sinking, and at 20 rpm they were through the floor in 2 s. At 7.5 rpm a probe, a kitten and two balls
+lay 3.5 cm deep and stayed there. Balls thrown along the floor with the spin at 5, 10, 15 and 20 m/s, which presses harder, went no deeper than 18 cm for a moment, by their boxes, and came to rest.
+
+**Kittens** walk and run upright enough up to 5 rpm, 6 g. At 6 rpm they fell over and got up again, at 7 and 7.5 they stayed down. So the window recommends 5 rpm
+(`DrumDims.WalkingRpm`), or less where the orbit asks for less.
 
 # Balls
 

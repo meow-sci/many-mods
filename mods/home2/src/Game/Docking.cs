@@ -28,7 +28,8 @@ internal static class Docking
     /// For tests: puts a ship on the axis with its free port facing the hub's, closing in on it. It does not turn with the drum.
     /// </summary>
     /// <param name="distanceM">Between the two port faces.</param>
-    public static void Approach(Vehicle drum, Vehicle ship, DockingPort hub, double distanceM, double speed)
+    /// <param name="asideM">Off the axis, at <paramref name="asideDeg"/> of the drum: to fly in between two spokes.</param>
+    public static void Approach(Vehicle drum, Vehicle ship, DockingPort hub, double distanceM, double speed, double asideM = 0.0, double asideDeg = 0.0)
     {
         if (ship == drum) throw new ArgumentException("the drum cannot dock with itself");
         DockingPort own = FreePort(ship);
@@ -45,6 +46,9 @@ internal static class Docking
             hub.Connector.Asmb2VehicleAsmb);
         double3 facing = double3.UnitX.Transform(hub.Connector.Asmb2VehicleAsmb).Transform(host.Body2Phys);
         double3 hubFace = (hub.Connector.PositionVehicleAsmb - drum.CenterOfMassAsmb).Transform(host.Body2Phys);
+        double angle = asideDeg * Math.PI / 180.0;
+        double3 aside = DrumIndex.TryGet(drum, out DrumInfo info)
+            ? (asideM * new double3(0, Math.Cos(angle), Math.Sin(angle))).Transform(info.Drum2Body).Transform(host.Body2Phys) : double3.Zero;
         doubleQuat body2Phys = doubleQuat.Concatenate(ship2Drum, host.Body2Phys);
         double3 ownFace = (own.Connector.PositionVehicleAsmb - ship.CenterOfMassAsmb).Transform(body2Phys);
 
@@ -53,7 +57,7 @@ internal static class Docking
         PhysicsStates state = ship.GetPhysicsStatesMutable();
         // The teleport gave it an origin of its own; the bubble's others share one.
         if (!state.TryUpdateKinematicOrigin(in bubble.Origin, ship.Id, out _, out _)) throw new InvalidOperationException($"{ship.Id} cannot be brought to the drum's origin");
-        state.Kinematic.PositionPhys = host.PositionPhys + hubFace + facing * distanceM - ownFace;
+        state.Kinematic.PositionPhys = host.PositionPhys + hubFace + aside + facing * distanceM - ownFace;
         state.Kinematic.VelocityPhys = host.VelocityPhys - facing * speed;
         state.Kinematic.Body2Phys = body2Phys;
         state.Kinematic.AngularVelocityPhys = double3.Zero;
