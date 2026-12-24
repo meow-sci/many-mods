@@ -90,6 +90,11 @@ then save and reopen the craft to confirm the parts and controls still work.
 
 # Verification
 
+**KSA 2026.12.16.6121 (2026-12-24):** all seven scenarios passed: `stock-lights` 773 steps, `modular-lights` 11173, `ooo-electrics` 232,
+`marker-colors`, `marker-night` 125, `oops-placards` 53 and `electrics-surface-attach` 65. `ooo-electrics` reads the lamp heads at new sub-part
+indices, because the placards of 2026-12-20 come first in the part. `electrics-surface-attach` failed once right after `oops-placards` and
+passed alone.
+
 The current fifteen-part design adds five common 250 mm marker strip colors, a solid shared hex-head
 fastener, locally weathered directly mating projector castings, a unified straight-taper bracket and a one-piece marker strip housing. Blender 5.3.1 deterministic export, actual continuous hinge-clearance
 checks and the native asset/texture contracts passed. Every tilting fixture clears the mount and bracket
