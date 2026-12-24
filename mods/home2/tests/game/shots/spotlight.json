@@ -1,0 +1,326 @@
+{
+ "name": "spotlight",
+ "description": "The searchlights by night, with the drum's own lamps out: a kitten in the air and a capsule on the floor lit, seen across and along the drum, from beside and inside the beam and from the floor; then by day, and off. Needs a fresh launch of the game: the drum and the capsule are the first of their names. About 25 seconds.",
+ "defaults": {
+  "warmFrames": 12
+ },
+ "shots": [
+  {
+   "name": "scene",
+   "calls": [
+    {
+     "call": "ui.set",
+     "params": {
+      "visible": false
+     }
+    },
+    {
+     "call": "home2.launch",
+     "params": {}
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 4000,
+      "speed": 1000
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 2
+     }
+    },
+    {
+     "call": "home2.lamps",
+     "params": {
+      "share": 0
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "capsule",
+      "x": 45,
+      "angleDeg": 40
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 4
+     }
+    },
+    {
+     "call": "home2.spotlight",
+     "params": {
+      "id": "home2-capsule-1"
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "x": 0,
+      "angleDeg": 45,
+      "radius": 170,
+      "exact": true,
+      "control": true
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.2
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "home2.spotlight",
+     "params": {}
+    }
+   ],
+   "picture": false
+  },
+  {
+   "name": "across-the-drum",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "fieldOfView": 75,
+      "azimuth": 0,
+      "elevation": 0,
+      "distance": 110
+     }
+    }
+   ]
+  },
+  {
+   "name": "along-the-drum",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "fieldOfView": 75,
+      "azimuth": 75,
+      "elevation": 8,
+      "distance": 150
+     }
+    }
+   ]
+  },
+  {
+   "name": "beside-the-beam",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "fieldOfView": 60,
+      "azimuth": 0,
+      "elevation": 0,
+      "distance": 14
+     }
+    }
+   ]
+  },
+  {
+   "name": "in-the-beam-to-the-lamp",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "fieldOfView": 70,
+      "azimuth": 0,
+      "elevation": 80,
+      "distance": 4
+     }
+    }
+   ]
+  },
+  {
+   "name": "in-the-beam-from-the-lamp",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "fieldOfView": 70,
+      "azimuth": 0,
+      "elevation": -70,
+      "distance": 5
+     }
+    }
+   ]
+  },
+  {
+   "name": "in-the-beam-aslant",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "fieldOfView": 60,
+      "azimuth": 60,
+      "elevation": 35,
+      "distance": 10
+     }
+    }
+   ]
+  },
+  {
+   "name": "capsule-from-the-floor",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "fieldOfView": 60,
+      "target": "home2-capsule-1",
+      "azimuth": 140,
+      "elevation": -12,
+      "distance": 25
+     }
+    }
+   ]
+  },
+  {
+   "name": "kitten-on-the-floor",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "x": 10,
+      "angleDeg": 40,
+      "exact": true,
+      "control": true
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 3
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "home2.spotlight",
+     "params": {}
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "fieldOfView": 60,
+      "azimuth": 200,
+      "elevation": -12,
+      "distance": 9
+     }
+    }
+   ]
+  },
+  {
+   "name": "both-from-the-floor",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "fieldOfView": 75,
+      "azimuth": 100,
+      "elevation": -6,
+      "distance": 45
+     }
+    }
+   ]
+  },
+  {
+   "name": "by-day",
+   "calls": [
+    {
+     "call": "home2.lamps",
+     "params": {
+      "share": 1
+     }
+    }
+   ]
+  },
+  {
+   "name": "by-day-across",
+   "calls": [
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "fieldOfView": 75,
+      "target": "home2-capsule-1",
+      "azimuth": 180,
+      "elevation": -45,
+      "distance": 120
+     }
+    }
+   ]
+  },
+  {
+   "name": "off",
+   "calls": [
+    {
+     "call": "home2.lamps",
+     "params": {
+      "share": 0
+     }
+    },
+    {
+     "call": "home2.spotlight",
+     "params": {
+      "on": false
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Surface",
+      "fieldOfView": 60,
+      "target": "home2-capsule-1",
+      "azimuth": 140,
+      "elevation": -12,
+      "distance": 25
+     }
+    }
+   ]
+  },
+  {
+   "name": "lamps-back",
+   "calls": [
+    {
+     "call": "home2.lamps",
+     "params": {
+      "share": 1
+     }
+    }
+   ],
+   "picture": false
+  }
+ ]
+}

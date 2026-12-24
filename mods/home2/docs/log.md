@@ -1,11 +1,9 @@
 # Update log
 
 ## 2026-12-24
-<<<<<<< HEAD
 * **Update**: [Sleds](physics.md#sleds) in physics and game tests: how a sled joins the drum and leaves it, first measurements.
-=======
 * **Update**: [Physics](physics.md#the-camera-and-the-floor) has how the camera is held on the floor by the game's own terrain rule; new game test `camera-floor`, shot list `camera`, command `home2.camera` and [known issue](known-issues.md#the-camera-on-the-floor).
->>>>>>> feat/home2-camera
+* **Create**: [Searchlights](searchlights.md): who gets which head, the light, the beam and its cost. New game test `spotlight`, a photo list of that name, and [known issues](known-issues.md) of the beams.
 * **Update**: The drum is 700 m long and has [counterweights](physics.md#counterweights): how they are worked out, their limits, what was measured. New game tests `balance` and `balance-dock`, new known issue about a wobble that stays, [art](art.md) of the tubes, columns, weights and lamps, and the [Balance tab](window.md).
 * **Update**: [Physics](physics.md#thrusters-and-the-drums-inertia) has how the drum turns by its true inertia, and [docking](physics.md#docking) that nothing in the mod helps it. New [known issues](known-issues.md): attitude hold and warp, small pushes beside contacts, a rare stop of the game.
 * **Update**: Results in place of the gaps in [physics](physics.md): flying in, docking, changing the spin, balls, pop up and what a landing breaks, rovers. [Game tests](game-tests.md) has the last run and `run-all.py`.

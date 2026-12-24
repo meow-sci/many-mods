@@ -11,7 +11,12 @@ namespace MeowSci.Home2.Game;
 /// <param name="Drum2Body">The drum's axes in the vehicle's body frame.</param>
 /// <param name="PartCount">Parts of the vehicle: another number means that something docked, left or broke off.</param>
 /// <param name="Docked">Balls round whatever is docked at its ports, in the drum's frame. The same list while the parts are the same.</param>
-internal sealed record DrumInfo(Part Part, double3 CentreBody, doubleQuat Drum2Body, int PartCount, IReadOnlyList<DockedBall> Docked);
+internal sealed record DrumInfo(Part Part, double3 CentreBody, doubleQuat Drum2Body, int PartCount, IReadOnlyList<DockedBall> Docked)
+{
+    /// <summary>From the drum's frame to a camera's: where a view draws what stands still in the drum.</summary>
+    public double4x4 ToEgo(Vehicle drum, Camera camera)
+        => double4x4.CreateFromQuaternion(Drum2Body) * double4x4.CreateTranslation(Part.PositionVehicleAsmb) * drum.GetMatrixAsmb2Ego(camera);
+}
 
 /// <summary>A ball in the drum's frame that holds everything docked at one of its ports.</summary>
 internal readonly record struct DockedBall(Vec3 Centre, double Radius);

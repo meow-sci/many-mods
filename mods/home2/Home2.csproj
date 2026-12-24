@@ -11,6 +11,7 @@
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
 
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsKsaMod>true</IsKsaMod>
     <ModId>home2</ModId>
     <UseStarMapApi>true</UseStarMapApi>
@@ -23,6 +24,8 @@
     <Compile Include="src/**/*.cs" />
     <ModContent Include="assets/Home2.xml" />
     <ModContent Include="assets/Home2Balls.xml" />
+    <ModContent Include="assets/Home2Shaders.xml" />
+    <ModContent Include="assets/Shaders/**/*" ModPath="Shaders/%(RecursiveDir)%(Filename)%(Extension)" />
     <!-- One dimensions file for the asset tools and the code. -->
     <ModContent Include="assets/home2-dims.json" ModPath="home2-dims.json" />
     <ModContent Include="assets/home2-spawn.json" ModPath="home2-spawn.json" />
@@ -35,7 +38,7 @@
     <ModContent Include="tests/game/vehicles/home2-sled/vehicle.xml" ModPath="Vehicles/home2-sled.xml" />
     <!-- A crewed ship of stock parts with thrusters and a docking port, to fly to the drum. -->
     <ModContent Include="tests/game/vehicles/home2-visitor/vehicle.xml" ModPath="Vehicles/home2-visitor.xml" />
-    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities" />
+    <HostAssembly Include="KSA;Brutal.Core;Brutal.Numerics;Brutal.Collections;Brutal.Memory;Brutal.Strings;Brutal.Render.Common;Brutal.Vulkan;Brutal.Vulkan.Abstractions;Brutal.Vulkan.Vma;Brutal.ShaderC;Planet.Core;Planet.Render.Core;BepuPhysics;BepuUtilities" />
   </ItemGroup>
   <!-- The window's console style, shared as source (docs/shared-code.md). -->
   <Import Project="$(RepoRoot)shared/ConsoleUi/ConsoleUi.props" />

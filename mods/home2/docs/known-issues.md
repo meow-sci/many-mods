@@ -83,6 +83,16 @@ than 1.48.0; with an older one they lie on their bodies and do not drive.
   game's own `PatchedConic.ClosestApproachSolver` out of `BubbleMergePredicate`. It did not come again in a fresh game.
 * **Next**: note the vehicles about if it returns.
 
+# Searchlights: what is not there yet
+
+* **A target throws no shadow into the beam.** See it in the photo list `spotlight`, `beside-the-beam`: the air behind the kitten is as bright as beside it. Its shadow on the floor is
+  there. The beam's shader does not read the light's shadow map. A next step is a dark cylinder behind the target, from its place and radius; the push constants are full at 128
+  bytes, so that takes a buffer.
+* **Glass and translucent things are drawn before the beams**, which add their light over them. Not looked at from a cockpit.
+* **By day a beam is faint**: with all the drum's lamps on it shows against the sky and dark floor, hardly against the lit fields (`by-day-across`).
+* **No lamp to see**: the light comes from a bare point on the axis, and there are no controls in the window. What is lit is forgotten in a save.
+* Not tested: multisampling and other quality settings than the harness's `low` profile, and two drums with lit heads.
+
 # Two drums close to each other
 
 * The park state of a bubble has one drum. A second drum in the same bubble is an ordinary body to it. Not tested; launch the second
