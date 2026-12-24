@@ -44,8 +44,8 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
     public static Controlled? Current { get; private set; }
 
     /// <summary>
-    /// The controlled rover the HUD and the rover window show, near the ground, with why it does not drive
-    /// (<see cref="HudText.Why"/>); null when no rover is controlled.
+    /// The controlled rover the HUD and the rover window show, on the ground and in flight (<see cref="DriveRules.ShowsHud"/>),
+    /// with why it does not drive (<see cref="HudText.Why"/>); null when no rover is controlled.
     /// </summary>
     public static Shown? Showing { get; private set; }
 
@@ -173,6 +173,7 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
             // Off the ground for long (flying, in orbit, carried with its wheels in the air): the craft's keys are its own.
             rover.OnWheels = DriveRules.OnWheels(rover.OnWheels, newStep ? snap!.WheelsTouching : -1, ref rover.AirSince, now, onRails,
                 real - rover.SeenStepReal, rover.NearGround);
+            rover.Stood |= rover.OnWheels;
             bool stepped = real - rover.SeenStepReal < StepRecent && rover.NearGround && !onRails;
             // A deliberate wake can precede the first fresh ground sample by a frame at high time compression.
             bool waking = real < rover.WakeInputUntil;
@@ -194,8 +195,8 @@ internal sealed class RoverControl(IClockPace clock, Action<string> log)
                     && previous.On == on && previous.InAir == inAir ? previous : new Controlled(rover, on, inAir);
             // The game leaves an uncrewed rover out of comms range attitude control only: our keys then do nothing, and
             // the HUD says so. The game's comms rule stands.
-            if (mine && rover.Layout.Core >= 0 && rover.Rig != null && !rover.Vehicle.IsDisposed
-                && (rover.OnWheels || rover.Recovery.CanReset(rover)))
+            if (!rover.Vehicle.IsDisposed && DriveRules.ShowsHud(mine, rover.Layout.Core >= 0, rover.Rig != null,
+                    rover.Layout.OtherControl, rover.Stood, rover.Recovery.CanReset(rover)))
             {
                 ControlAuthority authority = rover.Vehicle.Authority;
                 bool signalLost = authority is ControlAuthority.AttitudeOnly or ControlAuthority.UploadedBurnsOnly;

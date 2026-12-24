@@ -43,6 +43,14 @@ internal static class DriveRules
         mine && hasCore && rigged && controllable && on && onWheels;
 
     /// <summary>
+    /// Whether the controlled craft shows the driving HUD: it has a rover core and a rig, and it is a rover. That is a craft
+    /// only rover parts control, or one that has <paramref name="stood"/> on its own wheels, and it stays one however long and
+    /// high it flies. A craft with a command pod or probe core that carries a rover shows it near the ground only.
+    /// </summary>
+    public static bool ShowsHud(bool mine, bool hasCore, bool rigged, bool otherControl, bool stood, bool nearGround) =>
+        mine && hasCore && rigged && (!otherControl || stood || nearGround);
+
+    /// <summary>
     /// Whether a rover on rails in a bubble is taken off rails this frame: keys driving, a kept set speed, or a test command.
     /// A scripted drive counts too: a rover told to drive that the game put on rails would otherwise never step again.
     /// </summary>

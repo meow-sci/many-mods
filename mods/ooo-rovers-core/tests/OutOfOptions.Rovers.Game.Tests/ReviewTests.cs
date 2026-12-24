@@ -15,6 +15,7 @@ internal static class ReviewTests
         ("Steering modes: A/D steer, crab or spin; other keys untouched", Steer_modes),
         ("Saves: steering mode, aids and joint positions round trip; an old file reads as Steer, all aids, no joints", Save_settings),
         ("Keys: an upright, powered, controllable rover on its wheels takes them parked, asleep, on rails or just loaded", Keys_every_state),
+        ("HUD: stays on however long and high a rover flies; a rocket with its own pod shows it near the ground only", Hud_in_flight),
     ];
 
     private static void Keys_every_state()
@@ -51,6 +52,25 @@ internal static class ReviewTests
         Check.True(!DriveRules.TakesKeys(true, true, true, true, false, true), "switched off or out of power: refuses");
         Check.True(!DriveRules.TakesKeys(true, true, true, true, true, false), "off its wheels: refuses");
         Check.True(!DriveRules.TakesKeys(false, true, true, true, true, true), "not the controlled vehicle: refuses");
+    }
+
+    private static void Hud_in_flight()
+    {
+        // A long, high jump: off its wheels by the keys' rule, still a rover for the HUD.
+        double air = double.NaN;
+        bool w = DriveRules.OnWheels(true, 0, ref air, 0, false, 0, true);
+        w = DriveRules.OnWheels(w, -1, ref air, 60, false, 60, false);
+        Check.True(!w && !DriveRules.TakesKeys(true, true, true, true, true, w), "a minute in the air: the keys are the craft's");
+        Check.True(DriveRules.ShowsHud(true, true, true, otherControl: false, stood: true, nearGround: false), "and the HUD stays on");
+        Check.True(DriveRules.ShowsHud(true, true, true, otherControl: true, stood: true, nearGround: false), "also with a command pod for a body");
+        Check.True(DriveRules.ShowsHud(true, true, true, otherControl: false, stood: false, nearGround: false), "a rover core alone, dropped from high up: on before it ever stood");
+        // Carried by a rocket with its own pod.
+        Check.True(!DriveRules.ShowsHud(true, true, true, otherControl: true, stood: false, nearGround: false), "a rocket with its own pod: off in flight");
+        Check.True(DriveRules.ShowsHud(true, true, true, otherControl: true, stood: false, nearGround: true), "and on near the ground, as before");
+        // Never without the core, the rig or control.
+        Check.True(!DriveRules.ShowsHud(false, true, true, false, true, true), "not the controlled vehicle: off");
+        Check.True(!DriveRules.ShowsHud(true, false, true, false, true, true), "no rover core: off");
+        Check.True(!DriveRules.ShowsHud(true, true, false, false, true, true), "no rig: off");
     }
 
     private static void On_wheels()

@@ -8,7 +8,7 @@ using MeowSci.OutOfOptions.Rovers.Physics;
 namespace MeowSci.OutOfOptions.Rovers;
 
 /// <summary>
-/// The drive overlay (docs/rovers/integration.md, "HUD"): while controlling a rover near the ground, a movable
+/// The drive overlay (docs/rovers/integration.md, "HUD"): while controlling a rover, on the ground or in flight, a movable
 /// translucent gauge with a throttle (click or drag to set, wheel steps 0.5 m/s, right click zero), true and set
 /// speed, motor rpm, steering and turn radius, and lamps. Drawn after the game's interface, so hidden with it; reads
 /// the snapshot and the set speed only. Main thread.
@@ -43,6 +43,9 @@ internal static class RoverHud
     /// <summary>Times the HUD was drawn, for tests.</summary>
     public static long Drawn;
 
+    /// <summary>The rover the HUD was drawn for in the game's last interface frame, or null (tests).</summary>
+    public static RoverInstance? DrawnFor;
+
     internal static readonly ImColor8 Panel = new(0, 0, 0, 158), Track = new(228, 236, 244, 62),
         ButtonFill = new(255, 255, 255, 24), ActiveFill = new(255, 196, 65, 44), Ink = new(250, 252, 255, 255),
         Muted = new(203, 215, 225, 255), Forward = new(99, 233, 209, 255),
@@ -56,6 +59,7 @@ internal static class RoverHud
         try
         {
             ResetVisible = false;
+            DrawnFor = null;
             RoverResetPopup.Visible = false;
             if (RoverControl.Showing is not { } shown || shown.Rover.Rig is not { } rig)
             {
@@ -130,6 +134,7 @@ internal static class RoverHud
         try
         {
             Drawn++;
+            DrawnFor = rover;
             LastSize = ImGui.GetWindowSize();
             // Dragged away from the controls: the place follows, clamped fully on screen, saved once the mouse lets go.
             float2 corner = ImGui.GetWindowPos();
@@ -153,7 +158,7 @@ internal static class RoverHud
             int assist = CrabAssist.Direction(rover);
             float top = rover.Keys.Top(rover.TopSpeed);
             float set = assist == 0 ? rover.Keys.SetSpeed : CrabAssist.Speed(rover);
-            float speed = snap?.ForwardSpeed ?? 0;
+            float speed = rover.ShownSpeed;
             float motor = MotorSpeed(rig, snap, out float rpm);
 
             var draw = ImGui.GetWindowDrawList();

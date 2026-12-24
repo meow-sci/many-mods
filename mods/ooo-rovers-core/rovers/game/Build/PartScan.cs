@@ -9,7 +9,7 @@ internal readonly record struct RoverWheel(int Part, Vector3 Hub, float Radius, 
 
 /// <summary>What a scan of one vehicle's part tree found.</summary>
 internal sealed class RoverLayout(PlacedPart[] parts, RoverWheel[] wheels, int core, int cores, int batteries, int motors, int suspensions, uint[]? ids = null,
-    float travelScale = 1)
+    float travelScale = 1, bool otherControl = false)
 {
     /// <summary>The game's instance id of each part, by the same index: what a new rig is matched to the old one by.</summary>
     public uint[] Ids { get; } = ids ?? new uint[parts.Length];
@@ -27,6 +27,9 @@ internal sealed class RoverLayout(PlacedPart[] parts, RoverWheel[] wheels, int c
     public int Motors { get; } = motors;
     public int Suspensions { get; } = suspensions;
     public float TravelScale { get; } = travelScale;
+
+    /// <summary>A part that is no rover core or open seat can control the craft too (a command pod, a stock probe core).</summary>
+    public bool OtherControl { get; } = otherControl;
 }
 
 /// <summary>
@@ -104,6 +107,7 @@ internal static class PartScan
         var wheels = new List<RoverWheel>();
         int core = -1, cores = 0, batteries = 0, motors = 0, suspensions = 0;
         float travelScale = 1;
+        bool otherControl = false;
         for (int i = 0; i < tree.Length; i++)
         {
             Part part = tree[i];
@@ -114,6 +118,8 @@ internal static class PartScan
             var orientation = Quaternion.Normalize(part.Asmb2VehicleAsmb.ToBepu());
             float scale = ScaleOf(part);
             ids[i] = part.InstanceId;
+            otherControl |= family != RoverPartList.Family.Core && !OpenSeats.IsOpen(part.Template)
+                && part.SubtreeModules.Get<Control>().Length > 0;
             parts[i] = new PlacedPart(i, parent, ParentConnector(part), family == RoverPartList.Family.None ? "" : id, position, orientation, scale);
             switch (family)
             {
@@ -137,7 +143,7 @@ internal static class PartScan
                     break;
             }
         }
-        return new RoverLayout(parts, [.. wheels], core, cores, batteries, motors, suspensions, ids, travelScale);
+        return new RoverLayout(parts, [.. wheels], core, cores, batteries, motors, suspensions, ids, travelScale, otherControl);
     }
 
     /// <summary>The key of the parent's connector this part hangs on; "" when it is mounted on the parent's surface.</summary>
