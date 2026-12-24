@@ -2,6 +2,14 @@
 
 Stable releases of `purr2d2`, generated from Conventional Commits (see AGENTS.md).
 
+## 2.54.0 (2026-12-24)
+
+Changes since [`purr2d2-2.51.0`](https://github.com/meow-sci/many-mods/compare/purr2d2-2.51.0...purr2d2-2.54.0).
+
+### Fixes
+
+- support KSA 2026.12.16.6121 (a66d147)
+
 ## 2.51.0 (2026-12-21)
 
 Changes since [`purr2d2-2.50.0`](https://github.com/meow-sci/many-mods/compare/purr2d2-2.50.0...purr2d2-2.51.0).
