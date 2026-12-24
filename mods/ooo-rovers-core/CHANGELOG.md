@@ -2,6 +2,14 @@
 
 Stable releases of `ooo-rovers-core`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.51.0 (2026-12-24)
+
+Changes since [`ooo-rovers-core-1.48.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.48.0...ooo-rovers-core-1.51.0).
+
+### Fixes
+
+- keep the driving HUD on while a rover is in the air (fd1c15f)
+
 ## 1.48.0 (2026-12-22)
 
 Changes since [`ooo-rovers-core-1.45.0`](https://github.com/meow-sci/many-mods/compare/ooo-rovers-core-1.45.0...ooo-rovers-core-1.48.0).
