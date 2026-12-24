@@ -2,6 +2,15 @@
 
 Stable releases of `spacecat-spiff`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.27.0 (2026-12-24)
+
+Changes since [`spacecat-spiff-1.24.0`](https://github.com/meow-sci/many-mods/compare/spacecat-spiff-1.24.0...spacecat-spiff-1.27.0).
+
+### Fixes
+
+- the game no longer ends with a fatal error after Thug Life was used (d103a3c)
+- support KSA 2026.12.16.6121 (f897311)
+
 ## 1.24.0 (2026-12-21)
 
 Changes since [`spacecat-spiff-1.23.0`](https://github.com/meow-sci/many-mods/compare/spacecat-spiff-1.23.0...spacecat-spiff-1.24.0).
