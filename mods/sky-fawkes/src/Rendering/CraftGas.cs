@@ -15,7 +15,7 @@ internal sealed class CraftGas(Vehicle vehicle)
 
     internal GasVoxels? Voxels { get; private set; }
 
-    internal AeroVoxelVolume? Volume { get; private set; }
+    internal AeroGeometryVolume? Volume { get; private set; }
 
     internal PartTree? Tree { get; private set; }
 
@@ -32,7 +32,7 @@ internal sealed class CraftGas(Vehicle vehicle)
     /// <summary>The craft's voxels changed: its solid cells and surface points are to be worked out again.</summary>
     internal bool ShapeIsNew;
 
-    internal void Attach(GasVoxels voxels, AeroVoxelVolume volume)
+    internal void Attach(GasVoxels voxels, AeroGeometryVolume volume)
     {
         Voxels?.Remove(this);
         (Voxels, Volume) = (voxels, volume);
@@ -64,8 +64,10 @@ internal sealed class CraftGas(Vehicle vehicle)
         {
             float3 origin = volume.GridOriginAsmb;
             int3 cells = volume.Cells;
-            _half = new Vector3(cells.X, cells.Y, cells.Z) * (0.5f * volume.CellSize);
-            _centre = new Vector3(origin.X, origin.Y, origin.Z) + _half;
+            Vector3 grid = new Vector3(cells.X, cells.Y, cells.Z) * (0.5f * volume.CellSize);
+            _centre = new Vector3(origin.X, origin.Y, origin.Z) + grid;
+            // The game keeps MarginCells empty cells on every side of the parts.
+            _half = grid - new Vector3(AeroGeometryVolume.MarginCells * volume.CellSize);
         }
 
         (centre, half) = (_centre, _half);

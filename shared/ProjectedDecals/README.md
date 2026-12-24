@@ -83,14 +83,16 @@ Rules the pass relies on, worth keeping when changing it:
 * A decal is lit the way KSA lights a vessel part (the deferred `Content/Core/Shaders/PbrMaterial.frag` since KSA
   2026.12.7, `Mesh/MeshIndirect.frag` before), as a matte
   print (metallic 0, roughness 0.7): the sun times `global.lighting.occlusionColor` (its transmittance through
-  the atmosphere, zero once it has set) and the screen cloud shadows, shadowed by the cascaded shadow maps and
+  the atmosphere, zero once it has set) and the screen cloud shadows, shadowed by the darker of the cascaded shadow
+  maps and the screen space shadows (since KSA 2026.12.16; none in the editor or with the setting off), and by
   celestial shadows; planet shine; the clustered lights' screen-space pre-pass; the sky's ambient light
   (`getPBRLightingAmbient`) with SSAO. The pipeline therefore binds, besides the global set (0), the depth
   sampler (1) and the bindless table (2), the game's CSM set (3, with its dynamic offset), light-system set (4)
   and SSAO set (5), and sets the CSM filter specialization constant (id 10) from the game's setting, as
   `PbrMaterialRenderer` does. The deferred pass reads its sun shadow from the shadow pre-pass
-  (`PbrMaterialShadowPrePass.frag`: CSM times screen cloud shadows times celestial shadow); the decal computes the
-  same product inline, because the editor does not run that pre-pass and forward-lit buildings are not in it.
+  (`PbrMaterialShadowPrePass.frag`: `min(CSM, screen space shadow)` times screen cloud shadows times celestial shadow); the decal computes the
+  same product inline, because the editor does not run that pre-pass and forward-lit buildings are not in it. It
+  defines `FRAGMENT_SHADER`, as stock fragment shaders do, so the cascades take their dither from the pixel.
   Differences that remain: the deferred pass multiplies the material's AO into SSAO and draws part highlights,
   the decal does neither. Until 2026-12-09 decals took the raw sun colour with a small constant ambient, so
   after sunset or in shadow they glowed far brighter than the hull. When a KSA upgrade changes the part

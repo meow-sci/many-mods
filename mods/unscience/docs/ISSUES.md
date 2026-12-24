@@ -5,7 +5,17 @@ description: "Known gaps, regressions and pending in-game acceptance for unscien
 tags: [unscience, issues]
 ---
 
-## Current triage — KSA 2026.12.7.6067
+## Current triage — KSA 2026.12.16.6121
+
+[6121 compatibility review](ksa-6121-compatibility.md): the solution builds with 0 warnings, all 19 game-free suites and all
+thirteen harness scenarios pass, and no new fault is open. Two things to know:
+
+- **Pebbles recipes with trees must be captured again.** An Earth recipe saved on 6067 that includes trees is refused with
+  "changed since capture; recapture its stock recipe", because the game's tree meshes changed. This is the designed
+  signature check. Next step for the player: capture the stock recipe on the new build.
+- The 6067 live risks below (RISK-A, RISK-C, RISK-D) are still open; none was checked on 6121.
+
+## Triage — KSA 2026.12.7.6067
 
 Code upgrade and managed validation: [6067 compatibility review](ksa-6067-compatibility.md). The solution
 builds against 6067 with 0 warnings and all 22 game-free suites pass (including `Ksa6067Checks`, negative-

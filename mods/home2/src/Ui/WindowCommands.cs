@@ -16,9 +16,10 @@ internal static class WindowCommands
     [AgentCommand("home2.window", Summary = "Opens or closes the mod's window and sets its pickers, without pressing anything. Returns what it shows and where its "
         + "controls are: controls by id, x and y (the middle, in ui.pointer coordinates) and visible (inside the window's clip). They are recorded from the first call on, so "
         + "call it, wait three frames and call it again before a ui.pointer. last is the outcome of the last button.",
-        Params = ["visible:bool - default true", "tab:string - Inside, Drum or Warp", "what:string - id from home2.places", "where:string - id from home2.places",
+        Params = ["visible:bool - default true", "tab:string - Inside, Drum, Balance or Warp", "what:string - id from home2.places", "where:string - id from home2.places",
             "angleDeg:number", "floating:bool", "select:string - vehicle id in the list", "popWho:string - one, nearKitten or all", "popHeight:number - m",
             "popSideways:number - m/s", "around:string - body to launch round", "altitudeKm:number", "launchRpm:number", "rpm:number - the new spin", "ramp:number - simulated seconds to get there",
+            "testTonnes:number", "testX:number - m", "testAngleDeg:number",
             "scrollTo:string - bring this control into view", "record:bool - default true"])]
     internal static string Window(string parameters)
     {
@@ -45,6 +46,9 @@ internal static class WindowCommands
         window.LaunchRpm = Number(e, "launchRpm") ?? window.LaunchRpm;
         window.TargetRpm = Number(e, "rpm") ?? window.TargetRpm;
         window.RampSeconds = Number(e, "ramp") ?? window.RampSeconds;
+        window.TestTonnes = Number(e, "testTonnes") ?? window.TestTonnes;
+        window.TestX = Number(e, "testX") ?? window.TestX;
+        window.TestAngleDeg = Number(e, "testAngleDeg") ?? window.TestAngleDeg;
         if (Text(e, "scrollTo") is { } scrollTo) ConsoleTrace.ScrollTo = scrollTo;
         window.Show(Flag(e, "visible") ?? true);
 

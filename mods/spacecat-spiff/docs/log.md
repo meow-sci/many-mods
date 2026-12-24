@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-24
+* **Create**: [KSA 2026.12.16.6121 notes](ksa-6121.md), with the fatal error on exit after Thug Life that `shared/ThugLife` no longer causes; [game tests](game-tests.md) status and [overview](overview.md) follow the renamed `GaugeCanvas.IsVisibleIn`.
+
 ## 2026-12-12
 * **Update**: RATE / Hold now keeps the tilt: [why it flies stably](parts-and-tuning.md#why-it-flies-stably) and [measured numbers](parts-and-tuning.md#measured-in-game-ksa-6067-spiff-pod-at-the-launch-site) (air no longer turns an enabled kitten), [stability assist](design-ux.md#stability-assist), [patch groups](overview.md#patch-groups), [game tests](game-tests.md) (`rate-hold`, `spiff.flight-computer`, `spiff.mark-nose`). The README named the wrong default assist; it is Upright.
 

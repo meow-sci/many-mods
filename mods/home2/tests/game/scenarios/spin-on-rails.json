@@ -17,7 +17,7 @@
     {"expect": {"path": "first.drums[0].inertiaType", "equals": "Axisymmetric"}},
     {"expect": {"path": "first.drums[0].situation", "equals": "Freefall"}},
     {"expect": {"path": "first.drums[0].rpm", "min": 1.999998, "max": 2.000002}},
-    {"call": "camera.orbit", "params": {"frame": "Chase", "azimuth": 40, "elevation": 25, "distance": 700}},
+    {"call": "camera.orbit", "params": {"frame": "Chase", "azimuth": 40, "elevation": 25, "distance": 1300}},
     {"shot": "drum", "warmFrames": 8},
     {"call": "time.advance", "params": {"seconds": 60}, "timeoutMs": 90000},
     {"call": "home2.measureWarp", "params": {"speed": 1000, "seconds": 3, "warmUp": 1.5}},

@@ -15,7 +15,7 @@ internal static partial class KittenHud
     private static long _displayAt;
 
     private static bool BoardLocked(KittenEva kitten) => Vehicle.ControlsLockout.Create(Universe.GetSimulationSpeed(),
-        kitten.FlightComputer.AttitudeMode, kitten.FlightComputer.BurnMode, kitten.Authority).IsLockedOutTimeWarp;
+        kitten.FlightComputer.AttitudeMode, kitten.FlightComputer.BurnMode, kitten.Authority, kitten.Id).IsLockedOutTimeWarp;
 
     private static void ClearBoardCache()
     {

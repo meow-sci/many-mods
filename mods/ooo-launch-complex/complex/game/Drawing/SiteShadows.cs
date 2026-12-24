@@ -610,10 +610,11 @@ void main()
         return MathF.Abs(c.X) - rx <= 1f && MathF.Abs(c.Y) - ry <= 1f && c.Z - rz <= 1f;
     }
 
-    // The pipeline depends on the cascades' descriptor set layout and render target, which Program.RebuildShadowRenderers
-    // replaces, and on the shaders and settings that Program.RebuildRenderer reloads, which StaticObjectRenderer.Rebuild
-    // marks with a new pre-pass pipeline (our shader switch does too). Both run with the device idle, so the old pipeline
-    // is out of use when the first frame after them builds a new one.
+    // The pipeline depends on the cascades' descriptor set layout and target format, which live as long as the cascade system
+    // (one for the whole run: a new map size resizes its target in place, and our viewport is dynamic), and on the shaders
+    // and settings that Program.RebuildRenderer reloads, which StaticObjectRenderer.Rebuild marks with a new pre-pass
+    // pipeline (our shader switch does too). That runs with the device idle, so the old pipeline is out of use when the
+    // first frame after it builds a new one.
     private static bool EnsurePipeline(CascadedShadowSystem csm)
     {
         if (_pipeline.VkHandle != 0 && ReferenceEquals(csm, _pipelineCsm) && _pipelineStaticPrePass.VkHandle == StaticObjectRenderer.PrePassPipeline.VkHandle)
@@ -647,8 +648,11 @@ void main()
         var stage = new VkPipelineShaderStageCreateInfo { Name = Presets.Entrypoint.Main, Module = _module, Stage = VkShaderStageFlags.VertexBit };
         // DepthData.VertexInput is native memory that only PartModelRenderer.DepthData.Dispose frees, at the game's end.
         VkPipelineRasterizationStateCreateInfo rasterization = PartModelRenderer.DepthData.CreateRasterizationStateCreateInfo();
-        VkDynamicState* dynamicStates = stackalloc VkDynamicState[1] { VkDynamicState.DepthBias };
-        var dynamicState = new VkPipelineDynamicStateCreateInfo { DynamicStateCount = 1, DynamicStates = dynamicStates };
+        // The same dynamic states as the game's own cascade pipelines (PartModelRenderer.DepthData, SplineRenderer): the
+        // cascade system sets viewport and scissor once per cascade, and a baked viewport here would leave them undefined
+        // for the game's draws after ours and keep the old map size after a resize.
+        VkDynamicState* dynamicStates = stackalloc VkDynamicState[3] { VkDynamicState.DepthBias, VkDynamicState.Viewport, VkDynamicState.Scissor };
+        var dynamicState = new VkPipelineDynamicStateCreateInfo { DynamicStateCount = 3, DynamicStates = dynamicStates };
         var info = new VkGraphicsPipelineCreateInfo
         {
             Layout = _pipelineLayout,

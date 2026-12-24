@@ -11,7 +11,7 @@ status: stable
 # What it does
 
 One row in `assets/MagicLegs.xml` patches the stock part `CoreLandingA_Prefab_MediumLandingLegA` with
-`CrashTolerance="6.5e7"` (pascals, so 65 MPa). It is the only landing leg in KSA 2026.12.7.6067. Player documentation:
+`CrashTolerance="6.5e7"` (pascals, so 65 MPa). It is the only landing leg in KSA 2026.12.16.6121. Player documentation:
 [../README.md](../README.md). Mod id `magic-legs`, release major `1`, no code.
 
 # Why stock legs break

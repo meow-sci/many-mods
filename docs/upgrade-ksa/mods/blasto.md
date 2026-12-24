@@ -4,7 +4,7 @@ title: blasto game touchpoints
 description: Blasto swaps KSA's forward terrain pipelines for private ones built from transformed Planet shaders with a cloned descriptor set 2, captures nozzle state on physics workers and drives native dust; its riskiest seam is the PlanetRenderer pipeline build and Render transpiler.
 tags: [ksa, upgrade, blasto, renderer, shaders, celestials, terrain, particles, vehicles, saves, lifecycle, ui, imgui]
 resource: ../../../mods/blasto/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:00Z }
 status: stable
@@ -157,13 +157,13 @@ stock file's folder.
 |---|---|---|---|---|---|
 | `src/Rendering/TerrainBlastShaders.cs:Compile` | `ModLibrary.Get<ShaderReference>("PlanetVert" / "PlanetFrag" / "PlanetTessEvaluation")`, `.ModPath`, `.Stage`; `ShaderCompilerResolve.GetCompileOptionsWithIncludeCallback`, `ShaderModuleUtils.FromString` | content-id | `Content/Core/DefaultAssets.xml` (`<Shader Id=...>`), `RenderCore/ShaderModuleUtils.cs`, `RenderCore.Shaders/ShaderCompilerResolve.cs`, `KSA/ShaderReference.cs` | silent-inert | medium |
 | `src/Rendering/TerrainBlastRenderer.cs:AfterCompileFromText`, `TerrainShaderSources.cs` | `ShaderModuleUtils.FromString(Device, ReadOnlySpan<byte> shaderCode, VkShaderStageFlags, CompileOptions?, ReadOnlySpan<byte> debugName)` postfix, arguments by position (`__1` source, `__4` name); remembers modules mods compile from text so the private stages build on another mod's terrain shader. Silent if reordered or bypassed: that mod's terrain work vanishes while Blasto draws | harmony-postfix | `RenderCore/ShaderModuleUtils.cs` | wrong-draw | medium |
-| `src/Rendering/TerrainShaderSource.cs` (`PlanetFrag`) | `Planet.frag` anchors `void main()`, `    // Lighting calculations`, `    outColor = finalColor;`; injected `BlastoMaterial(blendedDiffuse, roughness, worldNormal)` needs those locals to mean albedo / final roughness / final normal **before** lighting, and lighting to follow the anchor; `outColor` location 0 forward output | shader-anchor | `Content/Core/Shaders/Planet/Planet.frag` | wrong-draw | high |
+| `src/Rendering/TerrainShaderSource.cs` (`PlanetFrag`) | `Planet.frag` anchors `void main()`, `    // Lighting calculations`, `    outColor = finalColor;`; injected `BlastoMaterial(blendedDiffuse, roughness, worldNormal)` needs those locals to mean albedo / final roughness / final normal **before** lighting, and lighting to follow the anchor; `outColor` location 0 forward output. Since 6121 the stock text also pulls `Lighting/SunShadows.glsl` (`TerrainShadowWarp.glsl`) and declares set 3 binding 0 `SunShadowTerrain`, which the private layout already carries | shader-anchor | `Content/Core/Shaders/Planet/Planet.frag` | wrong-draw | high |
 | `src/Rendering/TerrainShaderSource.cs` (`PlanetVert`) | `Planet.vert` anchors `void main()`, `    outWorldPosition = worldPos;` | shader-anchor | `Content/Core/Shaders/Planet/Planet.vert` | wrong-draw | high |
 | `src/Rendering/TerrainShaderSource.cs` (`PlanetTessEvaluation`) | `PlanetTessEvaluation.tese` anchors `void main(void)`, 8-space `\n        outWorldPosition = vec4(worldPos.xyz, 1.0f);`, 4-space `\n    outWorldPosition = vec4(worldPos.xyz, 1.0f);`; local `displacedPosition` = displaced surface point | shader-anchor | `Content/Core/Shaders/Planet/PlanetTessEvaluation.tese` | wrong-draw | high |
 | `src/Rendering/TerrainShaderSource.cs:FragmentDeclarations` | varying `layout(location = 7)` (V/TE out, F in) and `layout(std430, set = 2, binding = 13)` must stay unused by the four stock stages and `Common/Planet.glsl`; tess-control must not start forwarding outputs that collide | shader-include | `Content/Core/Shaders/Planet/*.{vert,tesc,tese,frag}`, `Content/Core/Shaders/Common/Planet.glsl` (`BINDING_PLANET_*`) | validation-error | high |
 | `src/Rendering/BlastRenderResources.cs:Prepare` (camera-relative CCE) | `worldPos` is a camera-relative position in CCE orientation: Blasto packs `(markCcf - (-camera.GetPositionEgo(body)).Transform(body.GetCce2Ccf())).Transform(inverse)`. A change of terrain position space or relative origin makes marks slide, swim or vanish | shader-anchor | `Content/Core/Shaders/Planet/Planet.vert`, `PlanetTessEvaluation.tese`, `KSA/Camera.cs` (`GetPositionEgo`), `KSA/Celestial.cs` (`GetCce2Ccf`) | wrong-draw | high |
 | depth-equal invariance | Render uses `_solidEqual`/`_solidTessEqual` when the depth pre-pass ran (always since 5967 removed the toggle, except wireframe); Blasto's recompiled vertex/tess-eval must produce the same depth as stock `PlanetDepth*` pre-pass shaders (holes or flicker otherwise). The 6067 shadow pre-pass also depth-equals with stock `PlanetVert` | shader-anchor | `Content/Core/Shaders/Planet/PlanetDepth*.{vert,tese,frag}`, `PlanetShadowPrePass.frag` | wrong-draw | medium |
-| shadows and screen-space targets | Since 5967 `Planet.frag` takes its shadow factor from the shadow pre-pass texture (`global.lighting.shadowPrePassHandle`), computed with the stock normal map, not Blasto's perturbed normal; the opaque pre-pass writes g-buffer normal/PBR from stock `PlanetDepth.frag`. Blasto's albedo/roughness/normal changes reach only forward lighting (expected; check for seams in SSR/AO around marks) | shader-include | `Content/Core/Shaders/Planet/Planet.frag`, `PlanetShadowPrePass.frag`, `PlanetDepth.frag`, `Common/GBuffer.glsl` | wrong-draw | low |
+| shadows and screen-space targets | Since 5967 `Planet.frag` takes its shadow factor from the shadow pre-pass texture (`global.lighting.shadowPrePassHandle`), computed with the stock normal map, not Blasto's perturbed normal (since 6121 also with screen space shadows, which Blasto leaves native); `Planet.frag` itself then fades the sun at the terrain's rim, after the material splice, so marks fade with the ground; the opaque pre-pass writes g-buffer normal/PBR from stock `PlanetDepth.frag`. Blasto's albedo/roughness/normal changes reach only forward lighting (expected; check for seams in SSR/AO around marks) | shader-include | `Content/Core/Shaders/Planet/Planet.frag`, `PlanetShadowPrePass.frag`, `PlanetDepth.frag`, `Common/GBuffer.glsl` | wrong-draw | low |
 | `tools/validate-shaders.sh` | expects one known stock baseline link failure (`planetNormalTexture` declared as different sampler types in vertex vs tess stages) and normalizes it in temporary copies only; if stock fixes or changes that, update the script, not the shaders | shader-include | `Content/Core/Shaders/Planet/Planet.vert`, `PlanetTessEvaluation.tese` | validation-error | low |
 
 ## Celestials and terrain sampling
@@ -269,7 +269,7 @@ enable Vulkan validation layers, so "no validation errors" only covers what reac
 (`harness/ksa-agent logs` after the runs).
 
 * Log: `[Blasto] Terrain hooks installed: private set2 binding13, six sets, 128-byte push constants, six forward
-  pipelines.`, `[Blasto] Initialized for KSA 2026.12.7.6067.`, then on the first terrain build `[Blasto] Terrain
+  pipelines.`, `[Blasto] Initialized for KSA 2026.12.16.6121.`, then on the first terrain build `[Blasto] Terrain
   material renderer ready (64 marks per view; tessellated and untessellated pipelines); ...`. No `Initialization
   failed`, `Private terrain build failed`, `Terrain upload failed`, no Vulkan validation errors (layout,
   descriptor, pipeline-handle or destroyed-object messages) and no device loss. (`smoke` checks the state behind
@@ -294,6 +294,16 @@ enable Vulkan validation layers, so "no validation errors" only covers what reac
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 2026.12.7.6067, [build record](../builds/2026.12.16.6121.md)): no break, no code fix; only the
+  `GameBuild` written into a save's `blasto.json` moved. `PlanetRenderer`: the sun depth pipeline lost its push constants and
+  depth bias and `RebuildShadowResources` is gone (6097); `CreateRenderPipelines` still writes the same ten fields and
+  `Render` still has its one six-set bind. `Planet.frag` includes the new `SunShadows.glsl` and reads the terrain shadow
+  UBO in set 3 (6097): every anchor still occurs once. Verified on Windows: Release build, `Blasto.Tests`,
+  `inspect_host.cs`, stage validation; the three transformed stages compiled with the game's shaderc and validated, standard
+  and `RAY_QUERIES_SUPPORTED`; the stage link check needs glslang and runs in CI. In game: every scenario on Windows, 8 of 8: on `low` smoke 27 steps, test-mark 74, exhaust 58, rebuild 86, tuning 70,
+  saves 65, window 115; on `blasto-reflections` smoke 27 and reflections 51. The log has no shader, hook or
+  renderer error, and the pictures of marks, exhaust, rebuild and reflections were looked at. By hand, marks on
+  Luna under a low sun (4 and 12 degrees) darken with the ground and leave no holes.
 * **2026.12.7.6067** (from 2026.11.25.5949, [build record](../builds/2026.12.7.6067.md)): compile break:
   `Celestial.SampleBiomeIdMap/SampleBiomeControlMap` moved to `Celestial.Terrain` (5999) -> `SurfaceProfiles`
   calls `body.Terrain.*` (bodies identical). Load break: `CreateRenderPipelines` gained a shadow pre-pass stage

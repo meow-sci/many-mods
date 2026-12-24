@@ -7,6 +7,10 @@ tags: [unscience, scope, game-integration, part, editor, and]
 
 # Part Editor & Robotics — Game Integration Scope
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+Unchanged at 6121 (checked by reading; the suite builds and its game-free checks pass). Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 verification (2026-12-07)
 
 No code change in this area. `VehicleEditor.cs` changed only in launch-window, tank-role and

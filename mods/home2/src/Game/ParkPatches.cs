@@ -37,6 +37,7 @@ internal static class ParkPatches
         harmony.Patch(Find(typeof(PhysicsBubble), "FullPhysicsConstrainedStep"), postfix: Hook(nameof(AfterConstrainedStep)));
         harmony.Patch(Find(typeof(PhysicsBubble), "FullPhysicsUnconstrainedStep"), prefix: Hook(nameof(BeforeUnconstrainedStep)),
             postfix: Hook(nameof(AfterUnconstrainedStep)));
+        HeavyInertia.Apply(harmony);
         KittenPatches.Apply(harmony);
 
         static MethodInfo Find(Type type, string name) => AccessTools.DeclaredMethod(type, name)
@@ -86,6 +87,7 @@ internal static class ParkPatches
         park.Info = info;
         park.Tick++;
         park.Parked.Clear();
+        BalanceControl.Tick(drum, info!, park);
         SpinControl.Tick(drum, info!, time);
         PopUps.Apply(states, park, drum, info!, time);
 
@@ -434,28 +436,34 @@ internal static class ParkPatches
         CarryParked(__instance);
     }
 
-    /// <summary>How the drum turned before a step that is going to forget it.</summary>
-    private readonly record struct Turning(VehicleUpdateState? Drum, double3 Rate, doubleQuat Body2Phys);
+    /// <summary>How the drum turned before a step.</summary>
+    private readonly record struct Turning(VehicleUpdateState? Drum, Attitude Attitude, Vec3 Rates, Moments Inertia);
 
     /// <summary>
-    /// Off rails without contacts, as when a docked ship fires its thrusters, the game turns a body by the inverse of its inertia.
-    /// It works that out in floats, where the drum's determinant (10^40) is infinite: the inverse is 0 and the drum stops dead.
-    /// No thruster can change its turning by anything that shows, so it just goes on turning.
+    /// Off rails without contacts, as when a docked ship fires its thrusters, the game takes the turning rate through the inertia and
+    /// its inverse as floats, which rounds the drum's by far more than thrusters change it. So it is turned here in doubles
+    /// instead (<see cref="RigidTurn"/>), by the torque the game worked out for the step.
     /// </summary>
     private static void BeforeUnconstrainedStep(PhysicsBubble __instance, out Turning __state)
     {
         __state = default;
         if (DrumIndex.IsEmpty || ParkRegistry.Get(__instance) is not { Drum: { } drum } || drum.GetReadOnlyProps().Situation.IsOnRails()) return;
-        __state = new Turning(drum, drum.Kinematic.AngularVelocityPhys, drum.Kinematic.Body2Phys);
+        doubleQuat q = drum.Kinematic.Body2Phys;
+        var attitude = new Attitude(q.X, q.Y, q.Z, q.W);
+        __state = new Turning(drum, attitude, attitude.RotateBack(drum.Kinematic.AngularVelocityPhys.ToVec3()), HeavyInertia.Of(in drum.GetReadOnlyProps()));
     }
 
     private static void AfterUnconstrainedStep(PhysicsBubble __instance, ref SimStep subStep, Turning __state)
     {
         Hits.Count(ref Hits.UnconstrainedStep);
-        if (__state.Drum is { } drum && __state.Rate.Length() is > 0.0 and var rate)
+        if (__state.Drum is { } drum)
         {
-            drum.Kinematic.AngularVelocityPhys = __state.Rate;
-            drum.Kinematic.Body2Phys = doubleQuat.Concatenate(__state.Body2Phys, doubleQuat.CreateFromAxisAngle(__state.Rate / rate, rate * subStep.DeltaTime));
+            // The game's own estimate at both ends of the step. Mass that leaves takes its share of the spin along, so the rates do not feel it.
+            Vec3 torque = 0.5 * (drum.Disturbances[0].TorqueBody + drum.Disturbances[1].TorqueBody).ToVec3();
+            (Attitude q, Vec3 rates) = RigidTurn.Step(__state.Attitude, __state.Rates, __state.Inertia, torque, subStep.DeltaTime);
+            drum.Kinematic.AngularVelocityPhys = q.Rotate(rates).ToDouble3();
+            drum.Kinematic.Body2Phys = new doubleQuat(q.X, q.Y, q.Z, q.W);
+            DrumPush.Add(torque, subStep.DeltaTime);
             Hits.Count(ref Hits.DrumTurned);
         }
         CarryParked(__instance);

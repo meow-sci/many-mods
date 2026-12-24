@@ -25,14 +25,14 @@ docs (build, releases, CI, commits) are in [../../../docs/](../../../docs/index.
 
 ## Compatibility
 
-* [Compatibility and integration map](COMPATIBILITY.md) - Every KSA, StarMap and Harmony seam Purr2D2 depends on, audited against the pinned KSA 2026.12.7.6067 snapshot.
+* [Compatibility and integration map](COMPATIBILITY.md) - Every KSA, StarMap and Harmony seam Purr2D2 depends on, audited against the pinned KSA 2026.12.16.6121 snapshot.
 * [KSA 6067 compatibility review](ksa-6067-compatibility.md) - What KSA 2026.11.25.5949 → 2026.12.7.6067 changed for Purr2D2 (deferred g-buffer, reflection-probe state bit, collider meshes in the shared buffers, clutter sweeps), the fixes, and what was verified offline.
 
 ## Validation
 
 * [Purr2D2 checks and release specifics](releases.md) - Which checks gate a Purr2D2 release, how to run them from the repository root, and what is specific to Purr2D2's releases and updates.
 * [Host metadata and frame-loop inspection](host-validation.md) - How tools/inspect_host.cs checks hook signatures, private members and render order against the real KSA DLL without loading it.
-* [Testing Purr2D2 in the game](game-tests.md) - The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, swing-contact, slice-clutter, growth, saves, saves-restored, saves-cleaned, saves-outdated, windows and game-profiler scenarios check, with their 6067 results.
+* [Testing Purr2D2 in the game](game-tests.md) - The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, swing-contact, slice-clutter, growth, saves, saves-restored, saves-cleaned, saves-outdated, windows and game-profiler scenarios check, with their results on 6121 and 6067.
 * [Acceptance record](ACCEPTANCE.md) - Dated record of each feature and compatibility revision with its managed, host and native acceptance evidence.
 * [Slice performance measurements and preparation](slice-performance.md) - Where a slice and the physics of its pieces spend their time, how to measure it (profiler rows, purr2d2.perf, purr2d2.frames), what the 2026-12-12 work saved, and the JIT warmup and export changes.
 

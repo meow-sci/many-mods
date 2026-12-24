@@ -52,7 +52,7 @@ internal sealed partial class Home2Window
         ConsoleUi.Readout("Floor gravity", drum.FloorG);
         ConsoleUi.Readout("Floor speed", drum.WallSpeed);
         ConsoleUi.Readout("Wobble", drum.Wobble, "Between the spin and the drum's axis.");
-        ConsoleUi.Readout("Inertia", drum.Inertia, "Axisymmetric: the game can spin it under time warp for ever without error.");
+        ConsoleUi.Readout("Inertia", drum.Inertia, "Axisymmetric: nothing attached beside the axis. The Balance tab shows what the counterweights make of the rest.");
         ConsoleUi.Gap();
         float third = ConsoleUi.ButtonColumn(3);
         if (ConsoleUi.Button("Look at", third, id: "h2DrumLook")) WindowActions.LookAt(drum.Id);

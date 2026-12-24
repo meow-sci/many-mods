@@ -11,7 +11,9 @@ internal static class Patcher
 {
     private static Harmony? _harmony;
 
-    public static void Patch(InfluencedRuntime runtime)
+    /// <param name="runtime">The running mod.</param>
+    /// <param name="beforeGameDispose">Called as the game shuts down, before it disposes its renderer.</param>
+    public static void Patch(InfluencedRuntime runtime, Action beforeGameDispose)
     {
         _harmony = new Harmony("MeowSci.Influenced");
         try
@@ -25,6 +27,7 @@ internal static class Patcher
             SaveHooks.Apply(_harmony);
             FrameHook.OnFrame = runtime.Update;
             FrameHook.Apply(_harmony);
+            ShutdownHook.Apply(_harmony, beforeGameDispose);
         }
         catch
         {
@@ -39,6 +42,7 @@ internal static class Patcher
             return;
         var harmony = _harmony;
         _harmony = null;
+        Try(() => ShutdownHook.Remove(harmony), "shutdown hook");
         Try(() => FrameHook.Remove(harmony), "frame hook");
         Try(() => SaveHooks.Remove(harmony), "save hooks");
         Try(() => DesignHooks.Remove(harmony), "design hooks");

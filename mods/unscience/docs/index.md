@@ -14,7 +14,7 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 
 ## Testing in the game
 
-* [Testing unscience in the game](game-tests.md) - The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, dropdowns, pages, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit and pebbles scenarios check, with the 6067 acceptance item each covers, the results of the first live run on KSA 2026.12.7.6067 and what is still not scriptable.
+* [Testing unscience in the game](game-tests.md) - The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, dropdowns, toolbox-list, pages, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit and pebbles scenarios check, with the 6067 acceptance item each covers, the results of the latest live run on KSA 2026.12.16.6121 and what is still not scriptable.
 
 ## Known issues and backlog
 
@@ -36,7 +36,7 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 * [Exhaust Plumes (pyro) — Game Integration Scope](scope/exhaust-plumes.md) - No code change: every typed, struct, Harmony, reflection and GLSL touchpoint pyro uses is byte-identical or moved only by line number.
 * [Game Integration Surface — master index (unscience KSA mod suite)](scope/game-integration-surface.md) - Master index of every unscience game integration point (Harmony patches, reflection, game types, shaders, assets).
 * [Ground clutter: imported GLB materials](scope/ground-clutter-glb-materials.md) - The GLB conversion is unchanged through KSA 6067; opacity, diffuse and bindless conventions hold, and imported materials share the 6033 clutter shader cache like stock ones.
-* [Ground clutter: Pebbles](scope/ground-clutter.md) - Checked statically against `2026.12.7.6067` from `2026.11.25.5949`: Pebbles borrows the renderer-owned per-planet `ClutterSparseTextures` (5973-5977) and keys its source-colour shader variant apart in the 6033 clutter...
+* [Ground clutter: Pebbles](scope/ground-clutter.md) - At KSA 6121 Pebbles keeps the stock `Impostor` of far trees and takes 1-8 LODs; since 6067 Pebbles borrows the renderer-owned per-planet `ClutterSparseTextures` (5973-5977) and keys its source-colour shader variant apart in the 6033 clutter shader cache.
 * [Parachutes (free-fallin) — Game Integration Scope](scope/parachutes.md) - Permanent reference for detecting when KSA game updates break free-fallin, the global parachute texture/tint/PBR customizer.
 * [Part Editor & Robotics — Game Integration Scope](scope/part-editor-and-robotics.md) - Editor/robotics game seams (Don't Stifle Me, Godzilla, PartCloner): unchanged at KSA 6067; the Iron Man editor seams moved to Spacecat Spiff.
 * [Pixel-Grid & Custom-Render Mods — Game Integration Scope](scope/pixel-grids-and-render.md) - Blinky, Its So Shiny and Thug Life game seams and the shared PartRenderFilter; KSA 6067 fixed the five-parameter Compose* overloads, selection-outline remap, probe skips and the Blinky comms guard.
@@ -57,6 +57,7 @@ unscience is one KSA mod bundling a suite of submods (adapter, library and tests
 
 ## Compatibility (current)
 
+* [KSA 6121 upgrade: impact, fixes and acceptance](ksa-6121-compatibility.md) - Upgraded the suite from 2026.12.7.6067 to 2026.12.16.6121: Blinky's comms guard follows the new NoSignal authority, Pebbles keeps the impostor data of Earth's far trees and the game's new clutter limits, graffiti takes the new screen space shadows; all thirteen harness scenarios pass, and an Earth forest and graffiti were checked by hand in the game.
 * [KSA 6067 upgrade — impact, remediation and acceptance](ksa-6067-compatibility.md) - Upgraded the suite from 2026.11.25.5949 to 2026.12.7.6067: one compile break and ten silent render, reflection and gameplay breaks fixed (two were Iron Man's, since moved to Spacecat Spiff); the 2026-12-11 live run passed all eleven harness scenarios and fixed Hot Pursuit window sizing, Pebbles never applying and a spurious War Paint startup error; live risks listed.
 * [unscience game touchpoints (repository root)](../../../docs/upgrade-ksa/mods/unscience.md) - Condensed per-submod index of every game touchpoint, the full string-reflection watchlist, render/shader couplings and in-game acceptance; follow it on a KSA upgrade.
 

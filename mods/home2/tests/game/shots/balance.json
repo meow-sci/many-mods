@@ -1,0 +1,174 @@
+{
+ "name": "balance",
+ "description": "The Balance tab while the weights take out a load of 600 t, beside the weight in the tube that is sliding. Needs a fresh launch of the game. About 40 seconds.",
+ "defaults": {
+  "warmFrames": 12
+ },
+ "shots": [
+  {
+   "name": "scene",
+   "picture": false,
+   "calls": [
+    {
+     "call": "ui.set",
+     "params": {
+      "visible": false
+     }
+    },
+    {
+     "call": "home2.launch",
+     "params": {}
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 4000,
+      "speed": 1000
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 2
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    }
+   ]
+  },
+  {
+   "name": "balance-sliding",
+   "ui": true,
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "ui.set",
+     "params": {
+      "visible": true
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": -3,
+      "angleDeg": 15
+     }
+    },
+    {
+     "call": "home2.balance",
+     "params": {
+      "testTonnes": 600,
+      "testX": 150,
+      "testAngleDeg": 60,
+      "testRadius": 220
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 20
+     }
+    },
+    {
+     "call": "home2.window",
+     "params": {
+      "visible": true,
+      "tab": "Balance"
+     }
+    },
+    {
+     "call": "bridge.wait",
+     "params": {
+      "frames": 20
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": -25,
+      "distance": 6,
+      "fieldOfView": 75
+     }
+    }
+   ]
+  },
+  {
+   "name": "balance-done",
+   "ui": true,
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 150,
+      "speed": 10
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": -80,
+      "angleDeg": 15
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 3
+     }
+    },
+    {
+     "call": "home2.window",
+     "params": {
+      "visible": true,
+      "tab": "Balance"
+     }
+    },
+    {
+     "call": "bridge.wait",
+     "params": {
+      "frames": 20
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": -25,
+      "distance": 6,
+      "fieldOfView": 75
+     }
+    }
+   ]
+  }
+ ]
+}

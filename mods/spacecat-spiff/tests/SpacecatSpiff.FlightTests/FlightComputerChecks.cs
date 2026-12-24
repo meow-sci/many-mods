@@ -117,6 +117,10 @@ internal static class FlightComputerChecks
         }
         Require(!new GaugeCanvas { VisibleInContext = [GaugeVisibilityFlag.EVA, GaugeVisibilityFlag.Vehicle] }.IsContextVisible(),
             "mutually exclusive vehicle/EVA conjunction stays false");
+        Require(new GaugeCanvas { VisibleInContext = [GaugeVisibilityFlag.EVA, GaugeVisibilityFlag.Vehicle], ContextMatch = GaugeContextMatch.Any }.IsContextVisible(),
+            "EVA OR Vehicle canvas shows for an activated kitten (6121)");
+        Require(!new GaugeCanvas { VisibleInContext = [GaugeVisibilityFlag.EVA], ContextMatch = GaugeContextMatch.Any }.IsContextVisible(),
+            "EVA-only OR canvas stays hidden for an activated kitten");
         Require(new GaugeCanvas { VisibleInContext = [(GaugeVisibilityFlag)999] }.IsContextVisible(),
             "unknown context retains stock fallback");
     }
@@ -184,7 +188,7 @@ internal static class FlightComputerChecks
             var parameters = method.GetParameters();
             object?[] args = parameters.Select(parameter => parameter.ParameterType == typeof(IEnumerable<CodeInstruction>)
                 ? (object)new[] { new CodeInstruction(OpCodes.Ret) }
-                : parameter.ParameterType == typeof(MethodBase) ? AccessTools.Method(typeof(GaugeCanvas), nameof(GaugeCanvas.IsVisibleInAll))
+                : parameter.ParameterType == typeof(MethodBase) ? AccessTools.Method(typeof(GaugeCanvas), nameof(GaugeCanvas.IsVisibleIn))
                 : null).ToArray();
             bool rejected = false;
             try { ((IEnumerable<CodeInstruction>)method.Invoke(null, args)!).ToArray(); }

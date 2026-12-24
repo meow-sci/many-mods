@@ -1,7 +1,7 @@
 ---
 type: Validation Guide
 title: Testing Purr2D2 in the game
-description: The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, swing-contact, slice-clutter, growth, saves, saves-restored, saves-cleaned, saves-outdated, windows and game-profiler scenarios check, with their 6067 results.
+description: The harness layer, test vessel and purr2d2.* bridge commands, and what the smoke, slice-part, slice-swing, swing-contact, slice-clutter, growth, saves, saves-restored, saves-cleaned, saves-outdated, windows and game-profiler scenarios check, with their results on 6121 and 6067.
 tags: [testing, harness, scenarios, ksa-agent, validation, slicing]
 resource: ../tests/game/
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T10:10:00Z }
@@ -133,6 +133,19 @@ fresh launch with RT off, with the code of 2026-12-11 too. Give a spawned pod a 
 
 `aboveTerrain` in `vehicle.place` does not know the launch pad, whose surface is about 2 m above the terrain: a kitten placed that
 way ends up inside the pad. Give an altitude there (77.6 m at the default launch site).
+
+# Results on KSA 2026.12.16.6121 (2026-12-24)
+
+AlexPC, `low` / `purr2d2-rt`, no failure: smoke 17 checks, slice-part 46, slice-swing 44, swing-contact 237, slice-clutter 56, growth 17
+(128 to 256 MiB of vertices), windows 44, game-profiler 78, saves 39, saves-restored 26, saves-cleaned 22, saves-outdated 62.
+
+By script, on both profiles: a beach rock, new in this build. They lie on Earth's beaches at -6 to 3 m altitude, for example about
+7.5 km east of the pad, at 28.608, -80.528. One ground object is a loose cluster up to about 45 m wide, and its centre can be bare sand between two
+rocks, so `purr2d2.approach` with a small standoff leads nowhere. Stand on the outer side of a rock: `standoff` 41 and
+`bearing` 20 from that one, then nearer by what `purr2d2.slice` with `dryRun` reports as the `hit` distance. The cut took about 0.2 s and left pieces of 12,800 t and 2,700 t,
+grey as before, with a glowing cut face. A tree cut in the same session left a stump and a crown with its leaves.
+
+In `camera.orbit` for a kitten with `frame` `Surface`, a negative `elevation` looks down from above. The scenarios here use positive ones and look up from the grass.
 
 # Results on KSA 2026.12.7.6067 (2026-12-12, the mass never stops a cut)
 

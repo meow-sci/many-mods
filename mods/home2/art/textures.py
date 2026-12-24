@@ -497,6 +497,16 @@ def main():
             path = OUT / f'{sheet}_{kind}.png'
             write_png(path, image)
             print('TEXTURE', path.name, path.stat().st_size // 1024, 'KB', flush=True)
+    for sheet, colour in sheets.FLAT_SHEETS.items():
+        # Lamp glass: ribbed and a little dirty, lit all over but weakly: the game's glow is always white, so the
+        # colour has to come from the paint.
+        y, x = np.mgrid[0:64, 0:64].astype(np.float32) / 64
+        dirt = .85 + .15 * noise(x, y, 77, 1)[..., None]
+        rib = .5 + .5 * np.cos(x * 2 * np.pi * 8)[..., None]
+        flat = np.ones((64, 64, 3), np.float32)
+        for kind, image in (('Diffuse', flat * rgb(colour) * dirt), ('Normal', flat * np.array([.5, .5, 1], np.float32)),
+                            ('ORM', flat * np.array([1, .35, 0], np.float32)), ('Emissive', flat * dirt * (.26 + .1 * rib))):
+            write_png(OUT / f'{sheet}_{kind}.png', image)
 
 
 if __name__ == '__main__':

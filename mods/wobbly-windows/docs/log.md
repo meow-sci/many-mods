@@ -1,5 +1,8 @@
 # Update log
 
+## 2026-12-24
+* **Update**: [Testing Wobbly Windows in the game](game-tests.md), [Release maintenance](releases.md) and [Implementation research](implementation-research.md) point at KSA 2026.12.16.6121; from this build on the review is the entry in the touchpoint map's upgrade history.
+
 ## 2026-12-11 (console style)
 * **Update**: [Overview](overview.md) describes the settings window, now in the game's console style (`ConsoleStyle` shell, `MSC-WOB` signature, WOBBLE / WINDOWS / DIAGNOSTICS tabs). [Testing Wobbly Windows in the game](game-tests.md) adds the `settings-window` scenario, `wobble.state` `settingsUi`, `wobble.settings` `tab`, the window's new ImGui name `##WobblyWindows.Settings`, and the run where all nine scenarios pass.
 

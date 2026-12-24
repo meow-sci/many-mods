@@ -4,7 +4,7 @@ title: shared game touchpoints
 description: Game touchpoints of every source-shared module under shared/ and which mods compile each; the riskiest seam is ProjectedDecals' screen-space decal pass, which samples the g-buffer normals and the D32S8 scene depth after a scene resolve (Influenced: colour-only, before the blooms; graffiti: the final one, with depth) and compiles its GLSL against the game's live shader includes.
 tags: [ksa, upgrade, shared, renderer, shaders, parts, iva, camera, ui, menu, input, profiler, lifecycle, runtime, thug-life]
 resource: ../../../shared/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.5, at: 2026-12-11T16:00:00Z }
 status: stable
@@ -101,8 +101,8 @@ It is not in the repository yet.
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `ProjectedDecals/DecalRenderer.cs` (compile) | `ShaderModuleUtils.FromString`; include root found through `ModLibrary.Get<ShaderReference>("GridFrag").ModPath` | content-id | `RenderCore/ShaderModuleUtils.cs`, `Content/Core/DefaultAssets.xml` (`GridFrag`) | silent-inert | high |
-| `ProjectedDecals/DecalShaders.cs` | `#include` of `Common/Camera.glsl` (pulls `Global.glsl`: camera, lighting `sunPosition`, `sunColor`, `occlusionColor`, `planetColor`), `Common/TextureSet.glsl` (`SET_TEXTURE` 2), `Common/Lighting.glsl` (`getPBRLightingAmbient` 12-arg overload), `Lighting/PunctualLighting.glsl`, `Lighting/CascadedShadows.glsl`, `Common/CelestialShadows.glsl` | shader-include | `Content/Core/Shaders/Common/`, `Content/Core/Shaders/Lighting/` | silent-inert | high |
-| `ProjectedDecals/DecalShaders.cs` (lighting parity) | Mirrors `PbrMaterial.frag` (deferred since 6042) and its shadow pre-pass `PbrMaterialShadowPrePass.frag` (CSM x screen cloud shadows x celestial shadow), computed inline because the editor runs no shadow pre-pass; normal decode `(n * 2 - 1)` of `EncodeNormal` | shader-anchor | `Content/Core/Shaders/PbrMaterial.frag`, `PbrMaterialShadowPrePass.frag`, `Common/GBuffer.glsl` | wrong-draw | high |
+| `ProjectedDecals/DecalShaders.cs` | `#include` of `Common/Camera.glsl` (pulls `Global.glsl`: camera, lighting `sunPosition`, `sunColor`, `occlusionColor`, `planetColor`), `Common/TextureSet.glsl` (`SET_TEXTURE` 2), `Common/Lighting.glsl` (`getPBRLightingAmbient` 12-arg overload; pulls `Lighting/ScreenSpaceShadows.glsl`, `GetScreenSpaceShadow`, since 6121), `Lighting/PunctualLighting.glsl`, `Lighting/CascadedShadows.glsl` (`FRAGMENT_SHADER` defined: its cascade dither and disk rotation come from `gl_FragCoord`; it must take no screen derivatives), `Common/CelestialShadows.glsl` | shader-include | `Content/Core/Shaders/Common/`, `Content/Core/Shaders/Lighting/` | silent-inert | high |
+| `ProjectedDecals/DecalShaders.cs` (lighting parity) | Mirrors `PbrMaterial.frag` (deferred since 6042) and its shadow pre-pass `PbrMaterialShadowPrePass.frag` (`min(CSM, screen space shadow)` x screen cloud shadows x celestial shadow), computed inline because the editor runs no shadow pre-pass; normal decode `(n * 2 - 1)` of `EncodeNormal` | shader-anchor | `Content/Core/Shaders/PbrMaterial.frag`, `PbrMaterialShadowPrePass.frag`, `Common/GBuffer.glsl` | wrong-draw | high |
 
 ## Renderer (ThugLife: main-pass quad)
 
@@ -112,6 +112,7 @@ and draws only its own entries.
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `ThugLife/ThugLifeRenderPatches.cs:Apply` | `SuperMeshRenderSystem.RenderMainPass` postfix by `nameof` (runs once per rendered viewport: main, crew portraits, reflection probes; binds the `CommandBuffer commandBuffer` parameter by name) | harmony-postfix | `KSA/SuperMeshRenderSystem.cs`, `KSA/Program.cs` (`RenderViewport`) | patch-install | medium |
+| `ThugLife/ThugLifeRenderPatches.cs:BeforeGameDispose` | `Program.Dispose()` (declared override) prefix: `JobSystems.WaitAll()`, `Program.GetRenderer().Device.WaitIdle()`, then frees this copy's GPU objects; StarMap unloads mods after the device is gone, and freeing them then is an access violation | harmony-prefix | `KSA/Program.cs` (`Dispose`) | patch-install / crash on exit | medium |
 | `ThugLife/ThugLifeQuadRenderer.cs` (pipeline) | Own Vulkan pipeline via `Program.OffscreenTarget.SetupGraphicsPipeline` (dynamic rendering; samples and D32S8 depth baked; guarded per draw by `Program.RenderedViewport.OffscreenTarget.Samples` / `DepthFormat`); `RenderingPresets.ReverseZDepthStencil.DepthTestWrite`, `Presets.BlendState.BlendColorAlpha`, `Renderer.DynamicStateInfo` / `ViewportState`; `SimpleVkTexture`, `VkUtils.UploadBufferToImage` / `StageAndUploadToBuffer` | pipeline-format | `KSA.Rendering/RenderTarget.cs`, `KSA/RenderingPresets.cs`, `KSA/Program.cs`, `RenderCore/SimpleVkTexture.cs` | wrong-draw | high |
 | `ThugLife/ThugLifeQuadRenderer.cs:RecordDraw` | `Program.GetRenderCamera()`, `Camera.MVP.viewProjection`, `Program.SetViewport(cmd)`; skips `ViewportType.ReflectionProbe` when `camera.Following` is the wearer (6016); `Vehicle.GetMatrixAsmb2Ego(Camera)`, `Part.PositionEgo`, `Part.Asmb2Ego` | typed-call | `KSA/Program.cs`, `KSA/Camera.cs`, `KSA/Vehicle.cs`, `KSA/Part.cs` | wrong-draw | medium |
 | `ThugLife/ThugLifeQuadRenderer.cs:BuildPipeline` | `UnlitMeshVert` / `UnlitMeshFrag` via `ModLibrary.Get<ShaderReference>` (fragment writes alpha 1: transparency is geometry); vertex layout position + UV, push constant one `float4x4` | content-id | `Content/Core/DefaultAssets.xml`, `Content/Core/Shaders/Mesh/UnlitMesh.*` | crash | medium |
@@ -137,7 +138,7 @@ scenarios and OutOfOptions' `open-seats`.
 | `IvaRendering/IvaForceRender.cs:Patch` | `PartModel(PartModelModule.Template)` constructor (protected) postfix | harmony-postfix | `KSA/PartModel.cs` | patch-install | medium |
 | `IvaRendering/IvaForceRender.cs` | `PartModel.Instances`, `PartModel.Template`, `PartModelModule.Template.Internal` (cleared), `RayTracing == RaytracingMode.ShadowProxy` (left alone) | typed-call | `KSA/PartModel.cs`, `KSA/PartModelModule.cs` | silent-inert | medium |
 | `IvaRendering/VehicleInteriorRender.cs:Patch` | `PartTree.UpdateRenderData`, `PartTree.ComposeRenderData` prefix + finalizer (by `nameof`, single overloads) | harmony-prefix | `KSA/PartTree.cs`, `KSA/VehicleEditor.cs` (`ComposeRenderData` caller) | patch-install | medium |
-| both | Readers of `Template.Internal`: `PartTreeRenderData.Compose` (`!Internal \|\| interiors`), `AeroVoxelSourceGatherer.GatherPartMeshes` (6005, debug "Part Meshes" source only) | typed-call | `KSA/PartTreeRenderData.cs`, `KSA/AeroVoxelSourceGatherer.cs`, every `rg 'Template.Internal\|\.Internal\b'` hit | wrong-draw | medium |
+| both | Readers of `Template.Internal`: `PartTreeRenderData.Compose` (`!Internal \|\| interiors`), `AeroVoxelSourceGatherer.GatherPartMeshes` (6005, debug "Part Meshes" source only; since 6121 a part whose only models are internal falls back to its colliders there) | typed-call | `KSA/PartTreeRenderData.cs`, `KSA/AeroVoxelSourceGatherer.cs`, every `rg 'Template.Internal\|\.Internal\b'` hit | wrong-draw | medium |
 
 ## Camera and IVA (IvaCamera)
 
@@ -249,6 +250,15 @@ No harness scenario belongs to `shared/`; the consumers' scenarios cover it.
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 2026.12.7.6067, [build record](../builds/2026.12.16.6121.md)): no compile break; one visual
+  gap. Part lighting now takes the darker of the cascades and the new screen space shadows
+  (`GetScreenSpaceShadow(gl_FragCoord)`), and the cascade choice is dithered per pixel under `FRAGMENT_SHADER`.
+  `DecalShaders` had neither, so a logo or graffiti would have stayed lit inside a hull's contact shadow: it now does
+  both. Verified: the shader compiled with the game's shaderc and validated; in game (Windows, 2026-12-24) through
+  Influenced: `lighting`, `branding` and `backlit` on `low` and on `high` (MSAA x2, SSAO, screen space shadows
+  Medium), `editor` and `scaled-parts` too, pictures looked at: logos darken with the hull, no speckle or stripes.
+  Graffiti by hand on `high` (unscience's review): lit and shadowed right on a hull, grass and sand. ExternalCrew,
+  ThugLife, IvaRendering and IvaCamera are checked with their consumers (see those maps).
 * **2026.12.7.6067** (from 2026.11.25.5949, [build record](../builds/2026.12.7.6067.md)): one compile break,
   `DecalRenderer` read the removed `OpaquePrePassData.Target`; it now reads
   `OpaquePrePassData.NormalTextureForSampling`, the g-buffer normal target, every frame. The depth descriptor

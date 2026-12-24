@@ -1,5 +1,10 @@
 # Blinky library
 
+## KSA 6121 compatibility
+
+- **Comms guard.** `AttitudeOnly` and `UploadedBurnsOnly` became one state, `ControlAuthority.NoSignal`; the guard
+  below reads that. A grid without signal still stays dark instead of flickering.
+
 ## KSA 6067 compatibility
 
 - **Render filter.** The shared `PartRenderFilter` failed to install on 6067 because 6016 added a

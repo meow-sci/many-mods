@@ -15,9 +15,10 @@ This document serves as a comprehensive index of all mods and libraries in this 
 
 > **Game integration scope:** for how each feature plugs into KSA (Harmony patches, reflection, game types, shaders, assets) and how to check what a game update breaks, start at [`scope/FULL_SCOPE.md`](scope/FULL_SCOPE.md) and its master index [`scope/game-integration-surface.md`](scope/game-integration-surface.md). Keeping `scope/` current is mandatory — see [`AGENTS.md`](../AGENTS.md).
 
-## KSA 6067 compatibility and discovery
+## KSA 6121 compatibility and discovery
 
-Current baseline: **2026.12.7.6067**, previous **2026.11.25.5949**. Review, fixes and live risks:
+Current baseline: **2026.12.16.6121**, previous **2026.12.7.6067**. Review, fixes and live risks:
+[6121 compatibility review](ksa-6121-compatibility.md) and, for the open 6067 risks, the
 [6067 compatibility review](ksa-6067-compatibility.md); game touchpoint map:
 [`docs/upgrade-ksa/mods/unscience.md`](../../../docs/upgrade-ksa/mods/unscience.md).
 
@@ -27,11 +28,11 @@ Current baseline: **2026.12.7.6067**, previous **2026.11.25.5949**. Review, fixe
 | humble-arteest.lib | Paint bits 14..31 (`PaintBitShift = 14`, above 6016 `RECEIVES_REFLECTION_PROBE` bit 13); paints the 6041/6042 deferred pre-pass `MeshNormalIndirect.frag` plus forward `MeshIndirect.frag` (and optional raytraced) |
 | free-fallin.lib | Fourth, required projection target `ModelNormal.frag` (6042 main-view pre-pass) |
 | thug-life.lib | Skips the followed vessel's reflection probe; stops drawing (logs once) if MSAA sample count or depth format changes |
-| pebbles.lib | Borrows `GroundClutterRenderer.PlanetSparseTextures[body]` (5973-5977); `ShaderKeys` transpiler gives source-colour variants their own 6033 shader-cache key |
+| pebbles.lib | Borrows `GroundClutterRenderer.PlanetSparseTextures[body]` (5973-5977); `ShaderKeys` transpiler gives source-colour variants their own 6033 shader-cache key; `ClutterGraph.Material` keeps the stock `Impostor` of far trees (6076-6093); 1-8 LODs, 32 variants |
 | hot-pursuit.lib | `FitToGame` fits feed sizes inside the main viewport (`ViewportEx.FitWithin`, 6021) |
-| blinky.lib | No re-ignite while 6054 control authority is `AttitudeOnly`/`UploadedBurnsOnly` |
+| blinky.lib | No re-ignite while the control authority is `NoSignal` (6109; 6054 had `AttitudeOnly`/`UploadedBurnsOnly`) |
 | Beverage Cooler (since moved to Wing Walker) | `MaxMeals="12"` keeps 12 meals after the 5991 meal-density change; the native test reads it from the decoded template |
-| ksa-upgrade.tests | `Ksa6067Checks` real-DLL seam pins (fails at the first check against 5949) |
+| ksa-upgrade.tests | `Ksa6121Checks` and `Ksa6067Checks` real-DLL seam pins (each fails at its first check against the build before) |
 
 Sidecar IDs/versions are unchanged. The build has 0 warnings and all 22 game-free suites of the time passed
 (three were Iron Man's, since moved to Spacecat Spiff); native game acceptance is pending. Live risks: Blinky
@@ -868,7 +869,8 @@ checks on the real KSA.dll (`Ksa5707Checks`, via the shared `KsaAssemblyProbe`):
 binding method, and the static color pass skips null pipelines.
 The 5801 metadata checks also verify kitten animation phase fields and that the pose hook follows
 native locomotion/condition selection, alongside the per-kitten ownership/save regression suite.
-`Ksa6067Checks` pins the current baseline: the five-parameter `Compose*` overloads and `SelectedInstances`,
+`Ksa6121Checks` pins the newest baseline: the `ControlAuthority` members, `GroundClutterMaterialReference.Impostor` and
+its use in the clutter pipelines, and `LOD_COUNT` 8. `Ksa6067Checks` pins the one before: the five-parameter `Compose*` overloads and `SelectedInstances`,
 the reflection-probe state bit below the paint shift and the deferred pre-pass shaders,
 Pebbles' sparse-texture constructor and shader-cache key, reflection-probe viewports, `ViewportEx.FitWithin`,
 control authority and `HabitatTemplate.MaxMeals`. Run against the 5949 DLL (`KSA_DLL_DIR`) it fails at the first

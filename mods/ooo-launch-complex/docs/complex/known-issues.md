@@ -65,12 +65,34 @@ built by `make.ps1`; after a texture change run `make.ps1 -Stage textures`.
 * **Engine site** (`day-engines`): no small piping, cables or blast doors; the bunker's berms are hard hulls (`m_engines.py`).
 * **Bubbles**: caps of cut cells and slots where three members meet (`m_shells.py`).
 
+## Texture slots
+
+**The game stops after about 22 pictures at scale 2 in one run** (KSA 2026.12.16.6121)
+* See: launch with `ooo-rovers-core,ooo-launch-complex` and take pictures with `"scale": 2`. The 23rd ends the game: "FreeListIndexPool is
+  full, and is not allowed to grow" in `BindlessTextureLibrary.AddTexture`, then a fatal error in `Program.Dispose` that hides it.
+* Known: a fault of the game. `AtmosphereRenderer.DestroyFrameResources` does not free `PrefilteredSkyLutBindlessHandle`, so every
+  renderer rebuild loses slots, and a picture at scale 2 rebuilds twice: 10 slots each, whatever mods are loaded. The table has 1024. Taken
+  at the start: 532 without our parts, 634 with the rover core and pack, 798 with the launch complex too. The code is the same in
+  2026.12.7.6067, where `complex-trench-smoke` passed with its 21 pictures at scale 2 on 2026-12-21; the count there was not measured.
+* A player loses about 5 slots per rebuild (by calculation), so some 45 changes of window size or graphics settings in one session. Not tried.
+* `complex-trench-smoke` now takes its pictures at scale 1. In other lists keep to 20 pictures at scale 2 per game start.
+* Next: report it to the game's developers; check `DestroyFrameResources` on the next build.
+
 ## Function and proof
 
+* **`rover-editor-four` stops at `pose.spawnBottom`** (-0.280 and -0.277 on 2026.12.16.6121, limit -0.25). It passed at 0.024 on 2026-12-17, before
+  the rover pack was remade. `complex-proving-hauler` dropped alike, from 0.034 to -0.259 on 2026.12.7.6067 ([game tests](../game-tests.md#proving-grounds-stress-drives)),
+  so the new parts' bounds are the likely reason, not the game. The rover lands upright at its place; a copy without this check passed all 129 steps. Next: measure the bounds
+  against the wheels' lowest point, then correct the parts or let the owner set the limit.
+* **`rover-editor-six` stops with 5 of 6 wheels touching after braking** (three of three runs on 2026.12.16.6121). It lands on six. One middle wheel carries
+  nothing at rest; a copy without this check passed all 127 steps. No run on 2026.12.7.6067 was found, so whether it is new is not known. Next: run it with a 2026.12.7.6067
+  game, then compare the wheel loads at rest.
+* **Run `complex-walk-full` with no other game starting**: the game drops held keys when its window loses the focus (`Program.OnFocus`), and the kitten
+  stops on open paving as "stuck". Seen twice on 2026-12-24, each time in another place; alone the same route arrives.
 * **No walk route is tested** through the Science Center's airlock and labs, up to the deck of engine stand 1 or into its bunker. Next: add routes to
   `check.py` and `complex-walk-full`, run `tests/game/walk-joints.py`.
 * **Engine testing** is scenery; stands have the places `engine-stand-1` to `-3`. The LC-1 flame trench effect uses native solid-motor exhaust state. KSA's secondary viewports currently omit the native volumetric trail pass, and the stock airborne plume retains its original behavior.
-* **A system without Earth is untested**: KSA 2026.12.7.6067 itself stops at the start when no body has an ocean (`OceanRenderer.CreateCullingIndexBuffers`).
+* **A system without Earth is untested**: KSA itself stops at the start when no body has an ocean (seen on 2026.12.7.6067 in `OceanRenderer.CreateCullingIndexBuffers`, the same code in 2026.12.16.6121).
   Our answer there is "no site" (`LaunchComplexSystem.TryGetSite`).
 * **The game can stop when the editor opens on a craft just spawned**: `Collection was modified` in `SequencePerformanceList.Compute`, twice on
   2026-12-16 in test runs. A worker walks the parts while the main thread changes them (`Program.cs`, `_sequencePerformanceJob`); none of our code is in

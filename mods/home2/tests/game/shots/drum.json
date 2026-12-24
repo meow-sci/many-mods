@@ -50,7 +50,7 @@
       "frame": "Surface",
       "azimuth": 240,
       "elevation": -28,
-      "distance": 560,
+      "distance": 1050,
       "fieldOfView": 60
      }
     }
@@ -66,7 +66,7 @@
       "frame": "Surface",
       "azimuth": 330,
       "elevation": -20,
-      "distance": 480,
+      "distance": 900,
       "fieldOfView": 60
      }
     }
@@ -82,7 +82,7 @@
       "frame": "Chase",
       "azimuth": 172,
       "elevation": 5,
-      "distance": 420,
+      "distance": 800,
       "fieldOfView": 60
      }
     }
@@ -98,7 +98,7 @@
       "frame": "Chase",
       "azimuth": 5,
       "elevation": -3,
-      "distance": 200,
+      "distance": 410,
       "fieldOfView": 60
      }
     }
@@ -119,7 +119,7 @@
       "what": "kitten",
       "control": true,
       "exact": true,
-      "x": -144,
+      "x": -354,
       "radius": 2.5,
       "angleDeg": 90
      }
@@ -163,7 +163,7 @@
       "what": "kitten",
       "control": true,
       "exact": true,
-      "x": -116,
+      "x": -307.5,
       "radius": 3,
       "angleDeg": 270
      }
@@ -348,6 +348,441 @@
       "elevation": -10,
       "distance": 7,
       "fieldOfView": 65
+     }
+    }
+   ]
+  },
+  {
+   "name": "tube-along",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": 20,
+      "angleDeg": 10.5
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 150,
+      "elevation": -12,
+      "distance": 9,
+      "fieldOfView": 70
+     }
+    }
+   ]
+  },
+  {
+   "name": "tube-top",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": 12,
+      "angleDeg": 15
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": -15,
+      "distance": 7,
+      "fieldOfView": 65
+     }
+    }
+   ]
+  },
+  {
+   "name": "column-foot",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": 300,
+      "angleDeg": 11
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": -8,
+      "distance": 8,
+      "fieldOfView": 70
+     }
+    }
+   ]
+  },
+  {
+   "name": "columns-open",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": 240,
+      "angleDeg": 60,
+      "radius": 20
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": -5,
+      "distance": 8,
+      "fieldOfView": 80
+     }
+    }
+   ]
+  },
+  {
+   "name": "columns-hub",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": -250,
+      "angleDeg": 60,
+      "radius": 30
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": -8,
+      "elevation": -5,
+      "distance": 8,
+      "fieldOfView": 80
+     }
+    }
+   ]
+  },
+  {
+   "name": "weight-wall",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": 5,
+      "angleDeg": 15
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": -25,
+      "distance": 6,
+      "fieldOfView": 75
+     }
+    }
+   ]
+  },
+  {
+   "name": "weight-wall-back",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": -5,
+      "angleDeg": 15
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": -8,
+      "elevation": -25,
+      "distance": 6,
+      "fieldOfView": 75
+     }
+    }
+   ]
+  },
+  {
+   "name": "weight-open",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": 310,
+      "angleDeg": 15,
+      "radius": 134
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": -8,
+      "elevation": -3,
+      "distance": 10,
+      "fieldOfView": 75
+     }
+    }
+   ]
+  },
+  {
+   "name": "weight-open-side",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": 330,
+      "angleDeg": 11,
+      "radius": 134
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 90,
+      "elevation": -3,
+      "distance": 12,
+      "fieldOfView": 75
+     }
+    }
+   ]
+  },
+  {
+   "name": "weight-hub",
+   "calls": [
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 1
+     }
+    },
+    {
+     "call": "home2.spawn",
+     "params": {
+      "what": "kitten",
+      "control": true,
+      "exact": true,
+      "x": -306,
+      "angleDeg": 15,
+      "radius": 16
+     }
+    },
+    {
+     "call": "time.advance",
+     "params": {
+      "seconds": 0.5
+     }
+    },
+    {
+     "call": "time.set",
+     "params": {
+      "speed": 0
+     }
+    },
+    {
+     "call": "camera.orbit",
+     "params": {
+      "frame": "Chase",
+      "azimuth": 172,
+      "elevation": -3,
+      "distance": 10,
+      "fieldOfView": 75
      }
     }
    ]

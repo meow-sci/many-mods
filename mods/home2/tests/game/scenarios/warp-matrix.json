@@ -147,7 +147,7 @@
     {"call": "home2.state", "params": {"mark": true}},
     {"call": "home2.inside", "params": {"id": "${c.id}", "mark": true}, "save": "dBefore"},
     {"expect": {"path": "dBefore.phase", "equals": "Parked"}},
-    {"call": "camera.orbit", "params": {"frame": "Chase", "azimuth": 40, "elevation": 25, "distance": 700}},
+    {"call": "camera.orbit", "params": {"frame": "Chase", "azimuth": 40, "elevation": 25, "distance": 1300}},
     {"call": "home2.measureWarp", "params": {"speed": 10, "seconds": 3, "warmUp": 1.5}},
     {"call": "bridge.wait", "params": {"seconds": 4.8}},
     {"call": "home2.measureWarp", "save": "d10"},

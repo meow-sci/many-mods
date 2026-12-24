@@ -1,6 +1,6 @@
 {
   "name": "transmogrify",
-  "description": "'Transmogrify Now!' on a kitten standing beside the pod: in place (same kitten, same vessel), at the next physics step it gains the four nodes (Neck, Torso, LeftFoot, RightFoot), the tummy tank on Torso and a foot rocket on each foot, full tank, engines armed, Spacecat Spiff mode on with the Upright stability assist, the vessel's gauges instead of the EVA ones (KSA 6067 GaugeCanvas.IsVisibleInAll). Telemetry: two engines, engine scale about 1.05 on Earth, full-throttle TWR about 3, centre of mass above the thrust line. Pictures from the side and from below (the parts should be all but invisible). About 15 s.",
+  "description": "'Transmogrify Now!' on a kitten standing beside the pod: in place (same kitten, same vessel), at the next physics step it gains the four nodes (Neck, Torso, LeftFoot, RightFoot), the tummy tank on Torso and a foot rocket on each foot, full tank, engines armed, Spacecat Spiff mode on with the Upright stability assist, the vessel's gauges instead of the EVA ones (KSA 6067 GaugeCanvas.IsVisibleIn). Telemetry: two engines, engine scale about 1.05 on Earth, full-throttle TWR about 3, centre of mass above the thrust line. Pictures from the side and from below (the parts should be all but invisible). About 15 s.",
   "steps": [
     {
       "call": "vehicle.protect",

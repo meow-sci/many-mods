@@ -4,9 +4,9 @@ title: unscience game touchpoints
 description: Condensed per-submod index of where the 31 bundled unscience features meet KSA (Harmony targets, string reflection, IL anchors, GLSL text edits, render passes, state bits, content ids), linking to the mod's scope/ area files for row-level detail; the riskiest surfaces are the shared part render filter, Vehicle Paint's shader edits and state-bit encoding, and the ~40 exact-name lookups no compiler checks.
 tags: [ksa, upgrade, unscience, renderer, shaders, parts, vehicles, celestials, clutter, iva, camera, ui, input, lifecycle, saves, content]
 resource: ../../../mods/unscience/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T22:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-24T15:45:00Z }
 status: stable
 ---
 
@@ -26,7 +26,7 @@ Row-level detail (game line numbers, per-build history) lives in the mod's bundl
 [`game-integration-surface.md`](../../../mods/unscience/docs/scope/game-integration-surface.md) (master table by
 game type; section 4 string watchlist; section 5 shaders and assets) and the area files linked per section below.
 The latest compatibility review is
-[`ksa-6067-compatibility.md`](../../../mods/unscience/docs/ksa-6067-compatibility.md).
+[`ksa-6121-compatibility.md`](../../../mods/unscience/docs/ksa-6121-compatibility.md).
 
 Iron Man moved to Spacecat Spiff: its touchpoints are in [spacecat-spiff.md](spacecat-spiff.md).
 
@@ -80,7 +80,7 @@ rolled back shows its error there and in the log.
   6016 `Compose*`). Harmony binds `__0`-free injected arguments by parameter name; pin names with the probe's
   `ParameterNames`.
 * **A member can keep its name and lose its meaning.** 6067 `GaugeCanvas.IsContextVisible` kept its name but its
-  body moved into `IsVisibleInAll`; 6041/6042 `MeshIndirect.frag` kept its anchors but stopped reaching the main
+  body moved into `IsVisibleInAll` (`IsVisibleIn` since 6073); 6041/6042 `MeshIndirect.frag` kept its anchors but stopped reaching the main
   view. Diff bodies of every hooked member, and callers/order of every lifecycle hook (5916 `SaveSystemSwap`).
 * **Ownership moves break reflection walks** (5919 `GroundClutterGpuResources`): when a walked type is
   refactored, recheck the walk's type list.
@@ -140,7 +140,7 @@ an upgrade must keep them compiling and reading the right member.
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `unscience/AgentCommands*.cs` | `[AgentCommand]` bridge (`harness/sdk/AgentHooks.props`, compiled in, nothing shipped); 14 commands, panel internals through `InternalsVisibleTo` | lifecycle | `harness/` | silent-inert | low |
-| `AgentCommands.Render.cs` (`unscience.blinky`) | `Vehicle.Authority` (`ControlAuthority.AttitudeOnly`/`UploadedBurnsOnly`), `Vehicle.Signal.Status`, `Universe.Rules.RequireSignal` | typed-call | `KSA/Vehicle.cs`, `KSA/GameRules.cs` | compile | low |
+| `AgentCommands.Render.cs` (`unscience.blinky`) | `Vehicle.Authority` (`ControlAuthority.NoSignal`, 6109), `Vehicle.Signal.Status`, `Universe.Rules.RequireSignal` | typed-call | `KSA/Vehicle.cs`, `KSA/GameRules.cs` | compile | low |
 | `AgentCommands.Render.cs` (`unscience.freeFallin`) | `Parachute.Deploy()`, `Parachute.State` via `vehicle.Parts.Modules.Get<Parachute>()` | typed-call | `KSA/Parachute.cs` | compile | low |
 | `AgentCommands.World.cs` (`unscience.hotPursuit`) | `ViewportRegistry.MainViewport.Size` (the limit `FitWithin` is checked against); `shown`: `ImGui.Internal.FindWindowByName(IGameViewport.Name).ContentRegionRect` | typed-call | `KSA/ViewportRegistry.cs`, `KSA/GameViewport.cs` | compile | low |
 | `AgentCommands.Menu.cs` (`unscience.menu`) | `ModsMenu` state (`Installed`, `Hook`, `HeaderFrame`, `ModsHeader`, `ModHeader`, `OpenFrame`) plus `UnscienceMenu`'s Toolbox and submenu rects; `Harmony.GetPatchInfo(Program.DrawProgramMenusHook)` postfix owners; `ImGui.GetMainViewport().Pos` as the `ui.pointer` origin | imgui | `shared/ModsMenu/ModsMenu.cs`, `KSA/Program.cs` | silent-inert | low |
@@ -191,6 +191,8 @@ an upgrade must keep them compiling and reading the right member.
 | `pebbles.lib/Runtime/ClutterHooks.cs` | `GroundClutterRenderer.{RebuildFrameResources, Dispose, GetMaterialIndex, MaterialBuffer, SerializeSave}`; `ClutterEcotypeRenderData.RebuildFrameResources`; `Universe.ExecuteNextClothSolvers` prefix (not reached under unscience on 6067, most likely inlined into the recompiled `Program.PrepareFrame`), so pending transactions also commit from `PhysicsFrameHook.BeforePhysics` | harmony-prefix | `KSA/GroundClutterRenderer.cs`, `KSA/ClutterEcotypeRenderData.cs`, `KSA/Universe.cs` | patch-install | medium |
 | `pebbles.lib/Runtime/ClutterController.cs` | `PlanetRenderer._groundClutterRendererCreated`, `_planetClutterMaxBoundingRadius`; `Universe._vehicleUpdateTask`; `Celestial`/`Astronomical` `bodyTemplate`; `object.MemberwiseClone` | reflection-string | `KSA/PlanetRenderer.cs`, `KSA/Universe.cs`, `KSA/Celestial.cs` | silent-inert | high |
 | `pebbles.lib/Runtime/ClutterGraph.cs` | `GroundClutterLodReference.BuildMaterialIndirection` | reflection-string | `KSA/GroundClutterLodReference.cs` | silent-inert | high |
+| `pebbles.lib/Runtime/ClutterGraph.cs:Material` | Rebuilds each `GroundClutterMaterialReference` field by field, including `Impostor` (6076-6093: `IsImpostor` selects the pipelines, `ToGpuMaterial` fills the GPU fields). **A new field on that class must be copied here** | typed-call | `KSA/GroundClutterMaterialReference.cs`, `KSA/ClutterEcotypeRenderData.cs` (`CreatePipelinesFromMaterials`) | wrong-draw | high |
+| `pebbles.lib/Models/RecipeValidation.cs`, `ClutterAuthoring.cs` | Mirrors the 1-8 LODs of `ClutterObjectTemplate.OnDataLoad` / `GroundClutterRenderer.LOD_COUNT` and `LOD_COUNT * variants <= 256` | native | `KSA/ClutterObjectTemplate.cs`, `KSA/GroundClutterRenderer.cs` | silent-inert | medium |
 | `pebbles.lib` retirement | Field walk over seven native types incl. `GroundClutterGpuResources` (mapped memory before buffers), `GroundClutterTerrainData.CurvatureBuffer`; `ClutterSparseTextures` deliberately not walked | reflection-string | `KSA/GroundClutterGpuResources.cs`, `KSA/GroundClutterTerrainData.cs` | crash | high |
 | `pebbles.lib/Assets/ClutterAssets.cs` | `ModLibrary.AllMeshes`, `ModLibrary.AllFiles` | reflection-string | `KSA/ModLibrary.cs` | silent-inert | high |
 | `pebbles.lib` residency | `GroundClutterRenderer.HasViewportSlot`, `ResolveViewportSlot`, `ClutterEcotypeRenderData.ReleaseViewport(int)` | typed-call | `KSA/GroundClutterRenderer.cs` | crash | medium |
@@ -300,7 +302,7 @@ Open this map when the changelog or diff shows any of:
 
 # In-game acceptance
 
-Scripted (scenario in `mods/unscience/tests/game/scenarios/`; all pass in the game on 6067, 2026-12-11):
+Scripted (scenario in `mods/unscience/tests/game/scenarios/`; all pass in the game on 6121, 2026-12-24):
 
 * Log: `PartRenderFilter` applied, nothing incompatible, nothing rolled back →
   `smoke` (37/37 patch groups, filter owners, paint seams, Thug Life ready), then `ksa-agent logs`
@@ -326,13 +328,25 @@ Manual (not scriptable yet; why in [game-tests](../../../mods/unscience/docs/gam
 * Vehicle Paint in a crew portrait; Engine Emissive glow.
 * Thug Life not reflected in the wearer's hull and
   toggling MSAA hides the glasses with one log line instead of a validation error.
-* Pebbles stock clutter on the same planet unchanged; replace, retire and reload on two planets; system switch.
+* Pebbles on Earth: replace Grass at a forest (45 N, 122.6 W) and compare the trees near and far before Apply, after Apply
+  and after Restore (done on 6121).
+* Graffiti: a decal across a shadow edge, on the ground and on a hull (done on 6121; arm it, then `ui.pointer` with
+  `game: true` and the interface visible).
+* Pebbles replace, retire and reload on two planets; system switch.
 * Blinky grid behind a decoupler still fed after save/reload (RISK-A).
 * Saves: save, load, star-system switch with every participant (RISK-C); an old save with uncrewed probes (RISK-D).
 * You Didn't See Anything: F2 with Mission Planner, Destinations and Comms windows open.
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 2026.12.7.6067, [build record](../builds/2026.12.16.6121.md),
+  [review](../../../mods/unscience/docs/ksa-6121-compatibility.md)): one compile break (6109 `ControlAuthority.NoSignal`,
+  Blinky's comms guard and its bridge command). Silent break fixed: Pebbles dropped the new
+  `GroundClutterMaterialReference.Impostor` when it rebuilt a planet's materials (far trees). Clutter limits follow the
+  game: 1-8 LODs, 32 variants. Graffiti takes screen space shadows through [shared](shared.md). Verified: Release build,
+  19 managed suites, `Ksa6121Checks` with negative control, stage/dist/bootstrap checks; in game (2026-12-24, Windows) all
+  thirteen scenarios, 888 steps, plus Pebbles at an Earth forest and three graffiti decals by hand. The other manual items
+  above are still open.
 * **2026.12.7.6067** (from 2026.11.25.5949, [build record](../builds/2026.12.7.6067.md),
   [review](../../../mods/unscience/docs/ksa-6067-compatibility.md)): one compile break (Pebbles
   `ClutterEcotypePhysicalData` gained `ClutterSparseTextures`). Silent breaks fixed: `PartRenderFilter`'s exact

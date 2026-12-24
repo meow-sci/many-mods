@@ -1,6 +1,6 @@
 {
   "name": "blinky-signal",
-  "description": "Blinky's no-signal hold (KSA 6054): with Require Signal on, an uncrewed probe without signal is held to AttitudeOnly or UploadedBurnsOnly and the game shuts its engines down every control update, so a lit grid must stay dark rather than re-ignite every frame (flicker). The test design unscience-probe-1 (a lone small probe core: control, antenna, battery, no crew) is spawned and held 30 km over the far side of Luna, where it has no signal, so the game limits it to its loss rule (AttitudeOnly by default); the scenario checks that precondition first and names the vehicle's authority and signal if it does not hold. The probe is removed at the end. About 15 s.",
+  "description": "Blinky's no-signal hold (KSA 6054): with Require Signal on, an uncrewed probe without signal has control authority NoSignal and the game shuts its engines down every control update, so a lit grid must stay dark rather than re-ignite every frame (flicker). The test design unscience-probe-1 (a lone small probe core: control, antenna, battery, no crew) is spawned and held 30 km over the far side of Luna, where it has no signal, so its authority is NoSignal; the scenario checks that precondition first and names the vehicle's authority and signal if it does not hold. The probe is removed at the end. About 15 s.",
   "steps": [
     { "call": "vehicle.protect", "params": { "enabled": true, "clear": true } },
     { "call": "ui.set", "params": { "visible": false } },

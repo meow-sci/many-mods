@@ -1,6 +1,6 @@
 {
  "name": "signal",
- "description": "D13: an uncrewed Surveyor on the Moon's far side (latitude 0, longitude 130, beyond the limb, in daylight) has attitude control only from the game (signal lost); the HUD and rover.state say NoSignal and the HUD keeps its size. Picture hud-no-signal. Debug views off.",
+ "description": "D13: an uncrewed Surveyor on the Moon's far side (latitude 0, longitude 130, beyond the limb, in daylight) takes no commands from the game (authority NoSignal, signal lost); the HUD and rover.state say NoSignal and the HUD keeps its size. Picture hud-no-signal. Debug views off.",
  "steps": [
   {
    "call": "editor.exit",
@@ -41,7 +41,7 @@
    }
   },
   {
-   "log": "An uncrewed Surveyor on the Moon's far side: the game gives it attitude control only, the HUD says no signal"
+   "log": "An uncrewed Surveyor on the Moon's far side: the game takes no commands for it, the HUD says no signal"
   },
   {
    "call": "vehicle.spawn",
@@ -139,7 +139,7 @@
   {
    "expect": {
     "path": "sg.rovers.0.authority",
-    "equals": "AttitudeOnly"
+    "equals": "NoSignal"
    }
   },
   {

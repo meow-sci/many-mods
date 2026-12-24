@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-24 (KSA 2026.12.16.6121)
+* **Creation**: [KSA 6121 compatibility review](ksa-6121-compatibility.md), listed in the [index](index.md).
+* **Update**: 6121 sections in every [scope](scope/FULL_SCOPE.md) area, [game tests](game-tests.md) (results, `dropdowns` and `pages` fixes), [REPOSITORY_INDEX](REPOSITORY_INDEX.md) and [known issues](ISSUES.md).
+
 ## 2026-12-11 (hideable feature list)
 * **Update**: The Toolbox's feature list can be hidden: [overview](overview.md), the `toolbox-list` scenario and `unscience.window` `list` in [game tests](game-tests.md), and the [player README](../unscience/README.md).
 

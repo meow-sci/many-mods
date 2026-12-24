@@ -31,7 +31,7 @@ internal readonly struct LinkReadout
     /// <summary>The first hop's length over the longest it could be, 0 to 1.</summary>
     public double RangeUsed => FirstHop.Range > 0.0 ? FirstHop.Distance / FirstHop.Range : 0.0;
 
-    /// <summary>Craft whose next hop is this vessel.</summary>
+    /// <summary>Craft whose way home goes through this vessel, at any hop.</summary>
     public int Relaying { get; }
 
     /// <summary>The whole vessel's batteries.</summary>

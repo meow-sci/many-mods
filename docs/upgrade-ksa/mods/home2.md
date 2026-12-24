@@ -4,7 +4,7 @@ title: home2 game touchpoints
 description: HOME2 is one big part in XML plus Harmony patches in the physics bubble that park bodies on a turning drum, teach kittens its floor and turn the camera with it; the riskiest seams are private solver methods whose order in the sub-step matters.
 tags: [ksa, upgrade, home2, vehicles, physics, kittens, camera, docking, parts, ui, lifecycle]
 resource: ../../../mods/home2/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code/opus-5.6, at: 2026-12-24T04:00:00Z }
 status: stable
@@ -58,6 +58,10 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 | `src/Game/ParkPatches.cs:StatesOf` | `PhysicsBubble._vehicleStates` as `List<VehicleUpdateState>` | reflection-string | `decomp/KSA/PhysicsBubble.cs` | patch-install (type initializer) | high |
 | `src/Game/ParkPatches.cs:BeforeDetectCollisions`, `BeforeSimulate` | `ConstraintSim.DetectCollisions(double)`, `ConstraintSim.Simulate(double, ref readonly SimStep simStep)` (argument by name); `HandleToState`, `Simulation.Bodies`. ooo-rovers-core prefixes `Simulate` too | harmony-prefix | `decomp/KSA/ConstraintSim.cs` | patch-install; silent: parked bodies sag or collide | high |
 | `src/Game/ParkPatches.cs:AfterConstrainedStep`, `BeforeUnconstrainedStep`, `AfterUnconstrainedStep` | `PhysicsBubble.FullPhysicsConstrainedStep` (postfix), `FullPhysicsUnconstrainedStep` (prefix and postfix; `ref SimStep subStep` by name) | harmony-prefix, harmony-postfix | `decomp/KSA/PhysicsBubble.cs` | patch-install; silent drift | high |
+| `src/Game/ParkPatches.cs:AfterUnconstrainedStep` | `VehicleUpdateState.Disturbances[0..1].TorqueBody`: the torque on the drum at both ends of the step just taken; body axes are the vehicle's assembly axes | typed | `decomp/KSA/Disturbances.cs`, `PhysicsStates.cs` (`IntegrateVelocityVerlet`, `IntegrateRk8`) | compile; silent: thrusters turn the drum wrongly | medium |
+| `src/Game/HeavyInertia.cs:AfterRecompute` | `VehicleProperties.RecomputeMassProperties` (postfix on a struct, `ref VehicleProperties __instance`); `TotalMassPropsInvAsmb.Props.Inertia`. Not needed any more if `Symmetric3x3.Invert` or the mass types become doubles | harmony-postfix | `decomp/KSA/VehicleProperties.cs`, `MassProperties.cs`, `decomp/BepuUtilities/Symmetric3x3.cs` | patch-install; silent when inlined: `inertiaMended` stays 0 | medium |
+| `src/Game/BalanceControl.cs:Write`, `Attached` | `Part.SetInertMassPropertiesAsmb`, `PartTree.RefreshStaticMass` / `ComputeInertMassPropertiesAsmb`, `VehicleProperties.InertMassPropsAsmb` and `RecomputeMassProperties(SubstanceStores, Moles.States)`, `FlightComputer.ReadUpdatedVehicleConfiguration`: what `Vehicle.UpdateAfterPartTreeModification` does for the mass. `Modules.Get<InertMass>()` with `Parent` and `MassPropertiesAsmb`, `ISubstanceStore.ComputeMassPropertiesVehicleAsmb` | typed-call | `decomp/KSA/Vehicle.cs`, `PartTree.cs`, `Part.cs`, `InertMass.cs`, `ISubstanceStore.cs` | compile; silent: `balance` finds the centre of mass off the axis | high |
+| `src/Game/BalanceControl.cs:Show` | `Part.SubParts`, a sub-part's `Id` being the `Key` of its placement, and the setter of `PositionParentAsmb` moving what is drawn | typed-call | `decomp/KSA/Part.cs` | compile; silent: weights and lamps stay where they rest | medium |
 | `src/Game/ParkPatches.cs:Suppress`, `Release` | `CollisionAvoidancePair.Link`, `SuppressAllContacts`, `Exonerated`, `OverlapThisStep`, `VehicleUpdateState.LadderSuppressionPair`, as `RefreshLadderContactSuppression` and `EndCollisionAvoidancePass` use them | typed-call | `decomp/KSA/CollisionAvoidancePair.cs`, `PhysicsBubble.cs` | compile; silent: bodies sink into the floor when let go | high |
 | `src/Game/ParkPatches.cs:Block` | The game's own wake tests: `FlightComputerOutput.AnyActuatorCommanded`, `AnyActuatorActive`, `KeyframeAnimationModule.AnyAnimating`, `ManualControlInputs`, `LadderWorkerInputs.PendingAttach`, `LocomotionState.Mode` | typed-call | `decomp/KSA/PhysicsBubble.cs` (`KittenWantsWake`) | compile; a new wake reason is missed | medium |
 | `src/Game/AnalyticWrite.cs` | `LadderPark.FreezeOffset` / `ApplyOffset`; a copy of `ApplyLadderParkedMotion` and of `PopulateAnalyticStatesFromKinematicStates` without its time guard; `SetCurrentOrbit`, `CurrentFlightPlan.ExpiryGameTime`, `CurrentPatch.EndTime`, `UpdateData.NewBody2Cce` / `NewBodyRates` | typed-call | `decomp/KSA/LadderPark.cs`, `PhysicsBubble.cs`, `VehicleUpdateState.cs` | compile; silent: bodies fly off on their own orbit under warp | high |
@@ -93,10 +97,16 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `assets/Home2.xml`, `assets/Home2Balls.xml` | `EditorTagDef`, `MeshAtlas`, `Texture`, `PbrMaterial` with emissive, `PartModel` with `RayTracing`, `MeshView`, `Collider` (`Box`, `Cylinder`, `Sphere`), `CustomMass` / `MassSpecificInertia`, `SolidSphereMass`, `Light`, `Connector`, `Control`, `CrashTolerance`; own ids `Home2_*` | xml-schema, content-id | `decomp/KSA/PartTemplate.cs`, `*ColliderTemplate.cs`, `Content/Core/*GameData.xml` | content errors at load, part missing | high |
+| `assets/Home2.xml`, `assets/Home2Balls.xml` | `EditorTagDef`, `MeshAtlas`, `Texture`, `PbrMaterial` with emissive, `PartModel` with `RayTracing`, `MeshView`, `Collider` (`Box`, `Cylinder`, `Sphere`, `ConvexHull`), `CustomMass` / `MassSpecificInertia`, `SolidSphereMass`, `Light`, `Connector`, `Control`, `CrashTolerance`; own ids `Home2_*` | xml-schema, content-id | `decomp/KSA/PartTemplate.cs`, `*ColliderTemplate.cs`, `Content/Core/*GameData.xml` | content errors at load, part missing | high |
 | `assets/Home2.xml` (inertia) | Equal transverse moments within the game's 1e-6 make the drum `Axisymmetric` | typed-call | `decomp/KSA/VehiclePropertiesEx.cs` | silent: slow and inexact spin on rails | medium |
-| `tests/game/vehicles/home2-drum/vehicle.xml` (shipped), `src/Game/Docking.cs` | `CoreCouplingA_Prefab_DockingPort1WAndrogynousA` and its connector order; `DockingPort.Docked`, `InputEvents.VehicleDockingInputBuffer`, `FlightComputer.AttitudeMode` / `RCSMode` | content-id, typed-call | `Content/Core/CoreCouplingAAssets.xml`, `decomp/KSA/DockingPort.cs` | drum does not load, or ports face the wrong way | medium |
+| `tests/game/vehicles/home2-drum/vehicle.xml` (shipped), `src/Game/Docking.cs` | `CoreCouplingA_Prefab_DockingPort1WAndrogynousA` and its connector order; `DockingPort.Docked`, `InputEvents.VehicleDockingInputBuffer`, `FlightComputer.AttitudeMode` / `RCSMode`. Since 6121 the game drops what its own buttons add to that buffer for a craft with no able crew and no signal (`CommandDelay`); ours (`home2.undock`, for tests only) adds outside such a scope and is let through | content-id, typed-call | `Content/Core/CoreCouplingAAssets.xml`, `decomp/KSA/DockingPort.cs` | drum does not load, or ports face the wrong way | medium |
 | `assets/home2-spawn.json`, `tests/game/vehicles/home2-visitor/` | `CoreCommandC_Prefab_ProbeCoreLargeA`, `CoreCommandA_Prefab_MediumCapsuleVariantA`, the stock design `Gemini7`, `ooo-rovers/Vehicles/Scout/vehicle.xml`, and the visitor's stock parts | content-id | `Content/Core/`, `defaultvehicles/` | that entry gives an error | low |
+
+## Meshes that only the solver uses
+
+| Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
+|---|---|---|---|---|---|
+| `assets/Home2.xml` (`Home2_CollisionAtlas`, `HostOnly="true"`), `assets/Meshes/Home2_Collision.glb` | `MeshAtlas` drops meshes named `_Col...` from an atlas that is drawn, so hulls for colliders come from a second file | content-id | `decomp/KSA/MeshAtlasFileReference.cs` | the drum part is missing: "missing parts" at start | medium |
 
 ## Game windows and menus
 
@@ -122,4 +132,9 @@ Paths in *Mod code* are relative to `mods/home2/`; *Look in* is under `ksa-game-
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 6067): no change to the mod. `PhysicsBubble`, `LadderPark`, `KittenLocomotion*`, `OrbitController` and `BepuPhysics` are
+  the same; `ConstraintSim` changed only in how it waits for a shape lock. The game now lets go of held keys on a craft with no able crew and
+  no signal, so `docked-thrusters` turns Require Signal off. `pop-up-limits` asked for heights at which a probe core or a kitten breaks now and then, by
+  game code that did not change, and asks for lower ones now. Verified: Release build, 43 math tests, `gen_drum.py check`; in game all 32 scenarios, those two after the
+  change; warp in full where it was on 6067; no fault counted and no error in the logs.
 * **2026.12.7.6067**: first version, written against this build.

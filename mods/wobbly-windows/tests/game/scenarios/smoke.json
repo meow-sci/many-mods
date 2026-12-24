@@ -28,7 +28,7 @@
     {"expect": {"path": "mod.patches.Shutdown", "equals": true}},
     {"expect": {"path": "mod.patches.OnKeyAll", "equals": true}},
     {"expect": {"path": "mod.faulted", "equals": false}},
-    {"expect": {"path": "mod.referenceGameBuild", "equals": "2026.12.7.6067"}},
+    {"expect": {"path": "mod.referenceGameBuild", "equals": "2026.12.16.6121"}},
     {"expect": {"path": "mod.counters.framesProcessed", "min": 5}},
     {"expect": {"path": "mod.menu.drawn", "equals": true}},
     {"expect": {"path": "mod.counters.menuDraws", "min": 5}},

@@ -55,6 +55,19 @@ internal static class WindowActions
                + (change.Clamped && change.Rpm != rpm ? ", the most that is safe at this height" : "");
     });
 
+    public static void Balance(bool on) => Run("balance", () =>
+    {
+        BalanceControl.IsOn = on;
+        return on ? "The counterweights balance the drum" : "The counterweights go back to rest";
+    });
+
+    /// <summary>A load on the floor that is only a number; 0 t takes it away.</summary>
+    public static void TestLoad(string drum, double tonnes, double x, double angleDeg) => Run("balance", () =>
+    {
+        BalanceControl.SetTest(FindDrum(drum), new TestLoad(tonnes * 1000.0, x, Mod.Dims!.FloorRadiusM, angleDeg));
+        return tonnes > 0.0 ? Text($"{tonnes:0} t comes on at {x:0} m, {angleDeg:0} degrees") : "The load comes off";
+    });
+
     public static void DeleteDrum(string id) => Run("drum", () => Remove(id));
 
     // ---- things inside ------------------------------------------------------------------------------

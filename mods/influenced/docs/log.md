@@ -1,5 +1,9 @@
 # Update log
 
+## 2026-12-24
+* **Update**: [Testing Influenced in the game](game-tests.md): quitting after logos were drawn no longer ends in a fatal error (`ShutdownHook` frees the logo renderer before the game disposes its own), and how to check it.
+* **Update**: [Testing Influenced in the game](game-tests.md) and [Branding in the vehicle editor](vehicle-editor.md) cover KSA 2026.12.16.6121 (screen space shadows on logos); from this build on the review is the entry in the touchpoint map's upgrade history.
+
 ## 2026-12-11
 * **Update**: [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md) records the in-game runs on 6067 (every scenario passed with MSAA off and with MSAA x2, SSAO and vessel reflections; pictures match 5949).
 * **Create**: [KSA 2026.12.7.6067 compatibility review](ksa-6067-compatibility.md): the shared decal pass reads the g-buffer normals (`OpaquePrePassData.Target` is gone) and names the D32S8 depth's layout; lighting re-checked against the deferred `PbrMaterial.frag`; in-game checks pending. [Index](index.md) gains a Game upgrades section pointing at `docs/upgrade-ksa/mods/influenced.md`.

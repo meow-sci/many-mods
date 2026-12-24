@@ -16,7 +16,7 @@ public static class RecipeValidation
         {
             Require(e != null && !string.IsNullOrWhiteSpace(e.Name) && names.Add(e.Name), "Ecotype names must be unique.");
             Require(e!.Signature != null && Enum.IsDefined(e.CollisionMode), "Invalid ecotype identity or collision mode.");
-            Require(e.Objects != null && e.Objects.Count is > 0 and <= 51, "Each ecotype needs 1-51 variants (five LODs each).");
+            Require(e.Objects != null && e.Objects.Count is > 0 and <= 32, "Each ecotype needs 1-32 variants.");
             Placement(e.Placement, e.CollisionMode != ClutterCollisionMode.None);
             foreach (var o in e.Objects!) Object(o);
         }
@@ -61,7 +61,7 @@ public static class RecipeValidation
     public static void Object(ObjectRecipe o)
     {
         Require(o != null && o.SourceId != null && o.Name != null && o.Transform != null, "Invalid object recipe.");
-        Require(o!.Lods != null && o.Lods.Count == 5, "Clutter objects require all five LOD slots.");
+        Require(o!.Lods != null && o.Lods.Count is >= 1 and <= 8, "Clutter objects need 1-8 LOD slots.");
         Require(Enum.IsDefined(o.Collision) && o.Colliders != null && o.Colliders.Count <= 128, "Invalid collider list.");
         Finite(o.MassKg); Require(o.MassKg >= 0, "Mass must be nonnegative."); Vector(o.Transform!.Position); Vector(o.Transform.RotationDegrees); Vector(o.Transform.Scale, true);
         float previousLod = float.PositiveInfinity;

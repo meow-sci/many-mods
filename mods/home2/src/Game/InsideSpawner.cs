@@ -63,7 +63,8 @@ internal static class InsideSpawner
         if (item.Kind == SpawnKind.Kitten) created.UpdateAfterPartTreeModification();
 
         PhysicsStates state = created.GetPhysicsStatesMutable();
-        double radius = at.Radius ?? dims.FloorRadiusM - BodyExtent.Along(in state.Props, (-item.Up).ToDouble3()) - FloorGapM - item.WheelsBelow;
+        double ground = dims.FloorRadiusM - dims.Counterweights.GroundRise(at.X, angle, dims.FloorRadiusM);
+        double radius = at.Radius ?? ground - BodyExtent.Along(in state.Props, (-item.Up).ToDouble3()) - FloorGapM - item.WheelsBelow;
         double along = keepClear ? FreeSpot(bubble, drum, info, created, at.X, radius, angle) : at.X;
         double3 fromHost = (info.CentreBody + DrumFrame.Anchor(along, radius, angle).Position.ToDouble3().Transform(info.Drum2Body))
             .Transform(host.Kinematic.Body2Phys);
@@ -123,11 +124,11 @@ internal static class InsideSpawner
             {
                 (double x, double angle) = places[k];
                 free = x > dims.SpokeSlabMaxX + sizes[k] && x < dims.LengthM / 2.0 - dims.LipThicknessM - sizes[k]
-                       && IsFree(bubble, drum, info, DrumFrame.Anchor(x, SpawnRow.BallRadiusAt(dims, angle, sizes[k]), angle).Position, sizes[k], null);
+                       && IsFree(bubble, drum, info, DrumFrame.Anchor(x, SpawnRow.BallRadiusAt(dims, x, angle, sizes[k]), angle).Position, sizes[k], null);
             }
             if (!free) continue;
             return places.Select((place, k) => Spawn(drum, items[k], new SpawnAnchor("beside", "", place.X,
-                items[k].BallRadius is { } ball ? SpawnRow.BallRadiusAt(dims, place.Angle, ball + FloorGapM) : null, place.Angle * 180.0 / Math.PI, true), keepClear: false)).ToList();
+                items[k].BallRadius is { } ball ? SpawnRow.BallRadiusAt(dims, place.X, place.Angle, ball + FloorGapM) : null, place.Angle * 180.0 / Math.PI, true), keepClear: false)).ToList();
         }
         throw new InvalidOperationException($"no free place near {kitten.Id}");
     }

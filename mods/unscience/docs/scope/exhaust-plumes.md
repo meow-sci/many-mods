@@ -7,6 +7,12 @@ tags: [unscience, scope, game-integration, exhaust, plumes]
 
 # Exhaust Plumes (pyro) — Game Integration Scope
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+- No change for Pyro: `VolumetricExhaustRenderer` only borrows the shared downscaled depth now (6099).
+
+Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 verification (2026-12-11)
 
 No code change. Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);

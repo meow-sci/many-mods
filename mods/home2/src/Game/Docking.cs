@@ -9,7 +9,7 @@ namespace MeowSci.Home2.Game;
 internal enum HubPort { Outer, Inner }
 
 /// <summary>
-/// Brings ships to the drum's docking ports and lets them go. Docking itself is the game's own. Main thread, at the simulation point.
+/// Finds the drum's docking ports, and for tests brings ships to them and lets them go. Docking is the game's own: nothing in this mod helps it. Main thread, at the simulation point.
 /// </summary>
 internal static class Docking
 {
@@ -28,11 +28,10 @@ internal static class Docking
     }
 
     /// <summary>
-    /// Puts a ship on the axis with its free port facing the hub's, closing in on it.
+    /// For tests: puts a ship on the axis with its free port facing the hub's, closing in on it. It does not turn with the drum.
     /// </summary>
     /// <param name="distanceM">Between the two port faces.</param>
-    /// <param name="matchSpin">Turning with the drum; otherwise not turning at all.</param>
-    public static void Approach(Vehicle drum, Vehicle ship, HubPort which, double distanceM, double speed, bool matchSpin)
+    public static void Approach(Vehicle drum, Vehicle ship, HubPort which, double distanceM, double speed)
     {
         if (ship == drum) throw new ArgumentException("the drum cannot dock with itself");
         DockingPort hub = PortOf(drum, which), own = FreePort(ship);
@@ -52,16 +51,15 @@ internal static class Docking
         doubleQuat body2Phys = doubleQuat.Concatenate(ship2Drum, host.Body2Phys);
         double3 ownFace = (own.Connector.PositionVehicleAsmb - ship.CenterOfMassAsmb).Transform(body2Phys);
 
-        double3 turning = matchSpin ? host.AngularVelocityPhys : double3.Zero;
         ship.Teleport(null, doubleQuat.Concatenate(ship2Drum, drum.Body2Cce),
-            PhysicsStates.GetBodyRates(drum.GetPhysicsStates().Origin.BubFrame, turning, body2Phys, drum.Parent));
+            PhysicsStates.GetBodyRates(drum.GetPhysicsStates().Origin.BubFrame, double3.Zero, body2Phys, drum.Parent));
         PhysicsStates state = ship.GetPhysicsStatesMutable();
         // The teleport gave it an origin of its own; the bubble's others share one.
         if (!state.TryUpdateKinematicOrigin(in bubble.Origin, ship.Id, out _, out _)) throw new InvalidOperationException($"{ship.Id} cannot be brought to the drum's origin");
         state.Kinematic.PositionPhys = host.PositionPhys + hubFace + facing * distanceM - ownFace;
         state.Kinematic.VelocityPhys = host.VelocityPhys - facing * speed;
         state.Kinematic.Body2Phys = body2Phys;
-        state.Kinematic.AngularVelocityPhys = turning;
+        state.Kinematic.AngularVelocityPhys = double3.Zero;
         state.Props.SetOnRails(isOnRails: false);
         ship.SetFlightPlan(new FlightPlan(state.ComputeOrbit(ship.OrbitColor), ship.Hash));
         ship.UpdatePerFrameData();

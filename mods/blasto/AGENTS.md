@@ -11,7 +11,8 @@ Read the root `AGENTS.md` first. Then `docs/index.md` (this mod's bundle).
 - The terrain renderer swaps native `PlanetRenderer` pipelines and recompiles the stock terrain shaders. After a KSA
   upgrade, a passing build proves little: run `inspect_host.cs` and `validate-shaders.sh`, and work through
   the touchpoint map `docs/upgrade-ksa/mods/blasto.md` (repository root), which replaces the standalone repository's
-  `upgrade-ksa` skill; then `docs/INTEGRATION.md` and the latest `docs/ksa-*-compatibility.md`.
+  `upgrade-ksa` skill; then `docs/INTEGRATION.md`. The map's upgrade history holds
+  the review of each build (before 6121: `docs/ksa-*-compatibility.md`).
 - No glslc on Windows: see that map's Fast path for compiling the shader transforms with the game's own shaderc.
 - In game: `harness/ksa-agent --mod blasto launch --build`, then `run smoke` and the scenarios in
   `tests/game/scenarios/` (`reflections` needs `--profile blasto-reflections`); `docs/game-tests.md`. A player-facing

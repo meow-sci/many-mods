@@ -7,6 +7,10 @@ tags: [unscience, scope, game-integration, ground, clutter, glb]
 
 # Ground clutter: imported GLB materials
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+Unchanged at 6121 (checked by reading; the suite builds and its game-free checks pass). Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 6067 verification (5949 → 6067, 2026-12-11)
 
 The GLB conversion is unchanged; static check only, nothing has run in game. Line numbers are 6067.

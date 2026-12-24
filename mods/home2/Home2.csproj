@@ -27,6 +27,7 @@
     <ModContent Include="assets/home2-dims.json" ModPath="home2-dims.json" />
     <ModContent Include="assets/home2-spawn.json" ModPath="home2-spawn.json" />
     <ModContent Include="assets/Meshes/Home2.glb" ModPath="Meshes/Home2.glb" />
+    <ModContent Include="assets/Meshes/Home2_Collision.glb" ModPath="Meshes/Home2_Collision.glb" />
     <ModContent Include="assets/Meshes/Home2Balls.glb" ModPath="Meshes/Home2Balls.glb" />
     <ModContent Include="assets/Textures/*.png" ModPath="Textures/%(Filename)%(Extension)" />
     <!-- The drum the mod launches is the very one the game tests fly (tools/gen_drum.py). -->

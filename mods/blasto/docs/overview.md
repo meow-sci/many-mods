@@ -34,6 +34,6 @@ Persistent rocket-exhaust blast marks on terrain and landing dust for KSA. One S
   window: [Testing Blasto in the game](game-tests.md). The wider acceptance list is in [Validation](VALIDATION.md).
   Repository-wide build, release and harness rules: [../../../docs/index.md](../../../docs/index.md).
 - Upgrading KSA: follow the touchpoint map [docs/upgrade-ksa/mods/blasto.md](../../../docs/upgrade-ksa/mods/blasto.md)
-  (fast path, every game touchpoint, watch signals, acceptance); the latest review is
-  [ksa-6067-compatibility.md](ksa-6067-compatibility.md). A passing build proves little: the terrain pipeline
+  (fast path, every game touchpoint, watch signals, acceptance); its upgrade history
+  holds the reviews from 6121 on, the one before is [ksa-6067-compatibility.md](ksa-6067-compatibility.md). A passing build proves little: the terrain pipeline
   seams do not fail compilation.

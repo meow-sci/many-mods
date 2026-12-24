@@ -85,10 +85,8 @@ internal static class Ksa6067Checks
         Require(probe.ReturnTypes("KSA.Rendering.RenderTarget", "get_Samples").Single() == "Brutal.VulkanApi.VkSampleCountFlags"
                 && probe.ReturnTypes("KSA.Rendering.RenderTarget", "get_DepthFormat").Single() == "Brutal.VulkanApi.VkFormat",
             "RenderTarget exposes the sample count and depth format thug-life's pipeline bakes");
-        Require(probe.ReturnTypes("KSA.Vehicle", "get_Authority").Single() == "KSA.ControlAuthority"
-                && probe.Fields("KSA.ControlAuthority").Select(f => f.Name).Where(n => n != "value__")
-                    .SequenceEqual(["None", "UploadedBurnsOnly", "AttitudeOnly", "Full"]),
-            "Vehicle.Authority reports the comms-limited AttitudeOnly/UploadedBurnsOnly states Blinky yields to");
+        Require(probe.ReturnTypes("KSA.Vehicle", "get_Authority").Single() == "KSA.ControlAuthority",
+            "Vehicle.Authority reports the comms-limited state Blinky yields to (its members: Ksa6121Checks)");
         Require(probe.MethodsCalling("KSA.Vehicle", "KSA.Vehicle::HoldWithoutSignal").Count > 0,
             "a signal-less probe is held (engine shutdown posted) by Vehicle.HoldWithoutSignal");
 

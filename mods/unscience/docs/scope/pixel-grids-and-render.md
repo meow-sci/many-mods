@@ -7,6 +7,14 @@ tags: [unscience, scope, game-integration, pixel, grids, and]
 
 # Pixel-Grid & Custom-Render Mods — Game Integration Scope
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+- **Blinky comms guard.** The guard in `EnsureVehicleIgnited` now reads `Authority == ControlAuthority.NoSignal`
+  (6109; `AttitudeOnly`/`UploadedBurnsOnly` are gone). Behaviour is unchanged: the grid stays dark without signal.
+- `Compose*` signatures, `SelectedInstances` and the Thug Life seams are unchanged.
+
+Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 verification (2026-12-11)
 
 Game touchpoint map: [docs/upgrade-ksa/mods/unscience.md](../../../../docs/upgrade-ksa/mods/unscience.md);

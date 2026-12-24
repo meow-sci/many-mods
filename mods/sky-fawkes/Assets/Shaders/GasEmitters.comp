@@ -39,7 +39,8 @@ void main()
     }
 
     int cell = int(pick & 0x1fffffu);
-    ivec3 v = ivec3(cell % push.otherCells.x, (cell / push.otherCells.x) % push.otherCells.y, cell / (push.otherCells.x * push.otherCells.y));
+    ivec3 innerCells = push.otherCells - 2 * VOXEL_MARGIN;
+    ivec3 v = ivec3(cell % innerCells.x, (cell / innerCells.x) % innerCells.y, cell / (innerCells.x * innerCells.y)) + VOXEL_MARGIN;
     vec3 normal = vec3(0.0);
     for (int k = 0; k < 27; ++k)
     {

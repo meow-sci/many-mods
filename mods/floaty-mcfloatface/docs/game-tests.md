@@ -36,6 +36,8 @@ killed by any `vehicle.spawn replace` of a crewed vessel in an earlier run), for
 Collider wireframes: `reflect.set KSA.Program.ShowPhysicsDebug true` and `KSA.Program.DrawColliders true`, then a
 `shot` with `ui` (the wireframe is drawn only while the interface is visible).
 
+On KSA 2026.12.16.6121 (2026-12-24) all scenarios below pass, step counts as on 6067. The no-signal refusal was seen in the game for the first time, by hand with a scratch craft (`floaty-pod-rcs` with a small probe core and empty seats) behind the Moon: `authority` `NoSignal`, a puff does not fire, it fires with Require Signal off, and stops when the rule comes back; with a crew aboard the same craft keeps full control there.
+
 # The sardines scenario
 
 `tests/game/scenarios/sardines.json`, about 50 s: spawns `floaty-pod-1` as "Floaty" in a 300 km orbit at local

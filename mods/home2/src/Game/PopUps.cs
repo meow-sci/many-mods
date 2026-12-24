@@ -224,7 +224,7 @@ internal static class PopUps
         for (int i = 0; i < 2; i++)
             flight = flight with
             {
-                LandingRadius = DrumFrame.FloorRadiusAt(dims, angle + sign * flight.AngleAt(flight.Seconds)) * (1.0 - middle / dims.FloorRadiusM),
+                LandingRadius = DrumFrame.GroundRadiusAt(dims, now.Position.X + (now.SlipDrum.X + axial) * flight.Seconds, angle + sign * flight.AngleAt(flight.Seconds)) * (1.0 - middle / dims.FloorRadiusM),
             };
         return new PopUpRecord(body, drum, height, flight, push, spinward, axial, sign);
     }

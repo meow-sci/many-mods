@@ -168,7 +168,10 @@ internal sealed class ClutterGraph : IDisposable
             TerrainFadeEnd = new(r.TerrainFadeEnd ?? stockMaterial?.TerrainFadeEnd.Value ?? 1.725f),
             DoubleSided = new(r.DoubleSided), KeepBackfaceNormals = new(r.ResolveKeepBackfaceNormals(stockFlags.BackfaceNormals)),
             UsesCustomNormals = new(r.ResolveUsesCustomNormals(stockFlags.CustomNormals)), CastShadows = new(r.CastShadows), ReceiveShadows = new(r.ReceiveShadows),
-            BiasNormalsUp = new(r.BiasNormalsUp), ApplyExtraSpec = new(r.ApplyExtraSpec), DistanceFadeDither = new(r.DistanceFadeDither)
+            BiasNormalsUp = new(r.BiasNormalsUp), ApplyExtraSpec = new(r.ApplyExtraSpec), DistanceFadeDither = new(r.DistanceFadeDither),
+            // KSA 6121: stock trees end in impostor strips. The material selects the impostor pipelines and fills their GPU data;
+            // without it the strips draw as plain flat geometry.
+            Impostor = r.SourceColors ? null : stockMaterial?.Impostor
         };
         m.SetHash(); m.ColorPipelineFlags = m.CreatePipelineFlags(); return m;
     }

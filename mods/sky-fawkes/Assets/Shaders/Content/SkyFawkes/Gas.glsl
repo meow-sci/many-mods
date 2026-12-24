@@ -44,6 +44,10 @@ layout(set = 0, binding = 3, rgba16f) uniform image3D quarterImage;
 // Two halves of one uvec4 a cell: density (float), then halves of temperature, afterglow and velocity.
 layout(std430, set = 0, binding = 4) buffer StateBuffer { uvec4 state[]; };
 
+// KSA keeps this many empty voxels on every side of a craft (AeroGeometryVolume.MarginCells). The surface points number
+// the voxels without them, so that a craft's strands start where they did before there was a margin.
+const int VOXEL_MARGIN = 1;
+
 // Which of a cell's surroundings are solid: bit 0 the cell, bits 1..6 its neighbours (-x +x -y +y -z +z), bits 7..12
 // the cells beyond those, in the same order.
 layout(std430, set = 0, binding = 5) buffer SolidBuffer { uint solid[]; };

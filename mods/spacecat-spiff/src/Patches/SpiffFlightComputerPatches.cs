@@ -33,8 +33,9 @@ public static class SpiffFlightComputerPatches
             _basePolicy = method.CreateDelegate<Func<Vehicle, Enum, bool>>();
 
             // KSA 6067 moved the EVA/Vehicle context switch from GaugeCanvas.IsContextVisible into the static
-            // IsVisibleInAll, which canvases and (new) per-component GaugeComponent.IsContextVisible share.
-            Patch(harmony, typeof(GaugeCanvas), nameof(GaugeCanvas.IsVisibleInAll), nameof(ReplaceEvaContext));
+            // IsVisibleIn (IsVisibleInAll until 6121 added the AND/OR match), which canvases and per-component
+            // GaugeComponent.IsContextVisible share.
+            Patch(harmony, typeof(GaugeCanvas), nameof(GaugeCanvas.IsVisibleIn), nameof(ReplaceEvaContext));
             Patch(harmony, typeof(GaugeButtonFlightComputer), nameof(GaugeButtonFlightComputer.IsDisabled), nameof(ReplaceButtonPolicy));
             Patch(harmony, typeof(GaugeButtonFlightComputer), nameof(GaugeButtonFlightComputer.PackData), nameof(ReplaceButtonPolicy));
             _applied = true;
@@ -51,7 +52,7 @@ public static class SpiffFlightComputerPatches
     {
         _applied = false;
         _basePolicy = null;
-        Unpatch(harmony, typeof(GaugeCanvas), nameof(GaugeCanvas.IsVisibleInAll), nameof(ReplaceEvaContext));
+        Unpatch(harmony, typeof(GaugeCanvas), nameof(GaugeCanvas.IsVisibleIn), nameof(ReplaceEvaContext));
         Unpatch(harmony, typeof(GaugeButtonFlightComputer), nameof(GaugeButtonFlightComputer.IsDisabled), nameof(ReplaceButtonPolicy));
         Unpatch(harmony, typeof(GaugeButtonFlightComputer), nameof(GaugeButtonFlightComputer.PackData), nameof(ReplaceButtonPolicy));
     }
@@ -60,7 +61,7 @@ public static class SpiffFlightComputerPatches
         && vehicle is KittenEva kitten && SpiffController.Instance?.IsEnabled(kitten) == true;
 
     // These two substitutions change only the EVA/Vehicle predicates, leaving the canvas's
-    // AND semantics, saved visibility, engine/target/burn/atmosphere/IVA conditions untouched.
+    // AND/OR match, saved visibility, engine/target/burn/atmosphere/IVA conditions untouched.
     private static KittenEva? AsOrdinaryEva(Vehicle? vehicle) =>
         UsesVesselControls(vehicle) ? null : vehicle as KittenEva;
 

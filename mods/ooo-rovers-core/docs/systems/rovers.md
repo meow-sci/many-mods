@@ -7,7 +7,7 @@ generated: { by: claude-code, at: 2026-12-15T23:00:00Z }
 status: stable
 ---
 
-# What the game lacks (build 2026.12.7.6067)
+# What the game lacks (build 2026.12.16.6121)
 
 No wheels, wheel physics, suspension, drive motors or ground controls. Vehicles are single rigid bodies that slide on
 terrain with one friction value for everything.

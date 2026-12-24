@@ -28,7 +28,7 @@ static class HostInspection
         public string Signature => $"{Type}.{Name}({string.Join(", ", Parameters.Select(p => $"{p.Type} {p.Name}"))})";
     }
 
-    // The game methods sky-fawkes patches (DESIGN.md sections 3 and 5.5), as they are in KSA 2026.12.7.6067 (unchanged since 5949).
+    // The game methods sky-fawkes patches (DESIGN.md sections 3 and 5.5), as they are in KSA 2026.12.16.6121 (unchanged since 5949).
     private static readonly Target[] Targets =
     [
         new("KSA.AeroVoxelSourceGatherer", "Gather", true, MethodAttributes.Public, "System.Void",
@@ -60,17 +60,17 @@ static class HostInspection
             ("Core.Renderer", "renderer"), ("System.Int32", "frameCount"), ("System.Int32", "cellsOnLongestAxis")),
         new("KSA.AeroVoxelizer", "SetResolution", false, MethodAttributes.Public, "System.Void", ("System.Int32", "cellsOnLongestAxis")),
         new("KSA.AeroVoxelizer", "Voxelize", false, MethodAttributes.Public, "System.Void", ("Brutal.VulkanApi.CommandBuffer", "commandBuffer"),
-            ("System.Int32", "frameIndex"), ("System.ReadOnlySpan`1<KSA.AeroVoxelVolume>", "volumes")),
-        new("KSA.AeroVoxelizer", "ToShaderData", false, MethodAttributes.Public, "KSA.AeroVoxelVolumeGpu", ("KSA.AeroVoxelVolume", "volume")),
+            ("System.Int32", "frameIndex"), ("System.ReadOnlySpan`1<KSA.AeroGeometryVolume>", "volumes")),
+        new("KSA.AeroVoxelizer", "ToShaderData", false, MethodAttributes.Public, "KSA.AeroGeometryVolumeGpu", ("KSA.AeroGeometryVolume", "volume")),
         new("KSA.AeroVoxelizer", "get_DescriptorSet", false, MethodAttributes.Public, "Brutal.VulkanApi.VkDescriptorSet"),
-        new("KSA.AeroVoxelVolume", ".ctor", false, MethodAttributes.Public, "System.Void", ("KSA.Vehicle", "vehicle"), ("System.Int32", "slot")),
-        new("KSA.AeroVoxelVolume", "Gather", false, MethodAttributes.Public, "System.Void",
+        new("KSA.AeroGeometryVolume", ".ctor", false, MethodAttributes.Public, "System.Void", ("KSA.Vehicle", "vehicle"), ("System.Int32", "slot")),
+        new("KSA.AeroGeometryVolume", "Gather", false, MethodAttributes.Public, "System.Void",
             ("KSA.AeroVoxelSourceType", "sourceType"), ("System.Boolean", "force")),
-        new("KSA.AeroVoxelVolume", "get_NeedsVoxelizing", false, MethodAttributes.Public, "System.Boolean"),
-        new("KSA.AeroVoxelVolume", "get_GridOriginAsmb", false, MethodAttributes.Public, "Brutal.Numerics.float3"),
-        new("KSA.AeroVoxelVolume", "get_CellSize", false, MethodAttributes.Public, "System.Single"),
-        new("KSA.AeroVoxelVolume", "get_Cells", false, MethodAttributes.Public, "Brutal.Numerics.int3"),
-        new("KSA.AeroVoxelVolume", "get_MeshCount", false, MethodAttributes.Public, "System.Int32"),
+        new("KSA.AeroGeometryVolume", "get_NeedsVoxelizing", false, MethodAttributes.Public, "System.Boolean"),
+        new("KSA.AeroGeometryVolume", "get_GridOriginAsmb", false, MethodAttributes.Public, "Brutal.Numerics.float3"),
+        new("KSA.AeroGeometryVolume", "get_CellSize", false, MethodAttributes.Public, "System.Single"),
+        new("KSA.AeroGeometryVolume", "get_Cells", false, MethodAttributes.Public, "Brutal.Numerics.int3"),
+        new("KSA.AeroGeometryVolume", "get_MeshCount", false, MethodAttributes.Public, "System.Int32"),
     ];
     // Cells along a craft's longest axis: the coarse voxels, and the most a quality asks for. GasPick.comp packs a
     // voxel's number into 21 bits, which is 128 along each axis.
@@ -232,8 +232,10 @@ static class HostInspection
             "src/Rendering/PlasmaRenderer.cs (CoarseVoxels), QualityProfile.VoxelCells and the 21 bits of GasPick.comp go by these limits");
         Check(host.Constant("KSA.AeroVoxelSourceType", "PartMeshes") == 0, "KSA.AeroVoxelSourceType.PartMeshes == 0",
             $"found {host.Constant("KSA.AeroVoxelSourceType", "PartMeshes")}; the mod passes the number it was compiled with");
-        string[] fields = host.Fields("KSA.AeroVoxelVolumeGpu");
-        Check(fields.Contains("System.UInt32 FirstFractionsCell"), "KSA.AeroVoxelVolumeGpu has uint FirstFractionsCell", $"found {string.Join(", ", fields)}");
+        Check(host.Constant("KSA.AeroGeometryVolume", "MarginCells") == 1, "KSA.AeroGeometryVolume.MarginCells == 1",
+            $"found {host.Constant("KSA.AeroGeometryVolume", "MarginCells")}; CraftGas.TryGetBounds, GasVoxels.Prepare and VOXEL_MARGIN in Gas.glsl count on that margin");
+        string[] fields = host.Fields("KSA.AeroGeometryVolumeGpu");
+        Check(fields.Contains("System.UInt32 FirstFractionsCell"), "KSA.AeroGeometryVolumeGpu has uint FirstFractionsCell", $"found {string.Join(", ", fields)}");
     }
 
     /// <summary>The sources of the mod and of the shared modules patch nothing that the targets above do not list.</summary>

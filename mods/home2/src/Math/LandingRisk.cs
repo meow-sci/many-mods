@@ -14,10 +14,11 @@ internal enum LandingKind { Ball, Kitten, Craft }
 internal static class LandingRisk
 {
     /// <summary>
-    /// Nothing seen in the game broke below these, m/s. Craft differ: a Scout broke at 7.7, a ship lost parts at 9.8, probe cores broke from 11 and
-    /// capsules from 12. Kittens died from 23.1. Past that it is luck for a while (docs/physics.md, "Pop up").
+    /// Where the warning starts, m/s. No craft seen in the game broke below its number. Craft differ: a Scout broke at 7.7,
+    /// a ship lost parts at 9.8, probe cores broke from 9 and capsules from 12. Kittens mostly live to 23.1, but 3 of 29 died at about 18 and 2 of 41 at 21.3;
+    /// none of those from 14.4. It is luck for a while (docs/physics.md, "Pop up").
     /// </summary>
-    public const double CraftMps = 7.0, KittenMps = 21.5;
+    public const double CraftMps = 7.0, KittenMps = 14.4;
 
     /// <summary>What to say before pushing these up, null when all should live. Straight up they land as fast as they left.</summary>
     /// <param name="omega">Of the drum, rad/s.</param>

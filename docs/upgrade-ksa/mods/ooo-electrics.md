@@ -4,8 +4,8 @@ title: ooo-electrics game touchpoints
 description: Native LED parts depend on the stock light switch, the emissive texture mask and the aiming clips that carry the beams with their heads.
 tags: [ksa, upgrade, ooo-electrics, parts, content, lights, renderer]
 resource: ../../../mods/ooo-electrics/
-verified_build: 2026.12.7.6067
-verified_how: [compile, asset-checks]
+verified_build: 2026.12.16.6121
+verified_how: [compile, asset-checks, in-game]
 generated: { by: codex, at: 2026-12-17T18:21:00Z }
 status: stable
 ---
@@ -96,6 +96,7 @@ The owner approved the fifteen-part revision. The six native harness scenarios b
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 2026.12.7.6067, 2026-12-24): nothing to change in the mod. All seven scenarios passed in the game.
 * 2026.12.7.6067 (2026-12-20) — The common 250 mm strip uses one chamfered casting with integral lens and fastener
   seats. Dedicated projector casing weathering uses a shared atlas patch. Deterministic export, all seven measured
   blueprints, the full 5.18 mm aiming clearance check, Release stage/archive checks, and all seven offline

@@ -11,7 +11,8 @@ namespace SkyFawkes.Rendering;
 /// serves. One resolution holds for all of them, so craft with large and with small boxes use one each.
 /// </summary>
 /// <remarks>It voxelizes the part meshes, not the colliders the game's own instance uses: KSA scales a part's
-/// colliders by its largest axis, which gives parts stretched one way large invisible discs.</remarks>
+/// colliders by its largest axis, which gives parts stretched one way large invisible discs. Only for a part without any
+/// mesh, such as a kitten on EVA, the game takes the colliders here too.</remarks>
 internal sealed class GasVoxels(int slots) : IDisposable
 {
     /// <summary>How long a craft's shape may go unchecked, s: the check collects every part mesh again, so that moving
@@ -20,7 +21,7 @@ internal sealed class GasVoxels(int slots) : IDisposable
 
     private const double CheckSecondsPerMesh = 0.002;
 
-    private readonly AeroVoxelVolume?[] _volumes = new AeroVoxelVolume?[slots];
+    private readonly AeroGeometryVolume?[] _volumes = new AeroGeometryVolume?[slots];
     private readonly CraftGas?[] _craft = new CraftGas?[slots];
     private AeroVoxelizer? _voxelizer;
     private int _next;
@@ -35,8 +36,11 @@ internal sealed class GasVoxels(int slots) : IDisposable
     internal long Voxelized { get; private set; }
 
     /// <summary>The layout of <see cref="DescriptorSet"/>, the same for every instance of the game's class.</summary>
+    /// <param name="cells">Cells along the longest side of a craft. The grid gets the game's empty margin on top, as far
+    /// as its limit allows: at 128 the craft itself has two fewer.</param>
     internal VkDescriptorSetLayout Prepare(Renderer renderer, int cells)
     {
+        cells = Math.Min(cells + 2 * AeroGeometryVolume.MarginCells, AeroVoxelizer.MAX_CELLS_ON_LONGEST_AXIS);
         if (_voxelizer is null)
         {
             _voxelizer = new AeroVoxelizer(renderer, renderer.MaxFramesInFlight, cells);
@@ -54,7 +58,7 @@ internal sealed class GasVoxels(int slots) : IDisposable
     {
         int slot = Array.IndexOf(_volumes, null);
         if (slot < 0) return false;
-        _volumes[slot] = new AeroVoxelVolume(gas.Vehicle, slot);
+        _volumes[slot] = new AeroGeometryVolume(gas.Vehicle, slot);
         _craft[slot] = gas;
         Count++;
         gas.Attach(this, _volumes[slot]!);
@@ -91,7 +95,7 @@ internal sealed class GasVoxels(int slots) : IDisposable
                 _next = slot + 1;
             }
 
-            AeroVoxelVolume volume = _volumes[slot]!;
+            AeroGeometryVolume volume = _volumes[slot]!;
             CrewShapes.Gathering = true;
             try
             {
@@ -126,7 +130,7 @@ internal sealed class GasVoxels(int slots) : IDisposable
         return true;
     }
 
-    internal uint FirstCell(AeroVoxelVolume volume) => _voxelizer!.ToShaderData(volume).FirstFractionsCell;
+    internal uint FirstCell(AeroGeometryVolume volume) => _voxelizer!.ToShaderData(volume).FirstFractionsCell;
 
     public void Dispose() => _voxelizer?.Dispose();
 }

@@ -4,7 +4,7 @@ title: the-dish game touchpoints
 description: The Dish is one antenna part in two sizes made in XML plus nine Harmony patches that turn its sub-parts, correct its buoyancy, put controls on the part's own menu and keep its modes in saves; the riskiest seams are the silent ones, the buoyancy correction and the point of the frame where the sub-parts are posed.
 tags: [ksa, upgrade, the-dish, parts, comms, vehicles, physics, editor, saves, ui, lights, content, profiler, lifecycle]
 resource: ../../../mods/the-dish/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
 generated: { by: claude-code, at: 2026-12-11T23:30:00Z }
 status: stable
@@ -73,8 +73,8 @@ Paths in *Mod code* are relative to `mods/the-dish/`; *Look in* is under `ksa-ga
 
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
-| `src/Game/DishController.cs:ChooseTarget`, `LinkReadout.cs` | `Vehicle.Signal` (`Status`, `Hops`, `Via`, `Occluder`), `CommsNetwork.PathHome` / `RelayingFor` / `Explain`, `CommsHop` (`FromEcl`, `ToEcl`, `Distance`, `Range`, `ToVehicle`, `ToStation`), `Antenna.RangePowerMeters` / `RelayConsumed`, `Universe.Rules.RequireSignal` | typed-call | `decomp/KSA/CommsNetwork.cs`, `CommsSignal.cs`, `Antenna.cs` | compile | medium |
-| `assets/TheDish.xml` (`Antenna`, `Avionics`, `Control`) | `RangePower Km="250000000"` on the 2 m part is the stock ground station's value, the full-size part's is 16 times it; link range is the root of the product (`Antenna.ComputeRange`) | xml-schema | `Content/Core/CommsRules.xml` and the stock antenna parts | range text and balance drift | low |
+| `src/Game/DishController.cs:ChooseTarget`, `LinkReadout.cs` (read on the main thread; since 6121 the game solves on a worker and swaps the result in a frame later, `RelayingFor` counts craft at any hop, and stations need 5 degrees of elevation) | `Vehicle.Signal` (`Status`, `Hops`, `Via`, `Occluder`), `CommsNetwork.PathHome` / `RelayingFor` / `Explain`, `CommsHop` (`FromEcl`, `ToEcl`, `Distance`, `Range`, `ToVehicle`, `ToStation`), `Antenna.RangePowerMeters` / `RelayConsumed`, `Universe.Rules.RequireSignal` | typed-call | `decomp/KSA/CommsNetwork.cs`, `CommsSignal.cs`, `Antenna.cs` | compile | medium |
+| `assets/TheDish.xml` (`Antenna`, `Avionics`, `Control`) | `RangePower Km="250000000"` on the 2 m part is the stock ground station's value, the full-size part's is 16 times it; `TransmitPower` and `Bands` (6121) are optional and left out; link range is the root of the product (`Antenna.ComputeRange`) | xml-schema | `Content/Core/CommsRules.xml` and the stock antenna parts | range text and balance drift | low |
 
 ## Part content and inheritance
 
@@ -95,7 +95,7 @@ Paths in *Mod code* are relative to `mods/the-dish/`; *Look in* is under `ksa-ga
 | `src/Ui/DishPartMenu.cs:AfterControlFromHere` | `Part.ShowControlFromHereItem(Vehicle, Part, Connector)` (arguments `part`, `connector` by name): the item just before the stock Deploy / Retract buttons | harmony-postfix | `decomp/KSA/Part.cs` (`ShowContextMenu`), `KeyframeAnimationModule.cs` | patch-install (logged, optional) | medium |
 | `src/Ui/DishPartMenu.cs:AfterMenu` | `Part.ShowContextMenu(Vehicle, Vehicle)`: called for the right-click menu and the details window alike, inside the console widget style; fallback for craft that are not flown | harmony-postfix | `decomp/KSA/Part.cs` (`OnDrawUi`) | patch-install (logged, optional) | medium |
 | `src/Ui/DishPartMenu.cs:Draw` | `ImGuiHelper.BeginColumns` / `EndColumns`, `DrawSliderFloat` (label, next column, full-width slider as the last item), `Draw2ColumnTextWidget`, `ConsoleWidgets.Segmented` (fills the column, takes back the spacing under it); has to line up with `PowerConsumer.DrawSwitchControls`. Menu and window size themselves to their contents, so `ReserveWidth` widens them | imgui | `decomp/KSA/ImGuiHelper.cs`, `ConsoleWidgets.cs`, `PowerConsumer.cs`, `Part.cs` (`OnDrawUi`) | compile, controls out of line or cut short, harness click points off | low |
-| `src/Ui/DishPartRows.cs:MoveValue`, `BeforeRow`, `AfterRow` | `ImGuiHelper.DrawTextWidget(string, ImString, byte4, byte4, int)`, where the other overloads end: its one `ImGui.SameLine(float, float)` call becomes `NextColumn` while a Dish is drawn, inside `BeginColumns(2)` unless columns are already open, so these rows share the value column of `Draw2ColumnTextWidget` and the controls | harmony-transpiler, prefix, finalizer | `decomp/KSA/ImGuiHelper.cs`; callers `Battery.cs`, `PowerConsumer.cs`, `Avionics.cs` | patch-install (logged, optional): the dish's window falls back to the game's two value columns | low |
+| `src/Ui/DishPartRows.cs:MoveValue`, `BeforeRow`, `AfterRow` | `ImGuiHelper.DrawTextWidget(string, ImString, byte4, byte4, int)`, where the other overloads end: its one `ImGui.SameLine(float, float)` call becomes `NextColumn` while a Dish is drawn, inside `BeginColumns(2)` unless columns are already open, so these rows share the value column of `Draw2ColumnTextWidget` and the controls | harmony-transpiler, prefix, finalizer | `decomp/KSA/ImGuiHelper.cs`; callers `Battery.cs`, `Avionics.cs` and `PowerConsumer.cs` (only `Consuming` and `Power Left` since 6121) | patch-install (logged, optional): the dish's window falls back to the game's two value columns | low |
 | `src/Ui/DishPartRows.cs:BeforePart`, `AfterPart` | `Part.ShowContextMenu(Vehicle, Vehicle)`, `Part.DrawPartInfo()`: mark that a Dish's rows are being drawn (not in the editor) | harmony-prefix, finalizer | `decomp/KSA/Part.cs` | patch-install (logged, optional) | low |
 
 ## Vehicle editor
@@ -137,4 +137,8 @@ deploy, robotics or hinge (a stock rotating part would replace the posing), ligh
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 6067): no change to the mod. The comms solve moved to a worker and every member the mod reads is still there;
+  `RelayingFor` now counts craft at any hop, not only the next one. The part's window gained the game's Routing row and its rows still line up. Without
+  able crew and signal the game now refuses its own part buttons; `flyer` clicks one and has signal where it does so. Verified:
+  Release build, tests, stage check; in game the ten scenarios of the fast path on the first run, and `fly-to-orbit.py` (164 x 473 km, 16.0 t left).
 * **2026.12.7.6067**: written for this build; every scenario above run in game.

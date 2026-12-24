@@ -63,6 +63,10 @@ internal static class DrumFrame
         return dims.FloorRadiusM / Math.Cos(off);
     }
 
+    /// <summary>The same at a place along the drum: nearer to the axis on a counterweight's tube.</summary>
+    public static double GroundRadiusAt(DrumDims dims, double x, double angle)
+        => FloorRadiusAt(dims, angle) - dims.Counterweights.GroundRise(x, angle, dims.FloorRadiusM);
+
     /// <summary>Time a body released at a radius, moving with the drum there, flies straight before it meets the floor.</summary>
     public static double FreeFallTime(double floorRadius, double omega, double releaseRadius)
         => Math.Sqrt(floorRadius * floorRadius - releaseRadius * releaseRadius) / (omega * releaseRadius);

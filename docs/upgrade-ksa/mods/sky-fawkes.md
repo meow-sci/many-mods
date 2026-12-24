@@ -4,9 +4,9 @@ title: sky-fawkes game touchpoints
 description: Where sky-fawkes (volumetric re-entry plasma) meets KSA - eleven Harmony hooks, the atmosphere and flight-state reads, the game's aero voxelizer in instances of its own, compute and draw passes recorded into the game's command buffer, point lights and the game profiler; its riskiest surfaces are the voxelizer's buffers and the main view's render target (depth resolve, colour attachment, pass order).
 tags: [ksa, upgrade, sky-fawkes, rendering, shaders, lighting, celestials, atmosphere, aero, vehicles, lifecycle, profiler, imgui]
 resource: ../../../mods/sky-fawkes/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T14:30:00Z }
+generated: { by: claude-code/opus-5.6, at: 2026-12-24T16:30:00Z }
 status: stable
 ---
 
@@ -89,12 +89,13 @@ unless it starts with `Content/`.
 | Mod code | Game target | Kind | Look in (decomp / Content) | Breaks how | Risk |
 |---|---|---|---|---|---|
 | `src/Runtime/GameHooks.cs:Install` -> `PlasmaRenderer.Gather` | `AerodynamicEffectsRenderer.GatherVoxelSources()` postfix: the point of the frame where part transforms are flushed and may be read | harmony-postfix | `KSA/AerodynamicEffectsRenderer.cs`; caller in `Program.OnFrame` | patch-install, silent-inert | high |
-| `src/Runtime/GameHooks.cs:Install` -> `CrewShapes.Add` | `AeroVoxelSourceGatherer.Gather(PartTree tree, AeroVoxelSourceType sourceType, AeroVoxelSources sources)` postfix, static; argument names bind. Runs inside `AeroVoxelVolume.Gather`, before it compares the sources with the last ones. If the game starts gathering seated kittens itself, drop this | harmony-postfix | `KSA/AeroVoxelSourceGatherer.cs`, `AeroVoxelVolume.cs` | patch-install, wrong-draw | med |
+| `src/Runtime/GameHooks.cs:Install` -> `CrewShapes.Add` | `AeroVoxelSourceGatherer.Gather(PartTree tree, AeroVoxelSourceType sourceType, AeroVoxelSources sources)` postfix, static; argument names bind. Runs inside `AeroGeometryVolume.Gather`, before it compares the sources with the last ones. If the game starts gathering seated kittens itself, drop this. Since 6100 the game itself takes the colliders of a part without a mesh, whatever the source type; of the stock parts only `KittenBackPackPart`, so a kitten on EVA has voxels, a box and gas | harmony-postfix | `KSA/AeroVoxelSourceGatherer.cs`, `AeroGeometryVolume.cs` | patch-install, wrong-draw | med |
 | `src/Rendering/CrewShapes.cs` | `AeroVoxelSources.AddMesh`, `AddBounds`; mesh id `SphereLowPoly` (a ball of radius 1); `PartTree.Modules.Get<IVASeat>`, `IVASeat.AssignedKittenHash`, `Renderable`, `GetSeatedBonePointAsmb` (gives the place in the axes of the seat's part), `KittenLocomotionTuning.Current.SeatedOffset`, `KittenRenderable.TryFindBoneIndex`, `Part.ComputeMatrixAsmb2VehicleAsmb` | typed-call, content-id | `KSA/AeroVoxelSources.cs`, `IVASeat.cs`, `KittenRenderable.cs`; `Content/Core/DefaultAssets.xml` | compile, wrong-draw | med |
 | `src/Rendering/CrewShapes.cs:Balls` | bone names of the kitten's skeleton (`JawJoint_M`, `Chest_M`, `Spine1_M`, `Root_M`, `Shoulder_*` ... `Toes_*`); one that is missing is left out | content-id | `Content/Core/Characters/Kitten/KSA_Cat.gltf` in an installed game, joint names | silent-inert | med |
 | `src/Runtime/GameHooks.cs:Install` -> `PlasmaRenderer.Compute` | `AerodynamicEffectsRenderer.Voxelize(CommandBuffer commandBuffer, int frameIndex)` postfix; argument names bind. Must be outside any render pass and before the first view | harmony-postfix | `KSA/AerodynamicEffectsRenderer.cs`; caller in `Program.RenderGame` | patch-install, validation-error | high |
-| `src/Rendering/GasVoxels.cs` | two own `AeroVoxelizer` (constructor `(Renderer, int framesInFlight, int cells)`, `SetResolution`, `CellsOnLongestAxis`, `Voxelize(commands, frameIndex, volumes)`, `ToShaderData(volume).FirstFractionsCell`, `DescriptorSet`, `DescriptorSetLayout`, `Dispose`), `AeroVoxelVolume` (constructor `(Vehicle, int slot)`, `Gather(AeroVoxelSourceType.PartMeshes, force:)`, `NeedsVoxelizing`, `MeshCount`, `Cells`, `CellSize`, `GridOriginAsmb`) | typed-call | `KSA/AeroVoxelizer.cs`, `AeroVoxelVolume.cs`, `AeroVoxelSourceType.cs`, `AeroVoxelSourceGatherer.cs` | compile, wrong-draw | high |
-| `Assets/Shaders/GasSolid.comp`, `GasPick.comp`, `GasEmitters.comp` | binding 8 of the voxelizer's descriptor set: one uint per cell, unorm8 open fractions of the -X, -Y, -Z faces and the volume, from `FirstFractionsCell`, x fastest | shader-anchor | `Content/Core/Shaders/Aero/Voxelization/AeroVoxelizeFractions.comp`, `AeroVoxelGrid.glsl` | wrong-draw | high |
+| `src/Rendering/GasVoxels.cs` | two own `AeroVoxelizer` (constructor `(Renderer, int framesInFlight, int cells)`, `SetResolution`, `CellsOnLongestAxis`, `Voxelize(commands, frameIndex, volumes)`, `ToShaderData(volume).FirstFractionsCell`, `DescriptorSet`, `DescriptorSetLayout`, `Dispose`), `AeroGeometryVolume` (until 6100 `AeroVoxelVolume`; constructor `(Vehicle, int slot)`, `Gather(AeroVoxelSourceType.PartMeshes, force:)`, `NeedsVoxelizing`, `MeshCount`, `Cells`, `CellSize`, `GridOriginAsmb`) | typed-call | `KSA/AeroVoxelizer.cs`, `AeroGeometryVolume.cs`, `AeroVoxelSourceType.cs`, `AeroVoxelSourceGatherer.cs` | compile, wrong-draw | high |
+| `src/Rendering/CraftGas.cs:TryGetBounds`, `src/Rendering/GasVoxels.cs:Prepare`, `Gas.glsl:VOXEL_MARGIN` | the grid is not the craft's box: `AeroGeometryVolume.MarginCells` (1, a const compiled into the mod) empty cells lie on every side. `TryGetBounds` takes them off, or every craft measures too large (heating, look, box); `Prepare` asks for two cells more, up to `AeroVoxelizer.MAX_CELLS_ON_LONGEST_AXIS`, so the craft keeps its own; `VOXEL_MARGIN` in `Gas.glsl` leaves the margin out of the numbers `GasPick.comp` and `GasEmitters.comp` give the surface voxels, or every strand starts elsewhere. `inspect_host.cs` pins the constant, not what `BeginVoxelization` does with it | typed-call | `KSA/AeroGeometryVolume.cs` (`BeginVoxelization`, `CellsAlong`) | wrong-draw, silent | high |
+| `Assets/Shaders/GasSolid.comp`, `GasPick.comp`, `GasEmitters.comp` | binding 8 of the voxelizer's descriptor set: one uint per cell, unorm8 open fractions of the -X, -Y, -Z faces and the volume, from `FirstFractionsCell`, x fastest. Since 6100 a cell less than 5% open, or with all six faces closed, is 0; the mod already takes a cell less than 60% open for solid (`PlasmaRenderer.OpenThreshold`), so only a sealed pocket more open than that changes. `tools/check_shaders.py` compares binding and order, and fails when the folder is gone | shader-anchor | `Content/Core/Shaders/Aero/Geometry/AeroVoxelizeFractions.comp`, `AeroGeometryGrid.glsl` | wrong-draw | high |
 | `src/Rendering/GasVoxels.cs:Gather` | identity of `Vehicle.Parts` and `PartTree.Aerodynamics.Mesh`: a new object means parts came, went or deployed (otherwise found within half a second or more by collecting again) | typed-call | `KSA/PartTree.cs`, `KSA.Aero/Aerodynamics.cs` | silent-inert | low |
 
 ## Rendering: passes, targets and pipelines
@@ -153,7 +154,7 @@ Open this map when the changelog or the diff touches:
 * **Atmosphere and bodies**: `Celestial`, `Astronomical`, `IParentBody`, `PhysicalAtmosphere`,
   `AtmosphericMixture`, `EquilibriumGasTable`, `PhysicsEnvironment`, "atmosphere", body ids in
   `Astronomicals.xml`.
-* **Aero**: `AeroVoxelizer`, `AeroVoxelVolume`, `Shaders/Aero/Voxelization/*`, "voxel"; `PartTree.Aerodynamics`; and
+* **Aero**: `AeroVoxelizer`, `AeroGeometryVolume` (its margin), `AeroVoxelSourceGatherer`, `Shaders/Aero/Geometry/*`, "voxel", "aero geometry"; `PartTree.Aerodynamics`; and
   `AerodynamicEffectsRenderer` (6005: the game's own aerodynamic effects renderer; so far voxelization and a debug view only, no stock
   re-entry glow. When it starts drawing, decide how the two effects coexist).
 * **Lifecycle**: `Program.OnFrame`/`OnFrameEditor`, `UpdateRenderingResources`, `OnGameLoaded`, `Dispose`,
@@ -182,6 +183,29 @@ Open this map when the changelog or the diff touches:
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 6067): compile break, `AeroVoxelVolume` is now `AeroGeometryVolume` (6100). The silent part:
+  the grid gained an empty cell on every side, so cells times cell size is no longer the craft. Unfixed, the body radius
+  would have grown (calculated) by 4% for the capsule, 8% for `flexo-1i` and 19% for a 20 x 2.5 m rocket at Medium, 39%
+  for that rocket with the coarse voxels, and heating and look with it. Fixed in three places: `CraftGas.TryGetBounds`
+  takes the margin off, `GasVoxels.Prepare` asks for two cells more, and `GasPick.comp`/`GasEmitters.comp` number the
+  surface voxels without it (numbered with it, every strand started elsewhere). `inspect_host.cs` pins `MarginCells`;
+  `check_shaders.py` looks in the new folder and fails instead of skipping when a game copy has none.
+  Checked against 6067 runs of 2026-12-14 on the same machine at Medium: capsule, `flexo-1i` and `purrpose-two-1a` have
+  the same body radius (1.150, 11.144, 40.277 m, and at the other attitudes), trail length, voxel size and mesh count to
+  the last digit reported, heat flux within 0.1%; the pictures of `distance-look`, whose flow is held, are the same to a
+  PSNR of 60 to 79 dB, which also covers the cells that are now solid. On High the game's limit of 128 leaves the craft
+  126 cells: its radius is within 1% of the 6067 one (from the sizes measured at the three qualities).
+  Accepted change: the game now takes the colliders of a part without a mesh, so a kitten on EVA in an entry has gas of
+  its own (none before). Seen in game at 60 km and 7.2 km/s (3 collider meshes, body radius 0.40 m): a layer and trail
+  that fit the kitten.
+  Offline: `check_all.sh` (core checks 699, shaders 121, host contract 47). In game all 27 scenarios passed. Final build,
+  `low` profile: `smoke`, `distance-look`, `capsule`, `steady-shape`, `large-craft`, `tumbling-debris`, `break-up`,
+  `distance`, `end-on-views`, `wing-walker-seats`, `hook-cost` (0 bytes; idle 0.0025 ms, glowing 0.0126 and 0.025 ms; it
+  failed once behind other scenarios in the same game, the fault `game-tests.md` describes, and passed in a fresh one).
+  Final build, `high` profile: `entry-conditions`, `iva`, `capsule`, `launched-design`, `animation-speed`, `entry-motion`,
+  `entry-flight`, `advanced-look`. Only before the surface numbering was changed: `second-view`, `settings-window`,
+  `settings-fields`, `mods-menu`, `gas-body`, `game-profiler`, `trail-length`, `soft-glow`, `planet-colours`. No warning,
+  error or failed patch in the game logs. Not run: ray-traced IVA, the reference shot lists, GPU cost against 6067.
 * **On 2026.12.7.6067, after the upgrade**: the mesh renderer was replaced by the volumetric one. Gone with it: the reads
   of the aero mesh's panels, mesh uploads, the own depth and stencil attachment, and `tools/aero_host.py`. New: the two
   `AerodynamicEffectsRenderer` hooks, the own `AeroVoxelizer` instances and the sampled depth. The record below is of the

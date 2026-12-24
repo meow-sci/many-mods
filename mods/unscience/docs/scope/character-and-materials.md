@@ -7,6 +7,13 @@ tags: [unscience, scope, game-integration, character, and, materials]
 
 # Character / Material / GPU-Customization Mods — Game Integration Scope
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+- No change. The paint shaders are unchanged on disk (only their includes changed), and the yellow sequence highlight
+  uses state bits 0 and 11, so paint bits 14..31 stay free.
+
+Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 verification (2026-12-11)
 
 Two Vehicle Paint fixes; Kitten Color, Engine Emissive, DOH and Kitten Animations need no code change.

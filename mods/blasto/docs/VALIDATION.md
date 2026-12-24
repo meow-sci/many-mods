@@ -10,6 +10,12 @@ status: stable
 
 ## Automated results
 
+### KSA 2026.12.16.6121 (monorepo, Windows)
+
+- Release build, `Blasto.Tests`, `tools/inspect_host.cs` against the 6121 `KSA.dll` and stage validation pass.
+- The exported shader transforms (every anchor applied to the 6121 sources) compile with the game's shaderc and pass SPIR-V validation, standard and `RAY_QUERIES_SUPPORTED`. `tools/validate-shaders.sh` (with its four-stage link check) needs glslc and glslang and was not run here; CI runs it.
+- In game (2026-12-24): every scenario on Windows, 8 of 8: on `low` smoke 27 steps, test-mark 74, exhaust 58, rebuild 86, tuning 70, saves 65, window 115; on `blasto-reflections` smoke 27 and reflections 51. The log has no shader, hook or renderer error, and the pictures of marks, exhaust, rebuild and reflections were looked at. By hand, marks on Luna under a low sun (4 and 12 degrees) darken with the ground and leave no holes.
+
 ### KSA 2026.12.7.6067 (monorepo, Windows)
 
 - Release build of `mods/blasto/Blasto.slnx` against the pinned 6067 references: zero warnings, zero errors; `validate-stage.py` (`--mod-id blasto`) and `check-release-archive.py` pass.

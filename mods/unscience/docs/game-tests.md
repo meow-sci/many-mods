@@ -1,18 +1,18 @@
 ---
 type: Validation Guide
 title: Testing unscience in the game
-description: The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, dropdowns, toolbox-list, pages, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit and pebbles scenarios check, with the 6067 acceptance item each covers, the results of the first live run on KSA 2026.12.7.6067 and what is still not scriptable.
-tags: [testing, harness, scenarios, ksa-agent, validation, ksa-6067]
+description: The harness layer, the unscience.* bridge commands and what the smoke, menu, panels, dropdowns, toolbox-list, pages, paint, render-filter, blinky-signal, free-fallin, thug-life, hot-pursuit and pebbles scenarios check, with the 6067 acceptance item each covers, the results of the latest live run on KSA 2026.12.16.6121 and what is still not scriptable.
+tags: [testing, harness, scenarios, ksa-agent, validation, ksa-6121]
 resource: ../tests/game/
-generated: { by: claude-code/opus-5.5, at: 2026-12-11T22:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-24T15:45:00Z }
 status: verified
 ---
 
 # Status
 
-All thirteen scenarios pass in the game on KSA v2026.12.7.6067 (2026-12-11, harness instance `default`, `low`
-profile, 1920 x 1080, launch ready in about 28 s), the Toolbox ones (`smoke`, `menu`, `panels`, `dropdowns`, `toolbox-list`, `pages`) the last time with its hideable list. The first run was
-also the in-game verification of the 6067 upgrade. It found and fixed three mod defects (Hot Pursuit windows, Pebbles never applying, a spurious War Paint startup
+All thirteen scenarios pass in the game on KSA v2026.12.16.6121 (2026-12-24, Windows, `low` profile, 1920 x 1080), 888
+steps; the table below is that run. They first ran on 6067 (2026-12-11), which was
+also the in-game verification of that upgrade. It found and fixed three mod defects (Hot Pursuit windows, Pebbles never applying, a spurious War Paint startup
 error) and one bridge defect (`unscience.paint`), and pinned the guessed expectations and camera poses.
 
 | Scenario | Steps passed | Live readings |
@@ -22,14 +22,14 @@ error) and one bridge defect (`unscience.paint`), and pinned the guessed expecta
 | `panels` | 20/20 | 31/31 pages rendered by the tour, 0 update and 0 render errors |
 | `dropdowns` | 195/195 | every popup inside the screen and as wide as its box; picks by Enter and by mouse taken, Escape and outside clicks keep the choice |
 | `toolbox-list` | 88/88 | window 1200 wide with the list, 894 without, 1200 again; 32 choices in the dropdown |
-| `pages` | 167/167 | every page and window pictured, 0 errors |
+| `pages` | 176/176 | every page and window pictured, 0 errors |
 | `paint` | 45/45 | 4 compiles: `MeshNormalIndirect.frag` and `MeshIndirect.frag` true, `MeshIndirectRaytraced.frag` false; 383 parts painted; bit shift 14; magenta in the main view and in a camera window, blue Tint, stock after Disable |
 | `render-filter` | 79/79 | Bare capsule 32 composes, nothing hidden; Blinky lit hides 11904 part draws (1 ignition); checkerboard shows 8 of 16 lights, all on 16; capsule glass hides the two window models |
-| `blinky-signal` | 30/30 | `unscience-probe-1` over Luna's far side: authority AttitudeOnly, no-signal hold, signal Lost; ignitions held back, vehicle not ignited |
+| `blinky-signal` | 30/30 | `unscience-probe-1` over Luna's far side: authority NoSignal, no-signal hold, signal Lost; ignitions held back, vehicle not ignited |
 | `free-fallin` | 36/36 | 5 canopies seen; skinned vertex, `ModelPbr`, `ModelNormal` compiled; checker canopies in the main view and in a camera window |
 | `thug-life` | 36/36 | 131 draws, 0 probe skips, 0 target mismatches; glasses on the DOH kitten's helmet and on the capsule |
 | `hot-pursuit` | 53/53 | Square feed fitted, sized and shown 720 x 720; 2:1 feed 1280 x 640; 480 x 270 shown 1:1 |
-| `pebbles` | 27/27 | Grass replaced by a source-colour Box on Earth: 4 types, 77 materials, 5 source-colour materials, 7 shader keys, 3 compiles, no faults; Restore clears it |
+| `pebbles` | 27/27 | Grass replaced by a source-colour Box on Earth: 5 types, 207 materials, 5 source-colour materials, 8 shader keys, 4 compiles, no faults; Restore clears it |
 
 Log: no exception from the mod, no Harmony failure ("37/37 groups completed ... 0 failed"), no validation line.
 Three lines that look alarming but are not mod faults:
@@ -50,7 +50,7 @@ instance's `.unscience/pngs` (the shared PNG library Free Fallin and Graffiti pi
 design sky-fawkes and influenced use); it has no crew, no engines and no probe core, and its tank is empty. Its
 long axis is the part's +X, with the parachute bay at X 0.93. `unscience-probe-1` is a lone ProbeCoreSmallA
 with two radial batteries and a truss foil: an uncrewed vessel with a probe core, which loses control to
-AttitudeOnly out of signal (the game's default loss rule). `unscience-canopy-test.png`
+`NoSignal` out of signal (the game's default loss rule). `unscience-canopy-test.png`
 is a 256 px magenta/cyan checkerboard with a yellow X, so a projected canopy is easy to tell from the stock one.
 
 `KsaPaths.UserDataDir` follows the game's `Constants.DocumentsFolderPath`, which StarMap points at the harness
@@ -123,9 +123,13 @@ The `cooler` scenario moved with the Beverage Cooler to Wing Walker (`mods/wing-
   "In-game acceptance").
 * **Hot Pursuit placement by click**: the harness pointer does not reliably hover world objects; `mount` replaces
   only the pick.
+* **Graffiti and Pebbles next to trees**: checked by hand on 6121 (`docs/upgrade-ksa/mods/unscience.md`, manual list).
+  Graffiti does take the harness pointer: arm it, move and press with `ui.pointer` (`game: true` on the move), interface visible.
 
 # History
 
+* **2026-12-24, KSA 6121**: all thirteen pass. `dropdowns` allows more matches (the game's new rock meshes give 531 for
+  "rock"), and `pages` picks its own Pebbles mesh for the Collider Workshop, so it passes without `dropdowns` before it.
 * **2026-12-11, hideable feature list**: new `toolbox-list`. Worked by hand over the bridge: the choice survives a
   restart, a window narrowed to 444 px keeps that width, one at the right edge moves left to fit the list. A dropdown there
   could leave the game window (its list is wider than its box): the list now ends inside it.

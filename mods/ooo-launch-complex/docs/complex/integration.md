@@ -7,7 +7,7 @@ generated: { by: claude-code, at: 2026-12-15T23:55:00Z }
 status: stable
 ---
 
-Verified by reading build 2026.12.7.6067 unless marked *to check in the game*.
+Verified by reading build 2026.12.7.6067, and again against the changes of 2026.12.16.6121, unless marked *to check in the game*.
 
 # Projects
 

@@ -51,11 +51,12 @@ public static class ClutterAuthoring
                 target.Colliders = RecipeCopy.Clone(source.Colliders);
                 target.Collision = source.Collision == CollisionPolicy.Custom ? CollisionPolicy.Custom : CollisionPolicy.None;
                 target.MassKg = Math.Max(1, source.MassKg);
-                for (int i = 0; i < 5; i++)
+                for (int i = 0; i < target.Lods.Count; i++)
                 {
-                    // Retain each destination's identity and native LOD distances.
-                    target.Lods[i].MeshIds = source.Lods[i].MeshIds.ToList();
-                    target.Lods[i].Materials = RecipeCopy.Clone(source.Lods[i].Materials);
+                    // Retain each destination's identity, LOD count (1-8 since KSA 6121) and native LOD distances.
+                    var lod = source.Lods[Math.Min(i, source.Lods.Count - 1)];
+                    target.Lods[i].MeshIds = lod.MeshIds.ToList();
+                    target.Lods[i].Materials = RecipeCopy.Clone(lod.Materials);
                 }
             }
             ecotype.Placement.MinScale = ecotype.Placement.MaxScale = Vec3.One;

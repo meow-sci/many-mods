@@ -30,14 +30,15 @@ uint Scramble(uint h)
 void main()
 {
     ivec3 v = ivec3(gl_GlobalInvocationID);
-    if (any(greaterThanEqual(v, push.otherCells)) || !Full(v))
+    ivec3 inner = v - VOXEL_MARGIN, innerCells = push.otherCells - 2 * VOXEL_MARGIN;
+    if (any(lessThan(inner, ivec3(0))) || any(greaterThanEqual(inner, innerCells)) || !Full(v))
         return;
     if (Full(v + ivec3(1, 0, 0)) && Full(v - ivec3(1, 0, 0)) && Full(v + ivec3(0, 1, 0)) && Full(v - ivec3(0, 1, 0))
         && Full(v + ivec3(0, 0, 1)) && Full(v - ivec3(0, 0, 1)))
         return;
 
     // At most 128 voxels along each axis: 21 bits of place under 11 bits of chance.
-    uint cell = uint((v.z * push.otherCells.y + v.y) * push.otherCells.x + v.x);
+    uint cell = uint((inner.z * innerCells.y + inner.y) * innerCells.x + inner.x);
     uint h = Scramble(cell + 1u);
     atomicMin(picks[h % uint(picks.length())], ((Scramble(h) & 0x7ffu) << 21) | (cell & 0x1fffffu));
 }

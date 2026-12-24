@@ -7,6 +7,13 @@ tags: [unscience, scope, game-integration, decals]
 
 # Decals (graffiti) — Game Integration Scope
 
+## KSA 6067 → 6121 verification (2026-12-24)
+
+- Decals take the game's screen space shadows as well as the cascades (6101-6105); the change is in
+  `shared/ProjectedDecals` ([README](../../../../shared/ProjectedDecals/README.md)).
+
+Review: [ksa-6121-compatibility](../ksa-6121-compatibility.md).
+
 ## KSA 5949 → 6067 verification (2026-12-11)
 
 No graffiti code change. The decal renderer (pass seam, scene targets and formats, g-buffer normals, pipeline,

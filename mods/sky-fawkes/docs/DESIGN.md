@@ -390,7 +390,12 @@ starts in undisturbed air. At most four boxes are made in a frame.
 
 **Its shape** (`GasVoxels`). The game's `AeroVoxelizer`, in two instances of the mod's own: a fine one for at most 16
 craft with boxes of 64 cells and more, a coarse one (48 voxels) for the rest. It voxelizes the *part meshes*: the game
-scales a part's colliders by its largest axis, which gives stretched parts large invisible discs. A craft is collected
+scales a part's colliders by its largest axis, which gives stretched parts large invisible discs. Since KSA 6100 the game
+takes the colliders of a part that has no mesh: of the stock parts only a kitten's backpack, so a kitten on EVA in an
+entry has gas of its own. The game also keeps one empty cell on every side of the grid; the mod asks for two cells more
+than the numbers above, so that the craft itself still gets them (at 128, the game's limit, it gets 126), and takes the
+margin off again when it measures the craft and when it numbers the surface voxels that strands start from
+(`VOXEL_MARGIN`). A craft is collected
 again when the game rebuilds its aero mesh, and otherwise every half second or more, one craft a frame, so that moving
 parts are followed. A cell less than 60% open is solid.
 
@@ -646,6 +651,10 @@ concepts. What is particular to sky-fawkes:
 ## 9. In the game
 
 ### 9.1 Run in the game
+
+On KSA 2026.12.16.6121, 2026-12-24, same machine: all 27 scenarios passed; the craft's sizes and the pictures with the flow
+held are those of 6067 (the numbers are in `docs/upgrade-ksa/mods/sky-fawkes.md`, "Upgrade history"). The costs below were
+measured on 6067 and not again.
 
 On KSA 2026.12.7.6067 under Windows 11 with an RTX 5090, 2026-12-12, through the harness at 1920x1080. All scenarios of
 `tests/game/scenarios` passed in the `low` profile; `smoke`, `capsule`, `iva`, `break-up`, `large-craft`,

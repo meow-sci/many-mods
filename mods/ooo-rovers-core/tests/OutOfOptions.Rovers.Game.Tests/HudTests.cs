@@ -220,7 +220,7 @@ internal static class HudTests
         (bool, bool, bool, bool, bool, HudText.Blocked)[] cases =
         [
             (false, false, true, true, true, HudText.Blocked.None),
-            (false, true, false, true, true, HudText.Blocked.NoSignal),     // uncrewed, out of comms range: attitude only
+            (false, true, false, true, true, HudText.Blocked.NoSignal),     // uncrewed, out of comms range: no commands
             (false, true, false, false, false, HudText.Blocked.NoSignal),   // no signal comes before off and wheels up
             (true, true, false, true, true, HudText.Blocked.NoPower),       // a flat battery also loses the core and its signal
             (false, false, false, true, true, HudText.Blocked.NoDriver),    // no able kitten, no powered core

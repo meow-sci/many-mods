@@ -15,26 +15,24 @@ see [Build system](../../../docs/build-system.md) and
 
 ## KSA compatibility baseline
 
-Reviewed on **2026-12-11** against the touchpoint map
+Reviewed on **2026-12-24** against the touchpoint map
 [`docs/upgrade-ksa/mods/purrtty.md`](../../../docs/upgrade-ksa/mods/purrtty.md), which lists every place
 purrTTY meets the game, where to look in the decomp and the upgrade fast path (it replaces the standalone
 repository's `upgrade-ksa` skill):
 
-- Last validated baseline: **2026.11.25.5949**, assemblies commit `618c2a1`.
-- Target: **2026.12.7.6067**, assemblies commit `c3f0927`; the changelogs chain (5949 → 6067).
-- **Verdict: one mechanical fix, now implemented; no KSA API change required one.** The build
-  compiled cleanly before any change.
-  - KSA rev 6016 renders experimental vessel cubemap reflections through six `ReflectionProbe`
-    viewports that run the translucency pass; in-world panels now skip them.
-  - The main depth is `D32SFloatS8UInt` since rev 6035; the panel scope binds depth only and is valid.
+- Last validated baseline: **2026.12.7.6067**, assemblies commit `c3f0927`.
+- Target: **2026.12.16.6121**, assemblies commit `3d0403f5`; the changelogs chain.
+- **Verdict: no change needed.** The reasons are in the map's upgrade history.
 - Release solution build: **0 warnings, 0 errors**. NUnit suite on Windows 11: **537 passed,
-  16 Unix-only skips, 0 failed**. All **ten Harmony patches** applied offline against 6067. Stage
-  validation passed.
-- In game on Windows 11: smoke, terminal, world, kitty and profiler scenarios passed with a clean log;
-  `flat-terminals-1` loads and its status lights and screen terminal work. The kFS-editor key isolation was
-  not exercised (see [Testing in the game](game-tests.md) and the review).
+  16 Unix-only skips, 0 failed**. Stage validation passed.
+- In game on Windows 11: smoke, terminal, world, kitty, profiler, dialogs and kittybrowser passed with a clean log;
+  the status lights of `flat-terminals-1` are right. Key isolation by hand and htop were not run
+  (see [Testing in the game](game-tests.md)).
 
-See [the full per-touchpoint review](ksa-6067-compatibility.md) for source references; older reviews:
+The build before it, 2026.11.25.5949 to 2026.12.7.6067, needed one fix: in-world panels skip the six `ReflectionProbe` viewports of the
+experimental vessel cubemap reflections.
+
+See [the per-touchpoint review of 6067](ksa-6067-compatibility.md) for source references; older reviews:
 [5949](ksa-5949-compatibility.md), [5901](ksa-5901-compatibility.md), [5801](ksa-5801-compatibility.md).
 
 To revalidate against a supplied assembly snapshot (from the repository root):

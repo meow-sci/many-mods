@@ -12,7 +12,7 @@ See [launch complex known issues](complex/known-issues.md) for the complete list
 fault, what is known and what is next. Delete a fixed entry and update the [feature row](features/launch-complex.md) in the same change.
 Rover physics and its existing red checks are tracked by [OutOfOptions](../../ooo-rovers-core/docs/known-issues.md).
 
-# Limits of the game (build 2026.12.7.6067)
+# Limits of the game (build 2026.12.16.6121)
 
 * The game can stop when the editor opens on a craft just spawned ("Collection was modified" in `SequencePerformanceList.Compute`).
   Seen in test runs only; start the run again. See the [complex list](complex/known-issues.md).

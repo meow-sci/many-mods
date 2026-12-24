@@ -10,9 +10,12 @@ repository root.
 - `src/Core/` is plain .NET: BCL and `System.Numerics` only. It never references `KSA`, `Brutal.*`, `StarMap` or
   `HarmonyLib` (no `using`, no qualified names), because `tests/core` compiles it without the game.
 - Everything that depends on a craft's shape happens on the GPU, for every glowing craft, and nothing is read back
-  (counts for a test aside). The craft is voxelized from its part meshes, never from its colliders: the game scales
-  those by a part's largest axis, which gives stretched parts large invisible discs. Kittens on its seats are no part
-  models and are added by `CrewShapes`.
+  (counts for a test aside). The craft is voxelized from its part meshes, not from its colliders: the game scales
+  those by a part's largest axis, which gives stretched parts large invisible discs. Only a part without any mesh is
+  taken from its colliders (the game's rule since 6100; the one stock part is a kitten's backpack, so a kitten on EVA has
+  gas). Kittens on a craft's seats are no part models and are added by `CrewShapes`.
+- The voxel grid has an empty margin (`AeroGeometryVolume.MarginCells`) on every side: a craft's size comes only from
+  `CraftGas.TryGetBounds`, which takes it off, and surface voxels are numbered without it (`VOXEL_MARGIN` in `Gas.glsl`).
 - The look follows a craft's size in the view or its body radius, never the size of its box: boxes change in steps, and
   a look tied to them would pop.
 - Hooks are Harmony prefixes and postfixes only, never transpilers. Every hook body is wrapped in `try`/`catch`, so

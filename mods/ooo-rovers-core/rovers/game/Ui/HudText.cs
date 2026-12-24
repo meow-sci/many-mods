@@ -60,8 +60,8 @@ internal readonly ref struct HudText(Span<byte> buffer)
     public enum Blocked { None, NoPower, NoSignal, NoDriver, SwitchedOff, WheelsUp }
 
     /// <summary>
-    /// The first reason the rover does not drive: its battery is flat; the game leaves an uncrewed rover out of comms range
-    /// only attitude control (<paramref name="signalLost"/>); nobody able drives it (no able kitten in a seat, no powered core:
+    /// The first reason the rover does not drive: its battery is flat; the game takes no commands for an uncrewed rover
+    /// without signal (<paramref name="signalLost"/>); nobody able drives it (no able kitten in a seat, no powered core:
     /// the game's control is none); it is switched off; it does not stand on its wheels.
     /// </summary>
     public static Blocked Why(bool powerOut, bool signalLost, bool controllable, bool switchedOn, bool onWheels) =>
@@ -87,7 +87,7 @@ internal readonly ref struct HudText(Span<byte> buffer)
     public static string ReasonLine(Blocked why) => why switch
     {
         Blocked.NoPower => "No: the battery is flat",
-        Blocked.NoSignal => "No: signal lost, out of comms range (attitude only)",
+        Blocked.NoSignal => "No: signal lost, out of comms range",
         Blocked.NoDriver => "No: no crew able to drive and no powered core",
         Blocked.SwitchedOff => "No: switched off (T)",
         Blocked.WheelsUp => "No: its wheels are off the ground",

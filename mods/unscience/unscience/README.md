@@ -250,9 +250,15 @@ the vehicle editor is open.
 
 ## KSA compatibility
 
-The current checkout targets **KSA 2026.12.7.6067**, diffed from 5949.
-The build, the 22 managed suites of the time (three of them Iron Man's, now in Spacecat Spiff), real-DLL
-upgrade checks and the cooler native checks pass; in-game acceptance is pending. See the
+The current checkout targets **KSA 2026.12.16.6121**. The build, the managed suites and all thirteen in-game scenarios
+pass. See the [6121 compatibility review](../docs/ksa-6121-compatibility.md).
+
+- **Blinky** still goes dark without a signal; the game renamed the state it reads.
+- **Pebbles** leaves Earth's far trees as they are after Apply and Restore. Earth recipes saved on 6067 that include trees
+  must be captured again, because the game changed its trees.
+- **Graffiti** takes the game's new fine shadows like the surface under it.
+
+For the update before, to 6067, see the
 [6067 compatibility review](../docs/ksa-6067-compatibility.md). Iron Man's compatibility notes (6067 and
 earlier) moved with it to Spacecat Spiff: see `mods/spacecat-spiff/docs/ksa-6067.md`.
 

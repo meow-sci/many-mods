@@ -140,3 +140,20 @@ Render internals churn fastest and are rarely complete in the changelog. For eve
   * **Host checks that execute `KSA.dll` code can need the game's logging stack.** The snapshot has no
     `Microsoft.Extensions.*` DLLs; generated host projects add `FrameworkReference Microsoft.AspNetCore.App` so CI
     resolves them without an installed game.
+* **6121** - see [builds/2026.12.16.6121.md](builds/2026.12.16.6121.md): the no-signal rule, screen space shadows, reworked
+  sun shadows, clutter impostors, a padded aero grid. Lessons that will recur:
+  * **A new term in the stock lighting must be mirrored by code that copies it.** Screen space shadows joined every stock
+    lit shader; projected decals stayed sunlit inside them. Diff the lighting expression in `ModelPbr.frag`,
+    `StaticObject.frag` and `PbrMaterialShadowPrePass.frag`, not only the text anchors.
+  * **Drawing inside a game pass means matching its pipelines' dynamic state.** The cascade pipelines moved viewport and
+    scissor to dynamic state; a mod pipeline that bakes them in disturbs the game's later draws in the same pass.
+  * **A copied game object drops the fields the game adds.** Pebbles rebuilt clutter materials without the new `Impostor`
+    and nothing threw. When a content class gains a field, grep for mods that construct or clone it.
+  * **Units change and still compile.** The aero grid gained an empty margin, so `Cells * CellSize` no longer measures the
+    craft. Read the constants and comments of every type a mod measures with.
+  * **One failed project hides the errors of its dependents**, and removed enum members hide in tests, scenarios and
+    bridge commands: sweep removed names over the whole repository, not only the build log.
+  * **New game rules change what a scenario may do.** Held input and stock buttons on uncrewed craft without signal are
+    wiped or refused while every mod is correct; seat a kitten or turn `RequireSignal` off for the scenario.
+  * **A check that looks for a game folder must fail, not skip, when the folder is gone** (sky-fawkes
+    `check_shaders.py`).

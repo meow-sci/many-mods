@@ -11,9 +11,30 @@
     <SubPartRef InstanceOf="Home2_Subpart_Shell" LocalInstanceId="2" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_SpokeEnd" LocalInstanceId="3" Stage="0" />
     <SubPartRef InstanceOf="Home2_Subpart_OpenRing" LocalInstanceId="4" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_Tubes" LocalInstanceId="5" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_WeightEnd" LocalInstanceId="6" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_WeightEnd" LocalInstanceId="7" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_WeightEnd" LocalInstanceId="8" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_WeightEnd" LocalInstanceId="9" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_WeightEnd" LocalInstanceId="10" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_WeightEnd" LocalInstanceId="11" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_WeightWall" LocalInstanceId="12" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_WeightWall" LocalInstanceId="13" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_WeightWall" LocalInstanceId="14" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_WeightWall" LocalInstanceId="15" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_LampEnd" LocalInstanceId="16" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_LampEnd" LocalInstanceId="17" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_LampEnd" LocalInstanceId="18" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_LampEnd" LocalInstanceId="19" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_LampEnd" LocalInstanceId="20" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_LampEnd" LocalInstanceId="21" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_LampWall" LocalInstanceId="22" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_LampWall" LocalInstanceId="23" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_LampWall" LocalInstanceId="24" Stage="0" />
+    <SubPartRef InstanceOf="Home2_Subpart_LampWall" LocalInstanceId="25" Stage="0" />
     <PartRef InstanceOf="CoreCouplingA_Prefab_DockingPort1WAndrogynousA" LocalInstanceId="100" Stage="0">
       <Transform>
-        <Position X="-140.3014" Y="0" Z="0" />
+        <Position X="-350.3014" Y="0" Z="0" />
         <Rotation X="0" Y="0" Z="3.141593" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>
@@ -94,7 +115,7 @@
     </PartRef>
     <PartRef InstanceOf="CoreCouplingA_Prefab_DockingPort1WAndrogynousA" LocalInstanceId="200" Stage="0">
       <Transform>
-        <Position X="-127.6986" Y="0" Z="0" />
+        <Position X="-319.1986" Y="0" Z="0" />
         <Rotation X="0" Y="0" Z="0" />
         <Scale X="1" Y="1" Z="1" />
       </Transform>

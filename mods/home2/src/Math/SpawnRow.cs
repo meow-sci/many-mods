@@ -33,6 +33,6 @@ internal static class SpawnRow
     }
 
     /// <summary>Distance from the axis at which a ball touches the flat plate below it.</summary>
-    public static double BallRadiusAt(DrumDims dims, double angle, double ball)
-        => DrumFrame.FloorRadiusAt(dims, angle) * (1.0 - ball / dims.FloorRadiusM);
+    public static double BallRadiusAt(DrumDims dims, double x, double angle, double ball)
+        => DrumFrame.GroundRadiusAt(dims, x, angle) * (1.0 - ball / dims.FloorRadiusM);
 }

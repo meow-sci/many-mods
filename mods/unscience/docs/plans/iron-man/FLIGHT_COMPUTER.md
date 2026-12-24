@@ -34,7 +34,7 @@ kitten-specific computer module. No synthetic controllability, electricity or ac
 
 `IronManFlightComputerPatches` installs three validated Harmony transpilers:
 
-- In `GaugeCanvas.IsContextVisible` (since KSA 6067: the static `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)`
+- In `GaugeCanvas.IsContextVisible` (since KSA 6067: the static `GaugeCanvas.IsVisibleInAll(List<GaugeVisibilityFlag>)`, `IsVisibleIn` since 6121
   that both `GaugeCanvas.IsContextVisible` and `GaugeComponent.IsContextVisible` now call), replace exactly two
   `isinst KittenEva` expressions with a
   helper that classifies **enabled Iron Man kittens** as vessels. Every other context condition,
