@@ -2,6 +2,15 @@
 
 Stable releases of `influenced`, generated from Conventional Commits (see AGENTS.md).
 
+## 1.46.0 (2026-12-24)
+
+Changes since [`influenced-1.43.0`](https://github.com/meow-sci/many-mods/compare/influenced-1.43.0...influenced-1.46.0).
+
+### Fixes
+
+- the game no longer ends with a fatal error after logos were drawn (1b7992b)
+- **influenced,unscience:** logos and graffiti take KSA 2026.12.16.6121's screen space shadows like the hull under them (3677136)
+
 ## 1.43.0 (2026-12-21)
 
 Changes since [`influenced-1.42.0`](https://github.com/meow-sci/many-mods/compare/influenced-1.42.0...influenced-1.43.0).
