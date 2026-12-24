@@ -4,8 +4,8 @@ title: ooo-launch-complex game touchpoints
 description: ooo-launch-complex supplies the launch complex and its site, terrain, collision, rendering, lighting, editor, platform, golf carts and Quick Vessel Switch; its required rover capability comes from OutOfOptions.
 tags: [ksa, upgrade, ooo-launch-complex, launch-complex, lifecycle, parts, xml]
 resource: ../../../mods/ooo-launch-complex/
-verified_build: 2026.12.7.6067
-verified_how: [compile, host-checks]
+verified_build: 2026.12.16.6121
+verified_how: [compile, host-checks, in-game]
 status: draft
 ---
 
@@ -140,6 +140,9 @@ boarding and input processing. The hard dependency must remain compatible with t
 
 # Upgrade history
 
+* **2026.12.16.6121** (from 2026.12.7.6067, 2026-12-24): `ControlsLockout.Create` takes the vehicle's id, and the site's shadow pipelines take
+  viewport and scissor as dynamic states, because the game now resizes its one cascade system in place. Shadows stayed right through map sizes 512, 1024 and 4096.
+  75 of 77 scenarios passed. The game loses 10 of its 1024 texture slots with every picture at scale 2, which ends it after about 22 with this mod loaded.
 * **2026.12.7.6067 (2026-12-18)**: `complex-rollout-warp` passed 91 required steps with the viewport render-pose
   correction and regular `complex-rollout` passed 113/113. Both 100x and 1000x arrivals had zero physical offset.
   The final maximum displayed offsets were 4.85 × 10⁻¹⁴ m outbound and 2.44 × 10⁻¹⁴ m returning across main and

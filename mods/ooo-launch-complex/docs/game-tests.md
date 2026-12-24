@@ -74,6 +74,23 @@ while the map increased from 342 × 250 px to 615.6 × 450 px. Filters remained 
 passed 58 steps. The regular HUD test passed 367 steps, Quick Switch passed 173, and both the placement (110)
 and restart/persistence (60) scenarios passed on KSA 2026.12.7.6067.
 
+## KSA 2026.12.16.6121 (2026-12-24)
+
+75 of the 77 scenarios pass, some only when run again alone or in a new game (`complex-save`, `complex-road-joints`, `complex-hud-quick-switch`,
+`complex-hud-4k`). Offline: build, architecture and core checks (58 of 58), stage check (391 files).
+
+* Shadows: the 22 pictures of the cascade list are right, and shadows stay in place when the map size changes (`complex-shadow-resize`: 4096, 512, 1024, 4096).
+  Shadows of cables and struts were not looked at separately.
+* `complex-trench-smoke` passed all 421 steps and `complex-trench-smoke-editor` 98, with the prepare list before each. The first runs ended the game
+  at the 4K pictures: [the game loses texture slots](complex/known-issues.md#texture-slots). The scenario now takes its pictures at scale 1.
+* Scenarios brought up to date, none for the game version: `complex-hud` expects the proving grounds as the first place to build a rover and, since the panel
+  starts at the right (2026-12-20), that it moves flush to the right edge when Quick Switch opens (370 steps). `rover-editor-four` and
+  `rover-editor-catalogue` click one row lower in the parts grid; the catalogue passes (429). `shared-provider-catalogue` expects 27 patched methods.
+* Still red: `rover-editor-four` (`spawnBottom` -0.28, limit -0.25) and `rover-editor-six` (5 of 6 wheels touching after braking), both in the
+  [open issues](complex/known-issues.md#function-and-proof).
+* `complex-walk-full` passed all 75 steps (1057 s) with no other game running. Beside other games the kitten stops, because the game drops held keys
+  when its window loses the focus.
+
 ## Verification history
 
 ### Render hook compatibility
