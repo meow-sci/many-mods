@@ -10,7 +10,7 @@ namespace MeowSci.Home2.Game;
 internal static class Hits
 {
     public static long SimPoint, ParkTick, PairScan, DetectCollisions, Simulate, ConstrainedStep, UnconstrainedStep;
-    public static long KittenFacts, KittenStep, KittenServo, BootsPulled, CameraFrame, CameraGround, CameraHeld, SpotlightFrame, BeamPass;
+    public static long KittenFacts, KittenStep, KittenServo, BootsPulled, RiderCarried, CameraFrame, CameraGround, CameraHeld, SpotlightFrame, BeamPass;
     public static long Followed, Rewritten, WokenInStep, DrumTurned, InertiaMended, MassWritten, Faults;
     public static volatile string? LastFault;
 

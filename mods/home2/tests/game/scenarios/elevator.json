@@ -1,0 +1,356 @@
+{
+  "name": "elevator",
+  "description": "A kitten in an elevator takes hold of a ladder there, rides to the hub and, ten times as fast, down again. About 5 minutes of simulated time.",
+  "steps": [
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "ui.set",
+      "params": {
+        "visible": false
+      }
+    },
+    {
+      "call": "bridge.pacing",
+      "params": {
+        "fps": 60,
+        "idleFps": 0
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbePowerLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopProbeControlLost",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopLifeSupportLow",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopKittenCondition",
+        "value": false
+      }
+    },
+    {
+      "call": "reflect.set",
+      "params": {
+        "path": "KSA.GameSettings.Current.Simulation.WarpStopNearLethalRadiation",
+        "value": false
+      }
+    },
+    {
+      "call": "home2.launch",
+      "params": {},
+      "save": "launch"
+    },
+    {
+      "call": "home2.park",
+      "params": {
+        "enabled": true,
+        "freeFlight": true,
+        "walking": true
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 2
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.spawn",
+      "params": {
+        "what": "kitten",
+        "where": "lift"
+      },
+      "save": "k"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 5
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "k0"
+    },
+    {
+      "log": "in the cabin: x ${k0.x} r ${k0.radius} angle ${k0.angleDeg} phase ${k0.phase} ${k0.reason} slip ${k0.slip}"
+    },
+    {
+      "call": "home2.elevators",
+      "save": "lk0"
+    },
+    {
+      "log": "   ${lk0.cabins[1]}"
+    },
+    {
+      "call": "home2.elevator",
+      "params": {
+        "cabin": "1b",
+        "up": true
+      },
+      "save": "up"
+    },
+    {
+      "log": "${up}"
+    },
+    {
+      "expect": {
+        "path": "up.riders",
+        "equals": 1
+      }
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 1
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "r0"
+    },
+    {
+      "log": "up 1 s: x ${r0.x} r ${r0.radius} angle ${r0.angleDeg} phase ${r0.phase} ${r0.reason} slip ${r0.slip}"
+    },
+    {
+      "call": "home2.elevators",
+      "save": "lr0"
+    },
+    {
+      "log": "   ${lr0.cabins[1]}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 4
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "r1"
+    },
+    {
+      "log": "up 5 s: x ${r1.x} r ${r1.radius} angle ${r1.angleDeg} phase ${r1.phase} ${r1.reason} slip ${r1.slip}"
+    },
+    {
+      "call": "home2.elevators",
+      "save": "lr1"
+    },
+    {
+      "log": "   ${lr1.cabins[1]}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 20
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "r2"
+    },
+    {
+      "log": "up 25 s: x ${r2.x} r ${r2.radius} angle ${r2.angleDeg} phase ${r2.phase} ${r2.reason} slip ${r2.slip}"
+    },
+    {
+      "call": "home2.elevators",
+      "save": "lr2"
+    },
+    {
+      "log": "   ${lr2.cabins[1]}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 20
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "r3"
+    },
+    {
+      "log": "up 45 s: x ${r3.x} r ${r3.radius} angle ${r3.angleDeg} phase ${r3.phase} ${r3.reason} slip ${r3.slip}"
+    },
+    {
+      "call": "home2.elevators",
+      "save": "lr3"
+    },
+    {
+      "log": "   ${lr3.cabins[1]}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 40
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "r4"
+    },
+    {
+      "log": "up 85 s: x ${r4.x} r ${r4.radius} angle ${r4.angleDeg} phase ${r4.phase} ${r4.reason} slip ${r4.slip}"
+    },
+    {
+      "call": "home2.elevators",
+      "save": "lr4"
+    },
+    {
+      "log": "   ${lr4.cabins[1]}"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 40
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "r5"
+    },
+    {
+      "log": "up 125 s: x ${r5.x} r ${r5.radius} angle ${r5.angleDeg} phase ${r5.phase} ${r5.reason} slip ${r5.slip}"
+    },
+    {
+      "call": "home2.elevators",
+      "save": "lr5"
+    },
+    {
+      "log": "   ${lr5.cabins[1]}"
+    },
+    {
+      "expect": {
+        "path": "r5.radius",
+        "min": 14,
+        "max": 18
+      }
+    },
+    {
+      "expect": {
+        "path": "lr5.cabins[1].riders",
+        "equals": 1
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 10
+      }
+    },
+    {
+      "call": "home2.elevator",
+      "params": {
+        "cabin": "1b",
+        "up": false
+      },
+      "save": "down"
+    },
+    {
+      "call": "time.advance",
+      "params": {
+        "seconds": 125
+      },
+      "timeoutMs": 240000
+    },
+    {
+      "call": "home2.inside",
+      "params": {
+        "id": "${k.id}"
+      },
+      "save": "v"
+    },
+    {
+      "log": "down again at 10x: x ${v.x} r ${v.radius} angle ${v.angleDeg} phase ${v.phase} ${v.reason} slip ${v.slip}"
+    },
+    {
+      "call": "home2.elevators",
+      "save": "lv"
+    },
+    {
+      "log": "   ${lv.cabins[1]}"
+    },
+    {
+      "expect": {
+        "path": "v.radius",
+        "min": 221,
+        "max": 224
+      }
+    },
+    {
+      "expect": {
+        "path": "lv.cabins[1].riders",
+        "equals": 1
+      }
+    },
+    {
+      "call": "time.set",
+      "params": {
+        "speed": 1
+      }
+    },
+    {
+      "call": "home2.state",
+      "save": "w"
+    },
+    {
+      "log": "faults ${w.faults} ${w.lastFault} hits ${w.hits}"
+    },
+    {
+      "expect": {
+        "path": "w.faults",
+        "equals": 0
+      }
+    }
+  ]
+}

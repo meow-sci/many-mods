@@ -38,7 +38,7 @@ internal static class Fittings
     private sealed class State
     {
         public required Piece Table;
-        public required Piece[] Cabins, Heads, Strips, RoadLights, TubeLights;
+        public required Piece[] Cabins, Ladders, Heads, Strips, RoadLights, TubeLights;
         public required MotionLights Motion;
 
         /// <summary>Where each body was when it moved last.</summary>
@@ -64,11 +64,7 @@ internal static class Fittings
             if (drum.IsDisposed || !DrumIndex.TryGet(drum, out DrumInfo info)) continue;
             if (!States.TryGetValue(info.Part, out State? state)) States.Add(info.Part, state = Find(info.Part, dims));
             state.Table.Put(new double3(-dims.SpokeOuterX, 0, 0), About(SledControl.TableDeg(info.Part, now)));
-            foreach (ElevatorCabin cabin in ElevatorCabin.All(dims))
-                if (cabin.Index < state.Cabins.Length)
-                    state.Cabins[cabin.Index].Put(
-                        new CabinPoint(0, 0, cabin.Side * (dims.Elevators.NearM + dims.Elevators.FarM) / 2.0)
-                            .InDrum(dims, cabin.AngleDeg, ElevatorControl.CornerM(info, cabin.Index, now)).ToDouble3(), About(cabin.AngleDeg + 180.0));
+            ShowCabins(state, info, dims, now);
             ShowHeads(state, drum, dims);
             ShowStrips(state, dims, now);
             ShowRoadLights(state, drum, dims, now);
@@ -83,7 +79,7 @@ internal static class Fittings
         var state = new State
         {
             Table = new Piece(parts.GetValueOrDefault("Turntable")),
-            Cabins = All("Cabin"), Heads = All("Head"), Strips = All("Strip"), RoadLights = All("RoadLight"), TubeLights = All("TubeLight"),
+            Cabins = All("Cabin"), Ladders = All("Ladder"), Heads = All("Head"), Strips = All("Strip"), RoadLights = All("RoadLight"), TubeLights = All("TubeLight"),
             Motion = new MotionLights(dims.LitRoadLights),
         };
         foreach (Piece light in state.RoadLights) light.Hide();
@@ -98,6 +94,24 @@ internal static class Fittings
     }
 
     private static doubleQuat About(double deg) => doubleQuat.CreateFromAxisAngle(double3.UnitX, deg * Math.PI / 180.0);
+
+    private static void ShowCabins(State state, DrumInfo info, DrumDims dims, double now)
+    {
+        foreach (ElevatorCabin cabin in ElevatorCabin.All(dims))
+        {
+            if (cabin.Index >= state.Cabins.Length) return;
+            double corner = ElevatorControl.CornerM(info, cabin.Index, now);
+            // Up to the axis, and out of the end as it is modelled; the two sides have a model each.
+            doubleQuat turned = About(cabin.AngleDeg + 180.0);
+            state.Cabins[cabin.Index].Put(new CabinPoint(0, 0, cabin.Side * (dims.Elevators.NearM + dims.Elevators.FarM) / 2.0)
+                .InDrum(dims, cabin.AngleDeg, corner).ToDouble3(), turned);
+            // A ladder's rungs look away from the spoke.
+            doubleQuat ladder = cabin.Side < 0 ? turned : doubleQuat.Concatenate(doubleQuat.CreateFromAxisAngle(double3.UnitY, Math.PI), turned);
+            for (int i = 0; i < CabinLadders.PerCabin; i++)
+                if (cabin.Index * CabinLadders.PerCabin + i < state.Ladders.Length)
+                    state.Ladders[cabin.Index * CabinLadders.PerCabin + i].Put(CabinLadders.Foot(dims.Elevators, i, cabin.Side).InDrum(dims, cabin.AngleDeg, corner).ToDouble3(), ladder);
+        }
+    }
 
     /// <summary>Heads look straight out, or at what they light.</summary>
     private static void ShowHeads(State state, Vehicle drum, DrumDims dims)

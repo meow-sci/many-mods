@@ -212,10 +212,10 @@ def shown(d):
     lights, strip = d["spotlights"], d["sunStrip"]
     heads = 2 * (round((lights["lastM"] - lights["firstM"]) / lights["spacingM"]) + 1)
     yield "Turntable", "Turntable"
-    for kind, count in (("Cabin", 2 * d["spokeCount"]), ("Head", heads), ("Strip", strip["pieces"]),
+    for kind, count in (("Cabin", 2 * d["spokeCount"]), ("Ladder", 3 * 2 * d["spokeCount"]), ("Head", heads), ("Strip", strip["pieces"]),
                         ("RoadLight", d["litRoadLights"]), ("TubeLight", 5 * sum(rod["along"] == "axis" for rod in d["counterweights"]["rods"]))):
         for i in range(count):
-            yield kind, f"{kind}-{i}"
+            yield kind + ("AB"[i % 2] if kind == "Cabin" else ""), f"{kind}-{i}"
 
 
 def moving_xml(d):
@@ -291,11 +291,11 @@ def port_xml(d, first_id, x, facing):
 
 
 def sled_connector(d, place, hub_angle=None):
-    """Where a sled locks into the end: turned to face out, then round the axis. SledPlace.ConnectorAt in src/Math/SledTrack.cs has the names."""
+    """Where a sled locks into the end: turned to face out and round the axis (the game turns about X first, so the other way). SledPlace.ConnectorAt in src/Math/SledTrack.cs has the names."""
     angle = place["angleDeg"] if hub_angle is None else hub_angle
     turn, key = math.radians(angle), place["connector"] + ("" if hub_angle is None else str(round(angle)))
     return (f'<Connector Key="{key}"><Transform><Position X="{num(-d["spokeOuterX"])}" Y="{num(place["radiusM"] * math.cos(turn))}" '
-            f'Z="{num(place["radiusM"] * math.sin(turn))}" /><Rotation X="{num(turn, 9)}" Y="0" Z="3.141592654" /></Transform></Connector>')
+            f'Z="{num(place["radiusM"] * math.sin(turn))}" /><Rotation X="{num(-turn, 9)}" Y="0" Z="3.141592654" /></Transform></Connector>')
 
 
 def sled_design_xml(d):
@@ -338,7 +338,7 @@ def design_xml(d):
 # ---- mesh -----------------------------------------------------------------------------------------------------------
 
 MESHES = ("Home2_Shell", "Home2_Floor", "Home2_Farm", "Home2_EndA", "Home2_EndB", "Home2_Spine", "Home2_Tubes",
-          "Home2_Turntable", "Home2_Cabin", "Home2_Head", "Home2_Strip", "Home2_Sled", "Home2_RoadLightLit", "Home2_TubeLightLit",
+          "Home2_Turntable", "Home2_CabinA", "Home2_CabinB", "Home2_Ladder", "Home2_Head", "Home2_Strip", "Home2_Sled", "Home2_RoadLightLit", "Home2_TubeLightLit",
           "Home2_WeightEnd", "Home2_WeightWall", "Home2_LampEnd", "Home2_LampWall",
           "Home2_Shell_VM", "Home2_EndA_VM", "Home2_EndB_VM", "Home2_Spine_VM", "Home2_Tubes_VM")
 

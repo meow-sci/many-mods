@@ -60,8 +60,8 @@
   "sleds": {
     "partId": "Home2_Prefab_Sled",
     "designId": "home2-sled",
-    "speedMps": 1.0,
-    "turnDegPerSecond": 6.0,
+    "speedMps": 3.0,
+    "turnDegPerSecond": 12.0,
     "liftM": 0.35,
     "places": [
       {"id": "hub", "connector": "Hub", "radiusM": 0.0, "angleDeg": 15.0},
@@ -81,7 +81,7 @@
   },
   "litRoadLights": 64,
   "elevators": {
-    "speedMps": 4.0,
+    "speedMps": 3.0,
     "nearM": 6.0,
     "farM": 10.0,
     "depthM": 2.5,

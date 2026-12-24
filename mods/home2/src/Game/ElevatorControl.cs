@@ -9,39 +9,48 @@ using MeowSci.Home2.Core;
 
 namespace MeowSci.Home2.Game;
 
-/// <summary>Someone in a cabin under way: how it stood on the cabin's first floor. Read by the bubble's thread.</summary>
-/// <param name="Standing">Its attitude in the drum's frame as it would be on that floor.</param>
-internal sealed record Rider(ElevatorCabin Cabin, SledPath Path, CabinPoint Place, doubleQuat Standing);
-
 /// <summary>A cabin as the window and tests see it.</summary>
-/// <param name="FloorM">From the axis to its first floor.</param>
+/// <param name="FloorM">From the axis to its floor.</param>
+/// <param name="Riders">Kittens on its ladders.</param>
 internal readonly record struct CabinView(ElevatorCabin Cabin, double FloorM, bool IsMoving, bool GoesUp, double SecondsLeft, int Riders);
 
 /// <summary>
-/// The elevators along the spokes of the docking end. The cabins are a picture without contacts; who stands in one when it sets off is
-/// carried by the bubble's thread as a sled is, and let go where it arrives.
+/// The elevators along the spokes of the docking end. A cabin is a picture without contacts, but its ladders are the game's own: they are
+/// sub-parts that move with it, and the game looks up where the rungs are anew each frame. So a kitten that holds on rides along. The
+/// one thing to add: at rest on a ladder the game freezes a kitten to the craft, and that place has to move with the cabin.
 /// </summary>
 internal static class ElevatorControl
 {
-    /// <summary>What is bigger does not ride along.</summary>
-    private const double LargestRiderM = 1.5;
+    /// <summary>Time for those in a cabin to take hold before it sets off, s.</summary>
+    private const double GraspSeconds = 1.5;
 
-    private sealed class State(DrumDims dims)
+    private sealed class State(Part drum, DrumDims dims)
     {
         public readonly ElevatorCabin[] Cabins = ElevatorCabin.All(dims);
         public readonly SledPath[] Paths = [.. ElevatorCabin.All(dims).Select(c => SledPath.Standing(new SledPose(dims.FloorRadiusM, c.AngleDeg)))];
+
+        /// <summary>By cabin, then along the wall.</summary>
+        public readonly Part?[] Ladders = [.. Enumerable.Range(0, dims.SpokeCount * 2 * CabinLadders.PerCabin)
+            .Select(i => drum.SubParts.ToArray().FirstOrDefault(s => s.Id == $"Ladder-{i}"))];
     }
 
+    /// <summary>The cabin a ladder belongs to and how it moves, by the ladder's part. For the bubble's thread.</summary>
+    private readonly record struct Ride(SledPath Path);
+
+    private sealed class LastPlace { public double CornerM; }
+
     private static readonly ConditionalWeakTable<Part, State> States = [];
-    private static readonly ConcurrentDictionary<Vehicle, Rider> Riders = new();
+    private static readonly ConcurrentDictionary<uint, Ride> Rides = new();
+    private static readonly ConditionalWeakTable<VehicleUpdateState, LastPlace> Held = [];
 
     public static void Reset()
     {
         States.Clear();
-        Riders.Clear();
+        Rides.Clear();
+        Held.Clear();
     }
 
-    /// <summary>From the axis to the corner of a cabin, where it is drawn.</summary>
+    /// <summary>From the axis to the floor of a cabin, where it is drawn.</summary>
     public static double CornerM(DrumInfo info, int cabin, double now) => Of(info).Paths[cabin].At(now).RadiusM;
 
     public static IEnumerable<CabinView> Views(Vehicle drum)
@@ -49,15 +58,19 @@ internal static class ElevatorControl
         if (!DrumIndex.TryGet(drum, out DrumInfo info)) return [];
         double now = Universe.GetElapsedSeconds();
         State state = Of(info);
+        Part?[] held = [.. Kittens(drum).Select(k => k.LadderHostPart)];
         return state.Cabins.Select(c =>
         {
             SledPath path = state.Paths[c.Index];
             return new CabinView(c, path.At(now).RadiusM, path.EndTime > now, path.End.RadiusM < Mod.Dims!.FloorRadiusM / 2.0,
-                Math.Max(0.0, path.EndTime - now), Riders.Values.Count(r => r.Path == path));
+                Math.Max(0.0, path.EndTime - now), LaddersOf(state, c.Index).Count(l => l != null && held.Contains(l)));
         }).ToArray();
     }
 
-    /// <summary>At the simulation point: sends a cabin up to the deck or down to the floor with all who stand in it.</summary>
+    /// <summary>
+    /// At the simulation point: sends a cabin up to the deck or down to the floor. Kittens who stand in it and hold on to nothing take
+    /// hold of a free ladder first.
+    /// </summary>
     /// <returns>How many ride along.</returns>
     public static int Send(Vehicle drum, int cabin, bool up)
     {
@@ -66,85 +79,66 @@ internal static class ElevatorControl
         if (cabin < 0 || cabin >= state.Cabins.Length) throw new ArgumentException($"there is no cabin {cabin}");
         double now = Universe.GetElapsedSeconds();
         ElevatorCabin at = state.Cabins[cabin];
-        SledPath old = state.Paths[cabin];
-        SledPose start = old.At(now), to = start with { RadiusM = up ? dims.Elevators.TopRadiusM : dims.FloorRadiusM };
-        SledPath path = state.Paths[cabin] = SledPath.Plan(start, to, now, dims.Elevators.SpeedMps, 1.0);
-        int count = 0;
-        foreach (Vehicle body in Around(drum))
-        {
-            // One who is on the way already keeps its place, found anew it would drift.
-            if (Riders.TryGetValue(body, out Rider? rides))
-            {
-                if (rides.Path != old) continue;
-                Riders[body] = rides with { Path = path };
-                count++;
-                continue;
-            }
-            if (body.BoundingSphereRadiusBody > LargestRiderM || !TryPlace(drum, info, body, out Vec3 place, out doubleQuat body2Drum)) continue;
-            CabinPoint found = CabinPoint.Of(dims, place, at.AngleDeg, start.RadiusM);
-            if (!ElevatorRide.IsInside(dims.Elevators, found, at.Side)) continue;
-            double turned = ElevatorRide.Turned(dims.Elevators, start.RadiusM);
-            Riders[body] = new Rider(at, path, ElevatorRide.Unshift(found, turned), doubleQuat.Concatenate(body2Drum, TurnOver(at, -turned)));
-            count++;
-        }
-        return count;
-    }
+        SledPose start = state.Paths[cabin].At(now), to = start with { RadiusM = up ? dims.Elevators.TopRadiusM : dims.FloorRadiusM };
 
-    /// <summary>Once a frame at the simulation point: who has arrived is on its own feet again.</summary>
-    public static void Frame()
-    {
-        if (Riders.IsEmpty) return;
-        double now = Universe.GetElapsedSeconds();
-        // A moment longer, so that the last thing the bubble's thread does is to put it exactly at the end.
-        foreach (var (body, rider) in Riders)
-            if (body.IsDisposed || now > rider.Path.EndTime + 0.2) Riders.TryRemove(body, out _);
+        List<KittenEva> kittens = [.. Kittens(drum)];
+        List<Part> free = [.. LaddersOf(state, cabin).OfType<Part>().Where(l => kittens.TrueForAll(k => k.LadderHostPart != l))];
+        int riders = CabinLadders.PerCabin - free.Count;
+        double wait = 0.0;
+        foreach (KittenEva kitten in kittens)
+        {
+            if (free.Count == 0 || kitten.LadderHostPart != null || PlaceOf(drum, info, kitten) is not { } place) continue;
+            CabinPoint found = CabinPoint.Of(dims, place, at.AngleDeg, start.RadiusM);
+            if (!CabinLadders.IsInside(dims.Elevators, found, at.Side)) continue;
+            Part ladder = free.MinBy(l => Math.Abs(CabinPoint.Of(dims, l.PositionParentAsmb.ToVec3(), at.AngleDeg, start.RadiusM).Out - found.Out))!;
+            free.Remove(ladder);
+            kitten.RequestLadderAttach(drum.Id, ladder.InstanceId, (float)CabinLadders.RungAt(found.In));
+            wait = GraspSeconds;
+            riders++;
+        }
+        SledPath path = state.Paths[cabin] = SledPath.Plan(start, to, now + wait, dims.Elevators.SpeedMps, 1.0);
+        foreach (Part? ladder in LaddersOf(state, cabin))
+            if (ladder != null) Rides[ladder.InstanceId] = new Ride(path);
+        return riders;
     }
 
     // ---- the bubble's thread ------------------------------------------------------------------------
 
-    public static Rider? RiderOf(VehicleUpdateState body) => Riders.IsEmpty ? null : Riders.GetValueOrDefault(body.ReadOnlyVehicle);
-
-    /// <summary>Which way is up for a rider, in the drum's frame.</summary>
-    public static Vec3 UpOf(Rider rider, double time)
+    /// <summary>
+    /// A kitten at rest on a ladder is frozen to the drum: takes the place it is frozen to along with the cabin, to where that is at the
+    /// end of this frame, which is where the next one looks for its rung.
+    /// </summary>
+    public static void Carry(VehicleUpdateState kitten, DrumInfo info, double from, double to)
     {
-        double turn = ElevatorRide.Turned(Mod.Dims!.Elevators, rider.Path.At(time).RadiusM) * Math.PI / 2.0, a = rider.Cabin.AngleDeg * Math.PI / 180.0;
-        return new Vec3(-Math.Sin(turn), -Math.Cos(turn) * Math.Cos(a), -Math.Cos(turn) * Math.Sin(a));
+        if (Rides.IsEmpty || !kitten.IsKitten) return;
+        ref LocomotionState state = ref kitten.LocomotionState;
+        if (state.Mode != LocomotionMode.Ladder || !state.LadderParked || !Rides.TryGetValue(state.LadderHostPartInstanceId, out Ride ride))
+        {
+            Held.Remove(kitten);
+            return;
+        }
+        if (!Held.TryGetValue(kitten, out LastPlace? last)) Held.Add(kitten, last = new LastPlace { CornerM = ride.Path.At(from).RadiusM });
+        SledPose next = ride.Path.At(to);
+        double moved = next.RadiusM - last.CornerM, a = next.AngleDeg * Math.PI / 180.0;
+        if (moved == 0.0) return;
+        last.CornerM = next.RadiusM;
+        kitten.LadderParkOffsetHostBody += new double3(0, moved * Math.Cos(a), moved * Math.Sin(a)).Transform(info.Drum2Body);
+        Hits.Count(ref Hits.RiderCarried);
     }
 
-    /// <summary>Freezes a rider to the drum where the cabin has it at this time.</summary>
-    public static void Place(ParkEntry entry, Rider rider, DrumInfo info, double time)
-    {
-        DrumDims dims = Mod.Dims!;
-        double corner = rider.Path.At(time).RadiusM, turned = ElevatorRide.Turned(dims.Elevators, corner);
-        double3 centre = ElevatorRide.Shift(rider.Place, turned).InDrum(dims, rider.Cabin.AngleDeg, corner).ToDouble3();
-        entry.Offset = info.CentreBody + centre.Transform(info.Drum2Body);
-        entry.Body2Drum = doubleQuat.Concatenate(doubleQuat.Concatenate(rider.Standing, TurnOver(rider.Cabin, turned)), info.Drum2Body);
-    }
+    private static IEnumerable<Part?> LaddersOf(State state, int cabin) => state.Ladders.Skip(cabin * CabinLadders.PerCabin).Take(CabinLadders.PerCabin);
 
-    /// <summary>About the edge between the floors, from "up is to the axis" to "up is out of the end".</summary>
-    private static doubleQuat TurnOver(ElevatorCabin cabin, double turned)
-    {
-        double a = cabin.AngleDeg * Math.PI / 180.0;
-        // (0, -cos, -sin) to (-1, 0, 0) about their cross product.
-        return doubleQuat.CreateFromAxisAngle(new double3(0, Math.Sin(a), -Math.Cos(a)), turned * Math.PI / 2.0);
-    }
+    private static State Of(DrumInfo info) => States.GetValue(info.Part, static part => new State(part, Mod.Dims!));
 
-    private static State Of(DrumInfo info) => States.GetValue(info.Part, static _ => new State(Mod.Dims!));
-
-    private static IEnumerable<Vehicle> Around(Vehicle drum)
+    private static IEnumerable<KittenEva> Kittens(Vehicle drum)
         => InsideSpawner.Worker(drum).Bubble is { } bubble
-            ? ParkPatches.VehiclesOf(bubble).Select(v => v.ReadOnlyVehicle).Where(v => v != drum && !v.IsDisposed).ToArray() : [];
+            ? ParkPatches.VehiclesOf(bubble).Select(v => v.ReadOnlyVehicle).OfType<KittenEva>().Where(v => !v.IsDisposed).ToArray() : [];
 
-    private static bool TryPlace(Vehicle drum, DrumInfo info, Vehicle body, out Vec3 place, out doubleQuat body2Drum)
+    private static Vec3? PlaceOf(Vehicle drum, DrumInfo info, Vehicle body)
     {
         ReadOnlyPhysicsStates b = body.GetPhysicsStates(), d = drum.GetPhysicsStates();
-        place = default;
-        body2Drum = doubleQuat.Identity;
-        if (b.Origin.BubFrame != d.Origin.BubFrame || b.Origin.Parent != d.Origin.Parent) return false;
-        doubleQuat toDrum = doubleQuat.Concatenate(d.Kinematic.Body2Phys.Inverse(), info.Drum2Body.Inverse());
+        if (b.Origin.BubFrame != d.Origin.BubFrame || b.Origin.Parent != d.Origin.Parent) return null;
         double3 from = b.Kinematic.PositionPhys - d.Kinematic.PositionPhys + (b.Origin.PositionBub - d.Origin.PositionBub);
-        place = (from.Transform(d.Kinematic.Body2Phys.Inverse()) - info.CentreBody).Transform(info.Drum2Body.Inverse()).ToVec3();
-        body2Drum = doubleQuat.Concatenate(b.Kinematic.Body2Phys, toDrum);
-        return true;
+        return (from.Transform(d.Kinematic.Body2Phys.Inverse()) - info.CentreBody).Transform(info.Drum2Body.Inverse()).ToVec3();
     }
 }

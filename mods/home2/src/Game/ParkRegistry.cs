@@ -28,7 +28,7 @@ internal sealed class ParkEntry(VehicleUpdateState body)
     public double3 DrumCentre;
     public int DrumParts;
 
-    /// <summary>A sled on its way or a rider in an elevator: put where its path says, whatever touches it.</summary>
+    /// <summary>A sled on its way: put where its path says, whatever touches it.</summary>
     public bool IsHeld;
 
     /// <summary>For throwing out entries of bodies that left the bubble.</summary>
