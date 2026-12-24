@@ -4,7 +4,7 @@ title: AgentBridge studio game touchpoints
 description: The optional asset preview hooks depend on the lifetime and byte layout of the shared static part buffers.
 tags: [ksa, upgrade, harness, renderer, assets, camera]
 resource: ../../../harness/src/AgentBridge/Game/
-verified_build: 2026.12.7.6067
+verified_build: 2026.12.16.6121
 verified_how: [compile, host-checks, in-game]
 status: experimental
 ---
@@ -54,7 +54,7 @@ harness/ksa-agent --instance studio stop
 | `Studio.cs:StartStaticPass,EndStaticPass` | `StaticObjectRenderer.WriteCommandsColor` and finalizer supply and restore `Camera.NearbyCelestial` for non-terrain draws when null, `Luna` as airless reference | harmony-prefix | `KSA/StaticObjectRenderer.cs`, `KSA/Camera.cs`, `KSA/PlanetRenderer.cs` | wrong-draw | high |
 | `Studio.cs:Position`, `StudioView.cs:Pose` | `Camera.OnFrame`, `PositionEcl`, `LocalRotation`, `LookAtRotation`, `GetFieldOfView`, `SetFieldOfView`, `Celestial.GetTerrainHeightFromDirCce`, `GetPositionEcl` | harmony-prefix | `KSA/Camera.cs`, `KSA/GameViewport.cs`, `KSA/Celestial.cs` | wrong-draw | high |
 | `Studio.cs:Illuminate` | `Program.UpdateShaderData`, injected `_lightingData` and `_sunPositionEgo`, `UboLightingData.SunPositionRadius`, `SunColor`, `IViewport.ShaderSlot`, unit direct attenuation | harmony-postfix | `KSA/Program.cs`, `KSA/UboLightingData.cs`, `Core/Shaders/Mesh/MeshIndirect.frag` | wrong-draw | high |
-| `Studio.cs:Stars,Shadows` | `GameSettings.ShowStars`, `ShowVesselInCascadeShadows`, `Program.RenderGame` | harmony-postfix | `KSA/GameSettings.cs`, `KSA/Program.cs` | silent-inert | high |
+| `Studio.cs:Stars,Shadows` | `GameSettings.ShowStars`, `ShowVesselInCascadeShadows`, `Program.RenderGame`; the `studio` profile keeps `ScreenSpaceShadowSystem` off (`graphics.screenSpaceShadowsQuality`), whose contact shadows ignore the cascade setting, and six cascades, so that `CascadedShadowSystem.GetDefaultDepthSlices` ends the nearest at 2 m | harmony-postfix, content-id | `KSA/GameSettings.cs`, `KSA/Program.cs`, `KSA/ScreenSpaceShadowSystem.cs`, `KSA.Rendering.Lighting/CascadedShadowSystem.cs` | silent-inert | high |
 | `Studio.cs:Release` | `Program.Dispose` before renderer teardown, `Program.GetRenderer().Device.WaitIdle`, `BindlessTextures.TextureCount` | harmony-prefix | `KSA/Program.cs`, `RenderCore.Systems/BindlessTextureLibrary.cs` | crash | high |
 
 # Watch signals
@@ -68,6 +68,16 @@ Repeat the [electrics study](../../../harness/docs/studio.md#repeat-the-electric
 The studio scenario switches scenes, reloads a two-mesh pair, checks a quarter-strength Sun at 2 AU and releases the scene without changing the controlled vehicle. Inspect all six faces and both planetary and eclipse pictures. Compare identical camera poses with `shadows` on and off. Quit once with a scene still attached.
 
 # Upgrade history
+
+* [2026.12.16.6121](../builds/2026.12.16.6121.md): the hooks bind unchanged, the `studio` profile moved in two settings.
+  Screen space shadows are off, since they stay when a view turns `shadows` off. Cascades went from 4 to 6: the depth slices now
+  depend on the count (4 cascades: nearest one 8 m deep, before 2 m), and at 4 the shadow bias swallowed a battery's rib
+  shadows (`shadows` on against off, sun behind: 0 pixels changed with 4 cascades, 9422 with 6). The cascades are also fitted
+  to a sphere now, by reading a little coarser than before at the same map size. On Windows: Release build, 608 harness
+  checks, the harness smoke (12 steps), the studio scenario (25 steps), both shot
+  lists (18 pictures, looked at) and clean shutdown passed. The electrics study
+  passed: 45 pictures (all but `aim` looked at), five pose checks (`check_poses.py` now knows the placards on the lamp heads
+  move with them), reload 80 steps. Its `turn` and `sweep` animations were not captured.
 
 * [2026.12.7.6067](../builds/2026.12.7.6067.md) extended the studio with animations, emitters and glass. Both scenarios, five pose checks, 189 native captures and clean shutdown passed on Windows.
 

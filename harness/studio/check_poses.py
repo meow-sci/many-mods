@@ -32,7 +32,7 @@ def check(path):
 
         for initial, model in zip(reference["models"], current["models"], strict=True):
             key = initial["key"]
-            moves = key.startswith(("Head", "Cooler", "BoltHead", "Spacer"))
+            moves = key.startswith(("Head", "Cooler", "BoltHead", "Spacer", "Plate"))
             if model["key"] != key or model["animated"] != moves:
                 raise ValueError(f"Wrong track binding for {key}")
             compare(key, model["origin"], initial["origin"], pivot, moves)

@@ -205,7 +205,10 @@ otherwise), takes control of it and points the camera at it. `save` is the desig
 id, the name of its folder. The reply is the new vehicle's telemetry, with `design` and `removed`. Follow it with
 `vehicle.place` or `vehicle.setOrbit` to put it anywhere else. A spawned vehicle has no crew;
 `vehicle.unlockControls {"enabled": true}` turns on the game's own "Override Is Controllable" debug switch if it
-then refuses control.
+then refuses control. Since KSA 2026.12.16 a craft that could be controlled but has no able crew and no signal refuses
+the player: a held `vehicle.input` lasts one update and stock buttons and keys do nothing. The debug switch brings
+held input and engines back but not the buttons and keys; a scenario that needs those seats a kitten, or sets
+`KSA.Universe.Rules.RequireSignal` false with `reflect.set` and true again at its end.
 
 The game builds the new vehicle where it is told to, also when something is already there; the two then overlap,
 and both break apart within a frame or two. So a spawn onto a site where a vehicle stands (within 150 m, on or
